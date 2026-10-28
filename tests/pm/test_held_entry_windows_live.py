@@ -5,8 +5,6 @@ archives such as PortableGit ship read-only files; both make deleting the old
 entry fail with WinError 5. The OS produces each obstacle here, no model.
 """
 
-"""
-
 from __future__ import annotations
 
 import ctypes
