@@ -1,9 +1,24 @@
 # 29 — Hermes upstream backend audit (Aro integration)
 
 **Date:** 2026-10-28
-**Status:** IN PROGRESS — read-only audit completed; upstream code import NOT STARTED
+**Status:** IN PROGRESS — baseline read-only audit completed, recurring read-only intake script staged; upstream code import NOT STARTED
 **Integration branch:** `integration/hermes-backend-2026-10-28` (based on `AroMain`)
 **Target:** `AroMain`, not `main` until separately approved
+
+## Approved operating rule — Aro owns the product (owner correction, 2026-10-28)
+
+**Aro is not meant to reproduce Hermes completely.** Hermes is the starting foundation and a continuing source of optional improvements. **`AroMain` is the canonical Aro source of truth.**
+
+**Required sequence (no skip):** detect a Hermes change → compare its function with Aro → decide whether it provides real value → adapt selected capabilities to Aro's architecture and identity → **prune unused code, unnecessary dependencies, duplicate implementations, unwanted frontends/assets and references in the isolated working branch** → run tests and audits → open a reviewed PR → merge into `AroMain` **only after approval and green gates**.
+
+- Never copy an entire Hermes release into `AroMain`. Fresh upstream code lives only in an isolated fetch/snapshot/work branch until selectively integrated.
+- **Delete unneeded candidate code *before* merging, and only from the staging branch.** Do not prune or delete files directly on `AroMain`. Verify import graph, packaging, migrations and test impact; remove stale references as part of each cut.
+- Keep whatever *Aro itself* needs, including already-existing useful Aro code. No feature is removed from Aro just because it was inherited from Hermes.
+- Frontend exclusion is **not backend discovery exclusion**: inspect service/API functionality introduced under Desktop, CLI, TUI or Web paths, then port useful logic to an Aro-owned backend interface without importing Hermes UI.
+- User-facing behavior must be recognizably **Aro**: command names, banners, data locations, links, installers, update sources and notices should use Aro branding; transition internal identifiers deliberately with backwards-compatible migrations and tests.
+- **Legal exception:** keep original MIT license and necessary Nous Research copyright/attribution in LICENSE/NOTICE and distributions. Product-facing original branding can be replaced without removing legal attribution.
+- Propose upstream candidates automatically, but do **not** automatically merge to `AroMain`; require passing regression/security checks and deliberate reviewer approval.
+- Require branch protection for `AroMain` (no direct pushes / no force-pushes, PR reviews, required passing CI). **Protection was not enabled by this audit**; the existing branch was observed unprotected.
 
 ## Approved integration boundary (owner decision: Option A)
 
@@ -50,14 +65,14 @@ These findings belong to existing baseline CI and must be classified before blam
 
 ## Existing policy and required reconciliation
 
-`docs/adr/0003-upstream-sync-policy.md` and `docs/adr/0021-upstream-security-sync-routine.md` currently authorize **security-only cherry-picks**, not routine wholesale Hermes merges. The current user request is for a **one-time broader backend evaluation**. Keep the existing ADRs intact pending an explicit scope/change decision; do not interpret this work as revoking future security-sync policy.
+`docs/adr/0003-upstream-sync-policy.md` and `docs/adr/0021-upstream-security-sync-routine.md` previously limited sync to security fixes. The owner has since approved **ongoing intake of useful upstream features and fixes** while retaining selective, Aro-native integration and **pre-merge pruning**. Reconcile the original ADR via an explicit superseding decision; security patch screening and review remain mandatory.
 
 ## Milestone gates
 
-1. **M0/G0 — HOLD:** preserve Aro UI (approved); triage baseline CI; confirm single exceptional upstream backend sync scope and inherited Aro compatibility.
+1. **M0/G0 — HOLD:** preserve Aro UI and source-of-truth branch (approved); triage baseline CI; record recurring selective upstream policy and branch-protection requirements.
 2. **M1/G1 — NOT RUN:** fetch full Hermes Git history into a trusted coding workspace; use a pinned upstream SHA, compute merge-base and path-level conflict report; stage code only after scope acceptance.
-3. **M2/G2 — IN PROGRESS (inventory only):** dependency and runtime import graph, classify KEEP/ADAPT/OPTIONAL/EXCLUDE/ARCHIVE. No files approved for deletion.
-4. **M3/G3 — NOT RUN:** prepare selectively ported backend changes with preservation tests; incoming Hermes UI excluded.
+3. **M2/G2 — IN PROGRESS (inventory only):** dependency/runtime import graph, classify KEEP/ADAPT/OPTIONAL/EXCLUDE/ARCHIVE. Prepare explicit prune manifest; perform approved cleanup **only in staging** before merge. No deletions yet.
+4. **M3/G3 — NOT RUN:** prepare selected Aro-native backend changes, prune unwanted upstream code and references on integration branch, verify preservation tests; incoming Hermes UI excluded.
 5. **M4/G4 — NOT RUN:** tests: Python compile/ruff, backend unit+integration, storage/migration, agent tools, permissions, providers, MCP, CLI, gateway, plugin registry, Aro Desktop/Web contract regression.
 6. **M5/G5 — NOT RUN:** review complete diff, obtain merge approval, merge into `AroMain`, re-run checks; update `main` only after a separate decision.
 
@@ -68,6 +83,7 @@ These findings belong to existing baseline CI and must be classified before blam
 - Preserve Aro-specific `aro_bridge/`, migrations, Aro CLI branding and UX contracts.
 - Treat every removal as a proposed manifest row with evidence, import/dependency review and owner approval; archive or supersede documentation instead of deleting first.
 - No code import, branch merge, UI removal or CI pass is claimed by this report.
+- An intake script is staged as `scripts/aro_upstream_intake.py` to inventory Git-history differences read-only. It does not sync on a schedule until an independently reviewed workflow is enabled on the default GitHub branch.
 
 ## Next authorized step
 
