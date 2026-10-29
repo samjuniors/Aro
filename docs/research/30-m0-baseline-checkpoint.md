@@ -71,4 +71,3 @@ Export uses `hermes-config.json`; import accepts JSON MIME/extension without bas
 3. Separate attribution identity, Aro icon provenance, and diagnostic-artifact remediation into focused reviewed changes.
 4. Repair frontend runner, then reproduce Appearance in built UI and capture smoke matrix with disposable profiles.
 5. Complete per-control inventory and approvals before any removal. Keep PR-A routing/naming and M1+ implementation gated.
-
