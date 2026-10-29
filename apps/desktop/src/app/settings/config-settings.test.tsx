@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -96,6 +96,25 @@ function renderConfigSettings(activeSectionId = 'safety') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it('imports both Aro and legacy backup filenames without losing unrelated configuration', async () => {
+    const original = { checkpoints: { enabled: false }, other: 'preserved' }
+    getHermesConfigRecord.mockResolvedValue(original)
+
+    for (const name of ['aro-config.json', 'hermes-config.json']) {
+      const { importInputRef } = renderConfigSettings()
+      await screen.findByRole('switch')
+
+      const imported = { ...original, checkpoints: { enabled: true } }
+      const file = new File([JSON.stringify(imported)], name, { type: 'application/json' })
+      fireEvent.change(importInputRef.current!, { target: { files: [file] } })
+
+      await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'default'))
+      expect(saveHermesConfig.mock.calls.at(-1)?.[0]).not.toHaveProperty('other')
+      cleanup()
+      saveHermesConfig.mockClear()
+    }
+  })
+
   it('sends a later revert instead of diffing it away against the stale page-load baseline', async () => {
     getHermesConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, other: 'untouched' })
 

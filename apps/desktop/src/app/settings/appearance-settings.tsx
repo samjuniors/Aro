@@ -1142,11 +1142,9 @@ export function AppearanceSettings({ subpage }: AppearanceSettingsProps = {}) {
         </div>
       )}
 
-      {/* Plugin-provided appearance controls — the sanctioned seam for a
-          plugin that used to inject nodes into this page. Top-level page only:
-          a deep-link subpage shows one built-in section, and a plugin card is
-          not that section. */}
-      {subpage === undefined && <AppearanceExtraSlot />}
+      {/* The router resolves the parent Appearance link to General. Keep
+          contributed controls reachable there as well as in embedded views. */}
+      {show('general') && <AppearanceExtraSlot />}
     </SettingsContent>
   )
 }

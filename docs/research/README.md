@@ -27,6 +27,8 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [19-motion-language.md](19-motion-language.md) | **Phase 14.** Motion language, animation inventory, tokens contract, and frame budget. |
 | [20-hero-moments-traces.md](20-hero-moments-traces.md) | **Phase 14.** Hero moments criteria, frame-timing traces, and ambient space layer budget. |
 
+Local implementation checkpoint: [32-settings-local-checkpoint.md](32-settings-local-checkpoint.md).
+
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).
 
 The screenshots referenced by docs 05–06 are in [`screenshots/`](screenshots/).

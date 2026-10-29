@@ -7,6 +7,7 @@ import { registry } from '@/contrib/registry'
 
 import { APPEARANCE_AREAS } from './appearance-contrib'
 import { AppearanceSettings } from './appearance-settings'
+import { resolveSettingsSubpage } from './subpages'
 
 const disposers: Array<() => void> = []
 
@@ -24,7 +25,7 @@ function renderPage(subpage?: string) {
 }
 
 describe('AppearanceSettings extra slot', () => {
-  it('mounts plugin extras on the top-level page only, not on deep-link subpages', () => {
+  it('keeps extras reachable through resolved general routes and excludes unrelated subpages', () => {
     act(() => {
       disposers.push(
         registry.register({
@@ -36,13 +37,15 @@ describe('AppearanceSettings extra slot', () => {
       )
     })
 
-    const { unmount } = renderPage('pet')
+    for (const search of ['', 'page=general', 'page=unknown', 'page=pet']) {
+      const subpage = resolveSettingsSubpage('config:appearance', new URLSearchParams(search))
+      const { unmount } = renderPage(subpage)
 
-    expect(screen.queryByText('Extra controls')).toBeNull()
-    unmount()
+      expect(Boolean(screen.queryByText('Extra controls'))).toBe(subpage === 'general')
+      unmount()
+    }
 
     renderPage()
-
     expect(screen.getByText('Extra controls')).toBeTruthy()
   })
 })
