@@ -66,8 +66,10 @@ Export uses `hermes-config.json`; import accepts JSON MIME/extension without bas
 
 ## Next gate
 
+Fresh [PR15 CI run 40816854593](https://github.com/samjuniors/Aro/actions/runs/40816854593) at head `9da30794e3c663e9364f7ef6a39010e1b2cd07d2` failed **before jobs started**. Check-run 123259837362 annotation: "The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings". Docker/Nix runs also had no executed steps. This is an account-level execution blocker, not evidence that the syntax repair failed or that old failures cleared. Account owner must restore Actions eligibility and rerun. No billing settings changed.
+
 1. Administrator enables and verifies effective AroMain protection.
-2. Obtain fresh AroMain-targeted remote CI evidence for this focused repair; local live Windows and Ruff checks passed.
+2. Account owner restores GitHub Actions eligibility, then obtain fresh AroMain-targeted remote CI evidence for this focused repair; local live Windows and Ruff checks passed.
 3. Separate attribution identity, Aro icon provenance, and diagnostic-artifact remediation into focused reviewed changes.
 4. Repair frontend runner, then reproduce Appearance in built UI and capture smoke matrix with disposable profiles.
 5. Complete per-control inventory and approvals before any removal. Keep PR-A routing/naming and M1+ implementation gated.
