@@ -77,4 +77,3 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   await expect(heading).toBeInViewport()
   await page.screenshot({ path: test.info().outputPath('appearance-narrow.png'), fullPage: true })
 })
-

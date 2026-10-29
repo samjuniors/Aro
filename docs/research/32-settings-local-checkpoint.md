@@ -51,6 +51,7 @@ Windows x64; managed Node 26.7.0/npm 12.0.2, exact package-lock install in isola
 | Codex selection/color/persistence variant | PASS: 1 E2E test; verifies stored attributes, not full visual layout invariance |
 | Backend config/profile/redaction | PASS: 3 files, 9 tests, mandatory scripts/run_tests.sh |
 | Active primary-checkout focused tests including Codex appearance | PASS: 5 files, 11 tests, 55.65 seconds |
+| Active primary-checkout full Desktop typecheck | PASS: renderer, Electron, E2E and builder config |
 | Remote CI and protection | Deferred by owner; release gates remain HOLD |
 
 Commands:
