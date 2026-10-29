@@ -1017,3 +1017,5 @@ Last full audit: 2026-10-21
 | `ui-tui/README.md` | Hermes TUI | ACTIVE | - | P10 | 2026-10-21 |
 | `web/AGENTS.md` | web/ + hermes_cli/web_routers/ — the dashboard ... | ACTIVE | - | P10 | 2026-10-21 |
 | `web/README.md` | Hermes Agent — Web UI | ACTIVE | - | P10 | 2026-10-21 |
+| `docs/research/30-m0-baseline-checkpoint.md` | M0 execution checkpoint and actual validation | ACTIVE | - | M0 | 2026-10-29 |
+| `docs/research/31-settings-inventory.csv` | Partial Settings consumer evidence; no removal approval | ACTIVE | - | M0/M2 | 2026-10-29 |

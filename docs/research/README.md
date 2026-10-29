@@ -26,6 +26,8 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [18-slice5-ide-deep-link-spec.md](18-slice5-ide-deep-link-spec.md) | Slice 5: One-click IDE deep link & editor handoff spec. |
 | [19-motion-language.md](19-motion-language.md) | **Phase 14.** Motion language, animation inventory, tokens contract, and frame budget. |
 | [20-hero-moments-traces.md](20-hero-moments-traces.md) | **Phase 14.** Hero moments criteria, frame-timing traces, and ambient space layer budget. |
+| [30-m0-baseline-checkpoint.md](30-m0-baseline-checkpoint.md) | M0 source/protection/CI evidence, focused syntax repair, HOLD gates and rollback. |
+| [31-settings-inventory.csv](31-settings-inventory.csv) | Partial per-setting dependency inventory; incomplete traces and removal approval gates are explicit. |
 
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).
 
