@@ -38,3 +38,5 @@ Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).
 Local PR-C audit and validation: [35-voice-provider-parity.md](35-voice-provider-parity.md).
 
 The screenshots referenced by docs 05–06 are in [`screenshots/`](screenshots/).
+
+Main feature roadmap M1 checkpoint: [36-three-source-intake.md](36-three-source-intake.md).

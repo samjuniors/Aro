@@ -1,0 +1,12 @@
+{
+  "repository": "NousResearch/hermes-agent",
+  "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+  "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test",
+  "files": [
+    {
+      "filename": "tests/hermes_cli/test_gateway_client_rpc.py",
+      "status": "modified"
+    }
+  ],
+  "coverage": "pinned-commit-first-response-only"
+}

@@ -1,0 +1,35 @@
+{
+  "snapshot_version": 2,
+  "repository": "google-research/harness2",
+  "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+  "subject": "Fix arXiv link",
+  "files": [
+    {
+      "filename": "README.md",
+      "status": "modified"
+    }
+  ],
+  "files_complete": true,
+  "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+  "history": {
+    "mode": "recent-history",
+    "base_sha": null,
+    "limit": 20,
+    "commits": [
+      {
+        "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+        "subject": "Fix arXiv link"
+      },
+      {
+        "sha": "2152977a21c4021f84fb44ab37c622aad9b538dd",
+        "subject": "updates"
+      },
+      {
+        "sha": "e0fb65029feecd7f786ddd5b648c6f54aae7d86d",
+        "subject": "Initial commit of Harness2 open-source release"
+      }
+    ],
+    "truncated": false,
+    "order": "newest-first"
+  }
+}

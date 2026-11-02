@@ -47,6 +47,8 @@ export function createCoreSandbox(label: string): CoreSandbox {
   const userDataDir = path.join(root, 'user-data')
   fs.mkdirSync(hermesHome, { recursive: true })
   fs.mkdirSync(userDataDir, { recursive: true })
+  fs.mkdirSync(path.join(home, 'AppData', 'Roaming'), { recursive: true })
+  fs.mkdirSync(path.join(home, 'AppData', 'Local'), { recursive: true })
   fs.writeFileSync(
     path.join(userDataDir, 'window-state.json'),
     JSON.stringify({ x: 0, y: 0, width: 1280, height: 860, isMaximized: false })
@@ -62,6 +64,10 @@ export function createCoreSandbox(label: string): CoreSandbox {
   fs.writeFileSync(path.join(bin, 'gh'), '#!/bin/sh\necho "no oauth token found for github.com" >&2\nexit 1\n', {
     mode: 0o755
   })
+
+  if (process.platform === 'win32') {
+    fs.writeFileSync(path.join(bin, 'gh.cmd'), '@echo off\r\nexit /b 1\r\n')
+  }
 
   return {
     root,
@@ -140,6 +146,9 @@ export function coreAppEnv(sandbox: CoreSandbox, extra: Record<string, string> =
     ...env,
     PATH: `${sandbox.bin}${path.delimiter}${env.PATH ?? ''}`,
     HOME: sandbox.home,
+    USERPROFILE: sandbox.home,
+    APPDATA: path.join(sandbox.home, 'AppData', 'Roaming'),
+    LOCALAPPDATA: path.join(sandbox.home, 'AppData', 'Local'),
     HERMES_HOME: sandbox.hermesHome,
     HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
     HERMES_DESKTOP_IGNORE_EXISTING: '1',

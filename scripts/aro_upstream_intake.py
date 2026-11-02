@@ -162,6 +162,10 @@ def write_report(data: dict) -> str:
 
 
 def main() -> int:
+    if "--sources-file" in sys.argv[1:]:
+        from aro_source_inventory import main as inventory_main
+        return inventory_main()
+
     ap = argparse.ArgumentParser()
     ap.add_argument("--aro", default="origin/AroMain")
     ap.add_argument("--upstream", default="hermes-upstream/main")
