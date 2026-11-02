@@ -1,14 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#6EE7B7"/>
-      <stop offset="55%" stop-color="#10B981"/>
-      <stop offset="100%" stop-color="#0D9488"/>
-    </linearGradient>
-  </defs>
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="#101214"/>
-  <rect x="1" y="1" width="30" height="30" rx="8" fill="none" stroke="#27272a" stroke-width="1"/>
-  <path d="M16 7.2 L24 25" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M16 7.2 L8 25" stroke="url(#g)" stroke-width="2.6" stroke-linecap="round"/>
-  <path d="M11.6 19.6 L20.4 19.6" stroke="url(#g)" stroke-width="2.2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><clipPath id="icon-silhouette"><rect x="0.0" y="0.0" width="1024.0" height="1024.0" rx="245.0" /></clipPath></defs>
+  <ns0:rect xmlns:ns0="http://www.w3.org/2000/svg" x="0" y="0" width="1024" height="1024" rx="245" fill="#101214" />
+  <g clip-path="url(#icon-silhouette)"><svg x="0.0" y="0.0" width="1024.0" height="1024.0" viewBox="0 0 32 32" preserveAspectRatio="xMidYMid meet">
+    <ns0:defs xmlns:ns0="http://www.w3.org/2000/svg">
+    <ns0:linearGradient id="aro-gradient" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+      <ns0:stop offset="0%" stop-color="#6EE7B7" />
+      <ns0:stop offset="55%" stop-color="#10B981" />
+      <ns0:stop offset="100%" stop-color="#0D9488" />
+    </ns0:linearGradient>
+  </ns0:defs>
+  <ns0:path xmlns:ns0="http://www.w3.org/2000/svg" d="M16 7.2 L24 25 M16 7.2 L8 25 M11.6 19.6 L20.4 19.6" fill="none" stroke="url(#aro-gradient)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+
+  </svg></g>
 </svg>

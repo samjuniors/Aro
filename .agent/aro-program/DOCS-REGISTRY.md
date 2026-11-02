@@ -74,7 +74,7 @@ Last full audit: 2026-10-21
 | `SOUL.md` | SOUL | ACTIVE | - | P10 | 2026-10-21 |
 | `agent/AGENTS.md` | agent/ — AIAgent, turn loop, prompt, compression | ACTIVE | - | P10 | 2026-10-21 |
 | `apps/desktop/AGENTS.md` | Desktop Engineering Guide | ACTIVE | - | P11 | 2026-10-21 |
-| `apps/desktop/BUILDING.md` | Building the Desktop Installers | ACTIVE | - | P11 | 2026-10-21 |
+| `apps/desktop/BUILDING.md` | Building the Desktop Installers | ACTIVE | - | P11 | 2026-11-02 |
 | `apps/desktop/DESIGN.md` | Aro Desktop Design System | ACTIVE | - | P8/P14 | 2026-10-21 |
 | `apps/desktop/LAYOUT-UX.md` | Aro Desktop Layout and UX Contract | ACTIVE | - | P9/P14 | 2026-10-21 |
 | `apps/desktop/README.md` | Hermes Desktop ☤ | ACTIVE | - | P11 | 2026-10-21 |
@@ -109,7 +109,7 @@ Last full audit: 2026-10-21
 | `docs/adr/0016-reference-hardware-baseline.md` | ADR 0016: Reference Hardware Baseline for Perfo... | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/adr/0017-release-channels-and-signing.md` | ADR 0017: Release Channels and Signing Strategy | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/adr/0018-beta-program-and-support.md` | ADR 0018: Closed Beta Cohort and Support Strategy | ACTIVE | - | P10 | 2026-10-21 |
-| `docs/brand/BRAND.md` | Aro Brand Guidelines | ACTIVE | - | P16 | 2026-10-21 |
+| `docs/brand/BRAND.md` | Aro Brand Guidelines | ACTIVE | - | P16 | 2026-11-02 |
 | `docs/research/01-competitive-analysis.md` | 01 — Competitive Analysis: Aro vs the Agent Lan... | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/02-gap-analysis.md` | 02 — Gap Analysis: Aro vs the Leaders | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/03-redesign-plan.md` | 03 — Aro Desktop Redesign Plan (P0–P7) | ACTIVE | - | P10/P12 | 2026-10-21 |
@@ -132,7 +132,7 @@ Last full audit: 2026-10-21
 | `docs/research/20-hero-moments-traces.md` | Aro Hero Moments & Frame-Timing Traces (Phase 1... | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/21-privacy-network-map.md` | Privacy Network Map & Data Flow Audit (Phase 15... | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/22-test-pyramid-and-benchmarks.md` | Test Pyramid, Performance Budgets & Journey Cov... | ACTIVE | - | P10/P12 | 2026-10-21 |
-| `docs/research/23-legal-brand-inventory.md` | Legal, Brand, Font & Asset Inventory (Phase 16,... | ACTIVE | - | P10/P12 | 2026-10-21 |
+| `docs/research/23-legal-brand-inventory.md` | Legal, Brand, Font & Asset Inventory (Phase 16,... | ACTIVE | - | P10/P12 | 2026-11-02 |
 | `docs/research/24-beta-program-runbook.md` | Closed Beta Program Runbook (Phase 16, Step 4) | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/25-release-notes-and-rollback.md` | Research 25: Release Notes, Rollback Plan & 7-D... | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/26-go-no-go-checklist.md` | Research 26: Go / No-Go Checklist (Public-Ready... | ACTIVE | - | P10/P12 | 2026-10-21 |

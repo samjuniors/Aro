@@ -37,7 +37,10 @@ Every font file bundled under `apps/desktop/src/fonts/` is licensed under permis
 - **Tabler Icons** (`@tabler/icons-react`): MIT License.
 - **Lucide Icons** (`lucide-react`): ISC License.
 - **VS Code Codicons** (`@vscode/codicons`): MIT License / Creative Commons.
-- **Aro Brand Mark & Iconography**: Original artwork by samjuniors (`assets/aro-icon.svg`, `apps/desktop/public/aro-icon.svg`).
+- **Aro Brand Mark & Iconography**: Original geometric-A artwork by samjuniors. `assets/aro-mark.svg` is the sole editable brand-art source; `scripts/generate_icons.py` deterministically produces and structurally verifies the 100 committed platform outputs.
+- **Generator authority**: `node scripts/generate-icons.mjs` is the only supported entry point. The incomplete Electron-only `scripts/generate-aro-icons.cjs` path was removed to prevent divergent asset sets.
+- **Legacy output filenames**: Paths containing `nous-girl` or `nous-logo` remain only as compatibility filenames consumed by existing packages. Their generated contents are Aro artwork, not upstream portrait art.
+- **DMG volume artwork**: Generated from the Aro mark and original drive geometry by the same pipeline. The previous upstream portrait-based bitmap is no longer an input or shipped output.
 - **Telemetry & Tracking Pixels**: Zero third-party analytics scripts or beacon assets bundled.
 
 ---

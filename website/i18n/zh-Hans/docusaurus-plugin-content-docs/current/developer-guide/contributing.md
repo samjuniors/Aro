@@ -90,8 +90,8 @@ npm ci --prefix website
 npm run build:fast --prefix website
 ```
 
-图标从 `assets/nous-girl-*.svg` 和 `assets/backgrounds/` 生成。
-`node scripts/generate-icons.mjs` 使用 Hermes 运行时 Python（`HERMES_PYTHON`，否则为 PATH 上的 `python`）渲染图标：Pillow 和 resvg-py 是核心依赖。不要提交生成的 PNG/ICO/ICNS 文件。
+图标从规范源 `assets/aro-mark.svg` 和 `assets/backgrounds/` 生成。
+`node scripts/generate-icons.mjs` 使用 Hermes 运行时 Python（`HERMES_PYTHON`，否则为 PATH 上的 `python`）渲染图标：Pillow 和 resvg-py 是核心依赖。请重新生成并提交声明的输出；若已提交资产与生成结果不同，icon-freshness CI 会失败。
 
 ### 运行测试
 
