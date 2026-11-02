@@ -265,7 +265,6 @@ app.whenReady().then(async () => {
   // 6. Master SVGs in repo assets
   write('assets/icon-master.svg', Buffer.from(aroSvg, 'utf-8'));
   write('assets/icon-master-dark.svg', Buffer.from(aroSvg, 'utf-8'));
-  write('prototype/public/aro-icon.svg', Buffer.from(aroSvg, 'utf-8'));
 
   console.log('[generator] All Aro icons and pictures successfully replaced!');
   app.quit();

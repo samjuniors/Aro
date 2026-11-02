@@ -1340,7 +1340,7 @@
   background: var(--aro-overlay);
   border: 2px solid var(--effort-color);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--effort-color) 16%, transparent), 0 1px 4px rgba(0, 0, 0, 0.4);
-  transition: transform 130ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 :root[data-aro-ui='true'] .effort-range:hover:not(:disabled)::-webkit-slider-thumb {
   transform: scale(1.18);
@@ -2175,7 +2175,7 @@
   align-items: center;
   gap: 4px;
   padding: 0 8px;
-  border-bottom: 1px solid var(--aro-line-soft);
+  border-bottom: 1px solid var(--aro-line);
   background: var(--aro-sunken);
 }
 
@@ -2216,8 +2216,9 @@
   flex: 0 0 auto;
   background: var(--aro-raise);
   color: var(--aro-ink);
-  border-color: var(--aro-line);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0.5px 1px rgba(0, 0, 0, 0.04);
+  font-weight: 600;
+  border-color: var(--aro-line-strong);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15), inset 0 0 0 1px var(--aro-line-strong);
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-main {
@@ -2547,7 +2548,7 @@
   background: var(--aro-base);
   display: flex;
   flex-direction: column;
-  transition: flex 0.28s cubic-bezier(0.16, 1, 0.3, 1), width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: flex 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-aro-ui='true'] .codex-changes-empty-stage {
@@ -3458,9 +3459,9 @@
   font-size: 14px;
   letter-spacing: -0.005em;
   line-height: 1.6;
-  border-left: 3px solid var(--aro-iris-soft);
+  border-left: 1px solid var(--aro-hairline-bright);
   background: color-mix(in srgb, var(--aro-well) 35%, transparent);
-  border-radius: 0 6px 6px 0;
+  border-radius: 0;
   padding: 0.4rem 0.85rem 0.4rem 1rem;
   margin: 0.85rem 0;
   color: var(--aro-ink-2);

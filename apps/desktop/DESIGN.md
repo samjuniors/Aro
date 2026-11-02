@@ -66,6 +66,42 @@ description (one sentence: "matches X on Y, deliberately differs on Z").
 
 ## 2. Principles
 
+The Aro app uses one Codex shell in `src/aro/codex-shell.css` for its desktop geometry:
+a 44px titlebar, 52px app rail, and a 736px composer. The session sidebar
+remains resizable; the reference layout uses 238px.
+`CodexNavigation` owns the rail and window toolbar; every item opens a real
+Aro destination. The fresh-chat project picker sits above the editor. Other
+themes change colors while retaining this shell, navigation and typography.
+`data-aro-shell="codex"` selects structure; `data-theme` selects the palette.
+Native caption contrast follows the
+rendered Aro palette even when the underlying host skin has another mode.
+`src/aro/codex-conversation.css` carries the same canvas, text measure, and
+composer treatment through active chats and workspace panels. Every palette uses
+compact user bubbles and the same unadorned assistant transcript. Workspace tabs
+align with the 52px session header.
+Panel entry is brief and respects both system and app reduced-motion settings.
+`codex-surfaces.css` adds the native system text face, compact profile menu,
+working File/Edit/View/Help menus, full-page Settings shell, and responsive
+workspace tool grid. Settings has a 238px navigation column and a 728px reading
+measure. Chat scroll ports always span their pane; a narrow pane puts the
+pinned summary above the transcript rather than squeezing its text column.
+Native glass remains controlled by Appearance; the sidebar and titlebar let
+that material show while the chat canvas keeps an opaque reading surface.
+Below 1100px, opening workspace tools temporarily folds the session sidebar
+and caps the tools at half the available width. Closing tools or widening the
+window restores the previous sidebar and width; a manual divider resize wins.
+At compact chat widths, approval becomes an icon with its full accessible label
+and tooltip, preserving space for attachments, model, voice, and send controls.
+Workspace expansion uses the native top layer so pane containment cannot clip
+it. The tool remains mounted with its input and session state intact; Escape
+restores the same tool to its original column.
+Codex honors Light, Dark and System modes through the existing appearance
+provider. Its surface roles and explicit light/dark seed palettes repaint the
+whole shell together. Root rem sizing remains 16px; chat and menu text use
+their own 13px roles. Assistant actions align beneath the reply's left edge.
+F11 and View's fullscreen command use the existing native window-control IPC.
+See `LIVE-PARITY-AUDIT.md` for current live coverage and remaining gaps.
+
 1. **Flat, not boxed.** No card-in-card, no divider borders inside a panel.
    Group with whitespace and at most one hairline.
 2. **Borderless elevation for floating layers.** Floating panels use the role
@@ -707,3 +743,12 @@ change.
   control events. Disabled rows cannot activate.
 - Sheets use fast/base motion tokens and honor reduced motion. Preserve
   Radix focus management and dismissal rather than replacing it.
+- Pinned task content is evidence from the owning session: attachments, process
+  registry, plan, goals, subagents, branch PR and repository changes. Never seed
+  cards with copied reference-chat content. Disclosures retain content for
+  motion while making collapsed and hidden controls inert. Pin identity follows
+  the conversation lineage through compression.
+- In the Codex preset, the pinned summary overlays the transcript at every pane
+  width. Toggling it must not resize or translate the reading column or its
+  scrollbar. Its header toggle owns visibility; no duplicate cross lives in the
+  card. The transcript's scrollbar ends above the measured composer footprint.

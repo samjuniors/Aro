@@ -1,0 +1,53 @@
+import { act, cleanup, render } from '@testing-library/react'
+import { afterEach, expect, it, vi } from 'vitest'
+
+import { __resetThemeBatch, flushThemeAttributes, ThemeProvider, useTheme } from './context'
+
+afterEach(() => {
+  cleanup()
+  __resetThemeBatch()
+  localStorage.clear()
+  delete window.document.documentElement.dataset.aroUi
+  delete window.document.documentElement.dataset.aroShell
+  vi.restoreAllMocks()
+})
+
+it('keeps Codex mode, native caption contrast and boot appearance together through dark/light/dark', () => {
+  const root = window.document.documentElement
+  root.dataset.aroUi = 'true'
+  localStorage.setItem('aro.theme', 'codex')
+  const caption = vi.fn()
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({
+    getPropertyValue: () => root.dataset.hermesMode === 'light' ? '#f8f8f8' : '#1e1e1e'
+  }) as unknown as CSSStyleDeclaration)
+  const previous = window.hermesDesktop
+  Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { ...previous, setTitleBarTheme: caption } })
+  let theme!: ReturnType<typeof useTheme>
+
+  function Consumer() {
+    theme = useTheme()
+
+    return null
+  }
+
+  try {
+    render(<ThemeProvider><Consumer /></ThemeProvider>)
+
+    for (const mode of ['dark', 'light', 'dark'] as const) {
+      act(() => {
+        theme.setMode(mode)
+        flushThemeAttributes()
+      })
+      expect(root.dataset.theme).toBe('codex')
+      expect(root.dataset.aroShell).toBe('codex')
+      expect(root.dataset.hermesMode).toBe(mode)
+      expect(root.classList.contains('dark')).toBe(mode === 'dark')
+      expect(root.style.colorScheme).toBe(mode)
+      expect(localStorage.getItem('hermes-boot-color-scheme')).toBe(mode)
+      expect(caption.mock.lastCall?.[0].background).toBe(mode === 'light' ? '#f8f8f8' : '#1e1e1e')
+      expect(theme.renderedMode).toBe(mode)
+    }
+  } finally {
+    Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: previous })
+  }
+})

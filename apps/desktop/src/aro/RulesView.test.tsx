@@ -22,7 +22,7 @@ describe('AroRulesPage (RulesView.tsx)', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Global Rules' })).toBeDefined()
     expect(screen.getByText('No global rules added')).toBeDefined()
-    expect(screen.getByText('local adapter')).toBeDefined()
+    expect(screen.getAllByText('local storage only').length).toBeGreaterThan(0)
     expect(screen.getAllByText('conductor.workspace.v3.rules').length).toBeGreaterThan(0)
 
     // Add rule input & button
@@ -164,17 +164,17 @@ describe('AroRulesPage (RulesView.tsx)', () => {
     expect(screen.queryByText('Git commit message convention')).toBeNull()
   })
 
-  it('renders clear runtime boundary notice explaining rules are stored locally and not injected into Hermes agent execution', () => {
+  it('renders clear runtime boundary notice explaining rules are stored locally and not injected into Aro runtime', () => {
     render(<AroRulesPage />)
 
     expect(
-      screen.getByText('Locally Saved Rules (Not Injected into Hermes Runtime)')
+      screen.getByText('Locally Saved Rules (Not Injected into Aro Runtime)')
     ).toBeDefined()
-    expect(screen.getByText('local storage only')).toBeDefined()
+    expect(screen.getAllByText('local storage only').length).toBeGreaterThan(0)
     expect(
-      screen.getByText(/Active Hermes agent instructions are configured via Profile SOUL.md/i)
+      screen.getByText(/Active Aro agent instructions are configured via Profile SOUL.md/i)
     ).toBeDefined()
-    expect(screen.getByText('Locally enabled (not in Hermes)')).toBeDefined()
+    expect(screen.getByText('Locally enabled (not in Aro)')).toBeDefined()
   })
 })
 

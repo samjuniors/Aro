@@ -869,6 +869,8 @@ export const deOverrides = {
     exportFailed: 'Export fehlgeschlagen',
     resetFailed: 'Zurücksetzen fehlgeschlagen',
     nav: {
+      accountsAndProviders: 'Konten & Anbieter',
+      credentials: 'Zugangsdaten',
       providers: 'Anbieter',
       providerAccounts: 'Konten',
       providerApiKeys: 'API-Schlüssel',
@@ -1302,6 +1304,7 @@ export const deOverrides = {
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'DeepInfra-STT-Modell',
       model: 'Standardmodell',
       modelContextLength: 'Kontextfenster',
       fallbackProviders: 'Fallback-Modelle',

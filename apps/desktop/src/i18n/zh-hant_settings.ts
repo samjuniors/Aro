@@ -87,6 +87,8 @@ export const zhHantSettings = {
     exportFailed: '匯出失敗',
     resetFailed: '重設失敗',
     nav: {
+      accountsAndProviders: '帳戶與提供方',
+      credentials: '憑證',
       providers: '提供方',
       providerAccounts: '帳號',
       providerApiKeys: 'API 金鑰',
@@ -397,6 +399,7 @@ export const zhHantSettings = {
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'DeepInfra 語音辨識模型',
       model: '預設模型',
       modelContextLength:
         '僅覆寫主聊天模型偵測到的上下文視窗（以 token 計）。保留 0 會使用所選模型偵測到的值。不影響輔助模型/MoA 模型。',

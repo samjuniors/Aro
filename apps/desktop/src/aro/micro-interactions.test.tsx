@@ -37,7 +37,7 @@ describe('Step 5: Micro-Interactions via Primitives', () => {
     const btn = screen.getByRole('button', { name: 'Click Me' })
 
     // Active state depression
-    expect(btn.className).toContain('active:translate-y-[var(--aro-dist-xs,2px)]')
+    expect(btn.className).toContain('active:duration-0')
 
     // Focus ring primitive
     expect(btn.className).toContain('focus-visible:aro-ring-focus')
@@ -51,7 +51,7 @@ describe('Step 5: Micro-Interactions via Primitives', () => {
     render(<IconButton icon={DummyIcon} label="Close pane" />)
     const btn = screen.getByRole('button', { name: 'Close pane' })
 
-    expect(btn.className).toContain('active:scale-[.94]')
+    expect(btn.className).toContain('active:bg-aro-raise')
     expect(btn.className).toContain('hover:bg-aro-hover')
     expect(btn.className).toContain('focus-visible:aro-ring-focus')
   })

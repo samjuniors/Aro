@@ -14,10 +14,14 @@
  * these assertions need.
  */
 
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+
+import { $pinnedSessionIds } from '@/store/layout'
+import { $freshSessionRequest } from '@/store/profile'
+import { $sessions } from '@/store/session'
 
 import { AroSidebar } from './AroSidebar'
 
@@ -97,6 +101,18 @@ afterEach(() => {
 })
 
 describe('AroSidebar main navigation (D-0031 closure)', () => {
+  it('starts a controller-owned fresh draft without inserting a phantom session row', () => {
+    renderSidebarAt('/settings')
+    const request = $freshSessionRequest.get()
+    const sessions = $sessions.get()
+
+    fireEvent.click(screen.getByRole('button', { name: /^New session/ }))
+
+    expect($freshSessionRequest.get()).toBe(request + 1)
+    expect($sessions.get()).toBe(sessions)
+    expect(screen.getByTestId('location').textContent).toBe('/')
+  })
+
   it('routes the Skills row to the capabilities skills tab', () => {
     renderSidebarAt('/')
 
@@ -163,6 +179,17 @@ describe('AroSidebar main navigation (D-0031 closure)', () => {
 })
 
 describe('AroSidebar Pinned & Projects collapsible sections', () => {
+  it('pins the conversation lineage and unpins after its live id rotates', () => {
+    $sessions.set([{ id: 'tip-a', title: 'Compressed chat', _lineage_root_id: 'root-a' }] as any)
+    $pinnedSessionIds.set([])
+    renderSidebarAt('/')
+    fireEvent.click(screen.getByRole('button', { name: 'Pin chat: Compressed chat' }))
+    expect($pinnedSessionIds.get()).toEqual(['root-a'])
+    act(() => $sessions.set([{ id: 'tip-b', title: 'Compressed chat', _lineage_root_id: 'root-a' }] as any))
+    fireEvent.click(screen.getByRole('button', { name: 'Unpin chat: Compressed chat' }))
+    expect($pinnedSessionIds.get()).toEqual([])
+    $sessions.set([])
+  })
   it('renders Pinned section header with down arrow toggle and handles expand/collapse', () => {
     renderSidebarAt('/')
 

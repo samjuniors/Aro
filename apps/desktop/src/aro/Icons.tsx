@@ -356,9 +356,11 @@ export const IconArchive = (p: P) => (
 )
 export const IconPin = (p: P) => (
   <svg {...base(p)}>
-    <path d="M9 3.5h6l-.8 5.2 3.3 3.1H14l-2 8.7-2-8.7H6.5l3.3-3.1L9 3.5Z" />
+    <g transform="rotate(45 12 12)"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3-1-6ZM12 14v7" /></g>
   </svg>
 )
+export const IconUnpin = (p: P) => <svg {...base(p)}><path d="m3 3 18 18M9 3h6l-1 6 3 3v2h-3M10 9l-3 3v2h4M12 14v7" /></svg>
+export const IconSummary = (p: P) => <svg {...base(p)}><circle cx="5" cy="6" r="2" /><circle cx="5" cy="18" r="2" /><path d="M10 6h10M10 12h10M10 18h10M3 12h4" /></svg>
 export const IconSettings = (p: P) => (
   <svg {...base(p)}>
     <circle cx="12" cy="12" r="3" />
@@ -557,5 +559,43 @@ export const IconColumns = (p: P) => (
 export const IconPuzzle = (p: P) => (
   <svg {...base(p)}>
     <path d="M10.5 3.5a2 2 0 0 1 4 0V5h2.4a1.6 1.6 0 0 1 1.6 1.6V9h1.3a2 2 0 0 1 0 4H18.5v3.6a1.6 1.6 0 0 1-1.6 1.6H14.5v1.6a2 2 0 0 1-4 0V18.2H7.9a1.6 1.6 0 0 1-1.6-1.6V13H5.2a2 2 0 0 1 0-4h1.1V6.6A1.6 1.6 0 0 1 7.9 5h2.6Z" />
+  </svg>
+)
+
+export const IconArrowLeft = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M19 12H5M12 19l-7-7 7-7" />
+  </svg>
+)
+
+export const IconArrowRight = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M5 12h14M12 5l7 7-7 7" />
+  </svg>
+)
+
+export const IconChatGpt = (p: P) => (
+  <svg {...base(p)} viewBox="0 0 24 24">
+    <path
+      d="M20.5 10.2a5 5 0 0 0-.4-3.8 5.1 5.1 0 0 0-4.6-2.5 5 5 0 0 0-1.8.3 5 5 0 0 0-3.6-1.6 5.1 5.1 0 0 0-4.8 3.5 5 5 0 0 0-3.3 2.4 5.1 5.1 0 0 0 .5 5.3 5 5 0 0 0 .4 3.8 5.1 5.1 0 0 0 4.6 2.5c.6 0 1.2-.1 1.8-.3a5 5 0 0 0 3.6 1.6 5.1 5.1 0 0 0 4.8-3.5 5 5 0 0 0 3.3-2.4 5.1 5.1 0 0 0-.5-5.3Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+    />
+    <circle cx="12" cy="12" fill="currentColor" r="1.5" stroke="none" />
+  </svg>
+)
+
+export const IconCodex = (p: P) => (
+  <svg {...base(p)} viewBox="0 0 24 24">
+    <rect height="18" rx="4" stroke="currentColor" strokeWidth="1.6" width="18" x="3" y="3" />
+    <path d="M7 8h10M7 12h6M7 16h8" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+  </svg>
+)
+
+export const IconNotion = (p: P) => (
+  <svg {...base(p)} viewBox="0 0 24 24">
+    <rect height="18" rx="3.5" stroke="currentColor" strokeWidth="1.6" width="18" x="3" y="3" />
+    <path d="M8 7v10l8-10v10" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
   </svg>
 )

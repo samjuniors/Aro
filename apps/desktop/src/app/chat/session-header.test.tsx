@@ -130,8 +130,8 @@ describe('SessionHeader', () => {
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
     fireEvent.pointerDown(document.body)
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
-    fireEvent.click(screen.getByRole('button', { name: /Changes/ }))
-    expect($rightSidebarSection.get()).toBe('changes')
+    fireEvent.click(screen.getByRole('button', { name: 'Terminal' }))
+    expect($rightSidebarSection.get()).toBe('terminal')
     expect(toggleRightSide).toHaveBeenCalledTimes(1)
   })
 

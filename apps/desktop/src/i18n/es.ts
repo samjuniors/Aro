@@ -870,6 +870,8 @@ export const esOverrides = {
     exportFailed: 'Falló la exportación',
     resetFailed: 'Falló el restablecimiento',
     nav: {
+      accountsAndProviders: 'Cuentas y proveedores',
+      credentials: 'Credenciales',
       providers: 'Proveedores',
       providerAccounts: 'Cuentas',
       providerApiKeys: 'Claves API',
@@ -1301,6 +1303,7 @@ export const esOverrides = {
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'Modelo STT de DeepInfra',
       model: 'Modelo predeterminado',
       modelContextLength: 'Ventana de contexto del modelo principal (forzada)',
       fallbackProviders: 'Modelos de respaldo',

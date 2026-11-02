@@ -70,6 +70,8 @@ export const arSettings = {
     exportFailed: 'فشل التصدير',
     resetFailed: 'فشلت إعادة الضبط',
     nav: {
+      accountsAndProviders: 'الحسابات والمزودون',
+      credentials: 'بيانات الاعتماد',
       providers: 'المزودون',
       providerAccounts: 'الحسابات',
       providerApiKeys: 'مفاتيح API',
@@ -375,6 +377,7 @@ export const arSettings = {
       }
     },
     fieldLabels: {
+      'stt.deepinfra.model': 'نموذج DeepInfra للتعرف على الكلام',
       model: 'النموذج الافتراضي',
       modelContextLength:
         'يتجاوز نافذة السياق المكتشفة لنموذج المحادثة الرئيسي فقط (بالرموز). اتركه 0 لاستخدام القيمة المكتشفة للنموذج المحدد. لا يؤثر على النماذج المساعدة أو نماذج MoA.',

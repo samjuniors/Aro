@@ -55,8 +55,9 @@ import {
   packagedReleaseChannel
 } from './app-version'
 import { runAppInstallerChecker } from './appinstaller-checker'
-import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
+import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
+import { migrateHermesToAro } from './aro-migration'
 import { stopBackendChild as stopBackendChildImpl, waitForBackendExit } from './backend-child'
 import {
   type BackendOutputTail,
@@ -216,7 +217,6 @@ import {
 } from './dashboard-token'
 import { resolveDashboardWebDist } from './dashboard-web-dist'
 import { resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
-import { migrateHermesToAro } from './aro-migration'
 import { loadOrCreateInstallationId, sshOwnershipId } from './desktop-installation'
 import { formatDesktopLogLine, formatLogStamp } from './desktop-log-line'
 import {
@@ -1268,6 +1268,7 @@ const HERMES_HOME: string = resolveDesktopHermesHome({
 
 try {
   const legacyHermesHome = path.join(app.getPath('home'), '.hermes')
+
   if (directoryExists(legacyHermesHome) && path.resolve(HERMES_HOME) !== path.resolve(legacyHermesHome)) {
     migrateHermesToAro({ sourceDir: legacyHermesHome, targetDir: HERMES_HOME })
   }
@@ -1644,6 +1645,18 @@ function isHexColor(value) {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
 }
 
+function isDarkHexColor(value) {
+  if (!isHexColor(value)) {
+    return true
+  }
+
+  const r = parseInt(value.slice(1, 3), 16)
+  const g = parseInt(value.slice(3, 5), 16)
+  const b = parseInt(value.slice(5, 7), 16)
+
+  return (0.299 * r + 0.587 * g + 0.114 * b) / 255 < 0.6
+}
+
 // Background color to paint a window with BEFORE its renderer loads, so a new
 // (or reopened) window doesn't flash white/light in dark mode. Prefer the theme
 // the renderer last reported; fall back to the OS preference on first launch.
@@ -1664,6 +1677,11 @@ const TITLEBAR_OVERLAY_COLOR = 'rgba(1, 0, 0, 0)'
 // paints its own min/max/close (wslg-window-controls.tsx) over the
 // hermes:window-control IPC channel. See titleBarOverlayOptions.
 function getTitleBarOverlayOptions(win?) {
+  const isDark =
+    rendererTitleBarTheme && isHexColor(rendererTitleBarTheme.background)
+      ? isDarkHexColor(rendererTitleBarTheme.background)
+      : nativeTheme.shouldUseDarkColors
+
   return titleBarOverlayOptions({
     platform: IS_MAC ? 'mac' : IS_WINDOWS ? 'windows' : IS_WSL ? 'wslg' : 'linux',
     darwinMajor: DARWIN_MAJOR,
@@ -1671,7 +1689,7 @@ function getTitleBarOverlayOptions(win?) {
     color: TITLEBAR_OVERLAY_COLOR,
     foreground:
       rendererTitleBarTheme && isHexColor(rendererTitleBarTheme.foreground) ? rendererTitleBarTheme.foreground : null,
-    dark: nativeTheme.shouldUseDarkColors,
+    dark: isDark,
     // The native WCO buttons don't scale with the page; scale the overlay so
     // its height tracks the zoomed renderer titlebar (#81086).
     zoomFactor: win?.webContents?.getZoomFactor?.()
@@ -18270,6 +18288,13 @@ ipcMain.on('hermes:titlebar-theme', (_event, payload) => {
     foreground: payload.foreground
   }
 
+  const isDark = isDarkHexColor(payload.background)
+  const targetTheme = isDark ? 'dark' : 'light'
+  if (nativeTheme.themeSource !== targetTheme) {
+    nativeTheme.themeSource = targetTheme
+    writePersistedThemeSource(targetTheme)
+  }
+
   // Repaint the native (Windows/Linux) titlebar overlay on every open chat
   // window, not just the primary — instance peers and session windows share the
   // one app theme. applyTitleBarOverlay no-ops on the frameless pet overlay.
@@ -18762,6 +18787,7 @@ const terminalIpc = registerTerminalIpc({
   ensureBackend: webContentsId => ensureTerminalBackend(webContentsId),
   getSshConnectionState: scope => sshConnections.get(scope)
 })
+
 // Aro bridge daemon ownership (hermes:aro:bridge:*) — see aro-ipc.ts.
 try {
   registerAroIpc({ resolveAroDaemon: resolveDefaultAroDaemon })

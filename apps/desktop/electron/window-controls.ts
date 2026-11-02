@@ -1,4 +1,4 @@
-export type WindowControlAction = 'close' | 'minimize' | 'toggle-maximize'
+export type WindowControlAction = 'close' | 'minimize' | 'toggle-maximize' | 'toggle-fullscreen'
 
 interface CustomWindowControlsOptions {
   env?: NodeJS.ProcessEnv
@@ -36,8 +36,10 @@ interface ControllableWindow {
   focus?: () => void
   isDestroyed?: () => boolean
   isMaximized?: () => boolean
+  isFullScreen?: () => boolean
   maximize?: () => void
   minimize?: () => void
+  setFullScreen?: (fullscreen: boolean) => void
   unmaximize?: () => void
 }
 
@@ -46,35 +48,26 @@ export function performWindowControl(win: ControllableWindow | null | undefined,
     return false
   }
 
-  if (action === 'minimize' && win.minimize) {
-    win.minimize()
-
-    return true
+  const handlers: Partial<Record<WindowControlAction, () => void>> = {
+    close: win.close && (() => win.close!()),
+    minimize: win.minimize && (() => win.minimize!()),
+    'toggle-maximize': win.maximize && win.unmaximize && (() => {
+      if (win.isMaximized?.()) { win.unmaximize!() } else { win.maximize!() }
+      // Reassert keyboard focus after the native host changes window geometry.
+      win.focus?.()
+    }),
+    'toggle-fullscreen': win.setFullScreen && win.isFullScreen && (() => {
+      win.setFullScreen!(!win.isFullScreen!())
+      win.focus?.()
+    })
   }
 
-  if (action === 'toggle-maximize' && win.maximize && win.unmaximize) {
-    if (win.isMaximized?.()) {
-      win.unmaximize()
-    } else {
-      win.maximize()
-    }
+  const handler = Object.hasOwn(handlers, action) ? handlers[action as WindowControlAction] : undefined
 
-    // WSLg's RAIL host can keep pointer activation while dropping the keyboard
-    // focus after a renderer-owned maximize/restore button invokes Electron.
-    // Reassert the BrowserWindow immediately so typing and Ctrl+V continue to
-    // reach the existing focused editor instead of requiring an app restart.
-    win.focus?.()
+  if (!handler) { return false }
+  handler()
 
-    return true
-  }
-
-  if (action === 'close' && win.close) {
-    win.close()
-
-    return true
-  }
-
-  return false
+  return true
 }
 
 export function windowControlState(win: ControllableWindow | null | undefined, customWindowControls: boolean) {

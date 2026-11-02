@@ -104,10 +104,10 @@ const BOOT_PROFILE_KEY = typeof window === 'undefined' ? 'default' : (localDispl
 const storedSkin = (profile: string): string => {
   if (typeof window !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
     const aroTheme = localStorage.getItem('aro.theme')
-    if (aroTheme && resolveTheme(aroTheme)) {
-      return aroTheme
-    }
+
+    return aroTheme && resolveTheme(aroTheme) ? aroTheme : (skinPref.stored(profile) ?? 'codex')
   }
+
   return (
     skinPref.stored(profile) ??
     (profile === BOOT_PROFILE_KEY ? (localDisplaySkinName ?? DEFAULT_SKIN_NAME) : DEFAULT_SKIN_NAME)
@@ -298,6 +298,13 @@ export function applyThemeDomAttributes(batch: ThemeDomBatch): void {
   }
 
   const root = document.documentElement
+
+  if (root.dataset.aroUi === 'true') {
+    root.dataset.aroShell = 'codex'
+  } else {
+    delete root.dataset.aroShell
+  }
+
   root.style.setProperty('color-scheme', batch.colorScheme)
   root.dataset.hermesTheme = batch.hermesTheme
   root.dataset.hermesMode = batch.hermesMode
@@ -329,19 +336,21 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
   const root = document.documentElement
   const c = theme.colors
-  const typo = { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...theme.typography }
+  const isAro = root.dataset.aroUi === 'true'
+  // Aro palettes change color only; explicit chat-font preferences still win.
+  const typo = { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...(isAro ? undefined : theme.typography) }
   const rendered = renderedModeFor(c, mode)
   const isDark = rendered === 'dark'
   const midground = c.midground ?? c.ring
   const skinName = theme.name.endsWith(`-${mode}`) ? theme.name.slice(0, -mode.length - 1) : theme.name
 
-  const isAro = root.dataset.aroUi === 'true'
   const isProtoTheme = ['codex', 'obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'].includes(skinName)
+
   const effectiveTheme = isAro
     ? (isProtoTheme ? skinName : (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'obsidian')
     : skinName
 
-  const isAroLight = effectiveTheme === 'daylight' || effectiveTheme === 'paper'
+  const isAroLight = effectiveTheme === 'daylight' || effectiveTheme === 'paper' || (effectiveTheme === 'codex' && mode === 'light')
   const isAroDark = !isAroLight
   const actualDark = isAro ? isAroDark : isDark
   const actualRendered = isAro ? (actualDark ? 'dark' : 'light') : rendered
@@ -358,7 +367,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   // actually painted — a skin that keeps a bright surface in "dark" wants
   // light's tint. Publishing from here covers the boot paint too, so the very
   // first resolved state main is told about is already the right one.
-  setAppearance(rendered)
+  setAppearance(actualRendered)
 
   // Brand seeds feed every glass + shadcn token via `color-mix()` in styles.css.
   const seeds: Record<string, string> = {
@@ -414,19 +423,30 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     root.style.setProperty(k, v)
   }
 
-  const chromeBg = chromeBackground(c.background, isDark)
+  const paintedChrome = isAro
+    ? getComputedStyle(root).getPropertyValue('--codex-chrome').trim()
+    : ''
+
+  const chromeBg = paintedChrome || chromeBackground(c.background, actualDark)
 
   window.hermesDesktop?.setTitleBarTheme?.({
     background: chromeBg,
-    foreground: c.foreground
+    // Aro can retain a dark preset while the underlying host skin is light.
+    // Native caption glyphs must follow the surface actually being painted.
+    foreground: isAro ? readableInk(chromeBg) : c.foreground
   })
+
+  // Ensure native chrome follows Aro dark/light theme
+  if (isAro) {
+    window.hermesDesktop?.setNativeTheme?.(actualDark ? 'dark' : 'light')
+  }
 
   // Raw (non-JSON) keys read by the inline pre-paint script in index.html —
   // they let a brand-new window paint the themed background on its very first
   // frame, before this module has even loaded.
   try {
     window.localStorage.setItem('hermes-boot-background', chromeBg)
-    window.localStorage.setItem('hermes-boot-color-scheme', rendered)
+    window.localStorage.setItem('hermes-boot-color-scheme', actualRendered)
   } catch {
     // Storage may be unavailable (private mode / quota); the inline script
     // falls back to prefers-color-scheme.
@@ -568,9 +588,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // remember it for the next boot's first paint.
   useEffect(() => {
     rememberActiveProfileKey(profileKey)
+
     if (typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
       return
     }
+
     setThemeNameState(storedSkin(profileKey))
     setModeState(modePref.resolve(profileKey))
   }, [profileKey])
@@ -588,6 +610,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       if (typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
         const aroTheme = localStorage.getItem('aro.theme') || DEFAULT_SKIN_NAME
         setThemeNameState(aroTheme)
+        setModeState(modePref.resolve(normalizeProfileKey($activeGatewayProfile.get())))
+
         return
       }
 
@@ -599,6 +623,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     const onAroTheme = (event: Event) => {
       const customEvent = event as CustomEvent<string>
+
       if (customEvent.detail) {
         setThemeNameState(customEvent.detail)
       }
@@ -676,12 +701,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     setPreview(null)
     setThemeNameState(next)
     skinPref.assign(liveProfile(), next)
+
     try {
       if (typeof window !== 'undefined') {
         localStorage.setItem('aro.theme', next)
         localStorage.setItem('conductor.theme', next)
         persistString(SKIN_KEY, next)
-        const isLight = next === 'daylight' || next === 'paper'
+        const isLight = next === 'daylight' || next === 'paper' || (next === 'codex' && resolveMode(modePref.resolve(liveProfile())) === 'light')
         scheduleThemeAttributes({
           colorScheme: isLight ? 'light' : 'dark',
           hermesTheme: next,

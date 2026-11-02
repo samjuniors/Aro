@@ -66,6 +66,7 @@ export function CardStack<T>({
         // An exiting card stays painted by AnimatePresence, but its footprint
         // must retire continuously too or the scroller clamps by a full card.
         minHeight: items.length ? height + (expanded ? 0 : 8) : 0,
+        // impeccable-disable-next-line layout-transition: intentional smooth completion footprint retirement to prevent chat snap
         transition: !items.length && !reduced ? 'min-height 220ms ease-in-out' : undefined
       }}
     >

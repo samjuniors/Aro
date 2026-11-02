@@ -62,7 +62,7 @@ export function titleBarOverlayOptions({
   return {
     color,
     height: scaledOverlayHeight(titlebarHeight, zoomFactor),
-    symbolColor: foreground || (dark ? '#f7f7f7' : '#242424')
+    symbolColor: dark ? '#ffffff' : (foreground || '#242424')
   }
 }
 

@@ -600,7 +600,7 @@ export interface PersistedMessage {
  * from the profile's state.db (read-only) — independent of any renderer or
  * REST projection.
  */
-export function storedSessionForMarker(sandbox: CoreSandbox, profile: string, marker: string): null | string {
+export function storedSessionForMarker(sandbox: Pick<CoreSandbox, 'hermesHome'>, profile: string, marker: string): null | string {
   const dbPath =
     profile === 'default'
       ? path.join(sandbox.hermesHome, 'state.db')

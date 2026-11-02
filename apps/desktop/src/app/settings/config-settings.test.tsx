@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router'
@@ -80,12 +80,12 @@ afterEach(() => {
   vi.clearAllMocks()
 })
 
-function renderConfigSettings(activeSectionId = 'safety') {
+function renderConfigSettings(activeSectionId = 'safety', route = '/') {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const importInputRef = createRef<HTMLInputElement>()
 
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[route]}>
       <QueryClientProvider client={client}>
         <ConfigSettings activeSectionId={activeSectionId} importInputRef={importInputRef} />
       </QueryClientProvider>
@@ -96,6 +96,79 @@ function renderConfigSettings(activeSectionId = 'safety') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it.each(['tts', 'stt'] as const)(
+    'reveals a linked inactive %s field without activating its provider',
+    async domain => {
+      scopeProfileMock.set('linked-owner')
+
+      const original = {
+        tts: { provider: 'edge', edge: { voice: 'edge-saved' }, deepinfra: { model: 'linked-tts' } },
+        stt: { enabled: false, provider: 'local', local: { model: 'base' }, deepinfra: { model: 'linked-stt' } }
+      }
+
+      getHermesConfigRecord.mockResolvedValue(original)
+      Object.defineProperty(window.HTMLElement.prototype, 'scrollIntoView', { configurable: true, value: vi.fn() })
+      renderConfigSettings('voice', `/settings?field=${domain}.deepinfra.model`)
+
+      const input = await screen.findByDisplayValue(`linked-${domain}`)
+      expect(saveHermesConfig).not.toHaveBeenCalled()
+      // The target remains editable after its one-shot URL parameter is consumed.
+      fireEvent.change(input, { target: { value: 'edited-inactive' } })
+      await waitFor(() =>
+        expect(saveHermesConfig).toHaveBeenCalledWith(
+          { [domain]: { deepinfra: { model: 'edited-inactive' } } },
+          'linked-owner'
+        )
+      )
+      expect(screen.getByDisplayValue('edited-inactive')).toBeTruthy()
+      expect(original.tts.provider).toBe('edge')
+      expect(original.stt).toMatchObject({ enabled: false, provider: 'local' })
+    }
+  )
+  it('edits the selected DeepInfra transcription model without overwriting other voice settings', async () => {
+    scopeProfileMock.set('voice-owner')
+
+    const original = {
+      stt: { enabled: true, provider: 'deepinfra', local: { model: 'base' }, deepinfra: { model: 'saved-stt' } },
+      tts: { provider: 'edge', edge: { voice: 'saved-voice' } },
+      agent: { max_turns: 17 }
+    }
+
+    getHermesConfigRecord.mockResolvedValue(original)
+    renderConfigSettings('voice')
+
+    const model = await screen.findByDisplayValue('saved-stt')
+    expect(window.document.getElementById('setting-field-stt.local.model')).toBeNull()
+    fireEvent.change(model, { target: { value: 'custom-stt-model' } })
+
+    await waitFor(() =>
+      expect(saveHermesConfig).toHaveBeenCalledWith(
+        { stt: { deepinfra: { model: 'custom-stt-model' } } },
+        'voice-owner'
+      )
+    )
+    expect(original.stt.deepinfra.model).toBe('saved-stt')
+    expect(original.tts.edge.voice).toBe('saved-voice')
+  })
+  it('imports both Aro and legacy backup filenames without losing unrelated configuration', async () => {
+    const original = { checkpoints: { enabled: false }, other: 'preserved' }
+    getHermesConfigRecord.mockResolvedValue(original)
+
+    for (const name of ['aro-config.json', 'hermes-config.json']) {
+      const { importInputRef } = renderConfigSettings()
+      await screen.findByRole('switch')
+
+      const imported = { ...original, checkpoints: { enabled: true } }
+      const file = new File([JSON.stringify(imported)], name, { type: 'application/json' })
+      fireEvent.change(importInputRef.current!, { target: { files: [file] } })
+
+      await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith({ checkpoints: { enabled: true } }, 'default'))
+      expect(saveHermesConfig.mock.calls.at(-1)?.[0]).not.toHaveProperty('other')
+      cleanup()
+      saveHermesConfig.mockClear()
+    }
+  })
+
   it('sends a later revert instead of diffing it away against the stale page-load baseline', async () => {
     getHermesConfigRecord.mockResolvedValue({ checkpoints: { enabled: false }, other: 'untouched' })
 

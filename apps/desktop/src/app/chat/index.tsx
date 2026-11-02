@@ -740,7 +740,9 @@ const ChatViewContent = memo(function ChatViewContent({
         'relative isolate flex h-full min-w-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)',
         className
       )}
-      data-aro-chat-screen="" data-chat-surface=""
+      data-aro-chat-screen=""
+      data-aro-fresh-chat={showIntro ? '' : undefined}
+      data-chat-surface=""
       data-chat-unfocused={surfaceFocused || surfaceHovered ? undefined : ''}
       data-composer-surface-id={composerSurfaceId}
       data-composer-target={composerScope.target}

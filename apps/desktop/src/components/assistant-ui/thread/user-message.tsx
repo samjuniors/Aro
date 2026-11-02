@@ -62,6 +62,7 @@ export function StickyHumanMessageContainer({
         <div
           aria-hidden
           className="flex size-7 shrink-0 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-hover font-aro-mono text-aro-xs font-bold text-aro-ink-2 shadow-aro-e1 [-webkit-app-region:no-drag]"
+          data-slot="message-avatar"
         >
           Y
         </div>
@@ -433,7 +434,7 @@ export const UserMessage: FC<{
         <ActionBarPrimitive.Root className="relative w-full max-w-full" data-slot="aui_user-bubble-actions">
           <div className="human-message-with-todos-wrapper flex w-full flex-col gap-0">
             {/* Aro attributed header: "You" + real timestamp, above the bubble. */}
-            <div className="mb-1.5 flex flex-wrap items-center gap-2 px-0.5">
+            <div className="mb-1.5 flex flex-wrap items-center gap-2 px-0.5" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{copy.you}</span>
               {createdAt !== undefined && (
                 <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">

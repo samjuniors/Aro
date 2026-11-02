@@ -9,8 +9,7 @@ import './store/translucency'
 import './store/user-bubble-transparency'
 // Side-effect: restores chat typography before the first conversation paints.
 import './store/chat-text-scale'
-// Side-effect: registers the Aro design-system reference page (/aro-design)
-// and its sidebar row via the contribution registry.
+// Registers functional Aro pages and workspace appearance preferences.
 import './aro/register'
 // Dev-only render/state churn counters. MUST precede the `react-dom` import
 // below: react-dom captures the devtools hook at module init, so bippy has to
@@ -27,7 +26,6 @@ import { HashRouter } from 'react-router'
 
 import App from './app'
 import { applyDesignAxes } from './aro/design-axes'
-import { AroDesignSystemPage } from './aro/DesignSystemAro'
 import { RootErrorBoundary } from './components/error-boundary'
 import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
@@ -61,9 +59,6 @@ if (isOutsideElectron) {
     touchBackend: async () => {},
   } as any
 
-  if (!window.location.hash || window.location.hash === '#/' || window.location.hash === '') {
-    window.location.hash = '#/aro-design'
-  }
 }
 
 
@@ -90,14 +85,13 @@ const winParam = new URLSearchParams(window.location.search).get('win')
 // surfaces and are not affected.
 if (!winParam) {
   document.documentElement.dataset.aroUi = 'true'
-  const savedAroTheme = (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'obsidian'
+  document.documentElement.dataset.aroShell = 'codex'
+  const savedAroTheme = (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'codex'
   document.documentElement.dataset.theme = savedAroTheme
   const isLight = savedAroTheme === 'daylight' || savedAroTheme === 'paper'
   document.documentElement.classList.toggle('dark', !isLight)
   document.documentElement.style.setProperty('color-scheme', isLight ? 'light' : 'dark')
-  // Design axes (data-design / data-density / data-motion) — the prototype's
-  // presentation-only profile system, persisted under conductor.* (D-0011).
-  // Applied before React mounts so the first paint already has the axes.
+  // The layout is always Codex; density and reduced motion remain independent.
   applyDesignAxes()
 }
 
@@ -138,15 +132,6 @@ if (winParam === 'overlay') {
   // animations stop producing frames when nobody can see them.
   installRendererAnimationPauseState()
 
-  if (isOutsideElectron && !window.location.search.includes('mode=app')) {
-    createRoot(document.getElementById('root')!).render(
-      <StrictMode>
-        <RootTooltipProvider>
-          <AroDesignSystemPage />
-        </RootTooltipProvider>
-      </StrictMode>
-    )
-  } else {
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <RootErrorBoundary>
@@ -180,6 +165,4 @@ if (winParam === 'overlay') {
         </RootErrorBoundary>
       </StrictMode>
     )
-  }
 }
-

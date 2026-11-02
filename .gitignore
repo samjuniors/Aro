@@ -322,3 +322,7 @@ native/fts5_cjk/*.so
 /pm/.lock.json.lock
 
 apps/desktop/.dist-build*
+
+apps/desktop/.eslint-ci-fixes.json
+.orbit/
+apps/desktop/.impeccable/

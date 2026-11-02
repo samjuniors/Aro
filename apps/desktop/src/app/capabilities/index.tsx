@@ -173,6 +173,7 @@ export function CapabilitiesView({
     <PageSearchShell
       {...props}
       activeTab={mode}
+      fullWindow={!embedded}
       onSearchChange={setQuery}
       onTabChange={id => setMode(id as CapabilityMode)}
       // The Connectors directory owns its search field; plugins has its own list.

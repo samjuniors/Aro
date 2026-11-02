@@ -6,6 +6,8 @@ import { SessionDraftTitle } from '@/app/chat/session-draft-title'
 import { SessionStatusDot } from '@/app/chat/session-status-dot'
 import { PALETTE_AREA, type PaletteContribution, paletteToggle } from '@/app/command-palette/contrib'
 import { type StatusbarItem } from '@/app/shell/statusbar-controls'
+import { AroTitlebar } from '@/aro/AroTitlebar'
+import { CodexNavigation } from '@/aro/CodexNavigation'
 import { AskDirective } from '@/components/assistant-ui/ask-directive'
 import { InlinePreviewDirective } from '@/components/assistant-ui/inline-preview-directive'
 import { IdleMount } from '@/components/idle-mount'
@@ -13,7 +15,6 @@ import { OnboardingChatDirective } from '@/components/onboarding-chat/directive'
 import { $layoutEditMode, toggleLayoutEditMode } from '@/components/pane-shell/edit-mode'
 import { allPaneIds } from '@/components/pane-shell/tree/model'
 import { LayoutTreeRoot } from '@/components/pane-shell/tree/renderer'
-import { AroTitlebar } from '@/aro/AroTitlebar'
 import {
   $layoutTree,
   bindPaneVisibility,
@@ -847,6 +848,7 @@ export function ContribController() {
           data-contrib-shell=""
           style={{ '--titlebar-height': '40px' } as CSSProperties}
         >
+          <CodexNavigation />
           <AroTitlebar />
           <LayoutTreeRoot titlebar={false} />
 

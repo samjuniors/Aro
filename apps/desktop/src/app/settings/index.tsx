@@ -49,6 +49,7 @@ import { BILLING_VIEWS, BillingSettings, type BillingSubView } from './billing'
 import { deriveBillingView, useBillingState, useSubscriptionState } from './billing/use-billing-state'
 import { ConfigSettings } from './config-settings'
 import { SECTIONS } from './constants'
+import { groupCredentialNavigation } from './credential-navigation'
 import { GatewaySettings } from './gateway-settings'
 import { KeybindSettings } from './keybind-settings'
 import { KEYS_VIEWS, KeysSettings, type KeysView } from './keys-settings'
@@ -202,7 +203,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = 'hermes-config.json'
+      a.download = 'aro-config.json'
       a.click()
       URL.revokeObjectURL(url)
       triggerHaptic('success')
@@ -231,7 +232,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     }
   }
 
-  const navGroups: OverlayNavGroup[] = useMemo(
+  const routeNavGroups: OverlayNavGroup[] = useMemo(
     () =>
       (
         [
@@ -246,8 +247,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
               onSelect: () => setActiveView(view)
             }
 
-            // Credential Vault lives beside the Browser section: it feeds the
-            // browser's model-blind vault fill, so the two are one mental unit.
+            // Keep the vault's route model intact; credential navigation groups
+            // its resolved links with environment credentials below.
             if (s.id === 'browser') {
               return [
                 entry,
@@ -429,6 +430,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     ]
   )
 
+  const navGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+
   const activeGroup = navGroups.find(group => group.active)
   const activeChild = activeGroup?.children?.find(child => child.active)
 
@@ -487,12 +490,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const navFooter = (
     <>
       <Tip label={t.settings.exportConfig}>
-        <OverlayIconButton onClick={() => void exportConfig()}>
+        <OverlayIconButton aria-label={t.settings.exportConfig} onClick={() => void exportConfig()}>
           <Download />
         </OverlayIconButton>
       </Tip>
       <Tip label={t.settings.importConfig}>
         <OverlayIconButton
+          aria-label={t.settings.importConfig}
           onClick={() => {
             triggerHaptic('open')
             importInputRef.current?.click()
@@ -503,6 +507,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       </Tip>
       <Tip label={t.settings.resetToDefaults}>
         <OverlayIconButton
+          aria-label={t.settings.resetToDefaults}
           className="hover:text-destructive"
           onClick={() => {
             triggerHaptic('warning')
@@ -556,9 +561,23 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     )
 
   return (
-    <OverlayView closeLabel={t.settings.closeSettings} edgeBadge={searchPill} onClose={onClose}>
+    <OverlayView
+      closeLabel={t.settings.closeSettings}
+      edgeBadge={searchPill}
+      onClose={onClose}
+      rootClassName="aro-settings-page"
+    >
       <OverlaySplitLayout>
-        <OverlayNav footer={navFooter} groups={navGroups} />
+        <OverlayNav
+          footer={navFooter}
+          groups={navGroups}
+          header={
+            <div className="aro-codex-settings-heading">
+              <h1>{t.commandCenter.settings}</h1>
+              {searchPill}
+            </div>
+          }
+        />
 
         <OverlayMain className="px-0 pb-0">
           <SettingsBreadcrumbContext.Provider value>

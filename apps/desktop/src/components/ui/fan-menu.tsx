@@ -48,8 +48,8 @@ interface Point {
   y: number
 }
 
-/** Quick with a touch of overshoot: the discs pop into place, not float. */
-const POP = 'cubic-bezier(0.2, 1.25, 0.4, 1)'
+/** Quick deceleration: the discs pop into place with smooth settling. */
+const POP = 'cubic-bezier(0.16, 1, 0.3, 1)'
 const OPEN_MS = 160
 const CLOSE_MS = 100
 const STAGGER_MS = 20

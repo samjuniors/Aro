@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router'
 import { openSession } from '@/app/open-session'
 import { openWorkspaceTab } from '@/app/right-sidebar/store'
 import { NEW_CHAT_ROUTE } from '@/app/routes'
-import { ExternalIdeControl } from '@/app/shell/external-ide-control'
 import {
   IconBranch,
   IconChevronDown,
@@ -15,6 +14,8 @@ import {
   IconSearch
 } from '@/aro/Icons'
 import { formatMessageTimestamp } from '@/components/assistant-ui/thread/timestamp'
+import { $paneVisible } from '@/components/pane-shell/tree/store'
+import { Codicon } from '@/components/ui/codicon'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +50,26 @@ export interface SessionHeaderProps {
   selectedSessionId: null | string
 }
 
+export function resolveProjectDisplayName(cwd?: string | null, fallback?: string): string {
+  if (!cwd) {
+    return fallback || 'Aro'
+  }
+
+  const normalized = cwd.replace(/\\/g, '/').replace(/\/+$/, '')
+  const segments = normalized.split('/').filter(Boolean)
+  const last = segments.at(-1) || 'Aro'
+
+  if (
+    (last.toLowerCase() === 'desktop' || last.toLowerCase() === 'web') &&
+    segments.length >= 2 &&
+    (segments.at(-2)?.toLowerCase() === 'apps' || segments.at(-2)?.toLowerCase() === 'packages')
+  ) {
+    return segments.at(-3) || 'Aro'
+  }
+
+  return last || fallback || 'Aro'
+}
+
 export function SessionHeader({
   activeSessionId,
   busy,
@@ -63,7 +84,9 @@ export function SessionHeader({
   const { t } = useI18n()
   const sessions = useStore($sessions)
   const pinnedSessionIds = useStore($pinnedSessionIds)
-  const fileBrowserOpen = useStore($fileBrowserOpen)
+  const legacyFileBrowserOpen = useStore($fileBrowserOpen)
+  const treeFileBrowserOpen = useStore($paneVisible('files'))
+  const fileBrowserOpen = legacyFileBrowserOpen || treeFileBrowserOpen
   const profiles = useStore($profiles)
   const $repoStatus = repoStatusForCwd(cwd)
   const repoStatus = useStore($repoStatus)
@@ -153,14 +176,15 @@ export function SessionHeader({
               <DropdownMenuTrigger asChild>
                 <button
                   className={cn(
-                    'group flex max-w-[420px] min-w-0 cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 transition-colors hover:bg-aro-hover',
+                    'aro-session-title group flex max-w-[420px] min-w-0 cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 transition-colors hover:bg-aro-hover',
                     dropdownOpen && 'bg-aro-hover'
                   )}
                   type="button"
                 >
+                  <Codicon className="aro-session-project-icon" name="folder" />
                   <span
                     className={cn(
-                      'size-[7px] shrink-0 rounded-full',
+                      'aro-session-status-dot size-[7px] shrink-0 rounded-full',
                       busy
                         ? 'animate-aro-breathe bg-aro-cyan'
                         : activeStoredSession
@@ -169,8 +193,9 @@ export function SessionHeader({
                     )}
                   />
                   <span className="truncate font-aro-sans text-sm font-medium text-aro-ink">{title}</span>
+                  {busy && <span aria-label="Working" className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
                   <IconChevronDown
-                    className="shrink-0 text-aro-ink-4 opacity-70 transition-transform group-hover:translate-y-px"
+                    className="aro-session-switcher-chevron shrink-0 text-aro-ink-4 opacity-70 transition-transform group-hover:translate-y-px"
                     size={11}
                   />
                 </button>
@@ -252,7 +277,7 @@ export function SessionHeader({
           )}
 
           {branch && (
-            <span className="hidden items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 lg:flex">
+            <span className="aro-session-branch hidden items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 lg:flex">
               <IconBranch size={10} />
               <span className="truncate max-w-[120px]">{branch}</span>
             </span>
@@ -260,20 +285,16 @@ export function SessionHeader({
         </div>
       )}
 
-      <div className="flex shrink-0 items-center gap-1.5 ml-auto">
+      <div className="flex shrink-0 items-center gap-1.5 ml-auto" data-slot="chat-header-actions">
         {!isEmptyDraft && hasChat && (
-          <>
-            {cwd && <ExternalIdeControl compact />}
-
-            <PinnedSummary
-              added={repoStatus?.added ?? 0}
-              completed={(sessionId ? subagents[sessionId] ?? [] : []).filter(agent => agent.status === 'completed').length}
-              removed={repoStatus?.removed ?? 0}
-              running={(sessionId ? subagents[sessionId] ?? [] : []).filter(agent => agent.status === 'running').length}
-              sessionKey={activeStoredSession?.id || sessionId || 'draft'}
-              title={cwd?.split(/[\\\\/]+/).filter(Boolean).at(-1) || title}
-            />
-          </>
+          <PinnedSummary
+            added={repoStatus?.added ?? 0}
+            completed={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'completed').length}
+            removed={repoStatus?.removed ?? 0}
+            running={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'running' || agent.status === 'queued').length}
+            sessionKey={activeStoredSession?.id || sessionId || 'draft'}
+            title={resolveProjectDisplayName(cwd, title)}
+          />
         )}
 
         {!isEmptyDraft && (
@@ -290,6 +311,7 @@ export function SessionHeader({
             <button
               aria-label="Session actions"
               className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+              data-slot="chat-actions-trigger"
               type="button"
             >
               <IconMore size={13} />
@@ -297,7 +319,7 @@ export function SessionHeader({
           </SessionActionsMenu>
         )}
 
-        {/* Unified New Tab / Workspace Panel Toggle Button in right-side corner */}
+        {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop */}
         <Tip
           label={fileBrowserOpen ? 'Close workspace panel · ⌘J' : t.zones.newTab}
           side="bottom"

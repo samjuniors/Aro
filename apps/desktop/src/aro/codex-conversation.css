@@ -1,0 +1,144 @@
+/* The active conversation uses the same material and measure as fresh chat. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header-mode='session'] {
+  height: 52px;
+  min-height: 52px;
+  background: var(--codex-canvas);
+  border: none;
+  backdrop-filter: none;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:has(.aro-pinned-summary) [data-slot='composer-bounds'] {
+  margin-inline-end: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] > [data-slot='aui_thread-content'] {
+  width: min(736px, calc(100% - 32px));
+  max-width: 736px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:not([data-aro-fresh-chat]) [data-slot='aui_thread-content'] { padding-top: 24px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] :is([data-slot='message-avatar'], [data-slot='message-attribution']) {
+  display: none;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-slot='aui_user-message-root'] {
+  position: relative;
+  top: auto;
+  z-index: auto;
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+  justify-content: flex-end;
+  padding-bottom: 16px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .sticky-human-clamp { max-height: none; mask-image: none; -webkit-mask-image: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-sticky-prompt-clip] { clip-path: none; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_user-message-root'] > div:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 70%;
+}
+
+/* Workbench bubbles have an !important skin; override that skin only here. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message {
+  width: fit-content;
+  min-width: 40px;
+  margin-inline-start: auto;
+  padding: 12px 16px !important;
+  border: none !important;
+  border-radius: 20px !important;
+  background: var(--codex-user-bubble) !important;
+  color: var(--codex-on-user-bubble);
+  box-shadow: none;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_user-message-root'] .composer-human-message * {
+  color: inherit;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-message-row { gap: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-role='assistant'] { padding-inline: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] :is([data-tool-row], [data-conversation-scaffold]) { margin-inline-start: 0; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
+  inset-inline-end: 8px;
+  top: calc(100% + 6px);
+  width: min(300px, calc(100% - 16px));
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--codex-panel);
+  box-shadow: none;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity 160ms ease-out, translate 160ms ease-out, visibility 160ms;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row { min-height: 32px; padding-inline: 4px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
+  background: var(--codex-canvas);
+  animation: aro-codex-workspace-enter 160ms ease-out;
+}
+
+/* A long changed-file list must scroll rather than squeeze its active diff. */
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-stack'] { flex: none; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-stack'] > button { flex-shrink: 0; min-height: 36px; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] { flex: none; min-height: 160px; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:first-child { flex-shrink: 0; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:last-child { max-height: 50vh; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:first-child > div:first-child > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar .codex-changes-files-sidebar { width: 40%; min-width: 180px; max-width: 250px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tabstrip {
+  height: 52px;
+  min-height: 52px;
+  padding: 6px 8px;
+  background: var(--codex-canvas);
+  border-color: var(--aro-line-soft);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab {
+  height: 32px;
+  max-width: 240px;
+  border-radius: 8px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active {
+  background: var(--codex-context);
+  border: 1px solid var(--aro-line-strong);
+  box-shadow: none;
+  color: var(--aro-ink);
+  font-weight: 400;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-main { font-size: 13px; font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-main svg { color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-body, .aro-workspace-launchpad) { background: var(--codex-canvas); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad > div:first-child { min-height: 48px; background: var(--codex-canvas); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input { font-size: 13px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input::placeholder { color: var(--codex-muted); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad button { min-height: 32px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad [data-slot='workspace-launch-action'] { min-height: 40px; background: var(--codex-context); margin-block-end: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad [data-slot='workspace-launch-action'] > div > span:first-child { font-size: 13px; font-weight: 400; }
+
+@keyframes aro-codex-workspace-enter {
+  from { opacity: 0; translate: 6px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar { animation: none; }
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary { transition: none; }
+}
+
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-workspace-sidebar { animation: none; }
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-pinned-summary { transition: none; }

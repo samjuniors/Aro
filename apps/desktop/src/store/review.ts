@@ -1,7 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import { SIDEBAR_COLLAPSE_MEDIA_QUERY } from '@/app/layout-constants'
-import { setRightSidebarSection } from '@/app/right-sidebar/store'
+import { $rightSidebarSection, setRightSidebarSection } from '@/app/right-sidebar/store'
 import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
 import { isPaneVisible, revealTreePane } from '@/components/pane-shell/tree/store'
 import type { HermesReviewFile, HermesReviewScope, HermesReviewShipInfo } from '@/global'
@@ -14,6 +14,7 @@ import { modeBound } from '@/store/interface-mode'
 
 import { refreshRepoStatus, repoStatusForCwd } from './coding-status'
 import { noteAreaClosed, recordFeatureUse } from './desktop-metrics'
+import { $fileBrowserOpen } from './layout'
 import { stampSessionPrBranch } from './pull-requests'
 import { $busy, $currentCwd, $selectedStoredSessionId, $sessions } from './session'
 import { $sessionStates } from './session-states'
@@ -162,6 +163,10 @@ export const reviewRepoCwd = (): null | string => $reviewScopeCwd.get()?.trim() 
 
 const repoCwd = reviewRepoCwd
 
+// The same reader serves the dedicated review pane and the workspace Changes
+// tab. Neither surface should have to reveal the other to load its data.
+const reviewIsVisible = () => $reviewOpen.get() || ((isPaneVisible('files') || $fileBrowserOpen.get()) && $rightSidebarSection.get() === 'changes')
+
 type ReviewBridge = NonNullable<NonNullable<NonNullable<Window['hermesDesktop']>['git']>['review']>
 let reviewRefreshSeq = 0
 let reviewRefreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -210,7 +215,7 @@ export async function refreshReview(): Promise<boolean> {
   const selectionSeq = reviewSelectionSeq
   const ownsList = () => seq === reviewRefreshSeq && repoCwd() === intentCwd
 
-  if (!$reviewOpen.get() || !ctx) {
+  if (!reviewIsVisible() || !ctx) {
     if (ownsList()) {
       $reviewFiles.set([])
       $reviewIsRepo.set(Boolean(ctx))
@@ -273,7 +278,7 @@ export async function refreshReview(): Promise<boolean> {
 }
 
 function scheduleReviewRefresh(): void {
-  if (!$reviewOpen.get()) {
+  if (!reviewIsVisible()) {
     return
   }
 
@@ -698,7 +703,7 @@ export async function createOrOpenPr(): Promise<void> {
 // pane's changed-file list. gh/PR re-check is NOT here (gh is slow); it runs on
 // the settle edge below.
 $workspaceChangeTick.subscribe(() => {
-  if ($reviewOpen.get()) {
+  if (reviewIsVisible()) {
     scheduleReviewRefresh()
   }
 })
@@ -708,7 +713,7 @@ $workspaceChangeTick.subscribe(() => {
 let prevBusy = $busy.get()
 
 $busy.subscribe(busy => {
-  if (prevBusy && !busy && $reviewOpen.get()) {
+  if (prevBusy && !busy && reviewIsVisible()) {
     scheduleReviewRefresh()
     refreshShipInfoIfStale()
   }
@@ -759,7 +764,7 @@ $sessionStates.subscribe(states => {
 // straight to its loading skeleton instead of blipping the previous repo's
 // diff into the new one.
 function onReviewRepoMoved(): void {
-  if ($reviewOpen.get()) {
+  if (reviewIsVisible()) {
     clearReviewSelection()
     $reviewFiles.set([])
     $reviewLoading.set(true)
@@ -786,7 +791,7 @@ $reviewScopeCwd.subscribe(scope => {
 // An outside terminal may have changed the tree while we were away.
 if (typeof window !== 'undefined') {
   window.addEventListener('focus', () => {
-    if ($reviewOpen.get()) {
+    if (reviewIsVisible()) {
       scheduleReviewRefresh()
       refreshShipInfoIfStale()
     }

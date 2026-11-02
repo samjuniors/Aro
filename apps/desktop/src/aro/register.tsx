@@ -17,7 +17,6 @@
  *   /aro-transcript — tool timeline: tool cards, approvals, inline diffs
  *   /aro-review     — hunk-level accept/reject/comment review (the gap-closer)
  *   /aro-tasks      — work-graph board (agents + humans, costs, deps)
- *   /aro-design     — the design-system reference page (tokens + primitives)
  *
  * Plus the live bridge session (R4):
  *   /aro-agent      — the aro_bridge daemon's own event stream (useAroBridge)
@@ -30,7 +29,6 @@ import { registry } from '@/contrib/registry'
 import { AroAgentsPage } from './AgentsView'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { AroBridgeView } from './AroBridgeView'
-import { AroDesignSystemPage } from './DesignSystemAro'
 import { AroDoctorPage } from './OnboardingDoctorView'
 import { AroReviewPage } from './ReviewHunks'
 import { AroRulesPage } from './RulesView'
@@ -38,7 +36,6 @@ import { AroTasksPage } from './TasksBoard'
 import { AroTranscriptPage } from './ToolTimeline'
 
 /** Contributed routes (one segment each, reserved by the host router). */
-export const ARO_DESIGN_ROUTE = '/aro-design'
 export const ARO_TRANSCRIPT_ROUTE = '/aro-transcript'
 export const ARO_REVIEW_ROUTE = '/aro-review'
 export const ARO_TASKS_ROUTE = '/aro-tasks'
@@ -69,13 +66,6 @@ registry.registerMany([
     title: 'Aro Tasks',
     data: { path: ARO_TASKS_ROUTE } satisfies RouteContribution,
     render: () => <AroTasksPage />,
-  },
-  {
-    id: 'aro-design',
-    area: ROUTES_AREA,
-    title: 'Aro Design',
-    data: { path: ARO_DESIGN_ROUTE } satisfies RouteContribution,
-    render: () => <AroDesignSystemPage />,
   },
   {
     id: 'aro-agent',
@@ -132,12 +122,6 @@ registry.registerMany([
     data: { codicon: 'checklist', label: 'Aro Tasks', path: ARO_TASKS_ROUTE } satisfies SidebarNavContribution,
   },
   {
-    id: 'aro-design',
-    area: SIDEBAR_NAV_AREA,
-    order: 53,
-    data: { codicon: 'symbol-color', label: 'Aro Design', path: ARO_DESIGN_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
     id: 'aro-rules',
     area: SIDEBAR_NAV_AREA,
     order: 54,
@@ -160,7 +144,7 @@ registry.registerMany([
   {
     id: 'aro-appearance-settings',
     area: APPEARANCE_AREAS.extra,
-    title: 'Aro Design System & Preferences',
+    title: 'Appearance',
     order: 10,
     render: () => <AroAppearanceSettings />,
   },
