@@ -323,6 +323,7 @@ native/fts5_cjk/*.so
 
 apps/desktop/.dist-build*
 
+# Machine-specific ESLint JSON report produced during local CI triage.
 apps/desktop/.eslint-ci-fixes.json
 .orbit/
 apps/desktop/.impeccable/
