@@ -35,8 +35,8 @@ Docker run 40063422414 succeeded; Nix/install runs were cancelled. Cancelled/ski
 | Failure / job ID | Verified cause | Bounded remediation / owner lane |
 | --- | --- | --- |
 | Ruff 120781740986 | Stray triple quote at tests/pm/test_held_entry_windows_live.py:8 prevents collection | Reuse PR14 commit 6c8ee33b41b6eb711de299b7c4533ca2339659c3 via cherry-pick, preserving author; now 9ebc1dc426 |
-| Windows footguns 120781741017 | Literal scratch path occurs inside committed apps/desktop/.eslint-ci-fixes.json diagnostic/source payload | Build/tooling follow-up: trace consumers and provenance before approving removal or sanitization. Do not exempt scanner |
-| Attribution 120781740722 | Unmapped noreply@example.com (Aro design patches) | Owner must identify actual contributor; do not fabricate identity or rewrite history |
+| Windows footguns 120781741017 | Literal scratch path occurs inside committed apps/desktop/.eslint-ci-fixes.json diagnostic/source payload | Resolved in the 2026-11-02 continuation by removing the generated report and ignoring future local copies. No production or CI consumer referenced the file |
+| Attribution 120781740722 | Unmapped noreply@example.com (Aro design patches) | Resolved in the 2026-11-02 continuation with the owner-provided `samjuniors` mapping; the five matching commits retain their original authorship |
 | Icons 120781740740 | Regeneration changes 90 assets, including master SVGs | Brand/build follow-up: generator uses Nous girl sources; define Aro source-of-truth before regenerating. Do not overwrite Aro branding to make CI green |
 
 ## Actual validation on Windows x64
@@ -51,6 +51,15 @@ Docker run 40063422414 succeeded; Nix/install runs were cancelled. Cancelled/ski
 - `.m0-test-env/Scripts/python.exe -m ruff check tests/pm/test_held_entry_windows_live.py`: **PASS**.
 - `.m0-test-env/Scripts/python.exe -m ruff check . --extend-exclude .m0-state,.m0-test-env`: **PASS** across source; only the disposable local runtime/test environments excluded. No source rule disabled.
 - Full frontend/backend/security/integration, app build, screenshots, keyboard, narrow viewport, model/provider/approval/voice/memory/session/CLI/TUI/Web smoke: **NOT RUN**. No green baseline claimed.
+
+## 2026-11-02 focused cleanup continuation
+
+- Reconfirmed `apps/desktop/.eslint-ci-fixes.json` was introduced as a generated, machine-specific ESLint report and has no code, workflow, package-script, or documentation consumer beyond this checkpoint. Removed it from source control and added the exact path to `.gitignore`; the Windows scratch-path scanner remains unchanged.
+- Reconfirmed five commits authored as `Aro design patches <noreply@example.com>`. Added the owner-provided `contributors/emails/noreply@example.com` mapping to `samjuniors`; no commit metadata or history was rewritten.
+- Work was recreated from published PR #15 head `b68e592d19b6b40f9635595d5a4fc432377d31b1` in a fresh worktree owned by the current Windows account. The stale prior test environment referenced a removed user profile and was not reused.
+- Required `scripts/run_tests.sh` run with retries disabled: **11 passed across 2 files**, covering the contributor map and live Windows held-entry cleanup (16.8 seconds, 2 workers).
+- `scripts/audit_pr_attribution.py`: **PASS**, all branch contributor emails mapped. `git diff --check`: **PASS**. `git ls-files --error-unmatch apps/desktop/.eslint-ci-fixes.json`: expected non-zero result, confirming the report is absent from the updated index; `git check-ignore` confirms the exact path is ignored.
+- PR #15 remains draft and G0 remains HOLD until remote CI executes and the protection/icon gates are resolved.
 
 ## Settings audit checkpoint
 
@@ -70,6 +79,6 @@ Fresh [PR15 CI run 40816854593](https://github.com/samjuniors/Aro/actions/runs/4
 
 1. Administrator enables and verifies effective AroMain protection.
 2. Account owner restores GitHub Actions eligibility, then obtain fresh AroMain-targeted remote CI evidence for this focused repair; local live Windows and Ruff checks passed.
-3. Separate attribution identity, Aro icon provenance, and diagnostic-artifact remediation into focused reviewed changes.
+3. Complete Aro icon generator/output provenance and freshness remediation in a separate focused reviewed change.
 4. Repair frontend runner, then reproduce Appearance in built UI and capture smoke matrix with disposable profiles.
 5. Complete per-control inventory and approvals before any removal. Keep PR-A routing/naming and M1+ implementation gated.
