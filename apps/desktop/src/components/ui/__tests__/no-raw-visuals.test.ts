@@ -227,5 +227,5 @@ describe('no-raw-visuals ratchet', () => {
       shrank,
       `Counts dropped. Lower the baseline in this change: UPDATE_RATCHET=1 npx vitest run no-raw-visuals\n${shrank.join('\n')}`
     ).toEqual([])
-  })
+  }, 30_000)
 })

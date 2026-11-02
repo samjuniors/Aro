@@ -47,16 +47,15 @@ export function CodexNavigation() {
             if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
             navigateToWorkspacePage(navigate, item.path)
           }}
-          title={item.label}
           type="button"
         >
           <Codicon name={item.icon} />
         </button>
       ))}
-      <button aria-label="Search commands" onClick={() => openCommandPalette()} title="Search commands" type="button">
+      <button aria-label="Search commands" onClick={() => openCommandPalette()} type="button">
         <Codicon name="ellipsis" />
       </button>
-      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} title="Settings" type="button">
+      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
         <Codicon name="settings-gear" />
       </button>
       <CodexProfileMenu />
@@ -89,9 +88,9 @@ export function CodexWindowToolbar() {
 
   return (
     <div className="aro-codex-window-toolbar" data-no-drag="">
-      <button aria-label="Back" onClick={() => navigate(-1)} title="Back" type="button"><Codicon name="arrow-left" /></button>
-      <button aria-label="Forward" onClick={() => navigate(1)} title="Forward" type="button"><Codicon name="arrow-right" /></button>
-      <button aria-label="Toggle sidebar" onClick={() => toggleLeftSide()} title="Toggle sidebar" type="button"><Codicon name="layout-sidebar-left" /></button>
+      <button aria-label="Back" onClick={() => navigate(-1)} type="button"><Codicon name="arrow-left" /></button>
+      <button aria-label="Forward" onClick={() => navigate(1)} type="button"><Codicon name="arrow-right" /></button>
+      <button aria-label="Toggle sidebar" onClick={() => toggleLeftSide()} type="button"><Codicon name="layout-sidebar-left" /></button>
       <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">
         {menus.map(menu => <Menubar.Menu key={menu.label}>
           <Menubar.Trigger>{menu.label}</Menubar.Trigger>

@@ -58,7 +58,6 @@ export function CodexProfileMenu() {
         <button
           aria-label={`Open profile menu: ${label}`}
           className="aro-codex-rail-profile"
-          title={label}
           type="button"
         >
           {label.slice(0, 2).toUpperCase()}

@@ -63,9 +63,9 @@ export function PinnedSummaryContent({
       )}
       {prefs.pullRequest && data.pullRequest && (
         <button
+          aria-label={data.pullRequest.title}
           className="aro-summary-row"
           onClick={() => openSection('git')}
-          title={data.pullRequest.title}
           type="button"
         >
           <Codicon name="git-pull-request" />
@@ -99,10 +99,10 @@ export function PinnedSummaryContent({
           </button>
           {data.processes.map(process => (
             <button
+              aria-label={process.title}
               className="aro-summary-row"
               key={process.id}
               onClick={() => openAgentTerminal(process.id, process.title)}
-              title={process.title}
               type="button"
             >
               <Codicon
@@ -121,10 +121,10 @@ export function PinnedSummaryContent({
           {data.agents.length ? (
             data.agents.map(agent => (
               <button
+                aria-label={agent.title}
                 className="aro-summary-row"
                 key={agent.id}
                 onClick={() => openSection('fleet')}
-                title={agent.title}
                 type="button"
               >
                 <Codicon name="agent" />
@@ -169,6 +169,7 @@ export function PinnedSummaryContent({
             <div>
               {(showAllSources ? data.sources : data.sources.slice(0, 3)).map(source => (
                 <button
+                  aria-label={source.label}
                   className="aro-summary-row"
                   key={source.id}
                   onClick={() =>
@@ -194,7 +195,6 @@ export function PinnedSummaryContent({
                       }
                     })()
                   }
-                  title={source.label}
                   type="button"
                 >
                   <Codicon
