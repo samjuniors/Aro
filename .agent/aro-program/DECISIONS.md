@@ -4,7 +4,7 @@
 | --- | --- | --- | --- |
 | D-1 | Integration branch for all later work: merge `ui-port/aro-patches` into `ui-port/2026-10-09`, branch `aro/integration` | ACCEPTED | `docs/adr/0001-integration-branch-strategy.md` |
 | D-2 | Files to remove from the tracked tree: remove/move per governance after verification | ACCEPTED | `DOCS-GOVERNANCE.md`, `docs/adr/0002-tracked-leftovers-cleanup.md` |
-| D-3 | Upstream (Hermes) sync policy: security fixes only, cherry-picked on a schedule | ACCEPTED | `docs/adr/0003-upstream-sync-policy.md` |
+| D-3 | Historical security-only upstream sync scope; superseded by D-25 | SUPERSEDED | `docs/adr/0003-upstream-sync-policy.md` |
 | D-4 | Supported OS list and order for public v1: Windows, then macOS, then Linux | ACCEPTED | `docs/adr/0004-v1-platform-order.md` |
 | D-5 | v1 audience posture: public beta, labeled | ACCEPTED | `docs/adr/0005-v1-audience-posture.md` |
 | D-6 | Data directory: new `.aro` directory with one-time copy migration from `.hermes` | ACCEPTED | `docs/adr/0006-data-directory-migration.md` |
@@ -26,6 +26,7 @@
 | D-22 | Release train cadence: bi-weekly beta releases, monthly stable releases | ACCEPTED | `docs/adr/0019-release-cadence-and-channels.md` |
 | D-23 | Operational triage SLAs by severity: P0 < 12h, P1 < 24h, P2 < 48h, P3 within 1 release cycle | ACCEPTED | `docs/adr/0020-triage-sla-and-severity.md` |
 | D-24 | Upstream (Hermes) security sync routine: automated pre-screening bi-weekly, founder review & cherry-pick | ACCEPTED | `docs/adr/0021-upstream-security-sync-routine.md` |
+| D-25 | Aro-owned recurring upstream intake: scan useful changes, adapt selectively, prune unused code in staging, then reviewed merge into `AroMain` only | ACCEPTED (implementation pending) | `docs/adr/0022-aro-curated-upstream-evolution.md` |
 
 Facts carried in from the repo (not decisions): the desktop app is `apps/desktop` (Electron);
 design rules are in `apps/desktop/DESIGN.md`; the UI port, design system, and UX assembly
