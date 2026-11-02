@@ -64,8 +64,9 @@ of the same neutral ramp.
 ## 6. Logo
 
 - The mark: a **geometric A** — sharp apex, two straight legs, a high crossbar,
-  emerald gradient stroke on a dark rounded-square tile (see
-  `aro-logo-concept.png`, `prototype/public/aro-icon.svg`).
+  emerald gradient stroke on a dark rounded-square tile. The editable source is
+  `assets/aro-mark.svg`; `scripts/generate_icons.py` composes and verifies every
+  platform asset from that source plus the platform background geometry.
 - Clear space: half the crossbar width on all sides.
 - Minimum sizes: 16px tile (favicon/UI), 22px (sidebar), 44px+ (splash).
 - Never stretch, recolor outside the emerald ramp, or place the A on light

@@ -95,16 +95,11 @@ def frames(path):
 
 
 def tile_color(image):
-    # The flavor background is the tile fill. Tiles carry an inward contrasting
-    # border (black or white) and the artwork sits above the centre, both of
-    # which LANCZOS smears across tiny frames — so read the most chromatic pixel
-    # of the tile's lower half instead of one fixed coordinate: on a flavored
-    # tile that is the fill colour, on a stable tile every candidate is grey.
+    # The mark owns the most chromatic pixels, so sample the plate inside its
+    # left clear-space band. The authored A begins at 25% of the 32px viewBox.
     x0, y0, x1, y1 = image.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
-    pixels = [rgba[:3] for rgba in image.crop((x0, (y0 + y1) // 2, x1, y1)).getdata() if rgba[3] >= 128]
-    # Saturation weighted by chroma: a near-black anti-aliased edge pixel has high HSV
-    # saturation but almost no colour, the fill has both.
-    return max(pixels, key=lambda rgb: max(rgb) - min(rgb))
+    point = (x0 + max(1, (x1 - x0) // 16), (y0 + y1) // 2)
+    return image.getpixel(point)[:3]
 
 
 def is_dark_tile(path):
@@ -256,7 +251,7 @@ def manifest_fills(package):
     assert "border" not in layers, "the ring is disabled everywhere"
     # A fixed "image-name" makes actool ignore the per-appearance images, so
     # the art layer picks its image through specializations only, with a dark
-    # one (else dark mode shows the black girl on the dark fill). Clear and
+    # one. Clear and
     # Tinted come from the single mono layer, shown only under "tinted" while
     # the art layer hides there.
     art, mono = layers["art"], layers["mono"]
@@ -272,10 +267,8 @@ def manifest_fills(package):
 
 
 def test_layered_macos_icon_mono_layer_and_flavor_stays_in_the_fill(generate, monkeypatch):
-    """macOS 26 masks the layers itself. The girl is dragged past the plate edge
-    so the mask crops her (no gap below), the mono layer is one image of two
-    materials — near-black frosted ink and white — so nothing stacks, and build
-    flavors recolour the fill in icon.json only; the layers never change."""
+    """macOS 26 masks the layers itself. The Aro mark retains clear space, its
+    mono layer is one frosted material, and flavors recolour only the fill."""
     module = load_generator(monkeypatch)
     stable = generate("v1.2.3") / "apps/desktop/assets" / LAYERED_ICON
     canary = generate("v1.2.3+canary.20260911T010203Z") / "apps/desktop/assets" / LAYERED_ICON
@@ -285,20 +278,16 @@ def test_layered_macos_icon_mono_layer_and_flavor_stays_in_the_fill(generate, mo
     for name in ("art-light.png", "art-dark.png"):
         layer = Image.open(stable / "Assets" / name).convert("RGBA")
         assert layer.size == (canvas, canvas)
-        bottom_row = layer.crop((0, canvas - 1, canvas, canvas)).getchannel("A").getbbox()
-        assert bottom_row is not None, f"{name}: the girl must reach the plate edge"
+        alpha_box = layer.getchannel("A").getbbox()
+        assert alpha_box is not None
+        assert 0 < alpha_box[0] < alpha_box[2] < canvas
+        assert 0 < alpha_box[1] < alpha_box[3] < canvas
+    assert (stable / "Assets/art-light.png").read_bytes() == (stable / "Assets/art-dark.png").read_bytes()
     mono = Image.open(stable / "Assets" / "mono.png").convert("RGBA")
     ink_tone = round(module.MONO_INK[0] * 255)
-    tones = {px[0] for px in mono.getdata() if px[3] > 127}
-    assert tones == {ink_tone, 255}, tones
-    light_art = Image.open(stable / "Assets" / "art-light.png").convert("RGBA")
-    dark_art = Image.open(stable / "Assets" / "art-dark.png").convert("RGBA")
-    for x, y in ((canvas // 2, canvas // 2), (canvas // 3, canvas // 3), (2 * canvas // 3, canvas // 2)):
-        px = mono.getpixel((x, y))
-        if dark_art.getpixel((x, y))[3] > 200:      # the girl's white parts stay white and opaque
-            assert px[:3] == (255, 255, 255) and px[3] == 255, (x, y, px)
-        elif light_art.getpixel((x, y))[3] > 200:   # her black parts become the frosted ink
-            assert px[0] == ink_tone and abs(px[3] - round(module.MONO_INK[1] * 255)) <= 1, (x, y, px)
+    opaque = [px for px in mono.get_flattened_data() if px[3] > 127]
+    assert {px[0] for px in opaque} == {ink_tone}
+    assert all(px[:3] == (ink_tone, ink_tone, ink_tone) for px in opaque)
 
     for name in ("art-light.png", "art-dark.png", "mono.png"):
         assert (stable / "Assets" / name).read_bytes() == (canary / "Assets" / name).read_bytes(), name
@@ -320,7 +309,9 @@ def test_layered_macos_icon_mono_layer_and_flavor_stays_in_the_fill(generate, mo
         assert changed is not None and changed[3] <= canvas * 0.25 + 3, (name, changed)
 
     light, dark = manifest_fills(stable)
-    assert light == (1.0, 1.0, 1.0) and max(dark) < 0.1
+    expected = tuple(channel / 255 for channel in module.DARK_RGB)
+    assert light == pytest.approx(expected, abs=1e-5)
+    assert dark == pytest.approx(expected, abs=1e-5)
     for package, low, high in ((canary, 0.10, 0.18), (commit, -0.05, 0.05)):
         light, dark = manifest_fills(package)
         for fill, dark_fill in ((light, False), (dark, True)):
@@ -358,8 +349,7 @@ def test_msix_logos_resolve_every_slot_windows_draws(generate, monkeypatch):
     """Windows picks `<Logo>.scale-N` / `.targetsize-N` by qualifier; the manifest
     only names the bases. Every base the manifest references must therefore have
     its scaled siblings at Microsoft's pixel sizes (never an upscaled 44px), and
-    the theme forms must be real variants: dark theme (unplated) gets the dark
-    tile, light theme the light one — the unqualified file stays light."""
+    every theme-qualified form keeps Aro's required near-black brand tile."""
     module = load_generator(monkeypatch)
     appx = generate("v1.2.3") / module.APPX_DIR
     for name, base in module.APPX_LOGOS.items():
@@ -377,7 +367,7 @@ def test_msix_logos_resolve_every_slot_windows_draws(generate, monkeypatch):
         dark = Image.open(appx / f"Square44x44Logo.targetsize-{size}_altform-unplated.png").convert("RGBA")
         light = Image.open(appx / f"Square44x44Logo.targetsize-{size}_altform-lightunplated.png").convert("RGBA")
         assert plain.size == dark.size == light.size == (size, size)
-        edge = (max(1, size // 24), size // 2)  # on the plate, left of the girl
-        assert light.getpixel(edge)[:3] == plain.getpixel(edge)[:3] == light_plate == (255, 255, 255), size
-        dark_plate = dark.getpixel(edge)
-        assert dark_plate[3] == 255 and max(dark_plate[:3]) < 60, (size, dark_plate)
+        edge = (max(1, size // 24), size // 2)  # on the plate, left of the Aro mark
+        expected = module.DARK_RGB
+        assert light.getpixel(edge)[:3] == plain.getpixel(edge)[:3] == light_plate == expected, size
+        assert dark.getpixel(edge)[:3] == expected, size

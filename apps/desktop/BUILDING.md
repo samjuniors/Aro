@@ -342,10 +342,11 @@ For an ordinary package of that desktop build, use the workspace's
 `dist:win`, `dist:mac`, `dist:linux`, or `pack` command. Those commands do not
 replace the complete tagged build described above.
 
-Icons are generated from `assets/nous-girl-*.svg` and `assets/backgrounds/`.
-`node scripts/generate-icons.mjs` renders them with the Hermes runtime Python
-(`HERMES_PYTHON`, else `python` on PATH); Pillow and resvg-py are core
-dependencies. Generated PNG/ICO/ICNS files are not source assets.
+Icons are generated from the canonical `assets/aro-mark.svg` and
+`assets/backgrounds/`. `node scripts/generate-icons.mjs` renders them with the
+Hermes runtime Python (`HERMES_PYTHON`, else `python` on PATH); Pillow and
+resvg-py are core dependencies. The generated PNG/ICO/ICNS/SVG outputs are
+committed build inputs and must be regenerated and committed with source changes.
 
 [Stable release admission](../../docs/stable-releases.md) requires the full
 pipeline, not just successful packaging. Native signed-package update tests
