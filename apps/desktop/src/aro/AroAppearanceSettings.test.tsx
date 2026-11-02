@@ -9,13 +9,12 @@ import { registry } from '@/contrib/registry'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import {
   DESIGN_AXIS_KEYS,
+  applyDesignAxes,
   MERGE_STRATEGY_KEY,
-  THEME_SYNC_KEY,
   VOICE_ORB_KEY
 } from './design-axes'
 import {
   ARO_AGENTS_ROUTE,
-  ARO_DESIGN_ROUTE,
   ARO_DOCTOR_ROUTE,
   ARO_RULES_ROUTE
 } from './register'
@@ -61,15 +60,13 @@ describe('AroAppearanceSettings', () => {
   it('renders design profiles, density, motion, and surface quick links', () => {
     render(<AroAppearanceSettings />)
 
-    expect(screen.getByText('Aro Design System & Preferences')).toBeTruthy()
-    expect(screen.getByText('Aro UI')).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy()
+    expect(screen.getByText('Codex')).toBeTruthy()
 
-    // 5 profiles
-    expect(screen.getByText('Aro Standard')).toBeTruthy()
+    for (const retired of ['Aro Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
+      expect(screen.queryByText(retired)).toBeNull()
+    }
     expect(screen.getByRole('button', { name: 'Codex Desktop' })).toBeTruthy()
-    expect(screen.getByText('Claude Code Desktop')).toBeTruthy()
-    expect(screen.getByText('Editorial Reference')).toBeTruthy()
-    expect(screen.getByText('Cursor 2.x Lineage')).toBeTruthy()
 
     // Density
     expect(screen.getByText('Layout Density')).toBeTruthy()
@@ -89,27 +86,6 @@ describe('AroAppearanceSettings', () => {
     expect(screen.getByText('Global Rules')).toBeTruthy()
     expect(screen.getByText('Agent Adapters')).toBeTruthy()
     expect(screen.getByText('Aro Doctor')).toBeTruthy()
-    expect(screen.getByText('Design Spec')).toBeTruthy()
-  })
-
-  it('switches design profile and updates DOM attribute and localStorage', () => {
-    render(<AroAppearanceSettings />)
-
-    const codexBtn = screen.getByRole('button', { name: /Codex.*Project-first/ })
-    act(() => {
-      fireEvent.click(codexBtn)
-    })
-
-    expect(window.localStorage.getItem(DESIGN_AXIS_KEYS.design)).toBe('codex')
-    expect(document.documentElement.dataset.design).toBe('codex')
-
-    const claudeBtn = screen.getByRole('button', { name: /Claude Code/i })
-    act(() => {
-      fireEvent.click(claudeBtn)
-    })
-
-    expect(window.localStorage.getItem(DESIGN_AXIS_KEYS.design)).toBe('claude')
-    expect(document.documentElement.dataset.design).toBe('claude')
   })
 
   it('controls layout density and persists conductor.density', () => {
@@ -192,35 +168,18 @@ describe('AroAppearanceSettings', () => {
     expect(window.localStorage.getItem(MERGE_STRATEGY_KEY)).toBe('rebase')
   })
 
-  it('handles theme recommendation and auto-sync without clobbering user choice', () => {
-    mockThemeName = 'nous'
+  it('keeps palettes independent of the only supported layout', () => {
+    localStorage.setItem('conductor.design', 'editorial')
+    applyDesignAxes()
     render(<AroAppearanceSettings />)
 
-    // For 'aro', recommended theme is 'obsidian'. Active is 'nous'
-    const applyBtn = screen.getByRole('button', { name: /Apply obsidian/i })
-    expect(applyBtn).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Nord' }))
 
-    act(() => {
-      fireEvent.click(applyBtn)
-    })
-
-    expect(mockSetTheme).toHaveBeenCalledWith('obsidian')
-
-    // Test auto-sync
-    const autoSyncCheckbox = screen.getByLabelText(/Auto-sync theme/i)
-    act(() => {
-      fireEvent.click(autoSyncCheckbox)
-    })
-
-    expect(window.localStorage.getItem(THEME_SYNC_KEY)).toBe('true')
-
-    // With auto-sync enabled, selecting Claude Code triggers recommendation apply
-    const claudeBtn = screen.getByRole('button', { name: /Claude Code/i })
-    act(() => {
-      fireEvent.click(claudeBtn)
-    })
-
-    expect(mockSetTheme).toHaveBeenCalledWith('ember')
+    expect(mockSetTheme).toHaveBeenCalledWith('nord')
+    expect(localStorage.getItem('aro.theme')).toBe('nord')
+    expect(document.documentElement.dataset.design).toBe('codex')
+    expect(screen.queryByLabelText(/Auto-sync theme/i)).toBeNull()
+    expect(screen.queryByText('Design System Profile')).toBeNull()
   })
 
   it('navigates to Aro local surfaces when clicked', () => {
@@ -243,12 +202,6 @@ describe('AroAppearanceSettings', () => {
       fireEvent.click(doctorBtn)
     })
     expect(mockNavigate).toHaveBeenCalledWith(ARO_DOCTOR_ROUTE)
-
-    const designBtn = screen.getByRole('button', { name: /Design Spec Tokens/i })
-    act(() => {
-      fireEvent.click(designBtn)
-    })
-    expect(mockNavigate).toHaveBeenCalledWith(ARO_DESIGN_ROUTE)
   })
 
   it('is registered in APPEARANCE_AREAS.extra registry', () => {

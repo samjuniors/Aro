@@ -67,6 +67,14 @@ function isolatedEnv(home: string, hermesHome: string): Record<string, string> {
     env[`XDG_${kind}_${kind === 'RUNTIME' ? 'DIR' : 'HOME'}`] = dir
   }
 
+  // Electron resolves these Windows paths before the app applies its userData
+  // override. Keep them disposable rather than inheriting the user's folders.
+  for (const key of ['APPDATA', 'LOCALAPPDATA', 'TEMP', 'TMP']) {
+    const dir = path.join(home, key.toLowerCase())
+    fs.mkdirSync(dir, { recursive: true })
+    env[key] = dir
+  }
+
   return env
 }
 
@@ -125,7 +133,7 @@ function configModel(python: string, env: Record<string, string>, home: string):
     python,
     [
       '-c',
-      'import json, pathlib, sys, yaml; print(json.dumps(yaml.safe_load(pathlib.Path(sys.argv[1]).read_text())["model"]))',
+      'import json, pathlib, sys; import hermes_yaml as yaml; print(json.dumps(yaml.safe_load(pathlib.Path(sys.argv[1]).read_text())["model"]))',
       path.join(home, 'config.yaml')
     ],
     { cwd: REPO_ROOT, env, encoding: 'utf8', timeout: 10_000 }
@@ -236,29 +244,36 @@ function watchRpc(page: Page, receipts: RpcReceipt[]): void {
   })
 }
 
-const gatewayGroup = (page: Page, id: string) =>
-  page.locator(`[data-slot="profile-rail-gateway"][data-connection-id="${id}"]`)
-
 async function selectGateway(page: Page, id: string, label: string, profile: string): Promise<void> {
-  const group = gatewayGroup(page, id)
-  await expect(group).toBeVisible({ timeout: 60_000 })
-  await group.getByRole('button', { name: `${profile} · ${label}`, exact: true }).click()
-  await expect(page.getByRole('button', { name: /^Registered gateways: / })).toHaveAttribute(
+  await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+  const group = page.locator(`[data-slot="profile-switcher-gateway"][data-connection-id="${id}"]`)
+  await group
+    .getByRole('menuitem', {
+      name: id === 'local' ? /^This device \(local backend/ : `${profile} · ${label}`,
+      exact: true
+    })
+    .click()
+
+  if (id === 'local') {
+    await page.getByRole('dialog').getByRole('button', { name: 'Switch', exact: true }).click()
+  }
+
+  await expect(page.getByRole('button', { name: /^Open profile menu:/ })).toHaveAttribute(
     'aria-label',
-    `Registered gateways: ${label}`,
+    `Open profile menu: ${profile}`,
     { timeout: 90_000 }
   )
-  await expect(group).toHaveAttribute('data-active', 'true')
-  await expect(group.getByRole('button', { name: profile, exact: true })).toHaveAttribute('aria-pressed', 'true')
-  await expect(page.locator('[data-slot="statusbar"]').getByText('ready', { exact: true })).toBeVisible({
+  // The Codex shell hides the statusbar; its live ready state still tracks boot.
+  await expect(page.locator('[data-slot="statusbar"]').getByText('ready', { exact: true })).toBeAttached({
     timeout: 60_000
   })
 }
 
 async function openProviderKeys(page: Page): Promise<void> {
-  await page.getByRole('button', { name: 'Open settings', exact: true }).click()
-  await page.getByRole('button', { name: 'Providers', exact: true }).click()
-  await page.getByRole('button', { name: 'API keys', exact: true }).click()
+  await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
+  await page.locator('[data-tour="nav-providers"]').click()
+  await page.locator('[data-tour="nav-pview:keys"]').click()
   await expect(page.getByRole('button', { name: /^Local \/ custom endpoint/ })).toBeVisible()
 }
 
@@ -326,7 +341,7 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
     expect(fs.existsSync(path.join(DESKTOP_ROOT, 'dist/electron-main.mjs')), 'Build desktop dist before E2E').toBe(true)
     app = await _electron.launch({
       executablePath: findElectron(),
-      args: [DESKTOP_ROOT, '--disable-gpu', '--no-sandbox'],
+      args: [DESKTOP_ROOT, `--user-data-dir=${sandbox.userDataDir}`, '--disable-gpu', '--no-sandbox'],
       cwd: DESKTOP_ROOT,
       ...(process.env.PROVIDER_SETUP_VIDEO === '1'
         ? {
@@ -338,6 +353,7 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
         HERMES_DESKTOP_PYTHON: python,
         HERMES_DESKTOP_USER_DATA_DIR: sandbox.userDataDir,
         HERMES_DESKTOP_IGNORE_EXISTING: '1',
+        HERMES_DESKTOP_ISOLATED_BACKEND: '1',
         HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
         HERMES_DESKTOP_APP_NAME: `ProviderOwnerE2E-${Date.now()}`,
         HERMES_DESKTOP_SKIP_QUIT_CONFIRM: '1'
@@ -346,8 +362,8 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
     page = await app.firstWindow()
     installErrorBannerGuard(page)
     watchRpc(page, receipts)
-    await expect(page.getByRole('button', { name: 'Open settings', exact: true })).toBeVisible({ timeout: 90_000 })
-    await expect(page.locator('[data-slot="statusbar"]').getByText('ready', { exact: true })).toBeVisible({
+    await expect(page.getByRole('button', { name: /^Open profile menu:/ })).toBeVisible({ timeout: 90_000 })
+    await expect(page.locator('[data-slot="statusbar"]').getByText('ready', { exact: true })).toBeAttached({
       timeout: 60_000
     })
     const localConfig = fs.readFileSync(path.join(sandbox.hermesHome, 'config.yaml'), 'utf8')

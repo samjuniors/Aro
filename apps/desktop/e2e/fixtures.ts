@@ -117,6 +117,8 @@ export function createSandbox(prefix: string): Sandbox {
 
   fs.mkdirSync(hermesHome, { recursive: true })
   fs.mkdirSync(userDataDir, { recursive: true })
+  fs.mkdirSync(path.join(root, 'AppData', 'Roaming'), { recursive: true })
+  fs.mkdirSync(path.join(root, 'AppData', 'Local'), { recursive: true })
 
   // Write a fixed window-state.json so the Electron window opens at a
   // consistent size — helps with visual regression screenshots.  The
@@ -211,6 +213,9 @@ export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}
     // either, so only local runs ever took that path.
     HERMES_DESKTOP_ISOLATED_BACKEND: '1',
     HOME: sandbox.root,
+    USERPROFILE: sandbox.root,
+    APPDATA: path.join(sandbox.root, 'AppData', 'Roaming'),
+    LOCALAPPDATA: path.join(sandbox.root, 'AppData', 'Local'),
     HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
     HERMES_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
     // `app.close()` in teardown must exit even when a spec leaves a turn

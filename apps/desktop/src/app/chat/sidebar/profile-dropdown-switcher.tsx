@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, type ReactElement, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Button } from '@/components/ui/button'
@@ -65,10 +65,20 @@ import { useProfilePrewarm } from './use-profile-prewarm'
 export function ProfileSwitcher({
   className,
   compact = false,
+  trigger,
+  menuHeader,
+  menuFooter,
+  menuSide = 'top',
+  menuClassName,
   variant
 }: {
   className?: string
   compact?: boolean
+  trigger?: ReactElement
+  menuHeader?: ReactNode
+  menuFooter?: ReactNode
+  menuSide?: ComponentProps<typeof DropdownMenuContent>['side']
+  menuClassName?: string
   variant?: 'card' | 'compact' | 'dropdown'
 }) {
   const { t } = useI18n()
@@ -186,69 +196,76 @@ export function ProfileSwitcher({
     >
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          {isCard ? (
-            <button
-              aria-label={`Active profile: ${triggerLabel} — ${p.title}`}
-              className="group flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-panel px-2 text-xs text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground active:scale-[0.99] data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground"
-              type="button"
-            >
-              <span
-                className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--aro-text-2xs,10px)] font-bold text-white shadow-(--aro-shadow-e1)"
-                style={{ backgroundColor: resolveProfileColor(active?.name ?? 'default', colors) ?? undefined }}
+          {trigger ??
+            (isCard ? (
+              <button
+                aria-label={`Active profile: ${triggerLabel} — ${p.title}`}
+                className="group flex h-[38px] w-full cursor-pointer items-center gap-2.5 rounded-panel px-2 text-xs text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground active:scale-[0.99] data-[state=open]:bg-(--ui-control-hover-background) data-[state=open]:text-foreground"
+                type="button"
               >
-                {pendingRoute !== null ? (
-                  <Loader2 aria-hidden="true" className="size-3 shrink-0 animate-spin text-white" />
-                ) : (
-                  (active?.name ?? 'P').slice(0, 2).toUpperCase()
-                )}
-                <span className="absolute -bottom-0.5 -right-0.5 size-[6px] rounded-full bg-emerald-500 ring-1 ring-(--ui-bg-chrome)" />
-              </span>
-              <span className="min-w-0 flex-1 text-left">
-                <span className="block truncate font-medium text-foreground leading-tight text-aro-sm">
-                  {triggerLabel}
+                <span
+                  className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--aro-text-2xs,10px)] font-bold text-white shadow-(--aro-shadow-e1)"
+                  style={{ backgroundColor: resolveProfileColor(active?.name ?? 'default', colors) ?? undefined }}
+                >
+                  {pendingRoute !== null ? (
+                    <Loader2 aria-hidden="true" className="size-3 shrink-0 animate-spin text-white" />
+                  ) : (
+                    (active?.name ?? 'P').slice(0, 2).toUpperCase()
+                  )}
+                  <span className="absolute -bottom-0.5 -right-0.5 size-[6px] rounded-full bg-emerald-500 ring-1 ring-(--ui-bg-chrome)" />
                 </span>
-                <span className="block truncate text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary) leading-tight">
-                  {active?.is_default ? 'Personal · local' : `${active?.name ?? 'user'}@local`}
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block truncate font-medium text-foreground leading-tight text-aro-sm">
+                    {triggerLabel}
+                  </span>
+                  <span className="block truncate text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary) leading-tight">
+                    {active?.is_default ? 'Personal · local' : `${active?.name ?? 'user'}@local`}
+                  </span>
                 </span>
-              </span>
-              <Codicon
-                aria-hidden="true"
-                className="size-3 text-(--ui-text-quaternary) transition-transform group-hover:text-(--ui-text-secondary) shrink-0"
-                name="chevron-down"
-              />
-            </button>
-          ) : (
-            <Button
-              aria-label={`${p.title}: ${triggerLabel}`}
-              className={cn(
-                'w-full min-w-0 justify-between overflow-hidden px-1 text-(--ui-text-secondary) data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground',
-                compact && 'h-full min-h-0 rounded-none px-1.5 text-aro-xs font-normal'
-              )}
-              size="xs"
-              type="button"
-              variant="ghost"
-            >
-              <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
-                {pendingRoute !== null ? (
-                  <Loader2 aria-hidden="true" className="size-3 shrink-0 animate-spin" />
-                ) : showAll || !active ? (
-                  <Codicon aria-hidden="true" className="shrink-0" name="layers" size="0.75rem" />
-                ) : (
-                  <ProfileGlyph
-                    aria-hidden="true"
-                    className="size-3 text-[0.4375rem]"
-                    color={resolveProfileColor(active.name, colors)}
-                    isDefault={active.is_default}
-                    name={active.name}
-                  />
+                <Codicon
+                  aria-hidden="true"
+                  className="size-3 text-(--ui-text-quaternary) transition-transform group-hover:text-(--ui-text-secondary) shrink-0"
+                  name="chevron-down"
+                />
+              </button>
+            ) : (
+              <Button
+                aria-label={`${p.title}: ${triggerLabel}`}
+                className={cn(
+                  'w-full min-w-0 justify-between overflow-hidden px-1 text-(--ui-text-secondary) data-[state=open]:bg-(--ui-control-active-background) data-[state=open]:text-foreground',
+                  compact && 'h-full min-h-0 rounded-none px-1.5 text-aro-xs font-normal'
                 )}
-                <span className="truncate">{triggerLabel}</span>
-              </span>
-              <Codicon aria-hidden="true" className="shrink-0 opacity-60" name="chevron-down" size="0.875rem" />
-            </Button>
-          )}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                <span className="flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
+                  {pendingRoute !== null ? (
+                    <Loader2 aria-hidden="true" className="size-3 shrink-0 animate-spin" />
+                  ) : showAll || !active ? (
+                    <Codicon aria-hidden="true" className="shrink-0" name="layers" size="0.75rem" />
+                  ) : (
+                    <ProfileGlyph
+                      aria-hidden="true"
+                      className="size-3 text-[0.4375rem]"
+                      color={resolveProfileColor(active.name, colors)}
+                      isDefault={active.is_default}
+                      name={active.name}
+                    />
+                  )}
+                  <span className="truncate">{triggerLabel}</span>
+                </span>
+                <Codicon aria-hidden="true" className="shrink-0 opacity-60" name="chevron-down" size="0.875rem" />
+              </Button>
+            ))}
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="min-w-56 max-w-72" collisionPadding={8} side="top">
+        <DropdownMenuContent
+          align="start"
+          className={cn('min-w-56 max-w-72', menuClassName)}
+          collisionPadding={8}
+          side={menuSide}
+        >
+          {menuHeader}
           <DropdownMenuRadioGroup onValueChange={choose} value={value}>
             {ordered.map(profile => (
               <ProfileItem
@@ -291,6 +308,7 @@ export function ProfileSwitcher({
             <Codicon aria-hidden="true" name="settings-gear" size="0.875rem" />
             <span className="truncate">{p.manageProfiles}</span>
           </DropdownMenuItem>
+          {menuFooter}
         </DropdownMenuContent>
       </DropdownMenu>
 

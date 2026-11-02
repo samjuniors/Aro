@@ -1,13 +1,191 @@
 import { useStore } from '@nanostores/react'
-import { map } from 'nanostores'
-import { useId } from 'react'
+import { atom, map } from 'nanostores'
+import { useEffect, useId } from 'react'
 
 import { type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
-import { IconFolder, IconGit, IconLayers, IconList, IconX } from '@/aro/Icons'
+import {
+  IconChevronDown,
+  IconGit,
+  IconGlobe,
+  IconLayers,
+  IconList,
+  IconMore,
+  IconSummary,
+  IconTerminal
+} from '@/aro/Icons'
+import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tip } from '@/components/ui/tooltip'
+import { readJson, writeJson } from '@/lib/storage'
+import { cn } from '@/lib/utils'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
+import { $paneStates } from '@/store/panes'
 
-const $summaryVisibility = map<Record<string, boolean>>({})
+import { PinnedSummaryContent } from './pinned-summary-content'
+
+const workspaceIsOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
+
+export interface PinnedSummaryVisibilityPreferences {
+  changes: boolean
+  pullRequest: boolean
+  sources: boolean
+  backgroundTasks: boolean
+  goals: boolean
+  fleet: boolean
+}
+
+export const DEFAULT_SUMMARY_PREFS: PinnedSummaryVisibilityPreferences = {
+  changes: true,
+  pullRequest: true,
+  sources: true,
+  backgroundTasks: true,
+  goals: true,
+  fleet: true
+}
+
+export const PINNED_SUMMARY_PREFS_KEY = 'aro.desktop.pinnedSummaryPrefs'
+
+export const $pinnedSummaryVisibilityPrefs = atom<PinnedSummaryVisibilityPreferences>(
+  readJson<PinnedSummaryVisibilityPreferences>(PINNED_SUMMARY_PREFS_KEY) ?? DEFAULT_SUMMARY_PREFS
+)
+
+export function setPinnedSummaryVisibilityPref<K extends keyof PinnedSummaryVisibilityPreferences>(
+  key: K,
+  value: boolean
+) {
+  const next = { ...$pinnedSummaryVisibilityPrefs.get(), [key]: value }
+  $pinnedSummaryVisibilityPrefs.set(next)
+  writeJson(PINNED_SUMMARY_PREFS_KEY, next)
+}
+
+/** Workspace panel width percentage of the screen (0 to 100). 0 when closed. */
+export const $workspacePanelPercentage = atom<number>(0)
+
+export const $summaryVisibility = map<Record<string, boolean>>({})
+export const $summaryCollapsed = map<Record<string, boolean>>({})
+export const $userToggledHiddenWhileWorkspaceOpen = map<Record<string, boolean>>({})
+export const $userForcedOpen = map<Record<string, boolean>>({})
+export const $manualClosedWhenWorkspaceClosed = map<Record<string, boolean>>({})
+
+// Automatically reset overrides and percentage whenever workspace panel closes
+$fileBrowserOpen.listen(isOpen => {
+  if (!isOpen) {
+    $workspacePanelPercentage.set(0)
+    $userToggledHiddenWhileWorkspaceOpen.set({})
+    $userForcedOpen.set({})
+    $manualClosedWhenWorkspaceClosed.set({})
+  }
+})
+
+export function setWorkspacePanelPercentage(percentage: number) {
+  $workspacePanelPercentage.set(Math.max(0, Math.min(100, percentage)))
+}
+
+export function resetPinnedSummaryState(sessionKey?: string) {
+  $workspacePanelPercentage.set(0)
+
+  if (sessionKey) {
+    $userToggledHiddenWhileWorkspaceOpen.setKey(sessionKey, false)
+    $userForcedOpen.setKey(sessionKey, false)
+    $manualClosedWhenWorkspaceClosed.setKey(sessionKey, false)
+    $summaryVisibility.setKey(sessionKey, true)
+    $summaryCollapsed.setKey(sessionKey, false)
+  } else {
+    $userToggledHiddenWhileWorkspaceOpen.set({})
+    $userForcedOpen.set({})
+    $manualClosedWhenWorkspaceClosed.set({})
+    $summaryVisibility.set({})
+    $summaryCollapsed.set({})
+  }
+}
+
+export function measureWorkspacePercentage(): number {
+  if (!workspaceIsOpen()) {
+    return 0
+  }
+
+  if (typeof window === 'undefined') {
+    return 0
+  }
+
+  const screenWidth = window.innerWidth || document.documentElement?.clientWidth || 1920
+
+  if (screenWidth <= 0) {
+    return 0
+  }
+
+  const el = (document.querySelector('.aro-workspace-sidebar') ||
+    document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
+
+  let width = 0
+
+  if (el) {
+    const rect = el.getBoundingClientRect()
+
+    if (rect.width > 0) {
+      width = rect.width
+    }
+  }
+
+  const paneStates = $paneStates.get()
+  const override = paneStates['file-browser']?.widthOverride ?? paneStates['files']?.widthOverride
+
+  if (typeof override === 'number' && override > 0) {
+    return (override / screenWidth) * 100
+  }
+
+  const currentPct = $workspacePanelPercentage.get()
+
+  if (currentPct > 0) {
+    return currentPct
+  }
+
+  return (520 / screenWidth) * 100
+}
+
+export function isOverviewPanelVisible(
+  sessionKey: string,
+  isWorkspaceOpen: boolean,
+  workspacePct: number,
+  toggledHiddenWhileWorkspaceOpen: boolean,
+  forcedOpen: boolean,
+  closedWhenWorkspaceClosed: boolean
+): boolean {
+  // Case 1: Workspace panel is hidden and 0 percentage
+  // "but it workspace panel is hidden and 0 percentage it reapear again the overview panel dynamic panel hidden and visibilty"
+  if (!isWorkspaceOpen || workspacePct <= 0) {
+    if (closedWhenWorkspaceClosed) {
+      return false
+    }
+
+    return true
+  }
+
+  // Case 2: Workspace panel is open and size increased by >= 25% of the screen
+  // "but if the size increese by 25 percent of the screen the overviewpanel disapear"
+  if (workspacePct >= 25) {
+    return Boolean(forcedOpen)
+  }
+
+  // Case 3: Workspace panel is open and size is less than 25%
+  // "now we have overview panel visible if i open the workspace panel so both visible"
+  // "if its size is less than 25 percent of the workspace it reappear"
+  // "but if overview panel hiden by toggle and workspace panel is there no change"
+  if (toggledHiddenWhileWorkspaceOpen) {
+    return false
+  }
+
+  return true
+}
 
 export interface PinnedSummaryProps {
   sessionKey: string
@@ -19,43 +197,265 @@ export interface PinnedSummaryProps {
 }
 
 export function PinnedSummary({ sessionKey, title, running, completed, added, removed }: PinnedSummaryProps) {
-  const visibility = useStore($summaryVisibility)
-  const open = visibility[sessionKey] ?? true
+  const legacyWorkspaceOpen = useStore($fileBrowserOpen)
+  const treeWorkspaceOpen = useStore($paneVisible('files'))
+  const fileBrowserOpen = treeWorkspaceOpen || legacyWorkspaceOpen
+  const workspacePct = useStore($workspacePanelPercentage)
+  const toggledHidden = useStore($userToggledHiddenWhileWorkspaceOpen)
+  const forcedOpen = useStore($userForcedOpen)
+  const manualClosed = useStore($manualClosedWhenWorkspaceClosed)
+  const collapsedMap = useStore($summaryCollapsed)
+  const isCollapsed = collapsedMap[sessionKey] ?? false
+
+  const visPrefs = useStore($pinnedSummaryVisibilityPrefs)
+
+  const open = isOverviewPanelVisible(
+    sessionKey,
+    fileBrowserOpen,
+    workspacePct,
+    toggledHidden[sessionKey] ?? false,
+    forcedOpen[sessionKey] ?? false,
+    manualClosed[sessionKey] ?? false
+  )
+
+
+  useEffect(() => {
+    if (!fileBrowserOpen) {
+      return
+    }
+
+    const update = () => {
+      $workspacePanelPercentage.set(measureWorkspacePercentage())
+    }
+
+    update()
+
+    let observer: ResizeObserver | null = null
+
+    const raf = requestAnimationFrame(() => {
+      update()
+
+      const targetEl =
+        (document.querySelector('.aro-workspace-sidebar') ||
+          document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
+
+      if (typeof ResizeObserver !== 'undefined' && targetEl && !observer) {
+        observer = new ResizeObserver(() => update())
+        observer.observe(targetEl)
+      }
+    })
+
+    window.addEventListener('resize', update)
+
+    const el =
+      (document.querySelector('.aro-workspace-sidebar') ||
+        document.querySelector('[data-aro-context-pane="files"]')) as HTMLElement | null
+
+    if (typeof ResizeObserver !== 'undefined' && el) {
+      observer = new ResizeObserver(() => {
+        update()
+      })
+      observer.observe(el)
+    }
+
+    const unsubPaneStates = $paneStates.listen(() => {
+      update()
+    })
+
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('resize', update)
+      observer?.disconnect()
+      unsubPaneStates()
+    }
+  }, [fileBrowserOpen])
+
+  useEffect(() => {
+    $summaryVisibility.setKey(sessionKey, open)
+  }, [sessionKey, open])
+
   const panelId = useId()
-  const setOpen = (value: boolean) => $summaryVisibility.setKey(sessionKey, value)
+
+  const handleToggle = () => {
+    const isWsOpen = fileBrowserOpen && workspacePct > 0
+
+    if (open) {
+      if (isWsOpen) {
+        $userToggledHiddenWhileWorkspaceOpen.setKey(sessionKey, true)
+        $userForcedOpen.setKey(sessionKey, false)
+      } else {
+        $manualClosedWhenWorkspaceClosed.setKey(sessionKey, true)
+      }
+    } else {
+      if (isWsOpen) {
+        $userToggledHiddenWhileWorkspaceOpen.setKey(sessionKey, false)
+
+        if (workspacePct >= 25) {
+          $userForcedOpen.setKey(sessionKey, true)
+        }
+      } else {
+        $manualClosedWhenWorkspaceClosed.setKey(sessionKey, false)
+      }
+    }
+  }
+
+  const toggleCollapse = () => {
+    $summaryCollapsed.setKey(sessionKey, !isCollapsed)
+  }
 
   const openSection = (section: ContextSectionId) => {
     openWorkspaceTab(section)
 
-    if (!$fileBrowserOpen.get()) {
+    if (!workspaceIsOpen()) {
       toggleRightSide()
     }
   }
 
   return (
     <div className="aro-pinned-summary-anchor">
-      <Button aria-controls={panelId} aria-expanded={open} aria-label={open ? 'Hide pinned summary' : 'Show pinned summary'} onClick={() => setOpen(!open)} size="icon-sm" variant="ghost">
-        <IconList size={16} />
-      </Button>
-      {open && (
-        <aside aria-label="Pinned task summary" className="aro-pinned-summary" id={panelId}>
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <span className="truncate text-aro-ink-2">{title}</span>
-            <Button aria-label="Hide pinned summary" onClick={() => setOpen(false)} size="icon-xs" variant="ghost"><IconX size={14} /></Button>
+      <Tip label={open ? 'Hide pinned summary' : 'Show pinned summary'} side="bottom">
+        <Button
+          aria-controls={panelId}
+          aria-expanded={open}
+          aria-label={open ? 'Hide pinned summary' : 'Show pinned summary'}
+          className={cn(open && 'bg-aro-hover text-aro-iris-soft')}
+          data-aro-pinned-summary-trigger=""
+          onClick={handleToggle}
+          size="icon-sm"
+          variant="ghost"
+        >
+          <IconSummary size={16} />
+        </Button>
+      </Tip>
+      <aside
+        aria-hidden={!open}
+        aria-label="Pinned task summary"
+        className={cn(
+          'aro-pinned-summary shadow-aro-e2',
+          isCollapsed && 'pb-3'
+        )}
+        id={panelId}
+        inert={!open}
+      >
+        {/* The titlebar toggle owns visibility; the card owns its disclosure. */}
+        <div className="flex min-w-0 items-center justify-between gap-1.5 pb-1">
+          <button
+            aria-expanded={!isCollapsed}
+            aria-label={isCollapsed ? 'Expand summary' : 'Collapse summary'}
+            className="flex min-w-0 flex-1 items-center gap-1.5 text-start hover:opacity-85 transition-opacity cursor-pointer"
+            onClick={toggleCollapse}
+            type="button"
+          >
+            <IconChevronDown
+              className={cn('shrink-0 text-aro-ink-3 transition-transform duration-200', isCollapsed && '-rotate-90')}
+              size={14}
+            />
+            <span className="truncate font-semibold text-aro-ink text-sm">{title || 'Aro'}</span>
+            {isCollapsed && (running > 0 || added > 0 || removed > 0) && (
+              <span className="flex items-center gap-1 ml-auto text-aro-xs font-mono text-aro-ink-3 pr-1">
+                {running > 0 && <span className="h-1.5 w-1.5 rounded-full bg-aro-mint animate-pulse" />}
+                {added > 0 && <span className="text-aro-mint">+{added}</span>}
+                {removed > 0 && <span className="text-aro-rose">−{removed}</span>}
+              </span>
+            )}
+          </button>
+          <div className="flex items-center gap-0.5 shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  aria-label="Customize visible items in summary"
+                  className="text-aro-ink-4 hover:text-aro-ink"
+                  size="icon-xs"
+                  variant="ghost"
+                >
+                  <IconMore size={13} />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-aro-e3">
+                <DropdownMenuItem onSelect={() => openSection('terminal')}>
+                  <IconTerminal size={16} />Open terminal
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => openSection('context')}>
+                  <IconGlobe size={16} />View session context
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-semibold tracking-wider uppercase text-aro-ink-4">
+                  Visible in Summary
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator className="my-1 bg-aro-line-soft/60" />
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.changes}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('changes', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconGit className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Commits & Changes</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.pullRequest}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('pullRequest', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconGit className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Pull Request</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.sources}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('sources', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconGlobe className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Sources & Context</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.backgroundTasks}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('backgroundTasks', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconTerminal className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Background Tasks</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.goals}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('goals', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconList className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Goals & Plan</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={visPrefs.fleet}
+                  className="text-xs text-aro-ink"
+                  onCheckedChange={v => setPinnedSummaryVisibilityPref('fleet', Boolean(v))}
+                >
+                  <span className="flex items-center gap-2">
+                    <IconLayers className="text-aro-ink-3 shrink-0" size={13} />
+                    <span>Fleet & Subagents</span>
+                  </span>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+
           </div>
-          <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
-            <IconGit size={16} /><span className="flex-1 text-start">Changes</span>
-            <span className="text-aro-mint">+{added}</span><span className="text-aro-rose">−{removed}</span>
-          </button>
-          <div className="mt-4 text-aro-ink-2">Subagents</div>
-          <button className="aro-summary-row" onClick={() => openSection('overview')} type="button">
-            <IconLayers size={16} /><span>{running} running · {completed} done</span>
-          </button>
-          <div className="mt-4 text-aro-ink-2">Workspace</div>
-          <button className="aro-summary-row" onClick={() => openSection('files')} type="button"><IconFolder size={16} /><span>Browse files</span></button>
-          <button className="aro-summary-row" onClick={() => openSection('context')} type="button"><IconList size={16} /><span>View context</span></button>
-        </aside>
-      )}
+        </div>
+
+        <div className="aro-summary-disclosure" data-open={!isCollapsed} inert={isCollapsed}>
+          <div><PinnedSummaryContent added={added} completed={completed} openSection={openSection}
+            prefs={visPrefs} removed={removed} running={running} sessionKey={sessionKey} /></div>
+        </div>
+      </aside>
     </div>
   )
 }
+
+

@@ -7,6 +7,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState
 } from 'react'
 
@@ -16,6 +17,7 @@ import {
   IconFolder,
   IconGit,
   IconGlobe,
+  IconLayers,
   IconList,
   IconMaximize,
   IconMinimize,
@@ -49,7 +51,6 @@ import { $focusedWorkspaceCwd } from '@/store/session-states'
 import { $subagentsBySession } from '@/store/subagents'
 import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
 
-import { ExternalIdeControl } from '../shell/external-ide-control'
 import { SidebarPanelLabel } from '../shell/sidebar-label'
 
 import { BrowserSection } from './browser-section'
@@ -57,6 +58,7 @@ import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
 import { ProjectTree } from './files/tree'
 import { useProjectTree } from './files/use-project-tree'
+import { FleetSection } from './fleet-section'
 import { GitSection } from './git-section'
 import { WorkspaceLaunchpad } from './launchpad'
 import { OverviewSection } from './overview-section'
@@ -71,6 +73,7 @@ import {
   setRightSidebarSection
 } from './store'
 import { TerminalSection } from './terminal-section'
+import { useWorkspaceFullscreen } from './use-workspace-fullscreen'
 
 interface RightSidebarPaneProps {
   onActivateFile: (path: string) => void
@@ -92,6 +95,7 @@ const SECTION_CONFIG: Record<
   plan: { id: 'plan', label: 'Plan', icon: IconList },
   context: { id: 'context', label: 'Context', icon: IconBrain },
   git: { id: 'git', label: 'Git', icon: IconBranch },
+  fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
   launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
 }
 
@@ -106,6 +110,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const section = useStore($rightSidebarSection)
 
   const [fullscreen, setFullscreen] = useState(false)
+  const panelRef = useRef<HTMLElement>(null)
+  useWorkspaceFullscreen(panelRef, fullscreen)
 
   useEffect(() => {
     if (!rightSideOpen) {
@@ -119,6 +125,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'g') {
         e.preventDefault()
         e.stopPropagation()
+
         if (!rightSideOpen) {
           openWorkspaceTab('changes')
           toggleRightSide()
@@ -131,6 +138,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     }
 
     window.addEventListener('keydown', handleShortcut, true)
+
     return () => window.removeEventListener('keydown', handleShortcut, true)
   }, [rightSideOpen, section])
 
@@ -310,6 +318,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
           : 'border-l shadow-[inset_0.0625rem_0_0_color-mix(in_srgb,white_18%,transparent)]',
         fullscreen && 'is-fullscreen'
       )}
+      popover={fullscreen ? 'manual' : undefined}
+      ref={panelRef}
     >
       {/* Workspace Tab Strip matching Antigravity UI */}
       <div className="workspace-tabstrip">
@@ -329,6 +339,10 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
             const active = section === tabId
             const Icon = config.icon
 
+            const runningSubagents = sessionId
+              ? (subagents[sessionId] ?? []).filter(i => i.status === 'running' || i.status === 'queued').length
+              : 0
+
             const count =
               tabId === 'plan'
                 ? (activeTodos > 0 ? activeTodos : undefined)
@@ -336,7 +350,9 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                   ? (reviewFiles.length > 0 ? reviewFiles.length : undefined)
                   : tabId === 'git'
                     ? (dirtyCount > 0 ? dirtyCount : undefined)
-                    : undefined
+                    : tabId === 'fleet'
+                      ? (runningSubagents > 0 ? runningSubagents : undefined)
+                      : undefined
 
             return (
               <div className={cn('workspace-tab', active && 'is-active')} key={tabId} role="presentation">
@@ -371,27 +387,66 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
             )
           })}
 
-          {/* New Tab (+) Button leading to Launchpad */}
-          <button
-            aria-controls={workspacePanelId}
-            aria-label="New tab · Open Launchpad"
-            aria-pressed={section === 'launchpad'}
-            className={cn('workspace-tab-new', section === 'launchpad' && 'is-on text-aro-iris-soft bg-aro-hover')}
-            data-workspace-tab="launchpad"
-            id={panelTabId('launchpad')}
-            onClick={() => setRightSidebarSection('launchpad')}
-            tabIndex={section === 'launchpad' ? 0 : -1}
-            type="button"
-          >
-            <IconPlus size={11} />
-          </button>
+          {/* Active Blank Tab Shape when on Launchpad */}
+          {section === 'launchpad' && (
+            <div
+              className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-150"
+              role="presentation"
+            >
+              <button
+                aria-controls={workspacePanelId}
+                aria-label="New Tab"
+                aria-pressed={true}
+                className="workspace-tab-main"
+                data-workspace-tab="launchpad"
+                id={panelTabId('launchpad')}
+                tabIndex={0}
+                type="button"
+              >
+                <IconPlus className="text-aro-iris-soft" size={11} />
+                <span className="workspace-tab-title">New Tab</span>
+              </button>
+              <button
+                aria-label="Close New Tab"
+                className="workspace-tab-close"
+                onClick={e => {
+                  e.stopPropagation()
+
+                  if (openTabs.length > 0) {
+                    setRightSidebarSection(openTabs[openTabs.length - 1])
+                  } else {
+                    toggleRightSide()
+                  }
+                }}
+                type="button"
+              >
+                <IconX size={10} />
+              </button>
+            </div>
+          )}
+
+          {/* New Tab (+) Button leading to Launchpad when not already on launchpad */}
+          {section !== 'launchpad' && (
+            <Tip label="New tab · Open tools" side="bottom">
+              <button
+                aria-controls={workspacePanelId}
+                aria-label="New tab · Open Launchpad"
+                aria-pressed={false}
+                className="workspace-tab-new transition-transform duration-150 hover:scale-105"
+                data-workspace-tab="launchpad"
+                id={panelTabId('launchpad')}
+                onClick={() => setRightSidebarSection('launchpad')}
+                tabIndex={0}
+                type="button"
+              >
+                <IconPlus size={11} />
+              </button>
+            </Tip>
+          )}
         </div>
 
-        {/* Toolbar: Open IDE button (Screenshot 1 & 5) + Panel controls */}
+        {/* Toolbar: Panel controls */}
         <div className="flex items-center gap-1 shrink-0 pr-1">
-          <div className="workspace-panel-external-ide">
-            <ExternalIdeControl compact />
-          </div>
           <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
             <button
               aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
@@ -467,6 +522,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         {section === 'plan' && <PlanSection />}
         {section === 'context' && <ContextSection />}
         {section === 'git' && <GitSection />}
+        {section === 'fleet' && <FleetSection />}
         {section === 'launchpad' && <WorkspaceLaunchpad />}
       </div>
     </aside>

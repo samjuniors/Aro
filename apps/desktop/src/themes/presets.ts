@@ -723,13 +723,19 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
     label: 'Codex Desktop',
     description: 'Neutral charcoal workspace, soft gray panels, compact line icons',
     colors: {
+      background: '#ffffff', foreground: '#1a1c1f', card: '#ffffff', cardForeground: '#1a1c1f',
+      popover: '#ffffff', popoverForeground: '#1a1c1f', primary: '#2563eb', primaryForeground: '#ffffff',
+      secondary: '#f0f0f0', secondaryForeground: '#515357', muted: '#f7f7f7', mutedForeground: '#606368',
+      accent: '#eeeeee', accentForeground: '#1a1c1f', destructive: '#b42318', destructiveForeground: '#ffffff',
+      border: '#e5e5e5', input: '#dedede', ring: '#2563eb', sidebarBackground: '#f8f8f8'
+    },
+    darkColors: {
       background: '#181818', foreground: '#eeeeee', card: '#2c2c2c', cardForeground: '#eeeeee',
       popover: '#2c2c2c', popoverForeground: '#eeeeee', primary: '#eeeeee', primaryForeground: '#181818',
       secondary: '#303030', secondaryForeground: '#bcbcbc', muted: '#212121', mutedForeground: '#a0a0a0',
       accent: '#333333', accentForeground: '#eeeeee', destructive: '#ff6666', destructiveForeground: '#181818',
       border: '#343434', input: '#3a3a3a', ring: '#8ab4f8', sidebarBackground: '#1c1c1c'
-    },
-    darkColors: undefined
+    }
   },
   obsidian: obsidianTheme,
   daylight: daylightTheme,

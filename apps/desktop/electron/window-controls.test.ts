@@ -8,6 +8,7 @@ class FakeWindow {
   closed = false
   focusCalls = 0
   maximized = false
+  fullscreen = false
   minimized = false
 
   close() {
@@ -25,6 +26,10 @@ class FakeWindow {
   isMaximized() {
     return this.maximized
   }
+
+  isFullScreen() { return this.fullscreen }
+
+  setFullScreen(value: boolean) { this.fullscreen = value }
 
   maximize() {
     this.maximized = true
@@ -55,6 +60,17 @@ describe('performWindowControl', () => {
 
     assert.equal(performWindowControl(win, 'toggle-maximize'), true)
     assert.equal(win.maximized, false)
+  })
+
+  test('enters and leaves fullscreen without changing the restored window geometry', () => {
+    const win = new FakeWindow()
+
+    assert.equal(performWindowControl(win, 'toggle-fullscreen'), true)
+    assert.equal(win.fullscreen, true)
+    assert.equal(win.maximized, false)
+    assert.equal(performWindowControl(win, 'toggle-fullscreen'), true)
+    assert.equal(win.fullscreen, false)
+    assert.equal(win.focusCalls, 2)
   })
 
   test('restores keyboard focus after maximize and restore', () => {

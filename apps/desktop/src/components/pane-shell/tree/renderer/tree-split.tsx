@@ -9,11 +9,13 @@
 import { useStore } from '@nanostores/react'
 import { type PointerEvent as ReactPointerEvent, useCallback, useMemo, useRef, useSyncExternalStore } from 'react'
 
+import { $workspacePanelPercentage } from '@/app/chat/pinned-summary'
 import { beginSashDrag, endSashDrag } from '@/components/pane-shell/geometry'
 import { useContributions } from '@/contrib/react/use-contributions'
 import { guardGuestPointers } from '@/lib/guest-pointer-guard'
 import { rafCoalesce } from '@/lib/raf-coalesce'
 import { cn } from '@/lib/utils'
+import { setFileBrowserOpen } from '@/store/layout'
 import { $paneStates, type PaneStateSnapshot, setPaneHeightOverride, setPaneWidthOverride } from '@/store/panes'
 
 import { $layoutEditMode, $layoutEditRevealsHidden } from '../../edit-mode'
@@ -277,6 +279,7 @@ export function TreeSplit({
 
         return {
           ...side,
+          allPaneIds: allPaneIds(child),
           element,
           index,
           initial: side.fixed ? side.size : sizeOf(element),
@@ -413,13 +416,32 @@ export function TreeSplit({
       //  - hidden (display:none) and minimized tracks are left untouched.
       //  - cleanup: release restores the captured style attributes, then a
       //    real drag commits the store once and React re-renders from it.
+      let snapActive = false
+      const SNAP_CLOSE_AT = 240
+
       const previewPlan = (plan: ReturnType<typeof planFor>) => {
+        let hasSnap = false
+
         sashTracks.forEach((track, index) => {
           if (!track.visible || track.minimized) {
             return
           }
 
           const px = plan.sizes[index]
+
+          const isWorkspacePanel = (track.allPaneIds ?? track.paneIds).some(
+            id => id === 'files' || id === 'file-browser' || id === 'review'
+          )
+
+          if (isWorkspacePanel) {
+            const screenWidth = typeof window !== 'undefined' ? window.innerWidth : 1920
+            const pct = Math.round((px / (screenWidth || 1920)) * 100)
+            $workspacePanelPercentage.set(pct)
+
+            if (px <= SNAP_CLOSE_AT) {
+              hasSnap = true
+            }
+          }
 
           if (track.fixed) {
             // Fixed tracks plan in zone space. A nested section's wrapper moves
@@ -431,6 +453,11 @@ export function TreeSplit({
             track.element.style.flex = `0 1 ${px}px`
           }
         })
+
+        if (hasSnap !== snapActive) {
+          snapActive = hasSnap
+          handle.classList.toggle('will-snap', hasSnap)
+        }
       }
 
       try {
@@ -483,6 +510,7 @@ export function TreeSplit({
 
         done = true
         resize.finish()
+        handle.classList.remove('will-snap')
 
         // Put every wrapper's inline style back exactly as React last wrote
         // it BEFORE the store commit. React only rewrites a wrapper whose
@@ -493,19 +521,42 @@ export function TreeSplit({
         restoreStyles()
 
         if (lastPlan && lastPlan.moved !== 0) {
-          // Dragged a tool panel down to its collapsed header? Fold the zone
-          // to its rail instead of persisting a sliver — and DON'T write the
-          // sliver size, so restoring brings back the size it had before.
-          // Only a track THIS gesture took to its floor counts: an unrelated
-          // rail already resting there must not cancel the commit.
-          const collapsedSide = sashTracks.find(
-            (track, index) => track.collapseId && track.initial > track.floor && lastPlan!.sizes[index] <= track.floor
-          )?.collapseId
+          // Dragged the workspace panel near screen edge? Snap-close the panel
+          // and restore comfortable width for the next open
+          const workspaceSnapTrack = sashTracks.find(
+            (track, index) =>
+              (track.allPaneIds ?? track.paneIds).some(
+                id => id === 'files' || id === 'file-browser' || id === 'review'
+              ) &&
+              track.initial > SNAP_CLOSE_AT &&
+              lastPlan!.sizes[index] <= SNAP_CLOSE_AT
+          )
 
-          if (collapsedSide) {
-            setTreeGroupMinimized(collapsedSide, true)
+          if (workspaceSnapTrack) {
+            setFileBrowserOpen(false)
+            const restoredWidth = Math.max(workspaceSnapTrack.initial, 520)
+
+            const idsToOverride =
+              workspaceSnapTrack.allPaneIds && workspaceSnapTrack.allPaneIds.length > 0
+                ? workspaceSnapTrack.allPaneIds
+                : workspaceSnapTrack.paneIds
+
+            idsToOverride.forEach(id => setOverride(id, restoredWidth))
           } else {
-            commitPlan(lastPlan)
+            // Dragged a tool panel down to its collapsed header? Fold the zone
+            // to its rail instead of persisting a sliver — and DON'T write the
+            // sliver size, so restoring brings back the size it had before.
+            // Only a track THIS gesture took to its floor counts: an unrelated
+            // rail already resting there must not cancel the commit.
+            const collapsedSide = sashTracks.find(
+              (track, index) => track.collapseId && track.initial > track.floor && lastPlan!.sizes[index] <= track.floor
+            )?.collapseId
+
+            if (collapsedSide) {
+              setTreeGroupMinimized(collapsedSide, true)
+            } else {
+              commitPlan(lastPlan)
+            }
           }
         }
 

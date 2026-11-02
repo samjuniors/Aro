@@ -17,7 +17,7 @@ const HUD_SHEET_OVERHANG_PX = 12
  * transcript's rows may not change size, but the available scrollback must, so
  * observing the rows alone cannot update the band.
  */
-export function useHudTranscriptBand(rootRef: RefObject<HTMLDivElement | null>): boolean {
+export function useHudTranscriptBand(rootRef: RefObject<HTMLDivElement | null>, isPanelHidden: boolean = false): boolean {
   const [filled, setFilled] = useState(false)
 
   useEffect(() => {
@@ -43,6 +43,14 @@ export function useHudTranscriptBand(rootRef: RefObject<HTMLDivElement | null>):
             ro.observe(el.firstElementChild)
           }
         }
+      }
+
+      // Apply scrollbar positioning based on panel visibility
+      // When panel is visible: scrollbar on left side of panel
+      // When panel is hidden: scrollbar on right side of screen
+      if (el) {
+        el.classList.toggle('aro-scroll-left', !isPanelHidden)
+        el.classList.toggle('aro-scroll-right', isPanelHidden)
       }
 
       // How tall the band actually needs to be — the tight bbox of the message
@@ -113,7 +121,7 @@ export function useHudTranscriptBand(rootRef: RefObject<HTMLDivElement | null>):
       window.removeEventListener('resize', measure)
       ro.disconnect()
     }
-  }, [rootRef])
+  }, [rootRef, isPanelHidden])
 
   return filled
 }

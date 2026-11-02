@@ -24,8 +24,7 @@ import {
   clearAroProjectAndRevertToDefault,
   resolveAroDraftProjectId,
   resolveAroSessionProjectId,
-  setAroDraftProject,
-  unassignSessionFromProject
+  setAroDraftProject
 } from '@/aro/project-session-map'
 import { composerFloatingStrip, composerInputBacking } from '@/components/chat/composer-dock'
 import { $chatOnboardingSolo, $chatOnboardingThreadIds } from '@/components/onboarding-chat/assembly'
@@ -51,9 +50,8 @@ import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/st
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { notifyError } from '@/store/notifications'
-import { $projectScope, exitProjectScope } from '@/store/project-scope'
+import { $projectScope } from '@/store/project-scope'
 import {
-  $activeProjectId,
   $projectOwnerBySessionId,
   $projects,
   $projectTree,
@@ -64,8 +62,7 @@ import {
   openProjectCreate,
   refreshProjects,
   refreshProjectTree,
-  requestStartWorkSession,
-  setActiveProject
+  requestStartWorkSession
 } from '@/store/projects'
 import { sessionBlockingPrompt } from '@/store/prompts'
 import { toggleReview } from '@/store/review'
@@ -75,9 +72,7 @@ import {
   $selectedStoredSessionId,
   $sessions,
   commitWorkspaceCwdForSelectedSession,
-  getConfiguredDefaultProjectDir,
   setCurrentCwd,
-  setCurrentCwdTransient,
   setNewChatWorkspaceTarget,
   setSessions
 } from '@/store/session'
@@ -1320,7 +1315,7 @@ export function ChatBar({
           hudNativeDrag && '[-webkit-app-region:no-drag]'
         )}
         contentEditable={!inputDisabled}
-        data-placeholder={placeholder}
+        data-placeholder={isAro && !sessionId && !disabled && !reconnecting ? 'Do anything' : placeholder}
         data-slot={RICH_INPUT_SLOT}
         dir={textDirection}
         onBeforeInput={handleEditorBeforeInput}
@@ -1543,6 +1538,11 @@ export function ChatBar({
             ref={composerRef}
           >
             {isHelpHint && <HelpHint />}
+            {isAro && !sessionId && (
+              <div className="aro-codex-project-context">
+                <ProjectPickerControl cwd={cwd} disabled={inputDisabled} placement="header" profile={profile} sessionId={sessionId} />
+              </div>
+            )}
             {trigger && !argStageEmpty && (
               <ComposerTriggerPopover
                 activeIndex={triggerActive}
@@ -1575,7 +1575,7 @@ export function ChatBar({
               />
             )}
             <div className="relative w-full rounded-[inherit]">
-              {!hudMode && !guidedChat && (
+              {!hudMode && !guidedChat && !isAro && (
                 <StatusDrawerToggle
                   collapsed={statusDrawerCollapsed}
                   controls={`${statusDrawerId} ${codingDrawerId}`}
@@ -1613,13 +1613,13 @@ export function ChatBar({
                     className="pointer-events-none absolute inset-0 z-30 flex animate-in items-center justify-center rounded-[inherit] border-2 border-dashed border-aro-iris bg-aro-void/85 fade-in zoom-in-95 backdrop-blur-xs duration-150"
                   >
                     <div className="flex items-center gap-2 rounded-panel border border-aro-line-strong bg-aro-raise px-3.5 py-2 text-sm font-medium text-aro-iris-soft shadow-(--aro-shadow-e3)">
-                      <IconFolder className="animate-bounce" size={17} />
+                      <IconFolder className="animate-pulse" size={17} />
                       <span>Drop to attach to this session</span>
                     </div>
                   </div>
                 ) : null}
                 <div aria-hidden className={composerInputBacking} />
-                {codingRowShown && (
+                {codingRowShown && !isAro && (
                   <StatusDrawerContent collapsed={statusDrawerCollapsed} id={codingDrawerId}>
                     <CodingStatusRow
                       onBranchOff={handleBranchOff}
@@ -1641,7 +1641,7 @@ export function ChatBar({
                 <div
                   className={cn(
                     'relative z-1 flex min-h-0 w-full flex-col gap-(--composer-row-gap) overflow-hidden rounded-[inherit] px-(--composer-surface-pad-x) py-(--composer-surface-pad-y) transition-opacity duration-200 ease-out',
-                    scrolledUp
+                    scrolledUp && !isAro
                       ? 'opacity-30 group-hover/composer:opacity-100 group-focus-within/composer-surface:opacity-100'
                       : 'opacity-100'
                   )}
@@ -1651,7 +1651,7 @@ export function ChatBar({
                     additions beside the "+" menu and before the controls.
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
-                  {isAro && (
+                  {isAro && !isAro && (
                     <ProjectPickerControl
                       cwd={cwd}
                       disabled={inputDisabled}
@@ -1708,7 +1708,7 @@ export function ChatBar({
               </div>
             </div>
           </ComposerPrimitive.Root>
-          {isAro && Boolean(chatBarCurrentProject && chatBarCurrentRoot) && (
+          {isAro && !isAro && Boolean(chatBarCurrentProject && chatBarCurrentRoot) && (
             <AroRepoBar
               cwd={chatBarCurrentRoot}
               onOpenDiff={() => toggleReview(chatBarCurrentRoot, scope.target)}
@@ -1724,7 +1724,7 @@ export function ChatBar({
             <ContribSlot area={COMPOSER_AREAS.underside} />
           </div>
           {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && (
-            <p className="mt-2 text-center text-aro-xs text-(--ui-text-quaternary) select-none pointer-events-none">
+            <p className="mt-2 text-center text-aro-xs text-(--ui-text-quaternary) select-none pointer-events-none" data-slot="composer-empty-hint">
               Blank canvas — nothing is connected until you choose a project and model.
             </p>
           )}
@@ -1944,6 +1944,7 @@ function ProjectPickerControl({
       if (isFreshDraft) {
         setAroDraftProject(projectId)
         setNewChatWorkspaceTarget(projectRoot || null)
+
         if (projectRoot) {
           setCurrentCwd(projectRoot)
           followEnteredProjectCwd(projectRoot)
@@ -1973,6 +1974,7 @@ function ProjectPickerControl({
       } else {
         setAroDraftProject(projectId)
         setNewChatWorkspaceTarget(projectRoot || null)
+
         if (projectRoot) {
           setCurrentCwd(projectRoot)
           followEnteredProjectCwd(projectRoot)

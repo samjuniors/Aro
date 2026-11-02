@@ -5,95 +5,154 @@
   --codex-preview-hover: #333333;
 }
 
+/* The shell consumes semantic palette roles; Codex's own palette overrides
+   these aliases below without owning the layout. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] {
+  --codex-canvas: var(--aro-bg);
+  --codex-chrome: var(--aro-sunken);
+  --codex-composer: var(--aro-hover);
+  --codex-context: var(--aro-well);
+  --codex-muted: var(--aro-ink-3);
+  --codex-user-bubble: var(--aro-iris-deep);
+  --codex-panel: var(--aro-raise);
+  --codex-on-user-bubble: var(--aro-on-iris);
+  --codex-scroll-thumb: var(--aro-line-strong);
+  --codex-action: var(--aro-iris);
+  --codex-on-action: var(--aro-on-iris);
+}
+
 :root[data-theme='codex'] {
   color-scheme: dark;
-  --aro-void: #181818;
-  --aro-sunken: #1c1c1c;
-  --aro-bg: #181818;
-  --aro-raise: #2c2c2c;
-  --aro-hover: #333333;
-  --aro-overlay: #2c2c2c;
-  --aro-well: #212121;
-  --aro-code: #212121;
-  --aro-track: #343434;
-  --aro-line: #343434;
-  --aro-line-soft: #292929;
-  --aro-line-strong: #555555;
-  --aro-ink: #eeeeee;
-  --aro-ink-2: #bcbcbc;
-  --aro-ink-3: #a0a0a0;
-  --aro-ink-4: #969696;
-  --aro-iris: #eeeeee;
-  --aro-iris-soft: #eeeeee;
-  --aro-iris-deep: #bcbcbc;
-  --aro-on-iris: #181818;
-  --aro-mint: #39d98a;
-  --aro-rose: #ff6666;
-  --aro-cyan: #8ab4f8;
-  --codex-action: #2868c7;
+  --aro-void: #141416;
+  --aro-sunken: #161618;
+  --aro-bg: #141416;
+  --aro-raise: #202023;
+  --aro-hover: #262629;
+  --aro-overlay: #202023;
+  --aro-well: #1a1a1d;
+  --aro-code: #1c1c1f;
+  --aro-track: #2a2a2e;
+  --aro-line: #2e2e32;
+  --aro-line-soft: #232326;
+  --aro-line-strong: #3f3f46;
+  --aro-ink: #ffffff;
+  --aro-ink-2: #d4d4d8;
+  --aro-ink-3: #a1a1aa;
+  --aro-ink-4: #71717a;
+  --aro-iris: #3b82f6;
+  --aro-iris-soft: #60a5fa;
+  --aro-iris-deep: #2563eb;
+  --aro-on-iris: #ffffff;
+  --aro-mint: #22c55e;
+  --aro-rose: #ef4444;
+  --aro-cyan: #38bdf8;
+  --codex-action: #1d4fd8;
   --codex-on-action: #ffffff;
-  --aro-summary-radius: 18px;
-  --aro-summary-width: 300px;
+  --ui-stroke-secondary: var(--aro-line);
+  --ui-stroke-primary: var(--aro-line-strong);
+  --ui-stroke-tertiary: var(--aro-line-soft);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --font-display: var(--font-sans);
-  --d-font-display: var(--font-sans);
-  --d-font-sans: var(--font-sans);
-  --d-size-body: 13px;
-  --d-size-meta: 12px;
-  --d-row-height: 30px;
-  --d-content-max: 740px;
-  --d-composer-radius: 22px;
-  --ui-row-active-background: var(--aro-raise);
-  --dt-ring: var(--aro-cyan);
+  --codex-action: #1d4fd8;
+  --codex-on-action: #ffffff;
+  --codex-canvas: #181818;
+  --codex-chrome: #1e1e1e;
+  --codex-composer: #333333;
+  --codex-context: #262626;
+  --codex-muted: #999999;
+  --codex-user-bubble: #1b3f76;
+  --codex-panel: #2c2c2c;
+  --codex-on-user-bubble: #ffffff;
+  --codex-scroll-thumb: #4b4b4b;
+  --ui-row-active-background: #252528;
+  --dt-ring: #1d4fd8;
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-slot='composer-surface'] {
+/* One palette switch repaints shell, dialogs, tools and chat together. */
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
+  color-scheme: light;
+  --codex-canvas: #ffffff;
+  --codex-chrome: #f8f8f8;
+  --codex-composer: #f3f3f3;
+  --codex-context: #eeeeee;
+  --codex-muted: #606368;
+  --codex-panel: #ffffff;
+  --codex-scroll-thumb: #b5b5b5;
+  --aro-void: var(--codex-canvas);
+  --aro-sunken: #f8f8f8;
+  --aro-bg: var(--codex-canvas);
+  --aro-raise: #f7f7f7;
+  --aro-hover: #eeeeee;
+  --aro-overlay: #ffffff;
+  --aro-well: #f3f3f3;
+  --aro-code: #f4f4f4;
+  --aro-track: #dedede;
+  --aro-line: #dedede;
+  --aro-line-soft: #e9e9e9;
+  --aro-line-strong: #cecece;
+  --aro-ink: #1a1c1f;
+  --aro-ink-2: #45474b;
+  --aro-ink-3: #606368;
+  --aro-ink-4: #707378;
+  --aro-mint: #18733d;
+  --aro-rose: #b42318;
+  --aro-cyan: #036a91;
+  --ui-row-active-background: #eeeeee;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
   background: var(--aro-hover);
-  border-color: var(--aro-line);
-  box-shadow: none;
+  border-color: var(--aro-line-strong);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
   border-radius: var(--d-composer-radius);
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-aro-session-header] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header] {
   background: var(--aro-bg);
   backdrop-filter: none;
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-aro-chat-screen] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] {
   background: var(--aro-bg);
-  --composer-width: min(740px, calc(100% - 3rem));
+  --composer-width: min(780px, calc(100% - 3rem));
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-aro-surface='thread'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-dock'] {
+  width: min(736px, calc(100% - 32px));
+  max-width: 736px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-root'] {
+  padding-inline: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] > [data-slot='aui_thread-content'],
+:root[data-aro-shell='codex'] [data-slot='aui_thread-content'] {
+  width: min(780px, calc(100% - 3rem));
+  max-width: 780px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] {
   --conversation-text-font-size: 14px;
 }
 
-:root[data-aro-ui='true'] [data-aro-chat-screen] {
-  container: aro-workspace / inline-size;
-}
-
-@container aro-workspace (min-width: 70rem) {
-  [data-aro-chat-screen]:has(.aro-pinned-summary) [data-slot='composer-bounds'] {
-    margin-inline-end: 320px;
-  }
-}
-
-:root[data-aro-ui='true'][data-theme='codex'] :is([data-aro-session-header] button, .sidebar-navigation-row, .session-list-row) > svg {
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-session-header] button, .sidebar-navigation-row, .session-list-row) > svg {
   width: 16px;
   height: 16px;
   stroke-width: 1.5;
   flex-shrink: 0;
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-slot='composer-surface'] button[type='submit'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit'] {
   background: var(--codex-action);
   color: var(--codex-on-action);
   border-radius: 50%;
 }
 
-:root[data-aro-ui='true'][data-theme='codex'] [data-aro-composer-layout='codex']::before {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-composer-layout='codex']::before {
   display: none;
 }
 
@@ -104,18 +163,22 @@
 
 .aro-pinned-summary {
   position: absolute;
-  inset-inline-end: 8px;
-  top: calc(100% + 12px);
-  width: min(var(--aro-summary-width, 300px), calc(100% - 16px));
+  inset-inline-end: 24px;
+  top: calc(100% + 10px);
+  width: min(var(--aro-summary-width, 320px), calc(100% - 32px));
   max-height: min(440px, 65vh);
   overflow-y: auto;
   padding: 14px 16px;
-  border-radius: var(--aro-summary-radius, var(--aro-radius-overlay));
-  background: var(--aro-raise);
+  border-radius: var(--aro-summary-radius, 16px);
+  background: var(--aro-raise, #222222);
+  border: 1px solid var(--aro-line, rgba(255, 255, 255, 0.08));
   color: var(--aro-ink);
   font-size: 13px;
   line-height: 1.5;
-  animation: aro-summary-enter var(--aro-dur-base) var(--aro-ease-out);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  z-index: 35;
+  transform-origin: top right;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1), visibility 220ms;
 }
 
 .aro-summary-row {
@@ -144,3 +207,172 @@
 }
 
 html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
+
+/* Sash snap-to-close visual feedback when dragging workspace near screen edge */
+[role="separator"].will-snap span {
+  background-color: var(--aro-rose, #e06c75) !important;
+  opacity: 1 !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--aro-rose, #e06c75) 60%, transparent);
+}
+
+/* Codex Theme Workspace Panel & Tabs typography and scale matching screenshot */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
+  background: var(--aro-sunken);
+  color: var(--aro-ink);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip {
+  background: var(--aro-sunken);
+  border-bottom: 1px solid var(--aro-line);
+  padding: 4px 6px;
+  gap: 4px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tab {
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tab.is-active {
+  background: #28282c;
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  border-bottom: 2px solid var(--aro-iris, #3b82f6);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-body {
+  background: var(--aro-bg);
+}
+
+/* Impeccable Polish: Workspace Launchpad in Codex Theme */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad {
+  background: #171719;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad > div:first-child {
+  background: #171719;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input {
+  font-size: 12px;
+  color: #ffffff;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input::placeholder {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+/* Hide thread-timeline tick rail in Codex theme so it never displays the hardcoded-looking ≡ ticks */
+:root[data-aro-shell='codex'] [data-slot='thread-timeline'],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='thread-timeline'] {
+  display: none !important;
+}
+
+/* Dynamic chat panel scroller: appears ONLY when content overflows, disappears when not needed,
+   positioned right beside the workspace panel on the right boundary of the chat pane */
+:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport'],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport'],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar {
+  width: 6px;
+  background: transparent;
+}
+
+:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-track,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-track,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  transition: background 150ms ease;
+}
+
+:root[data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb:hover,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb:hover,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.32);
+}
+
+/* Compact header height in Codex theme */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header] {
+  height: 40px;
+  border-bottom: 1px solid var(--aro-line);
+}
+
+/* Hide extra workspace button grid in pinned summary when in Codex theme */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-workspace {
+  display: none !important;
+}
+
+/* Pinned summary card dimensions and typography matching OpenAI Codex Desktop */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
+  width: 280px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--aro-raise);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row {
+  min-height: 28px;
+  font-size: 12.5px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  gap: 8px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Restore the toggle button for pinned summary so users can explicitly open and close it */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-pinned-summary-trigger],
+:root[data-aro-shell='codex'] [data-aro-pinned-summary-trigger] {
+  display: inline-flex !important;
+  color: var(--aro-ink-3);
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-pinned-summary-trigger]:hover,
+:root[data-aro-shell='codex'] [data-aro-pinned-summary-trigger]:hover {
+  color: var(--aro-ink);
+  background: var(--aro-hover);
+}
+
+/* Eliminate duplicate workspace panel close button inside the workspace toolbar in Codex theme
+   so there is only ONE toggle for workspace panel across the screen (in the header) */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip [aria-label*="Close workspace panel"],
+:root[data-aro-shell='codex'] .workspace-tabstrip [aria-label*="Close workspace panel"] {
+  display: none !important;
+}
+
+/* Titlebar styling in Codex theme: high contrast crisp chrome */
+:root[data-aro-shell='codex'] .app-titlebar,
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar {
+  background: var(--aro-bg, #141416);
+  border-bottom: 1px solid var(--aro-line, #2e2e32);
+  color: var(--aro-ink, #ffffff);
+}
+
+

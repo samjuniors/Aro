@@ -515,6 +515,8 @@ export const ru = defineLocale({
     exportFailed: 'Не удалось экспортировать',
     resetFailed: 'Не удалось сбросить',
     nav: {
+      accountsAndProviders: 'Аккаунты и провайдеры',
+      credentials: 'Учётные данные',
       providers: 'Провайдеры',
       providerAccounts: 'Аккаунты',
       providerApiKeys: 'API-ключи',
@@ -816,6 +818,7 @@ export const ru = defineLocale({
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'Модель распознавания речи DeepInfra',
       model: 'Модель по умолчанию',
       modelContextLength:
         'Переопределяет обнаруженное окно контекста ТОЛЬКО основной модели чата (в токенах). Оставьте 0, чтобы использовать обнаруженное значение выбранной модели. Не влияет на вспомогательные модели и модели MoA.',

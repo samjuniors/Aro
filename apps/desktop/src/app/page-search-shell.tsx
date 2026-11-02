@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 import { SearchField } from '@/components/ui/search-field'
 import { ResponsiveTabs } from '@/components/ui/tab-dropdown'
@@ -16,6 +17,8 @@ export interface PageShellTab {
 
 interface PageSearchShellProps extends React.ComponentProps<'section'> {
   children: ReactNode
+  /** Route pages may cover the work area while underlying tools stay mounted. */
+  fullWindow?: boolean
   tabs?: PageShellTab[]
   activeTab?: string
   onTabChange?: (id: string) => void
@@ -55,6 +58,7 @@ function ShellTabs({
 export function PageSearchShell({
   children,
   className,
+  fullWindow = false,
   tabs,
   activeTab,
   onTabChange,
@@ -67,12 +71,14 @@ export function PageSearchShell({
   searchTrailingAction,
   ...props
 }: PageSearchShellProps) {
+  const coversWorkspace = fullWindow && document.documentElement.dataset.aroUi === 'true'
   const hasTabs = (tabs?.length ?? 0) > 0
 
-  return (
+  const content = (
     <section
       {...props}
       className={cn('flex h-full min-w-0 flex-col overflow-hidden bg-(--ui-chat-surface-background)', className)}
+      data-slot={coversWorkspace ? 'workspace-page' : undefined}
     >
       {/*
         Header lives in the page body, below the window chrome (the shell floats
@@ -118,4 +124,6 @@ export function PageSearchShell({
       <div className="min-h-0 flex-1 overflow-hidden bg-(--ui-chat-surface-background)">{children}</div>
     </section>
   )
+
+  return coversWorkspace ? createPortal(content, window.document.body) : content
 }

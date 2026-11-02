@@ -249,9 +249,9 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
   'terminal.backend': ['local', 'docker', 'singularity', 'modal', 'daytona', 'ssh'],
   'stt.elevenlabs.model_id': ['scribe_v2', 'scribe_v1'],
   'stt.local.model': ['tiny', 'base', 'small', 'medium', 'large-v3'],
-  // Speech-to-text backends — kept in sync with the stt block in
-  // hermes_cli/config.py (local/groq/openai/mistral/elevenlabs).
-  'stt.provider': ['local', 'groq', 'openai', 'mistral', 'xai', 'elevenlabs'],
+  // Standard STT engines from tools/transcription_common.py. Configured
+  // command adapters are handled separately by commandProviderNames.
+  'stt.provider': ['local', 'groq', 'openai', 'mistral', 'xai', 'elevenlabs', 'deepinfra'],
   // How the desktop voice conversation is wired — tools/voice_live.py owns the
   // gpt-live branch (one full-duplex voice model delegating to Hermes).
   'voice.voice_chat_mode': ['chained', 'gpt-live'],
@@ -357,7 +357,8 @@ export const ENUM_OPTIONS: Record<string, string[]> = {
     'gemini',
     'neutts',
     'kittentts',
-    'piper'
+    'piper',
+    'deepinfra'
   ],
   'stt.openai.model': ['whisper-1', 'gpt-4o-mini-transcribe', 'gpt-4o-transcribe', 'gpt-transcribe'],
   'stt.mistral.model': ['voxtral-mini-latest', 'voxtral-mini-2602'],
@@ -487,6 +488,9 @@ export const FIELD_LABELS: Record<string, string> = defineFieldCopy({
     },
     groq: {
       model: 'Groq STT Model'
+    },
+    deepinfra: {
+      model: 'DeepInfra STT Model'
     },
     mistral: {
       model: 'Mistral STT Model'
@@ -799,6 +803,7 @@ export const SECTIONS: DesktopConfigSection[] = [
       'stt.local.language',
       'stt.openai.model',
       'stt.groq.model',
+      'stt.deepinfra.model',
       'stt.mistral.model',
       'stt.elevenlabs.model_id',
       'stt.elevenlabs.language_code',

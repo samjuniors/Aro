@@ -463,6 +463,8 @@ export const ja = defineLocale({
     exportFailed: '書き出しに失敗しました',
     resetFailed: 'リセットに失敗しました',
     nav: {
+      accountsAndProviders: 'アカウントとプロバイダー',
+      credentials: '認証情報',
       providers: 'プロバイダー',
       providerAccounts: 'アカウント',
       providerApiKeys: 'API キー',
@@ -792,6 +794,7 @@ export const ja = defineLocale({
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'DeepInfra 音声認識モデル',
       model: 'デフォルトモデル',
       modelContextLength:
         'メインのチャットモデルのみ、検出されたコンテキストウィンドウを上書きします（トークン数）。0 のままにすると、選択したモデルから検出された値を使用します。補助モデル/MoA モデルには影響しません。',

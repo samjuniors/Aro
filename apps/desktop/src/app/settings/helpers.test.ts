@@ -223,15 +223,15 @@ describe('settings helpers', () => {
 
     // The runtime rejects a built-in name as a command provider before any config
     // lookup, so such a block must never be offered — including the names the
-    // display list omits (`deepinfra` for TTS; `deepinfra`/`local_command` for
-    // STT), where filtering on ENUM_OPTIONS instead of the runtime's built-in set
+    // display list omits (`local_command` for STT), where filtering on
+    // ENUM_OPTIONS instead of the runtime's built-in set
     // would wrongly offer a provider that can never dispatch.
-    it('never offers a built-in name as a command provider, even one absent from the dropdown list', () => {
+    it('never adds a shadowing command provider to the built-in TTS choices', () => {
       const shadowing: HermesConfigRecord = {
         tts: {
           provider: 'edge',
           providers: {
-            // built-in and absent from ENUM_OPTIONS['tts.provider']
+            // A command block must not add another copy of a built-in choice.
             deepinfra: { type: 'command', command: 'curl …' },
             // built-in guard is case-insensitive at runtime (provider.lower())
             EDGE: { type: 'command', command: 'curl …' },
@@ -242,7 +242,8 @@ describe('settings helpers', () => {
       }
 
       const opts = enumOptionsFor('tts.provider', 'edge', shadowing)
-      expect(opts).not.toContain('deepinfra')
+      const builtins = enumOptionsFor('tts.provider', 'edge', {})!
+      expect(opts!.filter(name => name === 'deepinfra')).toEqual(builtins.filter(name => name === 'deepinfra'))
       expect(opts).not.toContain('EDGE')
       expect(opts).toContain('higgs8')
       expect(opts!.filter(o => o === 'edge')).toHaveLength(1)
@@ -253,7 +254,7 @@ describe('settings helpers', () => {
         stt: {
           provider: 'local',
           providers: {
-            // both are built-in STT names omitted from ENUM_OPTIONS['stt.provider']
+            // Both are built-ins; local_command remains absent from the picker.
             local_command: { type: 'command', command: 'curl …' },
             deepinfra: { type: 'command', command: 'curl …' },
             myasr: { type: 'command', command: 'curl …' }
@@ -263,7 +264,8 @@ describe('settings helpers', () => {
 
       const opts = enumOptionsFor('stt.provider', 'local', shadowing)
       expect(opts).not.toContain('local_command')
-      expect(opts).not.toContain('deepinfra')
+      const builtins = enumOptionsFor('stt.provider', 'local', {})!
+      expect(opts!.filter(name => name === 'deepinfra')).toEqual(builtins.filter(name => name === 'deepinfra'))
       expect(opts).toContain('myasr')
     })
   })

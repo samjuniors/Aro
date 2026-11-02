@@ -7,7 +7,7 @@ import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, s
 import { $sessionTiles } from '@/store/session-states'
 
 import { resetProjectTreeState } from './files/use-project-tree'
-import { setRightSidebarSection } from './store'
+import { $rightSidebarSection, openWorkspaceTab, setRightSidebarSection } from './store'
 
 import { RightSidebarPane } from './index'
 
@@ -149,5 +149,33 @@ describe('RightSidebarPane', () => {
       expect(readDir).toHaveBeenCalledWith('/repo-tile')
       expect(repoStatus).toHaveBeenCalledWith('/repo-tile')
     })
+  })
+
+  it('renders active New Tab tab shape when on launchpad and morphs when an option is selected', async () => {
+    act(() => setRightSidebarSection('launchpad'))
+
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+
+    // Should display the active New Tab tab shape in tabstrip
+    const newTabButton = screen.getByRole('button', { name: 'New Tab' })
+    expect(newTabButton).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Close New Tab' })).toBeDefined()
+
+    // Standalone '+' button is not present while on launchpad
+    expect(screen.queryByRole('button', { name: 'New tab · Open Launchpad' })).toBeNull()
+
+    // When an option like 'fleet' is opened, the active tab morphs to Fleet
+    act(() => openWorkspaceTab('fleet'))
+    expect(screen.getByRole('button', { name: 'Fleet' })).toBeDefined()
+    // Now the '+' button reappears for adding subsequent tabs
+    expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()
+  })
+
+  it('renders FleetSection when section is fleet', async () => {
+    act(() => setRightSidebarSection('fleet'))
+
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+
+    expect(screen.getByText('No subagents in this session')).toBeDefined()
   })
 })

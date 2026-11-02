@@ -562,6 +562,8 @@ export const zh = defineLocale({
     exportFailed: '导出失败',
     resetFailed: '重置失败',
     nav: {
+      accountsAndProviders: '账户与提供方',
+      credentials: '凭据',
       providers: '提供方',
       providerAccounts: '账号',
       providerApiKeys: 'API 密钥',
@@ -942,6 +944,7 @@ export const zh = defineLocale({
       }
     },
     fieldLabels: defineFieldCopy({
+      'stt.deepinfra.model': 'DeepInfra 语音识别模型',
       model: '默认模型',
       modelContextLength:
         '仅覆盖主聊天模型检测到的上下文窗口（以 token 计）。保持为 0 则使用所选模型检测到的值。不影响辅助模型/MoA 模型。',

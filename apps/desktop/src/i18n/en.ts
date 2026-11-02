@@ -870,6 +870,8 @@ export const en: Translations = {
     exportFailed: 'Export failed',
     resetFailed: 'Reset failed',
     nav: {
+      accountsAndProviders: 'Accounts & Providers',
+      credentials: 'Credentials',
       providers: 'Providers',
       providerAccounts: 'Accounts',
       providerApiKeys: 'API keys',

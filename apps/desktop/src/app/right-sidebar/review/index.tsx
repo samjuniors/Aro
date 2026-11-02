@@ -379,7 +379,7 @@ export function ReviewPane() {
               <p className="codex-empty-subtitle">Changes in this project will appear here.</p>
             </div>
           ) : (
-            <div className="flex min-h-0 flex-1 flex-col">
+            <div className="flex min-h-0 flex-1 flex-col" data-slot="review-file-stack">
               {/* Stacked file chips / strips */}
               {files.map(file => {
                 const isSelected = file.path === activePath
@@ -412,7 +412,7 @@ export function ReviewPane() {
                 }
 
                 return (
-                  <div key={file.path} className="flex min-h-0 flex-1 flex-col">
+                  <div className="flex min-h-0 flex-1 flex-col" data-slot="review-file-detail" key={file.path}>
                     {/* Active file header bar */}
                     <div className="flex items-center justify-between border-b border-aro-line-soft px-3 py-2 bg-aro-raise/40">
                       <div className="flex items-center gap-2 font-mono text-xs text-aro-ink font-medium min-w-0">

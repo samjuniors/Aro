@@ -315,12 +315,13 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
           <div
             aria-hidden
             className="aro-assistant-avatar flex size-7 shrink-0 items-center justify-center rounded-panel font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-on-iris shadow-aro-e1"
+            data-slot="message-avatar"
           >
             {sessionProvider?.trim().charAt(0).toUpperCase() || 'A'}
           </div>
           <div className="flex min-w-0 flex-1 flex-col pt-0.5">
             {/* Header: persona name + live model badge (prototype grammar). */}
-            <div className="mb-1.5 flex flex-wrap items-center gap-2">
+            <div className="mb-1.5 flex flex-wrap items-center gap-2" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{ASSISTANT_PERSONA_NAME}</span>
               {sessionModel ? (
                 <span className="inline-flex items-center rounded-full bg-aro-iris-tint px-2 py-px font-aro-mono text-aro-xs font-medium text-aro-iris-soft">
@@ -1047,7 +1048,7 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
   )
 
   return (
-    <div className="relative flex w-full shrink-0 items-center justify-end gap-1.5">
+    <div className="relative flex w-full shrink-0 items-center justify-end gap-1.5" data-slot="assistant-action-row">
       {durationS !== undefined && (
         <span
           className="mr-auto select-none px-0.5 text-aro-xs leading-5 tabular-nums text-muted-foreground"
@@ -1216,7 +1217,7 @@ const ReadAloudButton: FC<{
 
 const AssistantFooter: FC<MessageActionProps & { durationS?: number }> = ({ durationS, ...props }) => {
   return (
-    <div className="flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)">
+    <div className="flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)" data-slot="assistant-footer">
       <BranchPickerPrimitive.Root
         className="inline-flex h-6 items-center gap-1 text-xs text-muted-foreground"
         hideWhenSingleBranch

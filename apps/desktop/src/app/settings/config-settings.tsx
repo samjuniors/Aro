@@ -311,6 +311,11 @@ function ConfigSettingsInner({
   // into view and flash it, then drop the param so it doesn't re-fire.
   const [searchParams, setSearchParams] = useSearchParams()
   const targetField = searchParams.get('field')
+  const [disclosedVoiceField, setDisclosedVoiceField] = useState<string | null>(null)
+
+  useEffect(() => {
+    setDisclosedVoiceField(null)
+  }, [activeSectionId, subpage])
 
   useSettingDeepLink(`config:${activeSectionId}`, page => subpage === undefined || page === subpage)
 
@@ -323,6 +328,12 @@ function ConfigSettingsInner({
 
     if (!element) {
       return
+    }
+
+    // Search is an explicit request to edit this row, not to activate its
+    // provider. Retain it after consuming the one-shot link until page exit.
+    if (activeSectionId === 'voice') {
+      setDisclosedVoiceField(targetField)
     }
 
     element.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -432,7 +443,10 @@ function ConfigSettingsInner({
     return <SettingsSkeleton sections={[{ rows: 6 }]} />
   }
 
-  const visibleFields = activeSectionId === 'voice' ? fields.filter(([key]) => voiceFieldVisible(key, config)) : fields
+  const visibleFields =
+    activeSectionId === 'voice'
+      ? fields.filter(([key]) => voiceFieldVisible(key, config) || key === targetField || key === disclosedVoiceField)
+      : fields
 
   const showEmptyState =
     visibleFields.length === 0 &&

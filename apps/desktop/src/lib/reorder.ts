@@ -15,8 +15,8 @@
 
 import { triggerHaptic } from '@/lib/haptics'
 
-/** easeOutBack — a little overshoot so items spring into their slot. */
-export const REORDER_SPRING = 'cubic-bezier(0.34, 1.56, 0.64, 1)'
+/** Smooth deceleration: items slide cleanly into their slot without rubbery bounce. */
+export const REORDER_SPRING = 'cubic-bezier(0.16, 1, 0.3, 1)'
 
 /** Displaced neighbors reflow on this (dnd-kit object + CSS string forms). */
 export const REORDER_RAIL_DURATION_MS = 300

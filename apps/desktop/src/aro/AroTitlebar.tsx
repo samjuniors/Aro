@@ -32,24 +32,21 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tip } from '@/components/ui/tooltip'
 import { sessionTitle } from '@/lib/chat-runtime'
 import { $openBotChat, $selectedBot } from '@/plugins/hermes-bots/bot-state'
-import { $repoStatus, repoStatusForCwd } from '@/store/coding-status'
 import { openCommandPalette } from '@/store/command-palette'
 import { $fileBrowserOpen, $leftSideOpen, toggleLeftSide, toggleRightSide } from '@/store/layout'
 import { $activeGatewayProfile, $profiles, profileLabel, selectProfile } from '@/store/profile'
 import { $projectScope } from '@/store/project-scope'
-import { $projectOwnerBySessionId, $projects, openFolderAsProject } from '@/store/projects'
+import { $projectOwnerBySessionId, $projects } from '@/store/projects'
 import { $connection, $currentCwd, $selectedStoredSessionId, $sessions } from '@/store/session'
 import { $botChatScopes } from '@/store/session-states'
 import { $statusbarVisible } from '@/store/statusbar-prefs'
 import { useTheme } from '@/themes/context'
 
+import { CodexWindowToolbar } from './CodexNavigation'
 import { AroCostHud } from './CostHud'
 import {
-  IconBranch,
   IconCheck,
   IconChevronDown,
-  IconFolder,
-  IconKeyboard,
   IconMic,
   IconPanelLeft,
   IconSearch,
@@ -57,7 +54,7 @@ import {
   IconTerminal,
   LogoMark
 } from './Icons'
-import { $aroProductMode, setAroProductMode } from './mode'
+import { $aroProductMode } from './mode'
 import {
   $aroDraftProjectId,
   $aroSessionProjectMap,
@@ -113,7 +110,6 @@ export function AroTitlebar() {
   const selectedSessionId = useStore($selectedStoredSessionId)
   const sessions = useStore($sessions)
   const currentCwd = useStore($currentCwd)
-  const repoStatus = useStore($repoStatus)
   const botChatScopes = useStore($botChatScopes)
   const connection = useStore($connection)
 
@@ -247,22 +243,10 @@ export function AroTitlebar() {
     return pId ? projects.find(p => p.id === pId) : null
   }, [activeSession, aroDraftProjectId, aroSessionProjectMap, projectOwners, projectScope, projects])
 
-  const projectRepoStatus = useStore(repoStatusForCwd(activeProject?.primary_path))
-  const branchName = repoStatus?.branch || projectRepoStatus?.branch || activeSession?.git_branch || ''
-
   // Project directory name from cwd if available
   const projectName =
     activeProject?.name ||
     (currentCwd ? currentCwd.replace(/\\/g, '/').split('/').filter(Boolean).pop() || 'Aro' : 'Aro')
-
-  const titleContext =
-    product === 'bots'
-      ? botName
-      : isDraftSession
-        ? activeProject?.name || ''
-        : activeProject
-          ? `${activeProject.name} · ${sessionName}`
-          : sessionName
 
   // Platform Window Controls clearance
   const controlsPos = titlebarControlsPosition(connection?.windowButtonPosition, Boolean(connection?.isFullscreen))
@@ -296,113 +280,56 @@ export function AroTitlebar() {
         paddingRight: titlebarToolsRight
       }}
     >
-      {/* ── Left Area: Sidebar toggle + Logo + Product Switcher + Session/Bot info ── */}
-      <div className="flex items-center gap-1.5 shrink-0" data-no-drag>
+      <CodexWindowToolbar />
+      {/* ── Left Area: Sidebar toggle + Clean Aro Branding ── */}
+      <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
           <Tip label="Show sidebar · ⇧⌘B" side="bottom">
             <IconButton icon={IconPanelLeft} label="Show sidebar" onClick={() => toggleLeftSide()} size={28} />
           </Tip>
         )}
 
-        <LogoMark size={20} />
-
-        {/* Product mode switcher (Code = Sessions vs Bots = Agents) */}
-        <div aria-label="Workspace mode" className="product-switcher ml-1" role="group">
-          <button
-            aria-pressed={product === 'code'}
-            className={`product-option ${product === 'code' ? 'selected' : ''}`}
-            onClick={() => setAroProductMode('code')}
-            type="button"
-          >
-            Code
-          </button>
-          <button
-            aria-pressed={product === 'bots'}
-            className={`product-option ${product === 'bots' ? 'selected' : ''}`}
-            onClick={() => setAroProductMode('bots')}
-            type="button"
-          >
-            Bots
-          </button>
-        </div>
-
-        {/* Project & Active Session / Bot Name */}
-        {(titleContext || (!isDraftSession && product === 'code')) && (
-          <div className="selected-project-title flex items-center gap-2">
-            <span
-              className="size-2 rounded-full shrink-0 shadow-(--aro-shadow-e1)"
-              style={{
-                backgroundColor: product === 'bots' ? '#35d6c4' : activeProject?.color || '#10b981'
-              }}
-              title={product === 'bots' ? `Bot: ${botName}` : `Project: ${activeProject?.name || projectName}`}
-            />
-            <span className="truncate max-w-[200px] font-medium text-aro-ink" title={titleContext}>
-              {titleContext}
-            </span>
-
-            {/* Bot / Agent Badge */}
-            {product === 'bots' && botName && (
-              <span
-                className="titlebar-bot-pill cursor-pointer"
-                onClick={() => setProfilePopoverOpen(true)}
-                title={`Active Bot: ${botName} (Click to switch)`}
-              >
-                {botName.toUpperCase()}
-              </span>
-            )}
-
-            {/* Git Branch Badge */}
-            {!isDraftSession && branchName && (
-              <span
-                className="hidden items-center gap-1 font-mono text-aro-xs text-aro-ink-3 md:flex"
-                title={`Git branch: ${branchName}`}
-              >
-                <IconBranch size={11} />
-                <span className="max-w-[100px] truncate">{branchName}</span>
-              </span>
-            )}
-
-            {/* Open Project Folder button */}
-            <Tip label="Open folder as project · ⌘O" side="bottom">
-              <button
-                aria-label="Open project folder"
-                className="hidden items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-2 py-[2.5px] text-aro-ink-2 hover:border-aro-line-strong hover:bg-aro-hover transition-colors cursor-pointer text-xs sm:flex"
-                onClick={() => void openFolderAsProject()}
-                type="button"
-              >
-                <IconFolder className="shrink-0 text-aro-ink-4" size={12} />
-                <span className="hidden md:inline font-medium text-aro-ink-3">Open folder</span>
-              </button>
-            </Tip>
-          </div>
-        )}
-      </div>
-
-      <div className="titlebar-spacer" />
-
-      {/* ── Center Area: Global Search Pill (Command Palette) ── */}
-      <div className="shrink-0 flex items-center" data-no-drag>
-        <button
-          aria-label="Search sessions and commands · ⌘K"
-          className="titlebar-search"
-          onClick={() => openCommandPalette()}
-          type="button"
-        >
-          <IconSearch size={12} />
-          <span className="titlebar-search-label">Search</span>
-          <span className="titlebar-search-kbd">
-            <Kbd>⌘K</Kbd>
+        <div className="flex items-center gap-1.5 px-1 select-none">
+          <LogoMark size={18} />
+          <span className="font-semibold text-xs tracking-tight text-aro-ink font-aro-display">
+            Aro
           </span>
-        </button>
+        </div>
       </div>
 
       <div className="titlebar-spacer" />
 
-      {/* ── Right Area: Shortcuts + Profile/Bot + Quick Settings + Window Chrome Clearance ── */}
+      {/* ── Center Area: Project Name ── */}
+      <div className="shrink-0 flex items-center justify-center select-none" data-no-drag>
+        <div className="flex items-center gap-2 px-3.5 py-1 rounded-control bg-aro-sunken border border-aro-line shadow-xs">
+          <span
+            className="size-2 rounded-full shrink-0 shadow-(--aro-shadow-e1)"
+            style={{
+              backgroundColor: product === 'bots' ? 'var(--aro-cyan)' : activeProject?.color || 'var(--aro-mint)'
+            }}
+            title={product === 'bots' ? `Bot: ${botName}` : `Project: ${projectName}`}
+          />
+          <span className="text-xs font-semibold tracking-tight text-aro-ink max-w-[280px] truncate">
+            {product === 'bots' ? botName : projectName}
+          </span>
+          {sessionName && !isDraftSession && (
+            <>
+              <span className="text-aro-ink-4 text-aro-xs">/</span>
+              <span className="text-aro-xs font-medium text-aro-ink-3 max-w-[180px] truncate" title={sessionName}>
+                {sessionName}
+              </span>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="titlebar-spacer" />
+
+      {/* ── Right Area: Search Icon + Cost HUD + Profile/Bot + Quick Settings + Window Chrome Clearance ── */}
       <div className="flex items-center gap-1.5 shrink-0" data-no-drag>
-        {/* Keyboard shortcuts */}
-        <Tip label="Keyboard shortcuts · ⌘/" side="bottom">
-          <IconButton icon={IconKeyboard} label="Keyboard shortcuts" onClick={() => openCommandPalette()} size={28} />
+        {/* Search icon button */}
+        <Tip label="Search commands and sessions · ⌘K" side="bottom">
+          <IconButton icon={IconSearch} label="Search commands and sessions" onClick={() => openCommandPalette()} size={28} />
         </Tip>
 
         {/* Ambient Token / Cost HUD & Quota Guard (Slice 13.S2) */}
@@ -447,7 +374,7 @@ export function AroTitlebar() {
                   <span className="truncate text-sm font-semibold text-aro-ink">
                     {profileDisplayName || botName}
                   </span>
-                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-mono text-[8.5px] font-bold text-aro-iris uppercase">
+                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-mono text-aro-xs font-bold text-aro-iris uppercase">
                     Agent
                   </span>
                 </div>

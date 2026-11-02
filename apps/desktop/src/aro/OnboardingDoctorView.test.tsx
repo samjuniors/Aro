@@ -70,7 +70,9 @@ describe('OnboardingStrip and AroDoctorPage (OnboardingDoctorView.tsx)', () => {
       expect(
         screen.getByRole('heading', { level: 1, name: 'System Readiness Doctor' })
       ).toBeDefined()
-      expect(screen.getByText('local readiness sweep')).toBeDefined()
+      expect(
+        screen.getByText(/Audits local application readiness/i)
+      ).toBeDefined()
 
       await waitFor(() => {
         expect(screen.getByTestId('doctor-check-runtime')).toBeDefined()

@@ -11,14 +11,14 @@
 
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { Button as DesktopButton } from '@/components/ui/button'
-import { SearchField } from '@/components/ui/search-field'
 
+import { Button as DesktopButton } from '@/components/ui/button'
 import {
   FormRow,
   Section as LayoutSection,
   Stack,
 } from '@/components/ui/layout'
+import { SearchField } from '@/components/ui/search-field'
 import {
   DialogTemplate,
   FormPageTemplate,
@@ -136,7 +136,7 @@ const DS_RADII: { token: string; px: number; usage: string }[] = [
 
 const DS_MOTION: { token: string; curve: string; dur: string; usage: string }[] = [
   { token: 'rise', curve: 'cubic-bezier(.22,1,.36,1)', dur: '320ms', usage: 'Rows and cards entering' },
-  { token: 'pop', curve: 'cubic-bezier(.34,1.56,.64,1)', dur: '220ms', usage: 'Modals, popovers' },
+  { token: 'pop', curve: 'cubic-bezier(.16,1,.3,1)', dur: '220ms', usage: 'Modals, popovers' },
   { token: 'slide-down', curve: 'cubic-bezier(.22,1,.36,1)', dur: '200ms', usage: 'Menus, disclosures' },
   { token: 'shimmer', curve: 'linear', dur: '2.2s', usage: 'Loading skeletons' },
   { token: 'breathe', curve: 'ease-in-out', dur: '2.6s', usage: 'Live agent pulse' },
@@ -259,8 +259,8 @@ export function AroDesignSystemPage() {
         'aro-scroll-thin h-full min-w-0 overflow-x-hidden overflow-y-auto bg-aro-void text-aro-ink transition-colors duration-(--aro-dur-fast)',
         glass && 'bg-aro-void/85 backdrop-blur-md',
       )}
-      data-glass={glass ? 'true' : 'false'}
       data-aro-gallery
+      data-glass={glass ? 'true' : 'false'}
       data-motion={reducedMotion ? 'reduced' : 'full'}
       data-theme={theme}
       dir={rtl ? 'rtl' : 'ltr'}

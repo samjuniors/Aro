@@ -27,7 +27,9 @@ describe('AroAgentsPage (AgentsView.tsx)', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Coding Agent Adapters' })
     ).toBeDefined()
-    expect(screen.getByText('local catalog')).toBeDefined()
+    expect(
+      screen.getByText(/Reference catalog of coding agent definitions/i)
+    ).toBeDefined()
     expect(screen.getAllByText('conductor.workspace.v3.agents').length).toBeGreaterThan(0)
 
     // Seed agents should be rendered

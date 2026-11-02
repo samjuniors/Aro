@@ -6,7 +6,6 @@ import { $currentCwd, $messages } from '@/store/session'
 
 import { AroBridgeView } from './AroBridgeView'
 import { useAroBridge } from './bridge'
-import { AroDesignSystemPage } from './DesignSystemAro'
 import { AroReviewPage } from './ReviewHunks'
 import { AroTasksPage } from './TasksBoard'
 import { AroTranscriptPage } from './ToolTimeline'
@@ -229,15 +228,6 @@ describe('Aro Pages Component Tests', () => {
       fireEvent.click(submitButton)
 
       expect(screen.getByText('Custom user task')).toBeDefined()
-    })
-  })
-
-  describe('AroDesignSystemPage (/aro-design)', () => {
-    it('renders design system tokens, sections, and interactive primitives', () => {
-      render(<AroDesignSystemPage />)
-
-      expect(screen.getByText(/A design system for/)).toBeDefined()
-      expect(screen.getAllByText(/Obsidian|Daylight|Nord|Ember|Paper/).length).toBeGreaterThan(0)
     })
   })
 

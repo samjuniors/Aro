@@ -726,6 +726,8 @@ export interface Translations {
     exportFailed: string
     resetFailed: string
     nav: {
+      accountsAndProviders: string
+      credentials: string
       providers: string
       providerAccounts: string
       providerApiKeys: string

@@ -11,7 +11,7 @@
   gap: 6px;
   padding-inline: 10px;
   background: var(--color-base, var(--aro-bg, var(--dt-background)));
-  border-bottom: 1px solid var(--color-line-soft, var(--aro-line-soft, var(--dt-border)));
+  border-bottom: 1px solid var(--color-line, var(--aro-line, var(--dt-border)));
   user-select: none;
   z-index: 50;
   -webkit-app-region: drag;
@@ -29,7 +29,7 @@
   gap: 6px;
   padding-inline: 10px;
   background: var(--color-base, var(--aro-bg, var(--dt-background)));
-  border-bottom: 1px solid var(--color-line-soft, var(--aro-line-soft, var(--dt-border)));
+  border-bottom: 1px solid var(--color-line, var(--aro-line, var(--dt-border)));
 }
 
 .minimal-titlebar .product-switcher {
@@ -64,6 +64,7 @@
 .product-option.selected {
   background: var(--color-hover, var(--aro-hover, var(--dt-accent)));
   color: var(--color-ink, var(--aro-ink, var(--dt-foreground)));
+  font-weight: 600;
 }
 
 .product-option:hover:not(.selected) {

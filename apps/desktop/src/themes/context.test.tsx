@@ -244,9 +244,14 @@ describe('ThemeProvider highlight preview', () => {
       act(() => ctx.setTheme('codex'))
       expect(ctx.themeName).toBe('codex')
       expect(root.dataset.theme).toBe('codex')
+      expect(root.dataset.aroShell).toBe('codex')
       expect(skinPref.resolve('default')).toBe('codex')
+      const codexFont = cssVar('--dt-font-sans')
+
       act(() => ctx.setTheme('daylight'))
       expect(root.dataset.theme).toBe('daylight')
+      expect(root.dataset.aroShell).toBe('codex')
+      expect(cssVar('--dt-font-sans')).toBe(codexFont)
       act(() => ctx.setTheme('codex'))
       expect(root.dataset.theme).toBe('codex')
     } finally {
