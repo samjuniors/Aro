@@ -1017,3 +1017,4 @@ Last full audit: 2026-10-21
 | `ui-tui/README.md` | Hermes TUI | ACTIVE | - | P10 | 2026-10-21 |
 | `web/AGENTS.md` | web/ + hermes_cli/web_routers/ — the dashboard ... | ACTIVE | - | P10 | 2026-10-21 |
 | `web/README.md` | Hermes Agent — Web UI | ACTIVE | - | P10 | 2026-10-21 |
+| `docs/research/32-settings-local-checkpoint.md` | Local Settings repair, live Codex evidence and dependency audit | ACTIVE | - | M2/M3 | 2026-10-29 |

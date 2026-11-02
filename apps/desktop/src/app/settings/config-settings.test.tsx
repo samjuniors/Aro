@@ -150,6 +150,7 @@ describe('ConfigSettings autosave', () => {
     expect(original.stt.deepinfra.model).toBe('saved-stt')
     expect(original.tts.edge.voice).toBe('saved-voice')
   })
+
   it('imports both Aro and legacy backup filenames without losing unrelated configuration', async () => {
     const original = { checkpoints: { enabled: false }, other: 'preserved' }
     getHermesConfigRecord.mockResolvedValue(original)
