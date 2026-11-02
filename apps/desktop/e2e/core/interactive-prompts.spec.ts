@@ -121,7 +121,7 @@ test('clarify and approval prompts round-trip exactly once', async () => {
       provider.script(U(2), [
         {
           text: [`${AI(2)} `, 'needs ', 'approval'],
-          toolCalls: [{ name: 'terminal', args: { command: `rm -rf ${victim}` } }]
+          toolCalls: [{ name: 'terminal', args: { command: `rm -rf -- ${JSON.stringify(victim.split(path.sep).join('/'))}` } }]
         },
         { text: [`${A(2)} `, 'deleted ', 'it'] }
       ])
@@ -143,7 +143,7 @@ test('clarify and approval prompts round-trip exactly once', async () => {
       provider.script(U(3), [
         {
           text: [`${AI(3)} `, 'needs ', 'approval'],
-          toolCalls: [{ name: 'terminal', args: { command: `rm -rf ${victim}` } }]
+          toolCalls: [{ name: 'terminal', args: { command: `rm -rf -- ${JSON.stringify(victim.split(path.sep).join('/'))}` } }]
         },
         { text: [`${A(3)} `, 'left ', 'it ', 'alone'] }
       ])

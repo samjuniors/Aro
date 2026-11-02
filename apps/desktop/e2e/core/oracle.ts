@@ -171,7 +171,7 @@ interface RenderedView {
 }
 
 async function renderedView(page: Page): Promise<RenderedView> {
-  return page.evaluate(() => {
+  return page.evaluate(async () => {
     const viewport = ([...document.querySelectorAll('[data-slot="aui_thread-viewport"]')] as HTMLElement[]).find(
       el => el.getClientRects().length > 0
     )
@@ -180,12 +180,28 @@ async function renderedView(page: Page): Promise<RenderedView> {
       return { text: '', userBubbles: [] }
     }
 
-    return {
-      text: viewport.innerText.replace(/\s+/g, ' '),
-      userBubbles: ([...viewport.querySelectorAll('[data-slot="aui_user-message-root"]')] as HTMLElement[]).map(el =>
-        el.innerText.replace(/\s+/g, ' ').trim()
-      )
+    // content-visibility:auto omits off-screen turns from innerText. Visit
+    // each mounted turn so the full-transcript oracle checks actual paint.
+    const groups = [...viewport.querySelectorAll<HTMLElement>('[data-slot="aui_message-group"]')]
+    const originalTop = viewport.scrollTop
+    const wasAtBottom = viewport.scrollHeight - viewport.clientHeight - originalTop < 2
+    const text: string[] = []
+    const userBubbles: string[] = []
+
+    try {
+      for (const group of groups) {
+        group.scrollIntoView({ block: 'center' })
+        await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())))
+        text.push(group.innerText.replace(/\s+/g, ' '))
+        userBubbles.push(...[...group.querySelectorAll<HTMLElement>('[data-slot="aui_user-message-root"]')].map(
+          el => el.innerText.replace(/\s+/g, ' ').trim()
+        ))
+      }
+    } finally {
+      viewport.scrollTop = wasAtBottom ? viewport.scrollHeight : originalTop
     }
+
+    return { text: text.join(' '), userBubbles }
   })
 }
 

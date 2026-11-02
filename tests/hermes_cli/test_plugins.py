@@ -159,6 +159,7 @@ class TestPluginDiscovery:
     ):
         from hermes_cli.agent_plugins import MCP_SCHEMA_V1, PLUGIN_SCHEMA_V1
         from hermes_cli import plugins as plugins_mod
+        from hermes_platform.host.facts import os_family
 
         home = tmp_path / "home"
         plugin = home / "plugins" / "portable"
@@ -171,7 +172,7 @@ class TestPluginDiscovery:
                 "$schema": PLUGIN_SCHEMA_V1,
                 "name": "portable.test",
                 "extensions": {"com.nousresearch.hermes": {"servers": {"worker": {
-                    "app": {"darwin": {"presence": "executable", "location": str(app)}},
+                    "app": {os_family(): {"presence": "executable", "location": str(app)}},
                     "requires": {"app": True},
                     "liveness": {"kind": "static"},
                 }}}},
@@ -225,7 +226,9 @@ class TestPluginDiscovery:
         from hermes_cli.agent_plugins import liveness_for
         from hermes_platform import declaration
 
-        assert declaration.lookup(internal_name) is not None
+        registered_app = declaration.lookup(internal_name)
+        assert registered_app is not None
+        assert registered_app.app_for(os_family()).location == str(app)
         assert liveness_for(internal_name) == {"kind": "static"}
         manager.unload("portable.test")
         assert declaration.lookup(internal_name) is None

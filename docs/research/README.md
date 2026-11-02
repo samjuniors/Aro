@@ -30,3 +30,5 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).
 
 The screenshots referenced by docs 05–06 are in [`screenshots/`](screenshots/).
+
+Main feature roadmap M1 checkpoint: [36-three-source-intake.md](36-three-source-intake.md).

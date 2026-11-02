@@ -59,7 +59,7 @@ from hermes_cli.plugins_dispatch import (  # noqa: F401 — re-exported
     RenderedPluginSystemPromptSection, _EventSubscription, format_system_prompt_sections,
     is_valid_system_prompt_section_id,
 )
-from hermes_cli.plugins_ledger import PluginLedgerMixin, PluginRegistration
+from hermes_cli.plugins_ledger import PluginLedgerMixin, PluginRegistration, _spawn_background_task
 from hermes_cli.plugins_state import (
     PluginState, _locked_plugin_state, _nested_plugin_mapping, _nested_plugin_value,
     _plugin_relative_segments, _plugin_settings_entry, save_plugin_setting,
@@ -240,7 +240,7 @@ class PluginContext:
         self._load_abandoned = False
 
     def _abandon_load(self) -> None:
-        """Mark this load as timed out; every later ``register_*``/``subscribe``/``on_unload`` is ignored."""
+        """Mark a timed-out load: ignore later registrations and refuse supervised tasks."""
         self._load_abandoned = True
 
     @property
@@ -417,16 +417,8 @@ class PluginContext:
         return handle
 
     def spawn_task(self, coro, *, name: Optional[str] = None) -> "asyncio.Task":
-        """Spawn a supervised asyncio task; unload/force reload cancels it. Needs a running loop."""
-        if not asyncio.iscoroutine(coro):
-            raise TypeError("spawn_task expects a coroutine")
-        loop = asyncio.get_running_loop()
-        task_name = name or f"plugin:{self.plugin_id}:task"
-        task = loop.create_task(coro, name=task_name)
-        handle = self._track("background_task", task_name, lambda: task.done() or task.cancel())
-        task.add_done_callback(lambda _t: handle.dispose())
-        logger.debug("Plugin %s spawned supervised task: %s", self.manifest.name, task_name)
-        return task
+        """Spawn a supervised task; a timed-out load refuses it and closes an unowned coroutine."""
+        return _spawn_background_task(self, coro, name=name)
 
     def register_approval_transport(self, name: str, present_fn: Callable) -> None:
         """Register a human approval transport, inactive until ``security.approval.transport:

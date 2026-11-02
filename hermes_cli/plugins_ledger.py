@@ -4,6 +4,7 @@ reload / targeted unload unwind registries in reverse order. Mixed into :class:`
 
 from __future__ import annotations
 
+import asyncio
 import logging
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -17,6 +18,42 @@ if TYPE_CHECKING:  # pragma: no cover
     from hermes_cli.plugins import LoadedPlugin
 
 logger = logging.getLogger("hermes_cli.plugins")
+
+
+def _cancel_background_task(task: asyncio.Task) -> None:
+    """Reload can run on a host worker while the task belongs to its async loop."""
+    if task.done():
+        return
+    loop = task.get_loop()
+    try:
+        current_loop = asyncio.get_running_loop()
+    except RuntimeError:
+        current_loop = None
+    if current_loop is loop:
+        task.cancel()
+    else:
+        loop.call_soon_threadsafe(task.cancel)
+
+
+def _spawn_background_task(context: Any, coro, *, name: Optional[str] = None) -> asyncio.Task:
+    if not asyncio.iscoroutine(coro):
+        raise TypeError("spawn_task expects a coroutine")
+    refusal = f"Plugin '{context.manifest.name}' load timed out; cannot spawn background tasks"
+    if context._load_abandoned:
+        coro.close()
+        raise RuntimeError(refusal)
+    loop = asyncio.get_running_loop()
+    task_name = name or f"plugin:{context.plugin_id}:task"
+    task = loop.create_task(coro, name=task_name)
+    handle = context._track("background_task", task_name, lambda: _cancel_background_task(task))
+    task.add_done_callback(lambda _t: handle.dispose())
+    # The deadline worker can be abandoned between admission and lease attachment.
+    # The task now owns its coroutine, so release its lease instead of closing it.
+    if context._load_abandoned:
+        handle.dispose()
+        raise RuntimeError(refusal)
+    logger.debug("Plugin %s spawned supervised task: %s", context.manifest.name, task_name)
+    return task
 
 
 def _hook_source_of(name: str, module: Any) -> Optional[tuple]:

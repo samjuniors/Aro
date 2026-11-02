@@ -1,0 +1,36 @@
+{
+  "snapshot_version": 2,
+  "repository": "NousResearch/hermes-agent",
+  "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+  "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test",
+  "files": [
+    {
+      "filename": "tests/hermes_cli/test_gateway_client_rpc.py",
+      "status": "modified"
+    }
+  ],
+  "files_complete": true,
+  "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+  "history": {
+    "mode": "comparison",
+    "base_sha": "679ec082c8ae88ce3c369ada7af7786894121c4d",
+    "limit": 20,
+    "commits": [
+      {
+        "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+        "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test"
+      }
+    ],
+    "truncated": false,
+    "order": "oldest-first",
+    "status": "ahead",
+    "total_commits": 1,
+    "comparison_files": [
+      {
+        "filename": "tests/hermes_cli/test_gateway_client_rpc.py",
+        "status": "modified"
+      }
+    ],
+    "comparison_files_complete": true
+  }
+}
