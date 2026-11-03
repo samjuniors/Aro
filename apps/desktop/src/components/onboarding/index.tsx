@@ -82,14 +82,13 @@ export interface ApiKeyOption {
   short?: string
 }
 
-// Curated order mirrors CANONICAL_PROVIDERS: Fireworks sits #2 overall (after
-// Nous Portal OAuth), ahead of OpenRouter and the rest of the key catalog.
+// Curated order prioritizes OpenAI and primary frontier model providers:
 const API_KEY_OPTIONS: ApiKeyOption[] = [
   {
-    id: 'fireworks',
-    name: 'Fireworks AI',
-    envKey: 'FIREWORKS_API_KEY',
-    docsUrl: 'https://app.fireworks.ai/settings/users/api-keys'
+    id: 'openai',
+    name: 'OpenAI',
+    envKey: 'OPENAI_API_KEY',
+    docsUrl: 'https://platform.openai.com/api-keys'
   },
   {
     id: 'openrouter',
@@ -98,10 +97,10 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     docsUrl: 'https://openrouter.ai/keys'
   },
   {
-    id: 'openai',
-    name: 'OpenAI',
-    envKey: 'OPENAI_API_KEY',
-    docsUrl: 'https://platform.openai.com/api-keys'
+    id: 'fireworks',
+    name: 'Fireworks AI',
+    envKey: 'FIREWORKS_API_KEY',
+    docsUrl: 'https://app.fireworks.ai/settings/users/api-keys'
   },
   {
     id: 'gemini',
@@ -432,7 +431,7 @@ export function DesktopOnboardingOverlay({
           'relative w-full max-w-[45rem] transition-[opacity,transform,filter] duration-500 ease-out',
           bare
             ? ''
-            : 'overflow-hidden rounded-overlay border border-(--stroke-nous) bg-(--ui-chat-bubble-background) shadow-nous',
+            : 'overflow-hidden rounded-overlay border border-border/80 bg-(--ui-chat-bubble-background) shadow-lg',
           // Bare confirm screen orchestrates its own per-element exit; the
           // carded states use the simple lift/blur dissolve.
           leaving && !bare

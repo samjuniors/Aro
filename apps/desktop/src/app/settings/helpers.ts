@@ -173,9 +173,18 @@ export function clearsEnabledToolsets(prev: HermesConfigRecord, next: HermesConf
   return hadToolsets && clearsToolsets
 }
 
-// Voice renders only fields for the selected TTS/STT provider. Search and the
+// Voice renders only fields for the selected provider/conversation mode. Search and the
 // page share this rule so every indexed field can actually mount when opened.
 export function voiceFieldVisible(key: string, config: HermesConfigRecord): boolean {
+  if (key.startsWith('voice.gpt_live.')) {
+    const mode = String(getNested(config, 'voice.voice_chat_mode') ?? 'chained')
+      .trim()
+      .toLowerCase()
+      .replaceAll('_', '-')
+
+    return ['gpt-live', 'gptlive', 'live'].includes(mode)
+  }
+
   const match = /^(tts|stt)\.([^.]+)\./.exec(key)
 
   if (!match) {
@@ -189,9 +198,9 @@ export function voiceFieldVisible(key: string, config: HermesConfigRecord): bool
   }
 
   const selected = String(getNested(config, `${domain}.provider`) ?? '')
-  // Backend defaults when the key is unset: TTS → edge, STT → local.
-  // An empty string used to hide every nested model field.
-  const fallback = domain === 'tts' ? 'edge' : 'local'
+  // STT is resolved on the backend at use time; unset does not imply local.
+  // Explicit links can still disclose an inactive provider's saved fields.
+  const fallback = domain === 'tts' ? 'edge' : ''
 
   return provider === (selected || fallback)
 }
@@ -222,7 +231,12 @@ export function sectionFieldEntries(
       s.id,
       s.keys.flatMap(k => {
         const value = getNested(config, k)
-        const field = schema[k] ?? (value === undefined ? undefined : inferFieldSchema(value))
+
+        // The backend omits unset STT from its default-derived schema as well as
+        // config; keep the provider selector reachable without seeding a value.
+        const field = schema[k] ?? (k === 'stt.provider'
+          ? { type: 'select' as const, options: ENUM_OPTIONS[k] }
+          : value === undefined ? undefined : inferFieldSchema(value))
 
         return field ? [[k, field] as [string, ConfigFieldSchema]] : []
       })

@@ -82,3 +82,6 @@ Fresh [PR15 CI run 40816854593](https://github.com/samjuniors/Aro/actions/runs/4
 3. Complete Aro icon generator/output provenance and freshness remediation in a separate focused reviewed change.
 4. Repair frontend runner, then reproduce Appearance in built UI and capture smoke matrix with disposable profiles.
 5. Complete per-control inventory and approvals before any removal. Keep PR-A routing/naming and M1+ implementation gated.
+
+## 2026-11-02 current consolidated-head readiness
+Read-only GitHub API: AroMain is now default, private, at 0c9d610b9c; protected=false. Protection/rules endpoints return 403. CI setup annotation at run 41418024299 confirms failed account payments or insufficient Actions spending limit prevented startup. Owner deferred account remediation and requested continued local work. G0 remains HOLD. Detailed evidence: ../../.agent/aro-program/evidence/local-continuation-2026-11-02.md. No account/repository settings changed.

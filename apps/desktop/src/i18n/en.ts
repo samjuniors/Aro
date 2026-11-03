@@ -1358,6 +1358,7 @@ export const en: Translations = {
       updates: 'Updates'
     },
     config: {
+      automatic: 'Automatic',
       minimizeToTrayTitle: 'Minimize to tray',
       minimizeToTrayDesc:
         'Minimize windows or close the main window to hide them in the system tray (menu bar on macOS) and keep Aro running. Use Quit Aro from the tray menu or Cmd+Q to exit. Off by default; applies only to this device.',
@@ -1775,6 +1776,9 @@ export const en: Translations = {
       mainAppliedTitle: 'Main model updated',
       mainAppliedMessage: model => `New sessions will use ${model}.`,
       defaultsLabel: 'Defaults',
+      fastAutomaticPolicy: 'Automatic — each turn',
+      fastFirstTurnPolicy: 'First turn only',
+      editSpeedPolicy: 'Edit speed policy',
       reasoning: 'Reasoning',
       reasoningOff: 'Off',
       defaultsFailed: 'Failed to save model defaults',
@@ -1790,7 +1794,9 @@ export const en: Translations = {
       setToMain: 'Set to main',
       change: 'Change',
       autoUseMain: 'auto · use main model',
-      inheritMainEffort: 'inherit · main model effort',
+      inheritMainEffort: 'inherit · route default',
+      reasoningUnsupported: 'This model reports no reasoning support.',
+      editReasoningOverride: 'Edit reasoning override',
       providerDefault: '(provider default)',
       fallbackAdd: 'Add fallback',
       fallbackEmpty: 'No fallback models — the default model is used unless it fails.',
@@ -2069,7 +2075,8 @@ export const en: Translations = {
         notice: {
           loggedOut: {
             title: 'Connect your Nous account',
-            message: 'Sign in with your Nous account to see your balance, plan and usage here.',
+            message:
+              'Sign in with your Nous account to see your balance, plan and usage here. Direct API key providers and local models are managed through their respective services.',
             action: 'Sign in'
           },
           openPortal: 'Open portal ↗',

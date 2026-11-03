@@ -31,3 +31,29 @@
 Facts carried in from the repo (not decisions): the desktop app is `apps/desktop` (Electron);
 design rules are in `apps/desktop/DESIGN.md`; the UI port, design system, and UX assembly
 programs are complete (see `MASTER-ROADMAP.md`).
+
+## 2026-11-02 owner-requested roadmap continuation
+Owner requested: "create a same rodmap from notion to project so any ai agent know what next working and start finishing the roadmap acording to aro reserch".
+Reopen P17.1 intake as substep 17.1.a without renumbering P10–P17. MASTER-ROADMAP.md
+owns current execution status; NOTION-SOURCES.json preserves source pages as reference,
+not another active plan. F/H milestone prefixes distinguish roadmap and handoff numbering.
+Consolidated HEAD is 0c9d610b9c; historical local passes do not certify remote G0 or release.
+
+## 2026-11-03 - Automatic STT display
+Owner selected: Show Automatic and keep provider fields accessible through explicit links; add resolved status later. ADR: docs/adr/0023-stt-automatic-settings-display.md. P17.1.e only; no new endpoint, credential fetch or persisted provider sentinel.
+
+## 2026-11-03 - Model bounded-speed presentation approved
+Owner replied continue after the concrete proposal in docs/research/37-model-speed-presentation.md. Implement read-only Automatic/First turn labels with an existing Advanced editor link; retain static switch and backend modes. No new endpoint or config normalization.
+
+## 2026-11-03 - Auxiliary reasoning readback fix approved
+Owner replied continue to the audit/readback-fix proposal. ADR0024 accepted: project recognized values through the canonical parser on GET; preserve unknown text and existing omitted/null/write/runtime contracts. No config migration or new API surface.
+
+## 2026-11-03 - Auxiliary reasoning disclosure approved
+Owner replied continue after research38 recommendation. Implement known-false metadata note and explicit Edit reasoning override, preserving High/Off/inherit and unknown/true editing. No backend or default change.
+
+## 2026-11-03 - Fresh-agent handoff and intervening requests
+Owner requested resumable handoff and the ability to insert work then return to the roadmap. HANDOFF.md routes new agents; MASTER-ROADMAP.md remains execution authority and owns interruption bookmarks. PROGRAM sections14/15/18 preserve dirty work, completed steps and next/edit/fix control; explicitly requested automatic return is honored up to formal gates.
+
+## 2026-11-03 Onboarding UI cleanup (intervening request)
+Owner requested: "First do onbording or cleans user interface onboarding minimilistic and professional acording to codex ui or use openai sdk, then resume the roadmap."
+Executed under PROGRAM section 18: removed cuneiform/scramble glitch decorations and custom bracket buttons in favor of standard Codex UI button and clean status labels; cleaned FeaturedProviderRow of arc-border and dither artifacts; prioritized OpenAI in API_KEY_OPTIONS for direct OpenAI / OpenAI SDK setup; verified 46 UI tests + 9 doctor tests PASS; resumed roadmap at Item 16.

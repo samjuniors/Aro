@@ -96,6 +96,24 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it('labels unset STT Automatic and edits an explicitly linked model without selecting a provider', async () => {
+    HTMLElement.prototype.scrollIntoView = vi.fn()
+    const original = { stt: { enabled: true, local: { model: 'saved-local' }, deepinfra: { model: 'saved-cloud' } } }
+
+    getHermesConfigRecord.mockResolvedValue(original)
+    renderConfigSettings('voice', '/?field=stt.deepinfra.model')
+
+    expect(await screen.findByText('Automatic')).toBeTruthy()
+    const model = await screen.findByDisplayValue('saved-cloud')
+
+    expect(window.document.getElementById('setting-field-stt.local.model')).toBeNull()
+    expect(saveHermesConfig).not.toHaveBeenCalled()
+    fireEvent.change(model, { target: { value: 'edited-cloud' } })
+    await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith(
+      { stt: { deepinfra: { model: 'edited-cloud' } } }, 'default'
+    ))
+    expect(original.stt).not.toHaveProperty('provider')
+  })
   it.each(['tts', 'stt'] as const)(
     'reveals a linked inactive %s field without activating its provider',
     async domain => {

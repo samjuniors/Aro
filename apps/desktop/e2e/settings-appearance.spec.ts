@@ -1,5 +1,6 @@
 import * as fs from 'node:fs'
 import * as path from 'node:path'
+
 import type { DownloadItem, Event as ElectronEvent } from 'electron'
 
 import { type MockBackendFixture, setupMockBackend, waitForAppReady } from './fixtures'
@@ -17,19 +18,19 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   await waitForAppReady(fixture, 120_000)
   const { page } = fixture
 
-  await page.getByRole('button', { name: /^Settings/ }).click()
+  await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+  await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: 'Appearance', exact: true }).click()
   const preferences = page.locator('#aro-appearance-settings')
   await expect(preferences).toBeVisible()
   await expect(page).toHaveURL(/tab=config%3Aappearance.*page=general/)
 
-  await preferences.getByRole('button').filter({ hasText: 'data-design="codex"' }).click()
   await preferences.getByRole('button', { name: 'Codex Desktop', exact: true }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-design', 'codex')
+  await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')
   await preferences.getByRole('button', { name: 'Obsidian', exact: true }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian')
-  await expect(page.locator('html')).toHaveAttribute('data-design', 'codex')
+  await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await preferences.getByRole('button', { name: 'Codex Desktop', exact: true }).click()
 
   await preferences.getByRole('button', { name: 'compact', exact: true }).click()
@@ -45,7 +46,7 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   await expect(preferences).toBeVisible()
   await page.reload()
   await expect(preferences).toBeVisible({ timeout: 60_000 })
-  await expect(page.locator('html')).toHaveAttribute('data-design', 'codex')
+  await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
   await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced')
@@ -69,7 +70,7 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
       return false
     }
   }).toBe(true)
-  const heading = preferences.getByRole('heading', { name: 'Aro Design System & Preferences', exact: true })
+  const heading = preferences.getByRole('heading', { name: 'Appearance', exact: true })
   await heading.scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('appearance-desktop.png'), fullPage: true })
   await page.setViewportSize({ width: 720, height: 800 })

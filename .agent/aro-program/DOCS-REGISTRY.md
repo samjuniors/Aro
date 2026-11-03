@@ -1020,3 +1020,102 @@ Last full audit: 2026-10-21
 | `docs/research/30-m0-baseline-checkpoint.md` | M0 execution checkpoint and actual validation | ACTIVE | - | M0 | 2026-10-29 |
 | `docs/research/31-settings-inventory.csv` | Partial Settings consumer evidence; no removal approval | ACTIVE | - | M0/M2 | 2026-10-29 |
 | `docs/research/32-settings-local-checkpoint.md` | Local Settings repair, live Codex evidence and dependency audit | ACTIVE | - | M2/M3 | 2026-10-29 |
+
+## 2026-11-02 Notion roadmap continuation
+- `.agent/aro-program/MASTER-ROADMAP.md` — ACTIVE execution roadmap; P17.1.a, G0 HOLD; source/code presence checked 2026-11-02.
+- `.agent/aro-program/NOTION-SOURCES.json` — REFERENCE fetched source evidence; seven pages, original URLs/edit times/text, captured 2026-11-02; historical claims require revalidation.
+- `.agent/aro-program/START.md` and `CONTEXT-MAP.md` — ACTIVE routing updated for continuation.
+- `.agent/aro-program/DECISIONS.md` — ACTIVE decision index; owner request and numbering reconciliation.
+- `.agent/aro-program/evidence/roadmap-sync-2026-11-02.md` — point-in-time validation/checkpoint; not a release certificate.
+
+## 2026-11-02 local continuation
+- docs/research/31-settings-inventory.csv - ACTIVE partial inventory; four memory backend/test traces reverified; UI interaction remains pending.
+- .agent/aro-program/evidence/local-continuation-2026-11-02.md - point-in-time G0 diagnosis, memory semantics and red/green Windows test evidence.
+
+- docs/research/30-m0-baseline-checkpoint.md - current-head default/protection/account evidence reverified 2026-11-02.
+- docs/research/32-settings-local-checkpoint.md - appended current-source Electron/Settings acceptance checkpoint, 2026-11-02.
+
+## 2026-11-02 provider/terminal continuation
+- .agent/aro-program/evidence/provider-terminal-2026-11-02.md - point-in-time consumer map, commands/results and scope limitations.
+- docs/research/31-settings-inventory.csv - memory.provider and terminal.backend paths/tests verified; live services and interactive E2E remain open.
+- .agent/aro-program/MASTER-ROADMAP.md - completed local 17.1.c, next 17.1.d voice audit; G0 HOLD unchanged.
+
+## 2026-11-02 voice-mode continuation
+- .agent/aro-program/evidence/voice-mode-2026-11-02.md - point-in-time red/green, build/typecheck/lint/Electron evidence and open STT boundary.
+- docs/research/35-voice-provider-parity.md - appended mode-aware Settings acceptance; STT automatic display remains open.
+- docs/research/31-settings-inventory.csv - three conversation-control rows added, STT open status clarified.
+- .agent/aro-program/MASTER-ROADMAP.md - local GPT-Live slice complete; next 17.1.e STT automatic-provider contract, G0 HOLD unchanged.
+
+## 2026-11-03 recovery reconciliation
+- .agent/aro-program/evidence/recovery-2026-11-03.md - current recovery checks, preserved work and historical evidence limits.
+- .agent/aro-program/MASTER-ROADMAP.md - recovery pointer; active step and G0 HOLD unchanged.
+
+## 2026-11-03 automatic STT display
+- docs/adr/0023-stt-automatic-settings-display.md - accepted owner presentation decision; resolved status deferred.
+- docs/research/35-voice-provider-parity.md - resolver side effects, absent schema and bounded UI disposition.
+- docs/research/31-settings-inventory.csv - STT provider presentation and current contract evidence.
+- .agent/aro-program/evidence/stt-automatic-2026-11-03.md - commands, results, environment recovery and acceptance limits.
+- .agent/aro-program/DECISIONS.md - owner choice indexed.
+- .agent/aro-program/MASTER-ROADMAP.md - 17.1.e local evidence complete; remaining Settings inventory/acceptance next; G0 HOLD unchanged.
+
+## 2026-11-03 Model relevance audit
+- .agent/aro-program/evidence/model-relevance-2026-11-03.md - bounded consumer map, current test results and open advanced-mode presentation.
+- docs/research/31-settings-inventory.csv - reasoning and service-tier consumer rows.
+- .agent/aro-program/MASTER-ROADMAP.md - bounded Model audit complete; speed-mode presentation review next.
+
+## 2026-11-03 Model speed proposal
+- docs/research/37-model-speed-presentation.md - proposed bounded-mode labels/edit link; owner selection pending.
+- .agent/aro-program/evidence/model-speed-proposal-2026-11-03.md - reproduction and preserved-policy test results.
+- .agent/aro-program/MASTER-ROADMAP.md - reproduction/proposal complete; implementation awaits owner choice.
+
+## 2026-11-03 Model speed labels implementation
+- docs/research/37-model-speed-presentation.md - owner-approved implementation; links acceptance evidence.
+- .agent/aro-program/evidence/model-speed-labels-2026-11-03.md - red/green tests, types, lint, real Electron and limitations.
+- docs/research/31-settings-inventory.csv - service tier presentation acceptance updated.
+- .agent/aro-program/DECISIONS.md - explicit owner continue approves the proposal.
+- .agent/aro-program/MASTER-ROADMAP.md - local implementation complete; auxiliary provider/reasoning audit next.
+
+## 2026-11-03 Auxiliary reasoning audit
+- .agent/aro-program/evidence/auxiliary-audit-2026-11-03.md - consumer map, actual false-readback reproduction and existing test results.
+- docs/adr/0024-auxiliary-reasoning-readback.md - proposed shared-parser read projection; owner selection pending.
+- docs/research/31-settings-inventory.csv - auxiliary assignment/effort rows and demonstrated gap.
+- .agent/aro-program/MASTER-ROADMAP.md - bounded audit complete; readback fix next.
+
+## 2026-11-03 Auxiliary readback implementation
+- docs/adr/0024-auxiliary-reasoning-readback.md - accepted and locally implemented; canonical projection keeps existing contracts.
+- .agent/aro-program/evidence/auxiliary-readback-2026-11-03.md - actual red/green profile, UI and Electron acceptance; limits explicit.
+- docs/research/31-settings-inventory.csv - auxiliary effort readback corrected and acceptance recorded.
+- .agent/aro-program/DECISIONS.md - owner continue approved ADR0024.
+- .agent/aro-program/MASTER-ROADMAP.md - readback fix complete; auxiliary capability presentation audit next.
+
+## 2026-11-03 Auxiliary capability audit
+- docs/research/38-auxiliary-reasoning-capabilities.md - concrete metadata-note/disclosure recommendation; selection pending.
+- .agent/aro-program/evidence/aux-capability-audit-2026-11-03.md - component reproduction,44 UI and14 backend checks, limits.
+- .agent/aro-program/MASTER-ROADMAP.md - audit complete; approved-scope presentation selection next.
+
+## 2026-11-03 Auxiliary disclosure implementation
+- docs/research/38-auxiliary-reasoning-capabilities.md - approved and locally implemented design.
+- .agent/aro-program/evidence/aux-disclosure-2026-11-03.md - regression, type/lint, catalog and real Electron acceptance.
+- .agent/aro-program/DECISIONS.md - explicit owner continue approved disclosure.
+- .agent/aro-program/MASTER-ROADMAP.md - disclosure complete; inheritance wording audit next.
+- docs/research/31-settings-inventory.csv - auxiliary reasoning readback/capability acceptance linked to latest evidence.
+
+## 2026-11-03 Fresh-agent handoff
+- .agent/aro-program/HANDOFF.md - active fresh-agent routing and dated snapshot; master remains status authority.
+- .agent/aro-program/START.md - startup routing, actionable NEXT and preserved completion workflow.
+- .agent/aro-program/CONTEXT-MAP.md - handoff/intervening-request read-map entry.
+- .agent/aro-program/PROGRAM.md - explicit resume and interruption/return protocol; no replay or automatic cleanup.
+- .agent/aro-program/MASTER-ROADMAP.md - exact next task and durable interruption bookmark.
+- .agent/aro-program/DECISIONS.md - owner-requested handoff/return workflow recorded.
+- .agent/aro-program/evidence/handoff-2026-11-03.md - actual handoff scope and validation evidence.
+
+## 2026-11-03 Onboarding cleanup & auxiliary inheritance audit
+- .agent/aro-program/evidence/onboarding-codex-cleanup-2026-11-03.md - onboarding UI cleaned to Codex UI tokens and OpenAI prioritized; 46 UI tests + 9 doctor tests PASS.
+- docs/research/39-auxiliary-reasoning-inheritance-audit.md - verified runtime precedence trace showing unset effort uses route/model default, not main model effort.
+- docs/research/40-pr-c-progressive-disclosure-and-pr-d-provider-billing-audit.md - progressive disclosure audit for Model/Voice vs Advanced and provider separation between Nous Portal credits and Aro platform billing.
+- .agent/aro-program/evidence/pr-d-pr-e-audit-2026-11-03.md - PR-D Nous billing clarity update and PR-E zero-backend-deletion audit; 95 billing tests PASS.
+- .agent/aro-program/evidence/settings-runtime-smoke-2026-11-03.md - E2E visual smoke matrix across 7 test specs (9 journeys pass, 15 screenshots captured, 1.1m execution); desktop/narrow viewports, keyboard focus, appearance, palettes, credentials, model speed/disclosure, voice links, onboarding, boot-failure recovery.
+- .agent/aro-program/evidence/capability-gap-audit-2026-11-03.md - Capability gap audit revalidating five candidates from docs36 against current consolidated code; 12 files, 189 tests PASS in 49.0s.
+- .agent/aro-program/evidence/cross-surface-acceptance-2026-11-03.md - Cross-surface interactive reconnect and approval acceptance across Desktop/Web/CLI/TUI/headless surfaces; 10 backend files (110 tests PASS) + 2 Electron E2E specs PASS.
+- .agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md - Consolidation and Aro identity sweep audit across Desktop/Web/CLI/TUI/build; desktop build (24.7s), typecheck exit 0, 154 Vitest tests PASS, 14 banner tests PASS.
+- .agent/aro-program/MASTER-ROADMAP.md - onboarding cleanup and all 23 roadmap continuation items completed; ready for staging/release authorization.

@@ -47,7 +47,7 @@ vi.mock('@/hermes', async () => ({
   getRecommendedDefaultModel: (slug: string) => getRecommendedDefaultModel(slug),
   saveMoaModels: (body: unknown) => saveMoaModels(body),
   setEnvVar: (key: string, value: string) => setEnvVar(key, value),
-  getHermesConfigRecord: () => getHermesConfigRecord(),
+  getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
   saveHermesConfig: (config: unknown) => saveHermesConfig(config),
   setApiRequestProfile: () => {}
 }))
@@ -333,6 +333,25 @@ describe('ModelSettings', () => {
     await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith({ agent: { service_tier: 'fast' } }))
   })
 
+  it.each([
+    [' AUTO ', 'Automatic — each turn'],
+    ['COLD', 'First turn only']
+  ])('displays and preserves the saved %s speed policy with an explicit editing link', async (mode, label) => {
+    const config = { agent: { reasoning_effort: 'medium', service_tier: mode, fast_auto_seconds: 37 } }
+
+    getHermesConfigRecord.mockResolvedValue(config)
+    renderModelSettings('speed-owner')
+    expect(await screen.findByText(label)).toBeTruthy()
+    expect(screen.queryByRole('switch')).toBeNull()
+    const edit = screen.getByRole('link', { name: 'Edit speed policy' })
+
+    expect(edit.getAttribute('href')).toBe('/settings?tab=config:advanced&page=runtime&field=agent.service_tier')
+    expect(getHermesConfigRecord).toHaveBeenCalledWith('speed-owner')
+    fireEvent.click(edit)
+    expect(saveHermesConfig).not.toHaveBeenCalled()
+    expect(config.agent).toEqual({ reasoning_effort: 'medium', service_tier: mode, fast_auto_seconds: 37 })
+  })
+
   it('hides the reasoning/speed defaults when the main model reports no capabilities', async () => {
     getGlobalModelOptions.mockResolvedValueOnce({
       providers: [
@@ -379,6 +398,62 @@ describe('ModelSettings', () => {
         reasoning_effort: 'high'
       })
     )
+  })
+
+  it('keeps an explicit auxiliary reasoning disable while changing its model', async () => {
+    getAuxiliaryModels.mockResolvedValueOnce({
+      main: { provider: 'nous', model: 'hermes-4' },
+      tasks: [{ task: 'vision', provider: 'nous', model: 'hermes-4', base_url: '', reasoning_effort: 'none' }]
+    })
+    renderModelSettings()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Change' }))[0])
+    expect((await screen.findByRole('combobox', { name: 'Vision reasoning effort' })).textContent).toContain('Off')
+    expect(setModelAssignment).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('combobox', { name: 'Vision model' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'hermes-4-mini' }))
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Apply' })).at(-1)!)
+    await waitFor(() => expect(setModelAssignment).toHaveBeenCalledWith({
+      model: 'hermes-4-mini', provider: 'nous', scope: 'auxiliary', task: 'vision', reasoning_effort: 'none'
+    }))
+  })
+
+  it.each([
+    [false, 'high', 'High'], [false, 'none', 'Off'], [false, null, 'inherit'], [undefined, 'high', 'High']
+  ] as const)('preserves auxiliary %s capability and %s override through explicit disclosure', async (reasoning, effort, label) => {
+    getGlobalModelOptions.mockResolvedValueOnce({ providers: [{
+      name: 'Nous', slug: 'nous', aliases: ['custom:nous'], models: ['hermes-4', 'plain-model'], authenticated: true,
+      capabilities: { 'hermes-4': { reasoning: true }, 'plain-model': { reasoning } }
+    }] })
+    getAuxiliaryModels.mockResolvedValueOnce({
+      main: { provider: 'nous', model: 'hermes-4' },
+      tasks: [{ task: 'vision', provider: 'custom:nous', model: 'hermes-4', base_url: '', reasoning_effort: effort }]
+    })
+    renderModelSettings()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Change' }))[0])
+    fireEvent.click(await screen.findByRole('combobox', { name: 'Vision model' }))
+    fireEvent.click(await screen.findByRole('option', { name: 'plain-model' }))
+
+    if (reasoning === false) {
+      expect(screen.queryByRole('combobox', { name: 'Vision reasoning effort' })).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'Edit reasoning override' }))
+      const control = await screen.findByRole('combobox', { name: 'Vision reasoning effort' })
+
+      expect(control.textContent).toContain(label)
+      fireEvent.click(screen.getByRole('combobox', { name: 'Vision model' }))
+      fireEvent.click(await screen.findByRole('option', { name: 'hermes-4' }))
+      expect(screen.getByRole('combobox', { name: 'Vision reasoning effort' }).textContent).toContain(label)
+      fireEvent.click(screen.getByRole('combobox', { name: 'Vision model' }))
+      fireEvent.click(await screen.findByRole('option', { name: 'plain-model' }))
+      expect(screen.queryByRole('combobox', { name: 'Vision reasoning effort' })).toBeNull()
+    } else {
+      expect(screen.getByRole('combobox', { name: 'Vision reasoning effort' }).textContent).toContain(label)
+    }
+
+    expect(setModelAssignment).not.toHaveBeenCalled()
+    fireEvent.click((await screen.findAllByRole('button', { name: 'Apply' })).at(-1)!)
+    await waitFor(() => expect(setModelAssignment).toHaveBeenCalledWith({
+      model: 'plain-model', provider: 'custom:nous', scope: 'auxiliary', task: 'vision', reasoning_effort: effort
+    }))
   })
 
   it('assigns an auxiliary task to the main model via setModelAssignment', async () => {

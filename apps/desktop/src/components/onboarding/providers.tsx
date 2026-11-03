@@ -38,11 +38,10 @@ export function FeaturedProviderRow({
 
   return (
     <button
-      className="group relative flex w-full items-center justify-between gap-4 rounded-control bg-primary/[0.06] px-3 py-2.5 text-left transition-colors hover:bg-primary/10"
+      className="group relative flex w-full items-center justify-between gap-4 rounded-control border border-border/80 bg-accent/25 px-3.5 py-3 text-left transition-colors hover:border-primary/40 hover:bg-accent/50"
       onClick={() => onSelect(provider)}
       type="button"
     >
-      <span aria-hidden className="arc-border arc-reverse arc-nous" />
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <img alt="" className="size-5 shrink-0 rounded-control" src={assetPath('apple-touch-icon.png')} />
@@ -54,8 +53,7 @@ export function FeaturedProviderRow({
           ) : loggedIn ? (
             <ConnectedTag />
           ) : (
-            <span className="inline-flex items-center gap-1.5 bg-primary px-2 py-0.5 text-aro-xs font-semibold uppercase tracking-[0.16em] text-primary-foreground">
-              <span aria-hidden="true" className="dither inline-block size-2 shrink-0" />
+            <span className="inline-flex items-center rounded-control bg-primary px-2 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-primary-foreground">
               {t.onboarding.recommended}
             </span>
           )}
@@ -64,7 +62,7 @@ export function FeaturedProviderRow({
           {freeTier ? t.freeTier.providerRowPitch : t.onboarding.featuredPitch}
         </p>
       </div>
-      <ChevronRight className="size-4 shrink-0 text-primary transition group-hover:translate-x-0.5" />
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-foreground" />
     </button>
   )
 }

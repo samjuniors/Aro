@@ -1126,6 +1126,7 @@ export interface Translations {
     }
     config: {
       minimizeToTrayTitle: string
+      automatic: string
       minimizeToTrayDesc: string
       minimizeToTrayUnavailable: string
       none: string
@@ -1501,6 +1502,9 @@ export interface Translations {
       mainAppliedTitle: string
       mainAppliedMessage: (model: string) => string
       defaultsLabel: string
+      fastAutomaticPolicy: string
+      fastFirstTurnPolicy: string
+      editSpeedPolicy: string
       reasoning: string
       reasoningOff: string
       defaultsFailed: string
@@ -1517,6 +1521,8 @@ export interface Translations {
       change: string
       autoUseMain: string
       inheritMainEffort: string
+      reasoningUnsupported: string
+      editReasoningOverride: string
       providerDefault: string
       fallbackAdd: string
       fallbackEmpty: string

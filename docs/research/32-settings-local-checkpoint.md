@@ -95,3 +95,6 @@ Voice already filters provider-specific fields. Separate unconfirmed findings re
 ## Next local gate
 
 Finish primary-checkout regression verification and preserve a reviewable local patch/checkpoint. Then decouple Codex shell structure from palette selection with color-switch visual tests; audit/move developer controls individually, retaining all stored values. Providers/Credentials IA follows complete consumer/deep-link coverage. No removal is approved. No merge/release is permitted by local-only validation.
+
+## 2026-11-02 consolidated-source Settings revalidation
+Baseline 0c9d610b9c on codex/notion-roadmap-continuation: 17 Settings component tests PASS; rebuilt Desktop PASS; existing real Electron Appearance/persistence/keyboard/export/narrow journey PASS (21.1s, retries 0). Updated stale test navigation to current profile menu and fixed Codex shell/Appearance heading contracts; no product UI replacement. E2E TypeScript and targeted zero-warning ESLint PASS. Full evidence and failure-to-pass account: ../../.agent/aro-program/evidence/local-continuation-2026-11-02.md. Remote G0 remains HOLD by owner deferral; no release certification.

@@ -87,3 +87,34 @@ node ../../node_modules/@playwright/test/cli.js test e2e/voice-setting-links.spe
 Logs: `.cache/voice-links-{red,tests,typecheck,lint,build,e2e}.log`. Both screenshots in `.cache/voice-links-e2e/voice-setting-links-inacti-780f5-thout-activating-a-provider/` (`tts-linked.png`, `stt-linked.png`) were inspected. The real UI test opens the same field URLs used by search results; the command-palette entry interaction itself was not exercised. Search serialization/subpage routing is covered by the existing unit suites.
 
 Rollback only the new disclosure state/filter and associated regression cases/E2E; leave the prior provider parity fix and owner UI intact. Still no commit/push/PR/merge, removal, or G0/G2/release claim. Next bounded audit: GPT-Live conversation controls and STT autodetect visibility, preserving explicit search disclosure and existing persisted values.
+
+## 2026-11-02 mode-aware conversation Settings
+Reproduced live-only controls appearing under Chained mode: one visibility invariant
+failed on unchanged production helper (5 previous tests passed). Extended the existing
+shared page/search predicate to honor backend-compatible live-mode aliases. Existing
+explicit field links still disclose a single inactive field; switching modes preserves
+saved live settings. No backend/default/schema/key or voice-engine change.
+Current-source validation: 62 UI tests, 14 selected STT provider checks, complete Desktop
+typecheck, targeted zero-warning lint and fresh build PASS; extended existing real
+Electron inactive-link/mode-switch journey PASS (32.6s, retries0). No live voice session.
+Evidence: ../../.agent/aro-program/evidence/voice-mode-2026-11-02.md.
+STT unset-provider UI fallback remains OPEN. Backend deliberately leaves provider unset
+for local-first/cloud autodetect; UI must not turn that into a persisted local choice.
+Next audit existing /api/audio/voice-config/client-direct resolvers and profile scoping
+before adding any non-secret resolved-provider status. No release or full PR-C claim.
+
+## 2026-11-03 automatic STT presentation
+Verified: audio.py scopes voice-config through _run_config_scoped; voice_client_config.py
+returns credentials for direct providers, relay-only reasons for host-only/disabled
+paths, and skips resolution entirely when client_direct is off. It cannot provide a
+complete display-only provider identity. The shared transcription resolver probes
+credentials; managed OpenAI/xAI paths can resolve/refresh authentication. Config schema
+discovery supplies provider options, not resolved identity; voice.toggle supplies
+availability, not provider identity. No existing contract meets display-only needs.
+
+Owner chose Automatic display and deferred resolved status (ADR 0023). Unset STT no
+longer implies local in the shared Settings/search predicate. Explicit field links
+still disclose saved inactive models, and editing them leaves provider unset. Existing
+explicit selections remain editable. Automatic is a label, not an empty-string reset.
+No backend, credentials, defaults or persistence contract changed.
+Evidence: ../../.agent/aro-program/evidence/stt-automatic-2026-11-03.md.

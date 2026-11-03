@@ -2,6 +2,7 @@ import type { ModelOptionProvider } from '@hermes/shared'
 import { DEFAULT_REASONING_EFFORT, isReasoningEffort, REASONING_EFFORT_VALUES } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -41,6 +42,7 @@ import { hermesConfigCacheWriter, invalidateHermesConfig, useHermesConfigRecord 
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
+import { AuxiliaryReasoningField } from './auxiliary-reasoning-field'
 import { CONTROL_TEXT } from './constants'
 import { getNested, setNested } from './helpers'
 import { ModelSelect, withActive } from './model-select'
@@ -635,6 +637,8 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
   const effortValue = rawEffort === 'false' || rawEffort === 'disabled' ? 'none' : rawEffort || DEFAULT_REASONING_EFFORT
 
   const fastOn = isFastTier(getNested(config ?? {}, 'agent.service_tier'))
+  const speedPolicy = String(getNested(config ?? {}, 'agent.service_tier') ?? '').trim().toLowerCase()
+  const boundedSpeedLabel = speedPolicy === 'auto' ? m.fastAutomaticPolicy : speedPolicy === 'cold' ? m.fastFirstTurnPolicy : undefined
 
   // Persist a single agent.* default as a sparse patch (PUT /api/config
   // deep-merges onto disk). Never send the whole cached record: it is a
@@ -1042,7 +1046,17 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                   </Select>
                 </div>
               )}
-              {fastSupported && (
+              {fastSupported && boundedSpeedLabel ? (
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span>{t.shell.modelOptions.fast}:</span>
+                  <span>{boundedSpeedLabel}</span>
+                  <Button asChild className="h-auto p-0" size="sm" variant="link">
+                    <Link to="/settings?tab=config:advanced&page=runtime&field=agent.service_tier">
+                      {m.editSpeedPolicy}
+                    </Link>
+                  </Button>
+                </div>
+              ) : fastSupported && (
                 <label className="flex items-center gap-2 text-xs">
                   {t.shell.modelOptions.fast}
                   <Switch
@@ -1164,28 +1178,13 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                               value={auxDraft.model}
                             />
                           </div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs">
-                            <span className="text-muted-foreground">{m.reasoning}</span>
-                            <Select
-                              onValueChange={value => setAuxDraft(prev => ({ ...prev, reasoningEffort: value }))}
-                              value={auxDraft.reasoningEffort}
-                            >
-                              <SelectTrigger
-                                aria-label={`${copy.label} reasoning effort`}
-                                className={cn('min-w-32', CONTROL_TEXT)}
-                              >
-                                <SelectValue />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="__inherit__">{m.inheritMainEffort}</SelectItem>
-                                {REASONING_EFFORT_VALUES.map(value => (
-                                  <SelectItem key={value} value={value}>
-                                    {value === 'none' ? m.reasoningOff : t.shell.modelOptions[value]}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
+                          <AuxiliaryReasoningField
+                            key={JSON.stringify([meta.key, auxDraft.provider, auxDraft.model])}
+                            onChange={value => setAuxDraft(prev => ({ ...prev, reasoningEffort: value }))}
+                            reasoningSupported={findCatalogProvider(providers, auxDraft.provider)?.capabilities?.[auxDraft.model]?.reasoning}
+                            taskLabel={copy.label}
+                            value={auxDraft.reasoningEffort}
+                          />
                           <div className="flex flex-wrap items-center gap-2">
                             <Button
                               disabled={!auxDraft.provider || !auxDraft.model || applying}

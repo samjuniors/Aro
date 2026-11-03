@@ -33,12 +33,30 @@ describe('voiceFieldVisible', () => {
     expect(voiceFieldVisible('stt.groq.model', config)).toBe(false)
   })
 
-  it('falls back to backend defaults when provider is unset so model fields stay visible', () => {
+  it('keeps automatic STT distinct from the fixed TTS default without guessing a provider', () => {
     const unset = { tts: {}, stt: { enabled: true } } as unknown as HermesConfigRecord
     expect(voiceFieldVisible('tts.edge.voice', unset)).toBe(true)
     expect(voiceFieldVisible('tts.openai.voice', unset)).toBe(false)
-    expect(voiceFieldVisible('stt.local.model', unset)).toBe(true)
+    expect(voiceFieldVisible('stt.local.model', unset)).toBe(false)
     expect(voiceFieldVisible('stt.openai.model', unset)).toBe(false)
+  })
+
+  it('shows live-only controls only for modes resolved as GPT-Live without changing config', () => {
+    for (const [mode, isLive] of [
+      [undefined, false], ['chained', false], ['unknown', false],
+      ['gpt-live', true], [' GPT_LIVE ', true], ['gptlive', true], ['live', true]
+    ] as const) {
+      const config = cfg({ voice: { voice_chat_mode: mode, gpt_live: { voice: 'cedar', instructions: 'saved' } } })
+      const before = JSON.stringify(config)
+
+      for (const key of ['voice.gpt_live.voice', 'voice.gpt_live.instructions', 'voice.gpt_live.model']) {
+        expect(voiceFieldVisible(key, config)).toBe(isLive)
+      }
+
+      expect(voiceFieldVisible('voice.voice_chat_mode', config)).toBe(true)
+      expect(voiceFieldVisible('voice.max_recording_seconds', config)).toBe(true)
+      expect(JSON.stringify(config)).toBe(before)
+    }
   })
 
   it('hides every STT provider sub-field when STT is disabled', () => {

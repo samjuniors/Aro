@@ -215,6 +215,17 @@ def get_recommended_default_model(provider: str = "", profile: Optional[str] = N
         return {"provider": slug, "model": "", "free_tier": None}
 
 
+def _auxiliary_effort_for_display(value: object) -> Optional[str]:
+    # A falsy YAML disable must not become the API's explicit inheritance choice.
+    if value is None or value == "":
+        return None
+    from hermes_constants import parse_reasoning_effort
+    parsed = parse_reasoning_effort(value)
+    if parsed is not None:
+        return "none" if parsed.get("enabled") is False else parsed["effort"]
+    return str(value)
+
+
 @router.get("/api/model/auxiliary")
 def get_auxiliary_models(profile: Optional[str] = None):
     """Current auxiliary task assignments: ``{"tasks": [{task, provider, model,
@@ -234,7 +245,7 @@ def get_auxiliary_models(profile: Optional[str] = None):
             tasks.append({
                 "task": slot, "provider": str(slot_cfg.get("provider", "auto") or "auto"),
                 "model": str(slot_cfg.get("model", "") or ""), "base_url": base_url,
-                "reasoning_effort": str(slot_cfg.get("reasoning_effort") or "") or None,
+                "reasoning_effort": _auxiliary_effort_for_display(slot_cfg.get("reasoning_effort")),
                 # Lets the UI tell a free local/LAN pin from a forgotten paid-provider pin.
                 "local_endpoint": is_local_endpoint(base_url),
             })

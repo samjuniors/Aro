@@ -4,6 +4,7 @@ Read the row for your task, nothing more. Paths are from `apps/desktop/` unless 
 
 | Task | Read first |
 | --- | --- |
+| Fresh agent / handoff / intervening request | `/.agent/aro-program/HANDOFF.md`; `PROGRAM.md` section18; master roadmap interruption bookmark |
 | Visual rules, tokens, roles | `DESIGN.md` (sections by heading), `src/aro/tokens.css` |
 | Aro-mode global styling | `src/aro/host-theme.css` (grep the selector; it is large) |
 | UI primitives | `src/components/ui/` (`button.tsx`, `control.ts`, `layout.tsx`, `templates.tsx`) |
@@ -20,6 +21,7 @@ Read the row for your task, nothing more. Paths are from `apps/desktop/` unless 
 | Packaging & builds | `electron-builder.config.cjs`, `scripts/` |
 | CI workflows | `/.github/workflows/` (list, then open one) |
 | Studying another app's feature | `.agent/aro-program/FEATURE-TEARDOWN.md` |
+| Next roadmap task / Notion research | `/.agent/aro-program/MASTER-ROADMAP.md` active continuation; `NOTION-SOURCES.json` exact reference snapshots |
 | Prior research | `/docs/research/README.md`, then one note |
 | Decisions | `/docs/adr/`, `.agent/aro-program/DECISIONS.md` |
 | Docs governance & registry | `.agent/aro-program/DOCS-GOVERNANCE.md`, `.agent/aro-program/DOCS-REGISTRY.md` |

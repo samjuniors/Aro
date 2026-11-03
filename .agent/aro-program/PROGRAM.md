@@ -109,9 +109,17 @@ conflict. Never edit a patch. Run the step's verification after applying.
 ## 14. Resume after interruption
 Read `MASTER-ROADMAP.md`, the last Gate report in `evidence/`, `git log -5`, then continue at
 the first step not `[x]`. Do not redo closed steps.
+For the active P17.1 continuation, read `HANDOFF.md` for routing and use the first
+actionable NEXT in the master's Next exact work, honoring its interruption bookmark
+and holds. Historical unchecked release work is not automatically the current task.
+An existing recovered dirty tree is ongoing work, not a new clean phase start: inspect
+and preserve tracked/untracked files. Do not auto-reset, clean, stash or commit it.
 
 ## 15. Report hygiene
 No pasted file contents. Paths with line ranges. Under 60 lines. No filler, no praise.
+After each completed task, state result, verification/limits and the exact next task.
+The owner can choose next/continue, edit or fix. Wait unless the owner explicitly asks
+for automatic continuation; this never bypasses a formal gate.
 
 ## 16. Phase template (for P18 and later; the founder must say "amend roadmap" to add a phase)
 Create `phases/P<nn>-<slug>/` with three files. `ROADMAP.md`: header (branch, gates, needs, goal, out of scope),
@@ -125,3 +133,21 @@ When the founder asks to study or compare a feature in another app, follow `FEAT
 it does not change the roadmap, it ends at its own gate, and its output goes to `docs/research/` and the Backlog.
 Stop immediately and ask if: the target's authorization class is unclear; REA or any decompiler or traffic interceptor
 would be run on software that is not class A; or a source or tool output would be copied into the repo.
+
+## 18. Intervening owner request and return to roadmap
+The latest owner request can interrupt the current task without replacing the roadmap.
+Before dependent work, update the master roadmap's Interruption / return bookmark with
+the request, exact return task, last completion/evidence and any in-progress edits.
+Read only the files needed for the new request. Preserve other work and accepted choices.
+If the request changes an existing step, add a substep/change request under it; do not
+delete or renumber original steps. Unrelated scoped work is a side task with its own
+evidence/disposition. Adding/reordering main phases still follows section4.
+
+Finish and verify the intervening work, update relevant decisions/docs/checkpoint,
+then mark the interruption complete and restore the original return pointer. Report
+the completed result and exact next roadmap task. Default: wait for next/continue,
+edit or fix. If the owner explicitly said to finish the request then continue the
+roadmap automatically, do so until the next applicable gate. If the owner explicitly
+cancels/replaces the original objective, record that decision instead of resuming it.
+Do not repeat interviews or ask for choices already recorded. Never treat an Orbit
+NO_BUILD/empty local ledger as grounds to replay completed repository work.

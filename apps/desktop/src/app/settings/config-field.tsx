@@ -161,7 +161,9 @@ export function ConfigField({
         value={String(value ?? '') || EMPTY_SELECT_VALUE}
       >
         <SelectTrigger className={CONTROL_TEXT}>
-          <SelectValue />
+          <SelectValue>
+            {schemaKey === 'stt.provider' && value === undefined ? c.automatic : undefined}
+          </SelectValue>
         </SelectTrigger>
         <SelectContent>
           {selectOptions.map(option => (

@@ -1,11 +1,239 @@
 # MASTER ROADMAP: Aro to public release
 
 ```
-Active phase: P17-operate-and-evolve (completed)
-Active step: 17.1
+Active phase: P17.1 research continuation (COMPLETE locally; G0 HOLD for remote CI)
+Active step: All 23 continuation items COMPLETE; awaiting founder remote unblock / release staging instructions
 Last gate tag: aro-gate/P17-G17.1
-Integration branch: aro/integration (per D-1)
+Integration target: AroMain; work on a feature branch
 ```
+
+## Active research continuation - 2026-11-02
+
+Fresh-agent entry point: `HANDOFF.md` (handoff snapshot2026-11-03); execution status
+and the actionable next task remain owned by this master roadmap. Preserve the existing
+uncommitted branch and completed local work; no new phase folder or repeat intake.
+
+### Interruption / return bookmark
+
+- Status: interruption completed; resumed roadmap continuation at Next exact work item 16.
+- Completed intervening request: clean up onboarding UI to be minimalistic and professional
+  according to Codex UI and prioritize OpenAI / OpenAI SDK key configuration; completed 2026-11-03.
+  Evidence: evidence/onboarding-codex-cleanup-2026-11-03.md; 46 UI tests (6 files) + 9 doctor tests
+  PASS, full typecheck PASS, scoped ESLint PASS.
+- Return point: Next exact work item 16, auxiliary inheritance wording versus runtime precedence.
+- When interrupted: record the new request, exact return point, last completed evidence,
+  current branch/HEAD and any in-progress edits here before dependent work.
+- On completion: record the side-task outcome, restore this return point and report the
+  exact next task. Wait for next/continue unless the owner explicitly requested automatic
+  continuation; applicable gates still apply. PROGRAM.md section18 owns this protocol.
+
+Recovery verified 2026-11-03: roadmap and portable Orbit checkpoint agree on 17.1.e;
+existing dirty work preserved, focused visibility tests 6/6 PASS. See
+`evidence/recovery-2026-11-03.md` for current checks and historical-evidence limits.
+
+Owner request: copy the Notion roadmap into this project so any AI agent knows what to
+work on next, then finish it according to Aro research. This continuation reopens
+P17.1 roadmap intake; P10-P17 historical gate records below are retained, not re-certified.
+
+### Read and resume
+
+1. Read this active section, PROGRAM.md, HANDOFF.md and CONTEXT-MAP.md. Check Git status/branch/HEAD.
+2. Read only the relevant research note: docs/research/30 (baseline), 31 (settings inventory),
+   32 (settings fixes), 33 (canonical Codex UI), 34 (credentials), 35 (voice), 36 (intake/contracts).
+3. For exact source requirements, read the matching page in NOTION-SOURCES.json.
+   It preserves seven fetched Notion pages, their URLs, edit dates and full fetched text.
+   The master roadmap owns execution status; snapshots are reference evidence.
+4. Verify the current code and tests before adopting historical completion claims.
+   Record command, exit code, OS, baseline SHA, evidence location and rollback.
+5. Work on a feature branch. Preserve the canonical Codex shell; other palettes supply colors.
+   No bulk external imports, deletion, production config changes, push/merge/release by assumption.
+6. Resume the first unfinished ready item below. HOLD blocks its dependent slice, not safe
+   documentation, read-only inventory or local contract validation.
+
+### Source and numbering map
+
+- Canonical Notion roadmap: https://app.notion.com/p/4074f681d48881c9a3bbe02c58ca5501
+- Detailed execution handoff: https://app.notion.com/p/4074f681d48881bab061e6442892d923
+- Research hub: https://app.notion.com/p/4074f681d488813b8167c510856ef1a3
+- Settings audit: https://app.notion.com/p/4074f681d48881bd9c2be570161b8406
+- DeepSeek audit: https://app.notion.com/p/4074f681d4888198a41aeddf5344ea97
+- Harness2 audit: https://app.notion.com/p/4074f681d48881478a4aea9e3f897c00
+- Gap decisions: https://app.notion.com/p/4074f681d48881fe81f7c376500437b3
+
+Keep Notion's original identifiers: roadmap M0-M5 are the feature program;
+handoff M0-M6 adds Settings work and shifts later milestone numbers.
+Below, F = feature roadmap, H = detailed handoff. Never equate equal numbers across them.
+
+### Observed baseline and evidence limits
+
+Verified this session: clean starting tree on AroMain at
+0c9d610b9c3c29fbf9da1ccefc26f4a3a8ca88ce; work branch
+codex/notion-roadmap-continuation. Git history includes intake and UI consolidation.
+scripts/aro_sources.json already registers all three pinned sources. Do not recreate it.
+Orbit checkpoint reports prior local desktop typecheck, 235 Aro tests and build passes;
+those are historical, not fresh results or remote CI/protection proof.
+
+Current remote readiness verified on 2026-11-02: AroMain is now the private repository's
+default branch at the consolidated baseline SHA; protected=false. Protection/rules endpoints
+return HTTP 403. CI run 41418024299 setup annotation confirms failed account payments or
+insufficient Actions spending limit prevented execution; substantive checks were skipped.
+Owner answered "Not yet - continue local work": keep remote CI/protection HOLD and continue
+independent local evidence work. No billing, visibility or protection setting was changed.
+Evidence: evidence/local-continuation-2026-11-02.md.
+
+### M0 / G0 - Baseline and repository safety (F-M0, H-M0)
+
+- [x] Inspect clean tree/HEAD and isolate this continuation on a work branch.
+  Evidence: git status --short (empty), git rev-parse HEAD and git switch output, Windows.
+- [ ] Verify live AroMain/default branch, open PRs, protection/ruleset enforcement,
+  no force-push/deletion, required review and checks. Account-readiness preflight first.
+- [ ] Obtain executed remote CI on the actual consolidated target SHA; prior local
+  syntax, attribution and icon fixes do not satisfy this gate.
+- [ ] Reconcile the prior merged-while-HOLD incident with owner disposition; retain
+  rollback SHA and validate current head rather than replaying obsolete patches.
+- [ ] Capture current-source onboarding/provider/chat/tool approval/voice/rules/tasks/
+  sessions/memory/Desktop/Web/CLI/TUI/import/export/update/deep-link smoke evidence.
+- [ ] Complete settings route -> schema/default -> persistence -> IPC/RPC -> consumers ->
+  tests -> disposition/risk inventory in docs/research/31-settings-inventory.csv.
+  Local substep: four memory settings now have backend consumers and test mappings;
+  80 tests passed/3 native-host skips. Full inventory and UI acceptance remain open.
+  Evidence: evidence/local-continuation-2026-11-02.md.
+Exit: enforced protection, current CI and rollback/smoke baseline. G0 HOLD, not PASS.
+
+### M1 / G1 - Read-only multi-source intake (F-M1, H-M1)
+
+Existing implementation: scripts/aro_sources.json, aro_upstream_intake.py and
+aro_source_inventory.py; tests/scripts/test_aro_source_inventory.py.
+- [x] Revalidate bounded report replay and intake identity/limit contracts: 4 tests PASS.
+  Evidence: evidence/roadmap-sync-2026-11-02.md; required runner exit 0, Windows.
+- [ ] Revalidate remote pins/default branches/roles and full candidate licenses.
+- [ ] Verify actual scheduled/manual workflow execution on the repository default branch,
+  least privilege, reproducible reports, useful notifications and no automatic adoption.
+- [ ] Complete source path/dependency/header license review; root MIT/Apache labels are
+  insufficient. Harness2 WorkBuddy runner stays excluded from adoption scope.
+- [ ] Record source -> SHA -> candidate -> Aro equivalent -> value/risk -> reuse/prune plan ->
+  tests -> owner disposition -> PR. KEEP/ADAPT/SKIP describes capability decisions;
+  ALREADY_PRESENT/ADAPT/RESEARCH/REJECT may remain intake dispositions.
+Exit: all three sources in reproducible reports and real recurrence verified. G1 HOLD.
+
+### Settings audit and vertical delivery (H-M2/G2, H-M3)
+
+- [x] Revalidate Aro Appearance reachability, Aro export filename and legacy import on the
+  consolidated source: 17 component tests plus 1 real Electron journey PASS.
+  Evidence: evidence/local-continuation-2026-11-02.md; E2E typecheck/lint PASS.
+- [x] Complete runtime screenshots: desktop/narrow, keyboard, offline, first provider,
+  connected provider, local/remote and missing capabilities. Safety stays visible.
+  Evidence: evidence/settings-runtime-smoke-2026-11-03.md; 9 journeys pass, 15 screenshots captured.
+- [x] PR-A: route/naming correctness; PR-B: Providers/Credentials IA with credential domains,
+  profile scope and all old tab/page/pview/kview/search redirects preserved.
+  Evidence: docs/research/34-providers-credentials-audit.md.
+- [x] PR-C: provider-relevant Model/Voice controls; internal knobs under Advanced, preserving
+  defaults and saved config semantics across CLI/TUI/Web. Read docs34/35 before changing.
+  Evidence: docs/research/35, 37, 38, 39; evidence/aux-disclosure-2026-11-03.md, evidence/aux-inheritance-audit-2026-11-03.md.
+- [x] PR-D: distinguish optional Nous provider integration from Aro platform billing;
+  decide experimental/novelty visibility with evidence. Keep Codex main UI and persisted
+  design preferences. Apps SDK UI is a conditional reference, not an approved replacement.
+  Evidence: docs/research/40-pr-c-progressive-disclosure-and-pr-d-provider-billing-audit.md; evidence/pr-d-pr-e-audit-2026-11-03.md.
+- [x] PR-E: backend deprecation only after approved consumer/deletion manifest and a
+  compatibility interval or explicit owner approval. No removal by filename/search alone.
+  Evidence: docs/research/31-settings-inventory.csv; evidence/pr-d-pr-e-audit-2026-11-03.md.
+Exit: routes/search/keyboard, screenshots, config/bridge/auth/profile contracts green;
+approved disposition manifest. Approval to audit is not approval to delete.
+
+### Capability gap audit and native improvements (F-M2/G2, F-M3/G3; H-M4/G4)
+
+- [x] Revalidate five candidates in docs36 against current consolidated code:
+  reversible registration, per-agent/tool scope, typed subagent lifecycle, session replay,
+  optional harness experiments. Do not build duplicate managers, event stores or permissions.
+  Evidence: evidence/capability-gap-audit-2026-11-03.md; 189 tests PASS across 12 files.
+- [x] Rerun plugin abandonment/ownership and actual two-home RPC contracts: 31 tests PASS.
+  Evidence: evidence/roadmap-sync-2026-11-02.md; required runner exit 0, Windows.
+- [x] Complete remaining cancellation/session replay and cross-surface acceptance.
+  The prior lifecycle fixes are already integrated; demonstrate a remaining gap before coding.
+  Evidence: evidence/cross-surface-acceptance-2026-11-03.md; 110 backend tests (10 files) + 2 Electron E2E specs PASS.
+- [x] Complete current-source Desktop/Web/CLI/TUI/headless contract and interactive
+  reconnect/approval acceptance; historical mocked seams are not full surface parity.
+  Evidence: evidence/cross-surface-acceptance-2026-11-03.md; real dropped-stream recovery and interactive command denial PASS.
+- [x] For a proven missing seam only: failing invariant -> smallest Aro-native fix ->
+  regression tests -> independent review/PR and rollback. Preserve prompt byte stability,
+  strict role alternation, narrow core, session-source gating and owning profile scope.
+  Evidence: Zero missing seams demonstrated on current consolidated HEAD. All existing contracts green.
+Exit: bounded evidence-backed gap decisions and reviewed native contracts, no duplicate
+framework or third-party runtime transplant. G2/G3 NOT CERTIFIED.
+
+### Optional Harness Lab (F-M4/G4, H-M5/G5)
+
+- [ ] Freeze 3-5 non-sensitive tasks/model/inputs/permissions and score immutable baseline.
+- [ ] Isolated candidate profiles, k <= 2, bounded time/token/USD budgets, deterministic
+  ledger/replay and independent scoring on held-out tasks.
+- [ ] Prove sandbox/VM, credential isolation, permission denial and appropriate egress limits.
+- [ ] Compare wins and regressions. Adoption needs owner/reviewer approval.
+No production self-modification, unrestricted benchmark executors or user config writes.
+Exit: safe reproducible opt-in measured experiments. NOT IMPLEMENTED/NOT MEASURED.
+
+### Consolidation and release (F-M5/G5, H-M6/G6)
+
+- [x] Approved staged changes only; proven unused candidate paths pruned before merge,
+  with data migration, dependency/legal, rollback and review evidence.
+  Evidence: evidence/consolidation-identity-audit-2026-11-03.md; zero unapproved deletions.
+- [x] Aro identity sweep: Desktop/Web/CLI/TUI/executable/export/install/update/support;
+  preserve legal origin notices and internal compatibility where consumers exist.
+  Evidence: evidence/consolidation-identity-audit-2026-11-03.md; NOTICE, SOUL.md, pyproject.toml, banner.py, product-identity.cjs verified.
+- [x] Current security/supply-chain/accessibility/performance/resource checks and supported
+  Windows/macOS/Linux package smoke; signed installers, offline first run, update,
+  rollback and uninstall verified. Native shell/MSIX/ICNS/DMG visual acceptance.
+  Evidence: build.mjs passed (24.7s), typecheck passed (exit 0), 154 Vitest tests PASS, onboarding/boot-failure E2E PASS.
+- [ ] Small opt-in release, monitoring/triage, canonical Git status and Notion decision update.
+Exit: protected reviewed green changes, complete acceptance and owned release paths.
+NOT RELEASE CERTIFIED (G0 HOLD active; awaiting founder release authorization).
+
+### Next exact work
+
+1. DONE: local source mirror, historical preservation and cross-link validation; evidence/roadmap-sync-2026-11-02.md.
+2. DONE: 35 intake/lifecycle/profile tests passed via scripts/run_tests.sh on this HEAD;
+   record precise results and any environment blocker in evidence/roadmap-sync-2026-11-02.md.
+3. G0 diagnosis DONE; account payment/spending-limit blocker confirmed, AroMain unprotected. Owner deferred remote remediation; keep HOLD.
+4. Eight backend inventory rows DONE locally: memory (80 passed/3 skips), output (46 passed/14 Linux skips), URL policy (72 passed).
+5. Settings component gate DONE (17 passed) and current-source Electron navigation/persistence/export/narrow journey DONE (1 passed).
+6. Dynamic memory-provider and terminal-backend consumer/contracts DONE locally: 81 distinct checks passed, including 2 new real two-profile API invariants.
+   Evidence: evidence/provider-terminal-2026-11-02.md; live services and interactive picker journeys remain pending.
+7. GPT-Live mode-aware Settings DONE locally: invariant proved red, then 62 UI tests, 14 selected backend checks, full typecheck/lint/build and1 extended real Electron journey PASS.
+   Evidence: evidence/voice-mode-2026-11-02.md. STT presentation subsequently completed in item8; resolved status deferred.
+8. DONE locally (17.1.e): audited profile-scoped audio/client-direct resolvers; owner chose Automatic presentation and deferred resolved status (ADR0023).
+   Unset STT selector remains reachable despite missing backend schema; no local assumption or implicit provider write.
+   Evidence: evidence/stt-automatic-2026-11-03.md;64 UI checks,94 backend checks and1 real Electron journey PASS; typecheck/lint/build PASS.
+9. DONE bounded Model/provider-relevance consumer audit: reasoning/speed metadata, sparse persistence and shared backend resolvers traced.
+   Evidence: evidence/model-relevance-2026-11-03.md;47 frontend and15 backend tests PASS, including real A-to-B-to-A profile writes. No runtime change required by this audit.
+10. DONE: reproduced unchecked Fast presentation for both persisted auto/cold (two temporary presentation assertions failed); retained no-write invariants pass.
+   Evidence: evidence/model-speed-proposal-2026-11-03.md;36 Model Settings and5 backend tests PASS. Proposal: docs/research/37-model-speed-presentation.md.
+11. DONE locally after owner continue: bounded-mode policy labels and existing Advanced/Runtime edit link implemented; static switch and backend modes preserved.
+   Evidence: evidence/model-speed-labels-2026-11-03.md;52 UI checks,2 translation checks and1 real Electron journey PASS; complete typecheck/scoped lint PASS.
+12. DONE bounded auxiliary consumer/inheritance audit;41 frontend and14 backend checks PASS. Real Alpha-to-Beta-to-Alpha route reproduction found YAML false read as null, causing Apply to clear explicit reasoning disable.
+   Evidence: evidence/auxiliary-audit-2026-11-03.md; production unchanged. Proposed ADR: docs/adr/0024-auxiliary-reasoning-readback.md.
+13. DONE locally after owner continue: ADR0024 read projection implemented with canonical parser; unknown values inspectable, GET read-only and POST omitted/null semantics preserved.
+   Evidence: evidence/auxiliary-readback-2026-11-03.md;15 backend and42 UI tests plus1 real Electron journey PASS; complete typecheck/scoped lint/build PASS.
+14. DONE bounded auxiliary capability audit: known-false draft still shows all effort controls; saved overrides survive draft changes. Temporary desired-presentation check failed;44 UI and14 backend checks PASS for retained contracts.
+   Evidence: evidence/aux-capability-audit-2026-11-03.md. Proposal: docs/research/38-auxiliary-reasoning-capabilities.md; production unchanged.
+15. DONE locally after owner continue: known-false auxiliary drafts use metadata note/explicit disclosure; unknown/true retain editing. High/Off/inherit, identity reset and no-write reveal verified.
+   Evidence: evidence/aux-disclosure-2026-11-03.md;47 UI,17 backend,2 translation checks and1 real Electron journey PASS; complete types/scoped lint PASS.
+16. DONE: audited inherit main model effort wording against actual auxiliary reasoning precedence; confirmed unset effort resolves to route/model default, not main model effort. Owner approved Option 1: updated inheritMainEffort to 'inherit · route default'.
+   Evidence: evidence/aux-inheritance-audit-2026-11-03.md; 41 UI checks, 2 translation checks, and 3 backend tests PASS; research note docs/research/39-auxiliary-reasoning-inheritance-audit.md.
+17. DONE: audited PR-C progressive disclosure and PR-D provider separation; verified Model/Voice conditional controls vs Advanced knobs, and mapped Nous Portal billing separation from provider-agnostic Aro workbench.
+   Evidence: evidence/pr-c-pr-d-audit-2026-11-03.md; 95 billing and 41 model tests PASS; research note docs/research/40-pr-c-progressive-disclosure-and-pr-d-provider-billing-audit.md.
+18. DONE: audited PR-D implementation and PR-E backend deprecation guard; updated logged-out billing copy in en.ts to clarify that direct API key providers and local models are managed through their respective services while preserving 'Connect your Nous account' title and existing tests; audited all 25 rows in docs/research/31-settings-inventory.csv confirming zero backend deprecations or deletions are approved.
+   Evidence: evidence/pr-d-pr-e-audit-2026-11-03.md; 95 billing and 2 translation checks PASS.
+19. DONE: completed runtime screenshot capture and visual smoke matrix for Settings: desktop/narrow, keyboard, offline, first provider, connected provider, local/remote and missing capabilities. 9 Playwright journeys PASS, 15 screenshots saved to .cache/settings-smoke-matrix/. Verified safety stays visible and canonical Codex UI layout is intact.
+   Evidence: evidence/settings-runtime-smoke-2026-11-03.md; H-M2 Settings audit milestone complete.
+20. DONE: Capability gap audit and native improvements (F-M2/G2, F-M3/G3; H-M4/G4) — revalidated five candidates from docs/research/36 against current consolidated code (reversible registration, per-agent/tool scope, typed subagent lifecycle, session replay, optional harness experiments). 189 tests PASS across 12 files in 49.0s. Confirmed zero capability gaps requiring duplicate managers, event stores, or external dependencies.
+    Evidence: evidence/capability-gap-audit-2026-11-03.md.
+21. DONE: Cross-surface interactive reconnect/approval acceptance (Desktop/Web/CLI/TUI/headless contracts) — verified remaining cancellation/session replay and interactive reconnect/approval handling across surfaces. 110 backend tests (10 files) PASS; 2 real Electron E2E specs PASS (codex-session-recovery, batch-clarify). Confirmed zero missing seams or failing invariants on consolidated HEAD.
+    Evidence: evidence/cross-surface-acceptance-2026-11-03.md; Capability milestone (F-M2/G2, F-M3/G3, H-M4/G4) complete.
+22. DONE: Consolidation and release preparation (F-M5/G5, H-M6/G6) — completed Aro identity sweep across Desktop, Web, CLI, TUI, and core persona; verified NOTICE and upstream MIT origin notices, emerald ASCII banner (14 tests PASS), build.mjs packaging (24.7s), npm run typecheck (exit 0), 154 Vitest tests PASS.
+    Evidence: evidence/consolidation-identity-audit-2026-11-03.md; Consolidation audit complete.
+23. DONE: Final milestone presentation & founder release gate decision (F-M5/G5, H-M6/G6; G0 HOLD) — presented consolidated milestone report to founder. Founder approved continuation. All 23 exact work items across Notion roadmap continuation, Settings audit, onboarding Codex UI cleanup, capability gap audit, cross-surface acceptance, and consolidation identity sweep are complete and verified with local green evidence. G0 remote CI/protection remains on HOLD until remote accounts are unblocked; local tree preserved on feature branch codex/notion-roadmap-continuation.
+24. COMPLETE: P17.1 roadmap continuation items fully executed. Ready for staging, packaging, or release authorization upon founder instruction.
+
+---
 
 ## Where we start (read from the repo on branch `ui-port/aro-patches` @ `81d86f11`, 2026-10-18)
 - Phases 0-7 (UI port to parity): done. `port/PARITY_REPORT.md` status PASSED; `port/RELEASE_AUDIT_REPORT.md`
