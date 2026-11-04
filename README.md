@@ -1,18 +1,30 @@
-<div align="center">
-  <img src="assets/icon-master.svg" width="88" alt="Aro logo" />
+<p align="center">
+  <img src="assets/icon-master.svg" width="88" alt="Aro logo">
+</p>
 
-  # Aro
+<h1 align="center">Aro</h1>
 
-  **An extensible AI agent for your terminal, desktop, and connected workflows.**
+<p align="center">
+  <strong>An extensible AI agent for your terminal, desktop, and connected workflows.</strong>
+</p>
 
-  Built by [samjuniors](https://github.com/samjuniors).
+<p align="center">
+  Built by <a href="https://github.com/samjuniors">samjuniors</a>.
+</p>
 
-  [![License: MIT](https://img.shields.io/badge/license-MIT-10b981)](LICENSE)
-  [![Project status](https://img.shields.io/badge/status-active%20development-5b6474)](#project-status)
-  [![Contribute](https://img.shields.io/badge/contributions-welcome-2563eb)](CONTRIBUTING.md)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981" alt="MIT license"></a>
+  <a href="#project-status"><img src="https://img.shields.io/badge/status-active%20development-5b6474" alt="Active development"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-2563eb" alt="Contributions welcome"></a>
+</p>
 
-  [Getting started](#getting-started) · [Capabilities](#what-aro-does) · [Architecture](#architecture) · [Roadmap](#roadmap) · [Contributing](#contributing)
-</div>
+<p align="center">
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#what-aro-does">Capabilities</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#contributing">Contributing</a>
+</p>
 
 ---
 
