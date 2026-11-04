@@ -111,5 +111,9 @@ Upstream Hermes coupled all billing to Nous Research (`https://portal.nousresear
 | Deep-Link Protocols | `apps/desktop/electron/main.ts` (`aro://`) & `apps/desktop/src/lib/hermes-open-target.ts` | `apps/desktop/src/lib/hermes-open-target.test.ts` | PASS (10/10 passed) |
 | Desktop Settings Strings | `apps/desktop/src/i18n/en.ts` | `apps/desktop/src/app/settings/billing/index.test.tsx` | PASS (22/22 passed) |
 | Developer Setup Scripts | `setup-aro.ps1` & `setup-aro.sh` | PowerShell & Bash syntax verification | PASS |
+| Root Infrastructure Cutover | `aro_constants.py`, `aro_logging.py`, `aro_time.py`, `aro_yaml.py`, `aro_bootstrap.py`, `aro_startup_watchdog.py` | `tests/test_hermes_constants.py`, `aro` launcher | PASS |
+| CLI Submodule Resolution | `aro_cli/__init__.py` (identity preservation) | `tests/test_aro_cli.py` | PASS (6/6 passed) |
+| Scratch Module Cutover | `aro_constants_scratch.py` & `hermes_constants_scratch.py` | `tests/test_aro_constants_scratch.py` & `test_scratch_scan_failures.py` | PASS (5/5 passed) |
+
 
 

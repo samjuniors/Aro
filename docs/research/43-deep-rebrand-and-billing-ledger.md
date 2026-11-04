@@ -215,5 +215,18 @@ All migration milestones have been executed with strict dual-resolution forwardi
 8. **Settings Strings Decoupling:**
    - Updated `apps/desktop/src/i18n/en.ts` to reference Aro CLI commands.
    - Verified via `apps/desktop/src/app/settings/billing/index.test.tsx` (22 passed).
+9. **Root Core Infrastructure Cutover (commit `5096e17b65`):**
+   - Migrated canonical implementations to `aro_constants.py`, `aro_logging.py`, `aro_time.py`, `aro_yaml.py`, `aro_bootstrap.py`, and `aro_startup_watchdog.py`.
+   - Replaced legacy `hermes_*.py` files with zero-overhead `sys.modules[__name__] = aro_<module>` facades.
+   - Added canonical `aro` root launcher script.
+10. **Transparent CLI Submodule Resolution (commit `fe330a0847`):**
+    - Configured `aro_cli/__init__.py` with dynamic meta-path loader guaranteeing exact module object identity across all CLI submodules (`aro_cli.config is hermes_cli.config == True`).
+    - Added comprehensive unit tests in `tests/test_aro_cli.py` (6 passed).
+11. **Canonical Scratch Module Cutover & Launcher Delegation:**
+    - Established canonical `aro_constants_scratch.py` and converted `hermes_constants_scratch.py` to backward-compatibility facade.
+    - Configured `hermes` CLI launcher, `setup-hermes.ps1`, and `setup-hermes.sh` to delegate cleanly to native Aro scripts.
+    - Added `tests/test_aro_constants_scratch.py` (2 passed).
+    - Verified comprehensive Python test suite (91 passed, 9 skipped, 0 failures).
+
 
 
