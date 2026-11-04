@@ -36,7 +36,9 @@ class _HermesToAroStateLoader(importlib.abc.Loader):
         self.target_name = target_name
 
     def create_module(self, spec):
-        return importlib.import_module(self.target_name)
+        mod = importlib.import_module(self.target_name)
+        sys.modules[spec.name] = mod
+        return mod
 
     def exec_module(self, module):
         pass
@@ -46,6 +48,16 @@ class _HermesToAroStateFinder(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname: str, path, target=None):
         if fullname.startswith("hermes_state_"):
             aro_name = "aro_state_" + fullname[len("hermes_state_"):]
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
+        if fullname == "tests.hermes_cli":
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader("tests.aro_cli"))
+        if fullname.startswith("tests.hermes_cli."):
+            aro_name = "tests.aro_cli." + fullname[len("tests.hermes_cli."):]
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
+        if fullname == "tests.hermes_state":
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader("tests.aro_state"))
+        if fullname.startswith("tests.hermes_state."):
+            aro_name = "tests.aro_state." + fullname[len("tests.hermes_state."):]
             return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
         return None
 

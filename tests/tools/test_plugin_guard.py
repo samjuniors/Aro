@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.hermes_cli.plugin_worker_support import (
+from tests.aro_cli.plugin_worker_support import (
     isolated_python as isolated_python,
     plugin_world as plugin_world,
 )

@@ -25,7 +25,7 @@ import uvicorn  # noqa: E402
 from hermes_cli import web_server  # noqa: E402
 from hermes_cli.dashboard_auth import register_provider  # noqa: E402
 from hermes_cli.dashboard_auth.base import RefreshExpiredError, Session  # noqa: E402
-from tests.hermes_cli.conftest_dashboard_auth import StubAuthProvider  # noqa: E402
+from tests.aro_cli.conftest_dashboard_auth import StubAuthProvider  # noqa: E402
 
 
 class SlowRotatingIdP(StubAuthProvider):
