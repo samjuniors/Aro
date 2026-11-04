@@ -68,8 +68,8 @@ export function AroCostDashboard() {
     status === 'normal'
       ? 'text-(--ui-green)'
       : status === 'caution'
-      ? 'text-(--ui-yellow)'
-      : 'text-destructive'
+        ? 'text-(--ui-yellow)'
+        : 'text-destructive'
 
   return (
     <SettingsSection
@@ -141,8 +141,8 @@ export function AroCostDashboard() {
                 status === 'normal'
                   ? 'bg-(--ui-green)'
                   : status === 'caution'
-                  ? 'bg-(--ui-yellow)'
-                  : undefined
+                    ? 'bg-(--ui-yellow)'
+                    : undefined
               }
             />
           </div>
@@ -189,3 +189,4 @@ export function AroCostDashboard() {
     </SettingsSection>
   )
 }
+
