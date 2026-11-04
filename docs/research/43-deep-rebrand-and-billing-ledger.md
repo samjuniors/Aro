@@ -232,6 +232,20 @@ All migration milestones have been executed with strict dual-resolution forwardi
     - Integrated directly into `BillingSettingsContent` in `index.tsx` for transparent BYOK and local model analytics.
     - Added unit test suite in `apps/desktop/src/app/settings/billing/aro-cost-dashboard.test.tsx` (2 passed).
     - Verified full desktop test suite (38 passed, 0 failures across 6 test files).
+13. **Mainline Fast-Forward Integration (`AroMain`):**
+    - Fast-forward merged all 8 commits from `feat/aro-deep-rebrand-cutover` into `AroMain`.
+    - Pushed to remote `origin/AroMain` (`https://github.com/samjuniors/Aro.git`).
+14. **Layer 5 Test Directory Renames (commit `8a79fa3c93`):**
+    - Renamed `tests/hermes_cli/` $\to$ `tests/aro_cli/` and `tests/hermes_state/` $\to$ `tests/aro_state/`.
+    - Declared `aro_state` in `_NON_MIRROR_DIRS` in `tests/test_tests_tree_layout.py` (passes 2/2).
+    - Added dynamic `MetaPathFinder` transparent import redirection in `tests/__init__.py` and `tests/conftest.py` ensuring backward compatibility for legacy imports.
+    - Canonicalized import statements across 45+ test files in `tests/aro_cli/`, `tests/aro_state/`, `tests/agent/`, `tests/pm/`, and `tests/tools/`.
+    - Verified pytest test execution (43 passed in `tests/aro_cli/` and `tests/test_aro_cli.py`, 5 passed in `tests/aro_state/`).
+15. **Desktop Production Packaging:**
+    - Executed `npm run build --prefix apps/desktop` (Vite transformed 17,550 modules, generated production chunks in 2m 3s, bundled main & preload processes).
+    - Executed electron-builder packaging via `node apps/desktop/scripts/run-electron-builder.mjs --dir --publish never`.
+    - Verified production binary output at `apps/desktop/release/win-unpacked/Aro.exe` (213.9 MB) with asar integrity and node-pty native binaries (`conpty.node`, `pty.node`).
+
 
 
 

@@ -115,6 +115,10 @@ Upstream Hermes coupled all billing to Nous Research (`https://portal.nousresear
 | CLI Submodule Resolution | `aro_cli/__init__.py` (identity preservation) | `tests/test_aro_cli.py` | PASS (6/6 passed) |
 | Scratch Module Cutover | `aro_constants_scratch.py` & `hermes_constants_scratch.py` | `tests/test_aro_constants_scratch.py` & `test_scratch_scan_failures.py` | PASS (5/5 passed) |
 | Native Cost & Token Dashboard | `apps/desktop/src/app/settings/billing/aro-cost-dashboard.tsx` | `aro-cost-dashboard.test.tsx` & `index.test.tsx` | PASS (24/24 passed) |
+| Layer 5 Test Directories | `tests/aro_cli/` & `tests/aro_state/` (legacy `tests/hermes_cli/` & `tests/hermes_state/` renamed) | `tests/test_tests_tree_layout.py`, `tests/aro_cli/`, `tests/aro_state/` | PASS (100% layout & test pass) |
+| Desktop Production Packaging | `apps/desktop/release/win-unpacked/Aro.exe` (213.9 MB) | Electron-builder packaging & ASAR integrity check | PASS (binary + asar verified) |
+| Mainline Integration | Commits `8a79fa3c93` & prior merged into `AroMain` | `git push origin AroMain` | SYNCHRONIZED |
+
 
 
 
