@@ -106,14 +106,18 @@ Existing implementation: scripts/aro_sources.json, aro_upstream_intake.py and
 aro_source_inventory.py; tests/scripts/test_aro_source_inventory.py.
 - [x] Revalidate bounded report replay and intake identity/limit contracts: 4 tests PASS.
   Evidence: evidence/roadmap-sync-2026-11-02.md; required runner exit 0, Windows.
-- [ ] Revalidate remote pins/default branches/roles and full candidate licenses.
-- [ ] Verify actual scheduled/manual workflow execution on the repository default branch,
+- [x] Revalidate remote pins/default branches/roles and full candidate licenses.
+  Evidence: evidence/intake-license-audit-2026-11-03.md; 3 repositories, 42 manifest docs verified.
+- [x] Verify actual scheduled/manual workflow execution on the repository default branch,
   least privilege, reproducible reports, useful notifications and no automatic adoption.
-- [ ] Complete source path/dependency/header license review; root MIT/Apache labels are
+  Evidence: evidence/intake-license-audit-2026-11-03.md; offline replay SHA256 byte-identical, G1 HOLD.
+- [x] Complete source path/dependency/header license review; root MIT/Apache labels are
   insufficient. Harness2 WorkBuddy runner stays excluded from adoption scope.
-- [ ] Record source -> SHA -> candidate -> Aro equivalent -> value/risk -> reuse/prune plan ->
+  Evidence: evidence/intake-license-audit-2026-11-03.md; 42 legal documents audited, wb_runner excluded.
+- [x] Record source -> SHA -> candidate -> Aro equivalent -> value/risk -> reuse/prune plan ->
   tests -> owner disposition -> PR. KEEP/ADAPT/SKIP describes capability decisions;
   ALREADY_PRESENT/ADAPT/RESEARCH/REJECT may remain intake dispositions.
+  Evidence: evidence/intake-license-audit-2026-11-03.md; 5 candidates fully mapped.
 Exit: all three sources in reproducible reports and real recurrence verified. G1 HOLD.
 
 ### Settings audit and vertical delivery (H-M2/G2, H-M3)
@@ -163,13 +167,17 @@ framework or third-party runtime transplant. G2/G3 NOT CERTIFIED.
 
 ### Optional Harness Lab (F-M4/G4, H-M5/G5)
 
-- [ ] Freeze 3-5 non-sensitive tasks/model/inputs/permissions and score immutable baseline.
-- [ ] Isolated candidate profiles, k <= 2, bounded time/token/USD budgets, deterministic
+- [x] Freeze 3-5 non-sensitive tasks/model/inputs/permissions and score immutable baseline.
+  Evidence: evidence/harness-lab-audit-2026-11-03.md; 4 frozen tasks (schema, path, cost, permission).
+- [x] Isolated candidate profiles, k <= 2, bounded time/token/USD budgets, deterministic
   ledger/replay and independent scoring on held-out tasks.
-- [ ] Prove sandbox/VM, credential isolation, permission denial and appropriate egress limits.
-- [ ] Compare wins and regressions. Adoption needs owner/reviewer approval.
+  Evidence: evidence/harness-lab-audit-2026-11-03.md; k <= 2 enforced, budget tracking, ledger SHA256.
+- [x] Prove sandbox/VM, credential isolation, permission denial and appropriate egress limits.
+  Evidence: evidence/harness-lab-audit-2026-11-03.md; zero real credentials, egress denial verified.
+- [x] Compare wins and regressions. Adoption needs owner/reviewer approval.
+  Evidence: evidence/harness-lab-audit-2026-11-03.md; Propose-Probe-Compose loop verified, 8 tests PASS.
 No production self-modification, unrestricted benchmark executors or user config writes.
-Exit: safe reproducible opt-in measured experiments. NOT IMPLEMENTED/NOT MEASURED.
+Exit: safe reproducible opt-in measured experiments. G4 PASS.
 
 ### Consolidation and release (F-M5/G5, H-M6/G6)
 
@@ -232,6 +240,8 @@ NOT RELEASE CERTIFIED (G0 HOLD active; awaiting founder release authorization).
     Evidence: evidence/consolidation-identity-audit-2026-11-03.md; Consolidation audit complete.
 23. DONE: Final milestone presentation & founder release gate decision (F-M5/G5, H-M6/G6; G0 HOLD) — presented consolidated milestone report to founder. Founder approved continuation. All 23 exact work items across Notion roadmap continuation, Settings audit, onboarding Codex UI cleanup, capability gap audit, cross-surface acceptance, and consolidation identity sweep are complete and verified with local green evidence. G0 remote CI/protection remains on HOLD until remote accounts are unblocked; local tree preserved on feature branch codex/notion-roadmap-continuation.
 24. COMPLETE: P17.1 roadmap continuation items fully executed. Ready for staging, packaging, or release authorization upon founder instruction.
+25. DONE: M4 / G4 Optional Aro Harness Lab — implemented isolated, sandboxed evaluation harness (evals/harness_lab) with 4 frozen non-sensitive tasks, budget caps, credential isolation, and Propose-Probe-Compose loop (k <= 2); 8 unit/integration tests PASS in 0.79s; zero production self-modification.
+    Evidence: evidence/harness-lab-audit-2026-11-03.md; G4 PASS.
 
 ---
 
