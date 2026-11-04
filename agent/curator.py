@@ -84,7 +84,7 @@ def _subdict(node: Any, *keys: str) -> Dict[str, Any]:
 def _read_config_section(*path: str, label: str, log: logging.Logger = logger) -> Dict[str, Any]:
     """Read a nested section of ~/.hermes/config.yaml. Tolerates missing file."""
     try:
-        from hermes_cli.config import load_config_readonly
+        from aro_cli.config import load_config_readonly
         cfg = load_config_readonly()
     except Exception as e:
         log.debug("Failed to load config for %s: %s", label, e)
@@ -1003,7 +1003,7 @@ def run_curator_review(
 # --- Provider/model resolution for the review fork ---
 
 def _record_run_metric(trigger, dry_run, counts, before_report, after_report, llm_meta, hermes_home) -> None:
-    from hermes_cli.observability.shared_metrics_loop import record_curator_run
+    from aro_cli.observability.shared_metrics_loop import record_curator_run
 
     def what_changed() -> Dict[str, int]:
         before, after = _by_name(before_report), _by_name(after_report)
@@ -1064,8 +1064,8 @@ def _resolve_review_provider() -> tuple:
     rp: Dict[str, Any] = {}
     overrides, provider, model_name, binding = {}, None, "", None
     try:
-        from hermes_cli.config import load_config_readonly
-        from hermes_cli.runtime_provider import resolve_runtime_provider
+        from aro_cli.config import load_config_readonly
+        from aro_cli.runtime_provider import resolve_runtime_provider
         binding = _resolve_review_runtime(load_config_readonly())
         model_name = binding.model
         rp = resolve_runtime_provider(
@@ -1099,7 +1099,7 @@ def _run_llm_review(prompt: str) -> Dict[str, Any]:
         acp_command = rp.get("command")
         if isinstance(acp_command, str) and acp_command:
             agent_kwargs.update(acp_command=acp_command, acp_args=list(rp.get("args") or []))
-        from hermes_cli.config import load_config_readonly
+        from aro_cli.config import load_config_readonly
         from hermes_constants import resolve_reasoning_config
 
         review_agent = AIAgent(

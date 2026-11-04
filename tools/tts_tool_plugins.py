@@ -22,7 +22,7 @@ def _lookup_plugin_provider(key: str, *, discover: bool = True, retry: bool = Fa
     plugin's install). Raises on registry/discovery failure — callers decide if fatal."""
     from agent.tts_registry import get_provider
     if discover:
-        from hermes_cli.plugins import _ensure_plugins_discovered
+        from aro_cli.plugins import _ensure_plugins_discovered
         _ensure_plugins_discovered()
     plugin_provider = get_provider(key)
     if plugin_provider is None and retry:

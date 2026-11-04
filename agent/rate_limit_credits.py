@@ -57,7 +57,7 @@ class RateLimitCreditsMixin:
         if not headers:
             return
         try:
-            from hermes_cli.anon_auth import note_model_switch
+            from aro_cli.anon_auth import note_model_switch
             note_model_switch(self, headers)
         except Exception:
             pass  # Never let header parsing break the agent loop
@@ -164,7 +164,7 @@ class RateLimitCreditsMixin:
             return cached
         enabled = True
         try:
-            from hermes_cli.config import load_config
+            from aro_cli.config import load_config
             display = (load_config() or {}).get("display")
             if isinstance(display, dict) and "credits_notices" in display:
                 enabled = bool(display["credits_notices"])

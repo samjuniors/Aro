@@ -121,10 +121,10 @@ def _redact_enabled() -> bool:
         if raw is None and scope is None:
             # No live scope (the log listener thread formats routed records): read the profile's own .env, as
             # its scope would, or a first call there would cache a config-only answer for the whole process.
-            from hermes_cli.config import load_env
+            from aro_cli.config import load_env
             raw = load_env().get("HERMES_REDACT_SECRETS")
         if raw is None:
-            from hermes_cli.config import load_config_readonly
+            from aro_cli.config import load_config_readonly
             cfg_val = (load_config_readonly().get("security") or {}).get("redact_secrets")
             raw = None if cfg_val is None else str(cfg_val)
         if raw is not None:

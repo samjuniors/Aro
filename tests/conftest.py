@@ -59,6 +59,11 @@ class _HermesToAroStateFinder(importlib.abc.MetaPathFinder):
         if fullname.startswith("tests.hermes_state."):
             aro_name = "tests.aro_state." + fullname[len("tests.hermes_state."):]
             return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
+        if fullname == "tests.hermes_platform":
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader("tests.aro_platform"))
+        if fullname.startswith("tests.hermes_platform."):
+            aro_name = "tests.aro_platform." + fullname[len("tests.hermes_platform."):]
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
         return None
 
 

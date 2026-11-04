@@ -41,8 +41,8 @@ def opencode_transport(provider: Optional[str], model: Optional[str], base_url: 
     Built-in families, custom entries named after one (``opencode-go-bridge``, #85589) and opencode.ai
     hosts all count.
     """
-    from hermes_cli.models import normalize_opencode_base_url, normalize_opencode_model_id, opencode_model_api_mode
-    from hermes_cli.runtime_provider_custom import _get_named_custom_provider, _opencode_family_for_custom
+    from aro_cli.models import normalize_opencode_base_url, normalize_opencode_model_id, opencode_model_api_mode
+    from aro_cli.runtime_provider_custom import _get_named_custom_provider, _opencode_family_for_custom
 
     url = str(base_url or "")
     family = _opencode_family_for_custom(str(provider or ""), url)
@@ -64,7 +64,7 @@ def is_opencode_target(provider: Optional[str], base_url: Optional[str]) -> bool
     ``opencode-<family>-*`` providers, and any base_url hosted on opencode.ai.
     """
     try:
-        from hermes_cli.models import opencode_provider_family
+        from aro_cli.models import opencode_provider_family
 
         if opencode_provider_family(provider) is not None:
             return True
@@ -117,7 +117,7 @@ def custom_provider_session_affinity_headers(
 ) -> dict[str, str]:
     """Return ``{<session_affinity_header>: <key>}`` when the route's provider entry declares one, else ``{}``."""
     try:
-        from hermes_cli.config import get_custom_provider_session_affinity_header
+        from aro_cli.config import get_custom_provider_session_affinity_header
 
         header = get_custom_provider_session_affinity_header(str(base_url or ""))
     except Exception:

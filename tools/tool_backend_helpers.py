@@ -21,7 +21,7 @@ def _account_info(force_fresh: bool = False):
     The ``force_fresh`` branch is deliberate, not stylistic: callers stub this reader with a
     zero-argument lambda, so the falsy path must invoke it without keyword arguments."""
     try:
-        from hermes_cli.nous_account import get_nous_portal_account_info
+        from aro_cli.nous_account import get_nous_portal_account_info
         return (get_nous_portal_account_info(force_fresh=True) if force_fresh
                 else get_nous_portal_account_info())
     except Exception:
@@ -72,7 +72,7 @@ def nous_tool_gateway_unavailable_message(capability: str = "the Nous Tool Gatew
                                           force_fresh: bool = False) -> str:
     """Return account-aware guidance for an unavailable Nous Tool Gateway path."""
     try:
-        from hermes_cli.nous_account import (
+        from aro_cli.nous_account import (
             format_nous_portal_entitlement_message, get_nous_portal_account_info)
         message = format_nous_portal_entitlement_message(
             get_nous_portal_account_info(force_fresh=force_fresh), capability=capability,
@@ -144,7 +144,7 @@ def _scoped_credential(name: str) -> str:
 def _dotenv_value(env_var: str) -> str:
     """``.env`` value via ``hermes_cli.config.get_env_value`` (``""`` when unavailable)."""
     try:
-        from hermes_cli.config import get_env_value
+        from aro_cli.config import get_env_value
         return str(get_env_value(env_var) or "").strip()
     except Exception:  # pragma: no cover — config is in-repo
         return ""
@@ -157,7 +157,7 @@ def _env_source_suppressed(provider_id: str, env_var: str) -> bool:
     if not provider_id:
         return False
     try:
-        from hermes_cli.auth import is_source_suppressed
+        from aro_cli.auth import is_source_suppressed
         return is_source_suppressed(provider_id, f"env:{env_var}")
     except Exception:  # pragma: no cover — auth store unreadable: keep prior behavior
         return False
@@ -222,7 +222,7 @@ def resolve_openai_audio_api_key() -> str:
 def prefers_gateway(config_section: str) -> bool:
     """True when ``<section>.use_gateway`` is set in config.yaml. Never raises."""
     try:
-        from hermes_cli.config import load_config
+        from aro_cli.config import load_config
         section = (load_config() or {}).get(config_section)
         return isinstance(section, dict) and is_truthy_value(section.get("use_gateway"))
     except Exception:
@@ -243,7 +243,7 @@ _DEFAULT_NAME_KEYS = ("provider", "backend", "cloud_provider")
 def _raw_section(section: str) -> Dict[str, Any] | None:
     """The RAW (unmerged) config.yaml mapping for ``section``, or None."""
     try:
-        from hermes_cli.config import read_raw_config_readonly
+        from aro_cli.config import read_raw_config_readonly
         cfg = read_raw_config_readonly() or {}
         raw = cfg.get(section) if isinstance(cfg, dict) else None
         return raw if isinstance(raw, dict) else None

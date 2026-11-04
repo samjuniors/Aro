@@ -236,7 +236,7 @@ def env_is_connected(*names: str) -> Callable[[Any], bool]:
     setup-status tests that patch it see the same value."""
 
     def is_connected(config: Any) -> bool:
-        import hermes_cli.gateway as gateway_mod
+        import aro_cli.gateway as gateway_mod
         return all((gateway_mod.get_env_value(name) or "").strip() for name in names)
 
     return is_connected

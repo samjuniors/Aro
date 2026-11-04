@@ -394,7 +394,7 @@ def build_profile_secret_scope(hermes_home: Path) -> Dict[str, str]:
     from ``os.environ`` — so the scope holds only profile secrets."""
     secrets = load_env_file(Path(hermes_home) / ".env")
     try:
-        from hermes_cli.env_loader import get_secret_source_values
+        from aro_cli.env_loader import get_secret_source_values
         external_secrets = get_secret_source_values(Path(hermes_home))
     except Exception:
         external_secrets = {}
@@ -413,7 +413,7 @@ def build_profile_secret_scope(hermes_home: Path) -> Dict[str, str]:
     # managed-vs-user collision (#111187 review). Every multiplex-authoritative scope — gateway
     # turn, routed cron fire, external worker — is built here, so managed authority is composed
     # once, not restored by each consumer.
-    from hermes_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
+    from aro_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
 
     secrets.update((k, v) for k, v in load_managed_env().items() if not _is_global_env(k))
     return secrets

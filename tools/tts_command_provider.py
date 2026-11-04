@@ -103,7 +103,7 @@ def terminate_command_process_tree(proc: subprocess.Popen) -> None:
         try:
             # CREATE_NO_WINDOW: taskkill is a console-subprocess — the kill itself must not
             # flash a window on windowless hosts, same class of defect as the spawn above.
-            from hermes_cli._subprocess_compat import windows_hide_flags
+            from aro_cli._subprocess_compat import windows_hide_flags
             subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)], stdout=subprocess.DEVNULL,
                            stderr=subprocess.DEVNULL, timeout=5, stdin=subprocess.DEVNULL,
                            creationflags=windows_hide_flags())
@@ -149,7 +149,7 @@ def provider_popen_group_kwargs(os_name: str) -> Dict[str, Any]:
     idle timeout, so job teardown propagation must keep working. POSIX keeps the
     session detach (setsid) so the tree can be signalled on idle timeout.
     """
-    from hermes_cli._subprocess_compat import windows_detach_flags_without_breakaway
+    from aro_cli._subprocess_compat import windows_detach_flags_without_breakaway
     if os_name == "nt":
         return {"creationflags": windows_detach_flags_without_breakaway()}
     return {"start_new_session": True}

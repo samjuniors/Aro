@@ -61,7 +61,7 @@ _debug = DebugSession("vision_tools", env_var="VISION_TOOLS_DEBUG")
 def _cfg_auxiliary(*keys: str, default=None):
     """``auxiliary.<keys...>`` from config.yaml; ``default`` when config is unavailable."""
     try:
-        from hermes_cli.config import cfg_get, load_config
+        from aro_cli.config import cfg_get, load_config
         return cfg_get(load_config(), "auxiliary", *keys, default=default)
     except Exception:
         return default
@@ -158,7 +158,7 @@ def _managed_install() -> bool:
     module is the single-user source-install case, where 0700 is correct.
     """
     try:
-        from hermes_cli.config import is_managed
+        from aro_cli.config import is_managed
 
         return bool(is_managed())
     except Exception:  # pragma: no cover - defensive
@@ -217,7 +217,7 @@ def _secure_cache_dir(new_subpath: str, old_name: str) -> Path:
     # for the bits we care about; _secure_dir reconciles anything unusual.
     cache_dir.mkdir(parents=True, exist_ok=True, mode=0o700)
     try:
-        from hermes_cli.config import _secure_dir
+        from aro_cli.config import _secure_dir
 
         _secure_dir(cache_dir)
     except Exception as exc:  # pragma: no cover - defensive
@@ -576,7 +576,7 @@ def _should_use_native_vision_fast_path() -> bool:
     try:
         from agent.auxiliary_client import _read_main_provider, _read_main_model
         from agent.image_routing import decide_image_input_mode
-        from hermes_cli.config import load_config
+        from aro_cli.config import load_config
         provider = _read_main_provider()
         model = _read_main_model()
         cfg = load_config()

@@ -224,14 +224,14 @@ def token_fingerprint(token: str) -> str:
 
 def process_create_time(pid: Optional[int] = None) -> Optional[float]:
     """Creation time of ``pid`` (default: this process); ``None`` when unknowable."""
-    from hermes_cli.process_identity import _process_create_time
+    from aro_cli.process_identity import _process_create_time
 
     return _process_create_time(pid)
 
 
 def _pid_incarnation_matches(pid: int, create_time: Optional[float]) -> Optional[bool]:
     """Reuse the spawn ledger's proof: True/False when provable, ``None`` when it cannot say."""
-    from hermes_cli.process_identity import _pid_alive_matches
+    from aro_cli.process_identity import _pid_alive_matches
 
     return _pid_alive_matches(pid, create_time)
 
@@ -380,7 +380,7 @@ def _write_private_text(path: Path, text: str) -> None:
     token file another process still holds open fails on Windows.
     """
     if sys.platform == "win32":
-        from hermes_cli.windows_ssh_runtime import write_private_file
+        from aro_cli.windows_ssh_runtime import write_private_file
 
         write_private_file(path, text.encode("utf-8"))
         return
@@ -630,7 +630,7 @@ def served_profiles(*, multiplex: Optional[bool] = None) -> tuple[str, ...]:
     and a second profile's supervised unit then stood down against a set nobody serves.
     """
     try:
-        from hermes_cli.profiles import profiles_to_serve
+        from aro_cli.profiles import profiles_to_serve
 
         enabled = _multiplex_profiles_enabled() if multiplex is None else bool(multiplex)
         return tuple(name for name, _ in profiles_to_serve(multiplex=enabled))

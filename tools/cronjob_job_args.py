@@ -262,7 +262,7 @@ def _validate_bot_chat_deliver(deliver: Optional[str]) -> Optional[str]:
         return None
     try:
         from cron.scheduler_delivery import parse_bot_chat_deliver_token
-        from hermes_cli.profiles import normalize_profile_name, profile_exists
+        from aro_cli.profiles import normalize_profile_name, profile_exists
     except Exception:
         return None  # best-effort; resolution re-checks at fire time
     for part in str(deliver).split(","):
@@ -331,8 +331,8 @@ def _custom_stored_key_error(bu: str) -> Optional[str]:
     the operator or the provider registry names; pool and ``model.key_env`` keys already match
     their configured URL exactly."""
     from agent.secret_scope import get_secret_str
-    from hermes_cli import runtime_provider as rp
-    from hermes_cli.auth import PROVIDER_REGISTRY
+    from aro_cli import runtime_provider as rp
+    from aro_cli.auth import PROVIDER_REGISTRY
     from hermes_constants import OPENROUTER_BASE_URL
     from utils import base_url_origin
 
@@ -376,11 +376,11 @@ def _validate_cron_base_url(
             "base_url override requires an explicit provider. Set provider to a "
             "configured custom provider to use a custom endpoint.")
     try:
-        from hermes_cli.runtime_provider import (
+        from aro_cli.runtime_provider import (
             has_named_custom_provider,
             resolve_requested_provider,
             _get_named_custom_provider)
-        from hermes_cli.auth import PROVIDER_REGISTRY
+        from aro_cli.auth import PROVIDER_REGISTRY
     except Exception:
         return f"Unable to validate base_url override for provider {prov!r}; refused."
 
@@ -535,7 +535,7 @@ def _gateway_liveness_notice(plural: bool = False) -> dict:
     for multi-job results (the ``list`` action).
     """
     try:
-        from hermes_cli.cron import _builtin_gateway_liveness
+        from aro_cli.cron import _builtin_gateway_liveness
         _gw = _builtin_gateway_liveness()
     except Exception:
         return {"gateway_running": None}

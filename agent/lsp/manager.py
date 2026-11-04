@@ -192,7 +192,7 @@ class LSPService:
     def create_from_config(cls) -> Optional["LSPService"]:
         """Build a service from ``hermes_cli.config``; ``None`` if config can't load."""
         try:
-            from hermes_cli.config import load_config_readonly
+            from aro_cli.config import load_config_readonly
             cfg = load_config_readonly()
         except Exception as e:  # noqa: BLE001
             logger.debug("LSP config load failed: %s", e)

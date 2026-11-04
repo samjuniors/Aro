@@ -331,7 +331,7 @@ def _live_adapter(platform, *, lookup_failed_warning=None):
         resolve = getattr(runner, "_authorization_adapter", None)
         if not callable(resolve):  # bare runner stubs without the authz mixin
             return runner, runner.adapters.get(platform)
-        from hermes_cli.profiles import get_active_profile_name
+        from aro_cli.profiles import get_active_profile_name
         return runner, resolve(platform, get_active_profile_name())
     except Exception:
         if lookup_failed_warning:
@@ -344,7 +344,7 @@ def _plugin_standalone_sender(platform_name, *, label=None, discover=True):
     ``discover`` runs the idempotent plugin scan first."""
     from gateway.platform_registry import platform_registry
     if discover:
-        from hermes_cli.plugins import discover_plugins
+        from aro_cli.plugins import discover_plugins
         discover_plugins()
     entry = platform_registry.get(platform_name)
     if entry is None or entry.standalone_sender_fn is None:

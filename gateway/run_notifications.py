@@ -930,7 +930,7 @@ class GatewayNotificationsMixin:
             # is only consulted when a free-tier identity already exists and its own free-tier rung
             # (which may mint on a fresh install, NS-829) answers from that identity without a network
             # call. No token refresh at boot either way.
-            from hermes_cli.anon_auth import free_tier_route
+            from aro_cli.anon_auth import free_tier_route
             if not free_tier_route():
                 return None
         except Exception as exc:

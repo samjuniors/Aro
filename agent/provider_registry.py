@@ -186,7 +186,7 @@ def configured_provider_name(section: str, logger: logging.Logger) -> Optional[s
     selection to ``fal`` (the FAL plugin services it via the managed gateway)."""
     configured: Optional[str] = None
     try:
-        from hermes_cli.config import load_config_readonly
+        from aro_cli.config import load_config_readonly
         cfg = load_config_readonly()
         block = cfg.get(section) if isinstance(cfg, dict) else None
         raw = block.get("provider") if isinstance(block, dict) else None
