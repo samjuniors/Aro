@@ -192,9 +192,12 @@ All migration milestones have been executed with strict dual-resolution forwardi
 2. **Core Constants & Home Directory:**
    - Added `ARO_HOME` and `ARO_DATA_DIR_SUFFIX` in `hermes_constants.py` and created `aro_constants.py`.
    - Verified via `tests/test_aro_constants.py` (`3 passed`) and `tests/test_hermes_constants.py` (`45 passed`).
-3. **Session State Layer:**
-   - Created `aro_state.py` and 30 `aro_state_*.py` forwarding siblings.
-   - Verified dynamic import of SessionDB across all siblings.
+3. **Session State Layer (Canonical Cutover):**
+   - Transferred full implementations to `aro_state.py` and 30 `aro_state_*.py` modules.
+   - Registered transparent import resolution hook in `hermes_constants.py` and `tests/conftest.py`.
+   - Deleted all 30 legacy `hermes_state_*.py` duplicate files from root.
+   - Retained single lightweight `hermes_state.py` compatibility facade.
+   - Verified via pytest suite (69 passed, 5 skipped).
 4. **CLI Package Wrapper:**
    - Created `aro_cli/__init__.py` and `aro_cli/main.py`.
    - Updated `pyproject.toml` script entrypoint `aro = "aro_cli.main:main"`.

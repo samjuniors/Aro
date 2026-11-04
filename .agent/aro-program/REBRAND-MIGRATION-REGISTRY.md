@@ -103,7 +103,7 @@ Upstream Hermes coupled all billing to Nous Research (`https://portal.nousresear
 |---|---|---|---|
 | Billing URL Precedence | `hermes_cli/nous_billing.py` (`resolve_portal_base_url`) | `tests/hermes_cli/test_billing_portal_url.py` | PASS (3/3 passed) |
 | Core Path Constants | `hermes_constants.py` & `aro_constants.py` | `tests/test_aro_constants.py` & `test_hermes_constants.py` | PASS (48 passed) |
-| State Facade & Siblings | `aro_state.py` & all 30 `aro_state_*.py` forwarding siblings | Dynamic import & SessionDB instantiation test | PASS |
+| State Facade & Siblings | `aro_state.py` & all 30 `aro_state_*.py` canonical implementations (legacy `hermes_state_*.py` duplicates deleted) | Dynamic import & SessionDB instantiation test | PASS (all 30 state modules) |
 | CLI Package Wrapper | `aro_cli/__init__.py` & `aro_cli/main.py` | `pyproject.toml` entrypoint import test | PASS |
 | Desktop Client RPC | `apps/desktop/src/aro.ts` | `apps/desktop/src/aro.test.ts` | PASS (1/1 passed) |
 | Windows Executable Path | `apps/desktop/electron/windows-aro-path.ts` | `apps/desktop/electron/windows-aro-path.test.ts` | PASS (1/1 passed) |

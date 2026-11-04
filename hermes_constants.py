@@ -4,6 +4,9 @@ Import-safe, stdlib-only — importable from anywhere without circular-import ri
 """
 
 import contextlib
+import importlib
+import importlib.abc
+import importlib.machinery
 import os
 import re
 import shutil
@@ -12,6 +15,33 @@ import sys
 from collections.abc import MutableMapping
 from contextvars import ContextVar, Token
 from pathlib import Path
+
+
+class _HermesToAroStateLoader(importlib.abc.Loader):
+    def __init__(self, target_name: str) -> None:
+        self.target_name = target_name
+
+    def create_module(self, spec):
+        return importlib.import_module(self.target_name)
+
+    def exec_module(self, module):
+        pass
+
+
+class _HermesToAroStateFinder(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname: str, path, target=None):
+        if fullname.startswith("hermes_state_"):
+            aro_name = "aro_state_" + fullname[len("hermes_state_"):]
+            return importlib.machinery.ModuleSpec(fullname, _HermesToAroStateLoader(aro_name))
+        return None
+
+
+for _finder in sys.meta_path:
+    if isinstance(_finder, _HermesToAroStateFinder):
+        break
+else:
+    sys.meta_path.insert(0, _HermesToAroStateFinder())
+
 
 _profile_fallback_warned: bool = False
 _UNSET = object()
