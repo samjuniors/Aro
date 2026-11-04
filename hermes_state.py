@@ -1,3 +1,5 @@
-"""Hermes state backward compatibility facade (redirects to aro_state)."""
-from aro_state import *
-from aro_state import SessionDB, AroStateDB
+"""Hermes backward compatibility facade (aliases aro_state)."""
+import sys
+import aro_state
+
+sys.modules[__name__] = aro_state

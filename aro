@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""
+Aro Agent CLI launcher.
+
+This wrapper behaves like the installed `aro` command, including
+subcommands such as `gateway`, `cron`, and `doctor`.
+"""
+
+if __name__ == "__main__":
+    from aro_cli.main import main
+    main()
