@@ -25,7 +25,7 @@ const localSkin = ipcRenderer.sendSync('hermes:skin:local')
 
 import { unwrapExpectedNotFound } from './api-expected-404'
 
-contextBridge.exposeInMainWorld('hermesDesktop', {
+const desktopBridge = {
   glassSupported: translucencySupport?.glass === true,
   translucencySupported: translucencySupport?.translucency === true,
   // Launch-flag fact: the app was started with --local, so the renderer may
@@ -728,4 +728,7 @@ contextBridge.exposeInMainWorld('hermesDesktop', {
 
     return () => ipcRenderer.removeListener('hermes:open-find-bar', listener)
   }
-})
+}
+
+contextBridge.exposeInMainWorld('aroDesktop', desktopBridge)
+contextBridge.exposeInMainWorld('hermesDesktop', desktopBridge)

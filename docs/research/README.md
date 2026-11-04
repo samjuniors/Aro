@@ -26,17 +26,29 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [18-slice5-ide-deep-link-spec.md](18-slice5-ide-deep-link-spec.md) | Slice 5: One-click IDE deep link & editor handoff spec. |
 | [19-motion-language.md](19-motion-language.md) | **Phase 14.** Motion language, animation inventory, tokens contract, and frame budget. |
 | [20-hero-moments-traces.md](20-hero-moments-traces.md) | **Phase 14.** Hero moments criteria, frame-timing traces, and ambient space layer budget. |
+| [21-privacy-network-map.md](21-privacy-network-map.md) | Privacy and network egress boundaries map. |
+| [22-test-pyramid-and-benchmarks.md](22-test-pyramid-and-benchmarks.md) | Test pyramid, test duration budgets, and benchmark harnesses. |
+| [23-legal-brand-inventory.md](23-legal-brand-inventory.md) | Legal brand, trademarks, and third-party notices inventory. |
+| [24-beta-program-runbook.md](24-beta-program-runbook.md) | Beta testing program, user cohorts, and feedback triage runbook. |
+| [25-release-notes-and-rollback.md](25-release-notes-and-rollback.md) | Release notes templates, packaging validation, and rollback protocols. |
+| [26-go-no-go-checklist.md](26-go-no-go-checklist.md) | Go/no-go release gates checklist. |
+| [27-automation-and-release-runbook.md](27-automation-and-release-runbook.md) | Release packaging, CI automation, and MSIX signing runbook. |
+| [28-roadmap-intake-phase-18.md](28-roadmap-intake-phase-18.md) | Phase 18 forward roadmap intake and backlog. |
+| [29-hermes-upstream-backend-audit.md](29-hermes-upstream-backend-audit.md) | Upstream backend architectural audit and dependency trace. |
 | [30-m0-baseline-checkpoint.md](30-m0-baseline-checkpoint.md) | M0 source/protection/CI evidence, focused syntax repair, HOLD gates and rollback. |
 | [31-settings-inventory.csv](31-settings-inventory.csv) | Partial per-setting dependency inventory; incomplete traces and removal approval gates are explicit. |
+| [32-settings-local-checkpoint.md](32-settings-local-checkpoint.md) | Local implementation checkpoint for Desktop settings refactoring. |
+| [33-codex-shell-palettes.md](33-codex-shell-palettes.md) | Codex-inspired shell palette tokens, dark/light themes, and contrast validation. |
+| [34-providers-credentials-audit.md](34-providers-credentials-audit.md) | Audit of model provider keys, credential storage, and OAuth device code flows. |
+| [35-voice-provider-parity.md](35-voice-provider-parity.md) | Local PR-C audit: voice provider parity across chained vs live streaming modes. |
+| [36-three-source-intake.md](36-three-source-intake.md) | Multi-source intake analysis across Hermes, DeepSeek, and Harness². |
+| [37-model-speed-presentation.md](37-model-speed-presentation.md) | Presentation of bounded model inference speed policies. |
+| [38-auxiliary-reasoning-capabilities.md](38-auxiliary-reasoning-capabilities.md) | Progressive disclosure of auxiliary reasoning controls based on model capabilities. |
+| [39-auxiliary-reasoning-inheritance-audit.md](39-auxiliary-reasoning-inheritance-audit.md) | Auxiliary reasoning effort inheritance and fallback precedence audit. |
+| [40-pr-c-progressive-disclosure-and-pr-d-provider-billing-audit.md](40-pr-c-progressive-disclosure-and-pr-d-provider-billing-audit.md) | Progressive disclosure audit and provider billing separation (Nous vs Aro). |
+| [41-cross-interface-agent-profiles.md](41-cross-interface-agent-profiles.md) | Cross-interface agent profile synchronization across Desktop, Web, and CLI. |
+| [42-openai-apps-sdk-ui-and-desktop-polish.md](42-openai-apps-sdk-ui-and-desktop-polish.md) | OpenAI Apps SDK visual grammar and desktop UI/UX polish integration. |
+| [43-deep-rebrand-and-billing-ledger.md](43-deep-rebrand-and-billing-ledger.md) | Canonical deep rebrand before/after register and billing decoupling architecture. |
 
-Local implementation checkpoints: [32-settings-local-checkpoint.md](32-settings-local-checkpoint.md), [33-codex-shell-palettes.md](33-codex-shell-palettes.md).
-
-Next local Orbit audit: [34-providers-credentials-audit.md](34-providers-credentials-audit.md).
-
-Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).
-
-Local PR-C audit and validation: [35-voice-provider-parity.md](35-voice-provider-parity.md).
-
-The screenshots referenced by docs 05–06 are in [`screenshots/`](screenshots/).
-
-Main feature roadmap M1 checkpoint: [36-three-source-intake.md](36-three-source-intake.md).
+Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).  
+Protected Rebrand Registry: [`../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md`](../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md).

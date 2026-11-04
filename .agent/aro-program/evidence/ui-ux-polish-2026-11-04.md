@@ -53,3 +53,4 @@ In response to founder directions regarding the OpenAI Apps SDK UI (`openai/apps
 - **Color Contrast & Hairlines**: All adjusted components use tokenized `--ui-stroke-tertiary` (1px hairlines) and `--chrome-action-hover`.
 - **Motion Parity**: All transitions strictly observe `--aro-dur-fast` (100ms) or `--aro-dur-mid` (150ms). Zero layout-property animations (`width`, `height`, `margin`, `padding`).
 - **Typography**: 13px base text, 11px/12px metadata and badges, with tabular numerals for diff stats and durations.
+

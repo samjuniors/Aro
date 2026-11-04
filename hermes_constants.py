@@ -49,12 +49,18 @@ def _expand_hermes_home(path: str) -> Path:
 
 
 def _get_platform_default_hermes_home() -> Path:
-    """Return the platform default with the literal data-directory suffix."""
-    suffix = os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    """Return the platform default with the literal data-directory suffix (Aro-primary with Hermes fallback)."""
+    suffix = os.environ.get("ARO_DATA_DIR_SUFFIX") or os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = os.environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else Path.home() / "AppData" / "Local"
+        aro_default = base / ("aro" + suffix)
+        if aro_default.exists():
+            return aro_default
         return base / ("hermes" + suffix)
+    aro_default = Path.home() / (".aro" + suffix)
+    if aro_default.exists():
+        return aro_default
     return Path.home() / (".hermes" + suffix)
 
 
@@ -158,14 +164,11 @@ def reset_hermes_home_key_cache() -> None:
 
 
 def get_process_hermes_home() -> Path:
-    """Hermes home of the running process, ignoring task overrides.
+    """Hermes / Aro home of the running process, ignoring task overrides.
 
-    For process-level assets (theme YAML, dashboard plugin manifests) that must stay visible while a
-    request is scoped to another profile (e.g. embedded ``/chat`` under ``--open-profile``). Follows
-    ``HERMES_HOME`` live on purpose: routed-profile DECISIONS compare against
-    :func:`get_routing_process_hermes_home` instead (#119242).
+    Probes ``ARO_HOME`` first with fallback to ``HERMES_HOME``, then platform default.
     """
-    val = os.environ.get("HERMES_HOME", "").strip()
+    val = os.environ.get("ARO_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
     return _expand_hermes_home(val) if val else _get_platform_default_hermes_home()
 
 
@@ -1408,4 +1411,17 @@ def normalize_scope(scope: str | Path | None) -> str | None:
     normcase on Windows) so writes and reads agree on the key.
     """
     return hermes_home_key(scope) if scope is not None else None
+
+
+# --- Aro Native Aliases ---
+get_aro_home = get_hermes_home
+get_process_aro_home = get_process_hermes_home
+set_aro_home_override = set_hermes_home_override
+reset_aro_home_override = reset_hermes_home_override
+get_aro_home_override = get_hermes_home_override
+aro_home_key = hermes_home_key
+reset_aro_home_key_cache = reset_hermes_home_key_cache
+display_aro_home = display_hermes_home
+get_default_aro_root = get_default_hermes_root
+
 

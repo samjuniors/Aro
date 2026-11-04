@@ -20,6 +20,11 @@ describe('normalizeHermesOpenString', () => {
     )
   })
 
+  it('maps plugin-scoped aro:// deep links to the same path', () => {
+    expect(normalizeHermesOpenString('aro://index-network/intent/1')).toBe('/index-network/intent/1')
+    expect(normalizeHermesOpenString('aro://open/settings/plugins')).toBe('/settings/plugins')
+  })
+
   it('maps hermes://open/… deep links by stripping the open host', () => {
     expect(normalizeHermesOpenString('hermes://open/index-network/intent/1')).toBe('/index-network/intent/1')
     expect(normalizeHermesOpenString('hermes://open/settings/plugins')).toBe('/settings/plugins')

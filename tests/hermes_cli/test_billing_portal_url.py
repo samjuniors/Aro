@@ -40,3 +40,16 @@ def test_raise_for_error_attaches_absolute_portal_url(_preview):
         exc_info.value.portal_url
         == "https://nas-pr-412.nousresearch.wtf/billing?topup=open"
     )
+
+
+def test_aro_portal_base_url_precedence(monkeypatch):
+    from hermes_cli.nous_billing import resolve_portal_base_url
+
+    monkeypatch.setenv("HERMES_PORTAL_BASE_URL", "https://legacy-portal.example.com")
+    monkeypatch.setenv("ARO_PORTAL_BASE_URL", "https://aro-portal.samjuniors.com")
+    assert resolve_portal_base_url() == "https://aro-portal.samjuniors.com"
+
+    monkeypatch.delenv("ARO_PORTAL_BASE_URL")
+    monkeypatch.setenv("ARO_BILLING_PORTAL_URL", "https://billing.samjuniors.com")
+    assert resolve_portal_base_url() == "https://billing.samjuniors.com"
+

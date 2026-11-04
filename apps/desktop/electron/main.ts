@@ -19261,9 +19261,12 @@ ipcMain.handle('hermes:vscode-theme:search', async (_event, query) => searchMark
 // running app. Three delivery paths: macOS 'open-url',
 // Win/Linux running-app 'second-instance' (argv), Win/Linux cold-start argv.
 // ---------------------------------------------------------------------------
+const ARO_PROTOCOL = DEV_SERVER ? 'aro-dev' : 'aro'
 const HERMES_PROTOCOL = DEV_SERVER ? 'hermes-dev' : 'hermes'
-/** Schemes accepted when parsing inbound URLs (dev accepts both). */
-const DEEPLINK_SCHEMES = DEV_SERVER ? ['hermes-dev', 'hermes'] : ['hermes']
+/** Schemes accepted when parsing inbound URLs (supports aro:// and legacy hermes://). */
+const DEEPLINK_SCHEMES = DEV_SERVER
+  ? ['aro-dev', 'aro', 'hermes-dev', 'hermes']
+  : ['aro', 'hermes']
 let _pendingDeepLink = null
 let _rendererReadyForDeepLink = false
 // Set by sendOpenUpdatesRequested() when the renderer cannot hear it yet.
@@ -19397,12 +19400,14 @@ function registerDeepLinkProtocol() {
       // relaunch us with the URL. argv[1] is usually "." when launched via
       // `electron .` from apps/desktop — resolve against cwd.
       const entry = path.resolve(process.argv[1])
+      app.setAsDefaultProtocolClient(ARO_PROTOCOL, process.execPath, [entry])
       app.setAsDefaultProtocolClient(HERMES_PROTOCOL, process.execPath, [entry])
     } else {
+      app.setAsDefaultProtocolClient(ARO_PROTOCOL)
       app.setAsDefaultProtocolClient(HERMES_PROTOCOL)
     }
 
-    rememberLog(`[deeplink] registered ${HERMES_PROTOCOL}:// handler`)
+    rememberLog(`[deeplink] registered ${ARO_PROTOCOL}:// and ${HERMES_PROTOCOL}:// handlers`)
   } catch (err) {
     rememberLog(`[deeplink] protocol registration failed: ${err.message}`)
   }

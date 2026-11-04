@@ -85,3 +85,4 @@ Aro Desktop already operates on a unified Codex shell geometry (`data-aro-shell=
 4. **Desktop Build**:
    `node apps/desktop/scripts/build.mjs`  
    *Result*: Production bundle succeeds without warning.
+

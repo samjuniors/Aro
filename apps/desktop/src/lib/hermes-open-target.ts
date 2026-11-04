@@ -13,7 +13,9 @@
  */
 
 export type HermesOpenTarget = string | { href: string } | { path: string; params?: Record<string, string> }
+export type AroOpenTarget = HermesOpenTarget
 
+const ARO_PROTOCOL = 'aro:'
 const HERMES_PROTOCOL = 'hermes:'
 
 /** Hostnames owned by core deep-link handlers — never treated as plugin routes. */
@@ -73,7 +75,12 @@ export function normalizeHermesOpenString(raw: string): string | null {
     return null
   }
 
-  if (trimmed.startsWith('hermes://') || trimmed.startsWith(`${HERMES_PROTOCOL}//`)) {
+  if (
+    trimmed.startsWith('aro://') ||
+    trimmed.startsWith(`${ARO_PROTOCOL}//`) ||
+    trimmed.startsWith('hermes://') ||
+    trimmed.startsWith(`${HERMES_PROTOCOL}//`)
+  ) {
     try {
       const url = new URL(trimmed)
       const host = url.hostname || ''
@@ -175,3 +182,8 @@ export function pathFromHermesDeepLink(kind: string, name: string, params: Recor
 export function pathFromOpenDeepLink(name: string, params: Record<string, string> = {}): string | null {
   return pathFromHermesDeepLink('open', name, params)
 }
+
+// Canonical Aro Aliases
+export const normalizeAroOpenString = normalizeHermesOpenString
+export const resolveAroOpenPath = resolveHermesOpenPath
+export const pathFromAroDeepLink = pathFromHermesDeepLink

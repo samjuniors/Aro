@@ -18,9 +18,12 @@ vi.mock('electron', () => ({
 it('publishes the feature flags answered by main before the renderer starts', async (): Promise<void> => {
   await import('./preload')
   const registration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'hermesDesktop')
+  const aroRegistration = host.exposeInMainWorld.mock.calls.find(([name]): boolean => name === 'aroDesktop')
 
   expect(registration).toBeDefined()
+  expect(aroRegistration).toBeDefined()
   expect(registration![1]).toMatchObject({ localModelsEnabled: true, guestOnboardingEnabled: true })
+  expect(aroRegistration![1]).toMatchObject({ localModelsEnabled: true, guestOnboardingEnabled: true })
   expect(host.sendSync).toHaveBeenCalledWith('hermes:feature-flags')
 })
 
