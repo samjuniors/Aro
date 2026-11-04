@@ -1120,4 +1120,6 @@ Last full audit: 2026-10-21
 - .agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md - Consolidation and Aro identity sweep audit across Desktop/Web/CLI/TUI/build; desktop build (24.7s), typecheck exit 0, 154 Vitest tests PASS, 14 banner tests PASS.
 - .agent/aro-program/evidence/intake-license-audit-2026-11-03.md - M1 / G1 multi-source intake and candidate license audit across Hermes, DeepSeek, and Harness²; 42 legal documents audited, offline replay byte-identical, 5 candidates mapped, G1 HOLD exit.
 - .agent/aro-program/evidence/harness-lab-audit-2026-11-03.md - M4 / G4 optional Aro Harness Lab evaluation harness; 4 frozen tasks, budget/credential isolation, Propose-Probe-Compose loop (k <= 2), 8 tests PASS, G4 PASS.
+- docs/research/41-cross-interface-agent-profiles.md - Cross-interface agent profile routing, selection, and dual-write synchronization audit across Desktop, Web, CLI, TUI, and headless gateways.
+- .agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md - Cross-interface agent profile sync audit and implementation evidence; Vitest unit and mutation tests PASS, full typecheck PASS.
 - .agent/aro-program/MASTER-ROADMAP.md - onboarding cleanup and all 23 roadmap continuation items completed; ready for staging/release authorization.

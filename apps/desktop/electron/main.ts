@@ -9294,6 +9294,20 @@ const desktopProfilePreferences = createDesktopProfilePreferences(DESKTOP_PROFIL
         win.webContents.send('hermes:profile:default:changed', route)
       }
     }
+  },
+  onActiveProfileChanged: profile => {
+    try {
+      const activeFile = path.join(HERMES_HOME, 'active_profile')
+      if (!profile || profile === 'default') {
+        if (fs.existsSync(activeFile)) {
+          fs.unlinkSync(activeFile)
+        }
+      } else {
+        fs.writeFileSync(activeFile, `${profile}\n`, 'utf8')
+      }
+    } catch {
+      // Non-fatal if filesystem permission or concurrency prevents writing
+    }
   }
 })
 

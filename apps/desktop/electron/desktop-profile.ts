@@ -88,6 +88,7 @@ export function resolveDesktopConnectionRequest(
 export function createDesktopProfilePreferences(
   configPath: string,
   options: {
+    onActiveProfileChanged?: (profile: string | null) => void
     onDefaultChanged?: (route: DesktopProfileRoute | null) => void
     validateRoute?: (route: DesktopProfileRoute) => void
   } = {}
@@ -135,9 +136,11 @@ export function createDesktopProfilePreferences(
       throw new Error(`Invalid profile name: ${profile}`)
     }
 
-    write({ ...read(true), profile: profile || null })
+    const next = profile || null
+    write({ ...read(true), profile: next })
+    options.onActiveProfileChanged?.(next)
 
-    return profile || null
+    return next
   }
 
   function setDefault(value: unknown): DesktopProfileRoute {

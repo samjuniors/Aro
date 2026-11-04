@@ -17,8 +17,10 @@ test('failed authoritative writes leave the previous default and listeners untou
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-profile-write-'))
   const target = path.join(root, 'active-profile.json')
   const changes: unknown[] = []
+  const activeChanges: (string | null)[] = []
 
   const preferences = createDesktopProfilePreferences(target, {
+    onActiveProfileChanged: profile => activeChanges.push(profile),
     onDefaultChanged: route => changes.push(route),
     validateRoute: route => {
       if (route.connectionId === 'missing') {
@@ -30,6 +32,9 @@ test('failed authoritative writes leave the previous default and listeners untou
   try {
     const original = { connectionId: null, profile: 'work' }
     preferences.setDefault(original)
+    preferences.remember('coding')
+    preferences.remember(null)
+    assert.deepEqual(activeChanges, ['coding', null])
 
     for (const invalid of [
       null,
