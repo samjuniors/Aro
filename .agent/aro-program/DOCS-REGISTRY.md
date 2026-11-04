@@ -1124,4 +1124,6 @@ Last full audit: 2026-10-21
 - .agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md - Cross-interface agent profile sync audit and implementation evidence; Vitest unit and mutation tests PASS, full typecheck PASS.
 - .agent/aro-program/inbox/advisory-2026-11-04.md - Automated upstream sync security pre-screening report across Hermes, DeepSeek, and Harness² (ADR 0022).
 - .agent/aro-program/evidence/desktop-packaging-smoke-2026-11-04.md - Desktop packaging smoke and Windows binary verification; electron-builder unpacked Aro.exe verified clean.
+- docs/research/42-openai-apps-sdk-ui-and-desktop-polish.md - Research and visual adaptation of OpenAI Apps SDK UI and Codex Desktop visual grammar into Aro Desktop.
+- .agent/aro-program/evidence/ui-ux-polish-2026-11-04.md - Desktop UI/UX, animation, and layout polish evidence; ratchet clean (0 raw values), unit tests PASS, full typecheck PASS.
 - .agent/aro-program/MASTER-ROADMAP.md - onboarding cleanup and all 23 roadmap continuation items completed; ready for staging/release authorization.

@@ -294,7 +294,7 @@ export function Intro({ personality, seed }: IntroProps) {
         ) : (
           FRESH_IDEAS.map(idea => (
             <button
-              className="group inline-flex items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise/80 px-3.5 py-1.5 text-xs font-medium text-aro-ink-2 shadow-(--aro-shadow-e1) backdrop-blur-md transition-colors hover:border-aro-iris/50 hover:bg-aro-hover hover:text-aro-ink active:scale-[0.98]"
+              className="group inline-flex items-center gap-1.5 rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-quaternary) px-3 py-1.5 text-xs font-medium text-(--ui-text-secondary) transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:border-(--ui-stroke-secondary) hover:bg-(--chrome-action-hover) hover:text-(--ui-text-primary)"
               data-slot="fresh-suggestion-chip"
               key={idea.label}
               onClick={() => {
@@ -304,7 +304,7 @@ export function Intro({ personality, seed }: IntroProps) {
               type="button"
             >
               <Codicon
-                className="size-3 text-aro-iris-soft transition-colors group-hover:text-aro-cyan"
+                className="size-3 text-(--ui-text-tertiary) transition-colors group-hover:text-(--ui-text-primary)"
                 name={idea.icon}
               />
               <span>{idea.label}</span>

@@ -29,24 +29,26 @@
 :root[data-aro-ui='true'] [data-slot='aui_intro'] [data-slot='fresh-suggestion-chip'] {
   min-block-size: 2rem;
   block-size: auto;
-  padding: 0.375rem 0.5rem;
-  border-color: transparent;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid var(--ui-stroke-tertiary, var(--aro-line-soft));
   border-radius: var(--aro-radius-control);
-  background: transparent;
-  color: var(--aro-ink-3);
-  animation: none;
+  background: var(--ui-bg-quaternary, transparent);
+  color: var(--ui-text-secondary, var(--aro-ink-3));
   box-shadow: none;
-  transform: none;
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard),
+              border-color var(--aro-dur-fast) var(--aro-ease-standard),
+              color var(--aro-dur-fast) var(--aro-ease-standard);
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_intro'] [data-slot='fresh-suggestion-chip']:hover {
-  background: var(--aro-hover);
-  color: var(--aro-ink);
+  background: var(--chrome-action-hover, var(--aro-hover));
+  border-color: var(--ui-stroke-secondary, var(--aro-line-strong));
+  color: var(--ui-text-primary, var(--aro-ink));
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_intro'] [data-slot='fresh-suggestion-chip']:focus-visible {
-  outline: 2px solid var(--aro-iris-soft);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--aro-focus-ring);
 }
 
 @container aro-workspace (max-width: 32rem) {

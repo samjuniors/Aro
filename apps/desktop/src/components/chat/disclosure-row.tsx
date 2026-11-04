@@ -38,7 +38,7 @@ export function DisclosureRow({
         className={cn(
           // max-w-fit so the click target hugs the title text width — no
           // background fill, just the cursor + the affordance caret.
-          'flex min-w-0 max-w-fit items-start gap-1.5 text-left transition-colors',
+          'flex min-w-0 max-w-fit items-start gap-1.5 text-left transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard)',
           onToggle ? 'hover:text-foreground focus-visible:text-foreground focus-visible:outline-none' : 'cursor-default'
         )}
         disabled={!onToggle}
@@ -51,7 +51,7 @@ export function DisclosureRow({
           // caret centres with the title, not the whole subtitle stack.
           <span
             className={cn(
-              'flex h-(--conversation-line-height) shrink-0 items-center justify-center transition-opacity duration-150',
+              'flex h-(--conversation-line-height) shrink-0 items-center justify-center transition-opacity duration-(--aro-dur-mid) ease-(--aro-ease-standard)',
               open
                 ? 'opacity-80'
                 : 'opacity-(--disclosure-caret-rest) group-hover/disclosure-row:opacity-80 group-focus-within/disclosure-row:opacity-80'

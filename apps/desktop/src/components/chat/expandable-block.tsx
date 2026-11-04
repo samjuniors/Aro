@@ -54,11 +54,11 @@ export function ExpandableBlock({ children, className }: ExpandableBlockProps) {
           <button
             aria-expanded={expanded}
             aria-label={expanded ? 'Collapse' : 'Expand'}
-            className="pointer-events-auto flex h-7 w-9 cursor-pointer items-end justify-center pb-1 text-muted-foreground/70 transition-colors hover:text-foreground"
+            className="pointer-events-auto flex h-7 w-9 cursor-pointer items-end justify-center pb-1 text-muted-foreground/70 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:text-foreground"
             onClick={() => setExpanded(v => !v)}
             type="button"
           >
-            <ChevronDown className={cn('size-3.5 transition-transform', expanded && 'rotate-180')} />
+            <ChevronDown className={cn('size-3.5 transition-transform duration-(--aro-dur-fast) ease-(--aro-ease-standard)', expanded && 'rotate-180')} />
           </button>
         </div>
       )}

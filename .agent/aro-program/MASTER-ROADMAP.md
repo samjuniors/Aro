@@ -308,3 +308,6 @@ fixed otherwise. Frontend/UI work lives in P13-P14 (and finished P8-P9); backend
 - P16-G16.2: 2026-10-21 — User documentation suite, privacy policy, and closed beta operational runbook (tag aro-gate/P16-G16.2)
 - P16-G16.3: 2026-10-21 — 11 public-ready criteria verified, release notes, rollback plan, 7-day on-call runbook; Phase 16 complete (tag aro-gate/P16-G16.3)
 - P17-G17.1: 2026-10-21 — Operating handbook, automation & release runbook, staleness check, roadmap intake; Phase 17 complete (tag aro-gate/P17-G17.1)
+- P17.1-G17.3: 2026-11-04 — Master roadmap continuation (25/25 items verified, M4/G4 Harness Lab, intake license audit; tag aro-gate/P17-G17.3)
+- P18-G18.1: 2026-11-04 — Cross-interface agent profiles, ADR 0022 automated upstream sync & security pre-screener, Windows standalone packaging dry-run (tag aro-gate/P18-G18.1)
+- P19-G19.1: 2026-11-04 — UI/UX, animation and layout polish adapting OpenAI Apps SDK UI & Codex Desktop visual grammar (tag aro-gate/P19-G19.1)

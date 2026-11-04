@@ -241,7 +241,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
         {expandable ? (
           <button
             aria-expanded={open}
-            className={cn(headerClass, 'cursor-pointer transition-colors hover:bg-aro-hover/60')}
+            className={cn(headerClass, 'cursor-pointer transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover/60')}
             onClick={() => setToolDisclosureOpen(disclosureId, !open)}
             type="button"
           >
@@ -281,7 +281,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             )}
             {badge}
             <IconChevronDown
-              className={cn('shrink-0 text-aro-ink-4 transition-transform duration-200', open && 'rotate-180')}
+              className={cn('shrink-0 text-aro-ink-4 transition-transform duration-(--aro-dur-fast) ease-(--aro-ease-standard)', open && 'rotate-180')}
               size={12}
             />
           </button>
