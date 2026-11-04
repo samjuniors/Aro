@@ -1,0 +1,191 @@
+/**
+ * ARO COST & TOKEN ANALYTICS DASHBOARD
+ *
+ * Provides native Aro usage forensics and budget controls for BYOK
+ * (Bring Your Own Key: OpenAI, Anthropic, Gemini, Groq, Ollama) and local models.
+ * Calculates real-time spend from local token burn and SQLite session history.
+ */
+
+import { useStore } from '@nanostores/react'
+import { useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import { cn } from '@/lib/utils'
+import { $currentUsage } from '@/store/session'
+
+import {
+  $aroBudgetLimits,
+  DEFAULT_BUDGET_LIMITS,
+  formatCacheHitRate,
+  formatCostUsd,
+  formatTokensCount,
+  getBudgetStatus,
+  resetAroBudgetLimits,
+  setAroBudgetLimits,
+} from '@/aro/cost-hud'
+import { IconCoin, IconSpark, IconCheck } from '@/aro/Icons'
+
+import { SettingsSection } from '../primitives'
+
+export function AroCostDashboard() {
+  const usage = useStore($currentUsage)
+  const budget = useStore($aroBudgetLimits)
+
+  const [softInput, setSoftInput] = useState(budget.softLimitUsd.toString())
+  const [hardInput, setHardInput] = useState(budget.hardLimitUsd.toString())
+
+  const costUsd = usage.cost_usd ?? 0
+  const status = getBudgetStatus(costUsd, budget.softLimitUsd, budget.hardLimitUsd)
+  const percentOfHard = Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100))
+
+  const handleSoftBlur = () => {
+    const val = parseFloat(softInput)
+    if (!isNaN(val) && val > 0) {
+      setAroBudgetLimits({ softLimitUsd: val })
+    } else {
+      setSoftInput(budget.softLimitUsd.toString())
+    }
+  }
+
+  const handleHardBlur = () => {
+    const val = parseFloat(hardInput)
+    if (!isNaN(val) && val > budget.softLimitUsd) {
+      setAroBudgetLimits({ hardLimitUsd: val })
+    } else {
+      setHardInput(budget.hardLimitUsd.toString())
+    }
+  }
+
+  const handleReset = () => {
+    resetAroBudgetLimits()
+    setSoftInput(DEFAULT_BUDGET_LIMITS.softLimitUsd.toString())
+    setHardInput(DEFAULT_BUDGET_LIMITS.hardLimitUsd.toString())
+  }
+
+  const statusTone =
+    status === 'normal'
+      ? 'text-(--ui-green)'
+      : status === 'caution'
+      ? 'text-(--ui-yellow)'
+      : 'text-destructive'
+
+  return (
+    <SettingsSection
+      icon={IconCoin}
+      title="Aro Token & Cost Forensics (BYOK & Local)"
+    >
+      <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold text-foreground">
+                Local Session & Direct API Key Spend
+              </span>
+              <span className="rounded-full bg-(--ui-green)/10 px-2 py-0.5 text-xs font-medium text-(--ui-green)">
+                Direct Provider Mode
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-(--ui-text-tertiary)">
+              Tokens and costs are calculated locally from your active session. External API keys (OpenAI, Gemini, Anthropic, Ollama) bill directly to your own provider accounts.
+            </p>
+          </div>
+        </div>
+
+        {/* 4 Stat Cards */}
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+            <span className="text-xs text-(--ui-text-tertiary)">Estimated Spend</span>
+            <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
+              {formatCostUsd(costUsd)}
+            </div>
+          </div>
+
+          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+            <span className="text-xs text-(--ui-text-tertiary)">Total Tokens</span>
+            <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
+              {formatTokensCount(usage.total)}
+            </div>
+          </div>
+
+          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+            <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
+            <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
+              {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
+            </div>
+          </div>
+
+          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+            <span className="text-xs text-(--ui-text-tertiary)">Prompt Cache Hit</span>
+            <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
+              {formatCacheHitRate(usage.cache_hit_pct)}
+            </div>
+          </div>
+        </div>
+
+        {/* Budget Progress Bar */}
+        <div className="mt-4">
+          <div className="flex items-center justify-between text-xs text-(--ui-text-tertiary)">
+            <span>Budget Utilization ({percentOfHard.toFixed(1)}%)</span>
+            <span>
+              Soft: ${budget.softLimitUsd.toFixed(2)} | Hard: ${budget.hardLimitUsd.toFixed(2)}
+            </span>
+          </div>
+          <div className="mt-1.5">
+            <Progress
+              size="md"
+              value={percentOfHard}
+              destructive={status === 'warning' || status === 'exceeded'}
+              fillClassName={
+                status === 'normal'
+                  ? 'bg-(--ui-green)'
+                  : status === 'caution'
+                  ? 'bg-(--ui-yellow)'
+                  : undefined
+              }
+            />
+          </div>
+        </div>
+
+        {/* Budget Limit Controls */}
+        <div className="mt-4 flex flex-wrap items-center gap-4 pt-2 border-t border-(--ui-stroke-tertiary)">
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-(--ui-text-tertiary)">Soft Warning ($):</span>
+            <Input
+              className="h-7 w-20 text-xs tabular-nums"
+              type="number"
+              step="0.5"
+              min="0.1"
+              value={softInput}
+              onChange={e => setSoftInput(e.target.value)}
+              onBlur={handleSoftBlur}
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-(--ui-text-tertiary)">Hard Cap ($):</span>
+            <Input
+              className="h-7 w-20 text-xs tabular-nums"
+              type="number"
+              step="0.5"
+              min="0.5"
+              value={hardInput}
+              onChange={e => setHardInput(e.target.value)}
+              onBlur={handleHardBlur}
+            />
+          </div>
+
+          <Button
+            size="xs"
+            variant="ghost"
+            onClick={handleReset}
+            className="text-xs text-(--ui-text-tertiary) hover:text-foreground"
+          >
+            Reset Defaults
+          </Button>
+        </div>
+      </div>
+    </SettingsSection>
+  )
+}

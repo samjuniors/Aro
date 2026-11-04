@@ -15,3 +15,4 @@ def test_aro_constants_scratch_functions():
     assert callable(aro_constants_scratch.subtree_touched_since)
     assert hasattr(aro_constants_scratch, "prune_idle_entries")
     assert callable(aro_constants_scratch.prune_idle_entries)
+

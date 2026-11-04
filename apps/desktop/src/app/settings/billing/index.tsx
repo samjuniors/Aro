@@ -22,6 +22,7 @@ import {
 } from '../primitives'
 
 import { RowValue } from './account-row-value'
+import { AroCostDashboard } from './aro-cost-dashboard'
 import { BillingApiProvider } from './api'
 import { AutoReloadRow } from './auto-reload-row'
 import { clampAmount, formatMoney } from './billing-amounts'
@@ -569,6 +570,8 @@ function BillingSettingsContent({
           </div>
         </SettingsSection>
       )}
+
+      <AroCostDashboard />
 
       {
         // no endpoint yet — NAS capability-board gap
