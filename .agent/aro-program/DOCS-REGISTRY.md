@@ -1123,4 +1123,5 @@ Last full audit: 2026-10-21
 - docs/research/41-cross-interface-agent-profiles.md - Cross-interface agent profile routing, selection, and dual-write synchronization audit across Desktop, Web, CLI, TUI, and headless gateways.
 - .agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md - Cross-interface agent profile sync audit and implementation evidence; Vitest unit and mutation tests PASS, full typecheck PASS.
 - .agent/aro-program/inbox/advisory-2026-11-04.md - Automated upstream sync security pre-screening report across Hermes, DeepSeek, and Harness² (ADR 0022).
+- .agent/aro-program/evidence/desktop-packaging-smoke-2026-11-04.md - Desktop packaging smoke and Windows binary verification; electron-builder unpacked Aro.exe verified clean.
 - .agent/aro-program/MASTER-ROADMAP.md - onboarding cleanup and all 23 roadmap continuation items completed; ready for staging/release authorization.

@@ -41,3 +41,4 @@
 3. **Desktop Full Typecheck**:
    - Command: `npm --prefix apps/desktop run typecheck`
    - Result: `exit code 0` (clean across renderer, electron main, preload, and e2e configs).
+
