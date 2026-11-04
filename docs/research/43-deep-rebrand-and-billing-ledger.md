@@ -227,6 +227,11 @@ All migration milestones have been executed with strict dual-resolution forwardi
     - Configured `hermes` CLI launcher, `setup-hermes.ps1`, and `setup-hermes.sh` to delegate cleanly to native Aro scripts.
     - Added `tests/test_aro_constants_scratch.py` (2 passed).
     - Verified comprehensive Python test suite (91 passed, 9 skipped, 0 failures).
+12. **Native Aro Cost & Token Analytics Dashboard (commit `a769eea1e3`):**
+    - Created `apps/desktop/src/app/settings/billing/aro-cost-dashboard.tsx` with live local session token burn, prompt/completion breakdown, cache hit rate, budget progress bar, and interactive soft/hard spend limit guards.
+    - Integrated directly into `BillingSettingsContent` in `index.tsx` for transparent BYOK and local model analytics.
+    - Added unit test suite in `apps/desktop/src/app/settings/billing/aro-cost-dashboard.test.tsx` (2 passed).
+    - Verified full desktop test suite (38 passed, 0 failures across 6 test files).
 
 
 

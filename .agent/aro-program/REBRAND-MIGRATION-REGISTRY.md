@@ -114,6 +114,7 @@ Upstream Hermes coupled all billing to Nous Research (`https://portal.nousresear
 | Root Infrastructure Cutover | `aro_constants.py`, `aro_logging.py`, `aro_time.py`, `aro_yaml.py`, `aro_bootstrap.py`, `aro_startup_watchdog.py` | `tests/test_hermes_constants.py`, `aro` launcher | PASS |
 | CLI Submodule Resolution | `aro_cli/__init__.py` (identity preservation) | `tests/test_aro_cli.py` | PASS (6/6 passed) |
 | Scratch Module Cutover | `aro_constants_scratch.py` & `hermes_constants_scratch.py` | `tests/test_aro_constants_scratch.py` & `test_scratch_scan_failures.py` | PASS (5/5 passed) |
+| Native Cost & Token Dashboard | `apps/desktop/src/app/settings/billing/aro-cost-dashboard.tsx` | `aro-cost-dashboard.test.tsx` & `index.test.tsx` | PASS (24/24 passed) |
 
 
 
