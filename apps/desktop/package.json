@@ -4,10 +4,10 @@
   "private": true,
   "version": "0.0.0",
   "description": "Aro Desktop — native desktop shell for Aro Agent, by samjuniors.",
-  "author": "Nous Research",
+  "author": "samjuniors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/NousResearch/hermes-agent.git"
+    "url": "git+https://github.com/samjuniors/Aro.git"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",
@@ -41,6 +41,7 @@
     "dist:mac:zip": "npm run build && npm run builder -- --mac zip",
     "dist:win": "npm run build && npm run builder -- --win msix",
     "dist:win:msix": "npm run build && npm run builder -- --win msix",
+    "dist:win:exe": "npm run build && npm run builder -- --win nsis",
     "dist:linux": "npm run build && npm run builder -- --linux AppImage deb rpm",
     "perf": "node scripts/perf/run.mjs",
     "update:shim": "bash ../../scripts/desktop-update/repro.sh shim",
