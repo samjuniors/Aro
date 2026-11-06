@@ -1,0 +1,25 @@
+/* Restrained satin-silver ribbon shimmer animation */
+@keyframes aro-ribbon-shimmer-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  60%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.aro-startup-mark-shimmer {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aro-ribbon-shimmer-sweep 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aro-startup-mark-shimmer {
+    animation: none;
+    display: none;
+  }
+}
