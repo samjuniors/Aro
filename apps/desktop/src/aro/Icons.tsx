@@ -413,7 +413,7 @@ export const IconMore = (p: P) => (
 /* ------------------------- brand marks for agents ------------------------ */
 type MarkProps = { size?: number; className?: string }
 
-/** The Aro wordmark glyph â€” emerald geometric A on near-black. */
+/** The Aro wordmark glyph â€” standalone satin-silver folded-ribbon mark. */
 export function LogoMark({ size = 22, className }: MarkProps) {
   return <img alt="Aro mark" className={className} height={size} src="/aro-icon.svg" width={size} />
 }

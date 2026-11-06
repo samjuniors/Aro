@@ -92,7 +92,7 @@ owners. Keep upstream notices intact in all derivative distributions.
 | ✅ Do | ❌ Don't |
 |---|---|
 | "Aro" in prose, "Aro Agent" for the core | "ARO", "AroAgent" in prose |
-| Emerald for brand accents | Gold/caduceus on new surfaces (legacy skin only) |
+| Graphite/silver as the mark, semantic status colors | Hardcoded emerald gradient on the new logo |
 | Keep `NOTICE` + LICENSE in every package | Ship a build without upstream attribution |
 | `aro` as the documented entry point | Removing `hermes` aliases (compat window) |
 | `docs/brand/BRAND.md` as identity source | Hardcoding brand strings outside product-identity files |

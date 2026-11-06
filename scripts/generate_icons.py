@@ -7,7 +7,7 @@ Usage (from repo root):
 
 Sources of truth — two axes, composed per target:
   Aro mark (vector):  assets/aro-mark.svg
-                      geometric A with the canonical emerald gradient and
+                      folded-ribbon A with neutral satin-silver gradient and
                       authored clear space from docs/brand/BRAND.md.
 
   Backgrounds (per platform surface, light/dark):
