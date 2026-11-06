@@ -1,9 +1,20 @@
 import { Menubar } from 'radix-ui'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconClock,
+  IconDots,
+  IconFiles,
+  IconHome,
+  IconLayoutSidebar,
+  IconMessage2,
+  IconPuzzle,
+  IconSettings
+} from '@tabler/icons-react'
 
 import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
-import { Codicon } from '@/components/ui/codicon'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { openCommandPalette } from '@/store/command-palette'
 import { toggleLeftSide } from '@/store/layout'
@@ -13,11 +24,11 @@ import { CodexProfileMenu } from './CodexProfileMenu'
 import { useCodexCompactWorkspace } from './use-codex-compact-workspace'
 
 const destinations = [
-  { icon: 'home', label: 'Home', path: NEW_CHAT_ROUTE },
-  { icon: 'comment-discussion', label: 'Chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
-  { icon: 'history', label: 'Scheduled tasks', path: CRON_ROUTE },
-  { icon: 'library', label: 'Skills and connectors', path: CAPABILITIES_ROUTE },
-  { icon: 'files', label: 'Artifacts', path: ARTIFACTS_ROUTE }
+  { icon: IconHome, label: 'Home', path: NEW_CHAT_ROUTE, tooltip: 'Home (Ctrl+N)' },
+  { icon: IconMessage2, label: 'Chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions`, tooltip: 'Chats' },
+  { icon: IconClock, label: 'Scheduled tasks', path: CRON_ROUTE, tooltip: 'Scheduled tasks' },
+  { icon: IconPuzzle, label: 'Skills and connectors', path: CAPABILITIES_ROUTE, tooltip: 'Skills and connectors' },
+  { icon: IconFiles, label: 'Artifacts', path: ARTIFACTS_ROUTE, tooltip: 'Artifacts' }
 ]
 
 export function CodexNavigation() {
@@ -38,25 +49,33 @@ export function CodexNavigation() {
 
   return (
     <nav aria-label="App navigation" className="aro-codex-rail">
-      {destinations.map(item => (
-        <button
-          aria-current={(item.path === NEW_CHAT_ROUTE ? appViewForPath(pathname) === 'chat' : pathname === item.path.split('?')[0]) ? 'page' : undefined}
-          aria-label={item.label}
-          key={item.path}
-          onClick={() => {
-            if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
-            navigateToWorkspacePage(navigate, item.path)
-          }}
-          type="button"
-        >
-          <Codicon name={item.icon} />
-        </button>
-      ))}
-      <button aria-label="Search commands" onClick={() => openCommandPalette()} type="button">
-        <Codicon name="ellipsis" />
+      {destinations.map(item => {
+        const IconComponent = item.icon
+        const isCurrent = item.path === NEW_CHAT_ROUTE
+          ? appViewForPath(pathname) === 'chat'
+          : pathname === item.path.split('?')[0]
+
+        return (
+          <button
+            aria-current={isCurrent ? 'page' : undefined}
+            aria-label={item.label}
+            key={item.path}
+            onClick={() => {
+              if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
+              navigateToWorkspacePage(navigate, item.path)
+            }}
+            title={item.tooltip}
+            type="button"
+          >
+            <IconComponent size={18} stroke={1.6} />
+          </button>
+        )
+      })}
+      <button aria-label="Search commands" onClick={() => openCommandPalette()} title="Search commands (Ctrl+K)" type="button">
+        <IconDots size={18} stroke={1.6} />
       </button>
-      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
-        <Codicon name="settings-gear" />
+      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} title="Settings (Ctrl+,)" type="button">
+        <IconSettings size={18} stroke={1.6} />
       </button>
       <CodexProfileMenu />
     </nav>
@@ -88,18 +107,32 @@ export function CodexWindowToolbar() {
 
   return (
     <div className="aro-codex-window-toolbar" data-no-drag="">
-      <button aria-label="Back" onClick={() => navigate(-1)} type="button"><Codicon name="arrow-left" /></button>
-      <button aria-label="Forward" onClick={() => navigate(1)} type="button"><Codicon name="arrow-right" /></button>
-      <button aria-label="Toggle sidebar" onClick={() => toggleLeftSide()} type="button"><Codicon name="layout-sidebar-left" /></button>
+      <button aria-label="Back" onClick={() => navigate(-1)} title="Back" type="button">
+        <IconArrowLeft size={16} stroke={1.6} />
+      </button>
+      <button aria-label="Forward" onClick={() => navigate(1)} title="Forward" type="button">
+        <IconArrowRight size={16} stroke={1.6} />
+      </button>
+      <button aria-label="Toggle sidebar" onClick={() => toggleLeftSide()} title="Toggle sidebar (Ctrl+B)" type="button">
+        <IconLayoutSidebar size={16} stroke={1.6} />
+      </button>
       <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">
-        {menus.map(menu => <Menubar.Menu key={menu.label}>
-          <Menubar.Trigger>{menu.label}</Menubar.Trigger>
-          <Menubar.Portal>
-            <Menubar.Content align="start" className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
-              {menu.actions.map(action => <Menubar.Item className={`${menuItemClass} ${menuItemFocusClass}`} key={action.label} onSelect={action.run}>{action.label}</Menubar.Item>)}
-            </Menubar.Content>
-          </Menubar.Portal>
-        </Menubar.Menu>)}
+        {menus.map(menu => (
+          <Menubar.Menu key={menu.label}>
+            <Menubar.Trigger className="px-2 py-1 text-xs text-(--codex-muted) hover:text-(--aro-ink) rounded-control transition-[background-color,color] hover:bg-(--codex-context) cursor-pointer select-none">
+              {menu.label}
+            </Menubar.Trigger>
+            <Menubar.Portal>
+              <Menubar.Content align="start" className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
+                {menu.actions.map(action => (
+                  <Menubar.Item className={`${menuItemClass} ${menuItemFocusClass}`} key={action.label} onSelect={action.run}>
+                    {action.label}
+                  </Menubar.Item>
+                ))}
+              </Menubar.Content>
+            </Menubar.Portal>
+          </Menubar.Menu>
+        ))}
       </Menubar.Root>
     </div>
   )

@@ -30,6 +30,7 @@
   min-height: 44px;
   border: none;
   background: var(--codex-chrome);
+  -webkit-app-region: drag;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > :not(.aro-codex-window-toolbar) { display: none; }
@@ -39,6 +40,7 @@
   align-items: center;
   gap: 4px;
   color: var(--codex-muted);
+  -webkit-app-region: no-drag;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-window-toolbar, .aro-codex-rail) button {
@@ -52,6 +54,10 @@
   color: inherit;
   font-size: 13px;
   cursor: pointer;
+  -webkit-app-region: no-drag;
+  transition-property: background-color, color, transform, opacity;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-window-toolbar, .aro-codex-rail) button:hover {
@@ -84,10 +90,35 @@
   gap: 8px;
   padding-block: 8px 12px;
   color: var(--codex-muted);
+  border-right: 1px solid var(--aro-line-soft);
+  background: var(--codex-chrome);
+  z-index: 10;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail button { width: 36px; height: 36px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail [aria-current='page'] { background: var(--codex-composer); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail button {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--aro-radius-control);
+  position: relative;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail [aria-current='page'] {
+  background: var(--codex-composer);
+  color: var(--aro-ink);
+  box-shadow: inset 0 0 0 1px var(--aro-line-strong);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail [aria-current='page']::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--aro-ink);
+}
+
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail-settings { margin-block-start: auto; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail-profile { width: 24px; height: 24px; min-width: 24px; padding: 0; border-radius: 50%; background: var(--aro-ink-4); color: var(--aro-ink); font-size: 10px; }
 
