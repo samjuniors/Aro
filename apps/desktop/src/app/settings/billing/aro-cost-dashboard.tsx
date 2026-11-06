@@ -95,28 +95,28 @@ export function AroCostDashboard() {
 
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Estimated Spend</span>
             <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Total Tokens</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
             <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
               {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt Cache Hit</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
