@@ -415,23 +415,7 @@ type MarkProps = { size?: number; className?: string }
 
 /** The Aro wordmark glyph â€” emerald geometric A on near-black. */
 export function LogoMark({ size = 22, className }: MarkProps) {
-  return (
-    <svg aria-label="Aro mark" className={className} height={size} role="img" viewBox="0 0 32 32" width={size}>
-      <defs>
-        <linearGradient id="aro-mark-g" x1="0" x2="1" y1="0" y2="1">
-          <stop offset="0%" stopColor="#6EE7B7" />
-          <stop offset="55%" stopColor="#10B981" />
-          <stop offset="100%" stopColor="#0D9488" />
-        </linearGradient>
-      </defs>
-      <rect fill="#101214" height="30" rx="8" width="30" x="1" y="1" />
-      <rect fill="none" height="30" rx="8" stroke="#27272a" strokeWidth="1" width="30" x="1" y="1" />
-      {/* geometric A â€” sharp apex, two legs, high crossbar */}
-      <path d="M16 7.2 L24 25" stroke="url(#aro-mark-g)" strokeLinecap="round" strokeWidth="2.6" />
-      <path d="M16 7.2 L8 25" stroke="url(#aro-mark-g)" strokeLinecap="round" strokeWidth="2.6" />
-      <path d="M11.6 19.6 H20.4" opacity="0.85" stroke="url(#aro-mark-g)" strokeLinecap="round" strokeWidth="2.2" />
-    </svg>
-  )
+  return <img alt="Aro mark" className={className} height={size} src="/aro-icon.svg" width={size} />
 }
 
 /** Deterministic two-tone agent avatar mark. */

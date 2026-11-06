@@ -37,23 +37,22 @@ Plain claims over adjectives. When unsure, say so plainly.
 
 ## 4. Color
 
-Dark-first. The family accent is **emerald** on near-black; the Workbench UI
-(prototype + future desktop renderer) layers its own iris-violet accent on top
-of the same neutral ramp.
+Aro's product direction is **grayscale-first**: Codex-inspired layout structure, Linear-like hierarchy, and Apple-like restrained finish. The Aro mark uses neutral graphite, silver, and white; it is not tied to any accent color.
 
-| Token | Dark (default) | Usage |
-|---|---|---|
-| Emerald 300 | `#6EE7B7` | logo gradient start, small highlights |
-| Emerald 400 | `#34D399` | logo gradient mid |
-| Emerald 500 | `#10B981` | brand primary, links, CLI accent |
-| Teal 600 | `#0D9488` / `#059669` | logo gradient end, deep accents |
-| Zinc 950 | `#09090B`–`#101214` | near-black surfaces |
+| Token | Value | Usage |
+| --- | --- | --- |
+| Graphite 950 | `#111214` | Dark background |
+| Graphite 900 | `#1B1C1F` | Panels and surfaces |
+| Graphite 700 | `#303136` | Borders and separators |
+| Silver 100 | `#F2F3F5` | Flat light mark for dark UI |
+| Graphite 800 | `#292B30` | Flat dark mark for light UI |
+| Satin silver | `#F7F8FA` to `#8F949F` | Large logo artwork only |
+| Daylight | `#F7F7F8` | Light UI surface |
+| Optional emerald | `#348D77` | Occasional accent, never required for logo recognition |
 
-- CLI banner: emerald ramp (`#6EE7B7 → #34D399 → #10B981`, dim `#0D9488`).
-- Semantics (shared with the Workbench design system): amber = waiting/warn,
-  rose = danger/failed, mint/emerald = success/done, sky = info, plum = decorative.
-- Light mode: Linear-style high-legibility neutrals with emerald-600 accents
-  (see the Workbench "daylight" theme).
+- Status colors remain semantic: red for failure, amber for warning, green for success; combine color with accessible text/icons.
+- Preserve existing stored themes while migrating UI tokens; logo adoption alone does not authorize a wholesale visual redesign.
+- The previous emerald gradient remains a historical brand style, not the default mark.
 
 ## 5. Typography
 
@@ -63,14 +62,13 @@ of the same neutral ramp.
 
 ## 6. Logo
 
-- The mark: a **geometric A** — sharp apex, two straight legs, a high crossbar,
-  emerald gradient stroke on a dark rounded-square tile. The editable source is
-  `assets/aro-mark.svg`; `scripts/generate_icons.py` composes and verifies every
-  platform asset from that source plus the platform background geometry.
-- Clear space: half the crossbar width on all sides.
-- Minimum sizes: 16px tile (favicon/UI), 22px (sidebar), 44px+ (splash).
-- Never stretch, recolor outside the emerald ramp, or place the A on light
-  backgrounds without the tile.
+- **Approved direction:** one standalone, folded-ribbon **A** symbol, with no square, outline, ring, badge, text, or decorative container in the actual mark.
+- **Canonical SVG:** `assets/aro-mark.svg` is the editable satin-silver vector mark and the source for platform icon generation. Its exported variants `assets/aro-mark-flat-light.svg` and `assets/aro-mark-flat-dark.svg` are solid-color transparent SVGs; `assets/aro-mark-flat-black.svg` is a mask/fallback.
+- **Practical sizes:** use flat single-color versions at 16-32 px (favicon, titlebar, tray, menus). Satin is appropriate for larger app artwork and splash/marketing graphics. Do not use the concept raster as a vector source.
+- **OS icons:** a system-required Windows/macOS icon tile may be generated around the mark. This plate is not part of the trademark/logo, and inline marks must never introduce the plate.
+- **Pipeline:** `scripts/generate_icons.py` composes icons from the mark and platform-specific backgrounds for ICO, ICNS, Icon Composer, MSIX, Web and installer assets. Commit generated assets and run its freshness tests.
+- **Safety:** retain old shipped paths/aliases until consumers are migrated. Verify the smallest 16/20/24/32 px sizes and dark/light contrast in actual application builds.
+- **Provenance:** the selected concept was raster; this vector is a traced production candidate and should receive final designer review before any public trademark/brand release.
 
 ## 7. Attribution (MIT — required)
 

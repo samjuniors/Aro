@@ -721,7 +721,8 @@ def target_bytes(art: IconArt, kind: str, arg: object) -> bytes:
     if kind == "svg_dark":
         return art.master_dark.encode("utf-8")
     if kind == "svg_copy":
-        return art.master.encode("utf-8")
+        # Standalone favicon: brand mark only. Platform app-icon plates are separate.
+        return art.mark.read_bytes()
     if kind == "icon_manifest":
         return icon_manifest(art).encode("utf-8")
 
