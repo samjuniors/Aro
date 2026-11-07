@@ -125,7 +125,7 @@ const config: Config = {
     navbar: {
       title: 'Aro Agent',
       logo: {
-        alt: 'Hermes Agent',
+        alt: 'Aro Agent',
         src: 'img/logo.png',
         srcDark: 'img/logo-dark.png',
       },

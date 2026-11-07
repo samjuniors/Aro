@@ -7,7 +7,7 @@ Usage (from repo root):
 
 Sources of truth — two axes, composed per target:
   Aro mark (vector):  assets/aro-mark.svg
-                      geometric A with the canonical emerald gradient and
+                      folded-ribbon A with neutral satin-silver gradient and
                       authored clear space from docs/brand/BRAND.md.
 
   Backgrounds (per platform surface, light/dark):
@@ -268,6 +268,22 @@ TARGETS: list[tuple[str, str, object]] = [
     ("website/static/img/favicon.ico", "ico", [16, 32, 48]),
     ("website/static/img/favicon.svg", "svg_copy", None),
     ("web/public/favicon.ico", "ico", [16, 32, 48]),
+    # Standalone canonical and flat ribbon SVGs for inline UI/web consumption
+    ("apps/desktop/public/aro-icon.svg", "svg_copy", None),
+    ("apps/desktop/public/favicon.svg", "svg_copy", None),
+    ("apps/desktop/public/aro-mark-flat-light.svg", "svg_flat_light", None),
+    ("apps/desktop/public/aro-mark-flat-dark.svg", "svg_flat_dark", None),
+    ("apps/desktop/public/aro-mark-flat-black.svg", "svg_flat_black", None),
+    ("apps/bootstrap-installer/public/aro-icon.svg", "svg_copy", None),
+    ("web/public/aro-icon.svg", "svg_copy", None),
+    ("web/public/favicon.svg", "svg_copy", None),
+    ("web/public/aro-mark-flat-light.svg", "svg_flat_light", None),
+    ("web/public/aro-mark-flat-dark.svg", "svg_flat_dark", None),
+    ("web/public/aro-mark-flat-black.svg", "svg_flat_black", None),
+    ("prototype/public/aro-icon.svg", "svg_copy", None),
+    ("assets/aro-mark-flat-light.svg", "svg_flat_light", None),
+    ("assets/aro-mark-flat-dark.svg", "svg_flat_dark", None),
+    ("assets/aro-mark-flat-black.svg", "svg_flat_black", None),
 ]
 
 # ─── Aro mark extraction ────────────────────────────────────────────────────
@@ -714,6 +730,14 @@ def dmg_volume_image(art: IconArt) -> Image.Image:
     return render_svg(svg, 1024)
 
 
+def flat_svg_mark(art: IconArt, color: str) -> bytes:
+    """Generate a flat monochrome SVG variant from the canonical mark."""
+    content = art.mark.read_text(encoding="utf-8")
+    content = re.sub(r"<defs>.*?</defs>\s*", "", content, flags=re.DOTALL)
+    content = re.sub(r'fill="[^"]*"', f'fill="{color}"', content)
+    return content.encode("utf-8")
+
+
 def target_bytes(art: IconArt, kind: str, arg: object) -> bytes:
     """Produce the exact bytes for one target. Shared by write + check."""
     if kind == "svg":
@@ -721,7 +745,14 @@ def target_bytes(art: IconArt, kind: str, arg: object) -> bytes:
     if kind == "svg_dark":
         return art.master_dark.encode("utf-8")
     if kind == "svg_copy":
-        return art.master.encode("utf-8")
+        # Standalone brand mark: canonical satin mark
+        return art.mark.read_bytes()
+    if kind == "svg_flat_light":
+        return flat_svg_mark(art, "#F2F3F5")
+    if kind == "svg_flat_dark":
+        return flat_svg_mark(art, "#292B30")
+    if kind == "svg_flat_black":
+        return flat_svg_mark(art, "#000000")
     if kind == "icon_manifest":
         return icon_manifest(art).encode("utf-8")
 
@@ -815,7 +846,7 @@ def cmd_write(source: Path, out: Path) -> int:
     for rel, kind, arg in TARGETS:
         path = out / rel
         try:
-            if kind in ("svg", "svg_dark", "svg_copy", "icon_manifest"):
+            if kind in ("svg", "svg_dark", "svg_copy", "svg_flat_light", "svg_flat_dark", "svg_flat_black", "icon_manifest"):
                 print(f"  {rel}: {path.stat().st_size} bytes {'JSON' if kind == 'icon_manifest' else 'SVG'}")
                 continue
             im = Image.open(path)
