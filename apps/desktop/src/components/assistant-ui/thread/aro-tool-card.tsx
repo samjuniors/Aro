@@ -28,6 +28,7 @@ import {
   toolEntryDisclosureId
 } from '@/components/assistant-ui/tool/fallback-model'
 import type { ToolPart, ToolStatus, ToolTone, ToolView } from '@/components/assistant-ui/tool/fallback-model/types'
+import { firstStringField } from '@/lib/text'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
 import { cn } from '@/lib/utils'
 import { $toolRowDismissed, dismissToolRow } from '@/store/tool-dismiss'
@@ -222,7 +223,8 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   const target =
     view.status === 'error'
       ? (isFileEdit ? fileEditPath(parseMaybeObject(args), toolResultRecord(stablePart)) : view.terminalCommand) || ''
-      : view.subtitle.trim()
+      : view.subtitle.trim() ||
+        (toolName === 'read_file' ? firstStringField(parseMaybeObject(args), ['path', 'file', 'filepath']) : '')
 
   const diffStats =
     isFileEdit && view.inlineDiff && !hideCodeDiffs ? countDiffLineStats(view.inlineDiff) : null
@@ -241,7 +243,10 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
         {expandable ? (
           <button
             aria-expanded={open}
-            className={cn(headerClass, 'cursor-pointer transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover/60')}
+            className={cn(
+              headerClass,
+              'cursor-pointer transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-aro-iris focus-visible:ring-inset'
+            )}
             onClick={() => setToolDisclosureOpen(disclosureId, !open)}
             type="button"
           >
@@ -341,7 +346,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
                a11y tree in CSS-less environments); both write the same
                disclosure-store state. */
             aria-label="Dismiss tool"
-            className="absolute right-1 top-1 z-10 flex size-5 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 opacity-0 transition-opacity group-hover/aro-tool:opacity-100 hover:bg-aro-hover hover:text-aro-ink focus-visible:opacity-100"
+            className="absolute right-1 top-1 z-10 flex size-5 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 opacity-0 transition-opacity group-hover/aro-tool:opacity-100 hover:bg-aro-hover hover:text-aro-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris"
             onClick={event => {
               event.stopPropagation()
               dismissToolRow(disclosureId)
