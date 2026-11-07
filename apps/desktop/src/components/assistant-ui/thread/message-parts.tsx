@@ -296,7 +296,7 @@ const ThinkingDisclosure: FC<{
     >
       <button
         aria-expanded={open}
-        className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-[7px] text-left transition-colors hover:bg-aro-hover/50"
+        className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-[7px] text-left transition-colors hover:bg-aro-hover/50 focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-aro-iris focus-visible:ring-inset"
         onClick={() => setUserOpen(!open)}
         type="button"
       >
@@ -312,7 +312,10 @@ const ThinkingDisclosure: FC<{
           {pending && <ActivityTimerText className={SCAFFOLD_META_CLASS} seconds={elapsed} />}
         </span>
         <IconChevronDown
-          className={cn('shrink-0 text-aro-ink-4 transition-transform duration-200', open && 'rotate-180')}
+          className={cn(
+            'shrink-0 text-aro-ink-4 transition-transform duration-(--aro-dur-fast) ease-(--aro-ease-standard)',
+            open && 'rotate-180'
+          )}
           size={12}
         />
       </button>

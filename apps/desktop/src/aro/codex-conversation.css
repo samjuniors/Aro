@@ -135,10 +135,60 @@
   to { opacity: 1; translate: 0 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar { animation: none; }
-  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary { transition: none; }
+/* Phase 6: Thread rhythm & component spacing */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] > [data-slot='aui_assistant-message-content'] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-:root[data-aro-shell='codex'][data-motion='reduced'] .aro-workspace-sidebar { animation: none; }
-:root[data-aro-shell='codex'][data-motion='reduced'] .aro-pinned-summary { transition: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'] {
+  margin-block: 6px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
+  margin-block: 6px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] {
+  margin-block: 8px;
+  border-color: var(--aro-line-soft);
+  background: var(--codex-panel, var(--aro-well));
+  border-radius: var(--aro-radius-panel);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='preview-attachment'] {
+  border-color: var(--aro-line-soft);
+  background: var(--codex-panel, var(--aro-well));
+  border-radius: var(--aro-radius-panel);
+}
+
+/* Accessible focus indicators for keyboard navigation */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'] button:focus-visible,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] button:focus-visible {
+  outline: 1.5px solid var(--codex-action, var(--aro-brand-accent, #7c6bff));
+  outline-offset: -1px;
+}
+
+/* Phase 6: Reduced motion guarantees for chat stream & tool cards */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar,
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary,
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='assistant-footer'] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-workspace-sidebar,
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-pinned-summary,
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-aro-tool-card],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='aui_thinking-disclosure'],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='code-card'],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='assistant-footer'] * {
+  animation: none !important;
+  transition: none !important;
+}
