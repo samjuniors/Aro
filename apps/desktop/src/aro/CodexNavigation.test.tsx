@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { CodexWindowToolbar } from './CodexNavigation'
+import { CodexNavigation, CodexWindowToolbar } from './CodexNavigation'
 
 afterEach(cleanup)
 
@@ -28,4 +28,56 @@ it('opens the application menu with the keyboard and dispatches fullscreen to th
   } finally {
     Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: previous })
   }
+})
+
+it('renders the navigation rail with Tabler icons and accessible labels', () => {
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <CodexNavigation />
+    </MemoryRouter>
+  )
+
+  const home = screen.getByRole('button', { name: 'Home' })
+  expect(home).toBeTruthy()
+  expect(home.querySelector('svg')).toBeTruthy()
+
+  const chats = screen.getByRole('button', { name: 'Chats' })
+  expect(chats).toBeTruthy()
+  expect(chats.querySelector('svg')).toBeTruthy()
+
+  const tasks = screen.getByRole('button', { name: 'Scheduled tasks' })
+  expect(tasks).toBeTruthy()
+
+  const skills = screen.getByRole('button', { name: 'Skills and connectors' })
+  expect(skills).toBeTruthy()
+
+  const artifacts = screen.getByRole('button', { name: 'Artifacts' })
+  expect(artifacts).toBeTruthy()
+
+  const settings = screen.getByRole('button', { name: 'Settings' })
+  expect(settings).toBeTruthy()
+  expect(settings.querySelector('svg')).toBeTruthy()
+})
+
+it('renders window toolbar action buttons with modern icons and titles', () => {
+  render(
+    <MemoryRouter>
+      <CodexWindowToolbar />
+    </MemoryRouter>
+  )
+
+  const back = screen.getByRole('button', { name: 'Back' })
+  expect(back).toBeTruthy()
+  expect(back.getAttribute('title')).toBe('Back')
+  expect(back.querySelector('svg')).toBeTruthy()
+
+  const forward = screen.getByRole('button', { name: 'Forward' })
+  expect(forward).toBeTruthy()
+  expect(forward.getAttribute('title')).toBe('Forward')
+  expect(forward.querySelector('svg')).toBeTruthy()
+
+  const sidebar = screen.getByRole('button', { name: 'Toggle sidebar' })
+  expect(sidebar).toBeTruthy()
+  expect(sidebar.getAttribute('title')).toBe('Toggle sidebar (Ctrl+B)')
+  expect(sidebar.querySelector('svg')).toBeTruthy()
 })

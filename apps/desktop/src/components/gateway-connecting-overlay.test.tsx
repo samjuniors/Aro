@@ -1,5 +1,5 @@
 import { act, cleanup, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $desktopBoot } from '@/store/boot'
 import { $gatewaySwitching } from '@/store/gateway-switch'
@@ -8,19 +8,7 @@ import { setGatewayState } from '@/store/session'
 
 import { BootFailureOverlay } from './boot-failure-overlay'
 import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
-
-// Repro for the "remote gateway → stuck on CONNECTING, no way to settings"
-// report. The connecting overlay (full-screen, pointer-events on) used
-// to be shown whenever `gatewayState !== 'open' && !boot.error`. The ONLY escape
-// hatch — BootFailureOverlay, which has "Use local gateway" / "Sign in" /
-// "Retry" — only renders when `boot.error` is set.
-//
-// useGatewayBoot only calls failDesktopBoot() (which sets boot.error) when the
-// INITIAL boot() throws. After the first successful connect (bootCompleted),
-// any later socket drop goes through scheduleReconnect(), which loops FOREVER
-// against the dead remote. So gatewayState sits at 'closed'/'error' with
-// boot.error null. The fix keeps the initial-boot overlay out of post-boot
-// reconnects, leaving chat/settings usable while the reconnect loop runs.
+import { AroStartupMark } from './startup/aro-startup-mark'
 
 function resetStores() {
   setGatewayState('idle')
@@ -50,13 +38,16 @@ function resetStores() {
 }
 
 beforeEach(resetStores)
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
 
-// The connecting overlay renders "CONN" + a scrambled tail inside one
-// uppercase span; match that node specifically so the recovery overlay's
-// "Lost connection…" copy doesn't read as a false positive.
 const isConnectingShown = () =>
-  screen.queryAllByText((_, el) => /^CONN[/\\|\-_=+<>~:*A-Z]*$/.test(el?.textContent?.trim() ?? '')).length > 0
+  Boolean(
+    screen.queryByRole('status', { name: /loading aro/i }) ||
+      document.querySelector('[data-slot="gateway-connecting-overlay"]')
+  )
 
 const isRecoveryShown = () =>
   Boolean(screen.queryByText(/use local gateway/i) || screen.queryByText(/retry/i) || screen.queryByText(/sign in/i))
@@ -172,5 +163,155 @@ describe('connecting overlay vs recovery surface', () => {
     expect(isRecoveryShown()).toBe(true)
     expect(screen.getByRole('button', { name: /gateway settings/i })).toBeTruthy()
     expect(isConnectingShown()).toBe(false)
+  })
+
+  it('cold application startup shows the premium startup screen with satin silver ribbon mark and no loading text', async () => {
+    // Cold boot state: running, initial progress, gateway idle
+    $desktopBoot.set({
+      error: null,
+      fakeMode: false,
+      message: 'starting',
+      phase: 'renderer.init',
+      progress: 10,
+      running: true,
+      timestamp: Date.now(),
+      visible: true
+    })
+    setGatewayState('idle')
+
+    await act(async () => {
+      render(<GatewayConnectingOverlay />)
+    })
+
+    // Premium startup screen is mounted and accessible
+    expect(isConnectingShown()).toBe(true)
+    expect(screen.getByRole('status', { name: /loading aro/i })).toBeTruthy()
+
+    // Canonical ribbon mark is rendered
+    const mark = document.querySelector('[data-slot="aro-startup-mark"]')
+    expect(mark).toBeTruthy()
+
+    // Exceptionally minimal: no progress bar, percentage, spinner or ordinary startup text
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(screen.queryByText(/%/)).toBeNull()
+    expect(screen.queryByText(/CONNECTING/i)).toBeNull()
+    expect(screen.queryByText(/starting/i)).toBeNull()
+  })
+
+  it('transition to workspace: fades out and unmounts once gateway state opens', async () => {
+    vi.useFakeTimers()
+
+    $desktopBoot.set({
+      error: null,
+      fakeMode: false,
+      message: 'starting',
+      phase: 'renderer.init',
+      progress: 50,
+      running: true,
+      timestamp: Date.now(),
+      visible: true
+    })
+    setGatewayState('idle')
+
+    let rerender!: (ui: React.ReactElement) => void
+    await act(async () => {
+      const result = render(<GatewayConnectingOverlay />)
+      rerender = result.rerender
+    })
+
+    expect(isConnectingShown()).toBe(true)
+
+    // Gateway opens — exit choreography kicks off
+    await act(async () => {
+      setGatewayState('open')
+      rerender(<GatewayConnectingOverlay />)
+    })
+
+    // During fade-out (280ms duration)
+    const overlay = document.querySelector('[data-slot="gateway-connecting-overlay"]')
+    expect(overlay?.className).toContain('opacity-0')
+    expect(overlay?.className).toContain('pointer-events-none')
+
+    // Advance timers past fade-out duration
+    await act(async () => {
+      vi.advanceTimersByTime(300)
+    })
+
+    // Now completely unmounted from the DOM
+    expect(isConnectingShown()).toBe(false)
+  })
+})
+
+describe('AroStartupMark', () => {
+  it('renders standalone satin-silver ribbon with canonical SVG geometry', () => {
+    const { container } = render(<AroStartupMark size={132} />)
+
+    const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
+    expect(svg).toBeTruthy()
+    expect(svg?.getAttribute('width')).toBe('132')
+    expect(svg?.getAttribute('height')).toBe('132')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 32 32')
+    expect(svg?.getAttribute('role')).toBe('presentation')
+    expect(svg?.getAttribute('aria-hidden')).toBe('true')
+
+    // Base ribbon path exists
+    const paths = container.querySelectorAll('path')
+    expect(paths.length).toBeGreaterThanOrEqual(1)
+
+    // Satin gradient stop colors from brand canonical assets/aro-mark.svg
+    const satinStops = container.querySelectorAll('defs stop')
+    expect(satinStops.length).toBeGreaterThanOrEqual(5)
+    expect(satinStops[0].getAttribute('stop-color')).toBe('#F7F8FA')
+  })
+
+  it('renders subtle silver shimmer light sweep when animated', () => {
+    const { container } = render(<AroStartupMark animated={true} />)
+
+    const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
+    expect(shimmerRect).toBeTruthy()
+
+    // Shimmer is strictly clipped to the ribbon mask
+    const maskedGroup = container.querySelector('g[mask^="url(#aro-mask-"]')
+    expect(maskedGroup).toBeTruthy()
+    expect(maskedGroup?.contains(shimmerRect)).toBe(true)
+  })
+
+  it('omits shimmer animation layer when animated is false', () => {
+    const { container } = render(<AroStartupMark animated={false} />)
+
+    const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
+    expect(shimmerRect).toBeNull()
+
+    // Base satin silver mark is still rendered
+    const baseRibbon = container.querySelector('path[fill^="url(#aro-satin-"]')
+    expect(baseRibbon).toBeTruthy()
+  })
+
+  it('supports custom size and responsive classNames', () => {
+    const { container } = render(
+      <AroStartupMark className="w-28 sm:w-32 md:w-36 h-auto" size={140} />
+    )
+
+    const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
+    expect(svg?.getAttribute('width')).toBe('140')
+    expect(svg?.getAttribute('class')).toContain('w-28 sm:w-32 md:w-36')
+  })
+
+  it('generates distinct IDs for multiple rendered instances without collision', () => {
+    const { container } = render(
+      <div>
+        <AroStartupMark size={64} />
+        <AroStartupMark size={64} />
+      </div>
+    )
+
+    const svgs = container.querySelectorAll('svg[data-slot="aro-startup-mark"]')
+    expect(svgs.length).toBe(2)
+
+    const satinGradients = Array.from(container.querySelectorAll('*')).filter(el =>
+      el.tagName.toLowerCase() === 'lineargradient' && el.id.startsWith('aro-satin-')
+    )
+    expect(satinGradients.length).toBe(2)
+    expect(satinGradients[0].getAttribute('id')).not.toBe(satinGradients[1].getAttribute('id'))
   })
 })

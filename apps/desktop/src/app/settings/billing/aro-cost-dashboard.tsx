@@ -26,6 +26,7 @@ import {
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
 import { IconCoin, IconSpark, IconCheck } from '@/aro/Icons'
+import type { IconComponent } from '@/lib/icons'
 
 import { SettingsSection } from '../primitives'
 
@@ -73,7 +74,7 @@ export function AroCostDashboard() {
 
   return (
     <SettingsSection
-      icon={IconCoin}
+      icon={IconCoin as unknown as IconComponent}
       title="Aro Token & Cost Forensics (BYOK & Local)"
     >
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
@@ -134,7 +135,7 @@ export function AroCostDashboard() {
           </div>
           <div className="mt-1.5">
             <Progress
-              size="md"
+              size="default"
               value={percentOfHard}
               destructive={status === 'warning' || status === 'exceeded'}
               fillClassName={

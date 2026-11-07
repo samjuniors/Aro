@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { DecodeText } from '@/components/ui/decode-text'
+import { AroStartupMark } from '@/components/startup/aro-startup-mark'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { cn } from '@/lib/utils'
 import { $desktopBoot } from '@/store/boot'
@@ -9,22 +9,16 @@ import { $gatewaySwitching } from '@/store/gateway-switch'
 import { guidedOnboardingActive } from '@/store/onboarding-gate'
 import { $gatewayState } from '@/store/session'
 
-// Decode mechanics live in the shared <DecodeText> primitive
-// (components/ui/decode-text.tsx). "CONN" stays legible via prefix={4}.
-const TEXT = 'CONNECTING'
-
-// Exit choreography (ms): text fades down + out, hold, then the overlay fades.
-const TEXT_OUT_MS = 360
-const POST_TEXT_HOLD_MS = 300
-const OVERLAY_OUT_MS = 520
-// Preview-only: how long to "connect" for, and the pause before replaying.
-const PREVIEW_CONNECT_MS = 2600
-const PREVIEW_REPLAY_MS = 1100
-
-type Phase = 'live' | 'text-out' | 'overlay-out' | 'gone'
+// Exit choreography (ms): subtle 200–350ms fade into the workspace.
+const FADE_OUT_MS = 280
 
 // Dev affordance: a warm Cmd+R reconnects almost instantly, so the overlay
 // only flashes. Load with `?connecting=1` to force a looping preview.
+const PREVIEW_CONNECT_MS = 2600
+const PREVIEW_REPLAY_MS = 1100
+
+type Phase = 'live' | 'fade-out' | 'gone'
+
 function forcedPreview(): boolean {
   if (!import.meta.env.DEV || typeof window === 'undefined') {
     return false
@@ -37,16 +31,21 @@ function forcedPreview(): boolean {
   }
 }
 
+/**
+ * Premium Aro Startup Screen.
+ *
+ * Renders the approved standalone satin-silver folded ribbon logo against the app's
+ * dark graphite background with a restrained specular light sweep.
+ * Follows Aro's boot and connection state machine, yielding smoothly on completion,
+ * errors, or guided onboarding.
+ */
 export function GatewayConnectingOverlay() {
   const gatewayState = useStore($gatewayState)
   const boot = useStore($desktopBoot)
   const gatewaySwitching = useStore($gatewaySwitching)
   const [previewing] = useState(forcedPreview)
   const reduce = prefersReducedMotion()
-  // Under reduced motion, skip the multi-phase exit choreography (text-out →
-  // hold → overlay fade) and jump straight to gone so the overlay unmounts
-  // the instant the gateway opens. E2E screenshots rely on this to avoid
-  // catching the overlay mid-fade.
+
   const [phase, setPhase] = useState<Phase>('live')
   // Once cold boot has completed once, never resurrect the fullscreen overlay
   // — soft gateway switches keep the shell and reskeleton the sidebar instead.
@@ -60,7 +59,7 @@ export function GatewayConnectingOverlay() {
   // healthy boot, flaky networks / sleep-wake can drop the socket and flip the
   // gateway state back to closed/error while the app reconnects. Do not cover
   // the chat then — users should still be able to type drafts, open settings,
-  // and recover instead of staring at a modal CONNECTING screen.
+  // and recover instead of staring at a modal startup screen.
   const initialBootActive = boot.visible || boot.running || boot.progress < 100
 
   const connecting =
@@ -82,35 +81,28 @@ export function GatewayConnectingOverlay() {
     }
 
     if (previewing) {
-      const id = window.setTimeout(() => setPhase('text-out'), PREVIEW_CONNECT_MS)
+      const id = window.setTimeout(() => setPhase('fade-out'), PREVIEW_CONNECT_MS)
 
       return () => window.clearTimeout(id)
     }
 
     if (gatewayState === 'open' && shownRef.current) {
-      // Under reduced motion, skip the multi-phase exit choreography
-      // (text-out → hold → overlay fade) and jump straight to gone so the
-      // overlay unmounts the instant the gateway opens. E2E screenshots
+      // Under reduced motion, skip the fade transition and jump straight to gone
+      // so the overlay unmounts the instant the gateway opens. E2E screenshots
       // rely on this to avoid catching the overlay mid-fade.
-      setPhase(reduce ? 'gone' : 'text-out')
+      setPhase(reduce ? 'gone' : 'fade-out')
     }
   }, [phase, previewing, gatewayState, reduce])
 
-  // Advance the exit choreography: text-out -> overlay-out -> gone.
+  // Advance the exit choreography: fade-out -> gone.
   useEffect(() => {
-    if (phase === 'text-out') {
-      const id = window.setTimeout(() => setPhase('overlay-out'), TEXT_OUT_MS + POST_TEXT_HOLD_MS)
+    if (phase === 'fade-out') {
+      const id = window.setTimeout(() => setPhase('gone'), FADE_OUT_MS)
 
       return () => window.clearTimeout(id)
     }
 
-    if (phase === 'overlay-out') {
-      const id = window.setTimeout(() => setPhase('gone'), OVERLAY_OUT_MS)
-
-      return () => window.clearTimeout(id)
-    }
-
-    // Preview replays so we can keep watching the transition.
+    // Preview replays so we can keep watching the transition in dev.
     if (phase === 'gone' && previewing) {
       const id = window.setTimeout(() => setPhase('live'), PREVIEW_REPLAY_MS)
 
@@ -133,40 +125,42 @@ export function GatewayConnectingOverlay() {
     return null
   }
 
-  // The guided first launch has its own opening (the typed greeting in a
-  // small window). "Connecting…" over it, then "Connected to
-  // localhost", is the app's boot narrating itself in the middle of the
-  // guide's; the guide's surface stays, this one yields. Boot progress still
-  // gates the transcript underneath — nothing paints early.
+  // The guided first launch has its own opening. The guide's surface stays,
+  // this one yields.
   if (!previewing && guidedOnboardingActive()) {
     return null
   }
 
   const leaving = phase !== 'live'
-  const overlayHidden = phase === 'overlay-out' || phase === 'gone'
+  const overlayHidden = phase === 'fade-out' || phase === 'gone'
 
   return (
     <div
+      aria-busy={phase === 'live' && (previewing || connecting)}
+      aria-label="Loading Aro"
       className={cn(
-        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) transition-opacity duration-500 ease-out',
+        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) select-none transition-opacity duration-300 ease-out',
         overlayHidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       )}
       // Masks the whole app while booting — must stay filled under window
       // glass or the shell shows through. Contract: `[data-glass-opaque]`
       // in styles.css.
       data-glass-opaque=""
+      data-slot="gateway-connecting-overlay"
+      role="status"
     >
-      <DecodeText
-        active={phase === 'live' && (previewing || connecting)}
+      <div
         className={cn(
-          'pl-[0.4em] text-(--theme-primary) transition duration-300 ease-out',
-          leaving ? 'translate-y-2 opacity-0 saturate-0' : 'translate-y-0 opacity-100 saturate-100'
+          'flex flex-col items-center justify-center transition-[opacity,transform] duration-300 ease-out',
+          leaving ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         )}
-        cursor
-        loop
-        prefix={4}
-        text={TEXT}
-      />
+      >
+        <AroStartupMark
+          animated={phase === 'live'}
+          className="w-28 sm:w-32 md:w-36 h-auto max-w-[140px]"
+          size={132}
+        />
+      </div>
     </div>
   )
 }

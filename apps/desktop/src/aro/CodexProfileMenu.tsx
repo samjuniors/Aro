@@ -1,9 +1,14 @@
 import { useStore } from '@nanostores/react'
+import {
+  IconCoin,
+  IconHelpCircle,
+  IconKeyboard,
+  IconSettings
+} from '@tabler/icons-react'
 import { useNavigate } from 'react-router'
 
 import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 import { SETTINGS_ROUTE } from '@/app/routes'
-import { Codicon } from '@/components/ui/codicon'
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 
@@ -21,20 +26,20 @@ export function CodexProfileMenu() {
         <>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=billing`)}>
-            <Codicon name="dashboard" />
+            <IconCoin className="mr-2 shrink-0" size={15} stroke={1.6} />
             Usage and billing
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(SETTINGS_ROUTE)}>
-            <Codicon name="settings-gear" />
+            <IconSettings className="mr-2 shrink-0" size={15} stroke={1.6} />
             Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=keybinds`)}>
-            <Codicon name="keyboard" />
+            <IconKeyboard className="mr-2 shrink-0" size={15} stroke={1.6} />
             Keyboard shortcuts
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=about`)}>
-            <Codicon name="question" />
+            <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
             About Aro
           </DropdownMenuItem>
         </>
