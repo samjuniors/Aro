@@ -49,6 +49,9 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [41-cross-interface-agent-profiles.md](41-cross-interface-agent-profiles.md) | Cross-interface agent profile synchronization across Desktop, Web, and CLI. |
 | [42-openai-apps-sdk-ui-and-desktop-polish.md](42-openai-apps-sdk-ui-and-desktop-polish.md) | OpenAI Apps SDK visual grammar and desktop UI/UX polish integration. |
 | [43-deep-rebrand-and-billing-ledger.md](43-deep-rebrand-and-billing-ledger.md) | Canonical deep rebrand before/after register and billing decoupling architecture. |
+| [44-aro-onboarding-redesign-spec.md](44-aro-onboarding-redesign-spec.md) | Independent brief for runtime, provider, workspace and returning-user entry. |
+| [45-deepseek-harness-onboarding-study.md](45-deepseek-harness-onboarding-study.md) | Source research and Aro onboarding adaptation decisions. |
+| [46-reference-exact-install-onboarding.md](46-reference-exact-install-onboarding.md) | Live installer measurements and the replacement onboarding brief. |
 
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).  
 Protected Rebrand Registry: [`../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md`](../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md).

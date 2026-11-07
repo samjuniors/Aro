@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { BrandMark } from '@/components/brand-mark'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ErrorIcon } from '@/components/ui/error-state'
@@ -20,6 +19,7 @@ import { capitalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 
 import { localCardPresentation } from './desktop-install-local-card'
+import { SetupFrame } from './onboarding/setup-frame'
 import { FirstRunRemoteSetup } from './remote-setup/first-run'
 
 /**
@@ -445,33 +445,15 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const localPres = localCardPresentation(localState)
 
     return (
-      <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md">
-        <div className="w-full max-w-2xl rounded-overlay border border-(--stroke-nous) bg-card p-8 shadow-nous">
-          <div className="flex items-start gap-4">
-            <BrandMark className="size-11 shrink-0" />
-            <div className="min-w-0">
-              <h2 className="text-xl font-semibold tracking-tight">{copy.setupChoiceTitle}</h2>
-              <p className="mt-1.5 text-sm text-muted-foreground">
-                {localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+      <div className="aro-setup-surface z-(--z-setup)" data-glass-opaque="">
+        <SetupFrame
+          description={localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
+          stage="runtime"
+          title={copy.setupChoiceTitle}
+        >
+          <div className="aro-setup-choices">
             <button
-              className="rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-4 text-left transition hover:bg-(--chrome-action-hover)"
-              onClick={() => setRemoteOpen(true)}
-              type="button"
-            >
-              <div className="flex items-center gap-2 text-sm font-medium">
-                <Globe className="size-4 text-muted-foreground" />
-                <span>{copy.connectExistingTitle}</span>
-              </div>
-              <p className="mt-2 text-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
-            </button>
-
-            <button
-              className="rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-4 text-left transition hover:bg-(--chrome-action-hover) disabled:cursor-not-allowed disabled:opacity-60"
+              className="aro-runtime-choice"
               disabled={localStarting}
               onClick={async () => {
                 setLocalStart({ root: activeRoot, starting: true, error: null })
@@ -500,6 +482,13 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               </div>
               <p className="mt-2 text-sm leading-5 text-muted-foreground">{copy[localPres.desc]}</p>
             </button>
+            <button className="aro-runtime-choice" onClick={() => setRemoteOpen(true)} type="button">
+              <div className="flex items-center gap-2 text-sm font-medium">
+                <Globe className="size-4 text-muted-foreground" />
+                <span>{copy.connectExistingTitle}</span>
+              </div>
+              <p className="mt-2 text-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
+            </button>
           </div>
 
           {localStartError ? (
@@ -515,7 +504,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               <code className="font-mono text-(--ui-text-secondary)">{state.setupChoice.activeRoot}</code>
             </div>
           ) : null}
-        </div>
+        </SetupFrame>
       </div>
     )
   }
@@ -529,11 +518,8 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const platformLabel = ups.platform === 'darwin' ? 'macOS' : ups.platform === 'linux' ? 'Linux' : ups.platform
 
     return (
-      <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 backdrop-blur-md">
-        <div className="w-full max-w-xl rounded-overlay border border-(--stroke-nous) bg-card p-8 shadow-nous">
-          <h2 className="text-xl font-semibold tracking-tight">{copy.oneTimeTitle}</h2>
-          <p className="mt-2 text-sm text-muted-foreground">{copy.unsupportedDesc(platformLabel)}</p>
-
+      <div className="aro-setup-surface z-(--z-setup)">
+        <SetupFrame description={copy.unsupportedDesc(platformLabel)} stage="runtime" title={copy.oneTimeTitle}>
           <div className="mt-4">
             <div className="mb-1.5 text-xs font-medium text-muted-foreground">{copy.installCommand}</div>
             <pre className="overflow-x-auto rounded-control border border-(--stroke-nous) px-3 py-2.5 font-mono text-xs">
@@ -575,7 +561,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               </Button>
             </div>
           </div>
-        </div>
+        </SetupFrame>
       </div>
     )
   }
@@ -601,24 +587,17 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const currentElapsed = typeof currentStartedAt === 'number' ? formatElapsed(now - currentStartedAt) : ''
 
   return (
-    <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 backdrop-blur-md p-4">
-      <div className="flex w-full max-w-2xl max-h-[90vh] flex-col rounded-overlay border border-(--stroke-nous) bg-card shadow-nous">
-        {/* Header -- always visible, never scrolls */}
-        <div className="flex flex-shrink-0 items-start gap-4 p-8 pb-4">
-          {!failed && <BrandMark className="size-11 shrink-0" />}
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">
-              {failed ? copy.failedTitle : state.active ? copy.settingUpTitle : copy.finishingTitle}
-            </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">{failed ? copy.failedDesc : copy.activeDesc}</p>
-          </div>
-        </div>
-
+    <div className="aro-setup-surface z-(--z-setup)">
+      <SetupFrame
+        description={failed ? copy.failedDesc : copy.activeDesc}
+        stage="runtime"
+        title={failed ? copy.failedTitle : state.active ? copy.settingUpTitle : copy.finishingTitle}
+      >
         {/* Scrollable middle: progress, stages, error block, log */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-8 pb-2">
+        <div className="min-h-0 max-h-72 overflow-y-auto pb-2">
           {totalCount > 0 && (
-            <div className="mb-4">
-              <div className="mb-1 flex items-center justify-between text-xs text-muted-foreground">
+            <div className="aro-setup-progress mb-4">
+              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
                 <span>
                   {copy.progress(completedCount, totalCount)}
                   {currentStage && copy.currentStage(formatStageName(currentStage))}
@@ -628,8 +607,8 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               </div>
               <Progress
                 aria-label={copy.progress(completedCount, totalCount)}
-                className="bg-(--ui-bg-tertiary)"
                 destructive={failed}
+                size="lg"
                 value={progressPct / 100}
               />
             </div>
@@ -658,11 +637,14 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           )}
 
           {stages.length > 0 && (
-            <ol className="mb-4 space-y-0.5">
-              {stages.map(stage => (
-                <StageRow descriptor={stage} key={stage.name} now={now} result={state.stages[stage.name]} />
-              ))}
-            </ol>
+            <details className="mb-4 text-xs">
+              <summary className="aro-setup-disclosure">{copy.showOutput}</summary>
+              <ol className="mt-3 space-y-0.5">
+                {stages.map(stage => (
+                  <StageRow descriptor={stage} key={stage.name} now={now} result={state.stages[stage.name]} />
+                ))}
+              </ol>
+            </details>
           )}
 
           <div className="pt-3">
@@ -700,7 +682,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
 
         {/* Active footer: let the user actually cancel a running install. */}
         {state.active && !failed && (
-          <div className="flex-shrink-0 bg-card p-4">
+          <div className="mt-5">
             <div className="flex items-center justify-end">
               <Button
                 disabled={cancelling}
@@ -725,7 +707,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
 
         {/* Footer -- always visible, never scrolls; only renders on failure */}
         {failed && (
-          <div className="flex-shrink-0 bg-card p-4">
+          <div className="mt-5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs text-muted-foreground">
                 {copy.transcriptSaved}{' '}
@@ -786,7 +768,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             </div>
           </div>
         )}
-      </div>
+      </SetupFrame>
     </div>
   )
 }

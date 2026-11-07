@@ -95,6 +95,14 @@ const profilePref = <T extends string>(record: string, legacy: string, normalize
 export const skinPref = profilePref(PROFILE_SKINS_KEY, SKIN_KEY, normalizeSkin)
 export const modePref = profilePref(PROFILE_MODES_KEY, MODE_KEY, normalizeMode)
 
+// The installer choice seeds a fresh desktop. Saved global and per-profile
+// choices remain authoritative after updates or reinstalling Aro.
+const installerAppearance = typeof window === 'undefined' ? null : window.hermesDesktop?.installerAppearance
+
+if (installerAppearance && modePref.stored('default') === null) {
+  modePref.assign('default', normalizeMode(installerAppearance))
+}
+
 // The bridge's local skin is only a fallback for the profile this window booted
 // into. A desktop-side pick remains the source of truth, and switching to a
 // different profile cannot borrow a skin from this machine's initial profile.

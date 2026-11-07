@@ -18,24 +18,26 @@ import {
   type OnboardingFlow,
   recheckExternalSignin,
   setOnboardingCode,
+  setOnboardingMode,
   setOnboardingModel,
   startManualOnboarding,
   startProviderOAuth,
   submitOnboardingCode
 } from '@/store/onboarding'
 
-import { DecodedLabel, GlyphText, HackeryButton, useScramble } from './glyph'
 import { providerTitle } from './providers'
 
 export function FlowPanel({
   ctx,
   flow,
   leaving,
+  nextLabel,
   onBegin
 }: {
   ctx: OnboardingContext
   flow: OnboardingFlow
   leaving: boolean
+  nextLabel?: string
   onBegin: () => void
 }) {
   const { t } = useI18n()
@@ -50,11 +52,11 @@ export function FlowPanel({
   }
 
   if (flow.status === 'success') {
-    return <DecodedLabel text={t.onboarding.connectedPicking(title)} />
+    return <Status>{t.onboarding.connectedPicking(title)}</Status>
   }
 
   if (flow.status === 'confirming_model') {
-    return <ConfirmingModelPanel ctx={ctx} flow={flow} leaving={leaving} onBegin={onBegin} />
+    return <ConfirmingModelPanel ctx={ctx} flow={flow} leaving={leaving} nextLabel={nextLabel} onBegin={onBegin} />
   }
 
   if (flow.status === 'error') {
@@ -65,7 +67,7 @@ export function FlowPanel({
 
     return (
       <div className="grid gap-3">
-        <div className="flex items-center gap-1.5 text-sm text-destructive">
+        <div className="flex items-center gap-1.5 text-sm text-destructive" role="alert">
           <ErrorIcon className="shrink-0" size="0.875rem" />
           <span>{flow.message || t.onboarding.signInFailed}</span>
         </div>
@@ -79,7 +81,13 @@ export function FlowPanel({
           <Button onClick={cancelOnboardingFlow} variant="text">
             {t.onboarding.pickDifferentProvider}
           </Button>
-          <Button onClick={() => startManualOnboarding(null, ctx.scope ?? ctx.profile)} variant="outline">
+          <Button
+            onClick={() => {
+              startManualOnboarding(null, ctx.scope ?? ctx.profile)
+              setOnboardingMode('apikey')
+            }}
+            variant="outline"
+          >
             {t.onboarding.useApiKeyInstead}
           </Button>
           {failedProvider ? (
@@ -93,12 +101,13 @@ export function FlowPanel({
   if (flow.status === 'awaiting_user') {
     return (
       <Step title={t.onboarding.signInWith(title)}>
-        <ol className="list-decimal space-y-1 pl-5 text-sm text-muted-foreground">
+        <ol className="list-decimal space-y-1 ps-5 text-sm text-muted-foreground">
           <li>{t.onboarding.openedBrowser(title)}</li>
           <li>{t.onboarding.authorizeThere}</li>
           <li>{t.onboarding.copyAuthCode}</li>
         </ol>
         <Input
+          aria-label={t.onboarding.pasteAuthCode}
           autoFocus
           onChange={e => setOnboardingCode(e.target.value)}
           onKeyDown={e => e.key === 'Enter' && !e.nativeEvent.isComposing && void submitOnboardingCode(ctx)}
@@ -156,7 +165,7 @@ export function FlowPanel({
 function Step({ children, title }: { children: React.ReactNode; title: string }) {
   return (
     <div className="grid gap-4">
-      <h3 className="text-sm font-semibold">{title}</h3>
+      <h1 className="text-center text-xl font-normal leading-8">{title}</h1>
       {children}
     </div>
   )
@@ -184,9 +193,7 @@ export function DeviceCode({ code, copied, onCopy }: { code: string; copied: boo
           <span
             className={cn(
               'flex size-10 items-center justify-center rounded-control border font-mono text-xl font-semibold uppercase transition-colors',
-              copied
-                ? 'border-primary/50 text-primary'
-                : 'border-border text-foreground group-hover:border-primary/40'
+              copied ? 'border-primary/50 text-primary' : 'border-border text-foreground group-hover:border-primary/40'
             )}
             key={i}
           >
@@ -204,7 +211,7 @@ function CodeBlock({ copied, onCopy, text }: { copied: boolean; onCopy: () => vo
   return (
     <div className="flex items-center justify-between gap-3 rounded-control border border-border px-3 py-2">
       <code className="min-w-0 flex-1 truncate font-mono text-sm">
-        <span className="mr-2 select-none text-muted-foreground">$</span>
+        <span className="me-2 select-none text-muted-foreground">$</span>
         {text}
       </code>
       <Button onClick={onCopy} size="sm" variant="outline">
@@ -216,9 +223,9 @@ function CodeBlock({ copied, onCopy, text }: { copied: boolean; onCopy: () => vo
 
 function FlowFooter({ children, left }: { children: React.ReactNode; left?: React.ReactNode }) {
   return (
-    <div className="flex items-center justify-between gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">{left}</div>
-      <div className="flex items-center gap-3">{children}</div>
+      <div className="flex flex-wrap items-center gap-3">{children}</div>
     </div>
   )
 }
@@ -236,17 +243,17 @@ function CancelBtn({ size = 'default' }: { size?: 'default' | 'sm' }) {
 function ConfirmingModelPanel({
   flow,
   leaving,
+  nextLabel,
   onBegin,
   ctx
 }: {
   flow: Extract<OnboardingFlow, { status: 'confirming_model' }>
   leaving: boolean
+  nextLabel?: string
   onBegin: () => void
   ctx: OnboardingContext
 }) {
   const { t } = useI18n()
-  const scrambledModel = useScramble(flow.currentModel, leaving)
-  const scrambledBegin = useScramble(t.onboarding.startChatting, leaving)
   // Local state controls whether the model picker dialog is open.
   // We reuse the existing ModelPickerDialog component (the same picker
   // available from the chat shell) rather than building an inline
@@ -270,11 +277,13 @@ function ConfirmingModelPanel({
 
   return (
     <div className="grid place-items-center gap-7 py-6 text-center">
-      <DecodedLabel leaving={leaving} text={t.onboarding.connectedProvider(flow.label)} />
+      <h2 className="text-aro-lg font-semibold" role="status">
+        {t.onboarding.connectedProvider(flow.label)}
+      </h2>
 
       <div
         className={cn(
-          'grid justify-items-center gap-1.5 transition duration-[360ms] ease-out',
+          'grid justify-items-center gap-1.5',
           leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100'
         )}
       >
@@ -293,9 +302,7 @@ function ConfirmingModelPanel({
             </span>
           )}
         </div>
-        <p className="font-mono text-base">
-          <GlyphText text={scrambledModel} />
-        </p>
+        <p className="font-mono text-base">{flow.currentModel}</p>
         {price && (price.input || price.output) && (
           <p className="font-mono text-xs text-muted-foreground">
             {price.free ? t.onboarding.free : t.onboarding.price(price.input || '?', price.output || '?')}
@@ -303,7 +310,7 @@ function ConfirmingModelPanel({
         )}
         <Button
           className="mt-0.5 text-xs"
-          disabled={flow.saving}
+          disabled={flow.saving || leaving}
           onClick={() => setPickerOpen(true)}
           size="inline"
           variant="text"
@@ -312,18 +319,11 @@ function ConfirmingModelPanel({
         </Button>
       </div>
 
-      <div
-        className={cn(
-          'transition duration-[360ms] ease-out',
-          leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100'
-        )}
-      >
-        <HackeryButton
-          disabled={flow.saving}
-          label={<GlyphText text={scrambledBegin} />}
-          loading={flow.saving}
-          onClick={onBegin}
-        />
+      <div className={cn('grid', leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100')}>
+        <Button className="aro-setup-primary" disabled={flow.saving || leaving} onClick={onBegin}>
+          {flow.saving ? <Loader2 className="size-4 animate-spin" /> : null}
+          {nextLabel ?? t.onboarding.workspaceAction}
+        </Button>
       </div>
 
       {/*

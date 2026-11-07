@@ -53,28 +53,16 @@ test('onboarding (custom endpoint) then first chat renders exactly once', async 
 
     await test.step('first-run onboarding: custom endpoint', async () => {
       // The onboarding surface masks the whole app until it finishes.
-      const openKeyForm = page
-        .locator('[data-glass-opaque]')
-        .filter({ visible: true })
-        .getByRole('button', { name: /api key/i })
+      const setup = page.getByRole('region', { name: 'Aro setup', exact: true })
+      const openKeyForm = setup.getByRole('button', { name: 'Add API Key', exact: true })
 
       await expect(openKeyForm).toHaveCount(1, { timeout: 180_000 })
       await openKeyForm.click()
-      await page
-        .locator('[data-glass-opaque]')
-        .filter({ visible: true })
-        .getByRole('button', { name: /custom endpoint/i })
-        .click()
+      await setup.getByRole('combobox', { name: 'Provider' }).selectOption('OPENAI_BASE_URL')
 
       // The endpoint URL is the form's only plain-text input (API keys are password inputs).
-      const form = page
-        .locator('[data-glass-opaque]')
-        .filter({ visible: true })
-        .filter({ has: page.locator('input[type="text"]') })
-
-      await expect(form).toHaveCount(1)
-      await form.locator('input[type="text"]').fill(provider.url)
-      await form.getByRole('button', { name: /connect/i }).click()
+      await setup.getByPlaceholder('http://127.0.0.1:8000/v1', { exact: true }).fill(provider.url)
+      await setup.getByRole('button', { name: 'Save and continue', exact: true }).click()
       // The overlay unmounts only after the backend probed the endpoint, saved
       // the assignment and confirmed the runtime is ready; waitForInteractive
       // fails while any full-viewport fixed layer still covers the composer.

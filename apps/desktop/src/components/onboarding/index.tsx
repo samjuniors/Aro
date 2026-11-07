@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
-import { Check, ChevronDown, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
+import { Check, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { isProviderSetupErrorMessage } from '@/lib/provider-setup-errors'
 import { cn } from '@/lib/utils'
@@ -37,19 +37,11 @@ import {
   startProviderOAuth
 } from '@/store/onboarding'
 import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding-presence'
-import type { OAuthProvider } from '@/types/hermes'
 
 import { DocsLink, FlowPanel, Status } from './flow'
-import { FreeTierSetupNotice } from './free-tier-setup-notice'
-import { DecodedLabel } from './glyph'
-import {
-  FeaturedProviderRow,
-  FireworksProviderRow,
-  LocalModelsProviderRow,
-  OpenRouterProviderRow,
-  ProviderRow,
-  sortProviders
-} from './providers'
+import { PresentationSteps } from './presentation-steps'
+import { LocalModelsProviderRow, ProviderRow } from './providers'
+import { SetupFrame } from './setup-frame'
 
 export {
   FeaturedProviderRow,
@@ -191,10 +183,7 @@ function useApiKeyCatalog(scope: OnboardingContext['scope']): ApiKeyOption[] {
   }, [rows])
 }
 
-// Exit choreography, mirroring the gateway "connecting" overlay's timing:
-// text-out (360ms: CONNECTED fades down, rest scrambles+fades) → hold (300ms)
-// → surface-out (520ms, held back by [transition-delay:660ms]). Finalize after.
-const ONBOARDING_EXIT_MS = 1180
+const ONBOARDING_EXIT_MS = 180
 
 export function DesktopOnboardingOverlay({
   enabled,
@@ -230,58 +219,84 @@ export function DesktopOnboardingOverlay({
     [onboarding.targetScope, scope, requestGateway]
   )
 
-  // Cinematic exit on "Begin": dissolve the panel + overlay (revealing the chat
-  // behind), THEN finalize so the unmount lands after the fade — mirrors the
-  // connecting overlay's exit choreography instead of cutting instantly.
+  const [presentation, setPresentation] = useState(false)
   const [leaving, setLeaving] = useState(false)
+  const lifecycle = useRef(0)
+  const exitPending = useRef(false)
+  const exitTimer = useRef<number | null>(null)
 
-  const finalizeOnboarding = () => {
-    if (leaving) {
-      return
+  // Lifecycle invalidation owns pending exits; this is not a mirrored store value.
+  // eslint-disable-next-line no-restricted-syntax
+  useEffect(() => {
+    setLeaving(false)
+
+    return () => {
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- Generation counter, not a DOM ref.
+      lifecycle.current++
+      exitPending.current = false
+
+      if (exitTimer.current !== null) {
+        window.clearTimeout(exitTimer.current)
+      }
     }
+  }, [scope])
 
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  const exit = (complete: () => void) => {
+    const reduce =
+      document.documentElement.dataset.motion === 'reduced' ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
     if (reduce) {
-      confirmOnboardingModel(ctx)
+      exitPending.current = false
+      complete()
 
       return
     }
 
     setLeaving(true)
-    window.setTimeout(() => confirmOnboardingModel(ctx), ONBOARDING_EXIT_MS)
+    exitTimer.current = window.setTimeout(() => {
+      exitTimer.current = null
+      exitPending.current = false
+      setLeaving(false)
+      complete()
+    }, ONBOARDING_EXIT_MS)
   }
 
-  // The free-tier intro's three doors share one exit: consume the notice, play
-  // the same dissolve, then run whatever the door opens onto. `after` runs at
-  // the END so a sign-in dialog or provider picker never appears behind a
-  // still-fading overlay.
+  const finalizeOnboarding = () => {
+    if (exitPending.current) {
+      return
+    }
+
+    exitPending.current = true
+    exit(() => confirmOnboardingModel(ctx))
+  }
+
   const dismissFreeTierIntro = async (after?: () => void) => {
-    if (leaving) {
+    if (exitPending.current) {
       return
     }
 
-    // The screen is keyed on the backend's notice flag: only a recorded ack takes it down.
-    // A failed ack leaves it in place for another try rather than hiding the only notice.
-    if (!(await ackFreeTierIntro(ctx))) {
+    exitPending.current = true
+
+    const owner = lifecycle.current
+
+    // The backend acknowledgment is the authority; failed writes keep the notice.
+    const acknowledged = await ackFreeTierIntro(ctx)
+
+    if (owner !== lifecycle.current) {
       return
     }
 
-    const reduce = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!acknowledged) {
+      exitPending.current = false
 
-    if (reduce) {
+      return
+    }
+
+    exit(() => {
       clearFreeTierIntro()
       after?.()
-
-      return
-    }
-
-    setLeaving(true)
-    window.setTimeout(() => {
-      setLeaving(false)
-      clearFreeTierIntro()
-      after?.()
-    }, ONBOARDING_EXIT_MS)
+    })
   }
 
   useEffect(() => {
@@ -407,66 +422,80 @@ export function DesktopOnboardingOverlay({
   // A manual open (the user asked for the picker) outranks it.
   const freeTierIntro = onboarding.freeTierReady && !onboarding.manual && flow.status === 'idle'
   const ready = freeTierIntro || onboarding.manual || (enabled && onboarding.configured === false)
-  const showPicker = !freeTierIntro && (flow.status === 'idle' || flow.status === 'success')
-  // The final "you're in" screen drops the card chrome and floats centered on
-  // the surface — same bare, cinematic treatment as the connecting overlay.
-  const bare = ready && (freeTierIntro || (!showPicker && flow.status === 'confirming_model'))
+  const showPicker = !freeTierIntro && flow.status === 'idle'
+  const confirming = flow.status === 'confirming_model' || freeTierIntro
+  const recovery = onboarding.requested && !onboarding.manual
+  const flowOwnsHeading = ready && !showPicker && !confirming
+
+  const title = confirming
+    ? t.onboarding.readyTitle
+    : onboarding.manual
+      ? t.onboarding.manualTitle
+      : recovery
+        ? t.onboarding.recoveryTitle
+        : t.onboarding.welcomeTitle
+
+  const description = confirming
+    ? t.onboarding.readyDesc
+    : onboarding.manual
+      ? t.onboarding.manualDesc
+      : recovery
+        ? t.onboarding.recoveryDesc
+        : t.onboarding.welcomeDesc
 
   return (
     <div
-      className={cn(
-        'fixed inset-0 z-(--z-onboarding) flex items-center justify-center bg-(--ui-chat-surface-background) p-6 transition-opacity duration-[520ms] ease-out',
-        // On the bare confirm screen, hold the surface (text-out + hold) so the
-        // per-element exit plays before it dissolves.
-        bare && leaving ? '[transition-delay:660ms]' : '',
-        leaving ? 'pointer-events-none opacity-0' : 'opacity-100'
-      )}
-      // Masks the whole app until onboarding finishes — must stay filled under
-      // window glass or the shell shows through. Contract:
-      // `[data-glass-opaque]` in styles.css.
-      data-glass-opaque=""
+      className="aro-setup-surface z-(--z-onboarding)"
+      data-leaving={leaving || undefined}
+      data-manual={onboarding.manual || recovery || undefined}
+      inert={leaving || undefined}
     >
-      <div
-        className={cn(
-          'relative w-full max-w-[45rem] transition-[opacity,transform,filter] duration-500 ease-out',
-          bare
+      <SetupFrame
+        action={
+          onboarding.manual ? (
+            <Button aria-label={t.common.close} onClick={() => closeManualOnboarding()} size="icon-sm" variant="ghost">
+              <Codicon name="close" size="1rem" />
+            </Button>
+          ) : undefined
+        }
+        description={showPicker && ready && !recovery && !onboarding.manual ? undefined : description}
+        expanded={presentation}
+        resizeWindow={ready && !onboarding.manual && !recovery}
+        stage={confirming ? 'workspace' : 'provider'}
+        title={
+          presentation ||
+          flowOwnsHeading ||
+          onboarding.mode === 'apikey' ||
+          (showPicker && ready && !recovery && !onboarding.manual)
             ? ''
-            : 'overflow-hidden rounded-overlay border border-border/80 bg-(--ui-chat-bubble-background) shadow-nous',
-          // Bare confirm screen orchestrates its own per-element exit; the
-          // carded states use the simple lift/blur dissolve.
-          leaving && !bare
-            ? '-translate-y-1 scale-[0.985] opacity-0 blur-[2px]'
-            : 'translate-y-0 scale-100 opacity-100 blur-0'
-        )}
+            : title
+        }
       >
-        {showPicker || !ready ? <Header /> : null}
-        {onboarding.manual ? (
-          <Button
-            aria-label={t.common.close}
-            className="absolute right-3 top-3 z-10 text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground"
-            onClick={() => closeManualOnboarding()}
-            size="icon-sm"
-            variant="ghost"
-          >
-            <Codicon name="close" size="1rem" />
-          </Button>
-        ) : null}
-        <div className="grid gap-3 p-5">
+        <div className="grid gap-4">
           {reason ? <ReasonNotice reason={reason} /> : null}
-          {ready && showPicker && !freeTierIntro && !onboarding.manual ? <FreeTierSetupNotice ctx={ctx} /> : null}
-          {ready ? (
+          {presentation ? (
+            <PresentationSteps onComplete={finalizeOnboarding} />
+          ) : ready ? (
             freeTierIntro ? (
               <FreeTierReadyPanel leaving={leaving} onDismiss={dismissFreeTierIntro} />
             ) : showPicker ? (
               <Picker ctx={ctx} />
             ) : (
-              <FlowPanel ctx={ctx} flow={flow} leaving={leaving} onBegin={finalizeOnboarding} />
+              <FlowPanel
+                ctx={ctx}
+                flow={flow}
+                leaving={leaving}
+                nextLabel={!onboarding.manual && !onboarding.requested ? t.common.continue : undefined}
+                onBegin={() =>
+                  !onboarding.manual && !onboarding.requested ? setPresentation(true) : finalizeOnboarding()
+                }
+              />
             )
           ) : (
             <Preparing boot={boot} />
           )}
         </div>
-      </div>
+      </SetupFrame>
     </div>
   )
 }
@@ -490,11 +519,11 @@ function FreeTierReadyPanel({
 
   return (
     <div className="grid place-items-center gap-7 py-6 text-center">
-      <DecodedLabel leaving={leaving} text={copy.readyTitle} />
+      <h2 className="text-aro-lg font-semibold">{copy.readyTitle}</h2>
 
       <div
         className={cn(
-          'grid justify-items-center gap-1.5 transition duration-[360ms] ease-out',
+          'grid justify-items-center gap-1.5',
           leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100'
         )}
       >
@@ -511,10 +540,7 @@ function FreeTierReadyPanel({
       </div>
 
       <div
-        className={cn(
-          'grid justify-items-center gap-2 transition duration-[360ms] ease-out',
-          leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100'
-        )}
+        className={cn('grid justify-items-center gap-2', leaving ? 'opacity-0 saturate-0' : 'opacity-100 saturate-100')}
       >
         <Button onClick={() => void onDismiss()} type="button">
           {copy.begin}
@@ -553,7 +579,7 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
   const installing = boot.phase.startsWith('runtime.')
 
   return (
-    <div className="grid gap-3" role="status">
+    <div className="aro-setup-progress" role="status">
       <p className="text-sm text-muted-foreground">
         {installing ? t.onboarding.preparingInstall : t.onboarding.starting}
       </p>
@@ -572,99 +598,35 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
   )
 }
 
-function Header() {
-  const { t } = useI18n()
-
-  return (
-    <div className="bg-(--ui-chat-bubble-background) px-5 pt-5 pb-1">
-      <h2 className="text-aro-lg font-semibold tracking-tight">{t.onboarding.headerTitle}</h2>
-      <p className="mt-1 max-w-xl text-aro-md leading-5 text-(--ui-text-tertiary)">{t.onboarding.headerDesc}</p>
-    </div>
-  )
-}
-
 export const FEATURED_ID = 'nous'
-const SHOW_ALL_KEY = 'hermes-onboarding-show-all-v1'
-
-const readShowAll = () => {
-  try {
-    return window.localStorage.getItem(SHOW_ALL_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-const persistShowAll = (value: boolean) => {
-  try {
-    window.localStorage.setItem(SHOW_ALL_KEY, value ? '1' : '0')
-  } catch {
-    // localStorage unavailable — degrade silently.
-  }
-
-  return value
-}
 
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
-  const { localEndpoint, manual, mode, providers } = useStore($desktopOnboarding)
-  const [showAll, setShowAll] = useState(readShowAll)
-  // Which key-form option to preselect when we flip to 'apikey' mode. The
-  // OpenRouter row selects its key; the generic link lands on the first option.
-  const [apiKeyInitialEnv, setApiKeyInitialEnv] = useState<string | undefined>(undefined)
+  const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+  const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key'>(manual || requested ? 'accounts' : 'welcome')
 
-  const openKeyForm = (envKey?: string) => {
-    setApiKeyInitialEnv(envKey)
-    setOnboardingMode('apikey')
-  }
+  const ordered = useMemo(
+    () =>
+      providers
+        ? [...providers].sort(
+            (a, b) => Number(b.id === 'openai-codex') - Number(a.id === 'openai-codex') || a.name.localeCompare(b.name)
+          )
+        : [],
+    [providers]
+  )
 
-  const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
-  const hasOauth = ordered.length > 0
   const apiKeyOptions = useApiKeyCatalog(ctx.scope)
 
-  // localEndpoint forces the key form regardless of `mode` (which a manual
-  // provider refresh may flip back to 'oauth'); it preselects the local option
-  // and hides the "back to sign in" link since the user came specifically to
-  // configure a custom endpoint.
-  if (localEndpoint || mode === 'apikey' || !hasOauth) {
-    return (
-      <div className="grid gap-3">
-        <ApiKeyForm
-          canGoBack={hasOauth && !localEndpoint}
-          initialEnvKey={localEndpoint ? 'OPENAI_BASE_URL' : apiKeyInitialEnv}
-          onBack={() => setOnboardingMode('oauth')}
-          onSave={(envKey, value, name, apiKey, modelName) =>
-            saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
-          }
-          options={apiKeyOptions}
-        />
-        {manual ? null : (
-          <div className="flex justify-center pt-1">
-            <ChooseLaterLink />
-          </div>
-        )}
-      </div>
-    )
+  const back = () => {
+    setOnboardingMode('oauth')
+    setScreen('welcome')
   }
 
-  if (providers === null) {
-    return <Status>{t.onboarding.lookingUpProviders}</Status>
+  const openKey = () => {
+    setOnboardingMode('apikey')
+    setScreen('key')
   }
 
-  const select = (p: OAuthProvider) => void startProviderOAuth(p, ctx)
-  const featured = ordered.find(p => p.id === FEATURED_ID) ?? null
-  const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
-  // Collapse the secondary providers behind a disclosure whenever Nous Portal
-  // is present to anchor the choice — otherwise show the full list. The
-  // Fireworks/OpenRouter key rows always live behind the disclosure, so the
-  // toggle is warranted even when there are no other OAuth providers.
-  const collapsible = Boolean(featured)
-  const showRest = !collapsible || showAll
-
-  // "Run models locally" leaves the picker for Settings -> Providers ->
-  // Local Models, where install/download live. First-run: persist the skip
-  // (same contract as ChooseLaterLink) so the blocking overlay never
-  // re-nags; manual mode just closes. window.location keeps this picker
-  // router-independent (it renders outside the route tree on first run).
   const openLocalModels = () => {
     if (manual) {
       closeManualOnboarding()
@@ -675,46 +637,67 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     window.location.hash = '#/settings?tab=providers&pview=local'
   }
 
+  if (localEndpoint || screen === 'key' || (manual && mode === 'apikey')) {
+    return (
+      <ApiKeyForm
+        canGoBack={!localEndpoint}
+        compact
+        initialEnvKey={localEndpoint ? 'OPENAI_BASE_URL' : undefined}
+        onBack={back}
+        onSave={(envKey, value, name, apiKey, modelName) =>
+          saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
+        }
+        options={apiKeyOptions}
+        secondaryAction={manual ? undefined : <ChooseLaterLink />}
+      />
+    )
+  }
+
+  if (screen === 'welcome' && !manual && !requested) {
+    return (
+      <>
+        <div className="aro-setup-copy aro-setup-welcome">
+          <h1>{t.onboarding.welcomeTitle}</h1>
+          <p>{t.onboarding.welcomeDesc}</p>
+        </div>
+        <div className="aro-setup-actions">
+          <Button className="aro-setup-primary" onClick={() => setScreen('accounts')}>
+            {t.freeTier.signIn}
+          </Button>
+          <Button className="aro-setup-secondary" onClick={openKey}>
+            {t.onboarding.haveApiKey}
+          </Button>
+        </div>
+      </>
+    )
+  }
+
   return (
-    <div className="grid gap-2">
-      <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
-        {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
-        {/* The no-account path: everything runs on this machine. Shipped
-            behind the --local launch flag. (Fireworks moved into the
-            expanded list on main.) */}
-        {$localModelsEnabled.get() ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
-        {showRest ? (
-          <>
-            {/* Fireworks leads the expanded list, matching CANONICAL_PROVIDERS
-                (Nous → Fireworks), but stays hidden until the user opens it. */}
-            <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
-            {rest.map(p => (
-              <ProviderRow key={p.id} onSelect={select} provider={p} />
-            ))}
-            <OpenRouterProviderRow onClick={() => openKeyForm('OPENROUTER_API_KEY')} />
-          </>
-        ) : null}
-      </div>
-      {collapsible ? (
-        <Button
-          className="mt-1 self-center font-medium"
-          onClick={() => setShowAll(persistShowAll(!showAll))}
-          size="xs"
-          type="button"
-          variant="text"
-        >
-          {showAll ? t.onboarding.collapse : t.onboarding.otherProviders}
-          <ChevronDown className={cn('size-3.5 transition', showAll && 'rotate-180')} />
-        </Button>
+    <div className="aro-setup-accounts">
+      {!manual && !requested ? (
+        <div className="aro-setup-copy">
+          <h1>{t.freeTier.signIn}</h1>
+        </div>
       ) : null}
-      <div className="flex items-center justify-between gap-3 pt-1">
-        {/* First run only: let the user defer the choice and land in the app.
-            In manual mode the overlay already has a close affordance, so the
-            "choose later" escape would be redundant — hide it. */}
-        {manual ? <span /> : <ChooseLaterLink />}
-        <Button className="-mr-2 font-medium" onClick={() => openKeyForm()} size="xs" type="button" variant="text">
+      {providers === null ? (
+        <Status>{t.onboarding.lookingUpProviders}</Status>
+      ) : (
+        <div className="mt-4 max-h-56 overflow-auto">
+          {ordered.map(provider => (
+            <ProviderRow key={provider.id} onSelect={p => void startProviderOAuth(p, ctx)} provider={provider} />
+          ))}
+          {$localModelsEnabled.get() ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
+        </div>
+      )}
+      <div className="aro-setup-actions">
+        <Button className="aro-setup-secondary" onClick={openKey}>
           {t.onboarding.haveApiKey}
         </Button>
+        {!manual ? (
+          <button className="aro-setup-back" onClick={back} type="button">
+            {t.common.back}
+          </button>
+        ) : null}
       </div>
     </div>
   )
@@ -727,7 +710,12 @@ function ChooseLaterLink() {
   const { t } = useI18n()
 
   return (
-    <Button className="font-medium" onClick={() => dismissFirstRunOnboarding()} size="xs" type="button" variant="text">
+    <Button
+      className="aro-setup-secondary"
+      onClick={() => dismissFirstRunOnboarding()}
+      type="button"
+      variant="secondary"
+    >
       {t.onboarding.chooseLater}
     </Button>
   )
@@ -740,6 +728,8 @@ function ChooseLaterLink() {
 // surfaces render the identical form.
 export function ApiKeyForm({
   canGoBack,
+  compact = false,
+  secondaryAction,
   initialEnvKey,
   isSet,
   onBack,
@@ -749,6 +739,8 @@ export function ApiKeyForm({
   redactedValue
 }: {
   canGoBack: boolean
+  compact?: boolean
+  secondaryAction?: React.ReactNode
   /** Preselect a specific option by env key (e.g. 'OPENAI_BASE_URL' to land on
    *  the local / custom endpoint form). Falls back to the first option. */
   initialEnvKey?: string
@@ -807,8 +799,11 @@ export function ApiKeyForm({
     setShowModelInput(false)
     setError(null)
     requestAnimationFrame(() => {
-      entryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      entryRef.current?.querySelector('input')?.focus()
+      if (!compact) {
+        entryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+
+      entryRef.current?.querySelector('input')?.focus({ preventScroll: compact })
     })
   }
 
@@ -859,6 +854,88 @@ export function ApiKeyForm({
     }
 
     setSaving(false)
+  }
+
+  if (compact) {
+    return (
+      <>
+        <div className="aro-setup-copy">
+          <h1>{t.onboarding.keyTitle}</h1>
+          <p>{t.onboarding.keyDescription}</p>
+          <div className="aro-setup-provider-control">
+            <select
+              aria-label={t.onboarding.providerStep}
+              className="aro-setup-provider-select"
+              onChange={e => {
+                const next = options.find(o => o.envKey === e.target.value)
+
+                if (next) {
+                  pick(next)
+                }
+              }}
+              value={option.envKey}
+            >
+              {options.map(o => (
+                <option key={o.envKey} value={o.envKey}>
+                  {o.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="aro-setup-key-entry" data-local={isLocal || undefined} ref={entryRef}>
+          <Input
+            aria-label={isLocal ? option.name : t.onboarding.pasteApiKey}
+            autoComplete="off"
+            autoFocus
+            onChange={e => setValue(e.target.value)}
+            onKeyDown={e => isSubmitEnter(e) && void submit()}
+            placeholder={option.placeholder || t.onboarding.pasteApiKey}
+            type={isLocal ? 'text' : 'password'}
+            value={value}
+          />
+          {isLocal ? (
+            <Input
+              aria-label={t.onboarding.localApiKeyPlaceholder}
+              autoComplete="off"
+              onChange={e => setLocalKey(e.target.value)}
+              placeholder={t.onboarding.localApiKeyPlaceholder}
+              type="password"
+              value={localKey}
+            />
+          ) : null}
+          {isLocal && showModelInput ? (
+            <Input
+              autoFocus
+              onChange={e => setModelName(e.target.value)}
+              placeholder={t.onboarding.localModelNamePlaceholder}
+              value={modelName}
+            />
+          ) : null}
+          {error ? (
+            <p className="text-xs text-destructive" role="alert">
+              {error}
+            </p>
+          ) : null}
+          {option.docsUrl ? (
+            <div className="text-right">
+              <DocsLink href={option.docsUrl}>{t.onboarding.getKey}</DocsLink>
+            </div>
+          ) : null}
+        </div>
+        <div className="aro-setup-actions">
+          <Button className="aro-setup-primary" disabled={!canSave || saving} onClick={() => void submit()}>
+            {saving ? t.onboarding.connecting : t.onboarding.saveContinue}
+          </Button>
+          {secondaryAction}
+          {canGoBack ? (
+            <button className="aro-setup-back" onClick={onBack} type="button">
+              {t.onboarding.backToSignIn}
+            </button>
+          ) : null}
+        </div>
+      </>
+    )
   }
 
   return (

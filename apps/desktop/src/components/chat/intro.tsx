@@ -4,7 +4,7 @@ import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
-import { IconFolder, IconList, IconPulse, IconSpark, IconTerminal, LogoMark } from '@/aro/Icons'
+import { IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { capitalize, normalize } from '@/lib/text'
@@ -243,7 +243,7 @@ export function Intro({ personality, seed }: IntroProps) {
         {isAro ? (
           <>
             <div aria-hidden="true" className="aro-fresh-mark">
-              {isAro ? <IconTerminal size={48} /> : <LogoMark size={40} />}
+              <LogoMark size={44} />
             </div>
             <h1 className="m-0 font-display text-2xl sm:text-3xl font-medium tracking-tight text-aro-ink">
               {isAro ? 'What should we build in Aro?' : activeProject ? `Let's work on ${activeProject.label}.` : 'What would you like to build?'}

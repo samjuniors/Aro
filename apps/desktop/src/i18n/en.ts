@@ -555,8 +555,7 @@ export const en: Translations = {
       microphonePermission: 'Microphone permission was denied.',
       openaiRejectedApiKey: "OpenAI didn't accept your API key. Update it in Settings → Keys, then try again.",
       openaiTtsNeedsKey: 'Voice needs an OpenAI key. Add one in Settings → Keys.',
-      codeSkewRestartRequired:
-        'Aro was updated but is still running the old version. Restart it to finish the update.',
+      codeSkewRestartRequired: 'Aro was updated but is still running the old version. Restart it to finish the update.',
       rpcOutOfSync: 'The app and the backend are on different versions. Update both.',
       restartHermesFailed: "Couldn't restart Aro"
     },
@@ -1291,8 +1290,7 @@ export const en: Translations = {
         },
         lite: {
           title: 'Uninstall GUI + agent, keep my data',
-          description:
-            'Remove the app and the Aro agent, but keep config, chats, and secrets for a future reinstall.',
+          description: 'Remove the app and the Aro agent, but keep config, chats, and secrets for a future reinstall.',
           consequence: 'the Chat GUI and the Aro agent (config, chats, and secrets are kept)'
         },
         full: {
@@ -1406,8 +1404,7 @@ export const en: Translations = {
         'Allow Aro in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
       unavailable:
         'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Aro. The existing HUD shortcut still works inside Aro.',
-      missingHelper:
-        'This Aro installation is missing the HUD gesture helper. Update or reinstall Aro, then retry.',
+      missingHelper: 'This Aro installation is missing the HUD gesture helper. Update or reinstall Aro, then retry.',
       unsupportedSession:
         'This desktop session does not support global modifier taps. Linux requires X11; Wayland is not supported.'
     },
@@ -1548,8 +1545,7 @@ export const en: Translations = {
     gateway: {
       loading: 'Loading gateway settings...',
       unavailableTitle: 'Gateway settings unavailable',
-      unavailableDesc:
-        'Connection settings can only be changed from the Aro Desktop app on the computer running it.',
+      unavailableDesc: 'Connection settings can only be changed from the Aro Desktop app on the computer running it.',
       title: 'Gateway Connection',
       envOverride: 'env override',
       intro:
@@ -4166,8 +4162,7 @@ export const en: Translations = {
 
   updates: {
     discontinuedTitle: 'This build of Aro is no longer supported',
-    discontinuedBody:
-      'This build of Aro is no longer supported and may break — uninstall it. Your data stays on disk.',
+    discontinuedBody: 'This build of Aro is no longer supported and may break — uninstall it. Your data stays on disk.',
     channels: { stable: 'Stable', canary: 'Canary' },
     bundleSwapPending: 'Restart to finish the update',
     bundleSwapPendingDesc:
@@ -4237,8 +4232,7 @@ export const en: Translations = {
     errorTitle: 'Update didn’t finish',
     errorBody: 'No worries — nothing was lost. You can try again now.',
     blockerTitle: 'Close local previews to update Aro?',
-    blockerBody:
-      'Aro needs to stop these local previews before updating. This will not modify or delete your files.',
+    blockerBody: 'Aro needs to stop these local previews before updating. This will not modify or delete your files.',
     foreignBlockerTitle: 'Close other processes to update Aro',
     foreignBlockerBody:
       'Aro can’t safely close these processes automatically. Close the app, terminal, or service that owns each one, then try the update again.',
@@ -4353,9 +4347,8 @@ export const en: Translations = {
     installTo: 'Will install to',
     retryAfterRun: 'I’ve run it -- retry',
     setupChoiceTitle: 'Set up Aro Desktop',
-    setupChoiceDesc:
-      'Connect this app to a Aro gateway you already run, or install Aro locally on this computer.',
-    setupChoiceDescLocal: 'Install Aro on this computer, or connect to a Aro gateway you already run.',
+    setupChoiceDesc: 'Connect this app to an Aro gateway you already run, or install Aro locally on this computer.',
+    setupChoiceDescLocal: 'Install Aro on this computer, or connect to an Aro gateway you already run.',
     connectExistingTitle: 'Connect to existing Aro',
     connectExistingShort: 'Connect existing',
     connectExistingDesc: 'Use a remote backend with a session token or browser sign-in. No local install will start.',
@@ -4417,6 +4410,43 @@ export const en: Translations = {
   },
 
   onboarding: {
+    keyTitle: 'Add an API key to get started',
+    keyDescription: 'Connect your model provider to start using Aro',
+    saveContinue: 'Save and continue',
+    purposeTitle: 'What will you use Aro for?',
+    purposeDescription: 'Choose the workspace that suits you. You can change it later.',
+    officeTitle: 'Office and creative work',
+    officeDescription: 'Writing, research, planning and everyday tasks.',
+    codingTitle: 'Coding',
+    codingDescription: 'Build software with terminal, files and developer tools.',
+    detailTitle: 'How much would you like to see?',
+    detailDescription: 'Choose how Aro shows its work.',
+    resultsTitle: 'Results only',
+    resultsDescription: 'Keep the focus on the conversation and the answer.',
+    importantTitle: 'Important steps',
+    importantDescription: 'See progress and useful summaries along the way.',
+    fullTitle: 'Full details',
+    fullDescription: 'Inspect tool calls and technical output.',
+    skipSetup: 'Skip',
+
+    readyTitle: 'Your workspace is ready',
+    readyDesc: 'Review your connected model, then enter the workspace.',
+
+    setupLabel: 'Aro setup',
+    runtimeStep: 'Runtime',
+    providerStep: 'Provider',
+    workspaceStep: 'Workspace',
+    setupHint: 'Connect your runtime and a model provider, then make yourself at home.',
+    welcomeTitle: 'Welcome to Aro',
+    welcomeDesc: 'Think it through. Make it real.',
+    recoveryTitle: 'Connect a provider to continue',
+    recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
+    manualTitle: 'Add a provider',
+    manualDesc: 'Connect another provider for this workspace.',
+    apiKeyPitch: 'Use a provider API key or a custom endpoint.',
+    explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',
+    workspaceAction: 'Enter workspace',
+
     headerTitle: "Let's get you setup with Aro Agent",
     headerDesc: 'Connect a model provider to start chatting. Most options take one click.',
     preparingInstall: 'Aro is finishing install. This usually takes under a minute on first run.',
@@ -4424,8 +4454,8 @@ export const en: Translations = {
     lookingUpProviders: 'Looking up providers...',
     collapse: 'Collapse',
     otherProviders: 'Other providers',
-    haveApiKey: 'I have an API key',
-    chooseLater: "I'll choose a provider later",
+    haveApiKey: 'Add API Key',
+    chooseLater: 'Set up later',
     recommended: 'Recommended',
     connected: 'Connected',
     featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Aro',
@@ -4563,8 +4593,7 @@ export const en: Translations = {
       powRequired:
         "The Nous server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Nous account to continue.",
       locked: "This session can't continue without signing in. Sign in or create a free Nous account to keep going.",
-      generic:
-        "Aro couldn't set up free access without signing in. Signing in is free, or connect another provider.",
+      generic: "Aro couldn't set up free access without signing in. Signing in is free, or connect another provider.",
       signInBelow: 'Signing in is free. Pick Nous below.',
       tryAgain: 'Try again',
       retrying: 'Trying again…'
@@ -5071,8 +5100,7 @@ export const en: Translations = {
         auth: 'The AI service rejected your sign-in. Check the credentials for this provider, then send your message again.',
         billing: 'Your account has no credits left for this provider. Top up or switch provider, then send again.',
         disk: 'Your disk is full, so Aro could not save this conversation. Free some space, then retry.',
-        endpoint:
-          "Aro can't reach your custom model server. Check that it is running, then send your message again.",
+        endpoint: "Aro can't reach your custom model server. Check that it is running, then send your message again.",
         gateway:
           'Aro hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
         generic: 'Something went wrong while Aro was replying. Retry, or copy the details if it keeps happening.',

@@ -248,6 +248,19 @@ module.exports = {
     extraResources: [{ from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' }],
     ...windowsSigning()
   },
+  nsis: {
+    oneClick: false,
+    perMachine: false,
+    allowElevation: false,
+    createDesktopShortcut: false,
+    createStartMenuShortcut: true,
+    shortcutName: displayName,
+    include: 'packaging/nsis/installer.nsh',
+    installerIcon: 'assets/icon.ico',
+    uninstallerIcon: 'assets/icon.ico',
+    artifactName: '${productName}-${version}-${arch}-setup.${ext}',
+    runAfterFinish: false
+  },
   msix: {
     // A store build uses the Partner Center packaging identity (the Store
     // re-signs + rewrites the publisher on submission); everything else uses

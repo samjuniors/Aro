@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { ReactElement } from 'react'
 
-import { BrandMark } from '@/components/brand-mark'
+import { SetupFrame } from '@/components/onboarding/setup-frame'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
@@ -39,15 +39,8 @@ export function FirstRunRemoteSetup({ onBack }: FirstRunRemoteSetupProps): React
   }
 
   return (
-    <div className="fixed inset-0 z-(--z-setup) flex items-center justify-center bg-background/90 p-4 backdrop-blur-md">
-      <div className="flex w-full max-w-xl flex-col rounded-overlay border border-(--stroke-nous) bg-card p-8 shadow-nous">
-        <div className="flex items-start gap-4">
-          <BrandMark className="size-11 shrink-0" />
-          <div className="min-w-0">
-            <h2 className="text-xl font-semibold tracking-tight">{copy.remoteSetupTitle}</h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">{copy.remoteSetupDesc}</p>
-          </div>
-        </div>
+    <div className="aro-setup-surface z-(--z-setup)">
+      <SetupFrame description={copy.remoteSetupDesc} stage="runtime" title={copy.remoteSetupTitle}>
         <div className="mt-6">
           <RemoteSetupFields disabled={applying} setup={setup} />
           {error ? <div className="mt-3 text-sm text-destructive">{error}</div> : null}
@@ -72,7 +65,7 @@ export function FirstRunRemoteSetup({ onBack }: FirstRunRemoteSetupProps): React
             </Button>
           </div>
         </div>
-      </div>
+      </SetupFrame>
     </div>
   )
 }

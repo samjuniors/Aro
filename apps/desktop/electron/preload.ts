@@ -35,6 +35,7 @@ const desktopBridge = {
   // (HERMES_GUEST_ONBOARDING=1 or --guest-onboarding). Read-only; the same
   // decision is stamped onto every backend the app spawns.
   guestOnboardingEnabled: launchFlags?.guestOnboarding === true,
+  installerAppearance: ipcRenderer.sendSync('hermes:installer-appearance'),
   localSkin: localSkin && typeof localSkin === 'object' ? localSkin : null,
   getConnection: (profile, opts) => ipcRenderer.invoke('hermes:connection', profile, opts),
   // Loopback origin that hosts YouTube's player for the file:// renderer.
@@ -88,6 +89,11 @@ const desktopBridge = {
 
       return () => ipcRenderer.removeListener('hermes:wake-indicator:state', listener)
     }
+  },
+  setupWindow: {
+    enter: () => ipcRenderer.invoke('hermes:setup-window:enter'),
+    grow: () => ipcRenderer.send('hermes:setup-window', 'grow'),
+    leave: () => ipcRenderer.send('hermes:setup-window', 'leave')
   },
   chatOnboarding: {
     grow: request => ipcRenderer.send('hermes:chat-onboarding:grow', request),
