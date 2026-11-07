@@ -350,9 +350,9 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
           <div className="divide-y divide-border/40 rounded-control border border-border/50">
             {endpoints.length ? (
               endpoints.map(endpoint => (
-                <div className="grid gap-3 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" key={endpoint.id}>
+                <div className="grid gap-3 p-3 transition-colors duration-150 motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center hover:bg-(--ui-control-hover-background)/50" key={endpoint.id}>
                   <button
-                    className="min-w-0 text-left"
+                    className="min-w-0 text-left cursor-pointer"
                     onClick={() => {
                       setForm(formFromEndpoint(endpoint))
                       setDiscoveredModels(endpoint.models)
@@ -361,12 +361,15 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
                     type="button"
                   >
                     <div className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-sm font-medium">{endpoint.name}</span>
+                      <span className="truncate text-sm font-medium text-foreground">{endpoint.name}</span>
                       {endpoint.is_current && (
-                        <Pill tone="primary">
-                          <Check className="size-3" />
+                        <span
+                          className="inline-flex shrink-0 items-center gap-1 rounded-control bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/25"
+                          role="status"
+                        >
+                          <Check aria-hidden="true" className="size-3 stroke-[2.5]" />
                           {ce.active}
-                        </Pill>
+                        </span>
                       )}
                       {endpoint.source === 'direct-config' && <Pill>config.yaml</Pill>}
                     </div>
