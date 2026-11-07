@@ -223,8 +223,9 @@
 }
 
 .sidebar-project-group.drop-target {
-  background: var(--color-iris-tint, var(--aro-iris-tint, rgba(124, 107, 255, 0.15)));
-  outline: 1px solid var(--color-iris, var(--aro-iris, #7c6bff));
+  background: color-mix(in srgb, var(--codex-action, var(--aro-brand-accent, #7c6bff)) 12%, transparent);
+  outline: 1.5px dashed var(--codex-action, var(--aro-brand-accent, #7c6bff));
+  outline-offset: -1px;
 }
 
 .sidebar-project-group.is-pinned {
@@ -243,7 +244,7 @@
   padding-inline: 12px 4px;
   color: var(--color-ink-3, var(--aro-ink-3, var(--dt-muted-foreground)));
   cursor: pointer;
-  transition: background-color 140ms, color 140ms;
+  transition: background-color 120ms ease, color 120ms ease;
   position: relative;
 }
 
@@ -255,12 +256,13 @@
 .session-list-row.selected {
   background: var(--color-hover, var(--aro-hover, var(--dt-accent)));
   color: var(--color-ink, var(--aro-ink, var(--dt-foreground)));
-  box-shadow: inset 3px 0 0 var(--color-iris, var(--aro-iris, #7c6bff));
+  box-shadow: inset 3px 0 0 var(--codex-action, var(--aro-brand-accent, #7c6bff));
   font-weight: 600;
 }
 
 .session-list-row.keyboard-selected {
-  outline: 1px solid var(--color-ink-4, var(--aro-ink-4, var(--dt-muted-foreground)));
+  outline: 1.5px solid var(--codex-action, var(--aro-brand-accent, #7c6bff));
+  outline-offset: -1.5px;
 }
 
 .session-row-more {
@@ -408,4 +410,25 @@
   color: var(--color-ink-3, var(--aro-ink-3, #9ca3af));
   background: var(--color-base, var(--aro-bg, #0b0d11));
   border: 1px solid var(--color-line-soft, var(--aro-line-soft, var(--dt-border)));
+}
+
+/* Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+  .codex-sidebar *,
+  .session-list-row,
+  .sidebar-project-group,
+  .sidebar-navigation-row,
+  .sidebar-mode-tab {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+:root[data-motion='reduced'] .codex-sidebar *,
+:root[data-motion='reduced'] .session-list-row,
+:root[data-motion='reduced'] .sidebar-project-group,
+:root[data-motion='reduced'] .sidebar-navigation-row,
+:root[data-motion='reduced'] .sidebar-mode-tab {
+  transition: none !important;
+  animation: none !important;
 }
