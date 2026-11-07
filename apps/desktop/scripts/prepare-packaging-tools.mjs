@@ -61,7 +61,7 @@ async function preparePackagingTools({ source, out, cache, target = `${process.p
   const config = require(path.join(source, 'apps/desktop/electron-builder.config.cjs'))
   formats ??= process.platform === 'win32' ? ['msix'] : process.platform === 'darwin' ? ['dmg', 'zip'] : ['AppImage']
   if (process.env.CUSTOM_DMGBUILD_PATH) throw new Error('Preparation must select the pinned dmgbuild supplier, not CUSTOM_DMGBUILD_PATH')
-  const supported = process.platform === 'win32' ? ['dir', 'msix', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
+  const supported = process.platform === 'win32' ? ['dir', 'msix', 'nsis', 'zip'] : process.platform === 'darwin' ? ['dir', 'dmg', 'zip'] : ['dir', 'AppImage', 'deb', 'rpm', 'zip']
   if (formats.some(format => !supported.includes(format))) throw new Error(`Unsupported prepared package formats: ${formats.join(', ')}`)
   const dmg = formats.includes('dmg') ? prepareDmgbuild({ source, out, cache, binary: dmgbuild }) : null
   const previousCache = process.env.ELECTRON_BUILDER_CACHE
@@ -97,6 +97,11 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
     icons: copyTool(iconTools, path.join(out, 'icons')),
   }
   let windows = null
+  if (formats.includes('nsis')) {
+    const nsis = await load('toolsets/nsis.js')
+    const compiler = await nsis.getMakeNsisPath(config.toolsets?.nsis, resourcesDir)
+    toolsets.nsis = copyTool(compiler.env?.NSISDIR || path.dirname(compiler.path), path.join(out, 'nsis'))
+  }
   if (process.platform === 'win32') {
     const builder = await load('toolsets/winCodeSign.js')
     const tools = await ensureWindowsBundleTools({ config, resourcesDir, signing: true, load: async () => builder, prepared: null })

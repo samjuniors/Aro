@@ -31,8 +31,9 @@
           let bg = localStorage.getItem('hermes-boot-background')
           let scheme = localStorage.getItem('hermes-boot-color-scheme')
           if (!bg) {
-            const dark = window.matchMedia('(prefers-color-scheme: dark)').matches
-            bg = dark ? '#111111' : '#f7f7f7'
+            const mode = window.hermesDesktop?.installerAppearance
+            const dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+            bg = dark ? '#151c19' : '#f7faf8'
             scheme = dark ? 'dark' : 'light'
           }
           document.documentElement.style.backgroundColor = bg

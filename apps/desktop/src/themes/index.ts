@@ -1,5 +1,5 @@
 export { ingestBackendSkin } from './backend-sync'
-export { ThemeProvider, useTheme } from './context'
+export { ThemeProvider, useTheme, type ThemeMode } from './context'
 export { BUILTIN_THEME_LIST, BUILTIN_THEMES, DEFAULT_SKIN_NAME } from './presets'
 export { requestTheme } from './request'
 export { skinToDesktopTheme } from './skin'

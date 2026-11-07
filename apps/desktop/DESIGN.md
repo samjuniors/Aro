@@ -66,6 +66,20 @@ description (one sentence: "matches X on Y, deliberately differs on Z").
 
 ## 2. Principles
 
+### Setup and return
+
+The Windows installer, onboarding and the default workspace theme use Aro's
+open-fold mark and evergreen accent. The tagline is “Think it through. Make it
+real.” The 600 × 480 installer groups the location disclosure and primary
+action below the wordmark. Its extraction progress comes from NSIS and shares
+a centered column with the status label. The installer offers System, Light
+and Dark. System reads the Windows app appearance, and the selected mode
+seeds Aro's first launch when there is no saved desktop preference. The compact 600 × 530 welcome frame
+keeps sign-in and API key setup close to the welcome copy. Forms grow in flow
+so extra fields and errors can scroll into view. Setup uses the active theme's
+canvas, controls and text colors. Configured and deferred launches enter the
+workspace directly. Account providers have equal visual weight.
+
 The Aro app uses one Codex shell in `src/aro/codex-shell.css` for its desktop geometry:
 a 44px titlebar, 52px app rail, and a 736px composer. The session sidebar
 remains resizable; the reference layout uses 238px.

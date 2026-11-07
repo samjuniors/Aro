@@ -123,6 +123,7 @@ import {
 import { createBundleSkewChecker } from './bundle-skew'
 import { detectBundleSwap, readBundleSwapStamp } from './bundle-swap'
 import { registerChatOnboardingWindow } from './chat-onboarding-window'
+import { isSetupWindowActive, registerSetupWindow } from './setup-window'
 import { provisionCliLinks } from './cli-provision'
 import { closeStopFailureMessage, finishWindowsCloseStop, type RuntimeLock } from './close-stop-kill'
 import { shouldAttemptCloudBootCascade } from './cloud-boot-cascade'
@@ -1460,6 +1461,24 @@ let rendererTitleBarTheme = null
 const NATIVE_THEME_CONFIG_PATH = path.join(app.getPath('userData'), 'native-theme.json')
 const THEME_SOURCES = new Set(['dark', 'light', 'system'])
 
+const installerAppearance = (() => {
+  if (process.platform !== 'win32' || !IS_PACKAGED) {
+    return null
+  }
+
+  try {
+    const mode = fs.readFileSync(path.join(process.resourcesPath, 'installer-appearance'), 'utf8').trim()
+
+    return THEME_SOURCES.has(mode) ? mode : null
+  } catch {
+    return null
+  }
+})()
+
+ipcMain.on('hermes:installer-appearance', event => {
+  event.returnValue = installerAppearance
+})
+
 function readPersistedThemeSource() {
   try {
     const parsed = JSON.parse(fs.readFileSync(NATIVE_THEME_CONFIG_PATH, 'utf8'))
@@ -1468,10 +1487,10 @@ function readPersistedThemeSource() {
       return parsed.themeSource
     }
   } catch {
-    // Missing / malformed → follow the OS like a fresh install.
+    // A fresh install can carry the appearance selected in setup.
   }
 
-  return 'system'
+  return installerAppearance ?? 'system'
 }
 
 function writePersistedThemeSource(mode) {
@@ -3696,7 +3715,7 @@ function readWindowState() {
 // broken transition behind #94319 — so record that provenance and let recovery
 // on the next launch recognize the snapshot instead of guessing from geometry.
 function persistWindowState() {
-  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized()) {
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.isMinimized() || isSetupWindowActive(mainWindow)) {
     return
   }
 
@@ -14161,6 +14180,20 @@ const wakeIndicatorController = createWakeIndicatorWindowController({
 })
 
 registerChatOnboardingWindow({ enabled: GUEST_ONBOARDING, mainWindow: (): BrowserWindow | null => mainWindow })
+registerSetupWindow(
+  () => mainWindow,
+  win => {
+    if (!IS_WINDOWS || !GLASS_SUPPORTED) return false
+    win.setBackgroundColor('#00000000')
+    win.setBackgroundMaterial('acrylic')
+    win.setTitleBarOverlay({ color: '#00000000', symbolColor: '#171717', height: 40 })
+    return true
+  },
+  win => {
+    applyWindowTranslucency(win)
+    applyTitleBarOverlay(win)
+  }
+)
 registerMachineProfile()
 
 // The pet overlay: a single transparent, frameless, always-on-top window that

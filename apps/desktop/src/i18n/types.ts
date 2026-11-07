@@ -3687,6 +3687,43 @@ export interface Translations {
   }
 
   onboarding: {
+    keyTitle: string
+    keyDescription: string
+    saveContinue: string
+    purposeTitle: string
+    purposeDescription: string
+    officeTitle: string
+    officeDescription: string
+    codingTitle: string
+    codingDescription: string
+    detailTitle: string
+    detailDescription: string
+    resultsTitle: string
+    resultsDescription: string
+    importantTitle: string
+    importantDescription: string
+    fullTitle: string
+    fullDescription: string
+    skipSetup: string
+
+    readyTitle: string
+    readyDesc: string
+
+    setupLabel: string
+    runtimeStep: string
+    providerStep: string
+    workspaceStep: string
+    setupHint: string
+    welcomeTitle: string
+    welcomeDesc: string
+    recoveryTitle: string
+    recoveryDesc: string
+    manualTitle: string
+    manualDesc: string
+    apiKeyPitch: string
+    explorePitch: string
+    workspaceAction: string
+
     headerTitle: string
     headerDesc: string
     preparingInstall: string

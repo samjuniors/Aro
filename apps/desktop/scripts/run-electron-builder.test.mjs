@@ -8,6 +8,16 @@ import os from 'node:os'
 import { publishPackagingInputs } from './prepared-packaging.mjs'
 import { recordNativeInputs } from './prepared-native-deps.mjs'
 
+test('the optional EXE target prepares NSIS while Windows defaults still prepare MSIX', () => {
+  for (const [args, format] of [[['--win', 'nsis'], 'nsis'], [['--win'], 'msix']]) {
+    const calls = []
+    runElectronBuilder(args, { spawn: (_node, command) => { calls.push(command); return { status: 0 } } })
+    const prepare = calls.find(command => command[0].endsWith('prepare-packaging-tools.mjs'))
+    assert.ok(prepare)
+    assert.equal(prepare[prepare.indexOf('--format') + 1], format)
+  }
+})
+
 test('validate-only admits real prepared inputs without launching tools and rejects unsafe arguments', async () => {
   const source = path.resolve(import.meta.dirname, '../../..')
   const out = fs.mkdtempSync(path.join(os.tmpdir(), 'builder-validation-'))
@@ -15,8 +25,13 @@ test('validate-only admits real prepared inputs without launching tools and reje
     const electron = path.join(out, 'electron.zip')
     fs.writeFileSync(electron, 'fixture archive')
     const toolsets = { sevenZip: path.join(out, 'sevenZip'), icons: path.join(out, 'icons') }
+    const windows = process.platform === 'win32' ? { dotnetRoot: path.join(out, 'dotnet') } : null
+    if (windows) {
+      toolsets.winCodeSign = path.join(out, 'winCodeSign')
+      fs.mkdirSync(windows.dotnetRoot)
+    }
     for (const dir of Object.values(toolsets)) fs.mkdirSync(dir)
-    const manifest = await publishPackagingInputs({ source, out, target: `${process.platform}-${process.arch}`, formats: ['dir'], electron, toolsets })
+    const manifest = await publishPackagingInputs({ source, out, target: `${process.platform}-${process.arch}`, formats: ['dir'], electron, toolsets, windows })
     const nativeDeps = path.join(out, 'native')
     fs.mkdirSync(path.join(nativeDeps, 'node-pty'), { recursive: true })
     fs.writeFileSync(path.join(nativeDeps, 'node-pty/package.json'), '{}')

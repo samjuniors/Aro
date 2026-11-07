@@ -23,6 +23,12 @@ class _HermesToAroCliLoader(importlib.abc.Loader):
     def __init__(self, target_name: str) -> None:
         self.target_name = target_name
 
+    def get_code(self, fullname):
+        # runpy executes the canonical source as __main__; normal imports still
+        # share the canonical module object through exec_module below.
+        target_spec = importlib.util.find_spec(self.target_name)
+        return target_spec.loader.get_code(self.target_name)
+
     def create_module(self, spec):
         return None
 
@@ -43,6 +49,8 @@ class _HermesCliMetaFinder(importlib.abc.MetaPathFinder):
             spec = importlib.machinery.ModuleSpec(fullname, _HermesToAroCliLoader(aro_name))
             try:
                 target_spec = importlib.util.find_spec(aro_name)
+                if target_spec:
+                    spec.origin = target_spec.origin
                 if target_spec and target_spec.submodule_search_locations is not None:
                     spec.submodule_search_locations = []
             except Exception:
