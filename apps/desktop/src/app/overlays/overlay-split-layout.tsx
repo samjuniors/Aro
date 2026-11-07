@@ -121,7 +121,7 @@ export const OverlayNavItem = memo(function OverlayNavItem({
     <button
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'flex min-h-8 w-full items-center justify-start gap-2 rounded-control border px-2 text-start text-aro-md font-normal transition-colors duration-(--aro-dur-fast)',
+        'flex min-h-8 w-full items-center justify-start gap-2 rounded-control border px-2 text-start text-aro-md font-normal transition-colors duration-(--aro-dur-fast) motion-reduce:transition-none',
         nested
           ? active
             ? 'border-transparent bg-(--chrome-action-hover) font-medium text-foreground'

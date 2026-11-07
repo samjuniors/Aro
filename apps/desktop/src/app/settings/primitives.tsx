@@ -130,7 +130,7 @@ export function SettingsGroup({
   return (
     <section
       className={cn(
-        'settings-group mb-5 overflow-hidden rounded-panel border border-(--ui-stroke-primary) bg-(--ui-bg-card)',
+        'settings-group mb-5 overflow-hidden rounded-panel border border-(--ui-stroke-primary) bg-(--ui-bg-card) transition-[border-color,background-color] duration-150 motion-reduce:transition-none',
         className
       )}
     >

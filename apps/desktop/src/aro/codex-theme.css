@@ -23,22 +23,22 @@
 
 :root[data-theme='codex'] {
   color-scheme: dark;
-  --aro-void: #141416;
-  --aro-sunken: #161618;
-  --aro-bg: #141416;
-  --aro-raise: #202023;
-  --aro-hover: #262629;
-  --aro-overlay: #202023;
-  --aro-well: #1a1a1d;
-  --aro-code: #1c1c1f;
-  --aro-track: #2a2a2e;
-  --aro-line: #2e2e32;
-  --aro-line-soft: #232326;
-  --aro-line-strong: #3f3f46;
+  --aro-void: #0a0b0d;
+  --aro-sunken: #101114;
+  --aro-bg: #141619;
+  --aro-raise: #1a1c21;
+  --aro-hover: #22252b;
+  --aro-overlay: #1a1c21;
+  --aro-well: #16181d;
+  --aro-code: #16181d;
+  --aro-track: #26282f;
+  --aro-line: #272a31;
+  --aro-line-soft: #1f2127;
+  --aro-line-strong: #333742;
   --aro-ink: #ffffff;
   --aro-ink-2: #d4d4d8;
-  --aro-ink-3: #a1a1aa;
-  --aro-ink-4: #71717a;
+  --aro-ink-3: #8b8f98;
+  --aro-ink-4: #636773;
   --aro-iris: #3b82f6;
   --aro-iris-soft: #60a5fa;
   --aro-iris-deep: #2563eb;
@@ -46,7 +46,7 @@
   --aro-mint: #22c55e;
   --aro-rose: #ef4444;
   --aro-cyan: #38bdf8;
-  --codex-action: #1d4fd8;
+  --codex-action: #3b82f6;
   --codex-on-action: #ffffff;
   --ui-stroke-secondary: var(--aro-line);
   --ui-stroke-primary: var(--aro-line-strong);
@@ -54,19 +54,19 @@
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --codex-action: #1d4fd8;
+  --codex-action: #3b82f6;
   --codex-on-action: #ffffff;
-  --codex-canvas: #181818;
-  --codex-chrome: #1e1e1e;
-  --codex-composer: #333333;
-  --codex-context: #262626;
-  --codex-muted: #999999;
-  --codex-user-bubble: #1b3f76;
-  --codex-panel: #2c2c2c;
+  --codex-canvas: #141619;
+  --codex-chrome: #101114;
+  --codex-composer: #1a1c21;
+  --codex-context: #16181d;
+  --codex-muted: #8b8f98;
+  --codex-user-bubble: #1a1c21;
+  --codex-panel: #1a1c21;
   --codex-on-user-bubble: #ffffff;
-  --codex-scroll-thumb: #4b4b4b;
-  --ui-row-active-background: #252528;
-  --dt-ring: #1d4fd8;
+  --codex-scroll-thumb: #333742;
+  --ui-row-active-background: #22252b;
+  --dt-ring: #3b82f6;
 }
 
 /* One palette switch repaints shell, dialogs, tools and chat together. */

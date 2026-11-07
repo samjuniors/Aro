@@ -26,6 +26,7 @@ import {
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
 import { IconCoin, IconSpark, IconCheck } from '@/aro/Icons'
+import type { IconComponent } from '@/lib/icons'
 
 import { SettingsSection } from '../primitives'
 
@@ -73,7 +74,7 @@ export function AroCostDashboard() {
 
   return (
     <SettingsSection
-      icon={IconCoin}
+      icon={IconCoin as unknown as IconComponent}
       title="Aro Token & Cost Forensics (BYOK & Local)"
     >
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
@@ -95,28 +96,28 @@ export function AroCostDashboard() {
 
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Estimated Spend</span>
             <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Total Tokens</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
             <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
               {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
             </div>
           </div>
 
-          <div className="rounded-md border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt Cache Hit</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
@@ -134,7 +135,7 @@ export function AroCostDashboard() {
           </div>
           <div className="mt-1.5">
             <Progress
-              size="md"
+              size="default"
               value={percentOfHard}
               destructive={status === 'warning' || status === 'exceeded'}
               fillClassName={
