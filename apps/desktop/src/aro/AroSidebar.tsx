@@ -170,6 +170,52 @@ function getInitials(name: string): string {
   return (clean.slice(0, 2) || 'AR').toUpperCase()
 }
 
+export interface DateGroup {
+  label: string
+  sessions: SessionInfo[]
+}
+
+export function groupSessionsByDate(sessions: SessionInfo[]): DateGroup[] {
+  if (sessions.length <= 3) {
+    return [{ label: '', sessions }]
+  }
+
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const startOfYesterday = startOfToday - 86_400_000
+  const startOf7DaysAgo = startOfToday - 7 * 86_400_000
+
+  const today: SessionInfo[] = []
+  const yesterday: SessionInfo[] = []
+  const past7Days: SessionInfo[] = []
+  const older: SessionInfo[] = []
+
+  for (const s of sessions) {
+    const timestamp = Math.max(s.last_active || 0, s.started_at || 0)
+    if (timestamp >= startOfToday) {
+      today.push(s)
+    } else if (timestamp >= startOfYesterday) {
+      yesterday.push(s)
+    } else if (timestamp >= startOf7DaysAgo) {
+      past7Days.push(s)
+    } else {
+      older.push(s)
+    }
+  }
+
+  const groups: DateGroup[] = []
+  if (today.length > 0) groups.push({ label: 'Today', sessions: today })
+  if (yesterday.length > 0) groups.push({ label: 'Yesterday', sessions: yesterday })
+  if (past7Days.length > 0) groups.push({ label: 'Previous 7 Days', sessions: past7Days })
+  if (older.length > 0) groups.push({ label: 'Older', sessions: older })
+
+  if (groups.length === 1) {
+    groups[0].label = ''
+  }
+
+  return groups
+}
+
 export interface AroSidebarProps {
   currentView?: string
   onNewSessionInWorkspace?: (path: string | null) => void
@@ -281,9 +327,11 @@ export function AroSidebar({
   const [newProjectName, setNewProjectName] = useState('')
   const [deletingProject, setDeletingProject] = useState<{ id: string; name: string } | null>(null)
 
-  // Keyboard navigation cursor
+  // Keyboard navigation cursor & focus
   const [cursorId, setCursorId] = useState<string | null>(null)
   const listRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const [menuOpenSessionId, setMenuOpenSessionId] = useState<string | null>(null)
 
   // Drag and Drop
   const [dragId, setDragId] = useState<string | null>(null)
@@ -520,6 +568,86 @@ export function AroSidebar({
     openSession(sessionId, navigate)
   }, [navigate])
 
+  // Active keyboard navigation across visible sessions
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const isInput = ['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)
+      const isSearchInput = e.target === searchInputRef.current
+
+      // Cmd+F or Ctrl+F: Open search and focus input
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'f') {
+        e.preventDefault()
+        setSearchOpen(true)
+        if (typeof requestAnimationFrame !== 'undefined') {
+          requestAnimationFrame(() => searchInputRef.current?.focus())
+        } else {
+          searchInputRef.current?.focus()
+        }
+        return
+      }
+
+      // Escape in search input: clear search or close
+      if (e.key === 'Escape' && isSearchInput) {
+        e.preventDefault()
+        if (search) {
+          setSearch('')
+        } else {
+          setSearchOpen(false)
+          searchInputRef.current?.blur()
+        }
+        return
+      }
+
+      // If user is typing in another input (e.g. rename modal), don't navigate
+      if (isInput && !isSearchInput) {
+        return
+      }
+
+      // Down arrow in search jumps to list
+      if (isSearchInput && e.key === 'ArrowDown' && visibleSessions.length > 0) {
+        e.preventDefault()
+        searchInputRef.current?.blur()
+        setCursorId(visibleSessions[0]?.id ?? null)
+        return
+      }
+
+      // Arrow navigation across sessions
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (!visibleSessions.length) return
+        e.preventDefault()
+
+        const currentIndex = visibleSessions.findIndex(s => s.id === (cursorId || selectedSessionId))
+        let nextIndex: number
+
+        if (e.key === 'ArrowDown') {
+          nextIndex = currentIndex === -1 || currentIndex >= visibleSessions.length - 1 ? 0 : currentIndex + 1
+        } else {
+          nextIndex = currentIndex <= 0 ? visibleSessions.length - 1 : currentIndex - 1
+        }
+
+        const nextSession = visibleSessions[nextIndex]
+        if (nextSession) {
+          setCursorId(nextSession.id)
+          const el = listRef.current?.querySelector(`[data-session="${nextSession.id}"]`)
+          if (el && typeof el.scrollIntoView === 'function') {
+            el.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+          }
+        }
+        return
+      }
+
+      // Enter key opens the cursor-selected session
+      if (e.key === 'Enter' && cursorId && !isInput) {
+        e.preventDefault()
+        handleSelectSession(cursorId)
+        return
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [cursorId, selectedSessionId, visibleSessions, search, handleSelectSession])
+
   // Handle Pin Toggle
   const handleTogglePin = useCallback(
     (sessionId: string) => {
@@ -626,6 +754,10 @@ export function AroSidebar({
         data-session={session.id}
         draggable
         key={session.id}
+        onContextMenu={e => {
+          e.preventDefault()
+          setMenuOpenSessionId(prev => (prev === session.id ? null : session.id))
+        }}
         onDragEnd={() => {
           setDragId(null)
           setDropProjectId(null)
@@ -666,10 +798,20 @@ export function AroSidebar({
         {/* Context Menu Button */}
         <Menu
           align="right"
+          open={menuOpenSessionId === session.id ? true : undefined}
+          onOpenChange={open => {
+            if (!open && menuOpenSessionId === session.id) {
+              setMenuOpenSessionId(null)
+            }
+          }}
           trigger={open => (
             <button
               aria-label={`Actions for ${title}`}
-              className={cn('session-row-more', open && 'opacity-100 bg-aro-hover text-aro-ink')}
+              className={cn(
+                'session-row-more',
+                (open || menuOpenSessionId === session.id) && 'opacity-100 bg-aro-hover text-aro-ink'
+              )}
+              onClick={() => setMenuOpenSessionId(prev => (prev === session.id ? null : session.id))}
               type="button"
             >
               <IconMore size={13} />
@@ -685,6 +827,7 @@ export function AroSidebar({
                 onClick={() => {
                   setRenamingSession(session)
                   setRenameTitle(title)
+                  setMenuOpenSessionId(null)
                   close()
                 }}
               />
@@ -693,6 +836,19 @@ export function AroSidebar({
                 label={isPinned ? 'Unpin' : 'Pin'}
                 onClick={() => {
                   handleTogglePin(session.id)
+                  setMenuOpenSessionId(null)
+                  close()
+                }}
+              />
+              <MenuItem
+                icon={<IconCopy size={12} />}
+                label="Copy title"
+                onClick={() => {
+                  if (typeof navigator !== 'undefined' && navigator.clipboard) {
+                    void navigator.clipboard.writeText(title)
+                    notify({ kind: 'info', message: 'Session title copied to clipboard' })
+                  }
+                  setMenuOpenSessionId(null)
                   close()
                 }}
               />
@@ -701,6 +857,7 @@ export function AroSidebar({
                 label="Duplicate"
                 onClick={() => {
                   handleNewSession()
+                  setMenuOpenSessionId(null)
                   close()
                 }}
               />
@@ -1107,7 +1264,10 @@ export function AroSidebar({
           className="aro-codex-sidebar-search ml-auto"
           icon={IconSearch}
           label="Search sessions"
-          onClick={() => setSearchOpen(open => !open)}
+          onClick={() => {
+            setSearchOpen(open => !open)
+            requestAnimationFrame(() => searchInputRef.current?.focus())
+          }}
           size={26}
         />
         <IconButton
@@ -1142,12 +1302,38 @@ export function AroSidebar({
                 size={13}
               />
               <input
+                aria-label="Search sessions"
                 className="sidebar-search"
                 onChange={e => setSearch(e.target.value)}
+                onKeyDown={e => {
+                  if (e.key === 'Escape') {
+                    e.stopPropagation()
+                    if (search) {
+                      setSearch('')
+                    } else {
+                      setSearchOpen(false)
+                      searchInputRef.current?.blur()
+                    }
+                  }
+                }}
                 placeholder="Search sessions"
+                ref={searchInputRef}
                 type="text"
                 value={search}
               />
+              {search && (
+                <button
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-[8px] -translate-y-1/2 flex size-[18px] items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors"
+                  onClick={() => {
+                    setSearch('')
+                    searchInputRef.current?.focus()
+                  }}
+                  type="button"
+                >
+                  <IconX size={12} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -1435,8 +1621,24 @@ export function AroSidebar({
                 {/* Unassigned sessions */}
                 {unassignedSessions.length > 0 && (
                   <div className="mt-2">
-                    <p className="sidebar-section-label"><span className="aro-default-recents-label">Unassigned sessions</span><span className="aro-codex-recents-label">Recents</span></p>
-                    {unassignedSessions.map(renderSessionRow)}
+                    <p className="sidebar-section-label">
+                      <span className="aro-default-recents-label">Unassigned sessions</span>
+                      <span className="aro-codex-recents-label">Recents</span>
+                    </p>
+                    {search.trim() ? (
+                      unassignedSessions.map(renderSessionRow)
+                    ) : (
+                      groupSessionsByDate(unassignedSessions).map((g, idx) => (
+                        <div key={g.label || `group-${idx}`} className="space-y-0.5">
+                          {g.label ? (
+                            <p className="aro-recents-date-header text-aro-xs font-medium tracking-wider uppercase text-aro-ink-4 px-2 pt-2 pb-0.5 select-none">
+                              {g.label}
+                            </p>
+                          ) : null}
+                          {g.sessions.map(renderSessionRow)}
+                        </div>
+                      ))
+                    )}
                   </div>
                 )}
 
