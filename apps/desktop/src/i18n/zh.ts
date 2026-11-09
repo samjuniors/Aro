@@ -562,6 +562,9 @@ export const zh = defineLocale({
     exportFailed: '导出失败',
     resetFailed: '重置失败',
     nav: {
+      overview: '概览',
+      moreSettings: '更多设置',
+      fewerSettings: '收起设置',
       accountsAndProviders: '账户与提供方',
       credentials: '凭据',
       providers: '提供方',
