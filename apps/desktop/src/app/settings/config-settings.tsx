@@ -409,8 +409,8 @@ function ConfigSettingsInner({
   if (!config || !schema) {
     // A failed config/schema fetch must surface a retry, not spin forever.
     if ((configLoadFailed && !config) || (schemaFailed && !schema)) {
-      return (
-        <div className="flex h-full min-h-0 flex-1">
+      const errorPanel = (
+        <div className="flex min-h-48 flex-1">
           <PanelEmpty
             action={
               <Button
@@ -427,6 +427,23 @@ function ConfigSettingsInner({
             title={c.failedLoad}
           />
         </div>
+      )
+
+      // Git preference and Aro developer flags are device-local settings,
+      // independent of the remote config/schema RPC. Keep them editable on
+      // connection failure, alongside the honest retry state, rather than
+      // hiding everything behind a broken backend request.
+      return showWorkspaceGit || showDesktopSettings ? (
+        <SettingsContent>
+          <p className="mb-3 text-xs text-muted-foreground">
+            Device-local preferences remain available while Aro configuration is disconnected.
+          </p>
+          {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}
+          {showDesktopSettings ? <AroDeveloperSettings /> : null}
+          {errorPanel}
+        </SettingsContent>
+      ) : (
+        errorPanel
       )
     }
 
