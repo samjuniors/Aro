@@ -13,7 +13,7 @@ import {
   PawPrint,
   Search,
   ShieldLock,
-  Sparkles,
+  Starmap,
   Wrench,
   type IconComponent
 } from '@/lib/icons'
@@ -180,7 +180,7 @@ export function SettingsOverview({
       <div className="mb-6 flex flex-wrap items-start justify-between gap-3 pt-2">
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-(--ui-text-tertiary)">
-            <Sparkles aria-hidden className="size-3.5" />
+            <Starmap aria-hidden className="size-3.5" />
             Aro
           </div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">Your settings</h2>
