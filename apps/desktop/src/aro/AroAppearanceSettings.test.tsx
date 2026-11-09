@@ -19,6 +19,11 @@ import {
 } from './register'
 
 const mockNavigate = vi.fn()
+
+vi.mock('react-router', () => ({
+  useNavigate: () => mockNavigate
+}))
+
 describe('AroAppearanceSettings', () => {
   beforeEach(() => {
     window.localStorage.clear()
