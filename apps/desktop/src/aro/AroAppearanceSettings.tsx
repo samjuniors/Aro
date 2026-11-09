@@ -1,12 +1,9 @@
-/** Independent palette, accessibility and workspace preferences for the Codex UI. */
+/** Aro-owned accessibility, density and optional ambience preferences. */
 
-import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
 
 import { Pill } from '@/app/settings/primitives'
 import { triggerHaptic } from '@/lib/haptics'
-import { Book, ChevronRight, Users } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import { useI18n } from '@/i18n'
 
@@ -15,39 +12,21 @@ import {
   DENSITY_VALUES,
   getAmbientStarsEnabled,
   getDensity,
-  getMergeStrategy,
   getMotion,
-  MERGE_STRATEGIES,
-  type MergeStrategy,
   type Motion,
   MOTION_VALUES,
   setAmbientStarsEnabled,
   setDensity,
-  setMergeStrategy,
   setMotion
 } from './design-axes'
-import { $aroFeatures, ARO_FEATURE_METADATA, type AroFeatureFlags, setAroFeature } from './flags'
-import {
-  IconGit,
-  IconPalette,
-  IconPulse,
-  IconSpark
-} from './Icons'
-import {
-  ARO_AGENTS_ROUTE,
-  ARO_DOCTOR_ROUTE,
-  ARO_RULES_ROUTE
-} from './register'
+import { IconPalette, IconSpark } from './Icons'
 
 export function AroAppearanceSettings() {
-  const navigate = useNavigate()
   const { t } = useI18n()
-  const features = useStore($aroFeatures)
 
   const [currentDensity, setCurrentDensity] = useState<Density>(getDensity)
   const [currentMotion, setCurrentMotion] = useState<Motion>(getMotion)
   const [ambientStars, setAmbientStars] = useState<boolean>(getAmbientStarsEnabled)
-  const [mergeStrategy, setMergeStrategyState] = useState<MergeStrategy>(getMergeStrategy)
 
   // Listen for storage events (e.g. from peer windows)
   useEffect(() => {
@@ -55,7 +34,6 @@ export function AroAppearanceSettings() {
       setCurrentDensity(getDensity())
       setCurrentMotion(getMotion())
       setAmbientStars(getAmbientStarsEnabled())
-      setMergeStrategyState(getMergeStrategy())
     }
 
     window.addEventListener('storage', handleStorage)
@@ -78,12 +56,6 @@ export function AroAppearanceSettings() {
   const handleToggleAmbientStars = useCallback((checked: boolean) => {
     setAmbientStars(checked)
     setAmbientStarsEnabled(checked)
-    triggerHaptic('selection')
-  }, [])
-
-  const handleSelectMergeStrategy = useCallback((strategy: MergeStrategy) => {
-    setMergeStrategyState(strategy)
-    setMergeStrategy(strategy)
     triggerHaptic('selection')
   }, [])
 
@@ -185,134 +157,6 @@ export function AroAppearanceSettings() {
           </label>
         </div>
 
-        {/* Git Merge Strategy Preference */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <IconGit className="text-muted-foreground" size={14} />
-              <span className="text-xs font-medium text-foreground">Preferred Git Merge Strategy</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Default branch integration strategy (local preference record in conductor.pref.merge).
-            </p>
-          </div>
-          <div className="inline-flex rounded-panel border border-(--ui-border-soft) bg-background/80 p-0.5">
-            {MERGE_STRATEGIES.map(strategy => {
-              const active = mergeStrategy === strategy
-
-              return (
-                <button
-                  className={cn(
-                    'rounded-control px-2.5 py-1 text-xs font-medium capitalize transition-colors',
-                    active
-                      ? 'bg-accent text-accent-foreground shadow-xs'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                  key={strategy}
-                  onClick={() => handleSelectMergeStrategy(strategy)}
-                  type="button"
-                >
-                  {strategy}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Quick Links to Aro Local Surfaces */}
-      <section className="space-y-2.5">
-        <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Aro Local Surfaces & Tools
-        </h4>
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
-          <button
-            className="flex items-center justify-between gap-2 rounded-panel border border-(--ui-border-soft) bg-card/30 p-3 text-left hover:border-border hover:bg-card/70 transition-colors"
-            onClick={() => navigate(ARO_RULES_ROUTE)}
-            type="button"
-          >
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <Book className="size-3.5 text-accent" />
-                <span className="text-xs font-medium text-foreground">Global Rules</span>
-              </div>
-              <p className="text-aro-xs text-muted-foreground">Workspace instructions</p>
-            </div>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </button>
-
-          <button
-            className="flex items-center justify-between gap-2 rounded-panel border border-(--ui-border-soft) bg-card/30 p-3 text-left hover:border-border hover:bg-card/70 transition-colors"
-            onClick={() => navigate(ARO_AGENTS_ROUTE)}
-            type="button"
-          >
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <Users className="size-3.5 text-accent" />
-                <span className="text-xs font-medium text-foreground">Agent Adapters</span>
-              </div>
-              <p className="text-aro-xs text-muted-foreground">Custom catalog & subagents</p>
-            </div>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </button>
-
-          <button
-            className="flex items-center justify-between gap-2 rounded-panel border border-(--ui-border-soft) bg-card/30 p-3 text-left hover:border-border hover:bg-card/70 transition-colors"
-            onClick={() => navigate(ARO_DOCTOR_ROUTE)}
-            type="button"
-          >
-            <div className="space-y-0.5">
-              <div className="flex items-center gap-1.5">
-                <IconPulse className="text-accent" size={14} />
-                <span className="text-xs font-medium text-foreground">Aro Doctor</span>
-              </div>
-              <p className="text-aro-xs text-muted-foreground">Readiness & diagnostics</p>
-            </div>
-            <ChevronRight className="size-3 text-muted-foreground" />
-          </button>
-
-        </div>
-      </section>
-
-      {/* 4. Phase 13 Vertical Feature Slices */}
-      <section className="space-y-2.5">
-        <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-          Experimental Features (Phase 13 Slices)
-        </h4>
-        <div className="divide-y divide-(--ui-border-soft)/50 rounded-panel border border-(--ui-border-soft) bg-card/30">
-          {(Object.keys(ARO_FEATURE_METADATA) as (keyof AroFeatureFlags)[]).map((key) => {
-            const meta = ARO_FEATURE_METADATA[key]
-            const enabled = features[key]
-
-            return (
-              <div className="flex flex-wrap items-center justify-between gap-4 p-3.5" key={key}>
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-foreground">{meta.title}</span>
-                    <Pill tone="muted">{meta.slice}</Pill>
-                  </div>
-                  <p className="text-xs text-muted-foreground">{meta.description}</p>
-                </div>
-                <button
-                  aria-label={`Toggle ${meta.title}`}
-                  className={cn(
-                    'rounded-control px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer',
-                    enabled
-                      ? 'bg-accent text-accent-foreground shadow-xs'
-                      : 'bg-muted/60 text-muted-foreground hover:text-foreground'
-                  )}
-                  onClick={() => {
-                    triggerHaptic('tap')
-                    setAroFeature(key, !enabled)
-                  }}
-                  type="button"
-                >
-                  {enabled ? 'Enabled' : 'Disabled'}
-                </button>
-              </div>
-            )
-          })}
-        </div>
       </section>
 
     </div>
