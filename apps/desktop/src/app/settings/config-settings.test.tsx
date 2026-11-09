@@ -96,6 +96,22 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it('shows saved policy preferences without implying they are enforced runtime policy', async () => {
+    getHermesConfigRecord.mockResolvedValue({
+      approvals: { mode: 'smart' },
+      security: { redact_secrets: true },
+      checkpoints: { enabled: false }
+    })
+
+    renderConfigSettings('safety')
+
+    const summary = await screen.findByRole('region', { name: 'Saved security preferences' })
+    expect(summary.textContent).toContain('Smart approvals configured')
+    expect(summary.textContent).toContain('Runtime policy')
+    expect(summary.textContent).toContain('Configured off')
+    expect(saveHermesConfig).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['workspace', 'Git integration preferences'],
     ['advanced', 'Experimental Aro capabilities']
