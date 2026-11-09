@@ -155,7 +155,8 @@ export function SettingsOverview({
           label: t.settings.nav.providerLocalModels,
           description: 'Configure local models available on this device.',
           icon: Cpu,
-          view: 'providers' as SettingsView
+          view: 'providers' as SettingsView,
+          page: 'local'
         }]
       : []),
     {
