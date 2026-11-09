@@ -409,9 +409,10 @@ function GlassRow({ children, label }: GlassRowProps) {
 
 interface AppearanceSettingsProps {
   subpage?: string
+  onOpenVoiceSettings?: (page: 'conversation' | 'transcription' | 'speech') => void
 }
 
-export function AppearanceSettings({ subpage }: AppearanceSettingsProps = {}) {
+export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceSettingsProps = {}) {
   const { t, isSavingLocale } = useI18n()
   const { themeName, mode, resolvedMode, availableThemes, setTheme, setMode } = useTheme()
   const toolViewMode = useStore($toolViewMode)
@@ -1139,7 +1140,7 @@ export function AppearanceSettings({ subpage }: AppearanceSettingsProps = {}) {
 
       {show('pet') && (
         <div className={subpage === undefined ? 'mt-6' : undefined} id={settingElementId(ids.pet)}>
-          <CompanionPresentationSettings />
+          <CompanionPresentationSettings onOpenVoiceSettings={onOpenVoiceSettings} />
           <PetSettings />
         </div>
       )}
