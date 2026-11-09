@@ -463,6 +463,9 @@ export const ja = defineLocale({
     exportFailed: '書き出しに失敗しました',
     resetFailed: 'リセットに失敗しました',
     nav: {
+      overview: '概要',
+      moreSettings: 'その他の設定',
+      fewerSettings: '設定を減らす',
       accountsAndProviders: 'アカウントとプロバイダー',
       credentials: '認証情報',
       providers: 'プロバイダー',
