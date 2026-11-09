@@ -35,16 +35,14 @@ import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
-import { configSubpageForField } from './config-subpages'
+import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 import {
   clearsEnabledToolsets,
   diffConfig,
   enumOptionsFor,
   getNested,
   isExternalMemoryProvider,
-  sectionFieldEntries,
-  setNested,
-  voiceFieldVisible
+  setNested
 } from './helpers'
 import { MemoryConnect } from './memory/connect'
 import { ProviderConfigPanel } from './memory/provider-config-panel'
@@ -288,18 +286,6 @@ function ConfigSettingsInner({
     applyConfig(next)
   }
 
-  const sectionFields = useMemo(() => {
-    if (!schema || !config) {
-      return new Map<string, [string, ConfigFieldSchema][]>()
-    }
-
-    return sectionFieldEntries(schema, config)
-  }, [schema, config])
-
-  const fields = (sectionFields.get(activeSectionId) ?? []).filter(
-    ([key]) => subpage === undefined || configSubpageForField(activeSectionId, key) === subpage
-  )
-
   const showModelSettings =
     activeSectionId === 'model' && (subpage === undefined || ['main', 'auxiliary', 'moa'].includes(subpage))
 
@@ -443,10 +429,19 @@ function ConfigSettingsInner({
     return <SettingsSkeleton sections={[{ rows: 6 }]} />
   }
 
-  const visibleFields =
-    activeSectionId === 'voice'
-      ? fields.filter(([key]) => voiceFieldVisible(key, config) || key === targetField || key === disclosedVoiceField)
-      : fields
+  // S1: one Aro-owned descriptor pipeline reuses the backend schema, the
+  // existing curated fields and active provider capabilities. Search deep-links
+  // can reveal a saved inactive voice field without changing the provider.
+  // Descriptors never include config values or credential previews.
+  const visibleFields = visibleAroConfigSettings(
+    aroConfigSettingDescriptors({
+      section: activeSectionId,
+      subpage,
+      schema,
+      config,
+      disclosedFields: [targetField ?? '', disclosedVoiceField ?? '']
+    })
+  )
 
   const showEmptyState =
     visibleFields.length === 0 &&
@@ -499,7 +494,7 @@ function ConfigSettingsInner({
         <EmptyState description={c.emptyDesc} title={c.emptyTitle} />
       ) : visibleFields.length === 0 ? null : (
         <div className="grid gap-1">
-          {visibleFields.map(([key, field]) => (
+          {visibleFields.map(({ key, schema: field }) => (
             <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
               <ConfigField
                 descriptionExtra={
