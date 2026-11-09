@@ -1,8 +1,5 @@
-import * as path from 'node:path'
 import { test, expect } from './test'
 import { type MockBackendFixture, setupMockBackend, waitForAppReady } from './fixtures'
-
-const BRAIN_DIR = 'C:\\Users\\Sumit\\.gemini\\antigravity\\brain\\b9c03783-0115-4e91-994b-98743ae1259d'
 
 let fixture: MockBackendFixture | undefined
 
@@ -10,7 +7,7 @@ test.afterAll(async () => {
   await fixture?.cleanup()
 })
 
-test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, context menu, and reduced motion', async () => {
+test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, context menu, and reduced motion', async ({}, testInfo) => {
   test.setTimeout(240_000)
   fixture = await setupMockBackend()
   await waitForAppReady(fixture, 120_000)
@@ -18,7 +15,7 @@ test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, contex
 
   // 1. Initial Codex shell layout
   await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
-  await page.screenshot({ path: path.join(BRAIN_DIR, 'phase5-01-sidebar-codex-shell.png') })
+  await page.screenshot({ path: testInfo.outputPath('phase5-01-sidebar-codex-shell.png') })
 
   // Send message to create first session
   const composer = page.locator('[contenteditable="true"]').first()
@@ -48,7 +45,7 @@ test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, contex
   await page.waitForTimeout(500)
   const clearBtn = page.getByLabel('Clear search')
   await expect(clearBtn).toBeVisible()
-  await page.screenshot({ path: path.join(BRAIN_DIR, 'phase5-02-search-with-clear-button.png') })
+  await page.screenshot({ path: testInfo.outputPath('phase5-02-search-with-clear-button.png') })
 
   // Clear search via button
   await clearBtn.click()
@@ -62,14 +59,14 @@ test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, contex
   await page.waitForTimeout(500)
   const keyboardSelectedRow = page.locator('.session-list-row.keyboard-selected')
   await expect(keyboardSelectedRow).toBeVisible()
-  await page.screenshot({ path: path.join(BRAIN_DIR, 'phase5-03-keyboard-selection-focus.png') })
+  await page.screenshot({ path: testInfo.outputPath('phase5-03-keyboard-selection-focus.png') })
 
   // 4. Context Menu right click on a session row
   const firstRow = page.locator('.session-list-row').first()
   await expect(firstRow).toBeVisible()
   await firstRow.click({ button: 'right' })
   await page.waitForTimeout(600)
-  await page.screenshot({ path: path.join(BRAIN_DIR, 'phase5-04-context-menu-actions.png') })
+  await page.screenshot({ path: testInfo.outputPath('phase5-04-context-menu-actions.png') })
 
   // Click 'Copy title' to verify toast and functionality
   const copyTitleBtn = page.getByRole('menuitem', { name: 'Copy title' })
@@ -83,5 +80,5 @@ test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, contex
     document.documentElement.setAttribute('data-motion', 'reduced')
   })
   await page.waitForTimeout(300)
-  await page.screenshot({ path: path.join(BRAIN_DIR, 'phase5-05-reduced-motion-active.png') })
+  await page.screenshot({ path: testInfo.outputPath('phase5-05-reduced-motion-active.png') })
 })
