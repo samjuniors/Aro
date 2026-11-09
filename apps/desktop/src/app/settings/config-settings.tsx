@@ -4,6 +4,8 @@ import type { ChangeEvent, ReactNode } from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
+import { AroDeveloperSettings } from '@/aro/AroDeveloperSettings'
+import { AroWorkspaceGitSettings } from '@/aro/AroWorkspaceGitSettings'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { getElevenLabsVoices, getHermesConfigSchema, saveHermesConfig } from '@/hermes'
@@ -304,6 +306,7 @@ function ConfigSettingsInner({
     activeSectionId === 'model' && (subpage === undefined || ['main', 'auxiliary', 'moa'].includes(subpage))
 
   const showDesktopSettings = activeSectionId === 'advanced' && (subpage === undefined || subpage === 'desktop')
+  const showWorkspaceGit = activeSectionId === 'workspace' && (subpage === undefined || subpage === 'projects')
   const showAttachments = activeSectionId === 'chat' && (subpage === undefined || subpage === 'attachments')
   const showSharedMetrics = activeSectionId === 'safety' && subpage === 'privacy'
 
@@ -452,7 +455,7 @@ function ConfigSettingsInner({
     visibleFields.length === 0 &&
     (subpage === undefined
       ? activeSectionId !== 'chat'
-      : !showModelSettings && !showDesktopSettings && !showAttachments && !showSharedMetrics)
+      : !showModelSettings && !showDesktopSettings && !showWorkspaceGit && !showAttachments && !showSharedMetrics)
 
   return renderPage(
     <>
@@ -485,6 +488,10 @@ function ConfigSettingsInner({
           <QuickEntrySettings />
         </>
       )}
+      {/* Aro-only developer and workspace preferences are not duplicated in
+          Appearance and do not mutate the backend config schema. */}
+      {showDesktopSettings ? <AroDeveloperSettings /> : null}
+      {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}
       {/* Device-local attach/preview byte cap (main-process IPC guard). Chat is
           where image-attachment behavior already lives, so this sits above the
           schema fields for that section. */}
