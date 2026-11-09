@@ -204,6 +204,18 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const importInputRef = useRef<HTMLInputElement | null>(null)
 
   const exportConfig = async () => {
+    // A complete backup may contain tokens or credentials in provider-specific
+    // extension fields. Preserve recoverability while requiring an explicit
+    // disclosure before writing an unredacted file to disk.
+    const approved = await confirm({
+      confirmLabel: t.settings.exportConfig,
+      title: 'Export complete Aro configuration? This backup may contain API keys, tokens or other secrets. Keep it private.'
+    })
+
+    if (!approved) {
+      return
+    }
+
     try {
       const cfg = await getHermesConfigRecord()
       const blob = new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' })
