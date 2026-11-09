@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 
+import { settingElementId, SETTING_IDS } from '@/app/settings/settings-manifest'
 import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 
@@ -25,7 +26,7 @@ export function AroWorkspaceGitSettings() {
 
   return (
     <details className="mb-5 rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-      <summary className="cursor-pointer text-sm font-medium text-foreground">
+      <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.workspace.gitMergeStrategy)}>
         Git integration preferences
       </summary>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
