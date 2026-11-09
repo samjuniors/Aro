@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { VOICE_ORB_KEY } from '@/aro/design-axes'
 
@@ -10,6 +10,20 @@ beforeEach(() => window.localStorage.clear())
 afterEach(() => cleanup())
 
 describe('Aro Companion presentation settings', () => {
+  it('routes all voice engines through one Companion hub without enabling audio', () => {
+    const onOpenVoiceSettings = vi.fn()
+    render(<CompanionPresentationSettings onOpenVoiceSettings={onOpenVoiceSettings} />)
+    for (const [button, page] of [
+      ['Conversation', 'conversation'],
+      ['Microphone & transcription', 'transcription'],
+      ['Spoken replies', 'speech']
+    ] as const) {
+      fireEvent.click(screen.getByRole('button', { name: button }))
+      expect(onOpenVoiceSettings).toHaveBeenLastCalledWith(page)
+    }
+    expect(localStorage.getItem(VOICE_ORB_KEY)).toBeNull()
+  })
+
   it('keeps the existing legacy settings compatible without enabling the mic', () => {
     render(<CompanionPresentationSettings />)
 
