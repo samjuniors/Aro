@@ -1,10 +1,9 @@
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Orb, useMicLevel } from '@/app/chat/orb'
-import { PetSprite } from '@/components/pet/pet-sprite'
 import { Codicon } from '@/components/ui/codicon'
 import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
@@ -16,6 +15,14 @@ import { $petOverlayActive } from '@/store/pet-overlay'
 
 import type { ConversationStatus } from './composer/hooks/use-voice-conversation'
 import type { VoiceActivityState, VoiceStatus } from './composer/types'
+
+/** Only request the optional pet renderer once a pet visual is selected.
+ * This avoids a direct eager dependency from the voice presentation. Bundle
+ * size impact must still be measured because FloatingPet may load it elsewhere.
+ */
+const CompanionPetSprite = lazy(() =>
+  import('@/components/pet/pet-sprite').then(module => ({ default: module.PetSprite }))
+)
 
 /** Orb visibility + drag position are desktop-local presentation prefs.
  *  Syncs both `hermes.desktop.voice.orb.visible` (merge-base wire key) and
@@ -285,11 +292,13 @@ export function VoiceAgentOrb({
       data-testid="companion-pet-skin"
       style={{ height, width: height }}
     >
-      <PetSprite
-        info={petInfo}
-        stateOverride={status.petOverride}
-        zoom={height / ((petInfo.frameH ?? 208) * (petInfo.scale ?? 0.33))}
-      />
+      <Suspense fallback={null}>
+        <CompanionPetSprite
+          info={petInfo}
+          stateOverride={status.petOverride}
+          zoom={height / ((petInfo.frameH ?? 208) * (petInfo.scale ?? 0.33))}
+        />
+      </Suspense>
     </span>
   )
 
