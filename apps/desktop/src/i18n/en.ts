@@ -869,6 +869,9 @@ export const en: Translations = {
     exportFailed: 'Export failed',
     resetFailed: 'Reset failed',
     nav: {
+      overview: 'Overview',
+      moreSettings: 'More settings',
+      fewerSettings: 'Fewer settings',
       accountsAndProviders: 'Accounts & Providers',
       credentials: 'Credentials',
       providers: 'Providers',
