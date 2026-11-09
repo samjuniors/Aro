@@ -96,6 +96,18 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it.each([
+    ['workspace', 'Git integration preferences'],
+    ['advanced', 'Experimental Aro capabilities']
+  ])('keeps device-local %s preferences available on a disconnected backend', async (section, label) => {
+    getHermesConfigRecord.mockRejectedValue(new Error('offline'))
+    renderConfigSettings(section)
+
+    expect(await screen.findByText(label)).toBeTruthy()
+    expect(screen.getByText(/Device-local preferences remain available/)).toBeTruthy()
+    expect(saveHermesConfig).not.toHaveBeenCalled()
+  })
+
   it('labels unset STT Automatic and edits an explicitly linked model without selecting a provider', async () => {
     HTMLElement.prototype.scrollIntoView = vi.fn()
     const original = { stt: { enabled: true, local: { model: 'saved-local' }, deepinfra: { model: 'saved-cloud' } } }
