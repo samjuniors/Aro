@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
 import { registry } from '@/contrib/registry'
 
+import './register'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { DESIGN_AXIS_KEYS, applyDesignAxes } from './design-axes'
 describe('AroAppearanceSettings', () => {
