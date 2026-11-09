@@ -30,23 +30,22 @@ import { notify, notifyError } from '@/store/notifications'
 import { normalizeProfileKey } from '@/store/profile'
 import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRecordRepos } from '@/store/projects'
 import { $settingsRequestProfile } from '@/store/settings-scope'
-import type { ConfigFieldSchema, HermesConfigRecord } from '@/types/hermes'
+import type { HermesConfigRecord } from '@/types/hermes'
 
 import { hermesConfigCacheWriter, useHermesConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
-import { configSubpageForField } from './config-subpages'
+import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
+import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 import {
   clearsEnabledToolsets,
   diffConfig,
   enumOptionsFor,
   getNested,
   isExternalMemoryProvider,
-  sectionFieldEntries,
-  setNested,
-  voiceFieldVisible
+  setNested
 } from './helpers'
 import { MemoryConnect } from './memory/connect'
 import { ProviderConfigPanel } from './memory/provider-config-panel'
@@ -55,6 +54,7 @@ import { PoolLimitsSetting } from './pool-limits-setting'
 import { EmptyState, ListRow, SettingsContent, SettingsSkeleton, ToggleRow } from './primitives'
 import { SettingsProfileScope } from './profile-scope'
 import { QuickEntrySettings } from './quick-entry-settings'
+import { AroSavedSafetyOverview } from './saved-safety-overview'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
 import { SharedMetricsSettings } from './shared-metrics-settings'
 import { useSettingDeepLink } from './use-setting-deep-link'
@@ -290,18 +290,6 @@ function ConfigSettingsInner({
     applyConfig(next)
   }
 
-  const sectionFields = useMemo(() => {
-    if (!schema || !config) {
-      return new Map<string, [string, ConfigFieldSchema][]>()
-    }
-
-    return sectionFieldEntries(schema, config)
-  }, [schema, config])
-
-  const fields = (sectionFields.get(activeSectionId) ?? []).filter(
-    ([key]) => subpage === undefined || configSubpageForField(activeSectionId, key) === subpage
-  )
-
   const showModelSettings =
     activeSectionId === 'model' && (subpage === undefined || ['main', 'auxiliary', 'moa'].includes(subpage))
 
@@ -309,6 +297,7 @@ function ConfigSettingsInner({
   const showWorkspaceGit = activeSectionId === 'workspace' && (subpage === undefined || subpage === 'projects')
   const showAttachments = activeSectionId === 'chat' && (subpage === undefined || subpage === 'attachments')
   const showSharedMetrics = activeSectionId === 'safety' && subpage === 'privacy'
+  const showSavedSafety = activeSectionId === 'safety' && (subpage === undefined || subpage === 'approvals')
 
   // Deep-link target from the command palette (?field=<key>): scroll the row
   // into view and flash it, then drop the param so it doesn't re-fire.
@@ -370,11 +359,20 @@ function ConfigSettingsInner({
       return
     }
 
+    if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
+      notifyError(new Error('Aro configuration exceeds the 4 MiB import limit.'), c.invalidJson)
+      e.target.value = ''
+      return
+    }
+
     const reader = new FileReader()
 
     reader.onload = () => {
       try {
-        updateConfig(JSON.parse(String(reader.result)))
+        // A user-selected backup is untrusted input. Never let an array,
+        // primitive, prototype-polluting key or excessive nesting reach the
+        // scoped config autosave / backend deep-merge code.
+        updateConfig(parseAroConfigImport(String(reader.result)))
         notify({ kind: 'success', title: c.imported, message: t.common.saving })
       } catch (err) {
         notifyError(err, c.invalidJson)
@@ -463,16 +461,25 @@ function ConfigSettingsInner({
     return <SettingsSkeleton sections={[{ rows: 6 }]} />
   }
 
-  const visibleFields =
-    activeSectionId === 'voice'
-      ? fields.filter(([key]) => voiceFieldVisible(key, config) || key === targetField || key === disclosedVoiceField)
-      : fields
+  // S1: one Aro-owned descriptor pipeline reuses the backend schema, the
+  // existing curated fields and active provider capabilities. Search deep-links
+  // can reveal a saved inactive voice field without changing the provider.
+  // Descriptors never include config values or credential previews.
+  const visibleFields = visibleAroConfigSettings(
+    aroConfigSettingDescriptors({
+      section: activeSectionId,
+      subpage,
+      schema,
+      config,
+      disclosedFields: [targetField ?? '', disclosedVoiceField ?? '']
+    })
+  )
 
   const showEmptyState =
     visibleFields.length === 0 &&
     (subpage === undefined
       ? activeSectionId !== 'chat'
-      : !showModelSettings && !showDesktopSettings && !showWorkspaceGit && !showAttachments && !showSharedMetrics)
+      : !showModelSettings && !showDesktopSettings && !showWorkspaceGit && !showAttachments && !showSharedMetrics && !showSavedSafety)
 
   return renderPage(
     <>
@@ -505,6 +512,8 @@ function ConfigSettingsInner({
           <QuickEntrySettings />
         </>
       )}
+      {/* A read-only summary of saved preferences, not enforced policy. */}
+      {showSavedSafety ? <AroSavedSafetyOverview config={config} /> : null}
       {/* Aro-only developer and workspace preferences are not duplicated in
           Appearance and do not mutate the backend config schema. */}
       {showDesktopSettings ? <AroDeveloperSettings /> : null}
@@ -523,7 +532,7 @@ function ConfigSettingsInner({
         <EmptyState description={c.emptyDesc} title={c.emptyTitle} />
       ) : visibleFields.length === 0 ? null : (
         <div className="grid gap-1">
-          {visibleFields.map(([key, field]) => (
+          {visibleFields.map(({ key, schema: field }) => (
             <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
               <ConfigField
                 descriptionExtra={
