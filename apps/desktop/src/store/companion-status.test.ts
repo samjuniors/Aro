@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 import { resolveCompanionStatus } from './companion-status'
 
-const status = (activity: Parameters<typeof resolveCompanionStatus>[0]['activity'] = {}, overrides = {}) =>
+const status = (
+  activity: Parameters<typeof resolveCompanionStatus>[0]['activity'] = {},
+  overrides: Partial<Parameters<typeof resolveCompanionStatus>[0]> = {}
+) =>
   resolveCompanionStatus({ activity, busy: false, conversationStatus: 'idle', voiceStatus: 'idle', ...overrides })
 
 describe('Aro Companion real activity presentation', () => {
