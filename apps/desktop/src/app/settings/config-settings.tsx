@@ -35,6 +35,7 @@ import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
+import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
 import { configSubpageForField } from './config-subpages'
 import {
   clearsEnabledToolsets,
@@ -367,11 +368,20 @@ function ConfigSettingsInner({
       return
     }
 
+    if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
+      notifyError(new Error('Aro configuration exceeds the 4 MiB import limit.'), c.invalidJson)
+      e.target.value = ''
+      return
+    }
+
     const reader = new FileReader()
 
     reader.onload = () => {
       try {
-        updateConfig(JSON.parse(String(reader.result)))
+        // A user-selected backup is untrusted input. Never let an array,
+        // primitive, prototype-polluting key or excessive nesting reach the
+        // scoped config autosave / backend deep-merge code.
+        updateConfig(parseAroConfigImport(String(reader.result)))
         notify({ kind: 'success', title: c.imported, message: t.common.saving })
       } catch (err) {
         notifyError(err, c.invalidJson)
