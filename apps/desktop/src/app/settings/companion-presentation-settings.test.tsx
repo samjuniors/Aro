@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { VOICE_ORB_KEY } from '@/aro/design-axes'
@@ -30,8 +30,10 @@ describe('Aro Companion presentation settings', () => {
     render(<CompanionPresentationSettings />)
     const toggle = screen.getByRole('switch', { name: 'Show voice control' })
 
-    localStorage.setItem(VOICE_ORB_KEY, 'false')
-    window.dispatchEvent(new CustomEvent('conductor:voice:orb', { detail: false }))
+    act(() => {
+      localStorage.setItem(VOICE_ORB_KEY, 'false')
+      window.dispatchEvent(new CustomEvent('conductor:voice:orb', { detail: false }))
+    })
     expect(toggle.getAttribute('data-state')).toBe('unchecked')
   })
 })
