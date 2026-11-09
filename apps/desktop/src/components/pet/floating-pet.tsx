@@ -22,6 +22,7 @@ import {
 } from '@/store/pet'
 import { resetPetGallery, setPetScale } from '@/store/pet-gallery'
 import { $petOverlayActive, initPetOverlayBridge, popOutPet, restorePetOverlay } from '@/store/pet-overlay'
+import { $companionHostVisible } from '@/store/companion-host'
 import { $gatewayState } from '@/store/session'
 import { isSecondaryWindow } from '@/store/windows'
 import { useTheme } from '@/themes/context'
@@ -107,6 +108,7 @@ export function FloatingPet() {
   const changeEventsAvailable = useStore($changeEventsAvailable)
   const petChange = useStore($petChange)
   const overlayActive = useStore($petOverlayActive)
+  const companionHostVisible = useStore($companionHostVisible)
   const roamEnabled = useStore($petRoam)
   const atRest = useStore($petAtRest)
   const roamDir = useStore($petRoamDir)
@@ -445,7 +447,7 @@ export function FloatingPet() {
   usePetRoam({
     commit: commitRoamPosition,
     containerRef,
-    enabled: roamEnabled && active && !overlayActive && atRest,
+    enabled: roamEnabled && active && !overlayActive && !companionHostVisible && atRest,
     isInteracting: isDragging,
     loopMs: info.loopMs ?? 1100,
     overlayOpen: routeOverlayOpen,
@@ -459,7 +461,9 @@ export function FloatingPet() {
 
   // While popped out, the desktop overlay window owns the mascot — hide the
   // in-window one so there aren't two.
-  if (!info.enabled || !info.spritesheetBase64 || overlayActive) {
+  // The selected pet is rendered inside Aro Companion while its voice/quick
+  // chat host is visible. Never paint a second floating mascot above it.
+  if (!info.enabled || !info.spritesheetBase64 || overlayActive || companionHostVisible) {
     return null
   }
 
