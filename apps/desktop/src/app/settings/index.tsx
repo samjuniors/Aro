@@ -573,7 +573,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         }}
       />
     ) : activeView === 'config:appearance' ? (
-      <AppearanceSettings subpage={subpage} />
+      <AppearanceSettings onOpenVoiceSettings={page => openSettingsPage('config:voice', page)} subpage={subpage} />
     ) : activeView === 'about' ? (
       <AboutSettings subpage={subpage} />
     ) : activeView === 'gateway' || activeView === 'connections' ? (
