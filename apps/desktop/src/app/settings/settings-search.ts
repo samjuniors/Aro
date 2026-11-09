@@ -5,7 +5,8 @@ import type { ConfigFieldSchema, EnvVarInfo, HermesConfigRecord } from '@/types/
 import { FIELD_LABELS, SECTIONS } from './constants'
 import { credentialRowLabel } from './credential-key-ui'
 import { fieldCopyForSchemaKey } from './field-copy'
-import { prettyName, sectionFieldEntries, voiceFieldVisible } from './helpers'
+import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
+import { prettyName } from './helpers'
 import { settingsSubpageForTarget } from './subpages'
 import type { DesktopConfigSection, SettingsView } from './types'
 
@@ -80,14 +81,15 @@ export function buildConfigSearchEntries(
     return []
   }
 
-  const sectionFields = sectionFieldEntries(schema, config)
-
   return sections.flatMap(section => {
     const context = copy.sections[section.id] ?? section.label
-    const fields = sectionFields.get(section.id) ?? []
-    const visibleFields = section.id === 'voice' ? fields.filter(([key]) => voiceFieldVisible(key, config)) : fields
+    // The command palette and rendered Settings now share one capability-aware
+    // descriptor pipeline, so results never point to a dormant provider field.
+    const visibleFields = visibleAroConfigSettings(
+      aroConfigSettingDescriptors({ section: section.id, schema, config })
+    )
 
-    return visibleFields.map(([key, field]) => ({
+    return visibleFields.map(({ key, schema: field }) => ({
       context,
       description: configFieldDescription(key, field, copy),
       icon: section.icon,
