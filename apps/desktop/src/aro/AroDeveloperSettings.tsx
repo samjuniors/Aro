@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useNavigate } from 'react-router'
 
 import { Pill } from '@/app/settings/primitives'
+import { settingElementId, SETTING_IDS } from '@/app/settings/settings-manifest'
 import { triggerHaptic } from '@/lib/haptics'
 import { Book, ChevronRight, Users } from '@/lib/icons'
 import { cn } from '@/lib/utils'
@@ -20,7 +21,7 @@ export function AroDeveloperSettings() {
   return (
     <div className="mt-5 space-y-4">
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-sm font-medium text-foreground">
+        <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
           Experimental Aro capabilities
         </summary>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -63,7 +64,7 @@ export function AroDeveloperSettings() {
       </details>
 
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-sm font-medium text-foreground">
+        <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
           Aro tools and diagnostics
         </summary>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
