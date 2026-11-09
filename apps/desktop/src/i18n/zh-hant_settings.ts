@@ -87,6 +87,9 @@ export const zhHantSettings = {
     exportFailed: '匯出失敗',
     resetFailed: '重設失敗',
     nav: {
+      overview: '總覽',
+      moreSettings: '更多設定',
+      fewerSettings: '收合設定',
       accountsAndProviders: '帳戶與提供方',
       credentials: '憑證',
       providers: '提供方',
