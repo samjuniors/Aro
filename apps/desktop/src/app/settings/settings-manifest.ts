@@ -140,7 +140,7 @@ export const SETTINGS_MANIFEST = {
     embeds: appearanceSetting('chat-display', ['external content', 'privacy'], 'embeds'),
     pet: {
       subpage: 'pet',
-      keywords: ['pet', 'mascot', 'petdex', 'companion', 'buddy'],
+      keywords: ['pet', 'mascot', 'petdex', 'companion', 'buddy', 'voice', 'voice orb', 'microphone', 'voice control'],
       copy: t => ({ label: t.settings.appearance.pet.chooseTitle, description: t.settings.appearance.pet.chooseDesc })
     }
   },
