@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
 import { codiconIcon } from '@/components/ui/codicon'
@@ -27,6 +27,7 @@ import {
   Zap
 } from '@/lib/icons'
 import { isEditableTarget } from '@/lib/keybinds/combo'
+import { persistBoolean, storedBoolean } from '@/lib/storage'
 import { typeToFocusChar } from '@/lib/keybinds/composer-focus-keys'
 import { cn } from '@/lib/utils'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
@@ -49,6 +50,7 @@ import { BILLING_VIEWS, BillingSettings, type BillingSubView } from './billing'
 import { deriveBillingView, useBillingState, useSubscriptionState } from './billing/use-billing-state'
 import { ConfigSettings } from './config-settings'
 import { SECTIONS } from './constants'
+import { contextualSettingsNavigation } from './contextual-navigation'
 import { groupCredentialNavigation } from './credential-navigation'
 import { GatewaySettings } from './gateway-settings'
 import { KeybindSettings } from './keybind-settings'
@@ -58,12 +60,14 @@ import { NotificationsSettings } from './notifications-settings'
 import { SettingsBreadcrumbContext } from './primitives'
 import { PROVIDER_VIEWS, ProvidersSettings, type ProviderView } from './providers-settings'
 import { SessionsSettings } from './sessions-settings'
+import { SettingsOverview } from './settings-overview'
 import { SettingsSubpageHeader } from './subpage-navigation'
 import { resolveSettingsSubpage, settingsSubpageIcon, settingsSubpages } from './subpages'
 import type { SettingsPageProps, SettingsView as SettingsViewId } from './types'
 import { vaultOwnerKey, VaultSettings } from './vault-settings'
 
 const SETTINGS_VIEWS: readonly SettingsViewId[] = [
+  'overview',
   ...SECTIONS.map(s => `config:${s.id}` as SettingsViewId),
   'providers',
   'gateway',
@@ -97,8 +101,11 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     }
   }, [navigate, search])
 
-  const [activeView] = useRouteEnumParam('tab', SETTINGS_VIEWS, 'config:model' as SettingsViewId)
+  const [activeView] = useRouteEnumParam('tab', SETTINGS_VIEWS, 'overview' as SettingsViewId)
 
+  const [showAllCategories, setShowAllCategories] = useState(() =>
+    storedBoolean('aro.settings.showAllCategories', false)
+  )
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])
   const params = new URLSearchParams(search)
   const requestedSubpage = params.get('page')
@@ -236,6 +243,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     () =>
       (
         [
+          {
+            active: activeView === 'overview',
+            icon: Settings2,
+            id: 'overview',
+            label: t.settings.nav.overview,
+            onSelect: () => setActiveView('overview')
+          },
           ...SECTIONS.flatMap(s => {
             const view = `config:${s.id}` as SettingsViewId
 
@@ -430,7 +444,16 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     ]
   )
 
-  const navGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+  const credentialGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+  const navGroups = contextualSettingsNavigation(
+    credentialGroups,
+    showAllCategories,
+    t.settings.nav.moreSettings,
+    () => {
+      persistBoolean('aro.settings.showAllCategories', true)
+      setShowAllCategories(true)
+    }
+  )
 
   const activeGroup = navGroups.find(group => group.active)
   const activeChild = activeGroup?.children?.find(child => child.active)
@@ -489,6 +512,19 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 
   const navFooter = (
     <>
+      {showAllCategories && (
+        <Tip label={t.settings.nav.fewerSettings}>
+          <OverlayIconButton
+            aria-label={t.settings.nav.fewerSettings}
+            onClick={() => {
+              persistBoolean('aro.settings.showAllCategories', false)
+              setShowAllCategories(false)
+            }}
+          >
+            <Settings2 />
+          </OverlayIconButton>
+        </Tip>
+      )}
       <Tip label={t.settings.exportConfig}>
         <OverlayIconButton aria-label={t.settings.exportConfig} onClick={() => void exportConfig()}>
           <Download />
@@ -521,7 +557,22 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   )
 
   const activeSettingsContent =
-    activeView === 'config:appearance' ? (
+    activeView === 'overview' ? (
+      <SettingsOverview
+        onOpen={(view, page) => {
+          if (view === 'providers' && page === 'local') {
+            openProviderView('local')
+            return
+          }
+
+          openSettingsPage(view, page)
+        }}
+        onSearch={() => {
+          triggerHaptic('open')
+          openCommandPalettePage('settings')
+        }}
+      />
+    ) : activeView === 'config:appearance' ? (
       <AppearanceSettings subpage={subpage} />
     ) : activeView === 'about' ? (
       <AboutSettings subpage={subpage} />
