@@ -56,8 +56,8 @@ describe('Aro dynamic config settings descriptors', () => {
   it('never includes private config values in searchable metadata or descriptors', () => {
     const secret = 'sensitive-credential-sentinel'
     const descriptors = aroConfigSettingDescriptors({
-      section: 'advanced',
-      config: { terminal: { timeout: 20, env_passthrough: [secret] } },
+      section: 'workspace',
+      config: { terminal: { cwd: '/tmp', env_passthrough: [secret] } },
       schema: {}
     })
 
