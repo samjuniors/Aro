@@ -45,7 +45,7 @@ export function aroConfigSettingDescriptors({
 
   return (sectionFieldEntries(schema, config).get(section) ?? [])
     .filter(([key]) => subpage === undefined || configSubpageForField(section, key) === subpage)
-    .map(([key, field]) => {
+    .map(([key, field]): AroConfigSettingDescriptor => {
       const isVoiceVisible = section !== 'voice' || voiceFieldVisible(key, config)
       const explicit = !isVoiceVisible && disclosed.has(key)
 
