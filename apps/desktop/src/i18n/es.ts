@@ -814,7 +814,7 @@ export const esOverrides = {
       appearanceTypography: 'Tipografía',
       appearanceWindowLayout: 'Ventana y diseño',
       appearanceChatDisplay: 'Visualización del chat',
-      appearancePet: 'Mascota',
+      appearancePet: 'Compañero',
       appearanceGeneral: 'General',
       modelMain: 'Modelo principal',
       modelAuxiliary: 'Modelos auxiliares',
