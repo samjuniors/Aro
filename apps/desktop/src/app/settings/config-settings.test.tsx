@@ -96,6 +96,22 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it('shows saved policy preferences without implying they are enforced runtime policy', async () => {
+    getHermesConfigRecord.mockResolvedValue({
+      approvals: { mode: 'smart' },
+      security: { redact_secrets: true },
+      checkpoints: { enabled: false }
+    })
+
+    renderConfigSettings('safety')
+
+    const summary = await screen.findByRole('region', { name: 'Saved security preferences' })
+    expect(summary.textContent).toContain('Smart approvals configured')
+    expect(summary.textContent).toContain('Runtime policy')
+    expect(summary.textContent).toContain('Configured off')
+    expect(saveHermesConfig).not.toHaveBeenCalled()
+  })
+
   it('labels unset STT Automatic and edits an explicitly linked model without selecting a provider', async () => {
     HTMLElement.prototype.scrollIntoView = vi.fn()
     const original = { stt: { enabled: true, local: { model: 'saved-local' }, deepinfra: { model: 'saved-cloud' } } }
