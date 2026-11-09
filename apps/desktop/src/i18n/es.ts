@@ -870,6 +870,9 @@ export const esOverrides = {
     exportFailed: 'Falló la exportación',
     resetFailed: 'Falló el restablecimiento',
     nav: {
+      overview: 'Resumen',
+      moreSettings: 'Más ajustes',
+      fewerSettings: 'Menos ajustes',
       accountsAndProviders: 'Cuentas y proveedores',
       credentials: 'Credenciales',
       providers: 'Proveedores',
