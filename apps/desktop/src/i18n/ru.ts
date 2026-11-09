@@ -515,6 +515,9 @@ export const ru = defineLocale({
     exportFailed: 'Не удалось экспортировать',
     resetFailed: 'Не удалось сбросить',
     nav: {
+      overview: 'Обзор',
+      moreSettings: 'Другие настройки',
+      fewerSettings: 'Меньше настроек',
       accountsAndProviders: 'Аккаунты и провайдеры',
       credentials: 'Учётные данные',
       providers: 'Провайдеры',
