@@ -1,6 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { $companionHostVisible } from '@/store/companion-host'
+import { $petActivity, setPetInfo } from '@/store/pet'
+import { $petOverlayActive } from '@/store/pet-overlay'
+
 import {
   $orbOpen,
   $orbVisible,
@@ -15,10 +19,17 @@ beforeEach(() => {
   localStorage.clear()
   $orbVisible.set(true)
   $orbOpen.set(false)
+  $companionHostVisible.set(false)
+  $petOverlayActive.set(false)
+  $petActivity.set({})
+  setPetInfo({ enabled: false })
 })
 
 afterEach(() => {
   cleanup()
+  $petOverlayActive.set(false)
+  $petActivity.set({})
+  setPetInfo({ enabled: false })
   vi.restoreAllMocks()
 })
 
@@ -192,4 +203,36 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(pos.x).toBe(50)
     expect(pos.y).toBe(0) // clamped >= 0
   })
+  it('uses the installed pet as the same Companion visual, without starting voice', () => {
+    const onStartConversation = vi.fn()
+    setPetInfo({
+      enabled: true,
+      frameH: 208,
+      frameW: 192,
+      scale: 0.33,
+      spritesheetBase64: 'AAAA'
+    })
+    const { baseElement } = render(<VoiceAgentOrb onStartConversation={onStartConversation} />)
+
+    const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
+    expect(companion?.getAttribute('data-companion-skin')).toBe('pet')
+    expect(baseElement.querySelectorAll('[data-testid="companion-pet-skin"]')).toHaveLength(1)
+    expect(onStartConversation).not.toHaveBeenCalled()
+    expect($companionHostVisible.get()).toBe(true)
+  })
+
+  it('yields to the popped-out pet overlay, keeping one desktop presence', () => {
+    setPetInfo({ enabled: true, spritesheetBase64: 'AAAA' })
+    $petOverlayActive.set(true)
+    const { baseElement } = render(<VoiceAgentOrb />)
+    expect(baseElement.querySelector('[data-testid="voice-agent-orb"]')).toBeNull()
+  })
+
+  it('shows real agent attention state in the same Companion host', () => {
+    $petActivity.set({ awaitingInput: true })
+    const { baseElement } = render(<VoiceAgentOrb />)
+    const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
+    expect(companion?.getAttribute('data-companion-status')).toBe('needs-input')
+  })
+
 })
