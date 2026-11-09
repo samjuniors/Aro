@@ -16,7 +16,7 @@ export const arSettings = {
       appearanceTypography: 'الخطوط والتحجيم',
       appearanceWindowLayout: 'النافذة والتخطيط',
       appearanceChatDisplay: 'عرض المحادثة',
-      appearancePet: 'الحيوان الأليف',
+      appearancePet: 'المرافق',
       appearanceGeneral: 'عام',
       modelMain: 'النموذج الرئيسي',
       modelAuxiliary: 'النماذج المساعدة',

@@ -393,7 +393,7 @@ export const ja = defineLocale({
       appearanceTypography: 'フォントと表示倍率',
       appearanceWindowLayout: 'ウィンドウとレイアウト',
       appearanceChatDisplay: 'チャット表示',
-      appearancePet: 'ペット',
+      appearancePet: 'コンパニオン',
       appearanceGeneral: '一般',
       modelMain: 'メインモデル',
       modelAuxiliary: '補助モデル',

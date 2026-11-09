@@ -3,11 +3,16 @@ import { atom } from 'nanostores'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
-import { Orb, ORB_LABEL, type OrbState, useMicLevel } from '@/app/chat/orb'
+import { Orb, useMicLevel } from '@/app/chat/orb'
+import { PetSprite } from '@/components/pet/pet-sprite'
 import { Codicon } from '@/components/ui/codicon'
 import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
+import { $companionHostVisible } from '@/store/companion-host'
+import { resolveCompanionStatus } from '@/store/companion-status'
+import { $petActivity, $petInfo } from '@/store/pet'
+import { $petOverlayActive } from '@/store/pet-overlay'
 
 import type { ConversationStatus } from './composer/hooks/use-voice-conversation'
 import type { VoiceActivityState, VoiceStatus } from './composer/types'
@@ -67,15 +72,6 @@ export function readPosition(): { x: number; y: number } {
   }
 }
 
-const STATE_HINT: Record<OrbState, string> = {
-  idle: 'Tap the orb to talk',
-  listening: "Speak naturally — I'm listening",
-  thinking: 'The agent is working on it',
-  speaking: 'Reading the reply aloud',
-  completed: 'Finished — reply is in the session',
-  error: 'Something needs your attention'
-}
-
 /**
  * The floating voice orb — pure presentation over the composer's REAL voice
  * engine (`useComposerVoice`): tap-to-talk runs the real dictation pipeline
@@ -110,6 +106,10 @@ export function VoiceAgentOrb({
   voiceStatus?: VoiceStatus
 }) {
   const visible = useStore($orbVisible)
+  const petInfo = useStore($petInfo)
+  const petActivity = useStore($petActivity)
+  const poppedOutPet = useStore($petOverlayActive)
+  const hasPetSkin = petInfo.enabled && Boolean(petInfo.spritesheetBase64)
   const open = useStore($orbOpen)
   const setOpen = (next: boolean) => $orbOpen.set(next)
   const [draft, setDraft] = useState('')
@@ -121,13 +121,21 @@ export function VoiceAgentOrb({
   const isListening = voiceStatus === 'recording' || conversationStatus === 'listening'
   const micLevel = useMicLevel(isListening)
 
-  const orbState: OrbState = isListening
-    ? 'listening'
-    : voiceStatus === 'transcribing' || busy || conversationStatus === 'thinking'
-      ? 'thinking'
-      : conversationStatus === 'speaking'
-        ? 'speaking'
-        : 'idle'
+  const status = resolveCompanionStatus({
+    activity: petActivity,
+    busy,
+    conversationStatus,
+    voiceStatus
+  })
+  const orbState = status.visual
+
+  // Only the visible voice host owns the single in-app companion presentation.
+  // The existing floating pet is still available if users hide this control.
+  useEffect(() => {
+    $companionHostVisible.set(visible)
+
+    return () => $companionHostVisible.set(false)
+  }, [visible])
 
   // Listen to conductor:voice:orb events from titlebar / shortcuts
   useEffect(() => {
@@ -249,7 +257,9 @@ export function VoiceAgentOrb({
     dragRef.current = null
   }
 
-  if (!visible) {
+  // A popped-out pet owns the desktop presence; avoid showing a second orb
+  // in the main window. Voice remains accessible through the chat composer.
+  if (!visible || (poppedOutPet && hasPetSkin)) {
     return null
   }
 
@@ -268,17 +278,34 @@ export function VoiceAgentOrb({
     ? `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
     : ''
 
+  const companionPet = (height: number) => (
+    <span
+      aria-hidden="true"
+      className="inline-flex shrink-0 items-center justify-center"
+      data-testid="companion-pet-skin"
+      style={{ height, width: height }}
+    >
+      <PetSprite
+        info={petInfo}
+        stateOverride={status.petOverride}
+        zoom={height / ((petInfo.frameH ?? 208) * (petInfo.scale ?? 0.33))}
+      />
+    </span>
+  )
+
   const content = (
     <div
       className="voice-agent fixed right-6 bottom-[112px] z-[80] flex flex-col items-end select-none"
       data-orb-open={open ? '' : undefined}
       data-orb-state={orbState}
       data-testid="voice-agent-orb"
+      data-companion-skin={hasPetSkin ? 'pet' : 'orb'}
+      data-companion-status={status.label.toLowerCase().replaceAll(' ', '-')}
       style={{ transform: `translate(${-position.x}px, ${-position.y}px)` }}
     >
       {open && (
         <section
-          aria-label="Voice assistant"
+          aria-label="Aro Companion"
           className="mb-3 w-[min(340px,calc(100vw-28px))] animate-in fade-in zoom-in-95 duration-150 overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-overlay/95 shadow-aro-e4 backdrop-blur-xl"
           role="dialog"
         >
@@ -291,7 +318,7 @@ export function VoiceAgentOrb({
             <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span>
             <span className={cn('flex items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)]', tone)}>
               <i className="size-[5px] rounded-full bg-current" />
-              {ORB_LABEL[orbState].toLowerCase()}
+              {status.label.toLowerCase()}
             </span>
             <button
               aria-label="Minimise to orb"
@@ -312,9 +339,9 @@ export function VoiceAgentOrb({
               onClick={() => (conversationActive ? onEndConversation() : onStartConversation())}
               type="button"
             >
-              <Orb levelRef={micLevel} size={118} state={orbState} />
+              {hasPetSkin ? companionPet(104) : <Orb levelRef={micLevel} size={118} state={orbState} />}
             </button>
-            <p className={cn('mt-2 text-xs font-medium', tone)}>{STATE_HINT[orbState]}</p>
+            <p className={cn('mt-2 text-xs font-medium', tone)}>{status.hint}</p>
             <p className="mt-1 min-h-[34px] max-w-[280px] text-center text-xs leading-[1.45] text-aro-ink-2">
               {transcript ? (
                 <span className="font-aro-mono text-aro-ink-4">
@@ -376,7 +403,7 @@ export function VoiceAgentOrb({
       {!open && (
         <div className="group relative">
           <button
-            aria-label={`Aro voice · ${ORB_LABEL[orbState]} · click to open, double-click to talk`}
+            aria-label={`Aro Companion · ${status.label} · click to open, double-click to talk`}
             className="relative flex size-[54px] cursor-grab items-center justify-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-aro-iris focus-visible:outline-none hover:scale-105 active:cursor-grabbing"
             data-testid="orb-toggle-button"
             onClick={() => {
@@ -394,7 +421,7 @@ export function VoiceAgentOrb({
             onPointerUp={endDrag}
             type="button"
           >
-            <Orb levelRef={micLevel} size={46} state={orbState} />
+            {hasPetSkin ? companionPet(46) : <Orb levelRef={micLevel} size={46} state={orbState} />}
           </button>
           <span
             className={cn(
@@ -405,7 +432,7 @@ export function VoiceAgentOrb({
               tone
             )}
           >
-            {ORB_LABEL[orbState]}
+            {status.label}
             {orbState === 'idle' && <span className="ml-1.5 opacity-60">dbl-click</span>}
           </span>
         </div>

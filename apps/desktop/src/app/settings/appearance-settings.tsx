@@ -82,6 +82,7 @@ import { ChatFontSetting } from './chat-font-setting'
 import { MODE_OPTIONS } from './constants'
 import { setNested } from './helpers'
 import { MinimizeToTraySetting } from './minimize-to-tray-setting'
+import { CompanionPresentationSettings } from './companion-presentation-settings'
 import { PetSettings } from './pet-settings'
 import { ListRow, RowFootnoteAction, SectionHeading, SettingsContent, ToggleRow } from './primitives'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
@@ -1138,6 +1139,7 @@ export function AppearanceSettings({ subpage }: AppearanceSettingsProps = {}) {
 
       {show('pet') && (
         <div className={subpage === undefined ? 'mt-6' : undefined} id={settingElementId(ids.pet)}>
+          <CompanionPresentationSettings />
           <PetSettings />
         </div>
       )}

@@ -19,7 +19,7 @@ export const zhHantSettings = {
       appearanceTypography: '字體與縮放',
       appearanceWindowLayout: '視窗與佈局',
       appearanceChatDisplay: '聊天顯示',
-      appearancePet: '寵物',
+      appearancePet: '夥伴',
       appearanceGeneral: '一般',
       modelMain: '主要模型',
       modelAuxiliary: '輔助模型',

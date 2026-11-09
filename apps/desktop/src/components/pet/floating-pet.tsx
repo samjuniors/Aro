@@ -6,6 +6,7 @@ import { useOnProfileSwitch } from '@/app/hooks/use-on-profile-switch'
 import { useRouteOverlayActive } from '@/app/hooks/use-route-overlay-active'
 import { PetHeartField } from '@/components/chat/vibe-hearts'
 import { persistString, storedString } from '@/lib/storage'
+import { $companionHostVisible } from '@/store/companion-host'
 import { $changeEventsAvailable, $petChange } from '@/store/live-sync'
 import {
   $petAtRest,
@@ -107,6 +108,7 @@ export function FloatingPet() {
   const changeEventsAvailable = useStore($changeEventsAvailable)
   const petChange = useStore($petChange)
   const overlayActive = useStore($petOverlayActive)
+  const companionHostVisible = useStore($companionHostVisible)
   const roamEnabled = useStore($petRoam)
   const atRest = useStore($petAtRest)
   const roamDir = useStore($petRoamDir)
@@ -445,7 +447,7 @@ export function FloatingPet() {
   usePetRoam({
     commit: commitRoamPosition,
     containerRef,
-    enabled: roamEnabled && active && !overlayActive && atRest,
+    enabled: roamEnabled && active && !overlayActive && !companionHostVisible && atRest,
     isInteracting: isDragging,
     loopMs: info.loopMs ?? 1100,
     overlayOpen: routeOverlayOpen,
@@ -459,7 +461,9 @@ export function FloatingPet() {
 
   // While popped out, the desktop overlay window owns the mascot — hide the
   // in-window one so there aren't two.
-  if (!info.enabled || !info.spritesheetBase64 || overlayActive) {
+  // The selected pet is rendered inside Aro Companion while its voice/quick
+  // chat host is visible. Never paint a second floating mascot above it.
+  if (!info.enabled || !info.spritesheetBase64 || overlayActive || companionHostVisible) {
     return null
   }
 

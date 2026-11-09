@@ -508,7 +508,7 @@ export const zh = defineLocale({
       appearanceTypography: '字体与缩放',
       appearanceWindowLayout: '窗口与布局',
       appearanceChatDisplay: '聊天显示',
-      appearancePet: '宠物',
+      appearancePet: '伙伴',
       appearanceGeneral: '常规',
       modelMain: '主模型',
       modelAuxiliary: '辅助模型',

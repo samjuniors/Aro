@@ -815,7 +815,7 @@ export const en: Translations = {
       appearanceTypography: 'Typography',
       appearanceWindowLayout: 'Window & layout',
       appearanceChatDisplay: 'Chat display',
-      appearancePet: 'Pet',
+      appearancePet: 'Companion',
       appearanceGeneral: 'General',
       modelMain: 'Main model',
       modelAuxiliary: 'Auxiliary models',

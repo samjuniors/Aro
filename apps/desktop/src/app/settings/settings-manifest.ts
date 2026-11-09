@@ -140,8 +140,18 @@ export const SETTINGS_MANIFEST = {
     embeds: appearanceSetting('chat-display', ['external content', 'privacy'], 'embeds'),
     pet: {
       subpage: 'pet',
-      keywords: ['pet', 'mascot', 'petdex', 'companion', 'buddy'],
+      keywords: ['pet', 'mascot', 'petdex', 'companion', 'buddy', 'voice', 'voice orb', 'microphone', 'voice control'],
       copy: t => ({ label: t.settings.appearance.pet.chooseTitle, description: t.settings.appearance.pet.chooseDesc })
+    }
+  },
+  workspace: {
+    gitMergeStrategy: {
+      subpage: 'projects',
+      keywords: ['git', 'merge', 'rebase', 'squash', 'branch', 'integration', 'workspace'],
+      copy: () => ({
+        label: 'Git integration preferences',
+        description: 'Preferred Git merge strategy on this computer.'
+      })
     }
   },
   chat: {
@@ -152,6 +162,22 @@ export const SETTINGS_MANIFEST = {
     }
   },
   advanced: {
+    experimentalFeatures: {
+      subpage: 'desktop',
+      keywords: ['Aro', 'labs', 'experiments', 'feature flags', 'developer'],
+      copy: () => ({
+        label: 'Experimental Aro capabilities',
+        description: 'Developer controls for optional unfinished capabilities.'
+      })
+    },
+    aroTools: {
+      subpage: 'desktop',
+      keywords: ['Aro Doctor', 'agent adapters', 'global rules', 'diagnostics', 'developer'],
+      copy: () => ({
+        label: 'Aro tools and diagnostics',
+        description: 'Open Aro agents, rules and diagnostic tools.'
+      })
+    },
     keepAwake: {
       subpage: 'desktop',
       keywords: ['sleep', 'awake', 'caffeinate', 'idle', 'overnight', 'power'],
@@ -266,7 +292,7 @@ export const SETTINGS_MANIFEST = {
 export type ManifestViewKey = keyof typeof SETTINGS_MANIFEST
 
 /** Manifest keys that are config sections route as `config:<key>`; the rest are views of their own. */
-const CONFIG_SECTION_KEYS: readonly ManifestViewKey[] = ['appearance', 'chat', 'advanced']
+const CONFIG_SECTION_KEYS: readonly ManifestViewKey[] = ['appearance', 'chat', 'workspace', 'advanced']
 
 export const manifestView = (key: ManifestViewKey): SettingsView =>
   CONFIG_SECTION_KEYS.includes(key) ? `config:${key}` : (key as SettingsView)

@@ -461,7 +461,7 @@ export const ru = defineLocale({
       appearanceTypography: 'Шрифты и масштаб',
       appearanceWindowLayout: 'Окно и расположение',
       appearanceChatDisplay: 'Отображение чата',
-      appearancePet: 'Питомец',
+      appearancePet: 'Компаньон',
       appearanceGeneral: 'Общие',
       modelMain: 'Основная модель',
       modelAuxiliary: 'Вспомогательные модели',
