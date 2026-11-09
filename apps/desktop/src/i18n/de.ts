@@ -869,6 +869,9 @@ export const deOverrides = {
     exportFailed: 'Export fehlgeschlagen',
     resetFailed: 'Zurücksetzen fehlgeschlagen',
     nav: {
+      overview: 'Übersicht',
+      moreSettings: 'Weitere Einstellungen',
+      fewerSettings: 'Weniger Einstellungen',
       accountsAndProviders: 'Konten & Anbieter',
       credentials: 'Zugangsdaten',
       providers: 'Anbieter',
