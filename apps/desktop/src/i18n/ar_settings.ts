@@ -70,6 +70,9 @@ export const arSettings = {
     exportFailed: 'فشل التصدير',
     resetFailed: 'فشلت إعادة الضبط',
     nav: {
+      overview: 'نظرة عامة',
+      moreSettings: 'المزيد من الإعدادات',
+      fewerSettings: 'إعدادات أقل',
       accountsAndProviders: 'الحسابات والمزودون',
       credentials: 'بيانات الاعتماد',
       providers: 'المزودون',
