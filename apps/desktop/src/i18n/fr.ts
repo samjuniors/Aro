@@ -869,6 +869,9 @@ export const frOverrides = {
     exportFailed: "Échec de l'export",
     resetFailed: 'Échec de la réinitialisation',
     nav: {
+      overview: 'Vue d’ensemble',
+      moreSettings: 'Autres paramètres',
+      fewerSettings: 'Moins de paramètres',
       accountsAndProviders: 'Comptes et fournisseurs',
       credentials: 'Identifiants',
       providers: 'Fournisseurs',
