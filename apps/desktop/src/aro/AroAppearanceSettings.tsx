@@ -8,7 +8,6 @@ import { Pill } from '@/app/settings/primitives'
 import { triggerHaptic } from '@/lib/haptics'
 import { Book, ChevronRight, Users } from '@/lib/icons'
 import { cn } from '@/lib/utils'
-import { useTheme } from '@/themes/context'
 import { useI18n } from '@/i18n'
 
 import {
@@ -18,7 +17,6 @@ import {
   getDensity,
   getMergeStrategy,
   getMotion,
-  getVoiceOrbVisible,
   MERGE_STRATEGIES,
   type MergeStrategy,
   type Motion,
@@ -26,14 +24,11 @@ import {
   setAmbientStarsEnabled,
   setDensity,
   setMergeStrategy,
-  setMotion,
-  setVoiceOrbVisible
+  setMotion
 } from './design-axes'
 import { $aroFeatures, ARO_FEATURE_METADATA, type AroFeatureFlags, setAroFeature } from './flags'
 import {
-  IconCheck,
   IconGit,
-  IconMic,
   IconPalette,
   IconPulse,
   IconSpark
@@ -44,35 +39,21 @@ import {
   ARO_RULES_ROUTE
 } from './register'
 
-const COLOR_PALETTES = [
-  { id: 'codex', label: 'Codex Desktop', desc: 'Neutral charcoal · quiet workspace', swatch: ['var(--codex-preview-bg)', 'var(--codex-preview-panel)', 'var(--codex-preview-ink)', 'var(--codex-preview-hover)'] },
-  { id: 'obsidian', label: 'Obsidian', desc: 'Deep neutral dark · violet accent', swatch: ['#0c0e14', '#12151d', '#7c6bff', '#35d6c4'] },
-  { id: 'daylight', label: 'Daylight', desc: 'Clean light · high legibility', swatch: ['#ffffff', '#f4f5f8', '#5b4ce6', '#0f9f90'] },
-  { id: 'nord', label: 'Nord', desc: 'Arctic blue-grey · frost accent', swatch: ['#2a303b', '#313845', '#88c0d0', '#a3be8c'] },
-  { id: 'ember', label: 'Ember', desc: 'Warm charcoal · copper accent', swatch: ['#171210', '#1f1815', '#ff8a4c', '#4fd1b5'] },
-  { id: 'paper', label: 'Paper', desc: 'Warm light · ink on paper', swatch: ['#faf7f0', '#f4f0e6', '#8a5cf6', '#0f8f86'] },
-  { id: 'ink', label: 'Ink', desc: 'Editorial dark · serif on near-black', swatch: ['#14110d', '#1c1813', '#e2e8e0', '#e8663a'] },
-] as const
-
 export function AroAppearanceSettings() {
   const navigate = useNavigate()
   const { t } = useI18n()
-  const { themeName, setTheme } = useTheme()
   const features = useStore($aroFeatures)
 
   const [currentDensity, setCurrentDensity] = useState<Density>(getDensity)
   const [currentMotion, setCurrentMotion] = useState<Motion>(getMotion)
-  const [voiceOrb, setVoiceOrb] = useState<boolean>(getVoiceOrbVisible)
   const [ambientStars, setAmbientStars] = useState<boolean>(getAmbientStarsEnabled)
   const [mergeStrategy, setMergeStrategyState] = useState<MergeStrategy>(getMergeStrategy)
-  const [themeFeedback, setThemeFeedback] = useState<string | null>(null)
 
   // Listen for storage events (e.g. from peer windows)
   useEffect(() => {
     const handleStorage = () => {
       setCurrentDensity(getDensity())
       setCurrentMotion(getMotion())
-      setVoiceOrb(getVoiceOrbVisible())
       setAmbientStars(getAmbientStarsEnabled())
       setMergeStrategyState(getMergeStrategy())
     }
@@ -81,28 +62,6 @@ export function AroAppearanceSettings() {
 
     return () => window.removeEventListener('storage', handleStorage)
   }, [])
-
-  const handleApplyRecommendedTheme = useCallback(
-    (recommended: string) => {
-      setTheme(recommended)
-
-      try {
-        localStorage.setItem('aro.theme', recommended)
-        document.documentElement.dataset.theme = recommended
-        const isLight = recommended === 'daylight' || recommended === 'paper'
-        document.documentElement.classList.toggle('dark', !isLight)
-        document.documentElement.style.setProperty('color-scheme', isLight ? 'light' : 'dark')
-        window.dispatchEvent(new CustomEvent('aro:theme', { detail: recommended }))
-      } catch {
-        // storage unavailable
-      }
-
-      triggerHaptic('success')
-      setThemeFeedback(`Active palette: ${recommended}`)
-      setTimeout(() => setThemeFeedback(null), 3000)
-    },
-    [setTheme]
-  )
 
   const handleSelectDensity = useCallback((density: Density) => {
     setCurrentDensity(density)
@@ -113,12 +72,6 @@ export function AroAppearanceSettings() {
   const handleSelectMotion = useCallback((motion: Motion) => {
     setCurrentMotion(motion)
     setMotion(motion)
-    triggerHaptic('selection')
-  }, [])
-
-  const handleToggleVoiceOrb = useCallback((checked: boolean) => {
-    setVoiceOrb(checked)
-    setVoiceOrbVisible(checked)
     triggerHaptic('selection')
   }, [])
 
@@ -140,52 +93,10 @@ export function AroAppearanceSettings() {
         <div className="flex items-center gap-2">
           <IconPalette className="text-accent" size={18} />
           <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground">{t.settings.appearance.title}</h3>
-          <Pill tone="primary">Codex</Pill>
+          <Pill tone="muted">Aro</Pill>
         </div>
         <p className="text-xs text-muted-foreground">{t.settings.appearance.intro}</p>
-        {themeFeedback && <p className="text-xs text-muted-foreground" role="status">{themeFeedback}</p>}
       </div>
-
-      {/* 2. Independent color palettes */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h4 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Color Theme
-          </h4>
-          <span className="font-mono text-xs text-muted-foreground">
-            Active: <strong className="text-foreground capitalize">{themeName}</strong>
-          </span>
-        </div>
-
-        <div className="flex flex-wrap gap-2.5">
-          {COLOR_PALETTES.map(item => {
-            const isActive = themeName === item.id
-
-            return (
-              <button
-                aria-pressed={isActive}
-                className={cn(
-                  'flex min-w-[130px] items-center gap-2.5 rounded-control border px-3 py-2 text-xs font-medium transition-colors select-none',
-                  isActive
-                    ? 'border-accent bg-accent/10 text-foreground ring-1 ring-accent shadow-xs'
-                    : 'border-(--ui-border-soft) bg-card/50 text-muted-foreground hover:border-border hover:bg-card/80 hover:text-foreground'
-                )}
-                key={item.id}
-                onClick={() => handleApplyRecommendedTheme(item.id)}
-                type="button"
-              >
-                <span className="flex overflow-hidden rounded-control border border-black/20 dark:border-white/10 shrink-0">
-                  {item.swatch.map(color => (
-                    <i className="h-4 w-2" key={color} style={{ background: color }} />
-                  ))}
-                </span>
-                <span className="truncate">{item.label}</span>
-                {isActive && <IconCheck className="ml-auto size-3 shrink-0 text-accent" />}
-              </button>
-            )
-          })}
-        </div>
-      </section>
 
       {/* 3. Density & Motion Controls */}
       <section className="divide-y divide-(--ui-border-soft) rounded-overlay border border-(--ui-border-soft) bg-card/40">
@@ -249,29 +160,6 @@ export function AroAppearanceSettings() {
               )
             })}
           </div>
-        </div>
-
-        {/* Voice Orb Visibility */}
-        <div className="flex flex-wrap items-center justify-between gap-4 p-4">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <IconMic className="text-accent" size={14} />
-              <span className="text-xs font-medium text-foreground">Voice Assistant Orb</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Show the hands-free voice orb overlay on screen (Task 7 / Area 9 portal integration).
-            </p>
-          </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              aria-label="Voice Assistant Orb"
-              checked={voiceOrb}
-              className="sr-only peer"
-              onChange={e => handleToggleVoiceOrb(e.target.checked)}
-              type="checkbox"
-            />
-            <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:bg-accent"></div>
-          </label>
         </div>
 
         {/* Ambient Space Layer (Starfield) */}
