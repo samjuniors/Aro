@@ -99,6 +99,15 @@
   35% { transform: translateY(-6px) scale(1.045); }
   70% { transform: translateY(0) scale(.98, 1.03); }
 }
+/* Aro's explicit Appearance → Reduced Motion preference overrides the OS
+ * system preference, in addition to the standard CSS media query below. */
+:root[data-motion='reduced'] .aro-wisp,
+:root[data-motion='reduced'] .aro-wisp * {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aro-wisp .aro-wisp__body,
   .aro-wisp .aro-wisp__face,
