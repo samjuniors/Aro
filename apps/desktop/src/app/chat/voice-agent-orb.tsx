@@ -311,7 +311,7 @@ export function VoiceAgentOrb({
       case 'pet':
         return companionPet(petSize)
       case 'wisp':
-        return <AroWisp size={orbSize} state={status.visual} />
+        return <AroWisp size={orbSize} state={status.label === 'Needs input' ? 'attention' : status.visual} />
       case 'orb':
         return <Orb levelRef={micLevel} size={orbSize} state={orbState} />
     }
