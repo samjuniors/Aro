@@ -28,7 +28,7 @@ import { $disableF12, setDisableF12 } from '@/store/disable-f12'
 import { $alwaysExternalLinks, setAlwaysExternalLinks } from '@/store/external-links'
 import { $keepAwake, setKeepAwake } from '@/store/keep-awake'
 import { notify, notifyError } from '@/store/notifications'
-import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
+import { $activeGatewayProfile } from '@/store/profile'
 import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRecordRepos } from '@/store/projects'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import type { HermesConfigRecord } from '@/types/hermes'
@@ -58,6 +58,7 @@ import { SettingsProfileScope } from './profile-scope'
 import { QuickEntrySettings } from './quick-entry-settings'
 import { AroSavedSafetyOverview } from './saved-safety-overview'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
+import { settingsDraftIdentity, settingsSchemaQueryKey } from './settings-query-identity'
 import { SharedMetricsSettings } from './shared-metrics-settings'
 import { useSettingDeepLink } from './use-setting-deep-link'
 
@@ -82,7 +83,7 @@ export function ConfigSettings({
       connectionId={connectionId}
       activeGatewayProfile={activeGatewayProfile}
       importInputRef={importInputRef}
-      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? `__active__${activeGatewayProfile}`}`}
+      key={settingsDraftIdentity(connectionId, scopeProfile, activeGatewayProfile)}
       onConfigSaved={onConfigSaved}
       onMainModelChanged={onMainModelChanged}
       scopeProfile={scopeProfile}
@@ -145,11 +146,7 @@ function ConfigSettingsInner({
     // consumer); suffixed only for an explicit scope override.
     // The selected backend can have a different dynamic provider catalog
     // and capability flags; never reuse A's schema for gateway B.
-    queryKey: [
-      'hermes-config-schema',
-      connectionId ?? '__disconnected__',
-      scopeProfile == null ? `__active__${activeGatewayProfile}` : normalizeProfileKey(scopeProfile)
-    ],
+    queryKey: settingsSchemaQueryKey(connectionId, scopeProfile, activeGatewayProfile),
     queryFn: () => getHermesConfigSchema(scopeProfile),
     staleTime: 5 * 60 * 1000
   })
