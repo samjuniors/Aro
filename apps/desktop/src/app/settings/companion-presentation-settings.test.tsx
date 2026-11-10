@@ -3,13 +3,41 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { VOICE_ORB_KEY } from '@/aro/design-axes'
+import { $companionAppearance, COMPANION_APPEARANCE_KEY } from '@/store/companion-appearance'
 
 import { CompanionPresentationSettings } from './companion-presentation-settings'
 
-beforeEach(() => window.localStorage.clear())
-afterEach(() => cleanup())
+beforeEach(() => {
+  window.localStorage.clear()
+  $companionAppearance.set('auto')
+})
+afterEach(() => {
+  cleanup()
+  $companionAppearance.set('auto')
+})
 
 describe('Aro Companion presentation settings', () => {
+  it('offers original Aro Wisp, classic orb and Petdex without changing audio consent', () => {
+    render(<CompanionPresentationSettings />)
+
+    const wisp = screen.getByRole('radio', { name: 'Aro Wisp' })
+    const orb = screen.getByRole('radio', { name: 'Classic orb' })
+    const pet = screen.getByRole('radio', { name: 'My Petdex pet' })
+
+    expect((screen.getByRole('radio', { name: 'Automatic' }) as HTMLInputElement).checked).toBe(true)
+    fireEvent.click(wisp)
+    expect($companionAppearance.get()).toBe('wisp')
+    expect(localStorage.getItem(COMPANION_APPEARANCE_KEY)).toBe('wisp')
+
+    fireEvent.click(orb)
+    expect($companionAppearance.get()).toBe('orb')
+
+    fireEvent.click(pet)
+    expect($companionAppearance.get()).toBe('pet')
+    expect(screen.getByText(/No Petdex artwork is currently ready/)).toBeTruthy()
+    expect(localStorage.getItem(VOICE_ORB_KEY)).toBeNull()
+  })
+
   it('routes all voice engines through one Companion hub without enabling audio', () => {
     const onOpenVoiceSettings = vi.fn()
     render(<CompanionPresentationSettings onOpenVoiceSettings={onOpenVoiceSettings} />)
