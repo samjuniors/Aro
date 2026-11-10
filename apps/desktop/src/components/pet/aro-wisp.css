@@ -9,6 +9,12 @@
   pointer-events: none;
   user-select: none;
 }
+.aro-wisp--still,
+.aro-wisp--still * {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
 .aro-wisp__body {
   transform-origin: 61px 89px;
   animation: aro-wisp-breathe 4.6s ease-in-out infinite;
