@@ -13,7 +13,7 @@ import { $companionAppearance, resolveCompanionSkin } from '@/store/companion-ap
 import { $companionHostVisible } from '@/store/companion-host'
 import { resolveCompanionStatus } from '@/store/companion-status'
 import { $petActivity, $petInfo } from '@/store/pet'
-import { $petOverlayActive } from '@/store/pet-overlay'
+import { $petOverlayActive, popInPet } from '@/store/pet-overlay'
 
 import type { ConversationStatus } from './composer/hooks/use-voice-conversation'
 import type { VoiceActivityState, VoiceStatus } from './composer/types'
@@ -139,6 +139,16 @@ export function VoiceAgentOrb({
     voiceStatus
   })
   const orbState = status.visual
+
+  // A separately popped-out Petdex window is the single Companion when the
+  // Petdex skin is selected. If the owner explicitly switches to Wisp/Orb,
+  // return that legacy window to the app before presenting the new skin.
+  // This closes a visual window only; it does not uninstall the saved pet.
+  useEffect(() => {
+    if (poppedOutPet && companionSkin !== 'pet') {
+      popInPet()
+    }
+  }, [poppedOutPet, companionSkin])
 
   // Only the visible voice host owns the single in-app companion presentation.
   // The existing floating pet is still available if users hide this control.
@@ -270,7 +280,7 @@ export function VoiceAgentOrb({
 
   // A popped-out pet owns the desktop presence; avoid showing a second orb
   // in the main window. Voice remains accessible through the chat composer.
-  if (!visible || (poppedOutPet && hasPetSkin)) {
+  if (!visible || poppedOutPet) {
     return null
   }
 
