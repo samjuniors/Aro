@@ -148,7 +148,7 @@ async def update_config(
                         live_web_config = _normalize_config_for_web(load_config())
                         assert_config_expected_fields(
                             live_web_config,
-                            [entry.model_dump() for entry in body.expected_fields],
+                            [entry.model_dump(exclude_unset=True) for entry in body.expected_fields],
                         )
                     except ConfigWriteConflict as exc:
                         raise HTTPException(status_code=409, detail=str(exc)) from exc
