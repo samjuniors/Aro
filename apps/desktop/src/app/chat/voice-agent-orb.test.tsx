@@ -2,7 +2,11 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { $companionAppearance, setCompanionAppearance } from '@/store/companion-appearance'
-import { $companionHostVisible } from '@/store/companion-host'
+import {
+  $companionHostVisible,
+  $companionOpenRequest,
+  requestCompanionPanel
+} from '@/store/companion-host'
 import { $petActivity, setPetInfo } from '@/store/pet'
 import { $petOverlayActive } from '@/store/pet-overlay'
 
@@ -22,6 +26,7 @@ beforeEach(() => {
   $orbOpen.set(false)
   $companionAppearance.set('auto')
   $companionHostVisible.set(false)
+  $companionOpenRequest.set(0)
   $petOverlayActive.set(false)
   $petActivity.set({})
   setPetInfo({ enabled: false })
@@ -221,6 +226,27 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(pos.x).toBe(50)
     expect(pos.y).toBe(0) // clamped >= 0
   })
+  it('opens the panel from a pet overlay request without starting voice or dictation', () => {
+    const onStartConversation = vi.fn()
+    const onDictate = vi.fn()
+    render(<VoiceAgentOrb onDictate={onDictate} onStartConversation={onStartConversation} />)
+
+    act(() => requestCompanionPanel())
+
+    expect(screen.getByRole('dialog', { name: 'Aro Companion' })).toBeTruthy()
+    expect(onStartConversation).not.toHaveBeenCalled()
+    expect(onDictate).not.toHaveBeenCalled()
+    expect($companionOpenRequest.get()).toBe(0)
+  })
+
+  it('ignores an expired pop-out request rather than unexpectedly reopening a future chat', () => {
+    act(() => $companionOpenRequest.set(Date.now() - 60_000))
+    render(<VoiceAgentOrb />)
+
+    expect(screen.queryByRole('dialog', { name: 'Aro Companion' })).toBeNull()
+    expect($companionOpenRequest.get()).toBe(0)
+  })
+
   it('uses the original Aro Wisp when no Petdex asset is installed', () => {
     const startVoice = vi.fn()
     const { baseElement } = render(<VoiceAgentOrb onStartConversation={startVoice} />)
