@@ -1,6 +1,17 @@
+import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
 import { getVoiceOrbVisible, setVoiceOrbVisible } from '@/aro/design-axes'
+import { AroWisp } from '@/components/pet/aro-wisp'
+import { AudioLines, PawPrint } from '@/lib/icons'
+import { cn } from '@/lib/utils'
+import {
+  $companionAppearance,
+  type CompanionAppearance,
+  resolveCompanionSkin,
+  setCompanionAppearance
+} from '@/store/companion-appearance'
+import { $petInfo } from '@/store/pet'
 
 import { ToggleRow } from './primitives'
 
@@ -24,6 +35,10 @@ export function CompanionPresentationSettings({
   onOpenVoiceSettings?: (page: CompanionVoicePage) => void
 }) {
   const [voiceControlVisible, setVoiceControlVisible] = useState(getVoiceOrbVisible)
+  const appearance = useStore($companionAppearance)
+  const petInfo = useStore($petInfo)
+  const petReady = petInfo.enabled && Boolean(petInfo.spritesheetBase64)
+  const shownSkin = resolveCompanionSkin(appearance, petReady)
 
   useEffect(() => {
     const sync = () => setVoiceControlVisible(getVoiceOrbVisible())
@@ -50,6 +65,61 @@ export function CompanionPresentationSettings({
           you explicitly choose to talk. Voice providers remain configurable in Voice settings.
         </p>
       </div>
+      <fieldset className="space-y-2 border-t border-(--ui-border-soft) pt-4">
+        <legend className="text-xs font-medium text-foreground">Companion appearance</legend>
+        <p className="text-xs leading-relaxed text-(--ui-text-tertiary)">
+          Choose a visual skin. This does not enable voice, change Petdex installation, or change your agent.
+        </p>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {([
+            { value: 'auto', title: 'Automatic', detail: 'Selected Petdex pet if available, otherwise Aro Wisp.' },
+            { value: 'wisp', title: 'Aro Wisp', detail: 'Original folded-silver Aro character.' },
+            { value: 'orb', title: 'Classic orb', detail: 'Keep the existing voice waveform.' },
+            { value: 'pet', title: 'My Petdex pet', detail: 'Show my installed pet, with a safe Wisp fallback.' }
+          ] as const satisfies readonly { value: CompanionAppearance; title: string; detail: string }[]).map(item => (
+            <label
+              className={cn(
+                'flex min-h-20 cursor-pointer items-center gap-3 rounded-panel border px-3 py-2.5 transition-colors focus-within:ring-2 focus-within:ring-ring motion-reduce:transition-none',
+                appearance === item.value
+                  ? 'border-(--ui-text-secondary) bg-(--ui-bg-tertiary)'
+                  : 'border-(--ui-border-soft) hover:bg-(--chrome-action-hover)'
+              )}
+              key={item.value}
+            >
+              <input
+                aria-label={item.title}
+                checked={appearance === item.value}
+                className="sr-only"
+                name="aro-companion-appearance"
+                onChange={() => setCompanionAppearance(item.value)}
+                type="radio"
+                value={item.value}
+              />
+              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-(--ui-bg-card)">
+                {item.value === 'orb' ? (
+                  <AudioLines className="size-6 text-(--ui-text-secondary)" />
+                ) : item.value === 'pet' ? (
+                  <PawPrint className="size-6 text-(--ui-text-secondary)" />
+                ) : (
+                  <AroWisp size={44} state="idle" />
+                )}
+              </span>
+              <span className="min-w-0 space-y-0.5">
+                <span className="block text-xs font-medium text-foreground">{item.title}</span>
+                <span className="block text-xs leading-relaxed text-(--ui-text-tertiary)">{item.detail}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {appearance === 'pet' && !petReady && (
+          <p className="text-xs text-(--ui-text-tertiary)" role="status">
+            No Petdex artwork is currently ready. Aro Wisp remains visible until a pet loads.
+          </p>
+        )}
+        <p className="text-xs text-(--ui-text-tertiary)" role="status">
+          Active appearance: {shownSkin === 'wisp' ? 'Aro Wisp' : shownSkin === 'orb' ? 'Classic orb' : 'Petdex pet'}.
+        </p>
+      </fieldset>
       <ToggleRow
         checked={voiceControlVisible}
         description="Show the Companion voice and quick-chat control. Hiding it does not disable your pet, microphone permissions, or saved voice providers."
