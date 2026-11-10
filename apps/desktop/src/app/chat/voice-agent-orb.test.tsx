@@ -264,6 +264,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     const { baseElement } = render(<VoiceAgentOrb />)
     const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
     expect(companion?.getAttribute('data-companion-status')).toBe('needs-input')
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')?.getAttribute('data-state')).toBe('attention')
   })
 
 })
