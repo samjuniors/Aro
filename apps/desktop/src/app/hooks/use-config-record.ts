@@ -147,8 +147,17 @@ const writeHermesConfigCache =
     })
 
 export const setHermesConfigCache = writeHermesConfigCache(() => hermesConfigKey())
-export const hermesConfigCacheWriter = (profile?: ProfileScope) =>
-  writeHermesConfigCache(() => hermesConfigKey(profile))
+// Callers editing a particular gateway may pin its connection at creation
+// time. Without this, an asynchronous save from gateway A can resolve after
+// switching to B and update B's cache even when the HTTP request was pinned
+// to A. Legacy callers without the second argument retain their current
+// active-gateway behavior.
+export const hermesConfigCacheWriter = (
+  profile?: ProfileScope,
+  connectionId?: string | null
+) => writeHermesConfigCache(() =>
+  hermesConfigKey(profile, connectionId === undefined ? $activeConnectionId.get() : connectionId)
+)
 
 export const invalidateHermesConfig = (profile?: ProfileScope) =>
   queryClient.invalidateQueries({ queryKey: hermesConfigKey(profile) })
