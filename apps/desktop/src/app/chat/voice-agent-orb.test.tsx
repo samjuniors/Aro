@@ -259,6 +259,19 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(baseElement.querySelector('[data-testid="voice-agent-orb"]')).toBeNull()
   })
 
+  it('closes an old popped-out pet window when the owner chooses Wisp', () => {
+    setPetInfo({ enabled: true, spritesheetBase64: 'AAAA' })
+    $petOverlayActive.set(true)
+    setCompanionAppearance('wisp')
+
+    const { baseElement } = render(<VoiceAgentOrb />)
+
+    expect($petOverlayActive.get()).toBe(false)
+    const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
+    expect(companion?.getAttribute('data-companion-skin')).toBe('wisp')
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')).toBeTruthy()
+  })
+
   it('shows real agent attention state in the same Companion host', () => {
     $petActivity.set({ awaitingInput: true })
     const { baseElement } = render(<VoiceAgentOrb />)
