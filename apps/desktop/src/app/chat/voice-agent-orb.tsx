@@ -4,10 +4,12 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 import { Orb, useMicLevel } from '@/app/chat/orb'
+import { AroWisp } from '@/components/pet/aro-wisp'
 import { Codicon } from '@/components/ui/codicon'
 import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
+import { $companionAppearance, resolveCompanionSkin } from '@/store/companion-appearance'
 import { $companionHostVisible } from '@/store/companion-host'
 import { resolveCompanionStatus } from '@/store/companion-status'
 import { $petActivity, $petInfo } from '@/store/pet'
@@ -113,10 +115,12 @@ export function VoiceAgentOrb({
   voiceStatus?: VoiceStatus
 }) {
   const visible = useStore($orbVisible)
+  const appearance = useStore($companionAppearance)
   const petInfo = useStore($petInfo)
   const petActivity = useStore($petActivity)
   const poppedOutPet = useStore($petOverlayActive)
   const hasPetSkin = petInfo.enabled && Boolean(petInfo.spritesheetBase64)
+  const companionSkin = resolveCompanionSkin(appearance, hasPetSkin)
   const open = useStore($orbOpen)
   const setOpen = (next: boolean) => $orbOpen.set(next)
   const [draft, setDraft] = useState('')
@@ -302,13 +306,24 @@ export function VoiceAgentOrb({
     </span>
   )
 
+  const companionVisual = (petSize: number, orbSize: number) => {
+    switch (companionSkin) {
+      case 'pet':
+        return companionPet(petSize)
+      case 'wisp':
+        return <AroWisp size={orbSize} state={status.visual} />
+      case 'orb':
+        return <Orb levelRef={micLevel} size={orbSize} state={orbState} />
+    }
+  }
+
   const content = (
     <div
       className="voice-agent fixed right-6 bottom-[112px] z-[80] flex flex-col items-end select-none"
       data-orb-open={open ? '' : undefined}
       data-orb-state={orbState}
       data-testid="voice-agent-orb"
-      data-companion-skin={hasPetSkin ? 'pet' : 'orb'}
+      data-companion-skin={companionSkin}
       data-companion-status={status.label.toLowerCase().replaceAll(' ', '-')}
       style={{ transform: `translate(${-position.x}px, ${-position.y}px)` }}
     >
@@ -348,7 +363,7 @@ export function VoiceAgentOrb({
               onClick={() => (conversationActive ? onEndConversation() : onStartConversation())}
               type="button"
             >
-              {hasPetSkin ? companionPet(104) : <Orb levelRef={micLevel} size={118} state={orbState} />}
+              {companionVisual(104, 118)}
             </button>
             <p className={cn('mt-2 text-xs font-medium', tone)}>{status.hint}</p>
             <p className="mt-1 min-h-[34px] max-w-[280px] text-center text-xs leading-[1.45] text-aro-ink-2">
@@ -430,7 +445,7 @@ export function VoiceAgentOrb({
             onPointerUp={endDrag}
             type="button"
           >
-            {hasPetSkin ? companionPet(46) : <Orb levelRef={micLevel} size={46} state={orbState} />}
+            {companionVisual(46, 46)}
           </button>
           <span
             className={cn(
