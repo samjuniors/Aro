@@ -82,7 +82,7 @@ export function ConfigSettings({
       connectionId={connectionId}
       activeGatewayProfile={activeGatewayProfile}
       importInputRef={importInputRef}
-      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? `__active__${activeGatewayProfile}`} `}
+      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? `__active__${activeGatewayProfile}`}`}
       onConfigSaved={onConfigSaved}
       onMainModelChanged={onMainModelChanged}
       scopeProfile={scopeProfile}
