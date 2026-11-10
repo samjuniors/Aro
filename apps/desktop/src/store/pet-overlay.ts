@@ -1,6 +1,8 @@
 import { atom } from 'nanostores'
 
 import { PRIMARY_SESSION_VIEW } from '@/app/chat/session-view'
+import { setVoiceOrbVisible } from '@/aro/design-axes'
+import { requestCompanionPanel } from '@/store/companion-host'
 import { persistBoolean, persistString, storedBoolean, storedString } from '@/lib/storage'
 import { $petActivity, $petInfo, $petUnread, clearPetUnread, type PetActivity, type PetInfo } from '@/store/pet'
 
@@ -56,6 +58,7 @@ export type PetOverlayControl =
   | { type: 'submit'; text: string }
   | { type: 'bounds'; bounds: PetOverlayBounds }
   | { type: 'open-app' }
+  | { type: 'open-voice' }
   | { type: 'toggle-app' }
   | { type: 'scale'; scale: number }
 
@@ -296,6 +299,13 @@ export function initPetOverlayBridge(): () => void {
       // focused the window before forwarding this) and mark it read.
       clearPetUnread()
       openAppHandler?.()
+    } else if (payload?.type === 'open-voice') {
+      // A user-requested handoff: restore the existing single Companion
+      // surface, open the chat, then request its panel. Never start the mic.
+      popInPet()
+      openAppHandler?.()
+      setVoiceOrbVisible(true)
+      requestCompanionPanel()
     }
   })
 
