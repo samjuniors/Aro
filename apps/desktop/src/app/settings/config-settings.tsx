@@ -37,6 +37,7 @@ import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
+import { expectedConfigFields, mergeSavedConfigPatch } from './config-write-guards'
 import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
 import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 import {
@@ -142,6 +143,7 @@ function ConfigSettingsInner({
   const saveVersionRef = useRef(0)
   const savedDiscoverySignatureRef = useRef<string | undefined>(undefined)
   const [saveVersion, setSaveVersion] = useState(0)
+  const [saveIssue, setSaveIssue] = useState(false)
 
   // Seed the local draft once, the first time the shared record lands.
   // Background refetches thereafter must not clobber in-progress edits.
@@ -177,6 +179,7 @@ function ConfigSettingsInner({
     setConfig(null)
     saveVersionRef.current = 0
     setSaveVersion(0)
+    setSaveIssue(false)
     saveQueueRef.current = Promise.resolve()
   })
 
@@ -220,7 +223,19 @@ function ConfigSettingsInner({
       saveQueueRef.current = saveQueueRef.current.then(async () => {
         try {
           const patch = diffConfig(configBaselineRef.current ?? {}, snapshot)
-          const result = await saveHermesConfig(patch, writeScope ?? scopeProfile)
+
+          if (Object.keys(patch).length === 0) {
+            return
+          }
+
+          // Conditional saves are advertised by this exact backend's schema.
+          // Legacy remote integrations retain their original two-arg writes;
+          // Aro runtimes reject stale changes to any edited field with HTTP 409.
+          const result = schemaResponse?.capabilities?.conditional_config_updates
+            ? await saveHermesConfig(patch, writeScope ?? scopeProfile, {
+                expectedFields: expectedConfigFields(configBaselineRef.current ?? {}, patch)
+              })
+            : await saveHermesConfig(patch, writeScope ?? scopeProfile)
 
           if (!result.ok) {
             throw new Error(c.autosaveFailed)
@@ -234,7 +249,10 @@ function ConfigSettingsInner({
 
           // Mirror the saved record into the shared cache so MCP/model surfaces
           // reflect the edit without their own refetch.
-          writeConfigCache(snapshot)
+          writeConfigCache(previous =>
+            previous ? mergeSavedConfigPatch(previous, patch) : snapshot
+          )
+          setSaveIssue(false)
           const savedScope = writeScope ?? scopeProfile
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
@@ -255,6 +273,7 @@ function ConfigSettingsInner({
           }
         } catch (err) {
           if (saveVersionRef.current === v) {
+            setSaveIssue(true)
             notifyError(err, c.autosaveFailed)
           }
         }
@@ -269,6 +288,41 @@ function ConfigSettingsInner({
     saveVersionRef.current += 1
     setConfig(next)
     setSaveVersion(saveVersionRef.current)
+  }
+
+  const reloadAfterSaveFailure = async () => {
+    const approved = await confirm({
+      destructive: true,
+      title: 'Reload Aro settings from the backend? Unsaved changes on this page will be discarded.'
+    })
+
+    if (!approved) {
+      return
+    }
+
+    // Ensure a previous in-flight write cannot advance the baseline after a
+    // user explicitly refreshes. Never retry a conflicted snapshot blindly.
+    await saveQueueRef.current
+
+    try {
+      const refreshed = await refetchConfig()
+
+      if (!refreshed.data) {
+        throw new Error('The backend did not return a configuration.')
+      }
+
+      configSeeded.current = true
+      configBaselineRef.current = refreshed.data
+      savedDiscoverySignatureRef.current = repoDiscoveryPolicySignature(
+        repoDiscoveryPolicyFromConfig(refreshed.data)
+      )
+      saveVersionRef.current = 0
+      setSaveVersion(0)
+      setConfig(refreshed.data)
+      setSaveIssue(false)
+    } catch (error) {
+      notifyError(error, c.failedLoad)
+    }
   }
 
   const updateConfig = (next: HermesConfigRecord) => {
@@ -483,6 +537,20 @@ function ConfigSettingsInner({
 
   return renderPage(
     <>
+      {saveIssue ? (
+        <div
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-(--ui-border-soft) bg-card/50 p-3"
+          role="alert"
+        >
+          <p className="max-w-lg text-xs text-foreground">
+            Your latest Settings edit was not saved. The backend may have changed elsewhere or be disconnected.
+            Reload the latest configuration to resolve the difference; this discards uncommitted changes.
+          </p>
+          <Button onClick={() => void reloadAfterSaveFailure()} size="sm">
+            Reload latest
+          </Button>
+        </div>
+      ) : null}
       {/* Device-local desktop prefs (not config.yaml) — they live here since
           keeping the machine awake and the global Quick Entry chord are both
           power-user, this-computer-only knobs. */}
