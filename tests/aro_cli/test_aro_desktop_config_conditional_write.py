@@ -95,3 +95,19 @@ def test_invalid_expected_field_returns_400_without_changing_config(client):
     )
     assert response.status_code == 400, response.text
     assert client.get("/api/config").json() == previous
+
+
+def test_present_precondition_without_original_value_is_rejected(client):
+    """Pydantic defaults must not turn an omitted value into an expected null."""
+    previous = client.get("/api/config").json()
+    response = client.put(
+        "/api/config",
+        json={
+            "config": {"checkpoints": {"enabled": True}},
+            "expected_fields": [
+                {"path": ["checkpoints", "enabled"], "present": True}
+            ],
+        },
+    )
+    assert response.status_code == 400, response.text
+    assert client.get("/api/config").json() == previous
