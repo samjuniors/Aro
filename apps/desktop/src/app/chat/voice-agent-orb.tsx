@@ -432,12 +432,13 @@ export function VoiceAgentOrb({
         </section>
       )}
 
-      {/* Minimised: just the orb — draggable. Double-click starts/ends the
-          REAL voice conversation. */}
+      {/* Minimized Companion: open first, then explicitly start/end voice from
+          its labeled control. This avoids surprising microphone activation
+          from a double-click whose first click also opens the panel. */}
       {!open && (
         <div className="group relative">
           <button
-            aria-label={`Aro Companion · ${status.label} · click to open, double-click to talk`}
+            aria-label={`Aro Companion · ${status.label} · click to open`}
             className="relative flex size-[54px] cursor-grab items-center justify-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-aro-iris focus-visible:outline-none hover:scale-105 active:cursor-grabbing"
             data-testid="orb-toggle-button"
             onClick={() => {
@@ -449,7 +450,6 @@ export function VoiceAgentOrb({
 
               setOpen(true)
             }}
-            onDoubleClick={() => (conversationActive ? onEndConversation() : onStartConversation())}
             onPointerDown={event => beginDrag(event, true)}
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
@@ -467,7 +467,7 @@ export function VoiceAgentOrb({
             )}
           >
             {status.label}
-            {orbState === 'idle' && <span className="ml-1.5 opacity-60">dbl-click</span>}
+            {orbState === 'idle' && <span className="ml-1.5 opacity-60">open</span>}
           </span>
         </div>
       )}
