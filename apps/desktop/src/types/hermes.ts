@@ -20,6 +20,8 @@ export interface ConfigFieldSchema {
 export interface ConfigSchemaResponse {
   category_order?: string[]
   fields: Record<string, ConfigFieldSchema>
+  /** Advertised only by Aro backends that enforce expected_fields on PUT. */
+  capabilities?: { conditional_config_updates?: boolean }
 }
 
 export interface AudioTranscriptionResponse {
