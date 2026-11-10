@@ -14,17 +14,19 @@ import './aro-wisp.css'
  */
 export function AroWisp({
   size = 56,
-  state = 'idle'
+  state = 'idle',
+  animated = true
 }: {
   size?: number
   state?: CompanionVisualState | 'attention'
+  animated?: boolean
 }) {
   const paintId = `aro-wisp-paint-${useId().replaceAll(':', '')}`
 
   return (
     <svg
       aria-hidden="true"
-      className={`aro-wisp aro-wisp--${state}`}
+      className={`aro-wisp aro-wisp--${state}${animated ? '' : ' aro-wisp--still'}`}
       data-testid="aro-wisp"
       data-state={state}
       focusable="false"
