@@ -6,6 +6,7 @@ import { useOnProfileSwitch } from '@/app/hooks/use-on-profile-switch'
 import { useRouteOverlayActive } from '@/app/hooks/use-route-overlay-active'
 import { PetHeartField } from '@/components/chat/vibe-hearts'
 import { persistString, storedString } from '@/lib/storage'
+import { $companionAppearance, resolveCompanionSkin } from '@/store/companion-appearance'
 import { $companionHostVisible } from '@/store/companion-host'
 import { $changeEventsAvailable, $petChange } from '@/store/live-sync'
 import {
@@ -108,7 +109,9 @@ export function FloatingPet() {
   const changeEventsAvailable = useStore($changeEventsAvailable)
   const petChange = useStore($petChange)
   const overlayActive = useStore($petOverlayActive)
+  const appearance = useStore($companionAppearance)
   const companionHostVisible = useStore($companionHostVisible)
+  const petSelected = resolveCompanionSkin(appearance, info.enabled && Boolean(info.spritesheetBase64)) === 'pet'
   const roamEnabled = useStore($petRoam)
   const atRest = useStore($petAtRest)
   const roamDir = useStore($petRoamDir)
@@ -447,7 +450,7 @@ export function FloatingPet() {
   usePetRoam({
     commit: commitRoamPosition,
     containerRef,
-    enabled: roamEnabled && active && !overlayActive && !companionHostVisible && atRest,
+    enabled: roamEnabled && active && petSelected && !overlayActive && !companionHostVisible && atRest,
     isInteracting: isDragging,
     loopMs: info.loopMs ?? 1100,
     overlayOpen: routeOverlayOpen,
@@ -463,7 +466,9 @@ export function FloatingPet() {
   // in-window one so there aren't two.
   // The selected pet is rendered inside Aro Companion while its voice/quick
   // chat host is visible. Never paint a second floating mascot above it.
-  if (!info.enabled || !info.spritesheetBase64 || overlayActive || companionHostVisible) {
+  // Only show a roaming Petdex visual when the selected Companion skin is
+  // Petdex; explicitly choosing Wisp or Orb must never resurrect a second pet.
+  if (!petSelected || overlayActive || companionHostVisible) {
     return null
   }
 
