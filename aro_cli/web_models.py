@@ -8,9 +8,19 @@ from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, SecretStr, StrictBool, field_validator
 
 
+class ConfigExpectedField(BaseModel):
+    """The value returned by GET /api/config for one client-edited leaf."""
+    path: List[str]
+    present: StrictBool
+    value: Any = None
+
+
 class ConfigUpdate(BaseModel):
     config: dict
     profile: Optional[str] = None
+    # Optional for old clients; new Aro Settings uses this for conflict-safe
+    # field-level writes without rejecting unrelated config changes.
+    expected_fields: Optional[List[ConfigExpectedField]] = None
 
 class EnvVarUpdate(BaseModel):
     key: str
