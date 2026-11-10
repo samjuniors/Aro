@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { $companionAppearance, setCompanionAppearance } from '@/store/companion-appearance'
 import { $companionHostVisible } from '@/store/companion-host'
 import { $petActivity, setPetInfo } from '@/store/pet'
 import { $petOverlayActive } from '@/store/pet-overlay'
@@ -19,6 +20,7 @@ beforeEach(() => {
   localStorage.clear()
   $orbVisible.set(true)
   $orbOpen.set(false)
+  $companionAppearance.set('auto')
   $companionHostVisible.set(false)
   $petOverlayActive.set(false)
   $petActivity.set({})
@@ -27,6 +29,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  $companionAppearance.set('auto')
   $petOverlayActive.set(false)
   $petActivity.set({})
   setPetInfo({ enabled: false })
@@ -203,6 +206,34 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(pos.x).toBe(50)
     expect(pos.y).toBe(0) // clamped >= 0
   })
+  it('uses the original Aro Wisp when no Petdex asset is installed', () => {
+    const startVoice = vi.fn()
+    const { baseElement } = render(<VoiceAgentOrb onStartConversation={startVoice} />)
+    const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
+
+    expect(companion?.getAttribute('data-companion-skin')).toBe('wisp')
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')).toBeTruthy()
+    expect(startVoice).not.toHaveBeenCalled()
+  })
+
+  it('can show the classic orb without removing the installed pet', () => {
+    setPetInfo({ enabled: true, spritesheetBase64: 'AAAA' })
+    setCompanionAppearance('orb')
+    const { baseElement } = render(<VoiceAgentOrb />)
+    const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')
+
+    expect(companion?.getAttribute('data-companion-skin')).toBe('orb')
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')).toBeNull()
+  })
+
+  it('reflects live agent and microphone state in the original Wisp skin', () => {
+    const { baseElement, rerender } = render(<VoiceAgentOrb voiceStatus="recording" />)
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')?.getAttribute('data-state')).toBe('listening')
+
+    rerender(<VoiceAgentOrb conversationStatus="speaking" voiceStatus="idle" />)
+    expect(baseElement.querySelector('[data-testid="aro-wisp"]')?.getAttribute('data-state')).toBe('speaking')
+  })
+
   it('uses the installed pet as the same Companion visual, without starting voice', () => {
     const onStartConversation = vi.fn()
     setPetInfo({
