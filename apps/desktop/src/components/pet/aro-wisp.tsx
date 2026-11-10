@@ -17,7 +17,7 @@ export function AroWisp({
   state = 'idle'
 }: {
   size?: number
-  state?: CompanionVisualState
+  state?: CompanionVisualState | 'attention'
 }) {
   const paintId = `aro-wisp-paint-${useId().replaceAll(':', '')}`
 
