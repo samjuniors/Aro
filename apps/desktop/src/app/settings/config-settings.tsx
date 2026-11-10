@@ -28,7 +28,7 @@ import { $disableF12, setDisableF12 } from '@/store/disable-f12'
 import { $alwaysExternalLinks, setAlwaysExternalLinks } from '@/store/external-links'
 import { $keepAwake, setKeepAwake } from '@/store/keep-awake'
 import { notify, notifyError } from '@/store/notifications'
-import { normalizeProfileKey } from '@/store/profile'
+import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRecordRepos } from '@/store/projects'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import type { HermesConfigRecord } from '@/types/hermes'
@@ -74,13 +74,15 @@ export function ConfigSettings({
   // provides for app-wide switches, without hand-clearing each piece.
   const scopeProfile = useStore($settingsRequestProfile)
   const connectionId = useStore($activeConnectionId)
+  const activeGatewayProfile = useStore($activeGatewayProfile)
 
   return (
     <ConfigSettingsInner
       activeSectionId={activeSectionId}
       connectionId={connectionId}
+      activeGatewayProfile={activeGatewayProfile}
       importInputRef={importInputRef}
-      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? '__active__'}`}
+      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? `__active__${activeGatewayProfile}`} `}
       onConfigSaved={onConfigSaved}
       onMainModelChanged={onMainModelChanged}
       scopeProfile={scopeProfile}
@@ -105,8 +107,9 @@ function ConfigSettingsInner({
   onMainModelChanged,
   importInputRef,
   scopeProfile,
-  connectionId
-}: ConfigSettingsProps & { scopeProfile: string | undefined; connectionId: string | null }) {
+  connectionId,
+  activeGatewayProfile
+}: ConfigSettingsProps & { scopeProfile: string | undefined; connectionId: string | null; activeGatewayProfile: string }) {
   const { t } = useI18n()
   const c = t.settings.config
   const keepAwake = useStore($keepAwake)
@@ -140,8 +143,13 @@ function ConfigSettingsInner({
   } = useQuery({
     // Base key when following the active profile (matches every pre-existing
     // consumer); suffixed only for an explicit scope override.
-    queryKey:
-      scopeProfile == null ? ['hermes-config-schema'] : ['hermes-config-schema', normalizeProfileKey(scopeProfile)],
+    // The selected backend can have a different dynamic provider catalog
+    // and capability flags; never reuse A's schema for gateway B.
+    queryKey: [
+      'hermes-config-schema',
+      connectionId ?? '__disconnected__',
+      scopeProfile == null ? `__active__${activeGatewayProfile}` : normalizeProfileKey(scopeProfile)
+    ],
     queryFn: () => getHermesConfigSchema(scopeProfile),
     staleTime: 5 * 60 * 1000
   })
@@ -258,15 +266,23 @@ function ConfigSettingsInner({
 
           // Mirror the saved record into the shared cache so MCP/model surfaces
           // reflect the edit without their own refetch.
-          writeConfigCache(previous =>
-            previous ? mergeSavedConfigPatch(previous, patch) : snapshot
-          )
-          setSaveIssue(false)
+          // The HTTP request retains the profile and gateway origin of the
+          // original GET. A late response must not paint a different active
+          // profile's cache (even when the gateway id is unchanged).
+          const scopeStillActive = $activeConnectionId.get() === connectionId &&
+            (scopeProfile != null || $activeGatewayProfile.get() === activeGatewayProfile)
+
+          if (scopeStillActive) {
+            writeConfigCache(previous =>
+              previous ? mergeSavedConfigPatch(previous, patch) : snapshot
+            )
+            setSaveIssue(false)
+          }
           const savedScope = writeScope ?? scopeProfile
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
 
-          if (saveVersionRef.current === v && $activeConnectionId.get() === connectionId) {
+          if (saveVersionRef.current === v && scopeStillActive) {
             // The repo-discovery scan reads the ACTIVE profile's workspace
             // policy; skip it when this page is editing another profile.
             if (scopeProfile == null) {
