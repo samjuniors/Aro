@@ -176,16 +176,29 @@ export function getHermesConfigSchema(profile?: null | string): Promise<ConfigSc
   })
 }
 
+/** Existing config PUT, with optional Aro-only optimistic field checks.
+ * The precondition list is attached only when the server advertises support
+ * in GET /api/config/schema; legacy Hermes integrations retain their payload.
+ */
+export interface ConfigExpectedField {
+  path: string[]
+  present: boolean
+  value?: unknown
+}
+
 export function saveHermesConfig(
   config: HermesConfigRecord,
   profile?: ProfileScope,
-  { preserveLanguage = false }: { preserveLanguage?: boolean } = {}
+  {
+    preserveLanguage = false,
+    expectedFields
+  }: { preserveLanguage?: boolean; expectedFields?: ConfigExpectedField[] } = {}
 ): Promise<{ ok: boolean }> {
   return window.hermesDesktop.api<{ ok: boolean }>({
     ...resolveConfigWriteScope(config, profile),
     path: preserveLanguage ? '/api/config?preserve_language=true' : '/api/config',
     method: 'PUT',
-    body: { config }
+    body: expectedFields === undefined ? { config } : { config, expected_fields: expectedFields }
   })
 }
 
