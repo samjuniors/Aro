@@ -131,7 +131,7 @@ describe('ConfigSettings autosave', () => {
     renderConfigSettings()
     fireEvent.click(await screen.findByRole('switch'))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('not saved')
+    expect((await screen.findByText(/latest Settings edit was not saved/)).textContent).toContain('not saved')
     expect(screen.getByRole('button', { name: 'Reload latest' })).toBeTruthy()
   })
 
