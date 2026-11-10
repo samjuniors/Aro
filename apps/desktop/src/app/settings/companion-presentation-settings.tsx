@@ -101,7 +101,7 @@ export function CompanionPresentationSettings({
                 ) : item.value === 'pet' ? (
                   <PawPrint className="size-6 text-(--ui-text-secondary)" />
                 ) : (
-                  <AroWisp size={44} state="idle" />
+                  <AroWisp animated={false} size={44} state="idle" />
                 )}
               </span>
               <span className="min-w-0 space-y-0.5">
