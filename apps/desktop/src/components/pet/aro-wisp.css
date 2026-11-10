@@ -1,0 +1,105 @@
+/* Aro Wisp is an original optional companion visual, not the product logo.
+ * Motion responds to real state; idle is quiet and prefers-reduced-motion wins.
+ * No JS frame loop and no image/audio/network dependency.
+ */
+.aro-wisp {
+  display: block;
+  flex: none;
+  overflow: visible;
+  pointer-events: none;
+  user-select: none;
+}
+.aro-wisp__body {
+  transform-origin: 61px 89px;
+  animation: aro-wisp-breathe 4.6s ease-in-out infinite;
+}
+.aro-wisp__face {
+  transform-origin: 68px 59px;
+  transition: transform 180ms ease;
+}
+.aro-wisp__eye {
+  transform-origin: center;
+  animation: aro-wisp-blink 8s ease-in-out infinite;
+}
+.aro-wisp__halo {
+  stroke: #95a8c3;
+  opacity: 0;
+}
+.aro-wisp__signal {
+  fill: #b7c6d8;
+  opacity: 0;
+}
+.aro-wisp--listening .aro-wisp__halo {
+  opacity: .55;
+  animation: aro-wisp-listen-ring 1.9s ease-in-out infinite;
+}
+.aro-wisp--listening .aro-wisp__signal {
+  opacity: 1;
+  fill: #e78d8d;
+}
+.aro-wisp--thinking .aro-wisp__face {
+  transform: translate(2px, -2px) rotate(-4deg);
+}
+.aro-wisp--thinking .aro-wisp__body {
+  animation: aro-wisp-think 3s ease-in-out infinite;
+}
+.aro-wisp--speaking .aro-wisp__mouth {
+  transform-origin: 69px 71px;
+  animation: aro-wisp-talk 310ms ease-in-out infinite alternate;
+}
+.aro-wisp--speaking .aro-wisp__signal {
+  opacity: .8;
+  fill: #a7b2e4;
+}
+.aro-wisp--completed .aro-wisp__body {
+  animation: aro-wisp-celebrate 650ms cubic-bezier(.2,.75,.25,1) 1 both;
+}
+.aro-wisp--completed .aro-wisp__signal {
+  opacity: .85;
+  fill: #a6cfb2;
+}
+.aro-wisp--error .aro-wisp__face {
+  transform: translateY(3px);
+}
+.aro-wisp--error .aro-wisp__signal {
+  opacity: 1;
+  fill: #e98d95;
+}
+
+@keyframes aro-wisp-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-1.4px) scale(1.012, 1.016); }
+}
+@keyframes aro-wisp-blink {
+  0%, 6%, 9%, 100% { transform: scaleY(1); }
+  7.5% { transform: scaleY(.08); }
+}
+@keyframes aro-wisp-listen-ring {
+  0%, 100% { opacity: .2; transform: scale(.97); transform-origin: 61px 60px; }
+  50% { opacity: .63; transform: scale(1.025); }
+}
+@keyframes aro-wisp-think {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(2.2deg) translateY(-2px); }
+}
+@keyframes aro-wisp-talk {
+  from { transform: scaleY(.68); }
+  to { transform: scaleY(1.25); }
+}
+@keyframes aro-wisp-celebrate {
+  0%, 100% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-6px) scale(1.045); }
+  70% { transform: translateY(0) scale(.98, 1.03); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aro-wisp .aro-wisp__body,
+  .aro-wisp .aro-wisp__face,
+  .aro-wisp .aro-wisp__eye,
+  .aro-wisp .aro-wisp__mouth,
+  .aro-wisp .aro-wisp__halo,
+  .aro-wisp .aro-wisp__signal {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
