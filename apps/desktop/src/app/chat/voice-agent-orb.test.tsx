@@ -151,13 +151,28 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(baseElement.querySelector('[data-orb-open]')).toBeNull()
   })
 
-  it('triggers onStartConversation on double click of the minimized orb button', () => {
+  it('opens on click but only starts the microphone on an explicit voice action', () => {
     const onStartConversation = vi.fn()
-    render(<VoiceAgentOrb onStartConversation={onStartConversation} />)
-    const orbButton = screen.getByTestId('orb-toggle-button')
+    const onEndConversation = vi.fn()
+    const { rerender } = render(
+      <VoiceAgentOrb onEndConversation={onEndConversation} onStartConversation={onStartConversation} />
+    )
+    fireEvent.click(screen.getByTestId('orb-toggle-button'))
+    expect(screen.getByRole('dialog', { name: 'Aro Companion' })).toBeTruthy()
+    expect(onStartConversation).not.toHaveBeenCalled()
 
-    fireEvent.doubleClick(orbButton)
+    fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
     expect(onStartConversation).toHaveBeenCalledTimes(1)
+
+    rerender(
+      <VoiceAgentOrb
+        conversationActive
+        onEndConversation={onEndConversation}
+        onStartConversation={onStartConversation}
+      />
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'End voice conversation' }))
+    expect(onEndConversation).toHaveBeenCalledTimes(1)
   })
 
   it('triggers dictate callback when clicking microphone button inside dialog', () => {
