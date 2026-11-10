@@ -10,7 +10,11 @@ import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $companionAppearance, resolveCompanionSkin } from '@/store/companion-appearance'
-import { $companionHostVisible } from '@/store/companion-host'
+import {
+  $companionHostVisible,
+  $companionOpenRequest,
+  consumeCompanionPanelRequest
+} from '@/store/companion-host'
 import { resolveCompanionStatus } from '@/store/companion-status'
 import { $petActivity, $petInfo } from '@/store/pet'
 import { $petOverlayActive, popInPet } from '@/store/pet-overlay'
@@ -119,6 +123,7 @@ export function VoiceAgentOrb({
   const petInfo = useStore($petInfo)
   const petActivity = useStore($petActivity)
   const poppedOutPet = useStore($petOverlayActive)
+  const panelRequestAt = useStore($companionOpenRequest)
   const hasPetSkin = petInfo.enabled && Boolean(petInfo.spritesheetBase64)
   const companionSkin = resolveCompanionSkin(appearance, hasPetSkin)
   const open = useStore($orbOpen)
@@ -157,6 +162,27 @@ export function VoiceAgentOrb({
 
     return () => $companionHostVisible.set(false)
   }, [visible])
+
+  // A popped-out pet can request the main Companion dialog. This opens the
+  // panel only, and intentionally does not call onStartConversation/dictate.
+  // Requests expire so a hidden chat mounted much later cannot pop open.
+  useEffect(() => {
+    if (!panelRequestAt) {
+      return
+    }
+
+    if (Date.now() - panelRequestAt > 30_000) {
+      consumeCompanionPanelRequest()
+      return
+    }
+
+    if (!visible || poppedOutPet) {
+      return
+    }
+
+    setOpen(true)
+    consumeCompanionPanelRequest()
+  }, [panelRequestAt, visible, poppedOutPet])
 
   // Listen to conductor:voice:orb events from titlebar / shortcuts
   useEffect(() => {
