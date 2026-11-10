@@ -10,3 +10,19 @@ import { atom } from 'nanostores'
  * state is changed by this presentation-only signal.
  */
 export const $companionHostVisible = atom(false)
+
+
+/**
+ * One-shot, short-lived intent from a pet pop-out or other Aro surface to open
+ * the Companion conversation panel. This only opens the UI; it NEVER starts
+ * recording or grants permission to the microphone.
+ */
+export const $companionOpenRequest = atom(0)
+
+export function requestCompanionPanel(): void {
+  $companionOpenRequest.set(Date.now())
+}
+
+export function consumeCompanionPanelRequest(): void {
+  $companionOpenRequest.set(0)
+}
