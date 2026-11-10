@@ -29,7 +29,7 @@ vi.mock('@/hermes', async () => ({
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
   getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
   getHermesConfigSchema: () => getHermesConfigSchema(),
-  saveHermesConfig: (config: unknown, profile?: string) => saveHermesConfig(config, profile),
+  saveHermesConfig: (config: unknown, profile?: string, options?: unknown) => saveHermesConfig(config, profile, options),
   getElevenLabsVoices: () => getElevenLabsVoices(),
   setApiRequestProfile: () => {}
 }))
@@ -96,6 +96,45 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
+  it('sends edited-field preconditions when the Aro backend advertises guarded writes', async () => {
+    getHermesConfigSchema.mockResolvedValue({
+      fields: {},
+      capabilities: { conditional_config_updates: true }
+    })
+    getHermesConfigRecord.mockResolvedValue({
+      checkpoints: { enabled: false },
+      approvals: { mode: 'manual' }
+    })
+
+    renderConfigSettings()
+    fireEvent.click(await screen.findByRole('switch'))
+
+    await waitFor(() => expect(saveHermesConfig).toHaveBeenCalledWith(
+      { checkpoints: { enabled: true } },
+      'default',
+      {
+        expectedFields: [
+          { path: ['checkpoints', 'enabled'], present: true, value: false }
+        ]
+      }
+    ))
+  })
+
+  it('shows a recoverable error instead of silently pretending a rejected write succeeded', async () => {
+    getHermesConfigSchema.mockResolvedValue({
+      fields: {},
+      capabilities: { conditional_config_updates: true }
+    })
+    getHermesConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    saveHermesConfig.mockRejectedValueOnce(new Error('409 config conflict'))
+
+    renderConfigSettings()
+    fireEvent.click(await screen.findByRole('switch'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('not saved')
+    expect(screen.getByRole('button', { name: 'Reload latest' })).toBeTruthy()
+  })
+
   it('shows saved policy preferences without implying they are enforced runtime policy', async () => {
     getHermesConfigRecord.mockResolvedValue({
       approvals: { mode: 'smart' },
