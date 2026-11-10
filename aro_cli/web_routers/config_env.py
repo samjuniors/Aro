@@ -27,6 +27,11 @@ from fastapi import HTTPException, Request
 from aro_cli.config import DEFAULT_CONFIG, OPTIONAL_ENV_VARS, read_raw_config, require_readable_config_before_write, custom_endpoint_key_env, coerce_provider_id, find_provider_entry, get_compatible_custom_providers, _ENV_REF_RE, _deep_merge
 from aro_cli.config_providers import _canonical_api_mode, _custom_provider_entry_to_provider_config
 from aro_cli.web_models import ConfigUpdate, EnvVarUpdate, EnvVarDelete, EnvVarReveal, CustomEndpointUpdate
+from aro_cli.config_write_guard import (
+    ConfigWriteConflict,
+    InvalidConfigPrecondition,
+    assert_config_expected_fields,
+)
 from typing import Any, Dict, List, Optional, Tuple
 
 _log = logging.getLogger("aro_cli.web_server")
@@ -103,7 +108,11 @@ async def get_schema(profile: Optional[str] = None):
     # start still show up, scoped to the requested profile's config.
     with _config_profile_scope(profile):
         fields = _schema_with_dynamic_provider_options()
-    return {"fields": fields, "category_order": _CATEGORY_ORDER}
+    return {
+        "fields": fields,
+        "category_order": _CATEGORY_ORDER,
+        "capabilities": {"conditional_config_updates": True},
+    }
 
 
 @config_router.get("/api/egress/status")
@@ -129,6 +138,23 @@ async def update_config(
                 # Strict read: the merge below builds a new dict, so a swallowed read error here
                 # would save the PUT body alone over the whole file.
                 existing = require_readable_config_before_write()
+                # This is an opt-in CAS guard, used by Aro Settings. Read the
+                # SAME defaulted/web-normalized profile shape as GET before
+                # merging, so only dirty fields are checked. A CLI edit to an
+                # unrelated key must remain on disk and must not cause a 409.
+                # The check and save share the server's config mutation lock.
+                if body.expected_fields is not None:
+                    try:
+                        live_web_config = _normalize_config_for_web(load_config())
+                        assert_config_expected_fields(
+                            live_web_config,
+                            [entry.model_dump() for entry in body.expected_fields],
+                        )
+                    except ConfigWriteConflict as exc:
+                        raise HTTPException(status_code=409, detail=str(exc)) from exc
+                    except InvalidConfigPrecondition as exc:
+                        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
                 incoming = _denormalize_config_from_web(body.config)
                 merged = _deep_merge(existing, incoming)
                 # Compare normalized approvals.mode across the in-memory
