@@ -13,6 +13,7 @@ import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { isSubmitEnter } from '@/lib/ime'
 import { confirm } from '@/store/confirm'
+import { $activeConnectionId } from '@/store/connections'
 import {
   $dataUrlReadMaxMb,
   clampDataUrlReadMaxMb,
@@ -72,12 +73,14 @@ export function ConfigSettings({
   // when the target profile changes — the same guarantee useOnProfileSwitch
   // provides for app-wide switches, without hand-clearing each piece.
   const scopeProfile = useStore($settingsRequestProfile)
+  const connectionId = useStore($activeConnectionId)
 
   return (
     <ConfigSettingsInner
       activeSectionId={activeSectionId}
+      connectionId={connectionId}
       importInputRef={importInputRef}
-      key={scopeProfile ?? '__active__'}
+      key={`${connectionId ?? '__disconnected__'}::${scopeProfile ?? '__active__'}`}
       onConfigSaved={onConfigSaved}
       onMainModelChanged={onMainModelChanged}
       scopeProfile={scopeProfile}
@@ -101,8 +104,9 @@ function ConfigSettingsInner({
   onConfigSaved,
   onMainModelChanged,
   importInputRef,
-  scopeProfile
-}: ConfigSettingsProps & { scopeProfile: string | undefined }) {
+  scopeProfile,
+  connectionId
+}: ConfigSettingsProps & { scopeProfile: string | undefined; connectionId: string | null }) {
   const { t } = useI18n()
   const c = t.settings.config
   const keepAwake = useStore($keepAwake)
@@ -122,7 +126,12 @@ function ConfigSettingsInner({
 
   // Writes land on the same cache key the query above reads (base key when
   // following the active profile, suffixed when a scope override is set).
-  const writeConfigCache = useMemo(() => hermesConfigCacheWriter(scopeProfile), [scopeProfile])
+  // Pin the cache slot to the gateway this editor opened, not the gateway
+  // active when an in-flight save eventually resolves.
+  const writeConfigCache = useMemo(
+    () => hermesConfigCacheWriter(scopeProfile, connectionId),
+    [scopeProfile, connectionId]
+  )
 
   const {
     data: schemaResponse,
@@ -257,7 +266,7 @@ function ConfigSettingsInner({
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
 
-          if (saveVersionRef.current === v) {
+          if (saveVersionRef.current === v && $activeConnectionId.get() === connectionId) {
             // The repo-discovery scan reads the ACTIVE profile's workspace
             // policy; skip it when this page is editing another profile.
             if (scopeProfile == null) {
