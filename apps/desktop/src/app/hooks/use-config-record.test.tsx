@@ -11,6 +11,7 @@ import { $connection } from '@/store/session'
 import {
   HERMES_CONFIG_KEY,
   hermesConfigCacheWriter,
+  hermesConfigKey,
   setHermesConfigCache,
   useHermesConfigRecord
 } from './use-config-record'
@@ -118,4 +119,22 @@ it('a settings cache write after switching gateways does not replace the other g
   expect(cached).toContainEqual(devbox)
   expect(cached).toContainEqual({ agent: { model: 'laptop-model' } })
   expect(cached).toContainEqual({ agent: { model: 'devbox-model' } })
+})
+
+it('pins an asynchronous Settings cache writer to its original gateway', () => {
+  useGateway('laptop')
+  const pinnedToLaptop = hermesConfigCacheWriter('default', 'laptop')
+
+  pinnedToLaptop({ model: 'laptop-original' })
+  useGateway('devbox')
+  const pinnedToDevbox = hermesConfigCacheWriter('default', 'devbox')
+  pinnedToDevbox({ model: 'devbox-original' })
+
+  // Simulate an older HTTP save returning after the gateway switched.
+  pinnedToLaptop({ model: 'laptop-late-save' })
+
+  expect(queryClient.getQueryData(hermesConfigKey('default', 'laptop')))
+    .toEqual({ model: 'laptop-late-save' })
+  expect(queryClient.getQueryData(hermesConfigKey('default', 'devbox')))
+    .toEqual({ model: 'devbox-original' })
 })
