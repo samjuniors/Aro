@@ -33,6 +33,16 @@ export function readCompanionAppearance(): CompanionAppearance {
 
 export const $companionAppearance = atom<CompanionAppearance>(readCompanionAppearance())
 
+// The Companion can be shown in multiple app windows. Browser storage events
+// keep the choice consistent without touching any voice or pet engine state.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key === COMPANION_APPEARANCE_KEY || event.key === null) {
+      $companionAppearance.set(readCompanionAppearance())
+    }
+  })
+}
+
 export function setCompanionAppearance(appearance: CompanionAppearance): void {
   $companionAppearance.set(appearance)
 
