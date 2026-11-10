@@ -17,6 +17,11 @@ describe('Aro Wisp original Companion shape', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
+  it('keeps small Settings previews still even when the full Companion animates', () => {
+    render(<AroWisp animated={false} state="idle" />)
+    expect(screen.getByTestId('aro-wisp').classList.contains('aro-wisp--still')).toBe(true)
+  })
+
   it('does not share a paint ID between simultaneous mini and hero views', () => {
     render(
       <>
