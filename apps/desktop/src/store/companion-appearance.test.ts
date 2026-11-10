@@ -39,6 +39,15 @@ describe('Aro Companion appearance', () => {
     expect(readCompanionAppearance()).toBe('orb')
   })
 
+  it('updates companion appearance when another Aro window changes this device-local preference', () => {
+    localStorage.setItem(COMPANION_APPEARANCE_KEY, 'orb')
+    window.dispatchEvent(new StorageEvent('storage', {
+      key: COMPANION_APPEARANCE_KEY,
+      newValue: 'orb'
+    }))
+    expect($companionAppearance.get()).toBe('orb')
+  })
+
   it('updates the shared live preference without enabling voice or changing Petdex', () => {
     setCompanionAppearance('wisp')
     expect($companionAppearance.get()).toBe('wisp')
