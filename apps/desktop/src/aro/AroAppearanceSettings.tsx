@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { Pill } from '@/app/settings/primitives'
+import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
-import { useI18n } from '@/i18n'
 
 import {
   type Density,

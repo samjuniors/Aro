@@ -38,8 +38,8 @@ import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
-import { expectedConfigFields, mergeSavedConfigPatch } from './config-write-guards'
 import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
+import { expectedConfigFields, mergeSavedConfigPatch } from './config-write-guards'
 import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 import {
   clearsEnabledToolsets,
@@ -79,9 +79,9 @@ export function ConfigSettings({
 
   return (
     <ConfigSettingsInner
+      activeGatewayProfile={activeGatewayProfile}
       activeSectionId={activeSectionId}
       connectionId={connectionId}
-      activeGatewayProfile={activeGatewayProfile}
       importInputRef={importInputRef}
       key={settingsDraftIdentity(connectionId, scopeProfile, activeGatewayProfile)}
       onConfigSaved={onConfigSaved}

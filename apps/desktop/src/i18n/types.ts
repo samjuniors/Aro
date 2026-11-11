@@ -727,6 +727,9 @@ export interface Translations {
     resetFailed: string
     nav: {
       accountsAndProviders: string
+      overview: string
+      moreSettings: string
+      fewerSettings: string
       credentials: string
       providers: string
       providerAccounts: string

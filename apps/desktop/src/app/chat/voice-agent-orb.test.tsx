@@ -229,7 +229,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
   it('opens the panel from a pet overlay request without starting voice or dictation', () => {
     const onStartConversation = vi.fn()
     const onDictate = vi.fn()
-    render(<VoiceAgentOrb onDictate={onDictate} onStartConversation={onStartConversation} />)
+    render(<VoiceAgentOrb dictate={onDictate} onStartConversation={onStartConversation} />)
 
     act(() => requestCompanionPanel())
 

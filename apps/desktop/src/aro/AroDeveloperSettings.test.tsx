@@ -3,9 +3,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { AroDeveloperSettings } from './AroDeveloperSettings'
 import { $aroFeatures, DEFAULT_ARO_FLAGS, resetAroFeatures } from './flags'
 import { ARO_AGENTS_ROUTE, ARO_DOCTOR_ROUTE, ARO_RULES_ROUTE } from './register'
-import { AroDeveloperSettings } from './AroDeveloperSettings'
 
 const navigate = vi.fn()
 vi.mock('react-router', () => ({ useNavigate: () => navigate }))

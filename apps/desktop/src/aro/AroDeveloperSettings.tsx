@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useNavigate } from 'react-router'
 
 import { Pill } from '@/app/settings/primitives'
-import { settingElementId, SETTING_IDS } from '@/app/settings/settings-manifest'
+import { SETTING_IDS, settingElementId } from '@/app/settings/settings-manifest'
 import { triggerHaptic } from '@/lib/haptics'
 import { Book, ChevronRight, Users } from '@/lib/icons'
 import { cn } from '@/lib/utils'

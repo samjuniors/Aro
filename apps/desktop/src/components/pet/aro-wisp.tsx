@@ -1,8 +1,8 @@
+import './aro-wisp.css'
+
 import { useId } from 'react'
 
 import type { CompanionVisualState } from '@/store/companion-status'
-
-import './aro-wisp.css'
 
 /**
  * Aro Wisp — original, self-contained vector geometry, not a Coucou or Mochi
@@ -27,8 +27,8 @@ export function AroWisp({
     <svg
       aria-hidden="true"
       className={`aro-wisp aro-wisp--${state}${animated ? '' : ' aro-wisp--still'}`}
-      data-testid="aro-wisp"
       data-state={state}
+      data-testid="aro-wisp"
       focusable="false"
       height={size}
       viewBox="0 0 120 120"

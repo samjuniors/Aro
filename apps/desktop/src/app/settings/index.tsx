@@ -27,8 +27,8 @@ import {
   Zap
 } from '@/lib/icons'
 import { isEditableTarget } from '@/lib/keybinds/combo'
-import { persistBoolean, storedBoolean } from '@/lib/storage'
 import { typeToFocusChar } from '@/lib/keybinds/composer-focus-keys'
+import { persistBoolean, storedBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
 import { confirm } from '@/store/confirm'

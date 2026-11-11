@@ -76,5 +76,5 @@ def test_precondition_count_is_bounded():
     with pytest.raises(InvalidConfigPrecondition):
         assert_config_expected_fields(
             {},
-            [{"path": ["custom", str(i)], "present": False} for i in range(513)],
+            [{"path": ["custom", str(i)], "present": False} for i in range(25_001)],
         )

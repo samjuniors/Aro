@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { settingElementId, SETTING_IDS } from '@/app/settings/settings-manifest'
+import { SETTING_IDS, settingElementId } from '@/app/settings/settings-manifest'
 import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 

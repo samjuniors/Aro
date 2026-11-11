@@ -4,8 +4,8 @@ import type { ConfigFieldSchema, EnvVarInfo, HermesConfigRecord } from '@/types/
 
 import { FIELD_LABELS, SECTIONS } from './constants'
 import { credentialRowLabel } from './credential-key-ui'
-import { fieldCopyForSchemaKey } from './field-copy'
 import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
+import { fieldCopyForSchemaKey } from './field-copy'
 import { prettyName } from './helpers'
 import { settingsSubpageForTarget } from './subpages'
 import type { DesktopConfigSection, SettingsView } from './types'

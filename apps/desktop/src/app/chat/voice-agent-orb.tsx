@@ -356,11 +356,11 @@ export function VoiceAgentOrb({
   const content = (
     <div
       className="voice-agent fixed right-6 bottom-[112px] z-[80] flex flex-col items-end select-none"
+      data-companion-skin={companionSkin}
+      data-companion-status={status.label.toLowerCase().replaceAll(' ', '-')}
       data-orb-open={open ? '' : undefined}
       data-orb-state={orbState}
       data-testid="voice-agent-orb"
-      data-companion-skin={companionSkin}
-      data-companion-status={status.label.toLowerCase().replaceAll(' ', '-')}
       style={{ transform: `translate(${-position.x}px, ${-position.y}px)` }}
     >
       {open && (

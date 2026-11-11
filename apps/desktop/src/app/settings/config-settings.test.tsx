@@ -29,8 +29,9 @@ vi.mock('@/hermes', async () => ({
   profileScopeKey: (scope?: unknown) => (typeof scope === 'string' && scope.trim()) || 'default',
   getHermesConfigRecord: (profile?: string) => getHermesConfigRecord(profile),
   getHermesConfigSchema: () => getHermesConfigSchema(),
-  saveHermesConfig: (config: unknown, profile?: string, options?: unknown) => saveHermesConfig(config, profile, options),
+  saveHermesConfig: (...args: Parameters<typeof ConfigApi.saveHermesConfig>) => saveHermesConfig(...args),
   getElevenLabsVoices: () => getElevenLabsVoices(),
+  getProfiles: async () => ({ profiles: [] }),
   setApiRequestProfile: () => {}
 }))
 
@@ -54,6 +55,7 @@ vi.mock('@/store/settings-scope', () => ({
 }))
 
 vi.mock('@/store/projects', () => ({
+  $worktreeRefreshToken: atom(0),
   repoDiscoveryPolicyFromConfig: () => ({ enabled: true, roots: [], exclude_paths: [] }),
   repoDiscoveryPolicySignature: (policy: unknown) => JSON.stringify(policy),
   scanAndRecordRepos: vi.fn().mockResolvedValue(undefined)

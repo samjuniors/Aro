@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Cpu,
   FolderOpen,
+  type IconComponent,
   Info,
   KeyRound,
   Palette,
@@ -14,8 +15,7 @@ import {
   Search,
   ShieldLock,
   Starmap,
-  Wrench,
-  type IconComponent
+  Wrench
 } from '@/lib/icons'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $petInfo } from '@/store/pet'

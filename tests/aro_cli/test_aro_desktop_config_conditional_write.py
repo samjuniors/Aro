@@ -111,3 +111,21 @@ def test_present_precondition_without_original_value_is_rejected(client):
     )
     assert response.status_code == 400, response.text
     assert client.get("/api/config").json() == previous
+
+
+def test_large_import_keeps_conditional_writes(client):
+    old = {f"option_{index}": "old" for index in range(513)}
+    initial = client.put("/api/config", json={"config": {"import_fixture": old}})
+    assert initial.status_code == 200, initial.text
+
+    patch = dict.fromkeys(old, "new")
+    expected = [
+        {"path": ["import_fixture", key], "present": True, "value": value}
+        for key, value in old.items()
+    ]
+    response = client.put(
+        "/api/config",
+        json={"config": {"import_fixture": patch}, "expected_fields": expected},
+    )
+    assert response.status_code == 200, response.text
+    assert client.get("/api/config").json()["import_fixture"] == patch

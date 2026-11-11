@@ -131,7 +131,7 @@ export function CompanionPresentationSettings({
         <p className="max-w-lg text-xs leading-relaxed text-(--ui-text-tertiary)">
           Use one Aro Companion for pet visuals and optional speech. Each audio engine is configured only when you choose it.
         </p>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Configure Aro Companion voice">
+        <div aria-label="Configure Aro Companion voice" className="flex flex-wrap gap-2" role="group">
           {([
             { page: 'conversation', label: 'Conversation' },
             { page: 'transcription', label: 'Microphone & transcription' },

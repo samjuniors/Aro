@@ -2,8 +2,8 @@ import { atom } from 'nanostores'
 
 import { PRIMARY_SESSION_VIEW } from '@/app/chat/session-view'
 import { setVoiceOrbVisible } from '@/aro/design-axes'
-import { requestCompanionPanel } from '@/store/companion-host'
 import { persistBoolean, persistString, storedBoolean, storedString } from '@/lib/storage'
+import { requestCompanionPanel } from '@/store/companion-host'
 import { $petActivity, $petInfo, $petUnread, clearPetUnread, type PetActivity, type PetInfo } from '@/store/pet'
 
 /**

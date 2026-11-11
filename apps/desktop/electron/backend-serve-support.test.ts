@@ -1,9 +1,31 @@
 import assert from 'node:assert/strict'
+import fs from 'node:fs/promises'
+import os from 'node:os'
+import path from 'node:path'
 
 import { test, vi } from 'vitest'
 
 import * as probes from './backend-probes'
 import { createBackendServeSupportResolver } from './backend-serve-support'
+
+test.each(['aro_cli', 'hermes_cli'])('uses the serve declaration in %s without running a CLI probe', async cliPackage => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'aro-serve-support-'))
+  const probe = vi.spyOn(probes, 'execProbe').mockRejectedValue(new Error('probe should not run'))
+
+  try {
+    const subcommands = path.join(root, cliPackage, 'subcommands')
+
+    await fs.mkdir(subcommands, { recursive: true })
+    await fs.writeFile(path.join(subcommands, 'dashboard.py'), 'subparsers.add_parser("serve")')
+    const supportsServe = createBackendServeSupportResolver(root, () => {})
+
+    assert.equal(await supportsServe({ command: path.join(root, 'python'), root }), true)
+    assert.equal(probe.mock.calls.length, 0)
+  } finally {
+    probe.mockRestore()
+    await fs.rm(root, { recursive: true, force: true })
+  }
+})
 
 test('concurrent serve checks share one pending probe and retain its negative result', async () => {
   let fail!: (error: Error) => void

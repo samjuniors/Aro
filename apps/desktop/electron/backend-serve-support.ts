@@ -45,15 +45,18 @@ export function createBackendServeSupportResolver(hermesHome: string, rememberLo
       let supported: boolean | null = null
 
       if (backend.root) {
-        try {
-          const src = await fs.promises.readFile(
-            path.join(backend.root, 'hermes_cli', 'subcommands', 'dashboard.py'),
-            'utf8'
-          )
+        for (const cliPackage of ['aro_cli', 'hermes_cli']) {
+          try {
+            const src = await fs.promises.readFile(
+              path.join(backend.root, cliPackage, 'subcommands', 'dashboard.py'),
+              'utf8'
+            )
 
-          supported = sourceDeclaresServe(src)
-        } catch {
-          supported = null // source unreadable — fall through to the probe
+            supported = sourceDeclaresServe(src)
+            break
+          } catch {
+            // Try the legacy package or probe the CLI if neither source file is readable.
+          }
         }
       }
 

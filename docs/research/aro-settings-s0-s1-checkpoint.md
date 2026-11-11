@@ -1,9 +1,12 @@
 # Aro Settings S0–S1 — Inventory and Dynamic Form Contract
 
-**Status:** Implemented first source-level S0/S1 slice; **not validated or approved**.  
-**Pinned baseline:** `AroMain` at `f0ef52ced6e4be21fba1cb7c753cecfe2513f410` (2026-11-09).  
-**Issue:** [Aro Settings S0–S6 #26](https://github.com/samjuniors/Aro/issues/26).  
-**Canonical master plan:** [Aro Master Roadmap](../../.agent/aro-program/MASTER-ROADMAP.md).  
+**Status:** Implemented first source-level S0/S1 slice; **not validated or approved**.
+
+**Pinned baseline:** `AroMain` at `f0ef52ced6e4be21fba1cb7c753cecfe2513f410` (2026-11-09).
+
+**Issue:** [Aro Settings S0–S6 #26](https://github.com/samjuniors/Aro/issues/26).
+
+**Canonical master plan:** [Aro Master Roadmap](../../.agent/aro-program/MASTER-ROADMAP.md).
 **Detailed design:** [Settings S0–S6 Notion](https://app.notion.com/p/4134f681d488819dbc60cff8b780d6bc).
 
 ## Why this slice

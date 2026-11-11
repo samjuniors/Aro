@@ -122,6 +122,10 @@ Exit: all three sources in reproducible reports and real recurrence verified. G1
 
 ### Settings audit and vertical delivery (H-M2/G2, H-M3)
 
+- [ ] Accept the Settings and Companion integration candidate on Windows ([PR #38](https://github.com/samjuniors/Aro/pull/38)).
+  Keep the merge and release on hold until CI, Windows acceptance and founder sign-off are verified.
+  Track [Settings #26](https://github.com/samjuniors/Aro/issues/26), [Windows QA #25](https://github.com/samjuniors/Aro/issues/25) and the [Windows validation evidence](evidence/settings-companion-windows-2026-11-11.md).
+
 - [x] Revalidate Aro Appearance reachability, Aro export filename and legacy import on the
   consolidated source: 17 component tests plus 1 real Electron journey PASS.
   Evidence: evidence/local-continuation-2026-11-02.md; E2E typecheck/lint PASS.

@@ -25,7 +25,8 @@ class InvalidConfigPrecondition(ValueError):
 
 _MISSING = object()
 _FORBIDDEN_PARTS = frozenset({"__proto__", "prototype", "constructor"})
-_MAX_EXPECTATIONS = 512
+# Match the desktop backup import limit so a valid import can be guarded atomically.
+_MAX_EXPECTATIONS = 25_000
 _MAX_DEPTH = 32
 _MAX_KEY_LENGTH = 256
 

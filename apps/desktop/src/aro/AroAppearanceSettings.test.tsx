@@ -1,14 +1,15 @@
 // @vitest-environment jsdom
 /* eslint-disable no-restricted-globals */
+import './register'
+
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
 import { registry } from '@/contrib/registry'
 
-import './register'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
-import { DESIGN_AXIS_KEYS, applyDesignAxes } from './design-axes'
+import { applyDesignAxes, DESIGN_AXIS_KEYS } from './design-axes'
 describe('AroAppearanceSettings', () => {
   beforeEach(() => {
     window.localStorage.clear()

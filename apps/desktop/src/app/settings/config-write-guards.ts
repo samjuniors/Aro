@@ -36,7 +36,7 @@ export function expectedConfigFields(
     }
   }
 
-  walk(baseline, patch)
+  walk(baseline, patch, [])
 
   return fields
 }
