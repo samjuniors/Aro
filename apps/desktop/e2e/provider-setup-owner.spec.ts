@@ -388,7 +388,7 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
       await page.getByRole('button', { name: /^Local \/ custom endpoint/ }).click()
       const input = page.getByPlaceholder('http://127.0.0.1:8000/v1')
       await expect(input).toBeVisible()
-      const mark = page.getByRole('img', { name: 'Aro mark', exact: true })
+      const mark = page.locator('.aro-setup-wordmark').getByRole('img', { name: 'Aro mark', exact: true, includeHidden: true })
       await expect.poll(() => mark.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
       await input.fill(`${endpointUrl}/v1`)
       await input.scrollIntoViewIfNeeded()
