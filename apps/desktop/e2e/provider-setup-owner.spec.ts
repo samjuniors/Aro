@@ -388,11 +388,13 @@ test('Settings provider setup stays on its gateway/profile across A → B → A'
       await page.getByRole('button', { name: /^Local \/ custom endpoint/ }).click()
       const input = page.getByPlaceholder('http://127.0.0.1:8000/v1')
       await expect(input).toBeVisible()
+      const mark = page.getByRole('img', { name: 'Aro mark', exact: true })
+      await expect.poll(() => mark.evaluate(image => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
       await input.fill(`${endpointUrl}/v1`)
       await input.scrollIntoViewIfNeeded()
       await page.screenshot({ path: test.info().outputPath(`${model}-endpoint-form.png`) })
       const start = receipts.length
-      await page.getByRole('button', { name: 'Connect', exact: true }).click()
+      await page.getByRole('button', { name: 'Save and continue', exact: true }).click()
       await expect(input).toBeHidden({ timeout: 45_000 })
       await expect
         .poll(() => configModel(python, remoteEnv, remoteProfileHome))
