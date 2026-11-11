@@ -160,6 +160,10 @@
 @container codex-tools (min-width: 440px) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='workspace-launch-grid'] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+/* The floating composer is portaled outside the chat's width container. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-dock'][data-popped-out] {
+  container: codex-chat / inline-size;
+}
 @container codex-chat (max-width: 520px) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-composer-controls] > div:first-child { flex-shrink: 0; }
   :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-composer-leading] { flex-shrink: 0; }

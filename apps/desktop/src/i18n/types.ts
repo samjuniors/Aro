@@ -3176,6 +3176,8 @@ export interface Translations {
     followUpPlaceholders: readonly string[]
     startVoice: string
     openDirective: string
+    dockComposer: string
+    floatComposer: string
     queueMessage: string
     steer: string
     stop: string

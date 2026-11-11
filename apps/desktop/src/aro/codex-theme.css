@@ -131,11 +131,6 @@
   --composer-width: min(780px, calc(100% - 3rem));
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-dock'] {
-  width: min(736px, calc(100% - 32px));
-  max-width: 736px;
-}
-
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-root'] {
   padding-inline: 0;
 }

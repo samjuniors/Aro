@@ -3770,6 +3770,8 @@ export const en: Translations = {
     ],
     startVoice: 'Start voice conversation',
     openDirective: 'Open',
+    dockComposer: 'Dock composer',
+    floatComposer: 'Float composer',
     queueMessage: 'Queue message',
     steer: 'Steer the current run',
     stop: 'Stop',

@@ -460,7 +460,7 @@
 
 /* Composer: preserve Hermes' real rich editor, attachment pipeline, queue, */
 /* slash/@ completions, voice, model picker, stop/steer and send actions. */
-:root[data-aro-ui='true'] [data-slot='composer-dock'] {
+:root[data-aro-ui='true'] [data-slot='composer-dock']:not([data-popped-out]) {
   width: min(790px, calc(100% - 3rem));
 }
 
@@ -690,7 +690,7 @@
     padding-inline: 0.75rem;
   }
 
-  :root[data-aro-ui='true'] [data-slot='composer-dock'] {
+  :root[data-aro-ui='true'] [data-slot='composer-dock']:not([data-popped-out]) {
     width: calc(100% - 1.5rem);
   }
 }

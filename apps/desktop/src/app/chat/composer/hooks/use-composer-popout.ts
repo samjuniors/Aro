@@ -14,7 +14,7 @@ import { isSecondaryWindow } from '@/store/windows'
 
 import { claimFloatingComposer } from '../floating-target'
 import { requestComposerFocus } from '../focus'
-import { useComposerSurfaceId } from '../scope'
+import { useComposerScope, useComposerSurfaceId } from '../scope'
 import { useComposerVisible } from '../visibility'
 
 import { useComposerPopoutGestures } from './use-popout-drag'
@@ -87,6 +87,7 @@ function usePopoutPlacement(
 /** Window-wide dock/float gestures. Secondary scratch/watch windows stay docked. */
 export function useComposerPopout({ composerRef }: UseComposerPopoutOptions) {
   const surfaceId = useComposerSurfaceId()
+  const { target } = useComposerScope()
   const gesturesEnabled = useStore($composerPopoutGesturesEnabled)
   const popoutAllowed = gesturesEnabled && !isSecondaryWindow()
   const state = useStore($composerPopout)
@@ -108,11 +109,17 @@ export function useComposerPopout({ composerRef }: UseComposerPopoutOptions) {
     setComposerPoppedOut(false)
   }, [])
 
-  // Double-click the grab area toggles dock/float. Undocking restores the last
-  // position (docking never clears the shared placement).
+  // Both explicit toggle actions return focus to the editor after its portal moves.
   const handleComposerToggle = useCallback(() => {
-    poppedOut ? handleComposerDock() : handleComposerPopOut()
-  }, [handleComposerDock, handleComposerPopOut, poppedOut])
+    if (!poppedOut) {
+      handleComposerPopOut()
+
+      return
+    }
+
+    handleComposerDock()
+    requestComposerFocus(target)
+  }, [handleComposerDock, handleComposerPopOut, poppedOut, target])
 
   const {
     dockProximity,

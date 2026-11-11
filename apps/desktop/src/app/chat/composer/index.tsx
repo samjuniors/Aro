@@ -126,6 +126,7 @@ import { useSessionStatusPresence } from './hooks/use-status-presence'
 import { shouldConvertPasteToAttachment } from './large-paste'
 import { ActionBadges } from './micro-actions'
 import { chipTypedPathOnSpace, pathifyRefs } from './path-refs'
+import { ComposerPlacementButton } from './placement-button'
 import { QueuePanel } from './queue-panel'
 import { RestoredDraftNotice } from './restored-draft-notice'
 import {
@@ -1296,7 +1297,7 @@ export function ChatBar({
   const inputWidthClass = composerInputWidthClass(stacked)
 
   const input = (
-    <div className={cn('relative', inputWidthClass)}>
+    <div className={cn('relative min-w-0', inputWidthClass)}>
       <div
         aria-disabled={inputDisabled ? true : undefined}
         aria-label={t.composer.message}
@@ -1692,8 +1693,11 @@ export function ChatBar({
                     </div>
                   )}
                   {attachments.length > 0 && <AttachmentList attachments={attachments} onRemove={onRemoveAttachment} />}
-                  <div className="min-h-[4.25rem] min-w-0 w-full" data-slot="input">
+                  <div className="flex min-h-[4.25rem] w-full min-w-0 items-start gap-1" data-slot="input">
                     {input}
+                    {!hudMode && popoutAllowed && (
+                      <ComposerPlacementButton floating={poppedOut} onToggle={handleComposerToggle} />
+                    )}
                   </div>
                   <div
                     className="reference-composer-toolbar flex min-h-[40px] w-full min-w-0 items-center justify-between gap-1"
