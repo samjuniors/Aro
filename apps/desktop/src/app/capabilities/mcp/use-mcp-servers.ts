@@ -22,7 +22,7 @@ import { $activeGatewayProfile, normalizeProfileKey } from '@/store/profile'
 import { $activeSessionId } from '@/store/session'
 import type { HermesConfigRecord } from '@/types/hermes'
 
-import { hermesConfigCacheWriter, useHermesConfigRecord } from '../../hooks/use-config-record'
+import { useHermesConfigRecord } from '../../hooks/use-config-record'
 import { useOnProfileSwitch } from '../../hooks/use-on-profile-switch'
 import { useProfileSwitchLatch } from '../../hooks/use-profile-switch-latch'
 import { seedOptions } from '../connectors/data/persist'
@@ -80,10 +80,9 @@ export function useMcpServers({ gateway, profile }: UseMcpServersOptions): McpSe
     error: configError,
     refetch: refetchConfigQuery,
     dataUpdatedAt: configUpdatedAt,
-    errorUpdatedAt: configErroredAt
+    errorUpdatedAt: configErroredAt,
+    writeCache: setConfig
   } = useHermesConfigRecord(profile)
-
-  const setConfig = hermesConfigCacheWriter(profile)
 
   const { arm: armProfileLatch, pending: profilePending } = useProfileSwitchLatch({
     dataUpdatedAt: configUpdatedAt,

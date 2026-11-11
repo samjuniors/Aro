@@ -75,7 +75,7 @@ import { BUILTIN_THEMES } from '@/themes/presets'
 import type { DesktopTheme } from '@/themes/types'
 import { $marketplaceInstalls, isUserTheme, removeUserTheme } from '@/themes/user-themes'
 
-import { setHermesConfigCache, useHermesConfigRecord } from '../hooks/use-config-record'
+import { useHermesConfigRecord } from '../hooks/use-config-record'
 
 import { AppearanceExtraSlot } from './appearance-contrib'
 import type { AppearanceSubpageId } from './appearance-subpages'
@@ -100,6 +100,7 @@ function ResumeLastSessionSetting() {
   const configQuery = useHermesConfigRecord()
   const config = configQuery.data
   const writeScope = configQuery.writeScope
+  const writeConfigCache = configQuery.writeCache
   const checked = (config?.display as { resume_last_session?: unknown } | undefined)?.resume_last_session !== false
 
   const update = (on: boolean) => {
@@ -108,7 +109,7 @@ function ResumeLastSessionSetting() {
     }
 
     const next = setNested(config, 'display.resume_last_session', on)
-    setHermesConfigCache(next)
+    writeConfigCache(next)
     // Sparse patch: PUT /api/config deep-merges, and echoing the cached
     // snapshot would overwrite keys other surfaces changed since it loaded.
     void saveHermesConfig(setNested({}, 'display.resume_last_session', on), writeScope)
@@ -118,7 +119,7 @@ function ResumeLastSessionSetting() {
         }
       })
       .catch(error => {
-        setHermesConfigCache(config)
+        writeConfigCache(config)
         notifyError(error, t.settings.config.autosaveFailed)
       })
   }

@@ -4,8 +4,13 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ConfigApi from '@/api/config'
+import { bindConfigReadOrigin } from '@/api/config'
 import { I18nProvider, TRANSLATIONS } from '@/i18n'
+import { queryClient } from '@/lib/query-client'
 import { $notifications, clearNotifications } from '@/store/notifications'
+import { $connection } from '@/store/session'
+
+import { hermesConfigKey } from '../hooks/use-config-record'
 
 import { ModelSettings } from './model-settings'
 
@@ -91,6 +96,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  queryClient.clear()
+  $connection.set(null)
   vi.clearAllMocks()
   profileSwitchHandler = null
 })
@@ -110,6 +117,28 @@ function renderModelSettings(scopeProfile?: string) {
 }
 
 describe('ModelSettings profile scope', () => {
+  it('rolls a failed save back into its original gateway after switching sources', async () => {
+    const laptop = { agent: { reasoning_effort: 'medium', service_tier: 'normal' } }
+    const devbox = { agent: { reasoning_effort: 'high', service_tier: 'normal' } }
+    bindConfigReadOrigin(laptop, { connectionId: 'laptop', profile: 'default' })
+    bindConfigReadOrigin(devbox, { connectionId: 'devbox', profile: 'default' })
+    let rejectSave!: (reason: Error) => void
+    saveHermesConfig.mockImplementationOnce(() => new Promise((_, reject) => { rejectSave = reject }))
+    getHermesConfigRecord.mockResolvedValue(laptop)
+    $connection.set({ connectionId: 'laptop', mode: 'remote' } as never)
+    renderModelSettings()
+    fireEvent.click(await screen.findByRole('switch'))
+    await waitFor(() => expect(rejectSave).toBeDefined())
+
+    getHermesConfigRecord.mockResolvedValue(devbox)
+    queryClient.setQueryData(hermesConfigKey(undefined, 'devbox'), devbox)
+    await act(async () => { $connection.set({ connectionId: 'devbox', mode: 'remote' } as never) })
+    await act(async () => { rejectSave(new Error('save failed')) })
+
+    expect(queryClient.getQueryData(hermesConfigKey(undefined, 'laptop'))).toEqual(laptop)
+    expect(queryClient.getQueryData(hermesConfigKey(undefined, 'devbox'))).toEqual(devbox)
+  })
+
   // #90549: the API helpers treat `null` as "deliberately target the
   // primary/default profile". A page following the active profile must pass
   // `undefined`, or every read repaints the primary's model and the user's
@@ -346,7 +375,7 @@ describe('ModelSettings', () => {
     const edit = screen.getByRole('link', { name: 'Edit speed policy' })
 
     expect(edit.getAttribute('href')).toBe('/settings?tab=config:advanced&page=runtime&field=agent.service_tier')
-    expect(getHermesConfigRecord).toHaveBeenCalledWith('speed-owner')
+    expect(getHermesConfigRecord).toHaveBeenCalledWith(expect.objectContaining({ profile: 'speed-owner' }))
     fireEvent.click(edit)
     expect(saveHermesConfig).not.toHaveBeenCalled()
     expect(config.agent).toEqual({ reasoning_effort: 'medium', service_tier: mode, fast_auto_seconds: 37 })

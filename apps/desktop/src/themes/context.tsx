@@ -113,11 +113,9 @@ const storedSkin = (profile: string): string => {
   if (typeof window !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
     const aroTheme = localStorage.getItem('aro.theme')
 
-    // Aro owns its initial palette. The legacy Hermes profile preference can
-    // contain the upstream blue skin even when the user never chose an Aro
-    // theme. Preserve an explicit Aro selection; otherwise start with Aro
-    // Signature instead of carrying an accidental old brand colour forward.
-    return aroTheme && resolveTheme(aroTheme) ? aroTheme : 'codex'
+    // Updates retain written skin choices, including backend skins that become
+    // resolvable after connection. Signature seeds only an unset preference.
+    return aroTheme && resolveTheme(aroTheme) ? aroTheme : (skinPref.stored(profile) ?? 'codex')
   }
 
   return (
@@ -600,10 +598,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     rememberActiveProfileKey(profileKey)
 
-    if (typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
-      return
-    }
-
     setThemeNameState(storedSkin(profileKey))
     setModeState(modePref.resolve(profileKey))
   }, [profileKey])
@@ -615,14 +609,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key && !APPEARANCE_KEYS.has(event.key) && event.key !== 'aro.theme') {
-        return
-      }
-
-      if (typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
-        const aroTheme = localStorage.getItem('aro.theme') || 'codex'
-        setThemeNameState(aroTheme)
-        setModeState(modePref.resolve(normalizeProfileKey($activeGatewayProfile.get())))
-
         return
       }
 

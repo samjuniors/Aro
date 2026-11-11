@@ -68,8 +68,10 @@ it('does not share one config record across two gateways', async () => {
     releaseDevbox = resolve
   })
 
-  vi.mocked(getHermesConfigRecord).mockImplementation(() =>
-    $connection.get()?.connectionId === 'devbox' ? devboxFetch : Promise.resolve(laptop)
+  vi.mocked(getHermesConfigRecord).mockImplementation(scope =>
+    scope && typeof scope === 'object' && scope.connectionId === 'devbox'
+      ? devboxFetch
+      : Promise.resolve(laptop)
   )
 
   useGateway('laptop')
@@ -115,8 +117,6 @@ it('a settings cache write after switching gateways does not replace the other g
 
   const cached = queryClient.getQueriesData({ queryKey: HERMES_CONFIG_KEY }).map(([, data]) => data)
 
-  expect(cached).toContainEqual(laptop)
-  expect(cached).toContainEqual(devbox)
   expect(cached).toContainEqual({ agent: { model: 'laptop-model' } })
   expect(cached).toContainEqual({ agent: { model: 'devbox-model' } })
 })

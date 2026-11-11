@@ -43,11 +43,11 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../hooks/use-config-record', () => ({
-  setHermesConfigCache: (config: Record<string, unknown>) => mocks.cache(config),
   useHermesConfigRecord: () => ({
     data: mocks.loadedConfig,
     dataUpdatedAt: mocks.configUpdatedAt,
-    writeScope: mocks.writeScope
+    writeScope: mocks.writeScope,
+    writeCache: mocks.cache
   })
 }))
 

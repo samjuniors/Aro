@@ -302,7 +302,7 @@ describe('ConfigSettings autosave', () => {
     try {
       renderConfigSettings()
 
-      await vi.waitFor(() => expect(getHermesConfigRecord).toHaveBeenCalledWith('nash'))
+      await vi.waitFor(() => expect(getHermesConfigRecord).toHaveBeenCalledWith(expect.objectContaining({ profile: 'nash' })))
 
       ;(await screen.findByRole('switch')).click()
       await vi.advanceTimersByTimeAsync(700)

@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { replaceEqualDeep, useQuery } from '@tanstack/react-query'
+import { useMemo } from 'react'
 
 import {
   getHermesConfigRecord,
@@ -10,6 +11,7 @@ import {
 } from '@/hermes'
 import { queryClient } from '@/lib/query-client'
 import { $activeConnectionId } from '@/store/connections'
+import { $activeGatewayProfile } from '@/store/profile'
 import type { HermesConfigRecord } from '@/types/hermes'
 
 // One shared cache for the whole profile config record (`GET /api/config`).
@@ -32,13 +34,7 @@ function configRecordSlot(profile: ProfileScope | undefined, connectionId: null 
   const active = (connectionId ?? '').trim()
 
   if (profile && typeof profile === 'object') {
-    const pinned = (profile.connectionId ?? '').trim()
-
-    if (pinned || !active) {
-      return profileScopeKey(profile)
-    }
-
-    return profileScopeKey({ ...profile, connectionId: active })
+    return profileScopeKey(profile)
   }
 
   if (profile == null) {
@@ -54,7 +50,7 @@ export const hermesConfigKey = (
   profile?: ProfileScope,
   connectionId: null | string | undefined = $activeConnectionId.get()
 ) => {
-  const slot = configRecordSlot(profile, connectionId)
+  const slot = configRecordSlot(profile ?? $activeGatewayProfile.get(), connectionId)
 
   return slot == null ? HERMES_CONFIG_KEY : ([...HERMES_CONFIG_KEY, slot] as const)
 }
@@ -69,27 +65,28 @@ export const useHermesConfigRecord = (profile?: ProfileScope) => {
   // getter-based key would freeze on the first gateway and keep serving its
   // record after a switch.
   const connectionId = useStore($activeConnectionId)
+  const activeProfile = useStore($activeGatewayProfile)
+  const scopeKey = profile == null ? null : profileScopeKey(profile)
+
+  // Resolve the request when its observer renders. Retries and outgoing
+  // invalidations must keep the identity encoded in this observer's key.
+  const requestScope = useMemo(
+    () => profile && typeof profile === 'object'
+      ? { ...profile }
+      : { connectionId, profile: profile ?? activeProfile },
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- scopeKey is the stable identity of object-literal profile scopes
+    [scopeKey, connectionId, activeProfile]
+  )
+
+  const slot = configRecordSlot(profile ?? activeProfile, connectionId)
+
+  const writeCache = useMemo(() => writeHermesConfigCache(() =>
+    slot == null ? HERMES_CONFIG_KEY : [...HERMES_CONFIG_KEY, slot] as const
+  ), [slot])
 
   const query = useQuery({
-    queryKey: hermesConfigKey(profile, connectionId),
-    // null/undefined both mean "no override" → fetch with undefined so
-    // capabilityScoped falls back to the app-wide active profile (passing null
-    // would wrongly target the primary backend).
-    queryFn: () => {
-      // $activeConnectionId.listen invalidates profile queries in the same
-      // turn it publishes the new id, before this observer moves to the new
-      // key. A refetch of the slot we are leaving must not store the new
-      // gateway's record there — that is the other machine's config.yaml.
-      if (connectionId && $activeConnectionId.get() !== connectionId) {
-        const cached = queryClient.getQueryData<HermesConfigRecord>(hermesConfigKey(profile, connectionId))
-
-        if (cached !== undefined) {
-          return cached
-        }
-      }
-
-      return getHermesConfigRecord(profile ?? undefined)
-    },
+    queryKey: slot == null ? HERMES_CONFIG_KEY : [...HERMES_CONFIG_KEY, slot],
+    queryFn: () => getHermesConfigRecord(requestScope),
     staleTime: 0,
     // Keep structural sharing so an unchanged refetch (every consumer mount at
     // staleTime 0, every invalidate) yields the SAME object and consumers'
@@ -121,8 +118,16 @@ export const useHermesConfigRecord = (profile?: ProfileScope) => {
     configurable: true,
     enumerable: false
   })
+  Object.defineProperties(query, {
+    writeCache: { value: writeCache, configurable: true },
+    requestScope: { value: requestScope, configurable: true }
+  })
 
-  return query as typeof query & { writeScope: ReturnType<typeof peekConfigReadOrigin> }
+  return query as typeof query & {
+    writeScope: ReturnType<typeof peekConfigReadOrigin>
+    writeCache: typeof writeCache
+    requestScope: typeof requestScope
+  }
 }
 
 // setHermesConfigCache writes the active gateway's record. The key is resolved
@@ -147,6 +152,7 @@ const writeHermesConfigCache =
     })
 
 export const setHermesConfigCache = writeHermesConfigCache(() => hermesConfigKey())
+
 // Callers editing a particular gateway may pin its connection at creation
 // time. Without this, an asynchronous save from gateway A can resolve after
 // switching to B and update B's cache even when the HTTP request was pinned
@@ -155,9 +161,13 @@ export const setHermesConfigCache = writeHermesConfigCache(() => hermesConfigKey
 export const hermesConfigCacheWriter = (
   profile?: ProfileScope,
   connectionId?: string | null
-) => writeHermesConfigCache(() =>
-  hermesConfigKey(profile, connectionId === undefined ? $activeConnectionId.get() : connectionId)
-)
+) => {
+  const pinnedProfile = profile ?? $activeGatewayProfile.get()
+
+  return writeHermesConfigCache(() => connectionId === undefined
+    ? hermesConfigKey(profile)
+    : hermesConfigKey(pinnedProfile, connectionId))
+}
 
 export const invalidateHermesConfig = (profile?: ProfileScope) =>
   queryClient.invalidateQueries({ queryKey: hermesConfigKey(profile) })

@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import type { ChangeEvent, ReactNode } from 'react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 
 import { AroDeveloperSettings } from '@/aro/AroDeveloperSettings'
@@ -33,7 +33,7 @@ import { repoDiscoveryPolicyFromConfig, repoDiscoveryPolicySignature, scanAndRec
 import { $settingsRequestProfile } from '@/store/settings-scope'
 import type { HermesConfigRecord } from '@/types/hermes'
 
-import { hermesConfigCacheWriter, useHermesConfigRecord } from '../hooks/use-config-record'
+import { useHermesConfigRecord } from '../hooks/use-config-record'
 import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
@@ -125,17 +125,10 @@ function ConfigSettingsInner({
     data: loadedConfig,
     isError: configLoadFailed,
     refetch: refetchConfig,
-    writeScope
+    writeScope,
+    writeCache: writeConfigCache,
+    requestScope
   } = useHermesConfigRecord(scopeProfile)
-
-  // Writes land on the same cache key the query above reads (base key when
-  // following the active profile, suffixed when a scope override is set).
-  // Pin the cache slot to the gateway this editor opened, not the gateway
-  // active when an in-flight save eventually resolves.
-  const writeConfigCache = useMemo(
-    () => hermesConfigCacheWriter(scopeProfile, connectionId),
-    [scopeProfile, connectionId]
-  )
 
   const {
     data: schemaResponse,
@@ -147,7 +140,7 @@ function ConfigSettingsInner({
     // The selected backend can have a different dynamic provider catalog
     // and capability flags; never reuse A's schema for gateway B.
     queryKey: settingsSchemaQueryKey(connectionId, scopeProfile, activeGatewayProfile),
-    queryFn: () => getHermesConfigSchema(scopeProfile),
+    queryFn: () => getHermesConfigSchema(requestScope),
     staleTime: 5 * 60 * 1000
   })
 

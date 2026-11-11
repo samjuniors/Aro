@@ -1,15 +1,54 @@
 import { act, cleanup, render } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 
+import { $connection } from '@/store/session'
+
 import { __resetThemeBatch, flushThemeAttributes, ThemeProvider, useTheme } from './context'
 
 afterEach(() => {
   cleanup()
   __resetThemeBatch()
   localStorage.clear()
+  $connection.set(null)
   delete window.document.documentElement.dataset.aroUi
   delete window.document.documentElement.dataset.aroShell
   vi.restoreAllMocks()
+})
+
+it('preserves saved legacy and profile skins when Aro has no palette preference', () => {
+  window.document.documentElement.dataset.aroUi = 'true'
+  localStorage.setItem('hermes-desktop-theme-v2', 'ember')
+  localStorage.setItem('hermes-desktop-profile-themes-v1', JSON.stringify({ research: 'catppuccin' }))
+  let theme!: ReturnType<typeof useTheme>
+
+  function Consumer() {
+    theme = useTheme()
+
+    return null
+  }
+
+  render(<ThemeProvider><Consumer /></ThemeProvider>)
+  expect(theme.themeName).toBe('ember')
+  act(() => { $connection.set({ profile: 'research', mode: 'local' } as never) })
+  expect(theme.themeName).toBe('catppuccin')
+  act(() => { $connection.set({ profile: 'default', mode: 'local' } as never) })
+  expect(theme.themeName).toBe('ember')
+})
+
+it('uses Signature for a fresh Aro preference while retaining an explicit Aro palette', () => {
+  window.document.documentElement.dataset.aroUi = 'true'
+  let theme!: ReturnType<typeof useTheme>
+
+  function Consumer() {
+    theme = useTheme()
+
+    return null
+  }
+
+  render(<ThemeProvider><Consumer /></ThemeProvider>)
+  expect(theme.themeName).toBe('codex')
+  act(() => { theme.setTheme('ember') })
+  expect(theme.themeName).toBe('ember')
 })
 
 it('keeps Codex mode, native caption contrast and boot appearance together through dark/light/dark', () => {

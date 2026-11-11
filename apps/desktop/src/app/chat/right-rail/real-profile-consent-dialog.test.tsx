@@ -59,8 +59,7 @@ vi.mock('@/store/notifications', () => ({
 }))
 
 vi.mock('../../hooks/use-config-record', () => ({
-  hermesConfigCacheWriter: () => (config: Record<string, unknown>) => mocks.cache(config),
-  useHermesConfigRecord: () => ({ data: mocks.loadedConfig })
+  useHermesConfigRecord: () => ({ data: mocks.loadedConfig, writeCache: mocks.cache })
 }))
 
 const localConnection = { mode: 'local' } as HermesConnection

@@ -17,10 +17,11 @@ import { useI18n } from '@/i18n'
 import { AlertTriangle } from '@/lib/icons'
 import { MCP_DEEPLINK_NAME_RE } from '@/lib/mcp-deeplink'
 import { getServers } from '@/lib/mcp-servers'
+import { $activeConnectionId } from '@/store/connections'
 import { $mcpInstallRequest } from '@/store/mcp-deeplink-install'
 import { notify, readableError } from '@/store/notifications'
 
-import { setHermesConfigCache } from '../hooks/use-config-record'
+import { hermesConfigCacheWriter } from '../hooks/use-config-record'
 
 /**
  * Explicit-confirm gate for `hermes://mcp/install` deep links. The payload is
@@ -98,6 +99,7 @@ export function McpInstallDeepLinkDialog() {
 
     setSaving(true)
     setError(null)
+    const writeConfigCache = hermesConfigCacheWriter(undefined, $activeConnectionId.get())
 
     try {
       // Merge over the FRESHEST server map — saveMcpServers replaces the whole
@@ -114,7 +116,7 @@ export function McpInstallDeepLinkDialog() {
 
       const nextServers = { ...current, [trimmedName]: request.config }
       await saveMcpServers(nextServers)
-      setHermesConfigCache(previous => (previous ? { ...previous, mcp_servers: nextServers } : previous))
+      writeConfigCache(previous => (previous ? { ...previous, mcp_servers: nextServers } : previous))
       notify({ kind: 'success', title: m.savedTitle, message: m.savedMessage(trimmedName) })
       $mcpInstallRequest.set(null)
       navigate(`/capabilities?tab=connectors&server=${encodeURIComponent(trimmedName)}`)
