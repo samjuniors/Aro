@@ -97,9 +97,19 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-settings-heading h1 { padding-inline: 8px; font-size: 18px; font-weight: 600; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-settings-heading > button { width: 100%; height: 36px; padding-inline: 12px; justify-content: flex-start; background: var(--codex-composer); border: none; border-radius: 18px; box-shadow: none; font-size: 13px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-settings-heading > button span { font-size: 13px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-settings-heading [data-slot='kbd'] {
+  color: var(--aro-ink-3);
+  background: var(--aro-bg);
+  border: 1px solid var(--aro-line);
+  box-shadow: none;
+}
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-overlay-surface]:has(.aro-settings-page) [data-slot='overlay-edge-badge'] { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page [data-slot='overlay-main'] { max-width: 808px; padding: 32px 40px 20px; background: transparent; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page [data-slot='settings-heading'] { padding-inline: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page :focus-visible {
+  outline: 2px solid var(--aro-iris);
+  outline-offset: 1px;
+}
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page [data-slot='overlay-sidebar'] button[aria-current='page'] {
   background: var(--ui-row-active-background);
   box-shadow: inset 0 0 0 1px var(--aro-line-strong);
