@@ -113,7 +113,11 @@ const storedSkin = (profile: string): string => {
   if (typeof window !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
     const aroTheme = localStorage.getItem('aro.theme')
 
-    return aroTheme && resolveTheme(aroTheme) ? aroTheme : (skinPref.stored(profile) ?? 'codex')
+    // Aro owns its initial palette. The legacy Hermes profile preference can
+    // contain the upstream blue skin even when the user never chose an Aro
+    // theme. Preserve an explicit Aro selection; otherwise start with Aro
+    // Signature instead of carrying an accidental old brand colour forward.
+    return aroTheme && resolveTheme(aroTheme) ? aroTheme : 'codex'
   }
 
   return (
@@ -355,10 +359,14 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   const isProtoTheme = ['codex', 'obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'].includes(skinName)
 
   const effectiveTheme = isAro
-    ? (isProtoTheme ? skinName : (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'obsidian')
+    ? isProtoTheme
+      ? skinName
+      : (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'obsidian'
     : skinName
 
-  const isAroLight = effectiveTheme === 'daylight' || effectiveTheme === 'paper' || (effectiveTheme === 'codex' && mode === 'light')
+  const isAroLight =
+    effectiveTheme === 'daylight' || effectiveTheme === 'paper' || (effectiveTheme === 'codex' && mode === 'light')
+
   const isAroDark = !isAroLight
   const actualDark = isAro ? isAroDark : isDark
   const actualRendered = isAro ? (actualDark ? 'dark' : 'light') : rendered
@@ -431,9 +439,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     root.style.setProperty(k, v)
   }
 
-  const paintedChrome = isAro
-    ? getComputedStyle(root).getPropertyValue('--codex-chrome').trim()
-    : ''
+  const paintedChrome = isAro ? getComputedStyle(root).getPropertyValue('--codex-chrome').trim() : ''
 
   const chromeBg = paintedChrome || chromeBackground(c.background, actualDark)
 
@@ -616,7 +622,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       }
 
       if (typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true') {
-        const aroTheme = localStorage.getItem('aro.theme') || DEFAULT_SKIN_NAME
+        const aroTheme = localStorage.getItem('aro.theme') || 'codex'
         setThemeNameState(aroTheme)
         setModeState(modePref.resolve(normalizeProfileKey($activeGatewayProfile.get())))
 
@@ -715,7 +721,12 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
         localStorage.setItem('aro.theme', next)
         localStorage.setItem('conductor.theme', next)
         persistString(SKIN_KEY, next)
-        const isLight = next === 'daylight' || next === 'paper' || (next === 'codex' && resolveMode(modePref.resolve(liveProfile())) === 'light')
+
+        const isLight =
+          next === 'daylight' ||
+          next === 'paper' ||
+          (next === 'codex' && resolveMode(modePref.resolve(liveProfile())) === 'light')
+
         scheduleThemeAttributes({
           colorScheme: isLight ? 'light' : 'dark',
           hermesTheme: next,

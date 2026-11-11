@@ -35,14 +35,29 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
 
   await page.getByRole('button', { name: 'Theme', exact: true }).click()
   await expect(preferences).toHaveCount(0)
-  const codexTheme = page.getByRole('button', { name: /^Codex Desktop\b/ })
-  await codexTheme.click()
+  const signature = page.getByRole('button', { name: /^Aro Signature\b/ }).first()
+  await signature.click()
   await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')
-  await page.getByRole('button', { name: 'Obsidian', exact: true }).click()
+
+  // Three-colour light and dark modes use the actual Electron/React theme.
+  await page.getByRole('button', { name: 'Light', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-hermes-mode', 'light')
+  await expect(page.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.screenshot({ path: test.info().outputPath('aro-signature-light.png'), fullPage: true })
+  await page.getByRole('button', { name: 'Dark', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-hermes-mode', 'dark')
+  await expect(page.getByRole('button', { name: 'Dark', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  await page.screenshot({ path: test.info().outputPath('aro-signature-dark.png'), fullPage: true })
+  await page.getByRole('button', { name: 'System', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'System', exact: true })).toHaveAttribute('aria-pressed', 'true')
+
+  // Other provider themes remain available but no longer clutter the default UI.
+  await page.getByText('More themes and imports', { exact: true }).click()
+  await page.getByRole('button', { name: /^Obsidian\b/ }).click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian')
   await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
-  await codexTheme.click()
+  await signature.click()
 
   await generalTab.click()
   await preferences.getByRole('button', { name: 'compact', exact: true }).click()
@@ -65,7 +80,8 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   const exportPath = path.join(fixture.sandbox.root, 'backup.json')
   await fixture.app.evaluate(({ session }, savePath) => {
     session.defaultSession.once('will-download', (_event: ElectronEvent, item: DownloadItem) => {
-      ;(globalThis as typeof globalThis & { settingsExportFilename?: string }).settingsExportFilename = item.getFilename()
+      ;(globalThis as typeof globalThis & { settingsExportFilename?: string }).settingsExportFilename =
+        item.getFilename()
       item.setSavePath(savePath)
     })
   }, exportPath)
@@ -75,16 +91,20 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   expect(fs.existsSync(exportPath)).toBe(false)
   await exportDialog.getByRole('button', { name: 'Export config', exact: true }).click()
   await expect.poll(() => fs.existsSync(exportPath)).toBe(true)
-  expect(await fixture.app.evaluate(() =>
-    (globalThis as typeof globalThis & { settingsExportFilename?: string }).settingsExportFilename
-  )).toBe('aro-config.json')
-  await expect.poll(() => {
-    try {
-      return Boolean(JSON.parse(fs.readFileSync(exportPath, 'utf8')).model)
-    } catch {
-      return false
-    }
-  }).toBe(true)
+  expect(
+    await fixture.app.evaluate(
+      () => (globalThis as typeof globalThis & { settingsExportFilename?: string }).settingsExportFilename
+    )
+  ).toBe('aro-config.json')
+  await expect
+    .poll(() => {
+      try {
+        return Boolean(JSON.parse(fs.readFileSync(exportPath, 'utf8')).model)
+      } catch {
+        return false
+      }
+    })
+    .toBe(true)
   const heading = preferences.getByRole('heading', { name: 'Appearance', exact: true })
   await heading.scrollIntoViewIfNeeded()
   await page.screenshot({ path: test.info().outputPath('appearance-desktop.png'), fullPage: true })

@@ -20,6 +20,7 @@ import {
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $petInfo } from '@/store/pet'
 
+import { MinimalThemeModeToggle } from './minimal-theme-mode-toggle'
 import { ListRow, SettingsContent, SettingsGroup } from './primitives'
 import type { SettingsView } from './types'
 
@@ -151,13 +152,15 @@ export function SettingsOverview({
       page: 'persistent'
     },
     ...(localModelsAvailable
-      ? [{
-          label: t.settings.nav.providerLocalModels,
-          description: 'Configure local models available on this device.',
-          icon: Cpu,
-          view: 'providers' as SettingsView,
-          page: 'local'
-        }]
+      ? [
+          {
+            label: t.settings.nav.providerLocalModels,
+            description: 'Configure local models available on this device.',
+            icon: Cpu,
+            view: 'providers' as SettingsView,
+            page: 'local'
+          }
+        ]
       : []),
     {
       label: t.settings.sections.advanced,
@@ -185,33 +188,44 @@ export function SettingsOverview({
           </div>
           <h2 className="text-xl font-semibold tracking-tight text-foreground">Your settings</h2>
           <p className="max-w-xl text-sm leading-relaxed text-(--ui-text-secondary)">
-            Everyday controls upfront. Other capabilities appear when supported, with the full settings catalog always searchable.
+            Everyday controls upfront. Other capabilities appear when supported, with the full settings catalog always
+            searchable.
           </p>
         </div>
-        <button
-          className="inline-flex min-h-8 items-center gap-2 rounded-control border border-(--ui-stroke-secondary) bg-(--ui-bg-card) px-3 text-xs text-(--ui-text-secondary) transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-          onClick={onSearch}
-          type="button"
-        >
-          <Search aria-hidden className="size-3.5" />
-          Search all settings
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <MinimalThemeModeToggle />
+          <button
+            className="inline-flex min-h-9 items-center gap-2 rounded-control border border-(--ui-stroke-secondary) bg-(--ui-bg-card) px-3 text-xs text-(--ui-text-secondary) transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
+            onClick={onSearch}
+            type="button"
+          >
+            <Search aria-hidden className="size-3.5" />
+            Search all settings
+          </button>
+        </div>
       </div>
 
       <SettingsGroup description="The settings you are most likely to change." title="Start here">
         <OverviewRows items={daily} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup description="The interface belongs to Aro, including optional pet and voice presentation." title="Make Aro yours">
+      <SettingsGroup
+        description="The interface belongs to Aro, including optional pet and voice presentation."
+        title="Make Aro yours"
+      >
         <OverviewRows items={personal} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup description="Available without putting technical controls on your home screen." title="Explore when needed">
+      <SettingsGroup
+        description="Available without putting technical controls on your home screen."
+        title="Explore when needed"
+      >
         <OverviewRows items={deeper} onOpen={onOpen} />
       </SettingsGroup>
 
       <p className="pb-6 text-xs leading-relaxed text-(--ui-text-tertiary)">
-        Aro is the product. External agent backends and integrations are managed separately in their relevant connections and capabilities pages.
+        Aro is the product. External agent backends and integrations are managed separately in their relevant
+        connections and capabilities pages.
       </p>
     </SettingsContent>
   )

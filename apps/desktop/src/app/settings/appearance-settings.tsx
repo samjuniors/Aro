@@ -80,8 +80,8 @@ import { AppearanceExtraSlot } from './appearance-contrib'
 import type { AppearanceSubpageId } from './appearance-subpages'
 import { ChatFontSetting } from './chat-font-setting'
 import { CompanionPresentationSettings } from './companion-presentation-settings'
-import { MODE_OPTIONS } from './constants'
 import { setNested } from './helpers'
+import { MinimalThemeModeToggle } from './minimal-theme-mode-toggle'
 import { MinimizeToTraySetting } from './minimize-to-tray-setting'
 import { PetSettings } from './pet-settings'
 import { ListRow, RowFootnoteAction, SectionHeading, SettingsContent, ToggleRow } from './primitives'
@@ -414,7 +414,7 @@ interface AppearanceSettingsProps {
 
 export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceSettingsProps = {}) {
   const { t, isSavingLocale } = useI18n()
-  const { themeName, mode, resolvedMode, availableThemes, setTheme, setMode } = useTheme()
+  const { themeName, resolvedMode, availableThemes, setTheme } = useTheme()
   const toolViewMode = useStore($toolViewMode)
   const toolViewShadowed = useStore($modeShadowed('toolViewMode'))
   const hideCodeDiffs = useStore($hideCodeDiffs)
@@ -481,6 +481,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
   const needle = normalize(query)
 
   const WORKING_THEME_IDS = new Set(['obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink', 'codex'])
+
   const filteredThemes = availableThemes
     .filter(
       theme =>
@@ -499,8 +500,6 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
 
   const activeProfileName =
     profiles.find(profile => normalizeProfileKey(profile.name) === activeProfileKey)?.name ?? activeProfileKey
-
-  const modeOptions = MODE_OPTIONS.map(({ id, icon }) => ({ icon, id, label: t.settings.modeOptions[id].label }))
 
   const toolOptions = [
     { id: 'product', label: a.product },
@@ -576,23 +575,14 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
 
           {show('theme') && (
             <ListRow
-              action={
-                <SegmentedControl
-                  onChange={id => {
-                    triggerHaptic('crisp')
-                    setMode(id)
-                  }}
-                  options={modeOptions}
-                  value={mode}
-                />
-              }
+              action={<MinimalThemeModeToggle />}
               below={
                 <>
                   {/* Aro Canonical Palettes quick picker */}
                   <div className="mb-3">
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary)">
-                        Aro Canonical Palettes
+                        Aro's three colours
                       </span>
                       <span className="font-mono text-aro-xs text-(--ui-text-quaternary) capitalize">
                         Active: {themeName}
@@ -600,16 +590,20 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {[
-                        { id: 'obsidian', label: 'Obsidian', swatch: ['#0c0e14', '#12151d', '#7c6bff', '#35d6c4'] },
-                        { id: 'daylight', label: 'Daylight', swatch: ['#ffffff', '#f4f5f8', '#5b4ce6', '#0f9f90'] },
-                        { id: 'nord', label: 'Nord', swatch: ['#2a303b', '#313845', '#88c0d0', '#a3be8c'] },
-                        { id: 'ember', label: 'Ember', swatch: ['#171210', '#1f1815', '#ff8a4c', '#4fd1b5'] },
-                        { id: 'paper', label: 'Paper', swatch: ['#faf7f0', '#f4f0e6', '#8a5cf6', '#0f8f86'] },
-                        { id: 'ink', label: 'Ink', swatch: ['#14110d', '#1c1813', '#e2e8e0', '#e8663a'] },
+                        {
+                          id: 'codex',
+                          label: 'Aro Signature',
+                          swatch:
+                            resolvedMode === 'light'
+                              ? ['#F7F7F3', '#25272B', '#57751D']
+                              : ['#0D0E10', '#C4CAD0', '#B8E35B']
+                        }
                       ].map(item => {
                         const active = themeName === item.id
+
                         return (
                           <button
+                            aria-pressed={active}
                             className={cn(
                               'flex min-w-[110px] items-center gap-2 rounded-control border px-2.5 py-1.5 text-xs font-medium transition-colors select-none',
                               active
@@ -636,75 +630,85 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                     </div>
                   </div>
 
-                  {/* One search box: filters your installed themes (the grid)
+                  <details className="group mt-4 rounded-panel border border-(--ui-border-soft) bg-(--ui-bg-card) p-3">
+                    <summary className="cursor-pointer text-xs font-medium text-(--ui-text-secondary) marker:text-(--ui-text-tertiary) hover:text-foreground">
+                      More themes and imports
+                    </summary>
+                    <div className="pt-3">
+                      {/* One search box: filters your installed themes (the grid)
                       and live-searches the VS Code Marketplace below. */}
-                  <SearchField
-                    containerClassName="mt-3 w-full"
-                    inputClassName="flex-1"
-                    onChange={setQuery}
-                    placeholder={a.themeSearchPlaceholder}
-                    value={query}
-                  />
+                      <SearchField
+                        containerClassName="mt-3 w-full"
+                        inputClassName="flex-1"
+                        onChange={setQuery}
+                        placeholder={a.themeSearchPlaceholder}
+                        value={query}
+                      />
 
-                  {/* The dedicated theme page uses the page scroller rather
+                      {/* The dedicated theme page uses the page scroller rather
                       than clipping its gallery inside another scroll area. */}
-                  <div className={cn('mt-3', subpage === undefined && 'max-h-96 overflow-y-auto pr-1')}>
-                    {filteredThemes.length === 0 ? (
-                      needle ? (
-                        <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
-                          No installed themes match "{query.trim()}".
-                        </p>
-                      ) : null
-                    ) : (
-                      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                        {filteredThemes.map(theme => {
-                          const active = themeName === theme.name
-                          const removable = isUserTheme(theme.name)
+                      <div className={cn('mt-3', subpage === undefined && 'max-h-96 overflow-y-auto pr-1')}>
+                        {filteredThemes.length === 0 ? (
+                          needle ? (
+                            <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                              No installed themes match "{query.trim()}".
+                            </p>
+                          ) : null
+                        ) : (
+                          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                            {filteredThemes.map(theme => {
+                              const active = themeName === theme.name
+                              const removable = isUserTheme(theme.name)
 
-                          return (
-                            <div className="group relative" key={theme.name}>
-                              <button
-                                className={cn('w-full p-2 text-left', selectableCardClass({ active, prominent: true }))}
-                                onClick={() => {
-                                  triggerHaptic('crisp')
-                                  setTheme(theme.name)
-                                }}
-                                type="button"
-                              >
-                                <ThemePreview mode={resolvedMode} name={theme.name} />
-                                <div className="mt-3 px-1">
-                                  <div className="truncate text-[length:var(--conversation-text-font-size)] font-medium">
-                                    {theme.label}
-                                  </div>
-                                  <div className="mt-0.5 line-clamp-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
-                                    {theme.description}
-                                  </div>
-                                </div>
-                              </button>
-                              {removable && (
-                                <button
-                                  aria-label={a.removeTheme}
-                                  className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-control bg-(--ui-bg-elevated)/80 text-(--ui-text-tertiary) opacity-0 backdrop-blur-sm transition hover:text-(--ui-red) focus-visible:opacity-100 group-hover:opacity-100"
-                                  onClick={() => {
-                                    triggerHaptic('crisp')
-                                    removeUserTheme(theme.name)
-
-                                    // Re-normalize off the now-missing skin → default.
-                                    if (active) {
+                              return (
+                                <div className="group relative" key={theme.name}>
+                                  <button
+                                    className={cn(
+                                      'w-full p-2 text-left',
+                                      selectableCardClass({ active, prominent: true })
+                                    )}
+                                    onClick={() => {
+                                      triggerHaptic('crisp')
                                       setTheme(theme.name)
-                                    }
-                                  }}
-                                  type="button"
-                                >
-                                  <Trash2 className="size-3.5" />
-                                </button>
-                              )}
-                            </div>
-                          )
-                        })}
+                                    }}
+                                    type="button"
+                                  >
+                                    <ThemePreview mode={resolvedMode} name={theme.name} />
+                                    <div className="mt-3 px-1">
+                                      <div className="truncate text-[length:var(--conversation-text-font-size)] font-medium">
+                                        {theme.label}
+                                      </div>
+                                      <div className="mt-0.5 line-clamp-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+                                        {theme.description}
+                                      </div>
+                                    </div>
+                                  </button>
+                                  {removable && (
+                                    <button
+                                      aria-label={a.removeTheme}
+                                      className="absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-control bg-(--ui-bg-elevated)/80 text-(--ui-text-tertiary) opacity-0 backdrop-blur-sm transition hover:text-(--ui-red) focus-visible:opacity-100 group-hover:opacity-100"
+                                      onClick={() => {
+                                        triggerHaptic('crisp')
+                                        removeUserTheme(theme.name)
+
+                                        // Re-normalize off the now-missing skin → default.
+                                        if (active) {
+                                          setTheme(theme.name)
+                                        }
+                                      }}
+                                      type="button"
+                                    >
+                                      <Trash2 className="size-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              )
+                            })}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
+                    </div>
+                  </details>
                   {showProfileNote && (
                     <p className="mt-3 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
                       {a.themeProfileNote(activeProfileName)}

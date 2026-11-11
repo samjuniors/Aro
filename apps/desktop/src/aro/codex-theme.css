@@ -21,84 +21,96 @@
   --codex-on-action: var(--aro-on-iris);
 }
 
+/* Aro's three-colour signature, DARK: graphite ink / satin silver / soft lime.
+   Neutral tonal shades are derived from these three roles, not added accents. */
 :root[data-theme='codex'] {
   color-scheme: dark;
-  --aro-void: #0a0b0d;
-  --aro-sunken: #101114;
-  --aro-bg: #141619;
-  --aro-raise: #1a1c21;
-  --aro-hover: #22252b;
-  --aro-overlay: #1a1c21;
-  --aro-well: #16181d;
-  --aro-code: #16181d;
-  --aro-track: #26282f;
-  --aro-line: #272a31;
-  --aro-line-soft: #1f2127;
-  --aro-line-strong: #333742;
-  --aro-ink: #ffffff;
-  --aro-ink-2: #d4d4d8;
-  --aro-ink-3: #8b8f98;
-  --aro-ink-4: #636773;
-  --aro-iris: #3b82f6;
-  --aro-iris-soft: #60a5fa;
-  --aro-iris-deep: #2563eb;
-  --aro-on-iris: #ffffff;
-  --aro-mint: #22c55e;
-  --aro-rose: #ef4444;
-  --aro-cyan: #38bdf8;
-  --codex-action: #3b82f6;
-  --codex-on-action: #ffffff;
+  --aro-void: #090A0C;
+  --aro-sunken: #111316;
+  --aro-bg: #0D0E10;
+  --aro-raise: #1A1D20;
+  --aro-hover: #25282B;
+  --aro-overlay: #1A1D20;
+  --aro-well: #15171A;
+  --aro-code: #15171A;
+  --aro-track: #2B3034;
+  --aro-line: #2A2E33;
+  --aro-line-soft: #22262B;
+  --aro-line-strong: #3F454C;
+  --aro-ink: #E9ECEF;
+  --aro-ink-2: #C4CAD0;
+  --aro-ink-3: #A5ADB5;
+  --aro-ink-4: #828B94;
+  --aro-iris: #B8E35B;
+  --aro-iris-soft: #D1ED8F;
+  --aro-iris-deep: #8BAF35;
+  --aro-on-iris: #14180E;
+  --aro-mint: #8CB94D;
+  --aro-rose: #E46464;
+  --aro-cyan: #B8E35B;
+  --codex-action: #B8E35B;
+  --codex-on-action: #14180E;
   --ui-stroke-secondary: var(--aro-line);
   --ui-stroke-primary: var(--aro-line-strong);
   --ui-stroke-tertiary: var(--aro-line-soft);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --codex-action: #3b82f6;
-  --codex-on-action: #ffffff;
-  --codex-canvas: #141619;
-  --codex-chrome: #101114;
-  --codex-composer: #1a1c21;
-  --codex-context: #16181d;
-  --codex-muted: #8b8f98;
-  --codex-user-bubble: #1a1c21;
-  --codex-panel: #1a1c21;
-  --codex-on-user-bubble: #ffffff;
-  --codex-scroll-thumb: #333742;
-  --ui-row-active-background: #22252b;
-  --dt-ring: #3b82f6;
+  --codex-action: #B8E35B;
+  --codex-on-action: #14180E;
+  --codex-canvas: #0D0E10;
+  --codex-chrome: #111316;
+  --codex-composer: #25282B;
+  --codex-context: #15171A;
+  --codex-muted: #A5ADB5;
+  --codex-user-bubble: #1A1D20;
+  --codex-panel: #1A1D20;
+  --codex-on-user-bubble: #E9ECEF;
+  --codex-scroll-thumb: #3F454C;
+  --ui-row-active-background: #25282B;
+  --dt-ring: #B8E35B;
 }
 
-/* One palette switch repaints shell, dialogs, tools and chat together. */
+/* LIGHT is not a washed-out dark mode: porcelain / graphite / olive lime.
+   The third colour remains visible in focus, active navigation and actions. */
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
   color-scheme: light;
-  --codex-canvas: #ffffff;
-  --codex-chrome: #f8f8f8;
-  --codex-composer: #f3f3f3;
-  --codex-context: #eeeeee;
-  --codex-muted: #606368;
-  --codex-panel: #ffffff;
-  --codex-scroll-thumb: #b5b5b5;
+  --codex-canvas: #F7F7F3;
+  --codex-chrome: #F0F2EC;
+  --codex-composer: #EFF0EC;
+  --codex-context: #E9ECE6;
+  --codex-muted: #565C58;
+  --codex-panel: #FFFFFF;
+  --codex-action: #57751D;
+  --codex-on-action: #FFFFFF;
+  --codex-user-bubble: #E8EDD9;
+  --codex-on-user-bubble: #25272B;
+  --codex-scroll-thumb: #AFB6AC;
   --aro-void: var(--codex-canvas);
-  --aro-sunken: #f8f8f8;
+  --aro-sunken: #F0F2EC;
   --aro-bg: var(--codex-canvas);
-  --aro-raise: #f7f7f7;
-  --aro-hover: #eeeeee;
-  --aro-overlay: #ffffff;
-  --aro-well: #f3f3f3;
-  --aro-code: #f4f4f4;
-  --aro-track: #dedede;
-  --aro-line: #dedede;
-  --aro-line-soft: #e9e9e9;
-  --aro-line-strong: #cecece;
-  --aro-ink: #1a1c1f;
-  --aro-ink-2: #45474b;
-  --aro-ink-3: #606368;
-  --aro-ink-4: #707378;
-  --aro-mint: #18733d;
-  --aro-rose: #b42318;
-  --aro-cyan: #036a91;
-  --ui-row-active-background: #eeeeee;
+  --aro-raise: #FFFFFF;
+  --aro-hover: #E8ECDD;
+  --aro-overlay: #FFFFFF;
+  --aro-well: #EFF0EC;
+  --aro-code: #EFF0EC;
+  --aro-track: #DCE2D5;
+  --aro-line: #D8DDD3;
+  --aro-line-soft: #E4E7DF;
+  --aro-line-strong: #BDC5B7;
+  --aro-ink: #25272B;
+  --aro-ink-2: #383D40;
+  --aro-ink-3: #565C58;
+  --aro-ink-4: #626862;
+  --aro-iris: #57751D;
+  --aro-iris-soft: #69872A;
+  --aro-iris-deep: #405A0F;
+  --aro-on-iris: #FFFFFF;
+  --aro-mint: #57751D;
+  --aro-rose: #B42318;
+  --aro-cyan: #57751D;
+  --ui-row-active-background: #E8EDD9;
+  --dt-ring: #57751D;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
@@ -242,7 +254,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  border-bottom: 2px solid var(--aro-iris, #3b82f6);
+  border-bottom: 2px solid var(--aro-iris, #B8E35B);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-body {
@@ -376,3 +388,37 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 }
 
 
+
+
+/* Aro Signature: match Codex workspace chrome to BOTH three-colour modes.
+   No blue brand selections; status-specific colours remain independent. */
+:root[data-aro-ui='true'][data-theme='codex'] .workspace-tab.is-active {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+  border-bottom-color: var(--aro-iris);
+  box-shadow: inset 0 0 0 1px var(--aro-line-strong);
+}
+
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad,
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad > div:first-child {
+  background: var(--aro-bg);
+  border-color: var(--aro-line-soft);
+}
+
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad input {
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad input::placeholder {
+  color: var(--aro-ink-4);
+}
+
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad .workspace-tab.is-active {
+  color: var(--aro-ink);
+  box-shadow: inset 0 0 0 1px var(--aro-line);
+}
+
+:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-pinned-summary {
+  border-color: var(--aro-line);
+  box-shadow: 0 12px 32px rgba(37, 39, 43, 0.12);
+}
