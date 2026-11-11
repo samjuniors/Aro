@@ -209,7 +209,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     // disclosure before writing an unredacted file to disk.
     const approved = await confirm({
       confirmLabel: t.settings.exportConfig,
-      title: 'Export complete Aro configuration? This backup may contain API keys, tokens or other secrets. Keep it private.'
+      title:
+        'Export complete Aro configuration? This backup may contain API keys, tokens or other secrets. Keep it private.'
     })
 
     if (!approved) {
@@ -502,6 +503,11 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const searchCombo = bindingsFor('nav.commandPalette')[0]
   const paletteOpen = useStore($commandPaletteOpen)
 
+  const openSettingsSearch = () => {
+    triggerHaptic('open')
+    openCommandPalettePage('settings')
+  }
+
   const searchPill = (
     <button
       className={cn(
@@ -509,10 +515,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         paletteOpen && 'pointer-events-none scale-110 opacity-0'
       )}
       data-glass-opaque=""
-      onClick={() => {
-        triggerHaptic('open')
-        openCommandPalettePage('settings')
-      }}
+      onClick={openSettingsSearch}
       tabIndex={paletteOpen ? -1 : undefined}
       type="button"
     >
@@ -524,6 +527,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 
   const navFooter = (
     <>
+      <OverlayIconButton
+        aria-label={t.settings.search.pill}
+        className="hidden max-[47.5rem]:inline-flex"
+        onClick={openSettingsSearch}
+      >
+        <Search />
+      </OverlayIconButton>
       {showAllCategories && (
         <Tip label={t.settings.nav.fewerSettings}>
           <OverlayIconButton
@@ -578,10 +588,6 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
           }
 
           openSettingsPage(view, page)
-        }}
-        onSearch={() => {
-          triggerHaptic('open')
-          openCommandPalettePage('settings')
         }}
       />
     ) : activeView === 'config:appearance' ? (

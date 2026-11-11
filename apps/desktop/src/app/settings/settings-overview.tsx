@@ -12,9 +12,7 @@ import {
   KeyRound,
   Palette,
   PawPrint,
-  Search,
   ShieldLock,
-  Starmap,
   Wrench
 } from '@/lib/icons'
 import { $localModelsEnabled } from '@/store/local-models-flag'
@@ -76,13 +74,7 @@ function OverviewRows({
  * No claimed model connection, microphone permission, provider validity or
  * runtime security policy is inferred from local presentation flags.
  */
-export function SettingsOverview({
-  onOpen,
-  onSearch
-}: {
-  onOpen: (view: SettingsView, page?: string) => void
-  onSearch: () => void
-}) {
+export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page?: string) => void }) {
   const { t } = useI18n()
   const localModelsAvailable = useStore($localModelsEnabled)
   const pet = useStore($petInfo)
@@ -180,53 +172,24 @@ export function SettingsOverview({
 
   return (
     <SettingsContent>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-3 pt-2">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 text-xs font-medium text-(--ui-text-tertiary)">
-            <Starmap aria-hidden className="size-3.5" />
-            Aro
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">Your settings</h2>
-          <p className="max-w-xl text-sm leading-relaxed text-(--ui-text-secondary)">
-            Everyday controls upfront. Other capabilities appear when supported, with the full settings catalog always
-            searchable.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <MinimalThemeModeToggle />
-          <button
-            className="inline-flex min-h-9 items-center gap-2 rounded-control border border-(--ui-stroke-secondary) bg-(--ui-bg-card) px-3 text-xs text-(--ui-text-secondary) transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-            onClick={onSearch}
-            type="button"
-          >
-            <Search aria-hidden className="size-3.5" />
-            Search all settings
-          </button>
-        </div>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm leading-relaxed text-(--ui-text-secondary)">
+          Manage your workspace, preferences, and connections.
+        </p>
+        <MinimalThemeModeToggle />
       </div>
 
-      <SettingsGroup description="The settings you are most likely to change." title="Start here">
+      <SettingsGroup title="Start here">
         <OverviewRows items={daily} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup
-        description="The interface belongs to Aro, including optional pet and voice presentation."
-        title="Make Aro yours"
-      >
+      <SettingsGroup title="Make Aro yours">
         <OverviewRows items={personal} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup
-        description="Available without putting technical controls on your home screen."
-        title="Explore when needed"
-      >
+      <SettingsGroup title="Explore when needed">
         <OverviewRows items={deeper} onOpen={onOpen} />
       </SettingsGroup>
-
-      <p className="pb-6 text-xs leading-relaxed text-(--ui-text-tertiary)">
-        Aro is the product. External agent backends and integrations are managed separately in their relevant
-        connections and capabilities pages.
-      </p>
     </SettingsContent>
   )
 }

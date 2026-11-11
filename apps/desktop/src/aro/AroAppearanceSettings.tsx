@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
-import { Pill } from '@/app/settings/primitives'
+import { Switch } from '@/components/ui/switch'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
@@ -60,17 +60,15 @@ export function AroAppearanceSettings() {
   }, [])
 
   return (
-    <div className="mt-8 space-y-6 border-t border-(--ui-border-soft) pt-8" id="aro-appearance-settings">
+    <div className="mt-5 space-y-3 border-t border-(--ui-border-soft) pt-5" id="aro-appearance-settings">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
-          <IconPalette className="text-accent" size={18} />
+          <IconPalette className="text-primary" size={18} />
           <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground">{t.settings.appearance.title}</h3>
-          <Pill tone="muted">Aro</Pill>
         </div>
         <p className="text-xs text-muted-foreground">{t.settings.appearance.intro}</p>
       </div>
 
-      {/* 3. Density & Motion Controls */}
       <section className="divide-y divide-(--ui-border-soft) rounded-overlay border border-(--ui-border-soft) bg-card/40">
         {/* Density */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
@@ -86,8 +84,9 @@ export function AroAppearanceSettings() {
 
               return (
                 <button
+                  aria-pressed={active}
                   className={cn(
-                    'rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors',
+                    'min-h-7 rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                     active
                       ? 'bg-accent text-accent-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -117,8 +116,9 @@ export function AroAppearanceSettings() {
 
               return (
                 <button
+                  aria-pressed={active}
                   className={cn(
-                    'rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors',
+                    'min-h-7 rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                     active
                       ? 'bg-accent text-accent-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -138,27 +138,17 @@ export function AroAppearanceSettings() {
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <IconSpark className="text-accent" size={14} />
+              <IconSpark className="text-primary" size={14} />
               <span className="text-xs font-medium text-foreground">Ambient Space Layer</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced motion (conductor.ambient.stars).
+              Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced
+              motion.
             </p>
           </div>
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              aria-label="Ambient Space Layer"
-              checked={ambientStars}
-              className="sr-only peer"
-              onChange={e => handleToggleAmbientStars(e.target.checked)}
-              type="checkbox"
-            />
-            <div className="w-9 h-5 bg-muted peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-transform peer-checked:bg-accent"></div>
-          </label>
+          <Switch aria-label="Ambient Space Layer" checked={ambientStars} onCheckedChange={handleToggleAmbientStars} />
         </div>
-
       </section>
-
     </div>
   )
 }

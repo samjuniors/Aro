@@ -95,7 +95,7 @@ export function CompanionPresentationSettings({
                 type="radio"
                 value={item.value}
               />
-              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-(--ui-bg-card)">
+              <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-control bg-(--ui-bg-card)">
                 {item.value === 'orb' ? (
                   <AudioLines className="size-6 text-(--ui-text-secondary)" />
                 ) : item.value === 'pet' ? (

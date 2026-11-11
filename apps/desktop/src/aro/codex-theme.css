@@ -25,6 +25,7 @@
    Neutral tonal shades are derived from these three roles, not added accents. */
 :root[data-theme='codex'] {
   color-scheme: dark;
+  accent-color: var(--aro-iris);
   --aro-void: #090A0C;
   --aro-sunken: #111316;
   --aro-bg: #0D0E10;

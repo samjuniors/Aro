@@ -16,12 +16,22 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
   const openAppearance = async () => {
     await page.getByRole('button', { name: /^Open profile menu:/ }).click()
     await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
-    await page.getByRole('button', { name: 'Appearance', exact: true }).click()
+    await page.locator('[data-slot="overlay-sidebar"]').getByRole('button', { name: 'Appearance', exact: true }).click()
+    await page.getByRole('button', { name: 'Theme', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible()
+  }
+
+  const choosePalette = async (label: string, id: string) => {
+    if (id !== 'codex') {
+      const more = page.getByText('More themes and imports', { exact: true })
+      if (await more.locator('..').getAttribute('open') === null) {
+        await more.click()
+      }
+    }
+    await page.getByRole('button', { name: new RegExp('^' + label + '\\b') }).first().click()
   }
 
   await openAppearance()
-  const preferences = page.locator('#aro-appearance-settings')
-  await expect(preferences).toBeVisible()
 
   const geometry = () => page.evaluate(() => {
     return ['.aro-codex-rail', '.app-titlebar', '[data-slot="overlay-sidebar"]', '[data-slot="overlay-main"]'].map(selector => {
@@ -38,12 +48,12 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
   const colors = new Set<string>()
 
   const palettes = [
-    ['Codex Desktop', 'codex'], ['Obsidian', 'obsidian'], ['Daylight', 'daylight'],
+    ['Aro Signature', 'codex'], ['Obsidian', 'obsidian'], ['Daylight', 'daylight'],
     ['Nord', 'nord'], ['Ember', 'ember'], ['Paper', 'paper'], ['Ink', 'ink']
   ] as const
 
   for (const [label, id] of palettes) {
-    await preferences.getByRole('button', { name: label, exact: true }).click()
+    await choosePalette(label, id)
     await expect(page.locator('html')).toHaveAttribute('data-theme', id)
     await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
     await expect(page.getByRole('navigation', { name: 'App navigation', exact: true })).toBeVisible()
@@ -53,7 +63,7 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
     colors.add(await page.locator('.aro-codex-rail').evaluate(element => getComputedStyle(element).color))
 
     if (id === 'codex' || id === 'daylight') {
-      await preferences.getByRole('heading', { name: 'Appearance', exact: true }).scrollIntoViewIfNeeded()
+      await page.getByRole('heading', { name: 'Theme', exact: true }).scrollIntoViewIfNeeded()
       await page.screenshot({ path: test.info().outputPath(`${id}-desktop.png`) })
     }
 
@@ -72,13 +82,12 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
     expect(composerGeometry).toEqual(composerBaseline)
     await expect(page.locator('[contenteditable="true"]').first()).toHaveAttribute('data-placeholder', 'Do anything')
     await openAppearance()
-    await expect(preferences).toBeVisible()
   }
 
   expect(colors.size).toBeGreaterThan(1)
-  await preferences.getByRole('button', { name: 'Codex Desktop', exact: true }).click()
+  await choosePalette('Aro Signature', 'codex')
   await page.reload()
-  await expect(preferences).toBeVisible({ timeout: 60_000 })
+  await expect(page.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await page.setViewportSize({ width: 720, height: 800 })

@@ -17,9 +17,11 @@
  * `electron-builder --dir` step and matches `hermes desktop --source`. The
  * packaged-binary path is already covered by `launch.spec.ts`.
  *
- * Prerequisite: `npm run build` must have been run so that `dist/` exists.
+ * Build the desktop app first. The source backend needs the checkout's PM
+ * environment, or an explicit HERMES_E2E_PYTHON like the core E2E harness.
  */
 
+import { spawnSync } from 'node:child_process'
 import * as fs from 'node:fs'
 import * as os from 'node:os'
 import * as path from 'node:path'
@@ -30,6 +32,7 @@ import { waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke'
 import { writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config'
 import { type MockServerOptions, startMockServer } from '../../../tests-js/scripts/mock-server'
 
+import { resolveSourcePython } from '../electron/source-python'
 import { resolveElectronBinary } from './electron-binary'
 import { installErrorBannerGuard } from './test'
 
@@ -217,6 +220,7 @@ export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}
     APPDATA: path.join(sandbox.root, 'AppData', 'Roaming'),
     LOCALAPPDATA: path.join(sandbox.root, 'AppData', 'Local'),
     HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
+    ...(clean.HERMES_E2E_PYTHON ? { HERMES_DESKTOP_PYTHON: clean.HERMES_E2E_PYTHON } : {}),
     HERMES_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
     // `app.close()` in teardown must exit even when a spec leaves a turn
     // mid-flight — otherwise the quit confirmation waits on a click that no
@@ -345,6 +349,20 @@ export interface MockBackendOptions {
  */
 
 export async function setupMockBackend(options: MockBackendOptions = {}): Promise<MockBackendFixture> {
+  // A missing source interpreter makes Electron fall back to first-run install.
+  // Detect both absent and relocated Windows virtualenvs before opening a window.
+  if (process.platform === 'win32') {
+    const override = process.env.HERMES_E2E_PYTHON || process.env.HERMES_DESKTOP_PYTHON
+    const python = resolveSourcePython(REPO_ROOT, { override })
+    if (
+      (override && python !== override) ||
+      (!python && !process.env.HERMES_DESKTOP_HERMES) ||
+      (python && spawnSync(python, ['--version'], { timeout: 10_000, windowsHide: true }).status !== 0)
+    ) {
+      throw new Error('Configured Desktop E2E needs a runnable PM Python environment. Build .venv for this checkout or set HERMES_E2E_PYTHON to its interpreter.')
+    }
+  }
+
   // 1. Start mock server
   const mock = await startMockServer(options.mockServer)
 
@@ -361,7 +379,11 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
 
   // 3. Build env + launch
   const env = buildAppEnv(sandbox)
-  const { app, page } = await launchDesktop(env)
+  const { app, page } = await launchDesktop(env).catch(async error => {
+    await mock.close()
+    sandbox.cleanup()
+    throw error
+  })
 
   return {
     app,

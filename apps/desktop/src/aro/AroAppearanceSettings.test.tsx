@@ -26,7 +26,6 @@ describe('AroAppearanceSettings', () => {
     render(<AroAppearanceSettings />)
 
     expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy()
-    expect(screen.getByText('Aro')).toBeTruthy()
 
     for (const retired of ['Aro Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
       expect(screen.queryByText(retired)).toBeNull()
@@ -90,8 +89,8 @@ describe('AroAppearanceSettings', () => {
 
     render(<AroAppearanceSettings />)
 
-    const toggle = screen.getByRole('checkbox', { name: 'Ambient Space Layer' })
-    expect((toggle as HTMLInputElement).checked).toBe(true)
+    const toggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
 
     act(() => {
       fireEvent.click(toggle)

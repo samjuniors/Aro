@@ -350,7 +350,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   const c = theme.colors
   const isAro = root.dataset.aroUi === 'true'
   // Aro palettes change color only; explicit chat-font preferences still win.
-  const typo = { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...(isAro ? undefined : theme.typography) }
+  const typo = isAro ? DEFAULT_TYPOGRAPHY : { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...theme.typography }
   const rendered = renderedModeFor(c, mode)
   const isDark = rendered === 'dark'
   const midground = c.midground ?? c.ring
@@ -450,11 +450,6 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
     foreground: isAro ? readableInk(chromeBg) : c.foreground
   })
 
-  // Ensure native chrome follows Aro dark/light theme
-  if (isAro) {
-    window.hermesDesktop?.setNativeTheme?.(actualDark ? 'dark' : 'light')
-  }
-
   // Raw (non-JSON) keys read by the inline pre-paint script in index.html —
   // they let a brand-new window paint the themed background on its very first
   // frame, before this module has even loaded.
@@ -496,6 +491,8 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
     cssEl.textContent = customCSS
   }
+
+  return actualRendered
 }
 
 // Pin Electron's nativeTheme to the app's mode so the NATIVE window chrome
@@ -513,9 +510,9 @@ if (typeof window !== 'undefined') {
   const pref = modePref.resolve(profile)
   const resolved = resolveMode(pref)
   const theme = deriveTheme(normalizeSkin(storedSkin(profile)), resolved)
-  applyTheme(theme, resolved)
+  const rendered = applyTheme(theme, resolved)
   flushThemeAttributes()
-  syncNativeTheme(pref, renderedModeFor(theme.colors, resolved))
+  syncNativeTheme(pref, rendered ?? resolved)
 }
 
 // ─── Context ────────────────────────────────────────────────────────────────
@@ -699,11 +696,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // in front of the theme's own stack, so an empty value is exactly the theme.
   const chatFontFamily = useStore($chatFontFamily)
 
-  useEffect(() => applyTheme(paintedTheme, paintedMode, chatFontFamily), [paintedTheme, paintedMode, chatFontFamily])
-
-  // Keep the native window appearance pinned to the app theme (vibrancy
-  // material, titlebar, new-window pre-paint background).
-  useEffect(() => syncNativeTheme(mode, renderedMode), [mode, renderedMode])
+  useEffect(() => {
+    const rendered = applyTheme(paintedTheme, paintedMode, chatFontFamily)
+    syncNativeTheme(mode, rendered ?? paintedMode)
+  }, [paintedTheme, paintedMode, chatFontFamily, mode])
 
   // Assign to whichever profile is live right now (read fresh so the callbacks
   // stay stable across profile switches).

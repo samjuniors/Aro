@@ -199,21 +199,19 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     expect(iconBtn.getAttribute('aria-label')).toBe('Attach file to conversation')
   })
 
-  it('Journey 7 (Settings): Checkboxes with accessible names and density selection', () => {
+  it('Journey 7 (Settings): Named ambient switch and density selection', () => {
     render(
       <MemoryRouter>
         <AroAppearanceSettings />
       </MemoryRouter>
     )
 
-    const voiceToggle = screen.getByRole('checkbox', { name: 'Voice Assistant Orb' })
-    expect(voiceToggle).toBeTruthy()
-
-    const ambientToggle = screen.getByRole('checkbox', { name: 'Ambient Space Layer' })
+    const ambientToggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
     expect(ambientToggle).toBeTruthy()
 
     const compactBtn = screen.getByRole('button', { name: 'compact' })
-    expect(compactBtn).toBeTruthy()
+    fireEvent.click(compactBtn)
+    expect(compactBtn.getAttribute('aria-pressed')).toBe('true')
   })
 
   it('Journey 8 (Command Palette): Combobox search with keyboard focus and results', () => {

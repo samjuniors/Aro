@@ -3,6 +3,16 @@
  * No JS frame loop and no image/audio/network dependency.
  */
 .aro-wisp {
+  --aro-wisp-crest-light: #f6f7fa;
+  --aro-wisp-crest-silver: #d3dae3;
+  --aro-wisp-crest-mid: #9faabb;
+  --aro-wisp-crest-shadow: #788396;
+  --aro-wisp-outline: #667284;
+  --aro-wisp-fold: #607086;
+  --aro-wisp-seam-highlight: #ffffff;
+  --aro-wisp-rim-highlight: #f9fbff;
+  --aro-wisp-expression: #283341;
+
   display: block;
   flex: none;
   overflow: visible;

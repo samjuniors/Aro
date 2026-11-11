@@ -18335,12 +18335,8 @@ ipcMain.on('hermes:titlebar-theme', (_event, payload) => {
     foreground: payload.foreground
   }
 
-  const isDark = isDarkHexColor(payload.background)
-  const targetTheme = isDark ? 'dark' : 'light'
-  if (nativeTheme.themeSource !== targetTheme) {
-    nativeTheme.themeSource = targetTheme
-    writePersistedThemeSource(targetTheme)
-  }
+  // The native-theme IPC owns themeSource so a titlebar repaint keeps System
+  // mode subscribed to OS appearance changes.
 
   // Repaint the native (Windows/Linux) titlebar overlay on every open chat
   // window, not just the primary — instance peers and session windows share the
