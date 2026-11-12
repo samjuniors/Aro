@@ -4193,6 +4193,13 @@ export interface Translations {
       address: string
       addressPlaceholder: string
       blankPageBody: string
+      browserOptions: string
+      pageZoom: string
+      devicePreview: string
+      capturePage: string
+      fullWidth: string
+      mobileViewport: string
+      tabletViewport: string
       finishedRestarting: (message?: string) => string
       failedRestarting: (message: string) => string
       unknownError: string

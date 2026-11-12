@@ -5366,6 +5366,13 @@ export const esOverrides = {
       address: 'Dirección',
       addressPlaceholder: 'Introduce una dirección',
       blankPageBody: 'Escribe una dirección arriba para navegar o pide a Hermes que abra una página.',
+      browserOptions: "Opciones del navegador",
+      pageZoom: "Zoom de la página",
+      devicePreview: "Vista de dispositivo",
+      capturePage: "Guardar captura de página",
+      fullWidth: "Ancho completo",
+      mobileViewport: "Móvil",
+      tabletViewport: "Tableta",
       finishedRestarting: message =>
         `Hermes terminó de reiniciar el servidor de vista previa${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Falló el reinicio del servidor: ${message}`,

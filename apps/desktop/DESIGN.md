@@ -441,6 +441,12 @@ hairline).
 
 ### 6.7 Feedback and states
 
+The browser pane's scoped capsule controls and page-tools behavior follow
+[ADR0027](../../docs/adr/0027-browser-panel-adaptation.md). Navigation, annotation
+and address share the browser geometry; page tools reuse the standard menu,
+focus and motion primitives. Viewport presets describe maximum-width layouts.
+Live reference fidelity remains unverified.
+
 - `Loader`: animated math/ascii curves; never the text "Loading…".
 - `Skeleton` (exists, polish): flat `--ui-bg-quaternary` block, control or panel
   radius per role, opacity pulse (not shimmer gradient) at 1.2s, disabled under

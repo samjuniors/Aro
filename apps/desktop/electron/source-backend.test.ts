@@ -9,7 +9,12 @@ import WebSocket from 'ws'
 
 import { serveBackendArgs } from './backend-command'
 import { waitForDashboardPort } from './backend-ready'
-import { createSourcePythonBackend, resolveSourceInstallationBackend, type SourceBackend } from './source-backend'
+import {
+  createSourcePythonBackend,
+  resolveDevelopmentBackend,
+  resolveSourceInstallationBackend,
+  type SourceBackend
+} from './source-backend'
 
 interface Fixture {
   root: string
@@ -17,6 +22,33 @@ interface Fixture {
   python: string
   selected: string
 }
+
+test('development uses its validated PM launcher ahead of a stale venv, while preserving a developer override', async () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-dev-launch-'))
+  const windows = process.platform === 'win32'
+  const launcher = path.join(temp, '.hermes', 'bin', windows ? 'hermes.cmd' : 'hermes')
+  const python = path.join(temp, '.venv', windows ? 'Scripts/python.exe' : 'bin/python')
+
+  try {
+    fs.mkdirSync(path.dirname(launcher), { recursive: true })
+    fs.mkdirSync(path.dirname(python), { recursive: true })
+    fs.mkdirSync(path.join(temp, 'hermes_cli'))
+    fs.writeFileSync(path.join(temp, 'hermes_cli/main.py'), '')
+    fs.writeFileSync(python, 'stale interpreter')
+    fs.writeFileSync(launcher, windows ? '@echo off\r\necho prepared\r\n' : '#!/bin/sh\nprintf prepared\n', {
+      mode: 0o755
+    })
+    const managed = await resolveDevelopmentBackend(temp, ['serve'])
+    assert.equal(managed?.command, windows ? `"${launcher}"` : launcher)
+    assert.deepEqual(managed?.args, ['serve'])
+    const explicit = await resolveDevelopmentBackend(temp, ['serve'], { override: python })
+    assert.equal(explicit?.command, python)
+    fs.unlinkSync(launcher)
+    assert.equal((await resolveDevelopmentBackend(temp, ['serve']))?.command, python)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
 
 async function stop(child: ChildProcess): Promise<void> {
   if (child.exitCode !== null || child.signalCode !== null) {

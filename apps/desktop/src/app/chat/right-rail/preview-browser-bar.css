@@ -1,0 +1,173 @@
+/* Browser chrome shares the theme but has its own compact control geometry. */
+.aro-browser-pane {
+  container: aro-browser / inline-size;
+}
+
+.aro-browser-toolbar {
+  --aro-browser-control-height: 2rem;
+  --aro-browser-address-max: 42rem;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0.375rem 0.5rem;
+  color: var(--ui-text-secondary);
+  background: var(--ui-editor-surface-background);
+  border-block-end: 1px solid var(--ui-stroke-quaternary);
+}
+
+.aro-browser-navigation {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: var(--aro-browser-control-height);
+  padding-inline: 0.25rem;
+  border-radius: var(--aro-radius-pill, 999px);
+  background: var(--ui-bg-quaternary);
+}
+
+.aro-browser-toolbar .aro-browser-annotate,
+.aro-browser-toolbar .aro-browser-options-trigger {
+  min-height: var(--aro-browser-control-height);
+  border-radius: var(--aro-radius-pill, 999px);
+  background: var(--ui-bg-quaternary);
+  color: var(--ui-text-secondary);
+}
+
+.aro-browser-toolbar .aro-browser-annotate:hover,
+.aro-browser-toolbar .aro-browser-options-trigger:hover {
+  background: var(--chrome-action-hover);
+  color: var(--ui-text-primary);
+}
+
+.aro-browser-toolbar .aro-browser-annotate[aria-pressed='true'] {
+  background: var(--ui-accent);
+  color: var(--dt-primary-foreground);
+}
+
+.aro-browser-address {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: var(--aro-browser-address-max);
+  margin-inline: auto;
+}
+
+/* The field retains its geometry while it is focused or shows load progress. */
+:root .aro-browser-toolbar .aro-browser-address-input {
+  height: var(--aro-browser-control-height);
+  padding-inline: 1.75rem;
+  border: 1px solid transparent;
+  border-radius: var(--aro-radius-pill, 999px);
+  background: var(--ui-bg-quaternary);
+  color: var(--ui-text-primary);
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-sm, 12px);
+  text-align: center;
+  text-overflow: ellipsis;
+  box-shadow: none;
+  transition:
+    background-color var(--aro-dur-fast) var(--aro-ease-standard),
+    border-color var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root .aro-browser-toolbar .aro-browser-address-input:hover {
+  background: var(--chrome-action-hover);
+}
+
+:root .aro-browser-toolbar .aro-browser-address-input:focus-visible {
+  text-align: start;
+  border-color: var(--dt-ring);
+  box-shadow: var(--aro-focus-ring);
+}
+
+:root .aro-browser-toolbar .aro-browser-address-input[aria-invalid='true'] {
+  border-color: var(--dt-destructive);
+}
+
+.aro-browser-address > button {
+  opacity: 0;
+  transition: opacity var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+.aro-browser-address:hover > button,
+.aro-browser-address:focus-within > button {
+  opacity: 1;
+}
+
+.aro-browser-zoom,
+.aro-browser-device-toolbar {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+}
+
+.aro-browser-device-toolbar {
+  border-block-end: 1px solid var(--ui-stroke-quaternary);
+  background: var(--ui-bg-quaternary);
+}
+
+.aro-browser-options {
+  min-width: 14rem;
+}
+
+.aro-browser-device-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.aro-browser-device-stage[data-viewport='mobile'] {
+  max-width: 390px;
+}
+.aro-browser-device-stage[data-viewport='tablet'] {
+  max-width: 768px;
+}
+
+/* Rounded browser tabs inherit the pane strip's drag, close and focus rules. */
+:root[data-aro-ui='true'] [data-slot='pane-tab']:has([data-preview-browser-tab]) {
+  height: calc(100% - 0.5rem);
+  margin-inline: 0.25rem;
+  border-radius: var(--aro-radius-control);
+  box-shadow: none;
+}
+
+:root[data-aro-ui='true'] [data-slot='pane-tab'][data-active='true']:has([data-preview-browser-tab]) {
+  background: var(--ui-bg-quaternary);
+  outline: 1px solid var(--ui-stroke-tertiary);
+  outline-offset: -1px;
+}
+
+@container aro-browser (width < 32rem) {
+  .aro-browser-toolbar {
+    gap: 0.25rem;
+  }
+  .aro-browser-annotate span {
+    display: none;
+  }
+  .aro-browser-toolbar .aro-browser-annotate {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aro-browser-toolbar *,
+  .aro-browser-options {
+    transition: none;
+    animation: none;
+  }
+}
+
+:root[data-motion='reduced'] .aro-browser-toolbar *,
+:root[data-motion='reduced'] .aro-browser-options {
+  transition: none;
+  animation: none;
+}

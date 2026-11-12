@@ -3664,6 +3664,13 @@ export const ja = defineLocale({
       address: 'アドレス',
       addressPlaceholder: 'アドレスを入力',
       blankPageBody: '上のアドレス欄に入力するか、Hermes にページを開くよう頼んでください。',
+      browserOptions: "ブラウザーのオプション",
+      pageZoom: "ページのズーム",
+      devicePreview: "デバイスプレビュー",
+      capturePage: "ページの画像を保存",
+      fullWidth: "全幅",
+      mobileViewport: "モバイル",
+      tabletViewport: "タブレット",
       finishedRestarting: message =>
         `Hermes がプレビューサーバーの再起動を完了しました${message ? `: ${message}` : ''}`,
       failedRestarting: message => `サーバーの再起動に失敗しました: ${message}`,

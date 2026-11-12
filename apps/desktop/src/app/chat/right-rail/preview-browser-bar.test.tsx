@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { normalizePreviewAddress, PreviewBrowserBar } from './preview-browser-bar'
@@ -126,16 +126,19 @@ describe('PreviewBrowserBar', () => {
       <PreviewBrowserBar {...baseProps} onToggleConsole={onToggleConsole} onToggleDevTools={onToggleDevTools} />
     )
 
-    fireEvent.click(rendered.getByRole('button', { name: 'Show preview console' }))
-    fireEvent.click(rendered.getByRole('button', { name: 'Open preview DevTools' }))
+    fireEvent.pointerDown(rendered.getByRole('button', { name: 'Browser options' }), { button: 0, ctrlKey: false })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Show preview console' }))
+    fireEvent.pointerDown(rendered.getByRole('button', { name: 'Browser options' }), { button: 0, ctrlKey: false })
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Open preview DevTools' }))
 
     expect(onToggleConsole).toHaveBeenCalledOnce()
     expect(onToggleDevTools).toHaveBeenCalledOnce()
 
     rendered.rerender(<PreviewBrowserBar {...baseProps} consoleOpen devToolsOpen />)
 
-    expect(rendered.getByRole('button', { name: 'Hide preview console' }).getAttribute('aria-pressed')).toBe('true')
-    expect(rendered.getByRole('button', { name: 'Hide preview DevTools' }).getAttribute('aria-pressed')).toBe('true')
+    fireEvent.pointerDown(rendered.getByRole('button', { name: 'Browser options' }), { button: 0, ctrlKey: false })
+    expect(screen.getByRole('menuitem', { name: 'Hide preview console' })).toBeTruthy()
+    expect(screen.getByRole('menuitem', { name: 'Hide preview DevTools' })).toBeTruthy()
   })
 
   it('shows the live url while idle and follows it as the page navigates', () => {
@@ -268,6 +271,66 @@ describe('PreviewBrowserBar', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Copy URL' }))
 
     await waitFor(() => expect(writeClipboard).toHaveBeenCalledWith('https://example.com/next'))
+  })
+
+  it('copies the address being shown while navigation is pending', async () => {
+    const writeClipboard = vi.fn().mockResolvedValue(undefined)
+    installBridge(writeClipboard)
+    const rendered = render(<PreviewBrowserBar {...baseProps} />)
+    const input = address(rendered)
+    fireEvent.focus(input)
+    fireEvent.change(input, { target: { value: 'localhost:5173' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+    fireEvent.click(rendered.getByRole('button', { name: 'Copy URL' }))
+
+    await waitFor(() => expect(writeClipboard).toHaveBeenCalledWith(address(rendered).value))
+  })
+
+  it('preserves the displayed draft when focus moves to its copy control', async () => {
+    const writeClipboard = vi.fn().mockResolvedValue(undefined)
+    installBridge(writeClipboard)
+    const rendered = render(<PreviewBrowserBar {...baseProps} />)
+    const input = address(rendered)
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: 'example.org/draft' } })
+    const copy = rendered.getByRole('button', { name: 'Copy URL' })
+    act(() => copy.focus())
+    fireEvent.click(copy)
+
+    await waitFor(() => expect(writeClipboard).toHaveBeenCalledWith('example.org/draft'))
+    act(() => rendered.getByRole('button', { name: 'Reload page' }).focus())
+    expect(input.value).toBe(baseProps.url)
+  })
+
+  it('allows keyboard zoom and transfers menu focus to the address', async () => {
+    const setZoom = vi.fn()
+
+    const pageTools = {
+      capture: vi.fn().mockResolvedValue(undefined),
+      capturing: false,
+      setViewport: vi.fn(),
+      setZoom,
+      syncZoom: vi.fn(),
+      viewport: 'full' as const,
+      zoomPercent: 100
+    }
+
+    const rendered = render(<PreviewBrowserBar {...baseProps} pageTools={pageTools} />)
+    const trigger = rendered.getByRole('button', { name: 'Browser options' })
+    fireEvent.keyDown(trigger, { key: 'ArrowDown' })
+    const zoomOut = await screen.findByRole('menuitem', { name: 'Zoom out' })
+    await waitFor(() => expect(zoomOut.ownerDocument.activeElement).toBe(zoomOut))
+    fireEvent.keyDown(zoomOut, { key: 'Enter' })
+    expect(setZoom).toHaveBeenCalledWith(90)
+    expect(screen.getByRole('menu')).toBeTruthy()
+    fireEvent.keyDown(zoomOut, { key: 'ArrowDown' })
+    await waitFor(() =>
+      expect(zoomOut.ownerDocument.activeElement).toBe(screen.getByRole('menuitem', { name: 'Reset zoom' }))
+    )
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Address' }))
+    await waitFor(() => expect(trigger.ownerDocument.activeElement).toBe(address(rendered)))
+    expect(address(rendered).selectionStart).toBe(0)
+    expect(address(rendered).selectionEnd).toBe(baseProps.url.length)
   })
 
   it('shows Open in browser when only the external handler is provided', () => {

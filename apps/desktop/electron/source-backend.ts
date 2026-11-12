@@ -3,6 +3,7 @@ import path from 'node:path'
 
 import { buildDesktopBackendEnv } from './backend-env'
 import { execProbe, PROBE_TIMEOUT_MS } from './backend-probes'
+import { resolveSourcePython } from './source-python'
 import { resolveInstallationLauncher } from './updater-process'
 
 export interface SourceBackend {
@@ -20,6 +21,28 @@ export interface SourceBackend {
 interface SourceOptions {
   isWindows?: boolean
   env?: NodeJS.ProcessEnv
+}
+
+/** A development checkout may still contain a venv from an older Python ABI. */
+export async function resolveDevelopmentBackend(
+  root: string,
+  args: string[],
+  options: SourceOptions & { hermesHome?: string; override?: string } = {}
+): Promise<SourceBackend | null> {
+  const override = options.override
+    ? resolveSourcePython(root, { override: options.override, isWindows: options.isWindows })
+    : null
+
+  if (override === options.override) {
+    return createSourcePythonBackend(root, override, args, options)
+  }
+
+  const managed = await resolveSourceInstallationBackend(root, args, options)
+
+  return (
+    managed ??
+    createSourcePythonBackend(root, resolveSourcePython(root, { isWindows: options.isWindows }), args, options)
+  )
 }
 
 /** Keep the validated command. PM owns interpreter and generation selection. */

@@ -52,6 +52,7 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [44-aro-onboarding-redesign-spec.md](44-aro-onboarding-redesign-spec.md) | Independent brief for runtime, provider, workspace and returning-user entry. |
 | [45-deepseek-harness-onboarding-study.md](45-deepseek-harness-onboarding-study.md) | Source research and Aro onboarding adaptation decisions. |
 | [46-reference-exact-install-onboarding.md](46-reference-exact-install-onboarding.md) | Live installer measurements and the replacement onboarding brief. |
+| [47-teardown-browser-panel.md](47-teardown-browser-panel.md) | Browser chrome comparison, partial adaptation, startup ABI finding and blocked live acceptance. |
 
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).  
 Protected Rebrand Registry: [`../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md`](../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md).

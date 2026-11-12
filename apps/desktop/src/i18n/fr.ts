@@ -5387,6 +5387,13 @@ export const frOverrides = {
       address: 'Adresse',
       addressPlaceholder: 'Saisir une adresse',
       blankPageBody: "Saisissez une adresse ci-dessus pour naviguer, ou demandez à Hermes d'ouvrir une page.",
+      browserOptions: "Options du navigateur",
+      pageZoom: "Zoom de la page",
+      devicePreview: "Aperçu appareil",
+      capturePage: "Enregistrer une capture",
+      fullWidth: "Pleine largeur",
+      mobileViewport: "Mobile",
+      tabletViewport: "Tablette",
       finishedRestarting: message =>
         `Hermes a terminé le redémarrage du serveur d'aperçu${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Échec du redémarrage du serveur : ${message}`,

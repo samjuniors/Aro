@@ -76,6 +76,7 @@ import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
 import { registerPreviewPageReader } from './preview-reader'
 import { registerPreviewScriptRunner } from './preview-script-runner'
 import { RealProfileConsentDialog } from './real-profile-consent-dialog'
+import { usePreviewBrowserTools } from './use-preview-browser-tools'
 
 type PreviewWebview = HTMLElement & {
   canGoBack?: () => boolean
@@ -100,6 +101,7 @@ type PreviewWebview = HTMLElement & {
   selectAll?: () => void
   sendInputEvent?: (event: PreviewInputEvent) => void
   getZoomFactor?: () => number
+  setZoomFactor?: (factor: number) => void
 }
 
 /** Electron throws if getURL/getTitle run before attach + dom-ready, or after
@@ -276,6 +278,8 @@ export function PreviewPane({
   const lastRestartEventRef = useRef('')
   const previewContentRef = useRef<HTMLDivElement | null>(null)
   const webviewRef = useRef<PreviewWebview | null>(null)
+  const browserTools = usePreviewBrowserTools(webviewRef)
+  const syncBrowserZoom = browserTools.syncZoom
   const noteGuestReady = usePreviewGuestOffscreen(webviewRef, tabId)
   const previewServerRestart = useStore($previewServerRestart)
   const consoleHeight = useStore(consoleState.$height)
@@ -1250,6 +1254,7 @@ export function PreviewPane({
 
     const onStop = () => {
       setLoading(false)
+      syncBrowserZoom()
       // A load that ends without a `did-navigate` (an in-place reload, a
       // cancelled navigation) still settles the history — resync so the
       // buttons can't be left stale.
@@ -1383,7 +1388,17 @@ export function PreviewPane({
       webview.remove()
       setAnnotate(session => (session.mode ? { ...endAnnotateMode(session), stack: emptyAnnotateStack() } : session))
     }
-  }, [appendConsoleEntry, consoleState, copy, isRemoteHtml, isWebPreview, noteGuestReady, tabId, target.kind])
+  }, [
+    appendConsoleEntry,
+    consoleState,
+    copy,
+    isRemoteHtml,
+    isWebPreview,
+    noteGuestReady,
+    syncBrowserZoom,
+    tabId,
+    target.kind
+  ])
 
   // Steers the LIVE guest when the session opens a new URL (#120265): loadURL
   // keeps the webview instance (JS state, cookies, form data, scroll, refs,
@@ -1434,7 +1449,7 @@ export function PreviewPane({
 
   return (
     <aside
-      className="relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-transparent text-muted-foreground"
+      className="aro-browser-pane relative flex h-full w-full min-w-0 flex-col overflow-hidden bg-transparent text-muted-foreground"
       onKeyDown={onPaneKeyDown}
       // Buttons 3/4 are a mouse's back/forward. Chromium delivers them to
       // the renderer as a normal mouse event inside the app's own chrome (the
@@ -1501,11 +1516,7 @@ export function PreviewPane({
             onFlushComments={() => void flushComments()}
             onForward={goForward}
             onNavigate={navigateTo}
-            onOpenExternal={
-              !isBrowserWindow() && !canOpenBrowserWindow()
-                ? () => void window.hermesDesktop?.openExternal(currentUrl)
-                : undefined
-            }
+            onOpenExternal={() => void openPreviewTargetInBrowser({ ...target, url: currentUrl })}
             onPopIn={isBrowserWindow() ? () => window.close() : undefined}
             onPopOut={
               target.kind !== 'url' || isBrowserWindow() || !tabId || !canOpenBrowserWindow()
@@ -1516,16 +1527,38 @@ export function PreviewPane({
             onToggleAnnotate={toggleAnnotate}
             onToggleConsole={() => consoleState.setOpen(open => !open)}
             onToggleDevTools={toggleDevTools}
+            pageTools={browserTools}
             url={currentUrl}
           />
         )}
+
+        {isWebPreview && !isRemoteHtml && browserTools.viewport !== 'full' ? (
+          <div aria-label={copy.devicePreview} className="aro-browser-device-toolbar" role="group">
+            {(['full', 'tablet', 'mobile'] as const).map(viewport => (
+              <button
+                aria-pressed={browserTools.viewport === viewport}
+                className="text-aro-xs rounded-control px-2 py-1 hover:bg-accent focus-visible:outline focus-visible:outline-ring"
+                key={viewport}
+                onClick={() => browserTools.setViewport(viewport)}
+                type="button"
+              >
+                {viewport === 'full'
+                  ? copy.fullWidth
+                  : viewport === 'tablet'
+                    ? copy.tabletViewport
+                    : copy.mobileViewport}
+              </button>
+            ))}
+          </div>
+        ) : null}
 
         {/* First-open real-profile consent offer — Browser tabs only (URL
             vessels the user browses with), never file/HTML previews. */}
         {target.kind === 'url' && tabId && <RealProfileConsentDialog tabId={tabId} />}
 
         <div
-          className="pointer-events-auto relative min-h-0 flex-1 overflow-hidden bg-transparent"
+          className="aro-browser-device-stage pointer-events-auto bg-transparent"
+          data-viewport={isWebPreview ? browserTools.viewport : 'full'}
           ref={previewContentRef}
         >
           <div

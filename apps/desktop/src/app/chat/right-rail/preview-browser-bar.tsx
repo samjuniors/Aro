@@ -8,14 +8,15 @@
  * does too — and it sits with the page it drives rather than on the zone strip,
  * which is shared with every other tab.
  *
- * The console / DevTools toggles moved here for the same reason: they act on
- * THIS page, so they belong beside its address, not on the strip where they
- * were ambiguous the moment a second tab opened. They stay `PaneStripGlyph`
- * buttons, so a glyph here and a glyph on the strip are still the same button.
+ * Page tools belong in this bar's menu, beside the address they act on.
  */
 
-import { useEffect, useState } from 'react'
+import './preview-browser-bar.css'
 
+import { useEffect, useRef, useState } from 'react'
+
+import { ActionsMenu, renderActionItem } from '@/components/ui/actions-menu'
+import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
@@ -24,6 +25,8 @@ import { useI18n } from '@/i18n'
 import { isSubmitEnter } from '@/lib/ime'
 import { ANNOTATE_BLUE } from '@/lib/preview-annotate'
 import { cn } from '@/lib/utils'
+
+import type { PreviewBrowserTools } from './use-preview-browser-tools'
 
 interface PreviewBrowserBarProps {
   annotateMode?: boolean
@@ -46,6 +49,7 @@ interface PreviewBrowserBarProps {
   onToggleAnnotate?: () => void
   onToggleConsole: () => void
   onToggleDevTools: () => void
+  pageTools?: PreviewBrowserTools
   /** The page's CURRENT address (it moves as the user navigates), not the
    *  target the tab was opened with. */
   url: string
@@ -116,6 +120,7 @@ export function PreviewBrowserBar({
   onToggleAnnotate,
   onToggleConsole,
   onToggleDevTools,
+  pageTools,
   url
 }: PreviewBrowserBarProps) {
   const { t } = useI18n()
@@ -127,6 +132,8 @@ export function PreviewBrowserBar({
   // dropped the field straight back to `url` — the page you were LEAVING —
   // so every navigation flashed the old address before the new one arrived.
   const [pending, setPending] = useState<null | string>(null)
+  const fieldRef = useRef<HTMLInputElement>(null)
+  const focusAddressOnClose = useRef(false)
   // Only while the user is typing: a page that navigates itself is never the
   // user's mistake to flag.
   const invalid = draft !== null && draft.trim().length > 0 && !normalizePreviewAddress(draft)
@@ -149,29 +156,52 @@ export function PreviewBrowserBar({
   }
 
   return (
-    <div className="flex min-h-(--titlebar-height) shrink-0 items-center gap-1 border-b border-border/60 bg-background px-1.5 py-1">
-      <PaneStripGlyph
-        disabled={!canGoBack}
-        icon={<Codicon name="arrow-left" size="0.8125rem" />}
-        label={copy.goBack}
-        onSelect={onBack}
-      />
-      <PaneStripGlyph
-        disabled={!canGoForward}
-        icon={<Codicon name="arrow-right" size="0.8125rem" />}
-        label={copy.goForward}
-        onSelect={onForward}
-      />
-      <PaneStripGlyph
-        icon={<Codicon name="refresh" size="0.8125rem" spinning={loading} />}
-        label={copy.reload}
-        onSelect={onReload}
-      />
+    <div aria-label={copy.address} className="aro-browser-toolbar" role="toolbar">
+      <div aria-label={copy.reload} className="aro-browser-navigation" role="group">
+        <PaneStripGlyph
+          disabled={!canGoBack}
+          icon={<Codicon name="arrow-left" size="0.8125rem" />}
+          label={copy.goBack}
+          onSelect={onBack}
+        />
+        <PaneStripGlyph
+          disabled={!canGoForward}
+          icon={<Codicon name="arrow-right" size="0.8125rem" />}
+          label={copy.goForward}
+          onSelect={onForward}
+        />
+        <PaneStripGlyph
+          icon={<Codicon name="refresh" size="0.8125rem" spinning={loading} />}
+          label={copy.reload}
+          onSelect={onReload}
+        />
+      </div>
+      {onToggleAnnotate ? (
+        <Button
+          aria-label={annotateMode ? copy.annotateOn : copy.annotate}
+          aria-pressed={annotateMode}
+          className="aro-browser-annotate"
+          onClick={onToggleAnnotate}
+          size="sm"
+          variant="secondary"
+        >
+          <Codicon name="inspect" />
+          <span>{annotateMode ? copy.commenting : copy.annotate}</span>
+        </Button>
+      ) : null}
       {/* The copy control lives INSIDE the field, on its right edge — the
           same pre-faded inline icon code blocks use, not a toolbar button.
           It copies what the field shows: on a remote gateway, that is the
           reach-resolved address. */}
-      <div className="relative min-w-0 flex-1">
+      <div
+        className="aro-browser-address"
+        data-editing={draft !== null}
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setDraft(null)
+          }
+        }}
+      >
         {/* Progress lives IN the field, where the address it belongs to is —
             the reload glyph also spins, but it sits in a row of four and
             reads as chrome rather than as this page's state. */}
@@ -186,9 +216,8 @@ export function PreviewBrowserBar({
         <Input
           aria-invalid={invalid || undefined}
           aria-label={copy.address}
-          className={cn('pr-7', loading && 'pl-6')}
+          className={cn('aro-browser-address-input', loading && 'pl-6')}
           inputMode="url"
-          onBlur={() => setDraft(null)}
           onChange={event => setDraft(event.target.value)}
           onFocus={event => {
             setDraft(shown)
@@ -205,7 +234,8 @@ export function PreviewBrowserBar({
               event.currentTarget.blur()
             }
           }}
-          placeholder={copy.addressPlaceholder}
+          placeholder={url === 'about:blank' ? copy.addressPlaceholder : undefined}
+          ref={fieldRef}
           size="xs"
           spellCheck={false}
           value={shown}
@@ -216,26 +246,9 @@ export function PreviewBrowserBar({
           iconClassName="size-3"
           label={t.contextMenu.link.copyUrl}
           showLabel={false}
-          text={url}
+          text={shown}
         />
       </div>
-      {onToggleAnnotate ? (
-        <PaneStripGlyph
-          active={annotateMode}
-          icon={<Codicon name="comment" size="0.8125rem" />}
-          label={annotateMode ? copy.annotateOn : copy.annotate}
-          onSelect={onToggleAnnotate}
-        />
-      ) : null}
-      {annotateMode ? (
-        <span
-          className="hidden shrink-0 items-center rounded-full px-2 py-0.5 text-aro-xs font-semibold tracking-wide text-white uppercase sm:inline-flex"
-          data-annotate-status="commenting"
-          style={{ background: ANNOTATE_BLUE }}
-        >
-          {copy.commenting}
-        </span>
-      ) : null}
       {commentCount > 0 && onFlushComments ? (
         <button
           className="shrink-0 rounded-full px-2 py-0.5 text-aro-xs font-semibold text-white"
@@ -265,18 +278,100 @@ export function PreviewBrowserBar({
           onSelect={onOpenExternal}
         />
       ) : null}
-      <PaneStripGlyph
-        active={consoleOpen}
-        icon={<Codicon name="terminal" size="0.8125rem" />}
-        label={consoleOpen ? copy.hideConsole : copy.showConsole}
-        onSelect={onToggleConsole}
-      />
-      <PaneStripGlyph
-        active={devToolsOpen}
-        icon={<Codicon name="bug" size="0.8125rem" />}
-        label={devToolsOpen ? copy.hideDevTools : copy.openDevTools}
-        onSelect={onToggleDevTools}
-      />
+      <ActionsMenu
+        ariaLabel={copy.browserOptions}
+        contentClassName="aro-browser-options"
+        items={kit => (
+          <>
+            {pageTools ? (
+              <>
+                <kit.Label>{copy.pageZoom}</kit.Label>
+                <div aria-label={copy.pageZoom} className="aro-browser-zoom" role="group">
+                  <kit.Item
+                    aria-label={t.desktop.zoomOut}
+                    disabled={pageTools.zoomPercent <= 25}
+                    onSelect={event => {
+                      event.preventDefault()
+                      pageTools.setZoom(pageTools.zoomPercent - 10)
+                    }}
+                  >
+                    <Codicon name="remove" />
+                  </kit.Item>
+                  <kit.Item
+                    aria-label={t.desktop.resetZoom}
+                    onSelect={event => {
+                      event.preventDefault()
+                      pageTools.setZoom(100)
+                    }}
+                  >
+                    {pageTools.zoomPercent}%
+                  </kit.Item>
+                  <kit.Item
+                    aria-label={t.desktop.zoomIn}
+                    disabled={pageTools.zoomPercent >= 300}
+                    onSelect={event => {
+                      event.preventDefault()
+                      pageTools.setZoom(pageTools.zoomPercent + 10)
+                    }}
+                  >
+                    <Codicon name="add" />
+                  </kit.Item>
+                </div>
+                {renderActionItem(kit, {
+                  icon: 'device-mobile',
+                  label: copy.devicePreview,
+                  onSelect: () => pageTools.setViewport(pageTools.viewport === 'full' ? 'mobile' : 'full')
+                })}
+                {renderActionItem(kit, {
+                  disabled: pageTools.capturing || !url || url === 'about:blank',
+                  icon: 'device-camera',
+                  label: copy.capturePage,
+                  onSelect: () => void pageTools.capture()
+                })}
+                <kit.Separator />
+              </>
+            ) : null}
+            {renderActionItem(kit, {
+              icon: 'terminal',
+              label: consoleOpen ? copy.hideConsole : copy.showConsole,
+              onSelect: onToggleConsole
+            })}
+            {renderActionItem(kit, {
+              icon: 'bug',
+              label: devToolsOpen ? copy.hideDevTools : copy.openDevTools,
+              onSelect: onToggleDevTools
+            })}
+            {onOpenExternal
+              ? renderActionItem(kit, {
+                  icon: 'link-external',
+                  label: t.preview.openInBrowser,
+                  onSelect: onOpenExternal
+                })
+              : null}
+            <kit.Separator />
+            {renderActionItem(kit, {
+              icon: 'link',
+              label: copy.address,
+              onSelect: () => {
+                focusAddressOnClose.current = true
+              }
+            })}
+            {onClose ? renderActionItem(kit, { icon: 'close', label: t.common.close, onSelect: onClose }) : null}
+          </>
+        )}
+        onCloseAutoFocus={event => {
+          if (focusAddressOnClose.current) {
+            event.preventDefault()
+            focusAddressOnClose.current = false
+            fieldRef.current?.focus()
+            fieldRef.current?.select()
+          }
+        }}
+      >
+        <Button aria-label={copy.browserOptions} className="aro-browser-options-trigger" size="icon-sm" variant="ghost">
+          <Codicon name="ellipsis" />
+        </Button>
+      </ActionsMenu>
       {/* The last glyph is the way OUT: a Browser that filled the layout has
           no strip ✕ in reach, and the only other close is asking the agent
           (#92500). Same verb the tab carries — the pane routes it. */}

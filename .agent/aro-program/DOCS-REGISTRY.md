@@ -106,7 +106,7 @@ Last full audit: 2026-11-04
 | `agent/AGENTS.md` | agent/ — AIAgent, turn loop, prompt, compression | ACTIVE | - | P10 | 2026-10-21 |
 | `apps/desktop/AGENTS.md` | Desktop Engineering Guide | ACTIVE | - | P11 | 2026-10-21 |
 | `apps/desktop/BUILDING.md` | Building the Desktop Installers | ACTIVE | - | P11 | 2026-11-02 |
-| `apps/desktop/DESIGN.md` | Aro Desktop Design System | ACTIVE | - | P8/P14 | 2026-10-21 |
+| `apps/desktop/DESIGN.md` | Aro Desktop Design System | ACTIVE | - | P8/P14; browser ADR0027 | 2026-11-12 |
 | `apps/desktop/LAYOUT-UX.md` | Aro Desktop Layout and UX Contract | ACTIVE | - | P9/P14 | 2026-10-21 |
 | `apps/desktop/LIVE-PARITY-AUDIT.md` | Aro live desktop parity audit | ACTIVE | - | P11 | 2026-11-04 |
 | `apps/desktop/PRODUCT.md` | Product | ACTIVE | - | P11 | 2026-11-04 |
@@ -1077,3 +1077,6 @@ Last full audit: 2026-11-04
 | `ui-tui/README.md` | Hermes TUI | ACTIVE | - | P10 | 2026-10-21 |
 | `web/AGENTS.md` | web/ + hermes_cli/web_routers/ — the dashboard ... | ACTIVE | - | P10 | 2026-10-21 |
 | `web/README.md` | Hermes Agent — Web UI | ACTIVE | - | P10 | 2026-10-21 |
+| `docs/research/47-teardown-browser-panel.md` | Browser panel comparison and blocked acceptance | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `docs/adr/0027-browser-panel-adaptation.md` | Browser panel adaptation decision | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `evidence/teardown/browser-panel-2026-11-12/checkpoint.md` | Browser comparison and startup evidence | ACTIVE | - | Owner browser request | 2026-11-12 |

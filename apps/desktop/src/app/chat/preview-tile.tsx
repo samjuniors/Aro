@@ -186,7 +186,7 @@ function BrowserTabLabel({ tabId }: { tabId: string }) {
   const pages = useStore($browserPages)
   const target = targetFor(tabId)
 
-  return target ? browserTabLabel(target, pages[tabId]) : null
+  return target ? <span data-preview-browser-tab>{browserTabLabel(target, pages[tabId])}</span> : null
 }
 
 /** The tab's lead glyph — the same file/tool icon family the file tree and code

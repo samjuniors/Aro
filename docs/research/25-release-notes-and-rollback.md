@@ -7,6 +7,8 @@
 
 ---
 
+**Settings and Companion release gate, 2026-11-11.** Keep [PR #38](https://github.com/samjuniors/Aro/pull/38) in draft until GitHub Actions can start, the remaining Windows checks pass, and the founder approves the candidate. Qualify install, upgrade, uninstall, and rollback in a disposable Windows environment using two identified builds and isolated profile data. Verify state preservation and launch on each version. See the [current Windows evidence](../../.agent/aro-program/evidence/settings-companion-windows-2026-11-11.md).
+
 ## 1. Executive Summary & Release Identity
 
 Aro Desktop `v1.0.0-beta.1` is the inaugural public beta release of the Aro Agent environment—a high-performance, private, agentic desktop application pairing the Hermes core engine with a bespoke desktop design system, responsive previews, and visual agent observability.
