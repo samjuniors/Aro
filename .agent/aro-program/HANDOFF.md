@@ -35,6 +35,7 @@ Do not require the previous chat or restart project intake.
 | Typography unification & canonical token migration (25+ views) | apps/desktop/src/aro/ |
 | Worktree consolidation & branch integration | AroMain |
 | Ratchet baseline shrinkage (14 files dropped) & Windows NSIS installer | apps/desktop/release/Aro-0.0.0-x64-setup.exe |
+| Backend runtime resolution rebrand & allowlist alignment | tests/test_managed_runtime_resolution.py (8/8 pass) |
 
 Last slice: 47 UI checks,17 backend checks,2 translation checks,1 real Electron journey,
 complete types, scoped lint and final build passed on Windows. These are recorded prior
