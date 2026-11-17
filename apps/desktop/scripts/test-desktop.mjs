@@ -7,6 +7,8 @@ import { listPackage } from '@electron/asar'
 
 import PACKAGE_JSON from '../package.json' with { type: 'json' }
 
+delete process.env.ELECTRON_RUN_AS_NODE
+
 const MODE = process.argv[2] || 'help'
 const ARCH = process.arch === 'arm64' ? 'arm64' : 'x64'
 const DESKTOP_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -319,6 +321,7 @@ function lifecycleEnv(sandbox) {
   }
   delete env.HERMES_DESKTOP_HERMES
   delete env.HERMES_DESKTOP_TEST_MODE
+  delete env.ELECTRON_RUN_AS_NODE
   return { env, userDataDir, hermesHome, cwd }
 }
 
