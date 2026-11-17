@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { createRef } from 'react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as ConfigApi from '@/api/config'
+import { settleConfirm } from '@/store/confirm'
 import { $settingsRequestProfile } from '@/store/settings-scope'
 
 import type { ConfigSettings as ConfigSettingsType } from './config-settings'
@@ -135,6 +136,28 @@ describe('ConfigSettings autosave', () => {
 
     expect((await screen.findByText(/latest Settings edit was not saved/)).textContent).toContain('not saved')
     expect(screen.getByRole('button', { name: 'Reload latest' })).toBeTruthy()
+  })
+
+  it('keeps the unsaved edit if the backend cannot reload the latest configuration', async () => {
+    getHermesConfigRecord.mockResolvedValue({ checkpoints: { enabled: false } })
+    saveHermesConfig.mockRejectedValueOnce(new Error('409 config conflict'))
+
+    renderConfigSettings()
+    const toggle = await screen.findByRole('switch')
+    fireEvent.click(toggle)
+    const reload = await screen.findByRole('button', { name: 'Reload latest' })
+
+    getHermesConfigRecord.mockRejectedValueOnce(new Error('offline'))
+    fireEvent.click(reload)
+    await act(async () => settleConfirm(true))
+
+    expect(toggle.getAttribute('aria-checked')).toBe('true')
+    expect(screen.getByText(/latest Settings edit was not saved/)).toBeTruthy()
+
+    fireEvent.click(reload)
+    await act(async () => settleConfirm(true))
+    await waitFor(() => expect(toggle.getAttribute('aria-checked')).toBe('false'))
+    expect(screen.queryByRole('button', { name: 'Reload latest' })).toBeNull()
   })
 
   it('shows saved policy preferences without implying they are enforced runtime policy', async () => {

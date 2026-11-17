@@ -25,6 +25,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 
+import { CompanionPresentationSettings } from '@/app/settings/companion-presentation-settings'
+
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { DiffView } from './DiffCard'
 import { OnboardingStrip } from './OnboardingDoctorView'
@@ -199,15 +201,17 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     expect(iconBtn.getAttribute('aria-label')).toBe('Attach file to conversation')
   })
 
-  it('Journey 7 (Settings): Checkboxes with accessible names and density selection', () => {
+  it('Journey 7 (Settings): Accessible Appearance and Companion controls', () => {
     render(
       <MemoryRouter>
         <AroAppearanceSettings />
+        <CompanionPresentationSettings />
       </MemoryRouter>
     )
 
-    const voiceToggle = screen.getByRole('checkbox', { name: 'Voice Assistant Orb' })
+    const voiceToggle = screen.getByRole('switch', { name: 'Show voice control' })
     expect(voiceToggle).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'Aro Wisp' })).toBeTruthy()
 
     const ambientToggle = screen.getByRole('checkbox', { name: 'Ambient Space Layer' })
     expect(ambientToggle).toBeTruthy()

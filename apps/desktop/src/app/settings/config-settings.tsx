@@ -327,7 +327,9 @@ function ConfigSettingsInner({
     await saveQueueRef.current
 
     try {
-      const refreshed = await refetchConfig()
+      // A failed refetch can still expose the old cached record. Only discard
+      // the unsaved draft after the backend has returned a fresh record.
+      const refreshed = await refetchConfig({ throwOnError: true })
 
       if (!refreshed.data) {
         throw new Error('The backend did not return a configuration.')

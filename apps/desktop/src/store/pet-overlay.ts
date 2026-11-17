@@ -2,8 +2,10 @@ import { atom } from 'nanostores'
 
 import { PRIMARY_SESSION_VIEW } from '@/app/chat/session-view'
 import { setVoiceOrbVisible } from '@/aro/design-axes'
+import { translateNow } from '@/i18n'
 import { persistBoolean, persistString, storedBoolean, storedString } from '@/lib/storage'
 import { requestCompanionPanel } from '@/store/companion-host'
+import { notifyError } from '@/store/notifications'
 import { $petActivity, $petInfo, $petUnread, clearPetUnread, type PetActivity, type PetInfo } from '@/store/pet'
 
 /**
@@ -138,6 +140,7 @@ export function overlayWindowSize(frameW: number, frameH: number, scale: number)
 }
 
 let stateUnsubs: Array<() => void> = []
+let overlayOpenAttempt = 0
 let controlUnsub: (() => void) | null = null
 let submitHandler: ((text: string) => void) | null = null
 let openAppHandler: (() => void) | null = null
@@ -170,13 +173,29 @@ function openOverlay(request: PetOverlayOpenRequest): void {
     return
   }
 
+  const attempt = ++overlayOpenAttempt
+
   $petOverlayActive.set(true)
   void api.open(request).then(res => {
-    if (res?.bounds) {
+    if (attempt !== overlayOpenAttempt) {
+      return
+    }
+
+    if (!res.ok) {
+      throw new Error('The Companion window could not open.')
+    }
+
+    if (res.bounds) {
       saveBounds(res.bounds)
     }
 
     pushNow()
+  }).catch(error => {
+    if (attempt === overlayOpenAttempt) {
+      // Give the in-window Companion its place back and allow another attempt.
+      clearOverlayState()
+      notifyError(error, translateNow('pet.popOut'), { id: 'pet-overlay-open' })
+    }
   })
 
   // Mirror live state into the overlay. subscribe() fires immediately, so the
@@ -241,14 +260,20 @@ export function restorePetOverlay(): void {
   openOverlay({ bounds: saved, screen: true })
 }
 
-/** Pop the pet back into the window (closes the overlay window). */
-export function popInPet(): void {
+function clearOverlayState(): void {
+  overlayOpenAttempt += 1
+
   for (const off of stateUnsubs) {
     off()
   }
 
   stateUnsubs = []
   $petOverlayActive.set(false)
+}
+
+/** Pop the pet back into the window (closes the overlay window). */
+export function popInPet(): void {
+  clearOverlayState()
   void window.hermesDesktop?.petOverlay?.close()
 }
 
