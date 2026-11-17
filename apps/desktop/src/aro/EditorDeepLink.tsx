@@ -227,7 +227,7 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
             aria-checked={isSelected}
             aria-label={item.name}
             className={cn(
-              'flex items-center gap-1.5 rounded-control px-2 py-1 font-aro-mono text-xs transition-colors',
+              'flex items-center gap-1.5 rounded-control px-2 py-1 font-aro-mono text-aro-xs transition-colors',
               isSelected
                 ? 'bg-aro-raise font-medium text-aro-ink shadow-aro-e1 border border-aro-line'
                 : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/60',
@@ -276,7 +276,7 @@ export function AroIdeHandoffPanel({
   }
 
   return (
-    <div className="space-y-3 rounded-panel border border-aro-line-soft bg-aro-raise/40 p-4 font-aro-sans text-xs">
+    <div className="space-y-3 rounded-panel border border-aro-line-soft bg-aro-raise/40 p-4 font-aro-sans text-aro-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <span className="font-semibold text-aro-ink">Active Editor Handoff</span>
@@ -290,7 +290,7 @@ export function AroIdeHandoffPanel({
       <div className="flex flex-wrap items-center gap-2 rounded-control border border-aro-line-soft bg-aro-sunken p-2">
         <input
           aria-label="Target file path"
-          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-xs text-aro-ink outline-none"
+          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none"
           onChange={(e) => setTestPath(e.target.value)}
           placeholder="Path to file"
           type="text"
@@ -298,7 +298,7 @@ export function AroIdeHandoffPanel({
         />
         <input
           aria-label="Target line number"
-          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-xs text-aro-ink outline-none"
+          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none"
           onChange={(e) => {
             const val = parseInt(e.target.value, 10)
             setTestLine(isNaN(val) ? undefined : val)

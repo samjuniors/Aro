@@ -268,7 +268,7 @@ export function AroRepoBar({
                   <IconSearch className="text-aro-ink-4 shrink-0" size={11} />
                   <input
                     aria-label="Filter branches"
-                    className="w-full bg-transparent text-xs text-aro-ink focus:outline-none placeholder:text-aro-ink-4"
+                    className="w-full bg-transparent text-aro-xs text-aro-ink focus:outline-none placeholder:text-aro-ink-4"
                     onChange={e => setBranchSearch(e.target.value)}
                     placeholder="Filter branches…"
                     value={branchSearch}
@@ -278,7 +278,7 @@ export function AroRepoBar({
 
               <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                 {filteredBranches.length === 0 && branches.length > 0 ? (
-                  <div className="px-2 py-2 text-center text-xs text-aro-ink-4">No matching branches</div>
+                  <div className="px-2 py-2 text-center text-aro-xs text-aro-ink-4">No matching branches</div>
                 ) : filteredBranches.length === 0 ? (
                   <DropdownMenuItem
                     className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm font-mono bg-aro-hover text-aro-ink"
@@ -324,7 +324,7 @@ export function AroRepoBar({
               </DropdownMenuItem>
 
               <DropdownMenuItem
-                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
                 onClick={() => {
                   setBranchMenuOpen(false)
 

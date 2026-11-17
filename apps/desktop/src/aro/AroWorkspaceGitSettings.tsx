@@ -26,13 +26,13 @@ export function AroWorkspaceGitSettings() {
 
   return (
     <details className="mb-5 rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-      <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.workspace.gitMergeStrategy)}>
+      <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.workspace.gitMergeStrategy)}>
         Git integration preferences
       </summary>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-medium text-foreground">Preferred Git merge strategy</div>
-          <p className="max-w-lg text-xs leading-relaxed text-muted-foreground">
+          <div className="text-aro-xs font-medium text-foreground">Preferred Git merge strategy</div>
+          <p className="max-w-lg text-aro-xs leading-relaxed text-muted-foreground">
             Default branch integration preference. Aro saves this on this computer, not in your project configuration.
           </p>
         </div>
@@ -41,7 +41,7 @@ export function AroWorkspaceGitSettings() {
             <button
               aria-pressed={strategy === option}
               className={cn(
-                'rounded-control px-2.5 py-1 text-xs font-medium capitalize transition-colors',
+                'rounded-control px-2.5 py-1 text-aro-xs font-medium capitalize transition-colors',
                 strategy === option
                   ? 'bg-accent text-accent-foreground shadow-xs'
                   : 'text-muted-foreground hover:text-foreground'

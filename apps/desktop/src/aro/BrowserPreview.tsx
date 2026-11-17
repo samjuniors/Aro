@@ -252,11 +252,11 @@ export function AroBrowserPreview({
 
   if (!enabled) {
     return (
-      <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-xs', className)} data-theme="obsidian">
+      <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft bg-aro-sunken/60 px-4 py-2.5">
           <div className="min-w-0">
             <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
-            <h1 className="text-sm font-semibold text-aro-ink">Browser Preview</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">Browser Preview</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <SourceBadge demoLabel="disabled" live={false} />
@@ -265,7 +265,7 @@ export function AroBrowserPreview({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              In-App Browser Preview is currently disabled by feature flag (<span className="font-aro-mono text-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in Aro settings or feature flags.
+              In-App Browser Preview is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in Aro settings or feature flags.
             </InlineHint>
           </div>
         </div>
@@ -274,7 +274,7 @@ export function AroBrowserPreview({
   }
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-xs', className)} data-theme="obsidian">
+    <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
       {/* Tab Strip */}
       <div aria-label="Browser tabs" className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
@@ -285,7 +285,7 @@ export function AroBrowserPreview({
               <div
                 aria-selected={isActive}
                 className={cn(
-                  'flex h-[26px] max-w-[140px] shrink-0 items-center gap-1 rounded-control border border-transparent px-2 text-xs transition-colors',
+                  'flex h-[26px] max-w-[140px] shrink-0 items-center gap-1 rounded-control border border-transparent px-2 text-aro-xs transition-colors',
                   isActive
                     ? 'border-aro-line bg-aro-raise font-medium text-aro-ink shadow-aro-e1'
                     : 'text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink-2',
@@ -337,7 +337,7 @@ export function AroBrowserPreview({
       <div className="flex flex-wrap shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/40 px-3 py-1.5">
         <input
           aria-label="Preview URL"
-          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 font-aro-mono text-xs text-aro-ink outline-none placeholder:text-aro-ink-4"
+          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 font-aro-mono text-aro-xs text-aro-ink outline-none placeholder:text-aro-ink-4"
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -477,8 +477,8 @@ export function AroBrowserPreview({
             <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
               <IconEye size={18} />
             </div>
-            <h3 className="mt-3 font-aro-display text-sm font-semibold text-aro-ink">No page open</h3>
-            <p className="mt-1 max-w-[260px] text-xs leading-relaxed text-aro-ink-3">
+            <h3 className="mt-3 font-aro-display text-aro-sm font-semibold text-aro-ink">No page open</h3>
+            <p className="mt-1 max-w-[260px] text-aro-xs leading-relaxed text-aro-ink-3">
               Enter a URL above or pick a local dev-server preset to launch responsive preview.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">

@@ -293,7 +293,7 @@ export function AroTitlebar() {
 
         <div className="flex items-center gap-1.5 px-1 select-none">
           <LogoMark size={18} />
-          <span className="font-semibold text-xs tracking-tight text-aro-ink font-aro-display">
+          <span className="font-semibold text-aro-xs tracking-tight text-aro-ink font-aro-display">
             Aro
           </span>
         </div>
@@ -312,7 +312,7 @@ export function AroTitlebar() {
             }}
             title={product === 'bots' ? `Bot: ${botName}` : `Project: ${projectName}`}
           />
-          <span className="text-xs font-semibold tracking-tight text-aro-ink max-w-[280px] truncate">
+          <span className="text-aro-xs font-semibold tracking-tight text-aro-ink max-w-[280px] truncate">
             {product === 'bots' ? botName : projectName}
           </span>
           {sessionName && !isDraftSession && (
@@ -367,21 +367,21 @@ export function AroTitlebar() {
             {/* Identity Card */}
             <div className="flex items-center gap-2.5 rounded-panel bg-aro-sunken p-2">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-(--aro-shadow-e1)"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-aro-xs font-bold text-white shadow-(--aro-shadow-e1)"
                 style={{ backgroundColor: botAvatarColor }}
               >
                 {botInitials}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate text-sm font-semibold text-aro-ink">
+                  <span className="truncate text-aro-sm font-semibold text-aro-ink">
                     {profileDisplayName || botName}
                   </span>
                   <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-mono text-aro-xs font-bold text-aro-iris uppercase">
                     Agent
                   </span>
                 </div>
-                <span className="block truncate text-xs text-aro-ink-4">
+                <span className="block truncate text-aro-xs text-aro-ink-4">
                   {matchedProfile?.role || 'Aro Agent Bot'}
                 </span>
               </div>

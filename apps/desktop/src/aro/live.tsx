@@ -750,7 +750,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
               <input
                 aria-label="Search sessions"
                 autoFocus
-                className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
+                className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
                 onChange={e => setQ(e.target.value)}
                 placeholder="Search sessions…"
                 value={q}
@@ -772,7 +772,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
                       openSessionFromPicker(s.id, () => undefined, 'in-place')
                     }}
                   >
-                    <span className="truncate text-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
+                    <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
                     <span className="flex items-center gap-2 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
                       <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
                       {relativeTime(s.ended_at ?? s.started_at)}
@@ -782,7 +782,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
                 )
               })}
               {list.length === 0 && (
-                <div className="px-2 py-4 text-center text-xs text-aro-ink-4">no sessions match</div>
+                <div className="px-2 py-4 text-center text-aro-xs text-aro-ink-4">no sessions match</div>
               )}
             </div>
           </div>
@@ -795,7 +795,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
 /** Shared empty-state slot for live pages before data lands. */
 export function InlineHint({ children }: { children: ReactNode }) {
   return (
-    <div className="flex items-center gap-2 rounded-control border border-dashed border-aro-line bg-aro-well/60 px-3 py-2 text-xs text-aro-ink-4">
+    <div className="flex items-center gap-2 rounded-control border border-dashed border-aro-line bg-aro-well/60 px-3 py-2 text-aro-xs text-aro-ink-4">
       {children}
     </div>
   )

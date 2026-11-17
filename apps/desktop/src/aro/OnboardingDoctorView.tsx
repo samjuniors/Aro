@@ -134,7 +134,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
     }
   }, [toast])
 
-  if (dismissed) {return null}
+  if (dismissed) { return null }
 
   return (
     <div

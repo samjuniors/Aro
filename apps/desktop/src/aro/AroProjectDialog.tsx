@@ -168,8 +168,8 @@ export function AroProjectDialog() {
       closeProjectDialog()
       clearNewProjectDropPlacement()
       void Promise.all([
-        refreshProjects().catch(() => {}),
-        refreshProjectTree().catch(() => {})
+        refreshProjects().catch(() => { }),
+        refreshProjectTree().catch(() => { })
       ])
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -184,7 +184,7 @@ export function AroProjectDialog() {
     try {
       const dir = await pickProjectFolder()
 
-      if (!dir) {return}
+      if (!dir) { return }
 
       if (mode === 'add-folder' && state?.projectId) {
         if (!isFolderTrusted(dir)) {
@@ -231,7 +231,7 @@ export function AroProjectDialog() {
     const trimmed = name.trim()
 
     if (mode === 'rename') {
-      if (!trimmed || !state?.projectId) {return}
+      if (!trimmed || !state?.projectId) { return }
       setSubmitting(true)
 
       try {

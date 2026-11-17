@@ -208,11 +208,11 @@ function applyEvent(state: DesktopBootstrapState, ev: DesktopBootstrapEvent): De
       error: null,
       setupChoice: ev.active
         ? {
-            platform: ev.platform || state.setupChoice?.platform || 'unknown',
-            activeRoot: ev.activeRoot || state.setupChoice?.activeRoot || '',
-            local: ev.local || state.setupChoice?.local || 'none',
-            bundled: Boolean(ev.bundled)
-          }
+          platform: ev.platform || state.setupChoice?.platform || 'unknown',
+          activeRoot: ev.activeRoot || state.setupChoice?.activeRoot || '',
+          local: ev.local || state.setupChoice?.local || 'none',
+          bundled: Boolean(ev.bundled)
+        }
         : null,
       unsupportedPlatform: null,
       bundled: Boolean(ev.bundled)
@@ -528,7 +528,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             <div className="mt-2 flex items-center gap-2">
               <Button
                 onClick={() => {
-                  void navigator.clipboard?.writeText(ups.installCommand).catch(() => {})
+                  void navigator.clipboard?.writeText(ups.installCommand).catch(() => { })
                 }}
                 size="sm"
                 variant="secondary"

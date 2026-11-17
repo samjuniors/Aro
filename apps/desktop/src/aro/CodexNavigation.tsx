@@ -126,7 +126,7 @@ export function CodexWindowToolbar() {
       <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">
         {menus.map(menu => (
           <Menubar.Menu key={menu.label}>
-            <Menubar.Trigger className="px-2 py-1 text-xs text-(--codex-muted) hover:text-(--aro-ink) rounded-control transition-[background-color,color] hover:bg-(--codex-context) cursor-pointer select-none">
+            <Menubar.Trigger className="px-2 py-1 text-aro-xs text-(--codex-muted) hover:text-(--aro-ink) rounded-control transition-[background-color,color] hover:bg-(--codex-context) cursor-pointer select-none">
               {menu.label}
             </Menubar.Trigger>
             <Menubar.Portal>

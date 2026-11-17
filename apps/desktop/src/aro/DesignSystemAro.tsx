@@ -118,10 +118,10 @@ const DS_COLORS: { group: string; swatches: { name: string; cssVar: string; usag
 const DS_TYPE: { token: string; cls: string; spec: string }[] = [
   { token: 'display', cls: 'font-aro-display text-2xl leading-[1.12] font-semibold tracking-[-.028em]', spec: 'Space Grotesk · 26/29 · 600' },
   { token: 'title', cls: 'text-base leading-[1.3] font-semibold tracking-[-.01em]', spec: '15 / 20 · 600 · -1%' },
-  { token: 'body', cls: 'text-xs leading-[1.6] font-normal', spec: '13 / 21 · 400' },
-  { token: 'label', cls: 'text-xs leading-[1.4] font-medium', spec: '12 / 17 · 500' },
-  { token: 'meta', cls: 'text-xs leading-[1.4] font-normal text-aro-ink-3', spec: '11 / 15 · 400' },
-  { token: 'mono', cls: 'font-aro-mono text-xs leading-[1.55]', spec: 'JetBrains Mono 11.5' },
+  { token: 'body', cls: 'text-aro-md leading-[1.6] font-normal', spec: '13 / 21 · 400' },
+  { token: 'label', cls: 'text-aro-sm leading-[1.4] font-medium', spec: '12 / 17 · 500' },
+  { token: 'meta', cls: 'text-aro-xs leading-[1.4] font-normal text-aro-ink-3', spec: '11 / 15 · 400' },
+  { token: 'mono', cls: 'font-aro-mono text-aro-mono leading-[1.55]', spec: 'JetBrains Mono 11.5' },
   { token: 'overline', cls: 'font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] uppercase text-aro-ink-4', spec: '9.5 · 600 · +14%' },
 ]
 
@@ -152,7 +152,7 @@ function DS({ id, eyebrow, title, body, children }: { id: string; eyebrow: strin
       <div className="mb-5">
         <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.16em] text-aro-iris-soft uppercase">{eyebrow}</span>
         <h2 className="mt-1.5 text-xl leading-tight font-semibold tracking-[-.02em] text-aro-ink">{title}</h2>
-        <p className="mt-1.5 max-w-[680px] text-xs leading-[1.65] text-aro-ink-3">{body}</p>
+        <p className="mt-1.5 max-w-[680px] text-aro-xs leading-[1.65] text-aro-ink-3">{body}</p>
       </div>
       {children}
     </section>
@@ -205,7 +205,7 @@ function Swatch({ name, cssVar, usage }: { name: string; cssVar: string; usage: 
         </span>
       </div>
       <div className="px-2.5 py-2">
-        <div className="font-aro-mono text-xs text-aro-ink">{name}</div>
+        <div className="font-aro-mono text-aro-xs text-aro-ink">{name}</div>
         <div className="mt-0.5 text-[var(--aro-text-2xs,10px)] leading-[1.4] text-aro-ink-3">{usage}</div>
       </div>
     </button>
@@ -294,9 +294,9 @@ export function AroDesignSystemPage() {
               agent control surfaces
             </span>
           </h1>
-          <p className="mt-2.5 max-w-[640px] text-xs leading-[1.7] text-aro-ink-3">
-            Ported additively into the desktop renderer: every token is namespaced <span className="font-aro-mono text-xs">--aro-*</span> and
-            gated behind <span className="font-aro-mono text-xs">data-theme</span>, so this page themes itself without touching a single
+          <p className="mt-2.5 max-w-[640px] text-aro-xs leading-[1.7] text-aro-ink-3">
+            Ported additively into the desktop renderer: every token is namespaced <span className="font-aro-mono text-aro-xs">--aro-*</span> and
+            gated behind <span className="font-aro-mono text-aro-xs">data-theme</span>, so this page themes itself without touching a single
             existing screen.
           </p>
           <div className="mt-5 grid max-w-[860px] grid-cols-2 gap-3 md:grid-cols-4">
@@ -308,26 +308,26 @@ export function AroDesignSystemPage() {
             ].map((p) => (
               <div className="rounded-panel border border-aro-line-soft bg-aro-raise/70 p-3" key={p.t}>
                 <p.i className="text-aro-iris-soft" size={14} />
-                <p className="mt-2 text-xs font-semibold text-aro-ink">{p.t}</p>
-                <p className="mt-1 text-xs leading-[1.55] text-aro-ink-3">{p.d}</p>
+                <p className="mt-2 text-aro-xs font-semibold text-aro-ink">{p.t}</p>
+                <p className="mt-1 text-aro-xs leading-[1.55] text-aro-ink-3">{p.d}</p>
               </div>
             ))}
           </div>
 
           {/* Interactive display controls (Gate A contract) */}
           <div className="mt-6 flex flex-wrap items-center gap-4 rounded-panel border border-aro-line-soft bg-aro-raise/40 px-4 py-3">
-            <span className="text-xs font-semibold text-aro-ink">Live Controls:</span>
+            <span className="text-aro-xs font-semibold text-aro-ink">Live Controls:</span>
             <div className="flex items-center gap-2">
               <Toggle aria-label="Glass Surface" checked={glass} onChange={setGlass} size="sm" />
-              <span className="text-xs text-aro-ink-2">Glass Surface</span>
+              <span className="text-aro-xs text-aro-ink-2">Glass Surface</span>
             </div>
             <div className="flex items-center gap-2">
               <Toggle aria-label="RTL Layout" checked={rtl} onChange={setRtl} size="sm" />
-              <span className="text-xs text-aro-ink-2">RTL Layout</span>
+              <span className="text-aro-xs text-aro-ink-2">RTL Layout</span>
             </div>
             <div className="flex items-center gap-2">
               <Toggle aria-label="Reduced Motion" checked={reducedMotion} onChange={setReducedMotion} size="sm" />
-              <span className="text-xs text-aro-ink-2">Reduced Motion</span>
+              <span className="text-aro-xs text-aro-ink-2">Reduced Motion</span>
             </div>
           </div>
         </div>
@@ -445,7 +445,7 @@ export function AroDesignSystemPage() {
                 <div className="flex items-center gap-3">
                   <LogoMark size={30} />
                   <div>
-                    <div className="text-xs font-semibold text-aro-ink">Aro mark</div>
+                    <div className="text-aro-xs font-semibold text-aro-ink">Aro mark</div>
                     <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">#10B981 · #6EE7B7 · #0D9488</div>
                   </div>
                 </div>
@@ -460,7 +460,7 @@ export function AroDesignSystemPage() {
                     bg-aro-emerald-tint
                   </Badge>
                 </div>
-                <div className="flex items-end gap-2 rounded-control border border-aro-emerald/25 bg-aro-emerald-tint px-2.5 py-2 text-xs text-aro-emerald">
+                <div className="flex items-end gap-2 rounded-control border border-aro-emerald/25 bg-aro-emerald-tint px-2.5 py-2 text-aro-xs text-aro-emerald">
                   <AgentMark from="#10b981" glyph="A" size={18} to="#0d9488" /> agent tone — the mark's emerald, usable as a live/ok accent
                 </div>
               </div>
@@ -540,7 +540,7 @@ export function AroDesignSystemPage() {
             {DS_MOTION.map((m) => (
               <div className="rounded-panel border border-aro-line-soft bg-aro-raise p-3" key={m.token}>
                 <div className="flex items-center justify-between">
-                  <span className="font-aro-mono text-xs text-aro-iris-soft">aro-{m.token}</span>
+                  <span className="font-aro-mono text-aro-xs text-aro-iris-soft">aro-{m.token}</span>
                   <span className="font-aro-mono text-aro-xs text-aro-ink-4">{m.dur}</span>
                 </div>
                 <div className="mt-2.5 flex h-[26px] items-center gap-2 overflow-hidden rounded-control border border-aro-line-soft bg-aro-sunken px-2">
@@ -666,7 +666,7 @@ export function AroDesignSystemPage() {
                 <Kbd>⌘</Kbd> <Kbd>K</Kbd> <Kbd>⇧⌘P</Kbd> <Kbd>esc esc</Kbd> <Kbd>⏎</Kbd>
               </Row>
               <Row label="icon + text">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise py-[3px] pr-2.5 pl-2 text-xs text-aro-ink-3">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise py-[3px] pr-2.5 pl-2 text-aro-xs text-aro-ink-3">
                   <IconAt className="text-aro-iris-soft" size={11} /> @file
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-1.5 py-[1px] font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
@@ -729,13 +729,13 @@ export function AroDesignSystemPage() {
                 </div>
                 <div className="flex items-center gap-4 rounded-panel border border-aro-line-soft bg-aro-sunken p-3">
                   <Ring size={54} stroke={5} value={62}>
-                    <span className="font-aro-mono text-xs font-semibold text-aro-ink">62%</span>
+                    <span className="font-aro-mono text-aro-xs font-semibold text-aro-ink">62%</span>
                   </Ring>
                   <Ring size={54} stroke={5} tone="var(--aro-mint)" value={91}>
-                    <span className="font-aro-mono text-xs font-semibold text-aro-mint">91%</span>
+                    <span className="font-aro-mono text-aro-xs font-semibold text-aro-mint">91%</span>
                   </Ring>
                   <Ring size={54} stroke={5} tone="var(--aro-amber)" value={38}>
-                    <span className="font-aro-mono text-xs font-semibold text-aro-amber">38%</span>
+                    <span className="font-aro-mono text-aro-xs font-semibold text-aro-amber">38%</span>
                   </Ring>
                   <div className="ml-auto space-y-2">
                     <Bar tone="iris" value={62} />
@@ -756,16 +756,16 @@ export function AroDesignSystemPage() {
 
             <Spec label="feedback">
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 rounded-control border border-aro-amber/25 bg-aro-amber-tint/60 px-2.5 py-2 text-xs text-aro-amber">
+                <div className="flex items-center gap-2 rounded-control border border-aro-amber/25 bg-aro-amber-tint/60 px-2.5 py-2 text-aro-xs text-aro-amber">
                   <IconWarning size={12} /> Approval required — <span className="font-aro-mono">gh pr create</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-xs text-aro-rose">
+                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-aro-xs text-aro-rose">
                   <IconWarning size={12} /> Spend cap reached — run halted at 44%
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-mint/25 bg-aro-mint-tint/60 px-2.5 py-2 text-xs text-aro-mint">
+                <div className="flex items-center gap-2 rounded-control border border-aro-mint/25 bg-aro-mint-tint/60 px-2.5 py-2 text-aro-xs text-aro-mint">
                   <IconCheck size={12} /> 14 tests passed in 284ms
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-emerald/25 bg-aro-emerald-tint px-2.5 py-2 text-xs text-aro-emerald">
+                <div className="flex items-center gap-2 rounded-control border border-aro-emerald/25 bg-aro-emerald-tint px-2.5 py-2 text-aro-xs text-aro-emerald">
                   <AgentMark from="#10b981" glyph="A" size={14} to="#0d9488" /> aro · brand accent — live and healthy
                 </div>
               </div>
@@ -861,10 +861,10 @@ export function AroDesignSystemPage() {
             <Spec label="diagnostics, loaders & logs">
               <div className="space-y-3">
                 <div className="flex items-center gap-4">
-                  <div className="flex items-center gap-2 text-xs text-aro-ink-3">
+                  <div className="flex items-center gap-2 text-aro-xs text-aro-ink-3">
                     <Loader size={16} /> <span>Thinking…</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-aro-ink-3">
+                  <div className="flex items-center gap-2 text-aro-xs text-aro-ink-3">
                     <Loader size={20} /> <span>Executing bash command</span>
                   </div>
                   <Skeleton className="h-6 w-32" />
@@ -913,7 +913,7 @@ export function AroDesignSystemPage() {
               <span className="ml-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">src/aro/tokens.css</span>
               <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">namespaced</span>
             </div>
-            <pre className="aro-scroll-thin overflow-x-auto px-4 py-3 font-aro-mono text-xs leading-[1.8] text-aro-ink-3">
+            <pre className="aro-scroll-thin overflow-x-auto px-4 py-3 font-aro-mono text-aro-xs leading-[1.8] text-aro-ink-3">
               {`@theme inline {
   /* surfaces — utilities: bg-aro-void … bg-aro-track */
   --color-aro-void: var(--aro-void);
@@ -1153,7 +1153,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
                     secondaryAction={<Button size="sm" variant="ghost">Cancel</Button>}
                     title="Archive Conversation"
                   >
-                    <p className="text-xs text-aro-ink-2 leading-relaxed">
+                    <p className="text-aro-xs text-aro-ink-2 leading-relaxed">
                       Archiving will move this session from your active sidebar into history storage.
                     </p>
                   </DialogTemplate>
@@ -1223,7 +1223,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
         >
           <div className="flex flex-wrap items-center gap-4 rounded-panel border border-aro-line-soft bg-aro-sunken p-4">
             <div className="space-y-1">
-              <span className="text-xs font-semibold text-aro-ink">Live Ambient HUD Pills</span>
+              <span className="text-aro-xs font-semibold text-aro-ink">Live Ambient HUD Pills</span>
               <p className="text-aro-xs text-aro-ink-3">
                 Mounted directly in the desktop Titlebar with reactive status indicators (Normal, Caution, Warning, Exceeded).
               </p>
@@ -1377,7 +1377,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
         width={520}
       >
         <div className="space-y-3 p-4">
-          <p className="text-xs leading-[1.65] text-aro-ink-2">
+          <p className="text-aro-xs leading-[1.65] text-aro-ink-2">
             Modals are used for decisions that change what the agent is allowed to do — never for information the transcript already shows. This
             one renders inside the themed wrapper, so it keeps the active Aro theme while the rest of the window keeps the host theme.
           </p>

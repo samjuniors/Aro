@@ -41,7 +41,7 @@ function HunkThread({ thread }: { thread: HunkThreadData }) {
         <div className="flex items-start gap-2">
           <IconPencil className="mt-[3px] shrink-0 text-aro-amber" size={11} />
           <div className="min-w-0 flex-1">
-            <p className={cn('text-xs leading-[1.55] text-aro-ink-2', resolved && 'text-aro-ink-4 line-through')}>{thread.text}</p>
+            <p className={cn('text-aro-xs leading-[1.55] text-aro-ink-2', resolved && 'text-aro-ink-4 line-through')}>{thread.text}</p>
             <div className="mt-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">you · just now{resolved && <span className="text-aro-mint"> · resolved</span>}</div>
           </div>
           <Button aria-label={resolved ? 'Reopen thread' : 'Resolve thread'} onClick={() => setResolved((r) => !r)} size="xs" variant="ghost">
@@ -177,14 +177,14 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
         </header>
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              Diff-first visual review is currently disabled by feature flag (<span className="font-aro-mono text-xs text-aro-iris">reviewHunks</span>). Enable it in Aro settings or feature flags.
+              Diff-first visual review is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">reviewHunks</span>). Enable it in Aro settings or feature flags.
             </InlineHint>
           </div>
         </div>
@@ -200,7 +200,7 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="unavailable" live={false} /></div>
         </header>
@@ -223,7 +223,7 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge live={true} /></div>
         </header>
@@ -246,8 +246,8 @@ export function AroReviewPage({
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-          <h1 className="text-sm font-semibold text-aro-ink">Review changes</h1>
-          <p className="mt-0.5 text-xs text-aro-ink-3">Agent edits, editor edits and cloud runs land here as one reviewable diff — with a checkpoint behind every change.</p>
+          <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
+          <p className="mt-0.5 text-aro-xs text-aro-ink-3">Agent edits, editor edits and cloud runs land here as one reviewable diff — with a checkpoint behind every change.</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} />
@@ -287,7 +287,7 @@ export function AroReviewPage({
                     {s && <IconCheck size={9} />}
                   </button>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-aro-mono text-xs text-aro-ink-2">{f.path.split('/').pop()}</p>
+                    <p className="truncate font-aro-mono text-aro-xs text-aro-ink-2">{f.path.split('/').pop()}</p>
                     <p className="truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{f.path.split('/').slice(0, -1).join('/')}</p>
                   </div>
                   <div className="text-right font-aro-mono text-[var(--aro-text-2xs,10px)]">
@@ -305,7 +305,7 @@ export function AroReviewPage({
               <div className="group mt-2 flex items-center gap-2" key={`${hash}-${i}`}>
                 <i className={cn('size-[6px] rounded-full', i === 0 ? 'bg-aro-iris' : 'bg-aro-line-strong')} />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs text-aro-ink-2">{label}</p>
+                  <p className="truncate text-aro-xs text-aro-ink-2">{label}</p>
                   <p className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{hash}{at ? ` · ${at}` : ''}</p>
                 </div>
                 <button className="cursor-pointer font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-iris-soft opacity-0 group-hover:opacity-100" onClick={() => void restoreCheckpoint(hash)}>restore</button>
@@ -318,7 +318,7 @@ export function AroReviewPage({
         <div className="aro-scroll-thin flex-1 overflow-y-auto bg-aro-bg">
           <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-aro-line-soft bg-aro-bg/90 px-4 py-2.5 backdrop-blur-xl">
             <IconFile className="text-aro-ink-4" size={12} />
-            <span className="font-aro-mono text-xs text-aro-ink">{file.path}</span>
+            <span className="font-aro-mono text-aro-xs text-aro-ink">{file.path}</span>
             <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-mint">+{file.adds}</span>
             <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-rose">−{file.dels}</span>
             <div className="ml-auto flex gap-1.5">
@@ -396,7 +396,7 @@ export function AroReviewPage({
                         <Input
                           aria-label={`Comment on hunk ${i + 1}`}
                           autoFocus
-                          className="h-[26px] flex-1 text-xs"
+                          className="h-[26px] flex-1 text-aro-xs"
                           onChange={(e) => setDraft(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {

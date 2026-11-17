@@ -51,10 +51,10 @@ export function Prose({ text, className }: { text: string; className?: string })
       {text.split('\n\n').map((b, i) => {
         const lines = b.split('\n')
 
-        if (b.startsWith('## ')) {return <h4 className="pt-1 text-aro-sm font-semibold text-aro-ink" key={i}>{b.slice(3)}</h4>}
+        if (b.startsWith('## ')) { return <h4 className="pt-1 text-aro-sm font-semibold text-aro-ink" key={i}>{b.slice(3)}</h4> }
 
-        if (lines.every((l) => /^\s*([-*]|\d+\.)\s/.test(l)))
-          {return (
+        if (lines.every((l) => /^\s*([-*]|\d+\.)\s/.test(l))) {
+          return (
             <ul className="space-y-1.5 pl-0.5" key={i}>
               {lines.map((l, j) => (
                 <li className="flex gap-2" key={j}>
@@ -63,7 +63,8 @@ export function Prose({ text, className }: { text: string; className?: string })
                 </li>
               ))}
             </ul>
-          )}
+          )
+        }
 
         return <p key={i}><Inline text={b} /></p>
       })}
@@ -151,7 +152,7 @@ export function ApprovalCard({
   const [busy, setBusy] = useState(false)
   const [left, setLeft] = useState(deadlineS ?? 18)
   useEffect(() => {
-    if (deadlineS == null || state !== 'open') {return}
+    if (deadlineS == null || state !== 'open') { return }
     const timer = window.setInterval(() => setLeft(s => Math.max(0, s - 1)), 1000)
 
     return () => window.clearInterval(timer)
@@ -251,8 +252,8 @@ function Checkpoint({ step }: { step: Extract<Step, { type: 'checkpoint' }> }) {
 export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: string }) {
   const a = agentById(agentId)
 
-  if (step.type === 'user')
-    {return (
+  if (step.type === 'user') {
+    return (
       <div className="animate-aro-rise flex gap-3">
         <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-ink-2 shadow-aro-e1">DV</div>
         <div className="min-w-0 flex-1">
@@ -266,10 +267,11 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
           <div className="rounded-panel rounded-tl-control border border-aro-line-soft bg-aro-raise px-3.5 py-2.5"><Prose text={step.text} /></div>
         </div>
       </div>
-    )}
+    )
+  }
 
-  if (step.type === 'text')
-    {return (
+  if (step.type === 'text') {
+    return (
       <div className="animate-aro-rise flex gap-3">
         <AgentMark from={a.from} glyph={a.glyph} size={28} to={a.to} />
         <div className="min-w-0 flex-1 pt-0.5">
@@ -280,15 +282,16 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
           <Prose text={step.text} />
         </div>
       </div>
-    )}
+    )
+  }
 
-  if (step.type === 'thinking') {return <Thinking step={step} />}
+  if (step.type === 'thinking') { return <Thinking step={step} /> }
 
-  if (step.type === 'tool') {return <div className="pl-10"><ToolCard step={step} /></div>}
+  if (step.type === 'tool') { return <div className="pl-10"><ToolCard step={step} /></div> }
 
-  if (step.type === 'approval') {return <div className="pl-10"><ApprovalCard step={step} /></div>}
+  if (step.type === 'approval') { return <div className="pl-10"><ApprovalCard step={step} /></div> }
 
-  if (step.type === 'checkpoint') {return <Checkpoint step={step} />}
+  if (step.type === 'checkpoint') { return <Checkpoint step={step} /> }
 
   return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />Unknown step</div>
 }
@@ -332,18 +335,18 @@ export function AroTranscriptPage() {
           {steps.map((s, i) => <StepView agentId={s.type === 'text' ? s.agentId : 'aro'} key={i} step={s} />)}
           {live
             ? approvals.map(({ request, step }) => (
-                <div className="pl-10" key={request.serverRequestId ?? request.requestId ?? step.command}>
-                  <ApprovalCard
-                    allowAlways={request.allowPermanent !== false}
-                    alwaysLabel="this session"
-                    deadlineS={300}
-                    onDecide={choice =>
-                      decide(request, choice).catch(() => toast('Gateway unreachable — approval not delivered', 'rose'))
-                    }
-                    step={step}
-                  />
-                </div>
-              ))
+              <div className="pl-10" key={request.serverRequestId ?? request.requestId ?? step.command}>
+                <ApprovalCard
+                  allowAlways={request.allowPermanent !== false}
+                  alwaysLabel="this session"
+                  deadlineS={300}
+                  onDecide={choice =>
+                    decide(request, choice).catch(() => toast('Gateway unreachable — approval not delivered', 'rose'))
+                  }
+                  step={step}
+                />
+              </div>
+            ))
             : null}
           {busy && (
             <StreamingRow label="Aro is working — tool events stream in as they run" />

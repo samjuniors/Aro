@@ -21,10 +21,10 @@ export function AroDeveloperSettings() {
   return (
     <div className="mt-5 space-y-4">
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
+        <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
           Experimental Aro capabilities
         </summary>
-        <p className="mt-2 text-xs text-muted-foreground">
+        <p className="mt-2 text-aro-xs text-muted-foreground">
           Development controls. Changing these options can affect unfinished features.
         </p>
         <div className="mt-3 divide-y divide-(--ui-border-soft)/50">
@@ -35,16 +35,16 @@ export function AroDeveloperSettings() {
               <div className="flex flex-wrap items-center justify-between gap-4 py-3" key={key}>
                 <div className="max-w-lg space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-medium text-foreground">{meta.title}</span>
+                    <span className="text-aro-xs font-medium text-foreground">{meta.title}</span>
                     <Pill tone="muted">{meta.slice}</Pill>
                   </div>
-                  <p className="text-xs text-muted-foreground">{meta.description}</p>
+                  <p className="text-aro-xs text-muted-foreground">{meta.description}</p>
                 </div>
                 <button
                   aria-label={`Toggle ${meta.title}`}
                   aria-pressed={enabled}
                   className={cn(
-                    'rounded-control px-2.5 py-1 text-xs font-medium transition-colors',
+                    'rounded-control px-2.5 py-1 text-aro-xs font-medium transition-colors',
                     enabled
                       ? 'bg-accent text-accent-foreground shadow-xs'
                       : 'bg-muted/60 text-muted-foreground hover:text-foreground'
@@ -64,7 +64,7 @@ export function AroDeveloperSettings() {
       </details>
 
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
-        <summary className="cursor-pointer text-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
+        <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
           Aro tools and diagnostics
         </summary>
         <div className="mt-3 grid gap-2 sm:grid-cols-3">
@@ -79,11 +79,11 @@ export function AroDeveloperSettings() {
               onClick={() => navigate(item.route)}
               type="button"
             >
-              <span className="flex items-center gap-1.5 text-xs font-medium text-foreground">
+              <span className="flex items-center gap-1.5 text-aro-xs font-medium text-foreground">
                 <item.icon className="size-3.5" />
                 {item.label}
               </span>
-              <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
+              <span className="mt-1 block text-aro-xs text-muted-foreground">{item.description}</span>
             </button>
           ))}
         </div>

@@ -114,7 +114,7 @@ export function AroTasksPage({
   const submitNewTask = () => {
     const title = draft.trim()
 
-    if (!title) {return}
+    if (!title) { return }
 
     createUserTask(title)
     setDraft('')
@@ -283,7 +283,7 @@ export function AroTasksPage({
                   {task.deps.map((d) => {
                     const dt = tasks.find((x) => x.id === d)
 
-                    if (!dt) {return null}
+                    if (!dt) { return null }
 
                     return (
                       <button className="mt-1.5 flex w-full cursor-pointer items-center gap-2 text-left text-aro-xs text-aro-ink-2 hover:text-aro-ink" key={d} onClick={() => setSel(d)}>
