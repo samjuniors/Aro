@@ -347,11 +347,31 @@ function approvalRisk(command: string): 'low' | 'medium' | 'high' {
 
 /* ============================ source badge ============================ */
 
-export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLabel?: string; local?: boolean }) {
+export function SourceBadge({
+  live,
+  demoLabel,
+  local,
+  size = 'xs',
+  className
+}: {
+  live: boolean
+  demoLabel?: string
+  local?: boolean
+  size?: 'xs' | 'sm'
+  className?: string
+}) {
+  const isXs = size === 'xs'
+
   if (live) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-mint/30 bg-aro-mint-tint px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-mint uppercase">
-        <i className="size-[5px] animate-aro-breathe rounded-full bg-aro-mint" />
+      <span
+        className={cn(
+          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint uppercase leading-none shrink-0 select-none',
+          isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+          className
+        )}
+      >
+        <i className={cn('rounded-full bg-aro-mint shrink-0', isXs ? 'size-1.5 animate-pulse' : 'size-1.5 animate-aro-breathe')} />
         live
       </span>
     )
@@ -360,10 +380,14 @@ export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLab
   if (local) {
     return (
       <span
-        className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-aro-iris/30 bg-aro-iris-tint px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-iris-soft uppercase"
+        className={cn(
+          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-iris-soft uppercase leading-none shrink-0 select-none',
+          isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+          className
+        )}
         title="Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app."
       >
-        <i className="size-[5px] rounded-full bg-aro-iris" />
+        <i className="size-1.5 rounded-full bg-aro-iris shrink-0" />
         your list · local
       </span>
     )
@@ -371,10 +395,14 @@ export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLab
 
   return (
     <span
-      className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-aro-line-soft bg-aro-raise px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-3 uppercase"
+      className={cn(
+        'inline-flex cursor-help items-center rounded-full border border-aro-line-soft bg-aro-raise font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-ink-3 uppercase leading-none shrink-0 select-none',
+        isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+        className
+      )}
       title="No active live data stream connected."
     >
-      <i className="size-[5px] rounded-full bg-aro-ink-4" />
+      <i className="size-1.5 rounded-full bg-aro-ink-4 shrink-0" />
       {demoLabel ?? 'offline'}
     </span>
   )

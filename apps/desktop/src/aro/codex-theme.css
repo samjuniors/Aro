@@ -227,7 +227,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
   background: var(--aro-sunken);
   color: var(--aro-ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: -0.01em;
 }
 

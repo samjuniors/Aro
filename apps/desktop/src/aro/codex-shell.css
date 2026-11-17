@@ -5,8 +5,8 @@
 .aro-codex-recents-label { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-display: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Space Grotesk', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Geist Sans', 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
   --d-font-display: var(--font-display);
   --d-font-sans: var(--font-sans);
   --d-size-body: 13px;
