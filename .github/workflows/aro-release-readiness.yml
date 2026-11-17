@@ -18,6 +18,8 @@ on:
       - scripts/ci/aro_beta_release_pack.mjs
       - scripts/ci/aro_beta_release_pack.test.mjs
       - scripts/ci/aro_beta_release_contract.test.mjs
+      - scripts/build/frontend-common.mjs
+      - scripts/build/frontend-output-path.test.mjs
       - tests/test_aro_release_readiness.py
   workflow_dispatch:
   release:
@@ -42,7 +44,7 @@ jobs:
       - name: Verify repository identity
         run: python3 scripts/ci/aro_release_readiness.py repo
       - name: Verify beta release packaging contracts
-        run: node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
+        run: node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs scripts/build/frontend-output-path.test.mjs
       - name: Run release guard regressions
         run: python3 -m unittest discover -s tests -p test_aro_release_readiness.py -v
       - name: Audit published release asset names
