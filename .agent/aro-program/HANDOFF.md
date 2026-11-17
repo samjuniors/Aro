@@ -32,6 +32,9 @@ Do not require the previous chat or restart project intake.
 | Capability gap audit (5 candidates, 189 backend tests) | evidence/capability-gap-audit-2026-11-03.md |
 | Cross-surface reconnect & approval acceptance | evidence/cross-surface-acceptance-2026-11-03.md |
 | Consolidation & Aro identity sweep (build, types, unit) | evidence/consolidation-identity-audit-2026-11-03.md |
+| Typography unification & canonical token migration (25+ views) | apps/desktop/src/aro/ |
+| Worktree consolidation & branch integration | AroMain |
+| Ratchet baseline shrinkage (14 files dropped) & Windows NSIS installer | apps/desktop/release/Aro-0.0.0-x64-setup.exe |
 
 Last slice: 47 UI checks,17 backend checks,2 translation checks,1 real Electron journey,
 complete types, scoped lint and final build passed on Windows. These are recorded prior

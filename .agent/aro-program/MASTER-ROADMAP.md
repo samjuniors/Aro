@@ -254,6 +254,9 @@ NOT RELEASE CERTIFIED (G0 HOLD active; awaiting founder release authorization).
 24. COMPLETE: P17.1 roadmap continuation items fully executed. Ready for staging, packaging, or release authorization upon founder instruction.
 25. DONE: M4 / G4 Optional Aro Harness Lab — implemented isolated, sandboxed evaluation harness (evals/harness_lab) with 4 frozen non-sensitive tasks, budget caps, credential isolation, and Propose-Probe-Compose loop (k <= 2); 8 unit/integration tests PASS in 0.79s; zero production self-modification.
     Evidence: evidence/harness-lab-audit-2026-11-03.md; G4 PASS.
+26. DONE: Phase 13–17 Typography Unification & Token Standardisation — audited all 25+ views in `apps/desktop/src/aro/`, eliminated 100% of residual stock `text-xs`/`text-sm`, and enforced canonical `--aro-text-*` and `--aro-shadow-*` tokens across workspace, diagnostics, diff review, settings, navigation, and the live design system.
+27. DONE: Worktree Consolidation & Branch Reconciliation — consolidated and verified all 9 secondary worktrees (`codex/aro-floating-composer`, `feature/aro-chat-stream-polish`, `integration/aro-settings-windows-acceptance`, etc.) into `AroMain`. Pruned all detached worktrees from Git.
+28. DONE: Design System Ratchet Hardening & Release Packaging — eliminated all arbitrary text sizes and raw shadows in host components (14 files dropped completely from `no-raw-visuals.baseline.json`), verified zero TypeScript/vitest errors, tested live Electron boot, and successfully built standalone Windows NSIS installer (`Aro-0.0.0-x64-setup.exe`, 125 MB).
 
 ---
 
