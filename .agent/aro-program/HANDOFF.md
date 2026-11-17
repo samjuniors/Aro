@@ -37,6 +37,7 @@ Do not require the previous chat or restart project intake.
 | Ratchet baseline shrinkage (14 files dropped) & Windows NSIS installer | apps/desktop/release/Aro-0.0.0-x64-setup.exe |
 | Backend runtime resolution rebrand & allowlist alignment | tests/test_managed_runtime_resolution.py (8/8 pass) |
 | Windows Desktop E2E integration suite (ambient isolation & 7 core specs) | apps/desktop/e2e/ (13/13 tests pass) |
+| Standalone packaging lifecycle & cross-surface recovery E2E | apps/desktop/release/Aro-0.0.0-x64-setup.exe (silent install/uninstall verified; 16/16 E2E pass) |
 
 Last slice: 47 UI checks,17 backend checks,2 translation checks,1 real Electron journey,
 complete types, scoped lint and final build passed on Windows. These are recorded prior
