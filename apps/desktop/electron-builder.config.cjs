@@ -258,7 +258,7 @@ module.exports = {
     include: 'packaging/nsis/installer.nsh',
     installerIcon: 'assets/icon.ico',
     uninstallerIcon: 'assets/icon.ico',
-    artifactName: '${productName}-${version}-${arch}-setup.${ext}',
+    artifactName: `${artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
     runAfterFinish: false
   },
   msix: {
