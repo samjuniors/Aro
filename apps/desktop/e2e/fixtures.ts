@@ -285,6 +285,7 @@ export function findElectron(): string {
  */
 export async function launchDesktop(
   env: Record<string, string>,
+  deviceScaleFactor?: number,
 ): Promise<{ app: ElectronApplication; page: Page }> {
   assertDistBuilt()
 
@@ -298,6 +299,7 @@ export async function launchDesktop(
       DESKTOP_ROOT, // `electron .` — the `.` is the desktop package dir
       '--disable-gpu',
       '--no-sandbox',
+      ...(deviceScaleFactor === undefined ? [] : [`--force-device-scale-factor=${deviceScaleFactor}`]),
     ],
     env,
     cwd: DESKTOP_ROOT,
@@ -338,6 +340,8 @@ export interface MockBackendOptions {
   extraConfig?: string
   /** Override the mock model's context window for compression scenarios. */
   modelContextLength?: number
+  /** Override Electron's device scale without changing the host display settings. */
+  deviceScaleFactor?: number
 }
 
 /**
@@ -379,7 +383,7 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
 
   // 3. Build env + launch
   const env = buildAppEnv(sandbox)
-  const { app, page } = await launchDesktop(env).catch(async error => {
+  const { app, page } = await launchDesktop(env, options.deviceScaleFactor).catch(async error => {
     await mock.close()
     sandbox.cleanup()
     throw error

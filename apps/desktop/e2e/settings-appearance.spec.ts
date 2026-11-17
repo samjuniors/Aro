@@ -14,9 +14,18 @@ test.afterAll(async () => {
 
 test('Appearance navigation reaches Aro preferences, preserves edits, and exports an Aro backup', async () => {
   test.setTimeout(180_000)
-  fixture = await setupMockBackend()
+  const scale = process.env.ARO_E2E_DEVICE_SCALE
+  const deviceScaleFactor = scale === undefined ? undefined : Number(scale)
+  if (deviceScaleFactor !== undefined && ![1, 1.25, 1.5].includes(deviceScaleFactor)) {
+    throw new Error('ARO_E2E_DEVICE_SCALE must be 1, 1.25 or 1.5')
+  }
+
+  fixture = await setupMockBackend({ deviceScaleFactor })
   await waitForAppReady(fixture, 120_000)
   const { page } = fixture
+  if (deviceScaleFactor !== undefined) {
+    expect(await page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(deviceScaleFactor)
+  }
 
   await page.getByRole('button', { name: /^Open profile menu:/ }).click()
   await page.getByRole('menuitem', { name: 'Settings', exact: true }).click()
@@ -54,6 +63,12 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   await companionTab.click()
   const companion = page.getByRole('region', { name: 'Aro Companion preferences' })
   await expect(companion.getByRole('status')).toHaveText('Active appearance: Aro Wisp.')
+  await expect(companion.getByTestId('aro-wisp').locator('stop').first()).toHaveCSS('stop-color', 'rgb(246, 247, 250)')
+  const pet = companion.getByRole('radio', { name: 'My Petdex pet' })
+  await pet.focus()
+  await pet.press('Space')
+  await expect(pet).toBeChecked()
+  await expect(companion.getByText('Active appearance: Aro Wisp.')).toBeVisible()
   await companion.getByText('Classic orb', { exact: true }).click()
   await expect(companion.getByRole('radio', { name: 'Classic orb' })).toBeChecked()
 
