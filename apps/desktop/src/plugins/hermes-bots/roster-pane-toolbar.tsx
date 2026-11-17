@@ -69,10 +69,10 @@ export function renderRosterToolbar({
 }: renderRosterToolbarProps) {
   return (
     <>
-      <div className="flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5">
-        <span className="text-aro-xs font-semibold uppercase tracking-wider text-(--ui-text-quaternary)">
-          Bots
-        </span>
+      <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 px-4">
+        <h2 className="min-w-0 text-aro-xl font-medium wrap-anywhere text-foreground">
+          Aro Bots
+        </h2>
         <div className="flex items-center gap-0.5">
           <Tip
             label={activityToasts ? 'Activity toasts on — click to silence' : 'Activity toasts off — click to enable'}

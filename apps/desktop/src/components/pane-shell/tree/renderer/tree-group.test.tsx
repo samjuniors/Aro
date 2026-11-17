@@ -63,6 +63,27 @@ afterEach(() => {
 })
 
 describe('TreeGroup', () => {
+  it('uses the text title for zone labels when the visible title is a React element', () => {
+    stubResizeObserver()
+    disposePane = registry.register({
+      area: 'panes',
+      id: 'terminal',
+      title: 'Terminal',
+      data: {
+        placement: 'right',
+        tabTitle: () => <span>Workspace tools</span>,
+        tabTitleText: () => 'Workspace tools'
+      },
+      render: () => <div>Pane content</div>
+    })
+
+    render(<TreeGroup node={terminalGroup(false)} />)
+
+    expect(container!.querySelector('[data-zone-body]')?.getAttribute('aria-label')).toBe(
+      'Zone options for Workspace tools'
+    )
+  })
+
   // Titlebar geometry (#112964): tabs sharing the native titlebar band are all
   // `no-drag`, so once the list overflows they can cover every draggable pixel.
   // A window must keep a drag target that no tab can occupy — a fixed-width

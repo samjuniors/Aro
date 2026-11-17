@@ -45,6 +45,7 @@ export type ContextSectionId =
   | 'browser'
   | 'plan'
   | 'context'
+  | 'sources'
   | 'git'
   | 'fleet'
   | 'launchpad'
@@ -60,6 +61,7 @@ const VALID_SECTIONS = new Set<ContextSectionId>([
   'browser',
   'plan',
   'context',
+  'sources',
   'git',
   'fleet',
   'launchpad'

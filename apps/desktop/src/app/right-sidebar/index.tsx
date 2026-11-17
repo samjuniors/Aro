@@ -56,6 +56,7 @@ import { SidebarPanelLabel } from '../shell/sidebar-label'
 import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
+import { SourcesSection } from './sources-section'
 import { ProjectTree } from './files/tree'
 import { useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
@@ -94,6 +95,7 @@ const SECTION_CONFIG: Record<
   browser: { id: 'browser', label: 'Browser', icon: IconGlobe },
   plan: { id: 'plan', label: 'Plan', icon: IconList },
   context: { id: 'context', label: 'Context', icon: IconBrain },
+  sources: { id: 'sources', label: 'Sources', icon: IconFolder },
   git: { id: 'git', label: 'Git', icon: IconBranch },
   fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
   launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
@@ -521,6 +523,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         {section === 'browser' && <BrowserSection />}
         {section === 'plan' && <PlanSection />}
         {section === 'context' && <ContextSection />}
+        {section === 'sources' && <SourcesSection onActivateFile={previewFile} />}
         {section === 'git' && <GitSection />}
         {section === 'fleet' && <FleetSection />}
         {section === 'launchpad' && <WorkspaceLaunchpad />}

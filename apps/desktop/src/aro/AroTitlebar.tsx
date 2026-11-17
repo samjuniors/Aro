@@ -62,6 +62,7 @@ import {
   resolveAroSessionProjectId
 } from './project-session-map'
 import { IconButton, Kbd } from './ui'
+import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 export interface AroThemeOption {
   id: string
@@ -70,6 +71,7 @@ export interface AroThemeOption {
 }
 
 export const ARO_THEMES: AroThemeOption[] = [
+  { id: 'charcoal', label: 'Charcoal', swatch: ['#181818', '#363636', '#2c67c5'] },
   { id: 'obsidian', label: 'Obsidian', swatch: ['#0b0d11', '#12151c', '#7c6bff'] },
   { id: 'daylight', label: 'Daylight', swatch: ['#f8f9fb', '#ffffff', '#6366f1'] },
   { id: 'nord', label: 'Nord', swatch: ['#242933', '#2e3440', '#88c0d0'] },
@@ -295,6 +297,7 @@ export function AroTitlebar() {
             Aro
           </span>
         </div>
+        <WorkspaceModeMenu variant="titlebar" />
       </div>
 
       <div className="titlebar-spacer" />
@@ -450,7 +453,6 @@ export function AroTitlebar() {
               Themes
             </div>
 
-            {/* 5 Aro Themes Row */}
             <div aria-label="Theme switcher" className="quick-theme-row" role="group">
               {ARO_THEMES.map(t => (
                 <button
@@ -459,6 +461,7 @@ export function AroTitlebar() {
                   className={`quick-theme-dot ${activeTheme === t.id ? 'is-active' : ''}`}
                   key={t.id}
                   onClick={() => handleSetTheme(t.id)}
+                  title={t.label}
                   type="button"
                 >
                   <i style={{ ['--dot' as string]: t.swatch[2] }} />

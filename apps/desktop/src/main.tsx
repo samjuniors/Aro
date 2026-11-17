@@ -80,10 +80,9 @@ if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE ===
 const winParam = new URLSearchParams(window.location.search).get('win')
 
 // The Aro Workbench prototype is the visual source of truth. Keep the real
-// Hermes renderer/state/RPC stack, but opt the primary desktop window into
-// the Aro token contract. Secondary utility windows retain their purpose-built
-// surfaces and are not affected.
-if (!winParam) {
+// Hermes renderer/state/RPC stack. The detached Browser uses the same tokens
+// as the docked pane so it follows the user's Aro appearance preferences.
+if (!winParam || winParam === 'browser') {
   document.documentElement.dataset.aroUi = 'true'
   document.documentElement.dataset.aroShell = 'codex'
   const savedAroTheme = (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'codex'

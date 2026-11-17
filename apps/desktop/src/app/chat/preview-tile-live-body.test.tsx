@@ -2,10 +2,16 @@ import { act, cleanup, render } from '@testing-library/react'
 import { createElement, useEffect } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
-import { group } from '@/components/pane-shell/tree/model'
+import { findGroupOfPane, group, split } from '@/components/pane-shell/tree/model'
 import { LayoutTreeRoot } from '@/components/pane-shell/tree/renderer'
-import { declareDefaultTree, treePanesWithPrefix, watchContributedPanes } from '@/components/pane-shell/tree/store'
+import {
+  $layoutTree,
+  declareDefaultTree,
+  treePanesWithPrefix,
+  watchContributedPanes
+} from '@/components/pane-shell/tree/store'
 import { registry } from '@/contrib/registry'
+import { setFileBrowserOpen } from '@/store/layout'
 import { $previewTabs, openPreview } from '@/store/preview'
 import { $selectedStoredSessionId } from '@/store/session'
 import { stubMenuDomApis } from '@/test/jsdom'
@@ -72,13 +78,28 @@ it("keeps a hidden session's live Browser body alive and shows the same one on r
     render: () => null,
     title: 'workspace'
   })
-  declareDefaultTree(group(['workspace'], { active: 'workspace', id: 'grp-main' }))
+  registry.register({
+    area: 'panes',
+    data: { placement: 'right' },
+    id: 'files',
+    render: () => null,
+    title: 'Workspace tools'
+  })
+  declareDefaultTree(
+    split('row', [
+      group(['workspace'], { active: 'workspace', id: 'grp-main' }),
+      group(['files'], { active: 'files', id: 'grp-files' })
+    ])
+  )
   watchContributedPanes()
   watchPreviewTiles()
+  setFileBrowserOpen(true)
 
   $selectedStoredSessionId.set('sess-live-a')
   act(() => openPreview({ kind: 'url', label: 'A', source: 'https://a.example', url: 'https://a.example' }))
   const aTab = $previewTabs.get()[0]!.id
+  const dockedTree = $layoutTree.get()!
+  expect(findGroupOfPane(dockedTree, `preview-tile:${aTab}`)?.id).toBe(findGroupOfPane(dockedTree, 'files')?.id)
 
   const { container } = render(createElement(LayoutTreeRoot))
 

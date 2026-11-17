@@ -12,7 +12,7 @@
 
 import { useStore } from '@nanostores/react'
 
-import { findGroup } from '@/components/pane-shell/tree/model'
+import { findGroup, findGroupOfPane } from '@/components/pane-shell/tree/model'
 import {
   $activeTreeGroup,
   $layoutTree,
@@ -23,9 +23,9 @@ import {
 import { type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { ToolIcon } from '@/components/ui/tool-icon'
-import { translateNow } from '@/i18n'
+import { translateNow, useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
-import { $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
+import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
 import {
   $browserPages,
   $dockedVisiblePreviewTabs,
@@ -45,6 +45,7 @@ import {
 } from '@/store/preview'
 import { explicitOpenBlocksZone, PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { canOpenBrowserWindow } from '@/store/windows'
+import { useTheme } from '@/themes'
 
 import { paneMirror } from './pane-mirror'
 import { PreviewTilePane } from './right-rail/preview'
@@ -183,10 +184,19 @@ export function browserTabLabel(target: PreviewTarget, page?: BrowserPage): stri
 /** Live tab label for a Browser: it renames itself as the page navigates,
  *  without the contribution re-registering (see PaneChrome.tabTitle). */
 function BrowserTabLabel({ tabId }: { tabId: string }) {
+  const { t } = useI18n()
+  const { themeName } = useTheme()
   const pages = useStore($browserPages)
   const target = targetFor(tabId)
 
-  return target ? <span data-preview-browser-tab>{browserTabLabel(target, pages[tabId])}</span> : null
+  if (!target) {
+    return null
+  }
+
+  const page = pages[tabId]
+  const blank = (page?.url || target.url) === 'about:blank'
+
+  return <span data-preview-browser-tab>{themeName === 'charcoal' && blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
 }
 
 /** The tab's lead glyph — the same file/tool icon family the file tree and code
@@ -214,7 +224,7 @@ const previewPaneId = (tabId: string) => `${PREVIEW_TILE_PREFIX}:${tabId}`
 /** The pane a NEW preview tile should stack into: another preview tile already
  *  in the tree, else another open tab adopted earlier in the same pass (a
  *  reload restores every tab at once, before any of them is in the tree).
- *  `undefined` means this is the first preview — it opens its own zone. */
+ *  The first browser can share the visible workspace panel. */
 function existingPreviewAnchor(tabId: string): string | undefined {
   const own = previewPaneId(tabId)
   const inTree = treePanesWithPrefix(`${PREVIEW_TILE_PREFIX}:`).find(id => id !== own)
@@ -225,7 +235,15 @@ function existingPreviewAnchor(tabId: string): string | undefined {
 
   const other = $dockedVisiblePreviewTabs.get().find(tab => tab.id !== tabId)
 
-  return other ? previewPaneId(other.id) : undefined
+  if (other) {
+    return previewPaneId(other.id)
+  }
+
+  const tree = $layoutTree.get()
+
+  if (targetFor(tabId)?.kind === 'url' && $fileBrowserOpen.get() && tree && findGroupOfPane(tree, 'files')) {
+    return 'files'
+  }
 }
 
 /** Keep pane contributions mirroring `$previewTabs`, keep the store's selection
@@ -345,11 +363,9 @@ const watchPreviewTileMirror = paneMirror<{ id: string }>({
   retainLimit: HIDDEN_LIVE_PREVIEW_LIMIT,
   key: tab => tab.id,
   prefix: PREVIEW_TILE_PREFIX,
-  // The FIRST preview still opens its own zone docked beside main (identical
-  // to route tiles — NOT anchored to the file tree, so ⌘J can't take it
-  // along). Every SUBSEQUENT preview stacks into that zone as a center tab:
-  // without the anchor each opened file split a new zone off the right edge
-  // (#93610), turning three file opens into three ever-narrower columns.
+  // Subsequent previews stack with the first. With the workspace panel
+  // already visible, the first browser uses that width instead of creating
+  // a second split. A standalone preview still has its own zone.
   dir: tab => (existingPreviewAnchor(tab.id) ? 'center' : 'right'),
   anchor: tab => existingPreviewAnchor(tab.id),
   minWidth: '22rem',

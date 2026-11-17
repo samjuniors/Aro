@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/react'
 import { type ComponentType, useCallback, useMemo, useState } from 'react'
 
 import {
@@ -5,10 +6,8 @@ import {
   IconArrowRight,
   IconBrain,
   IconBranch,
-  IconChatGpt,
   IconChevronDown,
   IconChevronRight,
-  IconCodex,
   IconFolder,
   IconGit,
   IconGlobe,
@@ -16,19 +15,24 @@ import {
   IconLayers,
   IconList,
   IconMore,
-  IconNotion,
   IconRefresh,
   IconSearch,
   IconSpark,
   IconTerminal,
   IconX
 } from '@/aro/Icons'
-import { $newSideChatAction } from '@/components/pane-shell/tree/store'
+import { findGroupOfPane } from '@/components/pane-shell/tree/model'
+import { $layoutTree, $newSideChatAction, moveTreePane } from '@/components/pane-shell/tree/store'
+import { ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { cn } from '@/lib/utils'
+import { $rightRailActiveTabId, selectRightRailTab, setFileBrowserOpen } from '@/store/layout'
+import { $browserPages, $dockedVisiblePreviewTabs, openBrowserTab, openPreview } from '@/store/preview'
+import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 
 import { type ContextSectionId, openWorkspaceTab } from './store'
 
 interface WorkspaceLaunchpadProps {
+  browserHome?: boolean
   className?: string
   onSelectAction?: (sectionId: ContextSectionId) => void
 }
@@ -42,17 +46,52 @@ interface ActionItem {
   action: () => void
 }
 
-export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunchpadProps) {
+function dockSelectedPreviewInWorkspace() {
+  const tree = $layoutTree.get()
+  const selected = $rightRailActiveTabId.get()
+  const workspace = tree && findGroupOfPane(tree, 'files')
+
+  if (!tree || !workspace || !selected) {
+    return
+  }
+
+  const paneId = `${PREVIEW_TILE_PREFIX}:${selected}`
+  const preview = findGroupOfPane(tree, paneId)
+
+  if (preview && preview.id !== workspace.id) {
+    moveTreePane(paneId, { groupId: workspace.id, pos: 'center' })
+  }
+}
+
+export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAction }: WorkspaceLaunchpadProps) {
   const [searchQuery, setSearchQuery] = useState('')
-  const [showMoreTools, setShowMoreTools] = useState(false)
   const [recentsExpanded, setRecentsExpanded] = useState(true)
+  const visibleTabs = useStore($dockedVisiblePreviewTabs)
+  const browserPages = useStore($browserPages)
+
+  const recentPages = visibleTabs.filter(
+    tab => tab.target.kind === 'url' && /^https?:\/\//i.test(browserPages[tab.id]?.url || tab.target.url)
+  )
 
   const handleOpenSection = useCallback(
     (section: ContextSectionId) => {
-      openWorkspaceTab(section)
+      if (section === 'browser') {
+        openBrowserTab()
+
+        if (!browserHome) {
+          dockSelectedPreviewInWorkspace()
+        }
+      } else {
+        openWorkspaceTab(section)
+
+        if (browserHome) {
+          setFileBrowserOpen(true)
+        }
+      }
+
       onSelectAction?.(section)
     },
-    [onSelectAction]
+    [browserHome, onSelectAction]
   )
 
   const primaryActions: ActionItem[] = useMemo(() => {
@@ -154,6 +193,11 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
     ]
   }, [handleOpenSection])
 
+  const renderMoreTools = (kit: MenuKit) =>
+    secondaryActions.map(({ action, icon: Icon, id, label }) =>
+      renderActionItem(kit, { iconNode: <Icon size={14} />, key: id, label, onSelect: action })
+    )
+
   const allActions = useMemo(() => {
     return [...primaryActions, ...secondaryActions]
   }, [primaryActions, secondaryActions])
@@ -171,9 +215,15 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
   }, [allActions, searchQuery])
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') {
-      if (searchQuery.startsWith('http://') || searchQuery.startsWith('https://') || searchQuery.includes('localhost')) {
-        handleOpenSection('browser')
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) {
+      const query = searchQuery.trim()
+      const address = /^localhost(?::\d+)?(?:[/?#]|$)/i.test(query) ? `http://${query}` : query
+      const url = /^https?:\/\//i.test(address) ? URL.parse(address) : null
+
+      if (url) {
+        openPreview({ kind: 'url', label: url.hostname, source: url.href, url: url.href })
+        dockSelectedPreviewInWorkspace()
+        onSelectAction?.('browser')
 
         return
       }
@@ -185,67 +235,84 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
   }
 
   return (
-    <div className={cn('aro-workspace-launchpad flex min-h-0 flex-1 flex-col overflow-y-auto bg-aro-void text-aro-ink', className)}>
-      {/* Sub-bar / Navigation matching screenshot */}
-      <div className="flex shrink-0 items-center gap-1.5 border-b border-aro-line-soft/40 px-3 py-2 bg-aro-sunken/40">
-        <button
-          aria-label="Back"
-          className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
-          disabled
-          type="button"
+    <div
+      className={cn(
+        'aro-workspace-launchpad flex min-h-0 flex-1 flex-col overflow-y-auto bg-aro-void text-aro-ink',
+        className
+      )}
+      data-browser-home={browserHome || undefined}
+    >
+      {!browserHome && (
+        <div
+          className="aro-browser-toolbar flex shrink-0 items-center gap-1.5 border-b border-aro-line-soft/40 px-3 py-2 bg-aro-sunken/40"
+          data-slot="workspace-launch-toolbar"
         >
-          <IconArrowLeft size={13} />
-        </button>
-        <button
-          aria-label="Forward"
-          className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
-          disabled
-          type="button"
-        >
-          <IconArrowRight size={13} />
-        </button>
-        <button
-          aria-label="Refresh"
-          className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
-          onClick={() => {}}
-          type="button"
-        >
-          <IconRefresh size={13} />
-        </button>
-
-        {/* Search or URL pill input */}
-        <div className="relative flex flex-1 items-center gap-2 rounded-full border border-aro-line/60 bg-aro-well/80 px-3 py-1 transition-[border-color,box-shadow] focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
-          <input
-            aria-label="Search workspace tools"
-            className="w-full min-w-0 bg-transparent text-xs text-aro-ink placeholder:text-aro-ink-4 outline-none"
-            onChange={e => setSearchQuery(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Search workspace tools…"
-            type="text"
-            value={searchQuery}
-          />
-          {searchQuery && (
+          <div className="aro-browser-navigation">
             <button
-              className="text-aro-ink-4 hover:text-aro-ink transition-colors cursor-pointer"
-              onClick={() => setSearchQuery('')}
+              aria-label="Back"
+              className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
+              disabled
               type="button"
             >
-              <IconX size={12} />
+              <IconArrowLeft size={13} />
             </button>
-          )}
+            <button
+              aria-label="Forward"
+              className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
+              disabled
+              type="button"
+            >
+              <IconArrowRight size={13} />
+            </button>
+            <button
+              aria-label="Refresh"
+              className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
+              onClick={() => {
+                setSearchQuery('')
+                setRecentsExpanded(true)
+              }}
+              type="button"
+            >
+              <IconRefresh size={13} />
+            </button>
+          </div>
+
+          {/* Search or URL pill input */}
+          <div className="workspace-launch-address relative flex flex-1 items-center gap-2 rounded-full border border-aro-line/60 bg-aro-well/80 px-3 py-1 transition-[border-color,box-shadow] focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
+            <input
+              aria-label="Search workspace tools"
+              className="w-full min-w-0 bg-transparent text-xs text-aro-ink placeholder:text-aro-ink-4 outline-none"
+              onChange={e => setSearchQuery(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Search tools or enter a URL"
+              type="text"
+              value={searchQuery}
+            />
+            {searchQuery && (
+              <button
+                aria-label="Clear search"
+                className="text-aro-ink-4 hover:text-aro-ink transition-colors cursor-pointer"
+                onClick={() => setSearchQuery('')}
+                type="button"
+              >
+                <IconX size={12} />
+              </button>
+            )}
+          </div>
+
+          <ActionsMenu ariaLabel="More workspace options" items={renderMoreTools}>
+            <button
+              aria-label="More workspace options"
+              className="aro-browser-options-trigger grid shrink-0 place-items-center"
+              type="button"
+            >
+              <IconMore size={14} />
+            </button>
+          </ActionsMenu>
         </div>
+      )}
 
-        <button
-          aria-label="More workspace options"
-          className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
-          type="button"
-        >
-          <IconMore size={14} />
-        </button>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 px-4 py-4 space-y-5">
+      <div className="flex-1 px-4 py-4 space-y-5" data-slot="workspace-launch-content">
         {searchQuery.trim() ? (
           /* Filtered search results */
           <div className="flex flex-col gap-0.5">
@@ -258,10 +325,16 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
                   type="button"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <action.icon className="text-aro-ink-3 shrink-0 group-hover:text-aro-iris-soft transition-colors" size={15} />
-                    <span className="text-sm font-medium text-aro-ink">{action.label}</span>
+                    <action.icon
+                      className="text-aro-ink-3 shrink-0 group-hover:text-aro-iris-soft transition-colors"
+                      size={15}
+                    />
+                    <span className="min-w-0 text-aro-md font-medium wrap-anywhere text-aro-ink">{action.label}</span>
                   </div>
-                  <IconChevronRight className="text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100 shrink-0" size={13} />
+                  <IconChevronRight
+                    className="text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100 shrink-0"
+                    size={13}
+                  />
                 </button>
               ))
             ) : (
@@ -271,155 +344,102 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
             )}
           </div>
         ) : (
-          /* Normal Dashboard Layout matching screenshot */
           <>
             {/* Tools Section */}
-            <div>
-              <div className="mb-1.5 px-1 font-semibold text-xs text-aro-ink-3" data-slot="workspace-section-heading">Tools</div>
-              <div className="space-y-0.5" data-slot="workspace-launch-grid">
+            <section>
+              <h2 className="mb-2 px-2.5 text-aro-md font-medium text-aro-ink" data-slot="workspace-section-heading">
+                Tools
+              </h2>
+              <div className="grid gap-1" data-slot="workspace-launch-grid">
                 {primaryActions.map(action => (
                   <button
-                    className="group flex w-full items-center justify-between rounded-control px-2.5 py-1.5 text-start transition-colors hover:bg-aro-hover/70 cursor-pointer"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-2 rounded-control px-2.5 py-1.5 text-start transition-colors hover:bg-aro-hover/70"
                     data-slot="workspace-launch-action"
                     key={action.id}
                     onClick={action.action}
                     type="button"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <action.icon className="text-aro-ink-3 shrink-0 group-hover:text-aro-ink transition-colors" size={15} />
-                      <span className="text-xs font-medium text-aro-ink">{action.label}</span>
+                      <action.icon
+                        className="text-aro-ink-3 shrink-0 group-hover:text-aro-ink transition-colors"
+                        size={15}
+                      />
+                      <span className="min-w-0 text-aro-md font-medium wrap-anywhere text-aro-ink">{action.label}</span>
                     </div>
-                    <div className="flex items-center gap-1">
-                      {action.shortcut && (
-                        <span className="rounded-control bg-aro-hover/80 px-1.5 py-0.5 font-aro-mono text-aro-xs text-aro-ink-4">
-                          {action.shortcut}
-                        </span>
-                      )}
-                      {action.id === 'terminal' && (
-                        <span className="text-aro-ink-4 hover:text-aro-ink p-0.5">
-                          <IconMore size={12} />
-                        </span>
-                      )}
-                    </div>
+                    {action.shortcut && (
+                      <kbd className="shrink-0 rounded-control bg-aro-hover/80 px-1.5 py-0.5 font-sans text-aro-xs text-aro-ink-3">
+                        {action.shortcut}
+                      </kbd>
+                    )}
                   </button>
                 ))}
 
-                {/* More Tools Toggle */}
-                <button
-                  className="group flex w-full items-center justify-between rounded-control px-2.5 py-1.5 text-start transition-colors hover:bg-aro-hover/70 cursor-pointer"
-                  data-slot="workspace-launch-action"
-                  onClick={() => setShowMoreTools(v => !v)}
-                  type="button"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <IconGrid className="text-aro-ink-3 shrink-0 group-hover:text-aro-ink transition-colors" size={15} />
-                    <span className="text-xs font-medium text-aro-ink">More tools...</span>
-                  </div>
-                  <IconChevronDown
-                    className={cn('text-aro-ink-4 transition-transform duration-200', showMoreTools && 'rotate-180')}
-                    size={12}
-                  />
-                </button>
-
-                {showMoreTools && (
-                  <div className="pl-6 space-y-0.5 pt-0.5 animate-in fade-in duration-150">
-                    {secondaryActions.map(action => (
-                      <button
-                        className="group flex w-full items-center justify-between rounded-control px-2.5 py-1.5 text-start transition-colors hover:bg-aro-hover/70 cursor-pointer"
-                        key={action.id}
-                        onClick={action.action}
-                        type="button"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <action.icon className="text-aro-ink-3 shrink-0 group-hover:text-aro-ink transition-colors" size={14} />
-                          <span className="text-xs text-aro-ink">{action.label}</span>
-                        </div>
-                        <IconChevronRight className="text-aro-ink-4 opacity-0 group-hover:opacity-100 transition-opacity" size={12} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* Suggested Section matching screenshot */}
-            <div>
-              <div className="mb-2 px-1 font-semibold text-xs text-aro-ink-3" data-slot="workspace-section-heading">Suggested</div>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  className="flex flex-col items-center justify-center gap-2 rounded-panel border border-aro-line-soft/60 bg-aro-sunken/60 p-3 text-center transition-colors hover:bg-aro-hover/80 hover:border-aro-line cursor-pointer"
-                  onClick={() => handleOpenSection('browser')}
-                  type="button"
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-control bg-aro-well text-aro-ink">
-                    <IconChatGpt size={18} />
-                  </div>
-                  <span className="truncate text-aro-xs font-medium text-aro-ink max-w-full">
-                    ChatGPT for Ch...
-                  </span>
-                </button>
-
-                <button
-                  className="flex flex-col items-center justify-center gap-2 rounded-panel border border-aro-line-soft/60 bg-aro-sunken/60 p-3 text-center transition-colors hover:bg-aro-hover/80 hover:border-aro-line cursor-pointer"
-                  onClick={() => handleOpenSection('overview')}
-                  type="button"
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-control bg-aro-well text-aro-ink">
-                    <IconCodex size={18} />
-                  </div>
-                  <span className="truncate text-aro-xs font-medium text-aro-ink max-w-full">
-                    Using Codex wi...
-                  </span>
-                </button>
-
-                <button
-                  className="flex flex-col items-center justify-center gap-2 rounded-panel border border-aro-line-soft/60 bg-aro-sunken/60 p-3 text-center transition-colors hover:bg-aro-hover/80 hover:border-aro-line cursor-pointer"
-                  onClick={() => handleOpenSection('browser')}
-                  type="button"
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-control bg-aro-well text-aro-ink">
-                    <IconNotion size={18} />
-                  </div>
-                  <span className="truncate text-aro-xs font-medium text-aro-ink max-w-full">
-                    Notion
-                  </span>
-                </button>
-              </div>
-            </div>
-
-            {/* Recents Section matching screenshot */}
-            <div>
-              <button
-                className="flex w-full items-center justify-between mb-1.5 px-1 font-semibold text-xs text-aro-ink-3 hover:text-aro-ink transition-colors cursor-pointer"
-                data-slot="workspace-section-heading"
-                onClick={() => setRecentsExpanded(v => !v)}
-                type="button"
-              >
-                <span>Recents</span>
-                <IconChevronDown className={cn('transition-transform duration-200', !recentsExpanded && '-rotate-90')} size={12} />
-              </button>
-
-              {recentsExpanded && (
-                <div className="space-y-1">
+                <ActionsMenu align="end" ariaLabel="More tools" items={renderMoreTools}>
                   <button
-                    className="flex w-full items-center justify-between rounded-control px-2.5 py-2 text-start transition-colors hover:bg-aro-hover/70 cursor-pointer"
-                    onClick={() => handleOpenSection('browser')}
+                    className="flex w-full items-center justify-between rounded-control px-2.5 py-1.5 text-start"
+                    data-slot="workspace-launch-action"
                     type="button"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="flex h-6 w-6 items-center justify-center rounded-full bg-aro-well text-aro-ink-3">
-                        <IconGlobe size={13} />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-medium text-aro-ink font-mono">127.0.0.1:5175</div>
-                        <div className="text-aro-xs text-aro-ink-4">Website</div>
-                      </div>
-                    </div>
-                    <span className="text-aro-xs font-mono text-aro-ink-4">22 Oct</span>
+                    <span className="flex min-w-0 items-center gap-2.5 text-aro-md font-medium">
+                      <IconGrid className="shrink-0 text-aro-ink-3" size={15} />
+                      More tools…
+                    </span>
+                    <IconChevronDown className="shrink-0 text-aro-ink-3" size={12} />
                   </button>
-                </div>
-              )}
-            </div>
+                </ActionsMenu>
+              </div>
+            </section>
+
+            <section data-slot="workspace-launch-suggested">
+              <h2 className="mb-2 px-2.5 text-aro-md font-medium text-aro-ink" data-slot="workspace-section-heading">
+                Suggested
+              </h2>
+              <div className="grid grid-cols-4 gap-2" data-slot="workspace-launch-suggestions">
+                {secondaryActions
+                  .filter(({ id }) => ['overview', 'context', 'git', 'search'].includes(id))
+                  .map(action => (
+                    <button
+                      className="workspace-browser-suggestion"
+                      key={action.id}
+                      onClick={action.action}
+                      type="button"
+                    >
+                      <action.icon size={30} />
+                      <span className="truncate">{action.label}</span>
+                    </button>
+                  ))}
+              </div>
+            </section>
+
+            {recentPages.length > 0 && (
+              <section>
+                <h2 className="mb-2 text-aro-md font-medium text-aro-ink" data-slot="workspace-section-heading">
+                  <button
+                    aria-expanded={recentsExpanded}
+                    className="flex w-full cursor-pointer items-center justify-between rounded-control px-2.5 text-start hover:bg-aro-hover"
+                    onClick={() => setRecentsExpanded(value => !value)}
+                    type="button"
+                  >
+                    <span>Open pages</span>
+                    <IconChevronDown aria-hidden className={cn('shrink-0 transition-transform motion-reduce:transition-none', !recentsExpanded && '-rotate-90')} size={12} />
+                  </button>
+                </h2>
+                {recentsExpanded &&
+                  recentPages.map(tab => (
+                    <button
+                      className="workspace-browser-recent"
+                      key={tab.id}
+                      onClick={() => selectRightRailTab(tab.id)}
+                      type="button"
+                    >
+                      <IconGlobe className="shrink-0" size={14} />
+                      <span className="truncate">
+                        {browserPages[tab.id]?.title || browserPages[tab.id]?.url || tab.target.label}
+                      </span>
+                    </button>
+                  ))}
+              </section>
+            )}
           </>
         )}
       </div>

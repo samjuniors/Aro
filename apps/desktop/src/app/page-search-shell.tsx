@@ -19,6 +19,7 @@ interface PageSearchShellProps extends React.ComponentProps<'section'> {
   children: ReactNode
   /** Route pages may cover the work area while underlying tools stay mounted. */
   fullWindow?: boolean
+  heading?: string
   tabs?: PageShellTab[]
   activeTab?: string
   onTabChange?: (id: string) => void
@@ -59,6 +60,7 @@ export function PageSearchShell({
   children,
   className,
   fullWindow = false,
+  heading,
   tabs,
   activeTab,
   onTabChange,
@@ -95,9 +97,12 @@ export function PageSearchShell({
         draggable titlebar strip that is `calc()`'d around the icon clusters
         (see app-shell.tsx), so window dragging still works here.
       */}
-      <div className="shrink-0">
+      <header className={cn('shrink-0', (heading || hasTabs || !searchHidden) && 'pt-[calc(var(--titlebar-height)+0.5rem)]')}>
+        {heading && (
+          <h1 className="px-3 pb-3 text-aro-xl font-semibold tracking-tight wrap-anywhere text-foreground">{heading}</h1>
+        )}
         {(hasTabs || !searchHidden) && (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 pb-2 pt-[calc(var(--titlebar-height)+0.5rem)]">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 pb-2">
             <div className="flex min-w-0 items-center justify-start">
               {!searchHidden && (
                 <SearchField
@@ -120,7 +125,7 @@ export function PageSearchShell({
           </div>
         )}
         {filters ? <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2">{filters}</div> : null}
-      </div>
+      </header>
       <div className="min-h-0 flex-1 overflow-hidden bg-(--ui-chat-surface-background)">{children}</div>
     </section>
   )

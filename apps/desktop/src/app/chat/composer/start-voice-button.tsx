@@ -23,21 +23,47 @@ import { useVoiceEngineName, VoiceEngineRows } from './voice-engine-rows'
 export function StartVoiceButton({
   disabled,
   label,
-  onStart
+  onStart,
+  round = false
 }: {
   disabled: boolean
   label: string
   onStart: () => void
+  round?: boolean
 }) {
   const { t } = useI18n()
   const engine = useVoiceEngineName()
 
+  const enginePicker = engine ? (
+    <DropdownMenu>
+      <Tip label={t.composer.voiceEngine} placement="control">
+        <DropdownMenuTrigger asChild>
+          <Button
+            aria-label={t.composer.voiceEngine}
+            className={cn(GHOST_ICON_BTN, 'w-5 p-0', !round && 'rounded-l-none')}
+            disabled={disabled}
+            size="icon"
+            type="button"
+            variant="ghost"
+          >
+            <ChevronDown className={iconSize.xs} />
+          </Button>
+        </DropdownMenuTrigger>
+      </Tip>
+      <DropdownMenuContent align="end" className="min-w-52">
+        <VoiceEngineRows disabled={disabled} />
+      </DropdownMenuContent>
+    </DropdownMenu>
+  ) : null
+
   return (
     <span className="flex items-center">
+      {round ? enginePicker : null}
       <Tip label={engine ? `${label} — ${engine}` : label} placement="control">
         <Button
           aria-label={label}
-          className={cn(PRIMARY_ICON_BTN, engine && 'rounded-r-none')}
+          className={cn(PRIMARY_ICON_BTN, engine && !round && 'rounded-r-none')}
+          data-charcoal-start-voice={round ? '' : undefined}
           disabled={disabled}
           onClick={() => {
             triggerHaptic('open')
@@ -50,27 +76,7 @@ export function StartVoiceButton({
           <AudioLines className={iconSize.sm} />
         </Button>
       </Tip>
-      {engine ? (
-        <DropdownMenu>
-          <Tip label={t.composer.voiceEngine} placement="control">
-            <DropdownMenuTrigger asChild>
-              <Button
-                aria-label={t.composer.voiceEngine}
-                className={cn(GHOST_ICON_BTN, 'w-5 rounded-l-none p-0')}
-                disabled={disabled}
-                size="icon"
-                type="button"
-                variant="ghost"
-              >
-                <ChevronDown className={iconSize.xs} />
-              </Button>
-            </DropdownMenuTrigger>
-          </Tip>
-          <DropdownMenuContent align="end" className="min-w-52">
-            <VoiceEngineRows disabled={disabled} />
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
+      {round ? null : enginePicker}
     </span>
   )
 }

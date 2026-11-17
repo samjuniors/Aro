@@ -20,6 +20,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
@@ -34,6 +35,7 @@ import { $profiles } from '@/store/profile'
 import { $sessions, sessionMatchesStoredId, sessionPinId } from '@/store/session'
 import { $subagentsBySession } from '@/store/subagents'
 import { isAuxiliaryWindow } from '@/store/windows'
+import { useTheme } from '@/themes'
 
 import { PinnedSummary } from './pinned-summary'
 import { ProfileTag } from './profile-tag'
@@ -82,6 +84,7 @@ export function SessionHeader({
 }: SessionHeaderProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
+  const { themeName } = useTheme()
   const sessions = useStore($sessions)
   const pinnedSessionIds = useStore($pinnedSessionIds)
   const legacyFileBrowserOpen = useStore($fileBrowserOpen)
@@ -192,7 +195,7 @@ export function SessionHeader({
                           : 'bg-aro-line-strong'
                     )}
                   />
-                  <span className="truncate font-aro-sans text-sm font-medium text-aro-ink">{title}</span>
+                  <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>{title}</span>
                   {busy && <span aria-label="Working" className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
                   <IconChevronDown
                     className="aro-session-switcher-chevron shrink-0 text-aro-ink-4 opacity-70 transition-transform group-hover:translate-y-px"
@@ -205,21 +208,20 @@ export function SessionHeader({
                 <div className="relative mb-1 px-1 pt-1">
                   <IconSearch className="pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 text-aro-ink-4" />
                   <input
+                    aria-label="Search chat history"
                     autoFocus
-                    className="h-7 w-full rounded-control border border-aro-line-soft bg-aro-sunken pr-2 pl-7 font-aro-mono text-xs text-aro-ink placeholder:text-aro-ink-4 focus:border-aro-iris/50 focus:outline-none"
+                    className="h-7 w-full rounded-control border border-aro-line-soft bg-aro-sunken pr-2 pl-7 text-aro-md text-aro-ink placeholder:text-aro-ink-3 focus:border-aro-iris/50 focus:outline-none"
                     onChange={e => setSearch(e.target.value)}
                     placeholder="Search history…"
                     value={search}
                   />
                 </div>
 
-                <div className="px-2 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-wider text-aro-ink-4 uppercase">
-                  Recent Sessions
-                </div>
+                <DropdownMenuLabel>Recent chats</DropdownMenuLabel>
 
                 <div className="aro-scroll-thin max-h-[280px] overflow-y-auto">
                   {filteredSessions.length === 0 ? (
-                    <div className="px-3 py-4 text-center font-aro-mono text-xs text-aro-ink-4">
+                    <div className="px-3 py-4 text-center text-aro-sm text-aro-ink-3">
                       No sessions found
                     </div>
                   ) : (
@@ -234,7 +236,7 @@ export function SessionHeader({
                       return (
                         <DropdownMenuItem
                           className={cn(
-                            'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-xs transition-colors',
+                            'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-md transition-colors',
                             isActive
                               ? 'bg-aro-raise text-aro-ink font-medium'
                               : 'text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink'
@@ -252,7 +254,7 @@ export function SessionHeader({
                             )}
                           />
                           <span className="min-w-0 flex-1 truncate">{sTitle}</span>
-                          {time && <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{time}</span>}
+                          {time && <span className="shrink-0 text-aro-sm tabular-nums text-aro-ink-3">{time}</span>}
                         </DropdownMenuItem>
                       )
                     })
@@ -346,7 +348,7 @@ export function SessionHeader({
             }}
             type="button"
           >
-            {fileBrowserOpen ? <IconPanelRight size={14} /> : <IconPlus size={13} />}
+            {fileBrowserOpen || (isEmptyDraft && themeName === 'charcoal') ? <IconPanelRight size={14} /> : <IconPlus size={13} />}
           </button>
         </Tip>
       </div>

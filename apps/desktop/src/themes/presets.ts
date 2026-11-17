@@ -716,7 +716,38 @@ export const inkTheme: DesktopTheme = {
   }
 }
 
+const charcoalColors: DesktopTheme['colors'] = {
+  background: '#181818',
+  foreground: '#f5f5f5',
+  card: '#282828',
+  cardForeground: '#f5f5f5',
+  popover: '#282828',
+  popoverForeground: '#f5f5f5',
+  primary: '#2c67c5',
+  primaryForeground: '#ffffff',
+  secondary: '#363636',
+  secondaryForeground: '#dedede',
+  muted: '#282828',
+  mutedForeground: '#a6a6a6',
+  accent: '#2c3336',
+  accentForeground: '#f5f5f5',
+  destructive: '#eb7570',
+  destructiveForeground: '#181818',
+  border: '#2e3436',
+  input: '#414141',
+  ring: '#6698e8',
+  sidebarBackground: '#191c1d'
+}
+
 export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
+  charcoal: {
+    ...obsidianTheme,
+    name: 'charcoal',
+    label: 'Charcoal',
+    description: 'Neutral charcoal surfaces, pale text and blue actions',
+    colors: charcoalColors,
+    darkColors: charcoalColors
+  },
   codex: {
     ...obsidianTheme,
     name: 'codex',

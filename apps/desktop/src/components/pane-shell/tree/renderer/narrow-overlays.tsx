@@ -25,6 +25,7 @@ import { allPaneIds, findGroupOfPane, type LayoutNode } from '../model'
 import { $hiddenTreePanes, $layoutTree, $narrowViewport } from '../store'
 
 import { KeepAlivePaneSlot, useStablePaneHosts } from './keep-alive-panes'
+import { isAroWorkspaceSidebar } from './strip-visibility'
 import { fixedTrackSize, paneChrome, type TrackContext } from './track-model'
 
 /** The width a revealed narrow overlay sizes itself to: the SAME resolution
@@ -185,6 +186,8 @@ export function NarrowOverlays() {
     return shown.length > 0 ? shown : [revealed]
   })()
 
+  const showTabs = zonePanes.length > 1 && !isAroWorkspaceSidebar(zonePanes.map(pane => pane.id))
+
   return (
     <>
       {/* Hover-intent strips on each edge that has a collapsed pane. */}
@@ -196,7 +199,9 @@ export function NarrowOverlays() {
             const first = collapsibles.find(p => sideOf(p) === side)
 
             if (first) {
-              setReveal(current => (current?.pinned ? current : { id: first.id, pinned: false }))
+              const active = tree && isAroWorkspaceSidebar([first.id]) ? findGroupOfPane(tree, first.id)?.active : undefined
+              const pane = collapsibles.find(p => p.id === active) ?? first
+              setReveal(current => (current?.pinned ? current : { id: pane.id, pinned: false }))
             }
           }}
         />
@@ -236,7 +241,7 @@ export function NarrowOverlays() {
           )}
           {/* Zone-mates share the overlay through the zone's own tab strip
               (SESSIONS | BOTS) — a lone pane keeps the stripless form. */}
-          {zonePanes.length > 1 && (
+          {showTabs && (
             <PaneTabStrip>
               {zonePanes.map(pane => (
                 <PaneTab
@@ -260,7 +265,7 @@ export function NarrowOverlays() {
             <div className="relative min-h-0 min-w-0 flex-1">
               <KeepAlivePaneSlot
                 groupId={(tree && findGroupOfPane(tree, revealed.id)?.id) || NO_PANE_GROUP}
-                headerVisible={zonePanes.length > 1}
+                headerVisible={showTabs}
                 onMouseLeave={onMouseLeave}
                 overlay
                 paneId={revealed.id}

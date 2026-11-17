@@ -13,7 +13,9 @@
 
 import './preview-browser-bar.css'
 
-import { useEffect, useRef, useState } from 'react'
+import { useStore } from '@nanostores/react'
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useInRouterContext } from 'react-router'
 
 import { ActionsMenu, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
@@ -21,14 +23,19 @@ import { Codicon } from '@/components/ui/codicon'
 import { CopyButton } from '@/components/ui/copy-button'
 import { Input } from '@/components/ui/input'
 import { PaneStripGlyph } from '@/components/ui/pane-tab'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { isSubmitEnter } from '@/lib/ime'
 import { ANNOTATE_BLUE } from '@/lib/preview-annotate'
 import { cn } from '@/lib/utils'
+import { $showFullBrowserUrl } from '@/store/browser-full-url'
+import { isBrowserWindow } from '@/store/windows'
+import { useTheme } from '@/themes'
 
 import type { PreviewBrowserTools } from './use-preview-browser-tools'
 
 interface PreviewBrowserBarProps {
+  addressRef?: RefObject<HTMLInputElement | null>
   annotateMode?: boolean
   canGoBack: boolean
   canGoForward: boolean
@@ -39,6 +46,7 @@ interface PreviewBrowserBarProps {
   onBack: () => void
   /** The pane's Close — the one visible way out of a full-width Browser. */
   onClose?: () => void
+  onFind?: () => void
   onFlushComments?: () => void
   onForward: () => void
   onNavigate: (url: string) => void
@@ -101,6 +109,7 @@ export function normalizePreviewAddress(value: string): null | string {
 }
 
 export function PreviewBrowserBar({
+  addressRef,
   annotateMode = false,
   canGoBack,
   canGoForward,
@@ -110,6 +119,7 @@ export function PreviewBrowserBar({
   loading,
   onBack,
   onClose,
+  onFind,
   onFlushComments,
   onForward,
   onNavigate,
@@ -124,7 +134,11 @@ export function PreviewBrowserBar({
   url
 }: PreviewBrowserBarProps) {
   const { t } = useI18n()
+  const { themeName } = useTheme()
+  const inRouter = useInRouterContext()
+  const hasSettingsRoute = inRouter && !isBrowserWindow()
   const copy = t.preview.web
+  const showFullUrl = useStore($showFullBrowserUrl)
   // Null while the field is idle, so the address tracks navigation on its own;
   // a string once the user takes it over, so typing survives a page load.
   const [draft, setDraft] = useState<null | string>(null)
@@ -132,16 +146,32 @@ export function PreviewBrowserBar({
   // dropped the field straight back to `url` — the page you were LEAVING —
   // so every navigation flashed the old address before the new one arrived.
   const [pending, setPending] = useState<null | string>(null)
-  const fieldRef = useRef<HTMLInputElement>(null)
+  const localFieldRef = useRef<HTMLInputElement>(null)
+  const fieldRef = addressRef ?? localFieldRef
   const focusAddressOnClose = useRef(false)
+  const openFindOnClose = useRef(false)
+  const selectAddressOnFocus = useRef(false)
   // Only while the user is typing: a page that navigates itself is never the
   // user's mistake to flag.
   const invalid = draft !== null && draft.trim().length > 0 && !normalizePreviewAddress(draft)
-  const shown = draft ?? pending ?? url
+  const blank = url === 'about:blank'
+  const fullAddress = pending ?? (themeName === 'charcoal' && blank ? '' : url)
+
+  const displayAddress = !showFullUrl && /^https?:\/\//i.test(fullAddress)
+    ? URL.parse(fullAddress)?.host ?? fullAddress
+    : fullAddress
+
+  const shown = draft ?? displayAddress
 
   // The page moved (or a redirect landed somewhere else entirely), so the real
   // address supersedes what we asked for.
   useEffect(() => setPending(null), [url])
+  useLayoutEffect(() => {
+    if (selectAddressOnFocus.current) {
+      selectAddressOnFocus.current = false
+      fieldRef.current?.select()
+    }
+  }, [draft, fieldRef])
 
   const commit = (value: string) => {
     const address = normalizePreviewAddress(value)
@@ -176,19 +206,6 @@ export function PreviewBrowserBar({
           onSelect={onReload}
         />
       </div>
-      {onToggleAnnotate ? (
-        <Button
-          aria-label={annotateMode ? copy.annotateOn : copy.annotate}
-          aria-pressed={annotateMode}
-          className="aro-browser-annotate"
-          onClick={onToggleAnnotate}
-          size="sm"
-          variant="secondary"
-        >
-          <Codicon name="inspect" />
-          <span>{annotateMode ? copy.commenting : copy.annotate}</span>
-        </Button>
-      ) : null}
       {/* The copy control lives INSIDE the field, on its right edge — the
           same pre-faded inline icon code blocks use, not a toolbar button.
           It copies what the field shows: on a remote gateway, that is the
@@ -220,8 +237,13 @@ export function PreviewBrowserBar({
           inputMode="url"
           onChange={event => setDraft(event.target.value)}
           onFocus={event => {
-            setDraft(shown)
-            event.currentTarget.select()
+            if (event.currentTarget.value === fullAddress) {
+              event.currentTarget.select()
+            } else {
+              selectAddressOnFocus.current = true
+            }
+
+            setDraft(fullAddress)
           }}
           onKeyDown={event => {
             if (isSubmitEnter(event)) {
@@ -234,7 +256,9 @@ export function PreviewBrowserBar({
               event.currentTarget.blur()
             }
           }}
-          placeholder={url === 'about:blank' ? copy.addressPlaceholder : undefined}
+          placeholder={
+            blank ? (themeName === 'charcoal' ? 'Search or enter a URL' : copy.addressPlaceholder) : undefined
+          }
           ref={fieldRef}
           size="xs"
           spellCheck={false}
@@ -246,9 +270,24 @@ export function PreviewBrowserBar({
           iconClassName="size-3"
           label={t.contextMenu.link.copyUrl}
           showLabel={false}
-          text={shown}
+          text={draft ?? (fullAddress || url)}
         />
       </div>
+      {onToggleAnnotate ? (
+        <Tip label={annotateMode ? copy.annotateOn : copy.annotate} placement="toolbar">
+          <Button
+            aria-label={annotateMode ? copy.annotateOn : copy.annotate}
+            aria-pressed={annotateMode}
+            className="aro-browser-annotate"
+            onClick={onToggleAnnotate}
+            size="sm"
+            variant="secondary"
+          >
+            <Codicon name="inspect" size="0.875rem" />
+            <span>{annotateMode ? copy.commenting : copy.annotate}</span>
+          </Button>
+        </Tip>
+      ) : null}
       {commentCount > 0 && onFlushComments ? (
         <button
           className="shrink-0 rounded-full px-2 py-0.5 text-aro-xs font-semibold text-white"
@@ -283,10 +322,22 @@ export function PreviewBrowserBar({
         contentClassName="aro-browser-options"
         items={kit => (
           <>
+            {onFind && (
+              <>
+                {renderActionItem(kit, {
+                  label: t.keybinds.actions['view.findInPage'],
+                  disabled: blank || loading,
+                  onSelect: () => {
+                    openFindOnClose.current = true
+                  }
+                })}
+                <kit.Separator />
+              </>
+            )}
             {pageTools ? (
               <>
-                <kit.Label>{copy.pageZoom}</kit.Label>
                 <div aria-label={copy.pageZoom} className="aro-browser-zoom" role="group">
+                  <span className="aro-browser-zoom-label">{copy.pageZoom}</span>
                   <kit.Item
                     aria-label={t.desktop.zoomOut}
                     disabled={pageTools.zoomPercent <= 25}
@@ -317,11 +368,25 @@ export function PreviewBrowserBar({
                     <Codicon name="add" />
                   </kit.Item>
                 </div>
-                {renderActionItem(kit, {
-                  icon: 'device-mobile',
-                  label: copy.devicePreview,
-                  onSelect: () => pageTools.setViewport(pageTools.viewport === 'full' ? 'mobile' : 'full')
-                })}
+                <kit.Sub>
+                  <kit.SubTrigger>{copy.devicePreview}</kit.SubTrigger>
+                  <kit.SubContent>
+                    {(
+                      [
+                        ['full', copy.fullWidth],
+                        ['mobile', copy.mobileViewport],
+                        ['tablet', copy.tabletViewport]
+                      ] as const
+                    ).map(([viewport, label]) =>
+                      renderActionItem(kit, {
+                        icon: pageTools.viewport === viewport ? 'check' : undefined,
+                        key: viewport,
+                        label,
+                        onSelect: () => pageTools.setViewport(viewport)
+                      })
+                    )}
+                  </kit.SubContent>
+                </kit.Sub>
                 {renderActionItem(kit, {
                   disabled: pageTools.capturing || !url || url === 'about:blank',
                   icon: 'device-camera',
@@ -357,9 +422,25 @@ export function PreviewBrowserBar({
               }
             })}
             {onClose ? renderActionItem(kit, { icon: 'close', label: t.common.close, onSelect: onClose }) : null}
+            {hasSettingsRoute && (
+              <>
+                <kit.Separator />
+                <kit.Item asChild>
+                  <Link to="/settings?tab=config:browser">{copy.settings}</Link>
+                </kit.Item>
+              </>
+            )}
           </>
         )}
         onCloseAutoFocus={event => {
+          if (openFindOnClose.current) {
+            event.preventDefault()
+            openFindOnClose.current = false
+            onFind?.()
+
+            return
+          }
+
           if (focusAddressOnClose.current) {
             event.preventDefault()
             focusAddressOnClose.current = false

@@ -15,6 +15,14 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 
 ### Interruption / return bookmark
 
+- 2026-11-14 active owner request: audit installed Codex and Aro, document a full
+  visual/interaction parity plan, then implement against observed reference states.
+  Return point: all 23 local continuation items complete; await founder remote
+  unblock / release staging instructions (G0 remains HOLD).
+  Existing desktop UI edits across 23 tracked files and untracked charcoal.css
+  predate this request and must be preserved. Current evidence and remaining
+  reference-access limits: evidence/codex-parity-audit-2026-11-14.md.
+
 - Status: interruption completed; resumed roadmap continuation at Next exact work item 16.
 - Completed intervening request: clean up onboarding UI to be minimalistic and professional
   according to Codex UI and prioritize OpenAI / OpenAI SDK key configuration; completed 2026-11-03.

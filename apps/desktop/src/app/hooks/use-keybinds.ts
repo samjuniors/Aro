@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { closeActiveTab } from '@/app/chat/close-tab'
+import { commandFocusedBrowserShortcut } from '@/app/chat/right-rail/preview-nav'
 import { hudTargetSessionId } from '@/app/hud/handoff'
 import { setTerminalTakeover } from '@/app/right-sidebar/store'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
@@ -519,6 +520,12 @@ export function useKeybinds(deps: KeybindRuntimeDeps): void {
       }
 
       if (handleApprovalKey(event)) {
+        return
+      }
+
+      if (commandFocusedBrowserShortcut(combo, IS_MAC)) {
+        event.preventDefault()
+
         return
       }
 

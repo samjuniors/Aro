@@ -76,8 +76,8 @@ export function SectionHeading({
     <div className="mb-2.5 flex items-center gap-2 pt-2 text-[length:var(--conversation-text-font-size)] font-medium">
       {showTitle && (
         <>
-          <Icon className="size-4 shrink-0 text-muted-foreground" />
-          <span>{title}</span>
+          <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+          <h3 className="min-w-0 wrap-anywhere">{title}</h3>
         </>
       )}
       {meta && <Pill>{meta}</Pill>}
@@ -136,10 +136,10 @@ export function SettingsGroup({
     >
       {title && (
         <div className="flex items-center justify-between border-b border-(--ui-stroke-secondary) px-4 py-3">
-          <div>
-            <h3 className="text-xs font-medium text-(--ui-text-primary)">{title}</h3>
+          <div className="min-w-0">
+            <h3 className="text-aro-md font-medium wrap-anywhere text-(--ui-text-primary)">{title}</h3>
             {description && (
-              <p className="mt-0.5 text-aro-xs leading-relaxed text-(--ui-text-tertiary)">{description}</p>
+              <p className="mt-1 max-w-prose text-aro-sm wrap-anywhere text-(--ui-text-tertiary)">{description}</p>
             )}
           </div>
           {aside && <div className="ml-auto flex items-center">{aside}</div>}
@@ -220,11 +220,11 @@ export function ListRow({
       <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@2xl:items-center'])}>
         <div className="min-w-0">
           <div className="flex items-center justify-between gap-3 text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
-            <span className="min-w-0">{title}</span>
+            <span className="min-w-0 wrap-anywhere">{title}</span>
             {wide && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
           </div>
           {description && (
-            <div className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+            <div className="mt-1 max-w-prose text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) wrap-anywhere text-(--ui-text-tertiary)">
               {description}
             </div>
           )}

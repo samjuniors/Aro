@@ -1,38 +1,44 @@
-import { Menubar } from 'radix-ui'
-import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router'
 import {
   IconArrowLeft,
   IconArrowRight,
+  IconBooks,
   IconClock,
   IconDots,
   IconFiles,
   IconHome,
+  IconHomeFilled,
   IconLayoutSidebar,
   IconMessage2,
+  IconMessages,
   IconPuzzle,
   IconSettings
 } from '@tabler/icons-react'
+import { Menubar } from 'radix-ui'
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router'
 
 import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { openCommandPalette } from '@/store/command-palette'
-import { toggleLeftSide } from '@/store/layout'
 import { requestFreshSession } from '@/store/profile'
+import { useTheme } from '@/themes'
 
 import { CodexProfileMenu } from './CodexProfileMenu'
+import { toggleAroSidebar } from './mode'
 import { useCodexCompactWorkspace } from './use-codex-compact-workspace'
+import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 const destinations = [
-  { icon: IconHome, label: 'Home', path: NEW_CHAT_ROUTE, tooltip: 'Home (Ctrl+N)' },
-  { icon: IconMessage2, label: 'Chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions`, tooltip: 'Chats' },
+  { icon: IconHome, charcoalIcon: IconHomeFilled, label: 'Home', path: NEW_CHAT_ROUTE, tooltip: 'Home (Ctrl+N)' },
+  { icon: IconMessage2, charcoalIcon: IconMessages, label: 'Chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions`, tooltip: 'Chats' },
   { icon: IconClock, label: 'Scheduled tasks', path: CRON_ROUTE, tooltip: 'Scheduled tasks' },
-  { icon: IconPuzzle, label: 'Skills and connectors', path: CAPABILITIES_ROUTE, tooltip: 'Skills and connectors' },
+  { icon: IconPuzzle, charcoalIcon: IconBooks, label: 'Skills and connectors', path: CAPABILITIES_ROUTE, tooltip: 'Skills and connectors' },
   { icon: IconFiles, label: 'Artifacts', path: ARTIFACTS_ROUTE, tooltip: 'Artifacts' }
 ]
 
 export function CodexNavigation() {
   useCodexCompactWorkspace()
+  const { themeName } = useTheme()
   useEffect(() => {
     const toggleFullscreen = (event: KeyboardEvent) => {
       if (event.key !== 'F11' || event.repeat || !window.hermesDesktop?.windowControls.toggleFullscreen) { return }
@@ -50,7 +56,8 @@ export function CodexNavigation() {
   return (
     <nav aria-label="App navigation" className="aro-codex-rail">
       {destinations.map(item => {
-        const IconComponent = item.icon
+        const IconComponent = themeName === 'charcoal' ? item.charcoalIcon ?? item.icon : item.icon
+
         const isCurrent = item.path === NEW_CHAT_ROUTE
           ? appViewForPath(pathname) === 'chat'
           : pathname === item.path.split('?')[0]
@@ -74,6 +81,7 @@ export function CodexNavigation() {
       <button aria-label="Search commands" onClick={() => openCommandPalette()} title="Search commands (Ctrl+K)" type="button">
         <IconDots size={18} stroke={1.6} />
       </button>
+      <WorkspaceModeMenu variant="rail" />
       <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} title="Settings (Ctrl+,)" type="button">
         <IconSettings size={18} stroke={1.6} />
       </button>
@@ -95,7 +103,7 @@ export function CodexWindowToolbar() {
       { label: 'Keyboard shortcuts', run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`) }
     ] },
     { label: 'View', actions: [
-      { label: 'Toggle sidebar', run: () => toggleLeftSide() },
+      { label: 'Toggle sidebar', run: toggleAroSidebar },
       { label: 'Toggle full screen', run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
       { label: 'Appearance', run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
     ] },
@@ -113,7 +121,7 @@ export function CodexWindowToolbar() {
       <button aria-label="Forward" onClick={() => navigate(1)} title="Forward" type="button">
         <IconArrowRight size={16} stroke={1.6} />
       </button>
-      <button aria-label="Toggle sidebar" onClick={() => toggleLeftSide()} title="Toggle sidebar (Ctrl+B)" type="button">
+      <button aria-label="Toggle sidebar" onClick={toggleAroSidebar} title="Toggle sidebar (Ctrl+B)" type="button">
         <IconLayoutSidebar size={16} stroke={1.6} />
       </button>
       <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">

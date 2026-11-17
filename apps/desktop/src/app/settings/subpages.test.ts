@@ -27,7 +27,7 @@ describe('settings subpage routing', () => {
     for (const view of views) {
       const pages = settingsSubpages(view)
       expect(pages.length).toBeGreaterThan(0)
-      expect(resolveSettingsSubpage(view, new URLSearchParams())).toBe(pages[0].id)
+      expect(resolveSettingsSubpage(view, new URLSearchParams())).toBe(view === 'config:browser' ? undefined : pages[0].id)
       expect(resolveSettingsSubpage(view, new URLSearchParams({ page: 'missing' }))).toBe(pages[0].id)
 
       if (pages.some(page => page.id === 'general')) {

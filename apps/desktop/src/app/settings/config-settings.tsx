@@ -12,6 +12,7 @@ import { getElevenLabsVoices, getHermesConfigSchema, saveHermesConfig } from '@/
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { isSubmitEnter } from '@/lib/ime'
+import { $showFullBrowserUrl, setShowFullBrowserUrl } from '@/store/browser-full-url'
 import { confirm } from '@/store/confirm'
 import { $activeConnectionId } from '@/store/connections'
 import {
@@ -39,6 +40,7 @@ import { PanelEmpty } from '../overlays/panel'
 
 import { ConfigField } from './config-field'
 import { MAX_ARO_CONFIG_IMPORT_BYTES, parseAroConfigImport } from './config-import-validation'
+import { configSubpageForField } from './config-subpages'
 import { expectedConfigFields, mergeSavedConfigPatch } from './config-write-guards'
 import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 import {
@@ -53,7 +55,7 @@ import { MemoryConnect } from './memory/connect'
 import { ProviderConfigPanel } from './memory/provider-config-panel'
 import { ModelSettings, ModelSettingsSkeleton } from './model-settings'
 import { PoolLimitsSetting } from './pool-limits-setting'
-import { EmptyState, ListRow, SettingsContent, SettingsSkeleton, ToggleRow } from './primitives'
+import { EmptyState, ListRow, SettingsContent, SettingsGroup, SettingsSkeleton, ToggleRow } from './primitives'
 import { SettingsProfileScope } from './profile-scope'
 import { QuickEntrySettings } from './quick-entry-settings'
 import { AroSavedSafetyOverview } from './saved-safety-overview'
@@ -617,6 +619,17 @@ function ConfigSettingsInner({
       {/* Shared metrics are two coupled opt-ins with a consent side effect, so they
           go through their own RPC rather than the generic field autosave. */}
       {showSharedMetrics ? <SharedMetricsSettings /> : null}
+      {activeSectionId === 'browser' && !subpage && (
+        <SettingsGroup>
+          <ToggleRow
+            checked={alwaysExternalLinks}
+            description={c.alwaysExternalLinksDesc}
+            label={c.alwaysExternalLinksTitle}
+            onChange={setAlwaysExternalLinks}
+          />
+          <BrowserAddressSetting />
+        </SettingsGroup>
+      )}
       {activeSectionId === 'voice' ? (
         <ListRow description={c.voiceShortcutHintDesc} title={c.voiceShortcutHintTitle} />
       ) : null}
@@ -624,35 +637,84 @@ function ConfigSettingsInner({
         <EmptyState description={c.emptyDesc} title={c.emptyTitle} />
       ) : visibleFields.length === 0 ? null : (
         <div className="grid gap-1">
-          {visibleFields.map(({ key, schema: field }) => (
-            <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
-              <ConfigField
-                descriptionExtra={
-                  key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
-                    <MemoryConnect profile={scopeProfile} provider={String(getNested(config, key))} />
-                  ) : undefined
-                }
-                enumOptions={
-                  key === 'tts.elevenlabs.voice_id'
-                    ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
-                    : enumOptionsFor(key, getNested(config, key), config)
-                }
-                onChange={value => updateConfig(setNested(config, key, value))}
-                optionLabels={key === 'tts.elevenlabs.voice_id' ? elevenLabsVoiceLabels : undefined}
-                schema={field}
-                schemaKey={key}
-                value={getNested(config, key)}
-              />
-              {key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
-                <ProviderConfigPanel
-                  key={String(getNested(config, key))}
-                  profile={scopeProfile}
-                  provider={String(getNested(config, key))}
-                />
-              ) : null}
-            </div>
-          ))}
+          {renderConfigFieldGroups(
+            activeSectionId,
+            subpage,
+            t.settings.subpages,
+            visibleFields.map(({ key, schema: field }) => (
+                <div className="scroll-mt-6 rounded-panel" id={`setting-field-${key}`} key={key}>
+                  <ConfigField
+                    descriptionExtra={
+                      key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
+                        <MemoryConnect profile={scopeProfile} provider={String(getNested(config, key))} />
+                      ) : undefined
+                    }
+                    enumOptions={
+                      key === 'tts.elevenlabs.voice_id'
+                        ? enumOptionsFor(key, getNested(config, key), config, elevenLabsVoiceOptions ?? undefined)
+                        : enumOptionsFor(key, getNested(config, key), config)
+                    }
+                    onChange={value => updateConfig(setNested(config, key, value))}
+                    optionLabels={key === 'tts.elevenlabs.voice_id' ? elevenLabsVoiceLabels : undefined}
+                    schema={field}
+                    schemaKey={key}
+                    value={getNested(config, key)}
+                  />
+                  {key === 'memory.provider' && isExternalMemoryProvider(getNested(config, key)) ? (
+                    <ProviderConfigPanel
+                      key={String(getNested(config, key))}
+                      profile={scopeProfile}
+                      provider={String(getNested(config, key))}
+                    />
+                  ) : null}
+                </div>
+            ))
+          )}
         </div>
+      )}
+    </>
+  )
+}
+
+function BrowserAddressSetting() {
+  const { t } = useI18n()
+  const show = useStore($showFullBrowserUrl)
+
+  return (
+    <ToggleRow
+      checked={show}
+      description={t.preview.web.showFullUrlDescription}
+      label={t.preview.web.showFullUrl}
+      onChange={setShowFullBrowserUrl}
+    />
+  )
+}
+
+function renderConfigFieldGroups(
+  section: string,
+  subpage: string | undefined,
+  labels: Record<string, string>,
+  rows: React.ReactElement[]
+) {
+  if (section !== 'browser') {
+    return rows
+  }
+
+  if (subpage) {
+    return <SettingsGroup>{rows}</SettingsGroup>
+  }
+
+  const profile = rows.filter(row => configSubpageForField(section, String(row.key)) === 'profile')
+  const network = rows.filter(row => configSubpageForField(section, String(row.key)) !== 'profile')
+
+  return (
+    <>
+      {profile.length > 0 && <SettingsGroup>{profile}</SettingsGroup>}
+      {network.length > 0 && (
+        <section className="mt-3">
+          <h3 className="mb-3 text-sm font-semibold text-foreground">{labels.browserNetwork}</h3>
+          <SettingsGroup>{network}</SettingsGroup>
+        </section>
       )}
     </>
   )

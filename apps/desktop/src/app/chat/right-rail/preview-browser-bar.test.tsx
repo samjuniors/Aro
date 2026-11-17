@@ -1,6 +1,8 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $showFullBrowserUrl } from '@/store/browser-full-url'
+
 import { normalizePreviewAddress, PreviewBrowserBar } from './preview-browser-bar'
 
 const baseProps = {
@@ -31,6 +33,7 @@ function installBridge(writeClipboard: ReturnType<typeof vi.fn>) {
 
 afterEach(() => {
   cleanup()
+  $showFullBrowserUrl.set(true)
   vi.clearAllMocks()
   delete desktopWindow.hermesDesktop
 })
@@ -79,6 +82,19 @@ describe('normalizePreviewAddress', () => {
 })
 
 describe('PreviewBrowserBar', () => {
+  it('shows the host at rest and restores the complete address while editing', () => {
+    $showFullBrowserUrl.set(false)
+    const url = 'https://example.com/path?q=term#section'
+    const input = address(render(<PreviewBrowserBar {...baseProps} url={url} />))
+
+    expect(input.value).toBe('example.com')
+    fireEvent.focus(input)
+    expect(input.value).toBe(url)
+    expect(input.selectionEnd).toBe(url.length)
+    fireEvent.blur(input)
+    expect(input.value).toBe('example.com')
+  })
+
   it('disables back and forward when there is no history', () => {
     const rendered = render(<PreviewBrowserBar {...baseProps} />)
 

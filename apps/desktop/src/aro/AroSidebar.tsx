@@ -25,6 +25,7 @@
 import './sidebar.css'
 
 import { useStore } from '@nanostores/react'
+import { IconEdit } from '@tabler/icons-react'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -95,6 +96,7 @@ import {
 import { $sessionDotStateById, showsRunningArc } from '@/store/session-dot-state'
 import { $botChatScopes } from '@/store/session-states'
 import { $archivedSessions, loadArchivedSessions } from '@/store/sidebar-archive'
+import { useTheme } from '@/themes'
 import type { SessionInfo } from '@/types/hermes'
 
 import { AroProjectDialog } from './AroProjectDialog'
@@ -117,7 +119,7 @@ import {
   IconUnpin,
   IconX
 } from './Icons'
-import { $aroProductMode, setAroProductMode } from './mode'
+import { $aroProductMode } from './mode'
 import {
   $aroDraftProjectId,
   $aroSessionProjectMap,
@@ -128,6 +130,7 @@ import {
   unassignSessionFromProject
 } from './project-session-map'
 import { Button, IconButton, Input, Kbd, Menu, MenuItem, MenuLabel, MenuSep, Modal, Tip } from './ui'
+import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 export type ViewId = 'projects' | 'skills' | 'connectors' | 'settings'
 
@@ -230,6 +233,7 @@ export function AroSidebar({
 }: AroSidebarProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
+  const { themeName } = useTheme()
 
   // Real Hermes stores
   const sessions = useStore($sessions)
@@ -1181,85 +1185,7 @@ export function AroSidebar({
     <aside className="codex-sidebar overflow-x-hidden" data-search-open={searchOpen || Boolean(search) ? '' : undefined}>
       {/* ── Brand Header: Logo + Mode Switcher + Collapse Button ── */}
       <div className="sidebar-brand">
-        <Menu
-          align="left"
-          trigger={open => (
-            <button
-              aria-expanded={open}
-              aria-haspopup="menu"
-              aria-label="Switch workspace mode"
-              className="group flex cursor-pointer items-center gap-1.5 rounded-control border border-transparent px-2 py-1 text-start transition-colors hover:border-aro-line-soft hover:bg-aro-hover"
-              type="button"
-            >
-              <span className="aro-codex-recents-label aro-codex-brand">Aro</span>
-              <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1.5 py-0.5 font-mono text-aro-xs font-medium text-aro-ink-2 capitalize">
-                {productMode}
-              </span>
-              <IconChevronDown
-                className={cn('shrink-0 text-aro-ink-4 transition-transform duration-150 group-hover:text-aro-ink-2', open && 'rotate-180')}
-                size={12}
-              />
-            </button>
-          )}
-          width={240}
-        >
-          {close => (
-            <div className="space-y-1 p-1">
-              <div className="px-2 pt-1 pb-1 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
-                Workspace Mode
-              </div>
-              <button
-                className={cn(
-                  'flex w-full cursor-pointer items-start gap-2.5 rounded-control p-2 text-start transition-colors',
-                  productMode === 'code' ? 'bg-aro-iris-tint text-aro-iris-soft' : 'text-aro-ink-2 hover:bg-aro-hover'
-                )}
-                onClick={() => {
-                  setAroProductMode('code')
-                  close()
-                }}
-                type="button"
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-well text-aro-ink">
-                  <IconFolder size={14} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-aro-ink">Code</span>
-                    {productMode === 'code' && <IconCheck className="shrink-0 text-aro-iris" size={13} />}
-                  </div>
-                  <p className="mt-0.5 text-aro-xs leading-snug text-aro-ink-3">
-                    Sessions, projects, repositories, and development
-                  </p>
-                </div>
-              </button>
-
-              <button
-                className={cn(
-                  'flex w-full cursor-pointer items-start gap-2.5 rounded-control p-2 text-start transition-colors',
-                  productMode === 'bots' ? 'bg-aro-iris-tint text-aro-iris-soft' : 'text-aro-ink-2 hover:bg-aro-hover'
-                )}
-                onClick={() => {
-                  setAroProductMode('bots')
-                  close()
-                }}
-                type="button"
-              >
-                <span className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-well text-aro-ink">
-                  <IconSpark size={14} />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-aro-ink">Bots</span>
-                    {productMode === 'bots' && <IconCheck className="shrink-0 text-aro-iris" size={13} />}
-                  </div>
-                  <p className="mt-0.5 text-aro-xs leading-snug text-aro-ink-3">
-                    Autonomous agents, bot profiles, and fleet operations
-                  </p>
-                </div>
-              </button>
-            </div>
-          )}
-        </Menu>
+        <WorkspaceModeMenu variant="sidebar" />
         <IconButton
           className="aro-codex-sidebar-search ml-auto"
           icon={IconSearch}
@@ -1291,7 +1217,7 @@ export function AroSidebar({
               onClick={() => handleNewSession()}
               type="button"
             >
-              <IconPlus size={16} />
+              {themeName === 'charcoal' ? <IconEdit size={14} stroke={1.7} /> : <IconPlus size={16} />}
               <span className="rail-label"><span className="aro-default-recents-label">New session</span><span className="aro-codex-recents-label">New chat</span></span>
               <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">⌘N</span>
             </button>

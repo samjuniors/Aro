@@ -4196,6 +4196,9 @@ export interface Translations {
       addressPlaceholder: string
       blankPageBody: string
       browserOptions: string
+      showFullUrl: string
+      showFullUrlDescription: string
+      settings: string
       pageZoom: string
       devicePreview: string
       capturePage: string

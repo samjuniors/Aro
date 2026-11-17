@@ -800,7 +800,7 @@ export function TreeGroup({
               ? body => (
                   <ZoneMenu {...zoneMenu} includeAppActions>
                     <div
-                      aria-label={t.zones.zoneMenuLabel(String(tabLabel(activeId)))}
+                      aria-label={t.zones.zoneMenuLabel(tabText(activeId))}
                       data-zone-body={node.id}
                       style={{ display: 'contents' }}
                     >

@@ -53,6 +53,7 @@ export function ComposerControls({
   leadingCluster,
   minimal = false,
   modeControl,
+  preferVoiceWhenEmpty = false,
   state,
   voiceStatus,
   onDictate,
@@ -74,6 +75,7 @@ export function ComposerControls({
   leadingCluster?: React.ReactNode
   minimal?: boolean
   modeControl?: React.ReactNode
+  preferVoiceWhenEmpty?: boolean
   state: ChatBarState
   voiceStatus: VoiceStatus
   onDictate: () => void
@@ -93,7 +95,7 @@ export function ComposerControls({
   // In Aro mode, match prototype exactly: the send button is always on the far right
   // (disabled when empty, active when text is entered, stop button while generating).
   // The mic button sits right next to it, rather than swapping places with send.
-  const showVoicePrimary = !isAro && !busy && !hasComposerPayload
+  const showVoicePrimary = (!isAro || preferVoiceWhenEmpty) && !busy && !hasComposerPayload
   // Steer is just send: a payload keeps the Send affordance mid-turn. Stop
   // only when the composer is empty and a turn is running.
   const showStop = busy && !hasComposerPayload
@@ -174,7 +176,12 @@ export function ComposerControls({
           </Tip>
         ) : null}
         {showVoicePrimary ? (
-          <StartVoiceButton disabled={disabled} label={c.startVoice} onStart={conversation.onStart} />
+          <StartVoiceButton
+            disabled={disabled}
+            label={c.startVoice}
+            onStart={conversation.onStart}
+            round={preferVoiceWhenEmpty}
+          />
         ) : (
           <Tip
             label={

@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { commandFocusedPreview, PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
+import {
+  commandFocusedBrowserShortcut,
+  commandFocusedPreview,
+  PREVIEW_BROWSER_ATTR,
+  registerPreviewNav
+} from './preview-nav'
 
 const nav = () => ({ back: vi.fn(), forward: vi.fn(), reload: vi.fn() })
 
@@ -112,5 +117,51 @@ describe('commandFocusedPreview', () => {
     expect(commandFocusedPreview('reload')).toBe(true)
     expect(live.reload).toHaveBeenCalledOnce()
     expect(stale.reload).not.toHaveBeenCalled()
+  })
+})
+
+describe('Browser shortcuts', () => {
+  it('routes address and history commands to the focused Browser tab', () => {
+    const host = mountPane('url:shortcuts')
+    const browserShortcuts = { annotate: vi.fn(), copyAddress: vi.fn(), focusAddress: vi.fn(), hardReload: vi.fn() }
+    const handle = { ...nav(), browserShortcuts }
+    const unregister = registerPreviewNav('url:shortcuts', handle)
+
+    try {
+      host.focus()
+      expect(commandFocusedBrowserShortcut('mod+l', false)).toBe(true)
+      expect(commandFocusedBrowserShortcut('alt+left', false)).toBe(true)
+      expect(commandFocusedBrowserShortcut('mod+t', false)).toBe(false)
+      expect(browserShortcuts.focusAddress).toHaveBeenCalledOnce()
+      expect(handle.back).toHaveBeenCalledOnce()
+    } finally {
+      unregister()
+    }
+  })
+
+  it('leaves the new-tab shortcut to the app when Browser focus is hidden or elsewhere', () => {
+    const host = mountPane('url:new-tab')
+
+    const browserShortcuts = {
+      annotate: vi.fn(),
+      copyAddress: vi.fn(),
+      focusAddress: vi.fn(),
+      hardReload: vi.fn(),
+      newTab: vi.fn()
+    }
+
+    const unregister = registerPreviewNav('url:new-tab', { ...nav(), browserShortcuts })
+
+    try {
+      host.focus()
+      expect(commandFocusedBrowserShortcut('mod+t', false)).toBe(true)
+      host.setAttribute('data-pane-hidden', '')
+      expect(commandFocusedBrowserShortcut('mod+t', false)).toBe(false)
+      host.blur()
+      expect(commandFocusedBrowserShortcut('mod+t', false)).toBe(false)
+      expect(browserShortcuts.newTab).toHaveBeenCalledOnce()
+    } finally {
+      unregister()
+    }
   })
 })

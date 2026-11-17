@@ -135,5 +135,9 @@ export function resolveSettingsSubpage(view: SettingsView, params: URLSearchPara
   const pages = settingsSubpages(view)
   const requested = settingsSubpageForLegacyLink(view, params) ?? params.get('page')
 
+  if (view === 'config:browser' && !requested) {
+    return undefined
+  }
+
   return pages.find(page => page.id === requested)?.id ?? pages[0]?.id
 }

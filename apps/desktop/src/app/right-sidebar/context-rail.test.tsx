@@ -1,7 +1,10 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { adapters } from '@/adapters'
+import { PRIMARY_SESSION_VIEW, SessionViewProvider } from '@/app/chat/session-view'
+import type { ChatMessage } from '@/lib/chat-messages'
 import {
   $activeSessionId,
   $selectedStoredSessionId,
@@ -173,10 +176,28 @@ describe('Right Context Rail', () => {
     fireEvent.click(browserBtn)
 
     expect(screen.getByText('No page open')).toBeDefined()
-    expect(screen.getByPlaceholderText('https://example.com')).toBeDefined()
+    expect(screen.getByRole('textbox', { name: 'Preview URL' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Desktop viewport' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Tablet (768px) viewport' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'Mobile (390px) viewport' })).toBeDefined()
+  })
+
+  it('shows sources from the current chat in the Sources tab', () => {
+    const message: ChatMessage = {
+      id: 'source-message',
+      role: 'user',
+      parts: [{ type: 'text', text: 'Review this file.' }],
+      attachmentRefs: ['@file:/repo/notes.md']
+    }
+    $workspaceOpenTabs.set(['sources'])
+    setRightSidebarSection('sources')
+    render(
+      <SessionViewProvider value={{ ...PRIMARY_SESSION_VIEW, $messages: atom([message]) }}>
+        <RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />
+      </SessionViewProvider>
+    )
+
+    expect(screen.getByRole('button', { name: 'notes.md' })).toBeDefined()
   })
 
   it('allows navigating to a preview URL in Browser section', () => {
@@ -185,7 +206,7 @@ describe('Right Context Rail', () => {
     const browserBtn = getWorkspaceTab('browser')
     fireEvent.click(browserBtn)
 
-    const urlInput = screen.getByPlaceholderText('https://example.com')
+    const urlInput = screen.getByRole('textbox', { name: 'Preview URL' })
     fireEvent.change(urlInput, { target: { value: 'https://example.org/test' } })
 
     const openBtn = screen.getByRole('button', { name: 'Open' })

@@ -9,7 +9,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { requestComposerAttachImages, requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { openGuestContextMenu } from '@/app/context-menu/store'
 import { PanelEmpty } from '@/app/overlays/panel'
+import { WorkspaceLaunchpad } from '@/app/right-sidebar/launchpad'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
+import { writeClipboardText } from '@/components/ui/copy-button'
 import { Tip } from '@/components/ui/tooltip'
 import { type Translations, useI18n } from '@/i18n'
 import { isDesktopFsRemoteMode, isReadFileErrorResult } from '@/lib/desktop-fs'
@@ -37,6 +39,7 @@ import {
   $previewServerRestart,
   commitBrowserTabLocation,
   failPreviewServerRestart,
+  newBrowserTab,
   noteBrowserPage,
   popOutBrowserTab,
   type PreviewRenderMode,
@@ -45,6 +48,7 @@ import {
 } from '@/store/preview'
 import { $selectedStoredSessionId } from '@/store/session'
 import { canOpenBrowserWindow, isBrowserWindow } from '@/store/windows'
+import { useTheme } from '@/themes'
 
 import { placeAnnotateCard, PreviewAnnotateCard } from './preview-annotate-card'
 import {
@@ -70,6 +74,7 @@ import {
 import { type ConsoleEntry } from './preview-console-state'
 import { previewConsoleState } from './preview-console-store'
 import { LocalFilePreview, PreviewEmptyState, PreviewModeSwitcher } from './preview-file'
+import { PreviewFindBar, type PreviewFindGuest } from './preview-find-bar'
 import { usePreviewGuestOffscreen } from './preview-guest-offscreen'
 import { type PreviewInputEvent, registerPreviewInput, toWebviewInputSpace } from './preview-input'
 import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
@@ -267,17 +272,21 @@ export function PreviewPane({
   target
 }: PreviewPaneProps) {
   const { t } = useI18n()
+  const { themeName } = useTheme()
   const copy = t.preview.web
+  const copyAddressFailed = t.common.copyFailed
   // The console store belongs to the TAB, not this render: the toggles live on
   // the tab and must read the same logs this pane appends to.
   const consoleState = previewConsoleState(tabId ?? target.url)
   const consoleBodyRef = useRef<HTMLDivElement | null>(null)
   const consoleShouldStickRef = useRef(true)
   const hostRef = useRef<HTMLDivElement | null>(null)
+  const addressRef = useRef<HTMLInputElement>(null)
   const lastReloadRequestRef = useRef(reloadRequest)
   const lastRestartEventRef = useRef('')
   const previewContentRef = useRef<HTMLDivElement | null>(null)
   const webviewRef = useRef<PreviewWebview | null>(null)
+  const [findGuest, setFindGuest] = useState<PreviewFindGuest | null>(null)
   const browserTools = usePreviewBrowserTools(webviewRef)
   const syncBrowserZoom = browserTools.syncZoom
   const noteGuestReady = usePreviewGuestOffscreen(webviewRef, tabId)
@@ -430,7 +439,7 @@ export function PreviewPane({
     [consoleHeight, consoleState]
   )
 
-  const reloadPreview = useCallback(() => {
+  const reloadPreview = useCallback((ignoreCache = true) => {
     setLoadError(null)
 
     if (!isWebPreview) {
@@ -439,12 +448,14 @@ export function PreviewPane({
       return
     }
 
-    if (webviewRef.current?.reloadIgnoringCache) {
+    if (ignoreCache && webviewRef.current?.reloadIgnoringCache) {
       webviewRef.current.reloadIgnoringCache()
     } else {
       webviewRef.current?.reload?.()
     }
   }, [isWebPreview])
+
+  const reloadBrowserPage = useCallback(() => reloadPreview(false), [reloadPreview])
 
   const annotateGuest = useCallback((): null | PreviewAnnotateGuest => {
     const webview = webviewRef.current
@@ -834,8 +845,40 @@ export function PreviewPane({
       return
     }
 
-    return registerPreviewNav(tabId, { back: goBack, forward: goForward, reload: reloadPreview })
-  }, [goBack, goForward, isRemoteHtml, isWebPreview, reloadPreview, tabId])
+    const browserShortcuts =
+      target.kind === 'url'
+        ? {
+            annotate: toggleAnnotate,
+            copyAddress: () => {
+              void writeClipboardText(liveUrlRef.current).catch(error => notifyError(error, copyAddressFailed))
+            },
+            focusAddress: () => {
+              addressRef.current?.focus()
+              addressRef.current?.select()
+            },
+            hardReload: reloadPreview,
+            newTab: isBrowserWindow() ? undefined : newBrowserTab
+          }
+        : undefined
+
+    return registerPreviewNav(tabId, {
+      back: goBack,
+      browserShortcuts,
+      forward: goForward,
+      reload: browserShortcuts ? reloadBrowserPage : reloadPreview
+    })
+  }, [
+    copyAddressFailed,
+    goBack,
+    goForward,
+    isRemoteHtml,
+    isWebPreview,
+    reloadBrowserPage,
+    reloadPreview,
+    tabId,
+    target.kind,
+    toggleAnnotate
+  ])
 
   // Publish the PAGE reader for this tab (the read_preview tool): extract the
   // rendered page's title + visible text from the webview. innerText (not
@@ -1124,6 +1167,7 @@ export function PreviewPane({
     const initialUrl = targetUrlRef.current
     host.replaceChildren()
     webviewRef.current = null
+    setFindGuest(null)
     setCurrentUrl(initialUrl)
     setDevtoolsOpen(false)
     setHistory({ back: false, forward: false })
@@ -1504,6 +1548,7 @@ export function PreviewPane({
 
         {isWebPreview && !isRemoteHtml && (
           <PreviewBrowserBar
+            addressRef={addressRef}
             annotateMode={annotate.mode}
             canGoBack={history.back}
             canGoForward={history.forward}
@@ -1513,6 +1558,13 @@ export function PreviewPane({
             loading={loading}
             onBack={goBack}
             onClose={onClose}
+            onFind={() => {
+              const guest = webviewRef.current as Partial<PreviewFindGuest> | null
+
+              if (guest?.findInPage && guest.stopFindInPage) {
+                setFindGuest(guest as PreviewFindGuest)
+              }
+            }}
             onFlushComments={() => void flushComments()}
             onForward={goForward}
             onNavigate={navigateTo}
@@ -1523,12 +1575,23 @@ export function PreviewPane({
                 ? undefined
                 : () => popOutBrowserTab(tabId)
             }
-            onReload={reloadPreview}
+            onReload={target.kind === 'url' ? reloadBrowserPage : reloadPreview}
             onToggleAnnotate={toggleAnnotate}
             onToggleConsole={() => consoleState.setOpen(open => !open)}
             onToggleDevTools={toggleDevTools}
             pageTools={browserTools}
             url={currentUrl}
+          />
+        )}
+
+        {findGuest && isWebPreview && !isRemoteHtml && !isBlankPage && (
+          <PreviewFindBar
+            guest={findGuest}
+            key={currentUrl}
+            onClose={() => {
+              setFindGuest(null)
+              addressRef.current?.focus()
+            }}
           />
         )}
 
@@ -1589,8 +1652,14 @@ export function PreviewPane({
               />
             ))}
           {isBlankPage && (
-            <div className="absolute inset-0 grid bg-background">
-              <PanelEmpty description={copy.blankPageBody} icon="globe" />
+            <div className="absolute inset-0 flex bg-background">
+              {themeName === 'charcoal' && target.kind === 'url' && !isBrowserWindow() ? (
+                <WorkspaceLaunchpad browserHome />
+              ) : (
+                <div className="grid flex-1">
+                  <PanelEmpty description={copy.blankPageBody} icon="globe" />
+                </div>
+              )}
             </div>
           )}
           {isWebPreview && loadError && (

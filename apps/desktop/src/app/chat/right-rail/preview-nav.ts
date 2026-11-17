@@ -23,10 +23,20 @@ export interface PreviewNavHandle {
   reload: () => void
 }
 
-const handles = new Map<string, PreviewNavHandle>()
+interface PreviewNavRegistration extends PreviewNavHandle {
+  browserShortcuts?: {
+    annotate: () => void
+    copyAddress: () => void
+    focusAddress: () => void
+    hardReload: () => void
+    newTab?: () => void
+  }
+}
+
+const handles = new Map<string, PreviewNavRegistration>()
 
 /** Register a live browser pane's commands; returns an idempotent remove. */
-export function registerPreviewNav(tabId: string, handle: PreviewNavHandle): () => void {
+export function registerPreviewNav(tabId: string, handle: PreviewNavRegistration): () => void {
   handles.set(tabId, handle)
 
   return () => {
@@ -49,12 +59,44 @@ export function activePreviewNav(owner?: PreviewOwner): PreviewNavHandle | null 
 /** Run `command` on the browser pane holding DOM focus. False = focus is
  *  elsewhere in the app, so the caller falls back to the app-level meaning. */
 export function commandFocusedPreview(command: keyof PreviewNavHandle): boolean {
-  const host = document.activeElement?.closest(`[${PREVIEW_BROWSER_ATTR}]`)
-
-  const nav =
-    host && !isElementInHiddenPane(host) ? handles.get(host.getAttribute(PREVIEW_BROWSER_ATTR) || '') : undefined
+  const nav = focusedPreviewNav()
 
   nav?.[command]()
 
   return Boolean(nav)
+}
+
+function focusedPreviewNav(): PreviewNavRegistration | undefined {
+  const host = document.activeElement?.closest(`[${PREVIEW_BROWSER_ATTR}]`)
+
+  return host && !isElementInHiddenPane(host) ? handles.get(host.getAttribute(PREVIEW_BROWSER_ATTR) || '') : undefined
+}
+
+/** Browser-only chords take precedence while focus is inside its chrome. */
+export function commandFocusedBrowserShortcut(combo: string, isMac: boolean): boolean {
+  const nav = focusedPreviewNav()
+  const shortcuts = nav?.browserShortcuts
+
+  if (!shortcuts) {
+    return false
+  }
+
+  const historyModifier = isMac ? 'mod' : 'alt'
+
+  const commands: Record<string, (() => void) | undefined> = {
+    'mod+l': shortcuts.focusAddress,
+    'mod+r': nav.reload,
+    'mod+shift+.': shortcuts.annotate,
+    'mod+shift+c': shortcuts.copyAddress,
+    'mod+shift+r': shortcuts.hardReload,
+    'mod+t': shortcuts.newTab,
+    [`${historyModifier}+left`]: nav.back,
+    [`${historyModifier}+right`]: nav.forward
+  }
+
+  const command = commands[combo]
+
+  command?.()
+
+  return Boolean(command)
 }

@@ -1,5 +1,6 @@
 import { ComposerPrimitive } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
+import { IconDeviceLaptop } from '@tabler/icons-react'
 import {
   type ClipboardEvent,
   type FormEvent,
@@ -68,6 +69,7 @@ import { sessionBlockingPrompt } from '@/store/prompts'
 import { toggleReview } from '@/store/review'
 import {
   $configuredDefaultProjectDir,
+  $connection,
   $gatewayState,
   $selectedStoredSessionId,
   $sessions,
@@ -319,6 +321,7 @@ export function ChatBar({
   )
 
   const { availableThemes, themeName } = useTheme()
+  const connection = useStore($connection)
   const at = useAtCompletions({ gateway: gateway ?? null, sessionId: sessionId ?? null, cwd: cwd ?? null })
 
   const slash = useSlashCompletions({
@@ -1289,6 +1292,7 @@ export function ChatBar({
       onDictate={dictate}
       onQueue={queueDraft}
       onToggleAutoSpeak={handleToggleAutoSpeak}
+      preferVoiceWhenEmpty={themeName === 'charcoal' && !sessionId && !hudMode && !poppedOut}
       state={state}
       voiceStatus={voiceStatus}
     />
@@ -1542,6 +1546,12 @@ export function ChatBar({
             {isAro && !sessionId && (
               <div className="aro-codex-project-context">
                 <ProjectPickerControl cwd={cwd} disabled={inputDisabled} placement="header" profile={profile} sessionId={sessionId} />
+                {themeName === 'charcoal' && connection?.mode === 'local' && (
+                  <span className="charcoal-local-context">
+                    <IconDeviceLaptop aria-hidden="true" size={15} stroke={1.7} />
+                    {t.skillDeepLink.thisComputer}
+                  </span>
+                )}
               </div>
             )}
             {trigger && !argStageEmpty && (

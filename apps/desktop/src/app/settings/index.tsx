@@ -139,7 +139,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       }
 
       next.set('tab', view)
-      const destination = page ?? settingsSubpages(view)[0]?.id
+      const destination = page ?? resolveSettingsSubpage(view, next)
 
       if (destination) {
         next.set('page', destination)
@@ -634,7 +634,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       closeLabel={t.settings.closeSettings}
       edgeBadge={searchPill}
       onClose={onClose}
-      rootClassName="aro-settings-page"
+      rootClassName={activeView === 'config:browser' ? 'aro-settings-page aro-browser-settings' : 'aro-settings-page'}
     >
       <OverlaySplitLayout>
         <OverlayNav
@@ -650,7 +650,13 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 
         <OverlayMain className="px-0 pb-0">
           <SettingsBreadcrumbContext.Provider value>
-            {activeGroup && <SettingsSubpageHeader child={activeChild} group={activeGroup} />}
+            {activeGroup && (
+              <SettingsSubpageHeader
+                child={activeChild}
+                group={activeGroup}
+                showBreadcrumb={activeView !== 'config:browser' || Boolean(activeChild)}
+              />
+            )}
             {needsSubpageRedirect ? (
               <Navigate replace to={{ hash, pathname, search: `?${subpageSearch}` }} />
             ) : (

@@ -10,11 +10,21 @@ describe('WorkspaceLaunchpad', () => {
     render(<WorkspaceLaunchpad />)
 
     const search = screen.getByRole('textbox', { name: 'Search workspace tools' })
-    expect(search.getAttribute('placeholder')).toBe('Search workspace tools…')
+    expect(search.getAttribute('placeholder')).toBe('Search tools or enter a URL')
 
     fireEvent.change(search, { target: { value: 'README' } })
 
     expect(screen.getByRole('status').textContent).toBe('No workspace tools match “README”.')
+  })
+
+  it('opens extra tools in a popup without replacing the launcher', async () => {
+    render(<WorkspaceLaunchpad />)
+    const trigger = screen.getByRole('button', { name: 'More tools…' })
+    const suggested = screen.getByRole('heading', { name: 'Suggested' })
+    fireEvent.keyDown(trigger, { key: 'Enter' })
+
+    expect(await screen.findByRole('menuitem', { name: 'Git History' })).toBeTruthy()
+    expect(suggested.isConnected).toBe(true)
   })
 
   it('filters and opens a matching workspace tool', () => {

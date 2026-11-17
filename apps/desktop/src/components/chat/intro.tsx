@@ -1,6 +1,7 @@
 import './intro.css'
 
 import { useStore } from '@nanostores/react'
+import { IconPrompt, IconRosette } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
@@ -10,6 +11,7 @@ import { useI18n } from '@/i18n'
 import { capitalize, normalize } from '@/lib/text'
 import { $projectScope, ALL_PROJECTS } from '@/store/project-scope'
 import { $projectTree, openProjectCreate } from '@/store/projects'
+import { useTheme } from '@/themes'
 
 import introCopyJsonl from './intro-copy.jsonl?raw'
 import { Wordmark } from './wordmark'
@@ -216,6 +218,8 @@ const ARO_FRESH_IDEAS = [
 export function Intro({ personality, seed }: IntroProps) {
   const [mountSeed] = useState(() => Math.floor(Math.random() * 100000))
   const { t } = useI18n()
+  const { themeName } = useTheme()
+  const charcoal = themeName === 'charcoal'
   const rotationSeed = mountSeed + (seed ?? 0)
   const copy = resolveCopy(personality, rotationSeed)
   const key = normalizeKey(personality)
@@ -243,13 +247,18 @@ export function Intro({ personality, seed }: IntroProps) {
         {isAro ? (
           <>
             <div aria-hidden="true" className="aro-fresh-mark">
-              <LogoMark size={44} />
+              {charcoal ? (
+                <span className="charcoal-welcome-mark">
+                  <IconRosette size={56} stroke={1.25} />
+                  <IconPrompt size={27} stroke={2} />
+                </span>
+              ) : <LogoMark size={44} />}
             </div>
-            <h1 className="m-0 font-display text-2xl sm:text-3xl font-medium tracking-tight text-aro-ink">
-              {isAro ? 'What should we build in Aro?' : activeProject ? `Let's work on ${activeProject.label}.` : 'What would you like to build?'}
+            <h1 className="m-0 font-display text-2xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-3xl">
+              {charcoal ? 'What should we build?' : 'What should we build in Aro?'}
             </h1>
             {!activeProject && (
-              <p className="mt-2 text-center text-xs text-aro-ink-3 max-w-md mx-auto leading-relaxed">
+              <p className="mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-3">
                 {t.composer.projectAttachHint}
               </p>
             )}

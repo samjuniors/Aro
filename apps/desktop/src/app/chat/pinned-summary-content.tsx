@@ -32,7 +32,6 @@ export function PinnedSummaryContent({
 }: SummaryContentProps) {
   const data = usePinnedSummaryData(sessionKey)
   const [sourcesExpanded, setSourcesExpanded] = useState(true)
-  const [showAllSources, setShowAllSources] = useState(false)
 
   const activeTodo =
     data.todos.find(todo => todo.status === 'in_progress') ?? data.todos.find(todo => todo.status === 'pending')
@@ -154,11 +153,11 @@ export function PinnedSummaryContent({
               Sources
               <Codicon className={sourcesExpanded ? '' : '-rotate-90'} name="chevron-down" />
             </button>
-            <Tip label="View session context">
+            <Tip label="View sources">
               <button
-                aria-label="View session context"
+                aria-label="View sources"
                 className="aro-summary-icon"
-                onClick={() => openSection('context')}
+                onClick={() => openSection('sources')}
                 type="button"
               >
                 <Codicon name="add" />
@@ -167,7 +166,7 @@ export function PinnedSummaryContent({
           </div>
           <div className="aro-summary-disclosure" data-open={sourcesExpanded} inert={!sourcesExpanded}>
             <div>
-              {(showAllSources ? data.sources : data.sources.slice(0, 3)).map(source => (
+              {data.sources.slice(0, 3).map(source => (
                 <button
                   aria-label={source.label}
                   className="aro-summary-row"
@@ -211,14 +210,14 @@ export function PinnedSummaryContent({
                   <span className="aro-summary-label">{source.label}</span>
                 </button>
               ))}
-              {data.sources.length > 3 && (
+              {data.sources.length > 0 && (
                 <button
                   className="aro-summary-row aro-summary-muted"
-                  onClick={() => setShowAllSources(value => !value)}
+                  onClick={() => openSection('sources')}
                   type="button"
                 >
                   <Codicon name="link" />
-                  {showAllSources ? 'Show less' : `View all (${data.sources.length})`}
+                  View all
                 </button>
               )}
             </div>

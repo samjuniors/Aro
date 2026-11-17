@@ -482,7 +482,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
   // backend) for anything not already installed.
   const needle = normalize(query)
 
-  const WORKING_THEME_IDS = new Set(['obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink', 'codex'])
+  const WORKING_THEME_IDS = new Set(['obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink', 'codex', 'charcoal'])
 
   const filteredThemes = availableThemes
     .filter(
@@ -552,13 +552,6 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
   const uiScaleOptions = UI_SCALE_PRESETS.map(preset => ({ id: preset, label: `${preset}%` }))
 
   const matchedScalePreset = matchUiScalePreset(zoomPercent)
-  const signature = BUILTIN_THEMES.codex
-  const signatureColors = getBaseColors(signature.name, resolvedMode)
-  const signatureSwatches = [
-    signatureColors.background,
-    resolvedMode === 'light' ? signatureColors.foreground : signatureColors.secondaryForeground,
-    signatureColors.primary
-  ]
 
   return (
     <SettingsContent>
@@ -587,31 +580,45 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
               action={<MinimalThemeModeToggle />}
               below={
                 <>
-                  <button
-                    aria-pressed={themeName === signature.name}
-                    className={cn(
-                      'inline-flex min-h-9 items-center gap-2 rounded-control border px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
-                      themeName === signature.name
-                        ? 'border-primary bg-primary/10 text-foreground'
-                        : 'border-(--ui-stroke-primary) bg-(--ui-bg-card) text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
-                    )}
-                    onClick={() => {
-                      triggerHaptic('crisp')
-                      setTheme(signature.name)
-                    }}
-                    type="button"
-                  >
-                    <span
-                      aria-hidden
-                      className="flex shrink-0 overflow-hidden rounded-control border border-(--ui-stroke-primary)"
-                    >
-                      {signatureSwatches.map(color => (
-                        <span className="h-3.5 w-2" key={color} style={{ backgroundColor: color }} />
-                      ))}
-                    </span>
-                    {signature.label}
-                    {themeName === signature.name && <Check aria-hidden className="size-3.5 text-primary" />}
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    {[BUILTIN_THEMES.codex, BUILTIN_THEMES.charcoal].map(preset => {
+                      const palette = getBaseColors(preset.name, resolvedMode)
+
+                      const swatches = [
+                        palette.background,
+                        resolvedMode === 'light' ? palette.foreground : palette.secondaryForeground,
+                        palette.primary
+                      ]
+
+                      const active = themeName === preset.name
+
+                      return (
+                        <button
+                          aria-pressed={active}
+                          className={cn(
+                            'inline-flex min-h-9 items-center gap-2 rounded-control border px-3 text-xs font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring',
+                            active
+                              ? 'border-primary bg-primary/10 text-foreground'
+                              : 'border-(--ui-stroke-primary) bg-(--ui-bg-card) text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
+                          )}
+                          key={preset.name}
+                          onClick={() => {
+                            triggerHaptic('crisp')
+                            setTheme(preset.name)
+                          }}
+                          type="button"
+                        >
+                          <span aria-hidden className="flex shrink-0 overflow-hidden rounded-control border border-(--ui-stroke-primary)">
+                            {swatches.map(color => (
+                              <span className="h-3.5 w-2" key={color} style={{ backgroundColor: color }} />
+                            ))}
+                          </span>
+                          {preset.label}
+                          {active && <Check aria-hidden className="size-3.5 text-primary" />}
+                        </button>
+                      )
+                    })}
+                  </div>
 
                   <details className="mt-3 rounded-panel border border-(--ui-stroke-primary) bg-(--ui-bg-card) px-3">
                     <summary className="min-h-9 cursor-pointer py-2 text-xs leading-5 font-medium text-(--ui-text-secondary) marker:text-(--ui-text-tertiary) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">

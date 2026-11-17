@@ -354,7 +354,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   const midground = c.midground ?? c.ring
   const skinName = theme.name.endsWith(`-${mode}`) ? theme.name.slice(0, -mode.length - 1) : theme.name
 
-  const isProtoTheme = ['codex', 'obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'].includes(skinName)
+  const isProtoTheme = ['charcoal', 'codex', 'obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'].includes(skinName)
 
   const effectiveTheme = isAro
     ? isProtoTheme

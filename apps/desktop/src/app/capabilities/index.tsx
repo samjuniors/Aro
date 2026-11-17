@@ -174,6 +174,7 @@ export function CapabilitiesView({
       {...props}
       activeTab={mode}
       fullWindow={!embedded}
+      heading={embedded ? undefined : t.sidebar.nav.capabilities}
       onSearchChange={setQuery}
       onTabChange={id => setMode(id as CapabilityMode)}
       // The Connectors directory owns its search field; plugins has its own list.
