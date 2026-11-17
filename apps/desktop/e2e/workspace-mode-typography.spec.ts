@@ -42,11 +42,12 @@ test('audit the built desktop routes, settings alignment, and workspace switchin
     await expect(browserHeading).toBeVisible()
     await expect(browserHeading).toHaveCSS('font-size', headingSize)
     const settingsBody = details.locator('[data-slot="settings-content"] > div').first()
+    await expect(settingsBody).toBeVisible()
     for (const width of [1280, 720]) {
       await page.setViewportSize({ width, height: 880 })
       const [headingX, contentX] = await Promise.all([
         browserHeading.evaluate(el => el.getBoundingClientRect().left),
-        settingsBody.evaluate(el => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft))
+        settingsBody.evaluate(el => el.getBoundingClientRect().left + parseFloat(getComputedStyle(el).paddingLeft || '0'))
       ])
       expect(headingX).toBeCloseTo(contentX, 0)
     }

@@ -94,7 +94,7 @@ function stripCredentials(env: Record<string, string | undefined>): Record<strin
       continue
     }
 
-    if (isCredentialEnvVar(key) || isInheritedHermesRuntimeVar(key)) {
+    if (isCredentialEnvVar(key) || isInheritedHermesRuntimeVar(key) || key === 'ELECTRON_RUN_AS_NODE') {
       continue
     }
 

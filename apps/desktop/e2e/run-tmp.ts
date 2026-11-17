@@ -14,6 +14,9 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+// Prevent ambient ELECTRON_RUN_AS_NODE from forcing Electron into node mode
+delete process.env.ELECTRON_RUN_AS_NODE
+
 if (!process.env.HERMES_E2E_RUN_TMP) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pw-'))
   process.env.HERMES_E2E_RUN_TMP = root
