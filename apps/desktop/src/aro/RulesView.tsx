@@ -266,14 +266,14 @@ export function AroRulesPage() {
         >
           <div className="flex items-center gap-2">
             <IconSliders className="text-aro-iris" size={15} />
-            <h2 className="text-xs font-semibold text-aro-ink">
+            <h2 className="text-aro-sm font-semibold text-aro-ink">
               Locally Saved Rules (Not Injected into Aro Runtime)
             </h2>
             <Badge mono tone="amber">
               local storage only
             </Badge>
           </div>
-          <p className="text-xs text-aro-ink-3">
+          <p className="text-aro-sm text-aro-ink-3">
             These rules are persisted strictly in local workspace preferences (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.rules</code>). Aro agent execution instructions are loaded from Profile <code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">SOUL.md</code>. Creating, editing, enabling, or disabling rules here does not alter live Aro agent execution until server-side rules synchronization is connected.
           </p>
         </section>
@@ -306,7 +306,7 @@ export function AroRulesPage() {
           className="rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-xs font-semibold text-aro-ink">Add New Rule</h2>
+            <h2 className="text-aro-sm font-semibold text-aro-ink">Add New Rule</h2>
             <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Global scope</span>
           </div>
 
@@ -314,7 +314,7 @@ export function AroRulesPage() {
             <div className="flex items-center gap-2">
               <div className="min-w-0 flex-1">
                 <Input
-                  className="font-aro-mono text-xs"
+                  className="font-aro-mono text-aro-mono"
                   onChange={e => {
                     setDraft(e.target.value)
 
@@ -337,7 +337,7 @@ export function AroRulesPage() {
 
             {addError && (
               <div
-                className="flex items-center gap-1.5 font-aro-mono text-xs text-aro-rose"
+                className="flex items-center gap-1.5 font-aro-mono text-aro-mono text-aro-rose"
                 role="alert"
               >
                 <IconWarning size={13} />
@@ -367,7 +367,7 @@ export function AroRulesPage() {
               size={13}
             />
             <Input
-              className="pl-8 text-xs"
+              className="pl-8 text-aro-sm"
               onChange={e => setSearch(e.target.value)}
               placeholder="Search rules..."
               value={search}
@@ -382,15 +382,15 @@ export function AroRulesPage() {
               <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-aro-hover text-aro-ink-3">
                 <IconSliders size={20} />
               </div>
-              <h3 className="mt-3 text-sm font-semibold text-aro-ink">
+              <h3 className="mt-3 text-aro-md font-semibold text-aro-ink">
                 No global rules added
               </h3>
-              <p className="mx-auto mt-1 max-w-md text-xs text-aro-ink-3">
+              <p className="mx-auto mt-1 max-w-md text-aro-sm text-aro-ink-3">
                 Global instructions steer agent behavior across all sessions. Write your first rule above to establish workspace standards.
               </p>
             </div>
           ) : filteredRules.length === 0 ? (
-            <div className="rounded-panel border border-aro-line-soft bg-aro-raise/50 p-6 text-center text-xs text-aro-ink-3">
+            <div className="rounded-panel border border-aro-line-soft bg-aro-raise/50 p-6 text-center text-aro-sm text-aro-ink-3">
               No rules matching &ldquo;{search}&rdquo; in {filter} rules.
             </div>
           ) : (
@@ -435,7 +435,7 @@ export function AroRulesPage() {
 
                       <Input
                         autoFocus
-                        className="font-aro-mono text-xs"
+                        className="font-aro-mono text-aro-mono"
                         onChange={e => {
                           setEditingDraft(e.target.value)
 
@@ -454,7 +454,7 @@ export function AroRulesPage() {
 
                       {editError && (
                         <div
-                          className="flex items-center gap-1.5 font-aro-mono text-xs text-aro-rose"
+                          className="flex items-center gap-1.5 font-aro-mono text-aro-mono text-aro-rose"
                           role="alert"
                         >
                           <IconWarning size={12} />
@@ -501,7 +501,7 @@ export function AroRulesPage() {
                         </div>
                         <p
                           className={cn(
-                            'text-xs leading-relaxed break-words',
+                            'text-aro-sm leading-relaxed break-words',
                             disabled
                               ? 'text-aro-ink-4 line-through decoration-aro-ink-4/50'
                               : 'font-medium text-aro-ink'
