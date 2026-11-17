@@ -39,6 +39,7 @@ Do not require the previous chat or restart project intake.
 | Windows Desktop E2E integration suite (ambient isolation & 7 core specs) | apps/desktop/e2e/ (13/13 tests pass) |
 | Standalone packaging lifecycle & cross-surface recovery E2E | apps/desktop/release/Aro-0.0.0-x64-setup.exe (silent install/uninstall verified; 16/16 E2E pass) |
 | Founder Release Authorization & v1.0.0-beta.1 Published | https://github.com/samjuniors/Aro/releases/tag/v1.0.0-beta.1 |
+| Overview Panel Typography & Polish Standardization | apps/desktop/src/app/right-sidebar/overview-section.tsx, pinned-summary.tsx (canonical typography, zero ratchet growth, clean typecheck) |
 
 Last slice: 47 UI checks,17 backend checks,2 translation checks,1 real Electron journey,
 complete types, scoped lint and final build passed on Windows. These are recorded prior
