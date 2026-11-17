@@ -128,6 +128,7 @@ export function main(argv = process.argv.slice(2)) {
   ]
   const env = { ...process.env, HERMES_PAYLOAD_TAG: tag, HERMES_PAYLOAD_VERSION: version,
     HERMES_DESKTOP_VARIANT: '', ARO_DESKTOP_VARIANT: '', HERMES_BUILD_COMMIT: '',
+    ARO_BETA_NSIS_ONLY: '1',
     GITHUB_REPOSITORY: 'samjuniors/Aro' }
   console.log('Aro beta candidate:', tag, 'output:', directory)
   if (dryRun) {
