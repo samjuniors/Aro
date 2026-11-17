@@ -140,7 +140,12 @@ export function main(argv = process.argv.slice(2)) {
   if (build) {
     if (process.platform !== 'win32') throw new Error('The beta NSIS installer must be built on Windows')
     requireCleanGit()
-    if (fs.existsSync(directory)) throw new Error('Output directory already exists; never overwrite a candidate')
+    // electron-builder can create an empty target directory before a failed
+    // packaging step. Retry only if it is actually empty: never overwrite an
+    // existing executable, update feed, or other candidate bytes.
+    if (fs.existsSync(directory) && (!fs.statSync(directory).isDirectory() || fs.readdirSync(directory).length)) {
+      throw new Error('Output directory contains prior candidate bytes; never overwrite a candidate')
+    }
     run('npm.cmd', ['run', 'build', '--workspace', 'apps/desktop'], env)
     run('npm.cmd', ['run', 'builder', '--workspace', 'apps/desktop', '--', ...flags], env)
   }
