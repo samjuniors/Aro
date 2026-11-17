@@ -774,7 +774,7 @@ export function AroSidebar({
       >
         <button
           aria-label={title}
-          className="min-w-0 flex-1 truncate text-left text-sm text-aro-ink-2"
+          className="min-w-0 flex-1 truncate text-left text-aro-sm text-aro-ink-2"
           onClick={() => handleSelectSession(session.id)}
           type="button"
         >
@@ -1012,7 +1012,7 @@ export function AroSidebar({
               size={14}
               style={{ color, fill: `${color}25` }}
             />
-            <span className="rail-label truncate text-sm font-medium text-aro-ink-2">
+            <span className="rail-label truncate text-aro-sm font-medium text-aro-ink-2">
               {project.name}
             </span>
             {isPinned && (
@@ -1347,7 +1347,7 @@ export function AroSidebar({
                 {visibleSessions.length > 0 ? (
                   visibleSessions.map(renderSessionRow)
                 ) : (
-                  <p className="py-6 text-center text-xs text-aro-ink-4">
+                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">
                     Nothing archived yet.
                   </p>
                 )}
@@ -1396,7 +1396,7 @@ export function AroSidebar({
                       {pinnedSessions.map(renderSessionRow)}
 
                       {totalPinnedCount === 0 && (
-                        <p className="py-1 px-3 text-xs text-aro-ink-4 italic">
+                        <p className="py-1 px-3 text-aro-xs text-aro-ink-4 italic">
                           No pinned items yet.
                         </p>
                       )}
@@ -1504,7 +1504,7 @@ export function AroSidebar({
                             <div className="group flex min-w-0 items-center gap-1 rounded-control px-1 py-1" key={project.id}>
                               <IconFolder className="shrink-0 text-aro-ink-4" size={13} />
                               <div className="min-w-0 flex-1">
-                                <span className="block truncate text-xs text-aro-ink-2">{project.label}</span>
+                                <span className="block truncate text-aro-sm text-aro-ink-2">{project.label}</span>
                                 <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">
                                   {project.path}
                                 </span>
@@ -1569,7 +1569,7 @@ export function AroSidebar({
                 )}
 
                 {search && !visibleSessions.length && (
-                  <p className="py-6 text-center text-xs text-aro-ink-4">
+                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">
                     No matching sessions.
                   </p>
                 )}
@@ -1674,7 +1674,7 @@ export function AroSidebar({
                 )
               })}
               {profiles.length === 0 && (
-                <p className="py-3 text-center text-xs text-aro-ink-4">
+                <p className="py-3 text-center text-aro-xs text-aro-ink-4">
                   No bot profiles configured.
                 </p>
               )}
@@ -1695,12 +1695,12 @@ export function AroSidebar({
               </div>
             ) : (
               <div className="py-6 px-4 text-center">
-                <p className="text-xs font-medium text-aro-ink-3">No bot conversations yet</p>
-                <p className="mt-1 text-xs text-aro-ink-4">
+                <p className="text-aro-sm font-medium text-aro-ink-3">No bot conversations yet</p>
+                <p className="mt-1 text-aro-xs text-aro-ink-4">
                   Select a bot above or start a new chat.
                 </p>
                 <button
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-3 py-1.5 text-xs font-medium text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-3 py-1.5 text-aro-sm font-medium text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
                   onClick={() => handleNewSession()}
                   type="button"
                 >
@@ -1727,7 +1727,7 @@ export function AroSidebar({
               <button
                 aria-label={`Profile: ${profileDisplayName || botName}`}
                 className={cn(
-                  'group flex h-[36px] w-full cursor-pointer items-center gap-2.5 rounded-panel px-2 text-xs text-aro-ink-2 transition-colors hover:bg-aro-hover hover:text-aro-ink',
+                  'group flex h-[36px] w-full cursor-pointer items-center gap-2.5 rounded-panel px-2 text-aro-sm text-aro-ink-2 transition-colors hover:bg-aro-hover hover:text-aro-ink',
                   open && 'bg-aro-hover text-aro-ink'
                 )}
                 type="button"
@@ -1759,7 +1759,7 @@ export function AroSidebar({
               <div className="p-1 space-y-1">
                 <div className="flex items-center gap-2 rounded-control bg-aro-sunken p-2">
                   <span
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white shadow-(--aro-shadow-e1)"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-aro-xs font-bold text-white shadow-(--aro-shadow-e1)"
                     style={{ backgroundColor: botAvatarColor }}
                   >
                     {botInitials}
