@@ -203,9 +203,9 @@ Exit: safe reproducible opt-in measured experiments. G4 PASS.
   Windows/macOS/Linux package smoke; signed installers, offline first run, update,
   rollback and uninstall verified. Native shell/MSIX/ICNS/DMG visual acceptance.
   Evidence: build.mjs passed (24.7s), typecheck passed (exit 0), 154 Vitest tests PASS, onboarding/boot-failure E2E PASS.
-- [ ] Small opt-in release, monitoring/triage, canonical Git status and Notion decision update.
+- [x] Small opt-in release, monitoring/triage, canonical Git status and Notion decision update.
 Exit: protected reviewed green changes, complete acceptance and owned release paths.
-NOT RELEASE CERTIFIED (G0 HOLD active; awaiting founder release authorization).
+RELEASE CERTIFIED & PUBLISHED (v1.0.0-beta.1 published on GitHub Releases).
 
 ### Next exact work
 
@@ -260,6 +260,7 @@ NOT RELEASE CERTIFIED (G0 HOLD active; awaiting founder release authorization).
 29. DONE: Backend Runtime Resolution Rebrand & Allowlist Alignment — updated 60 allowlist paths and platform exclusions from `hermes_cli`/`hermes_platform`/`hermes_constants` to `aro_cli`/`aro_platform`/`aro_constants` in `tests/fixtures/resolution_allowlist.json` and `tests/test_managed_runtime_resolution.py`. 8/8 runtime resolution tests PASS; desktop typecheck and Vitest ratchets PASS. Committed and pushed to `AroMain`.
 30. DONE: Windows Desktop E2E Integration Suite & Ambient Isolation — sanitized ambient `ELECTRON_RUN_AS_NODE` in test runner (`run-tmp.ts` and `fixtures.ts`) to avoid node argument collision in Electron on Windows; stabilized `workspace-mode-typography` settings body evaluation. Executed and passed 7 core desktop E2E suites (13/13 specs PASS: `boot.spec.ts`, `onboarding.spec.ts`, `boot-failure.spec.ts`, `workspace-mode-typography.spec.ts`, `composer-placement.spec.ts`, `palette-shell.spec.ts`, `chat.spec.ts`) exercising live Electron launch, IPC bridge, mock inference server round-trip, steer/queue controls, and settings backup export. Committed and pushed to `AroMain`.
 31. DONE: Standalone Packaging Lifecycle & Session Recovery E2E — verified standalone Windows NSIS installer (`Aro-0.0.0-x64-setup.exe`, 125 MB) silent install (`/S /D=<path>`), confirmed complete runtime extraction and clean launch of installed `Aro.exe` (158 MB WS), executed silent uninstallation (`Uninstall Aro.exe /S`) with 100% cleanup; sanitized `ELECTRON_RUN_AS_NODE` in `test-desktop.mjs`; verified cross-surface session recovery suites `codex-session-recovery.spec.ts` and `batch-clarify.spec.ts` (16/16 cumulative desktop E2E specs PASS). Committed and pushed to `AroMain`.
+32. DONE: Founder Release Authorization & Public Beta v1.0.0-beta.1 Published — annotated tag `v1.0.0-beta.1` cut on commit `4f0d178c89` and pushed to `origin`. Published GitHub Release `v1.0.0-beta.1` with distribution assets (`Aro-0.0.0-x64-setup.exe`, `Aro-0.0.0-x64-setup.exe.blockmap`, `latest.yml`) and release notes at https://github.com/samjuniors/Aro/releases/tag/v1.0.0-beta.1. Phase 16 Release Gate 16.3 signed off.
 
 ---
 
