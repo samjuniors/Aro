@@ -11,7 +11,18 @@ Aro Desktop is a native, local-first AI coding agent application for Windows, ma
 ---
 
 ## 1. Windows Installation
-1. Download the latest installer package `Aro-Setup-<version>-win-x64.msix` from the [GitHub Releases](https://github.com/samjuniors/SamAgent/releases) page.
+
+Aro provides two installer formats on Windows:
+
+### Option A: Standalone Setup Executable (.exe) — Recommended
+1. Download `Aro-<version>-x64-setup.exe` from the [GitHub Releases](https://github.com/samjuniors/Aro/releases) page.
+2. Double-click the `.exe` file to run the installer.
+   - Installs per-user without requiring administrative elevation.
+   - For automated/silent deployment, run: `Aro-<version>-x64-setup.exe /S`
+3. Launch **Aro** from the Start Menu or desktop shortcut.
+
+### Option B: Windows App Package (.msix)
+1. Download `Aro-<version>-x64.msix` from the [GitHub Releases](https://github.com/samjuniors/Aro/releases) page.
 2. Double-click the `.msix` file to launch Windows App Installer.
 3. Click **Install**.
 4. Once completed, launch **Aro** from the Start Menu.
