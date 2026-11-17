@@ -142,14 +142,14 @@ function StageRow({ descriptor, result, now }: StageRowProps) {
       )}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          <span className={cn('truncate text-sm', state === 'running' ? 'font-medium' : 'text-muted-foreground')}>
+          <span className={cn('truncate text-aro-sm', state === 'running' ? 'font-medium' : 'text-muted-foreground')}>
             {formatStageName(descriptor.name)}
           </span>
           {state !== 'running' && <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>}
         </div>
-        {reason && state !== 'pending' && <p className="mt-0.5 truncate text-xs text-muted-foreground">{reason}</p>}
+        {reason && state !== 'pending' && <p className="mt-0.5 truncate text-aro-xs text-muted-foreground">{reason}</p>}
       </div>
-      <span className="flex-shrink-0 text-xs tabular-nums text-muted-foreground">
+      <span className="flex-shrink-0 text-aro-xs tabular-nums text-muted-foreground">
         {state === 'running' ? (elapsed ? `${copy.stageStates[state]} · ${elapsed}` : copy.stageStates[state]) : null}
         {state === 'succeeded' || state === 'skipped' ? formatDuration(result?.durationMs) : null}
         {state === 'failed' ? copy.stageStates[state] : null}
@@ -472,7 +472,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               }}
               type="button"
             >
-              <div className="flex items-center gap-2 text-sm font-medium">
+              <div className="flex items-center gap-2 text-aro-sm font-medium">
                 {localStarting ? (
                   <Loader2 className="size-4 animate-spin text-muted-foreground" />
                 ) : (
@@ -480,26 +480,26 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
                 )}
                 <span>{copy[localPres.title]}</span>
               </div>
-              <p className="mt-2 text-sm leading-5 text-muted-foreground">{copy[localPres.desc]}</p>
+              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy[localPres.desc]}</p>
             </button>
             <button className="aro-runtime-choice" onClick={() => setRemoteOpen(true)} type="button">
-              <div className="flex items-center gap-2 text-sm font-medium">
+              <div className="flex items-center gap-2 text-aro-sm font-medium">
                 <Globe className="size-4 text-muted-foreground" />
                 <span>{copy.connectExistingTitle}</span>
               </div>
-              <p className="mt-2 text-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
+              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
             </button>
           </div>
 
           {localStartError ? (
-            <div className="mt-4 flex items-start gap-2 text-sm text-destructive">
+            <div className="mt-4 flex items-start gap-2 text-aro-sm text-destructive">
               <AlertCircle className="mt-0.5 size-4 shrink-0" />
               <span>{localStartError}</span>
             </div>
           ) : null}
 
           {localPres.showInstallTo ? (
-            <div className="mt-6 text-xs text-muted-foreground">
+            <div className="mt-6 text-aro-xs text-muted-foreground">
               {copy.installTo}{' '}
               <code className="font-mono text-(--ui-text-secondary)">{state.setupChoice.activeRoot}</code>
             </div>
@@ -521,8 +521,8 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
       <div className="aro-setup-surface z-(--z-setup)">
         <SetupFrame description={copy.unsupportedDesc(platformLabel)} stage="runtime" title={copy.oneTimeTitle}>
           <div className="mt-4">
-            <div className="mb-1.5 text-xs font-medium text-muted-foreground">{copy.installCommand}</div>
-            <pre className="overflow-x-auto rounded-control border border-(--stroke-nous) px-3 py-2.5 font-mono text-xs">
+            <div className="mb-1.5 text-aro-xs font-medium text-muted-foreground">{copy.installCommand}</div>
+            <pre className="overflow-x-auto rounded-control border border-(--stroke-nous) px-3 py-2.5 font-mono text-aro-xs">
               <code>{ups.installCommand}</code>
             </pre>
             <div className="mt-2 flex items-center gap-2">
@@ -548,7 +548,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           </div>
 
           <div className="mt-6 flex items-center justify-between pt-2">
-            <span className="text-xs text-muted-foreground">
+            <span className="text-aro-xs text-muted-foreground">
               {copy.installTo} <code className="font-mono text-(--ui-text-secondary)">{ups.activeRoot}</code>
             </span>
             <div className="flex items-center gap-2">
@@ -597,7 +597,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         <div className="min-h-0 max-h-72 overflow-y-auto pb-2">
           {totalCount > 0 && (
             <div className="aro-setup-progress mb-4">
-              <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+              <div className="flex items-center justify-between gap-3 text-aro-xs text-muted-foreground">
                 <span>
                   {copy.progress(completedCount, totalCount)}
                   {currentStage && copy.currentStage(formatStageName(currentStage))}
@@ -615,20 +615,20 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           )}
 
           {totalCount === 0 && state.active && (
-            <div className="mb-4 flex items-center gap-2.5 text-sm text-muted-foreground">
+            <div className="mb-4 flex items-center gap-2.5 text-aro-sm text-muted-foreground">
               <Loader className="size-5" type="fourier-flow" />
               <span>{copy.fetchingManifest}</span>
             </div>
           )}
 
           {failed && state.error && (
-            <div className="mb-4 flex items-start gap-2 text-sm">
+            <div className="mb-4 flex items-start gap-2 text-aro-sm">
               <ErrorIcon className="mt-0.5 shrink-0" size="1rem" />
               <div className="min-w-0">
                 <div className="font-medium text-destructive">{copy.error}</div>
                 <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground/90">{failureLead}</p>
                 {failureDetail ? (
-                  <p className="mt-1 whitespace-pre-wrap break-words font-mono text-xs text-muted-foreground">
+                  <p className="mt-1 whitespace-pre-wrap break-words font-mono text-aro-xs text-muted-foreground">
                     {failureDetail}
                   </p>
                 ) : null}
@@ -637,7 +637,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           )}
 
           {stages.length > 0 && (
-            <details className="mb-4 text-xs">
+            <details className="mb-4 text-aro-xs">
               <summary className="aro-setup-disclosure">{copy.showOutput}</summary>
               <ol className="mt-3 space-y-0.5">
                 {stages.map(stage => (
@@ -688,7 +688,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
                 disabled={cancelling}
                 onClick={async () => {
                   setCancelling(true)
-
                   try {
                     await window.hermesDesktop?.cancelBootstrap?.()
                   } catch {
@@ -709,7 +708,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         {failed && (
           <div className="mt-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">
+              <span className="text-aro-xs text-muted-foreground">
                 {copy.transcriptSaved}{' '}
                 <code className="font-mono text-(--ui-text-secondary)">%LOCALAPPDATA%\hermes\logs\</code>
               </span>

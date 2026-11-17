@@ -44,7 +44,7 @@ function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; 
         <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{t.key}</span>
         <span className="ml-auto rounded-control border border-aro-line-soft px-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{srcLabel[t.source]}</span>
       </div>
-      <p className="text-xs leading-[1.45] font-medium text-aro-ink">{t.title}</p>
+      <p className="text-aro-xs leading-[1.45] font-medium text-aro-ink">{t.title}</p>
       <div className="flex items-center gap-1.5">
         {t.human ? (
           <span aria-hidden className="flex size-4 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-ink-2">DV</span>
@@ -131,14 +131,14 @@ export function AroTasksPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · tasks</div>
-            <h1 className="text-sm font-semibold text-aro-ink">Tasks</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">Tasks</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
         </header>
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              Parallel Tasks Work-Graph is currently disabled by feature flag (<span className="font-aro-mono text-xs text-aro-iris">parallelTasksBoard</span>). Enable it in Aro settings or feature flags.
+              Parallel Tasks Work-Graph is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">parallelTasksBoard</span>). Enable it in Aro settings or feature flags.
             </InlineHint>
           </div>
         </div>
@@ -152,8 +152,8 @@ export function AroTasksPage({
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · {live ? 'agent todo_list' : local ? 'your tasks' : 'tasks'}</div>
-          <h1 className="text-sm font-semibold text-aro-ink">Tasks</h1>
-          <p className="mt-0.5 text-xs text-aro-ink-3">{live ? 'This board is the session’s live todo_list — statuses stream in as the agent works.' : local ? 'Your own tasks, saved on this device — separate from the agent’s plans.' : 'Tasks and plans appear here as you add them or as Aro plans its work.'}</p>
+          <h1 className="text-aro-sm font-semibold text-aro-ink">Tasks</h1>
+          <p className="mt-0.5 text-aro-xs text-aro-ink-3">{live ? 'This board is the session’s live todo_list — statuses stream in as the agent works.' : local ? 'Your own tasks, saved on this device — separate from the agent’s plans.' : 'Tasks and plans appear here as you add them or as Aro plans its work.'}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} local={local} />
@@ -182,8 +182,8 @@ export function AroTasksPage({
           )}
           {tasks.length === 0 && !composing && (
             <div className="mb-4 rounded-panel border border-dashed border-aro-line-soft bg-aro-well/40 p-6 text-center">
-              <h3 className="text-sm font-semibold text-aro-ink">No tasks on this board yet</h3>
-              <p className="mx-auto mt-1 max-w-[420px] text-xs text-aro-ink-3">
+              <h3 className="text-aro-sm font-semibold text-aro-ink">No tasks on this board yet</h3>
+              <p className="mx-auto mt-1 max-w-[420px] text-aro-xs text-aro-ink-3">
                 Create a task above to keep a personal list on this device, or prompt Aro to plan a goal and watched todos will populate here automatically.
               </p>
               <div className="mt-3 flex justify-center gap-2">
@@ -206,12 +206,12 @@ export function AroTasksPage({
                   <div className="flex flex-col rounded-panel border border-aro-line-soft bg-aro-sunken" key={c.id}>
                     <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2.5">
                       <i className={cn('size-[6px] rounded-full', toneDot[c.tone])} />
-                      <span className="text-xs font-semibold text-aro-ink">{c.label}</span>
+                      <span className="text-aro-xs font-semibold text-aro-ink">{c.label}</span>
                       <span className="rounded-full bg-aro-raise px-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{list.length}</span>
                     </div>
                     <div className="flex-1 space-y-2 p-2">
                       {list.map((t) => <TaskCard active={sel === t.id} blocked={isBlocked(t)} key={t.id} onOpen={() => setSel(t.id)} t={t} />)}
-                      {list.length === 0 && <div className="rounded-control border border-dashed border-aro-line px-3 py-5 text-center text-xs text-aro-ink-4">drop here</div>}
+                      {list.length === 0 && <div className="rounded-control border border-dashed border-aro-line px-3 py-5 text-center text-aro-xs text-aro-ink-4">drop here</div>}
                     </div>
                   </div>
                 )
@@ -226,7 +226,7 @@ export function AroTasksPage({
                   <button className={cn('flex w-full cursor-pointer items-center gap-3 border-b border-aro-line-soft/70 px-3 py-2.5 text-left last:border-0 hover:bg-aro-hover/60', sel === t.id && 'bg-aro-iris-tint/50')} key={t.id} onClick={() => setSel(t.id)}>
                     <span className={cn('w-6 rounded-control text-center font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold uppercase', toneText[prioTone[t.priority]])}>{t.priority}</span>
                     <span className="w-[76px] font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{t.key}</span>
-                    <span className="min-w-0 flex-1 truncate text-xs text-aro-ink">{t.title}</span>
+                    <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink">{t.title}</span>
                     <Badge className="text-[var(--aro-text-2xs,10px)]" mono tone={COLS.find((c) => c.id === t.status)!.tone}>{t.status}</Badge>
                     <span className="flex w-[110px] items-center gap-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
                       {a && <AgentMark from={a.from} glyph={a.glyph} size={14} to={a.to} />}
@@ -248,7 +248,7 @@ export function AroTasksPage({
               <IconButton className="ml-auto" icon={IconX} label="Close" onClick={() => setSel(null)} size={24} />
             </div>
             <div className="aro-scroll-thin flex-1 space-y-3 overflow-y-auto p-3">
-              <h3 className="text-sm leading-[1.4] font-semibold text-aro-ink">{task.title}</h3>
+              <h3 className="text-aro-sm leading-[1.4] font-semibold text-aro-ink">{task.title}</h3>
               <div className="flex flex-wrap gap-1">
                 {task.tags.map((tag) => <span className="rounded-control bg-aro-hover px-1.5 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3" key={tag}>#{tag}</span>)}
               </div>
@@ -265,10 +265,10 @@ export function AroTasksPage({
               <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                 <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">done means</div>
                 {task.criteria.length === 0 ? (
-                  <p className="mt-1.5 text-xs italic text-aro-ink-4">The agent owns this list — completion comes from its todo_list updates.</p>
+                  <p className="mt-1.5 text-aro-xs italic text-aro-ink-4">The agent owns this list — completion comes from its todo_list updates.</p>
                 ) : (
                   task.criteria.map((c) => (
-                    <label className="mt-1.5 flex cursor-pointer items-start gap-2 text-xs text-aro-ink-2" key={c}>
+                    <label className="mt-1.5 flex cursor-pointer items-start gap-2 text-aro-xs text-aro-ink-2" key={c}>
                       <span className="mt-px flex size-3.5 shrink-0 items-center justify-center rounded-control border border-aro-line-strong">
                         {task.status === 'done' && <IconCheck className="text-aro-mint" size={9} />}
                       </span>
@@ -286,7 +286,7 @@ export function AroTasksPage({
                     if (!dt) {return null}
 
                     return (
-                      <button className="mt-1.5 flex w-full cursor-pointer items-center gap-2 text-left text-xs text-aro-ink-2 hover:text-aro-ink" key={d} onClick={() => setSel(d)}>
+                      <button className="mt-1.5 flex w-full cursor-pointer items-center gap-2 text-left text-aro-xs text-aro-ink-2 hover:text-aro-ink" key={d} onClick={() => setSel(d)}>
                         <i className={cn('size-[6px] rounded-full', dt.status === 'done' ? 'bg-aro-mint' : 'bg-aro-rose')} />
                         <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{dt.key}</span>
                         <span className="truncate">{dt.title}</span>
@@ -298,11 +298,11 @@ export function AroTasksPage({
               <div className="grid grid-cols-2 gap-2">
                 <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                   <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">estimate</div>
-                  <div className="mt-1 text-sm font-semibold text-aro-ink">{task.estimate}</div>
+                  <div className="mt-1 text-aro-sm font-semibold text-aro-ink">{task.estimate}</div>
                 </div>
                 <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                   <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">spent</div>
-                  <div className="mt-1 text-sm font-semibold text-aro-ink">{task.cost ?? '$0'}</div>
+                  <div className="mt-1 text-aro-sm font-semibold text-aro-ink">{task.cost ?? '$0'}</div>
                 </div>
               </div>
             </div>

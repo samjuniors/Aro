@@ -64,17 +64,17 @@ export function AroAppearanceSettings() {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <IconPalette className="text-primary" size={18} />
-          <h3 className="text-sm font-semibold tracking-[-0.01em] text-foreground">{t.settings.appearance.title}</h3>
+          <h3 className="text-aro-sm font-semibold tracking-[-0.01em] text-foreground">{t.settings.appearance.title}</h3>
         </div>
-        <p className="text-xs text-muted-foreground">{t.settings.appearance.intro}</p>
+        <p className="text-aro-xs text-muted-foreground">{t.settings.appearance.intro}</p>
       </div>
 
       <section className="divide-y divide-(--ui-border-soft) rounded-overlay border border-(--ui-border-soft) bg-card/40">
         {/* Density */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
-            <span className="text-xs font-medium text-foreground">Layout Density</span>
-            <p className="text-xs text-muted-foreground">
+            <span className="text-aro-xs font-medium text-foreground">Layout Density</span>
+            <p className="text-aro-xs text-muted-foreground">
               Adjusts sidebar navigation item heights (28px vs 34px), padding, and transcript row spacing.
             </p>
           </div>
@@ -86,7 +86,7 @@ export function AroAppearanceSettings() {
                 <button
                   aria-pressed={active}
                   className={cn(
-                    'min-h-7 rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                    'min-h-7 rounded-control px-3 py-1 text-aro-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                     active
                       ? 'bg-accent text-accent-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -105,8 +105,8 @@ export function AroAppearanceSettings() {
         {/* Motion */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
-            <span className="text-xs font-medium text-foreground">Animation Motion</span>
-            <p className="text-xs text-muted-foreground">
+            <span className="text-aro-xs font-medium text-foreground">Animation Motion</span>
+            <p className="text-aro-xs text-muted-foreground">
               Follow system accessibility preferences or suppress non-essential animations.
             </p>
           </div>
@@ -118,7 +118,7 @@ export function AroAppearanceSettings() {
                 <button
                   aria-pressed={active}
                   className={cn(
-                    'min-h-7 rounded-control px-3 py-1 text-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
+                    'min-h-7 rounded-control px-3 py-1 text-aro-xs font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transition-none',
                     active
                       ? 'bg-accent text-accent-foreground shadow-xs'
                       : 'text-muted-foreground hover:text-foreground'
@@ -139,9 +139,9 @@ export function AroAppearanceSettings() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <IconSpark className="text-primary" size={14} />
-              <span className="text-xs font-medium text-foreground">Ambient Space Layer</span>
+              <span className="text-aro-xs font-medium text-foreground">Ambient Space Layer</span>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-aro-xs text-muted-foreground">
               Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced
               motion.
             </p>

@@ -139,7 +139,7 @@ export function AroCostHud({
           <button
             aria-label={`Session cost: ${formattedCost}, ${formattedTokens} tokens, status: ${status}`}
             className={cn(
-              'flex items-center gap-1.5 rounded-control border px-2 py-[2.5px] font-aro-mono text-xs transition-colors cursor-pointer select-none',
+              'flex items-center gap-1.5 rounded-control border px-2 py-[2.5px] font-aro-mono text-aro-xs transition-colors cursor-pointer select-none',
               popoverOpen
                 ? 'border-aro-iris bg-aro-iris-tint/40 text-aro-ink'
                 : 'border-aro-line bg-aro-sunken text-aro-ink-2 hover:border-aro-line-strong hover:bg-aro-hover'
@@ -164,7 +164,7 @@ export function AroCostHud({
         <div className="flex items-center gap-2 border-b border-aro-line-soft bg-aro-raise/70 px-3 py-2.5">
           <IconCoin className="text-aro-iris-soft shrink-0" size={14} />
           <div className="min-w-0 flex-1">
-            <h4 className="text-xs font-semibold text-aro-ink">Token Burn Forensics</h4>
+            <h4 className="text-aro-xs font-semibold text-aro-ink">Token Burn Forensics</h4>
             <p className="font-aro-mono text-[var(--aro-text-2xs,9px)] text-aro-ink-4 uppercase tracking-[.14em]">
               Slice 13.S2 · Ambient HUD
             </p>
@@ -177,8 +177,8 @@ export function AroCostHud({
         {/* Spend & Budget Gauge */}
         <div className="p-3 space-y-2 border-b border-aro-line-soft bg-aro-well/40">
           <div className="flex items-baseline justify-between">
-            <span className="text-xs text-aro-ink-3">Session Spend</span>
-            <span className="font-aro-mono text-sm font-bold text-aro-ink">{formattedCost}</span>
+            <span className="text-aro-xs text-aro-ink-3">Session Spend</span>
+            <span className="font-aro-mono text-aro-sm font-bold text-aro-ink">{formattedCost}</span>
           </div>
 
           {/* Progress bar */}
@@ -210,25 +210,25 @@ export function AroCostHud({
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Prompt (Input)</div>
-              <div className="font-aro-mono text-xs font-semibold text-aro-ink">
+              <div className="font-aro-mono text-aro-xs font-semibold text-aro-ink">
                 {formatTokensCount(usage.input)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Completion (Output)</div>
-              <div className="font-aro-mono text-xs font-semibold text-aro-ink">
+              <div className="font-aro-mono text-aro-xs font-semibold text-aro-ink">
                 {formatTokensCount(usage.output)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Total Tokens</div>
-              <div className="font-aro-mono text-xs font-semibold text-aro-iris-soft">
+              <div className="font-aro-mono text-aro-xs font-semibold text-aro-iris-soft">
                 {formatTokensCount(usage.total)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
               <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Cache Hit Rate</div>
-              <div className="font-aro-mono text-xs font-semibold text-aro-mint">{cacheHitStr}</div>
+              <div className="font-aro-mono text-aro-xs font-semibold text-aro-mint">{cacheHitStr}</div>
             </div>
           </div>
 
@@ -288,7 +288,7 @@ export function AroCostHud({
                   <label className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4 block mb-0.5">Soft Alert ($)</label>
                   <input
                     aria-label="Soft alert limit"
-                    className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-mono text-xs text-aro-ink"
+                    className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-aro-mono text-aro-xs text-aro-ink"
                     min="0.1"
                     onChange={(e) => setSoftInput(e.target.value)}
                     step="0.5"
@@ -300,7 +300,7 @@ export function AroCostHud({
                   <label className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4 block mb-0.5">Hard Quota ($)</label>
                   <input
                     aria-label="Hard quota limit"
-                    className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-mono text-xs text-aro-ink"
+                    className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-aro-mono text-aro-xs text-aro-ink"
                     min="0.2"
                     onChange={(e) => setHardInput(e.target.value)}
                     step="0.5"

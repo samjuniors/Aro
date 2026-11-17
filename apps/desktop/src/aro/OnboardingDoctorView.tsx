@@ -72,7 +72,7 @@ function Step({
       <div className="min-w-0">
         <p
           className={cn(
-            'text-xs leading-[1.35] font-medium',
+            'text-aro-xs leading-[1.35] font-medium',
             state === 'checking' ? 'text-aro-ink-2' : 'text-aro-ink'
           )}
         >
@@ -147,8 +147,8 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
           <LogoMark size={22} />
         </span>
         <div className="min-w-0">
-          <p className="text-xs leading-[1.3] font-semibold text-aro-ink">Get Aro Running</p>
-          <p className="text-xs leading-[1.4] text-aro-ink-3">
+          <p className="text-aro-xs leading-[1.3] font-semibold text-aro-ink">Get Aro Running</p>
+          <p className="text-aro-xs leading-[1.4] text-aro-ink-3">
             {workspaceState === 'done' && runtimeState === 'done'
               ? 'Workspace attached and runtime ready.'
               : 'Complete runtime and workspace setup to start prompting.'}
@@ -390,10 +390,10 @@ export function AroDoctorPage() {
         >
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
-              <h2 className="text-sm font-semibold text-aro-ink">
+              <h2 className="text-aro-sm font-semibold text-aro-ink">
                 Renderer Readiness Sweep
               </h2>
-              <p className="text-xs text-aro-ink-3">
+              <p className="text-aro-xs text-aro-ink-3">
                 Evaluates signals visible to the desktop UI. Provider status remains honestly unknown until tested by backend.
               </p>
             </div>
@@ -421,7 +421,7 @@ export function AroDoctorPage() {
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className="font-medium text-xs text-aro-ink">
+                      <span className="font-medium text-aro-xs text-aro-ink">
                         {check.label}
                       </span>
                       <Badge dot={check.state !== 'unknown'} mono tone={stateTone}>
@@ -432,7 +432,7 @@ export function AroDoctorPage() {
                             : 'Unknown (backend truth)'}
                       </Badge>
                     </div>
-                    <p className="text-xs text-aro-ink-3">{check.detail}</p>
+                    <p className="text-aro-xs text-aro-ink-3">{check.detail}</p>
                   </div>
 
                   {/* Remediation / info hint */}
@@ -468,11 +468,11 @@ export function AroDoctorPage() {
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <IconTerminal className="text-aro-iris" size={15} />
-                <h2 className="text-sm font-semibold text-aro-ink">
+                <h2 className="text-aro-sm font-semibold text-aro-ink">
                   Aro Deep Doctor Diagnostics
                 </h2>
               </div>
-              <p className="text-xs text-aro-ink-3">
+              <p className="text-aro-xs text-aro-ink-3">
                 Executes the authentic `/api/ops/doctor` backend command to audit Python environment, models, and tools.
               </p>
             </div>
@@ -490,7 +490,7 @@ export function AroDoctorPage() {
 
           {gatewayState !== 'open' && (
             <div
-              className="flex items-center gap-2 rounded-control border border-aro-amber/30 bg-aro-amber-tint/30 p-3 text-xs text-aro-amber"
+              className="flex items-center gap-2 rounded-control border border-aro-amber/30 bg-aro-amber-tint/30 p-3 text-aro-xs text-aro-amber"
               role="status"
             >
               <IconWarning className="shrink-0" size={14} />
@@ -502,7 +502,7 @@ export function AroDoctorPage() {
 
           {backendDoctorError && (
             <div
-              className="flex items-center gap-2 rounded-control border border-aro-rose/30 bg-aro-rose-tint/30 p-3 text-xs text-aro-rose"
+              className="flex items-center gap-2 rounded-control border border-aro-rose/30 bg-aro-rose-tint/30 p-3 text-aro-xs text-aro-rose"
               role="alert"
             >
               <IconWarning className="shrink-0" size={14} />
@@ -512,7 +512,7 @@ export function AroDoctorPage() {
 
           {backendDoctorResult && (
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken/60 p-3 space-y-2">
-              <div className="flex items-center justify-between font-aro-mono text-xs">
+              <div className="flex items-center justify-between font-aro-mono text-aro-xs">
                 <span className="text-aro-ink-3">
                   Action: {backendDoctorResult.name || 'doctor'} (PID: {backendDoctorResult.pid})
                 </span>
@@ -536,10 +536,10 @@ export function AroDoctorPage() {
           className="flex items-center justify-between rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1"
         >
           <div className="space-y-0.5">
-            <h3 className="text-xs font-semibold text-aro-ink">
+            <h3 className="text-aro-xs font-semibold text-aro-ink">
               Onboarding Checklist State
             </h3>
-            <p className="text-xs text-aro-ink-3">
+            <p className="text-aro-xs text-aro-ink-3">
               Persisted under <code className="font-aro-mono text-aro-iris">{ONBOARDING_DONE_STORAGE_KEY}</code>.
             </p>
           </div>

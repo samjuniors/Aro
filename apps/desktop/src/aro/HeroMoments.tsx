@@ -62,7 +62,7 @@ export function HeroLaunchBoot({ onTiming }: { onTiming?: (ms: number) => void }
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconSpark className="text-aro-iris shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">1. Launch / Boot Sequence</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">1. Launch / Boot Sequence</span>
         </div>
         <button
           className="flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer"
@@ -79,7 +79,7 @@ export function HeroLaunchBoot({ onTiming }: { onTiming?: (ms: number) => void }
         {stage === 'splash' ? (
           <div className="flex flex-col items-center gap-2 animate-aro-pop text-center">
             <div className="size-8 rounded-full bg-aro-iris flex items-center justify-center text-white shadow-aro-glow">
-              <span className="font-aro-display text-sm font-bold">A</span>
+              <span className="font-aro-display text-aro-sm font-bold">A</span>
             </div>
             <p className="font-aro-mono text-aro-xs text-aro-ink-3">Initializing Aro Core...</p>
           </div>
@@ -133,7 +133,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconArrowUp className="text-aro-iris shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">2. Message Send (Optimistic Insertion)</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">2. Message Send (Optimistic Insertion)</span>
         </div>
         <span className="text-aro-xs text-aro-ink-4 font-mono">aro-rise · 160ms</span>
       </div>
@@ -142,7 +142,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
         <div className="flex-1 space-y-2 overflow-y-auto">
           {messages.map((m) => (
             <div
-              className="ml-auto max-w-[85%] rounded-panel bg-aro-iris px-3 py-1.5 text-xs text-white animate-aro-rise shadow-aro-e1"
+              className="ml-auto max-w-[85%] rounded-panel bg-aro-iris px-3 py-1.5 text-aro-xs text-white animate-aro-rise shadow-aro-e1"
               key={m.id}
             >
               <p>{m.text}</p>
@@ -153,7 +153,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
 
         <div className="mt-2 flex gap-1.5">
           <input
-            className="flex-1 rounded-control border border-aro-line bg-aro-sunken px-2.5 py-1 text-xs text-aro-ink outline-none focus:border-aro-iris"
+            className="flex-1 rounded-control border border-aro-line bg-aro-sunken px-2.5 py-1 text-aro-xs text-aro-ink outline-none focus:border-aro-iris"
             onChange={(e) => setInputValue(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && handleSend()}
             placeholder="Type a message and hit Enter..."
@@ -161,7 +161,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
             value={inputValue}
           />
           <button
-            className="rounded-control bg-aro-iris px-3 py-1 text-xs font-medium text-white hover:bg-aro-iris-soft transition-colors cursor-pointer"
+            className="rounded-control bg-aro-iris px-3 py-1 text-aro-xs font-medium text-white hover:bg-aro-iris-soft transition-colors cursor-pointer"
             onClick={handleSend}
             type="button"
           >
@@ -204,7 +204,7 @@ export function HeroStreamingCaret() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconPulse className="text-aro-cyan shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">3. Streaming Text and Caret</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">3. Streaming Text and Caret</span>
         </div>
         <button
           className="flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer"
@@ -218,7 +218,7 @@ export function HeroStreamingCaret() {
       </div>
 
       <div className="mt-3 flex h-24 items-center rounded-panel border border-aro-line-soft bg-aro-bg p-3">
-        <p className="font-mono text-xs text-aro-ink leading-relaxed">
+        <p className="font-aro-mono text-aro-xs text-aro-ink leading-relaxed">
           {displayedText || 'Click "Stream Tokens" to simulate live completion output...'}
           {isStreaming && (
             <span aria-hidden className="inline-block h-3.5 w-1.5 ml-0.5 bg-aro-iris animate-aro-caret align-middle" />
@@ -250,7 +250,7 @@ export function HeroToolTimeline() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconTerminal className="text-aro-amber shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">4. Tool-Call Timeline</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">4. Tool-Call Timeline</span>
         </div>
         <button
           className="rounded-control border border-aro-line bg-aro-raise px-2 py-1 text-aro-xs text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer"
@@ -278,7 +278,7 @@ export function HeroToolTimeline() {
                     : 'bg-aro-ink-4'
               )}
             />
-            <span className="font-mono text-xs font-semibold text-aro-ink">bash: git diff --stat</span>
+            <span className="font-aro-mono text-aro-xs font-semibold text-aro-ink">bash: git diff --stat</span>
           </div>
           <IconChevronDown
             className={cn('text-aro-ink-4 transition-transform duration-aro-base', expanded && 'rotate-180')}
@@ -287,7 +287,7 @@ export function HeroToolTimeline() {
         </button>
 
         {expanded && (
-          <div className="border-t border-aro-line-soft bg-aro-well/50 p-2.5 font-mono text-aro-xs text-aro-ink-3 animate-aro-slide-down">
+          <div className="border-t border-aro-line-soft bg-aro-well/50 p-2.5 font-aro-mono text-aro-xs text-aro-ink-3 animate-aro-slide-down">
             <p>11 files changed, 1406 insertions(+), 1039 deletions(-)</p>
             <p className="text-aro-mint mt-1">Status: Exit code 0 (success in 42ms)</p>
           </div>
@@ -308,7 +308,7 @@ export function HeroPaneDrawer() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconLayers className="text-aro-plum shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">5. Pane Open / Close (Drawers & Sheets)</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">5. Pane Open / Close (Drawers & Sheets)</span>
         </div>
         <button
           className="rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer"
@@ -325,7 +325,7 @@ export function HeroPaneDrawer() {
         {drawerOpen && (
           <div className="absolute inset-y-0 right-0 w-48 border-l border-aro-line bg-aro-raise p-3 shadow-aro-e3 animate-aro-sheet">
             <div className="flex items-center justify-between border-b border-aro-line-soft pb-2">
-              <span className="text-xs font-semibold text-aro-ink">Task Inspector</span>
+              <span className="text-aro-xs font-semibold text-aro-ink">Task Inspector</span>
               <button
                 className="text-aro-ink-4 hover:text-aro-ink cursor-pointer"
                 onClick={() => setDrawerOpen(false)}
@@ -355,7 +355,7 @@ export function HeroCommandPalette() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconCommand className="text-aro-iris shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">6. Command Palette (⌘K)</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">6. Command Palette (⌘K)</span>
         </div>
         <button
           className="rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer"
@@ -373,15 +373,15 @@ export function HeroCommandPalette() {
               <IconSearch className="text-aro-ink-4" size={11} />
               <input
                 autoFocus
-                className="w-full bg-transparent text-xs text-aro-ink outline-none"
+                className="w-full bg-transparent text-aro-xs text-aro-ink outline-none"
                 placeholder="Search commands..."
               />
             </div>
             <div className="mt-1 space-y-0.5">
-              <div className="rounded-control bg-aro-hover px-2 py-1 text-xs text-aro-ink font-medium">
+              <div className="rounded-control bg-aro-hover px-2 py-1 text-aro-xs text-aro-ink font-medium">
                 Switch to Model: Claude 3.7
               </div>
-              <div className="rounded-control px-2 py-1 text-xs text-aro-ink-3">Open Project Dialog</div>
+              <div className="rounded-control px-2 py-1 text-aro-xs text-aro-ink-3">Open Project Dialog</div>
             </div>
           </div>
         ) : (
@@ -413,10 +413,10 @@ export function HeroThemeSwitch() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconPalette className="text-aro-cyan shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">7. Theme Switch</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">7. Theme Switch</span>
         </div>
         {switchTimeMs !== null && (
-          <span className="font-mono text-aro-xs text-aro-mint">{switchTimeMs}ms swap</span>
+          <span className="font-aro-mono text-aro-xs text-aro-mint">{switchTimeMs}ms swap</span>
         )}
       </div>
 
@@ -424,7 +424,7 @@ export function HeroThemeSwitch() {
         {(['obsidian', 'daylight', 'nord'] as const).map((t) => (
           <button
             className={cn(
-              'rounded-control border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+              'rounded-control border px-3 py-1.5 text-aro-xs font-medium transition-colors cursor-pointer',
               activeTheme === t
                 ? 'border-aro-iris bg-aro-iris-tint text-aro-ink font-semibold'
                 : 'border-aro-line bg-aro-raise text-aro-ink-3 hover:bg-aro-hover'
@@ -452,7 +452,7 @@ export function HeroVoiceOrb() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconMic className="text-aro-rose shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">8. Voice Orb</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">8. Voice Orb</span>
         </div>
         <div className="flex gap-1">
           {(['idle', 'listening', 'thinking', 'speaking'] as const).map((s) => (
@@ -489,7 +489,7 @@ export function HeroEmptyStates() {
       <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
         <div className="flex items-center gap-2">
           <IconGrid className="text-aro-iris shrink-0" size={14} />
-          <span className="text-xs font-semibold text-aro-ink">9. Empty States</span>
+          <span className="text-aro-xs font-semibold text-aro-ink">9. Empty States</span>
         </div>
         <div className="flex gap-1">
           <button
@@ -521,7 +521,7 @@ export function HeroEmptyStates() {
           gridStyle === 'dots' ? 'aro-dot-bg bg-aro-bg' : 'aro-grid-bg bg-aro-bg'
         )}
       >
-        <span className="font-semibold text-xs text-aro-ink animate-aro-rise">No Active Sessions</span>
+        <span className="font-semibold text-aro-xs text-aro-ink animate-aro-rise">No Active Sessions</span>
         <p className="mt-1 max-w-xs text-aro-xs text-aro-ink-4">
           Radial blueprint depth texture with zero layout cost.
         </p>
@@ -537,7 +537,7 @@ export function AroHeroMomentsGallery() {
   return (
     <div className="space-y-6" data-testid="aro-hero-moments-gallery">
       <div className="space-y-1">
-        <h3 className="text-sm font-bold text-aro-ink">Phase 14 · Signature Hero Moments</h3>
+        <h3 className="text-aro-sm font-bold text-aro-ink">Phase 14 · Signature Hero Moments</h3>
         <p className="text-aro-xs text-aro-ink-3">
           Nine audited interaction moments governed by compositor budgets, 60fps frame caps, and zero layout shift.
         </p>
@@ -560,13 +560,13 @@ export function AroHeroMomentsGallery() {
         <div className="flex items-center justify-between border-b border-aro-line-soft pb-2.5">
           <div className="flex items-center gap-2">
             <IconSpark className="text-aro-iris shrink-0" size={14} />
-            <span className="text-xs font-semibold text-aro-ink">10. Ambient Space Layer (Starfield)</span>
+            <span className="text-aro-xs font-semibold text-aro-ink">10. Ambient Space Layer (Starfield)</span>
           </div>
-          <span className="font-mono text-aro-xs text-aro-ink-4">30fps cap · &lt;0.8ms/frame</span>
+          <span className="font-aro-mono text-aro-xs text-aro-ink-4">30fps cap · &lt;0.8ms/frame</span>
         </div>
         <div className="relative mt-3 h-32 overflow-hidden rounded-panel border border-aro-line-soft bg-aro-bg flex items-center justify-center">
           <AmbientSpaceLayer forceActive />
-          <span className="relative z-10 text-aro-xs text-white/80 font-mono bg-black/40 px-3 py-1 rounded-full border border-white/10 backdrop-blur-sm">
+          <span className="relative z-10 text-aro-xs text-white/80 font-aro-mono bg-black/40 px-3 py-1 rounded-full border border-white/10 backdrop-blur-sm">
             Active Starfield Background (drifting canvas)
           </span>
         </div>

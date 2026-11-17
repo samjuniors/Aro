@@ -34,7 +34,7 @@ function Inline({ text }: { text: string }) {
     <>
       {parts.map((p, i) =>
         p.startsWith('`') ? (
-          <code className="rounded-control border border-aro-line-soft bg-aro-well px-1 py-px font-aro-mono text-xs text-aro-cyan" key={i}>{p.slice(1, -1)}</code>
+          <code className="rounded-control border border-aro-line-soft bg-aro-well px-1 py-px font-aro-mono text-aro-xs text-aro-cyan" key={i}>{p.slice(1, -1)}</code>
         ) : p.startsWith('**') ? (
           <strong className="font-semibold text-aro-ink" key={i}>{p.slice(2, -2)}</strong>
         ) : (
@@ -47,11 +47,11 @@ function Inline({ text }: { text: string }) {
 
 export function Prose({ text, className }: { text: string; className?: string }) {
   return (
-    <div className={cn('space-y-2.5 text-sm leading-[1.65] text-aro-ink-2', className)}>
+    <div className={cn('space-y-2.5 text-aro-sm leading-[1.65] text-aro-ink-2', className)}>
       {text.split('\n\n').map((b, i) => {
         const lines = b.split('\n')
 
-        if (b.startsWith('## ')) {return <h4 className="pt-1 text-sm font-semibold text-aro-ink" key={i}>{b.slice(3)}</h4>}
+        if (b.startsWith('## ')) {return <h4 className="pt-1 text-aro-sm font-semibold text-aro-ink" key={i}>{b.slice(3)}</h4>}
 
         if (lines.every((l) => /^\s*([-*]|\d+\.)\s/.test(l)))
           {return (
@@ -98,7 +98,7 @@ export function ToolCard({ step }: { step: Extract<Step, { type: 'tool' }> }) {
           <Icon size={11} />
         </span>
         <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{meta.label}</span>
-        {step.target && <span className="min-w-0 flex-1 truncate font-aro-mono text-xs text-aro-ink-2">{step.target}</span>}
+        {step.target && <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-2">{step.target}</span>}
         {step.status === 'running' && <span className="flex shrink-0 items-center gap-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-cyan"><i className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />running</span>}
         {step.status === 'done' && !!step.ms && <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{step.ms}ms</span>}
         {step.status === 'error' && <Badge mono tone="rose">failed</Badge>}
@@ -107,7 +107,7 @@ export function ToolCard({ step }: { step: Extract<Step, { type: 'tool' }> }) {
       {open && hasBody && (
         <div className="animate-aro-slide-down border-t border-aro-line-soft">
           {step.lines && (
-            <pre className="aro-scroll-thin overflow-x-auto px-3 py-2 font-aro-mono text-xs leading-[1.7] text-aro-ink-3">
+            <pre className="aro-scroll-thin overflow-x-auto px-3 py-2 font-aro-mono text-aro-xs leading-[1.7] text-aro-ink-3">
               {step.lines.map((l, i) => <div key={i}>{l || ' '}</div>)}
             </pre>
           )}
@@ -115,7 +115,7 @@ export function ToolCard({ step }: { step: Extract<Step, { type: 'tool' }> }) {
           {step.output && (
             <div className="border-t border-aro-line-soft/70 bg-aro-code">
               <div className="px-3 pt-2 pb-1 font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">stdout</div>
-              <pre className="aro-scroll-thin overflow-x-auto px-3 pb-2.5 font-aro-mono text-xs leading-[1.7] text-aro-ink-3">
+              <pre className="aro-scroll-thin overflow-x-auto px-3 pb-2.5 font-aro-mono text-aro-xs leading-[1.7] text-aro-ink-3">
                 {step.output.map((l, i) => (
                   <div className={cn(l.trim().startsWith('✓') && 'text-aro-mint', l.trim().startsWith('✗') && 'text-aro-rose')} key={i}>{l}</div>
                 ))}
@@ -185,13 +185,13 @@ export function ApprovalCard({
     <div className={cn('animate-aro-rise overflow-hidden rounded-panel border bg-aro-well', state === 'denied' ? 'border-aro-rose/30' : state === 'allowed' ? 'border-aro-mint/25' : 'border-aro-amber/40')}>
       <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2">
         <IconShield className={state === 'allowed' ? 'text-aro-mint' : state === 'denied' ? 'text-aro-rose' : 'text-aro-amber'} size={13} />
-        <span className="text-xs font-semibold text-aro-ink">Approval required</span>
+        <span className="text-aro-xs font-semibold text-aro-ink">Approval required</span>
         <Badge className="capitalize" mono tone={riskTone}>{step.risk} risk</Badge>
         <span className="ml-auto font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{onDecide ? 'gateway approval' : 'rule: ask-before-publish'}</span>
       </div>
       <div className="space-y-2.5 px-3 py-2.5">
-        <pre className="aro-scroll-thin overflow-x-auto rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-xs text-aro-ink-2">{step.command}</pre>
-        <p className="text-xs text-aro-ink-3">{step.reason}</p>
+        <pre className="aro-scroll-thin overflow-x-auto rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-aro-xs text-aro-ink-2">{step.command}</pre>
+        <p className="text-aro-xs text-aro-ink-3">{step.reason}</p>
         {state === 'open' ? (
           <div className="flex flex-wrap items-center gap-2">
             <Button disabled={busy} icon={IconCheck} onClick={() => void decide('once')} variant="success">Allow once</Button>
@@ -204,7 +204,7 @@ export function ApprovalCard({
             <span className="ml-auto text-[var(--aro-text-2xs,10px)] text-aro-ink-4">auto-deny in <Kbd className="ml-1">{countdown}</Kbd></span>
           </div>
         ) : (
-          <div className={cn('flex items-center gap-2 text-xs', state === 'denied' ? 'text-aro-rose' : 'text-aro-mint')}>
+          <div className={cn('flex items-center gap-2 text-aro-xs', state === 'denied' ? 'text-aro-rose' : 'text-aro-mint')}>
             <IconCheck size={12} />
             {state === 'allowed' ? 'Allowed for this session' : 'Denied — agent will try a different approach'}
           </div>
@@ -224,11 +224,11 @@ function Thinking({ step }: { step: Extract<Step, { type: 'thinking' }> }) {
       <button aria-expanded={open} className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-[7px] text-left" onClick={() => setOpen((o) => !o)}>
         <IconBrain className="shrink-0 text-aro-plum" size={12} />
         <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">reasoning</span>
-        {!open && <span className="min-w-0 flex-1 truncate text-xs text-aro-ink-3 italic">{step.text}</span>}
+        {!open && <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-3 italic">{step.text}</span>}
         <span className="ml-auto shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{(step.ms / 1000).toFixed(1)}s</span>
         <IconChevronDown className={cn('shrink-0 text-aro-ink-4 transition-transform', open && 'rotate-180')} size={12} />
       </button>
-      {open && <p className="animate-aro-slide-down border-t border-dashed border-aro-line px-3 py-2.5 text-xs leading-[1.65] text-aro-ink-3 italic">{step.text}</p>}
+      {open && <p className="animate-aro-slide-down border-t border-dashed border-aro-line px-3 py-2.5 text-aro-xs leading-[1.65] text-aro-ink-3 italic">{step.text}</p>}
     </div>
   )
 }
@@ -257,7 +257,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
         <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-ink-2 shadow-aro-e1">DV</div>
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold text-aro-ink">You</span>
+            <span className="text-aro-xs font-semibold text-aro-ink">You</span>
             <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{step.at}</span>
             {step.attachments?.map((x) => (
               <span className="inline-flex items-center gap-1 rounded-control border border-aro-line bg-aro-raise px-1.5 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3" key={x}><IconFile size={9} /> {x}</span>
@@ -274,7 +274,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
         <AgentMark from={a.from} glyph={a.glyph} size={28} to={a.to} />
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="mb-1.5 flex items-center gap-2">
-            <span className="text-xs font-semibold text-aro-ink">{a.name}</span>
+            <span className="text-aro-xs font-semibold text-aro-ink">{a.name}</span>
             <Badge className="text-[var(--aro-text-2xs,10px)]" mono tone="iris">aro-4-70b</Badge>
           </div>
           <Prose text={step.text} />
@@ -290,14 +290,14 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
 
   if (step.type === 'checkpoint') {return <Checkpoint step={step} />}
 
-  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />Unknown step</div>
+  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />Unknown step</div>
 }
 
 export function StreamingRow({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2.5 pl-10">
       <span className="flex size-6.5 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"><IconSpark className="animate-aro-breathe" size={12} /></span>
-      <span className="text-xs text-aro-ink-3">{label}</span>
+      <span className="text-aro-xs text-aro-ink-3">{label}</span>
       <span className="flex gap-1">
         {[0, 1, 2].map((i) => <i className="size-1 rounded-full bg-aro-iris-soft animate-aro-breathe" key={i} style={{ animationDelay: `${i * 0.16}s` }} />)}
       </span>
@@ -328,7 +328,7 @@ export function AroTranscriptPage() {
       </header>
       <div className="aro-scroll-thin flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-6">
-          {live && title && <p className="px-1 text-xs text-aro-ink-4">{title}</p>}
+          {live && title && <p className="px-1 text-aro-xs text-aro-ink-4">{title}</p>}
           {steps.map((s, i) => <StepView agentId={s.type === 'text' ? s.agentId : 'aro'} key={i} step={s} />)}
           {live
             ? approvals.map(({ request, step }) => (

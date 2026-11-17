@@ -253,14 +253,14 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
         >
           <div className="flex items-center gap-2">
             <IconTerminal className="text-aro-iris" size={15} />
-            <h2 className="text-xs font-semibold text-aro-ink">
+            <h2 className="text-aro-xs font-semibold text-aro-ink">
               Catalog & Runtime Execution Boundaries
             </h2>
             <Badge mono tone="iris">
               catalog metadata
             </Badge>
           </div>
-          <p className="text-xs text-aro-ink-3">
+          <p className="text-aro-xs text-aro-ink-3">
             <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Hermes backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Hermes gateway events.
           </p>
         </section>
@@ -295,7 +295,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <IconPulse className="text-aro-cyan" size={15} />
-              <h2 className="text-xs font-semibold text-aro-ink">
+              <h2 className="text-aro-xs font-semibold text-aro-ink">
                 Active Session Subagents
               </h2>
               <Badge dot mono tone="cyan">
@@ -308,12 +308,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
           </div>
 
           {!activeSessionId ? (
-            <p className="font-aro-mono text-xs text-aro-ink-4">
+            <p className="font-aro-mono text-aro-xs text-aro-ink-4">
               No active session selected. Open or select a chat session to monitor its delegated subagent workers.
             </p>
           ) : activeSessionSubagents.length === 0 ? (
             <div className="rounded-control border border-dashed border-aro-line-soft p-4 text-center">
-              <p className="text-xs text-aro-ink-3">
+              <p className="text-aro-xs text-aro-ink-3">
                 No subagent tasks have been spawned in the current session.
               </p>
               <p className="mt-0.5 text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
@@ -326,7 +326,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <div className="flex items-center justify-between py-2.5" key={sub.id}>
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-aro-mono text-xs font-semibold text-aro-ink">
+                      <span className="font-aro-mono text-aro-xs font-semibold text-aro-ink">
                         {sub.id}
                       </span>
                       <Badge
@@ -350,10 +350,10 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                         </span>
                       )}
                     </div>
-                    <p className="truncate text-xs text-aro-ink-2">{sub.goal}</p>
+                    <p className="truncate text-aro-xs text-aro-ink-2">{sub.goal}</p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-3 font-aro-mono text-xs text-aro-ink-4">
+                  <div className="flex shrink-0 items-center gap-3 font-aro-mono text-aro-xs text-aro-ink-4">
                     {sub.currentTool && (
                       <span className="rounded-control bg-aro-hover px-1.5 py-0.5 text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
                         tool: {sub.currentTool}
@@ -377,10 +377,10 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
           >
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="text-xs font-semibold text-aro-ink">
+                <h3 className="text-aro-xs font-semibold text-aro-ink">
                   Register Custom Agent Adapter
                 </h3>
-                <p className="text-xs text-aro-ink-3">
+                <p className="text-aro-xs text-aro-ink-3">
                   Saves adapter metadata to local workspace storage (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.agents</code>). Does not spawn an executable process.
                 </p>
               </div>
@@ -398,7 +398,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Adapter ID (slug) *
                 </label>
                 <Input
-                  className="font-aro-mono text-xs"
+                  className="font-aro-mono text-aro-xs"
                   onChange={e => setFormId(e.target.value)}
                   placeholder="e.g., custom-coder"
                   required
@@ -411,7 +411,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Display Name *
                 </label>
                 <Input
-                  className="text-xs"
+                  className="text-aro-xs"
                   onChange={e => setFormName(e.target.value)}
                   placeholder="e.g., Custom Coder"
                   required
@@ -424,7 +424,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Vendor
                 </label>
                 <Input
-                  className="text-xs"
+                  className="text-aro-xs"
                   onChange={e => setFormVendor(e.target.value)}
                   placeholder="e.g., Internal / Self-hosted"
                   value={formVendor}
@@ -436,7 +436,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Kind
                 </label>
                 <select
-                  className="h-[30px] w-full rounded-control border border-aro-line bg-aro-raise px-2 font-aro-mono text-xs text-aro-ink"
+                  className="h-[30px] w-full rounded-control border border-aro-line bg-aro-raise px-2 font-aro-mono text-aro-xs text-aro-ink"
                   onChange={e => setFormKind(e.target.value as AgentKind)}
                   value={formKind}
                 >
@@ -452,7 +452,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Glyph (2 chars)
                 </label>
                 <Input
-                  className="font-aro-mono text-xs uppercase"
+                  className="font-aro-mono text-aro-xs uppercase"
                   maxLength={2}
                   onChange={e => setFormGlyph(e.target.value.slice(0, 2))}
                   placeholder="CC"
@@ -465,7 +465,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Version
                 </label>
                 <Input
-                  className="font-aro-mono text-xs"
+                  className="font-aro-mono text-aro-xs"
                   onChange={e => setFormVersion(e.target.value)}
                   placeholder="v1.0.0"
                   value={formVersion}
@@ -477,7 +477,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Strengths (comma separated)
                 </label>
                 <Input
-                  className="text-xs"
+                  className="text-aro-xs"
                   onChange={e => setFormStrengths(e.target.value)}
                   placeholder="Fast completions, Local execution, Self-improving loop"
                   value={formStrengths}
@@ -486,7 +486,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
               {registerError && (
                 <div
-                  className="flex items-center gap-1.5 font-aro-mono text-xs text-aro-rose sm:col-span-2"
+                  className="flex items-center gap-1.5 font-aro-mono text-aro-xs text-aro-rose sm:col-span-2"
                   role="alert"
                 >
                   <IconWarning size={13} />
@@ -531,7 +531,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               size={13}
             />
             <Input
-              className="pl-8 text-xs"
+              className="pl-8 text-aro-xs"
               onChange={e => setSearch(e.target.value)}
               placeholder="Search adapters..."
               value={search}
@@ -542,7 +542,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
         {/* Adapters Catalog Cards */}
         <section aria-label="Agent Adapters" className="space-y-3">
           {filteredAgents.length === 0 ? (
-            <div className="rounded-panel border border-aro-line-soft bg-aro-raise/50 p-6 text-center text-xs text-aro-ink-3">
+            <div className="rounded-panel border border-aro-line-soft bg-aro-raise/50 p-6 text-center text-aro-xs text-aro-ink-3">
               No agent adapters found matching &ldquo;{search}&rdquo;.
             </div>
           ) : (
@@ -574,7 +574,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                           />
                           <div>
                             <div className="flex items-center gap-2">
-                              <h3 className="text-sm font-semibold text-aro-ink">
+                              <h3 className="text-aro-sm font-semibold text-aro-ink">
                                 {agent.name}
                               </h3>
                               {agent.custom && (
@@ -588,7 +588,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                                 </Badge>
                               )}
                             </div>
-                            <p className="text-xs text-aro-ink-3">
+                            <p className="text-aro-xs text-aro-ink-3">
                               {agent.vendor || 'Unknown vendor'}{' '}
                               {agent.version && `· ${agent.version}`}
                             </p>
@@ -607,7 +607,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                       </div>
 
                       {/* Status and Strengths */}
-                      <div className="space-y-1.5 text-xs">
+                      <div className="space-y-1.5 text-aro-xs">
                         <div className="flex items-center gap-2">
                           <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
                             STATUS:

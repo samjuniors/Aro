@@ -303,7 +303,7 @@ export function AroProjectDialog() {
               <IconShield size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-xs font-medium text-aro-ink-3 uppercase tracking-wider">
+              <span className="block text-aro-xs font-medium text-aro-ink-3 uppercase tracking-wider">
                 Target Directory
               </span>
               <span className="block truncate font-aro-mono text-aro-sm text-aro-ink" title={pendingTrustFolder}>
@@ -312,7 +312,7 @@ export function AroProjectDialog() {
             </div>
           </div>
 
-          <div className="space-y-2 rounded-panel border border-aro-line-soft bg-aro-well/40 p-3.5 text-xs text-aro-ink-2">
+          <div className="space-y-2 rounded-panel border border-aro-line-soft bg-aro-well/40 p-3.5 text-aro-xs text-aro-ink-2">
             <div className="flex items-start gap-2.5">
               <IconCheck className="shrink-0 text-aro-mint mt-0.5" size={13} />
               <div>
@@ -336,7 +336,7 @@ export function AroProjectDialog() {
             </div>
           </div>
 
-          <p className="text-xs text-aro-ink-4 leading-relaxed">
+          <p className="text-aro-xs text-aro-ink-4 leading-relaxed">
             Only trust folders from authors and sources you trust. If you do not trust this directory, cancel to abort without granting execution access.
           </p>
 
@@ -369,14 +369,14 @@ export function AroProjectDialog() {
         <form className="p-5 pt-3 space-y-4" onSubmit={handleSubmit}>
           {mode !== 'add-folder' && (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-aro-ink-2">
+              <label className="mb-1.5 block text-aro-xs font-medium text-aro-ink-2">
                 Project name
               </label>
               <div className="flex h-[40px] items-center rounded-control border border-aro-line bg-aro-sunken/40 px-3 focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
                 <IconFolder className="mr-2.5 text-aro-ink-3 shrink-0" size={15} />
                 <input
                   autoComplete="off"
-                  className="h-full min-w-0 flex-1 bg-transparent text-sm text-aro-ink placeholder:text-aro-ink-4 focus:outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink placeholder:text-aro-ink-4 focus:outline-none"
                   disabled={submitting}
                   maxLength={80}
                   onChange={e => {
@@ -395,7 +395,7 @@ export function AroProjectDialog() {
             <>
               {/* Color Swatches */}
               <div className="flex items-center justify-between px-0.5">
-                <label className="text-xs font-medium text-aro-ink-3">Project Color</label>
+                <label className="text-aro-xs font-medium text-aro-ink-3">Project Color</label>
                 <div aria-label="Project accent color" className="flex items-center gap-1.5" role="radiogroup">
                   {ARO_PROJECT_COLORS.map(c => (
                     <button
@@ -420,10 +420,10 @@ export function AroProjectDialog() {
               {/* Source Folders Box */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-xs font-medium text-aro-ink-2">
+                  <label className="block text-aro-xs font-medium text-aro-ink-2">
                     Source folders
                   </label>
-                  <span className="text-xs text-aro-ink-4">
+                  <span className="text-aro-xs text-aro-ink-4">
                     {folders.length} {folders.length === 1 ? 'folder' : 'folders'}
                   </span>
                 </div>
@@ -446,7 +446,7 @@ export function AroProjectDialog() {
                               style={{ color }}
                             />
                             <div className="min-w-0 flex-1">
-                              <span className="block truncate text-xs font-medium text-aro-ink">
+                              <span className="block truncate text-aro-xs font-medium text-aro-ink">
                                 {base}
                               </span>
                               <span className="block truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
@@ -469,7 +469,7 @@ export function AroProjectDialog() {
 
                   <div className="flex flex-col items-center justify-center gap-2 py-3">
                     <button
-                      className="flex h-[30px] items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-3.5 text-xs font-medium text-aro-ink-2 transition-colors hover:bg-aro-hover hover:text-aro-ink disabled:opacity-50 cursor-pointer"
+                      className="flex h-[30px] items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-3.5 text-aro-xs font-medium text-aro-ink-2 transition-colors hover:bg-aro-hover hover:text-aro-ink disabled:opacity-50 cursor-pointer"
                       disabled={submitting}
                       onClick={() => void handlePickFolder()}
                       type="button"
