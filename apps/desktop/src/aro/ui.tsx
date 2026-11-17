@@ -263,7 +263,7 @@ export function Menu({
   })
 
   const updatePosition = useCallback(() => {
-    if (!ref.current) {return}
+    if (!ref.current) { return }
     const rect = ref.current.getBoundingClientRect()
     const spaceBelow = window.innerHeight - rect.bottom
     const spaceAbove = rect.top
@@ -285,7 +285,7 @@ export function Menu({
   }, [align, width])
 
   useEffect(() => {
-    if (!open) {return}
+    if (!open) { return }
 
     updatePosition()
 
@@ -377,7 +377,7 @@ export function MenuItem({
   return (
     <button
       className={cn(
-        'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-xs transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus',
+        'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus',
         active
           ? 'bg-aro-iris-tint text-aro-iris-soft'
           : danger
@@ -433,7 +433,7 @@ export function Select({
           className={cn(
             'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-control text-aro-ink-2 transition-colors hover:text-aro-ink',
             !bare && 'border border-aro-line bg-aro-raise hover:border-aro-line-strong',
-            size === 'xs' ? 'h-[24px] px-1.5 text-xs' : 'h-[30px] px-2 text-xs',
+            size === 'xs' ? 'h-[24px] px-1.5 text-aro-xs' : 'h-[30px] px-2 text-aro-sm',
           )}
           type="button"
         >
@@ -537,7 +537,7 @@ export function Segmented<T extends string>({
             aria-pressed={on}
             className={cn(
               'inline-flex min-h-6 cursor-pointer items-center gap-1.5 rounded-control font-medium transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus [&>svg]:shrink-0',
-              size === 'md' ? 'px-3 py-[6px] text-xs' : 'px-2.5 py-[4px] text-xs',
+              size === 'md' ? 'px-3 py-[6px] text-aro-sm' : 'px-2.5 py-[4px] text-aro-xs',
               on ? cn('bg-aro-raise text-aro-ink shadow-aro-e1', it.tone && toneText[it.tone]) : 'text-aro-ink-3 hover:text-aro-ink-2',
             )}
             key={it.value}
@@ -573,7 +573,7 @@ export function Tabs<T extends string>({
           <button
             aria-selected={on}
             className={cn(
-              'relative cursor-pointer rounded-control px-2.5 py-[6px] text-xs font-medium transition-colors',
+              'relative cursor-pointer rounded-control px-2.5 py-[6px] text-aro-sm font-medium transition-colors',
               on ? 'text-aro-ink' : 'text-aro-ink-3 hover:text-aro-ink-2',
             )}
             key={it.value}
@@ -692,10 +692,10 @@ export function Stat({
     <div className="flex flex-col gap-1 rounded-panel border border-aro-line-soft bg-aro-raise p-3">
       <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
       <div className="flex items-end justify-between gap-2">
-        <span className={cn('text-xl leading-none font-semibold tracking-tight', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
+        <span className={cn('text-aro-xl leading-none font-semibold tracking-tight', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
         {chart && <Sparkline data={chart} h={18} w={54} />}
       </div>
-      {sub && <span className="text-xs text-aro-ink-3">{sub}</span>}
+      {sub && <span className="text-aro-xs text-aro-ink-3">{sub}</span>}
     </div>
   )
 }
@@ -707,7 +707,7 @@ export function Tip({ label, children, side = 'top' }: { label: string; children
       {children}
       <span
         className={cn(
-          'pointer-events-none absolute left-1/2 z-[70] -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
+          'pointer-events-none absolute left-1/2 z-[70] -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
           side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
         )}
       >
@@ -734,8 +734,8 @@ export function EmptyState({
         <Icon size={19} />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-aro-ink">{title}</p>
-        <p className="max-w-[280px] text-xs leading-relaxed text-aro-ink-3">{body}</p>
+        <p className="text-aro-md font-semibold text-aro-ink">{title}</p>
+        <p className="max-w-[280px] text-aro-sm leading-relaxed text-aro-ink-3">{body}</p>
       </div>
       {action}
     </div>
@@ -758,16 +758,16 @@ export function Modal({
   children: ReactNode
 }) {
   useEffect(() => {
-    if (!open) {return}
+    if (!open) { return }
     const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', h)
 
     return () => window.removeEventListener('keydown', h)
   }, [open, onClose])
 
-  if (!open) {return null}
+  if (!open) { return null }
 
-  if (typeof document === 'undefined') {return null}
+  if (typeof document === 'undefined') { return null }
 
   return createPortal(
     <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh]">
@@ -781,8 +781,8 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
           <div>
-            <h3 className="font-aro-display text-base font-semibold tracking-[-.015em] text-aro-ink">{title}</h3>
-            {sub && <p className="mt-0.5 text-xs leading-[1.5] text-aro-ink-3">{sub}</p>}
+            <h3 className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">{title}</h3>
+            {sub && <p className="mt-0.5 text-aro-sm leading-normal text-aro-ink-3">{sub}</p>}
           </div>
           <IconButton icon={IconX} label="Close" onClick={onClose} size={28} />
         </div>
@@ -803,7 +803,7 @@ export function Toasts({ items }: { items: { id: number; msg: string; tone: stri
       {items.map((t) => (
         <div
           className={cn(
-            'animate-aro-slide-up rounded-control border bg-aro-overlay px-3 py-2 text-xs text-aro-ink shadow-aro-e3',
+            'animate-aro-slide-up rounded-control border bg-aro-overlay px-3 py-2 text-aro-sm text-aro-ink shadow-aro-e3',
             t.tone === 'mint'
               ? 'border-aro-mint/30'
               : t.tone === 'rose'
@@ -827,7 +827,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
     <textarea
       {...rest}
       className={cn(
-        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
+        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
         className,
       )}
     />
@@ -850,7 +850,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'inline-flex cursor-pointer select-none items-center gap-2 text-sm text-aro-ink',
+        'inline-flex cursor-pointer select-none items-center gap-2 text-aro-sm text-aro-ink',
         disabled && 'pointer-events-none opacity-40',
         className,
       )}
@@ -922,7 +922,7 @@ export function FieldMessage({
 
   return (
     <p
-      className={cn('flex items-center gap-1.5 text-xs leading-4', toneMap[tone], className)}
+      className={cn('flex items-center gap-1.5 text-aro-xs leading-4', toneMap[tone], className)}
       role={tone === 'error' ? 'alert' : 'status'}
     >
       {children}
@@ -957,7 +957,7 @@ export function ListRow({
       className={cn(
         'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-150',
         isInteractive &&
-          'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
+        'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
         disabled && 'pointer-events-none opacity-40',
         className,
       )}
@@ -973,11 +973,11 @@ export function ListRow({
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <span className="truncate text-sm font-medium text-aro-ink">{title}</span>
+            <span className="truncate text-aro-md font-medium text-aro-ink">{title}</span>
             {badge}
           </div>
           {description && (
-            <p className="truncate text-xs text-aro-ink-3">{description}</p>
+            <p className="truncate text-aro-sm text-aro-ink-3">{description}</p>
           )}
         </div>
       </div>
@@ -1006,8 +1006,8 @@ export function ErrorState({
           <line x1="12" x2="12.01" y1="16" y2="16" />
         </svg>
       </div>
-      <h3 className="text-sm font-semibold text-aro-ink">{title}</h3>
-      {description && <p className="mt-1 max-w-sm text-xs text-aro-ink-3">{description}</p>}
+      <h3 className="text-aro-md font-semibold text-aro-ink">{title}</h3>
+      {description && <p className="mt-1 max-w-sm text-aro-sm text-aro-ink-3">{description}</p>}
       {retry && (
         <div className="mt-4">
           <Button onClick={retry} size="sm" variant="secondary">
@@ -1029,7 +1029,7 @@ export function LogView({
   return (
     <div
       className={cn(
-        'aro-scroll-thin max-h-[300px] overflow-auto rounded-control border border-aro-line bg-aro-code p-3 font-mono text-xs leading-relaxed text-aro-ink-2',
+        'aro-scroll-thin max-h-[300px] overflow-auto rounded-control border border-aro-line bg-aro-code p-3 font-aro-mono text-aro-mono leading-relaxed text-aro-ink-2',
         className,
       )}
     >
@@ -1064,7 +1064,7 @@ export function ConfirmDialog({
   return (
     <Modal onClose={onClose} open={open} title={title} width={420}>
       <div className="p-4">
-        {description && <p className="mb-4 text-xs leading-relaxed text-aro-ink-3">{description}</p>}
+        {description && <p className="mb-4 text-aro-sm leading-relaxed text-aro-ink-3">{description}</p>}
         <div className="flex items-center justify-end gap-2 border-t border-aro-line-soft pt-2">
           <Button onClick={onClose} size="sm" variant="ghost">
             {cancelLabel}
