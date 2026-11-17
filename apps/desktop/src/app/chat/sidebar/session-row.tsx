@@ -519,7 +519,7 @@ function SidebarSessionRowImpl({
               handoffSource && handoffLabel ? (
                 <Tip label={r.handoffOrigin(handoffLabel)}>
                   <PlatformAvatar
-                    className="-mt-px size-4 shrink-0 rounded-control text-[0.5rem] [&_svg]:size-2.5"
+                    className="-mt-px size-4 shrink-0 rounded-control text-[var(--aro-text-2xs,8px)] [&_svg]:size-2.5"
                     platformId={handoffSource}
                     platformName={handoffLabel}
                   />

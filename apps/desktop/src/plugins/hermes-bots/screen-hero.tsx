@@ -166,7 +166,7 @@ function ScreenHeroContent({ bot, meta }: { bot: RosterRow; meta?: BotMeta | nul
       ) : (
         <span className="absolute inset-0 grid place-items-center bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.08),transparent_70%)]">
           <Codicon
-            className="text-[2.25rem] text-white/30"
+            className="text-4xl text-white/30"
             name={running ? 'loading' : tone === 'missing' ? 'cloud-download' : 'vm'}
           />
         </span>

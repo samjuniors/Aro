@@ -9,26 +9,14 @@
     "app/capabilities/plugins/plugins-tab.tsx": {
       "hexLiterals": 3
     },
-    "app/chat/composer/attachments.tsx": {
-      "rawShadows": 1
-    },
     "app/chat/composer/index.tsx": {
       "hexLiterals": 1
-    },
-    "app/chat/composer/voice-activity.tsx": {
-      "rawShadows": 2
     },
     "app/chat/orb.tsx": {
       "hexLiterals": 12
     },
     "app/chat/session-tile.tsx": {
       "hexLiterals": 1
-    },
-    "app/chat/sidebar/profile-dropdown-switcher.tsx": {
-      "textArbitrary": 1
-    },
-    "app/chat/sidebar/session-row.tsx": {
-      "textArbitrary": 1
     },
     "app/chat/voice-agent-orb.tsx": {
       "zArbitrary": 1
@@ -38,9 +26,6 @@
     },
     "app/quick-entry/quick-entry-app.tsx": {
       "hexLiterals": 3
-    },
-    "app/right-sidebar/git-section.tsx": {
-      "textArbitrary": 1
     },
     "app/right-sidebar/index.tsx": {
       "rawShadows": 2
@@ -85,8 +70,7 @@
       "hexLiterals": 22
     },
     "aro/DesignSystemAro.tsx": {
-      "hexLiterals": 36,
-      "textArbitrary": 1
+      "hexLiterals": 36
     },
     "aro/Icons.tsx": {
       "hexLiterals": 9
@@ -97,20 +81,8 @@
     "aro/workbenchData.ts": {
       "hexLiterals": 10
     },
-    "components/assistant-ui/artifact-card.tsx": {
-      "textArbitrary": 1
-    },
-    "components/assistant-ui/markdown-text.tsx": {
-      "rawShadows": 1
-    },
     "components/assistant-ui/thread/assistant-message.tsx": {
       "hexLiterals": 1
-    },
-    "components/chat/activity-timer-text.tsx": {
-      "textArbitrary": 1
-    },
-    "components/chat/code-card.tsx": {
-      "textArbitrary": 1
     },
     "components/chat/code-editor-theme.ts": {
       "hexLiterals": 18
@@ -136,26 +108,14 @@
     "components/pet/pet-star-shower.tsx": {
       "hexLiterals": 3
     },
-    "components/ui/badge.tsx": {
-      "textArbitrary": 1
-    },
     "components/ui/confirm-dialog.tsx": {
       "hexLiterals": 1
     },
     "components/ui/dialog.tsx": {
       "zArbitrary": 2
     },
-    "components/ui/kbd.tsx": {
-      "rawShadows": 2
-    },
     "components/ui/pane-tab.tsx": {
       "rawShadows": 5
-    },
-    "components/ui/profile-glyph.tsx": {
-      "textArbitrary": 1
-    },
-    "components/ui/sidebar.tsx": {
-      "rawShadows": 2
     },
     "debug/perf-live.ts": {
       "hexLiterals": 3
@@ -180,9 +140,6 @@
     },
     "plugins/hermes-bots/roster-pane-toolbar.tsx": {
       "hexLiterals": 1
-    },
-    "plugins/hermes-bots/screen-hero.tsx": {
-      "textArbitrary": 1
     },
     "plugins/kanban/drawer.tsx": {
       "hexLiterals": 1

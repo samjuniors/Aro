@@ -124,7 +124,7 @@ export function GitSection() {
                     )}
                   </div>
                   {isCurrent ? (
-                    <Badge mono tone="iris" className="text-[8.5px]">
+                    <Badge mono tone="iris" className="text-[var(--aro-text-2xs,9px)]">
                       current
                     </Badge>
                   ) : (

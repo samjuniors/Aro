@@ -10,7 +10,7 @@ const kbdSurface = [
   'border-[color-mix(in_srgb,var(--ui-stroke-secondary)_75%,transparent)]',
   'bg-[color-mix(in_srgb,var(--ui-bg-elevated)_94%,var(--dt-foreground)_6%)]',
   'text-[color-mix(in_srgb,var(--dt-foreground)_58%,transparent)]',
-  'shadow-[0_1px_0_0_color-mix(in_srgb,var(--ui-stroke-tertiary)_85%,transparent),0_1px_2px_0_color-mix(in_srgb,var(--dt-foreground)_7%,transparent)]'
+  'shadow-aro-e1'
 ]
 
 const kbdVariants = cva(
@@ -35,7 +35,7 @@ const kbdVariants = cva(
           'border-[color-mix(in_srgb,currentColor_22%,transparent)]',
           'bg-[color-mix(in_srgb,currentColor_12%,transparent)]',
           'text-[color-mix(in_srgb,currentColor_88%,transparent)]',
-          'shadow-[0_1px_0_0_color-mix(in_srgb,currentColor_18%,transparent)]'
+          'shadow-aro-e1'
         ]
       },
       size: {

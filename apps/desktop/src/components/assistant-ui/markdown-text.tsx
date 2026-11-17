@@ -455,7 +455,7 @@ function MarkdownImageContent({
           {...props}
           alt={alt}
           className={cn(
-            'm-0 block h-auto w-auto max-w-full rounded-panel object-scale-down shadow-[0_0.0625rem_0.125rem_color-mix(in_srgb,#000_4%,transparent),0_0.625rem_1.5rem_color-mix(in_srgb,#000_5%,transparent)]',
+            'm-0 block h-auto w-auto max-w-full rounded-panel object-scale-down shadow-aro-e2',
             framed ? 'max-h-full' : 'max-h-(--image-preview-height)',
             className
           )}

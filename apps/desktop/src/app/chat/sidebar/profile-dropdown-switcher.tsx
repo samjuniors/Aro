@@ -247,7 +247,7 @@ export function ProfileSwitcher({
                   ) : (
                     <ProfileGlyph
                       aria-hidden="true"
-                      className="size-3 text-[0.4375rem]"
+                      className="size-3 text-[var(--aro-text-2xs,7px)]"
                       color={resolveProfileColor(active.name, colors)}
                       isDefault={active.is_default}
                       name={active.name}

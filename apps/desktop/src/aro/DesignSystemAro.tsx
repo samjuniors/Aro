@@ -520,7 +520,7 @@ export function AroDesignSystemPage() {
                     <div className="text-center" key={r.token}>
                       <div className="mx-auto h-9 w-full border border-aro-iris/35 bg-aro-iris-tint" style={{ borderRadius: r.px }} />
                       <div className="mt-1 font-aro-mono text-aro-xs text-aro-ink-3">aro-{r.token}</div>
-                      <div className="font-aro-mono text-[8.5px] text-aro-ink-4">{r.usage}</div>
+                      <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{r.usage}</div>
                     </div>
                   ))}
                 </div>
