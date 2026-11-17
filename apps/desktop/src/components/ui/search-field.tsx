@@ -77,8 +77,8 @@ export function SearchField({
           // does stretch the row (w-full/flex-1 callers), pinning the clear
           // button to the row's right edge instead of trailing the typed
           // text (#119204). Long queries scroll inside the field.
-          // text-xs matches the form controls (Input/Select via controlVariants).
-          'h-7 min-w-0 max-w-full flex-1 bg-transparent text-xs text-foreground [field-sizing:content] placeholder:text-muted-foreground focus:outline-none',
+          // text-aro-sm matches the form controls (Input/Select via controlVariants).
+          'h-7 min-w-0 max-w-full flex-1 bg-transparent text-aro-sm text-foreground [field-sizing:content] placeholder:text-muted-foreground focus:outline-none',
           inputClassName
         )}
         onChange={event => onChange(event.target.value)}

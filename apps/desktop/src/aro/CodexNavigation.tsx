@@ -71,18 +71,17 @@ export function CodexNavigation() {
               if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
               navigateToWorkspacePage(navigate, item.path)
             }}
-            title={item.tooltip}
             type="button"
           >
             <IconComponent size={18} stroke={1.6} />
           </button>
         )
       })}
-      <button aria-label="Search commands" onClick={() => openCommandPalette()} title="Search commands (Ctrl+K)" type="button">
+      <button aria-label="Search commands" onClick={() => openCommandPalette()} type="button">
         <IconDots size={18} stroke={1.6} />
       </button>
       <WorkspaceModeMenu variant="rail" />
-      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} title="Settings (Ctrl+,)" type="button">
+      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
         <IconSettings size={18} stroke={1.6} />
       </button>
       <CodexProfileMenu />
@@ -115,13 +114,13 @@ export function CodexWindowToolbar() {
 
   return (
     <div className="aro-codex-window-toolbar" data-no-drag="">
-      <button aria-label="Back" onClick={() => navigate(-1)} title="Back" type="button">
+      <button aria-label="Back" onClick={() => navigate(-1)} type="button">
         <IconArrowLeft size={16} stroke={1.6} />
       </button>
-      <button aria-label="Forward" onClick={() => navigate(1)} title="Forward" type="button">
+      <button aria-label="Forward" onClick={() => navigate(1)} type="button">
         <IconArrowRight size={16} stroke={1.6} />
       </button>
-      <button aria-label="Toggle sidebar" onClick={toggleAroSidebar} title="Toggle sidebar (Ctrl+B)" type="button">
+      <button aria-label="Toggle sidebar" onClick={toggleAroSidebar} type="button">
         <IconLayoutSidebar size={16} stroke={1.6} />
       </button>
       <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">

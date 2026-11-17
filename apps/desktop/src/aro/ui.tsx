@@ -41,10 +41,10 @@ const variantMap: Record<Variant, string> = {
 }
 
 const sizeMap: Record<Size, string> = {
-  xs: 'h-6 px-2 text-xs gap-1 rounded-control',
-  sm: 'h-7 px-3 text-xs gap-1.5 rounded-control',
-  md: 'h-8 px-3 text-xs gap-2 rounded-control',
-  lg: 'h-10 px-5 text-sm gap-2 rounded-control',
+  xs: 'h-6 px-2 text-aro-xs gap-1 rounded-control',
+  sm: 'h-7 px-3 text-aro-sm gap-1.5 rounded-control',
+  md: 'h-8 px-3 text-aro-sm gap-2 rounded-control',
+  lg: 'h-10 px-5 text-aro-md gap-2 rounded-control',
 }
 
 export function Button({
@@ -217,7 +217,7 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
     <input
       {...rest}
       className={cn(
-        'h-[32px] w-full rounded-control border border-aro-line bg-aro-sunken px-2.5 text-xs text-aro-ink transition-shadow placeholder:text-aro-ink-4 focus:border-aro-iris/50 focus:aro-ring-focus focus:outline-none',
+        'h-[32px] w-full rounded-control border border-aro-line bg-aro-sunken px-2.5 text-aro-sm text-aro-ink transition-shadow placeholder:text-aro-ink-4 focus:border-aro-iris/50 focus:aro-ring-focus focus:outline-none',
         className,
       )}
     />

@@ -24,7 +24,7 @@ export function Field({
   return (
     <div className="grid gap-1.5">
       <label
-        className="flex items-baseline gap-2 text-xs font-medium text-foreground"
+        className="flex items-baseline gap-2 text-aro-sm font-medium text-foreground"
         htmlFor={htmlFor}
         id={htmlFor ? `${htmlFor}-label` : undefined}
       >

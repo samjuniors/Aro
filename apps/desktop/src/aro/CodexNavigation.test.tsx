@@ -101,7 +101,7 @@ it('restores a hidden Bots pane and switches back from the same rail by keyboard
   }
 })
 
-it('renders window toolbar action buttons with modern icons and titles', () => {
+it('renders window toolbar action buttons with modern icons and accessible labels', () => {
   render(
     <MemoryRouter>
       <CodexWindowToolbar />
@@ -110,16 +110,13 @@ it('renders window toolbar action buttons with modern icons and titles', () => {
 
   const back = screen.getByRole('button', { name: 'Back' })
   expect(back).toBeTruthy()
-  expect(back.getAttribute('title')).toBe('Back')
   expect(back.querySelector('svg')).toBeTruthy()
 
   const forward = screen.getByRole('button', { name: 'Forward' })
   expect(forward).toBeTruthy()
-  expect(forward.getAttribute('title')).toBe('Forward')
   expect(forward.querySelector('svg')).toBeTruthy()
 
   const sidebar = screen.getByRole('button', { name: 'Toggle sidebar' })
   expect(sidebar).toBeTruthy()
-  expect(sidebar.getAttribute('title')).toBe('Toggle sidebar (Ctrl+B)')
   expect(sidebar.querySelector('svg')).toBeTruthy()
 })

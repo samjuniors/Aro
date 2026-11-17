@@ -26,7 +26,6 @@ export function WorkspaceModeMenu({ variant }: { variant: 'rail' | 'sidebar' | '
         <button
           aria-label={label}
           className={variant === 'rail' ? undefined : 'flex min-h-7 cursor-pointer items-center gap-1.5 rounded-control px-2 text-aro-ink hover:bg-aro-hover focus-visible:outline-2 focus-visible:outline-aro-iris'}
-          title={label}
           type="button"
         >
           {variant === 'sidebar' ? (
