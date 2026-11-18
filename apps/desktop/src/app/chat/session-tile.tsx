@@ -599,8 +599,8 @@ export function SessionTilePane({ storedSessionId }: { storedSessionId: string }
   if (tile?.error) {
     return (
       <div className="grid h-full place-items-center p-4">
-        <div className="max-w-[24rem] space-y-2 text-center font-mono text-xs">
-          <div className="text-(--ui-danger,#f87171)">Couldn't open this session</div>
+        <div className="max-w-[24rem] space-y-2 text-center font-aro-mono text-aro-sm">
+          <div className="text-(--ui-danger,var(--aro-rose))">Couldn't open this session</div>
           <div className="break-words text-(--ui-text-quaternary)">{tile.error}</div>
           <Button onClick={() => patchSessionTile(storedSessionId, { error: undefined })} size="sm" variant="outline">
             Retry

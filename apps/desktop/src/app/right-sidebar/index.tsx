@@ -145,7 +145,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   }, [rightSideOpen, section])
 
   useEffect(() => {
-    if (!fullscreen) {return}
+    if (!fullscreen) { return }
 
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -316,8 +316,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       className={cn(
         'aro-workspace-sidebar before:pointer-events-none relative flex h-full w-full min-w-0 flex-col overflow-hidden border-(--ui-stroke-secondary) bg-(--ui-sidebar-surface-background) text-(--ui-text-tertiary)',
         panesFlipped
-          ? 'border-r shadow-[inset_-0.0625rem_0_0_color-mix(in_srgb,white_18%,transparent)]'
-          : 'border-l shadow-[inset_0.0625rem_0_0_color-mix(in_srgb,white_18%,transparent)]',
+          ? 'border-r shadow-pane-edge-r'
+          : 'border-l shadow-pane-edge-l',
         fullscreen && 'is-fullscreen'
       )}
       popover={fullscreen ? 'manual' : undefined}
@@ -575,7 +575,7 @@ function FilesystemTab({
   const [fileFilter, setFileFilter] = useState('')
 
   const filteredTreeData = useMemo(() => {
-    if (!fileFilter.trim()) {return data}
+    if (!fileFilter.trim()) { return data }
     const q = fileFilter.toLowerCase()
 
     return data.filter(node => node.name.toLowerCase().includes(q) || node.id.toLowerCase().includes(q))

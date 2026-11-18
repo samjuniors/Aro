@@ -278,6 +278,13 @@
   --shadow-composer: 0 0.0625rem 0.125rem color-mix(in srgb, #000 5%, transparent);
   --shadow-menu: var(--aro-shadow-menu);
   --shadow-panel: var(--aro-shadow-panel);
+  --shadow-pane-edge-l: inset 0.0625rem 0 0 color-mix(in srgb, white 18%, transparent);
+  --shadow-pane-edge-r: inset -0.0625rem 0 0 color-mix(in srgb, white 18%, transparent);
+  --shadow-tab-strip-l: inset 1px 0 0 var(--ui-stroke-tertiary);
+  --shadow-tab-strip-r: inset -1px 0 0 var(--ui-stroke-tertiary);
+  --shadow-tab-active: inset 0 -2px 0 var(--pane-tab-active-accent, var(--aro-primary, var(--theme-primary)));
+  --shadow-tab-hover: inset 0 0 0 100vmax color-mix(in srgb, #000 var(--ui-tab-hover-darken), transparent);
+  --shadow-tab-dirty: 0 0 0 2px var(--tab-bg), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -360,8 +367,12 @@
        without a renumber. Local stacking inside a component (a sticky header
        over its own scroll area) stays on plain `z-10`/`z-20`; these rungs are
        only for surfaces that float over the app. */
+    --z-pane-overlay: 70;
+    --z-floating-widget: 80;
     --z-modal-backdrop: 120;
     --z-modal: 130;
+    --z-modal-nested-backdrop: 131;
+    --z-modal-nested: 132;
     /* A select/dropdown/popover opened from inside a modal, portaled to body. */
     --z-modal-popover: 140;
     /* Must clear any open modal: toasts, tooltips, command-surface backdrops. */

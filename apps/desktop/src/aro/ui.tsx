@@ -164,8 +164,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-[var(--aro-text-2xs,10px)] font-medium',
-        mono && 'font-aro-mono text-[var(--aro-text-2xs,10px)]',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-aro-xs font-medium',
+        mono && 'font-aro-mono text-aro-xs',
         toneBg[tone],
         className,
       )}
@@ -180,7 +180,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cn(
-        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 font-aro-mono text-[var(--aro-text-2xs,10px)] leading-none font-medium text-aro-ink-3',
+        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 font-aro-mono text-aro-xs leading-none font-medium text-aro-ink-3',
         className,
       )}
     >
@@ -201,7 +201,7 @@ export function Panel({ className, children, ...rest }: HTMLAttributes<HTMLDivEl
 export function SectionLabel({ children, className, right }: { children: ReactNode; className?: string; right?: ReactNode }) {
   return (
     <div className={cn('flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5', className)}>
-      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">{children}</span>
+      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">{children}</span>
       {right}
     </div>
   )
@@ -334,7 +334,7 @@ export function Menu({
           <div
             aria-label="Menu"
             className={cn(
-              'fixed z-[99999] overflow-hidden rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4',
+              'fixed z-(--z-over-modal-content) overflow-hidden rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4',
               coords.opensAbove
                 ? 'origin-bottom animate-aro-slide-up -translate-y-full'
                 : 'origin-top animate-aro-slide-down',
@@ -390,13 +390,13 @@ export function MenuItem({
     >
       {icon && <span className="flex w-4 shrink-0 items-center justify-center">{icon}</span>}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {hint && <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{hint}</span>}
+      {hint && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{hint}</span>}
     </button>
   )
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2 pt-2 pb-1 font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">{children}</div>
+  return <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">{children}</div>
 }
 
 export function MenuSep() {
@@ -584,7 +584,7 @@ export function Tabs<T extends string>({
             <span className="flex items-center gap-1.5">
               {it.label}
               {it.count !== undefined && (
-                <span className={cn('rounded-full px-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)]', on ? 'bg-aro-iris-tint text-aro-iris-soft' : 'bg-aro-hover text-aro-ink-4')}>
+                <span className={cn('rounded-full px-1.5 font-aro-mono text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-soft' : 'bg-aro-hover text-aro-ink-4')}>
                   {it.count}
                 </span>
               )}
@@ -690,7 +690,7 @@ export function Stat({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-panel border border-aro-line-soft bg-aro-raise p-3">
-      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
+      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
       <div className="flex items-end justify-between gap-2">
         <span className={cn('text-aro-xl leading-none font-semibold tracking-tight', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
         {chart && <Sparkline data={chart} h={18} w={54} />}
@@ -707,7 +707,7 @@ export function Tip({ label, children, side = 'top' }: { label: string; children
       {children}
       <span
         className={cn(
-          'pointer-events-none absolute left-1/2 z-[70] -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
+          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
           side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
         )}
       >
@@ -770,7 +770,7 @@ export function Modal({
   if (typeof document === 'undefined') { return null }
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh]">
+    <div className="fixed inset-0 z-(--z-modal) flex items-start justify-center pt-[10vh]">
       <div className="absolute inset-0 animate-aro-fade bg-black/55 backdrop-blur-[3px]" onClick={onClose} />
       <div
         aria-label={title}
@@ -797,7 +797,7 @@ export function Toasts({ items }: { items: { id: number; msg: string; tone: stri
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed bottom-10 left-1/2 z-[150] flex -translate-x-1/2 flex-col items-center gap-2"
+      className="pointer-events-none fixed bottom-10 left-1/2 z-(--z-over-modal) flex -translate-x-1/2 flex-col items-center gap-2"
       role="status"
     >
       {items.map((t) => (

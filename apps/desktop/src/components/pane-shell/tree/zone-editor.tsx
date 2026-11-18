@@ -400,16 +400,16 @@ export function ZoneEditor() {
 
   return (
     <div
-      className="absolute inset-0 z-[70] flex flex-col gap-3 p-6 [-webkit-app-region:no-drag]"
+      className="absolute inset-0 z-(--z-pane-overlay) flex flex-col gap-3 p-6 [-webkit-app-region:no-drag]"
       style={{ background: 'color-mix(in srgb, var(--ui-bg-chrome) 88%, transparent)', backdropFilter: 'blur(6px)' }}
     >
       {/* Toolbar — Panel-style title + hint, template chooser on the right. */}
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-foreground">{t.zones.zoneEditorTitle}</h2>
-          <p className="text-xs text-muted-foreground/80">
+          <h2 className="text-aro-md font-semibold text-foreground">{t.zones.zoneEditorTitle}</h2>
+          <p className="text-aro-sm text-muted-foreground/80">
             {t.zones.editorHintPre}
-            <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 font-mono text-[var(--aro-text-2xs,10px)]">
+            <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 font-aro-mono text-aro-xs">
               ⇧
             </kbd>
             {t.zones.editorHintPost}

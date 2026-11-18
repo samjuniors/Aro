@@ -52,7 +52,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     expect(orb?.className).toContain('fixed')
     expect(orb?.className).toContain('right-6')
     expect(orb?.className).toContain('bottom-[112px]')
-    expect(orb?.className).toContain('z-[80]')
+    expect(orb?.className).toContain('z-(--z-floating-widget)')
   })
 
   it('guarantees layout clearance above composer send control across standard viewports', () => {
