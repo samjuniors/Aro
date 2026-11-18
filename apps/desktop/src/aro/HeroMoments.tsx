@@ -135,7 +135,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
           <IconArrowUp className="text-aro-iris shrink-0" size={14} />
           <span className="text-aro-xs font-semibold text-aro-ink">2. Message Send (Optimistic Insertion)</span>
         </div>
-        <span className="text-aro-xs text-aro-ink-4 font-mono">aro-rise · 160ms</span>
+        <span className="text-aro-xs text-aro-ink-4 font-aro-mono">aro-rise · 160ms</span>
       </div>
 
       <div className="mt-3 flex h-32 flex-col justify-between overflow-hidden rounded-panel border border-aro-line-soft bg-aro-bg p-3">
@@ -146,7 +146,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
               key={m.id}
             >
               <p>{m.text}</p>
-              <span className="block text-right text-[var(--aro-text-2xs,9px)] opacity-75">{m.time}</span>
+              <span className="block text-right text-aro-xs opacity-75">{m.time}</span>
             </div>
           ))}
         </div>
@@ -458,7 +458,7 @@ export function HeroVoiceOrb() {
           {(['idle', 'listening', 'thinking', 'speaking'] as const).map((s) => (
             <button
               className={cn(
-                'rounded-control px-2 py-0.5 text-[var(--aro-text-2xs,10px)] transition-colors cursor-pointer',
+                'rounded-control px-2 py-0.5 text-aro-xs transition-colors cursor-pointer',
                 state === s ? 'bg-aro-iris text-white font-medium' : 'text-aro-ink-3 hover:text-aro-ink'
               )}
               key={s}
@@ -494,7 +494,7 @@ export function HeroEmptyStates() {
         <div className="flex gap-1">
           <button
             className={cn(
-              'rounded-control px-2 py-0.5 text-[var(--aro-text-2xs,10px)] transition-colors cursor-pointer',
+              'rounded-control px-2 py-0.5 text-aro-xs transition-colors cursor-pointer',
               gridStyle === 'dots' ? 'bg-aro-iris text-white' : 'text-aro-ink-3'
             )}
             onClick={() => setGridStyle('dots')}
@@ -504,7 +504,7 @@ export function HeroEmptyStates() {
           </button>
           <button
             className={cn(
-              'rounded-control px-2 py-0.5 text-[var(--aro-text-2xs,10px)] transition-colors cursor-pointer',
+              'rounded-control px-2 py-0.5 text-aro-xs transition-colors cursor-pointer',
               gridStyle === 'grid' ? 'bg-aro-iris text-white' : 'text-aro-ink-3'
             )}
             onClick={() => setGridStyle('grid')}

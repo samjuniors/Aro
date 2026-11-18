@@ -78,7 +78,7 @@ function Step({
         >
           {label}
         </p>
-        {sub && <p className="mt-0.5 font-aro-mono text-[var(--aro-text-2xs,10px)] leading-[1.35] text-aro-ink-4">{sub}</p>}
+        {sub && <p className="mt-0.5 font-aro-mono text-aro-xs leading-[1.35] text-aro-ink-4">{sub}</p>}
       </div>
       {action}
     </div>
@@ -182,7 +182,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
       <Step
         action={
           workspaceState !== 'done' ? (
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-amber">
+            <span className="font-aro-mono text-aro-xs text-aro-amber">
               Open a folder
             </span>
           ) : undefined
@@ -398,7 +398,7 @@ export function AroDoctorPage() {
               </p>
             </div>
             {lastSweepTime && (
-              <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+              <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                 Swept at {lastSweepTime.toLocaleTimeString()}
               </span>
             )}
@@ -438,17 +438,17 @@ export function AroDoctorPage() {
                   {/* Remediation / info hint */}
                   <div className="text-right sm:max-w-xs">
                     {check.id === 'runtime' && check.state !== 'ok' && (
-                      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-amber">
+                      <span className="font-aro-mono text-aro-xs text-aro-amber">
                         Launch gateway (`hermes serve`)
                       </span>
                     )}
                     {check.id === 'workspace' && check.state !== 'ok' && (
-                      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-amber">
+                      <span className="font-aro-mono text-aro-xs text-aro-amber">
                         Attach project folder
                       </span>
                     )}
                     {check.id === 'providers' && (
-                      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                      <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                         Requires backend probe below
                       </span>
                     )}
@@ -522,7 +522,7 @@ export function AroDoctorPage() {
               </div>
 
               {backendDoctorLogs.length > 0 && (
-                <pre className="max-h-48 overflow-y-auto rounded-control bg-aro-bg p-2 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2 leading-relaxed">
+                <pre className="max-h-48 overflow-y-auto rounded-control bg-aro-bg p-2 font-aro-mono text-aro-xs text-aro-ink-2 leading-relaxed">
                   {backendDoctorLogs.join('\n')}
                 </pre>
               )}

@@ -274,7 +274,7 @@ export function AroRulesPage() {
             </Badge>
           </div>
           <p className="text-aro-sm text-aro-ink-3">
-            These rules are persisted strictly in local workspace preferences (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.rules</code>). Aro agent execution instructions are loaded from Profile <code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">SOUL.md</code>. Creating, editing, enabling, or disabling rules here does not alter live Aro agent execution until server-side rules synchronization is connected.
+            These rules are persisted strictly in local workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.rules</code>). Aro agent execution instructions are loaded from Profile <code className="font-aro-mono text-aro-xs">SOUL.md</code>. Creating, editing, enabling, or disabling rules here does not alter live Aro agent execution until server-side rules synchronization is connected.
           </p>
         </section>
 
@@ -307,7 +307,7 @@ export function AroRulesPage() {
         >
           <div className="flex items-center justify-between">
             <h2 className="text-aro-sm font-semibold text-aro-ink">Add New Rule</h2>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Global scope</span>
+            <span className="font-aro-mono text-aro-xs text-aro-ink-4">Global scope</span>
           </div>
 
           <form className="space-y-2" onSubmit={handleAdd}>
@@ -415,7 +415,7 @@ export function AroRulesPage() {
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-iris">
+                          <span className="font-aro-mono text-aro-xs font-semibold text-aro-iris">
                             EDITING RULE #{originalIndex + 1}
                           </span>
                           {isDirty ? (
@@ -428,7 +428,7 @@ export function AroRulesPage() {
                             </Badge>
                           )}
                         </div>
-                        <span className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                        <span className="text-aro-xs text-aro-ink-4">
                           Esc to cancel · Enter to save
                         </span>
                       </div>
@@ -486,7 +486,7 @@ export function AroRulesPage() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="min-w-0 flex-1 space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                          <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                             #{originalIndex + 1}
                           </span>
                           {disabled ? (

@@ -23,7 +23,7 @@ function ThinkingRow({ step }: { step: Extract<AroBridgeStep, { kind: 'thinking'
     <div className="flex items-center gap-2.5 px-1 py-1">
       <IconBrain className="shrink-0 text-aro-plum" size={12} />
       <span className="text-aro-xs text-aro-ink-3 italic">{step.label}</span>
-      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{(step.ms / 1000).toFixed(1)}s</span>
+      <span className="font-aro-mono text-aro-xs text-aro-ink-4">{(step.ms / 1000).toFixed(1)}s</span>
     </div>
   )
 }
@@ -38,11 +38,11 @@ function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 't
         <span className="flex size-5 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise text-aro-cyan">
           <IconSearch size={11} />
         </span>
-        <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{step.tool}</span>
+        <span className="shrink-0 font-aro-mono text-aro-xs font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{step.tool}</span>
         <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-mono text-aro-ink-2">{JSON.stringify(step.args)}</span>
-        {pending && <span className="flex shrink-0 items-center gap-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-cyan"><i className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />host</span>}
+        {pending && <span className="flex shrink-0 items-center gap-1.5 font-aro-mono text-aro-xs text-aro-cyan"><i className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />host</span>}
         {step.ok === false && <Badge mono tone="rose">failed</Badge>}
-        {!pending && step.ok && step.ms !== undefined && <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{step.ms}ms</span>}
+        {!pending && step.ok && step.ms !== undefined && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
       </div>
       {step.lines && step.lines.length > 0 && (
         <pre className="aro-scroll-thin overflow-x-auto border-t border-aro-line-soft px-3 py-2 font-aro-mono text-aro-mono leading-[1.7] text-aro-ink-3">
@@ -75,8 +75,8 @@ function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> 
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
           <span className="text-aro-sm font-semibold text-aro-ink">Aro</span>
-          {!step.closed && <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-cyan"><span className="animate-aro-caret">▊</span></span>}
-          {step.ms !== undefined && <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{step.ms}ms</span>}
+          {!step.closed && <span className="font-aro-mono text-aro-xs text-aro-cyan"><span className="animate-aro-caret">▊</span></span>}
+          {step.ms !== undefined && <span className="font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
         </div>
         <p className="text-aro-sm leading-relaxed whitespace-pre-wrap text-aro-ink-2">{step.text}</p>
       </div>
@@ -121,7 +121,7 @@ export function AroBridgeView() {
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
-          <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>
+          <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>
           <h1 className="text-aro-md font-semibold text-aro-ink">Bridge session</h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -157,7 +157,7 @@ export function AroBridgeView() {
 
       {engine === 'openai' && (
         <div className="flex flex-wrap items-center gap-2 border-b border-aro-line-soft bg-aro-sunken/40 px-5 py-2">
-          <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">endpoint</span>
+          <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">endpoint</span>
           <Input aria-label="base url" className="w-[200px]" onChange={e => setBaseUrl(e.target.value)} placeholder="https://api.openai.com/v1" value={baseUrl} />
           <Input aria-label="model" className="w-[140px]" onChange={e => setModel(e.target.value)} placeholder="model name" value={model} />
           <Input aria-label="api key" className="w-[140px]" onChange={e => setApiKey(e.target.value)} placeholder="API key (optional)" type="password" value={apiKey} />

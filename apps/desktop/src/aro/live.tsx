@@ -60,31 +60,31 @@ const TOOL_NAME_MAP: Record<string, ToolName> = {
 export function mapToolName(name: string): ToolName {
   const n = name.toLowerCase()
 
-  if (TOOL_NAME_MAP[n]) {return TOOL_NAME_MAP[n]}
+  if (TOOL_NAME_MAP[n]) { return TOOL_NAME_MAP[n] }
 
-  if (n.startsWith('mcp__') || n.startsWith('mcp.') || n.startsWith('mcp-')) {return 'mcp'}
+  if (n.startsWith('mcp__') || n.startsWith('mcp.') || n.startsWith('mcp-')) { return 'mcp' }
 
-  if (n.startsWith('browser_') || n.startsWith('web_') || n.startsWith('preview_')) {return 'browser'}
+  if (n.startsWith('browser_') || n.startsWith('web_') || n.startsWith('preview_')) { return 'browser' }
 
-  if (/(^|_)(test|pytest|vitest|jest)/.test(n)) {return 'test'}
+  if (/(^|_)(test|pytest|vitest|jest)/.test(n)) { return 'test' }
 
   return 'mcp'
 }
 
 /** Short, single-line target for a tool card header (path / command / query). */
 export function toolTarget(args: unknown): string | undefined {
-  if (args == null) {return undefined}
+  if (args == null) { return undefined }
 
-  if (typeof args === 'string') {return clip(args.replace(/\s+/g, ' '), 72)}
+  if (typeof args === 'string') { return clip(args.replace(/\s+/g, ' '), 72) }
 
-  if (typeof args !== 'object' || Array.isArray(args)) {return undefined}
+  if (typeof args !== 'object' || Array.isArray(args)) { return undefined }
   const a = args as Record<string, unknown>
 
   const pick = (...keys: string[]): string | undefined => {
     for (const k of keys) {
       const v = a[k]
 
-      if (typeof v === 'string' && v.trim()) {return v}
+      if (typeof v === 'string' && v.trim()) { return v }
     }
 
     return undefined
@@ -117,15 +117,15 @@ function toolBody(tool: ToolName, result: unknown, meta: ToolCallPart['toolResul
 
   let text = ''
 
-  if (typeof result === 'string') {text = result}
-  else if (typeof meta?.summary === 'string' && meta.summary) {text = meta.summary}
+  if (typeof result === 'string') { text = result }
+  else if (typeof meta?.summary === 'string' && meta.summary) { text = meta.summary }
   else if (result != null) {
     try { text = JSON.stringify(result, null, 2) } catch { text = String(result) }
   }
 
   const clean = text.replace(/\n+$/, '')
 
-  if (!clean) {return {}}
+  if (!clean) { return {} }
   const all = clean.split('\n')
 
   const lines = all.length > MAX_TOOL_LINES
@@ -159,7 +159,7 @@ function toolStepFromPart(part: ToolCallPart): Step | null {
 const asMs = (t: number): number => (t > 1e12 ? t : t * 1000)
 
 export function fmtClock(unixSeconds?: number): string {
-  if (!unixSeconds) {return ''}
+  if (!unixSeconds) { return '' }
 
   try {
     return new Date(asMs(unixSeconds)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -169,10 +169,10 @@ export function fmtClock(unixSeconds?: number): string {
 }
 
 function textOfParts(parts: readonly ChatMessagePart[] | undefined): string {
-  if (!parts || !Array.isArray(parts)) {return ''}
+  if (!parts || !Array.isArray(parts)) { return '' }
   let text = ''
 
-  for (const p of parts) {if (p.type === 'text' && typeof p.text === 'string') {text += p.text}}
+  for (const p of parts) { if (p.type === 'text' && typeof p.text === 'string') { text += p.text } }
 
   return text
 }
@@ -182,17 +182,17 @@ export function messagesToSteps(messages: readonly ChatMessage[]): Step[] {
   const steps: Step[] = []
 
   for (const msg of messages) {
-    if (msg.hidden || msg.systemNotice) {continue}
+    if (msg.hidden || msg.systemNotice) { continue }
 
     if (msg.role === 'user') {
       const text = textOfParts(msg.parts).trim()
 
-      if (text) {steps.push({ type: 'user', text, at: fmtClock(msg.timestamp) })}
+      if (text) { steps.push({ type: 'user', text, at: fmtClock(msg.timestamp) }) }
 
       continue
     }
 
-    if (msg.role !== 'assistant') {continue}
+    if (msg.role !== 'assistant') { continue }
     let pendingText = ''
 
     for (const part of (msg.parts ?? [])) {
@@ -200,19 +200,19 @@ export function messagesToSteps(messages: readonly ChatMessage[]): Step[] {
         const text = (part.text ?? '').trim()
         const ms = part.timestamp && part.completedAt ? Math.max(0, Math.round((part.completedAt - part.timestamp) * 1000)) : 0
 
-        if (text) {steps.push({ type: 'thinking', text, ms })}
+        if (text) { steps.push({ type: 'thinking', text, ms }) }
       } else if (part.type === 'text') {
         pendingText += part.text ?? ''
       } else if (part.type === 'tool-call') {
         const step = toolStepFromPart(part)
 
-        if (step) {steps.push(step)}
+        if (step) { steps.push(step) }
       }
     }
 
     const text = pendingText.trim()
 
-    if (text) {steps.push({ type: 'text', text, agentId: 'aro' })}
+    if (text) { steps.push({ type: 'text', text, agentId: 'aro' }) }
   }
 
   return steps
@@ -226,7 +226,7 @@ function normDiffPath(raw: string): string | null {
   const first = raw.trim().split(/\t/)[0] ?? ''
   const unquoted = first.replace(/^"|"$/g, '')
 
-  if (!unquoted || unquoted === '/dev/null') {return null}
+  if (!unquoted || unquoted === '/dev/null') { return null }
 
   return unquoted.replace(/^[ab]\//, '')
 }
@@ -258,7 +258,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
       const path = normDiffPath(raw.slice(4))
 
       if (path && raw.startsWith('+++ ')) {
-        if (cur && cur.path === 'file') {cur.path = path}
+        if (cur && cur.path === 'file') { cur.path = path }
         else if (!cur || cur.path !== path) {
           cur = { path, adds: 0, dels: 0, lines: [] }
           files.push(cur)
@@ -279,7 +279,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
       continue
     }
 
-    if (!cur) {continue}
+    if (!cur) { continue }
 
     if (raw.startsWith('+')) {
       cur.lines.push({ t: 'add', text: raw.slice(1), n })
@@ -303,7 +303,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
 export function parseUnifiedDiff(diff: string, pathHint?: string): DiffFile | null {
   const files = parseUnifiedDiffs(diff)
 
-  if (files.length === 0) {return null}
+  if (files.length === 0) { return null }
 
   return (pathHint && files.find(f => f.path === pathHint)) || files[0] || null
 }
@@ -338,9 +338,9 @@ export function todosToTasks(todos: readonly TodoItem[]): Task[] {
 function approvalRisk(command: string): 'low' | 'medium' | 'high' {
   const c = command.toLowerCase()
 
-  if (/(rm\s+-rf|sudo|mkfs|dd\s+if=|chmod\s+777|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|git\s+push\s+(-f|--force))/.test(c)) {return 'high'}
+  if (/(rm\s+-rf|sudo|mkfs|dd\s+if=|chmod\s+777|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|git\s+push\s+(-f|--force))/.test(c)) { return 'high' }
 
-  if (/(git\s+(push|reset|clean)|npm\s+(publish|install)|pnpm\s+install|yarn\s+add|pip\s+install|apt(-get)?|brew\s+install|systemctl|docker\s+(run|rm)|kill(all)?\s)/.test(c)) {return 'medium'}
+  if (/(git\s+(push|reset|clean)|npm\s+(publish|install)|pnpm\s+install|yarn\s+add|pip\s+install|apt(-get)?|brew\s+install|systemctl|docker\s+(run|rm)|kill(all)?\s)/.test(c)) { return 'medium' }
 
   return 'low'
 }
@@ -428,7 +428,7 @@ export function useAroCheckpoints(sessionId: string | null, live: boolean): AroC
     activeGateway()
       ?.request<RollbackListReply>('rollback.list', { session_id: sessionId })
       .then(reply => {
-        if (cancelled) {return}
+        if (cancelled) { return }
         setCheckpoints(
           (reply?.checkpoints ?? [])
             .filter((c): c is { hash: string; message?: string; timestamp?: string } => typeof c.hash === 'string' && c.hash.length > 0)
@@ -469,7 +469,7 @@ export function useAroTranscript() {
   const steps = useMemo<Step[]>(() => (live ? messagesToSteps(messages) : []), [live, messages])
 
   const approvals = useMemo<AroLiveApproval[]>(() => {
-    if (!live) {return []}
+    if (!live) { return [] }
 
     return Object.values(approvalsMap)
       .filter((r): r is ApprovalRequest => Boolean(r) && (!sessionId || !r.sessionId || r.sessionId === sessionId))
@@ -492,7 +492,7 @@ export function useAroTranscript() {
   const title = useMemo(() => {
     const storedId = state?.storedSessionId
 
-    if (!storedId) {return ''}
+    if (!storedId) { return '' }
 
     return sessions.find(s => s.id === storedId)?.title?.trim() ?? ''
   }, [sessions, state?.storedSessionId])
@@ -581,18 +581,18 @@ export function useAroReview(): AroReviewData {
         }
       }),
     ).then(entries => {
-      if (mine !== seq.current) {return}
+      if (mine !== seq.current) { return }
       setDiffs(Object.fromEntries(entries.filter(([, d]) => d && d.trim().length > 0)))
       setDiffLoading(false)
     }).catch(err => {
-      if (mine !== seq.current) {return}
+      if (mine !== seq.current) { return }
       setError(err instanceof Error ? err.message : String(err))
       setDiffLoading(false)
     })
   }, [available, liveFiles])
 
   const files = useMemo<DiffFile[]>(() => {
-    if (!available || liveFiles.length === 0) {return []}
+    if (!available || liveFiles.length === 0) { return [] }
 
     return liveFiles.map(f => {
       const parsed = parseUnifiedDiff(diffs[f.path] ?? '', f.path)
@@ -685,7 +685,7 @@ export function useAroTasks(): AroTasksData {
   const userTasks = useStore($userTasks)
 
   const todos = useMemo(() => {
-    if (!sessionId) {return []}
+    if (!sessionId) { return [] }
 
     return todosMap[sessionId] ?? retainedMap[sessionId] ?? []
   }, [sessionId, todosMap, retainedMap])
@@ -725,15 +725,15 @@ export function useAroTasks(): AroTasksData {
 /* ============================ session picker ============================ */
 
 const relativeTime = (unix: number | null | undefined): string => {
-  if (!unix) {return ''}
+  if (!unix) { return '' }
   const ms = asMs(unix)
   const delta = Math.round((Date.now() - ms) / 1000)
 
-  if (delta < 60) {return 'now'}
+  if (delta < 60) { return 'now' }
 
-  if (delta < 3600) {return `${Math.floor(delta / 60)}m ago`}
+  if (delta < 3600) { return `${Math.floor(delta / 60)}m ago` }
 
-  if (delta < 86400) {return `${Math.floor(delta / 3600)}h ago`}
+  if (delta < 86400) { return `${Math.floor(delta / 3600)}h ago` }
 
   return `${Math.floor(delta / 86400)}d ago`
 }
@@ -763,7 +763,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
       <button
         aria-expanded={open}
         aria-label="Switch session"
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink"
+        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink"
         onClick={() => setOpen(o => !o)}
       >
         <span className="size-[5px] rounded-full bg-aro-iris" />
@@ -801,7 +801,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
                     }}
                   >
                     <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
-                    <span className="flex items-center gap-2 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                    <span className="flex items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-4">
                       <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
                       {relativeTime(s.ended_at ?? s.started_at)}
                       {s.model ? <span className="truncate">{s.model}</span> : null}
