@@ -48,3 +48,28 @@ License and attribution files (`LICENSE`, `NOTICE`) are preserved intact.
 | Docs Site | `website/` | Docusaurus documentation site | **Keep (Active)** |
 | Aro Workbench Prototype | `prototype/` | Aro's own Next.js 16 design workbench referenced by `scripts/generate_icons.py` and `scripts/aro_upstream_intake.py` | **Keep (Aro design reference)** |
 | Standalone Preview Demo HTML | `apps/desktop/preview-demo.html` | Committed in upstream `#20059`; 0 build/runtime/script/test filesystem references (`preview-open.test.tsx:215` only contains a literal mock diff string) | **Removed (Proven unused)** |
+
+## 4. Actions Runner Restriction, Real Agent-Execution & Clean-Installer Acceptance
+
+### GitHub Actions Runner Restriction
+- **Workflow-level restriction resolved (zero overlap with PR #42):**
+  Replaced upstream Nous Research Enterprise larger-runner labels (`ubuntu-latest-32-core`, `windows-latest-32-core`, `windows-latest-32-arm-core`) with standard GitHub-hosted runners (`ubuntu-latest`, `windows-latest`) across all 7 PR CI sub-workflows called by `.github/workflows/ci.yaml`:
+  `js-tests.yml`, `tests.yml`, `tests-os.yml`, `rust-tests.yml`, `e2e-desktop-core.yml`, `e2e-desktop-update.yml`, `e2e-desktop.yml`. All 7 validated via `js-yaml` (`YAML_OK 7`).
+- **Account-level restriction (owner verification required):**
+  Per `.agent/aro-program/MASTER-ROADMAP.md` (`CI run 41418024299`), GitHub previously blocked private-repo Actions execution due to account billing / Actions spending limit. Because `gh` CLI and `GITHUB_TOKEN`/`GH_TOKEN` are not configured in this local shell, verifying GitHub Billing → Spending limits and rerunning remote CI on the draft PR remains an owner action in GitHub.
+
+### Real Agent-Execution E2E (Windows Electron + Rebuilt `.venv`)
+- `e2e/boot.spec.ts`: **3/3 PASS** (preload bridge, live `hermes serve` + WS connect + composer ready)
+- `e2e/boot-failure.spec.ts`: **2/2 PASS**
+- `e2e/startup-recovery-offline.spec.ts`: **1/1 PASS** (dead backend → Continue offline → `OfflineRuntimeBanner` + interactive workspace → reopen recovery)
+- `e2e/chat.spec.ts`: **3/3 PASS** (43.3s — live agent turn streaming, response rendering, stop/steer/queue)
+- `e2e/core/interactive-prompts.spec.ts`: **1/1 PASS** (25.5s — live `clarify` tool round-trip + manual command approval run-once with real OS side effect + deny without wedged state + SQLite transcript oracle)
+- `e2e/codex-session-recovery.spec.ts`: **1/1 PASS** (28.7s — dropped stream recovery + denied command settlement)
+- `e2e/batch-clarify.spec.ts`: multi-question card test **PASS** (9.6s; second test in same shared session hit strict-mode 2-element check on prior settled card)
+- Observed non-blocking harness gaps: `e2e/core/transcript-integrity.spec.ts` passed all multi-turn streaming/persistence steps and timed out only on the legacy Hermes `"Bots"` button label; `e2e/core/boot-lifecycle.spec.ts` is Linux-only (`fs.readdirSync('/proc')`).
+
+### Clean Windows NSIS Installer Lifecycle
+- Artifact built from `refactor/aro-desktop-startup`: `apps/desktop/release/Aro-0.0.0-x64-setup.exe` (`119.34 MB`, SHA-256 `8EAA408CE01268C54D447EA96C3EED237CA5E0E7A6BF1082ACF03CFD4D2F26AF`; `@electron/fuses` applied, `app.asar` readiness parser verified, 20 PEs scanned).
+- Silent install (`/S /D=<isolated-temp>`): `INSTALL_EXIT=0`; verified `Aro.exe`, `resources/app.asar`, and `Uninstall Aro.exe`.
+- Isolated live launch (`HERMES_HOME` + `HERMES_DESKTOP_USER_DATA_DIR` in temp sandbox): `LAUNCH_ALIVE=True`, `ARO_PROCS=4`, `MAIN_WS_MB=151.3`, `SANDBOX_LOGS=5`.
+- Silent uninstall (`Uninstall Aro.exe /S`): `UNINSTALL_EXIT=0`, `INSTALL_DIR_EXISTS=False`, `REMAINING_FILES=0` (`CLEAN_INSTALLER_LIFECYCLE=PASS`).

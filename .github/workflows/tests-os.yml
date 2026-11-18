@@ -83,12 +83,10 @@ jobs:
             marker: macos
             slice: 2/2
           - name: Windows-only tests
-            runner: windows-latest-32-core
+            runner: windows-latest
             marker: windows
-          - name: Windows-only tests (arm64)
-            runner: windows-latest-32-arm-core
-            marker: windows
-            timeout: 60
+          # Note: Windows ARM64 (`windows-latest-32-arm-core`) requires GitHub Larger Runners
+          # and is omitted until larger-runner capacity is provisioned on this repository.
     steps:
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
@@ -216,7 +214,7 @@ jobs:
     # 32-core like os-tests' Windows row: seven files run in parallel and each spawns
     # process trees; on the 4-vCPU image the suite step took 153-171 s (job 4.7-5.6 min),
     # here 124 s (job 3.1 min), with headroom against scheduling-starved timeouts.
-    runs-on: windows-latest-32-core
+    runs-on: windows-latest
     timeout-minutes: 25
     steps:
       - name: Checkout code
