@@ -18,12 +18,14 @@ export interface TerminalReadOptions {
 }
 
 type Reader = (opts: TerminalReadOptions) => TerminalReadResult
+type Clearer = () => void
 
 // Each live terminal registers a reader keyed by its id; a single `activeId`
 // (driven by the tab selection) decides which one the agent's `read_terminal`
 // tool sees. Keying by id keeps switching race-free — a deactivating tab's
 // cleanup can't null out the tab that just activated.
 const readers = new Map<string, Reader>()
+const clearers = new Map<string, Clearer>()
 let activeId: string | null = null
 
 /** Register a live terminal's reader; returns an idempotent unregister. */
@@ -37,6 +39,17 @@ export function registerTerminalReader(id: string, reader: Reader): () => void {
   }
 }
 
+/** Register a live terminal's buffer clear handler; returns an idempotent unregister. */
+export function registerTerminalClearer(id: string, clearer: Clearer): () => void {
+  clearers.set(id, clearer)
+
+  return () => {
+    if (clearers.get(id) === clearer) {
+      clearers.delete(id)
+    }
+  }
+}
+
 export function setActiveTerminalId(id: string | null): void {
   activeId = id
 }
@@ -45,6 +58,19 @@ export function readActiveTerminal(opts: TerminalReadOptions = {}): TerminalRead
   const reader = activeId === null ? null : readers.get(activeId)
 
   return reader ? reader(opts) : null
+}
+
+/** Clear the active xterm viewport/scrollback directly without injecting a shell command. */
+export function clearActiveTerminal(): boolean {
+  const clearer = activeId === null ? null : clearers.get(activeId)
+
+  if (!clearer) {
+    return false
+  }
+
+  clearer()
+
+  return true
 }
 
 export function makeTerminalReader(term: Terminal): Reader {

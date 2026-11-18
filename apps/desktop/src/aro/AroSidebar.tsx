@@ -267,7 +267,7 @@ export function AroSidebar({
   const location = useLocation()
 
   const capabilitiesTab = (() => {
-    if (location.pathname !== CAPABILITIES_ROUTE) {return null}
+    if (location.pathname !== CAPABILITIES_ROUTE) { return null }
 
     return new URLSearchParams(location.search).get('tab') ?? 'skills'
   })()
@@ -386,7 +386,7 @@ export function AroSidebar({
 
   // Pinned vs Unassigned vs Project-grouped
   const pinnedSessions = useMemo(() => {
-    if (archiveMode) {return []}
+    if (archiveMode) { return [] }
 
     return visibleSessions.filter(s => pinnedIds.includes(sessionPinId(s)))
   }, [visibleSessions, pinnedIds, archiveMode])
@@ -455,7 +455,7 @@ export function AroSidebar({
   const aroSessionProjectMap = useStore($aroSessionProjectMap)
 
   const pinnedProjectsList = useMemo(() => {
-    if (archiveMode) {return []}
+    if (archiveMode) { return [] }
 
     return effectiveProjects.filter(p => pinnedProjectIds.includes(p.id))
   }, [effectiveProjects, pinnedProjectIds, archiveMode])
@@ -487,7 +487,7 @@ export function AroSidebar({
 
   const unassignedSessions = useMemo(() => {
     return visibleSessions.filter(s => {
-      if (pinnedIds.includes(sessionPinId(s)) && !archiveMode) {return false}
+      if (pinnedIds.includes(sessionPinId(s)) && !archiveMode) { return false }
       const pId = resolveAroSessionProjectId(s, effectiveProjects, projectOwners, aroSessionProjectMap)
 
       return !pId
@@ -506,7 +506,7 @@ export function AroSidebar({
 
       const matches = isBotSession || profiles.length <= 1
 
-      if (!matches) {return false}
+      if (!matches) { return false }
       const title = (s.title || sessionTitle(s) || '').toLowerCase()
 
       return !q || title.includes(q)
@@ -672,7 +672,7 @@ export function AroSidebar({
     async (e: React.FormEvent) => {
       e.preventDefault()
 
-      if (!renamingSession || !renameTitle.trim()) {return}
+      if (!renamingSession || !renameTitle.trim()) { return }
 
       if (renamingSession.id.startsWith('draft_')) {
         setSessions(prev =>
@@ -697,7 +697,7 @@ export function AroSidebar({
   // Handle Delete Confirm
   const handleConfirmDelete = useCallback(
     async () => {
-      if (!deletingSession) {return}
+      if (!deletingSession) { return }
       const id = deletingSession.id
 
       if (id.startsWith('draft_')) {
@@ -802,12 +802,10 @@ export function AroSidebar({
         {/* Context Menu Button */}
         <Menu
           align="right"
-          open={menuOpenSessionId === session.id ? true : undefined}
           onOpenChange={open => {
-            if (!open && menuOpenSessionId === session.id) {
-              setMenuOpenSessionId(null)
-            }
+            setMenuOpenSessionId(open ? session.id : null)
           }}
+          open={menuOpenSessionId === session.id}
           trigger={open => (
             <button
               aria-label={`Actions for ${title}`}
@@ -815,7 +813,6 @@ export function AroSidebar({
                 'session-row-more',
                 (open || menuOpenSessionId === session.id) && 'opacity-100 bg-aro-hover text-aro-ink'
               )}
-              onClick={() => setMenuOpenSessionId(prev => (prev === session.id ? null : session.id))}
               type="button"
             >
               <IconMore size={13} />
@@ -906,16 +903,16 @@ export function AroSidebar({
                     projectOwners,
                     aroSessionProjectMap
                   ) && (
-                    <MenuItem
-                      icon={<IconX size={12} />}
-                      label="Remove from project"
-                      onClick={() => {
-                        unassignSessionFromProject(session.id)
-                        notify({ kind: 'info', message: 'Session moved to Unassigned' })
-                        close()
-                      }}
-                    />
-                  )}
+                      <MenuItem
+                        icon={<IconX size={12} />}
+                        label="Remove from project"
+                        onClick={() => {
+                          unassignSessionFromProject(session.id)
+                          notify({ kind: 'info', message: 'Session moved to Unassigned' })
+                          close()
+                        }}
+                      />
+                    )}
                 </>
               )}
               <MenuSep />
@@ -1950,7 +1947,7 @@ export function AroSidebar({
                     if ($activeProjectId.get() === pid) {
                       $activeProjectId.set(null)
                       exitProjectScope()
-                      void setActiveProject(null).catch(() => {})
+                      void setActiveProject(null).catch(() => { })
                     }
 
                     await deleteProject(pid)
@@ -1961,8 +1958,8 @@ export function AroSidebar({
                     $projectTree.set($projectTree.get().filter(p => p.id !== pid))
                     notify({ kind: 'info', message: `Project '${pname}' removed` })
                   } finally {
-                    void refreshProjects().catch(() => {})
-                    void refreshProjectTree().catch(() => {})
+                    void refreshProjects().catch(() => { })
+                    void refreshProjectTree().catch(() => { })
                   }
 
                   setDeletingProject(null)

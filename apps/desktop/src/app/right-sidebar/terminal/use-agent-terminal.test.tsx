@@ -5,6 +5,7 @@ import { useAgentTerminal } from './use-agent-terminal'
 
 const xterm = vi.hoisted(() => ({
   attachCustomKeyEventHandler: vi.fn(),
+  clear: vi.fn(),
   clearSelection: vi.fn(),
   dispose: vi.fn(),
   focus: vi.fn(),
@@ -18,6 +19,7 @@ const xterm = vi.hoisted(() => ({
 
 const terminalRegistrations = vi.hoisted(() => ({
   makeTerminalReader: vi.fn(() => vi.fn()),
+  registerClearer: vi.fn(() => vi.fn()),
   registerReader: vi.fn(() => vi.fn()),
   registerWriter: vi.fn(() => vi.fn())
 }))
@@ -36,6 +38,7 @@ vi.mock('@xterm/xterm', () => ({
     }
 
     attachCustomKeyEventHandler = xterm.attachCustomKeyEventHandler
+    clear = xterm.clear
     clearSelection = xterm.clearSelection
     dispose = xterm.dispose
     focus = xterm.focus
@@ -94,6 +97,7 @@ vi.mock('./agent-terminal-stream', () => ({
 
 vi.mock('./buffer', () => ({
   makeTerminalReader: terminalRegistrations.makeTerminalReader,
+  registerTerminalClearer: terminalRegistrations.registerClearer,
   registerTerminalReader: terminalRegistrations.registerReader
 }))
 

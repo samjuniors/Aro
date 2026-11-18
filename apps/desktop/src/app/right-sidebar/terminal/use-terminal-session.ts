@@ -14,7 +14,7 @@ import { useTheme } from '@/themes/context'
 
 import { $terminalInjection } from '../store'
 
-import { makeTerminalReader, registerTerminalReader } from './buffer'
+import { makeTerminalReader, registerTerminalClearer, registerTerminalReader } from './buffer'
 import { mirrorSelection, terminalClipboardIntent } from './clipboard'
 import { terminalLinkHandler, terminalWebLinksAddon } from './links'
 import {
@@ -462,7 +462,7 @@ export function useTerminalSession({
     // preview pane sharing this global shortcut → label it with the file.
     const label = termSelection
       ? selectionLabelRef.current ||
-        (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
+      (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
       : previewSelectionLabel() || 'selection'
 
     onAddSelectionToChatRef.current(trimmed, label)
@@ -1143,7 +1143,20 @@ export function useTerminalSession({
 
     const term = termRef.current
 
-    return term ? registerTerminalReader(id, makeTerminalReader(term)) : undefined
+    if (!term) {
+      return
+    }
+
+    const unregisterReader = registerTerminalReader(id, makeTerminalReader(term))
+    const unregisterClearer = registerTerminalClearer(id, () => {
+      term.clear()
+      term.focus()
+    })
+
+    return () => {
+      unregisterReader()
+      unregisterClearer()
+    }
   }, [id, status])
 
   // On (re)activation: a WebGL terminal doesn't paint while visibility:hidden, so
