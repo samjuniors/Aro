@@ -2,6 +2,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 
+import { buildOptionalGatewayEnv } from './aro-runtime-adapter'
 import { resolveDesktopHermesHome } from './data-paths'
 
 // macOS apps launched from Finder/Dock inherit only /usr/bin:/bin:/usr/sbin:/sbin,
@@ -230,6 +231,12 @@ function buildDesktopBackendEnv({
   const saneEntries = platform === 'win32' ? [] : POSIX_SANE_PATH_ENTRIES
   const inherited = storeFirstPath(currentEnv?.[key] || '', { currentEnv, platform, homedir })
 
+  const optionalGateways = buildOptionalGatewayEnv({
+    ARO_OPTIONAL_GATEWAYS: currentEnv?.ARO_OPTIONAL_GATEWAYS,
+    ARO_OPTIONAL_REMOTE_GATEWAY: currentEnv?.ARO_OPTIONAL_REMOTE_GATEWAY,
+    ARO_OPTIONAL_MESSAGING_GATEWAYS: currentEnv?.ARO_OPTIONAL_MESSAGING_GATEWAYS
+  })
+
   return {
     PYTHONPATH: '',
     PYTHONHOME: '',
@@ -240,6 +247,9 @@ function buildDesktopBackendEnv({
     // pre-bootstrap tracebacks) still decodes with the locale default without
     // this. User's explicit setting wins. Re-port of PR #56499 (echoriver89).
     PYTHONUTF8: currentEnv?.PYTHONUTF8 ?? '1',
+    ARO_OPTIONAL_GATEWAYS: optionalGateways.ARO_OPTIONAL_GATEWAYS,
+    ARO_OPTIONAL_REMOTE_GATEWAY: optionalGateways.ARO_OPTIONAL_REMOTE_GATEWAY,
+    ARO_OPTIONAL_MESSAGING_GATEWAYS: optionalGateways.ARO_OPTIONAL_MESSAGING_GATEWAYS,
     [key]: appendUniquePathEntries([inherited, saneEntries], { delimiter })
   }
 }

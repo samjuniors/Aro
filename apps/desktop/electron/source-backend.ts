@@ -4,6 +4,7 @@ import path from 'node:path'
 import { buildDesktopBackendEnv } from './backend-env'
 import { execProbe, PROBE_TIMEOUT_MS } from './backend-probes'
 import { resolveSourcePython } from './source-python'
+import { inspectVenvPyvenvCfg, isVenvPreflightBroken, StartupPreflightError } from './startup-preflight'
 import { resolveInstallationLauncher } from './updater-process'
 
 export interface SourceBackend {
@@ -104,14 +105,27 @@ export function createSourcePythonBackend(
   }
 
   let command: string = python
+  const isWindows: boolean = options.isWindows ?? process.platform === 'win32'
 
-  if ((options.isWindows ?? process.platform === 'win32') && /[\\/]pythonw\.exe$/i.test(python)) {
+  if (isWindows && /[\\/]pythonw\.exe$/i.test(python)) {
     // Use only the console interpreter beside the selected windowless one.
     const consolePython: string = python.replace(/pythonw\.exe$/i, 'python.exe')
 
     if (existsSync(consolePython)) {
       command = consolePython
     }
+  }
+
+  const venvCheck = inspectVenvPyvenvCfg(command, { isWindows })
+
+  if (isVenvPreflightBroken(venvCheck) && venvCheck.code === 'broken-venv') {
+    throw new StartupPreflightError({
+      code: venvCheck.code,
+      message: `${venvCheck.message} ${venvCheck.recoveryHint}`,
+      retryable: false,
+      recoveryHint: venvCheck.recoveryHint,
+      staleHomePath: venvCheck.staleHomePath
+    })
   }
 
   return {

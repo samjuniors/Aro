@@ -138,6 +138,24 @@ def _parent_start_markers_match(actual: str, expected: str) -> bool:
     return actual_unix_ms == expected_unix_ms
 
 
+def _optional_gateway_flag(specific_env: str) -> bool:
+    """Resolve an optional-gateway env flag with specific-over-global precedence."""
+    specific = os.environ.get(specific_env, "").strip()
+    if specific in ("0", "1"):
+        return specific == "1"
+    return os.environ.get("ARO_OPTIONAL_GATEWAYS", "").strip() == "1"
+
+
+def messaging_gateways_optional() -> bool:
+    """Return True when desktop local startup treats messaging gateways as optional."""
+    return _optional_gateway_flag("ARO_OPTIONAL_MESSAGING_GATEWAYS")
+
+
+def remote_gateways_optional() -> bool:
+    """Return True when desktop local startup treats remote gateways as optional."""
+    return _optional_gateway_flag("ARO_OPTIONAL_REMOTE_GATEWAY")
+
+
 def _warm_gateway_module() -> None:
     """Pre-import heavy modules so the event loop is not stalled on first use.
 
@@ -145,16 +163,25 @@ def _warm_gateway_module() -> None:
     these chains; the first WS RPC burst (setup.status, setup.runtime_check,
     gateway.ready→resolve_skin, model.options) pulled them in on the loop
     thread (#60800). Warm them all off-loop while the socket is already open.
+
+    When messaging gateways are explicitly optional (desktop local startup),
+    skip eager import of ``aro_cli.gateway`` so local startup stays decoupled
+    from optional messaging adapters until actually used.
     """
-    for mod in (
-        "aro_cli.gateway",
-        "aro_cli.auth",  # provider auth state → copilot_auth → subprocess
-        "aro_cli.copilot_auth",
-        "aro_cli.runtime_provider",
-        "aro_cli.skin_engine",  # resolve_skin() config + skin engine init
-        "aro_cli.inventory",  # provider catalogs + models.dev cache
-        "aro_cli.model_switch",
-    ):
+    modules: list[str] = []
+    if not messaging_gateways_optional():
+        modules.append("aro_cli.gateway")
+    modules.extend(
+        (
+            "aro_cli.auth",  # provider auth state → copilot_auth → subprocess
+            "aro_cli.copilot_auth",
+            "aro_cli.runtime_provider",
+            "aro_cli.skin_engine",  # resolve_skin() config + skin engine init
+            "aro_cli.inventory",  # provider catalogs + models.dev cache
+            "aro_cli.model_switch",
+        )
+    )
+    for mod in modules:
         try:
             __import__(mod)
         except Exception:
@@ -166,8 +193,11 @@ def _resolve_restart_drain_timeout() -> float:
         from aro_cli.gateway import _get_restart_drain_timeout
         return _get_restart_drain_timeout()
     except ImportError:
-        from gateway.restart import DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT
-        return DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT
+        try:
+            from gateway.restart import DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT
+            return DEFAULT_GATEWAY_RESTART_DRAIN_TIMEOUT
+        except ImportError:
+            return 10.0
 
 
 def _eager_reconcile_own_session_db() -> None:

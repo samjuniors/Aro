@@ -74,6 +74,7 @@ from aro_cli.web_server_lifecycle import (  # noqa: E402
     _warm_gateway_module,
     _write_dashboard_ready_file,
     _write_machine_sentinel_line,
+    messaging_gateways_optional,
 )
 
 
@@ -210,38 +211,49 @@ async def _lifespan(app: "FastAPI"):
     # Snapshot the checkout revision so lazy-import paths (model picker) can
     # refuse with "restart required" after `hermes update` replaced the code
     # (#86207); the update flow does not reliably restart the dashboard.
-    from gateway.code_skew import record_boot_fingerprint
+    # Guarded so optional gateway modules never block local desktop startup.
+    try:
+        from gateway.code_skew import record_boot_fingerprint
 
-    record_boot_fingerprint()
+        record_boot_fingerprint()
+    except Exception:
+        _log.debug("Optional gateway.code_skew fingerprint skipped", exc_info=True)
 
     # Hosted Bot rooms belong to the backend process. Recovery may need a
     # contended state.db migration, so keep it off the pre-yield path: Group
     # Chat must degrade on its own rather than block every Desktop feature.
-    from tui_gateway import methods_groups as _hosted_groups
-    import tui_gateway.server  # noqa: F401
-
-    try:
-        tui_gateway.server.install_tui_message_injector()
-    except Exception:
-        _log.warning("TUI message injector did not install", exc_info=True)
-
+    _hosted_groups = None
     hosted_room_start_cancel = threading.Event()
+    hosted_room_start_thread: "threading.Thread | None" = None
+    _tui_gateway_server = None
+    try:
+        from tui_gateway import methods_groups as _hosted_groups
+        import tui_gateway.server as _tui_gateway_server  # noqa: F401
+    except Exception:
+        _log.debug("Optional tui_gateway hosted-group modules unavailable", exc_info=True)
 
-    def _start_hosted_rooms() -> None:
+    if _tui_gateway_server is not None:
         try:
-            _hosted_groups.start_hosted_room_service()
+            _tui_gateway_server.install_tui_message_injector()
         except Exception:
-            _log.exception("Hosted Group Chat recovery failed during backend startup")
-        finally:
-            if hosted_room_start_cancel.is_set():
-                _hosted_groups.stop_hosted_room_service(timeout=1.0)
+            _log.warning("TUI message injector did not install", exc_info=True)
 
-    hosted_room_start_thread = threading.Thread(
-        target=_start_hosted_rooms,
-        daemon=True,
-        name="hosted-room-startup",
-    )
-    hosted_room_start_thread.start()
+    if _hosted_groups is not None:
+        def _start_hosted_rooms() -> None:
+            try:
+                _hosted_groups.start_hosted_room_service()
+            except Exception:
+                _log.exception("Hosted Group Chat recovery failed during backend startup")
+            finally:
+                if hosted_room_start_cancel.is_set():
+                    _hosted_groups.stop_hosted_room_service(timeout=1.0)
+
+        hosted_room_start_thread = threading.Thread(
+            target=_start_hosted_rooms,
+            daemon=True,
+            name="hosted-room-startup",
+        )
+        hosted_room_start_thread.start()
 
     # Desktop-spawned backends fire cron jobs themselves, since the app has no
     # gateway running the scheduler. Server `hermes dashboard` is unaffected —
@@ -252,17 +264,25 @@ async def _lifespan(app: "FastAPI"):
     if desktop_owned:
         # Reap an orphaned gateway from an abnormal previous exit (reparented to
         # launchd, still holding the platform WebSocket) before forking a fresh
-        # one that would race the same credential (#77276). Runs
-        # unconditionally; protection of a healthy standalone gateway lives
-        # INSIDE the reaper (registration probed with cleanup_stale=False).
-        # Startup grace: spare a gateway still claiming gateway.pid/lock (#122533).
-        try:
-            from aro_cli.dashboard_procs import _REAP_MIN_AGE_SECONDS
-            from aro_cli.gateway import _reap_unsupervised_gateway_orphans
+        # one that would race the same credential (#77276). When messaging
+        # gateways are optional and no gateway.pid exists, skip importing the
+        # messaging gateway stack altogether.
+        from hermes_constants import get_hermes_home
 
-            _reap_unsupervised_gateway_orphans(min_age_s=_REAP_MIN_AGE_SECONDS)
-        except Exception:
-            _log.exception("Desktop startup: orphan gateway reap failed")
+        home_dir = Path(get_hermes_home())
+        has_gateway_state = any(
+            (home_dir / marker).exists()
+            for marker in ("gateway.pid", "gateway.lock", "gateway_state.json")
+        )
+        should_reap_orphans = not messaging_gateways_optional() or has_gateway_state
+        if should_reap_orphans:
+            try:
+                from aro_cli.dashboard_procs import _REAP_MIN_AGE_SECONDS
+                from aro_cli.gateway import _reap_unsupervised_gateway_orphans
+
+                _reap_unsupervised_gateway_orphans(min_age_s=_REAP_MIN_AGE_SECONDS)
+            except Exception:
+                _log.exception("Desktop startup: orphan gateway reap failed")
 
         cron_stop = threading.Event()
         cron_thread = threading.Thread(
@@ -306,13 +326,19 @@ async def _lifespan(app: "FastAPI"):
     try:
         yield
     finally:
-        try:
-            tui_gateway.server.clear_tui_message_injector()
-        except Exception:
-            _log.debug("TUI message injector clear skipped", exc_info=True)
+        if _tui_gateway_server is not None:
+            try:
+                _tui_gateway_server.clear_tui_message_injector()
+            except Exception:
+                _log.debug("TUI message injector clear skipped", exc_info=True)
         hosted_room_start_cancel.set()
-        _hosted_groups.stop_hosted_room_service(timeout=5.0)
-        hosted_room_start_thread.join(timeout=1.0)
+        if _hosted_groups is not None:
+            try:
+                _hosted_groups.stop_hosted_room_service(timeout=5.0)
+            except Exception:
+                _log.debug("Hosted Group Chat stop skipped during shutdown", exc_info=True)
+        if hosted_room_start_thread is not None:
+            hosted_room_start_thread.join(timeout=1.0)
         if cron_stop is not None:
             cron_stop.set()
         pty_reaper_task.cancel()

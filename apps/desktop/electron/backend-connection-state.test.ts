@@ -235,3 +235,36 @@ test('distinguishes a pending connection attempt from a cached settled descripto
   assert.equal(state.getPromise(), connection.promise)
   assert.equal(state.getPendingPromise(), null)
 })
+
+test('detachProcess releases a failed retry child while keeping the outer connection promise intact', async () => {
+  const state = createBackendConnectionState<FakeProcess, string>()
+  const connection = deferred<string>()
+  const attempt = state.startAttempt()
+
+  assert.equal(state.setPromise(attempt, connection.promise), true)
+
+  const child1 = { id: 'attempt-1' }
+  const owner1 = state.attachProcess(attempt, child1)
+  assert.ok(owner1)
+
+  // Mid-retry teardown detaches child1 without clearing promise/pendingPromise or bumping generation.
+  assert.equal(state.detachProcess(owner1), true)
+  assert.equal(state.getProcess(), null)
+  assert.equal(state.getPromise(), connection.promise)
+  assert.equal(state.getPendingPromise(), connection.promise)
+  assert.equal(state.isCurrentAttempt(attempt), true)
+
+  // Attempt 2 attaches cleanly on the same attempt generation; settled promise stays cached.
+  const child2 = { id: 'attempt-2' }
+  const owner2 = state.attachProcess(attempt, child2)
+  assert.ok(owner2)
+  assert.equal(state.detachProcess(owner1), false)
+
+  connection.resolve('http://127.0.0.1:4242')
+  await connection.promise
+  await Promise.resolve()
+
+  assert.equal(state.getProcess(), child2)
+  assert.equal(state.getPromise(), connection.promise)
+  assert.equal(state.getPendingPromise(), null)
+})

@@ -119,6 +119,26 @@ test('buildDesktopBackendEnv forces PYTHONUTF8 unless the user set it explicitly
   assert.equal(optedOut.PYTHONUTF8, '0')
 })
 
+test('buildDesktopBackendEnv marks remote and messaging gateways optional by default and respects opt-in', () => {
+  const defaulted = buildDesktopBackendEnv({
+    currentEnv: { PATH: '/usr/bin' },
+    platform: 'darwin'
+  })
+
+  assert.equal(defaulted.ARO_OPTIONAL_GATEWAYS, '1')
+  assert.equal(defaulted.ARO_OPTIONAL_REMOTE_GATEWAY, '1')
+  assert.equal(defaulted.ARO_OPTIONAL_MESSAGING_GATEWAYS, '1')
+
+  const messagingEnabled = buildDesktopBackendEnv({
+    currentEnv: { PATH: '/usr/bin', ARO_OPTIONAL_MESSAGING_GATEWAYS: '0' },
+    platform: 'darwin'
+  })
+
+  assert.equal(messagingEnabled.ARO_OPTIONAL_GATEWAYS, '0')
+  assert.equal(messagingEnabled.ARO_OPTIONAL_REMOTE_GATEWAY, '1')
+  assert.equal(messagingEnabled.ARO_OPTIONAL_MESSAGING_GATEWAYS, '0')
+})
+
 test('normalizeHermesHomeRoot expands a literal leading ~ against the home directory, not cwd', () => {
   assert.equal(
     normalizeHermesHomeRoot('~/.hermes', { pathModule: path.posix, homedir: '/Users/test' }),
