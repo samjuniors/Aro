@@ -14,7 +14,7 @@ import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
 import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { ChevronLeft, Copy, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
-import { $desktopBoot } from '@/store/boot'
+import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
 
@@ -108,19 +108,27 @@ export function BootFailureOverlay() {
   // to the full Settings page (keeps the user on the recovery surface, no z-index
   // juggling, no second connection form to maintain).
   const [view, setView] = useState<RecoveryView>('recovery')
-  // Dismissal hides the modal only. The latched boot error stays so recovery
-  // can return, and a later clear or a different error shows the overlay again.
-  const [dismissedError, setDismissedError] = useState<string | null>(null)
 
-  const visible = Boolean(boot.error) && boot.error !== dismissedError && !boot.running
+  // Entering offline mode (via "Continue offline", Close, or Escape) hides the
+  // modal for the current latched error and hands recovery to OfflineRuntimeBanner.
+  // A fresh retry (running=true), error clear, or a different error re-shows it.
+  const offlineForCurrentError =
+    Boolean(boot.offlineMode) && (!boot.offlineModeForError || boot.offlineModeForError === boot.error)
+
+  const visible = Boolean(boot.error) && !offlineForCurrentError && !boot.running
   // While first-run onboarding owns the picker/flow we let it surface its own
   // progress; the recovery overlay is for hard failures, which it covers via a
   // higher z-index regardless of onboarding state.
   const suppressed = onboarding.flow.status !== 'idle' && onboarding.flow.status !== 'error'
 
   useEffect(() => {
-    setDismissedError(current => (boot.running || current !== boot.error ? null : current))
-  }, [boot.error, boot.running])
+    if (
+      boot.offlineMode &&
+      (boot.running || !boot.error || (boot.offlineModeForError != null && boot.offlineModeForError !== boot.error))
+    ) {
+      exitOfflineWorkspaceMode()
+    }
+  }, [boot.error, boot.offlineMode, boot.offlineModeForError, boot.running])
 
   useEffect(() => {
     if (!visible) {
@@ -354,7 +362,11 @@ export function BootFailureOverlay() {
     }
   }
 
-  const dismiss = () => setDismissedError(boot.error)
+  const dismiss = () => enterOfflineWorkspaceMode()
+
+  const continueOffline = () => {
+    enterOfflineWorkspaceMode()
+  }
 
   const copy = t.boot.failure
 
@@ -465,7 +477,8 @@ export function BootFailureOverlay() {
     // re-run: Repair is dropped, and "Reinstall the app" is offered only when
     // the payload itself is what's broken — a port clash or timeout on a
     // bundled install is not fixed by reinstalling.
-    const damagedPayload: boolean = bundled && classifyLocalBootFailure(boot.error) === 'installMissing'
+    const localCause = classifyLocalBootFailure(boot.error)
+    const damagedPayload: boolean = bundled && (localCause === 'installMissing' || localCause === 'brokenVenv')
 
     const fixAction: RecoveryAction | null = damagedPayload
       ? {
@@ -560,6 +573,14 @@ export function BootFailureOverlay() {
                   {action.label}
                 </Button>
               ))}
+              <Button
+                data-testid="boot-continue-offline"
+                disabled={Boolean(busy)}
+                onClick={continueOffline}
+                variant="secondary"
+              >
+                Continue offline
+              </Button>
               <Button onClick={openLogs} variant="ghost">
                 <FileText />
                 {copy.openLogs}

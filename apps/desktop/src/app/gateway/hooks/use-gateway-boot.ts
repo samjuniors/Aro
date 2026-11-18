@@ -1395,7 +1395,13 @@ export function useGatewayBoot({
       // Retry, and the reconnect handler below is a no-op before boot completes
       // — a toast whose button does nothing would only mislead. Fail the
       // overlay and stop there.
-      if ($desktopBoot.get().running || $desktopBoot.get().visible) {
+      const currentBoot = $desktopBoot.get()
+
+      if (currentBoot.offlineMode) {
+        return
+      }
+
+      if (currentBoot.running || currentBoot.visible) {
         // Concludes the in-flight boot on its behalf, so it latches like the
         // catch blocks that conclude one.
         bootFailed = true

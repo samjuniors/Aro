@@ -371,6 +371,10 @@ export function DesktopOnboardingOverlay({
     }
   }, [ctx, onboarding.flow.status, onboarding.manual, onboarding.providers])
 
+  if (boot.offlineMode && !onboarding.manual) {
+    return null
+  }
+
   if (!onboarding.manual && onboardingSurfaceActive()) {
     return null
   }

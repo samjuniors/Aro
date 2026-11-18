@@ -63,7 +63,12 @@ export function GatewayConnectingOverlay() {
   const initialBootActive = boot.visible || boot.running || boot.progress < 100
 
   const connecting =
-    !coldBootDoneRef.current && !gatewaySwitching && gatewayState !== 'open' && !boot.error && initialBootActive
+    !coldBootDoneRef.current &&
+    !gatewaySwitching &&
+    gatewayState !== 'open' &&
+    !boot.error &&
+    !boot.offlineMode &&
+    initialBootActive
 
   // Latches once we've actually shown the overlay, so the brief frame where
   // gatewayState flips to "open" (connecting -> false) before the exit phase
@@ -110,8 +115,8 @@ export function GatewayConnectingOverlay() {
     }
   }, [phase, previewing])
 
-  // Boot failed — BootFailureOverlay owns the screen; don't linger behind it.
-  if (boot.error && !previewing) {
+  // Boot failed or user chose offline workspace mode — yield immediately.
+  if ((boot.error || boot.offlineMode) && !previewing) {
     return null
   }
 
