@@ -1,3 +1,4 @@
+import { type AroRuntimeCapabilities, type AroRuntimeTransportMode } from './aro-runtime-types'
 import { dashboardFallbackArgs, serveBackendArgs } from './backend-command'
 import {
   type BoundedRetryOptions,
@@ -9,23 +10,26 @@ import {
   type VenvPreflightResult
 } from './startup-preflight'
 
-export interface AroRuntimeCapabilities {
-  protocol: 'hermes-serve-jsonrpc-v1'
-  tools: true
-  sessions: true
-  approvals: true
-  streaming: true
-  persistence: true
-  remoteGatewaysOptional: boolean
-  messagingGatewaysOptional: boolean
-}
+export type { AroRuntimeCapabilities, AroRuntimeTransportMode }
 
 export interface AroRuntimeLaunchPlan {
   command: string
   args: string[]
   env: NodeJS.ProcessEnv
   capabilities: AroRuntimeCapabilities
-  compatibilityMode: 'hermes-serve' | 'hermes-dashboard-fallback'
+  compatibilityMode: 'aro-direct-stdio' | 'hermes-serve' | 'hermes-dashboard-fallback'
+}
+
+export function resolveAroRuntimeTransportMode(
+  env: NodeJS.ProcessEnv = process.env
+): 'direct-stdio' | 'hermes-serve' {
+  const raw = String(env.ARO_RUNTIME_TRANSPORT || '').trim().toLowerCase()
+
+  if (raw === 'direct-stdio' || raw === 'stdio' || raw === 'direct') {
+    return 'direct-stdio'
+  }
+
+  return 'hermes-serve'
 }
 
 export interface OptionalGatewayPolicy {
@@ -62,7 +66,7 @@ export function buildOptionalGatewayEnv(
 }
 
 export interface AroDesktopRuntimeAdapter {
-  readonly id: 'aro-hermes-serve'
+  readonly id: 'aro-direct-stdio' | 'aro-hermes-serve'
   readonly capabilities: AroRuntimeCapabilities
   buildLaunchPlan(params: {
     command: string
@@ -75,6 +79,71 @@ export interface AroDesktopRuntimeAdapter {
   inspectVenv(pythonPath: string, options?: RunStartupPreflightOptions): VenvPreflightResult
   preflight(pythonPath: string, options?: RunStartupPreflightOptions): Promise<StartupPreflightOutcome>
   startWithRetry<T>(operation: (attempt: number) => Promise<T>, options?: BoundedRetryOptions): Promise<{ value: T; attempts: number }>
+}
+
+/**
+ * Aro-owned direct stdio worker adapter backed by `python -u -m tui_gateway.entry`.
+ *
+ * Runs the full agent engine (models, tools, MCP, browser, computer-use,
+ * sessions, approvals, streaming, subagents, SQLite persistence) over direct
+ * stdin/stdout JSON-RPC 2.0 pipes — no HTTP server, no WebSocket port binding,
+ * and no Hermes Gateway required for normal local execution.
+ */
+export function createDirectStdioDesktopAdapter(
+  defaultGatewayPolicy: OptionalGatewayPolicy = {}
+): AroDesktopRuntimeAdapter {
+  const capabilities: AroRuntimeCapabilities = {
+    protocol: 'aro-direct-stdio-jsonrpc-v1',
+    tools: true,
+    mcp: true,
+    browser: true,
+    computerUse: true,
+    sessions: true,
+    approvals: true,
+    streaming: true,
+    persistence: true,
+    subagents: true,
+    backgroundJobs: true,
+    requiresHttpServer: false,
+    requiresHermesGateway: false,
+    remoteGatewaysOptional: defaultGatewayPolicy.remoteGatewaysEnabled !== true,
+    messagingGatewaysOptional: defaultGatewayPolicy.messagingGatewaysEnabled !== true
+  }
+
+  return {
+    id: 'aro-direct-stdio',
+    capabilities,
+    buildLaunchPlan({ command, baseArgs = [], env = {}, gatewayPolicy }) {
+      const effectivePolicy = { ...defaultGatewayPolicy, ...gatewayPolicy }
+      const args = [...baseArgs, '-u', '-m', 'tui_gateway.entry']
+
+      return {
+        command,
+        args,
+        env: {
+          ...buildOptionalGatewayEnv(env, effectivePolicy),
+          PYTHONUNBUFFERED: '1',
+          PYTHONIOENCODING: 'utf-8',
+          HERMES_DESKTOP: '1'
+        },
+        capabilities: {
+          ...capabilities,
+          remoteGatewaysOptional: effectivePolicy.remoteGatewaysEnabled !== true,
+          messagingGatewaysOptional: effectivePolicy.messagingGatewaysEnabled !== true
+        },
+        compatibilityMode: 'aro-direct-stdio'
+      }
+    },
+    inspectVenv(pythonPath, options) {
+      return inspectVenvPyvenvCfg(pythonPath, options)
+    },
+    preflight(pythonPath, options) {
+      return runStartupPreflight(pythonPath, options)
+    },
+    startWithRetry(operation, options) {
+      return runWithBoundedRetry(operation, options)
+    }
+  }
 }
 
 /**

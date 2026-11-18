@@ -47,7 +47,7 @@ export function OfflineRuntimeBanner() {
         <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
         <div className="min-w-0">
           <div className="text-aro-xs font-semibold text-foreground">
-            Offline workspace — agent backend unavailable
+            Offline workspace — Aro agent runtime unavailable
           </div>
           <p className="truncate text-aro-xs text-muted-foreground">{failureCopy.headline}</p>
         </div>
@@ -62,7 +62,7 @@ export function OfflineRuntimeBanner() {
           variant="secondary"
         >
           <RefreshCw />
-          Retry backend
+          Restart runtime
         </Button>
         <Button
           data-testid="offline-open-recovery"

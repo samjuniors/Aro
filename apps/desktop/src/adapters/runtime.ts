@@ -1,25 +1,34 @@
-import { computed } from 'nanostores'
+import { atom, computed } from 'nanostores'
 
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { $activeGatewayRoute, activeGateway } from '@/store/gateway'
 import { $connection, $gatewayState } from '@/store/session'
 
 export type AroRuntimeState = 'connected' | 'connecting' | 'error' | 'offline'
+export type AroRuntimeTransportId = 'aro-direct-stdio' | 'aro-hermes-serve'
+export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 
 export interface AroRuntimeCapabilities {
-  protocol: 'hermes-serve-jsonrpc-v1'
+  protocol: 'aro-direct-stdio-jsonrpc-v1' | 'hermes-serve-jsonrpc-v1'
   tools: true
+  mcp: true
+  browser: true
+  computerUse: true
   sessions: true
   approvals: true
   streaming: true
   persistence: true
+  subagents: true
+  backgroundJobs: true
   offlineWorkspace: true
+  requiresHermesGateway: boolean
   remoteGatewaysOptional: true
   messagingGatewaysOptional: true
 }
 
 export interface AroRuntimeStatus {
   state: AroRuntimeState
+  transport: AroRuntimeTransportId
   offlineMode: boolean
   error: string | null
   connectionMode: 'local' | 'remote' | 'none'
@@ -36,11 +45,12 @@ export class AroRuntimeUnavailableError extends Error {
 }
 
 export interface AroRuntimeAdapter {
-  readonly id: 'aro-hermes-serve'
+  readonly id: AroRuntimeTransportId
   readonly capabilities: AroRuntimeCapabilities
   getStatus(): AroRuntimeStatus
   isAvailable(): boolean
   request<T = unknown>(method: string, params?: Record<string, unknown>, timeoutMs?: number): Promise<T>
+  restart?(): Promise<void>
   enterOfflineMode(): void
   openRecovery(): void
 }
@@ -48,28 +58,46 @@ export interface AroRuntimeAdapter {
 export const ARO_RUNTIME_CAPABILITIES: AroRuntimeCapabilities = Object.freeze({
   protocol: 'hermes-serve-jsonrpc-v1',
   tools: true,
+  mcp: true,
+  browser: true,
+  computerUse: true,
   sessions: true,
   approvals: true,
   streaming: true,
   persistence: true,
+  subagents: true,
+  backgroundJobs: true,
   offlineWorkspace: true,
+  requiresHermesGateway: false,
   remoteGatewaysOptional: true,
   messagingGatewaysOptional: true
 })
 
+export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.freeze({
+  ...ARO_RUNTIME_CAPABILITIES,
+  protocol: 'aro-direct-stdio-jsonrpc-v1',
+  requiresHermesGateway: false
+})
+
+export const $preferredLocalTransport = atom<AroLocalTransportMode>('hermes-serve')
+export const $directRuntimeReady = atom<boolean>(false)
+export const $directRuntimeError = atom<string | null>(null)
+
 export const $aroRuntimeStatus = computed(
-  [$gatewayState, $desktopBoot, $connection, $activeGatewayRoute],
-  (gatewayState, boot, connection, profile): AroRuntimeStatus => {
+  [$gatewayState, $desktopBoot, $connection, $activeGatewayRoute, $preferredLocalTransport, $directRuntimeReady, $directRuntimeError],
+  (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
+    const usingDirect = preferredTransport === 'direct-stdio' && connectionMode !== 'remote'
+    const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState
 
-    if (gatewayState === 'open') {
+    if (usingDirect ? directReady : gatewayState === 'open') {
       state = 'connected'
     } else if (offlineMode) {
       state = 'offline'
-    } else if (boot.error) {
+    } else if (usingDirect ? directError || boot.error : boot.error) {
       state = 'error'
     } else {
       state = 'connecting'
@@ -77,8 +105,9 @@ export const $aroRuntimeStatus = computed(
 
     return {
       state,
+      transport,
       offlineMode,
-      error: boot.error,
+      error: usingDirect ? directError || boot.error : boot.error,
       connectionMode,
       profile
     }
@@ -86,10 +115,54 @@ export const $aroRuntimeStatus = computed(
 )
 
 /**
+ * Aro-owned direct stdio runtime adapter (Electron main -> AroRuntimeSupervisor -> stdio worker).
+ * Requires no HTTP server, no WebSocket port, and no Hermes Gateway.
+ */
+export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
+  return {
+    id: 'aro-direct-stdio',
+    capabilities: ARO_DIRECT_STDIO_CAPABILITIES,
+    getStatus() {
+      return $aroRuntimeStatus.get()
+    },
+    isAvailable() {
+      return Boolean(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime)
+    },
+    async request<T = unknown>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number): Promise<T> {
+      const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+      if (!runtime) {
+        throw new AroRuntimeUnavailableError('Aro direct stdio runtime IPC is unavailable in this environment.')
+      }
+
+      const profile = $activeGatewayRoute.get() || 'default'
+
+      return runtime.request<T>({ method, params, profile, timeoutMs })
+    },
+    async restart() {
+      const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+      if (!runtime) {
+        throw new AroRuntimeUnavailableError()
+      }
+
+      const profile = $activeGatewayRoute.get() || 'default'
+      const diag = await runtime.restart(profile)
+      $directRuntimeReady.set(diag.state === 'ready')
+      $directRuntimeError.set(diag.lastError)
+    },
+    enterOfflineMode() {
+      enterOfflineWorkspaceMode()
+    },
+    openRecovery() {
+      exitOfflineWorkspaceMode()
+    }
+  }
+}
+
+/**
  * Aro-owned renderer runtime adapter wrapping the active `hermes serve`
- * JSON-RPC/WebSocket gateway. Preserves full wire compatibility for tools,
- * sessions, approvals, streaming, and SQLite persistence while exposing a
- * clean offline-capable boundary to Aro UI surfaces.
+ * JSON-RPC/WebSocket compatibility gateway (also used for optional remote gateways).
  */
 export function createHermesServeRuntimeAdapter(): AroRuntimeAdapter {
   return {
@@ -121,4 +194,82 @@ export function createHermesServeRuntimeAdapter(): AroRuntimeAdapter {
   }
 }
 
+export const directStdioRuntimeAdapter = createDirectStdioRuntimeAdapter()
 export const hermesServeRuntimeAdapter = createHermesServeRuntimeAdapter()
+
+/** Resolve the active runtime adapter for the current connection & local transport mode. */
+export function getActiveAroRuntimeAdapter(): AroRuntimeAdapter {
+  const connection = $connection.get()
+
+  if (connection?.mode === 'remote') {
+    return hermesServeRuntimeAdapter
+  }
+
+  if ($preferredLocalTransport.get() === 'direct-stdio' && directStdioRuntimeAdapter.isAvailable()) {
+    return directStdioRuntimeAdapter
+  }
+
+  return hermesServeRuntimeAdapter
+}
+
+export async function setPreferredLocalTransport(mode: AroLocalTransportMode): Promise<AroLocalTransportMode> {
+  const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+  const applied = runtime ? await runtime.setTransportMode(mode) : mode
+  $preferredLocalTransport.set(applied)
+
+  return applied
+}
+
+export async function getRuntimeDiagnostics(profile?: string) {
+  const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+  if (!runtime) {
+    return null
+  }
+
+  return runtime.diagnostics(profile ?? ($activeGatewayRoute.get() || 'default'))
+}
+
+/**
+ * Hydrate renderer runtime atoms from Electron main's AroRuntimeSupervisor
+ * and stay subscribed to worker status/transport transitions (start, crash,
+ * auto-restart, unavailable, transport toggle).
+ */
+export function syncAroRuntimeWithDesktopBridge(): () => void {
+  const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+  if (!runtime) {
+    return () => {}
+  }
+
+  const applyDiagnostics = (diag: { state: string; lastError: string | null; preferredLocalTransport?: AroLocalTransportMode; profile?: string }) => {
+    const activeProfile = $activeGatewayRoute.get() || 'default'
+
+    if (diag.preferredLocalTransport) {
+      $preferredLocalTransport.set(diag.preferredLocalTransport)
+    }
+
+    if (!diag.profile || diag.profile === activeProfile) {
+      $directRuntimeReady.set(diag.state === 'ready')
+      $directRuntimeError.set(diag.lastError)
+    }
+  }
+
+  void runtime
+    .getTransportMode()
+    .then(mode => {
+      $preferredLocalTransport.set(mode)
+    })
+    .catch(() => undefined)
+
+  void runtime
+    .diagnostics($activeGatewayRoute.get() || 'default')
+    .then(applyDiagnostics)
+    .catch(() => undefined)
+
+  return runtime.onStatusChange(applyDiagnostics)
+}
+
+if (typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime) {
+  syncAroRuntimeWithDesktopBridge()
+}

@@ -497,6 +497,35 @@ const desktopBridge = {
       createPr: repoPath => ipcRenderer.invoke('hermes:git:review:createPr', repoPath)
     }
   },
+  // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+  aroRuntime: {
+    start: profile => ipcRenderer.invoke('aro:runtime:start', profile),
+    stop: profile => ipcRenderer.invoke('aro:runtime:stop', profile),
+    restart: profile => ipcRenderer.invoke('aro:runtime:restart', profile),
+    diagnostics: profile => ipcRenderer.invoke('aro:runtime:diagnostics', profile),
+    request: payload => ipcRenderer.invoke('aro:runtime:request', payload),
+    respond: payload => ipcRenderer.invoke('aro:runtime:respond', payload),
+    getTransportMode: () => ipcRenderer.invoke('aro:runtime:getTransportMode'),
+    setTransportMode: mode => ipcRenderer.invoke('aro:runtime:setTransportMode', mode),
+    onEvent: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:event', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:event', listener)
+    },
+    onServerRequest: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:server-request', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:server-request', listener)
+    },
+    onStatusChange: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:status-changed', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:status-changed', listener)
+    }
+  },
   // The aro bridge daemon (aro.jsonl/1): Electron main owns the python child;
   // the renderer only ever sees these invokes + per-session event channels.
   aroBridge: {
