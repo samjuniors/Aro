@@ -13,7 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { cn } from '@/lib/utils'
-import { $currentUsage } from '@/store/session'
+import { $currentModel, $currentProvider, $currentUsage } from '@/store/session'
 
 import {
   $aroBudgetLimits,
@@ -25,25 +25,30 @@ import {
   resetAroBudgetLimits,
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
-import { IconCoin, IconSpark, IconCheck } from '@/aro/Icons'
+import { IconCoin } from '@/aro/Icons'
 import type { IconComponent } from '@/lib/icons'
 
 import { SettingsSection } from '../primitives'
+import { resolveProviderBillingInfo } from './provider-billing-links'
 
 export function AroCostDashboard() {
   const usage = useStore($currentUsage)
   const budget = useStore($aroBudgetLimits)
+  const currentProvider = useStore($currentProvider)
+  const currentModel = useStore($currentModel)
+  const providerInfo = resolveProviderBillingInfo(currentProvider)
 
   const [softInput, setSoftInput] = useState(budget.softLimitUsd.toString())
   const [hardInput, setHardInput] = useState(budget.hardLimitUsd.toString())
 
   const costUsd = usage.cost_usd ?? 0
   const status = getBudgetStatus(costUsd, budget.softLimitUsd, budget.hardLimitUsd)
-  const percentOfHard = Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100))
+  const percentOfHard =
+    budget.hardLimitUsd > 0 ? Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100)) : 0
 
   const handleSoftBlur = () => {
     const val = parseFloat(softInput)
-    if (!isNaN(val) && val > 0) {
+    if (!isNaN(val) && val > 0 && val < budget.hardLimitUsd) {
       setAroBudgetLimits({ softLimitUsd: val })
     } else {
       setSoftInput(budget.softLimitUsd.toString())
@@ -80,16 +85,25 @@ export function AroCostDashboard() {
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold text-foreground">
                 Local Session & Direct API Key Spend
               </span>
               <span className="rounded-full bg-(--ui-green)/10 px-2 py-0.5 text-xs font-medium text-(--ui-green)">
                 Direct Provider Mode
               </span>
+              <span
+                className="rounded-full border border-(--ui-stroke-secondary) px-2 py-0.5 text-xs text-(--ui-text-tertiary)"
+                data-testid="aro-usage-provider-attribution"
+              >
+                Billed by: {providerInfo ? providerInfo.chargingParty : currentProvider || 'Your model provider (BYOK)'}
+                {currentModel ? ` · ${currentModel}` : ''}
+              </span>
             </div>
             <p className="mt-1 text-xs text-(--ui-text-tertiary)">
-              Tokens and costs are calculated locally from your active session. External API keys (OpenAI, Gemini, Anthropic, Ollama) bill directly to your own provider accounts.
+              Tokens and costs are estimated locally from observed session activity and reference rates. Estimates may
+              differ from authoritative provider invoices — check your model provider&apos;s billing dashboard for exact
+              charges.
             </p>
           </div>
         </div>

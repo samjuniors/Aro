@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 
@@ -10,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { useI18n } from '@/i18n'
 import { BarChart3, CreditCard, ExternalLink, Package, Wrench } from '@/lib/icons'
 import { cn } from '@/lib/utils'
+import { $currentProvider } from '@/store/session'
 
 import { useRouteEnumParam } from '../../hooks/use-route-enum-param'
 import {
@@ -23,6 +25,7 @@ import {
 
 import { RowValue } from './account-row-value'
 import { AroCostDashboard } from './aro-cost-dashboard'
+import { AroPlanSection, ProviderBillingLinksSection } from './aro-plan-section'
 import { BillingApiProvider } from './api'
 import { AutoReloadRow } from './auto-reload-row'
 import { clampAmount, formatMoney } from './billing-amounts'
@@ -31,6 +34,7 @@ import { type BillingDevFixtureName, billingDevFixtures } from './dev-fixtures'
 import { StepUpInlineAction } from './inline-feedback'
 import { openExternal } from './open-external'
 import { BillingPlansView } from './plans-view'
+import { isNousProviderSelected } from './provider-billing-links'
 import { createSimulatedBillingApi } from './simulated-api'
 import type { BillingStateResponse } from './types'
 import {
@@ -45,8 +49,13 @@ import { useChargeFlow } from './use-charge-poller'
 import { useStepUpFlow } from './use-step-up'
 
 // `bview` mirrors the settings pview/kview sub-view pattern (deep-linkable, replace
-// navigation). `overview` is the default landing; `plans` is the in-app catalog.
-export const BILLING_VIEWS = ['overview', 'plans'] as const
+// navigation).
+//   - `overview`: Aro Plan (Free Beta BYOK) + Usage & Costs + Provider Billing links
+//   - `usage`: Usage & Costs forensics focus
+//   - `nous-provider`: Isolated third-party Nous Portal provider billing (only when
+//     explicitly requested or when Nous is the active inference provider)
+//   - `plans`: Legacy sub-view alias for the isolated Nous provider plans grid
+export const BILLING_VIEWS = ['overview', 'usage', 'nous-provider', 'plans'] as const
 export type BillingSubView = (typeof BILLING_VIEWS)[number]
 
 const FEATURE_BILLING_INVOICES = false
@@ -470,31 +479,61 @@ function BillingSkeleton() {
   )
 }
 
-function BillingSettingsContent({
+/**
+ * Isolated third-party Nous Portal provider billing panel.
+ *
+ * Mounted ONLY when the user explicitly selects Nous as their inference
+ * provider or opens the dedicated third-party Nous provider billing subview.
+ * Transparently identifies Nous Research as the charging party and never
+ * presents Nous credits as Aro credits.
+ */
+export function NousProviderBillingPanel({
   fixtureName,
-  onFixtureChange
+  onFixtureChange,
+  onBackToAro,
+  subView,
+  setSubView
 }: {
   fixtureName?: BillingFixtureSelection
   onFixtureChange?: (value: BillingFixtureSelection) => void
+  onBackToAro?: () => void
+  subView: BillingSubView
+  setSubView: (next: BillingSubView) => void
 }) {
   const { t } = useI18n()
   const b = t.settings.billing
-  const [subView, setSubView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
 
-  // Fixture mode flows through the SAME query path — the simulated api (supplied by
-  // BillingApiProvider in the DEV wrapper) backs these fetches — so there is no
-  // fixture short-circuit here.
   const billingState = useBillingState()
   const subscriptionState = useSubscriptionState()
 
-  // First load keeps the page's shape via a skeleton instead of flashing "—"
-  // summary cards (background refetches leave `isPending` false, so no flicker).
+  const attributionBanner = (
+    <div
+      className="mb-5 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-3.5 text-aro-xs text-(--ui-text-secondary)"
+      data-testid="nous-third-party-attribution"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold text-foreground">
+          Third-Party Provider Billing — Nous Research (External Provider)
+        </span>
+        {onBackToAro && (
+          <Button onClick={onBackToAro} size="xs" type="button" variant="ghost">
+            Back to Aro Plan & Usage
+          </Button>
+        )}
+      </div>
+      <p className="mt-1 leading-relaxed text-(--ui-text-tertiary)">
+        Subscriptions, balances, and charges below are billed by <strong>Nous Research</strong> for Nous Portal
+        inference, not by Aro. Nous credits are external provider credits and are never Aro credits.
+      </p>
+    </div>
+  )
+
   if (billingState.isPending) {
     return (
-      <SettingsContent>
-        <BillingHeader fixtureName={fixtureName} onFixtureChange={onFixtureChange} />
+      <>
+        {attributionBanner}
         <BillingSkeleton />
-      </SettingsContent>
+      </>
     )
   }
 
@@ -504,29 +543,21 @@ function BillingSettingsContent({
   const billing = billingResult?.ok ? billingResult.data : undefined
 
   const { paymentRow, refillRow, topupRow } = view
-
-  // The payment method rides in the section header (right-aligned) — the
-  // "Payment & credits" title already names it, so a full labelled row would just
-  // repeat "Payment method". The stacked rows are the remaining money controls.
   const accountRows = [topupRow, refillRow].filter((row): row is BillingAccountRowView => row !== undefined)
-
-  // Gate the plans sub-view on the SAME capability that renders the in-app button
-  // (`plan.action`): a team / non-changer deep-linking `bview=plans` must never
-  // reach a grid of live Choose buttons — it falls back to the overview.
   const showPlans = subView === 'plans' && view.status === 'normal' && Boolean(view.plan?.action)
 
   if (showPlans) {
     return (
-      <SettingsContent>
-        <BillingHeader fixtureName={fixtureName} onFixtureChange={onFixtureChange} />
-        <BillingPlansView onBack={() => setSubView('overview')} tiers={view.tiers} />
-      </SettingsContent>
+      <>
+        {attributionBanner}
+        <BillingPlansView onBack={() => setSubView('nous-provider')} tiers={view.tiers} />
+      </>
     )
   }
 
   return (
-    <SettingsContent>
-      <BillingHeader fixtureName={fixtureName} onFixtureChange={onFixtureChange} />
+    <>
+      {attributionBanner}
 
       {view.notice && <NoticeCard notice={view.notice} />}
 
@@ -571,47 +602,102 @@ function BillingSettingsContent({
         </SettingsSection>
       )}
 
+      {FEATURE_BILLING_INVOICES ? (
+        <SectionHeading icon={BarChart3} title={t.settings.billing.sections.invoices} />
+      ) : null}
+    </>
+  )
+}
+
+function BillingSettingsContent({
+  fixtureName,
+  onFixtureChange,
+  onOpenProviders
+}: {
+  fixtureName?: BillingFixtureSelection
+  onFixtureChange?: (value: BillingFixtureSelection) => void
+  onOpenProviders?: () => void
+}) {
+  const [subView, setSubView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
+  const currentProvider = useStore($currentProvider)
+  const nousExplicitlySelected = isNousProviderSelected(currentProvider)
+  const showIsolatedNousView = subView === 'nous-provider' || subView === 'plans'
+
+  if (showIsolatedNousView) {
+    return (
+      <SettingsContent>
+        <BillingHeader fixtureName={fixtureName} onFixtureChange={onFixtureChange} />
+        <NousProviderBillingPanel
+          fixtureName={fixtureName}
+          onBackToAro={() => setSubView('overview')}
+          onFixtureChange={onFixtureChange}
+          setSubView={setSubView}
+          subView={subView}
+        />
+      </SettingsContent>
+    )
+  }
+
+  return (
+    <SettingsContent>
+      <BillingHeader />
+
+      {subView !== 'usage' && <AroPlanSection onOpenProviders={onOpenProviders} />}
+
       <AroCostDashboard />
 
-      {
-        // no endpoint yet — NAS capability-board gap
-        FEATURE_BILLING_INVOICES ? (
-          <SectionHeading icon={BarChart3} title={t.settings.billing.sections.invoices} />
-        ) : null
-      }
+      {subView !== 'usage' && <ProviderBillingLinksSection />}
+
+      {nousExplicitlySelected && (
+        <div className="mt-2 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary)/60 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="text-aro-sm font-semibold text-foreground">
+                Active external provider: Nous Portal (billed by Nous Research)
+              </div>
+              <p className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
+                You selected Nous as your inference provider. Manage your Nous Research credits or subscription
+                separately from your Aro Free Beta plan.
+              </p>
+            </div>
+            <Button onClick={() => setSubView('nous-provider')} size="sm" type="button" variant="outline">
+              Manage Nous Provider Billing
+            </Button>
+          </div>
+        </div>
+      )}
     </SettingsContent>
   )
 }
 
-function BillingSettingsWithDevFixtures() {
+function BillingSettingsWithDevFixtures({ onOpenProviders }: { onOpenProviders?: () => void }) {
   const [fixtureName, setFixtureName] = useState<BillingFixtureSelection>('live')
   const queryClient = useQueryClient()
 
-  // DEV-only: a picked fixture is served by a simulated api (in-memory, mutable) that
-  // the whole subtree resolves via BillingApiProvider → useBillingApi. `live` → null →
-  // the real gateway api. Rebuilt per fixture so switching starts from a fresh copy.
   const simulatedApi = useMemo(
     () => (fixtureName !== 'live' ? createSimulatedBillingApi(billingDevFixtures[fixtureName]) : null),
     [fixtureName]
   )
 
-  // Switching fixtures (or its simulated api) must refetch, since the billing queries
-  // are keyed the same across fixtures.
   useEffect(() => {
     void queryClient.invalidateQueries({ queryKey: ['billing'] })
   }, [queryClient, simulatedApi])
 
   return (
     <BillingApiProvider value={simulatedApi}>
-      <BillingSettingsContent fixtureName={fixtureName} onFixtureChange={setFixtureName} />
+      <BillingSettingsContent
+        fixtureName={fixtureName}
+        onFixtureChange={setFixtureName}
+        onOpenProviders={onOpenProviders}
+      />
     </BillingApiProvider>
   )
 }
 
-export function BillingSettings() {
+export function BillingSettings({ onOpenProviders }: { onOpenProviders?: () => void } = {}) {
   if (import.meta.env.DEV) {
-    return <BillingSettingsWithDevFixtures />
+    return <BillingSettingsWithDevFixtures onOpenProviders={onOpenProviders} />
   }
 
-  return <BillingSettingsContent />
+  return <BillingSettingsContent onOpenProviders={onOpenProviders} />
 }

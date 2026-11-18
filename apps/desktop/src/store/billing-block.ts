@@ -24,6 +24,8 @@ export const $billingBlock = atom<ActiveBillingBlock | null>(null)
  * `useNavigate` — to open Settings → Billing in-app. See `contrib/wiring.tsx`.
  */
 export const $billingSettingsRequest = atom(0)
+/** Optional subview hint when opening Settings -> Plan & Usage from a provider billing wall. */
+export const $billingSettingsTargetView = atom<'overview' | 'nous-provider'>('overview')
 
 export function setBillingBlock(sessionId: string, block: BillingBlock): void {
   $billingBlock.set({ at: Date.now(), block, sessionId })
@@ -45,19 +47,20 @@ export function clearBillingBlock(sessionId?: string): void {
   $billingBlock.set(null)
 }
 
-export function requestBillingSettings(): void {
+export function requestBillingSettings(targetView: 'overview' | 'nous-provider' = 'overview'): void {
+  $billingSettingsTargetView.set(targetView)
   $billingSettingsRequest.set($billingSettingsRequest.get() + 1)
 }
 
 /**
  * The single recovery action for a billing wall, shared by the toast and the
- * in-chat banner so both behave identically: Nous routes to the in-app
- * Settings → Billing surface; a third-party provider deep-links to its own
- * billing page (falling back to the in-app surface only if we have no URL).
+ * in-chat banner so both behave identically: third-party providers deep-link
+ * directly to their own billing dashboard; Nous routes to the isolated
+ * third-party Nous provider billing section (never Aro's default plan page).
  */
 export function runBillingRecovery(block: BillingBlock): void {
   if (block.is_nous) {
-    requestBillingSettings()
+    requestBillingSettings('nous-provider')
 
     return
   }
@@ -68,7 +71,7 @@ export function runBillingRecovery(block: BillingBlock): void {
     return
   }
 
-  requestBillingSettings()
+  requestBillingSettings('overview')
 }
 
 export function billingCtaLabel(block: BillingBlock, copy: { addCredits: string; openBilling: string }): string {

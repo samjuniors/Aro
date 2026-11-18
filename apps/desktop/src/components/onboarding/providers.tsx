@@ -5,16 +5,15 @@ import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
 import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
-// only the featured order. Both Anthropic entries sit at the bottom: the API-key
-// path first, then the subscription OAuth path (only works with extra usage credits).
+// the neutral BYOK/OAuth provider ordering (Aro does not privilege Nous Portal).
 const PROVIDER_ORDER: Record<string, number> = {
-  nous: 0,
-  'openai-codex': 1,
-  'minimax-oauth': 2,
-  'qwen-oauth': 3,
-  'xai-oauth': 4,
-  anthropic: 5,
-  'claude-code': 6
+  'openai-codex': 0,
+  anthropic: 1,
+  'claude-code': 2,
+  'minimax-oauth': 3,
+  'qwen-oauth': 4,
+  'xai-oauth': 5,
+  nous: 6
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
