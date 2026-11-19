@@ -55,6 +55,7 @@ Research folder for the Aro rebrand and desktop redesign — lives in-repo at `d
 | [47-teardown-browser-panel.md](47-teardown-browser-panel.md) | Browser chrome comparison, partial adaptation, startup ABI finding and blocked live acceptance. |
 | [48-aro-billing-unit-economics-and-dead-code-audit.md](48-aro-billing-unit-economics-and-dead-code-audit.md) | Billing & Nous isolation audit, safe dead-code inventory, Paddle vs Stripe evaluation, and unit economics proposal. |
 | [49-aro-independent-runtime-verification-and-review.md](49-aro-independent-runtime-verification-and-review.md) | Windows acceptance evidence, independent review resolution, and known gaps for Aro runtime & billing independence. |
+| [48-odysseus-self-hosted-workspace-study.md](48-odysseus-self-hosted-workspace-study.md) | Pinned Odysseus self-hosted workspace study: agent turn contracts, background research, skills, local models, security, and AGPL licensing boundaries. |
 
 Brand guidelines: [`../brand/BRAND.md`](../brand/BRAND.md).  
 Protected Rebrand Registry: [`../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md`](../../.agent/aro-program/REBRAND-MIGRATION-REGISTRY.md).
