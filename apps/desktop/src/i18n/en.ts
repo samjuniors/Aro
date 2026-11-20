@@ -1427,6 +1427,7 @@ export const en: Translations = {
       openSettings: 'Open System Settings',
       retry: 'Retry',
       unavailable: 'The screenshot shortcut is unavailable. Retry, or turn it off.',
+      unsupported: 'The global screenshot shortcut is only available on macOS.',
       errorTitle: 'Screenshot shortcut error',
       loadFailed: 'Could not read the shortcut status. Retry to check its current setting.',
       saveFailed: 'Could not confirm the shortcut change. Retry to check its current setting.',

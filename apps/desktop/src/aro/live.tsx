@@ -406,10 +406,10 @@ export function SourceBadge({
         isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
         className
       )}
-      title="No active live data stream connected."
+      title="No session activity to display yet."
     >
       <i className="size-1.5 rounded-full bg-aro-ink-4 shrink-0" />
-      {demoLabel ?? 'offline'}
+      {demoLabel ?? 'no activity'}
     </span>
   )
 }

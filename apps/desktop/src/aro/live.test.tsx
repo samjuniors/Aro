@@ -175,9 +175,9 @@ describe('Aro Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
       expect(screen.getByText('your list · local')).toBeDefined()
     })
 
-    it('renders offline badge with default label when neither live nor local', () => {
+    it('describes an empty activity stream without claiming the backend is offline', () => {
       render(<SourceBadge live={false} />)
-      expect(screen.getByText('offline')).toBeDefined()
+      expect(screen.getByText('no activity')).toBeDefined()
     })
 
     it('renders custom demo label when provided', () => {
