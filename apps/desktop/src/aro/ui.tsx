@@ -790,7 +790,7 @@ export function Modal({
   width?: number
   children: ReactNode
 }) {
-  const [contentNode, setContentNode] = useState<HTMLDialogElement | null>(null)
+  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
 
   return (
     <UiDialog

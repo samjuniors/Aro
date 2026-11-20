@@ -1731,6 +1731,7 @@ export const frOverrides = {
         'Cette session de bureau ne prend pas en charge les appuis globaux sur les touches de modification. Linux nécessite X11 ; Wayland n’est pas pris en charge.'
     },
     screenshot: {
+      unsupported: 'Le raccourci global de capture d’écran est disponible uniquement sur macOS.',
       enabledTitle: "Raccourci de capture d'écran",
       enabledDesc:
         "Appuyez simultanément sur les deux touches Commande depuis n'importe quelle application pour capturer sa fenêtre au premier plan et la joindre au brouillon Aro actuel. Rien n'est envoyé automatiquement. Désactivé par défaut et limité à ce Mac. Le contenu peut être sensible : vérifiez la pièce jointe avant l'envoi.",

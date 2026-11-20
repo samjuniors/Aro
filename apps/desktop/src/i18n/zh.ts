@@ -1355,6 +1355,7 @@ export const zh = defineLocale({
       unsupportedSession: '此桌面会话不支持全局修饰键轻按事件。Linux 需要 X11；不支持 Wayland。'
     },
     screenshot: {
+      unsupported: '全局屏幕截图快捷键仅在 macOS 上可用。',
       enabledTitle: '截图快捷键',
       enabledDesc:
         '在任意应用中同时按下左右两个 Command 键，即可截取最前面的窗口并附加到当前 Aro 草稿。绝不会自动发送。默认关闭，仅适用于这台 Mac。窗口可能包含敏感内容，请在发送前检查附件。',

@@ -263,7 +263,9 @@ export function AroTasksPage({
               <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                 <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">done means</div>
                 {task.criteria.length === 0 ? (
-                  <p className="mt-1.5 text-aro-xs italic text-aro-ink-4">The agent owns this list — completion comes from its todo_list updates.</p>
+                  <p className="mt-1.5 text-aro-xs italic text-aro-ink-4">
+                    {isUserTask(task.id) ? 'Mark this task done when you finish it.' : 'Completion follows the active session’s task updates.'}
+                  </p>
                 ) : (
                   task.criteria.map((c) => (
                     <label className="mt-1.5 flex cursor-pointer items-start gap-2 text-aro-xs text-aro-ink-2" key={c}>

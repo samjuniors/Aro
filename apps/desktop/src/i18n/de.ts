@@ -1724,6 +1724,7 @@ export const deOverrides = {
         'Diese Desktop-Session unterstützt keine globalen Modifikator-Taps. Linux erfordert X11; Wayland wird nicht unterstützt.'
     },
     screenshot: {
+      unsupported: 'Die globale Tastenkombination für Bildschirmfotos ist nur unter macOS verfügbar.',
       enabledTitle: 'Screenshot-Kurzbefehl',
       enabledDesc:
         'Drücken Sie in einer beliebigen App beide Befehlstasten gleichzeitig, um deren vorderstes Fenster aufzunehmen und an Ihren aktuellen Aro-Entwurf anzuhängen. Es wird nie automatisch gesendet. Standardmäßig aus; gilt nur für diesen Mac. Fensterinhalte können vertraulich sein – prüfen Sie den Anhang vor dem Senden.',

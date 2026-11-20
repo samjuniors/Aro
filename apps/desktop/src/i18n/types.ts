@@ -1171,6 +1171,7 @@ export interface Translations {
       unsupportedSession: string
     }
     screenshot: {
+      unsupported: string
       enabledTitle: string
       enabledDesc: string
       statusTitle: string

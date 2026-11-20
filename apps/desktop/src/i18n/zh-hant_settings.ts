@@ -798,6 +798,7 @@ export const zhHantSettings = {
       unsupportedSession: '此桌面工作階段不支援全域修飾鍵輕按事件。Linux 需要 X11；不支援 Wayland。'
     },
     screenshot: {
+      unsupported: '全域螢幕截圖快捷鍵僅在 macOS 上可用。',
       enabledTitle: '螢幕截圖快速鍵',
       enabledDesc:
         '在任何應用程式中同時按下左右兩個 Command 鍵，即可擷取最前方的視窗並附加到目前的 Aro 草稿。絕不會自動傳送。預設關閉，僅適用於這台 Mac。視窗可能包含敏感內容，請在傳送前檢查附件。',

@@ -18,6 +18,9 @@ const pageSurfaces: AuditSurface[] = [
   ['workspace', '/', 'app/chat/index.tsx'],
   ['sessions', '/command-center', 'app/command-center/index.tsx'],
   ['capabilities', '/capabilities', 'app/capabilities/index.tsx'],
+  ['capabilities-toolsets', '/capabilities?tab=toolsets', 'app/capabilities/toolsets/toolsets-tab.tsx'],
+  ['capabilities-connectors', '/capabilities?tab=connectors', 'app/capabilities/connectors/connectors-tab.tsx'],
+  ['capabilities-plugins', '/capabilities?tab=plugins', 'app/capabilities/plugins/plugins-tab.tsx'],
   ['messaging', '/messaging', 'app/messaging/index.tsx'],
   ['webhooks', '/webhooks', 'app/webhooks/index.tsx'],
   ['artifacts', '/artifacts', 'app/artifacts/index.tsx'],
@@ -81,6 +84,18 @@ test('capture the active desktop surface inventory in actual Electron', async ()
     try {
       await waitForAppReady(fixture, 120_000)
       await page.setViewportSize({ width: 1280, height: 880 })
+      let kanbanReady = false
+      if (phase === 'after') {
+        try {
+          await page.evaluate(() => { window.location.hash = '/capabilities?tab=plugins' })
+          const kanban = page.getByRole('switch', { name: 'Desktop: Kanban' })
+          await kanban.click({ timeout: 15_000 })
+          await expect(kanban).toHaveAttribute('aria-checked', 'true', { timeout: 15_000 })
+          kanbanReady = true
+        } catch (error) {
+          console.log(`KANBAN ${scale}: optional activation could not be verified: ${String(error)}`)
+        }
+      }
       for (const mode of ['light', 'dark']) {
         await page.evaluate(() => { window.location.hash = '/settings?tab=config:appearance&page=theme' })
         const modeButton = page.getByRole('button', { name: mode === 'light' ? 'Light' : 'Dark', exact: true })
@@ -96,7 +111,7 @@ test('capture the active desktop surface inventory in actual Electron', async ()
           await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))))
           let captureStatus = 'captured'
           const heading = routeHeadings[surface.id]
-          if (surface.id === 'kanban') {
+          if (surface.id === 'kanban' && !kanbanReady) {
             captureStatus = 'conditional: Kanban plugin disabled in the default fixture'
           } else if (heading) {
             // Lazy route imports can take longer than two frames on a cold build.
@@ -109,11 +124,19 @@ test('capture the active desktop surface inventory in actual Electron', async ()
             }
           }
           try {
-            await page.locator('[role="status"][aria-label="Loading"]').filter({ visible: true }).first().waitFor({ state: 'hidden', timeout: 10_000 })
+            await page.locator('[role="status"][aria-label="Loading"], [data-slot="settings-content"] [data-slot="skeleton"]').filter({ visible: true }).first().waitFor({ state: 'hidden', timeout: 10_000 })
           } catch {
             captureStatus = 'blocked: loading state did not settle'
           }
           await page.evaluate(() => document.fonts.ready)
+          if (surface.id === 'settings-about-updates' && phase === 'after') {
+            const mark = page.locator('img[src$="aro-icon.svg"]').first()
+            try {
+              await expect.poll(() => mark.evaluate(img => (img as HTMLImageElement).naturalWidth), { timeout: 5_000 }).toBeGreaterThan(0)
+            } catch {
+              captureStatus = 'blocked: Aro brand mark did not load'
+            }
+          }
           const screenshot = `${String(index + 1).padStart(3, '0')}-${surface.id}-${mode}-${scale}.png`
           const screenshotPath = path.join(outputRoot, screenshot)
           await page.screenshot({ path: screenshotPath, animations: 'disabled' })

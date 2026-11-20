@@ -1725,6 +1725,7 @@ export const esOverrides = {
         'Esta sesión de escritorio no admite pulsaciones globales de teclas modificadoras. Linux requiere X11; Wayland no es compatible.'
     },
     screenshot: {
+      unsupported: 'El atajo global de captura de pantalla solo está disponible en macOS.',
       enabledTitle: 'Atajo de captura de pantalla',
       enabledDesc:
         'Pulsa las dos teclas Comando a la vez desde cualquier app para capturar su ventana frontal y adjuntarla a tu borrador actual de Aro. Nunca se envía automáticamente. Desactivado por defecto; se aplica solo a este Mac. El contenido de la ventana puede ser confidencial: revisa el adjunto antes de enviarlo.',
