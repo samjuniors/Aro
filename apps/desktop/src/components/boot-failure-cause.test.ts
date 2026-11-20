@@ -21,7 +21,17 @@ const CAUSES = {
 
 describe('local boot failure classification (Step 7)', () => {
   it('classifies all Step 7 failure paths and core causes correctly', () => {
-    // 1. Runtime missing
+    // 1. Broken venv (relocated/missing Windows profile home in pyvenv.cfg)
+    expect(
+      classifyLocalBootFailure(
+        'Broken virtual environment: E:\\Projects\\Aro\\.venv\\pyvenv.cfg points to missing Python home "C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python"'
+      )
+    ).toBe('brokenVenv')
+    expect(
+      classifyLocalBootFailure('error: uv trampoline failed to spawn Python child process: entity not found (os error 2)')
+    ).toBe('brokenVenv')
+
+    // 1b. Runtime missing
     expect(classifyLocalBootFailure('Hermes installation is missing or incomplete in ~/.aro/venv')).toBe('installMissing')
     expect(classifyLocalBootFailure('ModuleNotFoundError: No module named hermes_cli')).toBe('installMissing')
 

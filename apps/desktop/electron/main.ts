@@ -58,6 +58,8 @@ import { runAppInstallerChecker } from './appinstaller-checker'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { migrateHermesToAro } from './aro-migration'
+import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
+import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
 import { stopBackendChild as stopBackendChildImpl, waitForBackendExit } from './backend-child'
 import {
   type BackendOutputTail,
@@ -5353,6 +5355,7 @@ function writeDefaultProjectDir(dir) {
 }
 
 const installedRuntimeGate = createInstalledRuntimeGate(process.env, rememberLog)
+const aroRuntimeAdapter = createHermesServeDesktopAdapter()
 
 async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHermesBackend> {
   const payload = bundledPayload(process.resourcesPath)
@@ -5376,18 +5379,30 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   }
 
   // 1. Explicit override -- HERMES_DESKTOP_HERMES_ROOT points at a developer
-  //    checkout. Honour it as-is (no bootstrap; the user is driving).
+  //    checkout. Honour it as-is (no bootstrap; the user is driving). If its
+  //    venv is broken, record the preflight error so rungs 3-5 can still fall
+  //    back to a healthy installed runtime before surfacing the preflight error.
+  let devPreflightError: StartupPreflightError | null = null
   const overrideRoot: string | undefined =
     process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT)
 
   if (overrideRoot && isHermesSourceRoot(overrideRoot)) {
-    const backend: SourceBackend | null = await resolveDevelopmentBackend(overrideRoot, backendArgs, {
-      override: process.env.HERMES_DESKTOP_PYTHON,
-      hermesHome: HERMES_HOME
-    })
+    try {
+      const backend: SourceBackend | null = await resolveDevelopmentBackend(overrideRoot, backendArgs, {
+        override: process.env.HERMES_DESKTOP_PYTHON,
+        hermesHome: HERMES_HOME
+      })
 
-    if (backend) {
-      return backend
+      if (backend) {
+        return backend
+      }
+    } catch (error) {
+      if (error instanceof StartupPreflightError) {
+        devPreflightError = error
+        rememberLog(`[preflight] Dev override at ${overrideRoot} failed preflight: ${error.message}`)
+      } else {
+        throw error
+      }
     }
   }
 
@@ -5396,13 +5411,22 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   //    installed `hermes` on PATH so local Python edits are actually exercised.
   //    (In dev with no checkout, SOURCE_REPO_ROOT won't pass isHermesSourceRoot.)
   if (!IS_PACKAGED && isHermesSourceRoot(SOURCE_REPO_ROOT)) {
-    const backend: SourceBackend | null = await resolveDevelopmentBackend(SOURCE_REPO_ROOT, backendArgs, {
-      override: process.env.HERMES_DESKTOP_PYTHON,
-      hermesHome: HERMES_HOME
-    })
+    try {
+      const backend: SourceBackend | null = await resolveDevelopmentBackend(SOURCE_REPO_ROOT, backendArgs, {
+        override: process.env.HERMES_DESKTOP_PYTHON,
+        hermesHome: HERMES_HOME
+      })
 
-    if (backend) {
-      return backend
+      if (backend) {
+        return backend
+      }
+    } catch (error) {
+      if (error instanceof StartupPreflightError) {
+        devPreflightError ??= error
+        rememberLog(`[preflight] Source checkout at ${SOURCE_REPO_ROOT} failed preflight: ${error.message}`)
+      } else {
+        throw error
+      }
     }
   }
 
@@ -5511,6 +5535,10 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
     } else {
       rememberLog(`[bootstrap] no usable Hermes install at ${ACTIVE_HERMES_ROOT} and no published user-bin launcher`)
     }
+  }
+
+  if (devPreflightError) {
+    throw devPreflightError
   }
 
   // 6. Nothing usable yet -- signal the bootstrap runner that we need to
@@ -13281,6 +13309,15 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
     stopAttachedBackendMonitor()
 
     const backend = setup.backend
+
+    // Aro-owned startup preflight: fail fast with actionable recovery before
+    // spawning a local Python interpreter whose venv pyvenv.cfg is broken
+    // (e.g. stale user-profile home path causing opaque uv trampoline os error 2).
+    if (backend.kind === 'python' && path.isAbsolute(backend.command)) {
+      await advanceBootProgress('backend.preflight', 'Verifying Aro Python runtime', 78)
+      await aroRuntimeAdapter.preflight(backend.command, { isWindows: IS_WINDOWS })
+    }
+
     // Route old runtimes (no `serve`) through the legacy `dashboard --no-open`.
     backend.args = await getBackendArgsForRuntime(backend)
     backendConnectionState.assertCurrentAttempt(connectionAttempt)
@@ -13292,233 +13329,314 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
       env: process.env
     })
 
-    const readyFile = backend.readyFile ? makeDashboardReadyFile() : null
-
-    await advanceBootProgress('backend.spawn', `Starting Aro backend via ${backend.label}`, 84)
-    rememberLog(`Starting Aro backend via ${backend.label}`)
-
     const profile = primaryProfile
     const parentStartMarker = await desktopParentStartMarker()
-    const backendNonce = crypto.randomBytes(16).toString('hex')
-    const parentIdentityEnv = parentWatchdogEnv(process.pid, parentStartMarker, backendNonce)
+    const maxLocalAttempts = 2
 
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
+    const { value: localReady } = await aroRuntimeAdapter.startWithRetry(
+      async attempt => {
+        backendConnectionState.assertCurrentAttempt(connectionAttempt)
 
-    const hermesProcess = spawnOwnedBackend(
-      windowsShellCommand(backend.command, Boolean(backend.shell)),
-      backend.args,
-      hiddenWindowsChildOptions({
-        cwd: hermesCwd,
-        env: desktopBackendSpawnEnv(
-          {
-            // Never another profile's dotenv credentials from the Desktop env (#68367).
-            ...profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: activeProfile }),
-            // Explicitly pin HERMES_HOME for the child so Python's get_hermes_home()
-            // resolves to the SAME location our resolveHermesHome() picked. Without
-            // this pin, Python falls back to ~/.hermes on every platform — fine on
-            // mac/linux (where our default matches), but on Windows our default is
-            // %LOCALAPPDATA%\hermes, which differs from C:\Users\<u>\.hermes.
-            // Mismatch would split config / sessions / .env / logs across two
-            // directories. install.ps1 sets HERMES_HOME via setx; the desktop
-            // can't reliably do that, so we set it inline for every spawn.
-            HERMES_HOME,
-            ...backend.env,
-            TERMINAL_CWD: hermesCwd,
-            HERMES_DASHBOARD_SESSION_TOKEN: token,
-            // Marks this dashboard backend as desktop-spawned so it runs the cron
-            // scheduler tick loop (the gateway isn't running under the app).
-            HERMES_DESKTOP: '1',
-            // Exact parent identity lets the backend self-exit after an unclean
-            // Desktop death without mistaking a reused PID for its owner. If the
-            // optional marker probe fails, retain legacy PID-only tracking.
-            ...parentIdentityEnv,
-            HERMES_WEB_DIST: webDist,
-            ...(readyFile ? { HERMES_DESKTOP_READY_FILE: readyFile } : {})
-          },
-          GUEST_ONBOARDING
-        ),
-        shell: backend.shell,
-        stdio: ['ignore', 'pipe', 'pipe']
-      })
-    )
+        const readyFile = backend.readyFile ? makeDashboardReadyFile() : null
+        const attemptSuffix = attempt > 1 ? ` (retry ${attempt}/${maxLocalAttempts})` : ''
+        let hermesProcess: ChildProcess | null = null
+        let processOwner: ReturnType<typeof backendConnectionState.attachProcess> = null
 
-    // Buffer stdout+stderr from the instant of spawn (#93608): an early
-    // crash's traceback must survive into the claim error and the
-    // before-ready exit message shown by the boot UI. rememberLog attaches
-    // later, after the claim, and would miss anything printed before it.
-    const primaryOutputTail = createBackendOutputTail()
-    primaryOutputTail.attach(hermesProcess)
+        try {
+          await advanceBootProgress('backend.spawn', `Starting Aro backend via ${backend.label}${attemptSuffix}`, 84)
+          rememberLog(`Starting Aro backend via ${backend.label}${attemptSuffix}`)
 
-    // Start watching for the READY announcement BEFORE any await (#60323):
-    // claimBackendChild can take seconds (its Windows Get-Process probe cold
-    // start alone runs 2-8s) and advanceBootProgress awaits renderer IPC.
-    // stdout is already flowing into the tail, and Node streams never replay
-    // consumed chunks to late listeners, so a sentinel printed during that
-    // window was lost forever — the wait then hit its 90s timeout and a
-    // healthy backend was killed (deterministic on Windows, racy on
-    // macOS/Linux). The tail-buffer accessor covers any residual gap.
-    const portAnnouncement = waitForDashboardPortAnnouncement(hermesProcess, {
-      bufferedOutput: () => primaryOutputTail.text(),
-      describeOutputTail: () => primaryOutputTail.describe(),
-      readyFile
-    })
+          const backendNonce = crypto.randomBytes(16).toString('hex')
+          const parentIdentityEnv = parentWatchdogEnv(process.pid, parentStartMarker, backendNonce)
 
-    // Mark handled so an early rejection (child dies during the claim) can't
-    // surface as an unhandled rejection before the Promise.race below attaches.
-    portAnnouncement.catch(() => { })
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
 
-    const processOwner = await backendConnectionState.claimProcess(
-      connectionAttempt,
-      hermesProcess,
-      (child: ChildProcess): ReturnType<typeof claimBackendChild> =>
-        claimBackendChild(
-          child,
-          `${backend.command} ${backend.args.join(' ')}`,
-          profile,
-          backendNonce,
-          primaryOutputTail
-        )
-    )
-
-    if (!processOwner) {
-      await localBackendLifecycle.stop(hermesProcess)
-      releaseBackendChild(hermesProcess)
-      throw new Error('Hermes backend start was superseded by a newer connection attempt.')
-    }
-
-    hermesProcess.stdout.on('data', rememberLog)
-    hermesProcess.stderr.on('data', rememberLog)
-    let backendReady = false
-    let rejectBackendStart = null
-
-    const backendStartFailed = new Promise((_resolve, reject) => {
-      rejectBackendStart = reject
-    })
-
-    hermesProcess.once('error', error => {
-      releaseBackendChild(hermesProcess)
-
-      if (!backendConnectionState.clearForCurrentProcess(processOwner)) {
-        rememberLog(`Ignoring stale Hermes backend error: ${error.message}`)
-        scheduleUnexpectedPrimaryRecovery({ error: error.message, ready: backendReady })
-        rejectBackendStart?.(new Error('Hermes backend start was superseded by a newer connection attempt.'))
-
-        return
-      }
-
-      // The CURRENT owner failed to start: its routing identity must not
-      // outlive it. A newer attempt already re-pins on its own decision
-      // (#108417), and the stale branch above never reaches this clear.
-      primaryProfilePin.clear()
-
-      rememberLog(`Aro backend failed to start: ${error.message}`)
-      updateBootProgress(
-        {
-          error: error.message,
-          message: `Aro backend failed to start: ${error.message}`,
-          phase: 'backend.error',
-          running: false
-        },
-        { allowDecrease: true }
-      )
-      sendBackendExit({ code: null, signal: null, error: error.message })
-      rejectBackendStart?.(error)
-    })
-    hermesProcess.once('exit', (code, signal) => {
-      releaseBackendChild(hermesProcess)
-
-      if (!backendConnectionState.clearForCurrentProcess(processOwner)) {
-        rememberLog(formatBackendExitLine('Ignoring stale Hermes backend exit', code, signal, primaryOutputTail))
-
-        scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })
-
-        if (!backendReady) {
-          rejectBackendStart?.(new Error('Aro backend start was superseded by a newer connection attempt.'))
-        }
-
-        return
-      }
-
-      rememberLog(formatBackendExitLine('Aro backend exited', code, signal, primaryOutputTail))
-
-      // The current primary child is gone; release its routing pin so the
-      // next startHermes() re-reads active-profile.json instead of re-pinning
-      // the dead child's profile (#108417). Supervisor respawns go through
-      // startHermes, which makes a fresh decision — a respawn cannot inherit
-      // a pin from a process that no longer exists.
-      primaryProfilePin.clear()
-
-      if (!scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })) {
-        sendBackendExit({ code, signal })
-      }
-
-      if (!backendReady) {
-        const message = `Aro backend exited before it became ready (${signal || code}).${primaryOutputTail.describe()}`
-        updateBootProgress(
-          {
-            error: message,
-            message,
-            phase: 'backend.error',
-            running: false
-          },
-          { allowDecrease: true }
-        )
-        rejectBackendStart?.(
-          new Error(
-            `Aro backend exited before it became ready (${signal || code}). Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
+          const child = spawnOwnedBackend(
+            windowsShellCommand(backend.command, Boolean(backend.shell)),
+            backend.args,
+            hiddenWindowsChildOptions({
+              cwd: hermesCwd,
+              env: desktopBackendSpawnEnv(
+                {
+                  // Never another profile's dotenv credentials from the Desktop env (#68367).
+                  ...profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: activeProfile }),
+                  // Explicitly pin HERMES_HOME for the child so Python's get_hermes_home()
+                  // resolves to the SAME location our resolveHermesHome() picked. Without
+                  // this pin, Python falls back to ~/.hermes on every platform — fine on
+                  // mac/linux (where our default matches), but on Windows our default is
+                  // %LOCALAPPDATA%\hermes, which differs from C:\Users\<u>\.hermes.
+                  // Mismatch would split config / sessions / .env / logs across two
+                  // directories. install.ps1 sets HERMES_HOME via setx; the desktop
+                  // can't reliably do that, so we set it inline for every spawn.
+                  HERMES_HOME,
+                  ...backend.env,
+                  TERMINAL_CWD: hermesCwd,
+                  HERMES_DASHBOARD_SESSION_TOKEN: token,
+                  // Marks this dashboard backend as desktop-spawned so it runs the cron
+                  // scheduler tick loop (the gateway isn't running under the app).
+                  HERMES_DESKTOP: '1',
+                  // Exact parent identity lets the backend self-exit after an unclean
+                  // Desktop death without mistaking a reused PID for its owner. If the
+                  // optional marker probe fails, retain legacy PID-only tracking.
+                  ...parentIdentityEnv,
+                  HERMES_WEB_DIST: webDist,
+                  ...(readyFile ? { HERMES_DESKTOP_READY_FILE: readyFile } : {})
+                },
+                GUEST_ONBOARDING
+              ),
+              shell: backend.shell,
+              stdio: ['ignore', 'pipe', 'pipe']
+            })
           )
-        )
+          hermesProcess = child
+
+          // Buffer stdout+stderr from the instant of spawn (#93608): an early
+          // crash's traceback must survive into the claim error and the
+          // before-ready exit message shown by the boot UI. rememberLog attaches
+          // later, after the claim, and would miss anything printed before it.
+          const primaryOutputTail = createBackendOutputTail()
+          primaryOutputTail.attach(child)
+
+          // Start watching for the READY announcement BEFORE any await (#60323):
+          // claimBackendChild can take seconds (its Windows Get-Process probe cold
+          // start alone runs 2-8s) and advanceBootProgress awaits renderer IPC.
+          // stdout is already flowing into the tail, and Node streams never replay
+          // consumed chunks to late listeners, so a sentinel printed during that
+          // window was lost forever — the wait then hit its 90s timeout and a
+          // healthy backend was killed (deterministic on Windows, racy on
+          // macOS/Linux). The tail-buffer accessor covers any residual gap.
+          const portAnnouncement = waitForDashboardPortAnnouncement(child, {
+            bufferedOutput: () => primaryOutputTail.text(),
+            describeOutputTail: () => primaryOutputTail.describe(),
+            readyFile
+          })
+
+          // Mark handled so an early rejection (child dies during the claim) can't
+          // surface as an unhandled rejection before the Promise.race below attaches.
+          portAnnouncement.catch(() => { })
+
+          const claimedOwner = await backendConnectionState.claimProcess(
+            connectionAttempt,
+            child,
+            (current: ChildProcess): ReturnType<typeof claimBackendChild> =>
+              claimBackendChild(
+                current,
+                `${backend.command} ${backend.args.join(' ')}`,
+                profile,
+                backendNonce,
+                primaryOutputTail
+              )
+          )
+
+          if (!claimedOwner) {
+            await localBackendLifecycle.stop(child)
+            releaseBackendChild(child)
+            throw new Error('Hermes backend start was superseded by a newer connection attempt.')
+          }
+
+          processOwner = claimedOwner
+
+          child.stdout.on('data', rememberLog)
+          child.stderr.on('data', rememberLog)
+          let backendReady = false
+          let rejectBackendStart = null
+
+          const backendStartFailed = new Promise((_resolve, reject) => {
+            rejectBackendStart = reject
+          })
+
+          // Prevent unhandled rejection if child emits error/exit before Promise.race attaches.
+          backendStartFailed.catch(() => { })
+
+          child.once('error', error => {
+            releaseBackendChild(child)
+            const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(error)
+
+            const owned = willRetry
+              ? backendConnectionState.detachProcess(claimedOwner)
+              : backendConnectionState.clearForCurrentProcess(claimedOwner)
+
+            if (!owned) {
+              rememberLog(`Ignoring stale Hermes backend error: ${error.message}`)
+              scheduleUnexpectedPrimaryRecovery({ error: error.message, ready: backendReady })
+              rejectBackendStart?.(new Error('Hermes backend start was superseded by a newer connection attempt.'))
+
+              return
+            }
+
+            rememberLog(`Aro backend failed to start: ${error.message}`)
+
+            if (!willRetry) {
+              // The CURRENT owner failed terminally: its routing identity must not
+              // outlive it. A newer attempt already re-pins on its own decision
+              // (#108417), and the stale branch above never reaches this clear.
+              primaryProfilePin.clear()
+
+              updateBootProgress(
+                {
+                  error: error.message,
+                  message: `Aro backend failed to start: ${error.message}`,
+                  phase: 'backend.error',
+                  running: false
+                },
+                { allowDecrease: true }
+              )
+              sendBackendExit({ code: null, signal: null, error: error.message })
+            }
+
+            rejectBackendStart?.(error)
+          })
+          child.once('exit', (code, signal) => {
+            releaseBackendChild(child)
+            const tail = primaryOutputTail.describe()
+            const exitError = new Error(
+              `Aro backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
+            )
+            const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(exitError)
+
+            const owned = willRetry
+              ? backendConnectionState.detachProcess(claimedOwner)
+              : backendConnectionState.clearForCurrentProcess(claimedOwner)
+
+            if (!owned) {
+              rememberLog(formatBackendExitLine('Ignoring stale Hermes backend exit', code, signal, primaryOutputTail))
+
+              scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })
+
+              if (!backendReady) {
+                rejectBackendStart?.(new Error('Aro backend start was superseded by a newer connection attempt.'))
+              }
+
+              return
+            }
+
+            rememberLog(formatBackendExitLine('Aro backend exited', code, signal, primaryOutputTail))
+
+            if (!willRetry) {
+              // The current primary child is gone; release its routing pin so the
+              // next startHermes() re-reads active-profile.json instead of re-pinning
+              // the dead child's profile (#108417).
+              primaryProfilePin.clear()
+
+              if (!scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })) {
+                sendBackendExit({ code, signal })
+              }
+            }
+
+            if (!backendReady) {
+              const message = `Aro backend exited before it became ready (${signal || code}).${tail}`
+
+              if (!willRetry) {
+                updateBootProgress(
+                  {
+                    error: message,
+                    message,
+                    phase: 'backend.error',
+                    running: false
+                  },
+                  { allowDecrease: true }
+                )
+              }
+
+              rejectBackendStart?.(exitError)
+            }
+          })
+
+          await advanceBootProgress('backend.port', 'Waiting for Aro backend to launch', 86)
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+
+          // Discover the ephemeral port the child bound to
+          const port = await Promise.race([portAnnouncement, backendStartFailed])
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+
+          if (readyFile) {
+            fs.unlink(readyFile, () => { })
+          }
+
+          const baseUrl = `http://127.0.0.1:${port}`
+          await advanceBootProgress('backend.wait', 'Waiting for Aro backend to become ready', 90)
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+          await Promise.race([waitForHermes(baseUrl, token), backendStartFailed])
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+
+          const childAlive = () => child.exitCode === null && !child.killed
+
+          const authToken = await adoptServedDashboardToken(baseUrl, token, {
+            childAlive,
+            rememberLog
+          })
+
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+
+          // Verify the WebSocket session token before declaring backend ready.
+          const wsUrl = `ws://127.0.0.1:${port}/api/ws?token=${encodeURIComponent(authToken)}`
+
+          // Same policy as the pool path: our own child may still be cold-starting (#96177).
+          const wsProbe = await probeGatewayWebSocket(wsUrl, {
+            WebSocketImpl: globalThis.WebSocket,
+            ...spawnedBackendProbeOptions(childAlive)
+          })
+
+          backendConnectionState.assertCurrentAttempt(connectionAttempt)
+
+          if (!wsProbe.ok) {
+            throw new Error(
+              `Local Aro backend is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
+            )
+          }
+
+          backendReady = true
+          // The host now has a bound, verified backend: release the spawn gate only
+          // after HTTP health, token adoption, and WebSocket auth all succeeded.
+          releaseHostSpawnReservation()
+          primaryExitRecovery.reset()
+          backendStartFailure = null
+
+          return { baseUrl, authToken, wsUrl }
+        } catch (attemptError) {
+          if (readyFile) {
+            fs.unlink(readyFile, () => { })
+          }
+
+          // Detach only this failed attempt's child while keeping the outer
+          // connectionAttempt promise/pendingPromise intact for retry deduplication.
+          if (processOwner) {
+            backendConnectionState.detachProcess(processOwner)
+          }
+
+          if (hermesProcess) {
+            await localBackendLifecycle.stop(hermesProcess).catch(() => undefined)
+            releaseBackendChild(hermesProcess)
+          }
+
+          throw attemptError
+        }
+      },
+      {
+        maxAttempts: maxLocalAttempts,
+        baseDelayMs: 1_000,
+        maxDelayMs: 2_500,
+        signal: localBackendLifecycle.signal,
+        onRetry: ({ attempt, maxAttempts, delayMs, error }) => {
+          const reason = error instanceof Error ? error.message : String(error)
+          rememberLog(
+            `[startup-retry] Local backend attempt ${attempt}/${maxAttempts} failed (${reason}); retrying in ${delayMs}ms`
+          )
+          updateBootProgress(
+            {
+              error: null,
+              message: `Retrying Aro backend startup (${attempt + 1}/${maxAttempts})…`,
+              phase: 'backend.retry',
+              progress: 82,
+              running: true
+            },
+            { allowDecrease: true }
+          )
+        }
       }
-    })
+    )
 
-    await advanceBootProgress('backend.port', 'Waiting for Aro backend to launch', 86)
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-
-    // Discover the ephemeral port the child bound to
-    const port = await Promise.race([portAnnouncement, backendStartFailed])
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-
-    if (readyFile) {
-      fs.unlink(readyFile, () => { })
-    }
-
-    const baseUrl = `http://127.0.0.1:${port}`
-    await advanceBootProgress('backend.wait', 'Waiting for Aro backend to become ready', 90)
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-    await Promise.race([waitForHermes(baseUrl, token), backendStartFailed])
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-    backendReady = true
-    // The host now has a bound, registered backend: the next launcher will
-    // discover and attach to it, so the spawn gate is done.
-    releaseHostSpawnReservation()
-    primaryExitRecovery.reset()
-    backendStartFailure = null
-
-    const childAlive = () => hermesProcess.exitCode === null && !hermesProcess.killed
-
-    const authToken = await adoptServedDashboardToken(baseUrl, token, {
-      childAlive,
-      rememberLog
-    })
-
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-
-    // Verify the WebSocket session token before declaring backend ready.
-    const wsUrl = `ws://127.0.0.1:${port}/api/ws?token=${encodeURIComponent(authToken)}`
-
-    // Same policy as the pool path: our own child may still be cold-starting (#96177).
-    const wsProbe = await probeGatewayWebSocket(wsUrl, {
-      WebSocketImpl: globalThis.WebSocket,
-      ...spawnedBackendProbeOptions(childAlive)
-    })
-
-    backendConnectionState.assertCurrentAttempt(connectionAttempt)
-
-    if (!wsProbe.ok) {
-      throw new Error(
-        `Local Aro backend is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
-      )
-    }
+    const { baseUrl, authToken, wsUrl } = localReady
 
     updateBootProgress({
       phase: 'backend.ready',

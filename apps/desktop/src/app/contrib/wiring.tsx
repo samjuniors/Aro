@@ -22,6 +22,7 @@ import { FindBar } from '@/components/find-bar'
 import { FreeTierSignInDialog } from '@/components/free-tier/sign-in-dialog'
 import { GatewayConnectingOverlay } from '@/components/gateway-connecting-overlay'
 import { NotificationStack } from '@/components/notifications'
+import { OfflineRuntimeBanner } from '@/components/offline-runtime-banner'
 import { DesktopOnboardingOverlay } from '@/components/onboarding'
 import { OnboardingChatGate } from '@/components/onboarding-chat/gate'
 import { $newSessionTabAction, $newSideChatAction, registerPaneCloser } from '@/components/pane-shell/tree/store'
@@ -1415,6 +1416,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       <UpdatesOverlay />
       <GatewayConnectingOverlay />
       <BootFailureOverlay />
+      <OfflineRuntimeBanner />
       <CommandPalette />
       <PluginInstallModal />
       <PetGenerateOverlay />
