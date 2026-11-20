@@ -9,6 +9,30 @@ visual and interaction contract only.
 boxed, motion follows state.** If you reach for a raw color, a one-off shadow,
 a bespoke button, or a hardcoded `px-*` on a control, stop: a primitive exists.
 
+The current desktop typography contract uses **Geist Sans** for interface,
+chat, forms, menus and tabs, **JetBrains Mono** for editors, terminals, diffs
+and code blocks, and **Space Grotesk** for selective display headings. The
+three role stacks are `--aro-font-ui`, `--aro-font-code` and
+`--aro-font-display` in `src/aro/tokens.css`. Bundled font faces are declared
+once in `src/styles.css`; built-in themes do not download alternate fonts.
+User-selected accessibility fonts and imported theme capabilities remain
+available. Legacy `--f-*` aliases resolve to these roles.
+
+The approved Aro Signature palette remains graphite, satin silver and lime
+in dark mode, with porcelain, graphite and olive lime in light mode.
+`codex-theme.css` owns these existing values and their semantic aliases;
+production pages inherit the selected root palette. Only the development
+gallery may deliberately preview a separate `data-theme` on a descendant.
+
+`src/aro/ui.tsx` uses Vercel UI SDK (`@ui-sdk/core` and `@ui-sdk/react`,
+currently pinned to `0.1.0-beta.9`) for its menus, selects, modal/alert dialogs,
+tooltips, switches, checkboxes, tabs, grouped toggles, progress and separators.
+`live.tsx` uses its popover for session selection; the sidebar terminal uses
+its tabs while retaining the persistent PTY host. Read the installed SDK
+component docs before changing these contracts. Established shared Radix,
+cmdk and assistant-ui integrations retain their public contracts and consume
+the same Aro visual roles. The agent/chat engine is unchanged.
+
 Repo reality (checked against the repo): `src/aro/tokens.css` already has `--aro-radius-*`, `--aro-shadow-panel|menu|composer`, `--aro-focus-ring`, `--aro-dur-*` and `--aro-ease-*`, six themes (obsidian, daylight, nord, ember, paper, ink) and a parity test against `prototype/`; **never change an existing token value, only add**. `kbd.tsx`, `skeleton.tsx`, `checkbox.tsx`, `field.tsx` and `/aro-design` (`DesignSystemAro.tsx`) already exist: polish, do not rebuild. Where this file says "new" for something that exists, treat it as "polish onto this contract".
 
 Status of this document: v2 (consolidated). It replaces the previous
@@ -35,7 +59,7 @@ same change, rather than forking a one-off at the call site.
 
 ## 1. Look and feel
 
-Aro is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first (see `docs/brand/BRAND.md`: zinc near-black, family accent emerald, Workbench accent iris, Inter / Space Grotesk, JetBrains Mono as a first-class voice). The
+Aro is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first, using the approved Aro Signature palette and the three typography roles above. The
 conversation is the product; chrome should recede.
 
 | Quality | Meaning in practice |
@@ -94,7 +118,7 @@ composer treatment through active chats and workspace panels. Every palette uses
 compact user bubbles and the same unadorned assistant transcript. Workspace tabs
 align with the 52px session header.
 Panel entry is brief and respects both system and app reduced-motion settings.
-`codex-surfaces.css` adds the native system text face, compact profile menu,
+`codex-surfaces.css` adds the canonical interface text face, compact profile menu,
 working File/Edit/View/Help menus, full-page Settings shell, and responsive
 workspace tool grid. Settings has a 238px navigation column and a 728px reading
 measure. Chat scroll ports always span their pane; a narrow pane puts the

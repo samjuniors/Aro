@@ -252,7 +252,7 @@ export function AroBrowserPreview({
 
   if (!enabled) {
     return (
-      <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
+      <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)}>
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft bg-aro-sunken/60 px-4 py-2.5">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
@@ -274,7 +274,7 @@ export function AroBrowserPreview({
   }
 
   return (
-    <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
+    <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)}>
       {/* Tab Strip */}
       <div aria-label="Browser tabs" className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">

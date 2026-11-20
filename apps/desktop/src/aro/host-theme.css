@@ -17,18 +17,13 @@
 :root[data-aro-ui='true'] {
   color-scheme: dark;
 
-  /* Typography: Geist Sans for reading/tabs/buttons/chat, Inter for form inputs, JetBrains Mono for editor, Cascadia Code for terminal, Monaspace Neon for code blocks. */
-  --font-display: 'Space Grotesk', 'Geist Sans', 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Geist Sans', 'Geist', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'DejaVu Sans Mono', 'Liberation Mono', 'Noto Sans Mono', 'Noto Mono', 'SF Mono', ui-monospace, Menlo, Consolas, monospace;
+  /* Canonical typography: Geist interface, JetBrains code, Space Grotesk display. */
+  --font-display: var(--aro-font-display);
+  --font-sans: var(--aro-font-ui);
+  --font-mono: var(--aro-font-code);
 
-  --dt-font-sans:
-    'Geist Sans', 'Geist', 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text',
-    system-ui, sans-serif;
-  --dt-font-mono:
-    'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono', 'DejaVu Sans Mono',
-    'Liberation Mono', 'Noto Sans Mono', 'Noto Mono', 'SF Mono', ui-monospace,
-    Menlo, Consolas, monospace;
+  --dt-font-sans: var(--aro-font-ui);
+  --dt-font-mono: var(--aro-font-code);
 
   --dt-background: var(--aro-void);
   --dt-foreground: var(--aro-ink);
@@ -254,10 +249,6 @@
   --message-text-indent: 0;
   background: var(--aro-void);
   color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'] [data-aro-surface='thread'] [data-role='assistant'] {
-  padding-inline: 0.25rem;
 }
 
 :root[data-aro-ui='true'] [data-aro-surface='thread'] [data-slot='aui_assistant-message-content'] {
@@ -3513,11 +3504,11 @@
    ----------------------------------------------------------------------------
    - File Tree / Tabs: Geist Sans, 400 (Regular), 12px, -0.01em
    - Buttons & Badges: Geist Sans, 500 (Medium), 12px / 13px, 0
-   - Form Inputs / Labels: Inter, 400 / 500, 13px, 0
+   - Form Inputs / Labels: Geist Sans, 400 / 500, 13px, 0
    - Code Editor Workspace: JetBrains Mono, 400, 14px, 0 (Line-height: 1.5)
-   - Terminal Output: Cascadia Code, 400, 12px, 0
+   - Terminal Output: JetBrains Mono, 400, 12px, 0
    - Agent Chat Text: Geist Sans, 400, 14px, -0.005em
-   - Agent Code Blocks: Monaspace Neon, 400, 13px, 0
+   - Agent Code Blocks: JetBrains Mono, 400, 13px, 0
    ============================================================================ */
 
 /* 1. File Tree / Workspace Tabs */
@@ -3527,7 +3518,7 @@
 :root[data-aro-ui='true'] [role='treeitem'],
 :root[data-aro-ui='true'] .file-tree-item,
 :root[data-aro-ui='true'] [data-slot='file-tree-row'] {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans) !important;
+  font-family: var(--aro-font-ui) !important;
   font-size: 12px !important;
   font-weight: 400 !important;
   letter-spacing: -0.01em !important;
@@ -3541,7 +3532,7 @@
 :root[data-aro-ui='true'] [role='tab'],
 :root[data-aro-ui='true'] .pane-tab,
 :root[data-aro-ui='true'] [data-slot='pane-tab'] {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans) !important;
+  font-family: var(--aro-font-ui) !important;
   font-size: 12px !important;
   font-weight: 400 !important;
   letter-spacing: -0.01em !important;
@@ -3552,14 +3543,14 @@
 :root[data-aro-ui='true'] [role='button']:not(.workspace-tab-main):not([role='tab']):not([role='treeitem']),
 :root[data-aro-ui='true'] .btn,
 :root[data-aro-ui='true'] [data-slot='button'] {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-weight: 500;
   letter-spacing: 0;
 }
 
 :root[data-aro-ui='true'] [data-slot='badge'],
 :root[data-aro-ui='true'] .badge {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-weight: 500;
   font-size: 12px;
   letter-spacing: 0;
@@ -3572,7 +3563,7 @@
 :root[data-aro-ui='true'] .desktop-input-chrome,
 :root[data-aro-ui='true'] [data-slot='input'],
 :root[data-aro-ui='true'] [data-slot='textarea'] {
-  font-family: 'Inter', var(--dt-font-sans) !important;
+  font-family: var(--aro-font-ui) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
@@ -3582,7 +3573,7 @@
 :root[data-aro-ui='true'] label,
 :root[data-aro-ui='true'] .field-label,
 :root[data-aro-ui='true'] [data-slot='label'] {
-  font-family: 'Inter', var(--dt-font-sans) !important;
+  font-family: var(--aro-font-ui) !important;
   font-size: 13px !important;
   font-weight: 500 !important;
   letter-spacing: 0 !important;
@@ -3594,7 +3585,7 @@
 :root[data-aro-ui='true'] .cm-content,
 :root[data-aro-ui='true'] .cm-line,
 :root[data-aro-ui='true'] .cm-gutters {
-  font-family: 'JetBrains Mono', var(--dt-font-mono), monospace !important;
+  font-family: var(--aro-font-code) !important;
   font-size: 14px !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
@@ -3618,7 +3609,7 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md,
 :root[data-aro-ui='true'] [data-slot='aui_user-inline-text'],
 :root[data-aro-ui='true'] [data-slot='composer-rich-input'] {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -3626,7 +3617,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md p {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -3650,7 +3641,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md li {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-size: 14px;
   font-weight: 400;
   letter-spacing: -0.005em;
@@ -3660,7 +3651,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md blockquote {
-  font-family: 'Geist Sans', 'Geist', var(--dt-font-sans);
+  font-family: var(--aro-font-ui);
   font-size: 14px;
   letter-spacing: -0.005em;
   line-height: 1.6;
@@ -3673,7 +3664,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md :where(h1, h2, h3, h4) {
-  font-family: 'Geist Sans', 'Geist', var(--font-display);
+  font-family: var(--aro-font-ui);
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--aro-ink);
@@ -3713,7 +3704,7 @@
 :root[data-aro-ui='true'] .prose-code pre,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] pre,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki pre {
-  font-family: 'Monaspace Neon', 'JetBrains Mono', 'Cascadia Code', monospace !important;
+  font-family: var(--aro-font-code) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
@@ -3724,7 +3715,7 @@
 :root[data-aro-ui='true'] .prose-code pre code,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] code,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki code {
-  font-family: 'Monaspace Neon', 'JetBrains Mono', 'Cascadia Code', monospace !important;
+  font-family: var(--aro-font-code) !important;
   font-size: 13px !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
@@ -3733,7 +3724,7 @@
 
 :root[data-aro-ui='true'] .aui-md :not(pre)>code,
 :root[data-aro-ui='true'] [data-slot='aui_user-inline-code'] {
-  font-family: 'Monaspace Neon', 'JetBrains Mono', monospace !important;
+  font-family: var(--aro-font-code) !important;
   font-size: 12.5px !important;
   font-weight: 400 !important;
   letter-spacing: 0 !important;
