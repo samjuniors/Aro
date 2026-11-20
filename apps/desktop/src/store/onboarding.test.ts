@@ -679,9 +679,9 @@ describe('OAuth onboarding', () => {
     })
 
     const requestGatewayMock = vi.fn(async (method: string) => {
-      if (method === 'reload.env') return {}
-      if (method === 'setup.status') return { provider_configured: true }
-      if (method === 'setup.runtime_check') return { ok: true }
+      if (method === 'reload.env') {return {}}
+      if (method === 'setup.status') {return { provider_configured: true }}
+      if (method === 'setup.runtime_check') {return { ok: true }}
       throw new Error(`unexpected gateway method: ${method}`)
     })
 

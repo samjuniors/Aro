@@ -25,7 +25,7 @@ export function EnvPill({
   const worktrees = useStore($worktrees)
 
   useEffect(() => {
-    if (!cwd) return
+    if (!cwd) {return}
     const unregister = registerRepoStatusCwd(cwd)
     return () => {
       unregister?.()

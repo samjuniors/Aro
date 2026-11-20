@@ -166,7 +166,7 @@ export function composeSoul({ name, title, description, roster, customSoul }: Co
     `# ${displayName({
       name,
       title
-    })}`,
+    }, undefined, 'Hermes')}`,
     '',
     title ? `**Role:** ${title}` : null,
     description ? `**Mission:** ${description}` : null,
@@ -174,7 +174,7 @@ export function composeSoul({ name, title, description, roster, customSoul }: Co
     `You are ${displayName({
       name,
       title
-    })}, a persistent named agent (profile \`${name}\`) on this machine.`,
+    }, undefined, 'Hermes')}, a persistent named agent (profile \`${name}\`) on this machine.`,
     'You keep your own memory, skills, and conversation history across sessions.'
   ]
 

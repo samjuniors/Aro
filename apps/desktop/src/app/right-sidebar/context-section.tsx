@@ -3,7 +3,7 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
-import { IconBrain, IconFolder, IconMcp } from '@/aro/Icons'
+import { IconBrain, IconMcp } from '@/aro/Icons'
 import { Badge, Bar, Panel, Ring } from '@/aro/ui'
 import { listMcpServers } from '@/hermes'
 import { cn } from '@/lib/utils'
@@ -76,7 +76,7 @@ export function ContextSection() {
       {/* Context window gauge & breakdown */}
       <Panel className="p-3">
         <div className="flex items-center gap-3">
-          <Ring value={usagePercent} size={54} stroke={5} tone="var(--aro-iris)">
+          <Ring size={54} stroke={5} tone="var(--aro-iris)" value={usagePercent}>
             <span className="font-aro-mono text-aro-sm tabular-nums font-semibold text-aro-ink">{usagePercent}%</span>
           </Ring>
           <div className="min-w-0 flex-1 space-y-1">
@@ -91,9 +91,9 @@ export function ContextSection() {
               categories.map(c => {
                 const percent = totalTokens > 0 ? Math.round((c.tokens / totalTokens) * 100) : 0
                 return (
-                  <div key={c.id} className="flex items-center gap-2">
+                  <div className="flex items-center gap-2" key={c.id}>
                     <span className="w-[84px] shrink-0 truncate text-aro-xs text-aro-ink-3">{c.label}</span>
-                    <Bar value={percent} tone="iris" height={3} />
+                    <Bar height={3} tone="iris" value={percent} />
                     <span className="w-8 text-right font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
                       {compactNumber(c.tokens)}
                     </span>
@@ -115,7 +115,7 @@ export function ContextSection() {
           <span className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
             <IconMcp size={10} /> MCP Connectors
           </span>
-          <Badge mono tone={mcpServers.length > 0 ? 'mint' : 'neutral'} className="text-aro-xs tabular-nums">
+          <Badge className="text-aro-xs tabular-nums" mono tone={mcpServers.length > 0 ? 'mint' : 'neutral'}>
             {mcpServers.filter(s => s.enabled).length} live
           </Badge>
         </div>
@@ -129,7 +129,7 @@ export function ContextSection() {
               {mcpServers.map(s => {
                 const toolCount = s.tools?.length ?? 0
                 return (
-                  <div key={s.name} className="rounded-control border border-aro-line-soft bg-aro-well px-2 py-1.5">
+                  <div className="rounded-control border border-aro-line-soft bg-aro-well px-2 py-1.5" key={s.name}>
                     <div className="flex items-center gap-1.5">
                       <i
                         className={cn(
@@ -156,7 +156,7 @@ export function ContextSection() {
       <Panel>
         <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
           <span className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
-            <IconBrain size={10} className="text-aro-mint" /> Agent Memory
+            <IconBrain className="text-aro-mint" size={10} /> Agent Memory
           </span>
         </div>
         <div className="p-2.5">

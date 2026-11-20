@@ -122,7 +122,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
       }
 
       toast(
-        `Saved ${id} as workspace adapter preference. Note: Hermes session turns execute through the active profile model; this preference is stored locally.`,
+        `Saved ${id} as workspace adapter preference. Note: Aro session turns execute through the active profile model; this preference is stored locally.`,
         'iris'
       )
     },
@@ -239,7 +239,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               {isRegistering ? 'Cancel' : 'Register Adapter'}
             </Button>
           </>}
-          description="Reference catalog of coding agent definitions and live Hermes session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only."
+          description="Reference catalog of coding agent definitions and live Aro session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only."
           title="Coding Agent Adapters"
         />
       </div>
@@ -261,7 +261,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
             </Badge>
           </div>
           <p className="text-aro-xs text-aro-ink-3">
-            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Hermes backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Hermes gateway events.
+            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Aro backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Aro gateway events.
           </p>
         </section>
 
@@ -394,11 +394,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
             <form className="grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={handleRegister}>
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-id">
                   Adapter ID (slug) *
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs"
+                  id="aro-adapter-id"
                   onChange={e => setFormId(e.target.value)}
                   placeholder="e.g., custom-coder"
                   required
@@ -407,11 +408,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-name">
                   Display Name *
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-name"
                   onChange={e => setFormName(e.target.value)}
                   placeholder="e.g., Custom Coder"
                   required
@@ -420,11 +422,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-vendor">
                   Vendor
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-vendor"
                   onChange={e => setFormVendor(e.target.value)}
                   placeholder="e.g., Internal / Self-hosted"
                   value={formVendor}
@@ -432,12 +435,13 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-kind">
                   Kind
                 </label>
                 <Select
                   aria-label="Agent kind"
                   className="w-full"
+                  id="aro-adapter-kind"
                   onChange={v => setFormKind(v as AgentKind)}
                   options={[
                     { value: 'terminal', label: 'Terminal' },
@@ -450,11 +454,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-glyph">
                   Glyph (2 chars)
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs uppercase"
+                  id="aro-adapter-glyph"
                   maxLength={2}
                   onChange={e => setFormGlyph(e.target.value.slice(0, 2))}
                   placeholder="CC"
@@ -463,11 +468,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-version">
                   Version
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs"
+                  id="aro-adapter-version"
                   onChange={e => setFormVersion(e.target.value)}
                   placeholder="v1.0.0"
                   value={formVersion}
@@ -475,11 +481,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-strengths">
                   Strengths (comma separated)
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-strengths"
                   onChange={e => setFormStrengths(e.target.value)}
                   placeholder="Fast completions, Local execution, Self-improving loop"
                   value={formStrengths}
