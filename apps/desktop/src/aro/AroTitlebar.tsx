@@ -332,7 +332,7 @@ export function AroTitlebar() {
       <div className="flex items-center gap-1.5 shrink-0" data-no-drag>
         {/* Search icon button */}
         <Tip label="Search commands and sessions · ⌘K" side="bottom">
-          <IconButton icon={IconSearch} label="Search commands and sessions" onClick={() => openCommandPalette()} size={28} />
+          <IconButton icon={IconSearch} label="Search commands and sessions" onClick={event => openCommandPalette(event.currentTarget)} size={28} />
         </Tip>
 
         {/* Ambient Token / Cost HUD & Quota Guard (Slice 13.S2) */}

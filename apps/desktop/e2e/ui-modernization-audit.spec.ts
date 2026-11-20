@@ -83,7 +83,9 @@ test('capture the active desktop surface inventory in actual Electron', async ()
 
     try {
       await waitForAppReady(fixture, 120_000)
-      await page.setViewportSize({ width: 1280, height: 880 })
+      const screen = await page.context().newCDPSession(page)
+      await screen.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 880, deviceScaleFactor: scale, mobile: false })
+      expect(await page.evaluate(() => devicePixelRatio)).toBeCloseTo(scale, 2)
       let kanbanReady = false
       if (phase === 'after') {
         try {
@@ -161,6 +163,7 @@ test('capture the active desktop surface inventory in actual Electron', async ()
               }),
             }
           })
+          expect(state.devicePixelRatio).toBeCloseTo(scale, 2)
           inventory.push({ phase, scale, mode, ...surface, captureStatus, screenshot, ...state, errors: runtimeErrors.slice(errorsBefore) })
           fs.writeFileSync(path.join(outputRoot, 'capture-manifest.json'), JSON.stringify(inventory, null, 2))
           console.log(`CAPTURE ${phase} ${scale} ${mode} ${surface.id}`)
@@ -168,12 +171,14 @@ test('capture the active desktop surface inventory in actual Electron', async ()
       }
       // Compact layout is a separate observed state, not a claim about OS DPI.
       await page.evaluate(() => { window.location.hash = '/' })
-      await page.setViewportSize({ width: 720, height: 800 })
+      await screen.send('Emulation.setDeviceMetricsOverride', { width: 720, height: 800, deviceScaleFactor: scale, mobile: false })
+      expect(await page.evaluate(() => devicePixelRatio)).toBeCloseTo(scale, 2)
       await expect(page.getByRole('navigation', { name: 'App navigation' })).toBeVisible()
       await page.screenshot({ path: path.join(outputRoot, `compact-${scale}.png`), animations: 'disabled' })
       const ax = await page.context().newCDPSession(page)
       fs.writeFileSync(path.join(outputRoot, `accessibility-${scale}.json`), JSON.stringify(await ax.send('Accessibility.getFullAXTree'), null, 2))
       await ax.detach()
+      await screen.detach()
     } finally {
       await fixture.cleanup()
     }

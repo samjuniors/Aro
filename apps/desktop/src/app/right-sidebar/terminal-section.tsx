@@ -57,8 +57,11 @@ export function TerminalSection() {
           className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {terminals.length > 0 ? (
-            terminals.map(term => {
+            terminals.map((term, index) => {
               const isActive = term.id === activeId
+              const title = terminals.some(other => other.id !== term.id && other.title === term.title)
+                ? `${term.title} (${index + 1})`
+                : term.title
 
               return (
                 <div
@@ -87,10 +90,10 @@ export function TerminalSection() {
                     ) : (
                       <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
                     )}
-                    <span className="truncate">{term.title}</span>
+                    <span className="truncate">{title}</span>
                   </TabsTab>
                   <button
-                    aria-label={`Close ${term.title}`}
+                    aria-label={`Close ${title}`}
                     className={cn(
                       'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus',
                       !isActive && 'opacity-0 group-hover/term-tab:opacity-100 focus-visible:opacity-100'

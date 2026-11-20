@@ -261,7 +261,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
             </Badge>
           </div>
           <p className="text-aro-xs text-aro-ink-3">
-            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Aro backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Aro gateway events.
+            The built-in catalog lists supported adapters. Check your installation before using one. Custom registrations save adapter details on this device. Active Session Subagents shows workers reported by the current session.
           </p>
         </section>
 

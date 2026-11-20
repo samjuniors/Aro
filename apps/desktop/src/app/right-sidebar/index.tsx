@@ -321,14 +321,13 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       popover={fullscreen ? 'manual' : undefined}
       ref={panelRef}
     >
-      {/* Workspace Tab Strip matching Antigravity UI */}
-      <div className="workspace-tabstrip">
-        <div
-          aria-label="Workspace tools"
-          className="workspace-tabs-scroll"
-          onKeyDown={handleWorkspaceToolKeyDown}
-          role="group"
-        >
+      <div
+        aria-label="Workspace tools"
+        className="workspace-tabstrip"
+        onKeyDown={handleWorkspaceToolKeyDown}
+        role="group"
+      >
+        <div className="workspace-tabs-scroll">
           {openTabs.map(tabId => {
             const config = SECTION_CONFIG[tabId]
 
@@ -425,7 +424,10 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
             </div>
           )}
 
-          {/* New Tab (+) Button leading to Launchpad when not already on launchpad */}
+        </div>
+
+        {/* Keep Add visible even when the existing tabs need to scroll. */}
+        <div className="flex shrink-0 items-center gap-1 pr-1">
           {section !== 'launchpad' && (
             <Tip label="New tab · Open tools" side="bottom">
               <button
@@ -443,10 +445,6 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               </button>
             </Tip>
           )}
-        </div>
-
-        {/* Toolbar: Panel controls */}
-        <div className="flex items-center gap-1 shrink-0 pr-1">
           <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
             <button
               aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}

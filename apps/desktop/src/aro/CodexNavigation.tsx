@@ -77,7 +77,7 @@ export function CodexNavigation() {
           </button>
         )
       })}
-      <button aria-label="Search commands" onClick={() => openCommandPalette()} type="button">
+      <button aria-label="Search commands" onClick={event => openCommandPalette(event.currentTarget)} type="button">
         <IconDots size={18} stroke={1.6} />
       </button>
       <WorkspaceModeMenu variant="rail" />
