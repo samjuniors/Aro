@@ -281,7 +281,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
           <div className="workspace-launch-address relative flex flex-1 items-center gap-2 rounded-full border border-aro-line/60 bg-aro-well/80 px-3 py-1 transition-[border-color,box-shadow] focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
             <input
               aria-label="Search workspace tools"
-              className="w-full min-w-0 bg-transparent text-xs text-aro-ink placeholder:text-aro-ink-4 outline-none"
+              className="w-full min-w-0 bg-transparent text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none"
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
               placeholder="Search tools or enter a URL"
@@ -338,7 +338,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
                 </button>
               ))
             ) : (
-              <p aria-live="polite" className="px-3 py-2 text-center text-xs text-aro-ink-4" role="status">
+              <p aria-live="polite" className="px-3 py-2 text-center text-aro-sm text-aro-ink-4" role="status">
                 No workspace tools match “{searchQuery.trim()}”.
               </p>
             )}

@@ -9,7 +9,7 @@ import { triggerHaptic } from '@/lib/haptics'
 import { useTheme } from '@/themes/context'
 
 import { registerAgentTerminalWriter } from './agent-terminal-stream'
-import { makeTerminalReader, registerTerminalReader } from './buffer'
+import { makeTerminalReader, registerTerminalClearer, registerTerminalReader } from './buffer'
 import { mirrorSelection, terminalClipboardIntent } from './clipboard'
 import { terminalLinkHandler, terminalWebLinksAddon } from './links'
 import { isMacPlatform, resolveSurfaceColor, terminalTheme } from './selection'
@@ -27,7 +27,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
   const termRef = useRef<Terminal | null>(null)
   const webglRef = useRef<WebglAddon | null>(null)
   const fitRef = useRef<(() => void) | null>(null)
-  const { latestFontFamilyRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
+  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
 
   const surfaceTheme = () => {
     const ansi = renderedMode === 'dark' ? (theme.darkTerminal ?? theme.terminal) : theme.terminal
@@ -63,6 +63,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
     let unregister = () => {}
 
     let unregisterReader = () => {}
+    let unregisterClearer = () => {}
 
     const term = new Terminal({
       allowProposedApi: true,
@@ -71,7 +72,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
       cursorBlink: false,
       disableStdin: true,
       fontFamily: latestFontFamilyRef.current,
-      fontSize: 12,
+      fontSize: latestFontSizeRef.current,
       fontWeight: 'normal',
       fontWeightBold: 'bold',
       letterSpacing: 0,
@@ -175,6 +176,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
       // Stream live output straight into the terminal (replays backlog on attach).
       unregister = registerAgentTerminalWriter(procId, chunk => term.write(chunk))
       unregisterReader = registerTerminalReader(id, makeTerminalReader(term))
+      unregisterClearer = registerTerminalClearer(id, () => term.clear())
     }
 
     // Join the shared-atlas refresh fan-out (see redrawAllTerminals in
@@ -228,6 +230,7 @@ export function useAgentTerminal({ active, id, procId }: { active: boolean; id: 
       cancelMountWatch()
       unregister()
       unregisterReader()
+      unregisterClearer()
       unregisterWebglRefresh()
       selectionDisposable.dispose()
       contextMenuDisposable()

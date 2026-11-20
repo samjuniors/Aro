@@ -190,12 +190,12 @@ export function RemoteFolderPicker() {
         }}
       >
         <div className="shrink-0 border-b border-border/70 px-4 py-3">
-          <DialogTitle className="text-sm">{pending?.title || r.remotePickerTitle}</DialogTitle>
-          <DialogDescription className="mt-1 text-xs">{r.remotePickerDescription}</DialogDescription>
+          <DialogTitle className="text-aro-md">{pending?.title || r.remotePickerTitle}</DialogTitle>
+          <DialogDescription className="mt-1 text-aro-sm">{r.remotePickerDescription}</DialogDescription>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-border/50 px-3 py-2 text-xs text-muted-foreground">
+          <div className="shrink-0 flex flex-wrap items-center gap-1 border-b border-border/50 px-3 py-2 text-aro-sm text-muted-foreground">
             {crumbs.map((crumb, index) => (
               <button
                 className={cn(
@@ -254,14 +254,14 @@ export function RemoteFolderPicker() {
               </div>
             )}
             {loading ? (
-              <div className="flex items-center gap-2 px-2 py-3 text-xs text-muted-foreground">
+              <div className="flex items-center gap-2 px-2 py-3 text-aro-sm text-muted-foreground">
                 <Codicon name="loading" size="0.8rem" spinning />
                 {r.loadingFiles}
               </div>
             ) : error ? (
-              <div className="px-2 py-3 text-xs text-destructive">{r.unreadableBody(error)}</div>
+              <div className="px-2 py-3 text-aro-sm text-destructive">{r.unreadableBody(error)}</div>
             ) : entries.length === 0 ? (
-              <div className="px-2 py-3 text-xs text-muted-foreground">{r.emptyBody}</div>
+              <div className="px-2 py-3 text-aro-sm text-muted-foreground">{r.emptyBody}</div>
             ) : (
               entries.map(entry => (
                 <FolderRow key={entry.path} name={pathName(entry.path)} onClick={() => navigate(entry.path)} />
@@ -271,7 +271,7 @@ export function RemoteFolderPicker() {
         </div>
 
         <div className="shrink-0 flex items-center justify-between gap-2 border-t border-border/70 px-4 py-3">
-          <div className="min-w-0 truncate text-xs text-muted-foreground">{displayPath(currentPath)}</div>
+          <div className="min-w-0 truncate text-aro-sm text-muted-foreground">{displayPath(currentPath)}</div>
           <div className="flex shrink-0 items-center gap-2">
             <Button
               disabled={newFolderName !== null || Boolean(error)}
@@ -298,7 +298,7 @@ export function RemoteFolderPicker() {
 function FolderRow({ disabled = false, name, onClick }: { disabled?: boolean; name: string; onClick: () => void }) {
   return (
     <button
-      className="row-hover flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left text-xs text-(--ui-text-secondary) hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
+      className="row-hover flex w-full items-center gap-2 rounded-control px-2 py-1.5 text-left text-aro-sm text-(--ui-text-secondary) hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
       disabled={disabled}
       onClick={onClick}
       type="button"

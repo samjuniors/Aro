@@ -59,10 +59,20 @@ globalThis.CSS ??= { escape: (value: string) => value, supports: () => false } a
 
 if ('Element' in globalThis) {
   Element.prototype.scrollTo ??= () => undefined
+  Element.prototype.getAnimations = () => []
+  Element.prototype.scrollIntoView = () => undefined
+}
 
-  // React 19 + Testing Library 16: opt into the act environment so render(),
-  // fireEvent(), and findBy* queries automatically flush state updates without
-  // spurious "not wrapped in act(...)" warnings.
+if ('HTMLElement' in globalThis) {
+  HTMLElement.prototype.showPopover = function () {}
+
+  HTMLElement.prototype.hidePopover = function () {}
+}
+
+if (typeof document !== 'undefined' && document.head) {
+  const style = document.createElement('style')
+  style.textContent = '[popover] { display: block !important }'
+  document.head.append(style)
 }
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true

@@ -31,6 +31,7 @@
   --aro-bg: #0D0E10;
   --aro-raise: #1A1D20;
   --aro-hover: #25282B;
+  --aro-active: #32363A;
   --aro-overlay: #1A1D20;
   --aro-well: #15171A;
   --aro-code: #15171A;
@@ -92,6 +93,7 @@
   --aro-bg: var(--codex-canvas);
   --aro-raise: #FFFFFF;
   --aro-hover: #E8ECDD;
+  --aro-active: #DCE2CF;
   --aro-overlay: #FFFFFF;
   --aro-well: #EFF0EC;
   --aro-code: #EFF0EC;
@@ -343,7 +345,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row {
   min-height: 28px;
-  font-size: var(--aro-text-sm, 12px);
+  font-size: var(--aro-text-sm, 13px);
   padding: 4px 6px;
   border-radius: var(--radius-control, 6px);
   gap: 8px;

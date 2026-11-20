@@ -22,6 +22,12 @@
  */
 
 import { useStore } from '@nanostores/react'
+import {
+  Popover as UiPopover,
+  PopoverContent as UiPopoverContent,
+  PopoverTitle as UiPopoverTitle,
+  PopoverTrigger as UiPopoverTrigger,
+} from '@ui-sdk/react/popover'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -760,62 +766,63 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
 
   return (
     <div className="relative">
-      <button
-        aria-expanded={open}
-        aria-label="Switch session"
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink"
-        onClick={() => setOpen(o => !o)}
-      >
-        <span className="size-[5px] rounded-full bg-aro-iris" />
-        sessions
-        <span className="text-aro-ink-4">({list.length})</span>
-      </button>
-      {open && (
-        <>
-          <div aria-hidden className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="animate-aro-rise absolute right-0 top-[calc(100%+6px)] z-40 w-[300px] overflow-hidden rounded-panel border border-aro-line-soft bg-aro-raise shadow-aro-e3">
-            <div className="border-b border-aro-line-soft p-2">
-              <input
-                aria-label="Search sessions"
-                autoFocus
-                className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
-                onChange={e => setQ(e.target.value)}
-                placeholder="Search sessions…"
-                value={q}
-              />
-            </div>
-            <div className="aro-scroll-thin max-h-[280px] overflow-y-auto p-1">
-              {list.map(s => {
-                const on = s.id === activeStoredId
-
-                return (
-                  <button
-                    className={cn(
-                      'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-1.5 text-left transition-colors',
-                      on ? 'bg-aro-iris-tint' : 'hover:bg-aro-hover/60',
-                    )}
-                    key={s.id}
-                    onClick={() => {
-                      setOpen(false)
-                      openSessionFromPicker(s.id, () => undefined, 'in-place')
-                    }}
-                  >
-                    <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
-                    <span className="flex items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-4">
-                      <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
-                      {relativeTime(s.ended_at ?? s.started_at)}
-                      {s.model ? <span className="truncate">{s.model}</span> : null}
-                    </span>
-                  </button>
-                )
-              })}
-              {list.length === 0 && (
-                <div className="px-2 py-4 text-center text-aro-xs text-aro-ink-4">no sessions match</div>
-              )}
-            </div>
+      <UiPopover onOpenChange={setOpen} open={open}>
+        <UiPopoverTrigger
+          aria-label="Switch session"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none"
+        >
+          <span className="size-[5px] rounded-full bg-aro-iris" />
+          sessions
+          <span className="text-aro-ink-4">({list.length})</span>
+        </UiPopoverTrigger>
+        <UiPopoverContent
+          align="end"
+          className="z-(--z-over-modal-content) w-[300px] overflow-hidden rounded-panel border border-aro-line-soft bg-aro-raise p-0 shadow-aro-e3 focus:outline-none"
+          sideOffset={6}
+        >
+          <UiPopoverTitle className="sr-only">Switch session</UiPopoverTitle>
+          <div className="border-b border-aro-line-soft p-2">
+            <input
+              aria-label="Search sessions"
+              autoFocus
+              className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
+              onChange={e => setQ(e.target.value)}
+              placeholder="Search sessions…"
+              value={q}
+            />
           </div>
-        </>
-      )}
+          <div className="aro-scroll-thin max-h-[280px] overflow-y-auto p-1">
+            {list.map(s => {
+              const on = s.id === activeStoredId
+
+              return (
+                <button
+                  className={cn(
+                    'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-1.5 text-left transition-colors',
+                    on ? 'bg-aro-iris-tint' : 'hover:bg-aro-hover/60',
+                  )}
+                  key={s.id}
+                  onClick={() => {
+                    setOpen(false)
+                    openSessionFromPicker(s.id, () => undefined, 'in-place')
+                  }}
+                  type="button"
+                >
+                  <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
+                  <span className="flex items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-4">
+                    <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
+                    {relativeTime(s.ended_at ?? s.started_at)}
+                    {s.model ? <span className="truncate">{s.model}</span> : null}
+                  </span>
+                </button>
+              )
+            })}
+            {list.length === 0 && (
+              <div className="px-2 py-4 text-center text-aro-xs text-aro-ink-4">no sessions match</div>
+            )}
+          </div>
+        </UiPopoverContent>
+      </UiPopover>
     </div>
   )
 }

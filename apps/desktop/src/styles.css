@@ -1,3 +1,5 @@
+@layer ui-sdk;
+
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 @import 'tw-shimmer';
@@ -234,12 +236,15 @@
      theme. Font-size only, no line-height, so existing leading is inherited
      and nothing reflows when a hand-picked size is replaced. Add new names to
      lib/utils.ts (tailwind-merge) in the same change. */
-  --text-aro-xs: var(--aro-text-xs, 0.6875rem);
-  --text-aro-sm: var(--aro-text-sm, 0.75rem);
-  --text-aro-md: var(--aro-text-md, 0.8125rem);
-  --text-aro-lg: var(--aro-text-lg, 0.9375rem);
+  --text-aro-2xs: var(--aro-text-2xs, 0.625rem);
+  --text-aro-xs: var(--aro-text-xs, 0.75rem);
+  --text-aro-sm: var(--aro-text-sm, 0.8125rem);
+  --text-aro-md: var(--aro-text-md, 0.875rem);
+  --text-aro-lg: var(--aro-text-lg, 1rem);
   --text-aro-xl: var(--aro-text-xl, 1.125rem);
-  --text-aro-mono: var(--aro-text-mono, 0.75rem);
+  --text-aro-2xl: var(--aro-text-2xl, 1.5rem);
+  --text-aro-3xl: var(--aro-text-3xl, 1.75rem);
+  --text-aro-mono: var(--aro-text-mono, 0.78125rem);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -1180,11 +1185,17 @@
   cursor: pointer;
   transition:
     color 100ms ease-out,
-    background-color 100ms ease-out;
+    background-color 100ms ease-out,
+    transform 60ms ease-out;
 
   &:hover {
     background-color: var(--ui-row-hover-background);
     transition: none;
+  }
+
+  &:active {
+    background-color: var(--ui-row-active-background, var(--aro-active));
+    transform: scale(0.99);
   }
 }
 
@@ -2926,6 +2937,7 @@ button[data-slot='aui_msg-reactions'] svg {
   /* left is pinned; travel is compositor-only (see arc-border note). */
   left: 0;
   will-change: transform;
+  border-radius: 9999px;
   animation: progress-slide 1.15s ease-in-out infinite;
 }
 

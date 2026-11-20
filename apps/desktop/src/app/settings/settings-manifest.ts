@@ -71,10 +71,17 @@ export const SETTINGS_MANIFEST = {
     uiScale: appearanceSetting('typography', ['zoom', 'size'], 'uiScale'),
     chatTextScale: appearanceSetting('typography', ['chat', 'text', 'font', 'size', 'scale', 'zoom'], 'chatTextScale'),
     chatFont: appearanceSetting('typography', ['font', 'typeface', 'family', 'text'], 'chatFont'),
+    codeFont: appearanceSetting('typography', ['font', 'typeface', 'code', 'editor', 'monospace'], 'codeFont'),
+    codeFontSize: appearanceSetting('typography', ['code', 'font size', 'editor size', 'code size'], 'codeFontSize'),
     terminalFont: appearanceSetting(
       'typography',
       ['font', 'monospace', 'nerd font', 'glyphs', 'shell'],
       'terminalFont'
+    ),
+    terminalFontSize: appearanceSetting(
+      'typography',
+      ['terminal', 'terminal size', 'font size', 'shell size'],
+      'terminalFontSize'
     ),
     interfaceMode: {
       subpage: 'window-layout',

@@ -123,6 +123,7 @@
   --color-aro-bg: var(--aro-bg);             /* panels, modals               */
   --color-aro-raise: var(--aro-raise);       /* cards, bars, rows            */
   --color-aro-hover: var(--aro-hover);       /* hover target                 */
+  --color-aro-active: var(--aro-active);     /* active / click target        */
   --color-aro-overlay: var(--aro-overlay);   /* menus, popovers              */
   --color-aro-well: var(--aro-well);         /* sunken content wells         */
   --color-aro-code: var(--aro-code);        /* code surfaces                */
@@ -170,9 +171,9 @@
   /* ---- type ---------------------------------------------------------------
      The desktop renderer ships JetBrains Mono already; the display/sans faces
      degrade to the host's system stack when the webfonts are absent.       */
-  --font-aro-display: 'Space Grotesk', 'Geist Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-aro-sans: 'Geist Sans', 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-aro-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-aro-display: 'Space Grotesk', 'Geist Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
+  --font-aro-sans: 'Geist Sans', 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-aro-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
 
   /* ---- radius ladder ------------------------------------------------------ */
   --radius-aro-xs: 3px;   /* kbd, tiny chips           */
@@ -317,18 +318,24 @@
   --aro-dist-lg: 16px;
   --aro-dist-xl: 28px;
 
-  /* Typography scale per DESIGN.md §3.6 */
-  --aro-text-xs: 11px;
+  /* Typography scale per Codex consistency & DESIGN.md §3.6 */
+  --aro-text-2xs: 10px;
+  --aro-text-2xs-lh: 14px;
+  --aro-text-xs: 12px;
   --aro-text-xs-lh: 16px;
-  --aro-text-sm: 12px;
-  --aro-text-sm-lh: 16px;
-  --aro-text-md: 13px;
+  --aro-text-sm: 13px;
+  --aro-text-sm-lh: 18px;
+  --aro-text-md: 14px;
   --aro-text-md-lh: 20px;
-  --aro-text-lg: 15px;
+  --aro-text-lg: 16px;
   --aro-text-lg-lh: 22px;
   --aro-text-xl: 18px;
-  --aro-text-xl-lh: 26px;
-  --aro-text-mono: 12px;
+  --aro-text-xl-lh: 24px;
+  --aro-text-2xl: 24px;
+  --aro-text-2xl-lh: 32px;
+  --aro-text-3xl: 28px;
+  --aro-text-3xl-lh: 36px;
+  --aro-text-mono: 12.5px;
   --aro-text-mono-lh: 18px;
 
   /* Status roles mapped to theme signals per DESIGN.md §3.4 */
@@ -412,6 +419,7 @@ html[data-theme='obsidian'],
   --aro-bg: #0c0e14;
   --aro-raise: #12151d;
   --aro-hover: #1a1e29;
+  --aro-active: #232838;
   --aro-overlay: #1b202b;
   --aro-well: #0f1218;
   --aro-code: #07080b;
@@ -515,6 +523,7 @@ html[data-theme='daylight'],
   --aro-bg: #ffffff;
   --aro-raise: #f7f8fb;
   --aro-hover: #eceef3;
+  --aro-active: #dfe2ea;
   --aro-overlay: #ffffff;
   --aro-well: #f3f4f8;
   --aro-code: #f6f7fa;
@@ -551,6 +560,7 @@ html[data-theme='nord'],
   --aro-bg: #2a303b;
   --aro-raise: #313845;
   --aro-hover: #3a4252;
+  --aro-active: #434c5e;
   --aro-overlay: #333b49;
   --aro-well: #2d3440;
   --aro-code: #232832;
@@ -587,6 +597,7 @@ html[data-theme='ember'],
   --aro-bg: #171210;
   --aro-raise: #1f1815;
   --aro-hover: #2a211d;
+  --aro-active: #382c26;
   --aro-overlay: #2a211d;
   --aro-well: #1b1512;
   --aro-code: #100c0a;
@@ -623,6 +634,7 @@ html[data-theme='paper'],
   --aro-bg: #faf7f0;
   --aro-raise: #f4f0e6;
   --aro-hover: #e9e3d5;
+  --aro-active: #ded5c2;
   --aro-overlay: #fbf9f3;
   --aro-well: #f0ebe0;
   --aro-code: #f3efe5;
@@ -661,6 +673,7 @@ html[data-theme='ink'],
   --aro-bg: #1a1611;
   --aro-raise: #221d17;
   --aro-hover: #2b241c;
+  --aro-active: #382e23;
   --aro-overlay: #241e18;
   --aro-well: #1e1913;
   --aro-code: #0c0a07;
@@ -700,8 +713,8 @@ html[data-theme='ink'],
 /* ---- aro · the default profile (also the bare-html fallback) -------------- */
 html,
 html[data-design='codex'] {
-  --d-font-display: 'Space Grotesk', var(--f-geist, "Geist Sans"), var(--f-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
-  --d-font-sans: var(--f-geist, "Geist Sans"), "Geist", var(--f-inter, "Inter"), ui-sans-serif, system-ui, sans-serif;
+  --d-font-display: 'Space Grotesk', var(--f-geist, "Geist Sans"), ui-sans-serif, system-ui, sans-serif;
+  --d-font-sans: var(--f-geist, "Geist Sans"), "Geist", ui-sans-serif, system-ui, sans-serif;
   --d-radius-card: 8px; --d-radius-panel: 8px; --d-radius-control: 6px;
   --d-sidebar-size: 292px; --d-context-size: 400px; --d-chrome-height: 44px;
   --d-border-opacity: .86; --d-panel-shadow: 0 1px 3px rgba(0,0,0,.28); --d-panel-padding: 10px;

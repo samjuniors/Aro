@@ -150,7 +150,7 @@ export function GatewayMenuPanel({
   }, [recentLogs])
 
   return (
-    <div className="text-sm">
+    <div className="text-aro-md">
       <div className="flex items-center justify-between gap-3 px-3 py-2">
         <div className="flex min-w-0 flex-col gap-1 text-aro-xs leading-none">
           <span className="flex items-center gap-1.5 font-medium">
@@ -206,7 +206,7 @@ export function GatewayMenuPanel({
       </div>
 
       {inferenceStatus?.reason && (
-        <Section className="text-xs text-muted-foreground">
+        <Section className="text-aro-sm text-muted-foreground">
           <div className="line-clamp-3">{inferenceStatus.reason}</div>
         </Section>
       )}
@@ -236,7 +236,7 @@ export function GatewayMenuPanel({
           <SectionLabel>{copy.messagingPlatforms}</SectionLabel>
           <ul className="mt-1.5 space-y-1">
             {platforms.map(([name, platform]) => (
-              <li className="flex items-center justify-between gap-2 text-xs" key={name}>
+              <li className="flex items-center justify-between gap-2 text-aro-sm" key={name}>
                 <span className="truncate capitalize">{name}</span>
                 <span className="flex items-center gap-1.5 text-aro-xs text-muted-foreground">
                   <StatusDot tone={platformStatusTone({ state: platform.state })} />

@@ -37,7 +37,7 @@ import {
   IconX
 } from './Icons'
 import { ToastHost, useToasts } from './toasts'
-import { Badge, Button, IconButton, Input, Segmented, Stat } from './ui'
+import { Badge, Button, IconButton, Input, Segmented, Select, Stat } from './ui'
 
 export const SELECTED_ADAPTER_KEY = 'conductor.adapter.selected'
 
@@ -435,16 +435,18 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Kind
                 </label>
-                <select
-                  className="h-[30px] w-full rounded-control border border-aro-line bg-aro-raise px-2 font-aro-mono text-aro-xs text-aro-ink"
-                  onChange={e => setFormKind(e.target.value as AgentKind)}
+                <Select
+                  aria-label="Agent kind"
+                  className="w-full"
+                  onChange={v => setFormKind(v as AgentKind)}
+                  options={[
+                    { value: 'terminal', label: 'Terminal' },
+                    { value: 'ide', label: 'IDE' },
+                    { value: 'cloud', label: 'Cloud' },
+                    { value: 'hybrid', label: 'Hybrid' }
+                  ]}
                   value={formKind}
-                >
-                  <option value="terminal">Terminal</option>
-                  <option value="ide">IDE</option>
-                  <option value="cloud">Cloud</option>
-                  <option value="hybrid">Hybrid</option>
-                </select>
+                />
               </div>
 
               <div className="space-y-1">

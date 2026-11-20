@@ -943,12 +943,21 @@ export interface Translations {
       terminalFontPlaceholder: string
       terminalFontPreview: string
       terminalFontReset: string
+      terminalFontSizeTitle: string
+      terminalFontSizeDesc: string
       chatFontTitle: string
       chatFontDesc: string
       chatFontPlaceholder: string
       chatFontPreview: string
       chatFontSample: string
       chatFontReset: string
+      codeFontTitle: string
+      codeFontDesc: string
+      codeFontPlaceholder: string
+      codeFontPreview: string
+      codeFontReset: string
+      codeFontSizeTitle: string
+      codeFontSizeDesc: string
       translucencyTitle: string
       translucencyDesc: string
       translucencyGlassDesc: string

@@ -14,7 +14,7 @@ import { useTheme } from '@/themes/context'
 
 import { $terminalInjection } from '../store'
 
-import { makeTerminalReader, registerTerminalReader } from './buffer'
+import { makeTerminalReader, registerTerminalClearer, registerTerminalReader } from './buffer'
 import { mirrorSelection, terminalClipboardIntent } from './clipboard'
 import { terminalLinkHandler, terminalWebLinksAddon } from './links'
 import {
@@ -429,7 +429,7 @@ export function useTerminalSession({
   // Re-fit on activation: a tab hidden via display:none has a 0×0 host, so its
   // last fit is stale by the time it's shown again.
   const fitRef = useRef<(() => void) | null>(null)
-  const { latestFontFamilyRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
+  const { latestFontFamilyRef, latestFontSizeRef, mountedRef } = useTerminalFontController({ fitRef, termRef, webglRef })
   const [status, setStatus] = useState<TerminalStatus>('starting')
   const [selection, setSelection] = useState('')
   const [selectionStyle, setSelectionStyle] = useState<CSSProperties | null>(null)
@@ -462,7 +462,7 @@ export function useTerminalSession({
     // preview pane sharing this global shortcut → label it with the file.
     const label = termSelection
       ? selectionLabelRef.current ||
-        (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
+      (termRef.current ? terminalSelectionLabel(termRef.current, shellNameRef.current, selectedText) : 'selection')
       : previewSelectionLabel() || 'selection'
 
     onAddSelectionToChatRef.current(trimmed, label)
@@ -537,7 +537,7 @@ export function useTerminalSession({
       convertEol: true,
       cursorBlink: true,
       fontFamily: latestFontFamilyRef.current,
-      fontSize: 12,
+      fontSize: latestFontSizeRef.current,
       // VS Code's terminal renders 'normal'/'bold' (400/700); we were using Medium
       // (500) as the base, which reads a touch heavy at this size.
       fontWeight: 'normal',
@@ -1143,7 +1143,20 @@ export function useTerminalSession({
 
     const term = termRef.current
 
-    return term ? registerTerminalReader(id, makeTerminalReader(term)) : undefined
+    if (!term) {
+      return
+    }
+
+    const unregisterReader = registerTerminalReader(id, makeTerminalReader(term))
+    const unregisterClearer = registerTerminalClearer(id, () => {
+      term.clear()
+      term.focus()
+    })
+
+    return () => {
+      unregisterReader()
+      unregisterClearer()
+    }
   }, [id, status])
 
   // On (re)activation: a WebGL terminal doesn't paint while visibility:hidden, so

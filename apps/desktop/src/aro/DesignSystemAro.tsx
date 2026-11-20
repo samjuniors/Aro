@@ -680,6 +680,7 @@ export function AroDesignSystemPage() {
                 <Input placeholder="Filter sessions…" />
                 <div className="flex gap-2">
                   <Select
+                    aria-label="Model"
                     className="flex-1"
                     onChange={setSel}
                     options={[
@@ -689,7 +690,7 @@ export function AroDesignSystemPage() {
                     ]}
                     value={sel}
                   />
-                  <Select align="right" className="flex-1" onChange={setSel} options={[{ value: sel, label: 'Right aligned' }]} value={sel} />
+                  <Select align="right" aria-label="Right aligned model" className="flex-1" onChange={setSel} options={[{ value: sel, label: 'Right aligned' }]} value={sel} />
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-2 text-aro-sm text-aro-ink-2">
@@ -1088,13 +1089,14 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
                       description="Automatically reload changed files and skills"
                       label="Auto-watch file changes"
                     >
-                      <Checkbox checked={checkboxVal} onChange={setCheckboxVal} />
+                      <Checkbox aria-label="Auto-watch file changes" checked={checkboxVal} onChange={setCheckboxVal} />
                     </FormRow>
                     <FormRow
                       description="Controls when terminal tools require explicit confirmation"
                       label="Tool execution safety"
                     >
                       <Select
+                        aria-label="Tool execution safety"
                         onChange={setSel}
                         options={[
                           { value: 'opus-4.6', label: 'Strict manual approvals' },
@@ -1386,6 +1388,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
             <div className="space-y-2">
               <Input placeholder="Session name" />
               <Select
+                aria-label="Modal model"
                 onChange={() => {}}
                 options={[
                   { value: 'opus-4.6', label: 'Opus 4.6', hint: '$25 / 1M' },

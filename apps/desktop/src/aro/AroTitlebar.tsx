@@ -482,7 +482,7 @@ export function AroTitlebar() {
                 <IconTerminal size={9} />
               </span>
               <span className="flex-1">Terminal</span>
-              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌘J</span>
+              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌃`</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleStatusbar} type="button">
