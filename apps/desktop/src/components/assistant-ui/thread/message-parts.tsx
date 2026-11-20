@@ -301,7 +301,7 @@ const ThinkingDisclosure: FC<{
         type="button"
       >
         <IconBrain className="shrink-0 text-aro-plum" size={12} />
-        <span className="font-aro-mono text-aro-xs font-semibold tracking-[.12em] text-aro-ink-4 uppercase">
+        <span className="font-aro-sans text-aro-xs font-semibold tracking-wider text-aro-ink-4 uppercase">
           reasoning
         </span>
         <span className={cn('min-w-0 flex-1 truncate font-aro-sans text-aro-sm text-aro-ink-3 italic', pending && 'animate-pulse')}>

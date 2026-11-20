@@ -321,26 +321,50 @@ export function SessionHeader({
           </SessionActionsMenu>
         )}
 
-        {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop (anchored to top-right corner when closed; panel toolbar provides corner toggle when open) */}
+        {/* Corner Actions when workspace panel is closed (matching OpenAI Codex Desktop; panel toolbar provides corner controls when open) */}
         {!fileBrowserOpen && (
-          <Tip
-            label={`${t.zones.newTab} · ⌘J`}
-            side="bottom"
-          >
-            <button
-              aria-label={`${t.zones.newTab} · Toggle workspace panel`}
-              aria-pressed={false}
-              className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-              data-aro-new-tab-menu=""
-              onClick={() => {
-                openWorkspaceTab('launchpad')
-                toggleRightSide()
-              }}
-              type="button"
+          <>
+            {/* New Tab / New Chat button (always '+' at corner: opens tools in blank draft, new session in chat) */}
+            <Tip
+              label={isEmptyDraft ? `${t.zones.newTab} · ⌘J` : 'New chat · ⌘N'}
+              side="bottom"
             >
-              <IconPanelRight size={14} />
-            </button>
-          </Tip>
+              <button
+                aria-label={isEmptyDraft ? `${t.zones.newTab} · Open workspace launchpad` : 'New chat'}
+                className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                data-aro-new-tab-menu=""
+                onClick={() => {
+                  if (isEmptyDraft) {
+                    openWorkspaceTab('launchpad')
+                    toggleRightSide()
+                  } else {
+                    navigate(NEW_CHAT_ROUTE)
+                  }
+                }}
+                type="button"
+              >
+                <IconPlus size={13} />
+              </button>
+            </Tip>
+
+            {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop */}
+            <Tip
+              label="Open workspace panel · ⌘J"
+              side="bottom"
+            >
+              <button
+                aria-label="Open workspace panel · Toggle workspace panel"
+                aria-pressed={false}
+                className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                onClick={() => {
+                  toggleRightSide()
+                }}
+                type="button"
+              >
+                <IconPanelRight size={14} />
+              </button>
+            </Tip>
+          </>
         )}
       </div>
     </header>

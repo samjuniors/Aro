@@ -28,7 +28,7 @@ export interface AroStartupMarkProps extends React.SVGProps<SVGSVGElement> {
 export function AroStartupMark({
   animated = true,
   className,
-  size = 132,
+  size = 52,
   ...props
 }: AroStartupMarkProps) {
   const rawId = useId()

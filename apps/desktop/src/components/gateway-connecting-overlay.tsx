@@ -162,8 +162,8 @@ export function GatewayConnectingOverlay() {
       >
         <AroStartupMark
           animated={phase === 'live'}
-          className="w-28 sm:w-32 md:w-36 h-auto max-w-[140px]"
-          size={132}
+          className="w-12 sm:w-14 h-auto max-w-[56px]"
+          size={52}
         />
       </div>
     </div>

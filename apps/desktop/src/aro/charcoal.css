@@ -175,8 +175,9 @@
 }
 
 :root[data-theme='charcoal'] :is(.workspace-tabstrip, [data-zone-tabstrip]:has([data-preview-browser-tab])) {
-  min-height: 52px;
-  padding-inline: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
   background: var(--codex-canvas);
   border-block-end: 1px solid var(--aro-line-soft);
 }

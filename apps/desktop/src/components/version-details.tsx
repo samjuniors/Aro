@@ -52,20 +52,20 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
           : null
 
   return (
-    <dl className="grid gap-2 rounded-panel border border-border/70 bg-muted/20 px-3 py-3 text-sm">
+    <dl className="grid gap-2 rounded-panel border border-aro-line-soft bg-aro-well/40 px-3 py-3 font-sans text-aro-sm text-aro-ink">
       <div className="flex justify-between gap-4">
-        <dt className="text-muted-foreground">{u.versionDetailsVersion}</dt>
-        <dd>
+        <dt className="text-aro-ink-3">{u.versionDetailsVersion}</dt>
+        <dd className="font-medium text-aro-ink">
           {version.appVersion ? `v${shortVersion(version.appVersion)}` : u.versionUnavailable}
           {version.dirty && <span className="text-warning"> (!)</span>}
         </dd>
       </div>
       {version.commit && (
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{u.versionDetailsCommit}</dt>
+          <dt className="text-aro-ink-3">{u.versionDetailsCommit}</dt>
           <dd className="break-all text-right">
             <ExternalLink
-              className="break-all font-mono text-xs"
+              className="break-all font-aro-mono text-aro-xs text-aro-iris hover:underline"
               href={`https://github.com/NousResearch/hermes-agent/commit/${version.commit}`}
               native
             >
@@ -77,8 +77,8 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
       )}
       {source && (
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{u.versionDetailsBuildOrigin}</dt>
-          <dd>
+          <dt className="text-aro-ink-3">{u.versionDetailsBuildOrigin}</dt>
+          <dd className="text-aro-ink">
             {source}
             {version.branch && version.branch !== 'main' ? ` (${version.branch})` : ''}
           </dd>
@@ -86,25 +86,25 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
       )}
       {distribution && (
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{u.versionDetailsDistribution}</dt>
-          <dd>{distribution}</dd>
+          <dt className="text-aro-ink-3">{u.versionDetailsDistribution}</dt>
+          <dd className="text-aro-ink">{distribution}</dd>
         </div>
       )}
       {runtime && (
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{u.versionDetailsRuntime}</dt>
-          <dd className="break-all text-right">{runtime}</dd>
+          <dt className="text-aro-ink-3">{u.versionDetailsRuntime}</dt>
+          <dd className="break-all text-right text-aro-ink">{runtime}</dd>
         </div>
       )}
       {version.installId && (
         <div className="flex justify-between gap-4">
-          <dt className="text-muted-foreground">{u.versionDetailsInstallId}</dt>
-          <dd className="break-all text-right font-mono text-xs">
+          <dt className="text-aro-ink-3">{u.versionDetailsInstallId}</dt>
+          <dd className="break-all text-right font-aro-mono text-aro-xs text-aro-ink-2">
             {version.installId} ({version.hermesRoot})
           </dd>
         </div>
       )}
-      <div className="border-t border-border/50 pt-2 text-center text-xs text-muted-foreground">
+      <div className="border-t border-aro-line-soft pt-2 text-center font-sans text-aro-xs text-aro-ink-3">
         Aro Agent by samjuniors · Forked from Hermes Agent under MIT License
       </div>
     </dl>

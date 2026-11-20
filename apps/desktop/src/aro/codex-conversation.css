@@ -104,9 +104,9 @@
 :root[data-aro-shell='codex'] .aro-workspace-sidebar .codex-changes-files-sidebar { width: 40%; min-width: 180px; max-width: 250px; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tabstrip {
-  height: 52px;
-  min-height: 52px;
-  padding: 6px 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
   background: var(--codex-canvas);
   border-color: var(--aro-line-soft);
 }
