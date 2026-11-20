@@ -40,7 +40,7 @@ const TAB_ACTIVE_UNDERLINE = 'shadow-tab-active'
 // the raw (unmixed) card seed. Hover DARKENS: surfaces this close in value need
 // a darkening wash to register at all.
 const TAB_IDLE =
-  'text-(--ui-text-tertiary) [--tab-bg:var(--pane-tab-strip-bg,var(--ui-sidebar-surface-background))] hover:shadow-tab-hover hover:bg-(--ui-row-hover-background,var(--aro-hover)) hover:text-(--ui-text-secondary) active:scale-[0.99] active:bg-(--aro-active) transition-all duration-120'
+  'text-(--ui-text-tertiary) [--tab-bg:var(--pane-tab-strip-bg,var(--ui-sidebar-surface-background))] hover:shadow-tab-hover hover:bg-(--ui-row-hover-background,var(--aro-hover)) hover:text-(--ui-text-secondary) active:scale-[0.99] active:bg-(--aro-active) transition-[color,background-color,box-shadow,transform] duration-(--aro-dur-fast) ease-(--aro-ease-standard)'
 
 // A tab riding a multi-tab selection: an accent wash over whatever surface the
 // tab sits on. A background-image gradient (not a shadow) so it stacks cleanly

@@ -2098,7 +2098,7 @@ function ProjectPickerControl({
       <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="top" sideOffset={8}>
         <div className="repo-chooser">
           {currentRoot && effectiveStatus ? (
-            <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-lg border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
+            <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
               <IconBranch className="text-aro-iris-soft shrink-0" size={12} />
               <span className="min-w-0 flex-1 truncate font-mono">{effectiveStatus.branch || 'Detached HEAD'}</span>
               {effectiveStatus.changed > 0 ? (

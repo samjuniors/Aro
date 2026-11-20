@@ -14,7 +14,7 @@ function TextTab({ active = false, children, className, type = 'button', ...prop
   return (
     <button
       className={cn(
-        'group/text-tab inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 py-1 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary) transition-all duration-120 hover:bg-(--ui-row-hover-background,var(--aro-hover)) hover:text-foreground active:scale-[0.98] active:bg-(--aro-active) focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-50',
+        'group/text-tab inline-flex h-7 items-center gap-1.5 rounded-control px-2.5 py-1 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary) transition-[color,background-color,border-color,box-shadow,transform] duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-(--ui-row-hover-background,var(--aro-hover)) hover:text-foreground active:scale-[0.98] active:bg-(--aro-active) focus-visible:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring disabled:pointer-events-none disabled:opacity-50',
         active && 'bg-aro-raise text-foreground font-semibold shadow-xs border border-aro-line-soft',
         className
       )}
