@@ -15388,7 +15388,8 @@ function createWindow() {
     }
   }
 
-  if (savedWindowState?.isMaximized) {
+  const shouldMaximize = savedWindowState ? savedWindowState.isMaximized : true
+  if (shouldMaximize) {
     mainWindow.maximize()
   }
 
