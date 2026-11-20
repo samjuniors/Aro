@@ -1,29 +1,38 @@
 import { openExternalLink } from '@/lib/external-link'
 
-import { FALLBACK_PORTAL_URL } from '../../../settings/billing/use-billing-state'
-
 const CONNECTORS_PATH = '/connectors'
 
-const FALLBACK_CONNECTORS_ADMIN_URL = `${FALLBACK_PORTAL_URL}${CONNECTORS_PATH}`
-
-const adminUrl = (base: string): string => {
+const adminUrl = (base: string): string | null => {
   const origin = base.replace(/\/+$/, '')
 
-  return origin ? `${origin}${CONNECTORS_PATH}` : FALLBACK_CONNECTORS_ADMIN_URL
+  return origin ? `${origin}${CONNECTORS_PATH}` : null
 }
 
-export async function openConnectorsAdmin(): Promise<void> {
-  let url = FALLBACK_CONNECTORS_ADMIN_URL
-
+/**
+ * Open the external connectors administration page ONLY when a portal origin
+ * is explicitly configured by the active cloud/provider status.
+ *
+ * Aro does not silently redirect BYOK or local users to Nous Portal when no
+ * external portal is configured.
+ */
+export async function openConnectorsAdmin(): Promise<boolean> {
   try {
     const status = await window.hermesDesktop?.cloud?.status()
 
-    if (status) {
-      url = adminUrl(status.portalBaseUrl)
+    if (!status?.portalBaseUrl) {
+      return false
     }
-  } catch {
-    // The fallback still opens, and a portal link is not worth a notice.
-  }
 
-  openExternalLink(url)
+    const url = adminUrl(status.portalBaseUrl)
+
+    if (!url) {
+      return false
+    }
+
+    openExternalLink(url)
+
+    return true
+  } catch {
+    return false
+  }
 }

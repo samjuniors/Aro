@@ -872,7 +872,7 @@ export const en: Translations = {
       overview: 'Overview',
       moreSettings: 'More settings',
       fewerSettings: 'Fewer settings',
-      accountsAndProviders: 'Accounts & Providers',
+      accountsAndProviders: 'Models & Providers',
       credentials: 'Credentials',
       providers: 'Providers',
       providerAccounts: 'Accounts',
@@ -888,7 +888,7 @@ export const en: Translations = {
       archivedChats: 'Archived Chats',
       sessions: 'Sessions',
       about: 'About',
-      billing: 'Billing',
+      billing: 'Plan & Usage',
       notifications: 'Notifications',
       vault: 'Passwords & Logins'
     },

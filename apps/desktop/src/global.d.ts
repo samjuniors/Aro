@@ -2,6 +2,7 @@ import type { GatewayWsUrlResult } from '@hermes/shared'
 import type { HermesSkin } from '@hermes/shared/skin'
 import type { TranslucencyState } from '@hermes/shared/translucency'
 
+import type { AroRuntimeDiagnostics as AroRuntimeDiagnosticsWire } from '../electron/aro-runtime-types'
 import type { ScreenshotApi } from '../electron/command-screenshot-types'
 import type { HudModifierApi } from '../electron/hud-modifier-types'
 import type { MachineProfile } from '../electron/machine-profile'
@@ -559,6 +560,37 @@ declare global {
         resize: (id: string, size: { cols: number; rows: number }) => Promise<boolean>
         start: (options?: { cols?: number; cwd?: string; rows?: number }) => Promise<HermesTerminalSession>
         write: (id: string, data: string) => Promise<boolean>
+      }
+      // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+      aroRuntime?: {
+        start: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        stop: (profile?: string) => Promise<void>
+        restart: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        diagnostics: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        request: <T = unknown>(payload: {
+          method: string
+          params?: Record<string, unknown>
+          profile?: string
+          timeoutMs?: number
+        }) => Promise<T>
+        respond: (payload: {
+          id: number | string
+          result?: unknown
+          error?: { code: number; message: string; data?: unknown }
+          profile?: string
+        }) => Promise<boolean>
+        getTransportMode: () => Promise<'direct-stdio' | 'hermes-serve'>
+        setTransportMode: (mode: 'direct-stdio' | 'hermes-serve') => Promise<'direct-stdio' | 'hermes-serve'>
+        onEvent: (callback: (payload: { type: string; payload: Record<string, unknown>; profile: string }) => void) => () => void
+        onServerRequest: (
+          callback: (payload: {
+            id: number | string
+            method: string
+            params: Record<string, unknown>
+            profile: string
+          }) => void
+        ) => () => void
+        onStatusChange: (callback: (payload: AroRuntimeDiagnosticsWire) => void) => () => void
       }
       // The aro bridge daemon (aro.jsonl/1): Electron main owns the python
       // child; the renderer only sees these invokes plus the per-session

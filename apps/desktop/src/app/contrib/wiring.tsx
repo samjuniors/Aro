@@ -43,7 +43,7 @@ import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
 import { activateWakeIndicator } from '@/lib/wake-indicator'
 import { playWakeSound } from '@/lib/wake-sound'
-import { $billingSettingsRequest } from '@/store/billing-block'
+import { $billingSettingsRequest, $billingSettingsTargetView } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
 import { requestVoiceConversationStart } from '@/store/composer'
 import { $activeConnectionId } from '@/store/connections'
@@ -272,7 +272,12 @@ export function ContribWiring({ children }: { children: ReactNode }) {
     billingSettingsSeenRef.current = billingSettingsRequest
 
     if (billingSettingsRequest > 0) {
-      navigate(`${SETTINGS_ROUTE}?tab=billing`)
+      const target = $billingSettingsTargetView.get()
+      navigate(
+        target === 'nous-provider'
+          ? `${SETTINGS_ROUTE}?tab=billing&bview=nous-provider`
+          : `${SETTINGS_ROUTE}?tab=billing`
+      )
     }
   }, [billingSettingsRequest, navigate])
 

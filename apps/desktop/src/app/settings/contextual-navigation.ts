@@ -18,6 +18,7 @@ export const ESSENTIAL_SETTINGS_GROUPS = new Set([
   'config:safety',
   'config:memory',
   'providers',
+  'billing',
   'keys',
   'notifications',
   'about'

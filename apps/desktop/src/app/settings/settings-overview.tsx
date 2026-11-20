@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 
 import { useI18n } from '@/i18n'
 import {
+  BarChart3,
   Bell,
   Brain,
   ChevronRight,
@@ -89,9 +90,15 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     },
     {
       label: t.settings.nav.accountsAndProviders,
-      description: 'Connect model providers and manage sign-in.',
+      description: 'Connect BYOK model providers (OpenAI, Anthropic, Gemini, OpenRouter, local) and API keys.',
       icon: KeyRound,
       view: 'providers'
+    },
+    {
+      label: t.settings.nav.billing,
+      description: 'Aro Free Beta plan status, local token usage estimates, and provider billing links.',
+      icon: BarChart3,
+      view: 'billing'
     },
     {
       label: t.settings.sections.workspace,
@@ -145,14 +152,14 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     },
     ...(localModelsAvailable
       ? [
-          {
-            label: t.settings.nav.providerLocalModels,
-            description: 'Configure local models available on this device.',
-            icon: Cpu,
-            view: 'providers' as SettingsView,
-            page: 'local'
-          }
-        ]
+        {
+          label: t.settings.nav.providerLocalModels,
+          description: 'Configure local models available on this device.',
+          icon: Cpu,
+          view: 'providers' as SettingsView,
+          page: 'local'
+        }
+      ]
       : []),
     {
       label: t.settings.sections.advanced,

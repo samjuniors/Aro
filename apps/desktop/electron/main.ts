@@ -59,6 +59,13 @@ import { installApplicationMenuAfterFirstWindow } from './application-menu-start
 import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { migrateHermesToAro } from './aro-migration'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
+import { registerAroRuntimeIpc } from './aro-runtime-ipc'
+import {
+  AroRuntimeWorkerError,
+  createAroRuntimeSupervisor,
+  isValidAroProfileName,
+  type AroRuntimeWorkerSpec
+} from './aro-runtime-supervisor'
 import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
 import { stopBackendChild as stopBackendChildImpl, waitForBackendExit } from './backend-child'
 import {
@@ -4779,8 +4786,16 @@ async function releaseBackendLock(updateRoot: string, tag: string): Promise<{ un
     }
   }
 
+  for (const pid of aroRuntimeSupervisor.getActivePids()) {
+    initialPids.push(pid)
+  }
+
   // No backend comes back after an uninstall: stay silent, like a quit.
-  await Promise.all([teardownPrimaryBackendAndWait(backendTeardownOptions('quit')), stopAllPoolBackends()])
+  await Promise.all([
+    teardownPrimaryBackendAndWait(backendTeardownOptions('quit')),
+    stopAllPoolBackends(),
+    aroRuntimeSupervisor.stopAll()
+  ])
 
   // Uninstall deletes the whole runtime. Drain separately-running gateways
   // through the CLI, rather than targeting a gateway worker by PID.
@@ -13674,11 +13689,6 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
     // The startup attempt this pin belongs to is being torn down: release its
     // routing identity so a later start re-reads the preference. The
     // attempt guard above means a superseded attempt's failure never clears
-    // a newer attempt's pin (#108417).
-    primaryProfilePin.clear()
-
-    await backendConnectionState.stopProcess(localBackendLifecycle.stop)
-
     if (error instanceof FirstRunSetupResetError) {
       throw error
     }
@@ -18517,6 +18527,7 @@ app.on('before-quit', () => {
 // Close the pooled keep-alive sockets on quit so lingering connections can't
 // hold the event loop open or leak FDs past app teardown.
 app.on('will-quit', () => {
+  void aroRuntimeSupervisor.stopAll().catch(() => undefined)
   killTimedGitChildren()
   sshIsolatedKeepalives.stopAll()
   destroyKeepaliveAgents()
@@ -18959,6 +18970,82 @@ try {
   registerAroIpc({ resolveAroDaemon: resolveDefaultAroDaemon })
 } catch (error) {
   rememberLog?.(`[aro-bridge] failed to register aro IPC: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+// Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
+const aroRuntimeSupervisor = createAroRuntimeSupervisor({
+  rememberLog,
+  forceKillProcessTree,
+  resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
+    const profileName = String(profile || 'default').trim() || 'default'
+
+    if (!isValidAroProfileName(profileName)) {
+      throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
+    }
+
+    const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
+      (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
+    )
+    const runtimeRoot =
+      rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
+      rootCandidates[0] ??
+      path.resolve(app.getAppPath(), '..', '..')
+
+    let python = await findPythonForRoot(runtimeRoot)
+
+    if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
+      python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+    }
+
+    if (!python) {
+      return null
+    }
+
+    const profilesDir = path.resolve(HERMES_HOME, 'profiles')
+    const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
+
+    if (profileName !== 'default') {
+      const rel = path.relative(profilesDir, profileHome)
+
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+        throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
+      }
+    }
+
+    // Build a profile-isolated environment matching the main backend spawn so
+    // launch-profile secrets (API keys, bot tokens, OP tokens) never leak into
+    // another profile, and Windows UTF-8 / Python runtime settings are applied.
+    const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+    const workerEnv: NodeJS.ProcessEnv = {
+      ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
+      HERMES_HOME: profileHome
+    }
+    delete workerEnv.HERMES_PROFILE
+    delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
+
+    if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
+      workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
+        ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
+        : runtimeRoot
+    }
+
+    return {
+      command: python,
+      cwd: fs.existsSync(runtimeRoot) ? runtimeRoot : app.getPath('home'),
+      env: workerEnv
+    }
+  }
+})
+
+try {
+  registerAroRuntimeIpc({
+    ipcMain,
+    supervisor: aroRuntimeSupervisor,
+    getBroadcastTargets: () =>
+      [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
+  })
+} catch (error) {
+  rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
@@ -19825,6 +19912,7 @@ function quitStopsBackendWork(): boolean {
   const ownedBackendCount =
     (backendConnectionState.getProcess() ? 1 : 0) +
     [...backendPool.values()].filter(entry => entry?.process).length +
+    aroRuntimeSupervisor.getActivePids().length +
     sshConnections.size
 
   return backendOwnedByApp({ ownedBackendCount, primaryRouteKind })
@@ -19981,7 +20069,11 @@ app.on('before-quit', event => {
     sshConnections.size > 0 || sshBootstrapCoordinator.promises().length > 0 || sshTeardowns.hasPending()
 
   const teardownTasks: QuitTeardownTask[] = [
-    { run: (): Promise<void> => backendShutdown.run(), waitForCompletion: backendNeedsWait }
+    { run: (): Promise<void> => backendShutdown.run(), waitForCompletion: backendNeedsWait },
+    {
+      run: (): Promise<void> => aroRuntimeSupervisor.stopAll(),
+      waitForCompletion: aroRuntimeSupervisor.getActivePids().length > 0
+    }
   ]
 
   if (sshNeedsWait) {

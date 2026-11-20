@@ -2,7 +2,12 @@ import assert from 'node:assert/strict'
 
 import { describe, it } from 'vitest'
 
-import { buildOptionalGatewayEnv, createHermesServeDesktopAdapter } from './aro-runtime-adapter'
+import {
+  buildOptionalGatewayEnv,
+  createDirectStdioDesktopAdapter,
+  createHermesServeDesktopAdapter,
+  resolveAroRuntimeTransportMode
+} from './aro-runtime-adapter'
 
 describe('createHermesServeDesktopAdapter', () => {
   it('builds a hermes serve launch plan with optional remote/messaging gateways by default', () => {
@@ -47,5 +52,34 @@ describe('createHermesServeDesktopAdapter', () => {
     assert.equal(env.ARO_OPTIONAL_REMOTE_GATEWAY, '1')
     assert.equal(env.ARO_OPTIONAL_MESSAGING_GATEWAYS, '0')
     assert.equal(env.ARO_OPTIONAL_GATEWAYS, '0')
+  })
+})
+
+describe('createDirectStdioDesktopAdapter', () => {
+  it('builds a direct stdio worker launch plan with zero HTTP/gateway requirement', () => {
+    const adapter = createDirectStdioDesktopAdapter()
+    const plan = adapter.buildLaunchPlan({
+      command: 'E:\\Aro\\.venv\\Scripts\\python.exe',
+      profile: 'default'
+    })
+
+    assert.equal(adapter.id, 'aro-direct-stdio')
+    assert.equal(plan.compatibilityMode, 'aro-direct-stdio')
+    assert.deepEqual(plan.args, ['-u', '-m', 'tui_gateway.entry'])
+    assert.equal(plan.env.PYTHONUNBUFFERED, '1')
+    assert.equal(plan.env.ARO_OPTIONAL_GATEWAYS, '1')
+    assert.equal(plan.capabilities.requiresHttpServer, false)
+    assert.equal(plan.capabilities.requiresHermesGateway, false)
+    assert.equal(plan.capabilities.mcp, true)
+    assert.equal(plan.capabilities.browser, true)
+    assert.equal(plan.capabilities.computerUse, true)
+    assert.equal(plan.capabilities.subagents, true)
+  })
+
+  it('resolves ARO_RUNTIME_TRANSPORT mode cleanly', () => {
+    assert.equal(resolveAroRuntimeTransportMode({}), 'hermes-serve')
+    assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'direct-stdio' }), 'direct-stdio')
+    assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'stdio' }), 'direct-stdio')
+    assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'hermes-serve' }), 'hermes-serve')
   })
 })

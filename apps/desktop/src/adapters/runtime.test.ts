@@ -1,13 +1,28 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $desktopBoot, completeDesktopBoot, enterOfflineWorkspaceMode, failDesktopBoot } from '@/store/boot'
-import { setGatewayState } from '@/store/session'
+import { setConnection, setGatewayState } from '@/store/session'
 
-import { $aroRuntimeStatus, AroRuntimeUnavailableError, createHermesServeRuntimeAdapter } from './runtime'
+import {
+  $aroRuntimeStatus,
+  $directRuntimeError,
+  $directRuntimeReady,
+  $preferredLocalTransport,
+  AroRuntimeUnavailableError,
+  createDirectStdioRuntimeAdapter,
+  createHermesServeRuntimeAdapter,
+  getActiveAroRuntimeAdapter,
+  setPreferredLocalTransport
+} from './runtime'
 
 afterEach(() => {
   completeDesktopBoot()
   setGatewayState('closed')
+  setConnection(null)
+  $preferredLocalTransport.set('hermes-serve')
+  $directRuntimeReady.set(false)
+  $directRuntimeError.set(null)
+  delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
 })
 
 describe('Aro renderer runtime adapter', () => {
@@ -47,5 +62,43 @@ describe('Aro renderer runtime adapter', () => {
     setGatewayState('open')
     completeDesktopBoot()
     expect($aroRuntimeStatus.get().state).toBe('connected')
+  })
+
+  it('routes local calls through direct stdio when enabled and switches to hermes-serve for remote connections', async () => {
+    const requestMock = vi.fn().mockResolvedValue({ ok: true })
+    const setTransportModeMock = vi.fn(async (mode: 'direct-stdio' | 'hermes-serve') => mode)
+
+    Object.defineProperty(window, 'hermesDesktop', {
+      configurable: true,
+      value: {
+        aroRuntime: {
+          request: requestMock,
+          setTransportMode: setTransportModeMock,
+          restart: vi.fn().mockResolvedValue({ state: 'ready', lastError: null })
+        }
+      }
+    })
+
+    const direct = createDirectStdioRuntimeAdapter()
+    expect(direct.id).toBe('aro-direct-stdio')
+    expect(direct.capabilities.requiresHermesGateway).toBe(false)
+    expect(direct.isAvailable()).toBe(true)
+
+    await setPreferredLocalTransport('direct-stdio')
+    expect(setTransportModeMock).toHaveBeenCalledWith('direct-stdio')
+    expect(getActiveAroRuntimeAdapter().id).toBe('aro-direct-stdio')
+
+    const res = await getActiveAroRuntimeAdapter().request('sessions.list', { limit: 5 })
+    expect(res).toEqual({ ok: true })
+    expect(requestMock).toHaveBeenCalledWith({
+      method: 'sessions.list',
+      params: { limit: 5 },
+      profile: 'default',
+      timeoutMs: undefined
+    })
+
+    // Switching to an optional remote gateway routes via the remote-compatible adapter.
+    setConnection({ mode: 'remote' } as never)
+    expect(getActiveAroRuntimeAdapter().id).toBe('aro-hermes-serve')
   })
 })
