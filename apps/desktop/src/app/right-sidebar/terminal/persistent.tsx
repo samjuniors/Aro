@@ -355,6 +355,8 @@ export function PersistentTerminal({ onAddSelectionToChat }: PersistentTerminalP
 
   // Re-entering a visible slot after being hidden (e.g. right-sidebar tab switch)
   // can reveal a stale WebGL frame even when dimensions didn't change.
+  // This is a previous-visibility edge detector, not a mirror of current atom state.
+  // eslint-disable-next-line no-restricted-syntax
   useEffect(() => {
     const wasVisible = wasVisibleRef.current
     wasVisibleRef.current = visible

@@ -97,7 +97,7 @@ function WorkspaceControlsHarness() {
 }
 
 describe('Aro @ui-sdk/react primitives', () => {
-  it('toggles Switch with pointer and Space key and blocks disabled changes', async () => {
+  it('toggles Switch with pointer activation and blocks disabled changes', async () => {
     function SwitchHarness() {
       const [enabled, setEnabled] = useState(false)
 
@@ -307,7 +307,7 @@ describe('Aro @ui-sdk/react primitives', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
-  it('toggles Checkbox via pointer and Space and respects disabled state', () => {
+  it('toggles Checkbox via pointer and its label and respects disabled state', () => {
     function CheckboxHarness() {
       const [checked, setChecked] = useState(false)
 
