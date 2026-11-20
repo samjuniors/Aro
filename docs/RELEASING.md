@@ -1,0 +1,58 @@
+# Aro release policy
+
+**Release owner:** samjuniors. **Source of truth:** `AroMain`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
+
+## Current finding (November 17, 2026)
+
+Aro Desktop `v1.0.0-beta.1` exists as a published GitHub prerelease, but it contains an asset named `Aro-0.0.0-x64-setup.exe` and its update feed is named `latest.yml`. The package version and beta channel behavior must be inspected in the installed app and update client. This prerelease is not established as a stable production build.
+
+The `0.0.0` values in the source manifests are **intentional development placeholders** in the inherited release system. Production packaging must inject the exact release version at build time. Simply editing those placeholders would risk breaking the existing lockfile and release contracts.
+
+## Release checklist
+
+1. Create a reviewed release-preparation branch from `AroMain`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
+2. Confirm the correct Aro product identity in the Windows executable, installer name, Add/Remove Programs entry, About panel, and update metadata. No unrelated upstream project may appear in user-facing paths or links.
+3. Build using the repository's controlled native builder, not an ad hoc `npm run dist` publish. Validate build provenance and that packaged version matches the proposed tag exactly.
+4. Run Windows clean install, first run, onboarding, provider configuration, agent execution, browser/tool permissions, update, rollback, and uninstall tests. Exercise a non-production profile and disposable credentials.
+5. Verify the specific installer SHA-256, signature/publisher, version, package contents, and update-channel isolation. A prerelease must not overwrite a stable feed.
+6. Run security, dependency, typecheck, unit, desktop UI, installer, and updater regression checks appropriate to the changes. Record links to CI and native evidence.
+7. Prepare accurate release notes, known issues, support links, and rollback instructions. Review third-party license and attribution obligations.
+8. Obtain explicit founder go/no-go. Only then publish the immutable tag and corresponding GitHub Release assets; re-check release names, digests, and update metadata after upload.
+
+## Automated asset-name guard
+
+Use the standard-library guard before publication, supplying every installer artifact name:
+
+```powershell
+python scripts/ci/aro_release_readiness.py release --tag v1.0.0-beta.2 --asset Aro-1.0.0-beta.2-x64-setup.exe
+```
+
+The published-release check also accepts `--event path/to/github-release-event.json` to validate an actual release payload. The guard intentionally rejects installers with `0.0.0`, mismatched versions, or upstream branding. This is a **necessary but not sufficient** release gate: it cannot authenticate code signatures or prove functional acceptance.
+
+## Repairing the first beta
+
+Do not silently replace the `v1.0.0-beta.1` tag or its original asset. Fix the version/packager path, test the updated native package, and publish a new prerelease version only after all gates pass. Clearly note that the earlier beta is superseded and was not considered production-ready.
+
+## Upstream dependency policy
+
+Aro may selectively reuse backend improvements from upstream, subject to license review and Aro-specific tests. Internal `hermes_*` modules, CLI adapters, and historical package identities remain until call-site and persistence migration tests prove safe removal. Aro UI, branding, support, and release communication are independently owned.
+
+## Windows `v1.0.0-beta.2` candidate procedure
+
+The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
+
+From a clean, committed release source revision on Windows, using the repository-managed Node/npm toolchain (see `pm/lock.json`):
+
+```powershell
+node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --dry-run
+node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
+node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --build
+```
+
+The controlled builder sets `HERMES_PAYLOAD_TAG` to the beta tag and passes an explicit `extraMetadata.version` override, without changing the source manifest's `0.0.0` development placeholder. It writes an isolated candidate directory under `apps/desktop/build/`. The beta identity uses a dedicated application ID, `AroBeta` data folder and `beta` feed, not the stable `latest` feed.
+
+The builder refuses to certify when the installer or blockmap is missing, `beta.yml` disagrees with the exact version/digest, `latest.yml` is present, or the Windows Authenticode signature is invalid. Even after this preflight passes, validate the app's embedded version, first run, provider configuration, agent execution, clean install, update, rollback, uninstall, and credential separation on disposable Windows test profiles. Confirm signing issuer and user-facing branding before publication.
+
+**Do not create the GitHub release or move tags before these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes. After acceptance, create a new annotated version tag at the reviewed `AroMain` commit and publish an explicitly marked prerelease with its immutable versioned installer, blockmap, matching beta feed, checksum, known issues, and upgrade instructions.
+
+**As of November 17, 2026, GitHub Actions is blocked by an account billing or spending-limit issue.** A local test pass is not a substitute for GitHub CI and signing/Windows acceptance. The release remains held until these gates can run.

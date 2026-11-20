@@ -41,7 +41,9 @@ const name = variants[store ? 'bundled' : (variant || '')]
 // stable tags write latest.yml / light.yml. Keyed on the payload tag so
 // the one release workflow serves both channels — a canary build can
 // never overwrite the stable feed file, and vice versa.
-const canary = /\+canary\.20\d{6}T\d{6}Z$/.test(process.env.HERMES_PAYLOAD_TAG || '')
+const tag = process.env.HERMES_PAYLOAD_TAG || ''
+const canary = /\+canary\.20\d{6}T\d{6}Z$/.test(tag)
+const beta = /^v\d+\.\d+\.\d+-beta\.[1-9]\d*$/.test(tag)
 
 // Nonstable installs own their package family and local desktop state. The
 // seven-character commit suffix also names the CLI and fits MSIX's name cap.
@@ -51,12 +53,14 @@ const displayName = buildCommit
   ? `${name.display} ${buildCommit}`
   : canary
     ? `${name.display} Canary`
-    : name.display
+    : beta
+      ? `${name.display} Beta`
+      : name.display
 
-const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : ''
-const pascalSuffix = buildCommit ? `Commit${buildCommit}` : canary ? 'Canary' : ''
+const kebabSuffix = buildCommit ? `-${buildCommit}` : canary ? '-canary' : beta ? '-beta' : ''
+const pascalSuffix = buildCommit ? `Commit${buildCommit}` : canary ? 'Canary' : beta ? 'Beta' : ''
 const cliName = `${light ? 'aro-light' : 'aro'}${kebabSuffix}`
-if (store && (canary || buildCommit)) {
+if (store && (canary || beta || buildCommit)) {
   throw new Error('Store packaging is only eligible for stable releases')
 }
 
@@ -69,7 +73,7 @@ const identity = {
   displayName,
   appId: `com.samjuniors.${name.kebab}${kebabSuffix}`,
   // Store and commit builds do not publish a release feed.
-  channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : 'light') : (canary ? 'canary' : 'latest'),
+  channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : beta ? 'light-beta' : 'light') : (canary ? 'canary' : beta ? 'beta' : 'latest'),
   appNamePascal: `${name.pascal}${pascalSuffix}`,
   artifactNamePascal: name.pascal,
   windowsExecutableName: kebabSuffix ? cliName : displayName,

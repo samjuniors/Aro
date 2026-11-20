@@ -31,11 +31,25 @@ export default async function beforeBuild() {
   stageMsixAssets()
   writeMsixExtensions()
   if (store) stageStoreManifest(path.join(import.meta.dirname, '..'), process.env.HERMES_PAYLOAD_TAG)
-  else if (process.env.HERMES_PAYLOAD_TAG) {
+  else if (shouldStageReleaseManifest(process.env.HERMES_PAYLOAD_TAG)) {
     stageReleaseManifest(path.join(import.meta.dirname, '..'), process.env.HERMES_PAYLOAD_TAG)
   }
 
   return false
+}
+
+// Aro's beta candidate currently targets NSIS only. MSIX versions are four
+// unsigned integer fields, so staging an MSIX release manifest for a SemVer
+// prerelease is invalid. This opt-out is restricted to the controlled NSIS
+// candidate path; normal stable/canary MSIX staging is unchanged.
+export function shouldStageReleaseManifest(tag, env = process.env) {
+  if (env.ARO_BETA_NSIS_ONLY === '1') {
+    if (!/^v\d+\.\d+\.\d+-beta\.[1-9]\d*$/.test(tag || '')) {
+      throw new Error('ARO_BETA_NSIS_ONLY requires a strict beta release tag')
+    }
+    return false
+  }
+  return Boolean(tag)
 }
 
 function stageMsixAssets() {

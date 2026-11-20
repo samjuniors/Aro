@@ -1,0 +1,56 @@
+name: Aro release identity checks
+
+on:
+  pull_request:
+    paths:
+      - README.md
+      - INSTALL.md
+      - CONTRIBUTING.md
+      - SECURITY.md
+      - package.json
+      - package-lock.json
+      - .github/CODEOWNERS
+      - .github/ISSUE_TEMPLATE/**
+      - .github/workflows/aro-release-readiness.yml
+      - .github/workflows/desktop-bundle-smoke.yml
+      - apps/desktop/electron-builder.config.cjs
+      - scripts/ci/aro_release_readiness.py
+      - scripts/ci/aro_beta_release_pack.mjs
+      - scripts/ci/aro_beta_release_pack.test.mjs
+      - scripts/ci/aro_beta_release_contract.test.mjs
+      - scripts/build/frontend-common.mjs
+      - scripts/build/frontend-output-path.test.mjs
+      - apps/desktop/scripts/before-build.mjs
+      - apps/desktop/scripts/beta-before-build.test.mjs
+      - tests/test_aro_release_readiness.py
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  identity:
+    name: Check Aro identity and release assets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+      - uses: ./.github/actions/setup-pm
+        with:
+          toolchain: node
+          cache-python: false
+      - name: Install locked JavaScript dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify repository identity
+        run: python3 scripts/ci/aro_release_readiness.py repo
+      - name: Verify beta release packaging contracts
+        run: node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs scripts/build/frontend-output-path.test.mjs apps/desktop/scripts/beta-before-build.test.mjs
+      - name: Run release guard regressions
+        run: python3 -m unittest discover -s tests -p test_aro_release_readiness.py -v
+      - name: Audit published release asset names
+        if: github.event_name == 'release'
+        env:
+          GITHUB_EVENT_PATH: ${{ github.event_path }}
+        run: python3 scripts/ci/aro_release_readiness.py release --event "$GITHUB_EVENT_PATH"

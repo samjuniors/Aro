@@ -1,9 +1,8 @@
 name: Canary Release
 
-# Automatic canaries are daily: the schedule caps new tags at one per 24h.
-# With no new commits, release.py resumes an existing unpublished canary until
-# its protected head is live; only a published canary makes a quiet day a no-op.
-# workflow_dispatch fires one on demand at any time.
+# Aro release gates require founder approval and native acceptance.
+# Scheduled automatic tags are disabled until the canary distribution
+# and updater channels are verified. Manual dispatch remains available.
 #
 # Source identity is the exact stable version plus build metadata:
 # v<stable>+canary.<YYYYMMDDTHHMMSSZ>. It compares equal to the stable; only
@@ -12,8 +11,6 @@ name: Canary Release
 # conclusion=failure is a canary failure signal.
 
 on:
-  schedule:
-    - cron: "41 6 * * *" # daily, 06:41 UTC
   workflow_dispatch:
 
 permissions:

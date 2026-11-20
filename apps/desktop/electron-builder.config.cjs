@@ -57,7 +57,7 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'samjuniors/SamAgent').split('/')
+const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'samjuniors/Aro').split('/')
 if (!owner || !repo) {
   throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
 }
@@ -258,7 +258,7 @@ module.exports = {
     include: 'packaging/nsis/installer.nsh',
     installerIcon: 'assets/icon.ico',
     uninstallerIcon: 'assets/icon.ico',
-    artifactName: '${productName}-${version}-${arch}-setup.${ext}',
+    artifactName: `${artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
     runAfterFinish: false
   },
   msix: {
