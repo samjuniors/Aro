@@ -9,7 +9,6 @@ import {
   IconBranch,
   IconChevronDown,
   IconMore,
-  IconPanelRight,
   IconPlus,
   IconSearch
 } from '@/aro/Icons'
@@ -321,50 +320,31 @@ export function SessionHeader({
           </SessionActionsMenu>
         )}
 
-        {/* Corner Actions when workspace panel is closed (matching OpenAI Codex Desktop; panel toolbar provides corner controls when open) */}
+        {/* New Tab corner button — single '+' always present when workspace panel is closed.
+            Opens launchpad + toggles the panel (blank draft) or navigates to new chat (active session).
+            When panel is open, the panel toolbar's own close button handles dismissal. */}
         {!fileBrowserOpen && (
-          <>
-            {/* New Tab / New Chat button (always '+' at corner: opens tools in blank draft, new session in chat) */}
-            <Tip
-              label={isEmptyDraft ? `${t.zones.newTab} · ⌘J` : 'New chat · ⌘N'}
-              side="bottom"
-            >
-              <button
-                aria-label={isEmptyDraft ? `${t.zones.newTab} · Open workspace launchpad` : 'New chat'}
-                className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-                data-aro-new-tab-menu=""
-                onClick={() => {
-                  if (isEmptyDraft) {
-                    openWorkspaceTab('launchpad')
-                    toggleRightSide()
-                  } else {
-                    navigate(NEW_CHAT_ROUTE)
-                  }
-                }}
-                type="button"
-              >
-                <IconPlus size={13} />
-              </button>
-            </Tip>
-
-            {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop */}
-            <Tip
-              label="Open workspace panel · ⌘J"
-              side="bottom"
-            >
-              <button
-                aria-label="Open workspace panel · Toggle workspace panel"
-                aria-pressed={false}
-                className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-                onClick={() => {
+          <Tip
+            label={isEmptyDraft ? `${t.zones.newTab} · ⌘J` : 'New chat · ⌘N'}
+            side="bottom"
+          >
+            <button
+              aria-label={isEmptyDraft ? `New tab · Toggle workspace panel` : 'New chat'}
+              className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+              data-aro-new-tab-menu=""
+              onClick={() => {
+                if (isEmptyDraft) {
+                  openWorkspaceTab('launchpad')
                   toggleRightSide()
-                }}
-                type="button"
-              >
-                <IconPanelRight size={14} />
-              </button>
-            </Tip>
-          </>
+                } else {
+                  navigate(NEW_CHAT_ROUTE)
+                }
+              }}
+              type="button"
+            >
+              <IconPlus size={13} />
+            </button>
+          </Tip>
         )}
       </div>
     </header>
