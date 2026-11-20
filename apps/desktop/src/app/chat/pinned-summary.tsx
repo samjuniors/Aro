@@ -350,9 +350,9 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
               className={cn('shrink-0 text-aro-ink-3 transition-transform duration-200', isCollapsed && '-rotate-90')}
               size={14}
             />
-            <span className="truncate font-semibold text-aro-ink text-sm">{title || 'Aro'}</span>
+            <span className="truncate font-semibold text-aro-ink text-aro-sm font-aro-sans">{title || 'Aro'}</span>
             {isCollapsed && (running > 0 || added > 0 || removed > 0) && (
-              <span className="flex items-center gap-1 ml-auto text-aro-xs font-mono text-aro-ink-3 pr-1">
+              <span className="flex items-center gap-1 ml-auto text-aro-xs font-aro-mono text-aro-ink-3 pr-1">
                 {running > 0 && <span className="h-1.5 w-1.5 rounded-full bg-aro-mint animate-pulse" />}
                 {added > 0 && <span className="text-aro-mint">+{added}</span>}
                 {removed > 0 && <span className="text-aro-rose">−{removed}</span>}
@@ -385,7 +385,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 <DropdownMenuSeparator className="my-1 bg-aro-line-soft/60" />
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.changes}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('changes', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">
@@ -395,7 +395,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.pullRequest}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('pullRequest', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">
@@ -405,7 +405,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.sources}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('sources', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">
@@ -415,7 +415,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.backgroundTasks}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('backgroundTasks', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">
@@ -425,7 +425,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.goals}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('goals', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">
@@ -435,7 +435,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={visPrefs.fleet}
-                  className="text-xs text-aro-ink"
+                  className="text-aro-xs text-aro-ink"
                   onCheckedChange={v => setPinnedSummaryVisibilityPref('fleet', Boolean(v))}
                 >
                   <span className="flex items-center gap-2">

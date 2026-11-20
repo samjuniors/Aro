@@ -1,42 +1,161 @@
 import { useStore } from '@nanostores/react'
 import { useEffect } from 'react'
 
-import { IconTerminal } from '@/aro/Icons'
-import { Button, Panel } from '@/aro/ui'
-import { $terminalTakeover, runInTerminal, setTerminalTakeover } from '@/app/right-sidebar/store'
-import { TerminalSlot } from '@/app/right-sidebar/terminal/persistent'
+import { IconPlus, IconSpark, IconTerminal, IconTrash, IconX } from '@/aro/Icons'
+import { Button } from '@/aro/ui'
+import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
+import { isMetaClose, middleClickHandlers } from '@/lib/middle-click'
+import { cn } from '@/lib/utils'
+
+import { clearActiveTerminal } from './terminal/buffer'
+import { TerminalSlot } from './terminal/persistent'
+import {
+  $activeTerminal,
+  $activeTerminalId,
+  $terminals,
+  closeTerminal,
+  createTerminal,
+  ensureTerminal,
+  selectTerminal
+} from './terminal/terminals'
+
+function folderName(path: string | undefined): string {
+  if (!path) {
+    return ''
+  }
+
+  return path.split(/[\\/]+/).filter(Boolean).pop() ?? path
+}
 
 export function TerminalSection() {
-  const terminalTakeover = useStore($terminalTakeover)
+  const { t } = useI18n()
+  const terminals = useStore($terminals)
+  const activeId = useStore($activeTerminalId)
+  const activeTerminal = useStore($activeTerminal)
 
+  // Ensure at least one live shell exists when entering the sidebar Terminal
+  // tab — without flipping `$terminalTakeover`, which would pop open a
+  // duplicate bottom terminal pane and steal the slot.
   useEffect(() => {
-    // When the terminal section is mounted, activate the terminal takeover
-    setTerminalTakeover(true)
+    ensureTerminal()
   }, [])
 
-  return (
-    <div className="flex h-full min-h-0 flex-1 flex-col p-2.5">
-      <Panel className="mb-2 shrink-0 p-2.5">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <IconTerminal size={13} className="text-aro-cyan" />
-            <span className="font-aro-display text-xs font-semibold text-aro-ink">Embedded Terminal</span>
-          </div>
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={() => runInTerminal('clear')}
-          >
-            Clear
-          </Button>
-        </div>
-        <p className="mt-1 text-[var(--aro-text-2xs,10px)] leading-relaxed text-aro-ink-3">
-          Interactive shell in the workspace root. Commands and outputs persist across view switches.
-        </p>
-      </Panel>
+  const activeCwd = activeTerminal?.restoreCwd || activeTerminal?.cwd || ''
+  const cwdLabel = folderName(activeCwd)
 
-      <div className="relative min-h-[200px] flex-1 overflow-hidden rounded-panel border border-aro-line-soft bg-aro-sunken">
-        <TerminalSlot className="absolute inset-0 h-full w-full" />
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-(--ui-terminal-surface-background)">
+      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
+        <div
+          aria-label={t.rightSidebar.terminalsAria}
+          className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          role="tablist"
+        >
+          {terminals.length > 0 ? (
+            terminals.map(term => {
+              const isActive = term.id === activeId
+
+              return (
+                <div
+                  className={cn(
+                    'group/term-tab flex h-6 max-w-[148px] shrink-0 items-center gap-1 rounded-control border pl-2 pr-1 text-aro-xs transition-colors',
+                    isActive
+                      ? 'border-aro-line bg-aro-raise font-medium text-aro-ink'
+                      : 'border-transparent text-aro-ink-3 hover:bg-aro-hover/70 hover:text-aro-ink-2'
+                  )}
+                  key={term.id}
+                >
+                  <button
+                    aria-selected={isActive}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left outline-none"
+                    {...middleClickHandlers(() => closeTerminal(term.id))}
+                    onClick={event => (isMetaClose(event) ? closeTerminal(term.id) : selectTerminal(term.id))}
+                    role="tab"
+                    type="button"
+                  >
+                    {term.kind === 'agent' ? (
+                      <IconSpark className="shrink-0 text-aro-iris-soft" size={11} />
+                    ) : (
+                      <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
+                    )}
+                    <span className="truncate">{term.title}</span>
+                  </button>
+                  <button
+                    aria-label={`Close ${term.title}`}
+                    className={cn(
+                      'flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 transition-colors hover:bg-aro-hover hover:text-aro-ink',
+                      !isActive && 'opacity-0 group-hover/term-tab:opacity-100 focus-visible:opacity-100'
+                    )}
+                    onClick={event => {
+                      event.stopPropagation()
+                      closeTerminal(term.id)
+                    }}
+                    type="button"
+                  >
+                    <IconX size={9} />
+                  </button>
+                </div>
+              )
+            })
+          ) : (
+            <div className="flex items-center gap-1.5 px-1 text-aro-xs font-medium text-aro-ink-3">
+              <IconTerminal className="text-aro-ink-4" size={12} />
+              <span>Terminal</span>
+            </div>
+          )}
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {cwdLabel && (
+            <span
+              className="hidden max-w-[112px] truncate font-aro-mono text-aro-xs text-aro-ink-4 sm:inline"
+              title={activeCwd}
+            >
+              {cwdLabel}
+            </span>
+          )}
+          <Tip label={t.rightSidebar.terminalNew} side="bottom">
+            <button
+              aria-label={t.rightSidebar.terminalNew}
+              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus"
+              onClick={() => createTerminal()}
+              type="button"
+            >
+              <IconPlus size={12} />
+            </button>
+          </Tip>
+          <Tip label="Clear terminal" side="bottom">
+            <button
+              aria-label="Clear terminal"
+              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
+              disabled={terminals.length === 0}
+              onClick={() => clearActiveTerminal()}
+              type="button"
+            >
+              <IconTrash size={11} />
+            </button>
+          </Tip>
+        </div>
+      </div>
+
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background)">
+        {terminals.length > 0 ? (
+          <TerminalSlot activate className="absolute inset-0 h-full w-full" />
+        ) : (
+          <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 text-center">
+            <div className="flex size-9 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-raise text-aro-ink-3">
+              <IconTerminal size={16} />
+            </div>
+            <div className="space-y-0.5">
+              <p className="text-aro-sm font-medium text-aro-ink">No active terminal</p>
+              <p className="text-aro-xs text-aro-ink-3">Start an interactive shell in the workspace root.</p>
+            </div>
+            <Button icon={IconPlus} onClick={() => createTerminal()} size="xs" variant="secondary">
+              {t.rightSidebar.terminalNew}
+            </Button>
+          </div>
+        )}
       </div>
     </div>
   )

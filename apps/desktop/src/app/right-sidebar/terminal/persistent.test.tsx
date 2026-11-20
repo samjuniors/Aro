@@ -10,12 +10,15 @@ import { $terminalTakeover } from '../store'
 
 import { PersistentTerminal, TerminalSlot } from './persistent'
 
+import { ensureTerminal, redrawAllTerminals } from './terminals'
+
 vi.mock('../store', async () => ({
   $terminalTakeover: (await import('nanostores')).atom(false)
 }))
 
 vi.mock('./terminals', () => ({
-  ensureTerminal: vi.fn()
+  ensureTerminal: vi.fn(),
+  redrawAllTerminals: vi.fn()
 }))
 
 vi.mock('./workspace', () => ({
@@ -138,6 +141,8 @@ describe('PersistentTerminal rect tracking', () => {
   afterEach(() => {
     mount.unmount()
     $terminalTakeover.set(false)
+    vi.mocked(ensureTerminal).mockClear()
+    vi.mocked(redrawAllTerminals).mockClear()
     vi.unstubAllGlobals()
     vi.restoreAllMocks()
     setDocumentHidden(false)
@@ -387,5 +392,128 @@ describe('PersistentTerminal rect tracking', () => {
     expect(overlay.style.pointerEvents).toBe('none')
     // The PTY survives — only the overlay stands down.
     expect(mount.container!.querySelector('[data-testid="terminal-workspace"]')).not.toBeNull()
+  })
+
+  it('hands slot ownership cleanly between bottom pane and sidebar slots without mutating takeover', () => {
+    installRaf()
+    const paneRect = rect(400, 0, 800, 200)
+    const sidebarRect = rect(40, 900, 360, 560)
+
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      if (this.classList.contains('sidebar-slot')) {
+        return sidebarRect
+      }
+
+      return paneRect
+    })
+
+    function DualHarness({ showSidebar }: { showSidebar: boolean }) {
+      return (
+        <>
+          <div {...hiddenPaneProps(true)}>
+            <TerminalSlot className="pane-slot" />
+          </div>
+          {showSidebar && <TerminalSlot activate className="sidebar-slot" />}
+          <PersistentTerminal onAddSelectionToChat={() => undefined} />
+        </>
+      )
+    }
+
+    mount.render(<DualHarness showSidebar />)
+
+    const overlay = mount.container!.querySelector('[data-persistent-terminal]') as HTMLElement
+
+    // The sidebar slot activates the workspace on its own without flipping $terminalTakeover.
+    expect($terminalTakeover.get()).toBe(false)
+    expect(ensureTerminal).toHaveBeenCalled()
+    expect(overlay.style.visibility).toBe('visible')
+    expect(overlay.style.left).toBe('900px')
+    expect(overlay.style.width).toBe('360px')
+    expect(mount.container!.querySelector('[data-testid="terminal-workspace"]')).not.toBeNull()
+
+    // Unmounting the sidebar slot hands back to the hidden bottom slot cleanly,
+    // keeping the workspace mounted while hiding the overlay.
+    act(() => {
+      mount.root!.render(<DualHarness showSidebar={false} />)
+    })
+
+    expect(overlay.style.visibility).toBe('hidden')
+    expect(overlay.style.opacity).toBe('0')
+    expect(mount.container!.querySelector('[data-testid="terminal-workspace"]')).not.toBeNull()
+  })
+
+  it('preserves last non-zero dimensions on slot unmount and redraws when re-shown', () => {
+    installRaf()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(40, 80, 420, 300))
+
+    function ToggleSlotHarness({ mountedSlot }: { mountedSlot: boolean }) {
+      return (
+        <>
+          {mountedSlot && <TerminalSlot activate className="slot" />}
+          <PersistentTerminal onAddSelectionToChat={() => undefined} />
+        </>
+      )
+    }
+
+    mount.render(<ToggleSlotHarness mountedSlot />)
+    const overlay = mount.container!.querySelector('[data-persistent-terminal]') as HTMLElement
+
+    expect(overlay.style.visibility).toBe('visible')
+    expect(overlay.style.width).toBe('420px')
+    expect(overlay.style.height).toBe('300px')
+    vi.mocked(redrawAllTerminals).mockClear()
+
+    act(() => {
+      mount.root!.render(<ToggleSlotHarness mountedSlot={false} />)
+    })
+
+    // Hidden without collapsing the WebGL host to 0×0.
+    expect(overlay.style.visibility).toBe('hidden')
+    expect(overlay.style.width).toBe('420px')
+    expect(overlay.style.height).toBe('300px')
+
+    act(() => {
+      mount.root!.render(<ToggleSlotHarness mountedSlot />)
+    })
+
+    expect(overlay.style.visibility).toBe('visible')
+    expect(redrawAllTerminals).toHaveBeenCalledTimes(1)
+  })
+
+  it('raises stacking above fullscreen workspace sidebars', () => {
+    installRaf()
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(rect(44, 52, 1200, 760))
+
+    function FullscreenHarness({ fullscreen }: { fullscreen: boolean }) {
+      return (
+        <>
+          <aside className={fullscreen ? 'aro-workspace-sidebar is-fullscreen' : 'aro-workspace-sidebar'}>
+            <TerminalSlot activate className="slot" />
+          </aside>
+          <PersistentTerminal onAddSelectionToChat={() => undefined} />
+        </>
+      )
+    }
+
+    mount.render(<FullscreenHarness fullscreen={false} />)
+    const overlay = mount.container!.querySelector('[data-persistent-terminal]') as HTMLElement
+    expect(overlay.style.zIndex).toBe('4')
+
+    act(() => {
+      mount.root!.render(<FullscreenHarness fullscreen />)
+      mutationObserverCallback?.([], {} as MutationObserver)
+    })
+
+    // Flush the mutation-scheduled measure.
+    act(() => {
+      // Force measure via re-render + resize when RAF is mocked.
+      window.dispatchEvent(new Event('resize'))
+    })
+
+    // Mount directly in fullscreen to verify initial synchronous measurement too.
+    mount.unmount()
+    mount.render(<FullscreenHarness fullscreen />)
+    const fullscreenOverlay = mount.container!.querySelector('[data-persistent-terminal]') as HTMLElement
+    expect(fullscreenOverlay.style.zIndex).toBe('51')
   })
 })

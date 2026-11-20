@@ -37,7 +37,7 @@ import {
   IconX
 } from './Icons'
 import { ToastHost, useToasts } from './toasts'
-import { Badge, Button, IconButton, Input, Segmented, Stat } from './ui'
+import { Badge, Button, IconButton, Input, Segmented, Select, Stat } from './ui'
 
 export const SELECTED_ADAPTER_KEY = 'conductor.adapter.selected'
 
@@ -261,7 +261,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
             </Badge>
           </div>
           <p className="text-aro-xs text-aro-ink-3">
-            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Hermes backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Hermes gateway events.
+            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Hermes backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Hermes gateway events.
           </p>
         </section>
 
@@ -302,7 +302,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 {activeSessionSubagents.length} running
               </Badge>
             </div>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+            <span className="font-aro-mono text-aro-xs text-aro-ink-4">
               {activeSessionId ? `Bound to ${activeSessionId}` : 'No active session'}
             </span>
           </div>
@@ -316,7 +316,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               <p className="text-aro-xs text-aro-ink-3">
                 No subagent tasks have been spawned in the current session.
               </p>
-              <p className="mt-0.5 text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+              <p className="mt-0.5 text-aro-xs text-aro-ink-4">
                 When the agent delegates work via fan-out tools, child workers appear here with live progress.
               </p>
             </div>
@@ -345,7 +345,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                         {sub.status}
                       </Badge>
                       {sub.model && (
-                        <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                        <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                           {sub.model}
                         </span>
                       )}
@@ -355,7 +355,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
                   <div className="flex shrink-0 items-center gap-3 font-aro-mono text-aro-xs text-aro-ink-4">
                     {sub.currentTool && (
-                      <span className="rounded-control bg-aro-hover px-1.5 py-0.5 text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                      <span className="rounded-control bg-aro-hover px-1.5 py-0.5 text-aro-xs text-aro-ink-3">
                         tool: {sub.currentTool}
                       </span>
                     )}
@@ -381,7 +381,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Register Custom Agent Adapter
                 </h3>
                 <p className="text-aro-xs text-aro-ink-3">
-                  Saves adapter metadata to local workspace storage (<code className="font-aro-mono text-[var(--aro-text-2xs,10px)]">conductor.workspace.v3.agents</code>). Does not spawn an executable process.
+                  Saves adapter metadata to local workspace storage (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>). Does not spawn an executable process.
                 </p>
               </div>
               <IconButton
@@ -394,7 +394,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
             <form className="grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={handleRegister}>
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Adapter ID (slug) *
                 </label>
                 <Input
@@ -407,7 +407,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Display Name *
                 </label>
                 <Input
@@ -420,7 +420,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Vendor
                 </label>
                 <Input
@@ -432,23 +432,25 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Kind
                 </label>
-                <select
-                  className="h-[30px] w-full rounded-control border border-aro-line bg-aro-raise px-2 font-aro-mono text-aro-xs text-aro-ink"
-                  onChange={e => setFormKind(e.target.value as AgentKind)}
+                <Select
+                  aria-label="Agent kind"
+                  className="w-full"
+                  onChange={v => setFormKind(v as AgentKind)}
+                  options={[
+                    { value: 'terminal', label: 'Terminal' },
+                    { value: 'ide', label: 'IDE' },
+                    { value: 'cloud', label: 'Cloud' },
+                    { value: 'hybrid', label: 'Hybrid' }
+                  ]}
                   value={formKind}
-                >
-                  <option value="terminal">Terminal</option>
-                  <option value="ide">IDE</option>
-                  <option value="cloud">Cloud</option>
-                  <option value="hybrid">Hybrid</option>
-                </select>
+                />
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Glyph (2 chars)
                 </label>
                 <Input
@@ -461,7 +463,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Version
                 </label>
                 <Input
@@ -473,7 +475,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
                   Strengths (comma separated)
                 </label>
                 <Input
@@ -597,7 +599,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
                         <div className="flex items-center gap-1">
                           <span
-                            className="flex items-center gap-1 rounded-control bg-aro-hover px-1.5 py-0.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3 uppercase"
+                            className="flex items-center gap-1 rounded-control bg-aro-hover px-1.5 py-0.5 font-aro-mono text-aro-xs text-aro-ink-3 uppercase"
                             title={`Kind: ${agent.kind}`}
                           >
                             <KindIcon size={11} />
@@ -609,7 +611,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                       {/* Status and Strengths */}
                       <div className="space-y-1.5 text-aro-xs">
                         <div className="flex items-center gap-2">
-                          <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                          <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                             STATUS:
                           </span>
                           <span className="text-aro-ink-3">
@@ -623,7 +625,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                           <div className="flex flex-wrap gap-1">
                             {agent.strengths.map((str, idx) => (
                               <span
-                                className="rounded-control bg-aro-sunken px-1.5 py-0.5 text-[var(--aro-text-2xs,10px)] text-aro-ink-3"
+                                className="rounded-control bg-aro-sunken px-1.5 py-0.5 text-aro-xs text-aro-ink-3"
                                 key={idx}
                               >
                                 {str}
@@ -636,7 +638,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
                     {/* Bottom Actions */}
                     <div className="mt-4 flex items-center justify-between border-t border-aro-line-soft/60 pt-3">
-                      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                      <span className="font-aro-mono text-aro-xs text-aro-ink-4">
                         id: {agent.id}
                       </span>
 

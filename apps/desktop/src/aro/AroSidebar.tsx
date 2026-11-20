@@ -267,7 +267,7 @@ export function AroSidebar({
   const location = useLocation()
 
   const capabilitiesTab = (() => {
-    if (location.pathname !== CAPABILITIES_ROUTE) {return null}
+    if (location.pathname !== CAPABILITIES_ROUTE) { return null }
 
     return new URLSearchParams(location.search).get('tab') ?? 'skills'
   })()
@@ -386,7 +386,7 @@ export function AroSidebar({
 
   // Pinned vs Unassigned vs Project-grouped
   const pinnedSessions = useMemo(() => {
-    if (archiveMode) {return []}
+    if (archiveMode) { return [] }
 
     return visibleSessions.filter(s => pinnedIds.includes(sessionPinId(s)))
   }, [visibleSessions, pinnedIds, archiveMode])
@@ -455,7 +455,7 @@ export function AroSidebar({
   const aroSessionProjectMap = useStore($aroSessionProjectMap)
 
   const pinnedProjectsList = useMemo(() => {
-    if (archiveMode) {return []}
+    if (archiveMode) { return [] }
 
     return effectiveProjects.filter(p => pinnedProjectIds.includes(p.id))
   }, [effectiveProjects, pinnedProjectIds, archiveMode])
@@ -487,7 +487,7 @@ export function AroSidebar({
 
   const unassignedSessions = useMemo(() => {
     return visibleSessions.filter(s => {
-      if (pinnedIds.includes(sessionPinId(s)) && !archiveMode) {return false}
+      if (pinnedIds.includes(sessionPinId(s)) && !archiveMode) { return false }
       const pId = resolveAroSessionProjectId(s, effectiveProjects, projectOwners, aroSessionProjectMap)
 
       return !pId
@@ -506,7 +506,7 @@ export function AroSidebar({
 
       const matches = isBotSession || profiles.length <= 1
 
-      if (!matches) {return false}
+      if (!matches) { return false }
       const title = (s.title || sessionTitle(s) || '').toLowerCase()
 
       return !q || title.includes(q)
@@ -672,7 +672,7 @@ export function AroSidebar({
     async (e: React.FormEvent) => {
       e.preventDefault()
 
-      if (!renamingSession || !renameTitle.trim()) {return}
+      if (!renamingSession || !renameTitle.trim()) { return }
 
       if (renamingSession.id.startsWith('draft_')) {
         setSessions(prev =>
@@ -697,7 +697,7 @@ export function AroSidebar({
   // Handle Delete Confirm
   const handleConfirmDelete = useCallback(
     async () => {
-      if (!deletingSession) {return}
+      if (!deletingSession) { return }
       const id = deletingSession.id
 
       if (id.startsWith('draft_')) {
@@ -802,12 +802,10 @@ export function AroSidebar({
         {/* Context Menu Button */}
         <Menu
           align="right"
-          open={menuOpenSessionId === session.id ? true : undefined}
           onOpenChange={open => {
-            if (!open && menuOpenSessionId === session.id) {
-              setMenuOpenSessionId(null)
-            }
+            setMenuOpenSessionId(open ? session.id : null)
           }}
+          open={menuOpenSessionId === session.id}
           trigger={open => (
             <button
               aria-label={`Actions for ${title}`}
@@ -815,7 +813,6 @@ export function AroSidebar({
                 'session-row-more',
                 (open || menuOpenSessionId === session.id) && 'opacity-100 bg-aro-hover text-aro-ink'
               )}
-              onClick={() => setMenuOpenSessionId(prev => (prev === session.id ? null : session.id))}
               type="button"
             >
               <IconMore size={13} />
@@ -906,16 +903,16 @@ export function AroSidebar({
                     projectOwners,
                     aroSessionProjectMap
                   ) && (
-                    <MenuItem
-                      icon={<IconX size={12} />}
-                      label="Remove from project"
-                      onClick={() => {
-                        unassignSessionFromProject(session.id)
-                        notify({ kind: 'info', message: 'Session moved to Unassigned' })
-                        close()
-                      }}
-                    />
-                  )}
+                      <MenuItem
+                        icon={<IconX size={12} />}
+                        label="Remove from project"
+                        onClick={() => {
+                          unassignSessionFromProject(session.id)
+                          notify({ kind: 'info', message: 'Session moved to Unassigned' })
+                          close()
+                        }}
+                      />
+                    )}
                 </>
               )}
               <MenuSep />
@@ -1018,7 +1015,7 @@ export function AroSidebar({
             {isPinned && (
               <IconPin className="text-aro-amber-soft shrink-0" size={10} />
             )}
-            <span className="ml-auto shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100">
               {items.length || ''}
             </span>
           </button>
@@ -1149,7 +1146,7 @@ export function AroSidebar({
         type="button"
       >
         <span>{auditDrawerOpen ? 'Fewer workspace tools' : 'More workspace tools'}</span>
-        <span className="font-mono text-[var(--aro-text-2xs,9px)] text-aro-ink-4">
+        <span className="font-aro-mono text-aro-xs text-aro-ink-4">
           {cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)} items
         </span>
       </button>
@@ -1158,21 +1155,21 @@ export function AroSidebar({
         <div className="sidebar-audit-content">
           <div className="sidebar-audit-item">
             <span>Cron Tasks</span>
-            <span className="font-mono text-[var(--aro-text-2xs,10px)]">{cronJobs.length} scheduled</span>
+            <span className="font-aro-mono text-aro-xs">{cronJobs.length} scheduled</span>
           </div>
           <div className="sidebar-audit-item">
             <span>Messaging Gateways</span>
-            <span className="font-mono text-[var(--aro-text-2xs,10px)]">{messagingOpenIds.length} open</span>
+            <span className="font-aro-mono text-aro-xs">{messagingOpenIds.length} open</span>
           </div>
           <div className="sidebar-audit-item">
             <span>Remote Connections</span>
-            <span className="font-mono text-[var(--aro-text-2xs,10px)]">
+            <span className="font-aro-mono text-aro-xs">
               {connectionsRegistry?.connections?.length || 1} registered
             </span>
           </div>
           <div className="sidebar-audit-item">
             <span>PR & Branch Filters</span>
-            <span className="font-mono text-[var(--aro-text-2xs,10px)]">
+            <span className="font-aro-mono text-aro-xs">
               {filtersActive ? 'Active' : 'Idle'}
             </span>
           </div>
@@ -1381,7 +1378,7 @@ export function AroSidebar({
                       Pinned
                     </span>
                     {totalPinnedCount > 0 && (
-                      <span className="ml-auto shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">
                         {totalPinnedCount}
                       </span>
                     )}
@@ -1429,7 +1426,7 @@ export function AroSidebar({
                       <span className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
                         Projects
                       </span>
-                      <span className="ml-auto shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">
                         {effectiveProjects.length}
                       </span>
                     </button>
@@ -1517,7 +1514,7 @@ export function AroSidebar({
                                   type="button"
                                 >
                                   <IconPlus size={12} />
-                                  <span className="text-[var(--aro-text-2xs,10px)] font-medium">{t.sidebar.projects.newButton}</span>
+                                  <span className="text-aro-xs font-medium">{t.sidebar.projects.newButton}</span>
                                 </button>
                               </Tip>
                               <Tip label={`${t.sidebar.projects.removeFromSidebar}: ${project.label}`}>
@@ -1644,7 +1641,7 @@ export function AroSidebar({
                     title={`Switch active bot to ${pLabel}`}
                   >
                     <span
-                      className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--aro-text-2xs,10px)] font-bold text-white shadow-(--aro-shadow-e1)"
+                      className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-aro-xs font-semibold text-white shadow-(--aro-shadow-e1)"
                       style={{ backgroundColor: pColor }}
                     >
                       {pInitials}
@@ -1661,12 +1658,12 @@ export function AroSidebar({
                           {pLabel}
                         </span>
                         {isActive && (
-                          <span className="rounded-control bg-aro-mint/15 px-1 py-0.2 text-[var(--aro-text-2xs,8px)] font-bold uppercase tracking-wider text-aro-mint">
+                          <span className="rounded-control bg-aro-mint/15 px-1 py-0.2 text-aro-xs font-semibold uppercase tracking-wider text-aro-mint">
                             Active
                           </span>
                         )}
                       </div>
-                      <span className="block truncate text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                      <span className="block truncate text-aro-xs text-aro-ink-4">
                         {pRole}
                       </span>
                     </div>
@@ -1733,7 +1730,7 @@ export function AroSidebar({
                 type="button"
               >
                 <span
-                  className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--aro-text-2xs,10px)] font-bold text-white shadow-(--aro-shadow-e1)"
+                  className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-aro-xs font-semibold text-white shadow-(--aro-shadow-e1)"
                   style={{ backgroundColor: botAvatarColor }}
                 >
                   {botInitials}
@@ -1743,7 +1740,7 @@ export function AroSidebar({
                   <span className="block truncate font-medium text-aro-ink leading-tight text-aro-sm">
                     {profileDisplayName || botName}
                   </span>
-                  <span className="block truncate text-[var(--aro-text-2xs,10px)] text-aro-ink-4 leading-tight">
+                  <span className="block truncate text-aro-xs text-aro-ink-4 leading-tight">
                     {matchedProfile?.role || 'Aro Agent Bot'}
                   </span>
                 </span>
@@ -1759,7 +1756,7 @@ export function AroSidebar({
               <div className="p-1 space-y-1">
                 <div className="flex items-center gap-2 rounded-control bg-aro-sunken p-2">
                   <span
-                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-aro-xs font-bold text-white shadow-(--aro-shadow-e1)"
+                    className="flex size-7 shrink-0 items-center justify-center rounded-full text-aro-xs font-semibold text-white shadow-(--aro-shadow-e1)"
                     style={{ backgroundColor: botAvatarColor }}
                   >
                     {botInitials}
@@ -1768,7 +1765,7 @@ export function AroSidebar({
                     <span className="block truncate text-aro-sm font-semibold text-aro-ink">
                       {profileDisplayName || botName}
                     </span>
-                    <span className="block truncate text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                    <span className="block truncate text-aro-xs text-aro-ink-4">
                       {matchedProfile?.role || 'Aro Agent Bot'}
                     </span>
                   </div>
@@ -1950,7 +1947,7 @@ export function AroSidebar({
                     if ($activeProjectId.get() === pid) {
                       $activeProjectId.set(null)
                       exitProjectScope()
-                      void setActiveProject(null).catch(() => {})
+                      void setActiveProject(null).catch(() => { })
                     }
 
                     await deleteProject(pid)
@@ -1961,8 +1958,8 @@ export function AroSidebar({
                     $projectTree.set($projectTree.get().filter(p => p.id !== pid))
                     notify({ kind: 'info', message: `Project '${pname}' removed` })
                   } finally {
-                    void refreshProjects().catch(() => {})
-                    void refreshProjectTree().catch(() => {})
+                    void refreshProjects().catch(() => { })
+                    void refreshProjectTree().catch(() => { })
                   }
 
                   setDeletingProject(null)

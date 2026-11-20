@@ -10,7 +10,49 @@
  * leak into — the host's own theme. `cn` is the host's existing helper.
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  AlertDialog as UiAlertDialog,
+  AlertDialogBackdrop as UiAlertDialogBackdrop,
+  AlertDialogClose as UiAlertDialogClose,
+  AlertDialogContent as UiAlertDialogContent,
+  AlertDialogDescription as UiAlertDialogDescription,
+  AlertDialogTitle as UiAlertDialogTitle,
+} from '@ui-sdk/react/alert-dialog'
+import { Checkbox as UiCheckbox, CheckboxIndicator as UiCheckboxIndicator } from '@ui-sdk/react/checkbox'
+import {
+  Dialog as UiDialog,
+  DialogBackdrop as UiDialogBackdrop,
+  DialogClose as UiDialogClose,
+  DialogContent as UiDialogContent,
+  DialogDescription as UiDialogDescription,
+  DialogTitle as UiDialogTitle,
+} from '@ui-sdk/react/dialog'
+import {
+  Menu as UiMenu,
+  MenuContent as UiMenuContent,
+  MenuItem as UiMenuItem,
+  MenuItemIcon as UiMenuItemIcon,
+  MenuSeparator as UiMenuSeparator,
+  MenuTrigger as UiMenuTrigger,
+} from '@ui-sdk/react/menu'
+import {
+  Progress as UiProgress,
+  ProgressIndicator as UiProgressIndicator,
+  ProgressTrack as UiProgressTrack,
+} from '@ui-sdk/react/progress'
+import {
+  Select as UiSelect,
+  SelectContent as UiSelectContent,
+  SelectItem as UiSelectItem,
+  SelectItemIndicator as UiSelectItemIndicator,
+  SelectTrigger as UiSelectTrigger,
+  SelectValue as UiSelectValue,
+} from '@ui-sdk/react/select'
+import { Separator as UiSeparator } from '@ui-sdk/react/separator'
+import { Switch as UiSwitch, SwitchThumb as UiSwitchThumb } from '@ui-sdk/react/switch'
+import { Tabs as UiTabs, TabsList as UiTabsList, TabsTab as UiTabsTab } from '@ui-sdk/react/tabs'
+import { Toggle as UiToggle, ToggleGroup as UiToggleGroup, ToggleIcon as UiToggleIcon } from '@ui-sdk/react/toggle'
+import { isValidElement, useState } from 'react'
 import type {
   ButtonHTMLAttributes,
   ComponentType,
@@ -20,11 +62,10 @@ import type {
   ReactNode,
   TextareaHTMLAttributes,
 } from 'react'
-import { createPortal } from 'react-dom'
 
 import { cn } from '@/lib/utils'
 
-import { IconChevronDown, IconX } from './Icons'
+import { IconCheck, IconChevronDown, IconX } from './Icons'
 
 /* ================================ BUTTON ================================ */
 type Variant = 'primary' | 'secondary' | 'ghost' | 'outline' | 'danger' | 'success'
@@ -164,8 +205,8 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-[var(--aro-text-2xs,10px)] font-medium',
-        mono && 'font-aro-mono text-[var(--aro-text-2xs,10px)]',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-aro-xs font-medium',
+        mono && 'font-aro-mono text-aro-xs',
         toneBg[tone],
         className,
       )}
@@ -180,7 +221,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cn(
-        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 font-aro-mono text-[var(--aro-text-2xs,10px)] leading-none font-medium text-aro-ink-3',
+        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 font-aro-mono text-aro-xs leading-none font-medium text-aro-ink-3',
         className,
       )}
     >
@@ -201,14 +242,31 @@ export function Panel({ className, children, ...rest }: HTMLAttributes<HTMLDivEl
 export function SectionLabel({ children, className, right }: { children: ReactNode; className?: string; right?: ReactNode }) {
   return (
     <div className={cn('flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5', className)}>
-      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">{children}</span>
+      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">{children}</span>
       {right}
     </div>
   )
 }
 
-export function Divider({ className }: { className?: string }) {
-  return <div className={cn('h-px w-full bg-aro-line-soft', className)} />
+export function Divider({
+  className,
+  orientation = 'horizontal',
+  decorative,
+}: {
+  className?: string
+  orientation?: 'horizontal' | 'vertical'
+  decorative?: boolean
+}) {
+  return (
+    <UiSeparator
+      className={cn(
+        orientation === 'vertical' ? 'w-px self-stretch bg-aro-line-soft' : 'h-px w-full bg-aro-line-soft',
+        className,
+      )}
+      decorative={decorative}
+      orientation={orientation}
+    />
+  )
 }
 
 /* ================================ FORMS ================================ */
@@ -224,7 +282,6 @@ export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputEleme
   )
 }
 
-/* Generic popover menu */
 export function Menu({
   trigger,
   children,
@@ -243,118 +300,32 @@ export function Menu({
   onOpenChange?: (v: boolean) => void
 }) {
   const [inner, setInner] = useState(false)
-  const open = controlled ?? inner
+  const isOpen = controlled ?? inner
 
-  const setOpen = useCallback(
-    (v: boolean) => {
-      setInner(v)
-      onOpenChange?.(v)
-    },
-    [onOpenChange],
-  )
+  const handleOpenChange = (next: boolean) => {
+    setInner(next)
+    onOpenChange?.(next)
+  }
 
-  const ref = useRef<HTMLDivElement>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
-
-  const [coords, setCoords] = useState<{ top: number; left: number; opensAbove: boolean }>({
-    top: 0,
-    left: 0,
-    opensAbove: false,
-  })
-
-  const updatePosition = useCallback(() => {
-    if (!ref.current) { return }
-    const rect = ref.current.getBoundingClientRect()
-    const spaceBelow = window.innerHeight - rect.bottom
-    const spaceAbove = rect.top
-    const menuEstimatedHeight = 220
-    const opensAbove = spaceBelow < menuEstimatedHeight && spaceAbove > spaceBelow
-
-    const top = opensAbove ? Math.max(8, rect.top - 6) : Math.min(window.innerHeight - 40, rect.bottom + 6)
-    let left = align === 'right' ? rect.right - width : rect.left
-
-    if (left + width > window.innerWidth - 8) {
-      left = Math.max(8, window.innerWidth - width - 8)
-    }
-
-    if (left < 8) {
-      left = 8
-    }
-
-    setCoords({ top, left, opensAbove })
-  }, [align, width])
-
-  useEffect(() => {
-    if (!open) { return }
-
-    updatePosition()
-
-    const handleMouseDown = (e: MouseEvent) => {
-      const target = e.target as Node
-
-      if (
-        ref.current &&
-        !ref.current.contains(target) &&
-        menuRef.current &&
-        !menuRef.current.contains(target)
-      ) {
-        setOpen(false)
-      }
-    }
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-      }
-    }
-
-    const handleScrollOrResize = () => {
-      updatePosition()
-    }
-
-    window.addEventListener('mousedown', handleMouseDown)
-    window.addEventListener('keydown', handleKeyDown)
-    window.addEventListener('resize', handleScrollOrResize)
-    window.addEventListener('scroll', handleScrollOrResize, true)
-
-    return () => {
-      window.removeEventListener('mousedown', handleMouseDown)
-      window.removeEventListener('keydown', handleKeyDown)
-      window.removeEventListener('resize', handleScrollOrResize)
-      window.removeEventListener('scroll', handleScrollOrResize, true)
-    }
-  }, [open, setOpen, updatePosition])
+  const triggerNode = trigger(isOpen)
 
   return (
-    <div className={cn('relative inline-flex', className)} ref={ref}>
-      <div onClick={() => setOpen(!open)}>{trigger(open)}</div>
-      {open &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            aria-label="Menu"
-            className={cn(
-              'fixed z-[99999] overflow-hidden rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4',
-              coords.opensAbove
-                ? 'origin-bottom animate-aro-slide-up -translate-y-full'
-                : 'origin-top animate-aro-slide-down',
-            )}
-            ref={menuRef}
-            role="menu"
-            style={{
-              top: coords.top,
-              left: coords.left,
-              width,
-              maxHeight: coords.opensAbove
-                ? Math.min(380, Math.max(120, coords.top - 16))
-                : Math.min(380, Math.max(120, window.innerHeight - coords.top - 16)),
-              overflowY: 'auto',
-            }}
-          >
-            {children(() => setOpen(false))}
-          </div>,
-          document.body,
+    <div className={cn('relative inline-flex', className)}>
+      <UiMenu onOpenChange={handleOpenChange} open={controlled !== undefined ? controlled : inner}>
+        {isValidElement(triggerNode) ? (
+          <UiMenuTrigger render={triggerNode} />
+        ) : (
+          <UiMenuTrigger>{triggerNode}</UiMenuTrigger>
         )}
+        <UiMenuContent
+          align={align === 'right' ? 'end' : 'start'}
+          className="aro-scroll-thin z-(--z-over-modal-content) max-h-[380px] overflow-y-auto rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4 focus:outline-none"
+          sideOffset={6}
+          style={{ width }}
+        >
+          {children(() => handleOpenChange(false))}
+        </UiMenuContent>
+      </UiMenu>
     </div>
   )
 }
@@ -366,6 +337,7 @@ export function MenuItem({
   active,
   onClick,
   danger,
+  disabled,
 }: {
   icon?: ReactNode
   label: ReactNode
@@ -373,34 +345,40 @@ export function MenuItem({
   active?: boolean
   onClick?: () => void
   danger?: boolean
+  disabled?: boolean
 }) {
   return (
-    <button
+    <UiMenuItem
       className={cn(
-        'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus',
+        'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm outline-none transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus data-disabled:cursor-not-allowed data-disabled:opacity-40',
         active
           ? 'bg-aro-iris-tint text-aro-iris-soft'
           : danger
-            ? 'text-aro-rose hover:bg-aro-rose-tint'
-            : 'text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink',
+            ? 'text-aro-rose data-highlighted:bg-aro-rose-tint'
+            : 'text-aro-ink-2 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink',
       )}
-      onClick={onClick}
-      role="menuitem"
-      type="button"
+      destructive={danger}
+      disabled={disabled}
+      label={typeof label === 'string' ? label : undefined}
+      onSelect={() => onClick?.()}
     >
-      {icon && <span className="flex w-4 shrink-0 items-center justify-center">{icon}</span>}
+      {icon && (
+        <UiMenuItemIcon className="flex w-4 shrink-0 items-center justify-center">
+          {icon}
+        </UiMenuItemIcon>
+      )}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {hint && <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{hint}</span>}
-    </button>
+      {hint && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{hint}</span>}
+    </UiMenuItem>
   )
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2 pt-2 pb-1 font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">{children}</div>
+  return <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">{children}</div>
 }
 
 export function MenuSep() {
-  return <div className="my-1 h-px bg-aro-line-soft" />
+  return <UiMenuSeparator className="my-1 h-px bg-aro-line-soft" />
 }
 
 export function Select({
@@ -411,53 +389,73 @@ export function Select({
   size = 'sm',
   align = 'left',
   bare,
+  disabled,
+  placeholder,
+  id,
+  'aria-label': ariaLabel,
 }: {
   value: string
   onChange: (v: string) => void
-  options: { value: string; label: string; hint?: string }[]
+  options: { value: string; label: string; hint?: string; disabled?: boolean }[]
   className?: string
   size?: 'xs' | 'sm'
   align?: 'left' | 'right'
   bare?: boolean
+  disabled?: boolean
+  placeholder?: string
+  id?: string
+  'aria-label'?: string
 }) {
-  const current = options.find((o) => o.value === value)
+  const items = options.map((o) => ({ value: o.value, label: o.label, disabled: o.disabled }))
 
   return (
-    <Menu
-      align={align}
-      className={className}
-      trigger={(open) => (
-        <button
-          aria-expanded={open}
-          aria-haspopup="menu"
+    <div className={cn('relative inline-flex', className)}>
+      <UiSelect
+        disabled={disabled}
+        items={items}
+        onValueChange={(next) => {
+          if (typeof next === 'string') {
+            onChange(next)
+          }
+        }}
+        placeholder={placeholder}
+        value={value}
+      >
+        <UiSelectTrigger
+          aria-label={ariaLabel ?? 'Select option'}
           className={cn(
-            'inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-control text-aro-ink-2 transition-colors hover:text-aro-ink',
-            !bare && 'border border-aro-line bg-aro-raise hover:border-aro-line-strong',
+            'group inline-flex w-full cursor-pointer items-center justify-between gap-2 rounded-control text-aro-ink-2 transition-colors hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none data-disabled:cursor-not-allowed data-disabled:opacity-40',
+            !bare && 'border border-aro-line bg-aro-raise hover:border-aro-line-strong data-open:border-aro-line-strong',
             size === 'xs' ? 'h-[24px] px-1.5 text-aro-xs' : 'h-[30px] px-2 text-aro-sm',
           )}
-          type="button"
+          id={id}
         >
-          <span className="truncate font-medium">{current?.label ?? value}</span>
-          <IconChevronDown className={cn('shrink-0 opacity-60 transition-transform', open && 'rotate-180')} size={12} />
-        </button>
-      )}
-      width={200}
-    >
-      {(close) =>
-        options.map((o) => (
-          <MenuItem
-            active={o.value === value}
-            hint={o.hint}
-            key={o.value}
-            label={o.label}
-            onClick={() => {
-              onChange(o.value)
-              close()
-            }}
-          />
-        ))
-      }
-    </Menu>
+          <UiSelectValue className="truncate font-medium" />
+          <IconChevronDown className="shrink-0 opacity-60 transition-transform group-data-open:rotate-180" size={12} />
+        </UiSelectTrigger>
+        <UiSelectContent
+          align={align === 'right' ? 'end' : 'start'}
+          className="aro-scroll-thin z-(--z-over-modal-content) max-h-[320px] min-w-[200px] overflow-y-auto rounded-panel border border-aro-line-strong bg-aro-overlay p-1 shadow-aro-e4 focus:outline-none"
+          sideOffset={6}
+        >
+          {options.map((o) => (
+            <UiSelectItem
+              className="flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm text-aro-ink-2 outline-none transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) data-disabled:cursor-not-allowed data-disabled:opacity-40 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink data-selected:bg-aro-iris-tint data-selected:text-aro-iris-soft"
+              disabled={o.disabled}
+              key={o.value}
+              label={o.label}
+              value={o.value}
+            >
+              <span className="min-w-0 flex-1 truncate">{o.label}</span>
+              {o.hint && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{o.hint}</span>}
+              <UiSelectItemIndicator className="flex shrink-0 items-center text-aro-iris-soft">
+                <IconCheck size={12} />
+              </UiSelectItemIndicator>
+            </UiSelectItem>
+          ))}
+        </UiSelectContent>
+      </UiSelect>
+    </div>
   )
 }
 
@@ -467,7 +465,7 @@ export function Toggle({
   size = 'md',
   disabled,
   className,
-  'aria-label': ariaLabel
+  'aria-label': ariaLabel,
 }: {
   checked: boolean
   onChange: (v: boolean) => void
@@ -482,35 +480,26 @@ export function Toggle({
   const travel = w - k - 4
 
   return (
-    <button
-      aria-checked={checked}
+    <UiSwitch
       aria-label={ariaLabel}
+      checked={checked}
       className={cn(
-        'relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40',
-        checked
-          ? 'bg-aro-iris'
-          : 'bg-aro-line-strong',
-        className
+        'relative inline-flex shrink-0 cursor-pointer items-center rounded-full bg-aro-line-strong p-0.5 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus data-checked:bg-aro-iris data-disabled:pointer-events-none data-disabled:opacity-40',
+        className,
       )}
       disabled={disabled}
-      onClick={() => onChange(!checked)}
-      role="switch"
+      onCheckedChange={next => onChange(next)}
       style={{ width: w, height: h }}
-      type="button"
     >
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none block rounded-full bg-(--aro-switch-thumb) shadow-(--aro-shadow-thumb) transition-transform duration-(--aro-dur-base) ease-(--aro-ease-out)',
-          checked && 'translate-x-(--aro-toggle-offset) rtl:-translate-x-(--aro-toggle-offset)',
-        )}
+      <UiSwitchThumb
+        className="pointer-events-none block rounded-full bg-(--aro-switch-thumb) shadow-(--aro-shadow-thumb) transition-transform duration-(--aro-dur-base) ease-(--aro-ease-out) data-checked:translate-x-(--aro-toggle-offset) rtl:data-checked:-translate-x-(--aro-toggle-offset)"
         style={{
           width: k,
           height: k,
           '--aro-toggle-offset': `${travel}px`,
         } as CSSProperties}
       />
-    </button>
+    </UiSwitch>
   )
 }
 
@@ -520,36 +509,52 @@ export function Segmented<T extends string>({
   items,
   className,
   size = 'sm',
+  'aria-label': ariaLabel = 'Options',
 }: {
   value: T
   onChange: (v: T) => void
   items: { value: T; label: string; icon?: ComponentType<{ size?: number }>; tone?: Tone }[]
   className?: string
   size?: 'sm' | 'md'
+  'aria-label'?: string
 }) {
   return (
-    <div aria-label="Options" className={cn('inline-flex items-center gap-0.5 rounded-control border border-aro-line bg-aro-sunken p-0.5', className)} role="group">
+    <UiToggleGroup
+      aria-label={ariaLabel}
+      className={cn('inline-flex items-center gap-0.5 rounded-control border border-aro-line bg-aro-sunken p-0.5', className)}
+      deselectable={false}
+      onValueChange={next => {
+        const picked = next[0]
+
+        if (picked !== undefined) {
+          onChange(picked as T)
+        }
+      }}
+      value={[value]}
+    >
       {items.map((it) => {
         const on = it.value === value
 
         return (
-          <button
-            aria-pressed={on}
+          <UiToggle
             className={cn(
-              'inline-flex min-h-6 cursor-pointer items-center gap-1.5 rounded-control font-medium transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus [&>svg]:shrink-0',
+              'inline-flex min-h-6 cursor-pointer items-center gap-1.5 rounded-control font-medium text-aro-ink-3 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:text-aro-ink-2 focus-visible:aro-ring-focus data-pressed:bg-aro-raise data-pressed:text-aro-ink data-pressed:shadow-aro-e1 [&>svg]:shrink-0',
               size === 'md' ? 'px-3 py-[6px] text-aro-sm' : 'px-2.5 py-[4px] text-aro-xs',
-              on ? cn('bg-aro-raise text-aro-ink shadow-aro-e1', it.tone && toneText[it.tone]) : 'text-aro-ink-3 hover:text-aro-ink-2',
+              on && it.tone && toneText[it.tone],
             )}
             key={it.value}
-            onClick={() => onChange(it.value)}
-            type="button"
+            value={it.value}
           >
-            {it.icon && <it.icon size={12} />}
+            {it.icon && (
+              <UiToggleIcon>
+                <it.icon size={12} />
+              </UiToggleIcon>
+            )}
             {it.label}
-          </button>
+          </UiToggle>
         )
       })}
-    </div>
+    </UiToggleGroup>
   )
 }
 
@@ -558,42 +563,47 @@ export function Tabs<T extends string>({
   onChange,
   items,
   className,
+  'aria-label': ariaLabel = 'Tabs',
 }: {
   value: T
   onChange: (v: T) => void
   items: { value: T; label: string; count?: number }[]
   className?: string
+  'aria-label'?: string
 }) {
   return (
-    <div aria-label="Tabs" className={cn('flex items-center gap-0.5', className)} role="tablist">
-      {items.map((it) => {
-        const on = it.value === value
+    <UiTabs
+      onValueChange={next => {
+        if (next !== null) {
+          onChange(next as T)
+        }
+      }}
+      value={value}
+    >
+      <UiTabsList aria-label={ariaLabel} className={cn('flex items-center gap-0.5', className)}>
+        {items.map((it) => {
+          const on = it.value === value
 
-        return (
-          <button
-            aria-selected={on}
-            className={cn(
-              'relative cursor-pointer rounded-control px-2.5 py-[6px] text-aro-sm font-medium transition-colors',
-              on ? 'text-aro-ink' : 'text-aro-ink-3 hover:text-aro-ink-2',
-            )}
-            key={it.value}
-            onClick={() => onChange(it.value)}
-            role="tab"
-            type="button"
-          >
-            <span className="flex items-center gap-1.5">
-              {it.label}
-              {it.count !== undefined && (
-                <span className={cn('rounded-full px-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)]', on ? 'bg-aro-iris-tint text-aro-iris-soft' : 'bg-aro-hover text-aro-ink-4')}>
-                  {it.count}
-                </span>
-              )}
-            </span>
-            {on && <span className="absolute inset-x-1.5 -bottom-[5px] h-[2px] rounded-full bg-aro-iris" />}
-          </button>
-        )
-      })}
-    </div>
+          return (
+            <UiTabsTab
+              className="relative cursor-pointer rounded-control px-2.5 py-[6px] text-aro-sm font-medium text-aro-ink-3 transition-colors hover:text-aro-ink-2 focus-visible:aro-ring-focus data-selected:text-aro-ink"
+              key={it.value}
+              value={it.value}
+            >
+              <span className="flex items-center gap-1.5">
+                {it.label}
+                {it.count !== undefined && (
+                  <span className={cn('rounded-full px-1.5 font-aro-mono text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-soft' : 'bg-aro-hover text-aro-ink-4')}>
+                    {it.count}
+                  </span>
+                )}
+              </span>
+              {on && <span className="absolute inset-x-1.5 -bottom-[5px] h-[2px] rounded-full bg-aro-iris" />}
+            </UiTabsTab>
+          )
+        })}
+      </UiTabsList>
+    </UiTabs>
   )
 }
 
@@ -604,23 +614,38 @@ export function Bar({
   className,
   indeterminate,
   height = 4,
+  'aria-label': ariaLabel,
 }: {
   value?: number
   tone?: Tone
   className?: string
   indeterminate?: boolean
   height?: number
+  'aria-label'?: string
 }) {
   return (
-    <div className={cn('w-full overflow-hidden rounded-full bg-aro-track', className)} style={{ height }}>
-      {indeterminate ? (
-        <div className="relative h-full w-1/3">
-          <div className="h-full w-full animate-aro-sweep rounded-full" style={{ background: toneHex(tone) }} />
-        </div>
-      ) : (
-        <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${value ?? 0}%`, background: toneHex(tone) }} />
-      )}
-    </div>
+    <UiProgress
+      aria-label={ariaLabel ?? 'Progress'}
+      className={cn('w-full', className)}
+      value={indeterminate ? null : (value ?? 0)}
+    >
+      <UiProgressTrack
+        className="w-full overflow-hidden rounded-full bg-aro-track"
+        style={{ height }}
+      >
+        <UiProgressIndicator
+          className={cn(
+            'h-full rounded-full',
+            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-500',
+          )}
+          style={
+            indeterminate
+              ? { background: toneHex(tone) }
+              : { width: `${value ?? 0}%`, background: toneHex(tone) }
+          }
+        />
+      </UiProgressTrack>
+    </UiProgress>
   )
 }
 
@@ -690,7 +715,7 @@ export function Stat({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-panel border border-aro-line-soft bg-aro-raise p-3">
-      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
+      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
       <div className="flex items-end justify-between gap-2">
         <span className={cn('text-aro-xl leading-none font-semibold tracking-tight', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
         {chart && <Sparkline data={chart} h={18} w={54} />}
@@ -707,7 +732,7 @@ export function Tip({ label, children, side = 'top' }: { label: string; children
       {children}
       <span
         className={cn(
-          'pointer-events-none absolute left-1/2 z-[70] -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
+          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
           side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
         )}
       >
@@ -757,39 +782,41 @@ export function Modal({
   width?: number
   children: ReactNode
 }) {
-  useEffect(() => {
-    if (!open) { return }
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    window.addEventListener('keydown', h)
-
-    return () => window.removeEventListener('keydown', h)
-  }, [open, onClose])
-
-  if (!open) { return null }
-
-  if (typeof document === 'undefined') { return null }
-
-  return createPortal(
-    <div className="fixed inset-0 z-[100] flex items-start justify-center pt-[10vh]">
-      <div className="absolute inset-0 animate-aro-fade bg-black/55 backdrop-blur-[3px]" onClick={onClose} />
-      <div
-        aria-label={title}
-        aria-modal="true"
-        className="relative max-h-[78vh] animate-aro-pop overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-bg shadow-aro-e4"
-        role="dialog"
+  return (
+    <UiDialog
+      onOpenChange={(next) => {
+        if (!next) {
+          onClose()
+        }
+      }}
+      open={open}
+    >
+      <UiDialogBackdrop className="fixed inset-0 z-(--z-modal) animate-aro-fade bg-black/55 backdrop-blur-[3px]" />
+      <UiDialogContent
+        className="fixed left-1/2 top-[10vh] z-(--z-modal) m-0 max-h-[78vh] -translate-x-1/2 animate-aro-pop overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-bg p-0 shadow-aro-e4 focus:outline-none"
         style={{ width, maxWidth: '94vw' }}
       >
         <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
           <div>
-            <h3 className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">{title}</h3>
-            {sub && <p className="mt-0.5 text-aro-sm leading-normal text-aro-ink-3">{sub}</p>}
+            <UiDialogTitle className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">
+              {title}
+            </UiDialogTitle>
+            {sub && (
+              <UiDialogDescription className="mt-0.5 text-aro-sm leading-normal text-aro-ink-3">
+                {sub}
+              </UiDialogDescription>
+            )}
           </div>
-          <IconButton icon={IconX} label="Close" onClick={onClose} size={28} />
+          <UiDialogClose
+            aria-label="Close"
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
+          >
+            <IconX size={14} />
+          </UiDialogClose>
         </div>
         <div className="aro-scroll-thin max-h-[66vh] overflow-y-auto">{children}</div>
-      </div>
-    </div>,
-    document.body
+      </UiDialogContent>
+    </UiDialog>
   )
 }
 
@@ -797,7 +824,7 @@ export function Toasts({ items }: { items: { id: number; msg: string; tone: stri
   return (
     <div
       aria-live="polite"
-      className="pointer-events-none fixed bottom-10 left-1/2 z-[150] flex -translate-x-1/2 flex-col items-center gap-2"
+      className="pointer-events-none fixed bottom-10 left-1/2 z-(--z-over-modal) flex -translate-x-1/2 flex-col items-center gap-2"
       role="status"
     >
       {items.map((t) => (
@@ -840,12 +867,14 @@ export function Checkbox({
   label,
   className,
   disabled = false,
+  'aria-label': ariaLabel,
 }: {
   checked: boolean
   onChange: (checked: boolean) => void
   label?: ReactNode
   className?: string
   disabled?: boolean
+  'aria-label'?: string
 }) {
   return (
     <label
@@ -855,27 +884,19 @@ export function Checkbox({
         className,
       )}
     >
-      <input
+      <UiCheckbox
+        aria-label={label ? undefined : (ariaLabel ?? 'Checkbox')}
         checked={checked}
-        className="sr-only"
+        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-150 hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
         disabled={disabled}
-        onChange={(e) => onChange(e.target.checked)}
-        type="checkbox"
-      />
-      <span
-        className={cn(
-          'flex size-4 shrink-0 items-center justify-center rounded-control border transition-colors duration-150',
-          checked
-            ? 'border-aro-iris bg-aro-iris text-aro-on-iris'
-            : 'border-aro-line bg-aro-well hover:border-aro-line-strong',
-        )}
+        onCheckedChange={(next) => onChange(next === true)}
       >
-        {checked && (
-          <svg className="size-3 stroke-current stroke-2 fill-none" viewBox="0 0 16 16">
+        <UiCheckboxIndicator className="flex items-center justify-center">
+          <svg aria-hidden="true" className="size-3 fill-none stroke-current stroke-2" viewBox="0 0 16 16">
             <polyline points="3.5 8 6.5 11 12.5 5" />
           </svg>
-        )}
-      </span>
+        </UiCheckboxIndicator>
+      </UiCheckbox>
       {label && <span>{label}</span>}
     </label>
   )
@@ -1049,6 +1070,7 @@ export function ConfirmDialog({
   confirmLabel = 'Confirm',
   cancelLabel = 'Cancel',
   danger = false,
+  confirmPrompt,
   onConfirm,
   onClose,
 }: {
@@ -1058,30 +1080,68 @@ export function ConfirmDialog({
   confirmLabel?: string
   cancelLabel?: string
   danger?: boolean
+  confirmPrompt?: string
   onConfirm: () => void
   onClose: () => void
 }) {
   return (
-    <Modal onClose={onClose} open={open} title={title} width={420}>
-      <div className="p-4">
-        {description && <p className="mb-4 text-aro-sm leading-relaxed text-aro-ink-3">{description}</p>}
-        <div className="flex items-center justify-end gap-2 border-t border-aro-line-soft pt-2">
-          <Button onClick={onClose} size="sm" variant="ghost">
-            {cancelLabel}
-          </Button>
-          <Button
-            onClick={() => {
-              onConfirm()
-              onClose()
-            }}
-            size="sm"
-            variant={danger ? 'danger' : 'primary'}
+    <UiAlertDialog
+      onOpenChange={(next, details) => {
+        if (!next) {
+          if (details.returnValue === 'confirm') {
+            onConfirm()
+          }
+
+          onClose()
+        }
+      }}
+      open={open}
+    >
+      <UiAlertDialogBackdrop className="fixed inset-0 z-(--z-modal) animate-aro-fade bg-black/55 backdrop-blur-[3px]" />
+      <UiAlertDialogContent
+        className="fixed left-1/2 top-[10vh] z-(--z-modal) m-0 max-h-[78vh] -translate-x-1/2 animate-aro-pop overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-bg p-0 shadow-aro-e4 focus:outline-none"
+        style={{ width: 420, maxWidth: '94vw' }}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
+          <UiAlertDialogTitle className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">
+            {title}
+          </UiAlertDialogTitle>
+          <UiAlertDialogClose
+            aria-label="Close"
+            className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
           >
-            {confirmLabel}
-          </Button>
+            <IconX size={14} />
+          </UiAlertDialogClose>
         </div>
-      </div>
-    </Modal>
+        <div className="p-4">
+          {description && (
+            <UiAlertDialogDescription className="mb-4 text-aro-sm leading-relaxed text-aro-ink-3">
+              {description}
+            </UiAlertDialogDescription>
+          )}
+          <div className="flex items-center justify-end gap-2 border-t border-aro-line-soft pt-2">
+            <UiAlertDialogClose
+              className={cn(
+                'inline-flex h-7 cursor-pointer select-none items-center justify-center gap-1.5 rounded-control px-3 text-aro-sm font-medium transition-[background,border-color,color,transform,filter] duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus focus-visible:outline-none',
+                variantMap.ghost,
+              )}
+            >
+              {cancelLabel}
+            </UiAlertDialogClose>
+            <UiAlertDialogClose
+              className={cn(
+                'inline-flex h-7 cursor-pointer select-none items-center justify-center gap-1.5 rounded-control px-3 text-aro-sm font-medium transition-[background,border-color,color,transform,filter] duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus focus-visible:outline-none',
+                danger ? variantMap.danger : variantMap.primary,
+              )}
+              data-agent-confirm={confirmPrompt}
+              value="confirm"
+            >
+              {confirmLabel}
+            </UiAlertDialogClose>
+          </div>
+        </div>
+      </UiAlertDialogContent>
+    </UiAlertDialog>
   )
 }
 

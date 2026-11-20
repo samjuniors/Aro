@@ -12,7 +12,7 @@ import { useTerminalSession } from './use-terminal-session'
 
 // Absolute-stacked so inactive tabs keep layout size (a display:none host goes
 // 0×0 and renders garbled on re-show); visibility toggles which one is seen.
-const INSTANCE_CLASS = 'absolute inset-0 flex flex-col bg-(--ui-terminal-surface-background) px-2 pb-2 pt-0'
+const INSTANCE_CLASS = 'absolute inset-0 flex flex-col bg-(--ui-terminal-surface-background) px-2.5 pb-2 pt-1.5'
 
 // xterm host. The screen/viewport overrides matter for the DOM renderer (the
 // WebGL fast-path paints the canvas from ITheme.background instead) — both
@@ -74,7 +74,7 @@ export function TerminalInstance({
       {selection.trim() && (
         <div className="absolute z-50 flex items-center gap-1" style={selectionStyle ?? { right: 12, top: 8 }}>
           <Button
-            className="h-6 rounded-control px-2 text-[var(--aro-text-2xs,10px)] shadow-(--aro-shadow-e2) backdrop-blur-md"
+            className="h-6 rounded-control px-2 text-aro-xs shadow-(--aro-shadow-e2) backdrop-blur-md"
             onClick={event => event.preventDefault()}
             onMouseDown={event => {
               event.preventDefault()
@@ -117,7 +117,7 @@ export function AgentTerminalInstance({ active, id, procId }: AgentTerminalInsta
       // close-tab chord keeps its close meaning here.
       data-terminal=""
     >
-      <div className="flex shrink-0 flex-wrap items-center gap-2 py-2 text-xs text-(--ui-text-secondary)">
+      <div className="mb-1.5 flex shrink-0 flex-wrap items-center gap-2 border-b border-(--ui-stroke-quaternary) pb-2 pt-0.5 text-aro-sm text-(--ui-text-secondary)">
         <div className="min-w-0 flex-1">
           <p className="font-medium">{t.rightSidebar.terminalReadOnly}</p>
           <p>{t.rightSidebar.terminalReadOnlyHelp}</p>

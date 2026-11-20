@@ -185,7 +185,7 @@ export function AroIdeHandoffButton({
     <Tip label={`Deep-link to ${filePath}${line !== undefined ? `:${line}` : ''} in ${ideMeta.name}`}>
       <Button
         aria-label={displayLabel}
-        className={cn('gap-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)]', className)}
+        className={cn('gap-1.5 font-aro-mono text-aro-xs', className)}
         onClick={handleClick}
         size={size}
         variant={variant}
@@ -270,7 +270,7 @@ export function AroIdeHandoffPanel({
   const activeLink = buildIdeDeepLink(testPath, testLine, preferred as ExtendedIde)
 
   const handleCopyLink = () => {
-    navigator.clipboard?.writeText?.(activeLink).catch(() => {})
+    navigator.clipboard?.writeText?.(activeLink).catch(() => { })
     setCopied(true)
     setTimeout(() => setCopied(false), 1400)
   }
@@ -326,7 +326,7 @@ export function AroIdeHandoffPanel({
         />
       </div>
 
-      <div className="flex items-center gap-2 truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+      <div className="flex items-center gap-2 truncate font-aro-mono text-aro-xs text-aro-ink-3">
         <span className="shrink-0 text-aro-iris-soft">Generated Link:</span>
         <span className="truncate text-aro-ink-2 select-all">{activeLink}</span>
       </div>

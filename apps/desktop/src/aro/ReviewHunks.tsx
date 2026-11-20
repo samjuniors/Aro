@@ -42,14 +42,14 @@ function HunkThread({ thread }: { thread: HunkThreadData }) {
           <IconPencil className="mt-[3px] shrink-0 text-aro-amber" size={11} />
           <div className="min-w-0 flex-1">
             <p className={cn('text-aro-xs leading-[1.55] text-aro-ink-2', resolved && 'text-aro-ink-4 line-through')}>{thread.text}</p>
-            <div className="mt-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">you · just now{resolved && <span className="text-aro-mint"> · resolved</span>}</div>
+            <div className="mt-1 font-aro-mono text-aro-xs text-aro-ink-4">you · just now{resolved && <span className="text-aro-mint"> · resolved</span>}</div>
           </div>
           <Button aria-label={resolved ? 'Reopen thread' : 'Resolve thread'} onClick={() => setResolved((r) => !r)} size="xs" variant="ghost">
             {resolved ? 'Reopen' : 'Resolve'}
           </Button>
         </div>
         <div className="mt-1.5 flex items-center gap-1.5 border-t border-aro-amber/20 pt-1.5">
-          <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Review note (local)</span>
+          <span className="font-aro-mono text-aro-xs text-aro-ink-4">Review note (local)</span>
         </div>
       </div>
     </div>
@@ -176,7 +176,7 @@ export function AroReviewPage({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
+            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
@@ -199,7 +199,7 @@ export function AroReviewPage({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
+            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="unavailable" live={false} /></div>
@@ -222,7 +222,7 @@ export function AroReviewPage({
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
+            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge live={true} /></div>
@@ -230,7 +230,7 @@ export function AroReviewPage({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             {loading ? (
-              <InlineHint><span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-cyan">scanning working tree…</span></InlineHint>
+              <InlineHint><span className="font-aro-mono text-aro-xs text-aro-cyan">scanning working tree…</span></InlineHint>
             ) : (
               <InlineHint>Working tree clean. No uncommitted changes in the repository. When files are modified, they appear here as reviewable hunks.</InlineHint>
             )}
@@ -245,7 +245,7 @@ export function AroReviewPage({
     <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
-          <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
+          <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
           <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
           <p className="mt-0.5 text-aro-xs text-aro-ink-3">Agent edits, editor edits and cloud runs land here as one reviewable diff — with a checkpoint behind every change.</p>
         </div>
@@ -264,10 +264,10 @@ export function AroReviewPage({
         {/* file sidebar */}
         <div className="flex w-[280px] shrink-0 flex-col border-r border-aro-line-soft bg-aro-sunken">
           <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2.5">
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">changed</span>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-mint">+{files.reduce((a, f) => a + f.adds, 0)}</span>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-rose">−{files.reduce((a, f) => a + f.dels, 0)}</span>
-            <span className="ml-auto font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{files.length} files</span>
+            <span className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">changed</span>
+            <span className="font-aro-mono text-aro-xs text-aro-mint">+{files.reduce((a, f) => a + f.adds, 0)}</span>
+            <span className="font-aro-mono text-aro-xs text-aro-rose">−{files.reduce((a, f) => a + f.dels, 0)}</span>
+            <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">{files.length} files</span>
           </div>
           <div className="aro-scroll-thin flex-1 overflow-y-auto p-1.5">
             {files.map((f, i) => {
@@ -288,9 +288,9 @@ export function AroReviewPage({
                   </button>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-aro-mono text-aro-xs text-aro-ink-2">{f.path.split('/').pop()}</p>
-                    <p className="truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{f.path.split('/').slice(0, -1).join('/')}</p>
+                    <p className="truncate font-aro-mono text-aro-xs text-aro-ink-4">{f.path.split('/').slice(0, -1).join('/')}</p>
                   </div>
-                  <div className="text-right font-aro-mono text-[var(--aro-text-2xs,10px)]">
+                  <div className="text-right font-aro-mono text-aro-xs">
                     <div className="text-aro-mint">+{f.adds}</div>
                     <div className="text-aro-rose">−{f.dels}</div>
                   </div>
@@ -299,16 +299,16 @@ export function AroReviewPage({
             })}
           </div>
           <div className="border-t border-aro-line-soft p-2.5">
-            <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">checkpoints</div>
-            {checkpoints.length === 0 && <p className="mt-2 text-[var(--aro-text-2xs,10px)] text-aro-ink-4">none yet this session</p>}
+            <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">checkpoints</div>
+            {checkpoints.length === 0 && <p className="mt-2 text-aro-xs text-aro-ink-4">none yet this session</p>}
             {checkpoints.map(({ hash, label, at }, i) => (
               <div className="group mt-2 flex items-center gap-2" key={`${hash}-${i}`}>
                 <i className={cn('size-[6px] rounded-full', i === 0 ? 'bg-aro-iris' : 'bg-aro-line-strong')} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-aro-xs text-aro-ink-2">{label}</p>
-                  <p className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{hash}{at ? ` · ${at}` : ''}</p>
+                  <p className="font-aro-mono text-aro-xs text-aro-ink-4">{hash}{at ? ` · ${at}` : ''}</p>
                 </div>
-                <button className="cursor-pointer font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-iris-soft opacity-0 group-hover:opacity-100" onClick={() => void restoreCheckpoint(hash)}>restore</button>
+                <button className="cursor-pointer font-aro-mono text-aro-xs text-aro-iris-soft opacity-0 group-hover:opacity-100" onClick={() => void restoreCheckpoint(hash)}>restore</button>
               </div>
             ))}
           </div>
@@ -319,8 +319,8 @@ export function AroReviewPage({
           <div className="sticky top-0 z-20 flex items-center gap-2 border-b border-aro-line-soft bg-aro-bg/90 px-4 py-2.5 backdrop-blur-xl">
             <IconFile className="text-aro-ink-4" size={12} />
             <span className="font-aro-mono text-aro-xs text-aro-ink">{file.path}</span>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-mint">+{file.adds}</span>
-            <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-rose">−{file.dels}</span>
+            <span className="font-aro-mono text-aro-xs text-aro-mint">+{file.adds}</span>
+            <span className="font-aro-mono text-aro-xs text-aro-rose">−{file.dels}</span>
             <div className="ml-auto flex gap-1.5">
               <Button onClick={() => hunks.length > 0 && toggleComposer(hkey(0))} size="xs" variant="ghost">Comment</Button>
               <Button onClick={() => { const r = hunks.findIndex((_, i) => verdicts[hkey(i)] === 'rejected'); toggleComposer(hkey(r === -1 ? 0 : r)); }} size="xs" variant="ghost">Ask agent to fix</Button>
@@ -334,7 +334,7 @@ export function AroReviewPage({
             </div>
           </div>
           <div className="p-4">
-            <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-aro-mono text-[var(--aro-text-2xs,10px)]">
+            <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 font-aro-mono text-aro-xs">
               <span className="text-aro-ink-3">{hunks.length} hunk{hunks.length === 1 ? '' : 's'}</span>
               <span className="text-aro-ink-4">·</span>
               <span className="text-aro-mint">{fAcc} accepted</span>
@@ -352,7 +352,7 @@ export function AroReviewPage({
 
             {hunks.length === 0 ? (
               loading ? (
-                <InlineHint><span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-cyan">loading diff…</span></InlineHint>
+                <InlineHint><span className="font-aro-mono text-aro-xs text-aro-cyan">loading diff…</span></InlineHint>
               ) : (
                 <InlineHint>Diff unavailable for this file — the git bridge could not produce one (binary, untracked without content, or a remote gateway without git access).</InlineHint>
               )
@@ -364,13 +364,13 @@ export function AroReviewPage({
                 return (
                   <div className={cn('group/hunk mb-2 overflow-clip rounded-control border bg-aro-well transition-colors', v === 'accepted' ? 'border-aro-mint/30' : v === 'rejected' ? 'border-aro-rose/25 opacity-60' : 'border-aro-line-soft hover:border-aro-line-strong')} key={key}>
                     <div className="sticky top-[45px] z-10 flex items-center gap-2 border-b border-aro-line-soft bg-aro-well/80 px-2.5 py-[5px] backdrop-blur">
-                      <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] tracking-[.14em] text-aro-ink-4 uppercase">hunk {i + 1}</span>
-                      <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)]">
+                      <span className="shrink-0 font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">hunk {i + 1}</span>
+                      <span className="shrink-0 font-aro-mono text-aro-xs">
                         <span className="text-aro-mint">+{h.adds}</span> <span className="text-aro-rose">−{h.dels}</span>
                       </span>
-                      <span className="min-w-0 flex-1 truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">{h.header}</span>
+                      <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3">{h.header}</span>
                       {v && (
-                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint' : 'bg-aro-rose-tint text-aro-rose')} onDoubleClick={() => resetVerdict(key)}>
+                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint' : 'bg-aro-rose-tint text-aro-rose')} onDoubleClick={() => resetVerdict(key)}>
                           {v === 'accepted' ? 'accepted ✓' : 'rejected'}
                         </button>
                       )}

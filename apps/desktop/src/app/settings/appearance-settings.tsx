@@ -3,6 +3,11 @@ import { useQuery } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 
 import { useDebounced } from '@/app/hooks/use-debounced'
+import {
+  $terminalFontSize,
+  setTerminalFontSize,
+  TERMINAL_FONT_SIZE_PRESETS
+} from '@/app/right-sidebar/terminal/terminal-font'
 import { LanguageSwitcher } from '@/components/language-switcher'
 import { SearchField } from '@/components/ui/search-field'
 import { SegmentedControl } from '@/components/ui/segmented-control'
@@ -69,6 +74,11 @@ import {
 import { $userBubbleTransparency, setUserBubbleTransparency } from '@/store/user-bubble-transparency'
 import { $vibeHeartsEnabled, setVibeHeartsEnabled } from '@/store/vibe-hearts-enabled'
 import { $zoomPercent, setZoomPercent } from '@/store/zoom'
+import {
+  $codeFontSize,
+  CODE_FONT_SIZE_PRESETS,
+  setCodeFontSize
+} from '@/themes/code-font'
 import { getBaseColors, useTheme } from '@/themes/context'
 import { installVscodeThemeFromMarketplace } from '@/themes/install'
 import { BUILTIN_THEMES } from '@/themes/presets'
@@ -80,6 +90,7 @@ import { useHermesConfigRecord } from '../hooks/use-config-record'
 import { AppearanceExtraSlot } from './appearance-contrib'
 import type { AppearanceSubpageId } from './appearance-subpages'
 import { ChatFontSetting } from './chat-font-setting'
+import { CodeFontSetting } from './code-font-setting'
 import { CompanionPresentationSettings } from './companion-presentation-settings'
 import { setNested } from './helpers'
 import { MinimalThemeModeToggle } from './minimal-theme-mode-toggle'
@@ -430,6 +441,8 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
   const titlebarAppActionsSide = useStore($titlebarAppActionsSide)
   const zoomPercent = useStore($zoomPercent)
   const chatTextScale = useStore($chatTextScale)
+  const codeFontSize = useStore($codeFontSize)
+  const terminalFontSize = useStore($terminalFontSize)
   const embedMode = useStore($embedMode)
   const embedAllowed = useStore($embedAllowed)
   const composerPopoutGesturesEnabled = useStore($composerPopoutGesturesEnabled)
@@ -731,6 +744,10 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                 title={a.uiScaleTitle}
               />
 
+              <div id={settingElementId(ids.chatFont)}>
+                <ChatFontSetting />
+              </div>
+
               <ListRow
                 action={
                   <SegmentedControl
@@ -747,13 +764,45 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                 title={a.chatTextScaleTitle}
               />
 
-              <div id={settingElementId(ids.chatFont)}>
-                <ChatFontSetting />
+              <div id={settingElementId(ids.codeFont)}>
+                <CodeFontSetting />
               </div>
+
+              <ListRow
+                action={
+                  <SegmentedControl
+                    onChange={value => {
+                      triggerHaptic('selection')
+                      setCodeFontSize(Number(value))
+                    }}
+                    options={CODE_FONT_SIZE_PRESETS.map(value => ({ id: String(value), label: `${value}px` }))}
+                    value={String(codeFontSize)}
+                  />
+                }
+                description={a.codeFontSizeDesc}
+                id={settingElementId(ids.codeFontSize)}
+                title={a.codeFontSizeTitle}
+              />
 
               <div id={settingElementId(ids.terminalFont)}>
                 <TerminalFontSetting />
               </div>
+
+              <ListRow
+                action={
+                  <SegmentedControl
+                    onChange={value => {
+                      triggerHaptic('selection')
+                      setTerminalFontSize(Number(value))
+                    }}
+                    options={TERMINAL_FONT_SIZE_PRESETS.map(value => ({ id: String(value), label: `${value}px` }))}
+                    value={String(terminalFontSize)}
+                  />
+                }
+                description={a.terminalFontSizeDesc}
+                id={settingElementId(ids.terminalFontSize)}
+                title={a.terminalFontSizeTitle}
+              />
             </>
           )}
 

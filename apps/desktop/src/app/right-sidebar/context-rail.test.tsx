@@ -119,7 +119,7 @@ describe('Right Context Rail', () => {
     const terminalBtn = getWorkspaceTab('terminal')
     fireEvent.click(terminalBtn)
 
-    expect(screen.getByText('Embedded Terminal')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Clear terminal' })).toBeDefined()
     expect(globalThis.document.querySelector('[data-terminal-slot]')).not.toBeNull()
   })
 

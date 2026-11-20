@@ -143,10 +143,10 @@ function DialogContent({
   const nested = React.useContext(DialogPortalContainerContext) !== null
 
   const overlay = (
-    <DialogOverlay blur={blurBackdrop} className={cn(nested && 'z-[calc(var(--z-modal)+1)]', overlayClassName)} />
+    <DialogOverlay blur={blurBackdrop} className={cn(nested && 'z-(--z-modal-nested-backdrop)', overlayClassName)} />
   )
 
-  const layerClass = nested && 'z-[calc(var(--z-modal)+2)]'
+  const layerClass = nested && 'z-(--z-modal-nested)'
 
   // No default here — Radix's normal autofocus (first focusable element, often
   // an input) is what most dialogs want. Dialogs with no input should pass

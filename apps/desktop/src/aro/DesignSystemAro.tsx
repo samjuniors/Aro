@@ -116,13 +116,13 @@ const DS_COLORS: { group: string; swatches: { name: string; cssVar: string; usag
 ]
 
 const DS_TYPE: { token: string; cls: string; spec: string }[] = [
-  { token: 'display', cls: 'font-aro-display text-2xl leading-[1.12] font-semibold tracking-[-.028em]', spec: 'Space Grotesk · 26/29 · 600' },
-  { token: 'title', cls: 'text-base leading-[1.3] font-semibold tracking-[-.01em]', spec: '15 / 20 · 600 · -1%' },
-  { token: 'body', cls: 'text-aro-md leading-[1.6] font-normal', spec: '13 / 21 · 400' },
-  { token: 'label', cls: 'text-aro-sm leading-[1.4] font-medium', spec: '12 / 17 · 500' },
-  { token: 'meta', cls: 'text-aro-xs leading-[1.4] font-normal text-aro-ink-3', spec: '11 / 15 · 400' },
-  { token: 'mono', cls: 'font-aro-mono text-aro-mono leading-[1.55]', spec: 'JetBrains Mono 11.5' },
-  { token: 'overline', cls: 'font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] uppercase text-aro-ink-4', spec: '9.5 · 600 · +14%' },
+  { token: 'display', cls: 'font-aro-display text-aro-xl leading-[1.15] font-semibold tracking-[-.024em]', spec: 'Space Grotesk · 18/26 · 600' },
+  { token: 'title', cls: 'font-aro-display text-aro-lg leading-[1.3] font-semibold tracking-[-.01em]', spec: '15 / 22 · 600 · -1%' },
+  { token: 'body', cls: 'text-aro-md leading-[1.6] font-normal', spec: '13 / 20 · 400' },
+  { token: 'label', cls: 'text-aro-sm leading-[1.4] font-medium', spec: '12 / 16 · 500' },
+  { token: 'meta', cls: 'text-aro-xs leading-[1.4] font-normal text-aro-ink-3', spec: '11 / 16 · 400' },
+  { token: 'mono', cls: 'font-aro-mono text-aro-mono leading-[1.55]', spec: 'JetBrains Mono · 12/18' },
+  { token: 'overline', cls: 'font-aro-mono text-aro-xs font-semibold tracking-[.14em] uppercase text-aro-ink-4', spec: '11 · 600 · +14%' },
 ]
 
 const DS_RADII: { token: string; px: number; usage: string }[] = [
@@ -150,8 +150,8 @@ function DS({ id, eyebrow, title, body, children }: { id: string; eyebrow: strin
   return (
     <section className="scroll-mt-16 border-t border-aro-line-soft py-8 first:border-0" id={id}>
       <div className="mb-5">
-        <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.16em] text-aro-iris-soft uppercase">{eyebrow}</span>
-        <h2 className="mt-1.5 text-xl leading-tight font-semibold tracking-[-.02em] text-aro-ink">{title}</h2>
+        <span className="font-aro-mono text-aro-xs font-semibold tracking-[.16em] text-aro-iris-soft uppercase">{eyebrow}</span>
+        <h2 className="mt-1.5 font-aro-display text-aro-xl leading-tight font-semibold tracking-[-.02em] text-aro-ink">{title}</h2>
         <p className="mt-1.5 max-w-[680px] text-aro-xs leading-[1.65] text-aro-ink-3">{body}</p>
       </div>
       {children}
@@ -197,7 +197,7 @@ function Swatch({ name, cssVar, usage }: { name: string; cssVar: string; usage: 
         />
         <span
           className={cn(
-            'absolute top-2 right-2 rounded-control px-1.5 py-[1px] font-aro-mono text-[var(--aro-text-2xs,10px)] transition-opacity',
+            'absolute top-2 right-2 rounded-control px-1.5 py-[1px] font-aro-mono text-aro-xs transition-opacity',
             copied ? 'bg-black/50 text-white opacity-100' : 'bg-black/35 text-white/80 opacity-0 group-hover:opacity-100',
           )}
         >
@@ -206,7 +206,7 @@ function Swatch({ name, cssVar, usage }: { name: string; cssVar: string; usage: 
       </div>
       <div className="px-2.5 py-2">
         <div className="font-aro-mono text-aro-xs text-aro-ink">{name}</div>
-        <div className="mt-0.5 text-[var(--aro-text-2xs,10px)] leading-[1.4] text-aro-ink-3">{usage}</div>
+        <div className="mt-0.5 text-aro-xs leading-[1.4] text-aro-ink-3">{usage}</div>
       </div>
     </button>
   )
@@ -284,7 +284,7 @@ export function AroDesignSystemPage() {
             <Badge className="text-aro-xs" mono tone="iris">
               aro/primitives · desktop port
             </Badge>
-            <Badge className="text-[var(--aro-text-2xs,10px)]" mono tone="neutral">
+            <Badge className="text-aro-xs" mono tone="neutral">
               additive · namespaced · zero host risk
             </Badge>
           </div>
@@ -419,8 +419,8 @@ export function AroDesignSystemPage() {
                 ].map((x) => (
                   <div className="flex items-center gap-2" key={x.c}>
                     <i className={cn('size-[10px] shrink-0 rounded-control', toneBg[x.c as keyof typeof toneBg])} />
-                    <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2">{x.c}</span>
-                    <span className="min-w-0 flex-1 truncate text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{x.m}</span>
+                    <span className="font-aro-mono text-aro-xs text-aro-ink-2">{x.c}</span>
+                    <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-4">{x.m}</span>
                   </div>
                 ))}
               </div>
@@ -434,8 +434,8 @@ export function AroDesignSystemPage() {
                   { n: 'e4', d: 'modals, command palette', cls: 'shadow-aro-e4 bg-aro-overlay' },
                 ].map((x) => (
                   <div className={cn('rounded-control px-2.5 py-2', x.cls)} key={x.n}>
-                    <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink">{x.n}</span>
-                    <span className="ml-2 text-[var(--aro-text-2xs,10px)] text-aro-ink-3">{x.d}</span>
+                    <span className="font-aro-mono text-aro-xs text-aro-ink">{x.n}</span>
+                    <span className="ml-2 text-aro-xs text-aro-ink-3">{x.d}</span>
                   </div>
                 ))}
               </div>
@@ -446,7 +446,7 @@ export function AroDesignSystemPage() {
                   <LogoMark size={30} />
                   <div>
                     <div className="text-aro-xs font-semibold text-aro-ink">Aro mark</div>
-                    <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">#10B981 · #6EE7B7 · #0D9488</div>
+                    <div className="font-aro-mono text-aro-xs text-aro-ink-4">#10B981 · #6EE7B7 · #0D9488</div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -509,7 +509,7 @@ export function AroDesignSystemPage() {
                     <div className="flex items-center gap-2.5" key={s}>
                       <span className="w-6 shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{s}</span>
                       <div className="h-[7px] rounded-control bg-linear-to-r from-aro-iris to-aro-iris-soft" style={{ width: s * 4 }} />
-                      <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{s % 4 === 0 ? `${s}px` : 'avoid'}</span>
+                      <span className="font-aro-mono text-aro-xs text-aro-ink-4">{s % 4 === 0 ? `${s}px` : 'avoid'}</span>
                     </div>
                   ))}
                 </div>
@@ -520,7 +520,7 @@ export function AroDesignSystemPage() {
                     <div className="text-center" key={r.token}>
                       <div className="mx-auto h-9 w-full border border-aro-iris/35 bg-aro-iris-tint" style={{ borderRadius: r.px }} />
                       <div className="mt-1 font-aro-mono text-aro-xs text-aro-ink-3">aro-{r.token}</div>
-                      <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{r.usage}</div>
+                      <div className="font-aro-mono text-aro-xs text-aro-ink-4">{r.usage}</div>
                     </div>
                   ))}
                 </div>
@@ -554,7 +554,7 @@ export function AroDesignSystemPage() {
                     </div>
                   ) : (
                     <span
-                      className="rounded-control bg-aro-iris px-1.5 py-[2px] font-aro-mono text-[var(--aro-text-2xs,10px)] text-white"
+                      className="rounded-control bg-aro-iris px-1.5 py-[2px] font-aro-mono text-aro-xs text-white"
                       style={{ animation: `aro-${m.token} 2.4s ${m.curve} infinite` }}
                     >
                       {m.token}
@@ -562,7 +562,7 @@ export function AroDesignSystemPage() {
                   )}
                 </div>
                 <p className="mt-2 text-aro-xs text-aro-ink-3">{m.usage}</p>
-                <p className="mt-1 truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">{m.curve}</p>
+                <p className="mt-1 truncate font-aro-mono text-aro-xs text-aro-ink-4">{m.curve}</p>
               </div>
             ))}
           </div>
@@ -669,7 +669,7 @@ export function AroDesignSystemPage() {
                 <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise py-[3px] pr-2.5 pl-2 text-aro-xs text-aro-ink-3">
                   <IconAt className="text-aro-iris-soft" size={11} /> @file
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-1.5 py-[1px] font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                <span className="inline-flex items-center gap-1.5 rounded-control border border-aro-line bg-aro-raise px-1.5 py-[1px] font-aro-mono text-aro-xs text-aro-ink-3">
                   <IconGit size={9} /> feat/ide-bridge
                 </span>
               </Row>
@@ -680,6 +680,7 @@ export function AroDesignSystemPage() {
                 <Input placeholder="Filter sessions…" />
                 <div className="flex gap-2">
                   <Select
+                    aria-label="Model"
                     className="flex-1"
                     onChange={setSel}
                     options={[
@@ -689,7 +690,7 @@ export function AroDesignSystemPage() {
                     ]}
                     value={sel}
                   />
-                  <Select align="right" className="flex-1" onChange={setSel} options={[{ value: sel, label: 'Right aligned' }]} value={sel} />
+                  <Select align="right" aria-label="Right aligned model" className="flex-1" onChange={setSel} options={[{ value: sel, label: 'Right aligned' }]} value={sel} />
                 </div>
                 <div className="flex items-center gap-4">
                   <span className="flex items-center gap-2 text-aro-sm text-aro-ink-2">
@@ -745,7 +746,7 @@ export function AroDesignSystemPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between rounded-panel border border-aro-line-soft bg-aro-sunken px-3 py-2.5">
-                  <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">sparkline · 12 buckets</span>
+                  <span className="font-aro-mono text-aro-xs text-aro-ink-4">sparkline · 12 buckets</span>
                   <div className="flex items-end gap-3">
                     <Sparkline color="var(--aro-mint)" data={[4, 8, 6, 12, 9, 14, 11, 18]} h={22} w={70} />
                     <Sparkline color="var(--aro-rose)" data={[18, 14, 16, 9, 11, 6, 8, 4]} h={22} w={70} />
@@ -910,7 +911,7 @@ export function AroDesignSystemPage() {
               {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
                 <i className="size-[7px] rounded-full" key={c} style={{ background: c }} />
               ))}
-              <span className="ml-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">src/aro/tokens.css</span>
+              <span className="ml-1.5 font-aro-mono text-aro-xs text-aro-ink-4">src/aro/tokens.css</span>
               <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">namespaced</span>
             </div>
             <pre className="aro-scroll-thin overflow-x-auto px-4 py-3 font-aro-mono text-aro-xs leading-[1.8] text-aro-ink-3">
@@ -977,7 +978,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
           {/* Interactive controls: Width preview, template selector, and state toggle */}
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-panel border border-aro-line-soft bg-aro-sunken p-3.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold uppercase text-aro-ink-4">
+              <span className="font-aro-mono text-aro-xs font-semibold uppercase text-aro-ink-4">
                 Container width:
               </span>
               <Segmented
@@ -991,7 +992,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold uppercase text-aro-ink-4">
+              <span className="font-aro-mono text-aro-xs font-semibold uppercase text-aro-ink-4">
                 State:
               </span>
               <Segmented
@@ -1006,7 +1007,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold uppercase text-aro-ink-4">
+              <span className="font-aro-mono text-aro-xs font-semibold uppercase text-aro-ink-4">
                 Template:
               </span>
               <Segmented
@@ -1088,13 +1089,14 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
                       description="Automatically reload changed files and skills"
                       label="Auto-watch file changes"
                     >
-                      <Checkbox checked={checkboxVal} onChange={setCheckboxVal} />
+                      <Checkbox aria-label="Auto-watch file changes" checked={checkboxVal} onChange={setCheckboxVal} />
                     </FormRow>
                     <FormRow
                       description="Controls when terminal tools require explicit confirmation"
                       label="Tool execution safety"
                     >
                       <Select
+                        aria-label="Tool execution safety"
                         onChange={setSel}
                         options={[
                           { value: 'opus-4.6', label: 'Strict manual approvals' },
@@ -1386,6 +1388,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
             <div className="space-y-2">
               <Input placeholder="Session name" />
               <Select
+                aria-label="Modal model"
                 onChange={() => {}}
                 options={[
                   { value: 'opus-4.6', label: 'Opus 4.6', hint: '$25 / 1M' },

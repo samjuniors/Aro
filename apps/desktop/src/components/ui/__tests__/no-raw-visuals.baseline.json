@@ -15,23 +15,11 @@
     "app/chat/orb.tsx": {
       "hexLiterals": 12
     },
-    "app/chat/session-tile.tsx": {
-      "hexLiterals": 1
-    },
-    "app/chat/voice-agent-orb.tsx": {
-      "zArbitrary": 1
-    },
     "app/messaging/platform-icon.tsx": {
       "hexLiterals": 17
     },
     "app/quick-entry/quick-entry-app.tsx": {
       "hexLiterals": 3
-    },
-    "app/right-sidebar/index.tsx": {
-      "rawShadows": 2
-    },
-    "app/right-sidebar/review/index.tsx": {
-      "rawShadows": 2
     },
     "app/right-sidebar/terminal/selection.ts": {
       "hexLiterals": 42
@@ -75,9 +63,6 @@
     "aro/Icons.tsx": {
       "hexLiterals": 9
     },
-    "aro/ui.tsx": {
-      "zArbitrary": 4
-    },
     "aro/workbenchData.ts": {
       "hexLiterals": 10
     },
@@ -99,9 +84,6 @@
     "components/pane-shell/tree/renderer/tree-group.tsx": {
       "hexLiterals": 1
     },
-    "components/pane-shell/tree/zone-editor.tsx": {
-      "zArbitrary": 1
-    },
     "components/pane-shell/tree/zones-engine.ts": {
       "hexLiterals": 4
     },
@@ -110,12 +92,6 @@
     },
     "components/ui/confirm-dialog.tsx": {
       "hexLiterals": 1
-    },
-    "components/ui/dialog.tsx": {
-      "zArbitrary": 2
-    },
-    "components/ui/pane-tab.tsx": {
-      "rawShadows": 5
     },
     "debug/perf-live.ts": {
       "hexLiterals": 3
@@ -133,9 +109,6 @@
       "hexLiterals": 4
     },
     "plugins/hermes-bots/avatar.tsx": {
-      "hexLiterals": 1
-    },
-    "plugins/hermes-bots/mcp-setup.tsx": {
       "hexLiterals": 1
     },
     "plugins/hermes-bots/roster-pane-toolbar.tsx": {

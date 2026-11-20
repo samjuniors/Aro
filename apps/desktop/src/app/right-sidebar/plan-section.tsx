@@ -38,8 +38,8 @@ export function PlanSection() {
         <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
           <IconList size={18} />
         </div>
-        <h3 className="mt-3 font-aro-display text-sm font-semibold text-aro-ink">No active plan</h3>
-        <p className="mt-1 max-w-[220px] text-xs leading-relaxed text-aro-ink-3">
+        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">No active plan</h3>
+        <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
           The agent will create and maintain steps as tasks are planned and executed.
         </p>
       </div>
@@ -51,16 +51,16 @@ export function PlanSection() {
       <Panel className="p-3">
         <div className="flex items-center justify-between">
           <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">Implementation plan</span>
-          <Badge mono tone="iris" className="text-aro-xs">
+          <Badge mono tone="iris" className="text-aro-xs tabular-nums">
             {completedCount}/{totalCount} tasks
           </Badge>
         </div>
-        <p className="mt-1 text-xs text-aro-ink-3">
+        <p className="mt-1 text-aro-sm text-aro-ink-3">
           Agent-maintained outline tracking turn goals and execution progress.
         </p>
         <div className="mt-2.5 flex items-center gap-2">
           <Bar value={progressPercent} tone="iris" height={4} />
-          <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+          <span className="shrink-0 font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
             {progressPercent}%
           </span>
         </div>
@@ -112,7 +112,7 @@ export function PlanSection() {
                 <span className="min-w-0 flex-1">
                   <span
                     className={cn(
-                      'block text-xs leading-[1.45]',
+                      'block text-aro-sm leading-[1.45]',
                       isDone ? 'text-aro-ink-4 line-through' : 'text-aro-ink-2'
                     )}
                   >
@@ -143,7 +143,7 @@ export function PlanSection() {
               </button>
 
               {isOpen && item.parent && (
-                <div className="border-t border-aro-line-soft px-2.5 py-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                <div className="border-t border-aro-line-soft px-2.5 py-1.5 font-aro-mono text-aro-xs text-aro-ink-4">
                   Parent task: #{item.parent}
                 </div>
               )}

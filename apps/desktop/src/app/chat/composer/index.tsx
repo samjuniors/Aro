@@ -2024,7 +2024,7 @@ function ProjectPickerControl({
       {placement === 'header' && currentLabel ? (
         <div
           className={cn(
-            'group/project-pill flex h-7 w-auto max-w-[min(100%,18rem)] min-w-0 self-start items-center rounded-full border border-aro-line-soft bg-aro-raise/60 pl-2.5 pr-1 text-left text-xs text-aro-ink hover:bg-aro-hover hover:border-aro-line transition-colors',
+            'group/project-pill flex h-7 w-auto max-w-[min(100%,18rem)] min-w-0 self-start items-center rounded-full border border-aro-line bg-aro-raise/80 pl-3 pr-1.5 text-left text-xs text-aro-ink hover:bg-aro-hover hover:border-aro-line-strong transition-colors',
             disabled && 'opacity-60 pointer-events-none'
           )}
           data-aro-project-control=""
@@ -2034,7 +2034,7 @@ function ProjectPickerControl({
           <DropdownMenuTrigger asChild>
             <button
               aria-label={`${t.sidebar.projects.worktreeProjectLabel}: ${currentLabel}${effectiveStatus?.branch ? ` (${effectiveStatus.branch})` : ''}`}
-              className="flex h-full min-w-0 flex-1 items-center gap-1.5 text-left text-xs text-aro-ink hover:text-aro-ink focus:outline-none"
+              className="flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-full text-left text-xs text-aro-ink hover:text-aro-ink focus:outline-none"
               disabled={disabled}
               type="button"
             >
@@ -2070,8 +2070,8 @@ function ProjectPickerControl({
             }
             className={cn(
               placement === 'header'
-                ? 'group flex h-7 w-auto max-w-[min(100%,16rem)] min-w-0 self-start items-center justify-start gap-1.5 rounded-full border border-aro-line-soft bg-aro-raise/60 px-2.5 text-left text-xs text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink'
-                : 'h-[30px] w-[30px] shrink-0 rounded-control p-0 text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink',
+                ? 'group flex h-7 w-auto max-w-[min(100%,16rem)] min-w-0 self-start items-center justify-start gap-1.5 rounded-full border border-aro-line bg-aro-raise/80 px-3 text-left text-xs text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink hover:border-aro-line-strong transition-colors'
+                : 'h-[30px] w-[30px] shrink-0 rounded-full p-0 text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink transition-colors',
               currentLabel && placement === 'header' && 'text-aro-ink'
             )}
             data-aro-project-control=""
@@ -2095,10 +2095,10 @@ function ProjectPickerControl({
           </Button>
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align="start" className="w-[340px] p-0" side="top" sideOffset={8}>
+      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="top" sideOffset={8}>
         <div className="repo-chooser">
           {currentRoot && effectiveStatus ? (
-            <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
+            <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-lg border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
               <IconBranch className="text-aro-iris-soft shrink-0" size={12} />
               <span className="min-w-0 flex-1 truncate font-mono">{effectiveStatus.branch || 'Detached HEAD'}</span>
               {effectiveStatus.changed > 0 ? (

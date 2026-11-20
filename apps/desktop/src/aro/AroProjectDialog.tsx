@@ -449,7 +449,7 @@ export function AroProjectDialog() {
                               <span className="block truncate text-aro-xs font-medium text-aro-ink">
                                 {base}
                               </span>
-                              <span className="block truncate font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                              <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">
                                 {folder}
                               </span>
                             </div>

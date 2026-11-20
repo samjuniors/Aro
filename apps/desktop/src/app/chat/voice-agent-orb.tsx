@@ -274,7 +274,7 @@ export function VoiceAgentOrb({
     }
 
     dragRef.current = { x: event.clientX, y: event.clientY, px: position.x, py: position.y, moved: false }
-    ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
+      ; (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   }
 
   const moveDrag = (event: React.PointerEvent) => {
@@ -355,7 +355,7 @@ export function VoiceAgentOrb({
 
   const content = (
     <div
-      className="voice-agent fixed right-6 bottom-[112px] z-[80] flex flex-col items-end select-none"
+      className="voice-agent fixed right-6 bottom-[112px] z-(--z-floating-widget) flex flex-col items-end select-none"
       data-companion-skin={companionSkin}
       data-companion-status={status.label.toLowerCase().replaceAll(' ', '-')}
       data-orb-open={open ? '' : undefined}

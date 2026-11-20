@@ -30,7 +30,7 @@ import type { DesktopTheme, DesktopThemeTypography } from './types'
 export const EMOJI_FALLBACK = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", emoji'
 
 const SYSTEM_SANS =
-  '"Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif, ' +
+  '"Geist Sans", "Geist", "Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif, ' +
   EMOJI_FALLBACK
 
 // Keep the bundled JetBrains Mono first in every mono fallback chain. Several
@@ -491,7 +491,7 @@ export const obsidianTheme: DesktopTheme = {
     sidebarBackground: '#090b10'
   },
   typography: {
-    fontSans: '"Inter", "Space Grotesk", ' + SYSTEM_SANS,
+    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -546,7 +546,7 @@ export const daylightTheme: DesktopTheme = {
     sidebarBackground: '#f4f5f8'
   },
   typography: {
-    fontSans: '"Inter", ' + SYSTEM_SANS,
+    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }

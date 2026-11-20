@@ -165,11 +165,11 @@ export function AroCostHud({
           <IconCoin className="text-aro-iris-soft shrink-0" size={14} />
           <div className="min-w-0 flex-1">
             <h4 className="text-aro-xs font-semibold text-aro-ink">Token Burn Forensics</h4>
-            <p className="font-aro-mono text-[var(--aro-text-2xs,9px)] text-aro-ink-4 uppercase tracking-[.14em]">
+            <p className="font-aro-mono text-aro-xs text-aro-ink-4 uppercase tracking-[.14em]">
               Slice 13.S2 · Ambient HUD
             </p>
           </div>
-          <span className={cn('rounded-full border px-2 py-0.5 font-aro-mono text-[var(--aro-text-2xs,9px)] uppercase', config.badgeTone)}>
+          <span className={cn('rounded-full border px-2 py-0.5 font-aro-mono text-aro-xs uppercase', config.badgeTone)}>
             {config.badgeText}
           </span>
         </div>
@@ -192,7 +192,7 @@ export function AroCostHud({
                 style={{ width: `${softPct}%` }}
               />
             </div>
-            <div className="flex justify-between font-aro-mono text-[var(--aro-text-2xs,9px)] text-aro-ink-4">
+            <div className="flex justify-between font-aro-mono text-aro-xs text-aro-ink-4">
               <span>$0.00</span>
               <span>Soft: ${budget.softLimitUsd.toFixed(2)}</span>
               <span>Hard: ${budget.hardLimitUsd.toFixed(2)}</span>
@@ -204,30 +204,30 @@ export function AroCostHud({
 
         {/* Token Distribution Matrix */}
         <div className="p-3 border-b border-aro-line-soft">
-          <div className="mb-2 font-aro-mono text-[var(--aro-text-2xs,9px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+          <div className="mb-2 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
             Token Distribution
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
-              <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Prompt (Input)</div>
+              <div className="text-aro-xs text-aro-ink-4">Prompt (Input)</div>
               <div className="font-aro-mono text-aro-xs font-semibold text-aro-ink">
                 {formatTokensCount(usage.input)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
-              <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Completion (Output)</div>
+              <div className="text-aro-xs text-aro-ink-4">Completion (Output)</div>
               <div className="font-aro-mono text-aro-xs font-semibold text-aro-ink">
                 {formatTokensCount(usage.output)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
-              <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Total Tokens</div>
+              <div className="text-aro-xs text-aro-ink-4">Total Tokens</div>
               <div className="font-aro-mono text-aro-xs font-semibold text-aro-iris-soft">
                 {formatTokensCount(usage.total)}
               </div>
             </div>
             <div className="rounded-control border border-aro-line-soft bg-aro-sunken p-2">
-              <div className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">Cache Hit Rate</div>
+              <div className="text-aro-xs text-aro-ink-4">Cache Hit Rate</div>
               <div className="font-aro-mono text-aro-xs font-semibold text-aro-mint">{cacheHitStr}</div>
             </div>
           </div>
@@ -242,7 +242,7 @@ export function AroCostHud({
         {/* Context Window Headroom (if reported) */}
         {usage.context_used !== undefined && usage.context_max !== undefined && usage.context_max > 0 && (
           <div className="p-3 border-b border-aro-line-soft">
-            <div className="flex justify-between font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 mb-1">
+            <div className="flex justify-between font-aro-mono text-aro-xs text-aro-ink-4 mb-1">
               <span>Context Utilization</span>
               <span>
                 {formatTokensCount(usage.context_used)} / {formatTokensCount(usage.context_max)} (
@@ -265,13 +265,13 @@ export function AroCostHud({
           {!editingBudget ? (
             <div className="flex items-center justify-between">
               <div className="space-y-0.5">
-                <span className="font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">Session Quota Guard</span>
-                <p className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                <span className="font-aro-mono text-aro-xs text-aro-ink-3">Session Quota Guard</span>
+                <p className="text-aro-xs text-aro-ink-4">
                   Soft alert: ${budget.softLimitUsd.toFixed(2)} · Hard stop: ${budget.hardLimitUsd.toFixed(2)}
                 </p>
               </div>
               <button
-                className="rounded-control border border-aro-line bg-aro-raise px-2 py-1 font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2 hover:bg-aro-hover hover:border-aro-line-strong transition-colors cursor-pointer"
+                className="rounded-control border border-aro-line bg-aro-raise px-2 py-1 font-aro-mono text-aro-xs text-aro-ink-2 hover:bg-aro-hover hover:border-aro-line-strong transition-colors cursor-pointer"
                 onClick={() => setEditingBudget(true)}
                 type="button"
               >
@@ -280,12 +280,12 @@ export function AroCostHud({
             </div>
           ) : (
             <div className="space-y-2">
-              <div className="font-mono text-[var(--aro-text-2xs,10px)] font-semibold text-aro-ink uppercase tracking-wider">
+              <div className="font-aro-mono text-aro-xs font-semibold text-aro-ink uppercase tracking-wider">
                 Set Budget Limits ($USD)
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4 block mb-0.5">Soft Alert ($)</label>
+                  <label className="text-aro-xs text-aro-ink-4 block mb-0.5">Soft Alert ($)</label>
                   <input
                     aria-label="Soft alert limit"
                     className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-aro-mono text-aro-xs text-aro-ink"
@@ -297,7 +297,7 @@ export function AroCostHud({
                   />
                 </div>
                 <div>
-                  <label className="text-[var(--aro-text-2xs,10px)] text-aro-ink-4 block mb-0.5">Hard Quota ($)</label>
+                  <label className="text-aro-xs text-aro-ink-4 block mb-0.5">Hard Quota ($)</label>
                   <input
                     aria-label="Hard quota limit"
                     className="w-full rounded-control border border-aro-line bg-aro-sunken px-2 py-1 font-aro-mono text-aro-xs text-aro-ink"
@@ -311,14 +311,14 @@ export function AroCostHud({
               </div>
               <div className="flex justify-end gap-1.5 pt-1">
                 <button
-                  className="rounded-control px-2 py-1 font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 hover:text-aro-ink transition-colors cursor-pointer"
+                  className="rounded-control px-2 py-1 font-aro-mono text-aro-xs text-aro-ink-4 hover:text-aro-ink transition-colors cursor-pointer"
                   onClick={handleResetBudget}
                   type="button"
                 >
                   Reset
                 </button>
                 <button
-                  className="rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer flex items-center gap-1"
+                  className="rounded-control border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink hover:bg-aro-hover transition-colors cursor-pointer flex items-center gap-1"
                   onClick={handleSaveBudget}
                   type="button"
                 >
@@ -329,7 +329,7 @@ export function AroCostHud({
             </div>
           )}
           {savedFeedback && (
-            <p className="mt-1 font-mono text-[var(--aro-text-2xs,10px)] text-aro-mint flex items-center gap-1">
+            <p className="mt-1 font-aro-mono text-aro-xs text-aro-mint flex items-center gap-1">
               <IconCheck size={9} /> Budget limits saved
             </p>
           )}

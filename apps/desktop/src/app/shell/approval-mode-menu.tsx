@@ -62,7 +62,7 @@ export function useApprovalModeStatusbarItem(profile: string, requestGateway: Ap
           {(['manual', 'smart', 'off'] as const).map(value => (
             <DropdownMenuRadioItem className="items-start gap-2" key={value} value={value}>
               <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="text-xs text-foreground">{labels[value]}</span>
+                <span className="text-aro-sm text-foreground">{labels[value]}</span>
                 <span className="text-aro-xs leading-snug text-(--ui-text-tertiary)">{descriptions[value]}</span>
               </span>
             </DropdownMenuRadioItem>

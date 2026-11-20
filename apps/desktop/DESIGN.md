@@ -277,7 +277,8 @@ Rules:
 
 ### 3.8 Z ladder
 
-Use only the ladder in `styles.css`: `--z-modal-backdrop`, `--z-modal`,
+Use only the ladder in `styles.css`: `--z-pane-overlay`, `--z-floating-widget`,
+`--z-modal-backdrop`, `--z-modal`, `--z-modal-nested-backdrop`, `--z-modal-nested`,
 `--z-modal-popover`, `--z-over-modal`, `--z-over-modal-content`,
 `--z-switcher-backdrop`, `--z-switcher`, then the boot chain `--z-connecting`
 to `--z-onboarding` to `--z-setup` to `--z-crash`. Plain `z-10` / `z-20` only

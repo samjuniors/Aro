@@ -377,7 +377,7 @@ export function AroTitlebar() {
                   <span className="truncate text-aro-sm font-semibold text-aro-ink">
                     {profileDisplayName || botName}
                   </span>
-                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-mono text-aro-xs font-bold text-aro-iris uppercase">
+                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-iris uppercase">
                     Agent
                   </span>
                 </div>
@@ -390,7 +390,7 @@ export function AroTitlebar() {
             {/* Profile / Bot Roster */}
             {profiles.length > 0 && (
               <>
-                <div className="px-2 pt-2 pb-1 font-mono text-[var(--aro-text-2xs,9px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+                <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
                   Switch Bot Profile
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
@@ -449,7 +449,7 @@ export function AroTitlebar() {
             side="bottom"
             sideOffset={6}
           >
-            <div className="px-2 pt-1 pb-1 font-mono text-[var(--aro-text-2xs,9px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+            <div className="px-2 pt-1 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
               Themes
             </div>
 
@@ -474,7 +474,7 @@ export function AroTitlebar() {
             <button className="quick-toggle-row" onClick={() => toggleRightSide()} type="button">
               <span className="quick-toggle-box">{fileBrowserOpen && <IconCheck size={9} />}</span>
               <span className="flex-1">Workspace panel</span>
-              <span className="font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">⌘L</span>
+              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌘L</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleTerminal} type="button">
@@ -482,7 +482,7 @@ export function AroTitlebar() {
                 <IconTerminal size={9} />
               </span>
               <span className="flex-1">Terminal</span>
-              <span className="font-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">⌘J</span>
+              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌃`</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleStatusbar} type="button">

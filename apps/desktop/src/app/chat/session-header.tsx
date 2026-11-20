@@ -321,36 +321,27 @@ export function SessionHeader({
           </SessionActionsMenu>
         )}
 
-        {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop */}
-        <Tip
-          label={fileBrowserOpen ? 'Close workspace panel · ⌘J' : t.zones.newTab}
-          side="bottom"
-        >
-          <button
-            aria-label={
-              fileBrowserOpen
-                ? 'Close workspace panel · Toggle workspace panel'
-                : `${t.zones.newTab} · Toggle workspace panel`
-            }
-            aria-pressed={fileBrowserOpen}
-            className={cn(
-              'pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink',
-              fileBrowserOpen && 'bg-aro-hover text-aro-iris-soft'
-            )}
-            data-aro-new-tab-menu=""
-            onClick={() => {
-              if (fileBrowserOpen) {
-                toggleRightSide()
-              } else {
+        {/* Workspace Panel Toggle Button matching OpenAI Codex Desktop (anchored to top-right corner when closed; panel toolbar provides corner toggle when open) */}
+        {!fileBrowserOpen && (
+          <Tip
+            label={`${t.zones.newTab} · ⌘J`}
+            side="bottom"
+          >
+            <button
+              aria-label={`${t.zones.newTab} · Toggle workspace panel`}
+              aria-pressed={false}
+              className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+              data-aro-new-tab-menu=""
+              onClick={() => {
                 openWorkspaceTab('launchpad')
                 toggleRightSide()
-              }
-            }}
-            type="button"
-          >
-            {fileBrowserOpen || (isEmptyDraft && themeName === 'charcoal') ? <IconPanelRight size={14} /> : <IconPlus size={13} />}
-          </button>
-        </Tip>
+              }}
+              type="button"
+            >
+              <IconPanelRight size={14} />
+            </button>
+          </Tip>
+        )}
       </div>
     </header>
   )

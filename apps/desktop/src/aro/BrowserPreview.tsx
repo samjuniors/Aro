@@ -245,7 +245,7 @@ export function AroBrowserPreview({
       return
     }
 
-    navigator.clipboard?.writeText?.(activeTab.url).catch(() => {})
+    navigator.clipboard?.writeText?.(activeTab.url).catch(() => { })
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
   }, [activeTab.url])
@@ -255,7 +255,7 @@ export function AroBrowserPreview({
       <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft bg-aro-sunken/60 px-4 py-2.5">
           <div className="min-w-0">
-            <div className="font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
+            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">Browser Preview</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -362,7 +362,7 @@ export function AroBrowserPreview({
           {DEV_SERVER_PRESETS.map((preset) => (
             <Tip key={preset.url} label={`${preset.url} (${preset.hint})`}>
               <button
-                className="rounded-control border border-aro-line-soft bg-aro-sunken/80 px-1.5 py-0.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                className="rounded-control border border-aro-line-soft bg-aro-sunken/80 px-1.5 py-0.5 font-aro-mono text-aro-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
                 onClick={() => {
                   setInputVal(preset.url)
                   handleOpenUrl(preset.url)
@@ -444,7 +444,7 @@ export function AroBrowserPreview({
       <div className="min-h-0 flex-1 overflow-auto bg-aro-sunken/40">
         {activeTab.url ? (
           <div className="flex h-full min-h-0 flex-col">
-            <p className="shrink-0 border-b border-aro-line-soft bg-aro-sunken/20 px-3 py-1 text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+            <p className="shrink-0 border-b border-aro-line-soft bg-aro-sunken/20 px-3 py-1 text-aro-xs text-aro-ink-4">
               Local preview tab. Some sites block embedded iframes (X-Frame-Options); use external open if blank.
             </p>
             <div className={cn('flex min-h-0 flex-1 justify-center p-2', viewport !== 'desktop' && 'items-start')}>
@@ -484,7 +484,7 @@ export function AroBrowserPreview({
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
               {DEV_SERVER_PRESETS.map((preset) => (
                 <button
-                  className="rounded-control border border-aro-line-soft bg-aro-raise px-2 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2 transition-colors hover:border-aro-iris/60 hover:text-aro-ink"
+                  className="rounded-control border border-aro-line-soft bg-aro-raise px-2 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-iris/60 hover:text-aro-ink"
                   key={preset.url}
                   onClick={() => {
                     setInputVal(preset.url)

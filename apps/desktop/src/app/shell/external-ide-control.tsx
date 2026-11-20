@@ -34,7 +34,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
   const projectPath = currentCwd?.trim() || null
 
   const openInIde = (ideId: SupportedIde) => {
-    if (!projectPath) {return}
+    if (!projectPath) { return }
 
     // The editors adapter owns the catalog, the persisted preference, and
     // the OS protocol launch (behavior identical to the previous inline
@@ -52,7 +52,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
   const disabled = !projectPath
 
   return (
-    <div className="inline-flex h-[20px] items-center rounded-control border border-(--ui-border) bg-(--ui-bg-muted)/60 text-[var(--aro-text-2xs,10px)] transition-colors hover:border-(--ui-border-active)">
+    <div className="inline-flex h-[20px] items-center rounded-control border border-(--ui-border) bg-(--ui-bg-muted)/60 text-aro-xs transition-colors hover:border-(--ui-border-active)">
       <Tip label={disabled ? 'No project folder attached' : `Open in ${currentIde.name}`} placement="control">
         <button
           aria-label={disabled ? 'No project folder attached' : `Open project in ${currentIde.name}`}
@@ -79,12 +79,12 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44" side="top">
-          <DropdownMenuLabel className="text-[var(--aro-text-2xs,10px)] uppercase tracking-wider text-(--ui-text-quaternary)">
+          <DropdownMenuLabel className="text-aro-xs uppercase tracking-wider text-(--ui-text-quaternary)">
             Connected IDEs
           </DropdownMenuLabel>
           {EDITOR_CATALOG.map(ide => (
             <DropdownMenuItem
-              className="flex items-center justify-between text-xs cursor-pointer"
+              className="flex items-center justify-between text-aro-sm cursor-pointer"
               key={ide.id}
               onClick={() => openInIde(ide.id)}
             >
@@ -96,7 +96,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
             </DropdownMenuItem>
           ))}
           <DropdownMenuSeparator />
-          <DropdownMenuItem className="flex items-center gap-2 text-xs cursor-pointer" onClick={copyPath}>
+          <DropdownMenuItem className="flex items-center gap-2 text-aro-sm cursor-pointer" onClick={copyPath}>
             <Codicon className="size-3 text-(--ui-text-tertiary)" name="copy" />
             <span>Copy project path</span>
           </DropdownMenuItem>

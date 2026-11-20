@@ -1,19 +1,54 @@
 import { atom } from 'nanostores'
 
-export const DEFAULT_TERMINAL_FONT_FAMILY = "'Cascadia Code', 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace"
+export const DEFAULT_TERMINAL_FONT_FAMILY = "'JetBrains Mono', 'Cascadia Code', 'SF Mono', Menlo, Consolas, monospace"
 
 export const TERMINAL_FONT_SUGGESTIONS = [
+  'JetBrains Mono',
   'MesloLGS NF',
   'JetBrainsMono Nerd Font',
   'CaskaydiaCove Nerd Font',
   'FiraCode Nerd Font',
   'Hack Nerd Font',
   'SauceCodePro Nerd Font',
-  'JetBrains Mono',
   'SF Mono',
   'Menlo',
   'Cascadia Code'
 ] as const
+
+export const DEFAULT_TERMINAL_FONT_SIZE = 12
+export const TERMINAL_FONT_SIZE_PRESETS = [10, 11, 12, 13, 14, 16] as const
+export type TerminalFontSize = (typeof TERMINAL_FONT_SIZE_PRESETS)[number]
+
+const TERMINAL_FONT_SIZE_KEY = 'hermes.desktop.terminal-font-size.v1'
+
+function normalizeTerminalFontSize(value: unknown): number {
+  const num = Number(value)
+  return Number.isFinite(num) && num >= 9 && num <= 24 ? Math.round(num) : DEFAULT_TERMINAL_FONT_SIZE
+}
+
+export const $terminalFontSize = atom<number>(
+  typeof window !== 'undefined'
+    ? normalizeTerminalFontSize(localStorage.getItem(TERMINAL_FONT_SIZE_KEY))
+    : DEFAULT_TERMINAL_FONT_SIZE
+)
+
+export function setTerminalFontSize(value: number): void {
+  const normalized = normalizeTerminalFontSize(value)
+  $terminalFontSize.set(normalized)
+  if (typeof window !== 'undefined') {
+    if (normalized === DEFAULT_TERMINAL_FONT_SIZE) {
+      localStorage.removeItem(TERMINAL_FONT_SIZE_KEY)
+    } else {
+      localStorage.setItem(TERMINAL_FONT_SIZE_KEY, String(normalized))
+    }
+  }
+}
+
+export function setTerminalFontSizeFromConfig(value: unknown): void {
+  if (value !== undefined && value !== null && value !== '') {
+    setTerminalFontSize(Number(value))
+  }
+}
 
 /** The profile-backed value as written in config.yaml. Empty means bundled default. */
 export const $terminalFontFamily = atom('')
@@ -97,9 +132,36 @@ export async function prepareTerminalFontFamily(
 }
 
 export interface TerminalFontTarget {
-  options: { fontFamily?: string }
+  options: { fontFamily?: string; fontSize?: number }
   rows: number
   refresh: (start: number, end: number) => void
+}
+
+interface ApplyTerminalFontSizeOptions {
+  clearTextureAtlas: () => void
+  fit: () => void
+  fontSize: number
+  term: TerminalFontTarget
+}
+
+export function applyTerminalFontSize({
+  clearTextureAtlas,
+  fit,
+  fontSize,
+  term
+}: ApplyTerminalFontSizeOptions): void {
+  term.options.fontSize = fontSize
+  fit()
+
+  try {
+    clearTextureAtlas()
+  } catch {
+    // WebGL context lost or uninitialized
+  }
+
+  if (term.rows > 0) {
+    term.refresh(0, term.rows - 1)
+  }
 }
 
 interface ApplyTerminalFontOptions {

@@ -10,8 +10,24 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: {
       radius: ['control', 'panel', 'overlay'],
-      text: ['aro-xs', 'aro-sm', 'aro-md', 'aro-lg', 'aro-xl', 'aro-mono'],
-      shadow: ['nous', 'composer', 'menu', 'panel', 'aro-e1', 'aro-e2', 'aro-e3', 'aro-e4']
+      text: ['aro-2xs', 'aro-xs', 'aro-sm', 'aro-md', 'aro-lg', 'aro-xl', 'aro-2xl', 'aro-3xl', 'aro-mono'],
+      shadow: [
+        'nous',
+        'composer',
+        'menu',
+        'panel',
+        'pane-edge-l',
+        'pane-edge-r',
+        'tab-strip-l',
+        'tab-strip-r',
+        'tab-active',
+        'tab-hover',
+        'tab-dirty',
+        'aro-e1',
+        'aro-e2',
+        'aro-e3',
+        'aro-e4'
+      ]
     }
   }
 })

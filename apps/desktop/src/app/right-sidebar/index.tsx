@@ -81,15 +81,13 @@ interface RightSidebarPaneProps {
   onActivateFolder: (path: string) => void
 }
 
-const isWin = typeof navigator !== 'undefined' && /win/i.test(navigator.userAgent || '')
-
 const SECTION_CONFIG: Record<
   ContextSectionId,
   { id: ContextSectionId; label: string; icon: ComponentType<{ size?: number; className?: string }> }
 > = {
   overview: { id: 'overview', label: 'Overview', icon: IconSpark },
   changes: { id: 'changes', label: 'Changes', icon: IconGit },
-  terminal: { id: 'terminal', label: isWin ? 'powershell.exe' : 'Terminal', icon: IconTerminal },
+  terminal: { id: 'terminal', label: 'Terminal', icon: IconTerminal },
   files: { id: 'files', label: 'Files', icon: IconFolder },
   search: { id: 'search', label: 'Search', icon: IconSearch },
   browser: { id: 'browser', label: 'Browser', icon: IconGlobe },
@@ -145,7 +143,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   }, [rightSideOpen, section])
 
   useEffect(() => {
-    if (!fullscreen) {return}
+    if (!fullscreen) { return }
 
     const esc = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -316,8 +314,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       className={cn(
         'aro-workspace-sidebar before:pointer-events-none relative flex h-full w-full min-w-0 flex-col overflow-hidden border-(--ui-stroke-secondary) bg-(--ui-sidebar-surface-background) text-(--ui-text-tertiary)',
         panesFlipped
-          ? 'border-r shadow-[inset_-0.0625rem_0_0_color-mix(in_srgb,white_18%,transparent)]'
-          : 'border-l shadow-[inset_0.0625rem_0_0_color-mix(in_srgb,white_18%,transparent)]',
+          ? 'border-r shadow-pane-edge-r'
+          : 'border-l shadow-pane-edge-l',
         fullscreen && 'is-fullscreen'
       )}
       popover={fullscreen ? 'manual' : undefined}
@@ -372,7 +370,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                   <Icon size={11} />
                   <span className="workspace-tab-title">{config.label}</span>
                   {count !== undefined && count > 0 && (
-                    <span className="ml-1 rounded-full bg-aro-hover px-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-3">
+                    <span className="ml-1 rounded-full bg-aro-hover px-1 font-aro-mono text-aro-xs text-aro-ink-3">
                       {count}
                     </span>
                   )}
@@ -575,7 +573,7 @@ function FilesystemTab({
   const [fileFilter, setFileFilter] = useState('')
 
   const filteredTreeData = useMemo(() => {
-    if (!fileFilter.trim()) {return data}
+    if (!fileFilter.trim()) { return data }
     const q = fileFilter.toLowerCase()
 
     return data.filter(node => node.name.toLowerCase().includes(q) || node.id.toLowerCase().includes(q))
@@ -592,7 +590,7 @@ function FilesystemTab({
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         <div className="flex flex-col items-center justify-center gap-2 p-6 text-center border-b border-aro-line-soft">
           <SidebarPanelLabel className="pl-0 text-(--ui-text-quaternary)">{r.noProjectOpen}</SidebarPanelLabel>
-          <Button className="h-7 gap-1.5 text-xs" onClick={() => void openFolderAsProject()} size="sm" variant="outline">
+          <Button className="h-7 gap-1.5 text-aro-sm" onClick={() => void openFolderAsProject()} size="sm" variant="outline">
             <Codicon name="folder-opened" size="0.8125rem" />
             {r.openFolder}
           </Button>
@@ -639,7 +637,7 @@ function FilesystemTab({
         <div className="flex items-center gap-1.5 rounded-control border border-aro-line/50 bg-aro-well px-2 py-1 text-aro-ink-4 focus-within:border-aro-iris focus-within:text-aro-ink">
           <IconSearch className="shrink-0" size={11} />
           <input
-            className="w-full bg-transparent text-xs text-aro-ink outline-none placeholder:text-aro-ink-4"
+            className="w-full bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
             onChange={e => setFileFilter(e.target.value)}
             placeholder="Filter files in workspace…"
             type="text"
@@ -725,7 +723,7 @@ function FileTreeBody({
         <EmptyState body={r.unreadableBody(error)} title={r.unreadableTitle} />
         {onRetry && (
           <button
-            className="text-[var(--aro-text-2xs,10px)] font-medium text-muted-foreground transition hover:text-foreground"
+            className="text-aro-xs font-medium text-muted-foreground transition hover:text-foreground"
             onClick={onRetry}
             type="button"
           >
@@ -750,7 +748,7 @@ function FileTreeBody({
         <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2 px-4 text-center">
           <EmptyState body={r.treeErrorBody} title={r.treeErrorTitle} />
           <button
-            className="text-[var(--aro-text-2xs,10px)] font-medium text-muted-foreground transition hover:text-foreground"
+            className="text-aro-xs font-medium text-muted-foreground transition hover:text-foreground"
             onClick={reset}
             type="button"
           >
@@ -802,9 +800,9 @@ export function EmptyState({ body, title }: { body: string; title?: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
       {title && (
-        <div className="text-[var(--aro-text-2xs,10px)] font-semibold uppercase tracking-[0.07em] text-muted-foreground/75">{title}</div>
+        <div className="text-aro-xs font-semibold uppercase tracking-[0.07em] text-muted-foreground/75">{title}</div>
       )}
-      <div className="text-[var(--aro-text-2xs,10px)] leading-relaxed text-muted-foreground/65">{body}</div>
+      <div className="text-aro-xs leading-relaxed text-muted-foreground/65">{body}</div>
     </div>
   )
 }

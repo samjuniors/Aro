@@ -39,6 +39,9 @@ Do not require the previous chat or restart project intake.
 | Windows Desktop E2E integration suite (ambient isolation & 7 core specs) | apps/desktop/e2e/ (13/13 tests pass) |
 | Standalone packaging lifecycle & cross-surface recovery E2E | apps/desktop/release/Aro-0.0.0-x64-setup.exe (silent install/uninstall verified; 16/16 E2E pass) |
 | Founder Release Authorization & v1.0.0-beta.1 Published | https://github.com/samjuniors/Aro/releases/tag/v1.0.0-beta.1 |
+| Overview Panel Typography & Polish Standardization | apps/desktop/src/app/right-sidebar/overview-section.tsx, pinned-summary.tsx (canonical typography, zero ratchet growth, clean typecheck) |
+| Production Typography Standardization & Live Badge Streamlining | apps/desktop/src/styles.css, aro/tokens.css, live.tsx (Vercel Geist + Space Grotesk + JetBrains Mono unified stack; 39 tests pass) |
+| Desktop UI Tokenization, Full `src/aro/` Typography Standardization & `@ui-sdk` Setup | `@ui-sdk/core`+`@ui-sdk/react` 0.1.0-beta.9 & `ui-sdk` skill; `rawShadows`/`zArbitrary` 0 across desktop (9 files dropped from ratchet); 0 remaining non-canonical typography in `src/aro/` & right-sidebar panels; 253/253 `src/aro/` + 83/83 targeted tests, 4-tsconfig typecheck, and `build.mjs` PASS |
 
 Last slice: 47 UI checks,17 backend checks,2 translation checks,1 real Electron journey,
 complete types, scoped lint and final build passed on Windows. These are recorded prior

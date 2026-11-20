@@ -1,3 +1,5 @@
+@layer ui-sdk;
+
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 @import 'tw-shimmer';
@@ -151,6 +153,24 @@
   src: url('./fonts/Geist-Variable.woff2') format('woff2');
 }
 
+/* Space Grotesk — distinctive agent display & titles */
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url('./fonts/SpaceGrotesk-Variable.woff2') format('woff2');
+}
+
+/* Inter — high-legibility UI secondary */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./fonts/Inter-Variable.woff2') format('woff2');
+}
+
 /* Cascadia Code — terminal output */
 @font-face {
   font-family: 'Cascadia Code';
@@ -195,6 +215,7 @@
 
   --font-sans: var(--dt-font-sans);
   --font-mono: var(--dt-font-mono);
+  --font-display: var(--dt-font-display, 'Space Grotesk', var(--dt-font-sans));
 
   --spacing-mul: var(--dt-spacing-mul, 1);
 
@@ -215,12 +236,15 @@
      theme. Font-size only, no line-height, so existing leading is inherited
      and nothing reflows when a hand-picked size is replaced. Add new names to
      lib/utils.ts (tailwind-merge) in the same change. */
-  --text-aro-xs: var(--aro-text-xs, 0.6875rem);
-  --text-aro-sm: var(--aro-text-sm, 0.75rem);
-  --text-aro-md: var(--aro-text-md, 0.8125rem);
-  --text-aro-lg: var(--aro-text-lg, 0.9375rem);
+  --text-aro-2xs: var(--aro-text-2xs, 0.625rem);
+  --text-aro-xs: var(--aro-text-xs, 0.75rem);
+  --text-aro-sm: var(--aro-text-sm, 0.8125rem);
+  --text-aro-md: var(--aro-text-md, 0.875rem);
+  --text-aro-lg: var(--aro-text-lg, 1rem);
   --text-aro-xl: var(--aro-text-xl, 1.125rem);
-  --text-aro-mono: var(--aro-text-mono, 0.75rem);
+  --text-aro-2xl: var(--aro-text-2xl, 1.5rem);
+  --text-aro-3xl: var(--aro-text-3xl, 1.75rem);
+  --text-aro-mono: var(--aro-text-mono, 0.78125rem);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -259,6 +283,13 @@
   --shadow-composer: 0 0.0625rem 0.125rem color-mix(in srgb, #000 5%, transparent);
   --shadow-menu: var(--aro-shadow-menu);
   --shadow-panel: var(--aro-shadow-panel);
+  --shadow-pane-edge-l: inset 0.0625rem 0 0 color-mix(in srgb, white 18%, transparent);
+  --shadow-pane-edge-r: inset -0.0625rem 0 0 color-mix(in srgb, white 18%, transparent);
+  --shadow-tab-strip-l: inset 1px 0 0 var(--ui-stroke-tertiary);
+  --shadow-tab-strip-r: inset -1px 0 0 var(--ui-stroke-tertiary);
+  --shadow-tab-active: inset 0 -2px 0 var(--pane-tab-active-accent, var(--aro-primary, var(--theme-primary)));
+  --shadow-tab-hover: inset 0 0 0 100vmax color-mix(in srgb, #000 var(--ui-tab-hover-darken), transparent);
+  --shadow-tab-dirty: 0 0 0 2px var(--tab-bg), 0 1px 2px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
@@ -341,8 +372,12 @@
        without a renumber. Local stacking inside a component (a sticky header
        over its own scroll area) stays on plain `z-10`/`z-20`; these rungs are
        only for surfaces that float over the app. */
+    --z-pane-overlay: 70;
+    --z-floating-widget: 80;
     --z-modal-backdrop: 120;
     --z-modal: 130;
+    --z-modal-nested-backdrop: 131;
+    --z-modal-nested: 132;
     /* A select/dropdown/popover opened from inside a modal, portaled to body. */
     --z-modal-popover: 140;
     /* Must clear any open modal: toasts, tooltips, command-surface backdrops. */
@@ -537,8 +572,10 @@
     --dt-user-bubble-border: var(--ui-stroke-tertiary);
 
     --dt-font-sans:
-      'Segoe WPC', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif,
+      'Geist Sans', 'Geist', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif,
       'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', emoji;
+    --dt-font-display:
+      'Space Grotesk', 'Geist Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
     /* Key caps always use the native UI face — never theme typography overrides. */
     --dt-font-kbd: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
     /* JetBrains Mono first — the face we bundle (@font-face above) and the
@@ -1148,11 +1185,17 @@
   cursor: pointer;
   transition:
     color 100ms ease-out,
-    background-color 100ms ease-out;
+    background-color 100ms ease-out,
+    transform 60ms ease-out;
 
   &:hover {
     background-color: var(--ui-row-hover-background);
     transition: none;
+  }
+
+  &:active {
+    background-color: var(--ui-row-active-background, var(--aro-active));
+    transform: scale(0.99);
   }
 }
 
@@ -2894,6 +2937,7 @@ button[data-slot='aui_msg-reactions'] svg {
   /* left is pinned; travel is compositor-only (see arc-border note). */
   left: 0;
   will-change: transform;
+  border-radius: 9999px;
   animation: progress-slide 1.15s ease-in-out infinite;
 }
 

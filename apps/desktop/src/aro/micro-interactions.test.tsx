@@ -133,8 +133,9 @@ describe('Step 6: Keyboard Pass (Accessibility & Operability)', () => {
       </Modal>
     )
 
-    expect(screen.getByRole('dialog')).toBeTruthy()
-    fireEvent.keyDown(window, { key: 'Escape', code: 'Escape' })
+    const dialog = screen.getByRole('dialog', { name: 'Review Changes' })
+    expect(dialog).toBeTruthy()
+    fireEvent.keyDown(dialog, { key: 'Escape', code: 'Escape' })
     expect(onClose).toHaveBeenCalled()
   })
 

@@ -103,9 +103,9 @@ function baseName(filePath: string): string {
 // `.cm-gutterElement` rule, so we match that specificity to win. SourceView
 // reference: font var(--font-mono)/0.7rem/400, 1.25rem rows, gutter w-9 + pr-2
 // (muted/55), code 0.625rem line inset.
-const MONO_FONT = 'var(--font-mono)'
-const ROW_HEIGHT = '1.25rem'
-const CODE_SIZE = '0.7rem'
+const MONO_FONT = 'var(--code-font-family, var(--font-mono))'
+const ROW_HEIGHT = 'calc(var(--code-font-size, 13px) * 1.5)'
+const CODE_SIZE = 'var(--code-font-size, 13px)'
 const GUTTER_COLOR = 'color-mix(in oklab, var(--muted-foreground) 55%, transparent)'
 
 const LAYOUT_THEME = EditorView.theme({

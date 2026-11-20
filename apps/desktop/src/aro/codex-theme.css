@@ -31,6 +31,7 @@
   --aro-bg: #0D0E10;
   --aro-raise: #1A1D20;
   --aro-hover: #25282B;
+  --aro-active: #32363A;
   --aro-overlay: #1A1D20;
   --aro-well: #15171A;
   --aro-code: #15171A;
@@ -92,6 +93,7 @@
   --aro-bg: var(--codex-canvas);
   --aro-raise: #FFFFFF;
   --aro-hover: #E8ECDD;
+  --aro-active: #DCE2CF;
   --aro-overlay: #FFFFFF;
   --aro-well: #EFF0EC;
   --aro-code: #EFF0EC;
@@ -227,7 +229,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
   background: var(--aro-sunken);
   color: var(--aro-ink);
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans);
   letter-spacing: -0.01em;
 }
 
@@ -335,17 +337,17 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
   width: 280px;
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: var(--radius-overlay, 14px);
   background: var(--aro-raise);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--aro-line, rgba(255, 255, 255, 0.12));
+  box-shadow: var(--shadow-aro-e2, 0 18px 48px rgba(0, 0, 0, 0.7));
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row {
   min-height: 28px;
-  font-size: 12.5px;
+  font-size: var(--aro-text-sm, 13px);
   padding: 4px 6px;
-  border-radius: 6px;
+  border-radius: var(--radius-control, 6px);
   gap: 8px;
 }
 

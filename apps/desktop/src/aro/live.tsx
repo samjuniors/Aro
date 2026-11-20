@@ -22,6 +22,12 @@
  */
 
 import { useStore } from '@nanostores/react'
+import {
+  Popover as UiPopover,
+  PopoverContent as UiPopoverContent,
+  PopoverTitle as UiPopoverTitle,
+  PopoverTrigger as UiPopoverTrigger,
+} from '@ui-sdk/react/popover'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
@@ -60,31 +66,31 @@ const TOOL_NAME_MAP: Record<string, ToolName> = {
 export function mapToolName(name: string): ToolName {
   const n = name.toLowerCase()
 
-  if (TOOL_NAME_MAP[n]) {return TOOL_NAME_MAP[n]}
+  if (TOOL_NAME_MAP[n]) { return TOOL_NAME_MAP[n] }
 
-  if (n.startsWith('mcp__') || n.startsWith('mcp.') || n.startsWith('mcp-')) {return 'mcp'}
+  if (n.startsWith('mcp__') || n.startsWith('mcp.') || n.startsWith('mcp-')) { return 'mcp' }
 
-  if (n.startsWith('browser_') || n.startsWith('web_') || n.startsWith('preview_')) {return 'browser'}
+  if (n.startsWith('browser_') || n.startsWith('web_') || n.startsWith('preview_')) { return 'browser' }
 
-  if (/(^|_)(test|pytest|vitest|jest)/.test(n)) {return 'test'}
+  if (/(^|_)(test|pytest|vitest|jest)/.test(n)) { return 'test' }
 
   return 'mcp'
 }
 
 /** Short, single-line target for a tool card header (path / command / query). */
 export function toolTarget(args: unknown): string | undefined {
-  if (args == null) {return undefined}
+  if (args == null) { return undefined }
 
-  if (typeof args === 'string') {return clip(args.replace(/\s+/g, ' '), 72)}
+  if (typeof args === 'string') { return clip(args.replace(/\s+/g, ' '), 72) }
 
-  if (typeof args !== 'object' || Array.isArray(args)) {return undefined}
+  if (typeof args !== 'object' || Array.isArray(args)) { return undefined }
   const a = args as Record<string, unknown>
 
   const pick = (...keys: string[]): string | undefined => {
     for (const k of keys) {
       const v = a[k]
 
-      if (typeof v === 'string' && v.trim()) {return v}
+      if (typeof v === 'string' && v.trim()) { return v }
     }
 
     return undefined
@@ -117,15 +123,15 @@ function toolBody(tool: ToolName, result: unknown, meta: ToolCallPart['toolResul
 
   let text = ''
 
-  if (typeof result === 'string') {text = result}
-  else if (typeof meta?.summary === 'string' && meta.summary) {text = meta.summary}
+  if (typeof result === 'string') { text = result }
+  else if (typeof meta?.summary === 'string' && meta.summary) { text = meta.summary }
   else if (result != null) {
     try { text = JSON.stringify(result, null, 2) } catch { text = String(result) }
   }
 
   const clean = text.replace(/\n+$/, '')
 
-  if (!clean) {return {}}
+  if (!clean) { return {} }
   const all = clean.split('\n')
 
   const lines = all.length > MAX_TOOL_LINES
@@ -159,7 +165,7 @@ function toolStepFromPart(part: ToolCallPart): Step | null {
 const asMs = (t: number): number => (t > 1e12 ? t : t * 1000)
 
 export function fmtClock(unixSeconds?: number): string {
-  if (!unixSeconds) {return ''}
+  if (!unixSeconds) { return '' }
 
   try {
     return new Date(asMs(unixSeconds)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -169,10 +175,10 @@ export function fmtClock(unixSeconds?: number): string {
 }
 
 function textOfParts(parts: readonly ChatMessagePart[] | undefined): string {
-  if (!parts || !Array.isArray(parts)) {return ''}
+  if (!parts || !Array.isArray(parts)) { return '' }
   let text = ''
 
-  for (const p of parts) {if (p.type === 'text' && typeof p.text === 'string') {text += p.text}}
+  for (const p of parts) { if (p.type === 'text' && typeof p.text === 'string') { text += p.text } }
 
   return text
 }
@@ -182,17 +188,17 @@ export function messagesToSteps(messages: readonly ChatMessage[]): Step[] {
   const steps: Step[] = []
 
   for (const msg of messages) {
-    if (msg.hidden || msg.systemNotice) {continue}
+    if (msg.hidden || msg.systemNotice) { continue }
 
     if (msg.role === 'user') {
       const text = textOfParts(msg.parts).trim()
 
-      if (text) {steps.push({ type: 'user', text, at: fmtClock(msg.timestamp) })}
+      if (text) { steps.push({ type: 'user', text, at: fmtClock(msg.timestamp) }) }
 
       continue
     }
 
-    if (msg.role !== 'assistant') {continue}
+    if (msg.role !== 'assistant') { continue }
     let pendingText = ''
 
     for (const part of (msg.parts ?? [])) {
@@ -200,19 +206,19 @@ export function messagesToSteps(messages: readonly ChatMessage[]): Step[] {
         const text = (part.text ?? '').trim()
         const ms = part.timestamp && part.completedAt ? Math.max(0, Math.round((part.completedAt - part.timestamp) * 1000)) : 0
 
-        if (text) {steps.push({ type: 'thinking', text, ms })}
+        if (text) { steps.push({ type: 'thinking', text, ms }) }
       } else if (part.type === 'text') {
         pendingText += part.text ?? ''
       } else if (part.type === 'tool-call') {
         const step = toolStepFromPart(part)
 
-        if (step) {steps.push(step)}
+        if (step) { steps.push(step) }
       }
     }
 
     const text = pendingText.trim()
 
-    if (text) {steps.push({ type: 'text', text, agentId: 'aro' })}
+    if (text) { steps.push({ type: 'text', text, agentId: 'aro' }) }
   }
 
   return steps
@@ -226,7 +232,7 @@ function normDiffPath(raw: string): string | null {
   const first = raw.trim().split(/\t/)[0] ?? ''
   const unquoted = first.replace(/^"|"$/g, '')
 
-  if (!unquoted || unquoted === '/dev/null') {return null}
+  if (!unquoted || unquoted === '/dev/null') { return null }
 
   return unquoted.replace(/^[ab]\//, '')
 }
@@ -258,7 +264,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
       const path = normDiffPath(raw.slice(4))
 
       if (path && raw.startsWith('+++ ')) {
-        if (cur && cur.path === 'file') {cur.path = path}
+        if (cur && cur.path === 'file') { cur.path = path }
         else if (!cur || cur.path !== path) {
           cur = { path, adds: 0, dels: 0, lines: [] }
           files.push(cur)
@@ -279,7 +285,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
       continue
     }
 
-    if (!cur) {continue}
+    if (!cur) { continue }
 
     if (raw.startsWith('+')) {
       cur.lines.push({ t: 'add', text: raw.slice(1), n })
@@ -303,7 +309,7 @@ export function parseUnifiedDiffs(diff: string): DiffFile[] {
 export function parseUnifiedDiff(diff: string, pathHint?: string): DiffFile | null {
   const files = parseUnifiedDiffs(diff)
 
-  if (files.length === 0) {return null}
+  if (files.length === 0) { return null }
 
   return (pathHint && files.find(f => f.path === pathHint)) || files[0] || null
 }
@@ -338,20 +344,40 @@ export function todosToTasks(todos: readonly TodoItem[]): Task[] {
 function approvalRisk(command: string): 'low' | 'medium' | 'high' {
   const c = command.toLowerCase()
 
-  if (/(rm\s+-rf|sudo|mkfs|dd\s+if=|chmod\s+777|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|git\s+push\s+(-f|--force))/.test(c)) {return 'high'}
+  if (/(rm\s+-rf|sudo|mkfs|dd\s+if=|chmod\s+777|curl[^|]*\|\s*(ba)?sh|wget[^|]*\|\s*(ba)?sh|git\s+push\s+(-f|--force))/.test(c)) { return 'high' }
 
-  if (/(git\s+(push|reset|clean)|npm\s+(publish|install)|pnpm\s+install|yarn\s+add|pip\s+install|apt(-get)?|brew\s+install|systemctl|docker\s+(run|rm)|kill(all)?\s)/.test(c)) {return 'medium'}
+  if (/(git\s+(push|reset|clean)|npm\s+(publish|install)|pnpm\s+install|yarn\s+add|pip\s+install|apt(-get)?|brew\s+install|systemctl|docker\s+(run|rm)|kill(all)?\s)/.test(c)) { return 'medium' }
 
   return 'low'
 }
 
 /* ============================ source badge ============================ */
 
-export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLabel?: string; local?: boolean }) {
+export function SourceBadge({
+  live,
+  demoLabel,
+  local,
+  size = 'xs',
+  className
+}: {
+  live: boolean
+  demoLabel?: string
+  local?: boolean
+  size?: 'xs' | 'sm'
+  className?: string
+}) {
+  const isXs = size === 'xs'
+
   if (live) {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-mint/30 bg-aro-mint-tint px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-mint uppercase">
-        <i className="size-[5px] animate-aro-breathe rounded-full bg-aro-mint" />
+      <span
+        className={cn(
+          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint uppercase leading-none shrink-0 select-none',
+          isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+          className
+        )}
+      >
+        <i className={cn('rounded-full bg-aro-mint shrink-0', isXs ? 'size-1.5 animate-pulse' : 'size-1.5 animate-aro-breathe')} />
         live
       </span>
     )
@@ -360,10 +386,14 @@ export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLab
   if (local) {
     return (
       <span
-        className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-aro-iris/30 bg-aro-iris-tint px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-iris-soft uppercase"
+        className={cn(
+          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-iris-soft uppercase leading-none shrink-0 select-none',
+          isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+          className
+        )}
         title="Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app."
       >
-        <i className="size-[5px] rounded-full bg-aro-iris" />
+        <i className="size-1.5 rounded-full bg-aro-iris shrink-0" />
         your list · local
       </span>
     )
@@ -371,10 +401,14 @@ export function SourceBadge({ live, demoLabel, local }: { live: boolean; demoLab
 
   return (
     <span
-      className="inline-flex cursor-help items-center gap-1.5 rounded-full border border-aro-line-soft bg-aro-raise px-2 py-px font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-[.12em] text-aro-ink-3 uppercase"
+      className={cn(
+        'inline-flex cursor-help items-center rounded-full border border-aro-line-soft bg-aro-raise font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-ink-3 uppercase leading-none shrink-0 select-none',
+        isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
+        className
+      )}
       title="No active live data stream connected."
     >
-      <i className="size-[5px] rounded-full bg-aro-ink-4" />
+      <i className="size-1.5 rounded-full bg-aro-ink-4 shrink-0" />
       {demoLabel ?? 'offline'}
     </span>
   )
@@ -400,7 +434,7 @@ export function useAroCheckpoints(sessionId: string | null, live: boolean): AroC
     activeGateway()
       ?.request<RollbackListReply>('rollback.list', { session_id: sessionId })
       .then(reply => {
-        if (cancelled) {return}
+        if (cancelled) { return }
         setCheckpoints(
           (reply?.checkpoints ?? [])
             .filter((c): c is { hash: string; message?: string; timestamp?: string } => typeof c.hash === 'string' && c.hash.length > 0)
@@ -441,7 +475,7 @@ export function useAroTranscript() {
   const steps = useMemo<Step[]>(() => (live ? messagesToSteps(messages) : []), [live, messages])
 
   const approvals = useMemo<AroLiveApproval[]>(() => {
-    if (!live) {return []}
+    if (!live) { return [] }
 
     return Object.values(approvalsMap)
       .filter((r): r is ApprovalRequest => Boolean(r) && (!sessionId || !r.sessionId || r.sessionId === sessionId))
@@ -464,7 +498,7 @@ export function useAroTranscript() {
   const title = useMemo(() => {
     const storedId = state?.storedSessionId
 
-    if (!storedId) {return ''}
+    if (!storedId) { return '' }
 
     return sessions.find(s => s.id === storedId)?.title?.trim() ?? ''
   }, [sessions, state?.storedSessionId])
@@ -553,18 +587,18 @@ export function useAroReview(): AroReviewData {
         }
       }),
     ).then(entries => {
-      if (mine !== seq.current) {return}
+      if (mine !== seq.current) { return }
       setDiffs(Object.fromEntries(entries.filter(([, d]) => d && d.trim().length > 0)))
       setDiffLoading(false)
     }).catch(err => {
-      if (mine !== seq.current) {return}
+      if (mine !== seq.current) { return }
       setError(err instanceof Error ? err.message : String(err))
       setDiffLoading(false)
     })
   }, [available, liveFiles])
 
   const files = useMemo<DiffFile[]>(() => {
-    if (!available || liveFiles.length === 0) {return []}
+    if (!available || liveFiles.length === 0) { return [] }
 
     return liveFiles.map(f => {
       const parsed = parseUnifiedDiff(diffs[f.path] ?? '', f.path)
@@ -657,7 +691,7 @@ export function useAroTasks(): AroTasksData {
   const userTasks = useStore($userTasks)
 
   const todos = useMemo(() => {
-    if (!sessionId) {return []}
+    if (!sessionId) { return [] }
 
     return todosMap[sessionId] ?? retainedMap[sessionId] ?? []
   }, [sessionId, todosMap, retainedMap])
@@ -697,15 +731,15 @@ export function useAroTasks(): AroTasksData {
 /* ============================ session picker ============================ */
 
 const relativeTime = (unix: number | null | undefined): string => {
-  if (!unix) {return ''}
+  if (!unix) { return '' }
   const ms = asMs(unix)
   const delta = Math.round((Date.now() - ms) / 1000)
 
-  if (delta < 60) {return 'now'}
+  if (delta < 60) { return 'now' }
 
-  if (delta < 3600) {return `${Math.floor(delta / 60)}m ago`}
+  if (delta < 3600) { return `${Math.floor(delta / 60)}m ago` }
 
-  if (delta < 86400) {return `${Math.floor(delta / 3600)}h ago`}
+  if (delta < 86400) { return `${Math.floor(delta / 3600)}h ago` }
 
   return `${Math.floor(delta / 86400)}d ago`
 }
@@ -732,62 +766,63 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
 
   return (
     <div className="relative">
-      <button
-        aria-expanded={open}
-        aria-label="Switch session"
-        className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink"
-        onClick={() => setOpen(o => !o)}
-      >
-        <span className="size-[5px] rounded-full bg-aro-iris" />
-        sessions
-        <span className="text-aro-ink-4">({list.length})</span>
-      </button>
-      {open && (
-        <>
-          <div aria-hidden className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-          <div className="animate-aro-rise absolute right-0 top-[calc(100%+6px)] z-40 w-[300px] overflow-hidden rounded-panel border border-aro-line-soft bg-aro-raise shadow-aro-e3">
-            <div className="border-b border-aro-line-soft p-2">
-              <input
-                aria-label="Search sessions"
-                autoFocus
-                className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
-                onChange={e => setQ(e.target.value)}
-                placeholder="Search sessions…"
-                value={q}
-              />
-            </div>
-            <div className="aro-scroll-thin max-h-[280px] overflow-y-auto p-1">
-              {list.map(s => {
-                const on = s.id === activeStoredId
-
-                return (
-                  <button
-                    className={cn(
-                      'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-1.5 text-left transition-colors',
-                      on ? 'bg-aro-iris-tint' : 'hover:bg-aro-hover/60',
-                    )}
-                    key={s.id}
-                    onClick={() => {
-                      setOpen(false)
-                      openSessionFromPicker(s.id, () => undefined, 'in-place')
-                    }}
-                  >
-                    <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
-                    <span className="flex items-center gap-2 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
-                      <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
-                      {relativeTime(s.ended_at ?? s.started_at)}
-                      {s.model ? <span className="truncate">{s.model}</span> : null}
-                    </span>
-                  </button>
-                )
-              })}
-              {list.length === 0 && (
-                <div className="px-2 py-4 text-center text-aro-xs text-aro-ink-4">no sessions match</div>
-              )}
-            </div>
+      <UiPopover onOpenChange={setOpen} open={open}>
+        <UiPopoverTrigger
+          aria-label="Switch session"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none"
+        >
+          <span className="size-[5px] rounded-full bg-aro-iris" />
+          sessions
+          <span className="text-aro-ink-4">({list.length})</span>
+        </UiPopoverTrigger>
+        <UiPopoverContent
+          align="end"
+          className="z-(--z-over-modal-content) w-[300px] overflow-hidden rounded-panel border border-aro-line-soft bg-aro-raise p-0 shadow-aro-e3 focus:outline-none"
+          sideOffset={6}
+        >
+          <UiPopoverTitle className="sr-only">Switch session</UiPopoverTitle>
+          <div className="border-b border-aro-line-soft p-2">
+            <input
+              aria-label="Search sessions"
+              autoFocus
+              className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
+              onChange={e => setQ(e.target.value)}
+              placeholder="Search sessions…"
+              value={q}
+            />
           </div>
-        </>
-      )}
+          <div className="aro-scroll-thin max-h-[280px] overflow-y-auto p-1">
+            {list.map(s => {
+              const on = s.id === activeStoredId
+
+              return (
+                <button
+                  className={cn(
+                    'flex w-full cursor-pointer flex-col gap-0.5 rounded-control px-2 py-1.5 text-left transition-colors',
+                    on ? 'bg-aro-iris-tint' : 'hover:bg-aro-hover/60',
+                  )}
+                  key={s.id}
+                  onClick={() => {
+                    setOpen(false)
+                    openSessionFromPicker(s.id, () => undefined, 'in-place')
+                  }}
+                  type="button"
+                >
+                  <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
+                  <span className="flex items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-4">
+                    <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
+                    {relativeTime(s.ended_at ?? s.started_at)}
+                    {s.model ? <span className="truncate">{s.model}</span> : null}
+                  </span>
+                </button>
+              )
+            })}
+            {list.length === 0 && (
+              <div className="px-2 py-4 text-center text-aro-xs text-aro-ink-4">no sessions match</div>
+            )}
+          </div>
+        </UiPopoverContent>
+      </UiPopover>
     </div>
   )
 }

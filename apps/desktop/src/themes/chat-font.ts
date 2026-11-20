@@ -2,6 +2,7 @@ import { atom } from 'nanostores'
 
 /** Families users ask for by name; the app face is otherwise whatever the theme declares. */
 export const CHAT_FONT_SUGGESTIONS = [
+  'Geist Sans',
   'OpenDyslexic',
   'Atkinson Hyperlegible',
   'Lexend',

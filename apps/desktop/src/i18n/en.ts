@@ -1149,6 +1149,8 @@ export const en: Translations = {
       terminalFontPlaceholder: 'MesloLGS NF or a CSS font stack',
       terminalFontPreview: 'Glyph preview',
       terminalFontReset: 'Use default',
+      terminalFontSizeTitle: 'Terminal Font Size',
+      terminalFontSizeDesc: 'Font size for terminal output.',
       chatFontTitle: 'Chat Font',
       chatFontDesc:
         "Choose an installed font for chat and the rest of the app. Handy for readability faces such as OpenDyslexic; leave blank to use the theme's font.",
@@ -1156,6 +1158,14 @@ export const en: Translations = {
       chatFontPreview: 'Preview',
       chatFontSample: 'The quick brown fox jumps over the lazy dog. 0123456789',
       chatFontReset: 'Use theme font',
+      codeFontTitle: 'Code Font',
+      codeFontDesc:
+        'Choose an installed font for the code editor and code blocks. Leave blank to use bundled JetBrains Mono.',
+      codeFontPlaceholder: 'JetBrains Mono, Fira Code, or a CSS font stack',
+      codeFontPreview: 'Preview',
+      codeFontReset: 'Use default',
+      codeFontSizeTitle: 'Code Font Size',
+      codeFontSizeDesc: 'Font size for code blocks and code editor.',
       translucencyTitle: 'Window Translucency',
       translucencyDesc: 'See your desktop through the whole window, text and all. Tuned separately for light and dark.',
       translucencyGlassDesc:
