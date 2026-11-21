@@ -1633,6 +1633,18 @@ def _(rid, params: dict) -> dict:
         _str_arg(params, "name")))
 
 
+@_scoped_rpc("desktop.skills.hub.mutation_plan")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_mutations").prepare(
+        _str_arg(params, "kind"), _str_arg(params, "name")))
+
+
+@_scoped_rpc("desktop.skills.hub.mutation_commit")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").start_confirmed_mutation(
+        _str_arg(params, "token"), params.get("confirmed") is True))
+
+
 @_rpc("skills.reload", 5025)
 def _(rid, params: dict) -> dict:
     # Bound like ``commands.catalog``: an unbound rescan runs against the launch env, reports the session's
