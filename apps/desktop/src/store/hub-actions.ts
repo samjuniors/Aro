@@ -107,7 +107,7 @@ async function runHubAction(
       // Profile switched mid-flight: the store was cleared for the new profile,
       // so drop this A-profile result instead of writing it back into B.
       if (switched()) {
-        return
+        throw new HubActionScopeChangedError(key)
       }
 
       upsertDesktopActionTask(status)
@@ -172,7 +172,7 @@ async function runHubAction(
     // instead of letting the caller toast a phantom error. Real (same-profile)
     // failures still propagate.
     if (switched()) {
-      return
+      throw new HubActionScopeChangedError(key)
     }
 
     throw err
@@ -200,6 +200,13 @@ export async function cancelQueuedHubSkill(identifier: string, profile?: Profile
   const result = await cancelSkillHubAction(action.actionName, profile)
   if (!result.canceled || result.ok !== true) {
     throw new Error(result.reason || 'The installer has already started and cannot be interrupted safely')
+  }
+}
+
+export class HubActionScopeChangedError extends Error {
+  constructor(readonly identifier: string) {
+    super('The active Skills Hub profile changed while this operation was running')
+    this.name = 'HubActionScopeChangedError'
   }
 }
 
@@ -294,6 +301,9 @@ export function notifyHubActionFailed(
   skillName?: string,
   profile?: ProfileScope
 ): void {
+  if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {
+    return
+  }
   if (!(err instanceof HubInstallBlockedError)) {
     notifyError(err, fallbackTitle)
 
