@@ -389,6 +389,38 @@ method("desktop.skills.hub.cancel", params=DesktopHubActionStatusParams, result=
        doc="Cancel only a queued Skills Hub job. Running installer writes are never interrupted.")
 
 
+class DesktopHubMutationPlanParams(ProfileParams):
+    kind: str
+    name: str
+
+
+class DesktopHubMutationPlan(Result):
+    token: str
+    kind: str
+    name: str
+    identifier: str
+    source: str
+    install_path: str
+    current_hash: str
+    local_edits: bool
+    backup_retained: bool
+    requires_confirmation: bool
+    expires_at: float
+
+
+class DesktopHubMutationCommitParams(ProfileParams):
+    token: str
+    confirmed: bool
+
+
+method("desktop.skills.hub.mutation_plan", params=DesktopHubMutationPlanParams,
+       result=DesktopHubMutationPlan,
+       doc="Read-only local-edit/path-validated single-skill update/uninstall confirmation.")
+method("desktop.skills.hub.mutation_commit", params=DesktopHubMutationCommitParams,
+       result=DesktopHubActionStarted,
+       doc="Consume a one-shot approved change plan and start a safe background action.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""
