@@ -243,10 +243,69 @@ describe('Aro Stdio REST Bridge', () => {
       .rejects.toThrow(/Invalid native skills security scan/)
   })
 
+  it('starts a tracked native install and polls its real background status', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockImplementation((rpc, params) => {
+      if (rpc === 'desktop.skills.hub.install') {
+        return Promise.resolve({ ok: true, name: 'aro-skills-install-0123456789abcdefabcd', pid: null })
+      }
+      if (rpc === 'desktop.skills.hub.action_status') {
+        return Promise.resolve({
+          name: params.name, running: false, exit_code: 0, pid: null,
+          lines: ['Scan allowed', 'Installed and recorded']
+        })
+      }
+      throw new Error('unexpected RPC ' + rpc)
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/install', method: 'POST', profile: 'researcher',
+      body: { identifier: 'official/research/web-research' }
+    }, supervisor)).resolves.toMatchObject({ name: 'aro-skills-install-0123456789abcdefabcd' })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.install', { identifier: 'official/research/web-research' },
+      { profile: 'researcher', timeoutMs: undefined }
+    )
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/aro-skills-install-0123456789abcdefabcd/status?lines=50',
+      method: 'GET', profile: 'researcher'
+    }, supervisor)).resolves.toMatchObject({ running: false, exit_code: 0 })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.action_status',
+      { name: 'aro-skills-install-0123456789abcdefabcd', lines: 50 },
+      { profile: 'researcher', timeoutMs: undefined }
+    )
+  })
+
+  it('fails closed on invalid install identifiers, fake success and missing job status', async () => {
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockResolvedValue({ ok: true, name: 'not-a-job' })
+    })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/install', method: 'POST', body: { identifier: 'short' }
+    }, supervisor)).rejects.toThrow(/requires a full identifier/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/install', method: 'POST', body: { identifier: 'official/x' }
+    }, supervisor)).rejects.toThrow(/valid tracked action/)
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/arbitrary/status', method: 'GET'
+    }, supervisor)).rejects.toThrow(/Not a native Aro Skills Hub action/)
+  })
+
+  it('rejects status success without a terminal exit code', async () => {
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockResolvedValue({
+        name: 'aro-skills-install-0123456789abcdefabcd',
+        running: false, exit_code: null, lines: []
+      })
+    })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/aro-skills-install-0123456789abcdefabcd/status'
+    }, supervisor)).rejects.toThrow(/invalid action status/)
+  })
+
   it('rejects unimplemented hub mutations before executing any Python mutation', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
-      { path: '/api/skills/hub/install', method: 'POST', body: { identifier: 'example' } },
       { path: '/api/skills/hub/uninstall', method: 'POST', body: { name: 'example' } },
       { path: '/api/skills/hub/update', method: 'POST', body: {} }
     ]) {
