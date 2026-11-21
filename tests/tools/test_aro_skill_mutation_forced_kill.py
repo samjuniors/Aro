@@ -140,7 +140,15 @@ def test_forced_kill_during_real_update_keeps_original_backup_and_recoverable_lo
     (hub / "lock.json").write_text(json.dumps({"installed": {"reviewer": original}}), encoding="utf-8")
     marker = root / "at-destructive-boundary.marker"
     cmd = [sys.executable, "-u", "-c", _KILL_DURING_REPLACEMENT, str(root)]
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    env = {
+        **os.environ,
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "HERMES_HOME": str(home),
+        "HOME": str(root),
+        "USERPROFILE": str(root),
+        "APPDATA": str(root / "AppData" / "Roaming"),
+        "LOCALAPPDATA": str(root / "AppData" / "Local"),
+    }
     proc = subprocess.Popen(
         cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
         cwd=str(Path(__file__).resolve().parents[2]), env=env,
