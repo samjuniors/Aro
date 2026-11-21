@@ -1613,6 +1613,20 @@ def _(rid, params: dict) -> dict:
     return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").scan(params.get("identifier", "")))
 
 
+# Explicit, user-initiated native Skills Hub installation. It returns a
+# tracked job name, never synchronous or optimistic install success.
+@_scoped_rpc("desktop.skills.hub.install")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").start_install(
+        params.get("identifier", "")))
+
+
+@_scoped_rpc("desktop.skills.hub.action_status")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").action_status(
+        _str_arg(params, "name"), params.get("lines", 200)))
+
+
 @_rpc("skills.reload", 5025)
 def _(rid, params: dict) -> dict:
     # Bound like ``commands.catalog``: an unbound rescan runs against the launch env, reports the session's
