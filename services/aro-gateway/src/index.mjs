@@ -9,6 +9,7 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
 const MAX_TOKEN_BYTES = 8192
 const MAX_BODY_BYTES = 1024 * 1024
 const JWKS_TTL_MS = 5 * 60 * 1000
+const JWKS_MISSING_KID_REFRESH_MS = 30 * 1000
 const jwksCache = new Map()
 
 const AI_ROUTES = new Map([
@@ -65,18 +66,34 @@ async function getJwk(env, kid, fetcher) {
     throw new Error('Invalid configured JWKS URL')
   }
 
-  let cached = jwksCache.get(url.href)
-  if (!cached || cached.expires <= Date.now()) {
+  const findSigningKey = keys => keys.find(key =>
+    key.kid === kid && key.kty === 'RSA' && key.use !== 'enc' && (!key.alg || key.alg === 'RS256')
+  )
+
+  async function refreshKeys() {
     const response = await fetcher(url.href, { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(3000) })
     if (!response.ok) throw new Error('JWKS unavailable')
     const raw = await response.text()
     if (raw.length > 65536) throw new Error('JWKS too large')
     const jwks = JSON.parse(raw)
     if (!Array.isArray(jwks?.keys) || jwks.keys.length > 30) throw new Error('Invalid JWKS')
-    cached = { keys: jwks.keys, expires: Date.now() + JWKS_TTL_MS }
-    jwksCache.set(url.href, cached)
+    const next = { keys: jwks.keys, expires: Date.now() + JWKS_TTL_MS, lastRefresh: Date.now() }
+    jwksCache.set(url.href, next)
+    return next
   }
-  const jwk = cached.keys.find(k => k.kid === kid && k.kty === 'RSA' && k.use !== 'enc' && (!k.alg || k.alg === 'RS256'))
+
+  let cached = jwksCache.get(url.href)
+  if (!cached || cached.expires <= Date.now()) {
+    cached = await refreshKeys()
+  }
+
+  let jwk = findSigningKey(cached.keys)
+  // Identity providers rotate signing keys. Refresh on a new key ID, but throttle
+  // attempts so attacker-supplied unknown key IDs cannot exhaust the JWKS origin.
+  if (!jwk && Date.now() - cached.lastRefresh >= JWKS_MISSING_KID_REFRESH_MS) {
+    cached = await refreshKeys()
+    jwk = findSigningKey(cached.keys)
+  }
   if (!jwk) throw new Error('Signing key unavailable')
   return jwk
 }
