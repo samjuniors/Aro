@@ -148,8 +148,48 @@ writers or manual edits. Source bytes may change between UI preview and the
 installer fetch; the actual installer scans the bytes it uses. Backup cleanup,
 restore UI, cross-worker tests, profile authorization, and Windows crash/restart
 acceptance are still required before this becomes the production default.
-Neither a packaged Windows install nor live end-to-end skill installation,
-update, or removal has been tested on the current head; the migration remains draft.
+**Acceptance evidence recorded 2026-11-21:** Antigravity reported Windows
+typecheck, Electron unit/build, Python tests, two Playwright flows, live
+direct-stdio worker start, scoped skill install and uninstall, and receipt
+reconciliation as PASS at earlier heads. These results are **reported evidence**;
+they are not a run of the current source. CI/Nix/Docker jobs are blocked by
+GitHub Actions account billing limits. The Playwright suite proved actual
+install/uninstall but used a **synthetic** interrupted receipt, not a worker
+force-killed during replacement. It did not perform an actual skill update or
+send a provider-backed chat turn through the renderer.
+
+**Additional unexecuted release-gate tests on this branch:**
+
+- `tests/tools/test_aro_desktop_skill_mutations.py` now tests the actual
+  staged/quarantine update installation rather than only a fake installer.
+- `tests/tools/test_aro_skill_mutation_forced_kill.py` runs a Python child with
+  a **disposable** local-source skill update, waits until the real installation
+  path has removed the old directory, forcibly kills the child, and verifies
+  that the previous version, recorded hash and stale fail-closed lock survive.
+  It demonstrates manual recovery by restoring the backup *inside the sandbox*.
+  This does **not** assert automatic recovery or a full Electron worker kill.
+- `apps/desktop/e2e/aro-direct-stdio-chat.spec.ts` is an **opt-in** Windows
+  test: `ARO_DIRECT_STDIO_CHAT_ACCEPTANCE=1`. It deliberately disables the
+  Hermes compatibility server, starts the native worker, sends a real composer
+  prompt to an isolated local fake model, observes streaming and requires
+  the new assistant reply. The test **must pass before any gateway-free chat
+  parity or default-runtime switch is claimed**.
+- Screenshots from `aro-direct-stdio-acceptance.spec.ts` now write to
+  `test.info().outputPath("screenshots")`, which Playwright retains after the
+  disposable HOME is removed.
+
+**Commands to execute (not yet run on latest head):**
+
+```powershell
+pytest -q tests/tools/test_aro_desktop_skill_mutations.py tests/tools/test_aro_skill_mutation_forced_kill.py
+npm --prefix apps/desktop run typecheck
+$env:ARO_DIRECT_STDIO_CHAT_ACCEPTANCE = '1'
+npx --prefix apps/desktop playwright test e2e/aro-direct-stdio-chat.spec.ts e2e/aro-direct-stdio-acceptance.spec.ts
+```
+
+**No production cutover:** A real Electron mid-update process kill, safe
+recovery UX, active-turn cancellation and UI-driven tools/approvals/browser
+execution remain unverified; the migration stays draft.
 
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
