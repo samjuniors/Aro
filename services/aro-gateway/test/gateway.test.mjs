@@ -16,12 +16,18 @@ function fixture({ requestLimit = 100, aiLimit = 30 } = {}) {
     used INTEGER NOT NULL,
     PRIMARY KEY(subject, day_utc, scope)
   ) WITHOUT ROWID;`)
-  const keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
-  const kid = crypto.randomUUID()
-  const jwk = { ...keyPair.publicKey.export({ format: 'jwk' }), kid, alg: 'RS256', use: 'sig' }
+  let keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+  let kid = crypto.randomUUID()
+  let jwk = { ...keyPair.publicKey.export({ format: 'jwk' }), kid, alg: 'RS256', use: 'sig' }
   const issuer = `https://idp.example/${crypto.randomUUID()}`
   const jwksUrl = `${issuer}/jwks`
   const seen = []
+  let jwksFetches = 0
+  function rotateSigningKey() {
+    keyPair = generateKeyPairSync('rsa', { modulusLength: 2048 })
+    kid = crypto.randomUUID()
+    jwk = { ...keyPair.publicKey.export({ format: 'jwk' }), kid, alg: 'RS256', use: 'sig' }
+  }
   const env = {
     ARO_DB: {
       prepare(sql) {
@@ -63,7 +69,10 @@ function fixture({ requestLimit = 100, aiLimit = 30 } = {}) {
     return `${input}.${Buffer.from(await signed).toString('base64url')}`
   }
   const fetcher = async (url, init) => {
-    if (url === jwksUrl) return Response.json({ keys: [jwk] })
+    if (url === jwksUrl) {
+      jwksFetches++
+      return Response.json({ keys: [jwk] })
+    }
     seen.push({ url, init })
     return new Response(init.body, { status: 201, headers: { 'content-type': 'application/json', 'set-cookie': 'secret-cookie=1' } })
   }
@@ -81,7 +90,7 @@ function fixture({ requestLimit = 100, aiLimit = 30 } = {}) {
   async function get(path, args = {}) {
     return handleRequest(req(path, args), env, { fetcher })
   }
-  return { db, env, sign, seen, fetcher, req, get }
+  return { db, env, sign, seen, fetcher, req, get, rotateSigningKey, getJwksFetches: () => jwksFetches }
 }
 
 test('health, readiness, and fail-closed misconfiguration', async () => {
@@ -168,4 +177,27 @@ test('does not enable permissive CORS or third-party redirects', async () => {
   assert.equal(res.headers.get('access-control-allow-origin'), null)
   assert.equal((await f.get('/health?url=https://evil.example')).status, 400)
   assert.equal((await f.get('/v1/ai/openai/chat/completions', { method: 'GET' })).status, 404)
+})
+
+test('refreshes signing keys on rotation after a bounded refresh interval', async () => {
+  const f = fixture()
+  const first = await f.sign()
+  assert.equal((await f.get('/v1/me', { token: first })).status, 200)
+  assert.equal(f.getJwksFetches(), 1)
+  f.rotateSigningKey()
+  // A newly signed token is rejected while key-miss refresh is throttled.
+  const rotated = await f.sign()
+  assert.equal((await f.get('/v1/me', { token: rotated })).status, 401)
+  assert.equal(f.getJwksFetches(), 1)
+
+  // Simulate cache ageing without a real 30-second wait.
+  const now = Date.now
+  try {
+    Date.now = () => now() + 31_000
+    assert.equal((await f.get('/v1/me', { token: rotated })).status, 200)
+    assert.equal(f.getJwksFetches(), 2)
+    assert.equal((await f.get('/v1/me', { token: first })).status, 401)
+  } finally {
+    Date.now = now
+  }
 })
