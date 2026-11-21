@@ -70,13 +70,34 @@ export async function handleAroStdioApiRequest(
     }
   }
 
-  // 2. The REST config API exposes a full document, defaults/schema and
-  // environment management. The Python config.get/set RPCs are *keyed* commands.
-  // Mapping config.get({}) or config.set({config}) here is incorrect and can
-  // silently discard provider/settings changes. Wait for a full contract adapter.
+  // 2. Direct config.get(key=full) exposes the merged config document.
+  // The dashboard's GET /api/config normalizes model.default to a string and
+  // provides model_context_length; leaving a dict here breaks Settings forms.
+  // Only the read path is safe to adapt: REST PUT config is a full-document,
+  // optimistic-concurrency write, whereas stdio config.set only changes keyed
+  // TUI settings. Those mutations must remain unsupported until parity exists.
+  if (pathname === '/api/config' && method === 'GET' &&
+      url.searchParams.get('include_defaults') !== 'false') {
+    const result = await supervisor.request<{ config?: Record<string, unknown> }>(
+      'config.get', { key: 'full' }, { profile }
+    )
+    if (!result?.config || Array.isArray(result.config) || typeof result.config !== 'object') {
+      throw new Error('Aro config.get(full) returned an invalid config document')
+    }
+    const cfg = { ...result.config }
+    const model = cfg.model
+    if (model && typeof model === 'object' && !Array.isArray(model)) {
+      const details = model as Record<string, unknown>
+      cfg.model = details.default ?? details.name ?? ''
+      cfg.model_context_length = Number.isInteger(details.context_length) ? details.context_length : 0
+    } else {
+      cfg.model_context_length = 0
+    }
+    return cfg
+  }
   if (pathname === '/api/config' || pathname.startsWith('/api/config/') ||
       pathname === '/api/env' || pathname.startsWith('/api/env/')) {
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Full REST config/env parity is not implemented; keyed config.get/set are incompatible.')
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Full REST configuration writes/schema, raw-config reads and env credential operations need a dedicated native adapter.')
   }
 
   // 3. Sessions (`/api/sessions`)
@@ -119,12 +140,39 @@ export async function handleAroStdioApiRequest(
     }
   }
 
-  // 5. The renderer uses /api/model/info, /api/model/options and
-  // /api/model/set with REST-specific response contracts. No models.list or
-  // models.configure JSON-RPC methods are registered in the Python worker.
+  // 5. The real Python model.options RPC uses the same inventory payload
+  // builder as the REST endpoint. Preserve query flags and the selected profile.
+  if (pathname === '/api/model/options' && method === 'GET') {
+    const flag = (key: string) => ['1', 'true'].includes((url.searchParams.get(key) || '').toLowerCase())
+    const result = await supervisor.request<{ providers?: unknown[] }>('model.options', {
+      refresh: flag('refresh'),
+      include_unconfigured: flag('include_unconfigured'),
+      explicit_only: flag('explicit_only')
+    }, { profile, timeoutMs: request.timeoutMs })
+    if (!result || !Array.isArray(result.providers)) {
+      throw new Error('Aro model.options returned an invalid provider inventory')
+    }
+    return result
+  }
+
+  // model/info's context/capability probing is not available as one RPC;
+  // the keyed provider getter supplies the truthful active model/provider pair.
+  // Optional context metadata must not be fabricated.
+  if (pathname === '/api/model/info' && method === 'GET') {
+    const result = await supervisor.request<{ model?: unknown; provider?: unknown }>(
+      'config.get', { key: 'provider' }, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || typeof result.model !== 'string' || typeof result.provider !== 'string') {
+      throw new Error('Aro config.get(provider) returned invalid model info')
+    }
+    return { model: result.model, provider: result.provider }
+  }
+
+  // Model mutations, auxiliary assignments and managed metadata require the
+  // full provider routing and confirmation logic of the REST model API.
   if (pathname === '/api/models' || pathname.startsWith('/api/models/') ||
       pathname === '/api/model' || pathname.startsWith('/api/model/')) {
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Model REST parity is not implemented; no models.list/models.configure RPC exists.')
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Model REST mutation/metadata parity is not implemented.')
   }
 
   // 6. Read-only toolset inventory is implemented by tools.list in Python.

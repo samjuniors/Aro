@@ -57,13 +57,36 @@ describe('Aro Stdio REST Bridge', () => {
     })
   })
 
-  it('fails closed instead of inventing an empty config when REST and keyed RPC differ', async () => {
+  it('adapts config.get(full) to the dashboard normalized config read contract', async () => {
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockResolvedValue({ config: {
+        model: { default: 'gpt-4o', provider: 'openai', context_length: 32000 },
+        display: { skin: 'aro' }
+      } })
+    })
+    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'GET', profile: 'demo' }, supervisor))
+      .resolves.toEqual({ model: 'gpt-4o', model_context_length: 32000, display: { skin: 'aro' } })
+    expect(supervisor.request).toHaveBeenCalledWith('config.get', { key: 'full' }, { profile: 'demo' })
+  })
+
+  it('rejects full-document config writes, raw/config defaults/schema and env credential operations', async () => {
     const supervisor = createMockSupervisor()
-    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'GET' }, supervisor))
-      .rejects.toThrow(/keyed config.get\/set are incompatible/)
-    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'PUT', body: { config: {} } }, supervisor))
-      .rejects.toThrow(/not implemented/)
+    for (const request of [
+      { path: '/api/config', method: 'PUT', body: { config: {} } },
+      { path: '/api/config?include_defaults=false', method: 'GET' },
+      { path: '/api/config/defaults', method: 'GET' },
+      { path: '/api/config/schema', method: 'GET' },
+      { path: '/api/env', method: 'PUT', body: { key: 'OPENAI_API_KEY', value: 'secret' } }
+    ]) {
+      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/dedicated native adapter/)
+    }
     expect(supervisor.request).not.toHaveBeenCalled()
+  })
+
+  it('rejects malformed config documents instead of masking read errors', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ config: null }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'GET' }, supervisor))
+      .rejects.toThrow(/invalid config document/)
   })
 
   it('translates /api/sessions list, history, resume, and delete', async () => {
@@ -94,13 +117,40 @@ describe('Aro Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('session.delete', { session_id: 's-1' }, { profile: 'default' })
   })
 
-  it('rejects model routes without inventing models.list RPC or an empty model list', async () => {
+  it('routes actual model.options RPC with documented query flags and profile', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ providers: [], model: 'x', provider: 'openai' }) })
+    const result = await handleAroStdioApiRequest({
+      path: '/api/model/options?refresh=1&include_unconfigured=true&explicit_only=1',
+      profile: 'demo', timeoutMs: 45000
+    }, supervisor)
+    expect(result).toEqual({ providers: [], model: 'x', provider: 'openai' })
+    expect(supervisor.request).toHaveBeenCalledWith('model.options', {
+      refresh: true, include_unconfigured: true, explicit_only: true
+    }, { profile: 'demo', timeoutMs: 45000 })
+  })
+
+  it('maps read-only model info from the registered config.get(provider) RPC', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ model: 'gpt-4o', provider: 'openai' }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/model/info' }, supervisor))
+      .resolves.toEqual({ model: 'gpt-4o', provider: 'openai' })
+    expect(supervisor.request).toHaveBeenCalledWith('config.get', { key: 'provider' }, {
+      profile: 'default', timeoutMs: undefined
+    })
+  })
+
+  it('rejects unsupported model assignments before mutating any provider config', async () => {
     const supervisor = createMockSupervisor()
+    await expect(handleAroStdioApiRequest({ path: '/api/model/set', method: 'POST', body: {scope:'main',provider:'openai',model:'gpt-4o'} }, supervisor))
+      .rejects.toThrow(/mutation\/metadata parity is not implemented/)
     await expect(handleAroStdioApiRequest({ path: '/api/models', method: 'GET' }, supervisor))
-      .rejects.toThrow(/no models.list\/models.configure RPC exists/)
-    await expect(handleAroStdioApiRequest({ path: '/api/model/options?refresh=1', method: 'GET' }, supervisor))
-      .rejects.toThrow(/Model REST parity is not implemented/)
+      .rejects.toThrow(/mutation\/metadata parity is not implemented/)
     expect(supervisor.request).not.toHaveBeenCalled()
+  })
+
+  it('refuses malformed provider inventories instead of claiming no models are configured', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ providers: null }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/model/options' }, supervisor))
+      .rejects.toThrow(/invalid provider inventory/)
   })
 
   it('maps the registered skills.manage list RPC to the renderer array contract', async () => {
