@@ -316,6 +316,22 @@ export async function handleAroStdioApiRequest(
     return result
   }
 
+  const cancelMatch = pathname.match(/^\/api\/actions\/([^/]+)\/cancel$/)
+  if (cancelMatch && method === 'POST') {
+    const name = decodeURIComponent(cancelMatch[1])
+    if (!/^aro-skills-install-[a-f0-9]{20}$/.test(name)) {
+      throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
+    }
+    const result = await supervisor.request<{ ok?: boolean; canceled?: boolean; name?: string; reason?: string }>(
+      'desktop.skills.hub.cancel', { name }, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || typeof result.ok !== 'boolean' || typeof result.canceled !== 'boolean' ||
+        (result.canceled && (result.ok !== true || result.name !== name))) {
+      throw new Error('Aro native installer returned an invalid cancel acknowledgment')
+    }
+    return result
+  }
+
   if (pathname === '/api/skills' || pathname.startsWith('/api/skills/')) {
     // Update/uninstall remain blocked pending separate safe native contracts.
     throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub update/uninstall still require native background-action parity.')
