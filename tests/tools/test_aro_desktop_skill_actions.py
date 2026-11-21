@@ -233,3 +233,69 @@ def test_corrupted_receipt_is_error_not_false_success(tmp_path):
     path.write_text("{not valid json", encoding="utf-8")
     with pytest.raises(RuntimeError, match="unreadable"):
         receipts.load(str(owner), name)
+
+
+def test_confirmed_uninstall_job_tracks_receipt_and_profile_status(monkeypatch, tmp_path):
+    profile = _isolate(monkeypatch, tmp_path)
+    monkeypatch.setattr(actions, "_pool", ImmediatePool())
+    from tools import aro_desktop_skill_mutations as mutations
+
+    def fake_consume(token, confirmed):
+        assert token == "one-time-plan" and confirmed is True
+        return {
+            "kind": "uninstall", "identifier": "official/development/reviewer",
+            "owner": profile[0], "name": "reviewer", "signature": "sha256:confirmed",
+        }
+
+    def fake_execute(plan, writer):
+        assert plan["owner"] == profile[0]
+        writer.write("Aro: original skill archived and verified.\n")
+
+    monkeypatch.setattr(mutations, "consume", fake_consume)
+    monkeypatch.setattr(mutations, "execute", fake_execute)
+
+    started = actions.start_confirmed_mutation("one-time-plan", True)
+    assert started["name"].startswith("aro-skills-uninstall-")
+    done = actions.action_status(started["name"])
+    assert done["running"] is False
+    assert done["exit_code"] == 0
+    assert any("archived" in line for line in done["lines"])
+
+    from tools import aro_skill_job_receipts as receipts
+    saved = receipts.load(profile[0], started["name"])
+    assert saved["kind"] == "uninstall" and saved["exit_code"] == 0
+
+
+def test_native_update_mutation_cannot_be_cancelled_after_it_starts(monkeypatch, tmp_path):
+    profile = _isolate(monkeypatch, tmp_path)
+    monkeypatch.setattr(actions, "_pool", QueuedPool())
+    from tools import aro_desktop_skill_mutations as mutations
+    monkeypatch.setattr(mutations, "consume", lambda token, confirmed: {
+        "kind": "update", "identifier": "official/development/reviewer",
+        "owner": profile[0], "name": "reviewer",
+    })
+    started = actions.start_confirmed_mutation("one-time-plan", True)
+    assert started["name"].startswith("aro-skills-update-")
+    actions._jobs[started["name"]]["phase"] = "running"
+    result = actions.cancel_queued(started["name"])
+    assert result["ok"] is False
+    assert "unsafe" in result["reason"]
+
+
+def test_confirmed_change_does_not_report_success_after_exception(monkeypatch, tmp_path):
+    profile = _isolate(monkeypatch, tmp_path)
+    monkeypatch.setattr(actions, "_pool", ImmediatePool())
+    from tools import aro_desktop_skill_mutations as mutations
+
+    monkeypatch.setattr(mutations, "consume", lambda token, confirmed: {
+        "kind": "update", "identifier": "official/development/reviewer",
+        "owner": profile[0], "name": "reviewer",
+    })
+    def fail(plan, writer):
+        raise RuntimeError("Safe archive backup could not be made")
+
+    monkeypatch.setattr(mutations, "execute", fail)
+    started = actions.start_confirmed_mutation("one-time-plan", True)
+    result = actions.action_status(started["name"])
+    assert result["exit_code"] == 1
+    assert any("backup could not be made" in line for line in result["lines"])
