@@ -301,7 +301,7 @@ export async function handleAroStdioApiRequest(
   const actionMatch = pathname.match(/^\/api\/actions\/([^/]+)\/status$/)
   if (actionMatch && method === 'GET') {
     const name = decodeURIComponent(actionMatch[1])
-    if (!/^aro-skills-install-[a-f0-9]{20}$/.test(name)) {
+    if (!/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(name)) {
       throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
     }
     const lines = Math.min(2000, Math.max(1, Number(url.searchParams.get('lines')) || 200))
@@ -319,7 +319,7 @@ export async function handleAroStdioApiRequest(
   const cancelMatch = pathname.match(/^\/api\/actions\/([^/]+)\/cancel$/)
   if (cancelMatch && method === 'POST') {
     const name = decodeURIComponent(cancelMatch[1])
-    if (!/^aro-skills-install-[a-f0-9]{20}$/.test(name)) {
+    if (!/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(name)) {
       throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
     }
     const result = await supervisor.request<{ ok?: boolean; canceled?: boolean; name?: string; reason?: string }>(
@@ -328,6 +328,48 @@ export async function handleAroStdioApiRequest(
     if (!result || typeof result.ok !== 'boolean' || typeof result.canceled !== 'boolean' ||
         (result.canceled && (result.ok !== true || result.name !== name))) {
       throw new Error('Aro native installer returned an invalid cancel acknowledgment')
+    }
+    return result
+  }
+
+  // Destructive Skills Hub changes are an explicit two-phase protocol.
+  // Preview is read-only; committing requires the same profile, a short-lived
+  // one-time plan token and a literal confirmed=true flag.
+  if (pathname === '/api/skills/hub/mutation/plan' && method === 'GET') {
+    const kind = url.searchParams.get('kind') || ''
+    const name = url.searchParams.get('name')?.trim() || ''
+    if (!['update', 'uninstall'].includes(kind) || !name || name.length > 128) {
+      throw new Error('Aro Skills Hub plan requires a supported operation and installed skill name')
+    }
+    const result = await supervisor.request<{
+      token?: string; kind?: string; name?: string; identifier?: string;
+      current_hash?: string; requires_confirmation?: boolean; local_edits?: boolean
+    }>('desktop.skills.hub.mutation_plan', { kind, name },
+      { profile, timeoutMs: request.timeoutMs })
+    if (!result || result.kind !== kind || result.name !== name ||
+        typeof result.token !== 'string' || !result.token ||
+        typeof result.identifier !== 'string' ||
+        typeof result.current_hash !== 'string' ||
+        result.requires_confirmation !== true || result.local_edits !== false) {
+      throw new Error('Native Skills Hub mutation plan is malformed')
+    }
+    return result
+  }
+
+  if (pathname === '/api/skills/hub/mutation/commit' && method === 'POST') {
+    if (typeof body.token !== 'string' || !body.token ||
+        body.token.length > 128 || body.confirmed !== true) {
+      throw new Error('Native Skills Hub mutation requires an approved plan token')
+    }
+    const result = await supervisor.request<{ name?: string; ok?: boolean; pid?: number | null }>(
+      'desktop.skills.hub.mutation_commit',
+      { token: body.token, confirmed: true },
+      { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || result.ok !== true ||
+        typeof result.name !== 'string' ||
+        !/^aro-skills-(?:update|uninstall)-[a-f0-9]{20}$/.test(result.name)) {
+      throw new Error('Aro native mutation did not return a valid tracked action')
     }
     return result
   }
