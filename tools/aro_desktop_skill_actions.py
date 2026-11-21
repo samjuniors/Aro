@@ -94,23 +94,25 @@ def _execute_install(job: dict, identifier: str) -> None:
         from tools.skills_hub import HubLockFile
         from aro_cli.skills_hub import do_install
 
-        console = Console(file=writer, force_terminal=False, color_system=None, width=110)
-        before = HubLockFile().list_installed()
-        if any(entry.get("identifier") == identifier for entry in before):
-            raise ValueError("This skill is already installed in the selected profile.")
-        console.print("Aro: scanning and installing the selected skill without force.")
-        # A UI scan cannot authorize different upstream bytes: the installer
-        # always re-fetches and re-scans independently before any writes.
-        do_install(identifier, console=console, skip_confirm=True,
-                   force=False, source_id=_source_pin(identifier))
-        after = HubLockFile().list_installed()
-        if not any(entry.get("identifier") == identifier for entry in after):
-            raise RuntimeError(
-                "Install was not recorded. The security gate may have refused "
-                "the bundle; inspect the action log."
-            )
-        console.print("Aro: installation confirmed by profile lockfile.")
-        success = True
+        from tools.aro_desktop_skill_mutations import mutation_lock
+        with mutation_lock(job["owner"]):
+            console = Console(file=writer, force_terminal=False, color_system=None, width=110)
+            before = HubLockFile().list_installed()
+            if any(entry.get("identifier") == identifier for entry in before):
+                raise ValueError("This skill is already installed in the selected profile.")
+            console.print("Aro: scanning and installing the selected skill without force.")
+            # A UI scan cannot authorize different upstream bytes: the installer
+            # always re-fetches and re-scans independently before any writes.
+            do_install(identifier, console=console, skip_confirm=True,
+                       force=False, source_id=_source_pin(identifier))
+            after = HubLockFile().list_installed()
+            if not any(entry.get("identifier") == identifier for entry in after):
+                raise RuntimeError(
+                    "Install was not recorded. The security gate may have refused "
+                    "the bundle; inspect the action log."
+                )
+            console.print("Aro: installation confirmed by profile lockfile.")
+            success = True
     except Exception as exc:
         try:
             writer.write("Aro: install failed: " + str(exc) + "\n")
@@ -136,6 +138,83 @@ def _execute_install(job: dict, identifier: str) -> None:
                 job["lines"].append("Aro: could not save the final job receipt.")
                 job["lines"] = job["lines"][-_MAX_LINES:]
 
+
+
+def _execute_mutation(job: dict, plan: dict) -> None:
+    """Apply a confirmed destructive operation, preserving backup evidence."""
+    writer = _LogWriter(job)
+    success = False
+    try:
+        with _guard:
+            if job["phase"] == "canceled":
+                return
+            job["phase"] = "running"
+            _persist(job)
+        from tools.aro_desktop_skill_mutations import execute
+        execute(plan, writer)
+        success = True
+    except Exception as exc:
+        try:
+            writer.write("Aro: change failed: " + str(exc) + "\n")
+        except Exception:
+            success = False
+    finally:
+        with _guard:
+            try:
+                writer.flush()
+            except Exception:
+                success = False
+            job["running"] = False
+            job["phase"] = "done"
+            job["exit_code"] = 0 if success else 1
+            job["finished_at"] = time.monotonic()
+            job["finished_epoch"] = time.time()
+            try:
+                _persist(job)
+            except Exception:
+                job["exit_code"] = 1
+                job["lines"].append("Aro: could not save the final change receipt.")
+                job["lines"] = job["lines"][-_MAX_LINES:]
+
+
+def start_confirmed_mutation(token: str, confirmed: bool) -> dict:
+    """Start a short-lived, profile-bound update/uninstall confirmation plan."""
+    from tools.aro_desktop_skill_mutations import consume
+    plan = consume(token, confirmed)
+    owner = _owner()
+    ctx = contextvars.copy_context()
+    kind = plan["kind"]
+    if kind not in ("update", "uninstall"):
+        raise ValueError("Unknown Skills Hub operation")
+    with _guard:
+        now = time.monotonic()
+        _purge_expired(now)
+        receipts.prune(owner)
+        if sum(1 for job in _jobs.values() if job["running"]) >= _MAX_PENDING:
+            raise RuntimeError("Skills Hub mutation queue is full")
+        if any(job["running"] and job["owner"] == owner for job in _jobs.values()):
+            raise RuntimeError("A Skills Hub operation for this profile is already active")
+        name = "aro-skills-" + kind + "-" + secrets.token_hex(10)
+        job = {
+            "name": name, "kind": kind, "identifier": plan["identifier"],
+            "owner": owner, "running": True, "phase": "queued",
+            "exit_code": None, "pid": None, "lines": [],
+            "created_at": now, "created_epoch": time.time(),
+            "finished_at": None, "finished_epoch": None,
+        }
+        _persist(job)
+        _jobs[name] = job
+        try:
+            _futures[name] = _pool.submit(lambda: ctx.run(_execute_mutation, job, plan))
+        except Exception:
+            job["running"] = False
+            job["exit_code"] = 1
+            job["phase"] = "done"
+            job["finished_epoch"] = time.time()
+            job["lines"].append("Aro: failed to queue requested change.")
+            _persist(job)
+            raise
+    return {"ok": True, "name": name, "pid": None}
 
 def _purge_expired(now: float) -> None:
     expired = [
