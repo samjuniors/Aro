@@ -5,8 +5,8 @@
  * - Verify Settings & BYOK Plan & Usage without Nous default billing
  * - Verify Config reading and Provider inventory via direct stdio RPC
  * - Verify Session persistence, creation, and interruption (turn cancellation)
- * - Verify Skills Hub discovery, preview, security scanning, install, update, and uninstall in a disposable profile
- * - Verify Force-terminate / restart recovery: no false success on interrupted jobs
+ * - Verify Skills Hub discovery, preview, security scanning, install and uninstall in a disposable profile
+ * - Verify synthetic interrupted-receipt reconciliation (not a forced worker kill)
  * - Verify Cross-profile isolation: receipts and actions in profile A inaccessible from profile B
  * - Collect visual evidence (screenshots) and verify clean worker shutdown
  */
@@ -65,9 +65,9 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
     // 1. Launch with Hermes Gateway stopped/unavailable
     fixture = await setupDeadBackend({ fakeError: true })
     const { page, sandbox } = fixture
-    // Keep visual evidence in the disposable test sandbox, not a developer's
-    // personal home directory. Each run owns its screenshot output.
-    const screenshotDir = path.join(sandbox.hermesHome, 'artifacts', 'screenshots')
+    // Playwright test output is retained for review after sandbox cleanup.
+    // Do not save evidence in a developer-specific path or disposable HOME.
+    const screenshotDir = test.info().outputPath('screenshots')
     fs.mkdirSync(screenshotDir, { recursive: true })
 
     await waitForBootFailure(page, 90_000)
@@ -308,7 +308,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
       path: path.join(screenshotDir, '03-aro-skills-hub.png')
     })
 
-    // 7. Verify Mutation (Update & Uninstall with Backups)
+    // 7. Verify Uninstall with Backups (real UPDATE is a separate release gate)
     const mutationVerification = await page.evaluate(async (params: { profileName: string; skillName: string }) => {
       const win = window as unknown as WindowWithDesktop
       const client = win.hermesDesktop!.aroRuntime!
@@ -366,8 +366,8 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
     const backups = fs.readdirSync(backupDir)
     expect(backups.length).toBeGreaterThan(0)
 
-    // 9. Force-terminate Worker Simulation & Restart Recovery
-    // Write a simulated interrupted receipt to test recovery without false success
+    // 9. Synthetic Receipt-Recovery Test — NOT a forced worker kill.
+    // Write a simulated interrupted receipt to test no-false-success reconciliation
     const receiptsDir = path.join(profileHome, 'skills', '.hub', 'aro-actions')
     const interruptedJobName = 'aro-skills-update-0123456789abcdef0123'
     const interruptedReceiptPath = path.join(receiptsDir, `${interruptedJobName}.json`)
@@ -386,7 +386,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
       'utf-8'
     )
 
-    // Restart worker (simulating crash recovery)
+    // Restart worker to exercise receipt reconciliation (no midwrite crash)
     const recoveryVerification = await page.evaluate(async (params: { profileName: string; jobName: string }) => {
       const win = window as unknown as WindowWithDesktop
       const client = win.hermesDesktop!.aroRuntime!
