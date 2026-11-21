@@ -84,12 +84,12 @@ def _execute_install(job: dict, identifier: str) -> None:
     """Run original installer with independent pre-write scan and real receipt."""
     writer = _LogWriter(job)
     success = False
-    with _guard:
-        if job["phase"] == "canceled":
-            return
-        job["phase"] = "running"
-        _persist(job)
     try:
+        with _guard:
+            if job["phase"] == "canceled":
+                return
+            job["phase"] = "running"
+            _persist(job)
         from rich.console import Console
         from tools.skills_hub import HubLockFile
         from aro_cli.skills_hub import do_install
