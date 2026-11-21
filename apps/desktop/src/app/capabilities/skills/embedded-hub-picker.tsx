@@ -119,7 +119,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     if (sourceFilter !== 'all' && sourceFilter !== 'official') return []
     const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {})
       .map(([identifier, entry]) => ({
-        identifier, name: entry.name || identifier.split('/').at(-1) || identifier,
+        identifier, name: entry.name || identifier.split('/').pop() || identifier,
         description: 'Installed from a Skills Hub source',
         source: identifier.split('/')[0], trust_level: entry.trust_level || 'community',
         repo: null, tags: []
@@ -274,7 +274,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
         </span>
         <div className="flex items-center gap-1">
           <Button disabled={updating || nativeLocal} onClick={updateAll} size="xs" variant="text"
-            title={nativeLocal ? 'Skill updates require a verified native background job runner' : undefined}>
+            title={nativeLocal ? 'Bulk update is unavailable in direct mode; review individual skills below' : undefined}>
             {updating && <Loader2 className="size-3 animate-spin" />}
             {updating ? h.updating : h.updateAll}
           </Button>
