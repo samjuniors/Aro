@@ -10,10 +10,10 @@ import sys
 from pathlib import Path
 from threading import RLock
 
+from .method_ctx import HandlerRegistry, bind_module
+
 # Serializes read-modify-write skill enablement within the stdio worker.
 _ARO_DESKTOP_SKILLS_LOCK = RLock()
-
-from .method_ctx import HandlerRegistry, bind_module
 
 _registry = HandlerRegistry()
 method = _registry.method
