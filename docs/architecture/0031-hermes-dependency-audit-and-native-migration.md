@@ -93,7 +93,9 @@ REST requests fail closed when a route has no compatible RPC or result shape.
 | `POST /api/skills/hub/install` | `desktop.skills.hub.install` — implementation pushed | Profile-owned queued install; calls scan-gated `do_install` without force, checks lockfile, records atomic private receipt. |
 | `GET /api/actions/{name}/status` (native install IDs) | `desktop.skills.hub.action_status` — implementation pushed | Reads in-memory status or profile-private atomic receipt after worker restart. Unfinished receipts become explicit interrupted failures, never success. |
 | `POST /api/actions/{name}/cancel` (native install IDs) | `desktop.skills.hub.cancel` — implementation pushed | Can cancel queued jobs only; running installers cannot be safely stopped mid-write. Exit 130 means canceled, not installed. |
-| `POST /api/skills/hub/{uninstall,update}` | **Blocked** | Native destructive/update job parity not implemented. |
+| `GET /api/skills/hub/mutation/plan` | `desktop.skills.hub.mutation_plan` — implementation pushed | Read-only, owner-bound preflight validates Hub provenance, installed file hash, symlinks, and target path; returns short-lived one-time confirmation token. |
+| `POST /api/skills/hub/mutation/commit` | `desktop.skills.hub.mutation_commit` — implementation pushed | Explicit `confirmed: true`; runs single-skill `update`/`uninstall` job with per-profile OS-exclusive lock and recoverable backups. Still requires Windows QA. |
+| `POST /api/skills/hub/{uninstall,update}` (legacy one-step routes) | **Blocked in direct stdio** | Intentionally not mapped; the native UI uses two-step plan/confirm. Bulk updates remain disabled in direct mode. |
 | `GET /api/skills/hub/{official,sources,search,preview,scan}` | `desktop.skills.hub.*` — implemented | Profile-scoped optional catalog, source discovery, search, SKILL.md preview and quarantine scanner; end-to-end testing pending. |
 | `GET /api/tools/toolsets` | `tools.list` — provisional | Normalized toolsets list; complete configuration and readiness APIs are pending. |
 | `POST /api/mcp/reload` | `reload.mcp` — provisional | Actual MCP lifecycle and approvals still require live acceptance. |
@@ -123,12 +125,31 @@ reconciles unfinished receipts as interrupted failures (the result is uncertain)
 not as success. Cancellations are only accepted while a job is queued via
 Future.cancel(); a running installer cannot be interrupted safely. The React
 Hub panel reports canceled exits separately and requires a fresh successful
-preflight scan before another install. Neither source-byte pinning across the
-UI scan and installer fetch nor robust cross-process locking/lease ownership is
-implemented: these are release blockers. Native update and uninstall remain
-disabled pending local-edit protection, explicit user confirmation and backups.
-Neither a packaged Windows install nor live end-to-end skill installation has
-been tested on the current head; the migration remains draft.
+preflight scan before another install.
+
+**Native single-skill update/uninstall (draft implementation):** The two-step
+`mutation_plan`/`mutation_commit` flow issues an expiring, profile-bound,
+one-shot confirmation token. The worker rechecks installed content hashes,
+source identity, target containment and symlink/junction refusal immediately
+before writing, under an exclusive `profile-mutation.lock` file. A stale lock
+is intentionally **not** stolen after a crash. Removal archives the original
+folder into a profile-private `.hub/aro-backups` directory and drops its Hub
+lock entry. Update retrieves the bundle from the *recorded* source only,
+validates identity and file paths/size, scans it with `force=False`, retains
+an original backup, verifies the new lockfile and disk hash, and attempts to
+restore the old copy on a caught error. Previous versions are retained;
+bulk update and legacy direct one-step destructive routes stay blocked.
+
+**Remaining release risks:** A queued job receipt is not a filesystem
+transaction. If the Windows worker dies during a rename/replacement, the
+previous copy may require manual restoration from its backup. The exclusive
+lock only covers Aro-native workers, not arbitrary external/legacy skill
+writers or manual edits. Source bytes may change between UI preview and the
+installer fetch; the actual installer scans the bytes it uses. Backup cleanup,
+restore UI, cross-worker tests, profile authorization, and Windows crash/restart
+acceptance are still required before this becomes the production default.
+Neither a packaged Windows install nor live end-to-end skill installation,
+update, or removal has been tested on the current head; the migration remains draft.
 
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
