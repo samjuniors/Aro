@@ -107,6 +107,24 @@ npm run migrate:local
 
 CI uses Node 22+ built-in test runner and SQLite; this verifies signature validation, D1 quota SQL semantics, provider routing, and secret stripping without contacting real AI services. Before exposing to real users: run `wrangler dev` with a real OIDC test project, validate two identities in separate sessions, a streaming provider call with test credentials, Cloudflare Worker limits/CPU budget, D1 usage, rate limiting against abusive clients, and the Aro desktop Windows E2E suite.
 
+## Aro desktop preview configuration — main process only
+
+The Electron authentication implementation is now in the **draft PR**, but it is not a completed sign-in product UI and has not passed live Google consent or Windows installed-app testing.
+
+For a **private Windows preview**, supply these *public identifiers* and the trusted Cloudflare Worker URL to the **Electron main process** through its launch environment or a future protected application configuration. Never put the Cloudflare AI Gateway Run secret or AI provider keys in these variables.
+
+| Variable | Value | Notes |
+| --- | --- | --- |
+| `ARO_FIREBASE_API_KEY` | Firebase Aro1 Web API key | Public client identifier; read from Firebase Project Settings |
+| `ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID` | Google OAuth client ID of type **Desktop application** | Create and configure through Google Cloud OAuth Clients |
+| `ARO_CLOUD_GATEWAY_URL` | `https://<actual-Aro-Worker-host>.workers.dev` | Set **only after an owner-approved preview Worker deployment**; the main process pins this exact HTTPS origin |
+
+The preview is **fail closed by default**: no `ARO_CLOUD_GATEWAY_URL` means no Aro Cloud IPC request can forward credentials. Renderer-supplied URLs that differ from the configured HTTPS origin, include user info, query strings, fragments or extra paths are rejected. Cross-origin HTTP redirects are blocked. The Firebase project ID and issuer are pinned to `aro1-e35ac`; only public Google/Firebase client identifiers can be overridden in the renderer login call.
+
+**Important:** The Google OAuth authorization-code flow uses the system browser and the 127.0.0.1 loopback callback. Both `ARO_FIREBASE_API_KEY` and `ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID` must be configured before login can start. Electron's strict OS-encrypted account store intentionally ignores the app's older plaintext Gateway-secret preference; environments without OS encryption cannot persist Firebase sessions.
+
+The underlying preload API is wired, but a user-facing Aro Settings sign-in button, proper streaming IPC, live Google consent, signed token verification at the gateway, profile/cancel/restart behavior and installed-app Windows E2E remain release gates. Do not merge, deploy or promise a usable login based only on unit tests.
+
 ## Removing the remaining Hermes Gateway dependency
 
 **Do not delete `gateway/`, `tui_gateway/`, or `aro_cli/web_server*` just because this cloud Worker exists.** As of AroMain on 2026-11-21, Aro's Python local engine has a direct stdio path (`tui_gateway.entry` via `AroRuntimeSupervisor`), but desktop REST and WebSocket flows still default to the `hermes serve` compatibility transport. See [`docs/adr/0030-aro-cloud-gateway-hermes-retirement.md`](../../docs/adr/0030-aro-cloud-gateway-hermes-retirement.md) for the exact removal gates and contracts. Rename/restructure the on-device transport only once all frontend calls have been migrated and tested.
