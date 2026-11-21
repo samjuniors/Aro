@@ -13,7 +13,15 @@ import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
-import { $hubActions, installHubSkill, notifyHubActionFailed, UPDATE_ALL_KEY, updateHubSkills } from '@/store/hub-actions'
+import {
+  $hubActions,
+  cancelQueuedHubSkill,
+  HubActionCancelledError,
+  installHubSkill,
+  notifyHubActionFailed,
+  UPDATE_ALL_KEY,
+  updateHubSkills
+} from '@/store/hub-actions'
 import { notify, notifyError } from '@/store/notifications'
 import { $paneHeightOverride, setPaneHeightOverride } from '@/store/panes'
 import type { SkillHubResult } from '@/types/hermes'
@@ -57,11 +65,13 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const [sourceFilter, setSourceFilter] = useState('all')
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [scanId, setScanId] = useState<string | null>(null)
+  const [scanNonce, setScanNonce] = useState(0)
   const updating = useStoreSelector($hubActions, actions => actions[UPDATE_ALL_KEY]?.running ?? false)
   const actionKey = useStoreSelector($hubActions, actions =>
     Object.keys(actions).filter(key => actions[key]?.running).sort().join('|')
   )
   const inFlight = useMemo(() => new Set(actionKey.split('|').filter(Boolean)), [actionKey])
+  const selectedAction = useStoreSelector($hubActions, actions => selectedId ? actions[selectedId] : undefined)
   const runtime = useStore($aroRuntimeStatus)
   const remoteOverride = typeof profile === 'object' && profile !== null &&
     Boolean(profile.connectionId && profile.connectionId !== 'local')
@@ -71,6 +81,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   useEffect(() => {
     setSelectedId(null)
     setScanId(null)
+    setScanNonce(0)
     setSourceFilter('all')
   }, [scopeKey])
 
@@ -125,12 +136,14 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     staleTime: 5 * 60_000, retry: false
   })
   const scanQuery = useQuery({
-    queryKey: ['skills-hub-native-scan', scopeKey, scanId],
+    queryKey: ['skills-hub-native-scan', scopeKey, scanId, scanNonce],
     queryFn: () => scanSkillHub(scanId!, profile),
     enabled: enabled && selected != null && scanId === selected.identifier,
     staleTime: 0, retry: false
   })
-  const scanAllowed = scanId === selected?.identifier && scanQuery.data?.policy === 'allow'
+  const scanAllowed = scanId === selected?.identifier && scanQuery.isSuccess &&
+    !scanQuery.isFetching && scanQuery.data?.identifier === selected?.identifier &&
+    scanQuery.data?.policy === 'allow'
   const installing = selected ? inFlight.has(selected.identifier) : false
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -160,7 +173,16 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     const { identifier, name } = selected
     void installHubSkill(identifier, profile)
       .then(() => notify({ kind: 'success', title: 'Installed ' + name, message: '' }))
-      .catch(err => notifyHubActionFailed(err, h.actionFailed, name, profile))
+      .catch(err => {
+        if (err instanceof HubActionCancelledError) return
+        notifyHubActionFailed(err, h.actionFailed, name, profile)
+      })
+  }
+
+  const cancelSelected = () => {
+    if (!selected) return
+    void cancelQueuedHubSkill(selected.identifier, profile)
+      .catch(err => notifyError(err, 'Could not cancel queued installation'))
   }
 
   const updateAll = () => {
@@ -262,13 +284,22 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
-                      <Button disabled={scanQuery.isFetching} onClick={() => setScanId(selected.identifier)} size="xs" variant="text">
+                      <Button disabled={scanQuery.isFetching} onClick={() => {
+                        setScanId(selected.identifier)
+                        setScanNonce(value => value + 1)
+                      }} size="xs" variant="text">
                         {scanQuery.isFetching && <Loader2 className="size-3 animate-spin" />} Check security
                       </Button>
                       <Button disabled={!scanAllowed || Boolean(selectedInstalled) || installing}
                         onClick={installSelected} size="xs" variant="textStrong">
                         {installing ? h.installing : selectedInstalled ? 'Installed' : h.install}
                       </Button>
+                      {nativeLocal && installing && selectedAction?.actionName && (
+                        <Button onClick={cancelSelected} size="xs" variant="text"
+                          title="Only jobs still queued can be canceled; running installs cannot be interrupted">
+                          Cancel request
+                        </Button>
+                      )}
                     </div>
                   </div>
                   {scanId !== selected.identifier && (
