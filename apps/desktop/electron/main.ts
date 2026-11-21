@@ -60,6 +60,7 @@ import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { migrateHermesToAro } from './aro-migration'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
+import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import {
   AroRuntimeWorkerError,
   createAroRuntimeSupervisor,
@@ -17851,6 +17852,14 @@ async function handleHermesApiRequest(request) {
 
   if (rerouted !== undefined) {
     return rerouted
+  }
+
+  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
+    try {
+      return await handleAroStdioApiRequest(request, aroRuntimeSupervisor)
+    } catch (stdioError) {
+      rememberLog?.(`[aro-runtime] stdio rest bridge error: ${String(stdioError)}`)
+    }
   }
 
   const profileRename = await prepareProfileRenameRequest(request)

@@ -28,6 +28,15 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 
 
+def _hermes_index_url() -> str:
+    import os
+    return (
+        os.environ.get("ARO_SKILLS_INDEX_URL")
+        or os.environ.get("HERMES_SKILLS_INDEX_URL")
+        or HERMES_INDEX_URL
+    )
+
+
 def _hermes_index_cache_file() -> Path:
     from tools.skills_hub import _index_cache_dir
     return _index_cache_dir() / "hermes-index.json"
@@ -49,21 +58,22 @@ def _load_hermes_index() -> Optional[dict]:
     if cached is not None:
         return cached
     data = None
+    target_url = _hermes_index_url()
     for accept_encoding in ("gzip, deflate", "identity"):
         try:
             resp = hub()._skills_hub_http_get(
-                HERMES_INDEX_URL, timeout=15, follow_redirects=True,
+                target_url, timeout=15, follow_redirects=True,
                 headers={"Accept-Encoding": accept_encoding},
             )
             if resp.status_code != 200:
-                logger.debug("Hermes index fetch returned %d", resp.status_code)
+                logger.debug("Skills index fetch returned %d", resp.status_code)
                 return _load_stale_index_cache()
             data = resp.json()
             break
         except httpx.DecodingError as e:
-            logger.debug("Hermes index decode failed (Accept-Encoding=%s): %s", accept_encoding, e)
+            logger.debug("Skills index decode failed (Accept-Encoding=%s): %s", accept_encoding, e)
         except (httpx.HTTPError, json.JSONDecodeError) as e:
-            logger.debug("Hermes index fetch failed: %s", e)
+            logger.debug("Skills index fetch failed: %s", e)
             return _load_stale_index_cache()
     if not isinstance(data, dict) or "skills" not in data:
         return _load_stale_index_cache()
@@ -76,9 +86,19 @@ def _load_hermes_index() -> Optional[dict]:
 
 
 def _load_stale_index_cache() -> Optional[dict]:
-    """Fall back to the cache regardless of age when the network fetch fails."""
+    """Fall back to the cache regardless of age when the network fetch fails.
+    If no cache exists, check for a bundled index in website/static/api/skills-index.json."""
     from tools.skills_hub import _read_json_if_fresh
-    return _read_json_if_fresh(_hermes_index_cache_file(), float("inf"))
+    cached = _read_json_if_fresh(_hermes_index_cache_file(), float("inf"))
+    if cached is not None:
+        return cached
+    try:
+        bundled = Path(__file__).parent.parent / "website" / "static" / "api" / "skills-index.json"
+        if bundled.is_file():
+            return json.loads(bundled.read_text(encoding="utf-8"))
+    except Exception:
+        pass
+    return None
 
 
 # External API sources the centralized index already covers; skipped when the

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $desktopBoot, completeDesktopBoot, enterOfflineWorkspaceMode, failDesktopBoot } from '@/store/boot'
@@ -100,5 +101,66 @@ describe('Aro renderer runtime adapter', () => {
     // Switching to an optional remote gateway routes via the remote-compatible adapter.
     setConnection({ mode: 'remote' } as never)
     expect(getActiveAroRuntimeAdapter().id).toBe('aro-hermes-serve')
+  })
+
+  it('subscribes to stdio events and server requests in syncAroRuntimeWithDesktopBridge', async () => {
+    let capturedEventListener: ((e: any) => void) | undefined
+    let capturedServerReqListener: ((r: any) => void) | undefined
+    let capturedStatusListener: ((s: any) => void) | undefined
+
+    const onEventMock = vi.fn((listener) => {
+      capturedEventListener = listener
+      return vi.fn()
+    })
+    const onServerRequestMock = vi.fn((listener) => {
+      capturedServerReqListener = listener
+      return vi.fn()
+    })
+    const onStatusChangeMock = vi.fn((listener) => {
+      capturedStatusListener = listener
+      return vi.fn()
+    })
+    const respondMock = vi.fn().mockResolvedValue(true)
+
+    Object.defineProperty(window, 'hermesDesktop', {
+      configurable: true,
+      value: {
+        aroRuntime: {
+          getTransportMode: vi.fn().mockResolvedValue('direct-stdio'),
+          diagnostics: vi.fn().mockResolvedValue({ state: 'ready', lastError: null }),
+          onEvent: onEventMock,
+          onServerRequest: onServerRequestMock,
+          onStatusChange: onStatusChangeMock,
+          respond: respondMock
+        }
+      }
+    })
+
+    const { syncAroRuntimeWithDesktopBridge } = await import('./runtime')
+    const cleanup = syncAroRuntimeWithDesktopBridge()
+
+    expect(onEventMock).toHaveBeenCalled()
+    expect(onServerRequestMock).toHaveBeenCalled()
+    expect(onStatusChangeMock).toHaveBeenCalled()
+
+    // Test event dispatch
+    $preferredLocalTransport.set('direct-stdio')
+    expect(capturedEventListener).toBeDefined()
+    capturedEventListener!({
+      type: 'message.chunk',
+      payload: { text: 'chunk 1', session_id: 's-1' },
+      profile: 'default'
+    })
+
+    // Test server request dispatch
+    expect(capturedServerReqListener).toBeDefined()
+    capturedServerReqListener!({
+      id: 42,
+      method: 'tool.approval',
+      params: { command: 'git status' },
+      profile: 'default'
+    })
+
+    cleanup()
   })
 })
