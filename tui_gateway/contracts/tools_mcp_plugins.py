@@ -349,6 +349,35 @@ method("desktop.skills.hub.scan", params=DesktopHubIdentifierParams, result=Desk
        doc="Run pre-install security scan in a unique disposable quarantine.")
 
 
+class DesktopHubInstallParams(ProfileParams):
+    identifier: str
+
+
+class DesktopHubActionStarted(Result):
+    name: str
+    ok: bool
+    pid: int | None = None
+
+
+class DesktopHubActionStatusParams(ProfileParams):
+    name: str
+    lines: int = 200
+
+
+class DesktopHubActionStatus(Result):
+    name: str
+    running: bool
+    exit_code: int | None = None
+    pid: int | None = None
+    lines: list[str]
+
+
+method("desktop.skills.hub.install", params=DesktopHubInstallParams, result=DesktopHubActionStarted,
+       doc="Start an explicit, scan-gated background skill install and return its tracked action name.")
+method("desktop.skills.hub.action_status", params=DesktopHubActionStatusParams, result=DesktopHubActionStatus,
+       doc="Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""
