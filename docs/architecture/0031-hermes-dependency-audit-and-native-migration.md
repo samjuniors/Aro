@@ -69,29 +69,37 @@ Aro already possesses a fully functional, headless direct-stdio architecture tha
 
 ---
 
-## 4. Stdio JSON-RPC Method Parity Map
+## 4. Native Stdio Contract Parity: Verified Mappings vs Pending Work
 
-Every major operation performed over `/api/*` REST endpoints is natively supported or directly mapped to `tui_gateway` JSON-RPC methods:
+This table distinguishes **source-level method mapping** from **runtime acceptance**.
+The repository has not yet passed installed-Windows gateway-free E2E. Native
+REST requests fail closed when a route has no compatible RPC or result shape.
 
-| Functional Domain | Legacy REST Route (`/api/*`) | Native Aro Direct-Stdio JSON-RPC Method | Notes / Status |
-|---|---|---|---|
-| **Chat Execution** | `POST /api/chat` (if any) | `prompt.submit` | Fully supported with streaming event callbacks (`stream`, `message.chunk`). |
-| **Turn Cancellation** | `POST /api/chat/cancel` | `prompt.cancel`, `session.interrupt` | Instant child process signal / turn abort. |
-| **List Sessions** | `GET /api/sessions` | `session.list` | Directly queries local `state.db`. |
-| **Get Session History** | `GET /api/sessions/:id` | `session.history` | Returns message history and tool calls. |
-| **Resume Session** | `POST /api/sessions/:id/resume`| `session.resume` | Re-attaches conversation state. |
-| **Get Config** | `GET /api/config` | `config.get` | Returns active `config.yaml` contents. |
-| **Update Config** | `POST /api/config` | `config.set` | Safely updates configuration settings. |
-| **List Profiles** | `GET /api/profiles` | `profiles.list` | Returns list of local profiles and active profile. |
-| **Configure Profile**| `POST /api/profiles` | `profiles.configure` | Creates or modifies profile settings. |
-| **List Models** | `GET /api/models` | `models.list` | Discovers available local and BYOK models. |
-| **Configure Model** | `POST /api/models` | `models.configure` | Updates active model parameters. |
-| **List Skills** | `GET /api/skills` | `desktop.skills.list` | Detailed installed rows, enabled state, provenance and usage. |
-| **Toggle / Read Skill** | `PUT /api/skills/toggle`, `GET /api/skills/content` | `desktop.skills.toggle`, `desktop.skills.content` | Profile-scoped enable/disable and SKILL.md read; installer parity is still pending. |
-| **Manage Skills** | `POST /api/skills/hub/*` | **Not yet implemented** | REST background-action contract differs from synchronous `skills.manage`; installation/update/uninstall is not native yet. |
-| **List Tools / MCP** | `GET /api/tools` | `tools.list`, `tools.manage` | Queries active tools and MCP registry. |
-| **Reload MCP** | `POST /api/mcp/reload` | `reload.mcp` | Re-initializes external MCP servers. |
-| **Approvals Response**| `POST /api/approvals` | `respondToServerRequest` | Direct RPC answer to child worker approval prompt. |
+| Desktop REST route | Stdio method / status | Notes |
+|---|---|---|
+| `GET /api/config` | `config.get(key=full)` — implemented | Normalize the model object to REST scalar form. Defaults/schema, raw-config reads and config writes are not yet supported. |
+| `GET /api/model/options` | `model.options` — implemented | Shared model inventory payload; preserves refresh, explicit and unconfigured flags. |
+| `GET /api/model/info` | `config.get(key=provider)` — partial | Returns model/provider identity only; optional context-window metadata is not yet implemented. |
+| `POST /api/model/set` | **Blocked** | REST applies safe provider/model assignment and cost confirmation; keyed `config.set` is not equivalent. |
+| `GET /api/sessions` | `session.list` — provisional | Pagination, filtering, total count and render DTO equivalence still need integration tests. |
+| `GET /api/sessions/:id` and `/messages` | `session.history` — provisional | Session history payload/page semantics need acceptance tests. |
+| `POST /api/sessions/:id/resume` | `session.resume` — provisional | Ensure identifiers and event subscription contracts match. |
+| `DELETE /api/sessions/:id` | `session.delete` — provisional | Exact success/error DTO shape not yet verified. |
+| `GET /api/profiles` | `profiles.list` — provisional | Profile response shape and cross-profile routing remain to be tested. |
+| `POST /api/profiles` | `profiles.create` — provisional | Profile-create RPC exists; REST DTO and edge cases need tests. |
+| `GET /api/skills` | `desktop.skills.list` — implemented | Detailed rows, enabled state, provenance and activity. Legacy `skills.manage(list)` returns a category map and is not equivalent. |
+| `PUT /api/skills/toggle` | `desktop.skills.toggle` — implemented | Strict enabled flag, profile scope, essential-skill guard and acknowledgment matching. |
+| `GET /api/skills/content` | `desktop.skills.content` — implemented | Read an installed skill's SKILL.md by name and scoped profile. |
+| `POST /api/skills/hub/{install,uninstall,update}` | **Blocked** | REST background-action/log polling is not equivalent to synchronous `skills.manage`. |
+| `GET /api/skills/hub/{official,sources,search,preview,scan}` | **Blocked** | Full source/install/trust metadata and security scan DTO parity not implemented yet. |
+| `GET /api/tools/toolsets` | `tools.list` — provisional | Normalized toolsets list; complete configuration and readiness APIs are pending. |
+| `POST /api/mcp/reload` | `reload.mcp` — provisional | Actual MCP lifecycle and approvals still require live acceptance. |
+| `GET /api/cron/jobs` | `cron.manage(action=list)` — provisional | Cron scheduling/execution on direct-stdio has not passed end-to-end tests. |
+| Interactive approvals | `respondToServerRequest` — provisional | Event fan-in exists; ownership, escalation and denial acceptance still required. |
+
+**Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
+tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
+transport until every critical user journey passes.
 
 ---
 
