@@ -770,11 +770,12 @@ const desktopBridge = {
     listAccounts: () => ipcRenderer.invoke('aro:auth:list-accounts')
   },
   aroGateway: {
-    ready: (gatewayUrl: string) => ipcRenderer.invoke('aro:gateway:ready', gatewayUrl),
-    me: (gatewayUrl: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:me', gatewayUrl, profileKey),
-    usage: (gatewayUrl: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:usage', gatewayUrl, profileKey),
+    getConfig: () => ipcRenderer.invoke('aro:gateway:get-config'),
+    ready: (gatewayUrl?: string) => ipcRenderer.invoke('aro:gateway:ready', gatewayUrl),
+    me: (gatewayUrl?: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:me', gatewayUrl, profileKey),
+    usage: (gatewayUrl?: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:usage', gatewayUrl, profileKey),
     callAi: (payload: any) => ipcRenderer.invoke('aro:gateway:call-ai', payload),
-    cancelStream: (streamId: string) => ipcRenderer.invoke('aro:gateway:cancel-stream', streamId),
+    cancelStream: (streamId: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:cancel-stream', streamId, profileKey),
     onStreamChunk: (callback: (data: { streamId: string; chunk?: string; done?: boolean; error?: string }) => void) => {
       const listener = (_e: any, data: any) => callback(data)
       ipcRenderer.on('aro:gateway:stream-chunk', listener)

@@ -40,6 +40,7 @@ export const ARO_AUTH_CHANNELS = {
   getSession: 'aro:auth:get-session',
   logout: 'aro:auth:logout',
   listAccounts: 'aro:auth:list-accounts',
+  gatewayGetConfig: 'aro:gateway:get-config',
   gatewayReady: 'aro:gateway:ready',
   gatewayMe: 'aro:gateway:me',
   gatewayUsage: 'aro:gateway:usage',
@@ -58,6 +59,17 @@ export interface RegisterAroAuthIpcOptions {
   fetcher?: typeof fetch
 }
 
+const DEFAULT_STREAM_TIMEOUT_MS = 10 * 60 * 1000
+
+interface ActiveAiStream {
+  streamId: string
+  controller: AbortController
+  senderWebContentsId?: number
+  profileKey: string
+  createdAt: number
+  timeoutTimer: NodeJS.Timeout
+}
+
 export function registerAroAuthIpc({
   ipcMain,
   openExternal,
@@ -67,7 +79,15 @@ export function registerAroAuthIpc({
   rememberLog = () => undefined,
   fetcher = fetch
 }: RegisterAroAuthIpcOptions): () => void {
-  const activeStreams = new Map<string, AbortController>()
+  const activeStreams = new Map<string, ActiveAiStream>()
+
+  function resolveTargetGateway(requestedUrl?: string): string {
+    const raw = (requestedUrl || '').trim() || (trustedGatewayUrl || '').trim()
+    if (!raw) {
+      throw new Error('Aro Cloud Gateway URL is not configured')
+    }
+    return assertTrustedAroGatewayOrigin(raw, trustedGatewayUrl)
+  }
 
   const sanitizeSession = (session: AroAccountSession, profileKey: string): SanitizedAroAccount => ({
     uid: session.uid,
@@ -188,78 +208,154 @@ export function registerAroAuthIpc({
     }
   })
 
-  // 5. aro:gateway:ready
-  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayReady, async (_event, gatewayUrl: string) => {
+  // 5. aro:gateway:get-config
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayGetConfig, async () => {
+    return {
+      ok: true,
+      trustedGatewayUrl: trustedGatewayUrl || null
+    }
+  })
+
+  // 6. aro:gateway:ready
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayReady, async (_event, gatewayUrl?: string) => {
     try {
-      return await checkGatewayReady(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), fetcher)
+      const targetOrigin = resolveTargetGateway(gatewayUrl)
+      return await checkGatewayReady(targetOrigin, fetcher)
     } catch {
       return { ok: false, status: 'untrusted_gateway_origin', ai: false }
     }
   })
 
-  // 6. aro:gateway:me
-  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayMe, async (_event, gatewayUrl: string, profileKey = 'default') => {
+  // 7. aro:gateway:me
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayMe, async (_event, gatewayUrl?: string, profileKey = 'default') => {
     try {
       const session = await ensureFreshSession(profileKey)
       if (!session) throw new Error('Not logged in')
-      const me = await getGatewayMe(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), session.idToken, fetcher)
+      const targetOrigin = resolveTargetGateway(gatewayUrl)
+      const me = await getGatewayMe(targetOrigin, session.idToken, fetcher)
       return { ok: true, me }
     } catch (err: any) {
       return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
     }
   })
 
-  // 7. aro:gateway:usage
-  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayUsage, async (_event, gatewayUrl: string, profileKey = 'default') => {
+  // 8. aro:gateway:usage
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayUsage, async (_event, gatewayUrl?: string, profileKey = 'default') => {
     try {
       const session = await ensureFreshSession(profileKey)
       if (!session) throw new Error('Not logged in')
-      const usage = await getGatewayUsage(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), session.idToken, fetcher)
+      const targetOrigin = resolveTargetGateway(gatewayUrl)
+      const usage = await getGatewayUsage(targetOrigin, session.idToken, fetcher)
       return { ok: true, usage }
     } catch (err: any) {
       return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
     }
   })
 
-  // 8. aro:gateway:cancel-stream
-  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCancelStream, async (_event, streamId: string) => {
+  // 9. aro:gateway:cancel-stream
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCancelStream, async (event, streamId: string, profileKey = 'default') => {
     if (!streamId || typeof streamId !== 'string') {
       return { ok: false, error: 'Invalid streamId' }
     }
-    const controller = activeStreams.get(streamId)
-    if (controller) {
-      controller.abort()
-      activeStreams.delete(streamId)
-      rememberLog(`[aro-gateway] Cancelled AI stream ${streamId}`)
-      return { ok: true }
+    const stream = activeStreams.get(streamId)
+    if (!stream) {
+      return { ok: false, error: 'Stream not found or already completed' }
     }
-    return { ok: false, error: 'Stream not found or already completed' }
+
+    // Validate renderer ownership: cannot cancel a stream owned by another window
+    if (event.sender && stream.senderWebContentsId !== undefined && stream.senderWebContentsId !== event.sender.id) {
+      rememberLog(`[aro-gateway] Unauthorized cancellation attempt for stream ${streamId} from sender ${event.sender.id}`)
+      return { ok: false, error: 'Unauthorized: cannot cancel a stream owned by another window' }
+    }
+
+    // Validate profile isolation: cannot cancel a stream belonging to a different profile
+    if (stream.profileKey !== profileKey) {
+      rememberLog(`[aro-gateway] Cross-profile cancellation attempt for stream ${streamId}: ${profileKey} vs ${stream.profileKey}`)
+      return { ok: false, error: 'Unauthorized: cannot cancel a stream owned by another profile' }
+    }
+
+    clearTimeout(stream.timeoutTimer)
+    stream.controller.abort()
+    activeStreams.delete(streamId)
+    rememberLog(`[aro-gateway] Cancelled AI stream ${streamId}`)
+    return { ok: true }
   })
 
-  // 9. aro:gateway:call-ai
+  // 10. aro:gateway:call-ai
   ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCallAi, async (event, payload: {
-    gatewayUrl: string
+    gatewayUrl?: string
     route: string
     providerKey: string
     body: Record<string, any>
     profileKey?: string
     streamId?: string
   }) => {
+    const profileKey = payload.profileKey || 'default'
     const isStream = payload.body?.stream === true
-    const streamId = payload.streamId || (isStream ? crypto.randomUUID() : undefined)
-    let controller: AbortController | undefined
+    const senderId = event.sender?.id
 
+    let streamId = payload.streamId
+    if (isStream) {
+      if (streamId) {
+        if (activeStreams.has(streamId)) {
+          return { ok: false, error: `Stream ID collision: stream ${streamId} is already active` }
+        }
+      } else {
+        streamId = crypto.randomUUID()
+      }
+    }
+
+    let controller: AbortController | undefined
     if (streamId && isStream) {
       controller = new AbortController()
-      activeStreams.set(streamId, controller)
+      const timeoutTimer = setTimeout(() => {
+        const active = activeStreams.get(streamId!)
+        if (active) {
+          active.controller.abort()
+          activeStreams.delete(streamId!)
+          rememberLog(`[aro-gateway] Stream ${streamId} timed out after maximum duration`)
+          if (event.sender && !event.sender.isDestroyed?.()) {
+            event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
+              streamId,
+              error: 'AI stream timed out',
+              done: true
+            })
+          }
+        }
+      }, DEFAULT_STREAM_TIMEOUT_MS)
+
+      activeStreams.set(streamId, {
+        streamId,
+        controller,
+        senderWebContentsId: senderId,
+        profileKey,
+        createdAt: Date.now(),
+        timeoutTimer
+      })
+
+      // Register teardown listener on sender webContents to abort stream on window close/reload
+      if (event.sender && typeof (event.sender as any).once === 'function') {
+        const teardownListener = () => {
+          const s = activeStreams.get(streamId!)
+          if (s) {
+            clearTimeout(s.timeoutTimer)
+            s.controller.abort()
+            activeStreams.delete(streamId!)
+            rememberLog(`[aro-gateway] Stream ${streamId} aborted due to renderer teardown`)
+          }
+        }
+        ;(event.sender as any).once('destroyed', teardownListener)
+      }
     }
 
     try {
-      const session = await ensureFreshSession(payload.profileKey || 'default')
+      const session = await ensureFreshSession(profileKey)
       if (!session) throw new Error('Not logged in to Aro Gateway')
 
+      const targetOrigin = resolveTargetGateway(payload.gatewayUrl)
+
       const response = await callGatewayAi(
-        assertTrustedAroGatewayOrigin(payload.gatewayUrl, trustedGatewayUrl),
+        targetOrigin,
         session.idToken,
         payload.providerKey,
         payload.route,
@@ -280,7 +376,7 @@ export function registerAroAuthIpc({
               const { done, value } = await reader.read()
               if (done) break
               const chunk = decoder.decode(value, { stream: true })
-              if (chunk && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+              if (chunk && event.sender && !event.sender.isDestroyed?.()) {
                 event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
                   streamId,
                   chunk,
@@ -295,7 +391,7 @@ export function registerAroAuthIpc({
           await new Promise<void>((resolve, reject) => {
             webStream.on('data', (chunk: Buffer | string) => {
               const text = typeof chunk === 'string' ? chunk : chunk.toString('utf8')
-              if (text && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+              if (text && event.sender && !event.sender.isDestroyed?.()) {
                 event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
                   streamId,
                   chunk: text,
@@ -308,7 +404,7 @@ export function registerAroAuthIpc({
           })
         }
 
-        if (event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+        if (event.sender && !event.sender.isDestroyed?.()) {
           event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
             streamId,
             done: true
@@ -325,7 +421,7 @@ export function registerAroAuthIpc({
       return { ok: true, text }
     } catch (err: any) {
       const cleanErr = redactAuthSecrets(err?.message || String(err))
-      if (isStream && streamId && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+      if (isStream && streamId && event.sender && !event.sender.isDestroyed?.()) {
         event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
           streamId,
           error: cleanErr,
@@ -335,7 +431,11 @@ export function registerAroAuthIpc({
       return { ok: false, error: cleanErr }
     } finally {
       if (streamId) {
-        activeStreams.delete(streamId)
+        const s = activeStreams.get(streamId)
+        if (s) {
+          clearTimeout(s.timeoutTimer)
+          activeStreams.delete(streamId)
+        }
       }
     }
   })
@@ -347,7 +447,10 @@ export function registerAroAuthIpc({
         ipcMain.removeHandler?.(channel)
       })
     }
-    activeStreams.forEach(c => c.abort())
+    activeStreams.forEach(s => {
+      clearTimeout(s.timeoutTimer)
+      s.controller.abort()
+    })
     activeStreams.clear()
   }
 }

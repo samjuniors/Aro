@@ -19,12 +19,10 @@ import type { AddressInfo } from 'node:net'
 import {
   type AroAccountSession,
   buildGoogleAuthorizeUrl,
-  buildLoopbackAuthHtml,
   exchangeGoogleCodeForTokens,
   exchangeGoogleCredentialForFirebaseSession,
   type FirebaseClientConfig,
   generatePkcePair,
-  parseLoopbackAuthCallback,
   redactAuthSecrets
 } from './aro-firebase-auth'
 

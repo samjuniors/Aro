@@ -27,6 +27,8 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     ai: { used: number; limit: number }
   } | null>(null)
 
+  const [displayUrl, setDisplayUrl] = useState<string | null>(gatewayUrl || null)
+
   const aroAuth = typeof window !== 'undefined' ? window.aroDesktop?.aroAuth : undefined
   const aroGateway = typeof window !== 'undefined' ? window.aroDesktop?.aroGateway : undefined
 
@@ -43,13 +45,29 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
       if (sessionRes.ok && sessionRes.account) {
         setAccount(sessionRes.account)
 
-        // Query gateway status and usage if gateway URL is available
-        if (aroGateway && gatewayUrl) {
+        // Resolve effective Aro Cloud Gateway URL from main process if not passed via prop
+        let effectiveUrl = gatewayUrl
+        if (!effectiveUrl && aroGateway?.getConfig) {
           try {
-            const readyRes = await aroGateway.ready(gatewayUrl)
+            const configRes = await aroGateway.getConfig()
+            if (configRes.ok && configRes.trustedGatewayUrl) {
+              effectiveUrl = configRes.trustedGatewayUrl
+            }
+          } catch {
+            // fallback
+          }
+        }
+        if (effectiveUrl) {
+          setDisplayUrl(effectiveUrl)
+        }
+
+        // Query gateway readiness and usage quota through Aro Gateway IPC
+        if (aroGateway) {
+          try {
+            const readyRes = await aroGateway.ready(effectiveUrl)
             setGatewayStatus(readyRes.ok ? 'ready' : readyRes.status || 'offline')
 
-            const usageRes = await aroGateway.usage(gatewayUrl)
+            const usageRes = await aroGateway.usage(effectiveUrl)
             if (usageRes.ok && usageRes.usage) {
               setUsage(usageRes.usage)
             }
@@ -167,7 +185,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
             title={account.displayName || 'Aro User'}
           />
 
-          {gatewayUrl && (
+          {(displayUrl || gatewayStatus) && (
             <ListRow
               action={
                 <div className="flex items-center gap-2">
@@ -184,7 +202,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
                   </Button>
                 </div>
               }
-              description={gatewayUrl}
+              description={displayUrl || 'Configured via main process'}
               title="Cloudflare Worker Gateway"
             />
           )}

@@ -1505,7 +1505,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           mounting registry editors in connection-only or recovery views. */}
       {embedded || standalone ? null : (
         <>
-          <AroCloudGatewaySection gatewayUrl={state.mode === 'cloud' && state.remoteUrl ? state.remoteUrl : undefined} />
+          <AroCloudGatewaySection />
           <ConnectionsRegistrySection />
           {/* Per-connection driver for the transactional managed SSH update
               engine (#95942). Renders only when SSH sources are registered and

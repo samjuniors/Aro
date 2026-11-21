@@ -2,7 +2,7 @@
  * Tests for electron/aro-auth-ipc.ts
  */
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import { ARO_AUTH_CHANNELS, registerAroAuthIpc } from './aro-auth-ipc'
 import type { AroAccountStoreIo } from './aro-account-store'
@@ -40,10 +40,11 @@ describe('aro-auth-ipc', () => {
       storeIo: io
     })
 
-    expect(handlers.size).toBe(9)
+    expect(handlers.size).toBe(10)
     expect(handlers.has(ARO_AUTH_CHANNELS.login)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.getSession)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.logout)).toBe(true)
+    expect(handlers.has(ARO_AUTH_CHANNELS.gatewayGetConfig)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.gatewayUsage)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.gatewayCancelStream)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.gatewayCallAi)).toBe(true)
@@ -280,5 +281,156 @@ describe('aro-auth-ipc', () => {
     // Verify cancellation channel
     const cancelRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayCancelStream)!({}, 'test-stream-123')
     expect(cancelRes.ok).toBe(false) // stream already completed
+  })
+
+  it('exposes gateway config and falls back to trusted gateway URL when omitted', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+
+    const session: AroAccountSession = {
+      uid: 'user_fallback',
+      email: 'user@aro.test',
+      displayName: 'User Fallback',
+      idToken: 'valid.token',
+      refreshToken: 'valid.rf',
+      expiresAt: Date.now() + 3600000,
+      projectId: 'aro1-e35ac'
+    }
+    io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(session)) }))
+
+    let receivedUrl = ''
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => {},
+      storeIo: io,
+      trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
+      fetcher: (async (url: string) => {
+        receivedUrl = url
+        return Response.json({ status: 'ready', ai: true })
+      }) as typeof fetch
+    })
+
+    // Test gatewayGetConfig
+    const configRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayGetConfig)!({})
+    expect(configRes.ok).toBe(true)
+    expect(configRes.trustedGatewayUrl).toBe('https://aro-cloud.example.workers.dev')
+
+    // Test gatewayReady without passing gatewayUrl (falls back to trustedGatewayUrl)
+    const readyRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayReady)!({}, '')
+    expect(readyRes.ok).toBe(true)
+    expect(receivedUrl).toBe('https://aro-cloud.example.workers.dev/ready')
+  })
+
+  it('rejects stream ID collisions and enforces cancellation window and profile ownership', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+
+    const sessionA: AroAccountSession = {
+      uid: 'user_a',
+      email: 'a@aro.test',
+      displayName: 'User A',
+      idToken: 'token.a',
+      refreshToken: 'rf.a',
+      expiresAt: Date.now() + 3600000,
+      projectId: 'aro1-e35ac'
+    }
+    io.writeStoreText(JSON.stringify({
+      profile_a: io.encrypt(JSON.stringify(sessionA))
+    }))
+
+    // Hanging stream that waits for abort signal
+    const fakeFetcher: any = async (_url: string, opts: any) => {
+      const stream = new ReadableStream({
+        start(controller) {
+          opts.signal.addEventListener('abort', () => {
+            controller.error(new Error('Aborted by client'))
+          })
+        }
+      })
+      return new Response(stream, {
+        status: 200,
+        headers: { 'content-type': 'text/event-stream' }
+      })
+    }
+
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => {},
+      storeIo: io,
+      trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
+      fetcher: fakeFetcher
+    })
+
+    const senderWindow1 = {
+      id: 101,
+      isDestroyed: () => false,
+      send: vi.fn(),
+      once: vi.fn()
+    }
+
+    const senderWindow2 = {
+      id: 202,
+      isDestroyed: () => false,
+      send: vi.fn(),
+      once: vi.fn()
+    }
+
+    // Start long-running stream from window 1 under profile_a
+    const streamCallPromise = handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!(
+      { sender: senderWindow1 },
+      {
+        route: '/v1/ai/openai/chat/completions',
+        providerKey: 'sk-test-key',
+        body: { model: 'gpt-4o', stream: true },
+        profileKey: 'profile_a',
+        streamId: 'stream-collision-test'
+      }
+    )
+
+    // Attempt to start a second stream with the exact same streamId (collision)
+    const collisionRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!(
+      { sender: senderWindow1 },
+      {
+        route: '/v1/ai/openai/chat/completions',
+        providerKey: 'sk-test-key',
+        body: { model: 'gpt-4o', stream: true },
+        profileKey: 'profile_a',
+        streamId: 'stream-collision-test'
+      }
+    )
+    expect(collisionRes.ok).toBe(false)
+    expect(collisionRes.error).toContain('Stream ID collision')
+
+    // Attempt cancellation from window 2 (different window) -> must be rejected
+    const cancelDiffWindow = await handlers.get(ARO_AUTH_CHANNELS.gatewayCancelStream)!(
+      { sender: senderWindow2 },
+      'stream-collision-test',
+      'profile_a'
+    )
+    expect(cancelDiffWindow.ok).toBe(false)
+    expect(cancelDiffWindow.error).toContain('Unauthorized: cannot cancel a stream owned by another window')
+
+    // Attempt cancellation with different profile -> must be rejected
+    const cancelDiffProfile = await handlers.get(ARO_AUTH_CHANNELS.gatewayCancelStream)!(
+      { sender: senderWindow1 },
+      'stream-collision-test',
+      'profile_b'
+    )
+    expect(cancelDiffProfile.ok).toBe(false)
+    expect(cancelDiffProfile.error).toContain('Unauthorized: cannot cancel a stream owned by another profile')
+
+    // Legitimate cancellation from window 1 and profile_a -> must succeed
+    const cancelLegit = await handlers.get(ARO_AUTH_CHANNELS.gatewayCancelStream)!(
+      { sender: senderWindow1 },
+      'stream-collision-test',
+      'profile_a'
+    )
+    expect(cancelLegit.ok).toBe(true)
+
+    // Await first stream resolution after abort
+    const res = await streamCallPromise
+    expect(res.ok).toBe(false)
   })
 })

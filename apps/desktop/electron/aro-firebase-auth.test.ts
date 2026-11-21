@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   buildGoogleAuthorizeUrl,
-  buildLoopbackAuthHtml,
   buildRefreshRequest,
   decodeJwtPayload,
   exchangeGoogleCodeForTokens,
@@ -14,7 +13,6 @@ import {
   generatePkcePair,
   getDefaultFirebaseConfig,
   isSessionExpired,
-  parseLoopbackAuthCallback,
   parseRefreshResponse,
   redactAuthSecrets
 } from './aro-firebase-auth'
@@ -62,67 +60,6 @@ describe('aro-firebase-auth', () => {
     expect(payload.iss).toBe('https://securetoken.google.com/aro1-e35ac')
   })
 
-  it('parses valid loopback callback and enforces CSRF state', () => {
-    const validJwt = createFakeJwt({
-      sub: 'uid_test_123',
-      iss: 'https://securetoken.google.com/aro1-e35ac',
-      aud: 'aro1-e35ac',
-      exp: Math.floor(Date.now() / 1000) + 3600,
-      email: 'test@example.com',
-      name: 'Test User'
-    })
-
-    const payload = {
-      state: 'state_secret_abc',
-      idToken: validJwt,
-      refreshToken: 'rf_token_xyz',
-      uid: 'uid_test_123',
-      email: 'test@example.com'
-    }
-
-    const session = parseLoopbackAuthCallback(payload, 'state_secret_abc', 'aro1-e35ac')
-    expect(session.uid).toBe('uid_test_123')
-    expect(session.email).toBe('test@example.com')
-    expect(session.displayName).toBe('Test User')
-    expect(session.idToken).toBe(validJwt)
-    expect(session.refreshToken).toBe('rf_token_xyz')
-    expect(session.projectId).toBe('aro1-e35ac')
-  })
-
-  it('rejects loopback callback when state mismatches', () => {
-    const validJwt = createFakeJwt({
-      sub: 'uid_test_123',
-      iss: 'https://securetoken.google.com/aro1-e35ac',
-      aud: 'aro1-e35ac',
-      exp: Math.floor(Date.now() / 1000) + 3600
-    })
-
-    expect(() => {
-      parseLoopbackAuthCallback(
-        { state: 'wrong_state', idToken: validJwt, refreshToken: 'rf_xyz' },
-        'expected_state',
-        'aro1-e35ac'
-      )
-    }).toThrow(/state mismatch/i)
-  })
-
-  it('rejects loopback callback when issuer or audience is not from Aro project', () => {
-    const wrongIssuerJwt = createFakeJwt({
-      sub: 'uid_123',
-      iss: 'https://securetoken.google.com/wrong-project',
-      aud: 'aro1-e35ac',
-      exp: Math.floor(Date.now() / 1000) + 3600
-    })
-
-    expect(() => {
-      parseLoopbackAuthCallback(
-        { state: 's1', idToken: wrongIssuerJwt, refreshToken: 'rf_xyz' },
-        's1',
-        'aro1-e35ac'
-      )
-    }).toThrow(/Unexpected token issuer/i)
-  })
-
   it('builds refresh request and parses refresh response', () => {
     const refreshReq = buildRefreshRequest('my_rf_token', 'my_api_key')
     expect(refreshReq.url).toContain('https://securetoken.googleapis.com/v1/token?key=my_api_key')
@@ -155,17 +92,6 @@ describe('aro-firebase-auth', () => {
     expect(nextSession.idToken).toBe(newJwt)
     expect(nextSession.refreshToken).toBe('new_rf_token')
     expect(nextSession.expiresAt).toBeGreaterThan(Date.now())
-  })
-
-  it('buildLoopbackAuthHtml includes safe config and callback URL', () => {
-    const html = buildLoopbackAuthHtml(
-      { authDomain: 'aro1-e35ac.firebaseapp.com', projectId: 'aro1-e35ac' },
-      'my-test-state',
-      45678
-    )
-    expect(html).toContain('http://127.0.0.1:45678/callback')
-    expect(html).toContain('aro1-e35ac.firebaseapp.com')
-    expect(html).toContain('my-test-state')
   })
 
   it('generates compliant PKCE pair and builds Google authorization URL', () => {
