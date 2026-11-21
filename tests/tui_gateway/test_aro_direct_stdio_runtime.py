@@ -180,3 +180,61 @@ def test_aro_direct_stdio_two_profiles_remain_isolated(tmp_path: Path):
     assert _probe_home(home_a) == home_a.resolve()
     assert _probe_home(home_b) == home_b.resolve()
     assert _probe_home(home_a) == home_a.resolve()
+
+
+def test_aro_direct_stdio_native_skills_hub_read_contract_without_gateway(tmp_path: Path):
+    """Real worker RPC contract for bundled catalog; no HTTP backend or Nous auth."""
+    repo_root = Path(__file__).resolve().parents[2]
+    home = tmp_path / "aro-native-skills"
+    home.mkdir()
+
+    env = {k: v for k, v in os.environ.items() if k not in {
+        "ARO_SKILLS_INDEX_URL", "HERMES_SKILLS_INDEX_URL", "NOUS_API_KEY", "NOUS_AUTH_TOKEN",
+    }}
+    env.update({
+        "HERMES_HOME": str(home),
+        "ARO_OPTIONAL_GATEWAYS": "1",
+        "ARO_OPTIONAL_REMOTE_GATEWAY": "1",
+        "ARO_OPTIONAL_MESSAGING_GATEWAYS": "1",
+        "HERMES_DESKTOP": "1",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONPATH": str(repo_root),
+    })
+    proc = subprocess.Popen(
+        [sys.executable, "-u", "-m", "tui_gateway.entry"],
+        cwd=str(repo_root),
+        env=env,
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace",
+    )
+    try:
+        ready, seen = _read_until(
+            proc,
+            lambda f: f.get("method") == "event" and
+                isinstance(f.get("params"), dict) and
+                f["params"].get("type") == "gateway.ready",
+            timeout_s=25,
+        )
+        assert ready is not None, f"Worker did not start: {seen}"
+        assert proc.stdin is not None
+        proc.stdin.write(json.dumps({
+            "jsonrpc": "2.0", "id": 100,
+            "method": "desktop.skills.hub.official",
+            "params": {},
+        }) + "\n")
+        proc.stdin.flush()
+        reply, seen = _read_until(proc, lambda f: f.get("id") == 100, timeout_s=15)
+        assert reply is not None, f"No native skills response: {seen}"
+        assert "error" not in reply, f"Native skills RPC failed: {reply}"
+        assert isinstance(reply["result"]["skills"], list)
+        for skill in reply["result"]["skills"]:
+            assert isinstance(skill["identifier"], str)
+            assert isinstance(skill["installed"], bool)
+
+        proc.stdin.close()
+        assert proc.wait(timeout=15) == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
