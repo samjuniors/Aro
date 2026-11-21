@@ -65,6 +65,18 @@ describe('installHubSkill failure surfacing', () => {
     expect($hubActions.get()['ascii-art']?.running).toBe(false)
   })
 
+  it('does not claim success if a backend loses the action exit receipt', async () => {
+    installSkillFromHub.mockResolvedValue({ name: 'aro-skills-install-0123456789abcdefabcd' })
+    getActionStatus.mockResolvedValue({
+      name: 'aro-skills-install-0123456789abcdefabcd',
+      running: false, exit_code: null, pid: null, lines: ['Worker restarted']
+    })
+
+    await expect(installHubSkill('official/reviewer')).rejects.toThrow(/without a confirmed exit code/)
+    expect($hubInstalledOverride.get()['official/reviewer']).toBeUndefined()
+    expect($hubActions.get()['official/reviewer']?.running).toBe(false)
+  })
+
   it('rejects with the exit code when the log carries no detail', async () => {
     installSkillFromHub.mockResolvedValue({ name: 'skills-install-x-00000000' })
     getActionStatus.mockResolvedValue({
