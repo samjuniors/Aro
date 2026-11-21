@@ -90,8 +90,9 @@ REST requests fail closed when a route has no compatible RPC or result shape.
 | `GET /api/skills` | `desktop.skills.list` — implemented | Detailed rows, enabled state, provenance and activity. Legacy `skills.manage(list)` returns a category map and is not equivalent. |
 | `PUT /api/skills/toggle` | `desktop.skills.toggle` — implemented | Strict enabled flag, profile scope, essential-skill guard and acknowledgment matching. |
 | `GET /api/skills/content` | `desktop.skills.content` — implemented | Read an installed skill's SKILL.md by name and scoped profile. |
-| `POST /api/skills/hub/install` | `desktop.skills.hub.install` — implementation pushed | Profile-owned, bounded in-memory job; calls scan-gated `do_install` without force and checks the profile lockfile. |
-| `GET /api/actions/{name}/status` (native install IDs) | `desktop.skills.hub.action_status` — implementation pushed | Real running/exit status and bounded logs; cross-profile reads rejected. Jobs are NOT durable across worker restarts. |
+| `POST /api/skills/hub/install` | `desktop.skills.hub.install` — implementation pushed | Profile-owned queued install; calls scan-gated `do_install` without force, checks lockfile, records atomic private receipt. |
+| `GET /api/actions/{name}/status` (native install IDs) | `desktop.skills.hub.action_status` — implementation pushed | Reads in-memory status or profile-private atomic receipt after worker restart. Unfinished receipts become explicit interrupted failures, never success. |
+| `POST /api/actions/{name}/cancel` (native install IDs) | `desktop.skills.hub.cancel` — implementation pushed | Can cancel queued jobs only; running installers cannot be safely stopped mid-write. Exit 130 means canceled, not installed. |
 | `POST /api/skills/hub/{uninstall,update}` | **Blocked** | Native destructive/update job parity not implemented. |
 | `GET /api/skills/hub/{official,sources,search,preview,scan}` | `desktop.skills.hub.*` — implemented | Profile-scoped optional catalog, source discovery, search, SKILL.md preview and quarantine scanner; end-to-end testing pending. |
 | `GET /api/tools/toolsets` | `tools.list` — provisional | Normalized toolsets list; complete configuration and readiness APIs are pending. |
@@ -116,9 +117,16 @@ status queries and nonzero exit status on refusal or failure.
 
 **Security and release limitations:** The UI scan is advisory and does not
 pin remote source bytes; the installer independently fetches and scans again.
-Jobs and logs are in memory: a worker restart loses them and the client must
-treat a missing job as an error, never as success. Cancellation, durable
-receipts, safe restart recovery, native update and uninstall remain pending.
+Jobs and bounded logs are periodically persisted as atomic, profile-private
+receipts under the profile's skills/.hub/aro-actions directory. A new worker
+reconciles unfinished receipts as interrupted failures (the result is uncertain),
+not as success. Cancellations are only accepted while a job is queued via
+Future.cancel(); a running installer cannot be interrupted safely. The React
+Hub panel reports canceled exits separately and requires a fresh successful
+preflight scan before another install. Neither source-byte pinning across the
+UI scan and installer fetch nor robust cross-process locking/lease ownership is
+implemented: these are release blockers. Native update and uninstall remain
+disabled pending local-edit protection, explicit user confirmation and backups.
 Neither a packaged Windows install nor live end-to-end skill installation has
 been tested on the current head; the migration remains draft.
 
@@ -136,7 +144,7 @@ If the background `hermes serve` process is stopped and `direct-stdio` is active
    - **Resolution:** When in `direct-stdio` mode or when local server is unavailable, `main.ts` routes incoming `'hermes:api'` requests directly to `AroRuntimeSupervisor.request()`, translating REST path/method pairs to their corresponding stdio RPC methods.
 2. **Direct WebSocket in `api/client.ts`**:
    - `HermesGateway` attempts `new WebSocket(getGatewayWsUrl)`.
-   - **Resolution:** `apps/desktop/src/adapters/runtime.ts` provides `getActiveAroRuntimeAdapter()`. The renderer runtime switcher defaults to `createDirectStdioRuntimeAdapter()`, providing request/response and streaming event subscriptions without a network socket.
+   - **Resolution:** `apps/desktop/src/adapters/runtime.ts` provides `getActiveAroRuntimeAdapter()` and an opt-in native direct-stdio adapter. The renderer still defaults to `hermes-serve` until native API and streaming parity is verified.
 
 ---
 
