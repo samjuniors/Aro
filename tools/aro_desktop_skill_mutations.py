@@ -208,33 +208,94 @@ def execute(plan: dict, writer) -> None:
             writer.write("Aro: uninstalled. Backup retained in profile .hub/aro-backups.\n")
             return
 
-        # For update, the legacy do_update handles original-source pinning,
-        # scanner policy and local-edit refusal (force=False). We add a full
-        # backup and validate installed bytes/lockfile after its return.
-        shutil.copytree(target, backup, symlinks=False)
-        writer.write("Aro: recovery backup saved; checking original-source updates.\n")
-        from rich.console import Console
-        from aro_cli.skills_hub import do_update
-        console = Console(file=writer, force_terminal=False, color_system=None, width=110)
-        try:
-            do_update(name=name, console=console, force=False)
-            latest = HubLockFile().get_installed(name)
-            if not latest or latest.get("identifier") != entry["identifier"]:
-                raise RuntimeError("Update changed source identity or lost lockfile entry")
-            updated_path = _resolve_lock_install_path(latest.get("install_path", ""), name)
-            if updated_path != target or not updated_path.is_dir():
-                raise RuntimeError("Update moved or removed the installed skill")
-            new_hash = content_hash(updated_path)
-            if latest.get("content_hash") != new_hash:
-                raise RuntimeError("Update did not record the installed bytes accurately")
-        except Exception:
-            # Keep any failed new copy for investigation, restore the old copy
-            # from backup and the original lock state. If restoration fails,
-            # leave the backup and a failed receipt for manual recovery.
-            if target.exists():
-                failed = _backup_dir(owner) / (secrets.token_hex(12) + "-failed-" + name)
-                os.replace(target, failed)
-            os.replace(backup, target)
-            _restore_lock_entry(name, entry)
-            raise
-        writer.write("Aro: update verified. Previous version backup retained.\n")
+        # Never use the legacy do_update() here: it internally calls
+        # do_install(force=True), which can override security policy. Fetch
+        # through only the lockfile's original source and scan with force=False.
+        from tempfile import TemporaryDirectory
+        from aro_cli.skills_hub import _resolve_source_meta_and_bundle
+        from tools.skills_hub import _quarantine_dir, ensure_hub_dirs, skills_hub_http_session
+        from tools.skills_hub_install import (
+            _source_matches, bundle_content_hash, install_from_quarantine
+        )
+        from tools.skills_hub_models import _validate_bundle_rel_path
+        from tools.skills_hub_search import create_source_router
+        from tools.skills_guard import scan_skill, should_allow_install
+
+        sources = [
+            source for source in create_source_router()
+            if _source_matches(source, entry.get("source", ""))
+        ]
+        if not sources:
+            raise ValueError("The installed skill's original source is not available")
+        with skills_hub_http_session():
+            meta, bundle, matched = _resolve_source_meta_and_bundle(
+                entry["identifier"], sources
+            )
+        if bundle is None or matched not in sources:
+            raise RuntimeError("No skill bundle returned from the original source")
+        if (bundle.identifier != entry["identifier"] or bundle.name != name
+                or not _source_matches(matched, entry.get("source", ""))):
+            raise ValueError("Fetched skill identity differs from installed provenance")
+        if len(bundle.files) > _MAX_BACKUP_FILES:
+            raise ValueError("Update bundle has too many files")
+        total_bytes = 0
+        validated = []
+        for rel, content in bundle.files.items():
+            safe_rel = _validate_bundle_rel_path(rel)
+            if not isinstance(content, (bytes, str)):
+                raise ValueError("Unsupported update bundle file")
+            data = content.encode("utf-8") if isinstance(content, str) else content
+            total_bytes += len(data)
+            if total_bytes > _MAX_BACKUP_BYTES:
+                raise ValueError("Update bundle exceeds maximum safe size")
+            validated.append((safe_rel, data))
+        if not any(rel == "SKILL.md" for rel, _ in validated):
+            raise ValueError("Updated skill has no SKILL.md")
+        latest_hash = bundle_content_hash(bundle)
+        if latest_hash == actual_hash:
+            writer.write("Aro: already up to date; no files changed.\n")
+            return
+
+        ensure_hub_dirs()
+        with TemporaryDirectory(prefix="aro-update-", dir=str(_quarantine_dir())) as tmp:
+            quarantine = Path(tmp) / name
+            quarantine.mkdir()
+            for rel, data in validated:
+                destination = quarantine.joinpath(*rel.split("/"))
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                destination.write_bytes(data)
+            scan_source = "official" if bundle.source == "official" else bundle.identifier
+            scan = scan_skill(quarantine, source=scan_source)
+            allowed, reason = should_allow_install(scan, force=False)
+            if allowed is not True:
+                raise ValueError("Updated skill rejected by security policy: " + reason)
+            # A trusted, policy-allowed, fully staged bundle is ready. Retain
+            # original copy before invoking legacy installer path (which can
+            # delete the installed directory internally).
+            shutil.copytree(target, backup, symlinks=False)
+            writer.write("Aro: original backed up; installing scanned update.\n")
+            category = str(Path(entry["install_path"]).parent)
+            if category == ".":
+                category = ""
+            try:
+                install_from_quarantine(quarantine, name, category, bundle, scan)
+                latest = HubLockFile().get_installed(name)
+                if not latest or latest.get("identifier") != entry["identifier"]:
+                    raise RuntimeError("Update changed source identity or lost lockfile entry")
+                updated_path = _resolve_lock_install_path(latest.get("install_path", ""), name)
+                if updated_path != target or not updated_path.is_dir():
+                    raise RuntimeError("Update moved or removed the installed skill")
+                installed_hash = content_hash(updated_path)
+                if latest.get("content_hash") != installed_hash:
+                    raise RuntimeError("Updated lockfile does not match installed bytes")
+            except Exception:
+                # Never delete a failed new version. Move it aside, then
+                # restore the saved original directory and prior lock state.
+                # If recovery itself fails, preserve the backup for manual repair.
+                if target.exists():
+                    failed = _backup_dir(owner) / (secrets.token_hex(12) + "-failed-" + name)
+                    os.replace(target, failed)
+                os.replace(backup, target)
+                _restore_lock_entry(name, entry)
+                raise
+        writer.write("Aro: scanned update verified; original backup retained.\n")
