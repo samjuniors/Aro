@@ -17,8 +17,6 @@ import * as path from 'node:path'
 import { type DeadBackendFixture, setupDeadBackend, waitForBootFailure } from './fixtures'
 import { allowErrorBanners, expect, test } from './test'
 
-const SCREENSHOT_DIR = 'C:/Users/Sumit/.gemini/antigravity/brain/50d3cd48-f8a7-4c28-adb0-f521b7030ece/screenshots'
-
 let fixture: DeadBackendFixture | null = null
 
 test.afterAll(async () => {
@@ -64,15 +62,13 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
   })
 
   test('full end-to-end acceptance across runtime, settings, sessions, skills hub, recovery, and isolation', async () => {
-    try {
-      fs.mkdirSync(SCREENSHOT_DIR, { recursive: true })
-    } catch {
-      // directory exists
-    }
-
     // 1. Launch with Hermes Gateway stopped/unavailable
     fixture = await setupDeadBackend({ fakeError: true })
     const { page, sandbox } = fixture
+    // Keep visual evidence in the disposable test sandbox, not a developer's
+    // personal home directory. Each run owns its screenshot output.
+    const screenshotDir = path.join(sandbox.hermesHome, 'artifacts', 'screenshots')
+    fs.mkdirSync(screenshotDir, { recursive: true })
 
     await waitForBootFailure(page, 90_000)
 
@@ -83,7 +79,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
 
     // Screenshot 1: Offline startup workspace
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, '01-aro-startup-offline-workspace.png')
+      path: path.join(screenshotDir, '01-aro-startup-offline-workspace.png')
     })
 
     // 2. Verify Aro direct stdio runtime supervisor via Electron preload
@@ -129,7 +125,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
 
     // Screenshot 2: Settings Plan & Usage
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, '02-aro-settings-plan-and-usage.png')
+      path: path.join(screenshotDir, '02-aro-settings-plan-and-usage.png')
     })
 
     // 4. Verify Config reading and Provider options via Direct Stdio RPC
@@ -309,7 +305,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
 
     // Screenshot 3: Capabilities / Skills Hub
     await page.screenshot({
-      path: path.join(SCREENSHOT_DIR, '03-aro-skills-hub.png')
+      path: path.join(screenshotDir, '03-aro-skills-hub.png')
     })
 
     // 7. Verify Mutation (Update & Uninstall with Backups)
