@@ -762,6 +762,18 @@ const desktopBridge = {
     ipcRenderer.on('hermes:open-find-bar', listener)
 
     return () => ipcRenderer.removeListener('hermes:open-find-bar', listener)
+  },
+  aroAuth: {
+    login: (customConfig?: any, profileKey?: string) => ipcRenderer.invoke('aro:auth:login', customConfig, profileKey),
+    getSession: (profileKey?: string) => ipcRenderer.invoke('aro:auth:get-session', profileKey),
+    logout: (profileKey?: string) => ipcRenderer.invoke('aro:auth:logout', profileKey),
+    listAccounts: () => ipcRenderer.invoke('aro:auth:list-accounts')
+  },
+  aroGateway: {
+    ready: (gatewayUrl: string) => ipcRenderer.invoke('aro:gateway:ready', gatewayUrl),
+    me: (gatewayUrl: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:me', gatewayUrl, profileKey),
+    usage: (gatewayUrl: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:usage', gatewayUrl, profileKey),
+    callAi: (payload: any) => ipcRenderer.invoke('aro:gateway:call-ai', payload)
   }
 }
 

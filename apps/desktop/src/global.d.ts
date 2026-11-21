@@ -719,6 +719,18 @@ declare global {
       // renderer can still open the FindBar when the OS compositor has
       // already grabbed the chord (#81727, e.g. Pop!_OS / GNOME).
       onOpenFindBarRequested: (callback: () => void) => () => void
+      aroAuth?: {
+        login: (customConfig?: any, profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        getSession: (profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        logout: (profileKey?: string) => Promise<{ ok: boolean; error?: string }>
+        listAccounts: () => Promise<{ ok: boolean; accounts?: any[]; error?: string }>
+      }
+      aroGateway?: {
+        ready: (gatewayUrl: string) => Promise<{ ok: boolean; status: string; ai: boolean }>
+        me: (gatewayUrl: string, profileKey?: string) => Promise<{ ok: boolean; me?: any; error?: string }>
+        usage: (gatewayUrl: string, profileKey?: string) => Promise<{ ok: boolean; usage?: any; error?: string }>
+        callAi: (payload: { gatewayUrl: string; route: string; providerKey: string; body: any; profileKey?: string }) => Promise<{ ok: boolean; data?: any; text?: string; error?: string }>
+      }
     }
   }
 }

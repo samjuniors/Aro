@@ -60,6 +60,8 @@ import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { migrateHermesToAro } from './aro-migration'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
+import { registerAroAuthIpc } from './aro-auth-ipc'
+import type { AroAccountStoreIo } from './aro-account-store'
 import {
   AroRuntimeWorkerError,
   createAroRuntimeSupervisor,
@@ -8034,6 +8036,27 @@ function _nativeTokenStoreIo(): NativeTokenStoreIo {
     writeStoreText: (text: string) => {
       fs.mkdirSync(path.dirname(_nativeTokenStorePath()), { recursive: true })
       fs.writeFileSync(_nativeTokenStorePath(), text, { mode: 0o600 })
+    },
+    rememberLog
+  }
+}
+
+function _aroAccountStorePath() {
+  return path.join(app.getPath('userData'), 'aro-accounts.json')
+}
+
+function _aroAccountStoreIo(): AroAccountStoreIo {
+  return {
+    encrypt: encryptDesktopSecret,
+    decrypt: decryptDesktopSecret,
+    readStoreText: () => {
+      const p = _aroAccountStorePath()
+      return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '{}'
+    },
+    writeStoreText: (text: string) => {
+      const p = _aroAccountStorePath()
+      fs.mkdirSync(path.dirname(p), { recursive: true })
+      fs.writeFileSync(p, text, { mode: 0o600 })
     },
     rememberLog
   }
@@ -19047,6 +19070,22 @@ try {
   })
 } catch (error) {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+try {
+  registerAroAuthIpc({
+    ipcMain,
+    openExternal: async url => {
+      const res = await openExternalUrl(url)
+      if (res.ok === false) {
+        throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
+      }
+    },
+    storeIo: _aroAccountStoreIo(),
+    rememberLog
+  })
+} catch (error) {
+  rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
