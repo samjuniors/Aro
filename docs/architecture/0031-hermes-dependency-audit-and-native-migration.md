@@ -1,0 +1,168 @@
+# ADR-0031: Hermes Dependency Audit and Native Aro Runtime Migration
+
+- **Status:** Approved / In Progress
+- **Date:** 2026-11-21
+- **Supersedes / Extends:** ADR-0028 (Aro Independent Runtime and Billing), ADR-0030 (Aro Cloud Gateway and Hermes Retirement)
+- **Author:** Aro Architecture Team / samjuniors
+
+---
+
+## 1. Executive Summary
+
+Aro is an independent agent product. While Hermes is retained as a legacy/optional backend provider and CLI engine, Aro Desktop must not require Hermes Gateway (`hermes serve`), Nous Authentication, or Nous Billing for its primary desktop, cloud, or offline workflows.
+
+This audit maps:
+1. All current Hermes-compatible HTTP/REST/WebSocket consumers across the desktop app.
+2. Existing Aro direct-stdio capabilities (`python -u -m tui_gateway.entry`).
+3. Exact functional mapping between `/api/*` REST endpoints and stdio JSON-RPC 2.0 methods.
+4. Functionality that would fail if `hermes serve` were completely disabled.
+5. All legacy Nous services, portal, telemetry, or billing touchpoints.
+6. External skill discovery dependencies and the path to an independent Aro skills catalog.
+7. Data migration, profile isolation, and backward compatibility requirements.
+
+---
+
+## 2. Inventory of Hermes-Compatible HTTP/REST & WebSocket Consumers
+
+Currently, Aro Desktop connects to the agent runtime via two main paths:
+- **WebSocket (`/api/ws`)**: Managed by `JsonRpcGatewayClient` in `apps/desktop/src/api/client.ts` via `HermesGateway`. Used for interactive agent sessions, prompt streaming, turn execution, tool progress, and approvals.
+- **REST (`/api/*`)**: Managed by `hermesApi<T>()` in `apps/desktop/src/api/client.ts` routing through Electron main IPC `'hermes:api'` to a locally running FastAPI server (`hermes serve`).
+
+### Consumer Breakdown by Area
+
+| Surface / Module | Consumer Files | Endpoints / Protocols | Current Hermes Dependency |
+|---|---|---|---|
+| **Chat & Streaming** | `src/app/chat/`, `src/store/composer-queue.ts`, `src/store/gateway.ts` | `/api/ws` (methods: `prompt.submit`, `prompt.cancel`, `session.interrupt`) | Expects WebSocket connection to `hermes serve` or direct stdio worker. |
+| **Approvals & YOLO** | `src/aro/live.tsx`, `src/lib/yolo-session.ts`, `src/app/chat/composer/approval-mode-pill.tsx` | `/api/ws` (methods: `session.approve`, `session.yolo`, `config.set`) | Needs interactive bidirectional server-request IPC. |
+| **Session Persistence** | `src/api/sessions.ts`, `src/store/session.ts` | `/api/sessions`, `/api/sessions/:id`, `/api/sessions/:id/messages` | Reads/writes `state.db` SQLite database via FastAPI REST. |
+| **Configuration** | `src/api/config.ts`, `src/app/settings/` | `/api/config`, `/api/config/env` | Reads/writes `~/.aro/config.yaml` and `.env` via FastAPI. |
+| **Model / Provider BYOK** | `src/api/models.ts`, `src/components/model-picker.tsx` | `/api/models`, `/api/models/options` | Queries available providers (Anthropic, OpenAI, OpenRouter, Ollama, etc.). |
+| **Profiles Management** | `src/api/profiles.ts`, `src/store/profile.ts` | `/api/profiles` | Multi-profile switching and profile configuration. |
+| **Skills System** | `src/api/skills.ts`, `src/app/capabilities/skills/` | `/api/skills`, `/api/skills/install`, `/api/skills/uninstall` | REST routes managing skill installation and discovery. |
+| **Toolsets & MCP** | `src/api/toolsets.ts`, `src/api/mcp.ts` | `/api/toolsets`, `/api/mcp`, `reload.mcp` | Enabling/disabling tools, configuring MCP servers. |
+| **Cron & Background** | `src/api/cron.ts`, `src/app/capabilities/cron/` | `/api/cron` | Scheduled cron jobs in `state.db`. |
+| **Diagnostics & System** | `src/api/system.ts` | `/api/status`, `/api/system` | Health checks and system information. |
+
+---
+
+## 3. Existing Aro Direct-Stdio Capabilities
+
+Aro already possesses a fully functional, headless direct-stdio architecture that bypasses `hermes serve` entirely:
+
+1. **Child Process (`python -u -m tui_gateway.entry`)**:
+   - Implements JSON-RPC 2.0 over standard input and standard output.
+   - Provides full agent loop, model reasoning, tools execution, MCP client, browser automation, approvals, subagents, and SQLite persistence.
+   - Requires zero open network ports (no HTTP, no WebSocket).
+2. **Main-Process Supervisor (`AroRuntimeSupervisor`)**:
+   - Location: `apps/desktop/electron/aro-runtime-supervisor.ts`.
+   - Manages child process lifecycle, environment variables (`ARO_RUNTIME_TRANSPORT`, `HERMES_DESKTOP=1`, `PYTHONUNBUFFERED=1`), crash detection, and bounded restart backoff.
+   - Emits IPC events: `aro:runtime:event`, `aro:runtime:server-request`, `aro:runtime:status-changed`.
+3. **IPC Bridge (`registerAroRuntimeIpc`)**:
+   - Location: `apps/desktop/electron/aro-runtime-ipc.ts`.
+   - Handles `aro:runtime:start`, `aro:runtime:stop`, `aro:runtime:restart`, `aro:runtime:diagnostics`, `aro:runtime:request`, `aro:runtime:respond`, `aro:runtime:getTransportMode`, `aro:runtime:setTransportMode`.
+4. **Preload Exposure**:
+   - Location: `apps/desktop/electron/preload.ts`.
+   - Safely exposes `window.aroDesktop.aroRuntime` and `window.hermesDesktop.aroRuntime` via `contextBridge`.
+5. **Renderer Adapter**:
+   - Location: `apps/desktop/src/adapters/runtime.ts`.
+   - Contains `createDirectStdioRuntimeAdapter()` implementing `AroRuntimeAdapter`.
+
+---
+
+## 4. Stdio JSON-RPC Method Parity Map
+
+Every major operation performed over `/api/*` REST endpoints is natively supported or directly mapped to `tui_gateway` JSON-RPC methods:
+
+| Functional Domain | Legacy REST Route (`/api/*`) | Native Aro Direct-Stdio JSON-RPC Method | Notes / Status |
+|---|---|---|---|
+| **Chat Execution** | `POST /api/chat` (if any) | `prompt.submit` | Fully supported with streaming event callbacks (`stream`, `message.chunk`). |
+| **Turn Cancellation** | `POST /api/chat/cancel` | `prompt.cancel`, `session.interrupt` | Instant child process signal / turn abort. |
+| **List Sessions** | `GET /api/sessions` | `session.list` | Directly queries local `state.db`. |
+| **Get Session History** | `GET /api/sessions/:id` | `session.history` | Returns message history and tool calls. |
+| **Resume Session** | `POST /api/sessions/:id/resume`| `session.resume` | Re-attaches conversation state. |
+| **Get Config** | `GET /api/config` | `config.get` | Returns active `config.yaml` contents. |
+| **Update Config** | `POST /api/config` | `config.set` | Safely updates configuration settings. |
+| **List Profiles** | `GET /api/profiles` | `profiles.list` | Returns list of local profiles and active profile. |
+| **Configure Profile**| `POST /api/profiles` | `profiles.configure` | Creates or modifies profile settings. |
+| **List Models** | `GET /api/models` | `models.list` | Discovers available local and BYOK models. |
+| **Configure Model** | `POST /api/models` | `models.configure` | Updates active model parameters. |
+| **List Skills** | `GET /api/skills` | `skills.list` | Inspects installed skills in `skills/`. |
+| **Manage Skills** | `POST /api/skills/:action` | `skills.manage` | Installs, enables, disables, or removes skills. |
+| **List Tools / MCP** | `GET /api/tools` | `tools.list`, `tools.manage` | Queries active tools and MCP registry. |
+| **Reload MCP** | `POST /api/mcp/reload` | `reload.mcp` | Re-initializes external MCP servers. |
+| **Approvals Response**| `POST /api/approvals` | `respondToServerRequest` | Direct RPC answer to child worker approval prompt. |
+
+---
+
+## 5. What Fails if `hermes serve` is Unavailable (Gaps to Bridge)
+
+If the background `hermes serve` process is stopped and `direct-stdio` is active:
+1. **Direct `fetchJsonForBackend` in `main.ts`**:
+   - `apps/desktop/electron/main.ts` has `handleHermesApiRequest` which attempts to HTTP `fetch()` against `http://127.0.0.1:<port>`.
+   - **Resolution:** When in `direct-stdio` mode or when local server is unavailable, `main.ts` routes incoming `'hermes:api'` requests directly to `AroRuntimeSupervisor.request()`, translating REST path/method pairs to their corresponding stdio RPC methods.
+2. **Direct WebSocket in `api/client.ts`**:
+   - `HermesGateway` attempts `new WebSocket(getGatewayWsUrl)`.
+   - **Resolution:** `apps/desktop/src/adapters/runtime.ts` provides `getActiveAroRuntimeAdapter()`. The renderer runtime switcher defaults to `createDirectStdioRuntimeAdapter()`, providing request/response and streaming event subscriptions without a network socket.
+
+---
+
+## 6. Audit of Legacy Nous Services, Portal, and Billing Touchpoints
+
+Aro must never require Nous accounts, subscriptions, or telemetry:
+
+1. **Portal Auth / URLs**:
+   - `apps/desktop/src/api/toolsets.ts`: `needs_nous_auth` flag for managed browser/computer-use.
+   - `portal.nousresearch.com` URLs in `send-diagnostics-dialog.tsx`, `i18n`, and documentation.
+   - **Rule:** Managed Nous tools must be hidden or marked unauthenticated without blocking local BYOK tools.
+2. **Telemetry / Shared Metrics**:
+   - `tui_gateway/methods_shared_metrics.py` and `apps/desktop/src/i18n/ar_common.ts`.
+   - **Rule:** Telemetry defaults to OFF / NONE per ADR-0012. No usage stats, prompts, or logs are uploaded to Nous.
+3. **Billing & Subscriptions**:
+   - `apps/desktop/src/app/settings/billing/aro-billing-contract.ts` enforces `ARO_LIVE_PAYMENTS_ENABLED = false`.
+   - Real billing is strictly BYOK (users pay model providers directly via their own API keys).
+   - Aro Cloud Gateway (PR #46) enforces `byok_only: true` on Cloudflare free tier.
+
+---
+
+## 7. Skills Discovery Independence
+
+Currently, `tools/skills_hub_search.py` contains:
+```python
+HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.json"
+```
+
+### Independence Strategy:
+1. **Configurable Catalog URL**: Check `ARO_SKILLS_INDEX_URL` first, then fall back to `HERMES_SKILLS_INDEX_URL` or default.
+2. **Local Shipped Index Fallback**: When offline or if the remote endpoint fails/times out, load the bundled skills index from `website/static/api/skills-index.json` or cached index.
+3. **Local Skills & Custom Skills**: Allow installing skills from local directories, git repositories, or zip archives without requiring the centralized index.
+4. **Security Integrity**:
+   - Enforce path traversal guards (`_is_path_redirect`, `_resolve_lock_install_path`).
+   - Quarantine staging in `tools/skills_hub_install.py`.
+   - Content hash verification and Skills Guard scanning.
+
+---
+
+## 8. Data Migration & Backward Compatibility Requirements
+
+1. **Non-Destructive Copy Migration (`ADR-0006`)**:
+   - Implemented in `apps/desktop/electron/aro-migration.ts`.
+   - Copies `config.yaml`, `.env`, `active_profile`, `hermes.db`, `state.db`, `sessions/`, `skills/` from `~/.hermes` to `~/.aro`.
+   - Governed by `.aro_migrated` marker; never deletes or alters the original `~/.hermes` files.
+2. **Compatibility Transport**:
+   - Keep `hermes-serve` transport available as an opt-in fallback via `ARO_RUNTIME_TRANSPORT=hermes-serve` or Settings UI toggle during the beta transition.
+3. **Zero Interruption**:
+   - Existing chat history, sessions, credentials, and custom skills remain 100% accessible under the new runtime.
+
+---
+
+## 9. Next Steps (Phased Implementation)
+
+1. **Feature Branch:** Create `feat/aro-native-runtime-migration-20261121` targeting `AroMain`.
+2. **Native Runtime Cutover:**
+   - Wire `apps/desktop/src/adapters/runtime.ts` default to `direct-stdio`.
+   - Bridge `'hermes:api'` calls in Electron `main.ts` to `AroRuntimeSupervisor` when running under direct stdio.
+   - Implement missing event handlers for direct stdio streaming.
+3. **Skills System:**
+   - Update `tools/skills_hub_search.py` with `ARO_SKILLS_INDEX_URL` and offline bundled index fallback.
+4. **Offline Acceptance:**
+   - Verify Electron boots, chats, and streams with `hermes serve` completely stopped and no Nous credentials.
