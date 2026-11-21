@@ -18,6 +18,7 @@ import {
   $hubActions,
   cancelQueuedHubSkill,
   HubActionCancelledError,
+  HubActionScopeChangedError,
   installHubSkill,
   notifyHubActionFailed,
   runConfirmedHubMutation,
@@ -189,7 +190,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     void installHubSkill(identifier, profile)
       .then(() => notify({ kind: 'success', title: 'Installed ' + name, message: '' }))
       .catch(err => {
-        if (err instanceof HubActionCancelledError) return
+        if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) return
         notifyHubActionFailed(err, h.actionFailed, name, profile)
       })
   }
@@ -234,13 +235,13 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
       await runConfirmedHubMutation(plan.identifier, plan.kind, plan.token, profile)
       notify({
         kind: 'success',
-        title: plan.kind === 'uninstall' ? 'Skill archived' : 'Skill update completed',
-        message: 'The original skill copy is retained for recovery.'
+        title: plan.kind === 'uninstall' ? 'Skill archived' : 'Skill update check completed',
+        message: 'A recovery copy is retained when files are replaced or archived.'
       })
       void sourcesQuery.refetch()
       void officialQuery.refetch()
     } catch (err) {
-      if (!(err instanceof HubActionCancelledError)) {
+      if (!(err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError)) {
         setMutationError(errorText(err))
         notifyError(err, 'Skills Hub change failed')
       }
@@ -391,7 +392,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                         Source: {mutationPlan.source} · {mutationPlan.identifier}
                       </p>
                       <p className="mt-1 break-all text-muted-foreground">
-                        Verified files: {mutationPlan.current_hash}. A recoverable backup will be retained.
+                        Verified files: {mutationPlan.current_hash}. A recovery copy will be kept if files change.
                       </p>
                       <p className="mt-1 text-muted-foreground">
                         This action changes the selected profile only. It will check the files again before making changes.
