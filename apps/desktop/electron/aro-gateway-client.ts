@@ -26,6 +26,32 @@ export const ALLOWED_AI_ROUTES = new Set([
   '/v1/ai/anthropic/messages'
 ])
 
+/**
+ * Aro cloud authentication tokens and BYOK keys must go ONLY to the
+ * main-process configured Worker origin. Never trust a renderer-supplied
+ * gateway URL, including apparently valid HTTPS URLs on attacker domains.
+ */
+export function assertTrustedAroGatewayOrigin(requestedUrl: string, configuredUrl?: string): string {
+  const normalize = (input?: string): string => {
+    if (!input || typeof input !== 'string') throw new Error('Trusted Aro Cloud Gateway is not configured')
+    let url: URL
+    try {
+      url = new URL(input)
+    } catch {
+      throw new Error('Invalid Aro Cloud Gateway URL')
+    }
+    if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
+      throw new Error('Aro Cloud Gateway requires a clean HTTPS origin')
+    }
+    return url.origin
+  }
+  const pinned = normalize(configuredUrl)
+  if (normalize(requestedUrl) !== pinned) {
+    throw new Error('Aro Cloud Gateway origin does not match the trusted configured origin')
+  }
+  return pinned
+}
+
 function cleanUrl(baseUrl: string, path: string): string {
   const base = baseUrl.replace(/\/+$/, '')
   const sub = path.replace(/^\/+/, '')
