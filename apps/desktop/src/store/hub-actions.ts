@@ -136,6 +136,12 @@ async function runHubAction(
     // hour and would otherwise keep offering the skill we just removed.
     invalidateSlashCompletions()
 
+    // A backend that loses an action after a restart can report running=false
+    // with exit_code=null. This is UNKNOWN, not a successful installation.
+    if (exitCode === null) {
+      throw new Error('Action finished without a confirmed exit code; verify the skill before retrying')
+    }
+
     // An explicitly canceled queued native job is NOT an install failure or
     // success. It gets its own outcome; the UI must not show Installed.
     if (exitCode === 130) {
