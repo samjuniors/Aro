@@ -1627,6 +1627,12 @@ def _(rid, params: dict) -> dict:
         _str_arg(params, "name"), params.get("lines", 200)))
 
 
+@_scoped_rpc("desktop.skills.hub.cancel")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").cancel_queued(
+        _str_arg(params, "name")))
+
+
 @_rpc("skills.reload", 5025)
 def _(rid, params: dict) -> dict:
     # Bound like ``commands.catalog``: an unbound rescan runs against the launch env, reports the session's
