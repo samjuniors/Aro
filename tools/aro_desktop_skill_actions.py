@@ -73,14 +73,17 @@ def _source_pin(identifier: str) -> str | None:
 
 def _execute_install(job: dict, identifier: str) -> None:
     """Always use the existing pre-install quarantine+scan+policy gate."""
-    from rich.console import Console
-    from tools.skills_hub import HubLockFile
-    from aro_cli.skills_hub import do_install
-
     writer = _LogWriter(job)
-    console = Console(file=writer, force_terminal=False, color_system=None, width=110)
     success = False
     try:
+        # Imports also belong inside the failure boundary: dependency or
+        # installer initialization failures must terminate the job with exit 1,
+        # never strand the UI in an endless running=true poll.
+        from rich.console import Console
+        from tools.skills_hub import HubLockFile
+        from aro_cli.skills_hub import do_install
+
+        console = Console(file=writer, force_terminal=False, color_system=None, width=110)
         before = HubLockFile().list_installed()
         if any(row.get("identifier") == identifier for row in before):
             raise ValueError("This skill is already installed in the selected profile.")
@@ -104,7 +107,7 @@ def _execute_install(job: dict, identifier: str) -> None:
         console.print("Aro: installation confirmed by profile lockfile.")
         success = True
     except Exception as exc:
-        console.print("Aro: install failed: " + str(exc))
+        writer.write("Aro: install failed: " + str(exc) + "\n")
     finally:
         writer.flush()
         with _guard:
