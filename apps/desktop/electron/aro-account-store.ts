@@ -57,7 +57,8 @@ export function loadAroAccountSession(
 ): AroAccountSession | null {
   const store = readStore(io)
   const entry = store[profileKey]
-  if (!entry) return null
+  // Aro account credentials must never be read from legacy plaintext envelopes.
+  if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') return null
 
   try {
     const decrypted = io.decrypt(entry)
@@ -95,7 +96,7 @@ export function persistAroAccountSession(
 
   const plaintext = JSON.stringify(session)
   const encrypted = io.encrypt(plaintext)
-  if (!encrypted || !encrypted.value) {
+  if (!encrypted || encrypted.encoding !== 'safeStorage' || typeof encrypted.value !== 'string' || !encrypted.value) {
     throw new Error('OS secure storage encryption unavailable; refusing to persist credentials in plaintext')
   }
 
@@ -112,6 +113,7 @@ export function listStoredAroAccounts(io: AroAccountStoreIo): SanitizedAroAccoun
   const results: SanitizedAroAccount[] = []
 
   for (const [profileKey, secret] of Object.entries(store)) {
+    if (secret?.encoding !== 'safeStorage' || typeof secret.value !== 'string') continue
     try {
       const decrypted = io.decrypt(secret)
       if (!decrypted) continue
