@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { $aroRuntimeStatus } from '@/adapters/runtime'
 import { useQuery } from '@tanstack/react-query'
 import { memo, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 
@@ -61,6 +62,10 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     Object.keys(actions).filter(key => actions[key]?.running).sort().join('|')
   )
   const inFlight = useMemo(() => new Set(actionKey.split('|').filter(Boolean)), [actionKey])
+  const runtime = useStore($aroRuntimeStatus)
+  const remoteOverride = typeof profile === 'object' && profile !== null &&
+    Boolean(profile.connectionId && profile.connectionId !== 'local')
+  const nativeLocal = runtime.transport === 'aro-direct-stdio' && !remoteOverride
 
   // A completed scan on profile A must never authorize installation in B.
   useEffect(() => {
@@ -154,13 +159,14 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     if (!selected || selectedInstalled || installing || !scanAllowed) return
     const { identifier, name } = selected
     void installHubSkill(identifier, profile)
-      .then(() => notify({ kind: 'success', title: h.alreadyInstalled(name), message: '' }))
+      .then(() => notify({ kind: 'success', title: 'Installed ' + name, message: '' }))
       .catch(err => notifyHubActionFailed(err, h.actionFailed, name, profile))
   }
 
   const updateAll = () => {
+    if (nativeLocal) return // No safe direct-stdio update job contract exists yet.
     void updateHubSkills(profile)
-      .then(() => notify({ kind: 'success', title: h.updateStarted, message: '' }))
+      .then(() => notify({ kind: 'success', title: 'Updated installed skills', message: '' }))
       .catch(err => notifyError(err, h.actionFailed))
   }
 
@@ -181,7 +187,8 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
           {h.pickerTitle} · Aro
         </span>
         <div className="flex items-center gap-1">
-          <Button disabled={updating} onClick={updateAll} size="xs" variant="text">
+          <Button disabled={updating || nativeLocal} onClick={updateAll} size="xs" variant="text"
+            title={nativeLocal ? 'Skill updates require a verified native background job runner' : undefined}>
             {updating && <Loader2 className="size-3 animate-spin" />}
             {updating ? h.updating : h.updateAll}
           </Button>
