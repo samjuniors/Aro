@@ -70,6 +70,8 @@ def test_plan_is_scoped_expires_and_single_use(monkeypatch, profile):
     assert plan["requires_confirmation"] is True
     with pytest.raises(ValueError, match="Explicit confirmation"):
         m.consume(plan["token"], False)
+    accepted = m.consume(plan["token"], True)
+    assert accepted["name"] == "reviewer"
     with pytest.raises(ValueError, match="expired"):
         m.consume(plan["token"], True)
 
