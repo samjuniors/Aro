@@ -8046,9 +8046,19 @@ function _aroAccountStorePath() {
 }
 
 function _aroAccountStoreIo(): AroAccountStoreIo {
+  // Firebase account credentials are ALWAYS OS-encrypted, regardless of the
+  // legacy Gateway secret-storage opt-out preference. Never persist plaintext.
   return {
-    encrypt: encryptDesktopSecret,
-    decrypt: decryptDesktopSecret,
+    encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
+    decrypt: secret => {
+      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') return ''
+      try {
+        if (!safeStorage.isEncryptionAvailable()) return ''
+        return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
+      } catch {
+        return ''
+      }
+    },
     readStoreText: () => {
       const p = _aroAccountStorePath()
       return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '{}'
