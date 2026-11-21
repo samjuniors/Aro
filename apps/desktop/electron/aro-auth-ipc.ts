@@ -27,6 +27,7 @@ import {
   type SanitizedAroAccount
 } from './aro-account-store'
 import {
+  assertTrustedAroGatewayOrigin,
   callGatewayAi,
   checkGatewayReady,
   getGatewayMe,
@@ -49,6 +50,7 @@ export interface RegisterAroAuthIpcOptions {
   openExternal: (url: string) => Promise<void>
   storeIo: AroAccountStoreIo
   defaultConfig?: FirebaseClientConfig
+  trustedGatewayUrl?: string
   rememberLog?: (msg: string) => void
   fetcher?: typeof fetch
 }
@@ -58,6 +60,7 @@ export function registerAroAuthIpc({
   openExternal,
   storeIo,
   defaultConfig = getDefaultFirebaseConfig(),
+  trustedGatewayUrl,
   rememberLog = () => undefined,
   fetcher = fetch
 }: RegisterAroAuthIpcOptions): () => void {
@@ -164,7 +167,11 @@ export function registerAroAuthIpc({
 
   // 5. aro:gateway:ready
   ipcMain.handle(ARO_AUTH_CHANNELS.gatewayReady, async (_event, gatewayUrl: string) => {
-    return checkGatewayReady(gatewayUrl, fetcher)
+    try {
+      return await checkGatewayReady(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), fetcher)
+    } catch {
+      return { ok: false, status: 'untrusted_gateway_origin', ai: false }
+    }
   })
 
   // 6. aro:gateway:me
@@ -172,7 +179,7 @@ export function registerAroAuthIpc({
     try {
       const session = await ensureFreshSession(profileKey)
       if (!session) throw new Error('Not logged in')
-      const me = await getGatewayMe(gatewayUrl, session.idToken, fetcher)
+      const me = await getGatewayMe(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), session.idToken, fetcher)
       return { ok: true, me }
     } catch (err: any) {
       return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
@@ -184,7 +191,7 @@ export function registerAroAuthIpc({
     try {
       const session = await ensureFreshSession(profileKey)
       if (!session) throw new Error('Not logged in')
-      const usage = await getGatewayUsage(gatewayUrl, session.idToken, fetcher)
+      const usage = await getGatewayUsage(assertTrustedAroGatewayOrigin(gatewayUrl, trustedGatewayUrl), session.idToken, fetcher)
       return { ok: true, usage }
     } catch (err: any) {
       return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
@@ -204,7 +211,7 @@ export function registerAroAuthIpc({
       if (!session) throw new Error('Not logged in to Aro Gateway')
 
       const response = await callGatewayAi(
-        payload.gatewayUrl,
+        assertTrustedAroGatewayOrigin(payload.gatewayUrl, trustedGatewayUrl),
         session.idToken,
         payload.providerKey,
         payload.route,
