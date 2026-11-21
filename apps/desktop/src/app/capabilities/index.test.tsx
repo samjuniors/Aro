@@ -23,6 +23,7 @@ const getSkillHubSources = vi.fn()
 const searchSkillsHub = vi.fn()
 const previewSkillHub = vi.fn()
 const scanSkillHub = vi.fn()
+const prepareSkillHubMutation = vi.fn()
 
 // Partial mock: keep the real module (CapabilitiesView pulls in @/store/profile,
 // whose import-time subscription calls setApiRequestProfile) and stub only the
@@ -44,7 +45,8 @@ vi.mock('@/hermes', async importOriginal => ({
   getSkillHubSources: (...args: unknown[]) => getSkillHubSources(...args),
   searchSkillsHub: (...args: unknown[]) => searchSkillsHub(...args),
   previewSkillHub: (...args: unknown[]) => previewSkillHub(...args),
-  scanSkillHub: (...args: unknown[]) => scanSkillHub(...args)
+  scanSkillHub: (...args: unknown[]) => scanSkillHub(...args),
+  prepareSkillHubMutation: (...args: unknown[]) => prepareSkillHubMutation(...args)
 }))
 
 // Notifications hit nanostores/timers we don't care about here.
@@ -58,7 +60,8 @@ vi.mock('@/store/notifications', () => ({
 // query keys from it).
 vi.mock('@/store/hub-actions', async importOriginal => ({
   ...(await importOriginal<typeof HubActions>()),
-  installHubSkill: vi.fn().mockResolvedValue(undefined)
+  installHubSkill: vi.fn().mockResolvedValue(undefined),
+  runConfirmedHubMutation: vi.fn().mockResolvedValue(undefined)
 }))
 
 // The vision detail navigates to Settings → Models via useNavigate; spy on it
@@ -115,6 +118,13 @@ beforeEach(() => {
   searchSkillsHub.mockResolvedValue({ results: [], source_counts: {}, timed_out: [], installed: {} })
   previewSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', skill_md: '# Web research', files: ['SKILL.md'] })
   scanSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', policy: 'allow', verdict: 'clean', findings: [], severity_counts: {} })
+  prepareSkillHubMutation.mockResolvedValue({
+    token: 'safe-plan', kind: 'uninstall', name: 'reviewer',
+    identifier: 'official/development/reviewer', source: 'official',
+    install_path: 'development/reviewer', current_hash: 'sha256:abcdef',
+    local_edits: false, backup_retained: true, requires_confirmation: true,
+    expires_at: 9999999999
+  })
   getSkillContent.mockResolvedValue({
     name: 'web-research',
     path: '/skills/web-research/SKILL.md',
@@ -350,6 +360,45 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
     await waitFor(() => expect(screen.getByText(/Unsafe script/)).toBeTruthy())
     expect(screen.getByRole('button', { name: /^Install$/i }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('requires separate review and explicit confirmation for native skill removal', async () => {
+    const { $preferredLocalTransport } = await import('@/adapters/runtime')
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    const { runConfirmedHubMutation } = await import('@/store/hub-actions')
+    $preferredLocalTransport.set('direct-stdio')
+
+    try {
+      getSkillHubSources.mockResolvedValue({
+        sources: [], featured: [], index_available: false,
+        installed: {
+          'official/development/reviewer': {
+            name: 'reviewer', trust_level: 'builtin', scan_verdict: 'clean'
+          }
+        }
+      })
+      await act(async () => {
+        render(
+          <QueryClientProvider client={queryClient}>
+            <EmbeddedHubPicker installedNames={new Set(['reviewer'])} profile="researcher" />
+          </QueryClientProvider>
+        )
+      })
+      fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
+      expect(await screen.findByText(/Confirm archiving reviewer/)).toBeTruthy()
+      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Keep unchanged' }))
+      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Confirm archive' }))
+      await waitFor(() => expect(runConfirmedHubMutation).toHaveBeenCalledWith(
+        'official/development/reviewer', 'uninstall', 'safe-plan', 'researcher'
+      ))
+    } finally {
+      $preferredLocalTransport.set('hermes-serve')
+    }
   })
 
   it('mounts the native hub lazily and keeps it hidden across tab switches', async () => {
