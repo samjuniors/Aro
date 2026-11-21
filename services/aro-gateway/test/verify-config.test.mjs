@@ -4,9 +4,9 @@ import { verifyGatewayConfig, FIREBASE_JWKS_URL } from '../scripts/verify-config
 
 const valid = () => ({
   name: 'aro-cloud-gateway',
-  d1_databases: [{ binding: 'ARO_DB', database_id: 'b66df52c-b798-44f2-9c24-daaaa9d0b321' }],
+  d1_databases: [{ binding: 'ARO_DB', database_id: '11111111-2222-4333-8444-555555555555' }],
   vars: {
-    CF_ACCOUNT_ID: '098ae1b1b3e598d00586c870f9f2183d',
+    CF_ACCOUNT_ID: 'abcdef0123456789abcdef0123456789',
     CF_AI_GATEWAY_ID: 'aro',
     JWT_ISSUER: 'https://securetoken.google.com/aro1-e35ac',
     JWT_AUDIENCE: 'aro1-e35ac',
