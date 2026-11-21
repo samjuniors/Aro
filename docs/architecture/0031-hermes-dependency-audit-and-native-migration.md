@@ -90,12 +90,37 @@ REST requests fail closed when a route has no compatible RPC or result shape.
 | `GET /api/skills` | `desktop.skills.list` — implemented | Detailed rows, enabled state, provenance and activity. Legacy `skills.manage(list)` returns a category map and is not equivalent. |
 | `PUT /api/skills/toggle` | `desktop.skills.toggle` — implemented | Strict enabled flag, profile scope, essential-skill guard and acknowledgment matching. |
 | `GET /api/skills/content` | `desktop.skills.content` — implemented | Read an installed skill's SKILL.md by name and scoped profile. |
-| `POST /api/skills/hub/{install,uninstall,update}` | **Blocked** | REST background-action/log polling is not equivalent to synchronous `skills.manage`. |
+| `POST /api/skills/hub/install` | `desktop.skills.hub.install` — implementation pushed | Profile-owned, bounded in-memory job; calls scan-gated `do_install` without force and checks the profile lockfile. |
+| `GET /api/actions/{name}/status` (native install IDs) | `desktop.skills.hub.action_status` — implementation pushed | Real running/exit status and bounded logs; cross-profile reads rejected. Jobs are NOT durable across worker restarts. |
+| `POST /api/skills/hub/{uninstall,update}` | **Blocked** | Native destructive/update job parity not implemented. |
 | `GET /api/skills/hub/{official,sources,search,preview,scan}` | `desktop.skills.hub.*` — implemented | Profile-scoped optional catalog, source discovery, search, SKILL.md preview and quarantine scanner; end-to-end testing pending. |
 | `GET /api/tools/toolsets` | `tools.list` — provisional | Normalized toolsets list; complete configuration and readiness APIs are pending. |
 | `POST /api/mcp/reload` | `reload.mcp` — provisional | Actual MCP lifecycle and approvals still require live acceptance. |
 | `GET /api/cron/jobs` | `cron.manage(action=list)` — provisional | Cron scheduling/execution on direct-stdio has not passed end-to-end tests. |
 | Interactive approvals | `respondToServerRequest` — provisional | Event fan-in exists; ownership, escalation and denial acceptance still required. |
+
+### Native Skills Hub UI and installer safeguards (2026-11-21)
+
+The hosted Hermes iframe in `apps/desktop/src/app/capabilities/skills/embedded-hub-picker.tsx`
+has been replaced with a native React picker using profile-scoped REST/RPC for
+catalog discovery, source search, SKILL.md preview and explicit security checks.
+The existing resizable/collapsible panel behavior is retained.
+
+The native install endpoint does **not** call the synchronous `skills.manage`
+install RPC. It creates a profile-bound job through `tools/aro_desktop_skill_actions.py`,
+captures the worker's Python context, and invokes the existing quarantine +
+scan + policy-gated `aro_cli.skills_hub.do_install` without force. Exit 0 is
+recorded only after the selected profile's Hub lockfile records the requested
+full identifier. Jobs use opaque IDs, bounded logs/queue, profile-isolated
+status queries and nonzero exit status on refusal or failure.
+
+**Security and release limitations:** The UI scan is advisory and does not
+pin remote source bytes; the installer independently fetches and scans again.
+Jobs and logs are in memory: a worker restart loses them and the client must
+treat a missing job as an error, never as success. Cancellation, durable
+receipts, safe restart recovery, native update and uninstall remain pending.
+Neither a packaged Windows install nor live end-to-end skill installation has
+been tested on the current head; the migration remains draft.
 
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
