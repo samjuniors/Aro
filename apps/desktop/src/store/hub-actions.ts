@@ -5,6 +5,7 @@ import { atom, map } from 'nanostores'
 import { SKILLS_QUERY_KEY } from '@/app/capabilities/skills/skills-data'
 import {
   cancelSkillHubAction,
+  commitSkillHubMutation,
   getActionStatus,
   installSkillFromHub,
   type ProfileScope,
@@ -193,7 +194,7 @@ export function installHubSkill(identifier: string, profile?: ProfileScope): Pro
 /** Cancel only the currently queued native job for this exact scope. */
 export async function cancelQueuedHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
   const action = $hubActions.get()[identifier]
-  if (!action?.running || !action.actionName || !action.actionName.startsWith('aro-skills-install-')) {
+  if (!action?.running || !action.actionName || !/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(action.actionName)) {
     throw new Error('No cancellable native Skills Hub job is available')
   }
   const result = await cancelSkillHubAction(action.actionName, profile)
@@ -204,9 +205,20 @@ export async function cancelQueuedHubSkill(identifier: string, profile?: Profile
 
 export class HubActionCancelledError extends Error {
   constructor(readonly identifier: string) {
-    super('Skills Hub installation canceled before start')
+    super('Skills Hub operation canceled before start')
     this.name = 'HubActionCancelledError'
   }
+}
+
+/** A confirmed, single-skill native update or archive uses the existing
+ *  action polling, store invalidation, and exit-code verification. */
+export function runConfirmedHubMutation(
+  identifier: string,
+  kind: 'update' | 'uninstall',
+  token: string,
+  profile?: ProfileScope
+): Promise<void> {
+  return runHubAction(identifier, kind, () => commitSkillHubMutation(token, profile), profile)
 }
 
 export function uninstallHubSkill(identifier: string, name: string, profile?: ProfileScope): Promise<void> {
@@ -298,7 +310,7 @@ export function notifyHubActionFailed(
     action: {
       label: translateNow('skills.hub.viewScan'),
       onClick: () =>
-        void scanSkillHub(err.identifier, typeof profile === 'object' ? profile?.profile : profile)
+        void scanSkillHub(err.identifier, profile)
           .then(scan =>
             notify({
               kind: 'warning',
