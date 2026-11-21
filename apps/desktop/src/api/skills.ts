@@ -168,6 +168,44 @@ export function cancelSkillHubAction(
   })
 }
 
+/** A read-only preflight plan for one installed Hub skill. A new plan must be
+ *  explicitly approved; the worker rechecks on-disk bytes before modifying. */
+export interface SkillHubMutationPlan {
+  token: string
+  kind: 'uninstall' | 'update'
+  name: string
+  identifier: string
+  source: string
+  install_path: string
+  current_hash: string
+  local_edits: false
+  backup_retained: true
+  requires_confirmation: true
+  expires_at: number
+}
+
+export function prepareSkillHubMutation(
+  kind: 'update' | 'uninstall',
+  name: string,
+  profile?: ProfileScope
+): Promise<SkillHubMutationPlan> {
+  const params = new URLSearchParams({ kind, name })
+  return window.hermesDesktop.api<SkillHubMutationPlan>({
+    ...capabilityScoped(profile),
+    path: '/api/skills/hub/mutation/plan?' + params.toString(),
+    timeoutMs: HUB_REQUEST_TIMEOUT_MS
+  })
+}
+
+export function commitSkillHubMutation(token: string, profile?: ProfileScope): Promise<ActionResponse> {
+  return window.hermesDesktop.api<ActionResponse>({
+    ...capabilityScoped(profile),
+    path: '/api/skills/hub/mutation/commit',
+    method: 'POST',
+    body: { token, confirmed: true }
+  })
+}
+
 export function uninstallSkillFromHub(name: string, profile?: ProfileScope): Promise<ActionResponse> {
   return window.hermesDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
