@@ -293,6 +293,65 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     expect(installed.hasAttribute('disabled')).toBe(true)
   })
 
+  it('requires an explicit native security scan before enabling an install', async () => {
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    const { installHubSkill } = await import('@/store/hub-actions')
+    getOfficialSkills.mockResolvedValue({ skills: [{
+      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
+      installed: false, name: 'reviewer', tags: []
+    }] })
+    previewSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      skill_md: '# Reviewer', files: ['SKILL.md']
+    })
+    scanSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      policy: 'allow', verdict: 'clean', findings: [], severity_counts: {}
+    })
+    await act(async () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
+        </QueryClientProvider>
+      )
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+    const install = screen.getByRole('button', { name: /^Install$/i })
+    expect(install.hasAttribute('disabled')).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
+    await waitFor(() => expect(scanSkillHub).toHaveBeenCalledWith('official/development/reviewer', 'researcher'))
+    await waitFor(() => expect(install.hasAttribute('disabled')).toBe(false))
+    fireEvent.click(install)
+    await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(
+      'official/development/reviewer', 'researcher'
+    ))
+  })
+
+  it('never enables installation when the scanner rejects a bundle', async () => {
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    getOfficialSkills.mockResolvedValue({ skills: [{
+      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
+      installed: false, name: 'reviewer', tags: []
+    }] })
+    scanSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      policy: 'block', verdict: 'dangerous', findings: [],
+      policy_reason: 'Unsafe script', severity_counts: {}
+    })
+    await act(async () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
+        </QueryClientProvider>
+      )
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
+    await waitFor(() => expect(screen.getByText(/Unsafe script/)).toBeTruthy())
+    expect(screen.getByRole('button', { name: /^Install$/i }).hasAttribute('disabled')).toBe(true)
+  })
+
   it('mounts the native hub lazily and keeps it hidden across tab switches', async () => {
     // On a non-Skills tab the native Hub must not mount eagerly.
     await renderSkills() // ?tab=toolsets
