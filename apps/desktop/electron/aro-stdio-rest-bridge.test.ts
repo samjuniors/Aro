@@ -153,23 +153,45 @@ describe('Aro Stdio REST Bridge', () => {
       .rejects.toThrow(/invalid provider inventory/)
   })
 
-  it('maps the registered skills.manage list RPC to the renderer array contract', async () => {
-    const supervisor = createMockSupervisor({
-      request: vi.fn().mockResolvedValue({ skills: [{ name: 'example', enabled: true }] })
-    })
-    await expect(handleAroStdioApiRequest({ path: '/api/skills', method: 'GET', profile: 'demo' }, supervisor))
-      .resolves.toEqual([{ name: 'example', enabled: true }])
-    expect(supervisor.request).toHaveBeenCalledWith('skills.manage', { action: 'list' }, { profile: 'demo' })
+  it('lists full desktop skills through the profile-scoped dedicated RPC', async () => {
+    const rows = [{ name: 'example', category: 'tooling', description: 'Test', enabled: true, provenance: 'hub', usage: 1 }]
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ skills: rows }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills', profile: 'demo' }, supervisor))
+      .resolves.toEqual(rows)
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.list', {}, { profile: 'demo' })
   })
 
-  it('rejects unsupported skill writes before executing any Python mutation', async () => {
+  it('toggles skills and requires a confirmed result, not an optimistic success', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ ok: true, name: 'example', enabled: false }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/toggle', method: 'PUT', profile: 'alpha', body: { name: 'example', enabled: false } }, supervisor))
+      .resolves.toEqual({ ok: true, name: 'example', enabled: false })
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.toggle', { name: 'example', enabled: false }, { profile: 'alpha' })
+  })
+
+  it('rejects malformed skill toggles and mismatching state acknowledgements', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ ok: true, name: 'other', enabled: true }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/toggle', method: 'PUT', body: { name: '', enabled: true } }, supervisor))
+      .rejects.toThrow(/requires a skill name/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/toggle', method: 'PUT', body: { name: 'example', enabled: false } }, supervisor))
+      .rejects.toThrow(/did not confirm/)
+  })
+
+  it('reads SKILL.md content from a profile-scoped Python RPC', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ name: 'hello', path: 'C:/skills/hello/SKILL.md', content: 'Hi' }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/content?name=hello', profile: 'dev' }, supervisor))
+      .resolves.toEqual({ name: 'hello', path: 'C:/skills/hello/SKILL.md', content: 'Hi' })
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.content', { name: 'hello' }, { profile: 'dev' })
+  })
+
+  it('rejects unimplemented hub mutations before executing any Python mutation', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
-      { path: '/api/skills/toggle', method: 'PUT', body: { name: 'example', enabled: true } },
       { path: '/api/skills/hub/install', method: 'POST', body: { identifier: 'example' } },
-      { path: '/api/skills/hub/uninstall', method: 'POST', body: { name: 'example' } }
+      { path: '/api/skills/hub/uninstall', method: 'POST', body: { name: 'example' } },
+      { path: '/api/skills/hub/update', method: 'POST', body: {} }
     ]) {
-      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/lifecycle require a native parity adapter/)
+      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/background-action parity/)
     }
     expect(supervisor.request).not.toHaveBeenCalled()
   })

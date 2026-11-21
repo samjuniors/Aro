@@ -204,6 +204,54 @@ method("skills.manage", params=SkillsManageParams, result=SkillsManageResult,
        doc="Skills hub backend: list the profile's skills or search / browse / inspect / install from the hub.")
 
 
+# Dedicated desktop skills contracts. Unlike skills.manage(list), these return
+# full per-skill rows, not a category->names mapping.
+class DesktopSkillItem(Result):
+    name: str
+    description: str = ""
+    category: str = ""
+    enabled: bool
+    provenance: str = "agent"
+    usage: int = 0
+
+
+class DesktopSkillListResult(Result):
+    skills: list[DesktopSkillItem]
+
+
+method("desktop.skills.list", params=ProfileParams, result=DesktopSkillListResult,
+       doc="Profile-scoped Skills panel inventory including disabled and provenance metadata.")
+
+
+class DesktopSkillToggleParams(ProfileParams):
+    name: str
+    enabled: bool
+
+
+class DesktopSkillToggleResult(Result):
+    ok: bool
+    name: str
+    enabled: bool
+
+
+method("desktop.skills.toggle", params=DesktopSkillToggleParams, result=DesktopSkillToggleResult,
+       doc="Enable or disable an installed non-essential skill in one profile.")
+
+
+class DesktopSkillContentParams(ProfileParams):
+    name: str
+
+
+class DesktopSkillContentResult(Result):
+    name: str
+    content: str
+    path: str
+
+
+method("desktop.skills.content", params=DesktopSkillContentParams, result=DesktopSkillContentResult,
+       doc="Read an installed skill's SKILL.md for the desktop editor.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""

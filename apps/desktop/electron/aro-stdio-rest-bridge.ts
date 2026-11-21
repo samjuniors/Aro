@@ -190,20 +190,44 @@ export async function handleAroStdioApiRequest(
     return supervisor.request('reload.mcp', { confirm: true, ...body }, { profile })
   }
 
-  // 7. The Python gateway registers skills.manage(action=list), NOT skills.list.
-  // The renderer expects an array for GET /api/skills.
+  // 7. Desktop skills inventory, enable/disable and SKILL.md content reads
+  // have dedicated Python RPC methods. skills.manage(list) returns a category
+  // map and is NOT the renderer's detailed SkillInfo[] contract.
   if (pathname === '/api/skills' && method === 'GET') {
-    const result = await supervisor.request<{ skills?: unknown[] }>('skills.manage', { action: 'list' }, { profile })
-    if (!result || !Array.isArray(result.skills)) throw new Error('Aro skills.manage returned an invalid skills inventory')
+    const result = await supervisor.request<{ skills?: unknown[] }>('desktop.skills.list', {}, { profile })
+    if (!result || !Array.isArray(result.skills)) throw new Error('Aro desktop.skills.list returned an invalid skills inventory')
     return result.skills
   }
 
+  if (pathname === '/api/skills/toggle' && method === 'PUT') {
+    if (typeof body.name !== 'string' || !body.name.trim() || typeof body.enabled !== 'boolean') {
+      throw new Error('Aro skills toggle requires a skill name and boolean enabled flag')
+    }
+    const result = await supervisor.request<{ ok?: boolean; name?: string; enabled?: boolean }>(
+      'desktop.skills.toggle', { name: body.name, enabled: body.enabled }, { profile }
+    )
+    if (!result || result.ok !== true || result.name !== body.name || result.enabled !== body.enabled) {
+      throw new Error('Aro desktop.skills.toggle did not confirm the requested skill state')
+    }
+    return result
+  }
+
+  if (pathname === '/api/skills/content' && method === 'GET') {
+    const name = url.searchParams.get('name')?.trim()
+    if (!name) throw new Error('Aro skill content requires a skill name')
+    const result = await supervisor.request<{ name?: string; content?: string; path?: string }>(
+      'desktop.skills.content', { name }, { profile }
+    )
+    if (!result || result.name !== name || typeof result.content !== 'string' || typeof result.path !== 'string') {
+      throw new Error('Aro desktop.skills.content returned an invalid skill document')
+    }
+    return result
+  }
+
   if (pathname === '/api/skills' || pathname.startsWith('/api/skills/')) {
-    // In particular, hub/install returns a background ActionResponse that the
-    // renderer polls. skills.manage(action=install) instead performs a synchronous
-    // install and returns {installed,name}; it is NOT API-compatible. Likewise
-    // the Python skills.manage dispatcher has no uninstall/toggle/update action.
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub background actions and full lifecycle require a native parity adapter.')
+    // Hub install/update/uninstall run as background processes under the REST
+    // API; a synchronous skills.manage call has a different ActionResponse.
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub install/update/uninstall, search, preview and scan require native background-action parity.')
   }
 
   // 8. cron.manage(action=list) exists; cron.list does not.

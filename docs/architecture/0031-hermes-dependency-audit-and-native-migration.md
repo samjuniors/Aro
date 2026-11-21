@@ -86,8 +86,9 @@ Every major operation performed over `/api/*` REST endpoints is natively support
 | **Configure Profile**| `POST /api/profiles` | `profiles.configure` | Creates or modifies profile settings. |
 | **List Models** | `GET /api/models` | `models.list` | Discovers available local and BYOK models. |
 | **Configure Model** | `POST /api/models` | `models.configure` | Updates active model parameters. |
-| **List Skills** | `GET /api/skills` | `skills.list` | Inspects installed skills in `skills/`. |
-| **Manage Skills** | `POST /api/skills/:action` | `skills.manage` | Installs, enables, disables, or removes skills. |
+| **List Skills** | `GET /api/skills` | `desktop.skills.list` | Detailed installed rows, enabled state, provenance and usage. |
+| **Toggle / Read Skill** | `PUT /api/skills/toggle`, `GET /api/skills/content` | `desktop.skills.toggle`, `desktop.skills.content` | Profile-scoped enable/disable and SKILL.md read; installer parity is still pending. |
+| **Manage Skills** | `POST /api/skills/hub/*` | **Not yet implemented** | REST background-action contract differs from synchronous `skills.manage`; installation/update/uninstall is not native yet. |
 | **List Tools / MCP** | `GET /api/tools` | `tools.list`, `tools.manage` | Queries active tools and MCP registry. |
 | **Reload MCP** | `POST /api/mcp/reload` | `reload.mcp` | Re-initializes external MCP servers. |
 | **Approvals Response**| `POST /api/approvals` | `respondToServerRequest` | Direct RPC answer to child worker approval prompt. |
