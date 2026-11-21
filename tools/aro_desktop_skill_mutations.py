@@ -153,13 +153,14 @@ def consume(token: str, confirmed: bool) -> dict:
     return plan
 
 
-def _backup_dir(owner: str) -> Path:
-    base = receipts._directory(owner, create=True).parent / "aro-backups"
+def _backup_dir(owner: str, *, create: bool = False) -> Path:
+    base = receipts._directory(owner, create=create).parent / "aro-backups"
     if receipts._is_redirect(base):
         raise ValueError("Refusing redirected skill backups directory")
-    base.mkdir(exist_ok=True)
-    if os.name != "nt":
-        os.chmod(base, 0o700)
+    if create:
+        base.mkdir(exist_ok=True)
+        if os.name != "nt":
+            os.chmod(base, 0o700)
     return base
 
 
@@ -197,7 +198,7 @@ def execute(plan: dict, writer) -> None:
         if _signature(name, entry, actual_hash) != plan["signature"]:
             raise ValueError("Skill changed after confirmation; review again")
         _check_backup_budget(target)
-        backup = _backup_dir(owner) / (secrets.token_hex(12) + "-" + name)
+        backup = _backup_dir(owner, create=False) / (secrets.token_hex(12) + "-" + name)
         if backup.exists() or receipts._is_redirect(backup):
             raise RuntimeError("Skill backup collision")
         writer.write("Aro: verified unchanged skill, original-source identity and safe path.\n")
@@ -205,6 +206,7 @@ def execute(plan: dict, writer) -> None:
         if plan["kind"] == "uninstall":
             # Rename rather than erase: the user's original files are retained
             # in the same profile on the same filesystem for manual recovery.
+            _backup_dir(owner, create=True)
             os.replace(target, backup)
             try:
                 HubLockFile().record_uninstall(name)
@@ -291,6 +293,7 @@ def execute(plan: dict, writer) -> None:
             # A trusted, policy-allowed, fully staged bundle is ready. Retain
             # original copy before invoking legacy installer path (which can
             # delete the installed directory internally).
+            _backup_dir(owner, create=True)
             shutil.copytree(target, backup, symlinks=False)
             writer.write("Aro: original backed up; installing scanned update.\n")
             category = str(Path(entry["install_path"]).parent)
@@ -313,7 +316,7 @@ def execute(plan: dict, writer) -> None:
                 # restore the saved original directory and prior lock state.
                 # If recovery itself fails, preserve the backup for manual repair.
                 if target.exists():
-                    failed = _backup_dir(owner) / (secrets.token_hex(12) + "-failed-" + name)
+                    failed = _backup_dir(owner, create=True) / (secrets.token_hex(12) + "-failed-" + name)
                     os.replace(target, failed)
                 os.replace(backup, target)
                 _restore_lock_entry(name, entry)

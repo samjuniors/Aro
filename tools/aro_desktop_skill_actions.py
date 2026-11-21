@@ -286,7 +286,10 @@ def action_status(name: str, lines: int = 200) -> dict:
         if job is not None and job["owner"] != owner:
             raise LookupError("Unknown or inaccessible Aro Skills Hub action")
         if job is None:
-            data = receipts.load(owner, name)
+            try:
+                data = receipts.load(owner, name)
+            except ValueError:
+                raise LookupError("Unknown or inaccessible Aro Skills Hub action")
             if data is None:
                 raise LookupError("Unknown or inaccessible Aro Skills Hub action")
             job = receipts.recover_interrupted(owner, data)
