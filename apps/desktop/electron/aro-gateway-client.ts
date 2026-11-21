@@ -67,6 +67,7 @@ export async function checkGatewayReady(
     const res = await fetcher(cleanUrl(gatewayUrl, '/ready'), {
       method: 'GET',
       headers: { 'Accept': 'application/json' },
+      redirect: 'error',
       signal: AbortSignal.timeout(6000)
     })
     if (!res.ok) {
@@ -97,6 +98,7 @@ export async function getGatewayMe(
       'Authorization': `Bearer ${idToken}`,
       'Accept': 'application/json'
     },
+    redirect: 'error',
     signal: AbortSignal.timeout(8000)
   })
 
@@ -123,6 +125,7 @@ export async function getGatewayUsage(
       'Authorization': `Bearer ${idToken}`,
       'Accept': 'application/json'
     },
+    redirect: 'error',
     signal: AbortSignal.timeout(8000)
   })
 
@@ -166,6 +169,7 @@ export async function callGatewayAi(
       'Accept': payload?.stream === true ? 'text/event-stream' : 'application/json'
     },
     body: JSON.stringify(payload),
+    redirect: 'error',
     signal: AbortSignal.timeout(60000)
   })
 
