@@ -7,6 +7,7 @@
  * and Cloudflare Worker BYOK AI routing.
  */
 
+import crypto from 'node:crypto'
 import type { IpcMain } from 'electron'
 
 import {
@@ -42,7 +43,9 @@ export const ARO_AUTH_CHANNELS = {
   gatewayReady: 'aro:gateway:ready',
   gatewayMe: 'aro:gateway:me',
   gatewayUsage: 'aro:gateway:usage',
-  gatewayCallAi: 'aro:gateway:call-ai'
+  gatewayCallAi: 'aro:gateway:call-ai',
+  gatewayCancelStream: 'aro:gateway:cancel-stream',
+  gatewayStreamChunk: 'aro:gateway:stream-chunk'
 } as const
 
 export interface RegisterAroAuthIpcOptions {
@@ -64,6 +67,8 @@ export function registerAroAuthIpc({
   rememberLog = () => undefined,
   fetcher = fetch
 }: RegisterAroAuthIpcOptions): () => void {
+  const activeStreams = new Map<string, AbortController>()
+
   const sanitizeSession = (session: AroAccountSession, profileKey: string): SanitizedAroAccount => ({
     uid: session.uid,
     email: session.email,
@@ -81,7 +86,7 @@ export function registerAroAuthIpc({
       const keyToUse = apiKey || defaultConfig.apiKey
       if (!keyToUse) {
         rememberLog(`[aro-auth] Session for profile ${profileKey} expired and no API key available to refresh`)
-        return session
+        return Date.now() >= session.expiresAt ? null : session
       }
 
       try {
@@ -105,6 +110,10 @@ export function registerAroAuthIpc({
         return refreshed
       } catch (err: any) {
         rememberLog(`[aro-auth] Session refresh failed: ${redactAuthSecrets(err?.message || String(err))}`)
+        // Failed refresh must never allow an expired token to be returned or used
+        if (Date.now() >= session.expiresAt) {
+          return null
+        }
         return session
       }
     }
@@ -132,7 +141,11 @@ export function registerAroAuthIpc({
 
       const session = await runAroFirebaseLogin(config, {
         openExternal,
-        rememberLog
+        rememberLog,
+        fetcher,
+        onSessionAcquired: async (newSession) => {
+          persistAroAccountSession(storeIo, newSession, profileKey)
+        }
       })
 
       persistAroAccountSession(storeIo, session, profileKey)
@@ -208,14 +221,39 @@ export function registerAroAuthIpc({
     }
   })
 
-  // 8. aro:gateway:call-ai
-  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCallAi, async (_event, payload: {
+  // 8. aro:gateway:cancel-stream
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCancelStream, async (_event, streamId: string) => {
+    if (!streamId || typeof streamId !== 'string') {
+      return { ok: false, error: 'Invalid streamId' }
+    }
+    const controller = activeStreams.get(streamId)
+    if (controller) {
+      controller.abort()
+      activeStreams.delete(streamId)
+      rememberLog(`[aro-gateway] Cancelled AI stream ${streamId}`)
+      return { ok: true }
+    }
+    return { ok: false, error: 'Stream not found or already completed' }
+  })
+
+  // 9. aro:gateway:call-ai
+  ipcMain.handle(ARO_AUTH_CHANNELS.gatewayCallAi, async (event, payload: {
     gatewayUrl: string
     route: string
     providerKey: string
     body: Record<string, any>
     profileKey?: string
+    streamId?: string
   }) => {
+    const isStream = payload.body?.stream === true
+    const streamId = payload.streamId || (isStream ? crypto.randomUUID() : undefined)
+    let controller: AbortController | undefined
+
+    if (streamId && isStream) {
+      controller = new AbortController()
+      activeStreams.set(streamId, controller)
+    }
+
     try {
       const session = await ensureFreshSession(payload.profileKey || 'default')
       if (!session) throw new Error('Not logged in to Aro Gateway')
@@ -226,10 +264,59 @@ export function registerAroAuthIpc({
         payload.providerKey,
         payload.route,
         payload.body,
-        fetcher
+        fetcher,
+        controller?.signal
       )
 
       const contentType = response.headers.get('content-type') || ''
+
+      if (isStream && response.body) {
+        const webStream = response.body as any
+        if (typeof webStream.getReader === 'function') {
+          const reader = webStream.getReader()
+          const decoder = new TextDecoder()
+          try {
+            while (true) {
+              const { done, value } = await reader.read()
+              if (done) break
+              const chunk = decoder.decode(value, { stream: true })
+              if (chunk && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+                event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
+                  streamId,
+                  chunk,
+                  done: false
+                })
+              }
+            }
+          } finally {
+            reader.releaseLock?.()
+          }
+        } else if (typeof webStream.on === 'function') {
+          await new Promise<void>((resolve, reject) => {
+            webStream.on('data', (chunk: Buffer | string) => {
+              const text = typeof chunk === 'string' ? chunk : chunk.toString('utf8')
+              if (text && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+                event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
+                  streamId,
+                  chunk: text,
+                  done: false
+                })
+              }
+            })
+            webStream.on('end', () => resolve())
+            webStream.on('error', (err: any) => reject(err))
+          })
+        }
+
+        if (event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+          event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
+            streamId,
+            done: true
+          })
+        }
+        return { ok: true, streamId, done: true }
+      }
+
       if (contentType.includes('application/json')) {
         const json = await response.json()
         return { ok: true, data: json }
@@ -237,7 +324,19 @@ export function registerAroAuthIpc({
       const text = await response.text()
       return { ok: true, text }
     } catch (err: any) {
-      return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
+      const cleanErr = redactAuthSecrets(err?.message || String(err))
+      if (isStream && streamId && event.sender && (!event.sender.isDestroyed || !event.sender.isDestroyed())) {
+        event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {
+          streamId,
+          error: cleanErr,
+          done: true
+        })
+      }
+      return { ok: false, error: cleanErr }
+    } finally {
+      if (streamId) {
+        activeStreams.delete(streamId)
+      }
     }
   })
 
@@ -248,5 +347,7 @@ export function registerAroAuthIpc({
         ipcMain.removeHandler?.(channel)
       })
     }
+    activeStreams.forEach(c => c.abort())
+    activeStreams.clear()
   }
 }

@@ -148,7 +148,8 @@ export async function callGatewayAi(
   providerKey: string,
   route: string,
   payload: Record<string, any>,
-  fetcher = fetch
+  fetcher = fetch,
+  signal?: AbortSignal
 ): Promise<Response> {
   if (!ALLOWED_AI_ROUTES.has(route)) {
     throw new Error(`Route ${route} is not an authorized AI route on Aro Gateway`)
@@ -160,6 +161,12 @@ export async function callGatewayAi(
     throw new Error('Provider API key required for BYOK request')
   }
 
+  const effectiveSignal = signal
+    ? (typeof (AbortSignal as any).any === 'function'
+        ? (AbortSignal as any).any([signal, AbortSignal.timeout(60000)])
+        : signal)
+    : AbortSignal.timeout(60000)
+
   const res = await fetcher(cleanUrl(gatewayUrl, route), {
     method: 'POST',
     headers: {
@@ -170,7 +177,7 @@ export async function callGatewayAi(
     },
     body: JSON.stringify(payload),
     redirect: 'error',
-    signal: AbortSignal.timeout(60000)
+    signal: effectiveSignal
   })
 
   if (!res.ok) {

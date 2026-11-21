@@ -41,54 +41,26 @@ function makeFakeServerFactory(port = 48999) {
 }
 
 describe('aro-firebase-login', () => {
-  it('opens system browser and handles successful loopback callback', async () => {
+  it('disables and rejects alternate Web SDK POST callback with HTTP 405', async () => {
     const { createServer, state } = makeFakeServerFactory()
-    let openedUrl = ''
 
     const loginPromise = runAroFirebaseLogin(
-      { authDomain: 'aro1-e35ac.firebaseapp.com', projectId: 'aro1-e35ac' },
       {
-        openExternal: async url => {
-          openedUrl = url
-        },
+        authDomain: 'aro1-e35ac.firebaseapp.com',
+        projectId: 'aro1-e35ac',
+        googleClientId: 'test.apps.googleusercontent.com',
+        apiKey: 'test-key'
+      },
+      {
+        openExternal: async () => {},
         createServer
       }
     )
 
     expect(state.listening).toBe(true)
-    expect(openedUrl).toBe('http://127.0.0.1:48999/login')
 
-    // Simulate browser loading /login
-    let servedHtml = ''
-    const getReq: any = { method: 'GET', url: '/login' }
-    const getRes: any = {
-      writeHead: () => {},
-      end: (data: string) => {
-        servedHtml = data
-      }
-    }
-    state.handler(getReq, getRes)
-    expect(servedHtml).toContain('<!doctype html>')
-
-    // Extract state from served HTML
-    const match = servedHtml.match(/const state = "([^"]+)"/)
-    expect(match).toBeTruthy()
-    const extractedState = match![1]
-
-    // Simulate browser POSTing callback
-    const validJwt = createFakeJwt({
-      sub: 'uid_aro_test',
-      iss: 'https://securetoken.google.com/aro1-e35ac',
-      aud: 'aro1-e35ac',
-      exp: Math.floor(Date.now() / 1000) + 3600,
-      email: 'user@aro.test',
-      name: 'Aro Tester'
-    })
-
-    const postReq: any = new EventEmitter()
-    postReq.method = 'POST'
-    postReq.url = '/callback'
-
+    // Simulate browser attempting to POST callback
+    const postReq: any = { method: 'POST', url: '/callback' }
     let postResStatus = 0
     let postResBody = ''
     const postRes: any = {
@@ -101,24 +73,10 @@ describe('aro-firebase-login', () => {
     }
 
     state.handler(postReq, postRes)
-    postReq.emit(
-      'data',
-      JSON.stringify({
-        state: extractedState,
-        idToken: validJwt,
-        refreshToken: 'rf_123',
-        uid: 'uid_aro_test',
-        email: 'user@aro.test'
-      })
-    )
-    postReq.emit('end')
 
-    const session = await loginPromise
-    expect(session.uid).toBe('uid_aro_test')
-    expect(session.email).toBe('user@aro.test')
-    expect(session.displayName).toBe('Aro Tester')
-    expect(postResStatus).toBe(200)
-    expect(postResBody).toContain('"ok":true')
+    expect(postResStatus).toBe(405)
+    expect(postResBody).toContain('Web SDK POST callback is disabled')
+    await expect(loginPromise).rejects.toThrow(/Web SDK POST callback is disabled/)
     expect(state.closed).toBe(true)
   })
 
@@ -126,7 +84,12 @@ describe('aro-firebase-login', () => {
     const { createServer, state } = makeFakeServerFactory()
 
     const loginPromise = runAroFirebaseLogin(
-      { authDomain: 'aro1-e35ac.firebaseapp.com', projectId: 'aro1-e35ac' },
+      {
+        authDomain: 'aro1-e35ac.firebaseapp.com',
+        projectId: 'aro1-e35ac',
+        googleClientId: 'test.apps.googleusercontent.com',
+        apiKey: 'test-key'
+      },
       {
         openExternal: async () => {},
         createServer,
@@ -138,9 +101,10 @@ describe('aro-firebase-login', () => {
     expect(state.closed).toBe(true)
   })
 
-  it('handles direct native Google OAuth loopback redirect with code exchange', async () => {
+  it('handles direct native Google OAuth loopback redirect and only shows success after exchange and storage complete', async () => {
     const { createServer, state } = makeFakeServerFactory(53333)
     let openedUrl = ''
+    let sessionStored = false
 
     const fakeJwt = createFakeJwt({
       sub: 'uid_native_pkce',
@@ -186,7 +150,11 @@ describe('aro-firebase-login', () => {
           openedUrl = url
         },
         createServer,
-        fetcher: fakeFetcher
+        fetcher: fakeFetcher,
+        onSessionAcquired: async session => {
+          expect(session.uid).toBe('uid_native_pkce')
+          sessionStored = true
+        }
       }
     )
 
@@ -215,6 +183,8 @@ describe('aro-firebase-login', () => {
 
     await state.handler(getReq, getRes)
 
+    // Verify storage completed BEFORE success response was sent
+    expect(sessionStored).toBe(true)
     expect(resStatus).toBe(200)
     expect(resBody).toContain('Signed in to Aro')
 
@@ -223,6 +193,62 @@ describe('aro-firebase-login', () => {
     expect(session.email).toBe('pkce@aro.test')
     expect(session.displayName).toBe('PKCE Tester')
     expect(session.idToken).toBe(fakeJwt)
+    expect(state.closed).toBe(true)
+  })
+
+  it('never shows success and returns error page if credential exchange fails', async () => {
+    const { createServer, state } = makeFakeServerFactory(53334)
+    let openedUrl = ''
+
+    const fakeFetcher: any = async () => {
+      return {
+        ok: false,
+        status: 400,
+        text: async () => 'invalid_grant'
+      }
+    }
+
+    const loginPromise = runAroFirebaseLogin(
+      {
+        authDomain: 'aro1-e35ac.firebaseapp.com',
+        projectId: 'aro1-e35ac',
+        googleClientId: 'test-google-client-id.apps.googleusercontent.com',
+        apiKey: 'test-api-key'
+      },
+      {
+        openExternal: async url => {
+          openedUrl = url
+        },
+        createServer,
+        fetcher: fakeFetcher
+      }
+    )
+
+    const stateMatch = openedUrl.match(/state=([^&]+)/)
+    const extractedState = stateMatch![1]
+
+    const getReq: any = {
+      method: 'GET',
+      url: `/callback?code=bad_code&state=${extractedState}`
+    }
+    let resStatus = 0
+    let resBody = ''
+    const getRes: any = {
+      writeHead: (status: number) => {
+        resStatus = status
+      },
+      end: (body: string) => {
+        resBody = body
+      }
+    }
+
+    await state.handler(getReq, getRes)
+
+    expect(resStatus).toBe(500)
+    expect(resBody).toContain('Sign-In Failed')
+    expect(resBody).not.toContain('Signed in to Aro')
+
+    await expect(loginPromise).rejects.toThrow()
     expect(state.closed).toBe(true)
   })
 })

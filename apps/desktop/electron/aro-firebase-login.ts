@@ -36,6 +36,7 @@ export interface AroFirebaseLoginDeps {
   timeoutMs?: number
   rememberLog?: (line: string) => void
   fetcher?: typeof fetch
+  onSessionAcquired?: (session: AroAccountSession) => Promise<void> | void
 }
 
 const SUCCESS_HTML =
@@ -44,6 +45,12 @@ const SUCCESS_HTML =
   '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">&#10003; Signed in to Aro</h2>' +
   '<p style="color:#8b949e">You can close this window and return to the application.</p>' +
   '<script>setTimeout(()=>window.close(),1500)</script></div></body>'
+
+const ERROR_HTML =
+  '<!doctype html><meta charset="utf-8"><title>Aro Sign-In Failed</title>' +
+  '<body style="font:15px system-ui;background:#0d0f12;color:#f85149;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
+  '<div><h2 style="color:#f85149;margin-bottom:0.5rem">&#10007; Sign-In Failed</h2>' +
+  '<p style="color:#8b949e">Unable to complete sign-in. You can return to Aro and try again.</p></div></body>'
 
 /**
  * Runs the ephemeral loopback server on 127.0.0.1, opens the system browser,
@@ -77,25 +84,18 @@ export async function runAroFirebaseLogin(
         const error = parsedUrl.searchParams.get('error')
 
         if (error) {
-          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' })
-          res.end(`<h2>Authentication error: ${redactAuthSecrets(error)}</h2>`)
+          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+          res.end(ERROR_HTML)
           fail(new Error(`Google authorization rejected: ${redactAuthSecrets(error)}`))
           return
         }
 
         if (!returnedState || returnedState !== state) {
-          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' })
-          res.end('<h2>State mismatch (CSRF)</h2>')
+          res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+          res.end(ERROR_HTML)
           fail(new Error('State mismatch in Google OAuth callback'))
           return
         }
-
-        // Respond immediately with success close page
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store'
-        })
-        res.end(SUCCESS_HTML)
 
         try {
           if (!config.googleClientId) {
@@ -121,63 +121,59 @@ export async function runAroFirebaseLogin(
             expectedProjectId: config.projectId
           }, fetcher)
 
+          if (deps.onSessionAcquired) {
+            log('[aro-auth] Persisting session to secure encrypted storage...')
+            await deps.onSessionAcquired(session)
+          }
+
+          // ONLY after token exchange and secure storage complete successfully:
+          res.writeHead(200, {
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store'
+          })
+          res.end(SUCCESS_HTML)
+
           finishWith(session)
         } catch (err: any) {
-          fail(err instanceof Error ? err : new Error(redactAuthSecrets(String(err))))
+          const cleanErr = redactAuthSecrets(err instanceof Error ? err.message : String(err))
+          log(`[aro-auth] Authentication exchange or storage failed: ${cleanErr}`)
+          try {
+            res.writeHead(500, {
+              'Content-Type': 'text/html; charset=utf-8',
+              'Cache-Control': 'no-store'
+            })
+            res.end(ERROR_HTML)
+          } catch {
+            // response already ended
+          }
+          fail(new Error(cleanErr))
         }
         return
       }
 
-      // 2. Handle loopback sign-in page request (Web landing fallback)
-      if (req.method === 'GET' && (parsedUrl.pathname === '/' || parsedUrl.pathname === '/login')) {
-        const addr = server.address() as AddressInfo | null
-        const port = addr?.port || 0
-        const html = buildLoopbackAuthHtml(config, state, port)
-
-        res.writeHead(200, {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': 'no-store, must-revalidate',
-          'X-Content-Type-Options': 'nosniff'
+      // 2. Reject Web SDK POST callback: disabled in favor of native RFC 8252 Google OAuth PKCE
+      if (req.method === 'POST') {
+        res.writeHead(405, {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store'
         })
-        res.end(html)
+        res.end(JSON.stringify({ error: { message: 'Web SDK POST callback is disabled. Use native RFC 8252 Google OAuth PKCE flow.' } }))
+        fail(new Error('Web SDK POST callback is disabled. Use native Google OAuth PKCE flow.'))
         return
       }
 
-      // 3. Handle loopback token callback from Firebase Web SDK (POST /callback)
-      if (req.method === 'POST' && parsedUrl.pathname === '/callback') {
-        let bodyRaw = ''
-        req.on('data', chunk => {
-          bodyRaw += chunk
-          if (bodyRaw.length > 64 * 1024) {
-            req.destroy()
-            fail(new Error('Callback payload exceeds limit'))
-          }
+      // 3. Informational page for browser access to / or /login
+      if (req.method === 'GET' && (parsedUrl.pathname === '/' || parsedUrl.pathname === '/login')) {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store'
         })
-
-        req.on('end', () => {
-          if (settled) return
-
-          try {
-            const body = JSON.parse(bodyRaw)
-            const session = parseLoopbackAuthCallback(body, state, config.projectId)
-
-            res.writeHead(200, {
-              'Content-Type': 'application/json',
-              'Cache-Control': 'no-store'
-            })
-            res.end(JSON.stringify({ ok: true }))
-
-            finishWith(session)
-          } catch (err: any) {
-            const cleanErr = redactAuthSecrets(err?.message || String(err))
-            res.writeHead(400, {
-              'Content-Type': 'application/json',
-              'Cache-Control': 'no-store'
-            })
-            res.end(JSON.stringify({ error: { message: cleanErr } }))
-            fail(new Error(cleanErr))
-          }
-        })
+        res.end(
+          '<!doctype html><meta charset="utf-8"><title>Aro Sign-In</title>' +
+          '<body style="font:15px system-ui;background:#0d0f12;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
+          '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">Aro Sign-In</h2>' +
+          '<p style="color:#8b949e">Please complete authentication in your Google account browser window.</p></div></body>'
+        )
         return
       }
 
@@ -229,16 +225,17 @@ export async function runAroFirebaseLogin(
         fail(new Error('Aro sign-in timed out. Please try again.'))
       }, timeoutMs)
 
-      // If Google Client ID is configured, use direct RFC 8252 Google OAuth URL
-      // Otherwise fall back to loopback Web landing page
-      const targetUrl = config.googleClientId
-        ? buildGoogleAuthorizeUrl({
-            clientId: config.googleClientId,
-            redirectUri,
-            challenge,
-            state
-          })
-        : `http://127.0.0.1:${addr.port}/login`
+      if (!config.googleClientId) {
+        fail(new Error('Google Client ID is required for native OAuth login'))
+        return
+      }
+
+      const targetUrl = buildGoogleAuthorizeUrl({
+        clientId: config.googleClientId,
+        redirectUri,
+        challenge,
+        state
+      })
 
       deps.openExternal(targetUrl).catch(err => {
         fail(new Error(`Failed to open system browser: ${err instanceof Error ? err.message : String(err)}`))

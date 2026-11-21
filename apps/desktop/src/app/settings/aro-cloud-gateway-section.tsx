@@ -1,0 +1,231 @@
+import { useCallback, useEffect, useState } from 'react'
+
+import { Button } from '@/components/ui/button'
+import { AlertCircle, Check, Cloud, Loader2, LogIn, Power, RefreshCw } from '@/lib/icons'
+import { ListRow, Pill, SettingsSection } from './primitives'
+
+export interface AroCloudGatewaySectionProps {
+  gatewayUrl?: string
+}
+
+export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionProps) {
+  const [account, setAccount] = useState<{
+    uid: string
+    email: string
+    displayName: string
+    photoUrl?: string
+    profileKey: string
+    expiresAt: number
+  } | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loggingIn, setLoggingIn] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [gatewayStatus, setGatewayStatus] = useState<string | null>(null)
+  const [usage, setUsage] = useState<{
+    day_utc: string
+    requests: { used: number; limit: number }
+    ai: { used: number; limit: number }
+  } | null>(null)
+
+  const aroAuth = typeof window !== 'undefined' ? window.aroDesktop?.aroAuth : undefined
+  const aroGateway = typeof window !== 'undefined' ? window.aroDesktop?.aroGateway : undefined
+
+  const refreshState = useCallback(async () => {
+    if (!aroAuth) {
+      setLoading(false)
+      return
+    }
+
+    try {
+      setLoading(true)
+      setError(null)
+      const sessionRes = await aroAuth.getSession()
+      if (sessionRes.ok && sessionRes.account) {
+        setAccount(sessionRes.account)
+
+        // Query gateway status and usage if gateway URL is available
+        if (aroGateway && gatewayUrl) {
+          try {
+            const readyRes = await aroGateway.ready(gatewayUrl)
+            setGatewayStatus(readyRes.ok ? 'ready' : readyRes.status || 'offline')
+
+            const usageRes = await aroGateway.usage(gatewayUrl)
+            if (usageRes.ok && usageRes.usage) {
+              setUsage(usageRes.usage)
+            }
+          } catch {
+            setGatewayStatus('unreachable')
+          }
+        }
+      } else {
+        setAccount(null)
+        setUsage(null)
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load Aro account state')
+    } finally {
+      setLoading(false)
+    }
+  }, [aroAuth, aroGateway, gatewayUrl])
+
+  useEffect(() => {
+    void refreshState()
+  }, [refreshState])
+
+  const handleLogin = async () => {
+    if (!aroAuth) return
+    try {
+      setLoggingIn(true)
+      setError(null)
+      const res = await aroAuth.login()
+      if (res.ok && res.account) {
+        setAccount(res.account)
+        void refreshState()
+      } else {
+        setError(res.error || 'Authentication was cancelled or failed')
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Login failed')
+    } finally {
+      setLoggingIn(false)
+    }
+  }
+
+  const handleLogout = async () => {
+    if (!aroAuth) return
+    try {
+      setLoading(true)
+      setError(null)
+      const res = await aroAuth.logout()
+      if (res.ok) {
+        setAccount(null)
+        setUsage(null)
+        setGatewayStatus(null)
+      } else {
+        setError(res.error || 'Failed to sign out')
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Sign out failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (!aroAuth) {
+    return null
+  }
+
+  return (
+    <SettingsSection
+      aside={
+        <div className="flex items-center gap-2">
+          {account ? (
+            <Pill tone="primary">
+              <Check className="size-3" />
+              Connected
+            </Pill>
+          ) : (
+            <Pill tone="muted">Signed Out</Pill>
+          )}
+        </div>
+      }
+      icon={Cloud}
+      meta="Firebase & Cloudflare"
+      title="Aro Cloud Gateway"
+    >
+      {error && (
+        <div className="mb-3 flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <div className="flex-1">
+            <span className="font-medium">Authentication notice:</span> {error}
+          </div>
+          <button
+            className="text-xs font-semibold underline hover:no-underline"
+            onClick={() => setError(null)}
+            type="button"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
+      {account ? (
+        <>
+          <ListRow
+            action={
+              <Button
+                disabled={loading}
+                onClick={() => void handleLogout()}
+                size="sm"
+                variant="outline"
+              >
+                <Power className="size-3.5 text-muted-foreground" />
+                Sign Out
+              </Button>
+            }
+            description={`Account: ${account.email} • Profile: ${account.profileKey}`}
+            title={account.displayName || 'Aro User'}
+          />
+
+          {gatewayUrl && (
+            <ListRow
+              action={
+                <div className="flex items-center gap-2">
+                  <Pill tone={gatewayStatus === 'ready' ? 'primary' : 'muted'}>
+                    {gatewayStatus === 'ready' ? 'Worker Ready' : gatewayStatus || 'Checking...'}
+                  </Pill>
+                  <Button
+                    disabled={loading}
+                    onClick={() => void refreshState()}
+                    size="icon"
+                    variant="ghost"
+                  >
+                    <RefreshCw className="size-3.5" />
+                  </Button>
+                </div>
+              }
+              description={gatewayUrl}
+              title="Cloudflare Worker Gateway"
+            />
+          )}
+
+          {usage && (
+            <ListRow
+              action={
+                <Pill tone="muted">
+                  {usage.requests.used} / {usage.requests.limit} requests today
+                </Pill>
+              }
+              description={`AI BYOK calls: ${usage.ai.used} / ${usage.ai.limit}`}
+              title="Usage Quota (D1)"
+            />
+          )}
+        </>
+      ) : (
+        <ListRow
+          action={
+            <Button
+              disabled={loggingIn || loading}
+              onClick={() => void handleLogin()}
+              size="sm"
+            >
+              {loggingIn ? (
+                <>
+                  <Loader2 className="size-3.5 animate-spin" />
+                  Authenticating...
+                </>
+              ) : (
+                <>
+                  <LogIn className="size-3.5" />
+                  Sign In with Google
+                </>
+              )}
+            </Button>
+          }
+          description="Sign in with your Google account via external browser to authenticate with Aro Cloud Gateway and access Cloudflare AI Gateway routing."
+          title="Google Sign-In"
+        />
+      )}
+    </SettingsSection>
+  )
+}

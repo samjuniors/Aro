@@ -40,11 +40,13 @@ describe('aro-auth-ipc', () => {
       storeIo: io
     })
 
-    expect(handlers.size).toBe(Object.keys(ARO_AUTH_CHANNELS).length)
+    expect(handlers.size).toBe(9)
     expect(handlers.has(ARO_AUTH_CHANNELS.login)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.getSession)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.logout)).toBe(true)
     expect(handlers.has(ARO_AUTH_CHANNELS.gatewayUsage)).toBe(true)
+    expect(handlers.has(ARO_AUTH_CHANNELS.gatewayCancelStream)).toBe(true)
+    expect(handlers.has(ARO_AUTH_CHANNELS.gatewayCallAi)).toBe(true)
 
     unregister()
     expect(handlers.size).toBe(0)
@@ -155,5 +157,128 @@ describe('aro-auth-ipc', () => {
     const res = await handlers.get(ARO_AUTH_CHANNELS.login)!({}, { projectId: 'attacker-project' }, 'default')
     expect(res.ok).toBe(false)
     expect(browserOpens).toBe(0)
+  })
+
+  it('never returns or uses an expired token when token refresh fails', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+
+    // Expired session (expiresAt is in the past)
+    const expiredSession: AroAccountSession = {
+      uid: 'expired-user',
+      email: 'expired@aro.test',
+      displayName: 'Expired User',
+      idToken: 'expired.token.jwt',
+      refreshToken: 'expired.rf.token',
+      expiresAt: Date.now() - 10000,
+      projectId: 'aro1-e35ac'
+    }
+    io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(expiredSession)) }))
+
+    // Fetcher fails refresh
+    const fakeFetcher: any = async () => {
+      return {
+        ok: false,
+        status: 400,
+        text: async () => 'TOKEN_EXPIRED'
+      }
+    }
+
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => {},
+      storeIo: io,
+      trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
+      defaultConfig: { projectId: 'aro1-e35ac', authDomain: 'aro1-e35ac.firebaseapp.com', apiKey: 'test-key' },
+      fetcher: fakeFetcher
+    })
+
+    // getSession must return account: null, NOT the expired account
+    const getSessionRes = await handlers.get(ARO_AUTH_CHANNELS.getSession)!({}, 'default')
+    expect(getSessionRes.ok).toBe(true)
+    expect(getSessionRes.account).toBeNull()
+
+    // gateway calls must fail because session is invalid
+    const meRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, 'https://aro-cloud.example.workers.dev', 'default')
+    expect(meRes.ok).toBe(false)
+    expect(meRes.error).toContain('Not logged in')
+  })
+
+  it('streams AI chunks over IPC and supports stream cancellation', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+
+    const validSession: AroAccountSession = {
+      uid: 'stream-user',
+      email: 'stream@aro.test',
+      displayName: 'Stream User',
+      idToken: 'valid.token.jwt',
+      refreshToken: 'valid.rf.token',
+      expiresAt: Date.now() + 3600000,
+      projectId: 'aro1-e35ac'
+    }
+    io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(validSession)) }))
+
+    const sentEvents: Array<{ channel: string; data: any }> = []
+    const fakeSender = {
+      isDestroyed: () => false,
+      send: (channel: string, data: any) => {
+        sentEvents.push({ channel, data })
+      }
+    }
+
+    // Create a mock readable stream
+    const encoder = new TextEncoder()
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(encoder.encode('data: chunk 1\n\n'))
+        controller.enqueue(encoder.encode('data: chunk 2\n\n'))
+        controller.close()
+      }
+    })
+
+    const fakeFetcher: any = async (url: string, opts: any) => {
+      if (url.includes('/v1/ai/openai/chat/completions')) {
+        return new Response(stream, {
+          status: 200,
+          headers: { 'content-type': 'text/event-stream' }
+        })
+      }
+      throw new Error(`Unexpected url: ${url}`)
+    }
+
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => {},
+      storeIo: io,
+      trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
+      fetcher: fakeFetcher
+    })
+
+    const streamResult = await handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!(
+      { sender: fakeSender },
+      {
+        gatewayUrl: 'https://aro-cloud.example.workers.dev',
+        route: '/v1/ai/openai/chat/completions',
+        providerKey: 'sk-test-provider-key',
+        body: { model: 'gpt-4o', stream: true },
+        streamId: 'test-stream-123'
+      }
+    )
+
+    expect(streamResult.ok).toBe(true)
+    expect(streamResult.done).toBe(true)
+
+    // Check sent chunks
+    const chunkEvents = sentEvents.filter(e => e.channel === ARO_AUTH_CHANNELS.gatewayStreamChunk)
+    expect(chunkEvents.length).toBeGreaterThanOrEqual(2)
+    expect(chunkEvents[0].data.chunk).toContain('data: chunk 1')
+    expect(chunkEvents[chunkEvents.length - 1].data.done).toBe(true)
+
+    // Verify cancellation channel
+    const cancelRes = await handlers.get(ARO_AUTH_CHANNELS.gatewayCancelStream)!({}, 'test-stream-123')
+    expect(cancelRes.ok).toBe(false) // stream already completed
   })
 })
