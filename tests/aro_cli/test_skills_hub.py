@@ -638,15 +638,19 @@ def test_do_install_generic_when_no_index_hit_or_rate_limited(monkeypatch, meta_
 
 def test_aro_skills_index_url_override(monkeypatch):
     """ARO_SKILLS_INDEX_URL environment variable overrides default index URL."""
-    from tools.skills_hub_search import _hermes_index_url, HERMES_INDEX_URL
+    from tools.skills_hub_search import _hermes_index_url
 
     monkeypatch.delenv("ARO_SKILLS_INDEX_URL", raising=False)
     monkeypatch.delenv("HERMES_SKILLS_INDEX_URL", raising=False)
-    assert _hermes_index_url() == HERMES_INDEX_URL
+    assert _hermes_index_url() == ""  # No implicit request to Hermes/Nous.
 
-    custom_url = "https://catalog.aro.app/api/skills-index.json"
+    custom_url = "https://catalog.example.org/api/skills-index.json"
     monkeypatch.setenv("ARO_SKILLS_INDEX_URL", custom_url)
     assert _hermes_index_url() == custom_url
+
+    monkeypatch.delenv("ARO_SKILLS_INDEX_URL")
+    monkeypatch.setenv("HERMES_SKILLS_INDEX_URL", "https://legacy.example.org/index.json")
+    assert _hermes_index_url() == "https://legacy.example.org/index.json"
 
 
 def test_skills_hub_offline_bundled_index_fallback(monkeypatch, tmp_path):

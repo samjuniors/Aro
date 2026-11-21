@@ -24,6 +24,7 @@ from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, W
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
+# Legacy opt-in only. Aro never contacts Nous for skill discovery by default.
 HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.json"
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 
@@ -33,13 +34,16 @@ def _hermes_index_url() -> str:
     return (
         os.environ.get("ARO_SKILLS_INDEX_URL")
         or os.environ.get("HERMES_SKILLS_INDEX_URL")
-        or HERMES_INDEX_URL
+        or ""  # No implicit Hermes endpoint; public registries remain available.
     )
 
 
 def _hermes_index_cache_file() -> Path:
+    """Keep Aro-owned indices separate from explicitly opted-in legacy Hermes caches."""
     from tools.skills_hub import _index_cache_dir
-    return _index_cache_dir() / "hermes-index.json"
+    import os
+    legacy = bool(os.environ.get("HERMES_SKILLS_INDEX_URL")) and not os.environ.get("ARO_SKILLS_INDEX_URL")
+    return _index_cache_dir() / ("hermes-index.json" if legacy else "aro-skills-index.json")
 
 
 def _load_hermes_index() -> Optional[dict]:
@@ -59,6 +63,10 @@ def _load_hermes_index() -> Optional[dict]:
         return cached
     data = None
     target_url = _hermes_index_url()
+    if not target_url:
+        # No Nous/legacy dependency. The source router still searches bundled
+        # official skills and independent public registries without this index.
+        return _load_stale_index_cache()
     for accept_encoding in ("gzip, deflate", "identity"):
         try:
             resp = hub()._skills_hub_http_get(
@@ -86,19 +94,14 @@ def _load_hermes_index() -> Optional[dict]:
 
 
 def _load_stale_index_cache() -> Optional[dict]:
-    """Fall back to the cache regardless of age when the network fetch fails.
-    If no cache exists, check for a bundled index in website/static/api/skills-index.json."""
+    """Fall back to the selected index cache regardless of age on failure.
+
+    Aro does not yet ship a generated independent consolidated index. When no
+    cache exists, the source router uses its official and public source adapters.
+    """
     from tools.skills_hub import _read_json_if_fresh
     cached = _read_json_if_fresh(_hermes_index_cache_file(), float("inf"))
-    if cached is not None:
-        return cached
-    try:
-        bundled = Path(__file__).parent.parent / "website" / "static" / "api" / "skills-index.json"
-        if bundled.is_file():
-            return json.loads(bundled.read_text(encoding="utf-8"))
-    except Exception:
-        pass
-    return None
+    return cached
 
 
 # External API sources the centralized index already covers; skipped when the

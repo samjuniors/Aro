@@ -132,8 +132,8 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 ```
 
 ### Independence Strategy:
-1. **Configurable Catalog URL**: Check `ARO_SKILLS_INDEX_URL` first, then fall back to `HERMES_SKILLS_INDEX_URL` or default.
-2. **Local Shipped Index Fallback**: When offline or if the remote endpoint fails/times out, load the bundled skills index from `website/static/api/skills-index.json` or cached index.
+1. **Configurable Catalog URL**: Use `ARO_SKILLS_INDEX_URL` when configured. `HERMES_SKILLS_INDEX_URL` is an explicit legacy opt-in only; Aro's default does not contact Nous.
+2. **Offline behavior**: Cache Aro's index separately from any legacy cache. No consolidated offline catalog is currently shipped; the documented `website/static/api/skills-index.json` is absent. Official bundled skills can still be discovered, but online community search depends on independent public registries until Aro ships its own index.
 3. **Local Skills & Custom Skills**: Allow installing skills from local directories, git repositories, or zip archives without requiring the centralized index.
 4. **Security Integrity**:
    - Enforce path traversal guards (`_is_path_redirect`, `_resolve_lock_install_path`).
