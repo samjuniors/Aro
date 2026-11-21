@@ -210,6 +210,8 @@ def execute(plan: dict, writer) -> None:
                 "UNINSTALL", name, entry.get("source", "hub"),
                 entry.get("trust_level", "community"), "n/a", "aro_archived"
             )
+            from aro_cli.skills_hub import _clear_skills_cache
+            _clear_skills_cache()
             writer.write("Aro: uninstalled. Backup retained in profile .hub/aro-backups.\n")
             return
 
@@ -307,4 +309,6 @@ def execute(plan: dict, writer) -> None:
                 os.replace(backup, target)
                 _restore_lock_entry(name, entry)
                 raise
+        from aro_cli.skills_hub import _clear_skills_cache
+        _clear_skills_cache()
         writer.write("Aro: scanned update verified; original backup retained.\n")
