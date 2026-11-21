@@ -39,6 +39,36 @@ A Cloudflare account (free tier works within quotas), a Cloudflare AI Gateway, a
 
 5. Check `https://<assigned-worker>.workers.dev/ready`. It returns `status:ready` and `ai:true` when configuration and D1 are available. A successful health check **does not** prove production login/provider/desktop end-to-end compatibility; perform the checks below before rollout.
 
+## Firebase Aro1 configuration (prepared, not deployed)
+
+Firebase project display name: **Aro1**. Its actual Project ID is **`aro1-e35ac`** (these values are different). For this Firebase project, the Worker must validate a **Firebase Authentication ID token**, not a raw Google OAuth ID token:
+
+```json
+{
+  "JWT_ISSUER": "https://securetoken.google.com/aro1-e35ac",
+  "JWT_AUDIENCE": "aro1-e35ac",
+  "JWT_JWKS_URL": "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com"
+}
+```
+
+These are public configuration values, not private credentials. Place them under `vars` in the **gitignored** `wrangler.jsonc`, retaining your existing D1 database UUID, Cloudflare Account ID, and `CF_AI_GATEWAY_ID: aro`. The actual Cloudflare gateway token must stay out of `wrangler.jsonc`, the desktop renderer, and GitHub.
+
+Before any deployment:
+
+```sh
+npm test
+npm run verify:config
+node scripts/verify-config.mjs wrangler.jsonc aro1-e35ac
+```
+
+The preflight rejects placeholders, invalid D1/account bindings, inconsistent Firebase issuer/audience/JWKS, and accidental plaintext gateway secrets. `npm run deploy` now runs this local preflight automatically, **but passing the check does not prove the Worker secret exists or that real Firebase sign-in works**.
+
+The project itself exists on Firebase's **Spark free plan**, but owning a Firebase project does not enable authentication automatically. In [Aro1 Firebase Console](https://console.firebase.google.com/project/aro1-e35ac/authentication/providers), go to **Authentication → Get started (if shown) → Sign-in method → Google → Enable**, select the project support email, then save. Also register a Firebase Web app only when the desktop authentication design requires it; the web app's public Firebase config can be added later.
+
+For Windows desktop, the login flow must open the **system browser**, use OAuth authorization code + PKCE as appropriate, and securely exchange credentials for a **Firebase ID token** before calling the Worker. Do not treat a bare Google ID token as a Firebase token, embed OAuth secrets in Electron, or place refresh tokens in JavaScript-accessible renderer storage. Google sign-in and the Aro desktop login are not yet verified.
+
+**Deployment hold:** creating a Cloudflare Worker secret via `wrangler secret put` may deploy a new Worker version. Do not run it or `npm run deploy` until the owner explicitly authorizes a preview deployment. This example has not performed any live deployment.
+
 ## API
 
 | Method | Route | Authentication | Purpose |
