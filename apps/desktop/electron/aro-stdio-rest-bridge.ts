@@ -224,10 +224,65 @@ export async function handleAroStdioApiRequest(
     return result
   }
 
+  // Skills Hub discovery is read-only. Preserve exact REST DTOs so the
+  // existing Capabilities UI can use the native Python worker without an HTTP
+  // server. Installation/update/removal are NOT proxied through sync methods.
+  if (method === 'GET' && pathname === '/api/skills/hub/official') {
+    const result = await supervisor.request<{ skills?: unknown[] }>(
+      'desktop.skills.hub.official', {}, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || !Array.isArray(result.skills)) throw new Error('Invalid native official skills catalog')
+    return result
+  }
+
+  if (method === 'GET' && pathname === '/api/skills/hub/sources') {
+    const result = await supervisor.request<{ sources?: unknown[]; installed?: unknown }>(
+      'desktop.skills.hub.sources', {}, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || !Array.isArray(result.sources) ||
+        !result.installed || typeof result.installed !== 'object') {
+      throw new Error('Invalid native skills sources catalog')
+    }
+    return result
+  }
+
+  if (method === 'GET' && pathname === '/api/skills/hub/search') {
+    const query = url.searchParams.get('q') || ''
+    if (!query.trim()) return { results: [], source_counts: {}, timed_out: [], installed: {} }
+    const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 20))
+    const result = await supervisor.request<{ results?: unknown[]; source_counts?: unknown; timed_out?: unknown; installed?: unknown }>(
+      'desktop.skills.hub.search',
+      { query, source: url.searchParams.get('source') || 'all', limit },
+      { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || !Array.isArray(result.results) || !Array.isArray(result.timed_out) ||
+        !result.installed || typeof result.installed !== 'object' ||
+        !result.source_counts || typeof result.source_counts !== 'object') {
+      throw new Error('Invalid native skills search response')
+    }
+    return result
+  }
+
+  if (method === 'GET' && (pathname === '/api/skills/hub/preview' || pathname === '/api/skills/hub/scan')) {
+    const identifier = url.searchParams.get('identifier')?.trim()
+    if (!identifier) throw new Error('A Skills Hub identifier is required for preview or scan')
+    const preview = pathname.endsWith('/preview')
+    const result = await supervisor.request<Record<string, unknown>>(
+      preview ? 'desktop.skills.hub.preview' : 'desktop.skills.hub.scan',
+      { identifier }, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || result.identifier !== identifier ||
+        (preview ? typeof result.skill_md !== 'string' || !Array.isArray(result.files)
+                 : !Array.isArray(result.findings) || !['allow', 'ask', 'block'].includes(String(result.policy)))) {
+      throw new Error(preview ? 'Invalid native skills preview' : 'Invalid native skills security scan')
+    }
+    return result
+  }
+
   if (pathname === '/api/skills' || pathname.startsWith('/api/skills/')) {
     // Hub install/update/uninstall run as background processes under the REST
     // API; a synchronous skills.manage call has a different ActionResponse.
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub install/update/uninstall, search, preview and scan require native background-action parity.')
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub install/update/uninstall require native background-action parity.')
   }
 
   // 8. cron.manage(action=list) exists; cron.list does not.

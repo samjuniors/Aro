@@ -252,6 +252,103 @@ method("desktop.skills.content", params=DesktopSkillContentParams, result=Deskto
        doc="Read an installed skill's SKILL.md for the desktop editor.")
 
 
+# Full desktop Hub read-only contracts; install/update/uninstall are separate,
+# intentionally unsupported until background action/status parity is verified.
+class DesktopHubQueryParams(ProfileParams):
+    query: str = ""
+    source: str = "all"
+    limit: int = 20
+
+
+class DesktopHubIdentifierParams(ProfileParams):
+    identifier: str
+
+
+class DesktopHubSource(Result):
+    id: str
+    label: str
+    available: bool | None = None
+    rate_limited: bool | None = None
+    searchable: bool | None = None
+
+
+class DesktopHubResult(Result):
+    name: str
+    description: str = ""
+    source: str = ""
+    identifier: str
+    trust_level: str = "community"
+    repo: str | None = None
+    tags: list[str] = Field(default_factory=list)
+
+
+class DesktopHubInstalled(Result):
+    name: str | None = None
+    trust_level: str | None = None
+    scan_verdict: str | None = None
+
+
+class DesktopHubOfficialItem(DesktopHubResult):
+    category: str = "general"
+    installed: bool = False
+
+
+class DesktopHubOfficialResult(Result):
+    skills: list[DesktopHubOfficialItem]
+
+
+class DesktopHubSourcesResult(Result):
+    sources: list[DesktopHubSource]
+    index_available: bool
+    featured: list[DesktopHubResult]
+    installed: dict[str, DesktopHubInstalled]
+
+
+class DesktopHubSearchResult(Result):
+    results: list[DesktopHubResult]
+    source_counts: dict[str, int]
+    timed_out: list[str]
+    installed: dict[str, DesktopHubInstalled]
+
+
+class DesktopHubPreviewResult(DesktopHubResult):
+    skill_md: str
+    files: list[str]
+
+
+class DesktopHubScanFinding(Result):
+    severity: str
+    category: str
+    file: str
+    line: int | None = None
+    description: str
+
+
+class DesktopHubScanResult(Result):
+    name: str
+    identifier: str
+    source: str
+    trust_level: str
+    verdict: str
+    summary: str
+    policy: str
+    policy_reason: str | None = None
+    findings: list[DesktopHubScanFinding]
+    severity_counts: dict[str, int]
+
+
+method("desktop.skills.hub.official", params=ProfileParams, result=DesktopHubOfficialResult,
+       doc="Read locally bundled optional skills and profile installation markers.")
+method("desktop.skills.hub.sources", params=ProfileParams, result=DesktopHubSourcesResult,
+       doc="Read independent skills sources and profile installation markers.")
+method("desktop.skills.hub.search", params=DesktopHubQueryParams, result=DesktopHubSearchResult,
+       doc="Search public skills adapters with source provenance and timeout reporting.")
+method("desktop.skills.hub.preview", params=DesktopHubIdentifierParams, result=DesktopHubPreviewResult,
+       doc="Fetch SKILL.md and manifest without executing or installing the skill.")
+method("desktop.skills.hub.scan", params=DesktopHubIdentifierParams, result=DesktopHubScanResult,
+       doc="Run pre-install security scan in a unique disposable quarantine.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""

@@ -1584,6 +1584,35 @@ def _(rid, params: dict) -> dict:
     return _ok(rid, {"name": name, "content": skill_md.read_text(encoding="utf-8-sig"), "path": str(skill_md)})
 
 
+
+# Read-only desktop Hub endpoints. Delegating to a library module avoids
+# importing FastAPI in the stdio worker and preserves source/scan contracts.
+@_scoped_rpc("desktop.skills.hub.official")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").official_skills())
+
+
+@_scoped_rpc("desktop.skills.hub.sources")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").sources())
+
+
+@_scoped_rpc("desktop.skills.hub.search")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").search(
+        params.get("query", ""), params.get("source", "all"), params.get("limit", 20)))
+
+
+@_scoped_rpc("desktop.skills.hub.preview")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").preview(params.get("identifier", "")))
+
+
+@_scoped_rpc("desktop.skills.hub.scan")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").scan(params.get("identifier", "")))
+
+
 @_rpc("skills.reload", 5025)
 def _(rid, params: dict) -> dict:
     # Bound like ``commands.catalog``: an unbound rescan runs against the launch env, reports the session's

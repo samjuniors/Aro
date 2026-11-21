@@ -186,6 +186,8 @@ _LONG_HANDLERS = frozenset({
     "wake.status", "session.active_list", "session.branch", "session.compress", "session.list",
     "session.resume", "session.workspace.move", "shell.exec", "skills.manage", "slash.exec",
     "desktop.skills.list", "desktop.skills.toggle", "desktop.skills.content",
+    "desktop.skills.hub.sources", "desktop.skills.hub.search", "desktop.skills.hub.preview",
+    "desktop.skills.hub.scan", "desktop.skills.hub.official",
     "command.dispatch",  # /goal draft invokes the auxiliary model; never block the RPC reader
     "shared_metrics.set",  # consent reconcile waits on the metrics store's write lock
 })

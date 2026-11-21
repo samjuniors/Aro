@@ -91,7 +91,7 @@ REST requests fail closed when a route has no compatible RPC or result shape.
 | `PUT /api/skills/toggle` | `desktop.skills.toggle` — implemented | Strict enabled flag, profile scope, essential-skill guard and acknowledgment matching. |
 | `GET /api/skills/content` | `desktop.skills.content` — implemented | Read an installed skill's SKILL.md by name and scoped profile. |
 | `POST /api/skills/hub/{install,uninstall,update}` | **Blocked** | REST background-action/log polling is not equivalent to synchronous `skills.manage`. |
-| `GET /api/skills/hub/{official,sources,search,preview,scan}` | **Blocked** | Full source/install/trust metadata and security scan DTO parity not implemented yet. |
+| `GET /api/skills/hub/{official,sources,search,preview,scan}` | `desktop.skills.hub.*` — implemented | Profile-scoped optional catalog, source discovery, search, SKILL.md preview and quarantine scanner; end-to-end testing pending. |
 | `GET /api/tools/toolsets` | `tools.list` — provisional | Normalized toolsets list; complete configuration and readiness APIs are pending. |
 | `POST /api/mcp/reload` | `reload.mcp` — provisional | Actual MCP lifecycle and approvals still require live acceptance. |
 | `GET /api/cron/jobs` | `cron.manage(action=list)` — provisional | Cron scheduling/execution on direct-stdio has not passed end-to-end tests. |

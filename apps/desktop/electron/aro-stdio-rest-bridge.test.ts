@@ -184,6 +184,65 @@ describe('Aro Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.content', { name: 'hello' }, { profile: 'dev' })
   })
 
+  it('loads native optional skill catalog and sources without HTTP', async () => {
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockImplementation((method) => {
+        if (method === 'desktop.skills.hub.official') return Promise.resolve({ skills: [{ name: 'a', identifier: 'official/a', installed: false }] })
+        if (method === 'desktop.skills.hub.sources') return Promise.resolve({
+          sources: [{ id: 'github', label: 'GitHub' }], installed: {}, index_available: false, featured: []
+        })
+        return Promise.reject(new Error('unexpected '+ method))
+      })
+    })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/official', profile: 'alpha' }, supervisor))
+      .resolves.toMatchObject({ skills: [{ identifier: 'official/a' }] })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/sources', profile: 'alpha' }, supervisor))
+      .resolves.toMatchObject({ index_available: false, sources: [{ id: 'github' }] })
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.hub.official', {}, { profile: 'alpha', timeoutMs: undefined })
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.hub.sources', {}, { profile: 'alpha', timeoutMs: undefined })
+  })
+
+  it('preserves Skills Hub query, source, limit, timeout and profile', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
+      results: [{ identifier: 'skills-sh/x', name: 'x' }], source_counts: { 'skills-sh': 1 }, timed_out: [], installed: {}
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/search?q=code%20review&source=skills-sh&limit=250',
+      profile: 'alpha', timeoutMs: 45000
+    }, supervisor)).resolves.toMatchObject({ results: [{ identifier: 'skills-sh/x' }] })
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.skills.hub.search', {
+      query: 'code review', source: 'skills-sh', limit: 50
+    }, { profile: 'alpha', timeoutMs: 45000 })
+  })
+
+  it('routes preview and security scan as read-only RPCs without installing', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockImplementation((method, params) => {
+      if (method === 'desktop.skills.hub.preview') return Promise.resolve({
+        identifier: params.identifier, skill_md: '# Hello', files: ['SKILL.md']
+      })
+      if (method === 'desktop.skills.hub.scan') return Promise.resolve({
+        identifier: params.identifier, findings: [], policy: 'ask', verdict: 'review'
+      })
+      throw new Error('unknown method')
+    }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/preview?identifier=official%2Fhello' }, supervisor))
+      .resolves.toMatchObject({ skill_md: '# Hello' })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/scan?identifier=official%2Fhello' }, supervisor))
+      .resolves.toMatchObject({ policy: 'ask' })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.scan', { identifier: 'official/hello' }, { profile: 'default', timeoutMs: undefined }
+    )
+  })
+
+  it('blocks malformed preview, scan and absent identifiers before reporting false success', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ identifier: 'wrong', policy: 'allow', findings: [] }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/scan' }, supervisor))
+      .rejects.toThrow(/identifier is required/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+    await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/scan?identifier=official%2Fhello' }, supervisor))
+      .rejects.toThrow(/Invalid native skills security scan/)
+  })
+
   it('rejects unimplemented hub mutations before executing any Python mutation', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
