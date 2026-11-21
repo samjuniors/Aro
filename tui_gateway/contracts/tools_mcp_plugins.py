@@ -378,6 +378,17 @@ method("desktop.skills.hub.action_status", params=DesktopHubActionStatusParams, 
        doc="Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs.")
 
 
+class DesktopHubCancelResult(Result):
+    ok: bool
+    canceled: bool
+    name: str | None = None
+    reason: str | None = None
+
+
+method("desktop.skills.hub.cancel", params=DesktopHubActionStatusParams, result=DesktopHubCancelResult,
+       doc="Cancel only a queued Skills Hub job. Running installer writes are never interrupted.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""
