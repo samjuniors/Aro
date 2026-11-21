@@ -95,4 +95,18 @@ describe('aro-account-store', () => {
       persistAroAccountSession(io, sampleSession, 'default')
     }).toThrow(/encryption unavailable/i)
   })
+
+  it('never persists or reads plaintext account tokens even when legacy encryption is opted out', () => {
+    const { io, getDisk } = createFakeIo()
+    io.encrypt = text => ({ encoding: 'plain', value: text })
+    expect(() => persistAroAccountSession(io, sampleSession, 'default')).toThrow(/encryption unavailable/i)
+    expect(getDisk()).toEqual({})
+
+    const { io: legacyIo } = createFakeIo({
+      default: { encoding: 'plain', value: JSON.stringify(sampleSession) }
+    })
+    legacyIo.decrypt = entry => entry.value // emulate legacy desktop plaintext fallback
+    expect(loadAroAccountSession(legacyIo, 'default')).toBeNull()
+    expect(listStoredAroAccounts(legacyIo)).toEqual([])
+  })
 })
