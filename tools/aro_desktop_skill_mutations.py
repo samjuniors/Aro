@@ -240,7 +240,10 @@ def execute(plan: dict, writer) -> None:
             )
         if bundle is None or matched not in sources:
             raise RuntimeError("No skill bundle returned from the original source")
+        expected_source = entry.get("source", "").replace("skills.sh", "skills-sh")
+        actual_source = str(bundle.source).replace("skills.sh", "skills-sh")
         if (bundle.identifier != entry["identifier"] or bundle.name != name
+                or actual_source != expected_source
                 or not _source_matches(matched, entry.get("source", ""))):
             raise ValueError("Fetched skill identity differs from installed provenance")
         if len(bundle.files) > _MAX_BACKUP_FILES:
@@ -291,7 +294,8 @@ def execute(plan: dict, writer) -> None:
             try:
                 install_from_quarantine(quarantine, name, category, bundle, scan)
                 latest = HubLockFile().get_installed(name)
-                if not latest or latest.get("identifier") != entry["identifier"]:
+                if (not latest or latest.get("identifier") != entry["identifier"]
+                        or str(latest.get("source", "")).replace("skills.sh", "skills-sh") != expected_source):
                     raise RuntimeError("Update changed source identity or lost lockfile entry")
                 updated_path = _resolve_lock_install_path(latest.get("install_path", ""), name)
                 if updated_path != target or not updated_path.is_dir():
