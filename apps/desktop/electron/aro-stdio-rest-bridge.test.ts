@@ -331,6 +331,74 @@ describe('Aro Stdio REST Bridge', () => {
     }, supervisor)).rejects.toThrow(/invalid cancel acknowledgment/)
   })
 
+  it('preserves profile and scope for safe update/uninstall review', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
+      token: 'one-time-plan', kind: 'uninstall', name: 'reviewer',
+      identifier: 'official/dev/reviewer', source: 'official',
+      install_path: 'dev/reviewer', current_hash: 'sha256:1234567890',
+      local_edits: false, backup_retained: true,
+      requires_confirmation: true, expires_at: 9999999999
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/mutation/plan?kind=uninstall&name=reviewer',
+      method: 'GET', profile: 'researcher', timeoutMs: 32000
+    }, supervisor)).resolves.toMatchObject({
+      kind: 'uninstall', name: 'reviewer', token: 'one-time-plan'
+    })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.mutation_plan', { kind: 'uninstall', name: 'reviewer' },
+      { profile: 'researcher', timeoutMs: 32000 }
+    )
+  })
+
+  it('commits only a confirmed one-time plan and polls the right mutation action', async () => {
+    const name = 'aro-skills-update-0123456789abcdefabcd'
+    const supervisor = createMockSupervisor({ request: vi.fn().mockImplementation((rpc, params) => {
+      if (rpc === 'desktop.skills.hub.mutation_commit') {
+        return Promise.resolve({ ok: true, name, pid: null })
+      }
+      if (rpc === 'desktop.skills.hub.action_status') {
+        return Promise.resolve({ name: params.name, running: false, exit_code: 0, pid: null, lines: ['Verified'] })
+      }
+      if (rpc === 'desktop.skills.hub.cancel') {
+        return Promise.resolve({ ok: false, canceled: false, reason: 'Already started' })
+      }
+      throw new Error('Unexpected mutation RPC')
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/mutation/commit', method: 'POST',
+      profile: 'researcher', body: { token: 'abc-token', confirmed: true }
+    }, supervisor)).resolves.toMatchObject({ ok: true, name })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.mutation_commit', { token: 'abc-token', confirmed: true },
+      { profile: 'researcher', timeoutMs: undefined }
+    )
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/' + name + '/status', method: 'GET', profile: 'researcher'
+    }, supervisor)).resolves.toMatchObject({ running: false, exit_code: 0 })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/' + name + '/cancel', method: 'POST', profile: 'researcher'
+    }, supervisor)).resolves.toMatchObject({ ok: false, canceled: false })
+  })
+
+  it('fails closed for invalid preflight, missing confirmation and forged mutation result', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
+      ok: true, name: 'not-a-tracked-mutation'
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/mutation/plan?kind=delete&name=reviewer'
+    }, supervisor)).rejects.toThrow(/requires a supported operation/)
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/mutation/commit', method: 'POST',
+      body: { token: 'abc', confirmed: false }
+    }, supervisor)).rejects.toThrow(/requires an approved plan token/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+    await expect(handleAroStdioApiRequest({
+      path: '/api/skills/hub/mutation/commit', method: 'POST',
+      body: { token: 'abc', confirmed: true }
+    }, supervisor)).rejects.toThrow(/valid tracked action/)
+  })
+
   it('rejects unimplemented hub mutations before executing any Python mutation', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
