@@ -154,6 +154,20 @@ export function installSkillFromHub(identifier: string, profile?: ProfileScope):
   })
 }
 
+/** Cancel a queued native Skills Hub action. The server rejects interruption
+ *  of a running installer, rather than risking partially written files. */
+export function cancelSkillHubAction(
+  name: string,
+  profile?: ProfileScope
+): Promise<{ ok: boolean; canceled: boolean; name?: string; reason?: string }> {
+  return window.hermesDesktop.api<{ ok: boolean; canceled: boolean; name?: string; reason?: string }>({
+    ...capabilityScoped(profile),
+    path: `/api/actions/${encodeURIComponent(name)}/cancel`,
+    method: 'POST',
+    body: {}
+  })
+}
+
 export function uninstallSkillFromHub(name: string, profile?: ProfileScope): Promise<ActionResponse> {
   return window.hermesDesktop.api<ActionResponse>({
     ...capabilityScoped(profile),
