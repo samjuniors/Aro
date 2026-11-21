@@ -279,10 +279,46 @@ export async function handleAroStdioApiRequest(
     return result
   }
 
+  // Native installs return a tracked action ID, not a synchronous success.
+  // The Python job re-runs installer security scanning before filesystem writes.
+  if (pathname === '/api/skills/hub/install' && method === 'POST') {
+    const identifier = typeof body.identifier === 'string' ? body.identifier.trim() : ''
+    if (!identifier || identifier.length > 2048 || !identifier.includes('/')) {
+      throw new Error('Aro Skills Hub install requires a full identifier')
+    }
+    const result = await supervisor.request<{ ok?: boolean; name?: string; pid?: null }>(
+      'desktop.skills.hub.install', { identifier }, { profile, timeoutMs: request.timeoutMs }
+    )
+    if (!result || result.ok !== true || typeof result.name !== 'string' ||
+        !result.name.startsWith('aro-skills-install-')) {
+      throw new Error('Aro native installer did not return a valid tracked action')
+    }
+    return result
+  }
+
+  // getActionStatus() polls this route until running=false. An inaccessible or
+  // expired job is an error from Python, never reported as a successful exit.
+  const actionMatch = pathname.match(/^\/api\/actions\/([^/]+)\/status$/)
+  if (actionMatch && method === 'GET') {
+    const name = decodeURIComponent(actionMatch[1])
+    if (!/^aro-skills-install-[a-f0-9]{20}$/.test(name)) {
+      throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
+    }
+    const lines = Math.min(2000, Math.max(1, Number(url.searchParams.get('lines')) || 200))
+    const result = await supervisor.request<{
+      name?: string; running?: boolean; exit_code?: number | null; pid?: number | null; lines?: unknown[]
+    }>('desktop.skills.hub.action_status', { name, lines }, { profile, timeoutMs: request.timeoutMs })
+    if (!result || result.name !== name || typeof result.running !== 'boolean' ||
+        !Array.isArray(result.lines) || result.lines.some(line => typeof line !== 'string') ||
+        (result.running === false && typeof result.exit_code !== 'number')) {
+      throw new Error('Aro native installer returned an invalid action status')
+    }
+    return result
+  }
+
   if (pathname === '/api/skills' || pathname.startsWith('/api/skills/')) {
-    // Hub install/update/uninstall run as background processes under the REST
-    // API; a synchronous skills.manage call has a different ActionResponse.
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub install/update/uninstall require native background-action parity.')
+    // Update/uninstall remain blocked pending separate safe native contracts.
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub update/uninstall still require native background-action parity.')
   }
 
   // 8. cron.manage(action=list) exists; cron.list does not.
