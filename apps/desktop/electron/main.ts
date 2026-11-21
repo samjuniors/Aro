@@ -19092,6 +19092,15 @@ try {
       }
     },
     storeIo: _aroAccountStoreIo(),
+    trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
+    // Public client IDs are configured for a controlled preview. They are
+    // never Cloudflare gateway secrets or provider API keys.
+    defaultConfig: {
+      projectId: 'aro1-e35ac',
+      authDomain: 'aro1-e35ac.firebaseapp.com',
+      apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
+      googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
+    },
     rememberLog
   })
 } catch (error) {
