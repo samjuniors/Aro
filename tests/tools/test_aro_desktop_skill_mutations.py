@@ -36,6 +36,16 @@ def profile(monkeypatch, tmp_path):
         def list_installed(self):
             return [{"name": name, **entry} for name, entry in state["installed"].items()]
 
+        def record_install(self, **kwargs):
+            state["installed"][kwargs["name"]] = {
+                "identifier": kwargs["identifier"],
+                "source": kwargs["source"],
+                "trust_level": kwargs["trust_level"],
+                "content_hash": kwargs["skill_hash"],
+                "install_path": kwargs["install_path"],
+                "metadata": kwargs.get("metadata") or {},
+            }
+
         def record_uninstall(self, name):
             state["installed"].pop(name, None)
 
@@ -193,6 +203,30 @@ def test_update_only_uses_scanned_origin_and_preserves_previous_version(monkeypa
     assert len(backups) == 1
     assert "Old content" in (backups[0] / "SKILL.md").read_text(encoding="utf-8")
     assert "New original-source" in profile.target.joinpath("SKILL.md").read_text(encoding="utf-8")
+
+
+def test_update_real_quarantine_install_replaces_verified_bytes_and_retains_backup(monkeypatch, profile):
+    """No fake installer: exercise the original scan->quarantine->replace code."""
+    from tools import skills_guard
+
+    updated = "---\nname: reviewer\n---\nUpdated from verified original source.\n"
+    _mock_update(monkeypatch, profile, updated)
+    monkeypatch.setattr(
+        skills_guard, "scan_skill",
+        lambda *args, **kwargs: NS(verdict="clean", scan_provenance={}),
+    )
+    # The normal skills_hub_install.install_from_quarantine runs unmocked.
+    # It deletes the existing target, moves staged files, and records real
+    # installed bytes into the (disposable) profile's fake lockfile.
+    plan = m.prepare("update", "reviewer")
+    m.execute(m.consume(plan["token"], True), Writer())
+
+    assert profile.target.joinpath("SKILL.md").read_text(encoding="utf-8") == updated
+    assert profile.state["installed"]["reviewer"]["identifier"] == profile.original["identifier"]
+    assert profile.state["installed"]["reviewer"]["content_hash"] == content_hash(profile.target)
+    backups = list((profile.skills / ".hub" / "aro-backups").iterdir())
+    assert len(backups) == 1
+    assert "Old content" in backups[0].joinpath("SKILL.md").read_text(encoding="utf-8")
 
 
 def test_blocked_update_never_calls_installer_and_keeps_original(monkeypatch, profile):
