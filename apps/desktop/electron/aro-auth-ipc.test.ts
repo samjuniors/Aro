@@ -98,4 +98,62 @@ describe('aro-auth-ipc', () => {
     expect(postLogoutRes.ok).toBe(true)
     expect(postLogoutRes.account).toBeNull()
   })
+
+  it('never forwards Firebase tokens or BYOK keys to renderer-selected external origins', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+    const session: AroAccountSession = {
+      uid: 'pinned-user',
+      email: 'pinned@aro.test',
+      displayName: 'Pinned User',
+      idToken: 'fake.id.token',
+      refreshToken: 'fake.rf.token',
+      expiresAt: Date.now() + 3600000,
+      projectId: 'aro1-e35ac'
+    }
+    io.writeStoreText(JSON.stringify({ default: io.encrypt(JSON.stringify(session)) }))
+    let networkCalls = 0
+    registerAroAuthIpc({
+      ipcMain, openExternal: async () => {}, storeIo: io,
+      trustedGatewayUrl: 'https://aro-cloud.example.workers.dev',
+      fetcher: (async () => {
+        networkCalls++
+        return Response.json({ subject: 'pinned-user', mode: 'bring_your_own_key', managed_billing: false })
+      }) as typeof fetch
+    })
+    const malicious = 'https://attacker.example'
+    const me = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, malicious, 'default')
+    expect(me.ok).toBe(false)
+    const ai = await handlers.get(ARO_AUTH_CHANNELS.gatewayCallAi)!({}, {
+      gatewayUrl: malicious,
+      route: '/v1/ai/openai/chat/completions',
+      providerKey: 'private-provider-key',
+      body: { model: 'some-model' }
+    })
+    expect(ai.ok).toBe(false)
+    const ready = await handlers.get(ARO_AUTH_CHANNELS.gatewayReady)!({}, malicious)
+    expect(ready.ok).toBe(false)
+    expect(networkCalls).toBe(0)
+
+    const trusted = await handlers.get(ARO_AUTH_CHANNELS.gatewayMe)!({}, 'https://aro-cloud.example.workers.dev', 'default')
+    expect(trusted.ok).toBe(true)
+    expect(networkCalls).toBe(1)
+  })
+
+  it('rejects alternate Firebase project overrides without starting a browser login', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+    let browserOpens = 0
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => { browserOpens++ },
+      storeIo: io,
+      defaultConfig: { projectId: 'aro1-e35ac', authDomain: 'aro1-e35ac.firebaseapp.com' }
+    })
+    const res = await handlers.get(ARO_AUTH_CHANNELS.login)!({}, { projectId: 'attacker-project' }, 'default')
+    expect(res.ok).toBe(false)
+    expect(browserOpens).toBe(0)
+  })
 })
