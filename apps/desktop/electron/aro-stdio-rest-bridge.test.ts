@@ -303,6 +303,34 @@ describe('Aro Stdio REST Bridge', () => {
     }, supervisor)).rejects.toThrow(/invalid action status/)
   })
 
+  it('sends queued cancel to the owning profile and requires an explicit acknowledgment', async () => {
+    const name = 'aro-skills-install-0123456789abcdefabcd'
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
+      ok: true, canceled: true, name
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/' + name + '/cancel',
+      method: 'POST', profile: 'researcher'
+    }, supervisor)).resolves.toMatchObject({ ok: true, canceled: true })
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'desktop.skills.hub.cancel', { name }, { profile: 'researcher', timeoutMs: undefined }
+    )
+  })
+
+  it('rejects forged cancel acknowledgments and non-native action names', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
+      ok: true, canceled: true, name: 'wrong-job'
+    }) })
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/arbitrary/cancel', method: 'POST'
+    }, supervisor)).rejects.toThrow(/Not a native Aro Skills Hub action/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+    await expect(handleAroStdioApiRequest({
+      path: '/api/actions/aro-skills-install-0123456789abcdefabcd/cancel',
+      method: 'POST'
+    }, supervisor)).rejects.toThrow(/invalid cancel acknowledgment/)
+  })
+
   it('rejects unimplemented hub mutations before executing any Python mutation', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
