@@ -12,6 +12,7 @@ const cancelSkillHubAction = vi.fn()
 vi.mock('@/hermes', () => ({
   getActionStatus: (...args: unknown[]) => getActionStatus(...args),
   cancelSkillHubAction: (...args: unknown[]) => cancelSkillHubAction(...args),
+  commitSkillHubMutation: vi.fn(),
   installSkillFromHub: (...args: unknown[]) => installSkillFromHub(...args),
   uninstallSkillFromHub: vi.fn(),
   updateSkillsFromHub: vi.fn()
