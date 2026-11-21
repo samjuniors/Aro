@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import contextlib
 import hashlib
+import itertools
 import json
 import os
 import secrets
@@ -84,7 +85,11 @@ def _row(name: str) -> tuple[dict, Path, str]:
     path = _resolve_lock_install_path(entry.get("install_path", ""), name)
     if not path.is_dir() or not (path / "SKILL.md").is_file():
         raise ValueError("Installed skill folder is missing or incomplete")
-    for child in (path, *path.rglob("*")):
+    entries = 0
+    for child in itertools.chain((path,), path.rglob("*")):
+        entries += 1
+        if entries > _MAX_BACKUP_FILES * 2:
+            raise ValueError("Skill contains too many filesystem entries")
         if _is_path_redirect(child):
             raise ValueError("Skill contains symlink/junction; refusing mutation")
     actual_hash = content_hash(path)
@@ -240,8 +245,12 @@ def execute(plan: dict, writer) -> None:
             raise ValueError("Update bundle has too many files")
         total_bytes = 0
         validated = []
+        seen_paths = set()
         for rel, content in bundle.files.items():
             safe_rel = _validate_bundle_rel_path(rel)
+            if safe_rel in seen_paths:
+                raise ValueError("Update bundle has duplicate normalized file paths")
+            seen_paths.add(safe_rel)
             if not isinstance(content, (bytes, str)):
                 raise ValueError("Unsupported update bundle file")
             data = content.encode("utf-8") if isinstance(content, str) else content
