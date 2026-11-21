@@ -4,6 +4,7 @@ import { atom, map } from 'nanostores'
 // hub (un)install updates the Skills tab, not just the hub.
 import { SKILLS_QUERY_KEY } from '@/app/capabilities/skills/skills-data'
 import {
+  cancelSkillHubAction,
   getActionStatus,
   installSkillFromHub,
   type ProfileScope,
@@ -36,6 +37,7 @@ export interface HubAction {
   kind: HubActionKind
   running: boolean
   lines: string[]
+  actionName?: string
 }
 
 // Per-item action status, keyed by skill identifier (or UPDATE_ALL_KEY). Each
@@ -93,6 +95,9 @@ async function runHubAction(
 
   try {
     const started = await spawn()
+    if (!switched()) {
+      $hubActions.setKey(key, { kind, running: true, lines: [], actionName: started.name })
+    }
     let exitCode: number | null = null
 
     for (;;) {
@@ -105,7 +110,7 @@ async function runHubAction(
       }
 
       upsertDesktopActionTask(status)
-      $hubActions.setKey(key, { kind, running: status.running, lines: status.lines })
+      $hubActions.setKey(key, { kind, running: status.running, lines: status.lines, actionName: started.name })
 
       if (!status.running) {
         exitCode = status.exit_code
@@ -130,6 +135,12 @@ async function runHubAction(
     // …and the composer's `/` list, which caches the command catalog for an
     // hour and would otherwise keep offering the skill we just removed.
     invalidateSlashCompletions()
+
+    // An explicitly canceled queued native job is NOT an install failure or
+    // success. It gets its own outcome; the UI must not show Installed.
+    if (exitCode === 130) {
+      throw new HubActionCancelledError(key)
+    }
 
     // A non-zero exit is a real failure — throw so the caller's catch toasts
     // it. Before this, a failed subprocess (scan gate, network, bad
@@ -171,6 +182,25 @@ async function runHubAction(
 
 export function installHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
   return runHubAction(identifier, 'install', () => installSkillFromHub(identifier, profile), profile)
+}
+
+/** Cancel only the currently queued native job for this exact scope. */
+export async function cancelQueuedHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
+  const action = $hubActions.get()[identifier]
+  if (!action?.running || !action.actionName || !action.actionName.startsWith('aro-skills-install-')) {
+    throw new Error('No cancellable native Skills Hub job is available')
+  }
+  const result = await cancelSkillHubAction(action.actionName, profile)
+  if (!result.canceled || result.ok !== true) {
+    throw new Error(result.reason || 'The installer has already started and cannot be interrupted safely')
+  }
+}
+
+export class HubActionCancelledError extends Error {
+  constructor(readonly identifier: string) {
+    super('Skills Hub installation canceled before start')
+    this.name = 'HubActionCancelledError'
+  }
 }
 
 export function uninstallHubSkill(identifier: string, name: string, profile?: ProfileScope): Promise<void> {
