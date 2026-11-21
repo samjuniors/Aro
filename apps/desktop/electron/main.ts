@@ -17855,11 +17855,9 @@ async function handleHermesApiRequest(request) {
   }
 
   if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
-    try {
-      return await handleAroStdioApiRequest(request, aroRuntimeSupervisor)
-    } catch (stdioError) {
-      rememberLog?.(`[aro-runtime] stdio rest bridge error: ${String(stdioError)}`)
-    }
+    // Never silently fall through to ensureBackend()/hermes serve after an
+    // unsupported or failed stdio RPC. A local mutation must not be replayed.
+    return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
 
   const profileRename = await prepareProfileRenameRequest(request)

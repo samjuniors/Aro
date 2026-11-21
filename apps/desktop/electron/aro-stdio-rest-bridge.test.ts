@@ -57,29 +57,13 @@ describe('Aro Stdio REST Bridge', () => {
     })
   })
 
-  it('translates /api/config GET and POST to config.get and config.set', async () => {
-    const supervisor = createMockSupervisor({
-      request: vi.fn().mockImplementation((method, params) => {
-        if (method === 'config.get') return Promise.resolve({ model: 'anthropic/claude-3-5-sonnet' })
-        if (method === 'config.set') return Promise.resolve({ ok: true, key: params.key })
-        return Promise.reject(new Error(`unexpected method ${method}`))
-      })
-    })
-
-    const getRes = await handleAroStdioApiRequest({ path: '/api/config', method: 'GET' }, supervisor)
-    expect(getRes).toEqual({ model: 'anthropic/claude-3-5-sonnet' })
-    expect(supervisor.request).toHaveBeenCalledWith('config.get', {}, { profile: 'default' })
-
-    const postRes = await handleAroStdioApiRequest(
-      { path: '/api/config', method: 'POST', body: { key: 'temperature', value: 0.7 } },
-      supervisor
-    )
-    expect(postRes).toEqual({ ok: true, key: 'temperature' })
-    expect(supervisor.request).toHaveBeenCalledWith(
-      'config.set',
-      { key: 'temperature', value: 0.7 },
-      { profile: 'default' }
-    )
+  it('fails closed instead of inventing an empty config when REST and keyed RPC differ', async () => {
+    const supervisor = createMockSupervisor()
+    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'GET' }, supervisor))
+      .rejects.toThrow(/keyed config.get\/set are incompatible/)
+    await expect(handleAroStdioApiRequest({ path: '/api/config', method: 'PUT', body: { config: {} } }, supervisor))
+      .rejects.toThrow(/not implemented/)
+    expect(supervisor.request).not.toHaveBeenCalled()
   })
 
   it('translates /api/sessions list, history, resume, and delete', async () => {
@@ -110,19 +94,72 @@ describe('Aro Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('session.delete', { session_id: 's-1' }, { profile: 'default' })
   })
 
-  it('translates /api/models and /api/tools', async () => {
+  it('rejects model routes without inventing models.list RPC or an empty model list', async () => {
+    const supervisor = createMockSupervisor()
+    await expect(handleAroStdioApiRequest({ path: '/api/models', method: 'GET' }, supervisor))
+      .rejects.toThrow(/no models.list\/models.configure RPC exists/)
+    await expect(handleAroStdioApiRequest({ path: '/api/model/options?refresh=1', method: 'GET' }, supervisor))
+      .rejects.toThrow(/Model REST parity is not implemented/)
+    expect(supervisor.request).not.toHaveBeenCalled()
+  })
+
+  it('maps the registered skills.manage list RPC to the renderer array contract', async () => {
     const supervisor = createMockSupervisor({
-      request: vi.fn().mockImplementation((method) => {
-        if (method === 'models.list') return Promise.resolve({ models: ['claude-3-5-sonnet', 'gpt-4o'] })
-        if (method === 'tools.list') return Promise.resolve({ tools: ['terminal', 'read_file'] })
-        return Promise.reject(new Error(`unexpected method ${method}`))
-      })
+      request: vi.fn().mockResolvedValue({ skills: [{ name: 'example', enabled: true }] })
     })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills', method: 'GET', profile: 'demo' }, supervisor))
+      .resolves.toEqual([{ name: 'example', enabled: true }])
+    expect(supervisor.request).toHaveBeenCalledWith('skills.manage', { action: 'list' }, { profile: 'demo' })
+  })
 
-    const modelsRes = await handleAroStdioApiRequest({ path: '/api/models', method: 'GET' }, supervisor)
-    expect(modelsRes).toEqual({ models: ['claude-3-5-sonnet', 'gpt-4o'] })
+  it('rejects unsupported skill writes before executing any Python mutation', async () => {
+    const supervisor = createMockSupervisor()
+    for (const request of [
+      { path: '/api/skills/toggle', method: 'PUT', body: { name: 'example', enabled: true } },
+      { path: '/api/skills/hub/install', method: 'POST', body: { identifier: 'example' } },
+      { path: '/api/skills/hub/uninstall', method: 'POST', body: { name: 'example' } }
+    ]) {
+      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/lifecycle require a native parity adapter/)
+    }
+    expect(supervisor.request).not.toHaveBeenCalled()
+  })
 
-    const toolsRes = await handleAroStdioApiRequest({ path: '/api/tools', method: 'GET' }, supervisor)
-    expect(toolsRes).toEqual({ tools: ['terminal', 'read_file'] })
+  it('maps the registered cron.manage list RPC', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ jobs: [] }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/cron/jobs', method: 'GET' }, supervisor))
+      .resolves.toEqual({ jobs: [] })
+    expect(supervisor.request).toHaveBeenCalledWith('cron.manage', { action: 'list' }, { profile: 'default' })
+  })
+
+  it('rejects unknown, non-API and mutable status routes with actionable errors', async () => {
+    const supervisor = createMockSupervisor()
+    for (const request of [
+      { path: '/api/unknown/route', method: 'GET' },
+      { path: 'https://example.com/api/status', method: 'GET' },
+      { path: '/api/status', method: 'POST' }
+    ]) {
+      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/does not support/)
+    }
+    expect(supervisor.request).not.toHaveBeenCalled()
+  })
+
+  it('propagates real stdio RPC failures instead of masking them as successful responses', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockRejectedValue(new Error('worker crashed')) })
+    await expect(handleAroStdioApiRequest({ path: '/api/skills', method: 'GET' }, supervisor))
+      .rejects.toThrow('worker crashed')
+  })
+
+  it('uses profiles.create rather than profiles.configure for new profiles', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ name: 'dev', ok: true }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/profiles', method: 'POST', body: { name: 'dev' } }, supervisor))
+      .resolves.toEqual({ name: 'dev', ok: true })
+    expect(supervisor.request).toHaveBeenCalledWith('profiles.create', { name: 'dev' }, { profile: 'default' })
+  })
+
+  it('reads toolsets through an existing registered method and checks its result shape', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ toolsets: [{ name: 'browser' }] }) })
+    await expect(handleAroStdioApiRequest({ path: '/api/tools/toolsets' }, supervisor))
+      .resolves.toEqual([{ name: 'browser' }])
+    expect(supervisor.request).toHaveBeenCalledWith('tools.list', {}, { profile: 'default' })
   })
 })
