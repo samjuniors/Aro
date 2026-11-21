@@ -6,8 +6,9 @@ import { memo, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRe
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
-  getOfficialSkills, getSkillHubSources, previewSkillHub, profileScopeKey,
-  scanSkillHub, searchSkillsHub, type ProfileScope
+  getOfficialSkills, getSkillHubSources, prepareSkillHubMutation,
+  previewSkillHub, profileScopeKey, scanSkillHub, searchSkillsHub,
+  type ProfileScope, type SkillHubMutationPlan
 } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
@@ -19,6 +20,7 @@ import {
   HubActionCancelledError,
   installHubSkill,
   notifyHubActionFailed,
+  runConfirmedHubMutation,
   UPDATE_ALL_KEY,
   updateHubSkills
 } from '@/store/hub-actions'
@@ -66,6 +68,9 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [scanId, setScanId] = useState<string | null>(null)
   const [scanNonce, setScanNonce] = useState(0)
+  const [mutationPlan, setMutationPlan] = useState<SkillHubMutationPlan | null>(null)
+  const [mutationBusy, setMutationBusy] = useState(false)
+  const [mutationError, setMutationError] = useState<string | null>(null)
   const updating = useStoreSelector($hubActions, actions => actions[UPDATE_ALL_KEY]?.running ?? false)
   const actionKey = useStoreSelector($hubActions, actions =>
     Object.keys(actions).filter(key => actions[key]?.running).sort().join('|')
@@ -82,6 +87,8 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     setSelectedId(null)
     setScanId(null)
     setScanNonce(0)
+    setMutationPlan(null)
+    setMutationError(null)
     setSourceFilter('all')
   }, [scopeKey])
 
@@ -110,6 +117,13 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const rows = useMemo<SkillHubResult[]>(() => {
     if (debouncedText) return searchQuery.data?.results ?? []
     if (sourceFilter !== 'all' && sourceFilter !== 'official') return []
+    const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {})
+      .map(([identifier, entry]) => ({
+        identifier, name: entry.name || identifier.split('/').at(-1) || identifier,
+        description: 'Installed from a Skills Hub source',
+        source: identifier.split('/')[0], trust_level: entry.trust_level || 'community',
+        repo: null, tags: []
+      }))
     const bundled: SkillHubResult[] = (officialQuery.data?.skills ?? [])
       .filter(item => !item.installed)
       .map(item => ({
@@ -117,7 +131,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
         tags: item.tags, source: 'official', trust_level: 'builtin', repo: null
       }))
     const seen = new Set<string>()
-    return [...bundled, ...(sourcesQuery.data?.featured ?? [])].filter(item => {
+    return [...installedHub, ...bundled, ...(sourcesQuery.data?.featured ?? [])].filter(item => {
       if (seen.has(item.identifier)) return false
       seen.add(item.identifier)
       return true
@@ -125,6 +139,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   }, [debouncedText, searchQuery.data, sourceFilter, officialQuery.data, sourcesQuery.data])
 
   const selected = rows.find(item => item.identifier === selectedId) ?? null
+  const installedHubEntry = selected ? sourcesQuery.data?.installed?.[selected.identifier] : undefined
   const selectedInstalled = selected != null && (
     installedNames.has(selected.name) || installedNames.has(selected.identifier) ||
     Boolean(sourcesQuery.data?.installed[selected.identifier])
@@ -183,6 +198,55 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     if (!selected) return
     void cancelQueuedHubSkill(selected.identifier, profile)
       .catch(err => notifyError(err, 'Could not cancel queued installation'))
+  }
+
+  const reviewMutation = async (kind: 'update' | 'uninstall') => {
+    if (!selected || !installedHubEntry || !nativeLocal || mutationBusy) return
+    setMutationPlan(null)
+    setMutationError(null)
+    setMutationBusy(true)
+    try {
+      const plan = await prepareSkillHubMutation(kind, installedHubEntry.name || selected.name, profile)
+      if (plan.identifier !== selected.identifier || plan.kind !== kind ||
+          plan.local_edits !== false || plan.requires_confirmation !== true) {
+        throw new Error('Selected skill does not match the verified change plan')
+      }
+      setMutationPlan(plan)
+    } catch (err) {
+      setMutationError(errorText(err))
+    } finally {
+      setMutationBusy(false)
+    }
+  }
+
+  const confirmMutation = async () => {
+    const plan = mutationPlan
+    if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) return
+    if (Date.now() / 1000 >= plan.expires_at) {
+      setMutationPlan(null)
+      setMutationError('This confirmation expired. Review the skill again.')
+      return
+    }
+    setMutationPlan(null) // One-time confirmation, even when the RPC fails.
+    setMutationError(null)
+    setMutationBusy(true)
+    try {
+      await runConfirmedHubMutation(plan.identifier, plan.kind, plan.token, profile)
+      notify({
+        kind: 'success',
+        title: plan.kind === 'uninstall' ? 'Skill archived' : 'Skill update completed',
+        message: 'The original skill copy is retained for recovery.'
+      })
+      void sourcesQuery.refetch()
+      void officialQuery.refetch()
+    } catch (err) {
+      if (!(err instanceof HubActionCancelledError)) {
+        setMutationError(errorText(err))
+        notifyError(err, 'Skills Hub change failed')
+      }
+    } finally {
+      setMutationBusy(false)
+    }
   }
 
   const updateAll = () => {
@@ -262,7 +326,12 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                 <button aria-pressed={selectedId === item.identifier}
                   className={cn('flex w-full flex-col gap-0.5 border-b border-(--ui-stroke-tertiary) px-3 py-2 text-left transition-colors hover:bg-(--ui-bg-quinary)',
                     selectedId === item.identifier && 'bg-(--ui-bg-quinary)')}
-                  key={item.identifier} onClick={() => { setSelectedId(item.identifier); setScanId(null) }} type="button">
+                  key={item.identifier} onClick={() => {
+                    setSelectedId(item.identifier)
+                    setScanId(null)
+                    setMutationPlan(null)
+                    setMutationError(null)
+                  }} type="button">
                   <span className="flex w-full items-center justify-between gap-2 text-[var(--aro-text-xs,12px)] font-medium">
                     <span className="truncate">{item.name}</span>
                     <span className="shrink-0 text-[var(--aro-text-2xs,10px)] font-normal text-(--ui-text-tertiary)">
@@ -294,6 +363,14 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                         onClick={installSelected} size="xs" variant="textStrong">
                         {installing ? h.installing : selectedInstalled ? 'Installed' : h.install}
                       </Button>
+                      {nativeLocal && installedHubEntry && !installing && (
+                        <>
+                          <Button disabled={mutationBusy} onClick={() => void reviewMutation('update')}
+                            size="xs" variant="text">Review update</Button>
+                          <Button disabled={mutationBusy} onClick={() => void reviewMutation('uninstall')}
+                            size="xs" variant="text">Review removal</Button>
+                        </>
+                      )}
                       {nativeLocal && installing && selectedAction?.actionName && (
                         <Button onClick={cancelSelected} size="xs" variant="text"
                           title="Only jobs still queued can be canceled; running installs cannot be interrupted">
@@ -302,6 +379,34 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       )}
                     </div>
                   </div>
+                  {mutationError && (
+                    <p role="alert" className="mt-2 text-destructive">{mutationError}</p>
+                  )}
+                  {mutationPlan && mutationPlan.identifier === selected.identifier && (
+                    <div className="mt-2 rounded-md border border-(--ui-stroke-secondary) p-2">
+                      <p className="font-medium">
+                        Confirm {mutationPlan.kind === 'uninstall' ? 'archiving' : 'updating'} {mutationPlan.name}?
+                      </p>
+                      <p className="mt-1 break-all text-muted-foreground">
+                        Source: {mutationPlan.source} · {mutationPlan.identifier}
+                      </p>
+                      <p className="mt-1 break-all text-muted-foreground">
+                        Verified files: {mutationPlan.current_hash}. A recoverable backup will be retained.
+                      </p>
+                      <p className="mt-1 text-muted-foreground">
+                        This action changes the selected profile only. It will check the files again before making changes.
+                      </p>
+                      <div className="mt-2 flex gap-2">
+                        <Button disabled={mutationBusy} onClick={() => void confirmMutation()}
+                          size="xs" variant="textStrong">
+                          Confirm {mutationPlan.kind === 'uninstall' ? 'archive' : 'update'}
+                        </Button>
+                        <Button onClick={() => setMutationPlan(null)} size="xs" variant="text">
+                          Keep unchanged
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                   {scanId !== selected.identifier && (
                     <p className="mt-2 text-[var(--aro-text-2xs,10px)] text-muted-foreground">
                       Run a security check before installing a skill.
