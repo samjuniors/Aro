@@ -96,7 +96,7 @@ export async function verifyIdentity(token, env, fetcher = fetch) {
   }
   const jwk = await getJwk(env, header.kid, fetcher)
   const key = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify'])
-  const verified = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlDecode(s), encoder.encode(\`\${h}.\${p}\`))
+  const verified = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64urlDecode(s), encoder.encode(`${h}.${p}`))
   if (!verified) throw new Error('Invalid signature')
 
   const now = Math.floor(Date.now() / 1000)
@@ -113,13 +113,13 @@ export async function verifyIdentity(token, env, fetcher = fetch) {
 
 async function takeQuota(env, subject, scope, limit, day) {
   // One atomic SQLite write enforces limits across Workers isolates and regions.
-  const row = await env.ARO_DB.prepare(\`
+  const row = await env.ARO_DB.prepare(`
     INSERT INTO usage_daily (subject, day_utc, scope, used)
     VALUES (?, ?, ?, 1)
     ON CONFLICT(subject, day_utc, scope) DO UPDATE
        SET used = used + 1 WHERE used < ?
     RETURNING used
-  \`).bind(subject, day, scope, limit).first()
+  `).bind(subject, day, scope, limit).first()
   return row ? Number(row.used) : null
 }
 
@@ -158,7 +158,7 @@ function resolveUpstream(env, route) {
   const gateway = env.CF_AI_GATEWAY_ID
   if (!/^[a-f0-9]{32}$/i.test(account || '') || !/^[a-zA-Z0-9_-]{1,64}$/.test(gateway || '') ||
       typeof env.CF_AI_GATEWAY_TOKEN !== 'string' || !env.CF_AI_GATEWAY_TOKEN) return null
-  const url = \`https://gateway.ai.cloudflare.com/v1/\${account}/\${gateway}/\${route.provider}/\${route.upstream}\`
+  const url = `https://gateway.ai.cloudflare.com/v1/${account}/${gateway}/${route.provider}/${route.upstream}`
   return url
 }
 
@@ -181,7 +181,7 @@ async function proxyByok(request, env, route, fetcher) {
   const headers = new Headers({
     'content-type': 'application/json',
     'accept': payload.stream === true ? 'text/event-stream' : 'application/json',
-    'cf-aig-authorization': \`Bearer \${env.CF_AI_GATEWAY_TOKEN}\`,
+    'cf-aig-authorization': `Bearer ${env.CF_AI_GATEWAY_TOKEN}`,
     'cf-aig-collect-log': 'false',
     'cf-aig-no-wholesale': 'true'
   })
@@ -189,7 +189,7 @@ async function proxyByok(request, env, route, fetcher) {
     headers.set('x-api-key', key)
     headers.set('anthropic-version', '2023-06-01')
   } else {
-    headers.set('authorization', \`Bearer \${key}\`)
+    headers.set('authorization', `Bearer ${key}`)
   }
   let upstream
   try {
