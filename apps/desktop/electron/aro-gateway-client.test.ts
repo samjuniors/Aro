@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  assertTrustedAroGatewayOrigin,
   callGatewayAi,
   checkGatewayReady,
   getGatewayMe,
@@ -12,6 +13,24 @@ import {
 } from './aro-gateway-client'
 
 describe('aro-gateway-client', () => {
+  it('pins the HTTPS gateway origin and rejects redirect-capable URL tricks', () => {
+    const pinned = 'https://aro-cloud-gateway.example.workers.dev'
+    expect(assertTrustedAroGatewayOrigin(pinned, pinned)).toBe(pinned)
+    expect(assertTrustedAroGatewayOrigin(pinned + '/', pinned)).toBe(pinned)
+    for (const untrusted of [
+      'https://attacker.example',
+      'http://aro-cloud-gateway.example.workers.dev',
+      'https://aro-cloud-gateway.example.workers.dev@attacker.example',
+      pinned + '/api',
+      pinned + '/?target=evil',
+      pinned + '/#fragment',
+      'https://user:password@aro-cloud-gateway.example.workers.dev'
+    ]) {
+      expect(() => assertTrustedAroGatewayOrigin(untrusted, pinned)).toThrow()
+    }
+    expect(() => assertTrustedAroGatewayOrigin(pinned, undefined)).toThrow(/not configured/i)
+  })
+
   it('checks gateway readiness', async () => {
     const fakeFetcher: any = async (url: string) => {
       expect(url).toBe('https://gateway.aro.dev/ready')
