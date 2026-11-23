@@ -105,6 +105,8 @@ interface ManagedWorker {
   stdoutBuffer: string
   stderrLines: string[]
   pending: Map<number, PendingRpc>
+  /** Runtime session ids with a started, not yet completed turn (closed on worker death). */
+  openTurns: Set<string>
   nextId: number
   startedAt: number | null
   replayEpoch: string | null
@@ -228,6 +230,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         stdoutBuffer: '',
         stderrLines: [],
         pending: new Map(),
+        openTurns: new Set(),
         nextId: 1,
         startedAt: null,
         replayEpoch: null,
@@ -422,6 +425,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         }
       }
 
+      if (rawSessionId && eventType === 'message.start') {
+        worker.openTurns.add(rawSessionId)
+      } else if (rawSessionId && eventType === 'message.complete') {
+        worker.openTurns.delete(rawSessionId)
+      }
+
       if (eventType) {
         emitter.emit('event', {
           type: eventType,
@@ -432,6 +441,31 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         } satisfies AroRuntimeEventFrame)
       }
     }
+  }
+
+  /**
+   * A dead worker can never send its turns' terminal frame, so the renderer
+   * would show them running forever. Close each with the same shape the
+   * backend uses for a failed turn (status "error", recoverable).
+   */
+  function failOpenTurns(worker: ManagedWorker, reason: string) {
+    for (const sessionId of worker.openTurns) {
+      emitter.emit('event', {
+        type: 'message.complete',
+        payload: {
+          session_id: sessionId,
+          status: 'error',
+          error: reason,
+          text: reason,
+          recoverable: true,
+          error_surface: { layer: 'runtime', code: 'worker_exited', retryable: true }
+        },
+        profile: worker.profile,
+        sessionId
+      } satisfies AroRuntimeEventFrame)
+    }
+
+    worker.openTurns.clear()
   }
 
   function handleUnexpectedExit(worker: ManagedWorker, code: number | null, signal: NodeJS.Signals | null) {
@@ -452,6 +486,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     })
 
     rejectAllPending(worker, exitError)
+    failOpenTurns(worker, reason)
 
     if (worker.rejectReady) {
       const reject = worker.rejectReady

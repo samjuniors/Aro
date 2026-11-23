@@ -58,3 +58,9 @@ bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tes
    ready, and `/api/sessions/{id}/messages` maps to `session.history`, which needs a live session.
 4. Not yet proven on native transport: profile switch isolation, real worker kill mid-turn,
    switching between two existing sessions.
+
+## Third slice (worker kill)
+- Supervisor tracks turns opened by `message.start` and, when the worker dies, closes each still-open one with a `message.complete` status `error` (recoverable) carrying the real exit reason. Before this the UI showed the killed turn running forever.
+- e2e: forced taskkill of the worker mid-stream -> error card with user Retry, worker restarts with new pid, original prompt sent exactly once, follow-up turn completes. PASS.
+- Hermes crash auto-continue (desktop.auto_continue) is intentional and untouched.
+- NEXT: profile isolation e2e (second worker on profiles/work, cross-check session.list + sidebar) was drafted but not executed; write and run it.

@@ -10,6 +10,7 @@
  * the default away from hermes-serve.
  */
 
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -261,5 +262,61 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     expect(second.transcript.assistant.error).toBe(false)
     expect(await page.evaluate(() => window.location.hash), 'follow-up stays in the resumed session').toBe(sessionHash)
     await expect(viewport(page)).toContainText(first.prompt)
+  })
+
+  test('a worker killed mid-stream ends the turn honestly, restarts, and never re-sends the prompt verbatim', async () => {
+    test.setTimeout(300_000)
+    const fx = await bootNativeOnly()
+    const { page, mock, mockUrl } = fx
+
+    const killedPrompt = `Kill me ${HELD_PROMPT} ${Date.now()}`
+    await sendFromComposer(page, killedPrompt)
+    await waitForHeld(fx)
+    await expectRunning(page)
+
+    const diag = () => page.evaluate(() => (window as any).hermesDesktop.aroRuntime.diagnostics('default'))
+    const before = await diag()
+    expect(before.pid, 'native worker pid').toBeGreaterThan(0)
+    // A real forced kill of the worker process tree (not a simulated exception).
+    if (process.platform === 'win32') {
+      execFileSync('taskkill', ['/F', '/T', '/PID', String(before.pid)], { stdio: 'ignore' })
+    } else {
+      process.kill(before.pid, 'SIGKILL')
+    }
+    mock.releaseHeldStream()
+
+    // The interrupted turn must stop claiming to run; it must not hang or fake completion.
+    await expect(page.locator(RUNNING_MESSAGE)).toHaveCount(0, { timeout: 60_000 })
+    await expect(page.locator('[data-slot="composer-root"] button[aria-label="Stop"]')).toHaveCount(0, { timeout: 60_000 })
+    await page.screenshot({ path: test.info().outputPath('native-after-worker-kill.png') })
+
+    // The supervisor restarts a fresh worker.
+    await expect.poll(async () => {
+      const d = await diag()
+      return d.state === 'ready' && d.pid !== before.pid
+    }, { timeout: 90_000, message: 'worker restarted with a new pid' }).toBe(true)
+
+    // Recovery must never re-send the interrupted prompt as a plain new turn.
+    // Hermes's crash auto-continue (desktop.auto_continue, bounded attempts) may
+    // run ONE explicit recovery turn that embeds the request and tells the model
+    // to check state before redoing anything; tool calls in it stay approval-gated.
+    const RECOVERY_NOTE = 'check the current state before redoing anything'
+    const killedSends = () => readMockPrompts(mockUrl).then(prompts => prompts.filter(p => p.includes(killedPrompt)))
+    // A later user turn carries the unanswered killed message in its history
+    // (consecutive user rows merge), so requests for that later prompt are not re-sends.
+    const assertNoVerbatimReplay = async (laterPrompt?: string) => {
+      const sends = (await killedSends()).filter(p => !laterPrompt || !p.includes(laterPrompt))
+      // Every send other than the original must be the explicit recovery note.
+      expect(sends.filter(p => !p.includes(RECOVERY_NOTE)), 'the original prompt was sent exactly once').toHaveLength(1)
+      expect(sends.length, 'recovery is bounded').toBeLessThanOrEqual(3)
+    }
+    await assertNoVerbatimReplay()
+
+    const receipt = await runDesktopChatSmoke(page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-after-worker-kill')
+    })
+    expect(receipt.turnComplete).toBe(true)
+    expect(receipt.transcript.assistant.error).toBe(false)
+    await assertNoVerbatimReplay(receipt.prompt)
   })
 })

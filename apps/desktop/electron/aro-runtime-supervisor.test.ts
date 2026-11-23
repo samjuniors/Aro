@@ -158,6 +158,40 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     assert.equal(supervisor.getDiagnostics().state, 'stopped')
   })
 
+  it('closes only still-open turns with a recoverable error frame when the worker dies', async () => {
+    const spawned: FakeChild[] = []
+    const supervisor = createAroRuntimeSupervisor({
+      restartBackoffMs: 10_000,
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
+      spawnChild: () => {
+        const fake = createFakeChild(5000 + spawned.length)
+        spawned.push(fake)
+        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        return fake as unknown as ChildProcess
+      }
+    })
+    const events: AroRuntimeEventFrame[] = []
+    supervisor.onEvent(frame => void events.push(frame))
+    await supervisor.start('default')
+
+    const event = (type: string, session_id: string) =>
+      spawned[0].emitLine({ jsonrpc: '2.0', method: 'event', params: { type, session_id, payload: {} } })
+    event('message.start', 'live')
+    event('message.start', 'done')
+    event('message.complete', 'done')
+    await new Promise(resolve => setTimeout(resolve, 20))
+    events.length = 0
+
+    spawned[0].crash(1)
+
+    const closed = events.filter(frame => frame.type === 'message.complete')
+    assert.deepEqual(closed.map(frame => frame.sessionId), ['live'])
+    assert.equal(closed[0].payload.status, 'error')
+    assert.equal(closed[0].payload.recoverable, true)
+    assert.match(String(closed[0].payload.error), /exited unexpectedly/)
+    await supervisor.stopAll()
+  })
+
   it('transitions cleanly to unavailable when Python runtime cannot be resolved', async () => {
     const supervisor = createAroRuntimeSupervisor({
       resolveWorkerSpec: () => null
