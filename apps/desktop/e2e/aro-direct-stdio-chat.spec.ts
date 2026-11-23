@@ -10,10 +10,20 @@
  * the default away from hermes-serve.
  */
 
+import fs from 'node:fs'
+import path from 'node:path'
+
 import type { Page } from '@playwright/test'
 
 import { readMockPrompts, runDesktopChatSmoke, waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke'
-import { type MockBackendFixture, setupDirectStdioMockProvider, waitForBootFailure } from './fixtures'
+import {
+  buildAppEnv,
+  DIRECT_STDIO_APP_ENV,
+  launchDesktop,
+  type MockBackendFixture,
+  setupDirectStdioMockProvider,
+  waitForBootFailure
+} from './fixtures'
 import { allowErrorBanners, expect, test } from './test'
 
 let fixture: MockBackendFixture | null = null
@@ -24,10 +34,14 @@ const RUNNING_MESSAGE = '[data-slot="aui_thread-viewport"]:visible [data-streami
   '[data-slot="aui_thread-viewport"]:visible [data-message-streaming="true"]'
 
 /** Boot with the compatibility gateway forced dead and only the native worker running. */
-async function bootNativeOnly(): Promise<MockBackendFixture> {
-  fixture = await setupDirectStdioMockProvider({ mockServer: { holdFirstStreamForPrompt: HELD_PROMPT } })
-  const { page } = fixture
+async function bootNativeOnly(extraConfig?: string): Promise<MockBackendFixture> {
+  fixture = await setupDirectStdioMockProvider({ mockServer: { holdFirstStreamForPrompt: HELD_PROMPT }, extraConfig })
+  await enterNativeMode(fixture.page)
 
+  return fixture
+}
+
+async function enterNativeMode(page: Page): Promise<void> {
   await waitForBootFailure(page, 90_000)
   await page.getByTestId('boot-continue-offline').click()
   await expect(page.getByTestId('offline-runtime-banner')).toBeVisible()
@@ -55,8 +69,21 @@ async function bootNativeOnly(): Promise<MockBackendFixture> {
   await page.evaluate(() => {
     window.location.hash = '#/'
   })
+}
 
-  return fixture
+async function sendFromComposer(page: Page, text: string): Promise<void> {
+  const composer = await waitForChatReady(page)
+  await composer.click()
+  await composer.pressSequentially(text)
+  await composer.press('Enter')
+}
+
+const viewport = (page: Page) => page.locator('[data-slot="aui_thread-viewport"]:visible').first()
+
+/** Have the mock model call the real terminal tool on a sandbox directory, gated by manual approval. */
+function gatedDelete(victim: string): string {
+  const command = `rm -rf -- ${JSON.stringify(victim.split(path.sep).join('/'))}`
+  return `E2E_CALL(terminal)[${JSON.stringify({ command })}]`
 }
 
 async function waitForHeld(fx: MockBackendFixture): Promise<void> {
@@ -146,5 +173,93 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     expect(receipt.requestWitness.prompt).toContain(receipt.prompt)
     expect(receipt.transcript.assistant.error).toBe(false)
     expect((await readMockPrompts(mockUrl)).length).toBeGreaterThan(promptsBefore)
+  })
+
+  test('manual approval gates a native tool call: deny never runs it, approve runs it once', async () => {
+    test.setTimeout(300_000)
+    const fx = await bootNativeOnly('approvals:\n  mode: "manual"\n')
+    const { page, sandbox } = fx
+    const approvalRun = page.locator('[data-approval-run]').filter({ visible: true })
+    const approvalDeny = page.locator('[data-approval-deny]').filter({ visible: true })
+
+    const denied = path.join(sandbox.root, 'victim-deny')
+    fs.mkdirSync(denied)
+    await sendFromComposer(page, gatedDelete(denied))
+    await expect(approvalDeny).toHaveCount(1, { timeout: 120_000 })
+    expect(fs.existsSync(denied), 'gated command must not run before a decision').toBe(true)
+    await page.screenshot({ path: test.info().outputPath('native-approval-card.png') })
+    await approvalDeny.click()
+    // The denial reaches the model as the tool result and the turn completes.
+    await expect(viewport(page)).toContainText('E2E_CALL_RESULT', { timeout: 120_000 })
+    await expect(approvalDeny).toHaveCount(0)
+    expect(fs.existsSync(denied), 'denied command never ran').toBe(true)
+
+    // E2E_CALL only issues a tool call when the history holds no tool result
+    // yet, so the second decision runs in a fresh native session.
+    await page.getByRole('button', { name: 'New chat' }).first().click()
+    await expect(viewport(page)).not.toContainText('E2E_CALL_RESULT', { timeout: 30_000 })
+
+    const approved = path.join(sandbox.root, 'victim-run')
+    fs.mkdirSync(approved)
+    await sendFromComposer(page, gatedDelete(approved))
+    await expect(approvalRun).toHaveCount(1, { timeout: 120_000 })
+    expect(fs.existsSync(approved), 'gated command must not run before approval').toBe(true)
+    await approvalRun.click()
+    await expect(approvalRun).toHaveCount(0)
+    await expect(viewport(page)).toContainText('E2E_CALL_RESULT', { timeout: 120_000 })
+    // Read the result only once the turn has finished streaming.
+    await expect(page.locator('[data-slot="composer-root"] button[aria-label="Stop"]')).toHaveCount(0, { timeout: 60_000 })
+    await expect(page.locator(RUNNING_MESSAGE)).toHaveCount(0, { timeout: 60_000 })
+    const approvedResult = await viewport(page).innerText()
+    // The authorization contract: approval releases the call to execution.
+    expect(approvedResult).not.toContain('Command denied by user')
+    // The side effect needs the bash Hermes requires (Git for Windows). A host
+    // without it reports that honestly; then only the authorization is proven.
+    if (!approvedResult.includes('No shell found')) {
+      await expect.poll(() => fs.existsSync(approved), { timeout: 60_000, message: 'approved command ran' }).toBe(false)
+    } else {
+      test.info().annotations.push({ type: 'host-limit', description: 'No bash on host: approved side effect not observable' })
+    }
+    await page.screenshot({ path: test.info().outputPath('native-approval-done.png') })
+  })
+
+  test('a native conversation survives an app restart and continues in the same session', async () => {
+    test.setTimeout(300_000)
+    const fx = await bootNativeOnly()
+    const { mock, mockUrl, sandbox } = fx
+    mock.releaseHeldStream()
+
+    const first = await runDesktopChatSmoke(fx.page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-before-restart')
+    })
+    expect(first.turnComplete).toBe(true)
+    const sessionHash = await fx.page.evaluate(() => window.location.hash)
+    expect(sessionHash, 'the completed turn must live under a session route').not.toBe('#/')
+
+    // Real restart: close Electron (worker exits with it), relaunch on the same disposable profile.
+    await fx.app.close()
+    const relaunched = await launchDesktop(buildAppEnv(sandbox, DIRECT_STDIO_APP_ENV))
+    const closeOriginal = fx.cleanup
+    fx.cleanup = async () => {
+      await relaunched.app.close().catch(() => undefined)
+      await closeOriginal()
+    }
+    const page = relaunched.page
+    await enterNativeMode(page)
+    await page.evaluate(hash => {
+      window.location.hash = hash
+    }, sessionHash)
+
+    await expect(viewport(page)).toContainText(first.prompt, { timeout: 60_000 })
+    await expect(viewport(page)).toContainText(first.transcript.assistant.text.slice(0, 40), { timeout: 60_000 })
+    await page.screenshot({ path: test.info().outputPath('native-after-restart.png') })
+
+    const second = await runDesktopChatSmoke(page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-after-restart')
+    })
+    expect(second.turnComplete).toBe(true)
+    expect(second.transcript.assistant.error).toBe(false)
+    expect(await page.evaluate(() => window.location.hash), 'follow-up stays in the resumed session').toBe(sessionHash)
+    await expect(viewport(page)).toContainText(first.prompt)
   })
 })

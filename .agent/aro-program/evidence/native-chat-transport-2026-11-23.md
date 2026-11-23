@@ -10,6 +10,18 @@
   (`POST /v1/chat/completions` witnessed) → streamed events → transcript.
 - Stop mid-stream ends the turn; a follow-up turn in the same window completes.
 - Skills Hub direct-stdio acceptance still passes.
+- Manual approval: the native approval card gates a real `terminal` call; Deny never runs it and the
+  denial reaches the model; Approve releases it to execution.
+- Restart: close Electron, relaunch on the same disposable profile, the session is listed in Recents,
+  its transcript reloads, and a follow-up turn completes in the same session.
+
+## Second slice (restart/approval) fixes
+- `electron/aro-stdio-rest-bridge.ts`: `/api/sessions`, `/api/profiles/sessions` and
+  `/api/profiles/sessions/sidebar` are served from the worker's `session.list` in the REST
+  `SessionInfo` shape (previously the sidebar route threw `AroStdioUnsupportedRouteError`, so
+  Recents was empty after restart). Archived-only listings are empty natively (no RPC flag yet).
+- `use-session-actions/index.ts`: in native mode `session.resume` is sent without
+  `omit_messages`/`defer_history`, because there is no REST transcript server to fill it in.
 
 ## Key files
 - `apps/desktop/src/store/aro-transport.ts` — `$preferredLocalTransport`, `isAroDirectStdioActive` (kept side-effect free; importing `adapters/runtime` from `store/gateway.ts` broke 40+ vitest files).
@@ -32,7 +44,7 @@ bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tes
 |---|---|
 | Desktop typecheck (4 configs) | PASS |
 | Desktop build | PASS |
-| Native chat gate (stream + Stop/continue) | PASS (2/2) |
+| Native chat gate (stream, Stop/continue, approve/deny, restart persistence) | PASS (4/4) |
 | Direct-stdio + Skills Hub acceptance | PASS |
 | Python native runtime / skills / forced-kill | 14 passed, 1 skipped (Windows symlink privilege) |
 | Desktop vitest | 33 files fail; 32 fail identically on clean `a0af7906a8`; the 33rd (`electron/update-prerequisites.test.ts`) passes alone — load flake |
@@ -40,5 +52,9 @@ bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tes
 
 ## Open defects / next action
 1. Pre-existing: compat-mode `hermes serve` backend exits at boot in the e2e sandbox (blocks proving compat mode). Investigate backend logs first.
-2. Not yet proven through the UI on native transport: tool approval + denial, profile switch isolation, restart persistence/resume, real worker kill mid-turn, session switching.
-3. Next: add native e2e for approval/deny using the mock's tool-call support, then restart-persistence.
+2. Host limit: this Windows host has no Git-for-Windows bash, so the terminal tool reports
+   "No shell found" after approval; the approved side effect is asserted only when a shell exists.
+3. The offline banner ("Aro agent runtime unavailable") still shows while the native runtime is
+   ready, and `/api/sessions/{id}/messages` maps to `session.history`, which needs a live session.
+4. Not yet proven on native transport: profile switch isolation, real worker kill mid-turn,
+   switching between two existing sessions.

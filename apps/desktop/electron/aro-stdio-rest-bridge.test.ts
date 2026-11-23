@@ -100,9 +100,9 @@ describe('Aro Stdio REST Bridge', () => {
       })
     })
 
-    const listRes = await handleAroStdioApiRequest({ path: '/api/sessions?limit=20', method: 'GET' }, supervisor)
-    expect(listRes).toEqual({ sessions: [{ id: 's-1' }] })
-    expect(supervisor.request).toHaveBeenCalledWith('session.list', { limit: 20 }, { profile: 'default' })
+    const listRes = await handleAroStdioApiRequest({ path: '/api/sessions?limit=20', method: 'GET' }, supervisor) as any
+    expect(listRes.sessions.map((s: any) => [s.id, s.profile])).toEqual([['s-1', 'default']])
+    expect(supervisor.request).toHaveBeenCalledWith('session.list', { limit: 40 }, { profile: 'default' })
 
     const historyRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1', method: 'GET' }, supervisor)
     expect(historyRes).toEqual({ session_id: 's-1', messages: [] })
@@ -115,6 +115,32 @@ describe('Aro Stdio REST Bridge', () => {
     const deleteRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1', method: 'DELETE' }, supervisor)
     expect(deleteRes).toEqual({ deleted: true })
     expect(supervisor.request).toHaveBeenCalledWith('session.delete', { session_id: 's-1' }, { profile: 'default' })
+  })
+
+  it('serves sidebar slices from the worker session list with REST filters applied', async () => {
+    const rows = [
+      { id: 'chat', title: 'Chat', preview: 'hi', started_at: 10, message_count: 2, source: 'desktop' },
+      { id: 'empty', title: '', preview: '', started_at: 9, message_count: 0, source: 'desktop' },
+      { id: 'job', title: 'Nightly', preview: '', started_at: 8, message_count: 3, source: 'cron' },
+      { id: 'tg', title: 'TG', preview: '', started_at: 7, message_count: 1, source: 'telegram' }
+    ]
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ sessions: rows }) })
+
+    const res = await handleAroStdioApiRequest({
+      path: '/api/profiles/sessions/sidebar?recents_profile=default&recents_limit=2&recents_exclude=cron,telegram&messaging_exclude=desktop,cron',
+      profile: 'default'
+    }, supervisor) as any
+
+    const ids = (slice: any) => slice.sessions.map((s: any) => s.id)
+    expect(ids(res.recents)).toEqual(['chat'])
+    expect(res.recents.profiles_truncated).toEqual({ default: false })
+    expect(ids(res.cron)).toEqual(['job'])
+    expect(ids(res.messaging)).toEqual(['tg'])
+
+    const other = await handleAroStdioApiRequest({ path: '/api/profiles/sessions?profile=work', profile: 'default' }, supervisor) as any
+    expect(other.sessions).toEqual([])
+    const listed = await handleAroStdioApiRequest({ path: '/api/profiles/sessions?min_messages=1&exclude_sources=cron' }, supervisor) as any
+    expect(listed.sessions.map((s: any) => s.id)).toEqual(['chat', 'tg'])
   })
 
   it('routes actual model.options RPC with documented query flags and profile', async () => {

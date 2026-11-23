@@ -32,6 +32,7 @@ import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { purgeInFlightTurnJournals, recoverInFlightTurnJournal } from '@/lib/inflight-turn-journal'
 import { latestSessionTodoSnapshot } from '@/lib/todos'
 import { setSessionYolo } from '@/lib/yolo-session'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { $clarifyRequests, clearClarifyRequest } from '@/store/clarify'
 import { announceGoneSessionDraft, announceNewSessionDraftKey, migrateSessionDraft } from '@/store/composer'
 import { clearQueuedPrompts, migrateQueuedPrompts } from '@/store/composer-queue'
@@ -2151,13 +2152,16 @@ export function useSessionActions({
 
         let resumeRuntimeBaselineMessages: ChatMessage[] = []
         const resumeStartedAt = Date.now() / 1000
+        const nativeResume = isAroDirectStdioActive()
 
         const resumePromise = singleFlightSessionResume(storedSessionId, () =>
           requestForSession<SessionResumeResult>('session.resume', {
             session_id: storedSessionId,
             cols: 96,
             source: 'desktop',
-            defer_history: !watchWindow,
+            // Native direct-stdio has no REST transcript server: the resume RPC
+            // must return the transcript itself, so neither defer nor omit it.
+            defer_history: !watchWindow && !nativeResume,
             // REST is the transcript authority for Desktop. Avoid duplicating a
             // potentially huge compression lineage in the WebSocket response.
             // Watch windows attach lazily (live mirror). Every other cold resume
@@ -2165,7 +2169,7 @@ export function useSessionActions({
             // transcript immediately instead of blocking the switch on _make_agent
             // (MCP discovery / prompt build), and the agent pre-warms in the
             // background while the prefetch above paints the transcript.
-            ...(watchWindow ? { lazy: true } : { omit_messages: true }),
+            ...(watchWindow ? { lazy: true } : nativeResume ? {} : { omit_messages: true }),
             ...(sessionProfile ? { profile: sessionProfile } : {})
           })
         ).then(resumed => {

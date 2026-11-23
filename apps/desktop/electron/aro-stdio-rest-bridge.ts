@@ -36,6 +36,59 @@ export class AroStdioUnsupportedRouteError extends Error {
   }
 }
 
+/** The REST SessionInfo fields a native session.list row can truthfully fill. */
+export interface NativeSessionInfo {
+  id: string
+  title: string | null
+  preview: string | null
+  started_at: number
+  last_active: number
+  ended_at: null
+  message_count: number
+  source: string | null
+  model: null
+  is_active: boolean
+  input_tokens: number
+  output_tokens: number
+  tool_call_count: number
+  profile: string
+}
+
+/** Map worker session.list rows (already ordered most-recently-active first) to REST rows. */
+export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessionInfo[] {
+  if (!Array.isArray(rows)) throw new Error('Aro session.list returned an invalid session list')
+  return rows.flatMap(raw => {
+    const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
+    const id = typeof row.resolved_id === 'string' && row.resolved_id ? row.resolved_id : row.id
+    if (typeof id !== 'string' || !id) return []
+    const startedAt = typeof row.started_at === 'number' ? row.started_at : 0
+    return [{
+      id,
+      title: typeof row.title === 'string' && row.title ? row.title : null,
+      preview: typeof row.preview === 'string' && row.preview ? row.preview : null,
+      started_at: startedAt,
+      // shortcut: the compact RPC row has no last_active; rows arrive in
+      // last-active order, so started_at only labels time. Add it to the RPC row if sorting moves client-side.
+      last_active: startedAt,
+      ended_at: null,
+      message_count: typeof row.message_count === 'number' ? row.message_count : 0,
+      source: typeof row.source === 'string' && row.source ? row.source : null,
+      model: null,
+      is_active: false,
+      // Usage is not part of the compact row; zero means "not reported", never fabricated spend.
+      input_tokens: 0,
+      output_tokens: 0,
+      tool_call_count: 0,
+      profile
+    }]
+  })
+}
+
+async function nativeSessionRows(supervisor: AroRuntimeSupervisor, profile: string, limit: number) {
+  const result = await supervisor.request<{ sessions?: unknown }>('session.list', { limit }, { profile })
+  return toNativeSessionInfo(result?.sessions, profile)
+}
+
 export function isAroDirectStdioMode(supervisor: AroRuntimeSupervisor): boolean {
   return supervisor.getTransportMode() === 'direct-stdio'
 }
@@ -100,12 +153,53 @@ export async function handleAroStdioApiRequest(
     throw new AroStdioUnsupportedRouteError(method, rawPath, 'Full REST configuration writes/schema, raw-config reads and env credential operations need a dedicated native adapter.')
   }
 
-  // 3. Sessions (`/api/sessions`)
-  if (pathname === '/api/sessions') {
-    if (method === 'GET') {
-      const limit = Number(url.searchParams.get('limit')) || 50
-      return await supervisor.request('session.list', { limit }, { profile })
+  // 3. Sessions. Listings are served from the worker's session.list (one
+  // profile: the worker's own) in the REST SessionInfo/PaginatedSessions shape.
+  const listParam = (key: string) => url.searchParams.get(key) || ''
+  const listCsv = (key: string) => listParam(key).split(',').map(s => s.trim()).filter(Boolean)
+  const listCap = (key: string, fallback: number) => Math.min(500, Math.max(1, Number(listParam(key)) || fallback))
+
+  if (method === 'GET' && pathname === '/api/profiles/sessions/sidebar') {
+    const recentsLimit = listCap('recents_limit', 20)
+    const cronLimit = listCap('cron_limit', 50)
+    const messagingLimit = listCap('messaging_limit', 100)
+    const rows = await nativeSessionRows(supervisor, profile, Math.max(recentsLimit, cronLimit, messagingLimit) * 2)
+    const slice = (keep: (row: NativeSessionInfo) => boolean, cap: number) => {
+      // Same as the REST sidebar: every slice hides never-used sessions.
+      const sessions = rows.filter(row => row.message_count >= 1 && keep(row))
+      return { sessions: sessions.slice(0, cap), profiles_truncated: { [profile]: sessions.length > cap } }
     }
+    const recentsExclude = new Set(listCsv('recents_exclude'))
+    const messagingExclude = new Set(listCsv('messaging_exclude'))
+    const recentsProfile = listParam('recents_profile') || 'all'
+    return {
+      recents: recentsProfile === 'all' || recentsProfile === profile
+        ? slice(row => !recentsExclude.has(row.source ?? ''), recentsLimit)
+        : { sessions: [], profiles_truncated: {} },
+      cron: slice(row => row.source === 'cron', cronLimit),
+      messaging: slice(row => !messagingExclude.has(row.source ?? ''), messagingLimit)
+    }
+  }
+
+  if (method === 'GET' && (pathname === '/api/sessions' || pathname === '/api/profiles/sessions')) {
+    const limit = listCap('limit', 50)
+    const requestedProfile = listParam('profile') || 'all'
+    // shortcut: session.list does not expose archived rows, so archived-only
+    // listings are empty natively; add an RPC flag before shipping archive UI.
+    if (listParam('archived') === 'only' || (requestedProfile !== 'all' && requestedProfile !== profile)) {
+      return { sessions: [], total: 0, limit, offset: 0 }
+    }
+    const minMessages = Number(listParam('min_messages')) || 0
+    const source = listParam('source')
+    const exclude = new Set(listCsv('exclude_sources'))
+    const sessions = (await nativeSessionRows(supervisor, profile, limit * 2))
+      .filter(row => row.message_count >= minMessages)
+      .filter(row => (source ? row.source === source : !exclude.has(row.source ?? '')))
+      .slice(0, limit)
+    return { sessions, total: sessions.length, limit, offset: 0 }
+  }
+
+  if (pathname === '/api/sessions') {
     if (method === 'POST') {
       return await supervisor.request('session.create', body, { profile })
     }

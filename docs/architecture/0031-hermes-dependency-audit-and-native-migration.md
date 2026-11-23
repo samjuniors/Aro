@@ -216,9 +216,11 @@ PASS; `aro-direct-stdio-chat.spec.ts` (composer Send → witnessed mock
 `POST /v1/chat/completions` → running message while held → completed reply;
 plus Stop mid-stream → turn ends → follow-up turn completes) PASS;
 `aro-direct-stdio-acceptance.spec.ts` PASS; Python native runtime + skill
-mutation + forced-kill tests 14 passed / 1 skipped. Still unverified through
-the UI: tool approval/denial, profile switching, app restart persistence,
-real worker kill during a chat turn.
+mutation + forced-kill tests 14 passed / 1 skipped. Second slice: manual approval
+approve/deny and app-restart persistence (Recents + transcript + follow-up turn)
+also pass natively; the REST bridge now serves session listings from
+`session.list`, and native resume returns the transcript. Still unverified
+through the UI: profile switching, real worker kill during a chat turn.
 
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
