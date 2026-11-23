@@ -32,6 +32,8 @@ export interface AroRuntimeEventFrame {
   type: string
   payload: Record<string, unknown>
   profile: string
+  sessionId?: string
+  seq?: number
 }
 
 export interface AroRuntimeServerRequest {
@@ -382,12 +384,24 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
     // 3. Notification (`method === 'event'` from tui_gateway)
     if (method === 'event' && frame.params && typeof frame.params === 'object') {
-      const params = frame.params as { type?: unknown; payload?: unknown }
+      const params = frame.params as {
+        type?: unknown
+        payload?: unknown
+        session_id?: unknown
+        seq?: unknown
+      }
       const eventType = typeof params.type === 'string' ? params.type : ''
       const payload =
         params.payload && typeof params.payload === 'object' && !Array.isArray(params.payload)
           ? (params.payload as Record<string, unknown>)
           : {}
+      const rawSessionId =
+        typeof params.session_id === 'string'
+          ? params.session_id
+          : typeof payload.session_id === 'string'
+            ? (payload.session_id as string)
+            : undefined
+      const rawSeq = typeof params.seq === 'number' ? params.seq : undefined
 
       if (eventType === 'gateway.ready') {
         worker.replayEpoch = typeof payload.replay_epoch === 'string' ? payload.replay_epoch : null
@@ -412,7 +426,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         emitter.emit('event', {
           type: eventType,
           payload,
-          profile: worker.profile
+          profile: worker.profile,
+          sessionId: rawSessionId,
+          seq: rawSeq
         } satisfies AroRuntimeEventFrame)
       }
     }

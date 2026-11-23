@@ -1,0 +1,44 @@
+# Native chat transport (Issue #48) — handoff 2026-11-23
+
+- Branch: `feat/aro-native-chat-transport-issue-48`, based on PR #47 head `a0af7906a8`.
+- Draft PR targets `feat/aro-native-runtime-migration-20261121` (PR #47). Nothing merged.
+- Architecture + root cause: ADR-0031 §"Native renderer chat transport".
+
+## What works (executed on Windows, Hermes gateway forced unavailable)
+- Visible composer Send → `aroRuntime.request('prompt.submit')` → Electron IPC →
+  `AroRuntimeSupervisor` → `tui_gateway` stdio worker → local mock provider
+  (`POST /v1/chat/completions` witnessed) → streamed events → transcript.
+- Stop mid-stream ends the turn; a follow-up turn in the same window completes.
+- Skills Hub direct-stdio acceptance still passes.
+
+## Key files
+- `apps/desktop/src/store/aro-transport.ts` — `$preferredLocalTransport`, `isAroDirectStdioActive` (kept side-effect free; importing `adapters/runtime` from `store/gateway.ts` broke 40+ vitest files).
+- `apps/desktop/src/store/gateway.ts`, `src/app/gateway/hooks/use-gateway-request.ts` — native request routing.
+- `apps/desktop/src/adapters/runtime.ts` — event/server-request bridge, readiness → `$gatewayState`.
+- `apps/desktop/electron/aro-runtime-supervisor.ts` — forwards `session_id`/`seq` on events.
+- `apps/desktop/e2e/aro-direct-stdio-chat.spec.ts` — streaming + Stop gates.
+
+## Verification commands (PowerShell, from repo root)
+```powershell
+npm --prefix apps/desktop run typecheck
+npm --prefix apps/desktop run build
+$env:ARO_DIRECT_STDIO_CHAT_ACCEPTANCE = '1'
+cd apps/desktop; npx playwright test e2e/aro-direct-stdio-chat.spec.ts e2e/aro-direct-stdio-acceptance.spec.ts
+bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tests/tools/test_aro_desktop_skill_mutations.py tests/tools/test_aro_skill_mutation_forced_kill.py
+```
+
+## Results at this head
+| Check | Result |
+|---|---|
+| Desktop typecheck (4 configs) | PASS |
+| Desktop build | PASS |
+| Native chat gate (stream + Stop/continue) | PASS (2/2) |
+| Direct-stdio + Skills Hub acceptance | PASS |
+| Python native runtime / skills / forced-kill | 14 passed, 1 skipped (Windows symlink privilege) |
+| Desktop vitest | 33 files fail; 32 fail identically on clean `a0af7906a8`; the 33rd (`electron/update-prerequisites.test.ts`) passes alone — load flake |
+| Compat `e2e/chat.spec.ts` (hermes serve) | FAIL — also fails on clean baseline: backend "stopped right after it started" |
+
+## Open defects / next action
+1. Pre-existing: compat-mode `hermes serve` backend exits at boot in the e2e sandbox (blocks proving compat mode). Investigate backend logs first.
+2. Not yet proven through the UI on native transport: tool approval + denial, profile switch isolation, restart persistence/resume, real worker kill mid-turn, session switching.
+3. Next: add native e2e for approval/deny using the mock's tool-call support, then restart-persistence.

@@ -5,6 +5,8 @@ active continuation and Next exact work in MASTER-ROADMAP.md. That roadmap owns 
 execution status; this file routes context and records the handoff snapshot only.
 Do not require the previous chat or restart project intake.
 
+## Latest: native chat transport (Issue #48) — see evidence/native-chat-transport-2026-11-23.md
+
 ## Handoff snapshot - 2026-11-03
 - Workspace: E:/Projects/SamjuniorsProducts/Aro.
 - Branch: codex/notion-roadmap-continuation; integration target AroMain.

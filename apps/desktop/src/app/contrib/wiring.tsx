@@ -47,6 +47,8 @@ import { $billingSettingsRequest, $billingSettingsTargetView } from '@/store/bil
 import { $desktopBoot } from '@/store/boot'
 import { requestVoiceConversationStart } from '@/store/composer'
 import { $activeConnectionId } from '@/store/connections'
+import { $directRuntimeReady } from '@/adapters/runtime'
+import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $cronReviewRequest, setCronFocusJobId } from '@/store/cron'
 import { requestGatewayForProfile } from '@/store/gateway'
 import { reconnectGateway } from '@/store/gateway-reconnect'
@@ -218,6 +220,11 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   const actionsRef = useRef<WiringActions | null>(null)
 
   const gatewayState = useStore($gatewayState)
+  const preferredTransport = useStore($preferredLocalTransport)
+  const directReady = useStore($directRuntimeReady)
+  const isDirect = preferredTransport === 'direct-stdio'
+  const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
+  const effectiveGatewayOpen = effectiveGatewayState === 'open'
   const activeSessionId = useStore($activeSessionId)
   const billingSettingsRequest = useStore($billingSettingsRequest)
   const poolLimitsSettingsRequest = useStore($poolLimitsSettingsRequest)
@@ -790,7 +797,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   // Runs outside the selected ChatBar so queues belonging to background
   // sessions continue once those sessions are idle.
   useBackgroundQueueDrain({
-    enabled: gatewayState === 'open',
+    enabled: effectiveGatewayOpen,
     runtimeIdByStoredSessionIdRef,
     selectedStoredSessionId,
     submitText
@@ -966,7 +973,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
 
   useDesktopMetrics({
     enabled: !isAuxiliaryWindow(),
-    gatewayOpen: gatewayState === 'open',
+    gatewayOpen: effectiveGatewayOpen,
     pathname: location.pathname,
     profile: activeGatewayProfile
   })
@@ -1376,14 +1383,14 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       {!isAuxiliaryWindow() && <DesktopInstallOverlay />}
       {!isAuxiliaryWindow() && (
         <OnboardingChatGate
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           onKickoff={kickoffFirstChat}
           requestGateway={ambientRequestGateway}
         />
       )}
       {!isAuxiliaryWindow() && (
         <DesktopOnboardingOverlay
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           onCompleted={() => {
             void refreshHermesConfig()
             void refreshCurrentModel()
@@ -1395,7 +1402,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       )}
       {!isAuxiliaryWindow() && (
         <SharedMetricsConsentDialog
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           profile={activeGatewayProfile}
           requestGateway={requestGateway}
         />

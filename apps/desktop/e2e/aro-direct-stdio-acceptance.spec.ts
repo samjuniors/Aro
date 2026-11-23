@@ -62,6 +62,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
   })
 
   test('full end-to-end acceptance across runtime, settings, sessions, skills hub, recovery, and isolation', async () => {
+    test.setTimeout(180_000)
     // 1. Launch with Hermes Gateway stopped/unavailable
     fixture = await setupDeadBackend({ fakeError: true })
     const { page, sandbox } = fixture

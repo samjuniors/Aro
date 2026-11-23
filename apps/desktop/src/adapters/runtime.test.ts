@@ -2,13 +2,13 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $desktopBoot, completeDesktopBoot, enterOfflineWorkspaceMode, failDesktopBoot } from '@/store/boot'
+import { $preferredLocalTransport } from '@/store/aro-transport'
 import { setConnection, setGatewayState } from '@/store/session'
 
 import {
   $aroRuntimeStatus,
   $directRuntimeError,
   $directRuntimeReady,
-  $preferredLocalTransport,
   AroRuntimeUnavailableError,
   createDirectStdioRuntimeAdapter,
   createHermesServeRuntimeAdapter,

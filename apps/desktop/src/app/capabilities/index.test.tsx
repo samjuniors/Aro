@@ -363,7 +363,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
   })
 
   it('requires separate review and explicit confirmation for native skill removal', async () => {
-    const { $preferredLocalTransport } = await import('@/adapters/runtime')
+    const { $preferredLocalTransport } = await import('@/store/aro-transport')
     const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
     const { runConfirmedHubMutation } = await import('@/store/hub-actions')
     $preferredLocalTransport.set('direct-stdio')

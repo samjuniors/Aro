@@ -191,6 +191,35 @@ npx --prefix apps/desktop playwright test e2e/aro-direct-stdio-chat.spec.ts e2e/
 recovery UX, active-turn cancellation and UI-driven tools/approvals/browser
 execution remain unverified; the migration stays draft.
 
+### Native renderer chat transport (Issue #48, executed 2026-11-23)
+
+**Root cause of the WebSocket dependency:** every renderer RPC
+(`useGatewayRequest().requestGateway`, `requestGatewayForProfile`,
+`requestGatewayForAgent`) went to `JsonRpcGatewayClient` over `/api/ws`, and
+streamed events only entered the session store from that socket. With
+`hermes serve` down, `prompt.submit` never reached a worker.
+
+**Fix:** when the local transport is `direct-stdio` and the connection is
+local (`isAroDirectStdioActive`, `apps/desktop/src/store/aro-transport.ts`),
+those three request paths call `window.hermesDesktop.aroRuntime.request`
+(Electron IPC → `AroRuntimeSupervisor` → `tui_gateway` stdio worker). Worker
+`event` notifications (now carrying `session_id`/`seq`) are fed into the same
+`emitLocalGatewayEvent` dispatcher the WebSocket uses, and server requests
+(approvals/clarify) go through `dispatchPrimaryServerRequest`, so the existing
+transcript, Stop, and approval UI are reused, not duplicated. Remote
+connections never route natively. Gateway lease helpers are no-ops in native
+mode. UI readiness reads `$directRuntimeReady` instead of the socket state.
+Default transport is unchanged (`hermes-serve`).
+
+**Executed on Windows at this branch's head:** desktop typecheck PASS; build
+PASS; `aro-direct-stdio-chat.spec.ts` (composer Send → witnessed mock
+`POST /v1/chat/completions` → running message while held → completed reply;
+plus Stop mid-stream → turn ends → follow-up turn completes) PASS;
+`aro-direct-stdio-acceptance.spec.ts` PASS; Python native runtime + skill
+mutation + forced-kill tests 14 passed / 1 skipped. Still unverified through
+the UI: tool approval/denial, profile switching, app restart persistence,
+real worker kill during a chat turn.
+
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
 transport until every critical user journey passes.

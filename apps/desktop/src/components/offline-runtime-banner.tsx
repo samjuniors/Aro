@@ -39,7 +39,7 @@ export function OfflineRuntimeBanner() {
 
   return (
     <div
-      className="fixed bottom-4 right-4 z-(--z-floating-widget) flex max-w-[34rem] flex-wrap items-center gap-3 rounded-overlay border border-(--stroke-nous) bg-(--ui-chat-bubble-background) px-4 py-2.5 shadow-nous"
+      className="fixed bottom-24 right-4 z-(--z-floating-widget) flex max-w-[34rem] flex-wrap items-center gap-3 rounded-overlay border border-(--stroke-nous) bg-(--ui-chat-bubble-background) px-4 py-2.5 shadow-nous"
       data-testid="offline-runtime-banner"
       role="status"
     >
