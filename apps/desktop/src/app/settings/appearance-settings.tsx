@@ -81,7 +81,7 @@ import {
 } from '@/themes/code-font'
 import { getBaseColors, useTheme } from '@/themes/context'
 import { installVscodeThemeFromMarketplace } from '@/themes/install'
-import { BUILTIN_THEMES } from '@/themes/presets'
+import { BUILTIN_THEMES, isAroTheme } from '@/themes/presets'
 import type { DesktopTheme } from '@/themes/types'
 import { $marketplaceInstalls, isUserTheme, removeUserTheme } from '@/themes/user-themes'
 
@@ -495,12 +495,10 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
   // backend) for anything not already installed.
   const needle = normalize(query)
 
-  const WORKING_THEME_IDS = new Set(['obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink', 'codex', 'charcoal'])
-
   const filteredThemes = availableThemes
     .filter(
       theme =>
-        WORKING_THEME_IDS.has(theme.name) &&
+        isAroTheme(theme.name) &&
         (!needle ||
           theme.label.toLowerCase().includes(needle) ||
           theme.name.toLowerCase().includes(needle) ||
