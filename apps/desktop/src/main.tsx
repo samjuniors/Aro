@@ -31,6 +31,7 @@ import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
 import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
 import { installClipboardShim } from './lib/clipboard'
+import { withInertBridge } from './lib/design-mode-bridge'
 import { queryClient } from './lib/query-client'
 import { installRendererAnimationPauseState } from './lib/renderer-loop-pause'
 import { installSelectionCopyColorGuard } from './lib/selection-copy-colors'
@@ -59,6 +60,37 @@ if (isOutsideElectron) {
     touchBackend: async () => {},
   } as any
 
+  window.hermesDesktop = withInertBridge(window.hermesDesktop)
+
+  // No backend will ever report boot progress here, so settle the boot store
+  // as finished; otherwise the connecting splash covers the shell forever.
+  void import('./store/boot').then(({ applyDesktopBootProgress }) =>
+    applyDesktopBootProgress({
+      error: null,
+      fakeMode: true,
+      message: 'Design mode',
+      phase: 'design',
+      progress: 100,
+      running: false,
+      timestamp: Date.now()
+    })
+  )
+
+  // `?seed=1` (add `&approval=1`) drops a fake session in front of the shell.
+  const designParams = new URLSearchParams(window.location.search)
+
+  if (designParams.get('onboarding') === '1') {
+    window.setTimeout(
+      () => void import('./lib/design-mode-seed').then(({ seedDesignModeOnboarding }) => seedDesignModeOnboarding()),
+      8000
+    )
+  }
+
+  if (designParams.get('seed') === '1') {
+    void import('./lib/design-mode-seed').then(({ seedDesignModeSession }) => {
+      window.location.hash = seedDesignModeSession(designParams.get('approval') === '1')
+    })
+  }
 }
 
 
