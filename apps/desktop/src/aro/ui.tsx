@@ -636,7 +636,7 @@ export function Bar({
         <UiProgressIndicator
           className={cn(
             'h-full rounded-full',
-            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-500',
+            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-aro-hero',
           )}
           style={
             indeterminate
@@ -732,7 +732,7 @@ export function Tip({ label, children, side = 'top' }: { label: string; children
       {children}
       <span
         className={cn(
-          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
+          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-aro-mid delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
           side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
         )}
       >
@@ -854,7 +854,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
     <textarea
       {...rest}
       className={cn(
-        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
+        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-aro-mid focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
         className,
       )}
     />
@@ -887,7 +887,7 @@ export function Checkbox({
       <UiCheckbox
         aria-label={label ? undefined : (ariaLabel ?? 'Checkbox')}
         checked={checked}
-        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-150 hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
+        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-aro-mid hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
         disabled={disabled}
         onCheckedChange={(next) => onChange(next === true)}
       >
@@ -976,7 +976,7 @@ export function ListRow({
       {...rest}
       aria-disabled={disabled || undefined}
       className={cn(
-        'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-150',
+        'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-aro-mid',
         isInteractive &&
         'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
         disabled && 'pointer-events-none opacity-40',

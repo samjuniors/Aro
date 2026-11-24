@@ -72,7 +72,7 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
             </span>
           ) : null}
           <IconChevronDown
-            className={cn('size-[11px] shrink-0 text-aro-ink-4 transition-transform duration-200', open && 'rotate-180')}
+            className={cn('size-[11px] shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', open && 'rotate-180')}
             size={11}
           />
         </Button>

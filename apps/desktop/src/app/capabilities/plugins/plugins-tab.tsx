@@ -340,7 +340,7 @@ function PackageRow({
     <>
       <div
         className={cn(
-          'flex items-center gap-3 border-b border-(--ui-stroke-tertiary) px-3 py-2.5 transition-colors duration-120 hover:bg-(--ui-row-hover-background,var(--aro-hover))',
+          'flex items-center gap-3 border-b border-(--ui-stroke-tertiary) px-3 py-2.5 transition-colors duration-aro-fast hover:bg-(--ui-row-hover-background,var(--aro-hover))',
           !settingsOpen && 'last:border-b-0'
         )}
         data-testid={`plugin-row-${pkg.key}`}

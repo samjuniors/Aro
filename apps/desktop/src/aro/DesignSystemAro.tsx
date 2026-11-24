@@ -1028,7 +1028,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
           <div className="mt-4 flex justify-center rounded-panel border border-dashed border-aro-line-soft bg-aro-sunken/40 p-4 overflow-hidden">
             <div
               className={cn(
-                'w-full transition-[max-width] duration-200 border border-aro-line rounded-panel bg-aro-bg overflow-hidden shadow-aro-e2',
+                'w-full transition-[max-width] duration-aro-slow border border-aro-line rounded-panel bg-aro-bg overflow-hidden shadow-aro-e2',
                 layoutWidth === 'narrow' && 'max-w-[420px]',
                 layoutWidth === 'standard' && 'max-w-[768px]',
                 layoutWidth === 'wide' && 'max-w-[1024px]'

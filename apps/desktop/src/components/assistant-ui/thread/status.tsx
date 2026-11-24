@@ -158,7 +158,7 @@ const ProgressHint: FC<{ label: string; percent: null | number }> = ({ label, pe
       <>
         <span className="h-1 w-24 shrink-0 overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
           <span
-            className="block h-full rounded-full bg-primary transition-[width] duration-500"
+            className="block h-full rounded-full bg-primary transition-[width] duration-aro-hero"
             style={{ width: `${Math.max(2, percent)}%` }}
           />
         </span>

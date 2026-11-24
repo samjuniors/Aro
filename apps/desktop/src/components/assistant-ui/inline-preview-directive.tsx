@@ -521,7 +521,7 @@ function InlineHtmlFrame({
         />
       ) : (
         <span
-          className="relative block max-w-full transition-[height] duration-200"
+          className="relative block max-w-full transition-[height] duration-aro-slow"
           style={{ height, width: width ?? '100%' }}
         >
           <iframe

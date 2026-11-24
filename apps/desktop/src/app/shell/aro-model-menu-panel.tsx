@@ -1,5 +1,6 @@
 import type { ModelCapabilities } from '@hermes/shared'
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+
 import { IconBrain, IconChevronDown } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
 import { useI18n } from '@/i18n'
@@ -402,7 +403,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
           </span>
         </span>
         <IconChevronDown
-          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-200', expanded && 'rotate-180')}
+          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', expanded && 'rotate-180')}
           size={12}
         />
       </button>

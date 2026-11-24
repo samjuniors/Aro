@@ -1286,7 +1286,7 @@ function ModelFamilyRow({
             aria-label={favoriteLabel}
             aria-pressed={favorite}
             className={cn(
-              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-100 hover:text-foreground hover:transition-none',
+              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-aro-fast hover:text-foreground hover:transition-none',
               favorite
                 ? 'text-(--ui-text-secondary)'
                 : 'text-(--ui-text-quaternary) group-hover/model:text-(--ui-text-tertiary) group-hover/model:transition-none group-data-[kb-active]/model:text-(--ui-text-tertiary)'
@@ -1318,7 +1318,7 @@ function ModelFamilyRow({
           <span className="flex shrink-0 items-center gap-1.5" title={copyPicker.loadingIntoMemory}>
             <span className="h-1 w-14 overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
               <span
-                className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                className="block h-full rounded-full bg-primary transition-[width] duration-aro-hero"
                 style={{ width: `${Math.max(2, loadProgress.percent)}%` }}
               />
             </span>
@@ -1377,7 +1377,7 @@ function ModelFamilyRow({
             aria-label={favoriteLabel}
             aria-pressed={favorite}
             className={cn(
-              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-100 hover:text-foreground hover:transition-none',
+              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-aro-fast hover:text-foreground hover:transition-none',
               favorite
                 ? 'text-(--ui-text-secondary)'
                 : 'text-(--ui-text-quaternary) group-hover/model:text-(--ui-text-tertiary) group-hover/model:transition-none group-data-[kb-active]/model:text-(--ui-text-tertiary)'
@@ -1409,7 +1409,7 @@ function ModelFamilyRow({
           <span className="flex shrink-0 items-center gap-1.5" title={copyPicker.loadingIntoMemory}>
             <span className="h-1 w-14 overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
               <span
-                className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                className="block h-full rounded-full bg-primary transition-[width] duration-aro-hero"
                 style={{ width: `${Math.max(2, loadProgress.percent)}%` }}
               />
             </span>
@@ -1522,7 +1522,7 @@ function DownloadingModelRow({
           <span
             className={cn(
               'block h-full rounded-full',
-              paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-500'
+              paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-aro-hero'
             )}
             style={{ width: `${Math.max(2, percent ?? 0)}%` }}
           />

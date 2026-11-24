@@ -202,7 +202,7 @@ export function CredentialKeyCard({
   return (
     <div
       className={cn(
-        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-150 motion-reduce:transition-none',
+        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none',
         expandable && 'cursor-pointer',
         expandable && !expanded && 'row-hover hover:border-(--ui-stroke-secondary)',
         expanded && 'bg-(--ui-bg-quaternary) border-(--ui-stroke-secondary) ring-1 ring-(--ui-stroke-secondary)/30'
@@ -242,7 +242,7 @@ export function CredentialKeyCard({
           {expandable && (
             <ChevronDown
               className={cn(
-                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
+                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-aro-mid motion-reduce:transition-none',
                 expanded ? 'rotate-180 opacity-100' : 'opacity-0 group-hover/card:opacity-100'
               )}
             />
@@ -287,7 +287,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
   return (
     <div
       className={cn(
-        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-150 motion-reduce:transition-none',
+        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none',
         expandable && 'cursor-pointer',
         expandable && !expanded && 'row-hover hover:border-(--ui-stroke-secondary)',
         expanded && 'bg-(--ui-bg-quaternary) border-(--ui-stroke-secondary) ring-1 ring-(--ui-stroke-secondary)/30'
@@ -326,7 +326,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
           {expandable && (
             <ChevronDown
               className={cn(
-                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none',
+                'size-3.5 shrink-0 text-muted-foreground transition-transform duration-aro-mid motion-reduce:transition-none',
                 expanded ? 'rotate-180 opacity-100' : 'opacity-0 group-hover/card:opacity-100'
               )}
             />
