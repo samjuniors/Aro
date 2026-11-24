@@ -1,12 +1,9 @@
 import './setup-frame.css'
 
-import { type ReactNode, useEffect, useMemo } from 'react'
+import { type ReactNode, useEffect } from 'react'
 
 import { LogoMark } from '@/aro/Icons'
-import { SegmentedControl, type SegmentedControlOption } from '@/components/ui/segmented-control'
 import { useI18n } from '@/i18n'
-import { Monitor, Moon, Sun } from '@/lib/icons'
-import { type ThemeMode, useTheme } from '@/themes'
 
 interface SetupFrameProps {
   children: ReactNode
@@ -31,16 +28,6 @@ export function SetupFrame({
   expanded = false
 }: SetupFrameProps) {
   const { t } = useI18n()
-  const { mode, setMode } = useTheme()
-
-  const modeOptions = useMemo<readonly SegmentedControlOption<ThemeMode>[]>(
-    () => [
-      { id: 'system', label: t.settings?.modeOptions?.system?.label ?? 'System', icon: Monitor },
-      { id: 'light', label: t.settings?.modeOptions?.light?.label ?? 'Light', icon: Sun },
-      { id: 'dark', label: t.settings?.modeOptions?.dark?.label ?? 'Dark', icon: Moon }
-    ],
-    [t.settings?.modeOptions]
-  )
 
   useEffect(() => {
     if (!resizeWindow) {return}
@@ -80,13 +67,6 @@ export function SetupFrame({
       data-expanded={expanded || undefined}
       data-stage={stage}
     >
-      <div className="aro-setup-theme-toggle">
-        <SegmentedControl
-          onChange={setMode}
-          options={modeOptions}
-          value={mode}
-        />
-      </div>
       <div aria-hidden="true" className="aro-setup-wordmark">
         <LogoMark size={36} />
         <span>Aro</span>

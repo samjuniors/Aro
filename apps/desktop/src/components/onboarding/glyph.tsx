@@ -19,7 +19,7 @@ export function DecodedLabel({ leaving, text }: { leaving?: boolean; text: strin
   return (
     <span
       className={cn(
-        'inline-flex items-center font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary transition duration-300 ease-out',
+        'inline-flex items-center font-mono text-xs font-semibold uppercase tracking-[0.2em] text-primary transition duration-aro-panel ease-out',
         leaving ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100'
       )}
     >
