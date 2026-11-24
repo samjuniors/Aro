@@ -10,7 +10,11 @@ const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('axe-core
 
 async function open(page: Page, theme: string, configured: boolean, hash = '') {
   await page.request.post(`${GATEWAY}/__state`, { data: { configured } })
-  await page.addInitScript(mode => localStorage.setItem('hermes-desktop-mode-v1', mode), theme)
+  await page.addInitScript(mode => {
+    localStorage.setItem('hermes-desktop-mode-v1', mode)
+    // The first-session tour starts by itself on a configured, connected app; keep it out of screenshots.
+    localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true')
+  }, theme)
   await page.goto(`/?gateway=3101${hash}`)
 }
 
@@ -53,7 +57,12 @@ test.describe('first-run welcome (provider not configured)', () => {
 })
 
 // Known serious/critical rule ids per screen. Only shrinks: a new id fails.
-const AXE_BASELINE: Record<string, string[]> = {}
+// model-picker (real findings, not yet fixed): the menu role holds a search box and tabs
+// (aria-required-children); Radix hides #root while a modal menu is open (aria-hidden-focus);
+// `opacity-70` tertiary text and the emerald "Free" badge on its tint miss 4.5:1 (color-contrast).
+const AXE_BASELINE: Record<string, string[]> = {
+  'model-picker': ['aria-hidden-focus', 'aria-required-children', 'color-contrast']
+}
 
 const CONFIGURED_SCREENS = [
   { name: 'home', hash: '', ready: /what should we build/i },
@@ -81,3 +90,24 @@ for (const screen of CONFIGURED_SCREENS) {
     })
   })
 }
+
+test.describe('configured: model picker', () => {
+  test.beforeEach(async ({ page }, info) => {
+    await open(page, info.project.name, true)
+    await expect(page.getByText(/what should we build/i).first()).toBeVisible({ timeout: 60_000 })
+    await page.locator('[data-aro-model-control]').first().click()
+    await page.getByRole('button', { name: 'Browse models' }).click()
+    await expect(page.getByText('Design Model Mini').first()).toBeVisible()
+    await page.waitForTimeout(500)
+  })
+
+  test('layout holds', async ({ page }) => {
+    await expect(page).toHaveScreenshot('model-picker.png')
+  })
+
+  test('no new serious or critical accessibility violations', async ({ page }) => {
+    const fresh = (await serious(page)).filter(v => !(AXE_BASELINE['model-picker'] ?? []).includes(v.id))
+
+    expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
+  })
+})

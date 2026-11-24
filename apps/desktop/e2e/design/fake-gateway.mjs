@@ -14,7 +14,7 @@ const PORT = Number(process.argv[2] ?? process.env.FAKE_GATEWAY_PORT ?? 3101)
 const NOW = Math.floor(Date.now() / 1000)
 
 /** state the specs can flip through POST /__state (e.g. { configured: false }) */
-const state = { configured: false }
+const state = { configured: false, approved: false }
 
 const providers = [
   { id: 'design-oauth', name: 'Design Provider', flow: 'pkce', status: { logged_in: false } },
@@ -22,6 +22,25 @@ const providers = [
 ]
 
 const profile = { name: 'default', path: '~/.aro', is_default: true, model: null, provider: null }
+
+const modelProviders = () => [
+  {
+    slug: 'design-provider',
+    name: 'Design Provider',
+    authenticated: true,
+    is_current: true,
+    models: ['design-model', 'design-model-mini', 'design-reasoner'],
+    total_models: 3,
+    pricing: {
+      'design-model': { input: '$3.00', output: '$15.00', free: false },
+      'design-model-mini': { input: 'free', output: 'free', free: true }
+    },
+    capabilities: { 'design-reasoner': { fast: false, reasoning: true } }
+  },
+  { slug: 'design-local', name: 'Local (design)', authenticated: true, models: ['local-7b'], total_models: 1 }
+]
+
+const modelOptions = () => ({ providers: modelProviders(), model: 'design-model', provider: 'design-provider' })
 
 /** JSON-RPC method -> result. Functions receive params. */
 const RPC = {
@@ -35,7 +54,7 @@ const RPC = {
     inference_provider: state.configured ? 'design-provider' : undefined
   }),
   'setup.runtime_check': () => ({ ok: state.configured, provider: 'design-provider', model: 'design-model' }),
-  'model.options': () => ({ providers: [], model: 'design-model', provider: 'design-provider' }),
+  'model.options': modelOptions,
   'pet.info': () => ({ enabled: false }),
   'wake.status': () => ({ enabled: false, running: false }),
   'session.active_list': () => ({ sessions: [] }),
@@ -52,7 +71,7 @@ const RPC = {
 const REST = {
   '/api/status': () => ({ version: 'design', gateway_running: true, active_sessions: 0 }),
   '/api/providers/oauth': () => ({ providers }),
-  '/api/model/options': () => ({ providers: [], model: '', provider: '' }),
+  '/api/model/options': modelOptions,
   '/api/config': () => ({}),
   '/api/profiles': () => ({ profiles: [profile], active: 'default' }),
   '/api/profiles/active': () => ({ name: 'default' }),
@@ -100,6 +119,35 @@ const server = createServer((req, res) => {
   }
 
   seen('REST', `${req.method} ${url.pathname}`)
+
+  const start = url.pathname.match(/^\/api\/providers\/oauth\/([^/]+)\/start$/)
+  const poll = url.pathname.match(/^\/api\/providers\/oauth\/([^/]+)\/poll\/([^/]+)$/)
+
+  if (start) {
+    const device = start[1] === 'design-device'
+
+    res.writeHead(200, { 'content-type': 'application/json' }).end(
+      JSON.stringify(
+        device
+          ? { flow: 'device_code', user_code: 'ABCD-1234', verification_url: `http://127.0.0.1:${PORT}/__verify`, poll_interval: 1, expires_in: 600, session_id: 'design-device-session' }
+          : { flow: 'pkce', auth_url: `http://127.0.0.1:${PORT}/__auth`, expires_in: 600, session_id: 'design-pkce-session' }
+      )
+    )
+
+    return
+  }
+
+  if (poll) {
+    if (state.approved) {
+      state.configured = true
+    }
+
+    res.writeHead(200, { 'content-type': 'application/json' }).end(
+      JSON.stringify({ session_id: poll[2], status: state.approved ? 'approved' : 'pending', model: state.approved ? 'design-model' : null })
+    )
+
+    return
+  }
 
   const handler = REST[url.pathname]
 
