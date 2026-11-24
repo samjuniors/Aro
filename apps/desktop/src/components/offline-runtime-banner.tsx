@@ -39,15 +39,15 @@ export function OfflineRuntimeBanner() {
 
   return (
     <div
-      className="fixed bottom-24 right-4 z-(--z-floating-widget) flex max-w-[34rem] flex-wrap items-center gap-3 rounded-overlay border border-(--stroke-nous) bg-(--ui-chat-bubble-background) px-4 py-2.5 shadow-nous"
+      className="fixed inset-x-4 bottom-40 z-(--z-floating-widget) mx-auto flex max-w-136 flex-wrap items-center gap-3 rounded-overlay border border-(--stroke-nous) bg-(--ui-chat-bubble-background) px-4 py-2.5 shadow-nous"
       data-testid="offline-runtime-banner"
       role="status"
     >
       <div className="flex min-w-0 flex-1 items-start gap-2.5">
-        <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
+        <AlertTriangle aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-(--aro-status-warn)" />
         <div className="min-w-0">
           <div className="text-aro-xs font-semibold text-foreground">
-            Offline workspace — Aro agent runtime unavailable
+            {t.boot.offlineBanner.title}
           </div>
           <p className="truncate text-aro-xs text-muted-foreground">{failureCopy.headline}</p>
         </div>
@@ -62,7 +62,7 @@ export function OfflineRuntimeBanner() {
           variant="secondary"
         >
           <RefreshCw />
-          Restart runtime
+          {t.boot.offlineBanner.restart}
         </Button>
         <Button
           data-testid="offline-open-recovery"
@@ -72,7 +72,7 @@ export function OfflineRuntimeBanner() {
           variant="ghost"
         >
           <Wrench />
-          Recovery details
+          {t.boot.offlineBanner.details}
         </Button>
       </div>
     </div>

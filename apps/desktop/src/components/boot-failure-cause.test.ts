@@ -104,4 +104,11 @@ describe('local boot failure classification (Step 7)', () => {
     expect(copy.nextAction).toBeNull()
     expect(copy.rawDetail).toContain('line 3')
   })
+
+  it('classifies a wrapped IPC failure as ipcBridge even when it also mentions a timeout', () => {
+    const raw = "Error invoking remote method 'hermes:desktop:boot': Error: request timed out"
+
+    expect(classifyLocalBootFailure(raw)).toBe('ipcBridge')
+    expect(localBootFailureCopy(raw, CAUSES).headline).toBe(DEFAULT_CAUSE_RESOLUTIONS.ipcBridge.headline)
+  })
 })

@@ -1,14 +1,15 @@
 import { useStore } from '@nanostores/react'
-import { $aroRuntimeStatus } from '@/adapters/runtime'
 import { useQuery } from '@tanstack/react-query'
 import { memo, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from 'react'
 
+import { $aroRuntimeStatus } from '@/adapters/runtime'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Tip } from '@/components/ui/tooltip'
 import {
   getOfficialSkills, getSkillHubSources, prepareSkillHubMutation,
-  previewSkillHub, profileScopeKey, scanSkillHub, searchSkillsHub,
-  type ProfileScope, type SkillHubMutationPlan
+  previewSkillHub, type ProfileScope, profileScopeKey, scanSkillHub,
+  searchSkillsHub, type SkillHubMutationPlan
 } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Loader2 } from '@/lib/icons'
@@ -259,7 +260,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   return (
     <section
-      aria-label="Aro Skills Hub"
+      aria-label={t.aroHub.hubAria}
       className={cn('relative flex min-h-9 flex-col overflow-hidden border-t border-(--ui-stroke-secondary)', hidden && 'hidden')}
       data-testid="aro-native-skills-hub"
       ref={sectionRef}
@@ -274,11 +275,14 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
           {h.pickerTitle} · Aro
         </span>
         <div className="flex items-center gap-1">
-          <Button disabled={updating || nativeLocal} onClick={updateAll} size="xs" variant="text"
-            title={nativeLocal ? 'Bulk update is unavailable in direct mode; review individual skills below' : undefined}>
-            {updating && <Loader2 className="size-3 animate-spin" />}
-            {updating ? h.updating : h.updateAll}
-          </Button>
+          <Tip label={nativeLocal ? t.aroHub.bulkUnavailable : undefined}>
+            <span className="inline-flex">
+              <Button disabled={updating || nativeLocal} onClick={updateAll} size="xs" variant="text">
+                {updating && <Loader2 className="size-3 animate-spin" />}
+                {updating ? h.updating : h.updateAll}
+              </Button>
+            </span>
+          </Tip>
           <Button onClick={() => setPaneHeightOverride(HUB_PANE_ID, open ? 0 : undefined)} size="xs" variant="text">
             {open ? h.pickerHide : h.pickerBrowse}
           </Button>
@@ -287,26 +291,26 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
       {open && (
         <div className="flex min-h-0 flex-col gap-2 px-3 pb-2" style={{ flex: '0 1 ' + height + 'px' }}>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Input aria-label="Search skills in Aro" className="min-w-32 flex-1"
-              onChange={event => setSearchText(event.target.value)} placeholder="Search skills, tools, workflows…"
+            <Input aria-label={t.aroHub.searchAria} className="min-w-32 flex-1"
+              onChange={event => setSearchText(event.target.value)} placeholder={t.aroHub.searchPlaceholder}
               size="sm" type="search" value={searchText} />
-            <select aria-label="Skill source"
-              className="h-8 max-w-40 rounded-md border border-(--ui-stroke-secondary) bg-(--ui-bg-quinary) px-2 text-[var(--aro-text-xs,12px)] text-foreground"
+            <select aria-label={t.aroHub.sourceAria}
+              className="h-8 max-w-40 rounded-control border border-(--ui-stroke-secondary) bg-(--ui-bg-quinary) px-2 text-[var(--aro-text-xs,12px)] text-foreground"
               onChange={event => { setSourceFilter(event.target.value); setSelectedId(null); setScanId(null) }}
               value={sourceFilter}>
-              <option value="all">All sources</option>
+              <option value="all">{t.aroHub.allSources}</option>
               {(sourcesQuery.data?.sources ?? []).filter(item => item.searchable !== false).map(item => (
                 <option key={item.id} value={item.id}>{item.label}</option>
               ))}
             </select>
-            <Button aria-label="Refresh Skills Hub" onClick={() => {
+            <Button aria-label={t.aroHub.refreshAria} onClick={() => {
               void sourcesQuery.refetch()
               void officialQuery.refetch()
               if (debouncedText) void searchQuery.refetch()
-            }} size="xs" variant="text">Refresh</Button>
+            }} size="xs" variant="text">{t.aroHub.refresh}</Button>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-md border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
-            <div aria-label="Skill results" className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r">
+          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-panel border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
+            <div aria-label={t.aroHub.resultsAria} className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r">
               <div className="sticky top-0 border-b border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-2 py-1 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
                 {debouncedText ? 'Search results' : 'Bundled & featured'}
                 {searchQuery.data?.timed_out.length ? ' · some sources timed out' : ''}
@@ -367,16 +371,17 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       {nativeLocal && installedHubEntry && !installing && (
                         <>
                           <Button disabled={mutationBusy} onClick={() => void reviewMutation('update')}
-                            size="xs" variant="text">Review update</Button>
+                            size="xs" variant="text">{t.aroHub.reviewUpdate}</Button>
                           <Button disabled={mutationBusy} onClick={() => void reviewMutation('uninstall')}
-                            size="xs" variant="text">Review removal</Button>
+                            size="xs" variant="text">{t.aroHub.reviewRemoval}</Button>
                         </>
                       )}
                       {nativeLocal && installing && selectedAction?.actionName && (
-                        <Button onClick={cancelSelected} size="xs" variant="text"
-                          title="Only jobs still queued can be canceled; running installs cannot be interrupted">
-                          Cancel request
-                        </Button>
+                        <Tip label={t.aroHub.cancelTitle}>
+                          <Button onClick={cancelSelected} size="xs" variant="text">
+                            Cancel request
+                          </Button>
+                        </Tip>
                       )}
                     </div>
                   </div>
@@ -384,7 +389,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                     <p role="alert" className="mt-2 text-destructive">{mutationError}</p>
                   )}
                   {mutationPlan && mutationPlan.identifier === selected.identifier && (
-                    <div className="mt-2 rounded-md border border-(--ui-stroke-secondary) p-2">
+                    <div className="mt-2 rounded-control border border-(--ui-stroke-secondary) p-2">
                       <p className="font-medium">
                         Confirm {mutationPlan.kind === 'uninstall' ? 'archiving' : 'updating'} {mutationPlan.name}?
                       </p>
@@ -415,7 +420,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                   )}
                   {scanQuery.isError && <p className="mt-2 text-destructive">{errorText(scanQuery.error)}</p>}
                   {scanId === selected.identifier && scanQuery.data && (
-                    <div className="mt-2 rounded-md border border-(--ui-stroke-tertiary) p-2">
+                    <div className="mt-2 rounded-control border border-(--ui-stroke-tertiary) p-2">
                       <p className="font-medium">Security: {scanQuery.data.policy.toUpperCase()} · {scanQuery.data.verdict}</p>
                       <p className="mt-1 text-muted-foreground">
                         {scanQuery.data.policy_reason || scanQuery.data.summary || 'No additional details available.'}
@@ -430,7 +435,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                         </ul>
                       )}
                       {scanQuery.data.policy !== 'allow' && (
-                        <p className="mt-1 text-muted-foreground">Installation is blocked pending security review.</p>
+                        <p className="mt-1 text-muted-foreground">{t.aroHub.blocked}</p>
                       )}
                     </div>
                   )}
@@ -444,7 +449,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       <p className="text-destructive">{errorText(previewQuery.error)}</p>
                     ) : (
                       <>
-                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-md bg-(--ui-bg-quinary) p-2 font-mono text-[var(--aro-text-mono,12px)] text-(--ui-text-secondary)">
+                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-(--ui-bg-quinary) p-2 font-mono text-[var(--aro-text-mono,12px)] text-(--ui-text-secondary)">
                           {previewQuery.data?.skill_md || selected.description || 'No SKILL.md content returned.'}
                         </pre>
                         {previewQuery.data?.files.length ? (
@@ -457,7 +462,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                   </div>
                 </>
               ) : (
-                <p className="text-muted-foreground">Select a skill to preview instructions and check security.</p>
+                <p className="text-muted-foreground">{t.aroHub.selectPrompt}</p>
               )}
             </div>
           </div>
