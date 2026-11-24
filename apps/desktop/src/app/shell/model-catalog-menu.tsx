@@ -846,7 +846,7 @@ export function ModelCatalogMenu({
             className={cn(
               'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
               tierFilter === 'free'
-                ? 'bg-emerald-500/15 font-semibold text-emerald-600 dark:text-emerald-400 shadow-2xs'
+                ? 'bg-aro-mint-tint font-semibold text-aro-mint-fg shadow-2xs'
                 : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
             )}
             onClick={() => {
@@ -1326,13 +1326,13 @@ function ModelFamilyRow({
           </span>
         ) : null}
         {isFree ? (
-          <span className="shrink-0 rounded-control px-1.5 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+          <span className="shrink-0 rounded-control px-1.5 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-aro-mint-fg bg-aro-mint-tint border border-aro-mint/30">
             Free
           </span>
         ) : pricing ? (
           <ModelPrice pricing={pricing} />
         ) : (
-          <span className="shrink-0 font-aro-mono text-aro-xs text-(--ui-text-tertiary) opacity-70">
+          <span className="shrink-0 font-aro-mono text-aro-xs text-(--ui-text-tertiary)">
             {provider.name}
           </span>
         )}

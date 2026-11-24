@@ -57,11 +57,13 @@ test.describe('first-run welcome (provider not configured)', () => {
 })
 
 // Known serious/critical rule ids per screen. Only shrinks: a new id fails.
-// model-picker (real findings, not yet fixed): the menu role holds a search box and tabs
-// (aria-required-children); Radix hides #root while a modal menu is open (aria-hidden-focus);
-// `opacity-70` tertiary text and the emerald "Free" badge on its tint miss 4.5:1 (color-contrast).
+// model-picker, two structural findings left (color-contrast was fixed):
+//  - aria-required-children: the Radix `role=menu` holds a search textbox and a tablist; a real fix
+//    turns the picker into a combobox/listbox popover instead of a menu (a redesign, not a class).
+//  - aria-hidden-focus: Radix sets aria-hidden on #root while a modal menu is open and traps focus;
+//    axe still reports the focusable nodes behind it. Known Radix noise; confirm with a screen reader.
 const AXE_BASELINE: Record<string, string[]> = {
-  'model-picker': ['aria-hidden-focus', 'aria-required-children', 'color-contrast']
+  'model-picker': ['aria-hidden-focus', 'aria-required-children']
 }
 
 const CONFIGURED_SCREENS = [
