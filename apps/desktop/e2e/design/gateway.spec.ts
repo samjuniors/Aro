@@ -51,3 +51,33 @@ test.describe('first-run welcome (provider not configured)', () => {
     expect(await serious(page)).toEqual([])
   })
 })
+
+// Known serious/critical rule ids per screen. Only shrinks: a new id fails.
+const AXE_BASELINE: Record<string, string[]> = {}
+
+const CONFIGURED_SCREENS = [
+  { name: 'home', hash: '', ready: /what should we build/i },
+  { name: 'settings-overview', hash: '#/settings', ready: /manage your workspace/i },
+  { name: 'settings-appearance', hash: '#/settings?tab=config:appearance', ready: /appearance/i }
+]
+
+for (const screen of CONFIGURED_SCREENS) {
+  test.describe(`configured: ${screen.name}`, () => {
+    test.beforeEach(async ({ page }, info) => {
+      await open(page, info.project.name, true, screen.hash)
+      await expect(page.getByText(screen.ready).first()).toBeVisible({ timeout: 60_000 })
+      // Overlays and the model list settle after their first requests.
+      await page.waitForTimeout(1500)
+    })
+
+    test('layout holds', async ({ page }) => {
+      await expect(page).toHaveScreenshot(`${screen.name}.png`)
+    })
+
+    test('no new serious or critical accessibility violations', async ({ page }) => {
+      const fresh = (await serious(page)).filter(v => !(AXE_BASELINE[screen.name] ?? []).includes(v.id))
+
+      expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
+    })
+  })
+}

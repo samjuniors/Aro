@@ -28,7 +28,20 @@ const RPC = {
   'gateway.ping': () => ({ ok: true }),
   'profiles.list': () => ({ profiles: [profile], active: 'default' }),
   'session.list': () => ({ sessions: [], next_cursor: null }),
-  'setup.status': () => ({ configured: state.configured, provider_configured: state.configured }),
+  'setup.status': () => ({
+    configured: state.configured,
+    provider_configured: state.configured,
+    ready: state.configured,
+    inference_provider: state.configured ? 'design-provider' : undefined
+  }),
+  'setup.runtime_check': () => ({ ok: state.configured, provider: 'design-provider', model: 'design-model' }),
+  'model.options': () => ({ providers: [], model: 'design-model', provider: 'design-provider' }),
+  'pet.info': () => ({ enabled: false }),
+  'wake.status': () => ({ enabled: false, running: false }),
+  'session.active_list': () => ({ sessions: [] }),
+  'projects.list': () => ({ projects: [] }),
+  'projects.tree': () => ({ tree: [] }),
+  'client.capabilities': () => ({}),
   'commands.catalog': () => ({ commands: [], categories: [] }),
   'config.get': () => ({ config: {} }),
   'free_tier.status': () => ({ has_guest: false, enabled: false, available: false, notice_pending: false }),
@@ -41,7 +54,15 @@ const REST = {
   '/api/providers/oauth': () => ({ providers }),
   '/api/model/options': () => ({ providers: [], model: '', provider: '' }),
   '/api/config': () => ({}),
-  '/api/profiles': () => ({ profiles: [profile], active: 'default' })
+  '/api/profiles': () => ({ profiles: [profile], active: 'default' }),
+  '/api/profiles/active': () => ({ name: 'default' }),
+  '/api/profiles/sessions': () => ({ sessions: [], total: 0 }),
+  '/api/profiles/sessions/sidebar': () => ({ sessions: [], total: 0 }),
+  '/api/model/info': () => ({ model: 'design-model', provider: 'design-provider' }),
+  '/api/config/defaults': () => ({}),
+  '/api/cron/jobs': () => ({ jobs: [] }),
+  '/api/audio/voice-live/status': () => ({ available: false }),
+  '/api/tools/terminal/backends': () => ({ backends: [{ name: 'local', label: 'Local', active: true, status: 'ready' }] })
 }
 
 const calls = new Map()
