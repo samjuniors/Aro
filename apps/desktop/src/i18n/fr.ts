@@ -4368,6 +4368,9 @@ export const frOverrides = {
     appearanceDescription: 'Choisissez un mode maintenant. Vous pourrez le changer à tout moment dans les paramètres.',
     stepOf: (n: number, total: number) => `Étape ${n} sur ${total}`
   },
+  aroPrivacy: {
+    uploadsClosed: 'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. Rien ne quitte votre machine ; les journaux restent locaux et peuvent toujours être copiés ou ouverts.'
+  },
   aroSidebar: {
     runningTurn: 'Tour en cours',
     sessionError: 'Erreur de session',

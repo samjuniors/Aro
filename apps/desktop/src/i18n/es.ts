@@ -4348,6 +4348,9 @@ export const esOverrides = {
     appearanceDescription: 'Elige un modo ahora. Puedes cambiarlo en cualquier momento en Ajustes.',
     stepOf: (n: number, total: number) => `Paso ${n} de ${total}`
   },
+  aroPrivacy: {
+    uploadsClosed: 'Compartir uso y enviar diagnósticos están desactivados en esta versión. Nada sale de tu equipo; los registros siguen siendo locales y aún se pueden copiar o abrir.'
+  },
   aroSidebar: {
     runningTurn: 'Turno en curso',
     sessionError: 'Error de sesión',

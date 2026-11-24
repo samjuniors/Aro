@@ -4356,6 +4356,9 @@ export const deOverrides = {
     appearanceDescription: 'Wähle jetzt einen Modus. Du kannst ihn jederzeit in den Einstellungen ändern.',
     stepOf: (n: number, total: number) => `Schritt ${n} von ${total}`
   },
+  aroPrivacy: {
+    uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
+  },
   aroSidebar: {
     runningTurn: 'Durchlauf läuft',
     sessionError: 'Sitzungsfehler',

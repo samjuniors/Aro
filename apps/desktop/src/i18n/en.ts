@@ -3941,6 +3941,9 @@ export const en: Translations = {
     appearanceDescription: 'Pick a mode now. You can change it any time in Settings.',
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`
   },
+  aroPrivacy: {
+    uploadsClosed: 'Usage sharing and diagnostics upload are turned off in this build. Nothing leaves your machine; logs stay local and can still be copied or opened.'
+  },
   aroSidebar: {
     runningTurn: 'Running turn',
     sessionError: 'Session error',

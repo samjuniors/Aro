@@ -3374,6 +3374,9 @@ export interface Translations {
     appearanceDescription: string
     stepOf: (n: number, total: number) => string
   }
+  aroPrivacy: {
+    uploadsClosed: string
+  }
   aroSidebar: {
     runningTurn: string
     sessionError: string
