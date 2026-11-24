@@ -493,7 +493,7 @@ export function AroDoctorPage() {
 
           {gatewayState !== 'open' && (
             <div
-              className="flex items-center gap-2 rounded-control border border-aro-amber/30 bg-aro-amber-tint/30 p-3 text-aro-xs text-aro-amber"
+              className="flex items-center gap-2 rounded-control border border-aro-amber/30 bg-aro-amber-tint/30 p-3 text-aro-xs text-aro-amber-fg"
               role="status"
             >
               <IconWarning className="shrink-0" size={14} />

@@ -85,7 +85,7 @@ export function HeroLaunchBoot({ onTiming }: { onTiming?: (ms: number) => void }
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 animate-aro-fade text-center">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-mint/30 bg-aro-mint-tint px-2.5 py-0.5 text-aro-xs text-aro-mint font-medium">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-aro-mint/30 bg-aro-mint-tint px-2.5 py-0.5 text-aro-xs text-aro-mint-fg font-medium">
               <IconCheck size={11} /> Workspace Ready
             </span>
             <p className="text-aro-xs text-aro-ink-4">0 layout shifts · CLS = 0.000 · Settle time: 450ms</p>

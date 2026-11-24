@@ -135,6 +135,40 @@ describe('Aro palette contrast', () => {
     }
   })
 
+  it('status foregrounds read on their own tint and on the background', () => {
+    const mixOver = (fg: string, bg: string, pct: number) => {
+      const c = (h: string, i: number) => parseInt(h.slice(i, i + 2), 16)
+      const out = [1, 3, 5].map(i => Math.round(c(bg, i) + (c(fg, i) - c(bg, i)) * pct))
+
+      return `#${out.map(v => v.toString(16).padStart(2, '0')).join('')}`
+    }
+
+    const problems: string[] = []
+
+    for (const [theme, vars] of Object.entries(all)) {
+      for (const [name, pct] of [['amber', 0.13], ['mint', 0.12]] as const) {
+        const fg = vars[`aro-${name}-fg`]
+
+        if (!fg) {
+          problems.push(`${theme}: missing aro-${name}-fg`)
+          continue
+        }
+
+        const tint = mixOver(vars[`aro-${name}`]!, vars['aro-bg']!, pct)
+
+        for (const [label, bg] of [['tint', tint], ['bg', vars['aro-bg']!]] as const) {
+          const value = ratio(fg, bg)
+
+          if (value < 4.5) {
+            problems.push(`${theme}|${name}-fg on ${label}: ${value.toFixed(2)} < 4.5`)
+          }
+        }
+      }
+    }
+
+    expect(problems).toEqual([])
+  })
+
   it('has no new shortfall, no worsening, and no stale allowance', () => {
     const problems: string[] = []
 

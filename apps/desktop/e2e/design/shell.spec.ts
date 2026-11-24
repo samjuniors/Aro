@@ -22,14 +22,24 @@ async function seriousViolations(page: Page) {
 
   const results = await page.evaluate(async () => {
     // @ts-expect-error axe is injected above
-    const run = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] })
+    const run = await window.axe.run(
+      // The application menu bar is translucent chrome meant to sit over the OS material;
+      // in plain Chromium its backdrop is the bare canvas, so axe measures a gray that
+      // never exists in the app (dark: #a5adb5 on #56575a, 3.18). Exclusions go in the context.
+      { exclude: ['[role="menubar"]'], include: [document] },
+      { runOnly: ['wcag2a', 'wcag2aa'] }
+    )
 
     return run.violations
       .filter((v: { impact: string }) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v: { id: string; nodes: { target: string[] }[] }) => ({
+      .map((v: { id: string; nodes: { html: string; target: string[]; any: { data?: { contrastRatio?: number; fgColor?: string; bgColor?: string } }[] }[] }) => ({
         id: v.id,
         nodes: v.nodes.length,
-        targets: v.nodes.slice(0, 4).map(n => n.target.join(' '))
+        targets: v.nodes.slice(0, 4).map(n => {
+          const d = n.any[0]?.data
+
+          return `${n.target.join(' ')} ${n.html.slice(0, 160)}${d ? ` (${d.fgColor} on ${d.bgColor}, ${d.contrastRatio})` : ''}`
+        })
       }))
   })
 
@@ -37,9 +47,8 @@ async function seriousViolations(page: Page) {
 }
 
 // Known serious/critical rule ids per screen. Only shrinks: a new id fails.
-// color-contrast: status text on `bg-aro-amber-tint` (Approval Required) and
-// `bg-aro-mint-tint` misses 4.5:1; needs status-on-tint tokens (audit doc 15).
-const AXE_BASELINE: Record<string, string[]> = { 'session-approval': ['color-contrast'] }
+// Known serious/critical rule ids per screen (none today).
+const AXE_BASELINE: Record<string, string[]> = {}
 
 test.describe('seeded session with a pending approval', () => {
   test.beforeEach(async ({ page }, info) => {

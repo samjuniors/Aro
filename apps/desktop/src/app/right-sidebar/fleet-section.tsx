@@ -115,7 +115,7 @@ export function FleetSection() {
             className={cn(
               'rounded-control px-2 py-0.5 text-aro-xs tabular-nums font-medium transition-colors',
               filter === 'running'
-                ? 'bg-aro-mint-tint text-aro-mint'
+                ? 'bg-aro-mint-tint text-aro-mint-fg'
                 : 'text-aro-ink-3 hover:text-aro-mint hover:bg-aro-hover/50'
             )}
             onClick={() => setFilter('running')}
@@ -175,7 +175,7 @@ export function FleetSection() {
                       <span className="relative inline-flex h-3 w-3 rounded-full bg-aro-mint" />
                     </span>
                   ) : isDone ? (
-                    <span className="flex size-4 items-center justify-center rounded-full bg-aro-mint-tint text-aro-mint">
+                    <span className="flex size-4 items-center justify-center rounded-full bg-aro-mint-tint text-aro-mint-fg">
                       <IconCheck size={10} />
                     </span>
                   ) : (

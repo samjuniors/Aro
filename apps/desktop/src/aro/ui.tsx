@@ -78,7 +78,7 @@ const variantMap: Record<Variant, string> = {
   outline:
     'border border-aro-line text-aro-ink-2 bg-transparent hover:border-aro-line-strong hover:text-aro-ink hover:bg-aro-hover/60',
   danger: 'bg-aro-rose-tint text-aro-rose border border-aro-rose/25 hover:brightness-110',
-  success: 'bg-aro-mint-tint text-aro-mint border border-aro-mint/25 hover:brightness-110',
+  success: 'bg-aro-mint-tint text-aro-mint-fg border border-aro-mint/25 hover:brightness-110',
 }
 
 const sizeMap: Record<Size, string> = {
@@ -168,8 +168,8 @@ export const toneBg: Record<Tone, string> = {
   neutral: 'bg-aro-hover text-aro-ink-2',
   iris: 'bg-aro-iris-tint text-aro-iris-soft',
   cyan: 'bg-aro-cyan-tint text-aro-cyan',
-  mint: 'bg-aro-mint-tint text-aro-mint',
-  amber: 'bg-aro-amber-tint text-aro-amber',
+  mint: 'bg-aro-mint-tint text-aro-mint-fg',
+  amber: 'bg-aro-amber-tint text-aro-amber-fg',
   rose: 'bg-aro-rose-tint text-aro-rose',
   sky: 'bg-aro-sky-tint text-aro-sky',
   plum: 'bg-aro-plum-tint text-aro-plum',

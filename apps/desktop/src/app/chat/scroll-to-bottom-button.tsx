@@ -104,7 +104,7 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
       className={cn(
         'thread-jump-button absolute left-1/2 z-20 flex h-7 items-center gap-1.5 rounded-full border border-aro-line-strong bg-aro-overlay px-3 py-1.5 font-aro-sans text-aro-sm font-medium shadow-aro-e3 backdrop-blur-md transition-colors hover:bg-aro-hover hover:text-aro-ink',
         visibleApproval
-          ? 'border-aro-amber/50 text-aro-amber hover:bg-aro-amber-tint/30'
+          ? 'border-aro-amber/50 text-aro-amber-fg hover:bg-aro-amber-tint/30'
           : 'text-aro-ink-2 hover:text-aro-ink',
         !visible && 'pointer-events-none'
       )}

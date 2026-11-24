@@ -4,8 +4,8 @@
     {
       "name": "aro-renderer",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["node_modules/vite/bin/vite.js", "apps/desktop", "--host", "127.0.0.1", "--port", "3000"],
-      "port": 3000
+      "runtimeArgs": ["node_modules/vite/bin/vite.js", "apps/desktop", "--host", "127.0.0.1", "--port", "3100"],
+      "port": 3100
     }
   ]
 }

@@ -38,11 +38,11 @@ function getFileBadge(path: string) {
   }
 
   if (ext === 'jsx' || ext === 'js') {
-    return <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber shrink-0">JS</span>
+    return <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">JS</span>
   }
 
   if (ext === 'md') {
-    return <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint shrink-0">MD</span>
+    return <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">MD</span>
   }
 
   if (ext === 'css' || ext === 'scss') {

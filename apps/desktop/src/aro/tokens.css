@@ -139,6 +139,8 @@
   --color-aro-ink-2: var(--aro-ink-2);
   --color-aro-ink-3: var(--aro-ink-3-aa, var(--aro-ink-3));
   --color-aro-ink-4: var(--aro-ink-4-aa, var(--aro-ink-4));
+  --color-aro-amber-fg: var(--aro-amber-fg, var(--aro-amber));
+  --color-aro-mint-fg: var(--aro-mint-fg, var(--aro-mint));
 
   /* ---- signal: iris (brand / primary / agent) ----------------------------- */
   --color-aro-iris: var(--aro-iris);
@@ -435,6 +437,8 @@ html[data-theme='obsidian'],
   --aro-ink-3-aa: #7d869d;
   --aro-ink-4-aa: #5c6475;
   --aro-iris-solid: #7060f0;
+  --aro-amber-fg: #f2b33d;
+  --aro-mint-fg: #46d68f;
   --aro-iris: #7c6bff;
   --aro-iris-soft: #a89cff;
   --aro-iris-deep: #4a3ec2;
@@ -543,6 +547,8 @@ html[data-theme='daylight'],
   --aro-ink-3-aa: #646c7b;
   --aro-ink-4-aa: #898f9d;
   --aro-iris-solid: #5b4ce6;
+  --aro-amber-fg: #90620f;
+  --aro-mint-fg: #1c7b4e;
   --aro-iris: #5b4ce6;
   --aro-iris-soft: #4e3fd6;
   --aro-iris-deep: #3f33b8;
@@ -584,6 +590,8 @@ html[data-theme='nord'],
   --aro-ink-3-aa: #a7afbd;
   --aro-ink-4-aa: #798394;
   --aro-iris-solid: #88c0d0;
+  --aro-amber-fg: #ebcb8b;
+  --aro-mint-fg: #a3be8c;
   --aro-iris: #88c0d0;
   --aro-iris-soft: #a3d2df;
   --aro-iris-deep: #5e81ac;
@@ -625,6 +633,8 @@ html[data-theme='ember'],
   --aro-ink-3-aa: #96887c;
   --aro-ink-4-aa: #6f645b;
   --aro-iris-solid: #ff8a4c;
+  --aro-amber-fg: #f5c05a;
+  --aro-mint-fg: #7bd389;
   --aro-iris: #ff8a4c;
   --aro-iris-soft: #ffab7d;
   --aro-iris-deep: #c85f26;
@@ -666,6 +676,8 @@ html[data-theme='paper'],
   --aro-ink-3-aa: #6b6456;
   --aro-ink-4-aa: #928978;
   --aro-iris-solid: #8557f1;
+  --aro-amber-fg: #8b5d0e;
+  --aro-mint-fg: #387536;
   --aro-iris: #8a5cf6;
   --aro-iris-soft: #7748e8;
   --aro-iris-deep: #5f36c9;
@@ -709,6 +721,8 @@ html[data-theme='ink'],
   --aro-ink-3-aa: #968b7a;
   --aro-ink-4-aa: #716859;
   --aro-iris-solid: #e8663a;
+  --aro-amber-fg: #d9a441;
+  --aro-mint-fg: #7bbf7a;
   --aro-iris: #e8663a;
   --aro-iris-soft: #f08c62;
   --aro-iris-deep: #b8411c;

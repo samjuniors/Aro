@@ -374,7 +374,7 @@ export function SourceBadge({
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint uppercase leading-none shrink-0 select-none',
+          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint-fg uppercase leading-none shrink-0 select-none',
           isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
           className
         )}

@@ -19,8 +19,8 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/__screenshots__/{projectName}/{arg}{ext}',
   expect: { toHaveScreenshot: { animations: 'disabled', maxDiffPixelRatio: 0.02 } },
   use: {
-    baseURL: 'http://127.0.0.1:3000',
-    // Port 3000 is what puts main.tsx in design mode.
+    baseURL: 'http://127.0.0.1:3100',
+    // Design mode needs no special port: main.tsx stubs the bridge whenever it is absent.
     viewport: { height: 800, width: 1220 },
     reducedMotion: 'reduce'
   },
@@ -29,9 +29,10 @@ export default defineConfig({
     { name: 'dark', use: { colorScheme: 'dark' } }
   ],
   webServer: {
-    command: 'node ../../node_modules/vite/bin/vite.js . --host 127.0.0.1 --port 3000',
-    reuseExistingServer: true,
+    command: 'node ../../node_modules/vite/bin/vite.js . --host 127.0.0.1 --port 3100',
+    // Never adopt whatever already listens here (another project once did and was tested instead).
+    reuseExistingServer: false,
     timeout: 120_000,
-    url: 'http://127.0.0.1:3000'
+    url: 'http://127.0.0.1:3100'
   }
 })

@@ -73,14 +73,14 @@ function getFileIcon(path: string) {
   }
   if (ext === 'jsx' || ext === 'js') {
     return (
-      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber shrink-0">
+      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">
         JS
       </span>
     )
   }
   if (ext === 'md') {
     return (
-      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint shrink-0">
+      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">
         MD
       </span>
     )
@@ -357,7 +357,7 @@ export function ReviewPane() {
               onClick={() => setShowRightFiles(v => !v)}
               className={cn(
                 'codex-changes-action-icon rounded-control border border-transparent transition-colors',
-                showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint'
+                showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
               )}
             >
               <IconPanelRight size={13} />

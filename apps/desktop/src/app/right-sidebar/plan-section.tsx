@@ -93,7 +93,7 @@ export function PlanSection() {
                   className={cn(
                     'mt-[1px] flex size-[16px] shrink-0 items-center justify-center rounded-control border',
                     isDone
-                      ? 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint'
+                      ? 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
                       : isActive
                         ? 'border-aro-cyan/40 bg-aro-cyan-tint text-aro-cyan'
                         : isCancelled

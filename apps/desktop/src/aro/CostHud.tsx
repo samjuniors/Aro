@@ -53,13 +53,13 @@ const STATUS_CONFIG: Record<
   normal: {
     dotClass: 'bg-aro-mint ring-1 ring-aro-mint/50',
     badgeText: 'Within budget',
-    badgeTone: 'bg-aro-mint-tint text-aro-mint border-aro-mint/30',
+    badgeTone: 'bg-aro-mint-tint text-aro-mint-fg border-aro-mint/30',
     description: 'Expenditure is safely within session limits.',
   },
   caution: {
     dotClass: 'bg-aro-amber ring-1 ring-aro-amber/50',
     badgeText: 'Approaching limit',
-    badgeTone: 'bg-aro-amber-tint text-aro-amber border-aro-amber/30',
+    badgeTone: 'bg-aro-amber-tint text-aro-amber-fg border-aro-amber/30',
     description: 'Approaching soft budget threshold (75%+).',
   },
   warning: {
