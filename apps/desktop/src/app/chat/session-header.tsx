@@ -332,6 +332,9 @@ export function SessionHeader({
               aria-label={isEmptyDraft ? `New tab · Toggle workspace panel` : 'New chat'}
               className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               data-aro-new-tab-menu=""
+              // On a fresh draft this button IS the workspace toggle (the tour points at it);
+              // once a session has started it means "New chat", so it carries no handle.
+              data-tour={isEmptyDraft ? 'right-pane-toggle' : undefined}
               onClick={() => {
                 if (isEmptyDraft) {
                   openWorkspaceTab('launchpad')
