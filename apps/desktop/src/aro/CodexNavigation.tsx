@@ -20,6 +20,7 @@ import { useLocation, useNavigate } from 'react-router'
 import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { useI18n } from '@/i18n'
+import { showFirstSessionTour } from '@/lib/first-session-tour'
 import { openCommandPalette } from '@/store/command-palette'
 import { requestFreshSession } from '@/store/profile'
 import { useTheme } from '@/themes'
@@ -110,6 +111,7 @@ export function CodexWindowToolbar() {
       { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
     ] },
     { label: t.aroNav.menuHelp, actions: [
+      { label: t.aroTour.replay, run: () => void showFirstSessionTour({ force: true }) },
       { label: t.aroNav.aboutAro, run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
       { label: t.aroNav.settings, run: () => navigate(SETTINGS_ROUTE) }
     ] }

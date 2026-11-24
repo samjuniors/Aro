@@ -4351,6 +4351,15 @@ export const esOverrides = {
   aroPrivacy: {
     uploadsClosed: 'Compartir uso y enviar diagnósticos están desactivados en esta versión. Nada sale de tu equipo; los registros siguen siendo locales y aún se pueden copiar o abrir.'
   },
+  aroTour: {
+    composerTitle: 'Pregunta lo que quieras aquí',
+    composerText: 'Escribe una tarea o una pregunta. Intro envía; Mayús+Intro añade una línea.',
+    modelTitle: 'Elige el modelo',
+    modelText: 'Cambia aquí el modelo de este chat.',
+    workspaceTitle: 'Tu espacio de trabajo',
+    workspaceText: 'Abre archivos, cambios, terminal y navegador junto al chat.',
+    replay: 'Repetir el recorrido'
+  },
   aroSidebar: {
     runningTurn: 'Turno en curso',
     sessionError: 'Error de sesión',

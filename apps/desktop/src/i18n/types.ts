@@ -3377,6 +3377,15 @@ export interface Translations {
   aroPrivacy: {
     uploadsClosed: string
   }
+  aroTour: {
+    composerTitle: string
+    composerText: string
+    modelTitle: string
+    modelText: string
+    workspaceTitle: string
+    workspaceText: string
+    replay: string
+  }
   aroSidebar: {
     runningTurn: string
     sessionError: string

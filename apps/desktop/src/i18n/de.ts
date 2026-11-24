@@ -4359,6 +4359,15 @@ export const deOverrides = {
   aroPrivacy: {
     uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
   },
+  aroTour: {
+    composerTitle: 'Frag hier alles',
+    composerText: 'Gib eine Aufgabe oder Frage ein. Enter sendet; Umschalt+Enter fügt eine neue Zeile hinzu.',
+    modelTitle: 'Modell wählen',
+    modelText: 'Wechsle hier das Modell für diesen Chat.',
+    workspaceTitle: 'Dein Arbeitsbereich',
+    workspaceText: 'Öffne Dateien, Änderungen, Terminal und Browser neben dem Chat.',
+    replay: 'Tour wiederholen'
+  },
   aroSidebar: {
     runningTurn: 'Durchlauf läuft',
     sessionError: 'Sitzungsfehler',

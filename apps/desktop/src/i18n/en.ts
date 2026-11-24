@@ -3944,6 +3944,15 @@ export const en: Translations = {
   aroPrivacy: {
     uploadsClosed: 'Usage sharing and diagnostics upload are turned off in this build. Nothing leaves your machine; logs stay local and can still be copied or opened.'
   },
+  aroTour: {
+    composerTitle: 'Ask anything here',
+    composerText: 'Type a task or a question. Enter sends; Shift+Enter adds a new line.',
+    modelTitle: 'Choose the model',
+    modelText: 'Switch the model for this chat from here.',
+    workspaceTitle: 'Your workspace',
+    workspaceText: 'Open files, changes, a terminal and the browser beside the chat.',
+    replay: 'Replay tour'
+  },
   aroSidebar: {
     runningTurn: 'Running turn',
     sessionError: 'Session error',

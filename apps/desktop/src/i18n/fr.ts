@@ -4371,6 +4371,15 @@ export const frOverrides = {
   aroPrivacy: {
     uploadsClosed: 'Le partage d’usage et l’envoi de diagnostics sont désactivés dans cette version. Rien ne quitte votre machine ; les journaux restent locaux et peuvent toujours être copiés ou ouverts.'
   },
+  aroTour: {
+    composerTitle: 'Demandez ce que vous voulez',
+    composerText: 'Saisissez une tâche ou une question. Entrée envoie ; Maj+Entrée ajoute une ligne.',
+    modelTitle: 'Choisissez le modèle',
+    modelText: 'Changez le modèle de cette conversation ici.',
+    workspaceTitle: 'Votre espace de travail',
+    workspaceText: 'Ouvrez fichiers, modifications, terminal et navigateur à côté de la conversation.',
+    replay: 'Revoir la visite'
+  },
   aroSidebar: {
     runningTurn: 'Tour en cours',
     sessionError: 'Erreur de session',
