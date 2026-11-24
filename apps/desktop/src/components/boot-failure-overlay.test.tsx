@@ -16,7 +16,7 @@ import { BootFailureOverlay } from './boot-failure-overlay'
 
 function failBoot() {
   $desktopBoot.set({
-    error: 'Could not connect to Hermes gateway',
+    error: 'Could not connect to Aro gateway',
     fakeMode: false,
     message: 'boot failed',
     phase: 'renderer.error',
@@ -468,7 +468,7 @@ describe('BootFailureOverlay', () => {
 
       await waitFor(() => expect(writeText).toHaveBeenCalled())
       expect(writeText.mock.calls[0][0]).toContain('Boot Error:')
-      expect(writeText.mock.calls[0][0]).toContain('Could not connect to Hermes gateway')
+      expect(writeText.mock.calls[0][0]).toContain('Could not connect to Aro gateway')
       expect($notifications.get().some(n => n.title === 'Diagnostics copied')).toBe(true)
     } finally {
       restore()
