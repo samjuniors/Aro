@@ -137,8 +137,8 @@
   /* ---- ink (text hierarchy) ---------------------------------------------- */
   --color-aro-ink: var(--aro-ink);
   --color-aro-ink-2: var(--aro-ink-2);
-  --color-aro-ink-3: var(--aro-ink-3);
-  --color-aro-ink-4: var(--aro-ink-4);
+  --color-aro-ink-3: var(--aro-ink-3-aa, var(--aro-ink-3));
+  --color-aro-ink-4: var(--aro-ink-4-aa, var(--aro-ink-4));
 
   /* ---- signal: iris (brand / primary / agent) ----------------------------- */
   --color-aro-iris: var(--aro-iris);
