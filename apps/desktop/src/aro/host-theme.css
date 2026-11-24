@@ -40,7 +40,7 @@
   --dt-card: var(--aro-bg);
   --dt-card-foreground: var(--aro-ink);
   --dt-muted: var(--aro-well);
-  --dt-muted-foreground: var(--aro-ink-3);
+  --dt-muted-foreground: var(--aro-ink-3-aa, var(--aro-ink-3));
   --dt-popover: var(--aro-overlay);
   --dt-popover-foreground: var(--aro-ink);
   --dt-primary: var(--aro-iris);
@@ -94,7 +94,7 @@
 
   --ui-text-primary: var(--aro-ink);
   --ui-text-secondary: var(--aro-ink-2);
-  --ui-text-tertiary: var(--aro-ink-3);
+  --ui-text-tertiary: var(--aro-ink-3-aa, var(--aro-ink-3));
   --ui-text-quaternary: var(--aro-ink-4);
 
   --ui-stroke-primary: var(--aro-line);
@@ -116,7 +116,7 @@
   --ui-selection-background: color-mix(in srgb, var(--aro-iris) 32%, transparent);
 
   --conversation-scaffold-text: var(--aro-ink-2);
-  --conversation-scaffold-meta: var(--aro-ink-3);
+  --conversation-scaffold-meta: var(--aro-ink-3-aa, var(--aro-ink-3));
 
   /* Prototype radius ladder. */
   --radius-scalar: 0.625rem;

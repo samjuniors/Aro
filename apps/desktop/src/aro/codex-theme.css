@@ -43,6 +43,9 @@
   --aro-ink-2: #C4CAD0;
   --aro-ink-3: #A5ADB5;
   --aro-ink-4: #828B94;
+  --aro-ink-3-aa: var(--aro-ink-3);
+  --aro-ink-4-aa: var(--aro-ink-4);
+  --aro-iris-solid: var(--aro-iris);
   --aro-iris: #B8E35B;
   --aro-iris-soft: #D1ED8F;
   --aro-iris-deep: #8BAF35;
@@ -105,6 +108,9 @@
   --aro-ink-2: #383D40;
   --aro-ink-3: #565C58;
   --aro-ink-4: #626862;
+  --aro-ink-3-aa: var(--aro-ink-3);
+  --aro-ink-4-aa: var(--aro-ink-4);
+  --aro-iris-solid: var(--aro-iris);
   --aro-iris: #57751D;
   --aro-iris-soft: #69872A;
   --aro-iris-deep: #405A0F;
