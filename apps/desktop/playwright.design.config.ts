@@ -28,11 +28,19 @@ export default defineConfig({
     { name: 'light', use: { colorScheme: 'light' } },
     { name: 'dark', use: { colorScheme: 'dark' } }
   ],
-  webServer: {
-    command: 'node ../../node_modules/vite/bin/vite.js . --host 127.0.0.1 --port 3100',
-    // Never adopt whatever already listens here (another project once did and was tested instead).
-    reuseExistingServer: false,
-    timeout: 120_000,
-    url: 'http://127.0.0.1:3100'
-  }
+  webServer: [
+    {
+      command: 'node ../../node_modules/vite/bin/vite.js . --host 127.0.0.1 --port 3100',
+      // Never adopt whatever already listens here (another project once did and was tested instead).
+      reuseExistingServer: false,
+      timeout: 120_000,
+      url: 'http://127.0.0.1:3100'
+    },
+    {
+      command: 'node e2e/design/fake-gateway.mjs 3101',
+      reuseExistingServer: false,
+      timeout: 30_000,
+      url: 'http://127.0.0.1:3101/__calls'
+    }
+  ]
 })

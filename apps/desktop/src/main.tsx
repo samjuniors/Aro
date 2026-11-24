@@ -60,6 +60,38 @@ if (isOutsideElectron) {
     touchBackend: async () => {},
   } as any
 
+  // `?gateway=3101` points the renderer at e2e/design/fake-gateway.mjs instead of the null connection.
+  const fakeGatewayPort = new URLSearchParams(window.location.search).get('gateway')
+
+  if (fakeGatewayPort) {
+    const base = `http://127.0.0.1:${fakeGatewayPort}`
+
+    const connection = {
+      authMode: 'token',
+      baseUrl: base,
+      isFullscreen: false,
+      logs: [],
+      mode: 'local',
+      nativeOverlayWidth: 0,
+      source: 'local',
+      token: 'design',
+      wsUrl: `ws://127.0.0.1:${fakeGatewayPort}/api/ws?token=design`
+    }
+
+    Object.assign(window.hermesDesktop as object, {
+      api: async (request: { body?: unknown; method?: string; path: string }) =>
+        (
+          await fetch(base + request.path, {
+            body: request.body === undefined ? undefined : JSON.stringify(request.body),
+            headers: { 'content-type': 'application/json' },
+            method: request.method ?? 'GET'
+          })
+        ).json(),
+      getConnection: async () => connection,
+      getConnectionFor: async () => connection
+    })
+  }
+
   window.hermesDesktop = withInertBridge(window.hermesDesktop)
 
   // No backend will ever report boot progress here, so settle the boot store

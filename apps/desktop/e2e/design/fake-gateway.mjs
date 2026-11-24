@@ -1,0 +1,117 @@
+// A tiny stand-in for the `hermes serve` backend, just enough for the renderer to boot and show
+// real shell/onboarding screens in a plain browser (design mode, `?gateway=3101`).
+//
+//   node e2e/design/fake-gateway.mjs [port]      (default 3101; GET /__calls lists every method seen)
+//
+// Honest scope: it answers JSON-RPC over /api/ws and REST under /api/* with small fixtures and
+// answers anything it does not know with `{}` (recorded in /__calls so gaps are visible). It
+// never talks to a model, a provider or the network.
+import { createServer } from 'node:http'
+
+import { WebSocketServer } from 'ws'
+
+const PORT = Number(process.argv[2] ?? process.env.FAKE_GATEWAY_PORT ?? 3101)
+const NOW = Math.floor(Date.now() / 1000)
+
+/** state the specs can flip through POST /__state (e.g. { configured: false }) */
+const state = { configured: false }
+
+const providers = [
+  { id: 'design-oauth', name: 'Design Provider', flow: 'pkce', status: { logged_in: false } },
+  { id: 'design-device', name: 'Device Sign-in', flow: 'device_code', status: { logged_in: false } }
+]
+
+const profile = { name: 'default', path: '~/.aro', is_default: true, model: null, provider: null }
+
+/** JSON-RPC method -> result. Functions receive params. */
+const RPC = {
+  'gateway.ping': () => ({ ok: true }),
+  'profiles.list': () => ({ profiles: [profile], active: 'default' }),
+  'session.list': () => ({ sessions: [], next_cursor: null }),
+  'setup.status': () => ({ configured: state.configured, provider_configured: state.configured }),
+  'commands.catalog': () => ({ commands: [], categories: [] }),
+  'config.get': () => ({ config: {} }),
+  'free_tier.status': () => ({ has_guest: false, enabled: false, available: false, notice_pending: false }),
+  'shared_metrics.status': () => ({ decided: true, enabled: false, send: false })
+}
+
+/** REST path (without query) -> body. */
+const REST = {
+  '/api/status': () => ({ version: 'design', gateway_running: true, active_sessions: 0 }),
+  '/api/providers/oauth': () => ({ providers }),
+  '/api/model/options': () => ({ providers: [], model: '', provider: '' }),
+  '/api/config': () => ({}),
+  '/api/profiles': () => ({ profiles: [profile], active: 'default' })
+}
+
+const calls = new Map()
+const seen = (kind, name) => calls.set(`${kind} ${name}`, (calls.get(`${kind} ${name}`) ?? 0) + 1)
+
+const server = createServer((req, res) => {
+  const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`)
+
+  res.setHeader('access-control-allow-origin', '*')
+  res.setHeader('access-control-allow-headers', '*')
+  res.setHeader('access-control-allow-methods', '*')
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204).end()
+
+    return
+  }
+
+  if (url.pathname === '/__calls') {
+    res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(Object.fromEntries(calls), null, 2))
+
+    return
+  }
+
+  if (url.pathname === '/__state' && req.method === 'POST') {
+    let body = ''
+
+    req.on('data', chunk => (body += chunk))
+    req.on('end', () => {
+      Object.assign(state, JSON.parse(body || '{}'))
+      res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(state))
+    })
+
+    return
+  }
+
+  seen('REST', `${req.method} ${url.pathname}`)
+
+  const handler = REST[url.pathname]
+
+  res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify(handler ? handler() : {}))
+})
+
+const wss = new WebSocketServer({ server, path: '/api/ws' })
+
+wss.on('connection', ws => {
+  const event = (type, payload = {}) =>
+    ws.send(JSON.stringify({ jsonrpc: '2.0', method: 'event', params: { type, payload } }))
+
+  event('gateway.ready', { version: 'design', started_at: NOW })
+
+  ws.on('message', raw => {
+    let frame
+
+    try {
+      frame = JSON.parse(String(raw))
+    } catch {
+      return
+    }
+
+    if (frame.id === undefined || typeof frame.method !== 'string') {
+      return
+    }
+
+    seen('RPC', frame.method)
+
+    const handler = RPC[frame.method]
+
+    ws.send(JSON.stringify({ jsonrpc: '2.0', id: frame.id, result: handler ? handler(frame.params ?? {}) : {} }))
+  })
+})
+
+server.listen(PORT, '127.0.0.1', () => console.log(`fake gateway on http://127.0.0.1:${PORT}`))
