@@ -65,7 +65,7 @@ import {
   registerGatewaySwitchLifecycle
 } from '@/store/gateway-switch'
 import { watchLocalRuntimeJobs } from '@/store/local-runtime-jobs'
-import { notify, notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
+import { logErrorToDesktopLog, notify, RECOVERY_ACTIONS } from '@/store/notifications'
 import { loadPoolLimits } from '@/store/pool-limits'
 import {
   $activeGatewayProfile,
@@ -878,7 +878,9 @@ export function useGatewayBoot({
           // that cleanup did not preserve a recursively-started newer switch.
           setSessionsLoading(false)
 
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
         }
       } finally {
         // beginGatewaySwitch cleans up internally when setup throws before
@@ -1606,7 +1608,9 @@ export function useGatewayBoot({
 
           bootFailed = true
           failDesktopBoot(message)
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
           setSessionsLoading(false)
         }
       }
