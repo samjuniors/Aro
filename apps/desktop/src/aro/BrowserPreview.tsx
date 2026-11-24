@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { $previewTabs, $previewViewport, adapters, type BrowserTab, type ViewportId } from '@/adapters'
 import { normalizePreviewUrl } from '@/adapters/browser-preview'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { $aroFeatures } from './flags'
@@ -96,6 +97,7 @@ export function AroBrowserPreview({
   initialUrl,
   className,
 }: AroBrowserPreviewProps) {
+  const { t: tr } = useI18n()
   const features = useStore($aroFeatures)
   const enabled = forceEnabled ?? features.inAppBrowserPreview
 
@@ -256,7 +258,7 @@ export function AroBrowserPreview({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft bg-aro-sunken/60 px-4 py-2.5">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
-            <h1 className="text-aro-sm font-semibold text-aro-ink">Browser Preview</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">{tr.aroBrowser.browserPreview}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
             <SourceBadge demoLabel="disabled" live={false} />
@@ -276,7 +278,7 @@ export function AroBrowserPreview({
   return (
     <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)} data-theme="obsidian">
       {/* Tab Strip */}
-      <div aria-label="Browser tabs" className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
+      <div aria-label={tr.aroBrowser.browserTabs} className="flex shrink-0 items-center gap-1 border-b border-aro-line-soft bg-aro-sunken/60 px-2 py-1 select-none" role="tablist">
         <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-none">
           {tabs.map((t) => {
             const isActive = t.id === activeTab.id
@@ -307,7 +309,7 @@ export function AroBrowserPreview({
                   <span className="truncate">{t.title || 'New tab'}</span>
                 </button>
                 <button
-                  aria-label={`Close ${t.title || 'tab'}`}
+                  aria-label={tr.aroBrowser.closeTab(t.title)}
                   className="flex size-3.5 shrink-0 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-rose"
                   onClick={(e) => {
                     e.stopPropagation()
@@ -320,9 +322,9 @@ export function AroBrowserPreview({
               </div>
             )
           })}
-          <Tip label="New tab">
+          <Tip label={tr.aroBrowser.newTab}>
             <button
-              aria-label="New browser tab"
+              aria-label={tr.aroBrowser.newBrowserTab}
               className="flex size-[24px] shrink-0 items-center justify-center rounded-control text-aro-ink-4 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               onClick={handleNewTab}
               type="button"
@@ -336,15 +338,15 @@ export function AroBrowserPreview({
       {/* URL Toolbar + Controls */}
       <div className="flex flex-wrap shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/40 px-3 py-1.5">
         <input
-          aria-label="Preview URL"
-          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 font-aro-mono text-aro-xs text-aro-ink outline-none placeholder:text-aro-ink-4"
+          aria-label={tr.aroBrowser.previewUrl}
+          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring placeholder:text-aro-ink-4"
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               handleOpenUrl()
             }
           }}
-          placeholder="https://example.com or localhost:3000"
+          placeholder={tr.aroBrowser.urlPlaceholder}
           type="text"
           value={inputVal}
         />
@@ -377,9 +379,9 @@ export function AroBrowserPreview({
 
         {activeTab.url && (
           <>
-            <Tip label="Reload">
+            <Tip label={tr.aroBrowser.reload}>
               <button
-                aria-label="Reload preview"
+                aria-label={tr.aroBrowser.reloadPreview}
                 className="flex size-7 shrink-0 items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
                 onClick={handleReload}
                 type="button"
@@ -401,7 +403,7 @@ export function AroBrowserPreview({
         )}
 
         {/* Responsive Viewport Switchers */}
-        <div aria-label="Viewport size" className="flex items-center gap-0.5 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5" role="group">
+        <div aria-label={tr.aroBrowser.viewportSize} className="flex items-center gap-0.5 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5" role="group">
           {VIEWPORTS.map((v) => (
             <Tip key={v.id} label={v.label}>
               <button
@@ -421,9 +423,9 @@ export function AroBrowserPreview({
         </div>
 
         {activeTab.url && (
-          <Tip label="Open in external browser">
+          <Tip label={tr.aroBrowser.openExternalTip}>
             <button
-              aria-label="Open externally"
+              aria-label={tr.aroBrowser.openExternally}
               className="flex size-7 shrink-0 items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               onClick={() => window.open(activeTab.url, '_blank', 'noopener,noreferrer')}
               type="button"
@@ -477,7 +479,7 @@ export function AroBrowserPreview({
             <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
               <IconEye size={18} />
             </div>
-            <h3 className="mt-3 font-aro-display text-aro-sm font-semibold text-aro-ink">No page open</h3>
+            <h3 className="mt-3 font-aro-display text-aro-sm font-semibold text-aro-ink">{tr.aroBrowser.noPageOpen}</h3>
             <p className="mt-1 max-w-[260px] text-aro-xs leading-relaxed text-aro-ink-3">
               Enter a URL above or pick a local dev-server preset to launch responsive preview.
             </p>

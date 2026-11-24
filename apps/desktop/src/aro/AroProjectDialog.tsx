@@ -9,13 +9,14 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
+import { useI18n } from '@/i18n'
 import { desktopGit } from '@/lib/desktop-git'
 import { cn } from '@/lib/utils'
 import { notify, notifyError } from '@/store/notifications'
 import {
   $newProjectDropPlacement,
-  $projects,
   $projectDialog,
+  $projects,
   addProjectFolder,
   clearNewProjectDropPlacement,
   closeProjectDialog,
@@ -51,6 +52,7 @@ export const ARO_PROJECT_COLORS = [
 ]
 
 export function AroProjectDialog() {
+  const { t } = useI18n()
   const state = useStore($projectDialog)
   const open = state !== null
   const mode = state?.mode ?? 'create'
@@ -395,8 +397,8 @@ export function AroProjectDialog() {
             <>
               {/* Color Swatches */}
               <div className="flex items-center justify-between px-0.5">
-                <label className="text-aro-xs font-medium text-aro-ink-3">Project Color</label>
-                <div aria-label="Project accent color" className="flex items-center gap-1.5" role="radiogroup">
+                <label className="text-aro-xs font-medium text-aro-ink-3">{t.aroSidebar.projectColor}</label>
+                <div aria-label={t.aroProject.accentColor} className="flex items-center gap-1.5" role="radiogroup">
                   {ARO_PROJECT_COLORS.map(c => (
                     <button
                       aria-label={`Select ${c.label} color`}
@@ -476,7 +478,7 @@ export function AroProjectDialog() {
                     >
                       <IconFolder size={13} />
                       <IconPlus size={11} />
-                      <span>Choose a local folder</span>
+                      <span>{t.aroProject.chooseLocal}</span>
                     </button>
                     <span className="text-aro-xs text-aro-ink-4">
                       Sessions inside this project will run in this directory
@@ -496,7 +498,7 @@ export function AroProjectDialog() {
                 type="button"
               >
                 <IconFolder size={14} />
-                <span>Choose Folder to Add</span>
+                <span>{t.aroProject.chooseToAdd}</span>
               </button>
             </div>
           )}

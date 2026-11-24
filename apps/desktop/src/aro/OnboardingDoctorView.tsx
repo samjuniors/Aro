@@ -19,6 +19,7 @@ import { adapters } from '@/adapters'
 import type { DoctorCheck } from '@/adapters/doctor'
 import { getActionStatus, runDoctor } from '@/api/system'
 import { PageHeader } from '@/components/ui/layout'
+import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $currentCwd, $gatewayState } from '@/store/session'
@@ -86,6 +87,7 @@ function Step({
 }
 
 export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
+  const { t } = useI18n()
   const gatewayState = useStore($gatewayState)
   const cwd = useStore($currentCwd)
   const { toast } = useToasts()
@@ -147,7 +149,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
           <LogoMark size={22} />
         </span>
         <div className="min-w-0">
-          <p className="text-aro-xs leading-[1.3] font-semibold text-aro-ink">Get Aro Running</p>
+          <p className="text-aro-xs leading-[1.3] font-semibold text-aro-ink">{t.aroDoctor.getAroRunning}</p>
           <p className="text-aro-xs leading-[1.4] text-aro-ink-3">
             {workspaceState === 'done' && runtimeState === 'done'
               ? 'Workspace attached and runtime ready.'
@@ -160,7 +162,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
 
       {/* ① Runtime */}
       <Step
-        label="Runtime"
+        label={t.aroDoctor.stepRuntime}
         state={runtimeState}
         sub={
           runtimeState === 'done'
@@ -173,7 +175,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
 
       {/* ② Model Provider */}
       <Step
-        label="Model"
+        label={t.aroDoctor.stepModel}
         state="optional"
         sub="Backend-verified"
       />
@@ -187,14 +189,14 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
             </span>
           ) : undefined
         }
-        label="Workspace"
+        label={t.aroDoctor.stepWorkspace}
         state={workspaceState}
         sub={cwd?.trim() ? cwd : 'No folder attached'}
       />
 
       {/* ④ Channels (optional) */}
       <Step
-        label="Channels"
+        label={t.aroDoctor.stepChannels}
         state="optional"
         sub="Optional"
       />
@@ -212,7 +214,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
         </Button>
         <IconButton
           icon={IconX}
-          label="Dismiss onboarding"
+          label={t.aroDoctor.dismissOnboarding}
           onClick={handleDismiss}
           size={24}
         />
@@ -228,6 +230,7 @@ export function OnboardingStrip({ onDismiss }: { onDismiss?: () => void }) {
 // BACKEND-TODO(onboarding-doctor): [D-10, research/10 §2] renderer-visible signals only — the
 // future backend call is an `ops.doctor` summary (see port/FEATURE_MAP.md).
 export function AroDoctorPage() {
+  const { t } = useI18n()
   const gatewayState = useStore($gatewayState)
   const cwd = useStore($currentCwd)
   const { items: toastItems, toast } = useToasts()
@@ -342,7 +345,7 @@ export function AroDoctorPage() {
             </Button>
           </>}
           description="Audits local application readiness, workspace attachment, and triggers backend diagnostics without simulated success."
-          title="System Readiness Doctor"
+          title={t.aroDoctor.doctorTitle}
         />
       </div>
 
@@ -350,33 +353,33 @@ export function AroDoctorPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
         {/* Onboarding Strip Preview */}
         {!onboardingDone && (
-          <section aria-label="Active Onboarding Checklist">
+          <section aria-label={t.aroDoctor.activeChecklist}>
             <OnboardingStrip onDismiss={() => setOnboardingDone(true)} />
           </section>
         )}
 
         {/* Statistics Row */}
-        <section aria-label="Doctor Statistics" className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+        <section aria-label={t.aroDoctor.doctorStatistics} className="grid grid-cols-1 gap-3 sm:grid-cols-4">
           <Stat
-            label="Verified Checks"
+            label={t.aroDoctor.verifiedChecks}
             sub="Ready for use"
             tone="mint"
             value={okCount}
           />
           <Stat
-            label="Warnings"
+            label={t.aroDoctor.warnings}
             sub="Action recommended"
             tone={warnCount > 0 ? 'amber' : 'neutral'}
             value={warnCount}
           />
           <Stat
-            label="Backend Dependent"
+            label={t.aroDoctor.backendDependent}
             sub="Needs backend doctor"
             tone="neutral"
             value={unknownCount}
           />
           <Stat
-            label="Gateway State"
+            label={t.aroDoctor.gatewayState}
             sub={gatewayState === 'open' ? 'RPC connected' : 'Not connected'}
             tone={gatewayState === 'open' ? 'cyan' : 'rose'}
             value={gatewayState.toUpperCase() || 'IDLE'}
@@ -385,7 +388,7 @@ export function AroDoctorPage() {
 
         {/* Readiness Sweep Results */}
         <section
-          aria-label="Readiness Checks"
+          aria-label={t.aroDoctor.readinessChecks}
           className="rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1 space-y-4"
         >
           <div className="flex items-center justify-between">
@@ -461,7 +464,7 @@ export function AroDoctorPage() {
 
         {/* Deep Backend Doctor Diagnostics Section */}
         <section
-          aria-label="Deep Backend Diagnostics"
+          aria-label={t.aroDoctor.deepDiagnostics}
           className="rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1 space-y-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -532,7 +535,7 @@ export function AroDoctorPage() {
 
         {/* Onboarding State Management */}
         <section
-          aria-label="Onboarding Persistence Settings"
+          aria-label={t.aroDoctor.persistenceSettings}
           className="flex items-center justify-between rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1"
         >
           <div className="space-y-0.5">

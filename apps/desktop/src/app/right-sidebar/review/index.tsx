@@ -220,13 +220,13 @@ export function ReviewPane() {
           {/* Accessible screen-reader/test buttons for direct text matches in test suite */}
           <div className="sr-only" aria-hidden="true">
             {scope !== 'uncommitted' && (
-              <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>Uncommitted</button>
+              <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>{t.aroReviewPane.uncommitted}</button>
             )}
             {scope !== 'branch' && (
-              <button onClick={() => { $reviewScope.set('branch'); void refreshReview() }}>Branch</button>
+              <button onClick={() => { $reviewScope.set('branch'); void refreshReview() }}>{t.aroReviewPane.branch}</button>
             )}
             {scope !== 'lastTurn' && (
-              <button onClick={() => { $reviewScope.set('lastTurn'); void refreshReview() }}>Last turn</button>
+              <button onClick={() => { $reviewScope.set('lastTurn'); void refreshReview() }}>{t.aroReviewPane.lastTurn}</button>
             )}
           </div>
         </div>
@@ -255,11 +255,11 @@ export function ReviewPane() {
 
           {/* ... More options dropdown */}
           <DropdownMenu>
-            <Tip label="Review options" side="bottom">
+            <Tip label={t.aroReviewPane.options} side="bottom">
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  aria-label="Review options"
+                  aria-label={t.aroReviewPane.options}
                   className="codex-changes-action-icon"
                 >
                   <IconMore size={13} />
@@ -341,7 +341,7 @@ export function ReviewPane() {
                   }}
                   className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                 >
-                  <span>Copy git diff</span>
+                  <span>{t.aroReviewPane.copyDiff}</span>
                   <Codicon name="copy" size="0.75rem" className="text-aro-ink-3" />
                 </DropdownMenuItem>
               )}
@@ -352,7 +352,7 @@ export function ReviewPane() {
           <Tip label={showRightFiles ? 'Hide files' : 'Show files'} side="bottom">
             <button
               type="button"
-              aria-label="Toggle file list"
+              aria-label={t.aroReviewPane.toggleFileList}
               aria-pressed={showRightFiles}
               onClick={() => setShowRightFiles(v => !v)}
               className={cn(
@@ -375,8 +375,8 @@ export function ReviewPane() {
               <div className="codex-empty-file-icon-box">
                 <IconFilePlus size={36} className="text-aro-ink-4 opacity-75" />
               </div>
-              <h3 className="codex-empty-title">No file changes yet</h3>
-              <p className="codex-empty-subtitle">Changes in this project will appear here.</p>
+              <h3 className="codex-empty-title">{t.aroReviewPane.emptyTitle}</h3>
+              <p className="codex-empty-subtitle">{t.aroReviewPane.emptySubtitle}</p>
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col" data-slot="review-file-stack">
@@ -489,7 +489,7 @@ export function ReviewPane() {
             <IconSearch size={12} className="text-aro-ink-4 shrink-0" />
             <input
               type="text"
-              placeholder="Filter files…"
+              placeholder={t.aroReviewPane.filterFiles}
               value={filterQuery}
               onChange={e => setFilterQuery(e.target.value)}
               className="codex-changes-filter-input"
@@ -503,7 +503,7 @@ export function ReviewPane() {
                 <IconX size={11} />
               </button>
             )}
-            <Tip label="Tree view">
+            <Tip label={t.aroReviewPane.treeView}>
               <span className="text-aro-ink-4 hover:text-aro-ink cursor-pointer">
                 <Codicon name="filter" size="0.75rem" />
               </span>

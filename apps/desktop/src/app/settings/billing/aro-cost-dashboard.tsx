@@ -9,12 +9,6 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
-import { cn } from '@/lib/utils'
-import { $currentModel, $currentProvider, $currentUsage } from '@/store/session'
-
 import {
   $aroBudgetLimits,
   DEFAULT_BUDGET_LIMITS,
@@ -26,12 +20,20 @@ import {
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
 import { IconCoin } from '@/aro/Icons'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import { useI18n } from '@/i18n'
 import type { IconComponent } from '@/lib/icons'
+import { cn } from '@/lib/utils'
+import { $currentModel, $currentProvider, $currentUsage } from '@/store/session'
 
 import { SettingsSection } from '../primitives'
+
 import { resolveProviderBillingInfo } from './provider-billing-links'
 
 export function AroCostDashboard() {
+  const { t } = useI18n()
   const usage = useStore($currentUsage)
   const budget = useStore($aroBudgetLimits)
   const currentProvider = useStore($currentProvider)
@@ -80,7 +82,7 @@ export function AroCostDashboard() {
   return (
     <SettingsSection
       icon={IconCoin as unknown as IconComponent}
-      title="Aro Token & Cost Forensics (BYOK & Local)"
+      title={t.aroBilling.costTitle}
     >
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -111,14 +113,14 @@ export function AroCostDashboard() {
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Estimated Spend</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
             <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Total Tokens</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.totalTokens}</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
@@ -132,7 +134,7 @@ export function AroCostDashboard() {
           </div>
 
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Prompt Cache Hit</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.promptCacheHit}</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
             </div>

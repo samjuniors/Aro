@@ -12,6 +12,8 @@
 
 import { useState } from 'react'
 
+import { useI18n } from '@/i18n'
+
 import { type AroBridgeStep, useAroBridge } from './bridge'
 import { IconBolt, IconBrain, IconRefresh, IconSearch, IconStop, IconWarning, IconX, IconZap } from './Icons'
 import { Badge, Button, EmptyState, Input, Panel, Segmented } from './ui'
@@ -29,6 +31,7 @@ function ThinkingRow({ step }: { step: Extract<AroBridgeStep, { kind: 'thinking'
 }
 
 function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 'tool' }>; onResolve: (callId: string, ok: boolean, output: string) => void }) {
+  const { t } = useI18n()
   const [output, setOutput] = useState('')
   const pending = step.ok === undefined
 
@@ -58,8 +61,8 @@ function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 't
             placeholder="tool runs in the host — paste its output (or send empty)"
             value={output}
           />
-          <Button onClick={() => onResolve(step.callId, true, output)} size="xs" variant="success">Resolve</Button>
-          <Button onClick={() => onResolve(step.callId, false, output || 'tool failed')} size="xs" variant="danger">Fail</Button>
+          <Button onClick={() => onResolve(step.callId, true, output)} size="xs" variant="success">{t.aroBridge.resolve}</Button>
+          <Button onClick={() => onResolve(step.callId, false, output || 'tool failed')} size="xs" variant="danger">{t.aroBridge.fail}</Button>
         </div>
       )}
     </div>
@@ -96,6 +99,7 @@ function ErrorRow({ step }: { step: Extract<AroBridgeStep, { kind: 'error' }> })
 /* ================================ page ================================ */
 
 export function AroBridgeView() {
+  const { t } = useI18n()
   const { status, sessionId, activeSessionId, startError, steps, busy, send, toolResult, interrupt, stop, restart } = useAroBridge()
   const [engine, setEngine] = useState<'demo' | 'openai'>('demo')
   const [baseUrl, setBaseUrl] = useState('http://localhost:8642/v1')
@@ -122,7 +126,7 @@ export function AroBridgeView() {
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>
-          <h1 className="text-aro-md font-semibold text-aro-ink">Bridge session</h1>
+          <h1 className="text-aro-md font-semibold text-aro-ink">{t.aroBridge.title}</h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {chip}
@@ -160,7 +164,7 @@ export function AroBridgeView() {
           <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">endpoint</span>
           <Input aria-label="base url" className="w-[200px]" onChange={e => setBaseUrl(e.target.value)} placeholder="https://api.openai.com/v1" value={baseUrl} />
           <Input aria-label="model" className="w-[140px]" onChange={e => setModel(e.target.value)} placeholder="model name" value={model} />
-          <Input aria-label="api key" className="w-[140px]" onChange={e => setApiKey(e.target.value)} placeholder="API key (optional)" type="password" value={apiKey} />
+          <Input aria-label={t.aroBridge.apiKeyAria} className="w-[140px]" onChange={e => setApiKey(e.target.value)} placeholder={t.aroBridge.apiKeyPh} type="password" value={apiKey} />
           <Button
             onClick={() => restart({ engine: 'openai', baseUrl, model, apiKey })}
             size="xs"
@@ -184,7 +188,7 @@ export function AroBridgeView() {
                     : "The daemon requires the checkout's venv python (HERMES_DESKTOP_PYTHON overrides it)."}
                 </div>
               </div>
-              <Button icon={IconRefresh} onClick={() => restart({ engine, ...(engine === 'openai' ? { baseUrl, model, apiKey } : {}) })} size="xs" variant="outline">Retry</Button>
+              <Button icon={IconRefresh} onClick={() => restart({ engine, ...(engine === 'openai' ? { baseUrl, model, apiKey } : {}) })} size="xs" variant="outline">{t.aroBridge.retry}</Button>
             </div>
           )}
 

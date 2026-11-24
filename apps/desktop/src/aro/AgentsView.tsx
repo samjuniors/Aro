@@ -17,6 +17,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { $customAgents, adapters } from '@/adapters'
 import type { AgentKind } from '@/adapters/agents'
 import { PageHeader } from '@/components/ui/layout'
+import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $activeSessionId } from '@/store/session'
@@ -51,6 +52,7 @@ const KIND_ICONS: Record<AgentKind, typeof IconTerminal> = {
 // BACKEND-TODO(agents): [D-10, research/11 §5] local persistence only — future backend call is
 // `agents.list/register` (see port/FEATURE_MAP.md `agents-adapters`).
 export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = {}) {
+  const { t } = useI18n()
   const customAgents = useStore($customAgents)
   const activeSessionId = useStore($activeSessionId)
   const subagentsBySession = useStore($subagentsBySession)
@@ -239,8 +241,8 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               {isRegistering ? 'Cancel' : 'Register Adapter'}
             </Button>
           </>}
-          description="Reference catalog of coding agent definitions and live Hermes session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only."
-          title="Coding Agent Adapters"
+          description={t.aroAgents.pageDescription}
+          title={t.aroAgents.pageTitle}
         />
       </div>
 
@@ -248,7 +250,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
         {/* Runtime Boundary Notice */}
         <section
-          aria-label="Agent Execution Notice"
+          aria-label={t.aroAgents.executionNotice}
           className="rounded-panel border border-aro-line-soft bg-aro-raise/80 p-4 shadow-aro-e1 space-y-1.5"
         >
           <div className="flex items-center gap-2">
@@ -266,21 +268,21 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
         </section>
 
         {/* Statistics Row */}
-        <section aria-label="Catalog Statistics" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section aria-label={t.aroAgents.catalogStatistics} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat
-            label="Total Adapters"
+            label={t.aroAgents.totalAdapters}
             sub={`${allAgents.length - customAgents.length} seed · ${customAgents.length} custom`}
             tone="iris"
             value={allAgents.length}
           />
           <Stat
-            label="Selected Adapter"
+            label={t.aroAgents.selectedAdapter}
             sub="Local preference (conductor.adapter.selected)"
             tone="mint"
             value={selectedAdapterId.toUpperCase()}
           />
           <Stat
-            label="Active Session Subagents"
+            label={t.aroAgents.activeSubagents}
             sub={activeSessionId ? `Session ${activeSessionId.slice(0, 8)}` : 'No active session'}
             tone={activeSessionSubagents.length > 0 ? 'cyan' : 'neutral'}
             value={activeSessionSubagents.length}
@@ -289,7 +291,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
         {/* Live Session Subagents Section (Session Isolation) */}
         <section
-          aria-label="Active Session Subagents"
+          aria-label={t.aroAgents.activeSubagents}
           className="rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1 space-y-3"
         >
           <div className="flex items-center justify-between">
@@ -372,7 +374,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
         {/* Register Agent Form */}
         {isRegistering && (
           <section
-            aria-label="Register New Agent Adapter"
+            aria-label={t.aroAgents.registerAdapter}
             className="rounded-panel border border-aro-iris/40 bg-aro-raise p-4 shadow-aro-e2 space-y-3"
           >
             <div className="flex items-center justify-between">
@@ -386,7 +388,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
               <IconButton
                 icon={IconX}
-                label="Close form"
+                label={t.aroAgents.closeForm}
                 onClick={() => setIsRegistering(false)}
                 size={22}
               />
@@ -400,7 +402,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <Input
                   className="font-aro-mono text-aro-xs"
                   onChange={e => setFormId(e.target.value)}
-                  placeholder="e.g., custom-coder"
+                  placeholder={t.aroAgents.phId}
                   required
                   value={formId}
                 />
@@ -413,7 +415,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <Input
                   className="text-aro-xs"
                   onChange={e => setFormName(e.target.value)}
-                  placeholder="e.g., Custom Coder"
+                  placeholder={t.aroAgents.phName}
                   required
                   value={formName}
                 />
@@ -426,7 +428,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <Input
                   className="text-aro-xs"
                   onChange={e => setFormVendor(e.target.value)}
-                  placeholder="e.g., Internal / Self-hosted"
+                  placeholder={t.aroAgents.phVendor}
                   value={formVendor}
                 />
               </div>
@@ -436,7 +438,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   Kind
                 </label>
                 <Select
-                  aria-label="Agent kind"
+                  aria-label={t.aroAgents.agentKind}
                   className="w-full"
                   onChange={v => setFormKind(v as AgentKind)}
                   options={[
@@ -481,7 +483,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                 <Input
                   className="text-aro-xs"
                   onChange={e => setFormStrengths(e.target.value)}
-                  placeholder="Fast completions, Local execution, Self-improving loop"
+                  placeholder={t.aroAgents.phCapabilities}
                   value={formStrengths}
                 />
               </div>
@@ -535,14 +537,14 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
             <Input
               className="pl-8 text-aro-xs"
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search adapters..."
+              placeholder={t.aroAgents.searchAdapters}
               value={search}
             />
           </div>
         </div>
 
         {/* Adapters Catalog Cards */}
-        <section aria-label="Agent Adapters" className="space-y-3">
+        <section aria-label={t.aroAgents.agentAdapters} className="space-y-3">
           {filteredAgents.length === 0 ? (
             <div className="rounded-panel border border-aro-line-soft bg-aro-raise/50 p-6 text-center text-aro-xs text-aro-ink-3">
               No agent adapters found matching &ldquo;{search}&rdquo;.
@@ -647,7 +649,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                           <IconButton
                             className="text-aro-ink-4 hover:text-aro-rose"
                             icon={IconTrash}
-                            label="Unregister adapter"
+                            label={t.aroAgents.unregister}
                             onClick={() => handleUnregister(agent.id)}
                             size={24}
                           />

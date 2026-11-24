@@ -195,7 +195,7 @@ export function SessionHeader({
                     )}
                   />
                   <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>{title}</span>
-                  {busy && <span aria-label="Working" className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
+                  {busy && <span aria-label={t.aroShell.working} className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
                   <IconChevronDown
                     className="aro-session-switcher-chevron shrink-0 text-aro-ink-4 opacity-70 transition-transform group-hover:translate-y-px"
                     size={11}
@@ -207,16 +207,16 @@ export function SessionHeader({
                 <div className="relative mb-1 px-1 pt-1">
                   <IconSearch className="pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 text-aro-ink-4" />
                   <input
-                    aria-label="Search chat history"
+                    aria-label={t.aroShell.searchHistory}
                     autoFocus
                     className="h-7 w-full rounded-control border border-aro-line-soft bg-aro-sunken pr-2 pl-7 text-aro-md text-aro-ink placeholder:text-aro-ink-3 focus:border-aro-iris/50 focus:outline-none"
                     onChange={e => setSearch(e.target.value)}
-                    placeholder="Search history…"
+                    placeholder={t.aroShell.searchHistoryPh}
                     value={search}
                   />
                 </div>
 
-                <DropdownMenuLabel>Recent chats</DropdownMenuLabel>
+                <DropdownMenuLabel>{t.aroShell.recentChats}</DropdownMenuLabel>
 
                 <div className="aro-scroll-thin max-h-[280px] overflow-y-auto">
                   {filteredSessions.length === 0 ? (
@@ -270,7 +270,7 @@ export function SessionHeader({
                   }}
                 >
                   <IconPlus className="shrink-0" size={12} />
-                  <span className="flex-1 font-medium">New session</span>
+                  <span className="flex-1 font-medium">{t.aroShell.newSession}</span>
                   <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 opacity-70">⌘N</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -310,7 +310,7 @@ export function SessionHeader({
             title={title}
           >
             <button
-              aria-label="Session actions"
+              aria-label={t.aroShell.sessionActions}
               className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               data-slot="chat-actions-trigger"
               type="button"

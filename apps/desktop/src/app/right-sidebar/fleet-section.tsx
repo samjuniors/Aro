@@ -9,6 +9,7 @@ import {
   IconWarning
 } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
 import { $subagentsBySession, type SubagentProgress } from '@/store/subagents'
@@ -16,6 +17,7 @@ import { $subagentsBySession, type SubagentProgress } from '@/store/subagents'
 type FilterMode = 'all' | 'running' | 'completed'
 
 export function FleetSection() {
+  const { t } = useI18n()
   const activeSessionId = useStore($activeSessionId)
   const selectedStoredId = useStore($selectedStoredSessionId)
   const sessionId = activeSessionId || selectedStoredId
@@ -66,7 +68,7 @@ export function FleetSection() {
         <div className="flex size-11 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
           <IconLayers size={20} />
         </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">No subagents in this session</h3>
+        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noSubagents}</h3>
         <p className="mt-1 max-w-[240px] text-aro-sm leading-relaxed text-aro-ink-3">
           When the agent delegates work to subagents or background workers, they will appear here live with execution progress and activity streams.
         </p>
@@ -78,7 +80,7 @@ export function FleetSection() {
     <div className="space-y-3 p-3 overflow-y-auto">
       <Panel className="p-3">
         <div className="flex items-center justify-between">
-          <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">Fleet & Subagents</span>
+          <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">{t.aroPanels.fleetSubagents}</span>
           <div className="flex items-center gap-1.5">
             {runningCount > 0 && (
               <Badge className="text-aro-xs tabular-nums flex items-center gap-1" mono tone="mint">
@@ -152,7 +154,7 @@ export function FleetSection() {
           return (
             <div
               className={cn(
-                'overflow-hidden rounded-control border transition-colors duration-150',
+                'overflow-hidden rounded-control border transition-colors duration-aro-mid',
                 isOpen
                   ? 'border-aro-line-strong bg-aro-raise shadow-aro-e1'
                   : 'border-aro-line-soft bg-aro-raise/50 hover:border-aro-line hover:bg-aro-raise/80',
@@ -190,7 +192,7 @@ export function FleetSection() {
                     </span>
                     <IconChevronDown
                       className={cn(
-                        'shrink-0 text-aro-ink-4 transition-transform duration-200',
+                        'shrink-0 text-aro-ink-4 transition-transform duration-aro-slow',
                         isOpen && '-rotate-180'
                       )}
                       size={13}

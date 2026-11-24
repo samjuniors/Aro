@@ -24,6 +24,7 @@ import {
 import { findGroupOfPane } from '@/components/pane-shell/tree/model'
 import { $layoutTree, $newSideChatAction, moveTreePane } from '@/components/pane-shell/tree/store'
 import { ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $rightRailActiveTabId, selectRightRailTab, setFileBrowserOpen } from '@/store/layout'
 import { $browserPages, $dockedVisiblePreviewTabs, openBrowserTab, openPreview } from '@/store/preview'
@@ -64,6 +65,7 @@ function dockSelectedPreviewInWorkspace() {
 }
 
 export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAction }: WorkspaceLaunchpadProps) {
+  const { t } = useI18n()
   const [searchQuery, setSearchQuery] = useState('')
   const [recentsExpanded, setRecentsExpanded] = useState(true)
   const visibleTabs = useStore($dockedVisiblePreviewTabs)
@@ -98,26 +100,26 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
     return [
       {
         action: () => handleOpenSection('changes'),
-        detail: 'Inspect uncommitted changes and git diffs',
+        detail: t.aroLaunchpad.changesDetail,
         icon: IconGit,
         id: 'changes',
-        label: 'Changes',
+        label: t.aroLaunchpad.changesLabel,
         shortcut: 'Ctrl+Shift+G'
       },
       {
         action: () => handleOpenSection('terminal'),
-        detail: 'Open interactive shell or powershell session',
+        detail: t.aroLaunchpad.terminalDetail,
         icon: IconTerminal,
         id: 'terminal',
-        label: 'Terminal',
+        label: t.aroLaunchpad.terminalLabel,
         shortcut: 'Ctrl+`'
       },
       {
         action: () => handleOpenSection('files'),
-        detail: 'Browse workspace project files and directories',
+        detail: t.aroLaunchpad.filesDetail,
         icon: IconFolder,
         id: 'files',
-        label: 'Files',
+        label: t.aroLaunchpad.filesLabel,
         shortcut: 'Ctrl+P'
       },
       {
@@ -130,68 +132,68 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
             handleOpenSection('files')
           }
         },
-        detail: 'Open a secondary conversation side-by-side with active chat',
+        detail: t.aroLaunchpad.sideChatDetail,
         icon: IconSpark,
         id: 'side-chat',
-        label: 'Side Chat',
+        label: t.aroLaunchpad.sideChatLabel,
         shortcut: 'Ctrl+Alt+S'
       }
     ]
-  }, [handleOpenSection])
+  }, [handleOpenSection, t])
 
   const secondaryActions: ActionItem[] = useMemo(() => {
     return [
       {
         action: () => handleOpenSection('fleet'),
-        detail: 'Monitor background agent workers and delegations',
+        detail: t.aroLaunchpad.fleetDetail,
         icon: IconLayers,
         id: 'fleet',
-        label: 'Fleet & Subagents'
+        label: t.aroLaunchpad.fleetLabel
       },
       {
         action: () => handleOpenSection('plan'),
-        detail: 'Tasks, steps, and goal execution list',
+        detail: t.aroLaunchpad.planDetail,
         icon: IconList,
         id: 'plan',
-        label: 'Plan'
+        label: t.aroLaunchpad.planLabel
       },
       {
         action: () => handleOpenSection('git'),
-        detail: 'Commit log, branches, and repository status',
+        detail: t.aroLaunchpad.gitDetail,
         icon: IconBranch,
         id: 'git',
-        label: 'Git History'
+        label: t.aroLaunchpad.gitLabel
       },
       {
         action: () => handleOpenSection('browser'),
-        detail: 'In-app web browser and live previews',
+        detail: t.aroLaunchpad.browserDetail,
         icon: IconGlobe,
         id: 'browser',
-        label: 'Browser'
+        label: t.aroLaunchpad.browserLabel
       },
       {
         action: () => handleOpenSection('overview'),
-        detail: 'Turn execution summary, touched files ledger',
+        detail: t.aroLaunchpad.overviewDetail,
         icon: IconSpark,
         id: 'overview',
-        label: 'Overview'
+        label: t.aroLaunchpad.overviewLabel
       },
       {
         action: () => handleOpenSection('context'),
-        detail: 'Context window, MCP connectors, and memory',
+        detail: t.aroLaunchpad.contextDetail,
         icon: IconBrain,
         id: 'context',
-        label: 'Context'
+        label: t.aroLaunchpad.contextLabel
       },
       {
         action: () => handleOpenSection('search'),
-        detail: 'Find text patterns across files',
+        detail: t.aroLaunchpad.searchDetail,
         icon: IconSearch,
         id: 'search',
-        label: 'Search'
+        label: t.aroLaunchpad.searchLabel
       }
     ]
-  }, [handleOpenSection])
+  }, [handleOpenSection, t])
 
   const renderMoreTools = (kit: MenuKit) =>
     secondaryActions.map(({ action, icon: Icon, id, label }) =>
@@ -249,7 +251,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
         >
           <div className="aro-browser-navigation">
             <button
-              aria-label="Back"
+              aria-label={t.aroLaunchpad.back}
               className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
               disabled
               type="button"
@@ -257,7 +259,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
               <IconArrowLeft size={13} />
             </button>
             <button
-              aria-label="Forward"
+              aria-label={t.aroLaunchpad.forward}
               className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
               disabled
               type="button"
@@ -265,7 +267,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
               <IconArrowRight size={13} />
             </button>
             <button
-              aria-label="Refresh"
+              aria-label={t.aroLaunchpad.refresh}
               className="flex h-6 w-6 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink transition-colors cursor-pointer"
               onClick={() => {
                 setSearchQuery('')
@@ -280,17 +282,17 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
           {/* Search or URL pill input */}
           <div className="workspace-launch-address relative flex flex-1 items-center gap-2 rounded-full border border-aro-line/60 bg-aro-well/80 px-3 py-1 transition-[border-color,box-shadow] focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
             <input
-              aria-label="Search workspace tools"
+              aria-label={t.aroLaunchpad.searchAria}
               className="w-full min-w-0 bg-transparent text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none"
               onChange={e => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Search tools or enter a URL"
+              placeholder={t.aroLaunchpad.searchPlaceholder}
               type="text"
               value={searchQuery}
             />
             {searchQuery && (
               <button
-                aria-label="Clear search"
+                aria-label={t.aroLaunchpad.clearSearch}
                 className="text-aro-ink-4 hover:text-aro-ink transition-colors cursor-pointer"
                 onClick={() => setSearchQuery('')}
                 type="button"
@@ -302,7 +304,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
 
           <ActionsMenu ariaLabel="More workspace options" items={renderMoreTools}>
             <button
-              aria-label="More workspace options"
+              aria-label={t.aroLaunchpad.moreOptions}
               className="aro-browser-options-trigger grid shrink-0 place-items-center"
               type="button"
             >
@@ -420,7 +422,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
                     onClick={() => setRecentsExpanded(value => !value)}
                     type="button"
                   >
-                    <span>Open pages</span>
+                    <span>{t.aroLaunchpad.openPages}</span>
                     <IconChevronDown aria-hidden className={cn('shrink-0 transition-transform motion-reduce:transition-none', !recentsExpanded && '-rotate-90')} size={12} />
                   </button>
                 </h2>

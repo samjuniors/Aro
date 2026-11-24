@@ -3,11 +3,13 @@ import { useMemo, useState } from 'react'
 
 import { IconCheck, IconChevronDown, IconList, IconRefresh, IconX } from '@/aro/Icons'
 import { Badge, Bar, Panel } from '@/aro/ui'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
 import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
 
 export function PlanSection() {
+  const { t } = useI18n()
   const activeSessionId = useStore($activeSessionId)
   const selectedStoredId = useStore($selectedStoredSessionId)
   const sessionId = activeSessionId || selectedStoredId
@@ -38,7 +40,7 @@ export function PlanSection() {
         <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
           <IconList size={18} />
         </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">No active plan</h3>
+        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noPlan}</h3>
         <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
           The agent will create and maintain steps as tasks are planned and executed.
         </p>
@@ -50,7 +52,7 @@ export function PlanSection() {
     <div className="space-y-3 p-3">
       <Panel className="p-3">
         <div className="flex items-center justify-between">
-          <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">Implementation plan</span>
+          <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">{t.aroPanels.implPlan}</span>
           <Badge mono tone="iris" className="text-aro-xs tabular-nums">
             {completedCount}/{totalCount} tasks
           </Badge>

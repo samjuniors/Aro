@@ -15,6 +15,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { $rules, adapters } from '@/adapters'
 import { PageHeader } from '@/components/ui/layout'
+import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 
@@ -56,6 +57,7 @@ function writeDisabledRuleSet(set: Set<string>): void {
 // BACKEND-TODO(rules): [D-10, research/11 §4] local persistence only — future backend call is
 // `rules.list/add/remove` against a profile/rules endpoint.
 export function AroRulesPage() {
+  const { t } = useI18n()
   const rules = useStore($rules)
   const { items: toastItems, toast } = useToasts()
 
@@ -253,7 +255,7 @@ export function AroRulesPage() {
             </Badge>
           </>}
           description="Locally saved instructions stored in workspace preferences. Note: Active Aro agent instructions are configured via Profile SOUL.md; these local rules are stored locally and do not alter live Aro agent execution."
-          title="Global Rules"
+          title={t.aroRules.globalRules}
         />
       </div>
 
@@ -261,7 +263,7 @@ export function AroRulesPage() {
       <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 p-6">
         {/* Runtime Boundary Notice */}
         <section
-          aria-label="Runtime Integration Notice"
+          aria-label={t.aroRules.runtimeNotice}
           className="rounded-panel border border-aro-line-soft bg-aro-raise/80 p-4 shadow-aro-e1 space-y-1.5"
         >
           <div className="flex items-center gap-2">
@@ -279,21 +281,21 @@ export function AroRulesPage() {
         </section>
 
         {/* Stats Row */}
-        <section aria-label="Rule Statistics" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <section aria-label={t.aroRules.ruleStatistics} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <Stat
-            label="Total Rules"
+            label={t.aroRules.totalRules}
             sub="Persisted locally on device"
             tone="iris"
             value={rules.length}
           />
           <Stat
-            label="Active Rules"
+            label={t.aroRules.activeRules}
             sub="Locally enabled (not in Aro)"
             tone="mint"
             value={enabledCount}
           />
           <Stat
-            label="Disabled Rules"
+            label={t.aroRules.disabledRules}
             sub="Toggled off locally"
             tone={disabledCount > 0 ? 'amber' : 'neutral'}
             value={disabledCount}
@@ -302,12 +304,12 @@ export function AroRulesPage() {
 
         {/* Add Rule Card */}
         <section
-          aria-label="Add Instruction Rule"
+          aria-label={t.aroRules.addRuleAria}
           className="rounded-panel border border-aro-line-soft bg-aro-raise p-4 shadow-aro-e1 space-y-3"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-aro-sm font-semibold text-aro-ink">Add New Rule</h2>
-            <span className="font-aro-mono text-aro-xs text-aro-ink-4">Global scope</span>
+            <h2 className="text-aro-sm font-semibold text-aro-ink">{t.aroRules.addNewRule}</h2>
+            <span className="font-aro-mono text-aro-xs text-aro-ink-4">{t.aroRules.globalScope}</span>
           </div>
 
           <form className="space-y-2" onSubmit={handleAdd}>
@@ -320,7 +322,7 @@ export function AroRulesPage() {
 
                     if (addError) {setAddError(null)}
                   }}
-                  placeholder="e.g., Always write TypeScript with explicit return types and no any."
+                  placeholder={t.aroRules.rulePlaceholder}
                   value={draft}
                 />
               </div>
@@ -369,14 +371,14 @@ export function AroRulesPage() {
             <Input
               className="pl-8 text-aro-sm"
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search rules..."
+              placeholder={t.aroRules.searchRules}
               value={search}
             />
           </div>
         </div>
 
         {/* Rules List */}
-        <section aria-label="Rules List" className="space-y-2">
+        <section aria-label={t.aroRules.rulesList} className="space-y-2">
           {rules.length === 0 ? (
             <div className="rounded-panel border border-dashed border-aro-line-strong p-8 text-center">
               <div className="mx-auto flex size-10 items-center justify-center rounded-full bg-aro-hover text-aro-ink-3">
@@ -522,7 +524,7 @@ export function AroRulesPage() {
 
                         <IconButton
                           icon={IconPencil}
-                          label="Edit rule"
+                          label={t.aroRules.editRule}
                           onClick={() => startEdit(originalIndex)}
                           size={24}
                         />
@@ -530,7 +532,7 @@ export function AroRulesPage() {
                         <IconButton
                           className="text-aro-ink-4 hover:text-aro-rose"
                           icon={IconTrash}
-                          label="Remove rule"
+                          label={t.aroRules.removeRule}
                           onClick={() => handleRemove(originalIndex)}
                           size={24}
                         />

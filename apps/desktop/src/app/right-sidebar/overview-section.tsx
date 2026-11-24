@@ -16,6 +16,7 @@ import { messagesToSteps, SourceBadge, useAroCheckpoints } from '@/aro/live'
 import { ToastHost, useToasts } from '@/aro/toasts'
 import { Bar, Button, Panel } from '@/aro/ui'
 import { Codicon } from '@/components/ui/codicon'
+import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
 import { cn } from '@/lib/utils'
 import { repoStatusForCwd } from '@/store/coding-status'
@@ -60,6 +61,7 @@ function getFileBadge(path: string) {
 }
 
 export function OverviewSection() {
+  const { t } = useI18n()
   const { items, toast } = useToasts()
 
   const activeSessionId = useStore($activeSessionId)
@@ -142,7 +144,7 @@ export function OverviewSection() {
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-4">
               <IconSpark className="text-aro-iris-soft" size={12} />
-              <span>Turn Overview</span>
+              <span>{t.aroOverview.turnOverview}</span>
               <span>·</span>
               <span className="text-aro-cyan font-bold">{currentBranch}</span>
             </div>
@@ -156,20 +158,20 @@ export function OverviewSection() {
         {/* Churn & Progress KPI stats */}
         <div className="mt-3.5 grid grid-cols-3 gap-2 border-t border-aro-line-soft/80 pt-3 text-center">
           <div className="rounded-control bg-aro-sunken/60 p-2 border border-aro-line-soft/40">
-            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">Touched</div>
+            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">{t.aroOverview.touched}</div>
             <div className="mt-0.5 font-aro-mono text-aro-sm font-bold text-aro-ink">
               {files.length} <span className="text-aro-xs font-normal text-aro-ink-3">files</span>
             </div>
           </div>
           <div className="rounded-control bg-aro-sunken/60 p-2 border border-aro-line-soft/40">
-            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">Net Churn</div>
+            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">{t.aroOverview.netChurn}</div>
             <div className="mt-0.5 font-aro-mono text-aro-xs font-bold">
               <span className="text-aro-mint font-bold">+{totalAdded}</span>{' '}
               <span className="text-aro-rose font-bold">−{totalRemoved}</span>
             </div>
           </div>
           <div className="rounded-control bg-aro-sunken/60 p-2 border border-aro-line-soft/40">
-            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">Steps</div>
+            <div className="font-aro-mono text-aro-xs font-medium text-aro-ink-4 uppercase tracking-wider">{t.aroOverview.steps}</div>
             <div className="mt-0.5 font-aro-mono text-aro-sm font-bold text-aro-iris-soft">
               {toolSteps.length} <span className="text-aro-xs font-normal text-aro-ink-3">runs</span>
             </div>
@@ -180,7 +182,7 @@ export function OverviewSection() {
         {todos.length > 0 && (
           <div className="mt-3 border-t border-aro-line-soft/80 pt-2.5">
             <div className="flex items-center justify-between font-aro-mono text-aro-xs text-aro-ink-4 mb-1.5">
-              <span>Plan Progress</span>
+              <span>{t.aroOverview.planProgress}</span>
               <span className="text-aro-ink-2 font-semibold">{completedTodos}/{todos.length} done</span>
             </div>
             <Bar height={4} tone="iris" value={Math.round((completedTodos / todos.length) * 100)} />
@@ -203,7 +205,7 @@ export function OverviewSection() {
               onClick={() => openWorkspaceTab('changes')}
               type="button"
             >
-              <span>Review diffs</span>
+              <span>{t.aroOverview.reviewDiffs}</span>
               <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1 text-aro-xs font-aro-mono text-aro-ink-3">Ctrl+Shift+G</span>
               <IconChevronRight size={11} />
             </button>
@@ -213,8 +215,8 @@ export function OverviewSection() {
         {files.length === 0 ? (
           <div className="rounded-control border border-dashed border-aro-line-soft p-5 text-center bg-aro-sunken/30">
             <IconFilePlus className="mx-auto text-aro-ink-4 opacity-50 mb-1.5" size={24} />
-            <p className="text-aro-sm text-aro-ink-3 font-medium">Working tree clean</p>
-            <p className="text-aro-xs text-aro-ink-4 mt-0.5">Files changed by the agent in this session will appear here.</p>
+            <p className="text-aro-sm text-aro-ink-3 font-medium">{t.aroOverview.treeClean}</p>
+            <p className="text-aro-xs text-aro-ink-4 mt-0.5">{t.aroOverview.treeCleanHint}</p>
           </div>
         ) : (
           <div className="rounded-control border border-aro-line-soft bg-aro-raise/40 divide-y divide-aro-line-soft/60 overflow-hidden shadow-aro-e1">
@@ -359,7 +361,7 @@ export function OverviewSection() {
 
         {checkpoints.length === 0 ? (
           <div className="rounded-control border border-aro-line-soft/60 bg-aro-sunken/30 p-3 text-center">
-            <p className="text-aro-xs text-aro-ink-4">No checkpoints recorded for this turn.</p>
+            <p className="text-aro-xs text-aro-ink-4">{t.aroOverview.noCheckpoints}</p>
           </div>
         ) : (
           <div className="rounded-control border border-aro-line-soft bg-aro-raise/40 divide-y divide-aro-line-soft/60 overflow-hidden shadow-aro-e1">

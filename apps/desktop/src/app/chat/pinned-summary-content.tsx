@@ -4,6 +4,7 @@ import { type ContextSectionId } from '@/app/right-sidebar/store'
 import { openAgentTerminal } from '@/app/right-sidebar/terminal/terminals'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
 import { notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
@@ -30,6 +31,7 @@ export function PinnedSummaryContent({
   completed,
   openSection
 }: SummaryContentProps) {
+  const { t } = useI18n()
   const data = usePinnedSummaryData(sessionKey)
   const [sourcesExpanded, setSourcesExpanded] = useState(true)
 
@@ -55,7 +57,7 @@ export function PinnedSummaryContent({
       {prefs.changes && (added > 0 || removed > 0) && (
         <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
           <Codicon name="diff-added" />
-          <span className="aro-summary-label">Changes</span>
+          <span className="aro-summary-label">{t.aroSummary.changes}</span>
           <span className="aro-summary-added">+{added.toLocaleString()}</span>
           <span className="aro-summary-removed">−{removed.toLocaleString()}</span>
         </button>
@@ -133,7 +135,7 @@ export function PinnedSummaryContent({
           ) : (
             <button className="aro-summary-row" onClick={() => openSection('fleet')} type="button">
               <Codicon name="agent" />
-              <span className="aro-summary-label">Fleet</span>
+              <span className="aro-summary-label">{t.aroSummary.fleet}</span>
               <span>
                 {running} running · {completed} done
               </span>
@@ -153,9 +155,9 @@ export function PinnedSummaryContent({
               Sources
               <Codicon className={sourcesExpanded ? '' : '-rotate-90'} name="chevron-down" />
             </button>
-            <Tip label="View sources">
+            <Tip label={t.aroSummary.viewSources}>
               <button
-                aria-label="View sources"
+                aria-label={t.aroSummary.viewSources}
                 className="aro-summary-icon"
                 onClick={() => openSection('sources')}
                 type="button"
@@ -224,7 +226,7 @@ export function PinnedSummaryContent({
           </div>
         </div>
       )}
-      {!hasWork && <p className="aro-summary-empty">No activity in this session yet</p>}
+      {!hasWork && <p className="aro-summary-empty">{t.aroSummary.noActivity}</p>}
       <div className="aro-summary-workspace">
         <button className="aro-summary-row" onClick={() => openSection('files')} type="button">
           <Codicon name="files" />

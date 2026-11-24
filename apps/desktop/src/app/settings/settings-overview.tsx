@@ -186,15 +186,15 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
         <MinimalThemeModeToggle />
       </div>
 
-      <SettingsGroup title="Start here">
+      <SettingsGroup title={t.aroSettingsGroups.startHere}>
         <OverviewRows items={daily} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup title="Make Aro yours">
+      <SettingsGroup title={t.aroSettingsGroups.makeAroYours}>
         <OverviewRows items={personal} onOpen={onOpen} />
       </SettingsGroup>
 
-      <SettingsGroup title="Explore when needed">
+      <SettingsGroup title={t.aroSettingsGroups.exploreWhenNeeded}>
         <OverviewRows items={deeper} onOpen={onOpen} />
       </SettingsGroup>
     </SettingsContent>

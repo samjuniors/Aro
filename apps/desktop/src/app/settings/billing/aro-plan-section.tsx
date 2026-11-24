@@ -1,4 +1,5 @@
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
 import { ExternalLink, KeyRound, Package, ShieldLock } from '@/lib/icons'
 
 import { ListRow, SettingsSection } from '../primitives'
@@ -16,10 +17,11 @@ interface AroPlanSectionProps {
  * Never fabricates Aro balances, credits, or fake checkout screens.
  */
 export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
+  const { t } = useI18n()
   const entitlement = DEFAULT_ARO_FREE_BETA_ENTITLEMENT
 
   return (
-    <SettingsSection icon={Package} title="Aro Plan">
+    <SettingsSection icon={Package} title={t.aroBilling.planTitle}>
       <div
         className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4"
         data-testid="aro-plan-card"
@@ -73,8 +75,9 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
  * inspect authoritative invoices and credit balances with the actual vendor.
  */
 export function ProviderBillingLinksSection() {
+  const { t } = useI18n()
   return (
-    <SettingsSection icon={ExternalLink} title="Model Provider Billing">
+    <SettingsSection icon={ExternalLink} title={t.aroBilling.providerBilling}>
       <div className="rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary)/50 px-3">
         {BYOK_PROVIDER_BILLING_DIRECTORY.map(provider => (
           <ListRow
@@ -90,7 +93,7 @@ export function ProviderBillingLinksSection() {
                   <ExternalLink className="size-3" />
                 </Button>
               ) : (
-                <span className="text-aro-xs text-(--ui-text-tertiary)">Local</span>
+                <span className="text-aro-xs text-(--ui-text-tertiary)">{t.aroBilling.local}</span>
               )
             }
             description={provider.note}
