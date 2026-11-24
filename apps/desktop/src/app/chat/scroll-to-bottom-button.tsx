@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react'
-import { useReducedMotion } from 'motion/react'
 import { useMemo, useRef } from 'react'
 
 import { IconChevronDown } from '@/aro/Icons'
@@ -8,6 +7,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { AnimatedInt } from '@/components/ui/diff-count'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
+import { useMotionReduced } from '@/lib/use-motion-reduced'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { sessionApprovalRequest } from '@/store/prompts'
@@ -75,7 +75,7 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
   )
 
   const visible = isHistorical || scrollVisible
-  const reducedMotion = useReducedMotion()
+  const reducedMotion = useMotionReduced()
   const request = useStore(useMemo(() => sessionApprovalRequest(sessionId), [sessionId]))
   // Scrolled away while an approval is pending → the inline Run/Reject bar is
   // below the fold. Relabel so the user knows the session needs them, not just
