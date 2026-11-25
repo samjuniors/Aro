@@ -219,8 +219,12 @@ plus Stop mid-stream → turn ends → follow-up turn completes) PASS;
 mutation + forced-kill tests 14 passed / 1 skipped. Second slice: manual approval
 approve/deny and app-restart persistence (Recents + transcript + follow-up turn)
 also pass natively; the REST bridge now serves session listings from
-`session.list`, and native resume returns the transcript. Still unverified
-through the UI: profile switching, real worker kill during a chat turn.
+`session.list`, and native resume returns the transcript. Third/fourth slices: a forced
+worker kill mid-turn now ends the turn with a recoverable error (the supervisor
+closes still-open turns, since a dead worker cannot), restarts the worker and
+never re-sends the prompt verbatim; separate profiles run in separate workers
+and never list each other's sessions. Still unverified through the UI:
+switching profiles via the profile picker.
 
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat

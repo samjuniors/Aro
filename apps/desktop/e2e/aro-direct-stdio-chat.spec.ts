@@ -16,6 +16,7 @@ import path from 'node:path'
 
 import type { Page } from '@playwright/test'
 
+import { writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config'
 import { readMockPrompts, runDesktopChatSmoke, waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke'
 import {
   buildAppEnv,
@@ -318,5 +319,61 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     expect(receipt.turnComplete).toBe(true)
     expect(receipt.transcript.assistant.error).toBe(false)
     await assertNoVerbatimReplay(receipt.prompt)
+  })
+
+  test('profiles run in separate native workers and never see each other sessions', async () => {
+    test.setTimeout(300_000)
+    const fx = await bootNativeOnly()
+    const { page, mock, mockUrl, sandbox } = fx
+    mock.releaseHeldStream()
+
+    // A second, disposable profile with its own home and the same local mock provider.
+    const workHome = path.join(sandbox.hermesHome, 'profiles', 'work')
+    fs.mkdirSync(workHome, { recursive: true })
+    writeMockProviderConfig(workHome, mockUrl)
+    writeEnvFile(workHome)
+
+    const defaultTurn = await runDesktopChatSmoke(page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-profile-default')
+    })
+    expect(defaultTurn.turnComplete).toBe(true)
+
+    const workPrompt = `Work profile only ${Date.now()}`
+    const work = await page.evaluate(async text => {
+      const rt = (window as any).hermesDesktop.aroRuntime
+      const started = await rt.start('work')
+      const created = await rt.request({ method: 'session.create', params: { source: 'desktop' }, profile: 'work' })
+      await rt.request({ method: 'prompt.submit', params: { session_id: created.session_id, text }, profile: 'work', timeoutMs: 120_000 })
+      return { pid: started.pid as number, state: started.state as string }
+    }, workPrompt)
+    expect(work.state).toBe('ready')
+    await expect.poll(async () => (await readMockPrompts(mockUrl)).some(p => p.includes(workPrompt)),
+      { timeout: 90_000, message: 'the work profile turn reached the provider' }).toBe(true)
+
+    // Wait for the work turn to persist before reading listings.
+    const listings = () => page.evaluate(async () => {
+      const rt = (window as any).hermesDesktop.aroRuntime
+      const previews = async (profile: string) =>
+        ((await rt.request({ method: 'session.list', params: { limit: 50 }, profile })).sessions as any[])
+          .map(row => String(row.preview ?? ''))
+      const sidebar = async (profile: string) =>
+        ((await (window as any).hermesDesktop.api({ path: '/api/profiles/sessions/sidebar?recents_limit=50', profile }))
+          .recents.sessions as any[]).map(row => String(row.preview ?? ''))
+      return {
+        defaultPid: (await rt.diagnostics('default')).pid as number,
+        default: await previews('default'), work: await previews('work'),
+        defaultSidebar: await sidebar('default'), workSidebar: await sidebar('work')
+      }
+    })
+    const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/...$/, '')))
+    await expect.poll(async () => mentions((await listings()).work, workPrompt), { timeout: 60_000 }).toBe(true)
+    const listed = await listings()
+
+    expect(listed.defaultPid, 'each profile has its own worker process').not.toBe(work.pid)
+    expect(mentions(listed.default, defaultTurn.prompt)).toBe(true)
+    expect(mentions(listed.default, workPrompt), 'default never lists the work session').toBe(false)
+    expect(mentions(listed.work, defaultTurn.prompt), 'work never lists the default session').toBe(false)
+    expect(mentions(listed.defaultSidebar, workPrompt)).toBe(false)
+    expect(mentions(listed.workSidebar, defaultTurn.prompt)).toBe(false)
   })
 })

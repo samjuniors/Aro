@@ -63,4 +63,8 @@ bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tes
 - Supervisor tracks turns opened by `message.start` and, when the worker dies, closes each still-open one with a `message.complete` status `error` (recoverable) carrying the real exit reason. Before this the UI showed the killed turn running forever.
 - e2e: forced taskkill of the worker mid-stream -> error card with user Retry, worker restarts with new pid, original prompt sent exactly once, follow-up turn completes. PASS.
 - Hermes crash auto-continue (desktop.auto_continue) is intentional and untouched.
-- NEXT: profile isolation e2e (second worker on profiles/work, cross-check session.list + sidebar) was drafted but not executed; write and run it.
+
+## Fourth slice (profile isolation, 2026-11-25)
+- e2e: a UI turn on `default` and a real turn on a disposable `profiles/work` (second worker over IPC) run in separate worker processes; neither profile's `session.list` nor sidebar lists the other's session. PASS. Profile switching through the profile picker UI is NOT covered.
+- Full native suite at branch head: 7/7 PASS (stream, Stop, approve/deny, restart, worker kill, profile isolation, Skills Hub).
+- Local env note: this checkout's `node_modules` workspace links pointed at a nonexistent `F:` copy (install run elsewhere on 2026-11-24); they were re-pointed to this checkout. `npm ci` now refuses npm 11.13 (root `engines` requires `<11.10 || >=11.17`).
