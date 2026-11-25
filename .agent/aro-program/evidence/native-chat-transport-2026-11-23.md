@@ -68,3 +68,6 @@ bash scripts/run_tests.sh tests/tui_gateway/test_aro_direct_stdio_runtime.py tes
 - e2e: a UI turn on `default` and a real turn on a disposable `profiles/work` (second worker over IPC) run in separate worker processes; neither profile's `session.list` nor sidebar lists the other's session. PASS. Profile switching through the profile picker UI is NOT covered.
 - Full native suite at branch head: 7/7 PASS (stream, Stop, approve/deny, restart, worker kill, profile isolation, Skills Hub).
 - Local env note: this checkout's `node_modules` workspace links pointed at a nonexistent `F:` copy (install run elsewhere on 2026-11-24); they were re-pointed to this checkout. `npm ci` now refuses npm 11.13 (root `engines` requires `<11.10 || >=11.17`).
+
+## Fifth slice (offline banner, 2026-11-25)
+- `OfflineRuntimeBanner` hid only on boot state, so after a failed hermes-serve boot it kept saying "Aro agent runtime unavailable" while the native worker served chat. It now also hides while direct-stdio is the chosen transport and the worker is ready, and reappears if that worker goes down. Unit test + native e2e assert it; startup-recovery-offline and free-beta-independence specs (banner must still show when nothing serves) pass.

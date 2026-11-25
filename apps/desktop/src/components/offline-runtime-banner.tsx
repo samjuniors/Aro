@@ -1,9 +1,11 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
+import { $directRuntimeReady } from '@/adapters/runtime'
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { AlertTriangle, RefreshCw, Wrench } from '@/lib/icons'
+import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $desktopBoot, exitOfflineWorkspaceMode } from '@/store/boot'
 
 import { localBootFailureCopy } from './boot-failure-cause'
@@ -18,8 +20,12 @@ export function OfflineRuntimeBanner() {
   const boot = useStore($desktopBoot)
   const { t } = useI18n()
   const [retrying, setRetrying] = useState(false)
+  // The failed boot is the hermes-serve compatibility backend; a ready native
+  // worker means the agent runtime IS available, so the warning would be false.
+  const nativeTransport = useStore($preferredLocalTransport) === 'direct-stdio'
+  const nativeReady = useStore($directRuntimeReady)
 
-  if (!boot.offlineMode || !boot.error || boot.running) {
+  if (!boot.offlineMode || !boot.error || boot.running || (nativeTransport && nativeReady)) {
     return null
   }
 

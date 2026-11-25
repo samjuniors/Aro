@@ -67,6 +67,8 @@ async function enterNativeMode(page: Page): Promise<void> {
     needsGateway: false, needsHttpServer: false,
     diagnosticState: 'ready'
   })
+  // A ready native worker serves the workspace, so the offline warning must clear.
+  await expect(page.getByTestId('offline-runtime-banner')).toBeHidden({ timeout: 15_000 })
 
   await page.evaluate(() => {
     window.location.hash = '#/'
