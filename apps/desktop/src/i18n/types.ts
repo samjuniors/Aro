@@ -4388,6 +4388,7 @@ export interface Translations {
     appControls: string
     modelMenu: {
       search: string
+      tierFilter: string
       noModels: string
       editModels: string
       followDefault: string

@@ -822,9 +822,9 @@ export function ModelCatalogMenu({
       />
 
       {!hideCatalog && (
-        <div className="flex items-center gap-1 px-2.5 pb-1.5 pt-0.5" role="tablist">
+        <div aria-label={copy.tierFilter} className="flex items-center gap-1 px-2.5 pb-1.5 pt-0.5" role="group">
           <button
-            aria-selected={tierFilter === 'all'}
+            aria-checked={tierFilter === 'all'}
             className={cn(
               'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
               tierFilter === 'all'
@@ -835,14 +835,14 @@ export function ModelCatalogMenu({
               setTierFilter('all')
               setKbOverride(null)
             }}
-            role="tab"
+            role="menuitemradio"
             tabIndex={-1}
             type="button"
           >
             All
           </button>
           <button
-            aria-selected={tierFilter === 'free'}
+            aria-checked={tierFilter === 'free'}
             className={cn(
               'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
               tierFilter === 'free'
@@ -853,14 +853,14 @@ export function ModelCatalogMenu({
               setTierFilter('free')
               setKbOverride(null)
             }}
-            role="tab"
+            role="menuitemradio"
             tabIndex={-1}
             type="button"
           >
             Free
           </button>
           <button
-            aria-selected={tierFilter === 'paid'}
+            aria-checked={tierFilter === 'paid'}
             className={cn(
               'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
               tierFilter === 'paid'
@@ -871,7 +871,7 @@ export function ModelCatalogMenu({
               setTierFilter('paid')
               setKbOverride(null)
             }}
-            role="tab"
+            role="menuitemradio"
             tabIndex={-1}
             type="button"
           >

@@ -58,8 +58,11 @@ test.describe('first-run welcome (provider not configured)', () => {
 
 // Known serious/critical rule ids per screen. Only shrinks: a new id fails.
 // model-picker, two structural findings left (color-contrast was fixed):
-//  - aria-required-children: the Radix `role=menu` holds a search textbox and a tablist; a real fix
-//    turns the picker into a combobox/listbox popover instead of a menu (a redesign, not a class).
+//  - aria-required-children: the Radix `role=menu` directly holds the panel's head button and the
+//    catalog search input (the price filter is now a labelled group of menuitemradio, so no longer
+//    listed). Wrapping them in role=group does not help: axe looks through groups. A real fix makes
+//    the popover a dialog holding a search box and a separate menu/listbox (a redesign across the
+//    Aro panel, model-menu-panel, kanban override and connection switcher, not a class).
 //  - aria-hidden-focus: Radix sets aria-hidden on #root while a modal menu is open and traps focus;
 //    axe still reports the focusable nodes behind it. Known Radix noise; confirm with a screen reader.
 const AXE_BASELINE: Record<string, string[]> = {
