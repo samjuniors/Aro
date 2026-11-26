@@ -23,8 +23,7 @@ import {
   DIRECT_STDIO_APP_ENV,
   launchDesktop,
   type MockBackendFixture,
-  setupDirectStdioMockProvider,
-  waitForBootFailure
+  setupDirectStdioMockProvider
 } from './fixtures'
 import { allowErrorBanners, expect, test } from './test'
 
@@ -35,7 +34,7 @@ const HELD_PROMPT = 'Desktop smoke installed'
 const RUNNING_MESSAGE = '[data-slot="aui_thread-viewport"]:visible [data-streaming="true"], ' +
   '[data-slot="aui_thread-viewport"]:visible [data-message-streaming="true"]'
 
-/** Boot with the compatibility gateway forced dead and only the native worker running. */
+/** Boot natively. The compatibility gateway is a tripwire: any hermes serve start fails boot. */
 async function bootNativeOnly(extraConfig?: string): Promise<MockBackendFixture> {
   fixture = await setupDirectStdioMockProvider({ mockServer: { holdFirstStreamForPrompt: HELD_PROMPT }, extraConfig })
   await enterNativeMode(fixture.page)
@@ -47,9 +46,9 @@ async function enterNativeMode(page: Page): Promise<void> {
   // These are runtime gates, not first-run UX: start as a returning user so the
   // first-session tour (first-session-tour.ts) does not spotlight over the chat.
   await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
-  await waitForBootFailure(page, 90_000)
-  await page.getByTestId('boot-continue-offline').click()
-  await expect(page.getByTestId('offline-runtime-banner')).toBeVisible()
+  // Native boot completes with no hermes serve: never a failure overlay or offline workspace.
+  await waitForChatReady(page)
+  await expect(page.getByTestId('boot-continue-offline')).toHaveCount(0)
 
   const runtime = await page.evaluate(async () => {
     const bridge = (window as any).hermesDesktop?.aroRuntime

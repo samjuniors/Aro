@@ -1950,9 +1950,12 @@ function registerMediaProtocol(): void {
     // reconnect dial for the same (connectionId, profile) scope; coalescing
     // here avoids bootstrapping a second SSH tunnel / remote dashboard.
     resolveRemoteConnection: ({ connectionId, profile }) =>
-      backendDialClaims.run(backendScopeKey(connectionId, profile), () =>
-        connectionId ? ensureRegistryBackend(connectionId, profile) : ensureBackend(profile)
-      )
+      // A native local scope has no remote media backend; answer it without spawning hermes serve.
+      !connectionId && nativeLocalConnection({ connectionId: null, profile: profile || primaryProfileKey() })
+        ? Promise.resolve({ baseUrl: '', mode: 'local' as const })
+        : backendDialClaims.run(backendScopeKey(connectionId, profile), () =>
+            connectionId ? ensureRegistryBackend(connectionId, profile) : ensureBackend(profile)
+          )
   })
 
   protocol.handle(MEDIA_PROTOCOL, handler)
@@ -15796,7 +15799,14 @@ function createWindow() {
   // shared (backendConnectionState), so the renderer's getConnection() joins
   // this in-flight boot instead of duplicating it; early boot-progress events
   // the renderer misses are recovered by its getBootProgress() pull on mount.
-  const startup = defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes()
+  // Native local transport: the profile's stdio worker serves chat and REST,
+  // so nothing is spawned here; hermes serve starts lazily only for a caller
+  // that explicitly needs the HTTP backend (plugin/voice/sibling sockets).
+  const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() })
+    ? Promise.resolve()
+    : defaultRoute
+      ? connectDesktopProfileRoute(defaultRoute)
+      : startHermes()
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -15807,14 +15817,53 @@ function createWindow() {
   })
 }
 
+/**
+ * The descriptor for a LOCAL route under the native direct-stdio transport:
+ * no HTTP backend, no WebSocket, no token. The renderer boots it against the
+ * profile's stdio worker. Null when the route is registry-scoped or remote, or
+ * when the compatibility transport (hermes serve) is selected.
+ */
+function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electron.WebContents) {
+  if (route.connectionId || !isAroDirectStdioMode(aroRuntimeSupervisor)) {
+    return null
+  }
+
+  const remote = resolveDesktopRemoteRoute({
+    config: readDesktopConnectionConfig(),
+    env: { token: process.env.HERMES_DESKTOP_REMOTE_TOKEN, url: process.env.HERMES_DESKTOP_REMOTE_URL },
+    profile: route.profile,
+    registry: readDesktopConnectionsRegistry()
+  })
+
+  if (remote) {
+    return null
+  }
+
+  return overlayWindowState(
+    {
+      baseUrl: '',
+      logs: [],
+      mode: 'local' as const,
+      profile: route.profile,
+      source: 'local' as const,
+      token: '',
+      transport: 'aro-direct-stdio' as const,
+      wsUrl: ''
+    },
+    liveWindowState(sender, { fromWebContents: BrowserWindow.fromWebContents, getWindowState, fallback: mainWindow })
+  )
+}
+
 ipcMain.handle('hermes:connection', async (event, profile, extra) => {
   const route = resolveDesktopConnectionRequest(
     profile,
     windowConnectionRoutes.get(event.sender.id),
     primaryProfileKey()
   )
+  // httpBackend: the caller dials the dashboard HTTP/WS server itself.
+  const native = extra?.httpBackend ? null : nativeLocalConnection(route, event.sender)
 
-  return connectDesktopProfileRoute(route, spawnPriorityFrom(extra?.priority), event.sender)
+  return native ?? connectDesktopProfileRoute(route, spawnPriorityFrom(extra?.priority), event.sender)
 })
 
 async function connectDesktopProfileRoute(
@@ -19113,6 +19162,29 @@ try {
 } catch (error) {
   rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
+
+// Native mode has no hermes serve lifespan: the primary profile's worker hosts
+// the desktop cron ticker and session maintenance (desktop.services.start),
+// once per worker process.
+let aroServicesWorkerPid: null | number = null
+
+aroRuntimeSupervisor.onStatusChange(diag => {
+  if (
+    diag.state !== 'ready' ||
+    diag.pid === null ||
+    diag.pid === aroServicesWorkerPid ||
+    diag.profile !== primaryProfileKey() ||
+    !isAroDirectStdioMode(aroRuntimeSupervisor)
+  ) {
+    return
+  }
+
+  aroServicesWorkerPid = diag.pid
+  aroRuntimeSupervisor.request('desktop.services.start', {}, { profile: diag.profile }).catch(error => {
+    aroServicesWorkerPid = null
+    rememberLog(`[aro-runtime] background services did not start: ${error instanceof Error ? error.message : String(error)}`)
+  })
+})
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
 

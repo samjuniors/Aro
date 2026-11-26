@@ -38,7 +38,9 @@ declare global {
       // profile's backend from the pool.
       getConnection: (
         profile?: string | null,
-        opts?: { priority?: 'foreground' | 'background' }
+        // httpBackend: the caller dials the dashboard HTTP/WS server itself, so a
+        // native local route starts hermes serve on demand instead of the worker.
+        opts?: { httpBackend?: boolean; priority?: 'foreground' | 'background' }
       ) => Promise<HermesConnection>
       // Registry-scoped backend resolution: dial (connectionId, profile). An
       // empty/local connectionId delegates to the legacy getConnection path.
@@ -1065,6 +1067,9 @@ export interface HermesConnection {
   nativeOverlayWidth: number
   source?: 'env' | 'local' | 'settings'
   token: string
+  // 'aro-direct-stdio': a local route served by the native stdio worker; there
+  // is no HTTP backend, so baseUrl/token/wsUrl are empty.
+  transport?: 'aro-direct-stdio'
   wsUrl: string
   logs: string[]
   // Set for pool (non-primary) backends so the renderer knows which profile a

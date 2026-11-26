@@ -67,7 +67,7 @@ describe('resolveSpeakStreamUrl', () => {
     expect(url).toContain('ws://127.0.0.1:5151')
     expect(url).toContain('/api/audio/speak-stream')
     expect(url).toContain('profile=coder')
-    expect(getConnection).toHaveBeenCalledWith('coder')
+    expect(getConnection).toHaveBeenCalledWith('coder', { httpBackend: true })
     expect(getConnectionFor).not.toHaveBeenCalled()
   })
 
@@ -115,7 +115,7 @@ describe('resolveSpeakStreamUrl', () => {
     // Best available answer without the bridges: the profile-scoped pool
     // descriptor's own wsUrl (no cross-scope re-mint).
     expect(url).toContain('/api/audio/speak-stream')
-    expect(getConnection).toHaveBeenCalledWith('research')
+    expect(getConnection).toHaveBeenCalledWith('research', { httpBackend: true })
   })
 
   it('resolves to null instead of hanging forever when getConnection() wedges (#93454)', async () => {

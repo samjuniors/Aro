@@ -159,7 +159,7 @@ export async function resolveSpeakStreamUrl(owner?: OwnerScope): Promise<null | 
             `Timed out connecting to profile "${profile}"`
           )
         : await withTimeout(
-            desktop.getConnection(profile),
+            desktop.getConnection(profile, { httpBackend: true }),
             RECONNECT_ATTEMPT_TIMEOUT_MS,
             `Timed out connecting to profile "${profile}"`
           )
