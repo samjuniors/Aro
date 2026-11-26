@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 
 import { DocsLink } from '@/components/onboarding/flow'
 import { useI18n } from '@/i18n'
+import { TELEMETRY_UPLOAD_ENABLED } from '@/lib/telemetry-policy'
 import { $activeConnectionId } from '@/store/connections'
 import { setDesktopMetricsGate } from '@/store/desktop-metrics'
 import { requestGatewayForAgent } from '@/store/gateway'
@@ -86,6 +87,10 @@ export function SharedMetricsSettings() {
   const unavailable = loaded && consent === null
   const enabled = consent?.enabled ?? false
   const send = consent?.send ?? false
+
+  if (!TELEMETRY_UPLOAD_ENABLED) {
+    return <p className="text-sm text-(--ui-text-tertiary)">{t.aroPrivacy.uploadsClosed}</p>
+  }
 
   return (
     <div className="grid gap-1" id="setting-shared-metrics">

@@ -6,6 +6,7 @@ import { Toggle } from '@/aro/ui'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import type { HermesGateway } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { setSessionYolo, setYoloEnabled } from '@/lib/yolo-session'
 import { $approvalModes, type ApprovalMode, setApprovalModeForProfile } from '@/store/approval-mode'
@@ -16,27 +17,18 @@ import { $sessionStates } from '@/store/session-states'
 
 const APPROVAL_MODES = [
   {
-    desc: 'Edits and runs commands. Prompts before risky actions.',
     icon: IconShield,
     id: 'smart' as ApprovalMode,
-    label: 'Approve for me (Smart)',
-    short: 'Approve for me',
     tone: 'text-aro-cyan',
   },
   {
-    desc: 'Prompts for confirmation before every tool or command.',
     icon: IconEye,
     id: 'manual' as ApprovalMode,
-    label: 'Ask first (Manual)',
-    short: 'Ask first',
     tone: 'text-aro-amber',
   },
   {
-    desc: 'Autonomous edits and shell. Guarded by hardline deny rules.',
     icon: IconBolt,
     id: 'off' as ApprovalMode,
-    label: 'Full access (Autonomous)',
-    short: 'Full access',
     tone: 'text-aro-rose',
   },
 ] as const
@@ -58,6 +50,17 @@ const APPROVAL_MODES = [
  * draft reads the armed flag the palette and `/yolo` share, and only while no other
  * session is active (the flag is global, not per-draft).
  */
+/** Resolve a mode's translated copy; ids stay the wire values. */
+function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
+  const c = t.aroApproval
+
+  return id === 'smart'
+    ? { desc: c.smartDesc, label: c.smartLabel, short: c.smartShort }
+    : id === 'manual'
+      ? { desc: c.manualDesc, label: c.manualLabel, short: c.manualShort }
+      : { desc: c.offDesc, label: c.offLabel, short: c.offShort }
+}
+
 export function ApprovalModePill({
   disabled,
   gateway,
@@ -67,6 +70,7 @@ export function ApprovalModePill({
   gateway?: HermesGateway | null
   sessionId?: null | string
 }) {
+  const { t } = useI18n()
   const profile = useStore($activeGatewayProfile) || 'default'
   const approvalModes = useStore($approvalModes)
   const currentMode = approvalModes[profile] ?? 'smart'
@@ -88,6 +92,7 @@ export function ApprovalModePill({
 
   const activeMeta = APPROVAL_MODES.find(m => m.id === currentMode) ?? APPROVAL_MODES[0]
   const Icon = activeMeta.icon
+  const activeCopy = modeCopy(t, activeMeta.id)
 
   const handleSelect = async (mode: ApprovalMode) => {
     if (mode === currentMode || !gateway) {return}
@@ -96,7 +101,7 @@ export function ApprovalModePill({
     try {
       await setApprovalModeForProfile((method, params) => gateway.request(method, params), profile, mode)
     } catch (err) {
-      notifyError(err, 'Failed to update approval mode')
+      notifyError(err, t.aroApproval.updateFailed)
     } finally {
       setPending(false)
       setOpen(false)
@@ -124,7 +129,7 @@ export function ApprovalModePill({
         await setYoloEnabled(next)
       }
     } catch (err) {
-      notifyError(err, 'Failed to toggle YOLO bypass')
+      notifyError(err, t.aroApproval.yoloFailed)
     } finally {
       setYoloPending(false)
     }
@@ -132,10 +137,10 @@ export function ApprovalModePill({
 
   return (
     <DropdownMenu onOpenChange={setOpen} open={open}>
-      <Tip label={`Approval mode: ${activeMeta.label}${yoloActive ? ' · YOLO bypass on' : ''} · click to change`}>
+      <Tip label={t.aroApproval.triggerTip(activeCopy.label, yoloActive)}>
         <DropdownMenuTrigger asChild>
           <button
-            aria-label={`Approval mode: ${activeMeta.label}${yoloActive ? ' (YOLO bypass on)' : ''}`}
+            aria-label={t.aroApproval.triggerLabel(activeCopy.label, yoloActive)}
             className={cn(
               'permission-control inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal shadow-(--aro-shadow-e1) transition-colors text-aro-ink-3 hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink-2',
               activeMeta.id === 'off' && 'text-aro-amber font-medium',
@@ -147,17 +152,18 @@ export function ApprovalModePill({
             type="button"
           >
             <Icon className="shrink-0" size={14} />
-            <span>{activeMeta.short}</span>
-            {yoloActive ? <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} /> : null}
+            <span>{activeCopy.short}</span>
+            {yoloActive && activeMeta.id !== 'off' ? <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} /> : null}
           </button>
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="start" className="w-[280px] p-1.5">
         <div className="px-2 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-wide uppercase text-aro-ink-4">
-          Approval Mode
+          {t.aroApproval.heading}
         </div>
         {APPROVAL_MODES.map(m => {
           const ItemIcon = m.icon
+          const copy = modeCopy(t, m.id)
           const isSelected = m.id === currentMode
 
           return (
@@ -178,8 +184,8 @@ export function ApprovalModePill({
                 <ItemIcon size={12} />
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-xs font-medium text-aro-ink">{m.label}</div>
-                <div className="text-aro-xs leading-snug text-aro-ink-3">{m.desc}</div>
+                <div className="text-xs font-medium text-aro-ink">{copy.label}</div>
+                <div className="text-aro-xs leading-snug text-aro-ink-3">{copy.desc}</div>
               </div>
               {isSelected && <IconCheck className="mt-1 shrink-0 text-aro-iris" size={12} />}
             </DropdownMenuItem>
@@ -197,14 +203,15 @@ export function ApprovalModePill({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-xs font-medium text-aro-ink-2">
-              YOLO bypass{sessionId ? '' : ' (next session)'}
+              {t.aroApproval.yoloBypass}
+              {sessionId ? '' : t.aroApproval.nextSession}
             </span>
             <span className="block text-[var(--aro-text-2xs,10px)] leading-tight text-aro-ink-4">
-              Skip approval prompts for this session
+              {t.aroApproval.yoloDesc}
             </span>
           </span>
           <Toggle
-            aria-label="Toggle YOLO bypass"
+            aria-label={t.aroApproval.toggleYolo}
             checked={yoloActive}
             disabled={disabled || yoloPending || (sessionId != null && !gateway) || (!sessionId && activeSessionId != null)}
             onChange={() => void toggleYolo()}
@@ -217,7 +224,7 @@ export function ApprovalModePill({
             catastrophic commands, interpreter self-delete, sudo-stdin, and the
             user's approvals.deny rules are never bypassable). */}
         <p className="mt-1 border-t border-aro-line-soft px-2 pt-2 pb-1 text-[var(--aro-text-2xs,10px)] leading-relaxed text-aro-ink-4">
-          Hardline deny rules and your deny list always apply — even with YOLO on.
+          {t.aroApproval.hardline}
         </p>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -19,6 +19,11 @@ const getUsageAnalytics = vi.fn()
 const getProfiles = vi.fn()
 const getSkillContent = vi.fn()
 const getOfficialSkills = vi.fn()
+const getSkillHubSources = vi.fn()
+const searchSkillsHub = vi.fn()
+const previewSkillHub = vi.fn()
+const scanSkillHub = vi.fn()
+const prepareSkillHubMutation = vi.fn()
 
 // Partial mock: keep the real module (CapabilitiesView pulls in @/store/profile,
 // whose import-time subscription calls setApiRequestProfile) and stub only the
@@ -36,7 +41,12 @@ vi.mock('@/hermes', async importOriginal => ({
   getUsageAnalytics: (days: number, profile?: null | string) => getUsageAnalytics(days, profile),
   getProfiles: () => getProfiles(),
   getSkillContent: (name: string, profile?: null | string) => getSkillContent(name, profile),
-  getOfficialSkills: (profile?: null | string) => getOfficialSkills(profile)
+  getOfficialSkills: (profile?: null | string) => getOfficialSkills(profile),
+  getSkillHubSources: (...args: unknown[]) => getSkillHubSources(...args),
+  searchSkillsHub: (...args: unknown[]) => searchSkillsHub(...args),
+  previewSkillHub: (...args: unknown[]) => previewSkillHub(...args),
+  scanSkillHub: (...args: unknown[]) => scanSkillHub(...args),
+  prepareSkillHubMutation: (...args: unknown[]) => prepareSkillHubMutation(...args)
 }))
 
 // Notifications hit nanostores/timers we don't care about here.
@@ -50,7 +60,8 @@ vi.mock('@/store/notifications', () => ({
 // query keys from it).
 vi.mock('@/store/hub-actions', async importOriginal => ({
   ...(await importOriginal<typeof HubActions>()),
-  installHubSkill: vi.fn().mockResolvedValue(undefined)
+  installHubSkill: vi.fn().mockResolvedValue(undefined),
+  runConfirmedHubMutation: vi.fn().mockResolvedValue(undefined)
 }))
 
 // The vision detail navigates to Settings → Models via useNavigate; spy on it
@@ -103,6 +114,17 @@ beforeEach(() => {
   getToolsetConfig.mockResolvedValue({ has_category: true, active_provider: null, providers: [] })
   getUsageAnalytics.mockResolvedValue({ tools: [] })
   getOfficialSkills.mockResolvedValue({ skills: [] })
+  getSkillHubSources.mockResolvedValue({ sources: [], featured: [], installed: {}, index_available: false })
+  searchSkillsHub.mockResolvedValue({ results: [], source_counts: {}, timed_out: [], installed: {} })
+  previewSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', skill_md: '# Web research', files: ['SKILL.md'] })
+  scanSkillHub.mockResolvedValue({ identifier: 'official/research/web-research', name: 'web-research', policy: 'allow', verdict: 'clean', findings: [], severity_counts: {} })
+  prepareSkillHubMutation.mockResolvedValue({
+    token: 'safe-plan', kind: 'uninstall', name: 'reviewer',
+    identifier: 'official/development/reviewer', source: 'official',
+    install_path: 'development/reviewer', current_hash: 'sha256:abcdef',
+    local_edits: false, backup_retained: true, requires_confirmation: true,
+    expires_at: 9999999999
+  })
   getSkillContent.mockResolvedValue({
     name: 'web-research',
     path: '/skills/web-research/SKILL.md',
@@ -165,7 +187,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     })
 
     // The selector appears with >1 profile.
-    const trigger = await screen.findByRole('combobox')
+    const trigger = await screen.findByRole('combobox', { name: /Configuring/i })
     await act(async () => {
       fireEvent.click(trigger)
     })
@@ -210,7 +232,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     })
 
     // The selector renders on the Skills tab too (Capabilities-wide).
-    const trigger = await screen.findByRole('combobox')
+    const trigger = await screen.findByRole('combobox', { name: /Configuring/i })
     await act(async () => {
       fireEvent.click(trigger)
     })
@@ -261,38 +283,129 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     expect(await screen.findByText(/Deep research steps/)).toBeTruthy()
   })
 
-  it('hub picker refuses to reinstall an already-installed skill', async () => {
-    const { notify } = await import('@/store/notifications')
+  it('uses native Skills Hub controls and prevents reinstalling an installed skill', async () => {
     const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-
-    render(<EmbeddedHubPicker installedNames={new Set(['web-research'])} profile={null} />)
-
-    // The picker is expanded by default — the hub iframe is live on mount.
-    expect(document.querySelector('iframe')).toBeTruthy()
+    getOfficialSkills.mockResolvedValue({ skills: [{
+      category: 'research', description: 'Browse the web', identifier: 'official/research/web-research',
+      installed: false, name: 'web-research', tags: []
+    }] })
 
     await act(async () => {
-      window.dispatchEvent(
-        new MessageEvent('message', {
-          data: { type: 'hermes-skill-pick', name: 'web-research', identifier: 'web-research' },
-          origin: 'https://hermes-agent.nousresearch.com'
-        })
-      )
+      render(<QueryClientProvider client={queryClient}>
+        <EmbeddedHubPicker installedNames={new Set(['web-research'])} profile={null} />
+      </QueryClientProvider>)
     })
 
-    // Refused with an informational toast, no install action spawned.
-    await waitFor(() =>
-      expect(vi.mocked(notify)).toHaveBeenCalledWith(
-        expect.objectContaining({ title: expect.stringContaining('web-research') })
-      )
-    )
+    expect(screen.getByRole('region', { name: 'Aro Skills Hub' })).toBeTruthy()
+    expect(document.querySelector('iframe')).toBeNull()
+    fireEvent.click(await screen.findByRole('button', { name: /web-research/i }))
+    const installed = await screen.findByRole('button', { name: 'Installed' })
+    expect(installed.hasAttribute('disabled')).toBe(true)
   })
 
-  it('mounts the hub iframe lazily and keeps it (hidden) across tab switches', async () => {
-    // On a non-Skills tab the docs-site iframe must not exist at all — an
-    // eagerly mounted hub is exactly the Capabilities lag bug.
+  it('requires an explicit native security scan before enabling an install', async () => {
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    const { installHubSkill } = await import('@/store/hub-actions')
+    getOfficialSkills.mockResolvedValue({ skills: [{
+      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
+      installed: false, name: 'reviewer', tags: []
+    }] })
+    previewSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      skill_md: '# Reviewer', files: ['SKILL.md']
+    })
+    scanSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      policy: 'allow', verdict: 'clean', findings: [], severity_counts: {}
+    })
+    await act(async () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
+        </QueryClientProvider>
+      )
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+    const install = screen.getByRole('button', { name: /^Install$/i })
+    expect(install.hasAttribute('disabled')).toBe(true)
+
+    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
+    await waitFor(() => expect(scanSkillHub).toHaveBeenCalledWith('official/development/reviewer', 'researcher'))
+    await waitFor(() => expect(install.hasAttribute('disabled')).toBe(false))
+    fireEvent.click(install)
+    await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(
+      'official/development/reviewer', 'researcher'
+    ))
+  })
+
+  it('never enables installation when the scanner rejects a bundle', async () => {
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    getOfficialSkills.mockResolvedValue({ skills: [{
+      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
+      installed: false, name: 'reviewer', tags: []
+    }] })
+    scanSkillHub.mockResolvedValue({
+      identifier: 'official/development/reviewer', name: 'reviewer',
+      policy: 'block', verdict: 'dangerous', findings: [],
+      policy_reason: 'Unsafe script', severity_counts: {}
+    })
+    await act(async () => {
+      render(
+        <QueryClientProvider client={queryClient}>
+          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
+        </QueryClientProvider>
+      )
+    })
+    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
+    await waitFor(() => expect(screen.getByText(/Unsafe script/)).toBeTruthy())
+    expect(screen.getByRole('button', { name: /^Install$/i }).hasAttribute('disabled')).toBe(true)
+  })
+
+  it('requires separate review and explicit confirmation for native skill removal', async () => {
+    const { $preferredLocalTransport } = await import('@/store/aro-transport')
+    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
+    const { runConfirmedHubMutation } = await import('@/store/hub-actions')
+    $preferredLocalTransport.set('direct-stdio')
+
+    try {
+      getSkillHubSources.mockResolvedValue({
+        sources: [], featured: [], index_available: false,
+        installed: {
+          'official/development/reviewer': {
+            name: 'reviewer', trust_level: 'builtin', scan_verdict: 'clean'
+          }
+        }
+      })
+      await act(async () => {
+        render(
+          <QueryClientProvider client={queryClient}>
+            <EmbeddedHubPicker installedNames={new Set(['reviewer'])} profile="researcher" />
+          </QueryClientProvider>
+        )
+      })
+      fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
+      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
+      expect(await screen.findByText(/Confirm archiving reviewer/)).toBeTruthy()
+      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
+      fireEvent.click(screen.getByRole('button', { name: 'Keep unchanged' }))
+      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Confirm archive' }))
+      await waitFor(() => expect(runConfirmedHubMutation).toHaveBeenCalledWith(
+        'official/development/reviewer', 'uninstall', 'safe-plan', 'researcher'
+      ))
+    } finally {
+      $preferredLocalTransport.set('hermes-serve')
+    }
+  })
+
+  it('mounts the native hub lazily and keeps it hidden across tab switches', async () => {
+    // On a non-Skills tab the native Hub must not mount eagerly.
     await renderSkills() // ?tab=toolsets
     await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })
-    expect(document.querySelector('iframe')).toBeNull()
+    expect(screen.queryByRole('region', { name: 'Aro Skills Hub' })).toBeNull()
     cleanup()
 
     // Embedded mode drives tabs through local state (the route hooks are
@@ -307,19 +420,16 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       )
     })
 
-    const iframe = document.querySelector('iframe')
-    expect(iframe).toBeTruthy()
-    expect(iframe!.closest('section')!.classList.contains('hidden')).toBe(false)
+    const hub = screen.getByRole('region', { name: 'Aro Skills Hub' })
+    expect(hub.classList.contains('hidden')).toBe(false)
+    expect(document.querySelector('iframe')).toBeNull()
 
-    // Switch to Tools → the iframe STAYS mounted (no docs-site reload on the
-    // next visit) but its section is fully hidden, so nothing from the hub
-    // can paint over the toolsets UI.
+    // Switch to Tools → the native Hub remains mounted but hidden.
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Tools/ }))
     })
-    const kept = document.querySelector('iframe')
-    expect(kept).toBeTruthy()
-    expect(kept!.closest('section')!.classList.contains('hidden')).toBe(true)
+    const kept = screen.getByRole('region', { name: 'Aro Skills Hub', hidden: true })
+    expect(kept.classList.contains('hidden')).toBe(true)
   })
 
   it('shows a vision explainer that deep-links to Settings → Models', async () => {

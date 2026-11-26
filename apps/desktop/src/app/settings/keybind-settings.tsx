@@ -260,7 +260,7 @@ function KeybindRow({ action }: { action: KeybindActionMeta }) {
       <Tip label={k.rebind}>
         <button
           aria-label={k.rebind}
-          className="flex shrink-0 items-center gap-1 rounded-panel outline-none"
+          className="flex shrink-0 items-center gap-1 rounded-panel outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
           onClick={() => (capturing ? endCapture() : beginCapture(action.id))}
           type="button"
         >

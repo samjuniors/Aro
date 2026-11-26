@@ -581,7 +581,15 @@ declare global {
         }) => Promise<boolean>
         getTransportMode: () => Promise<'direct-stdio' | 'hermes-serve'>
         setTransportMode: (mode: 'direct-stdio' | 'hermes-serve') => Promise<'direct-stdio' | 'hermes-serve'>
-        onEvent: (callback: (payload: { type: string; payload: Record<string, unknown>; profile: string }) => void) => () => void
+        onEvent: (
+          callback: (payload: {
+            type: string
+            payload: Record<string, unknown>
+            profile: string
+            sessionId?: string
+            seq?: number
+          }) => void
+        ) => () => void
         onServerRequest: (
           callback: (payload: {
             id: number | string

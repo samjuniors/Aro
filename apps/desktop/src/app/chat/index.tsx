@@ -26,6 +26,8 @@ import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { migrateSessionDraft } from '@/store/composer'
 import { migrateQueuedPrompts, parkQueuedPrompts } from '@/store/composer-queue'
+import { $directRuntimeReady } from '@/adapters/runtime'
+import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $introSplash } from '@/store/intro-splash'
 import { $guideOpening, $onboardingGate } from '@/store/onboarding-gate'
 import { $petActive } from '@/store/pet'
@@ -485,7 +487,11 @@ const ChatViewContent = memo(function ChatViewContent({
   const gatewayState = useStore($gatewayState)
   const gatewaySwapTarget = useStore($gatewaySwapTarget)
   const hydrationSyncProfile = useStore($hydrationSyncProfile)
-  const gatewayOpen = gatewayState === 'open'
+  const preferredTransport = useStore($preferredLocalTransport)
+  const directReady = useStore($directRuntimeReady)
+  const isDirectStdio = preferredTransport === 'direct-stdio'
+  const isRuntimeReady = isDirectStdio ? directReady : gatewayState === 'open'
+  const gatewayOpen = isRuntimeReady
   const introPersonality = useStore($introPersonality)
   const introSeed = useStore($introSeed)
   const introSplash = useStore($introSplash)

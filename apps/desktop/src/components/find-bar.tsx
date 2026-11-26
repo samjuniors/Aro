@@ -111,7 +111,7 @@ export function FindBar() {
 
     const measure = () => {
       rafId = null
-      const aside = document.querySelector('aside[aria-label="Right sidebar"]')
+      const aside = document.querySelector('aside[aria-label="Right sidebar"]') // i18n-allow: DOM selector
 
       // The aside can be replaced wholesale (pane closed and reopened, panes
       // flipped) — retarget the ResizeObserver whenever its identity changes.

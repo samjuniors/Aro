@@ -60,6 +60,7 @@ import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { migrateHermesToAro } from './aro-migration'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
+import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { registerAroAuthIpc } from './aro-auth-ipc'
 import type { AroAccountStoreIo } from './aro-account-store'
 import {
@@ -17884,6 +17885,12 @@ async function handleHermesApiRequest(request) {
 
   if (rerouted !== undefined) {
     return rerouted
+  }
+
+  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
+    // Never silently fall through to ensureBackend()/hermes serve after an
+    // unsupported or failed stdio RPC. A local mutation must not be replayed.
+    return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
 
   const profileRename = await prepareProfileRenameRequest(request)

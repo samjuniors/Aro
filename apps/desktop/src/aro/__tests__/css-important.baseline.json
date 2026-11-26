@@ -1,0 +1,20 @@
+{
+  "description": "Per-file !important counts in apps/desktop/src CSS (comments excluded). Only shrinks; lower with UPDATE_RATCHET=1 npx vitest run css-important.",
+  "files": {
+    "aro/charcoal.css": 6,
+    "aro/codex-conversation.css": 9,
+    "aro/codex-shell.css": 8,
+    "aro/codex-surfaces.css": 8,
+    "aro/codex-task-chrome.css": 2,
+    "aro/codex-theme.css": 6,
+    "aro/host-theme.css": 143,
+    "aro/sidebar.css": 4,
+    "aro/titlebar.css": 1,
+    "aro/tokens.css": 12,
+    "components/chat/status-stack.css": 2,
+    "components/onboarding/setup-frame.css": 1,
+    "components/pet/aro-wisp.css": 9,
+    "lib/tour/app-tour.css": 3,
+    "styles.css": 92
+  }
+}

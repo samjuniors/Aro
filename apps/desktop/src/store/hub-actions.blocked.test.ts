@@ -1,6 +1,9 @@
+// @vitest-environment jsdom
 import { beforeEach, expect, test, vi } from 'vitest'
 
 vi.mock('@/hermes', () => ({
+  cancelSkillHubAction: vi.fn(),
+  commitSkillHubMutation: vi.fn(),
   getActionStatus: vi.fn(),
   installSkillFromHub: vi.fn(),
   scanSkillHub: vi.fn(),

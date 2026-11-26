@@ -1,12 +1,13 @@
 import { atom, computed } from 'nanostores'
 
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
-import { $activeGatewayRoute, activeGateway } from '@/store/gateway'
-import { $connection, $gatewayState } from '@/store/session'
+import { activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
+import { $preferredLocalTransport, type AroLocalTransportMode } from '@/store/aro-transport'
+import { $activeGatewayProfile } from '@/store/profile'
+import { $connection, $gatewayState, setGatewayState } from '@/store/session'
 
 export type AroRuntimeState = 'connected' | 'connecting' | 'error' | 'offline'
 export type AroRuntimeTransportId = 'aro-direct-stdio' | 'aro-hermes-serve'
-export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 
 export interface AroRuntimeCapabilities {
   protocol: 'aro-direct-stdio-jsonrpc-v1' | 'hermes-serve-jsonrpc-v1'
@@ -79,12 +80,11 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
   requiresHermesGateway: false
 })
 
-export const $preferredLocalTransport = atom<AroLocalTransportMode>('hermes-serve')
 export const $directRuntimeReady = atom<boolean>(false)
 export const $directRuntimeError = atom<string | null>(null)
 
 export const $aroRuntimeStatus = computed(
-  [$gatewayState, $desktopBoot, $connection, $activeGatewayRoute, $preferredLocalTransport, $directRuntimeReady, $directRuntimeError],
+  [$gatewayState, $desktopBoot, $connection, $activeGatewayProfile, $preferredLocalTransport, $directRuntimeReady, $directRuntimeError],
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
@@ -135,7 +135,7 @@ export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
         throw new AroRuntimeUnavailableError('Aro direct stdio runtime IPC is unavailable in this environment.')
       }
 
-      const profile = $activeGatewayRoute.get() || 'default'
+      const profile = $activeGatewayProfile.get() || 'default'
 
       return runtime.request<T>({ method, params, profile, timeoutMs })
     },
@@ -146,7 +146,7 @@ export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
         throw new AroRuntimeUnavailableError()
       }
 
-      const profile = $activeGatewayRoute.get() || 'default'
+      const profile = $activeGatewayProfile.get() || 'default'
       const diag = await runtime.restart(profile)
       $directRuntimeReady.set(diag.state === 'ready')
       $directRuntimeError.set(diag.lastError)
@@ -217,6 +217,14 @@ export async function setPreferredLocalTransport(mode: AroLocalTransportMode): P
   const applied = runtime ? await runtime.setTransportMode(mode) : mode
   $preferredLocalTransport.set(applied)
 
+  if (applied === 'direct-stdio') {
+    if ($directRuntimeReady.get()) {
+      setGatewayState('open')
+    }
+  } else {
+    setGatewayState(activeGateway()?.connectionState ?? 'closed')
+  }
+
   return applied
 }
 
@@ -227,7 +235,7 @@ export async function getRuntimeDiagnostics(profile?: string) {
     return null
   }
 
-  return runtime.diagnostics(profile ?? ($activeGatewayRoute.get() || 'default'))
+  return runtime.diagnostics(profile ?? ($activeGatewayProfile.get() || 'default'))
 }
 
 /**
@@ -243,15 +251,24 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   }
 
   const applyDiagnostics = (diag: { state: string; lastError: string | null; preferredLocalTransport?: AroLocalTransportMode; profile?: string }) => {
-    const activeProfile = $activeGatewayRoute.get() || 'default'
+    const activeProfile = $activeGatewayProfile.get() || 'default'
 
     if (diag.preferredLocalTransport) {
       $preferredLocalTransport.set(diag.preferredLocalTransport)
     }
 
     if (!diag.profile || diag.profile === activeProfile) {
-      $directRuntimeReady.set(diag.state === 'ready')
+      const isReady = diag.state === 'ready'
+      $directRuntimeReady.set(isReady)
       $directRuntimeError.set(diag.lastError)
+
+      if ($preferredLocalTransport.get() === 'direct-stdio') {
+        if (isReady) {
+          setGatewayState('open')
+        } else if (diag.state === 'crashed' || diag.state === 'stopped') {
+          setGatewayState('closed')
+        }
+      }
     }
   }
 
@@ -263,13 +280,66 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
     .catch(() => undefined)
 
   void runtime
-    .diagnostics($activeGatewayRoute.get() || 'default')
+    .diagnostics($activeGatewayProfile.get() || 'default')
     .then(applyDiagnostics)
     .catch(() => undefined)
 
-  return runtime.onStatusChange(applyDiagnostics)
+  const unsubStatus = runtime.onStatusChange(applyDiagnostics)
+
+  const unsubEvent = runtime.onEvent?.(eventFrame => {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
+      const sessionId =
+        eventFrame.sessionId ||
+        (eventFrame.payload && typeof eventFrame.payload === 'object' && 'session_id' in eventFrame.payload
+          ? String((eventFrame.payload as { session_id?: unknown }).session_id || '')
+          : undefined)
+
+      emitLocalGatewayEvent({
+        type: eventFrame.type,
+        payload: eventFrame.payload,
+        profile: eventFrame.profile,
+        session_id: sessionId,
+        seq: eventFrame.seq
+      } as any)
+    }
+  })
+
+  const unsubServerRequest = runtime.onServerRequest?.(serverReq => {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
+      dispatchPrimaryServerRequest(
+        {
+          id: String(serverReq.id),
+          method: serverReq.method,
+          params: (serverReq.params || {}) as any,
+          respond: result => {
+            void runtime.respond({
+              id: serverReq.id,
+              result,
+              profile: serverReq.profile
+            })
+          },
+          fail: (code: number, message: string) => {
+            void runtime.respond({
+              id: serverReq.id,
+              error: { code, message },
+              profile: serverReq.profile
+            })
+          }
+        },
+        serverReq.profile
+      )
+    }
+  })
+
+  return () => {
+    unsubStatus?.()
+    unsubEvent?.()
+    unsubServerRequest?.()
+  }
 }
 
 if (typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime) {
-  syncAroRuntimeWithDesktopBridge()
+  queueMicrotask(() => {
+    syncAroRuntimeWithDesktopBridge()
+  })
 }

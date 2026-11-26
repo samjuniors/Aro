@@ -7,13 +7,7 @@
  */
 
 import { useStore } from '@nanostores/react'
-import { useState } from 'react'
-
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
-import { cn } from '@/lib/utils'
-import { $currentModel, $currentProvider, $currentUsage } from '@/store/session'
+import { useId, useState } from 'react'
 
 import {
   $aroBudgetLimits,
@@ -26,12 +20,21 @@ import {
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
 import { IconCoin } from '@/aro/Icons'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
+import { useI18n } from '@/i18n'
 import type { IconComponent } from '@/lib/icons'
+import { cn } from '@/lib/utils'
+import { $currentModel, $currentProvider, $currentUsage } from '@/store/session'
 
 import { SettingsSection } from '../primitives'
+
 import { resolveProviderBillingInfo } from './provider-billing-links'
 
 export function AroCostDashboard() {
+  const ids = useId()
+  const { t } = useI18n()
   const usage = useStore($currentUsage)
   const budget = useStore($aroBudgetLimits)
   const currentProvider = useStore($currentProvider)
@@ -43,11 +46,13 @@ export function AroCostDashboard() {
 
   const costUsd = usage.cost_usd ?? 0
   const status = getBudgetStatus(costUsd, budget.softLimitUsd, budget.hardLimitUsd)
+
   const percentOfHard =
     budget.hardLimitUsd > 0 ? Math.min(100, Math.max(0, (costUsd / budget.hardLimitUsd) * 100)) : 0
 
   const handleSoftBlur = () => {
     const val = parseFloat(softInput)
+
     if (!isNaN(val) && val > 0 && val < budget.hardLimitUsd) {
       setAroBudgetLimits({ softLimitUsd: val })
     } else {
@@ -57,6 +62,7 @@ export function AroCostDashboard() {
 
   const handleHardBlur = () => {
     const val = parseFloat(hardInput)
+
     if (!isNaN(val) && val > budget.softLimitUsd) {
       setAroBudgetLimits({ hardLimitUsd: val })
     } else {
@@ -72,7 +78,7 @@ export function AroCostDashboard() {
 
   const statusTone =
     status === 'normal'
-      ? 'text-(--ui-green)'
+      ? 'text-aro-mint-fg'
       : status === 'caution'
         ? 'text-(--ui-yellow)'
         : 'text-destructive'
@@ -80,7 +86,7 @@ export function AroCostDashboard() {
   return (
     <SettingsSection
       icon={IconCoin as unknown as IconComponent}
-      title="Aro Token & Cost Forensics (BYOK & Local)"
+      title={t.aroBilling.costTitle}
     >
       <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -89,7 +95,7 @@ export function AroCostDashboard() {
               <span className="text-sm font-semibold text-foreground">
                 Local Session & Direct API Key Spend
               </span>
-              <span className="rounded-full bg-(--ui-green)/10 px-2 py-0.5 text-xs font-medium text-(--ui-green)">
+              <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-xs font-medium text-aro-mint-fg">
                 Direct Provider Mode
               </span>
               <span
@@ -111,14 +117,14 @@ export function AroCostDashboard() {
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Estimated Spend</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
             <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Total Tokens</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.totalTokens}</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
@@ -132,7 +138,7 @@ export function AroCostDashboard() {
           </div>
 
           <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
-            <span className="text-xs text-(--ui-text-tertiary)">Prompt Cache Hit</span>
+            <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.promptCacheHit}</span>
             <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
             </div>
@@ -142,15 +148,14 @@ export function AroCostDashboard() {
         {/* Budget Progress Bar */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-xs text-(--ui-text-tertiary)">
-            <span>Budget Utilization ({percentOfHard.toFixed(1)}%)</span>
+            <span id={`${ids}-budget`}>Budget Utilization ({percentOfHard.toFixed(1)}%)</span>
             <span>
               Soft: ${budget.softLimitUsd.toFixed(2)} | Hard: ${budget.hardLimitUsd.toFixed(2)}
             </span>
           </div>
           <div className="mt-1.5">
             <Progress
-              size="default"
-              value={percentOfHard}
+              aria-labelledby={`${ids}-budget`}
               destructive={status === 'warning' || status === 'exceeded'}
               fillClassName={
                 status === 'normal'
@@ -159,6 +164,8 @@ export function AroCostDashboard() {
                     ? 'bg-(--ui-yellow)'
                     : undefined
               }
+              size="default"
+              value={percentOfHard}
             />
           </div>
         </div>
@@ -166,36 +173,42 @@ export function AroCostDashboard() {
         {/* Budget Limit Controls */}
         <div className="mt-4 flex flex-wrap items-center gap-4 pt-2 border-t border-(--ui-stroke-tertiary)">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-(--ui-text-tertiary)">Soft Warning ($):</span>
+            <label className="text-xs text-(--ui-text-tertiary)" htmlFor={`${ids}-soft`}>
+              Soft Warning ($):
+            </label>
             <Input
               className="h-7 w-20 text-xs tabular-nums"
-              type="number"
-              step="0.5"
+              id={`${ids}-soft`}
               min="0.1"
-              value={softInput}
-              onChange={e => setSoftInput(e.target.value)}
               onBlur={handleSoftBlur}
+              onChange={e => setSoftInput(e.target.value)}
+              step="0.5"
+              type="number"
+              value={softInput}
             />
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-(--ui-text-tertiary)">Hard Cap ($):</span>
+            <label className="text-xs text-(--ui-text-tertiary)" htmlFor={`${ids}-hard`}>
+              Hard Cap ($):
+            </label>
             <Input
               className="h-7 w-20 text-xs tabular-nums"
-              type="number"
-              step="0.5"
+              id={`${ids}-hard`}
               min="0.5"
-              value={hardInput}
-              onChange={e => setHardInput(e.target.value)}
               onBlur={handleHardBlur}
+              onChange={e => setHardInput(e.target.value)}
+              step="0.5"
+              type="number"
+              value={hardInput}
             />
           </div>
 
           <Button
+            className="text-xs text-(--ui-text-tertiary) hover:text-foreground"
+            onClick={handleReset}
             size="xs"
             variant="ghost"
-            onClick={handleReset}
-            className="text-xs text-(--ui-text-tertiary) hover:text-foreground"
           >
             Reset Defaults
           </Button>

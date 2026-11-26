@@ -1,6 +1,7 @@
-import { animate, AnimatePresence, motion, useIsPresent, useMotionValue, useReducedMotion } from 'motion/react'
+import { animate, AnimatePresence, motion, useIsPresent, useMotionValue } from 'motion/react'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { useMotionReduced } from '@/lib/use-motion-reduced'
 import { cn } from '@/lib/utils'
 
 export type CardStackDirection = 'left' | 'right'
@@ -53,7 +54,7 @@ export function CardStack<T>({
   }, [currentKey])
 
   const shown = expanded ? items : front ? [front] : []
-  const reduced = useReducedMotion()
+  const reduced = useMotionReduced()
 
   return (
     <div
@@ -128,7 +129,7 @@ function StackCard({
   onSwipe?: (direction: CardStackDirection, action: CardStackAction) => void
 }) {
   const present = useIsPresent()
-  const reduced = useReducedMotion()
+  const reduced = useMotionReduced()
   const active = present && (expanded || index === 0)
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)

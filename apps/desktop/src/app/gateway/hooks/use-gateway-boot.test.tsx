@@ -28,7 +28,7 @@ import {
   endGatewaySwitch,
   recoverActiveSourceAfterFailedGatewaySwitch
 } from '@/store/gateway-switch'
-import { $notifications, clearNotifications, notifyError } from '@/store/notifications'
+import { $notifications, clearNotifications, logErrorToDesktopLog } from '@/store/notifications'
 import { $activeGatewayProfile, $profiles, ensureGatewayProfile } from '@/store/profile'
 import { $backendRestartRequest } from '@/store/recovery-requests'
 import {
@@ -60,7 +60,7 @@ import { primaryRuntimeConnectionId, useGatewayBoot } from './use-gateway-boot'
 
 vi.mock(import('@/store/notifications'), async importOriginal => ({
   ...(await importOriginal()),
-  notifyError: vi.fn()
+  logErrorToDesktopLog: vi.fn()
 }))
 
 vi.mock(import('@/store/terminal-backend-warning'), () => ({
@@ -315,7 +315,7 @@ beforeEach(() => {
   powerResume = null
   backendExit = null
   clearNotifications()
-  vi.mocked(notifyError).mockReset()
+  vi.mocked(logErrorToDesktopLog).mockReset()
   vi.mocked(warnIfTerminalBackendUnavailable).mockClear()
   ;(globalThis as { WebSocket: unknown }).WebSocket = FakeWebSocket
   ;(window as { hermesDesktop?: unknown }).hermesDesktop = fakeDesktop()
@@ -760,7 +760,7 @@ describe('primary failure foreground isolation', () => {
       expect(overlay.queryByRole('heading')).toBeNull()
       expect($desktopBoot.get().error).toBeNull()
       expect($desktopBoot.get().visible).toBe(false)
-      expect(notifyError).not.toHaveBeenCalled()
+      expect(logErrorToDesktopLog).not.toHaveBeenCalled()
 
       await act(async () => {
         await ensureGatewayForProfile('default')
@@ -982,7 +982,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(notifyError).not.toHaveBeenCalled()
+    expect(logErrorToDesktopLog).not.toHaveBeenCalled()
     expect($desktopBoot.get().error).toBeNull()
     expect($gatewaySwitching.get()).toBe(true)
     expect($sessionsLoading.get()).toBe(true)
@@ -992,8 +992,8 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
       await vi.advanceTimersByTimeAsync(0)
     })
 
-    expect(notifyError).toHaveBeenCalledTimes(1)
-    expect(notifyError).toHaveBeenCalledWith(failureB, expect.any(String))
+    expect(logErrorToDesktopLog).toHaveBeenCalledTimes(1)
+    expect(logErrorToDesktopLog).toHaveBeenCalledWith(failureB, expect.any(String))
     expect($desktopBoot.get().error).toBe(failureB.message)
     expect($gatewaySwitching.get()).toBe(false)
     expect($sessionsLoading.get()).toBe(false)
@@ -1030,7 +1030,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     })
 
     expect($desktopBoot.get().error).toBeNull()
-    expect(notifyError).not.toHaveBeenCalled()
+    expect(logErrorToDesktopLog).not.toHaveBeenCalled()
   })
 
   it('reports a Settings switch setup failure and does not disarm a newer switch started by recovery UI', async () => {
@@ -1041,7 +1041,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     beforeConnectionSwitch.mockImplementationOnce(() => {
       throw failure
     })
-    vi.mocked(notifyError).mockImplementationOnce((_error, fallback) => {
+    vi.mocked(logErrorToDesktopLog).mockImplementationOnce((_error, fallback) => {
       // A notification/recovery callback may synchronously start another
       // switch. The failed Settings attempt never received a token and must
       // not force this newer owner's barrier down from its finally block.
@@ -1058,7 +1058,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     await flushAsync()
 
     expect($desktopBoot.get().error).toBe(failure.message)
-    expect(notifyError).toHaveBeenCalledWith(failure, expect.any(String))
+    expect(logErrorToDesktopLog).toHaveBeenCalledWith(failure, expect.any(String))
     expect(newerToken).not.toBeNull()
     expect($gatewaySwitching.get()).toBe(true)
     expect($sessionsLoading.get()).toBe(true)
@@ -1085,7 +1085,7 @@ describe('useGatewayBoot remote reconnect loop (real hook, fake socket)', () => 
     expect(newerToken).not.toBeNull()
     expect($gatewaySwitching.get()).toBe(true)
     expect($desktopBoot.get().error).toBeNull()
-    expect(notifyError).not.toHaveBeenCalled()
+    expect(logErrorToDesktopLog).not.toHaveBeenCalled()
 
     endGatewaySwitch(newerToken ?? undefined)
   })

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { AroStartupMark } from '@/components/startup/aro-startup-mark'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $desktopBoot } from '@/store/boot'
 import { $gatewaySwitching } from '@/store/gateway-switch'
@@ -40,6 +41,8 @@ function forcedPreview(): boolean {
  * errors, or guided onboarding.
  */
 export function GatewayConnectingOverlay() {
+  const { t } = useI18n()
+
   const gatewayState = useStore($gatewayState)
   const boot = useStore($desktopBoot)
   const gatewaySwitching = useStore($gatewaySwitching)
@@ -142,9 +145,9 @@ export function GatewayConnectingOverlay() {
   return (
     <div
       aria-busy={phase === 'live' && (previewing || connecting)}
-      aria-label="Loading Aro"
+      aria-label={t.aroUi.loadingAro}
       className={cn(
-        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) select-none transition-opacity duration-300 ease-out',
+        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) select-none transition-opacity duration-aro-panel ease-out',
         overlayHidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       )}
       // Masks the whole app while booting — must stay filled under window
@@ -156,7 +159,7 @@ export function GatewayConnectingOverlay() {
     >
       <div
         className={cn(
-          'flex flex-col items-center justify-center transition-[opacity,transform] duration-300 ease-out',
+          'flex flex-col items-center justify-center transition-[opacity,transform] duration-aro-panel ease-out',
           leaving ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         )}
       >

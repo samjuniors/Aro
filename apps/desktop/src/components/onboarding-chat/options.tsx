@@ -63,7 +63,7 @@ export function AccentSwatch({
   onPick?: () => void
 }) {
   const className = cn(
-    'relative inline-flex size-9 items-center justify-center rounded-full border border-foreground/15 transition-transform duration-150',
+    'relative inline-flex size-9 items-center justify-center rounded-full border border-foreground/15 transition-transform duration-aro-mid',
     !active && 'hover:scale-105'
   )
 

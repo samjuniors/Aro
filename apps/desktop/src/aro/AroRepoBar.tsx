@@ -17,6 +17,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import type { HermesGitBranch } from '@/global'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { openWorktreeDialog, refreshRepoStatus, registerRepoStatusCwd, repoStatusForCwd } from '@/store/coding-status'
 import { notify, notifyError } from '@/store/notifications'
@@ -47,6 +48,7 @@ export function AroRepoBar({
   onOpenDiff?: () => void
   onOpenSettings?: () => void
 }) {
+  const { t } = useI18n()
   const projects = useStore($projectTree)
   const explicitProjects = useStore($projects)
   const projectScope = useStore($projectScope)
@@ -199,10 +201,10 @@ export function AroRepoBar({
   return (
     <div className="repo-dock" data-aro-repo-bar="" data-demo={isDemo ? 'true' : undefined}>
       {/* Repo / Project Name button */}
-      <button aria-label="Open changes panel" className="repo-dock-repo" onClick={onOpenDiff} type="button">
+      <button aria-label={t.aroRepo.openChanges} className="repo-dock-repo" onClick={onOpenDiff} type="button">
         <IconGit className="repo-dock-repo-icon" size={13} />
         <span className="repo-dock-repo-name">{repoName}</span>
-        {isDemo && <span className="repo-dock-demo">DEMO</span>}
+        {isDemo && <span className="repo-dock-demo">DEMO</span>}{/* i18n-allow: badge code */}
       </button>
 
       <span className="repo-dock-sep" />
@@ -224,7 +226,7 @@ export function AroRepoBar({
         <DropdownMenuContent align="start" className="w-[280px] p-1.5" side="top" sideOffset={8}>
           {creatingBranch ? (
             <div className="p-2 space-y-2">
-              <div className="text-aro-xs font-semibold text-aro-ink-4 uppercase tracking-wider">Create new branch</div>
+              <div className="text-aro-xs font-semibold text-aro-ink-4 uppercase tracking-wider">{t.aroRepo.createBranchHeading}</div>
               <form
                 className="space-y-2"
                 onSubmit={e => {
@@ -267,10 +269,10 @@ export function AroRepoBar({
                 <div className="mb-1 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-sunken/40 px-2 py-1">
                   <IconSearch className="text-aro-ink-4 shrink-0" size={11} />
                   <input
-                    aria-label="Filter branches"
+                    aria-label={t.aroRepo.filterBranchesAria}
                     className="w-full bg-transparent text-aro-xs text-aro-ink focus:outline-none placeholder:text-aro-ink-4"
                     onChange={e => setBranchSearch(e.target.value)}
-                    placeholder="Filter branches…"
+                    placeholder={t.aroRepo.filterBranchesPh}
                     value={branchSearch}
                   />
                 </div>
@@ -278,7 +280,7 @@ export function AroRepoBar({
 
               <div className="max-h-[200px] overflow-y-auto space-y-0.5">
                 {filteredBranches.length === 0 && branches.length > 0 ? (
-                  <div className="px-2 py-2 text-center text-aro-xs text-aro-ink-4">No matching branches</div>
+                  <div className="px-2 py-2 text-center text-aro-xs text-aro-ink-4">{t.aroRepo.noMatchingBranches}</div>
                 ) : filteredBranches.length === 0 ? (
                   <DropdownMenuItem
                     className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm font-aro-mono bg-aro-hover text-aro-ink"
@@ -320,7 +322,7 @@ export function AroRepoBar({
                 }}
               >
                 <IconPlus className="shrink-0" size={11} />
-                <span>Create new branch…</span>
+                <span>{t.aroRepo.createBranchItem}</span>
               </DropdownMenuItem>
 
               <DropdownMenuItem
@@ -334,7 +336,7 @@ export function AroRepoBar({
                 }}
               >
                 <IconGit className="shrink-0" size={11} />
-                <span>Branch off into worktree…</span>
+                <span>{t.aroRepo.branchOff}</span>
               </DropdownMenuItem>
             </>
           )}
@@ -355,7 +357,7 @@ export function AroRepoBar({
             <IconChevronDown className="-rotate-90 opacity-60" size={11} />
           </>
         ) : (
-          <span className="repo-dock-clean">No changes</span>
+          <span className="repo-dock-clean">{t.aroRepo.noChanges}</span>
         )}
       </button>
 
@@ -378,7 +380,7 @@ export function AroRepoBar({
           </button>
         ) : (
           <button
-            aria-label="Merge PR (No open PR)"
+            aria-label={t.aroRepo.mergePrAria}
             className="repo-dock-merge repo-dock-merge-disabled"
             onClick={() => {
               notify({ kind: 'info', message: 'No open pull request on this branch.' })
@@ -388,7 +390,7 @@ export function AroRepoBar({
             <IconGit size={12} /> Merge PR
           </button>
         )}
-        <button aria-label="Project settings" className="repo-dock-gear" onClick={onOpenSettings} type="button">
+        <button aria-label={t.aroRepo.projectSettings} className="repo-dock-gear" onClick={onOpenSettings} type="button">
           <IconSettings size={13} />
         </button>
       </div>

@@ -7,9 +7,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const getActionStatus = vi.fn()
 const installSkillFromHub = vi.fn()
+const cancelSkillHubAction = vi.fn()
 
 vi.mock('@/hermes', () => ({
   getActionStatus: (...args: unknown[]) => getActionStatus(...args),
+  cancelSkillHubAction: (...args: unknown[]) => cancelSkillHubAction(...args),
+  commitSkillHubMutation: vi.fn(),
   installSkillFromHub: (...args: unknown[]) => installSkillFromHub(...args),
   uninstallSkillFromHub: vi.fn(),
   updateSkillsFromHub: vi.fn()
@@ -34,12 +37,13 @@ vi.mock('@/store/profile', () => ({
   normalizeProfileKey: (value: unknown) => String(value ?? '') || 'default'
 }))
 
-import { $hubActions, $hubInstalledOverride, installHubSkill } from './hub-actions'
+import { $hubActions, $hubInstalledOverride, HubActionCancelledError, installHubSkill } from './hub-actions'
 
 describe('installHubSkill failure surfacing', () => {
   beforeEach(() => {
     getActionStatus.mockReset()
     installSkillFromHub.mockReset()
+    cancelSkillHubAction.mockReset()
     $hubActions.set({})
     $hubInstalledOverride.set({})
   })
@@ -62,6 +66,18 @@ describe('installHubSkill failure surfacing', () => {
     expect($hubActions.get()['ascii-art']?.running).toBe(false)
   })
 
+  it('does not claim success if a backend loses the action exit receipt', async () => {
+    installSkillFromHub.mockResolvedValue({ name: 'aro-skills-install-0123456789abcdefabcd' })
+    getActionStatus.mockResolvedValue({
+      name: 'aro-skills-install-0123456789abcdefabcd',
+      running: false, exit_code: null, pid: null, lines: ['Worker restarted']
+    })
+
+    await expect(installHubSkill('official/reviewer')).rejects.toThrow(/without a confirmed exit code/)
+    expect($hubInstalledOverride.get()['official/reviewer']).toBeUndefined()
+    expect($hubActions.get()['official/reviewer']?.running).toBe(false)
+  })
+
   it('rejects with the exit code when the log carries no detail', async () => {
     installSkillFromHub.mockResolvedValue({ name: 'skills-install-x-00000000' })
     getActionStatus.mockResolvedValue({
@@ -73,6 +89,21 @@ describe('installHubSkill failure surfacing', () => {
     })
 
     await expect(installHubSkill('x')).rejects.toThrow('exited with code 7')
+  })
+
+  it('treats canceled queued jobs as neither installed nor successful', async () => {
+    installSkillFromHub.mockResolvedValue({ name: 'aro-skills-install-0123456789abcdefabcd' })
+    getActionStatus.mockResolvedValue({
+      name: 'aro-skills-install-0123456789abcdefabcd',
+      running: false, exit_code: 130, pid: null,
+      lines: ['Aro: canceled before the installer started.']
+    })
+
+    await expect(installHubSkill('official/example')).rejects.toBeInstanceOf(HubActionCancelledError)
+    expect($hubInstalledOverride.get()['official/example']).toBeUndefined()
+    expect($hubActions.get()['official/example']?.running).toBe(false)
+    expect($hubActions.get()['official/example']?.actionName)
+      .toBe('aro-skills-install-0123456789abcdefabcd')
   })
 
   it('resolves and flips the row on a clean exit', async () => {

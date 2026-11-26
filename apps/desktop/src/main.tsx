@@ -31,6 +31,7 @@ import { HapticsProvider } from './components/haptics-provider'
 import { RootTooltipProvider } from './components/ui/tooltip'
 import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
 import { installClipboardShim } from './lib/clipboard'
+import { withInertBridge } from './lib/design-mode-bridge'
 import { queryClient } from './lib/query-client'
 import { installRendererAnimationPauseState } from './lib/renderer-loop-pause'
 import { installSelectionCopyColorGuard } from './lib/selection-copy-colors'
@@ -44,10 +45,10 @@ if (isOutsideElectron) {
   window.hermesDesktop = {
     api: async () => ({}),
     desktopMetrics: { setEnabled: () => {} },
-    getAgentRoster: () => null,
-    getConnection: () => null,
-    getConnectionConfig: () => null,
-    getConnectionFor: () => null,
+    getAgentRoster: async () => null,
+    getConnection: async () => null,
+    getConnectionConfig: async () => null,
+    getConnectionFor: async () => null,
     getMachineProfile: async () => null,
     hud: { onChanged: () => () => {}, open: () => {}, resetLayout: () => {}, setSession: () => {} },
     notify: () => {},
@@ -59,6 +60,69 @@ if (isOutsideElectron) {
     touchBackend: async () => {},
   } as any
 
+  // `?gateway=3101` points the renderer at e2e/design/fake-gateway.mjs instead of the null connection.
+  const fakeGatewayPort = new URLSearchParams(window.location.search).get('gateway')
+
+  if (fakeGatewayPort) {
+    const base = `http://127.0.0.1:${fakeGatewayPort}`
+
+    const connection = {
+      authMode: 'token',
+      baseUrl: base,
+      isFullscreen: false,
+      logs: [],
+      mode: 'local',
+      nativeOverlayWidth: 0,
+      source: 'local',
+      token: 'design',
+      wsUrl: `ws://127.0.0.1:${fakeGatewayPort}/api/ws?token=design`
+    }
+
+    Object.assign(window.hermesDesktop as object, {
+      api: async (request: { body?: unknown; method?: string; path: string }) =>
+        (
+          await fetch(base + request.path, {
+            body: request.body === undefined ? undefined : JSON.stringify(request.body),
+            headers: { 'content-type': 'application/json' },
+            method: request.method ?? 'GET'
+          })
+        ).json(),
+      getConnection: async () => connection,
+      getConnectionFor: async () => connection
+    })
+  }
+
+  window.hermesDesktop = withInertBridge(window.hermesDesktop)
+
+  // No backend will ever report boot progress here, so settle the boot store
+  // as finished; otherwise the connecting splash covers the shell forever.
+  void import('./store/boot').then(({ applyDesktopBootProgress }) =>
+    applyDesktopBootProgress({
+      error: null,
+      fakeMode: true,
+      message: 'Design mode',
+      phase: 'design',
+      progress: 100,
+      running: false,
+      timestamp: Date.now()
+    })
+  )
+
+  // `?seed=1` (add `&approval=1`) drops a fake session in front of the shell.
+  const designParams = new URLSearchParams(window.location.search)
+
+  if (designParams.get('onboarding') === '1') {
+    window.setTimeout(
+      () => void import('./lib/design-mode-seed').then(({ seedDesignModeOnboarding }) => seedDesignModeOnboarding()),
+      8000
+    )
+  }
+
+  if (designParams.get('seed') === '1') {
+    void import('./lib/design-mode-seed').then(({ seedDesignModeSession }) => {
+      window.location.hash = seedDesignModeSession(designParams.get('approval') === '1')
+    })
+  }
 }
 
 

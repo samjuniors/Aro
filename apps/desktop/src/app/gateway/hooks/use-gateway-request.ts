@@ -6,7 +6,9 @@ import type { HermesGateway } from '@/hermes'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import { $gateway, activeGateway, ensureActiveGatewayOpen, isActivePrimary } from '@/store/gateway'
+import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState, setConnection } from '@/store/session'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 
 export function useGatewayRequest() {
   const gatewayState = useStore($gatewayState)
@@ -92,7 +94,7 @@ export function useGatewayRequest() {
         const conn = await withTimeout(
           desktop.getConnection(),
           RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out reconnecting to Hermes backend'
+          'Timed out reconnecting to Aro backend'
         )
 
         connectionRef.current = conn
@@ -132,10 +134,18 @@ export function useGatewayRequest() {
 
   const requestGateway = useCallback(
     async <T>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number, signal?: AbortSignal) => {
+      if (isAroDirectStdioActive('local')) {
+        const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+        if (runtime) {
+          const profile = $activeGatewayProfile.get() || 'default'
+          return runtime.request<T>({ method, params, profile, timeoutMs })
+        }
+      }
+
       const gateway = gatewayRef.current ?? activeGateway()
 
       if (!gateway) {
-        throw new Error('Hermes gateway unavailable')
+        throw new Error('Aro gateway unavailable')
       }
 
       try {

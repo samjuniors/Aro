@@ -15,10 +15,12 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { activeGateway } from '@/store/gateway'
 import { $activeSessionId } from '@/store/session'
 
+import { handRequestToChat } from './chat-handoff'
 import { DiffView } from './DiffCard'
 import { AroIdeHandoffButton, parseHunkLine } from './EditorDeepLink'
 import { $aroFeatures } from './flags'
@@ -65,6 +67,7 @@ export function AroReviewPage({
   overrideCheckpoints?: { hash: string; label: string; at?: string }[]
   forceEnabled?: boolean
 } = {}) {
+  const { t } = useI18n()
   const { items, toast } = useToasts()
   const liveReview = useAroReview()
   const features = useStore($aroFeatures)
@@ -160,14 +163,15 @@ export function AroReviewPage({
     setCommenting((c) => (c === key ? null : key))
   }
 
-  const sendComment = (key: string) => {
+  // The comment stays on the hunk here; the fix itself is the agent's job, so the request goes to the session's chat.
+  const sendComment = (key: string, header: string) => {
     const text = draft.trim()
 
     if (!text) {return}
     setThreads((ts) => [...ts, { id: `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, hunkKey: key, text }])
     setDraft('')
     setCommenting(null)
-    toast('Review comment added', 'amber')
+    void handRequestToChat(t.aroUi.fixPrompt(file?.path ?? '', header, text), t.aroUi.chatUnavailable)
   }
 
   // Feature flag check (Slice 13.S1 reviewHunks)
@@ -177,7 +181,7 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
         </header>
@@ -200,7 +204,7 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="unavailable" live={false} /></div>
         </header>
@@ -223,7 +227,7 @@ export function AroReviewPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-            <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge live={true} /></div>
         </header>
@@ -232,7 +236,7 @@ export function AroReviewPage({
             {loading ? (
               <InlineHint><span className="font-aro-mono text-aro-xs text-aro-cyan">scanning working tree…</span></InlineHint>
             ) : (
-              <InlineHint>Working tree clean. No uncommitted changes in the repository. When files are modified, they appear here as reviewable hunks.</InlineHint>
+              <InlineHint>{t.aroReview.cleanHint}</InlineHint>
             )}
           </div>
         </div>
@@ -246,16 +250,16 @@ export function AroReviewPage({
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
-          <h1 className="text-aro-sm font-semibold text-aro-ink">Review changes</h1>
+          <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           <p className="mt-0.5 text-aro-xs text-aro-ink-3">Agent edits, editor edits and cloud runs land here as one reviewable diff — with a checkpoint behind every change.</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} />
           <Segmented items={[{ value: 'unified', label: 'Unified' }, { value: 'split', label: 'Side by side' }]} onChange={setLayout} value={layout} />
-          <Button icon={IconUndo} onClick={() => void restoreCheckpoint()} variant="secondary">Restore checkpoint</Button>
-          <Button onClick={() => toast(gRej > 0 ? `${gRej} hunk${gRej === 1 ? '' : 's'} marked as rejected — review verdict saved locally` : 'No rejected hunks marked', 'amber')} variant="danger">Request changes</Button>
-          <Button icon={IconCheck} onClick={() => toast(`Review verdict: ${gAcc}/${totalHunks} hunks accepted · ${gRej} rejected`, 'mint')} variant="primary">
-            Accept {gAcc}/{totalHunks} hunks
+          <Button icon={IconUndo} onClick={() => void restoreCheckpoint()} variant="secondary">{t.aroReview.restoreCheckpoint}</Button>
+          <Button onClick={() => toast(gRej > 0 ? t.aroUi.hunksRejected(gRej) : t.aroUi.noRejectedHunks, 'amber')} variant="danger">{t.aroUi.requestChanges}</Button>
+          <Button icon={IconCheck} onClick={() => toast(t.aroUi.reviewVerdict(gAcc, totalHunks, gRej), 'mint')} variant="primary">
+            {t.aroUi.acceptHunks(gAcc, totalHunks)}
           </Button>
         </div>
       </header>
@@ -322,11 +326,11 @@ export function AroReviewPage({
             <span className="font-aro-mono text-aro-xs text-aro-mint">+{file.adds}</span>
             <span className="font-aro-mono text-aro-xs text-aro-rose">−{file.dels}</span>
             <div className="ml-auto flex gap-1.5">
-              <Button onClick={() => hunks.length > 0 && toggleComposer(hkey(0))} size="xs" variant="ghost">Comment</Button>
-              <Button onClick={() => { const r = hunks.findIndex((_, i) => verdicts[hkey(i)] === 'rejected'); toggleComposer(hkey(r === -1 ? 0 : r)); }} size="xs" variant="ghost">Ask agent to fix</Button>
+              <Button onClick={() => hunks.length > 0 && toggleComposer(hkey(0))} size="xs" variant="ghost">{t.aroReview.comment}</Button>
+              <Button onClick={() => { const r = hunks.findIndex((_, i) => verdicts[hkey(i)] === 'rejected'); toggleComposer(hkey(r === -1 ? 0 : r)); }} size="xs" variant="ghost">{t.aroReview.askAgentFix}</Button>
               <AroIdeHandoffButton
                 filePath={file.path}
-                label="Open in editor"
+                label={t.aroReview.openInEditor}
                 line={hunks.length > 0 ? parseHunkLine(hunks[0].header) : undefined}
                 size="xs"
                 variant="ghost"
@@ -370,18 +374,18 @@ export function AroReviewPage({
                       </span>
                       <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3">{h.header}</span>
                       {v && (
-                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint' : 'bg-aro-rose-tint text-aro-rose')} onDoubleClick={() => resetVerdict(key)}>
+                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint-fg' : 'bg-aro-rose-tint text-aro-rose-fg')} onDoubleClick={() => resetVerdict(key)}>
                           {v === 'accepted' ? 'accepted ✓' : 'rejected'}
                         </button>
                       )}
-                      <div className="ml-auto flex shrink-0 items-center gap-1.5 opacity-0 transition-opacity duration-150 group-hover/hunk:opacity-100 group-focus-within/hunk:opacity-100">
-                        <Button aria-label={`Accept hunk ${i + 1}`} icon={IconCheck} onClick={() => setVerdict(key, 'accepted')} size="xs" variant="success">Accept</Button>
-                        <Button aria-label={`Reject hunk ${i + 1}`} icon={IconX} onClick={() => setVerdict(key, 'rejected')} size="xs" variant="danger">Reject</Button>
-                        <Button aria-label={`Comment on hunk ${i + 1}`} icon={IconPencil} onClick={() => toggleComposer(key)} size="xs" variant="ghost">Comment</Button>
+                      <div className="ml-auto flex shrink-0 items-center gap-1.5 opacity-0 transition-opacity duration-aro-mid group-hover/hunk:opacity-100 group-focus-within/hunk:opacity-100">
+                        <Button aria-label={t.aroReview.acceptHunk(i + 1)} icon={IconCheck} onClick={() => setVerdict(key, 'accepted')} size="xs" variant="success">{t.aroReview.accept}</Button>
+                        <Button aria-label={t.aroReview.rejectHunk(i + 1)} icon={IconX} onClick={() => setVerdict(key, 'rejected')} size="xs" variant="danger">{t.aroReview.reject}</Button>
+                        <Button aria-label={t.aroReview.commentOnHunk(i + 1)} icon={IconPencil} onClick={() => toggleComposer(key)} size="xs" variant="ghost">{t.aroReview.comment}</Button>
                         <AroIdeHandoffButton
-                          aria-label={`Jump to hunk ${i + 1} in editor`}
+                          aria-label={t.aroReview.jumpToHunk(i + 1)}
                           filePath={file.path}
-                          label="Jump"
+                          label={t.aroReview.jump}
                           line={parseHunkLine(h.header)}
                           size="xs"
                           variant="ghost"
@@ -394,20 +398,20 @@ export function AroReviewPage({
                     {commenting === key && (
                       <div className="flex items-center gap-1.5 border-t border-aro-line-soft bg-aro-well px-2.5 py-2">
                         <Input
-                          aria-label={`Comment on hunk ${i + 1}`}
+                          aria-label={t.aroReview.commentOnHunk(i + 1)}
                           autoFocus
                           className="h-[26px] flex-1 text-aro-xs"
                           onChange={(e) => setDraft(e.target.value)}
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault()
-                              sendComment(key)
+                              sendComment(key, h.header)
                             } else if (e.key === 'Escape') {setCommenting(null)}
                           }}
-                          placeholder="Comment on this hunk — ⏎ to send"
+                          placeholder={t.aroReview.commentPlaceholder}
                           value={draft}
                         />
-                        <Button onClick={() => sendComment(key)} size="xs" variant="primary">Ask agent to fix</Button>
+                        <Button onClick={() => sendComment(key, h.header)} size="xs" variant="primary">{t.aroReview.askAgentFix}</Button>
                       </div>
                     )}
                     {threads.filter((t) => t.hunkKey === key).map((t) => <HunkThread key={t.id} thread={t} />)}

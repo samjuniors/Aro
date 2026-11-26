@@ -73,7 +73,7 @@ export function AroAppearanceSettings() {
         {/* Density */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
-            <span className="text-aro-xs font-medium text-foreground">Layout Density</span>
+            <span className="text-aro-xs font-medium text-foreground">{t.aroAppearance.layoutDensity}</span>
             <p className="text-aro-xs text-muted-foreground">
               Adjusts sidebar navigation item heights (28px vs 34px), padding, and transcript row spacing.
             </p>
@@ -105,7 +105,7 @@ export function AroAppearanceSettings() {
         {/* Motion */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
-            <span className="text-aro-xs font-medium text-foreground">Animation Motion</span>
+            <span className="text-aro-xs font-medium text-foreground">{t.aroAppearance.animationMotion}</span>
             <p className="text-aro-xs text-muted-foreground">
               Follow system accessibility preferences or suppress non-essential animations.
             </p>
@@ -139,14 +139,14 @@ export function AroAppearanceSettings() {
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               <IconSpark className="text-primary" size={14} />
-              <span className="text-aro-xs font-medium text-foreground">Ambient Space Layer</span>
+              <span className="text-aro-xs font-medium text-foreground">{t.aroAppearance.ambientLayer}</span>
             </div>
             <p className="text-aro-xs text-muted-foreground">
               Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced
               motion.
             </p>
           </div>
-          <Switch aria-label="Ambient Space Layer" checked={ambientStars} onCheckedChange={handleToggleAmbientStars} />
+          <Switch aria-label={t.aroAppearance.ambientLayer} checked={ambientStars} onCheckedChange={handleToggleAmbientStars} />
         </div>
       </section>
     </div>

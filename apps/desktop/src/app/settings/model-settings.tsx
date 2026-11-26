@@ -953,7 +953,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
           <p className="mb-3 text-xs text-muted-foreground">{m.appliesDesc}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Select onValueChange={setSelectedProvider} value={selectedProviderRow?.slug ?? selectedProvider}>
-              <SelectTrigger className={cn('min-w-40', CONTROL_TEXT)}>
+              <SelectTrigger aria-label={m.provider} className={cn('min-w-40', CONTROL_TEXT)}>
                 <SelectValue placeholder={m.provider} />
               </SelectTrigger>
               <SelectContent>
@@ -997,6 +997,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
             ) : (
               <>
                 <ModelSelect
+                  aria-label={m.model}
                   className="min-w-60"
                   models={selectedProviderModels}
                   onValueChange={setSelectedModel}
@@ -1032,7 +1033,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                     onValueChange={value => void writeAgentDefault('agent.reasoning_effort', value)}
                     value={effortValue}
                   >
-                    <SelectTrigger className={cn('min-w-28', CONTROL_TEXT)}>
+                    <SelectTrigger aria-label={m.reasoning} className={cn('min-w-28', CONTROL_TEXT)}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1236,7 +1237,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
           <p className="mb-2 text-xs text-muted-foreground">{m.moaDescription}</p>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Select onValueChange={setSelectedMoaPreset} value={selectedMoaPreset || moa.default_preset}>
-              <SelectTrigger className={cn('min-w-40', CONTROL_TEXT)}>
+              <SelectTrigger aria-label={m.moaPreset} className={cn('min-w-40', CONTROL_TEXT)}>
                 <SelectValue placeholder={m.moaPreset} />
               </SelectTrigger>
               <SelectContent>

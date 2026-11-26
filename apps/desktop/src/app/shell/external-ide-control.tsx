@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
 import { notify } from '@/store/notifications'
 import { $currentCwd } from '@/store/session'
 
@@ -25,6 +26,8 @@ const IDE_CODICON: Record<SupportedIde, string> = {
 }
 
 export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
+  const { t } = useI18n()
+
   const currentCwd = useStore($currentCwd)
   const preferredIde = useStore($preferredIde)
 
@@ -71,7 +74,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button
-            aria-label="Switch external IDE"
+            aria-label={t.aroUi.switchExternalIde}
             className="flex h-full cursor-pointer items-center justify-center rounded-r-control px-1 text-(--ui-text-quaternary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
             type="button"
           >
@@ -98,7 +101,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
           <DropdownMenuSeparator />
           <DropdownMenuItem className="flex items-center gap-2 text-aro-sm cursor-pointer" onClick={copyPath}>
             <Codicon className="size-3 text-(--ui-text-tertiary)" name="copy" />
-            <span>Copy project path</span>
+            <span>{t.aroUi.copyProjectPath}</span>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

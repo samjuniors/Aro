@@ -5,6 +5,7 @@ import { PetHeartField, playVibeHearts } from '@/components/chat/vibe-hearts'
 import { PetBubble } from '@/components/pet/pet-bubble'
 import { PetSprite } from '@/components/pet/pet-sprite'
 import { type PetZoomAnchor, usePetZoomGesture } from '@/components/pet/use-pet-zoom-gesture'
+import { useI18n } from '@/i18n'
 import { Mail, Mic } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { $petActivity, $petInfo, setPetInfo } from '@/store/pet'
@@ -62,6 +63,7 @@ interface DragState {
 }
 
 export function PetOverlayApp() {
+  const { t } = useI18n()
   const info = useStore($petInfo)
   const [composerOpen, setComposerOpen] = useState(false)
   const [draft, setDraft] = useState('')
@@ -398,7 +400,7 @@ export function PetOverlayApp() {
               setComposerOpen(false)
             }
           }}
-          placeholder="Message…"
+          placeholder={t.aroPet.messagePh}
           ref={inputRef}
           style={{
             background: 'var(--ui-bg-elevated)',
@@ -450,7 +452,7 @@ export function PetOverlayApp() {
               popped out. This opens the main voice panel; it NEVER turns on
               the microphone without the user pressing Start voice there. */}
           <button
-            aria-label="Open Aro voice controls"
+            aria-label={t.aroPet.voiceControls}
             data-testid="pet-overlay-voice-entry"
             onClick={() => window.hermesDesktop?.petOverlay?.control({ type: 'open-voice' })}
             onPointerDown={e => e.stopPropagation()}
@@ -478,7 +480,7 @@ export function PetOverlayApp() {
           </button>
           {unread && (
             <button
-              aria-label="Open in Aro"
+              aria-label={t.aroPet.openInAro}
               onClick={openApp}
               onPointerDown={e => e.stopPropagation()}
               onPointerUp={e => e.stopPropagation()}

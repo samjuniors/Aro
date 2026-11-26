@@ -390,7 +390,7 @@ export function ComposerStatusStack({ onSubmit, queue, sessionId }: ComposerStat
           <div className="min-h-0 overflow-y-auto overscroll-y-contain" data-slot="status-stack-scroll">
             <div
               className={cn(
-                'transition-opacity duration-200 ease-out',
+                'transition-opacity duration-aro-slow ease-out',
                 scrolledUp ? 'opacity-30 group-hover/composer:opacity-100' : 'opacity-100'
               )}
               data-slot="status-stack-content"

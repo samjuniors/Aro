@@ -19,6 +19,8 @@ import { useLocation, useNavigate } from 'react-router'
 
 import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
+import { useI18n } from '@/i18n'
+import { showFirstSessionTour } from '@/lib/first-session-tour'
 import { openCommandPalette } from '@/store/command-palette'
 import { requestFreshSession } from '@/store/profile'
 import { useTheme } from '@/themes'
@@ -29,14 +31,15 @@ import { useCodexCompactWorkspace } from './use-codex-compact-workspace'
 import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 const destinations = [
-  { icon: IconHome, charcoalIcon: IconHomeFilled, label: 'Home', path: NEW_CHAT_ROUTE, tooltip: 'Home (Ctrl+N)' },
-  { icon: IconMessage2, charcoalIcon: IconMessages, label: 'Chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions`, tooltip: 'Chats' },
-  { icon: IconClock, label: 'Scheduled tasks', path: CRON_ROUTE, tooltip: 'Scheduled tasks' },
-  { icon: IconPuzzle, charcoalIcon: IconBooks, label: 'Skills and connectors', path: CAPABILITIES_ROUTE, tooltip: 'Skills and connectors' },
-  { icon: IconFiles, label: 'Artifacts', path: ARTIFACTS_ROUTE, tooltip: 'Artifacts' }
-]
+  { icon: IconHome, charcoalIcon: IconHomeFilled, id: 'home', path: NEW_CHAT_ROUTE },
+  { icon: IconMessage2, charcoalIcon: IconMessages, id: 'chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
+  { icon: IconClock, id: 'scheduledTasks', path: CRON_ROUTE },
+  { icon: IconPuzzle, charcoalIcon: IconBooks, id: 'skillsAndConnectors', path: CAPABILITIES_ROUTE },
+  { icon: IconFiles, id: 'artifacts', path: ARTIFACTS_ROUTE }
+] as const
 
 export function CodexNavigation() {
+  const { t } = useI18n()
   useCodexCompactWorkspace()
   const { themeName } = useTheme()
   useEffect(() => {
@@ -54,9 +57,9 @@ export function CodexNavigation() {
   const { pathname } = useLocation()
 
   return (
-    <nav aria-label="App navigation" className="aro-codex-rail">
+    <nav aria-label={t.aroNav.appNavigation} className="aro-codex-rail">
       {destinations.map(item => {
-        const IconComponent = themeName === 'charcoal' ? item.charcoalIcon ?? item.icon : item.icon
+        const IconComponent = themeName === 'charcoal' && 'charcoalIcon' in item ? item.charcoalIcon : item.icon
 
         const isCurrent = item.path === NEW_CHAT_ROUTE
           ? appViewForPath(pathname) === 'chat'
@@ -65,7 +68,7 @@ export function CodexNavigation() {
         return (
           <button
             aria-current={isCurrent ? 'page' : undefined}
-            aria-label={item.label}
+            aria-label={t.aroNav[item.id]}
             key={item.path}
             onClick={() => {
               if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
@@ -77,11 +80,11 @@ export function CodexNavigation() {
           </button>
         )
       })}
-      <button aria-label="Search commands" onClick={() => openCommandPalette()} type="button">
+      <button aria-label={t.aroNav.searchCommands} onClick={() => openCommandPalette()} type="button">
         <IconDots size={18} stroke={1.6} />
       </button>
       <WorkspaceModeMenu variant="rail" />
-      <button aria-label="Settings" className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
+      <button aria-label={t.aroNav.settings} className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
         <IconSettings size={18} stroke={1.6} />
       </button>
       <CodexProfileMenu />
@@ -90,40 +93,42 @@ export function CodexNavigation() {
 }
 
 export function CodexWindowToolbar() {
+  const { t } = useI18n()
   const navigate = useNavigate()
 
   const menus = [
-    { label: 'File', actions: [
-      { label: 'New chat', run: () => { requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
-      { label: 'Manage profiles', run: () => navigate(PROFILES_ROUTE) }
+    { label: t.aroNav.menuFile, actions: [
+      { label: t.aroNav.newChat, run: () => { requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
+      { label: t.aroNav.manageProfiles, run: () => navigate(PROFILES_ROUTE) }
     ] },
-    { label: 'Edit', actions: [
-      { label: 'Search commands', run: () => openCommandPalette() },
-      { label: 'Keyboard shortcuts', run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`) }
+    { label: t.aroNav.menuEdit, actions: [
+      { label: t.aroNav.searchCommands, run: () => openCommandPalette() },
+      { label: t.aroNav.keyboardShortcuts, run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`) }
     ] },
-    { label: 'View', actions: [
-      { label: 'Toggle sidebar', run: toggleAroSidebar },
-      { label: 'Toggle full screen', run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
-      { label: 'Appearance', run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
+    { label: t.aroNav.menuView, actions: [
+      { label: t.aroNav.toggleSidebar, run: toggleAroSidebar },
+      { label: t.aroNav.toggleFullScreen, run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
+      { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
     ] },
-    { label: 'Help', actions: [
-      { label: 'About Aro', run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
-      { label: 'Settings', run: () => navigate(SETTINGS_ROUTE) }
+    { label: t.aroNav.menuHelp, actions: [
+      { label: t.aroTour.replay, run: () => void showFirstSessionTour({ force: true }) },
+      { label: t.aroNav.aboutAro, run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
+      { label: t.aroNav.settings, run: () => navigate(SETTINGS_ROUTE) }
     ] }
   ]
 
   return (
     <div className="aro-codex-window-toolbar" data-no-drag="">
-      <button aria-label="Back" onClick={() => navigate(-1)} type="button">
+      <button aria-label={t.aroNav.back} onClick={() => navigate(-1)} type="button">
         <IconArrowLeft size={16} stroke={1.6} />
       </button>
-      <button aria-label="Forward" onClick={() => navigate(1)} type="button">
+      <button aria-label={t.aroNav.forward} onClick={() => navigate(1)} type="button">
         <IconArrowRight size={16} stroke={1.6} />
       </button>
-      <button aria-label="Toggle sidebar" onClick={toggleAroSidebar} type="button">
+      <button aria-label={t.aroNav.toggleSidebar} onClick={toggleAroSidebar} type="button">
         <IconLayoutSidebar size={16} stroke={1.6} />
       </button>
-      <Menubar.Root aria-label="Application menu" className="flex items-center gap-1">
+      <Menubar.Root aria-label={t.aroNav.applicationMenu} className="flex items-center gap-1">
         {menus.map(menu => (
           <Menubar.Menu key={menu.label}>
             <Menubar.Trigger className="px-2 py-1 text-aro-xs text-(--codex-muted) hover:text-(--aro-ink) rounded-control transition-[background-color,color] hover:bg-(--codex-context) cursor-pointer select-none">

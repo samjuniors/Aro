@@ -32,7 +32,7 @@ export function MinimalThemeModeToggle() {
             aria-label={name}
             aria-pressed={selected}
             className={cn(
-              'inline-flex size-8 items-center justify-center rounded-control transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring motion-reduce:transition-none',
+              'inline-flex size-8 items-center justify-center rounded-control transition-colors duration-aro-mid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring motion-reduce:transition-none',
               selected
                 ? 'bg-primary text-primary-foreground'
                 : 'text-(--ui-text-secondary) hover:bg-(--ui-control-hover-background) hover:text-foreground'

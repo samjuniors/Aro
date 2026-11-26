@@ -32,6 +32,7 @@ const SIDE = '(?:-(?:t|r|b|l|tl|tr|bl|br|s|e|ss|se|es|ee))?'
 
 type Metric =
   | 'hexLiterals'
+  | 'rawDuration'
   | 'rawShadows'
   | 'roundedArbitrary'
   | 'roundedLegacy'
@@ -60,6 +61,10 @@ const COUNTERS: Record<Metric, Counter> = {
   textArbitrary: {
     re: /\btext-\[\d*\.?\d+(?:px|rem)\]/g,
     hint: 'use text-aro-xs|sm|md|lg|xl (DESIGN.md 3.6)'
+  },
+  rawDuration: {
+    re: /(?<![\w-])duration-(?:75|100|120|150|200|300|500)(?![\w-])/g,
+    hint: 'use duration-aro-fast|mid|base|slow|panel|hero (DESIGN.md 3.7)'
   },
   transitionAll: {
     re: /\btransition-all\b/g,

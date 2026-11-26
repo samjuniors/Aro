@@ -2,16 +2,14 @@ import {
   type ComponentType,
   type FormEvent,
   type ReactNode,
-  useState,
 } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { Button } from './button'
 import {
   ActionBar,
-  FormRow,
-  Inline,
   ListRow,
   type ListRowProps,
   OverlayMain,
@@ -19,7 +17,6 @@ import {
   OverlaySplitLayout,
   PageHeader,
   PageShell,
-  Section,
   Stack,
   Toolbar,
 } from './layout'
@@ -56,7 +53,7 @@ export function StateBox({
   return (
     <div
       className={cn(
-        'grid w-full place-items-center rounded-panel border border-(--ui-stroke-tertiary)/50 bg-(--ui-bg-secondary)/40 p-6 text-center transition-opacity duration-150',
+        'grid w-full place-items-center rounded-panel border border-(--ui-stroke-tertiary)/50 bg-(--ui-bg-secondary)/40 p-6 text-center transition-opacity duration-aro-mid',
         className
       )}
       style={{ minHeight }}
@@ -233,7 +230,7 @@ export function ListPageTemplate({
           <div className="flex items-center gap-2">
             {onSearchChange && (
               <input
-                className="desktop-input-chrome h-8 rounded-control border px-2.5 text-xs outline-none placeholder:text-muted-foreground"
+                className="desktop-input-chrome h-8 rounded-control border px-2.5 text-xs outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring placeholder:text-muted-foreground"
                 onChange={e => onSearchChange(e.target.value)}
                 placeholder={searchPlaceholder}
                 type="search"
@@ -475,6 +472,8 @@ export function DialogTemplate({
   secondaryAction,
   title,
 }: DialogTemplateProps) {
+  const { t } = useI18n()
+
   return (
     <div
       className={cn(
@@ -495,7 +494,7 @@ export function DialogTemplate({
         </div>
         {onClose && (
           <Button
-            aria-label="Close dialog"
+            aria-label={t.aroUi.closeDialog}
             className="size-7 p-0"
             onClick={onClose}
             size="xs"
