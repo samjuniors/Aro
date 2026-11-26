@@ -325,7 +325,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
             <div className="mb-1.5 flex flex-wrap items-center gap-2" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{ASSISTANT_PERSONA_NAME}</span>
               {sessionModel ? (
-                <span className="inline-flex items-center rounded-full bg-aro-iris-tint px-2 py-px font-aro-mono text-aro-xs font-medium text-aro-iris-soft">
+                <span className="inline-flex items-center rounded-full bg-aro-iris-tint px-2 py-px font-aro-mono text-aro-xs font-medium text-aro-iris-fg">
                   {sessionModel}
                 </span>
               ) : null}

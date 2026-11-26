@@ -258,7 +258,7 @@ export function AroTasksPage({
                 <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">status</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {COLS.map((c) => (
-                    <button className={cn('cursor-pointer rounded-full border px-2 py-px text-aro-xs', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-soft' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)}>
+                    <button className={cn('cursor-pointer rounded-full border px-2 py-px text-aro-xs', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-fg' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)}>
                       {c.label}
                     </button>
                   ))}

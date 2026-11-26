@@ -95,9 +95,9 @@ export function PlanSection() {
                     isDone
                       ? 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
                       : isActive
-                        ? 'border-aro-cyan/40 bg-aro-cyan-tint text-aro-cyan'
+                        ? 'border-aro-cyan/40 bg-aro-cyan-tint text-aro-cyan-fg'
                         : isCancelled
-                          ? 'border-aro-rose/40 bg-aro-rose-tint text-aro-rose'
+                          ? 'border-aro-rose/40 bg-aro-rose-tint text-aro-rose-fg'
                           : 'border-aro-line-strong text-aro-ink-4'
                   )}
                 >

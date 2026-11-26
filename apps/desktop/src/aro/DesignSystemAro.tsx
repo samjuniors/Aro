@@ -760,7 +760,7 @@ export function AroDesignSystemPage() {
                 <div className="flex items-center gap-2 rounded-control border border-aro-amber/25 bg-aro-amber-tint/60 px-2.5 py-2 text-aro-xs text-aro-amber-fg">
                   <IconWarning size={12} /> Approval required — <span className="font-aro-mono">gh pr create</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-aro-xs text-aro-rose">
+                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-aro-xs text-aro-rose-fg">
                   <IconWarning size={12} /> Spend cap reached — run halted at 44%
                 </div>
                 <div className="flex items-center gap-2 rounded-control border border-aro-mint/25 bg-aro-mint-tint/60 px-2.5 py-2 text-aro-xs text-aro-mint-fg">

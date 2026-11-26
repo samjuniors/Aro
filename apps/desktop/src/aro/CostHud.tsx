@@ -65,13 +65,13 @@ const STATUS_CONFIG: Record<
   warning: {
     dotClass: 'bg-aro-rose-soft ring-1 ring-aro-rose/50',
     badgeText: 'Soft limit reached',
-    badgeTone: 'bg-aro-rose-tint text-aro-rose border-aro-rose/30',
+    badgeTone: 'bg-aro-rose-tint text-aro-rose-fg border-aro-rose/30',
     description: 'Soft budget limit reached. Consider reviewing prompt context.',
   },
   exceeded: {
     dotClass: 'bg-aro-rose animate-pulse ring-2 ring-aro-rose/60',
     badgeText: 'Budget exceeded',
-    badgeTone: 'bg-aro-rose-tint text-aro-rose border-aro-rose/40 font-bold',
+    badgeTone: 'bg-aro-rose-tint text-aro-rose-fg border-aro-rose/40 font-bold',
     description: 'Hard budget limit exceeded. Session quota guard tripped.',
   },
 }

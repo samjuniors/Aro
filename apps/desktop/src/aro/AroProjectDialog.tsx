@@ -301,7 +301,7 @@ export function AroProjectDialog() {
       {pendingTrustFolder ? (
         <div className="p-5 pt-3 space-y-4">
           <div className="flex items-center gap-3 rounded-panel border border-aro-line-soft bg-aro-sunken/40 p-3">
-            <div className="flex size-9 shrink-0 items-center justify-center rounded-panel bg-aro-iris/15 text-aro-iris">
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-panel bg-aro-iris/15 text-aro-iris-fg">
               <IconShield size={18} />
             </div>
             <div className="min-w-0 flex-1">

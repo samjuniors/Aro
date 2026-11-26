@@ -372,7 +372,7 @@ export function AroReviewPage({
                       </span>
                       <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3">{h.header}</span>
                       {v && (
-                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint-fg' : 'bg-aro-rose-tint text-aro-rose')} onDoubleClick={() => resetVerdict(key)}>
+                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint-fg' : 'bg-aro-rose-tint text-aro-rose-fg')} onDoubleClick={() => resetVerdict(key)}>
                           {v === 'accepted' ? 'accepted ✓' : 'rejected'}
                         </button>
                       )}

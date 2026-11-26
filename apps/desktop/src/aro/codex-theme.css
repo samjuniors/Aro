@@ -48,6 +48,10 @@
   --aro-iris-solid: var(--aro-iris);
   --aro-amber-fg: #f2b33d;
   --aro-mint-fg: #8cb94d;
+  --aro-rose-fg: #e46464;
+  --aro-cyan-fg: #b8e35b;
+  --aro-sky-fg: #5ba8ff;
+  --aro-iris-fg: #d1ed8f;
   --aro-iris: #B8E35B;
   --aro-iris-soft: #D1ED8F;
   --aro-iris-deep: #8BAF35;
@@ -115,6 +119,10 @@
   --aro-iris-solid: var(--aro-iris);
   --aro-amber-fg: #836733;
   --aro-mint-fg: #536f1e;
+  --aro-rose-fg: #b42318;
+  --aro-cyan-fg: #54701c;
+  --aro-sky-fg: #3a6ca3;
+  --aro-iris-fg: #526e1b;
   --aro-iris: #57751D;
   --aro-iris-soft: #69872A;
   --aro-iris-deep: #405A0F;

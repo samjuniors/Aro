@@ -302,7 +302,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
 export function StreamingRow({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2.5 pl-10">
-      <span className="flex size-6.5 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"><IconSpark className="animate-aro-breathe" size={12} /></span>
+      <span className="flex size-6.5 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"><IconSpark className="animate-aro-breathe" size={12} /></span>
       <span className="text-aro-xs text-aro-ink-3">{label}</span>
       <span className="flex gap-1">
         {[0, 1, 2].map((i) => <i className="size-1 rounded-full bg-aro-iris-soft animate-aro-breathe" key={i} style={{ animationDelay: `${i * 0.16}s` }} />)}

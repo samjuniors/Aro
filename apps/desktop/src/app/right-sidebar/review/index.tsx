@@ -66,7 +66,7 @@ function getFileIcon(path: string) {
   const ext = path.split('.').pop()?.toLowerCase()
   if (ext === 'tsx' || ext === 'ts') {
     return (
-      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky shrink-0">
+      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">
         TS
       </span>
     )
@@ -87,7 +87,7 @@ function getFileIcon(path: string) {
   }
   if (ext === 'css' || ext === 'scss') {
     return (
-      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan shrink-0">
+      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
         CSS
       </span>
     )

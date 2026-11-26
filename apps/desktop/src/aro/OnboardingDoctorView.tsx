@@ -505,7 +505,7 @@ export function AroDoctorPage() {
 
           {backendDoctorError && (
             <div
-              className="flex items-center gap-2 rounded-control border border-aro-rose/30 bg-aro-rose-tint/30 p-3 text-aro-xs text-aro-rose"
+              className="flex items-center gap-2 rounded-control border border-aro-rose/30 bg-aro-rose-tint/30 p-3 text-aro-xs text-aro-rose-fg"
               role="alert"
             >
               <IconWarning className="shrink-0" size={14} />

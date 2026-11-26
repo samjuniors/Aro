@@ -141,6 +141,10 @@
   --color-aro-ink-4: var(--aro-ink-4-aa, var(--aro-ink-4));
   --color-aro-amber-fg: var(--aro-amber-fg, var(--aro-amber));
   --color-aro-mint-fg: var(--aro-mint-fg, var(--aro-mint));
+  --color-aro-rose-fg: var(--aro-rose-fg, var(--aro-rose));
+  --color-aro-cyan-fg: var(--aro-cyan-fg, var(--aro-cyan));
+  --color-aro-sky-fg: var(--aro-sky-fg, var(--aro-sky));
+  --color-aro-iris-fg: var(--aro-iris-fg, var(--aro-iris));
 
   /* ---- signal: iris (brand / primary / agent) ----------------------------- */
   --color-aro-iris: var(--aro-iris);
@@ -439,6 +443,10 @@ html[data-theme='obsidian'],
   --aro-iris-solid: #7060f0;
   --aro-amber-fg: #f2b33d;
   --aro-mint-fg: #46d68f;
+  --aro-rose-fg: #ff6b7a;
+  --aro-cyan-fg: #35d6c4;
+  --aro-sky-fg: #5ba8ff;
+  --aro-iris-fg: #a89cff;
   --aro-iris: #7c6bff;
   --aro-iris-soft: #a89cff;
   --aro-iris-deep: #4a3ec2;
@@ -549,6 +557,10 @@ html[data-theme='daylight'],
   --aro-iris-solid: #5b4ce6;
   --aro-amber-fg: #90620f;
   --aro-mint-fg: #1c7b4e;
+  --aro-rose-fg: #be3846;
+  --aro-cyan-fg: #0b796d;
+  --aro-sky-fg: #2468c1;
+  --aro-iris-fg: #4e3fd6;
   --aro-iris: #5b4ce6;
   --aro-iris-soft: #4e3fd6;
   --aro-iris-deep: #3f33b8;
@@ -592,6 +604,10 @@ html[data-theme='nord'],
   --aro-iris-solid: #88c0d0;
   --aro-amber-fg: #ebcb8b;
   --aro-mint-fg: #a3be8c;
+  --aro-rose-fg: #d29097;
+  --aro-cyan-fg: #8fbcbb;
+  --aro-sky-fg: #8eaac7;
+  --aro-iris-fg: #a3d2df;
   --aro-iris: #88c0d0;
   --aro-iris-soft: #a3d2df;
   --aro-iris-deep: #5e81ac;
@@ -635,6 +651,10 @@ html[data-theme='ember'],
   --aro-iris-solid: #ff8a4c;
   --aro-amber-fg: #f5c05a;
   --aro-mint-fg: #7bd389;
+  --aro-rose-fg: #ff6b6b;
+  --aro-cyan-fg: #4fd1b5;
+  --aro-sky-fg: #6cb4ff;
+  --aro-iris-fg: #ffab7d;
   --aro-iris: #ff8a4c;
   --aro-iris-soft: #ffab7d;
   --aro-iris-deep: #c85f26;
@@ -678,6 +698,10 @@ html[data-theme='paper'],
   --aro-iris-solid: #8557f1;
   --aro-amber-fg: #8b5d0e;
   --aro-mint-fg: #387536;
+  --aro-rose-fg: #b33e39;
+  --aro-cyan-fg: #0c756e;
+  --aro-sky-fg: #2966b2;
+  --aro-iris-fg: #714bca;
   --aro-iris: #8a5cf6;
   --aro-iris-soft: #7748e8;
   --aro-iris-deep: #5f36c9;
@@ -723,6 +747,10 @@ html[data-theme='ink'],
   --aro-iris-solid: #e8663a;
   --aro-amber-fg: #d9a441;
   --aro-mint-fg: #7bbf7a;
+  --aro-rose-fg: #dd6a5c;
+  --aro-cyan-fg: #5cb8a8;
+  --aro-sky-fg: #7ba4d4;
+  --aro-iris-fg: #f08c62;
   --aro-iris: #e8663a;
   --aro-iris-soft: #f08c62;
   --aro-iris-deep: #b8411c;

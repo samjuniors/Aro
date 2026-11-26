@@ -132,6 +132,13 @@ describe('Aro palette contrast', () => {
       const text = readFileSync(resolve(__dirname, file), 'utf8')
 
       expect(text.match(/--aro-ink-3:/g)?.length ?? 0, file).toBe(text.match(/--aro-ink-3-aa:/g)?.length ?? 0)
+
+      // Same trap for the on-tint foregrounds: every block that sets one sets all six.
+      const fgCounts = ['amber', 'mint', 'rose', 'cyan', 'sky', 'iris'].map(
+        name => text.match(new RegExp(`--aro-${name}-fg:`, 'g'))?.length ?? 0
+      )
+
+      expect(new Set(fgCounts).size, `${file}: ${fgCounts.join(',')}`).toBe(1)
     }
   })
 
@@ -146,7 +153,14 @@ describe('Aro palette contrast', () => {
     const problems: string[] = []
 
     for (const [theme, vars] of Object.entries(all)) {
-      for (const [name, pct] of [['amber', 0.13], ['mint', 0.12]] as const) {
+      for (const [name, pct] of [
+        ['amber', 0.13],
+        ['mint', 0.12],
+        ['rose', 0.12],
+        ['cyan', 0.12],
+        ['sky', 0.12],
+        ['iris', 0.14]
+      ] as const) {
         const fg = vars[`aro-${name}-fg`]
 
         if (!fg) {
@@ -156,7 +170,10 @@ describe('Aro palette contrast', () => {
 
         const tint = mixOver(vars[`aro-${name}`]!, vars['aro-bg']!, pct)
 
-        for (const [label, bg] of [['tint', tint], ['bg', vars['aro-bg']!]] as const) {
+        for (const [label, bg] of [
+          ['tint', tint],
+          ['bg', vars['aro-bg']!]
+        ] as const) {
           const value = ratio(fg, bg)
 
           if (value < 4.5) {

@@ -62,7 +62,7 @@ const AroStreamPulse: FC = () => (
   <>
     <span
       aria-hidden="true"
-      className="flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"
+      className="flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"
     >
       <IconSpark className="size-3 animate-aro-breathe" />
     </span>

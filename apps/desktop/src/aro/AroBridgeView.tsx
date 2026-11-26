@@ -72,7 +72,7 @@ function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 't
 function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft">
+      <span className="mt-0.5 flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg">
         <IconZap size={12} />
       </span>
       <div className="min-w-0 flex-1">
@@ -89,7 +89,7 @@ function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> 
 
 function ErrorRow({ step }: { step: Extract<AroBridgeStep, { kind: 'error' }> }) {
   return (
-    <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2 text-aro-sm text-aro-rose">
+    <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2 text-aro-sm text-aro-rose-fg">
       <IconWarning size={12} />
       {step.message}
     </div>
@@ -178,7 +178,7 @@ export function AroBridgeView() {
       <div className="aro-scroll-thin flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-6">
           {startError && (
-            <div className="flex items-start gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2.5 text-aro-sm leading-relaxed text-aro-rose">
+            <div className="flex items-start gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2.5 text-aro-sm leading-relaxed text-aro-rose-fg">
               <IconWarning className="mt-0.5 shrink-0" size={13} />
               <div className="flex-1">
                 <div>{startError}</div>
@@ -222,7 +222,7 @@ export function AroBridgeView() {
 
           {busy && (
             <div className="flex items-center gap-2.5 pl-10">
-              <span className="flex size-[26px] items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"><IconZap className="animate-aro-breathe" size={12} /></span>
+              <span className="flex size-[26px] items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"><IconZap className="animate-aro-breathe" size={12} /></span>
               <span className="text-aro-sm text-aro-ink-3">Aro is working — events stream in as they run</span>
             </div>
           )}

@@ -436,7 +436,7 @@ export function VoiceAgentOrb({
               aria-label={t.aroShell.dictateOnce}
               className={cn(
                 'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-control transition-colors',
-                voiceStatus === 'idle' ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover' : 'bg-aro-rose-tint text-aro-rose'
+                voiceStatus === 'idle' ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover' : 'bg-aro-rose-tint text-aro-rose-fg'
               )}
               disabled={conversationActive}
               onClick={() => dictate()}

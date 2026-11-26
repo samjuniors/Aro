@@ -179,7 +179,7 @@ export function FleetSection() {
                       <IconCheck size={10} />
                     </span>
                   ) : (
-                    <span className="flex size-4 items-center justify-center rounded-full bg-aro-rose-tint text-aro-rose">
+                    <span className="flex size-4 items-center justify-center rounded-full bg-aro-rose-tint text-aro-rose-fg">
                       <IconWarning size={10} />
                     </span>
                   )}
