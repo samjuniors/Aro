@@ -727,6 +727,21 @@ declare global {
       // renderer can still open the FindBar when the OS compositor has
       // already grabbed the chord (#81727, e.g. Pop!_OS / GNOME).
       onOpenFindBarRequested: (callback: () => void) => () => void
+      aroAuth?: {
+        login: (customConfig?: any, profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        getSession: (profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        logout: (profileKey?: string) => Promise<{ ok: boolean; error?: string }>
+        listAccounts: () => Promise<{ ok: boolean; accounts?: any[]; error?: string }>
+      }
+      aroGateway?: {
+        getConfig: () => Promise<{ ok: boolean; trustedGatewayUrl: string | null }>
+        ready: (gatewayUrl?: string) => Promise<{ ok: boolean; status: string; ai: boolean }>
+        me: (gatewayUrl?: string, profileKey?: string) => Promise<{ ok: boolean; me?: any; error?: string }>
+        usage: (gatewayUrl?: string, profileKey?: string) => Promise<{ ok: boolean; usage?: any; error?: string }>
+        callAi: (payload: { gatewayUrl?: string; route: string; providerKey: string; body: any; profileKey?: string; streamId?: string }) => Promise<{ ok: boolean; data?: any; text?: string; streamId?: string; done?: boolean; error?: string }>
+        cancelStream: (streamId: string, profileKey?: string) => Promise<{ ok: boolean; error?: string }>
+        onStreamChunk: (callback: (data: { streamId: string; chunk?: string; done?: boolean; error?: string }) => void) => () => void
+      }
     }
   }
 }

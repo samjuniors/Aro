@@ -1,0 +1,29 @@
+name: Aro Cloud Gateway
+on:
+  pull_request:
+    paths:
+      - 'services/aro-gateway/**'
+      - '.github/workflows/aro-cloud-gateway.yml'
+  push:
+    paths:
+      - 'services/aro-gateway/**'
+      - '.github/workflows/aro-cloud-gateway.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  gateway-test:
+    name: Cloud Worker unit and D1 contract tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Worker source syntax
+        run: node --check services/aro-gateway/src/index.mjs
+      - name: Run SQLite, authentication and proxy tests
+        working-directory: services/aro-gateway
+        run: node --test test/*.test.mjs

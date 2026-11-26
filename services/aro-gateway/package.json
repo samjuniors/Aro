@@ -1,0 +1,17 @@
+{
+  "name": "@aro/cloud-gateway",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev --config wrangler.jsonc",
+    "migrate:local": "wrangler d1 migrations apply aro-cloud-gateway --local --config wrangler.jsonc",
+    "migrate:remote": "wrangler d1 migrations apply aro-cloud-gateway --remote --config wrangler.jsonc",
+    "deploy": "wrangler deploy --config wrangler.jsonc",
+    "verify:config": "node scripts/verify-config.mjs wrangler.jsonc",
+    "predeploy": "npm run verify:config"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
