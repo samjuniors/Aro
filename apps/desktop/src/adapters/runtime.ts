@@ -247,6 +247,10 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
 
   if (!runtime) {
+    // No native runtime on this bridge (plain browser, design mode): getTransportMode() will never
+    // answer, so the direct-stdio default cannot apply.
+    $preferredLocalTransport.set('hermes-serve')
+
     return () => {}
   }
 
@@ -338,7 +342,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   }
 }
 
-if (typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime) {
+if (typeof window !== 'undefined') {
   queueMicrotask(() => {
     syncAroRuntimeWithDesktopBridge()
   })

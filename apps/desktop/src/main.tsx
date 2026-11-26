@@ -45,6 +45,8 @@ if (isOutsideElectron) {
   window.hermesDesktop = {
     api: async () => ({}),
     desktopMetrics: { setEnabled: () => {} },
+    // A plain browser has no native runtime; an inert one would read as direct-stdio.
+    aroRuntime: undefined,
     getAgentRoster: async () => null,
     getConnection: async () => null,
     getConnectionConfig: async () => null,
