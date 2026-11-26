@@ -4413,6 +4413,8 @@ export const deOverrides = {
   aroWindow: {
     controls: 'Fenstersteuerung',
     minimize: 'Fenster minimieren',
+    maximize: 'Fenster maximieren',
+    restore: 'Fenster wiederherstellen',
     close: 'Fenster schließen'
   },
   aroQuick: {

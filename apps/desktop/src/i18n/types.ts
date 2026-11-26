@@ -3431,6 +3431,8 @@ export interface Translations {
   aroWindow: {
     controls: string
     minimize: string
+    maximize: string
+    restore: string
     close: string
   }
   aroQuick: {

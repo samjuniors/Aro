@@ -4405,6 +4405,8 @@ export const esOverrides = {
   aroWindow: {
     controls: 'Controles de ventana',
     minimize: 'Minimizar ventana',
+    maximize: 'Maximizar ventana',
+    restore: 'Restaurar ventana',
     close: 'Cerrar ventana'
   },
   aroQuick: {

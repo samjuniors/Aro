@@ -4425,6 +4425,8 @@ export const frOverrides = {
   aroWindow: {
     controls: 'Commandes de la fenêtre',
     minimize: 'Réduire la fenêtre',
+    maximize: 'Agrandir la fenêtre',
+    restore: 'Restaurer la fenêtre',
     close: 'Fermer la fenêtre'
   },
   aroQuick: {

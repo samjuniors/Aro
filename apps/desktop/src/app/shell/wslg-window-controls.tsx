@@ -17,7 +17,7 @@ interface WslgWindowControlsProps {
 // the contrib shell zeroes for content subtrees (controller.tsx), collapsing
 // the buttons if inherited.
 const buttonClass =
-  'grid h-full w-[46px] place-items-center border-0 bg-transparent p-0 text-white transition-colors duration-aro-fast select-none [-webkit-app-region:no-drag] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-white/10 hover:text-white active:bg-white/15'
+  'grid h-full w-[46px] place-items-center border-0 bg-transparent p-0 text-foreground transition-colors duration-aro-fast select-none [-webkit-app-region:no-drag] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-(--ui-control-hover-background) active:bg-(--ui-control-active-background)'
 
 // Match the native titlebar tools: stopPropagation (NOT preventDefault) on
 // pointerdown. preventDefault on pointerdown suppresses the synthesized click
@@ -58,7 +58,7 @@ export function WslgWindowControls({ isFullscreen, isMaximized }: WslgWindowCont
         <Codicon name="chrome-minimize" size={10} />
       </button>
       <button
-        aria-label={isMaximized ? 'Restore window' : 'Maximize window'}
+        aria-label={isMaximized ? t.aroWindow.restore : t.aroWindow.maximize}
         className={buttonClass}
         onClick={() => controls.toggleMaximize()}
         onPointerDown={stopTitlebarDrag}

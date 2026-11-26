@@ -3998,6 +3998,8 @@ export const en: Translations = {
   aroWindow: {
     controls: 'Window controls',
     minimize: 'Minimize window',
+    maximize: 'Maximize window',
+    restore: 'Restore window',
     close: 'Close window'
   },
   aroQuick: {
