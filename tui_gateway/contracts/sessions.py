@@ -217,10 +217,17 @@ method("session.activate", params=SessionActivateParams, result=SessionActivateR
 # ── listing ───────────────────────────────────────────────────────────────────────────────────
 
 
+class SessionArchivedFilter(WireEnum):
+    exclude = "exclude"
+    include = "include"
+    only = "only"
+
+
 class SessionListParams(ProfileParams):
     title: str | None = None  # exact-title lookup (title as identity); windowless
     limit: int | None = None
     include_hidden: bool = False
+    archived: SessionArchivedFilter = SessionArchivedFilter.exclude
 
 
 class SessionListRow(Result):
@@ -232,9 +239,11 @@ class SessionListRow(Result):
     title: str = ""
     preview: str = ""
     started_at: float = 0
+    last_active: float | None = None
     message_count: int = 0
     live_message_count: int | None = None
     source: str = ""
+    archived: bool | None = None
 
 
 class SessionListResult(Result):

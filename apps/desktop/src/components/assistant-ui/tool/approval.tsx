@@ -2,7 +2,7 @@
 
 import { useAuiState } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import { createContext, type FC, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
@@ -23,6 +23,7 @@ import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { Loader2 } from '@/lib/icons'
 import { releaseApprovalKey } from '@/lib/keybinds/approval-keys'
+import { useMotionReduced } from '@/lib/use-motion-reduced'
 import { cn } from '@/lib/utils'
 import { $gateway } from '@/store/gateway'
 import { reconnectAction } from '@/store/gateway-reconnect'
@@ -53,7 +54,7 @@ export const PendingApprovalStack: FC = () => {
   const sessionId = useStore(useSessionView().$runtimeId)
   const requests = useStore(useMemo(() => sessionApprovalRequests(sessionId), [sessionId]))
   const total = useStore(useMemo(() => sessionApprovalStackSize(sessionId), [sessionId]))
-  const reduced = useReducedMotion()
+  const reduced = useMotionReduced()
 
   return (
     <motion.section
@@ -78,7 +79,7 @@ export const PendingApprovalStack: FC = () => {
 
 function ApprovalActivity({ floating, visible }: { floating: boolean; visible: boolean }) {
   const { t } = useI18n()
-  const reduced = useReducedMotion()
+  const reduced = useMotionReduced()
   const showToolActivity = useStore($showToolActivity)
 
   const summary = useAuiState(state => {
@@ -133,7 +134,9 @@ function ApprovalActivity({ floating, visible }: { floating: boolean; visible: b
           animate={{ height: 'auto', opacity: 1 }}
           className="overflow-hidden"
           exit={{ height: 0, opacity: 0 }}
-          initial={{ height: 0, opacity: 0 }}
+          // Enter instantly: the approval controls sit below this row, so a growing
+          // row would shove them while the user reaches for them (DESIGN.md 14.1).
+          initial={{ height: 'auto', opacity: 1 }}
           key="activity"
           transition={{ duration: reduced ? 0 : 0.22, ease: 'easeInOut' }}
         >
@@ -337,7 +340,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
       <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2 text-xs">
         <IconShield className="text-aro-amber shrink-0" size={13} />
         <span className="font-semibold text-aro-ink">{showsDescription ? copy.commandDetails : copy.command}</span>
-        <span className="rounded-control bg-aro-amber-tint px-1.5 py-0.5 font-aro-mono text-aro-xs font-medium text-aro-amber capitalize">
+        <span className="rounded-control bg-aro-amber-tint px-1.5 py-0.5 font-aro-mono text-aro-xs font-medium text-aro-amber-fg capitalize">
           {request.smartDenied ? 'smart-denied' : 'approval required'}
         </span>
         {total > 1 && (

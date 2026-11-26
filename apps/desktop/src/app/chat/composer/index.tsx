@@ -1218,7 +1218,7 @@ export function ChatBar({
       {!isAro && (
         <>
           <Button
-            aria-label="Slash commands"
+            aria-label={t.aroComposer.slashCommands}
             className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
             disabled={inputDisabled}
             onClick={() => insertText('/')}
@@ -1231,7 +1231,7 @@ export function ChatBar({
             </span>
           </Button>
           <Button
-            aria-label="Path and context references"
+            aria-label={t.aroComposer.pathRefs}
             className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
             disabled={inputDisabled}
             onClick={() => insertText('@')}
@@ -1621,11 +1621,11 @@ export function ChatBar({
                 {isAro && dragActive ? (
                   <div
                     aria-hidden
-                    className="pointer-events-none absolute inset-0 z-30 flex animate-in items-center justify-center rounded-[inherit] border-2 border-dashed border-aro-iris bg-aro-void/85 fade-in zoom-in-95 backdrop-blur-xs duration-150"
+                    className="pointer-events-none absolute inset-0 z-30 flex animate-in items-center justify-center rounded-[inherit] border-2 border-dashed border-aro-iris bg-aro-void/85 fade-in zoom-in-95 backdrop-blur-xs duration-aro-mid"
                   >
                     <div className="flex items-center gap-2 rounded-panel border border-aro-line-strong bg-aro-raise px-3.5 py-2 text-sm font-medium text-aro-iris-soft shadow-(--aro-shadow-e3)">
                       <IconFolder className="animate-pulse" size={17} />
-                      <span>Drop to attach to this session</span>
+                      <span>{t.aroComposer.dropToAttach}</span>
                     </div>
                   </div>
                 ) : null}
@@ -1651,7 +1651,7 @@ export function ChatBar({
                 )}
                 <div
                   className={cn(
-                    'relative z-1 flex min-h-0 w-full flex-col gap-(--composer-row-gap) overflow-hidden rounded-[inherit] px-(--composer-surface-pad-x) py-(--composer-surface-pad-y) transition-opacity duration-200 ease-out',
+                    'relative z-1 flex min-h-0 w-full flex-col gap-(--composer-row-gap) overflow-hidden rounded-[inherit] px-(--composer-surface-pad-x) py-(--composer-surface-pad-y) transition-opacity duration-aro-slow ease-out',
                     scrolledUp && !isAro
                       ? 'opacity-30 group-hover/composer:opacity-100 group-focus-within/composer-surface:opacity-100'
                       : 'opacity-100'
@@ -2047,7 +2047,7 @@ function ProjectPickerControl({
             </button>
           </DropdownMenuTrigger>
           <button
-            aria-label="Clear project (revert to default workspace)"
+            aria-label={t.aroComposer.clearProject}
             className="ml-1 flex size-4 shrink-0 items-center justify-center rounded-full text-aro-ink-4 hover:bg-aro-raise hover:text-aro-ink transition-colors"
             disabled={disabled}
             onClick={e => {
@@ -2106,16 +2106,16 @@ function ProjectPickerControl({
                   +{effectiveStatus.changed} changed
                 </span>
               ) : (
-                <span className="shrink-0 text-emerald-500 font-medium font-mono">Clean</span>
+                <span className="shrink-0 text-emerald-500 font-medium font-mono">{t.aroComposer.clean}</span>
               )}
             </div>
           ) : null}
           <div className="repo-chooser-search">
             <IconSearch size={13} />
             <input
-              aria-label="Search repositories"
+              aria-label={t.aroComposer.searchRepos}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search repositories…"
+              placeholder={t.aroComposer.searchReposPh}
               value={search}
             />
           </div>
@@ -2129,7 +2129,7 @@ function ProjectPickerControl({
                 <span className="repo-chooser-main">
                   <span className="repo-chooser-name flex items-center gap-1.5">
                     <span className="size-2 rounded-full shrink-0 bg-aro-ink-4" />
-                    <span>Default</span>
+                    <span>{t.aroComposer.defaultLabel}</span>
                   </span>
                   <span className="repo-chooser-sub">
                     {configuredDefault ? `Default: ${configuredDefault}` : 'No project (standalone chat)'}
@@ -2139,9 +2139,9 @@ function ProjectPickerControl({
               </button>
             )}
             {loading && explicitProjects.length === 0 ? (
-              <div className="p-3 text-center text-xs text-aro-ink-3">Loading projects…</div>
+              <div className="p-3 text-center text-xs text-aro-ink-3">{t.aroUi.loadingProjects}</div>
             ) : filteredProjects.length === 0 && search.trim() && !'default'.includes(search.toLowerCase()) ? (
-              <p className="repo-chooser-empty">{`No repositories match “${search}”.`}</p>
+              <p className="repo-chooser-empty">{t.aroComposer.noReposMatch(search)}</p>
             ) : (
               filteredProjects.map(project => {
                 const isSelected = project.id === currentProjectId
@@ -2165,7 +2165,7 @@ function ProjectPickerControl({
                       </span>
                       {root ? <span className="repo-chooser-sub">{root}</span> : null}
                     </span>
-                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}
+                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}{/* i18n-allow: badge code */}
                     {isSelected ? <IconCheck className="repo-chooser-check" size={13} /> : null}
                   </button>
                 )
@@ -2184,7 +2184,7 @@ function ProjectPickerControl({
               <IconPlus size={12} /> New project…
             </button>
             <button
-              aria-label="Set default workspace directory for chats without a project"
+              aria-label={t.aroComposer.setDefaultDir}
               className="text-xs text-aro-ink-3 hover:text-aro-ink flex items-center gap-1 transition-colors px-1.5 py-0.5 rounded-control hover:bg-aro-hover"
               onClick={() => {
                 setOpen(false)

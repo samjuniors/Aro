@@ -822,21 +822,21 @@ describe('free and paid tier filtering in model catalog', () => {
     expect(screen.getByText('Model Paid')).not.toBeNull()
 
     // Click Free tab
-    const freeTab = screen.getByRole('tab', { name: 'Free' })
+    const freeTab = screen.getByRole('menuitemradio', { name: 'Free' })
     fireEvent.click(freeTab)
 
     expect(screen.queryByText('Model Free')).not.toBeNull()
     expect(screen.queryByText('Model Paid')).toBeNull()
 
     // Click Paid tab
-    const paidTab = screen.getByRole('tab', { name: 'Paid' })
+    const paidTab = screen.getByRole('menuitemradio', { name: 'Paid' })
     fireEvent.click(paidTab)
 
     expect(screen.queryByText('Model Free')).toBeNull()
     expect(screen.queryByText('Model Paid')).not.toBeNull()
 
     // Click All tab
-    const allTab = screen.getByRole('tab', { name: 'All' })
+    const allTab = screen.getByRole('menuitemradio', { name: 'All' })
     fireEvent.click(allTab)
 
     expect(screen.queryByText('Model Free')).not.toBeNull()

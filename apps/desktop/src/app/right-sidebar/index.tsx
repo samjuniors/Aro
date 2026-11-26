@@ -56,7 +56,6 @@ import { SidebarPanelLabel } from '../shell/sidebar-label'
 import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
-import { SourcesSection } from './sources-section'
 import { ProjectTree } from './files/tree'
 import { useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
@@ -65,6 +64,7 @@ import { WorkspaceLaunchpad } from './launchpad'
 import { OverviewSection } from './overview-section'
 import { PlanSection } from './plan-section'
 import { SearchSection } from './search-section'
+import { SourcesSection } from './sources-section'
 import {
   $rightSidebarSection,
   $workspaceOpenTabs,
@@ -324,7 +324,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       {/* Workspace Tab Strip matching Antigravity UI */}
       <div className="workspace-tabstrip">
         <div
-          aria-label="Workspace tools"
+          aria-label={t.aroShell.workspaceTools}
           className="workspace-tabs-scroll"
           onKeyDown={handleWorkspaceToolKeyDown}
           role="group"
@@ -390,12 +390,12 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
           {/* Active Blank Tab Shape when on Launchpad */}
           {section === 'launchpad' && (
             <div
-              className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-150"
+              className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-aro-mid"
               role="presentation"
             >
               <button
                 aria-controls={workspacePanelId}
-                aria-label="New Tab"
+                aria-label={t.aroShell.newTab}
                 aria-pressed={true}
                 className="workspace-tab-main"
                 data-workspace-tab="launchpad"
@@ -404,10 +404,10 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                 type="button"
               >
                 <IconPlus className="text-aro-iris-soft" size={11} />
-                <span className="workspace-tab-title">New Tab</span>
+                <span className="workspace-tab-title">{t.aroShell.newTab}</span>
               </button>
               <button
-                aria-label="Close New Tab"
+                aria-label={t.aroShell.closeNewTab}
                 className="workspace-tab-close"
                 onClick={e => {
                   e.stopPropagation()
@@ -427,12 +427,12 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
           {/* New Tab (+) Button leading to Launchpad when not already on launchpad */}
           {section !== 'launchpad' && (
-            <Tip label="New tab · Open tools" side="bottom">
+            <Tip label={t.aroShell.newTabTip} side="bottom">
               <button
                 aria-controls={workspacePanelId}
-                aria-label="New tab · Open Launchpad"
+                aria-label={t.aroShell.newTabLaunchpad}
                 aria-pressed={false}
-                className="workspace-tab-new transition-transform duration-150 hover:scale-105"
+                className="workspace-tab-new transition-transform duration-aro-mid hover:scale-105"
                 data-workspace-tab="launchpad"
                 id={panelTabId('launchpad')}
                 onClick={() => setRightSidebarSection('launchpad')}
@@ -458,9 +458,9 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               {fullscreen ? <IconMinimize size={12} /> : <IconMaximize size={12} />}
             </button>
           </Tip>
-          <Tip label="Refresh workspace" side="bottom">
+          <Tip label={t.aroShell.refreshWorkspace} side="bottom">
             <button
-              aria-label="Refresh workspace"
+              aria-label={t.aroShell.refreshWorkspace}
               className="workspace-tab-toolbar"
               onClick={handleRefresh}
               type="button"
@@ -468,9 +468,9 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               <IconRefresh size={12} />
             </button>
           </Tip>
-          <Tip label="Close workspace panel · ⌘J" side="bottom">
+          <Tip label={t.aroShell.closeWorkspaceTip} side="bottom">
             <button
-              aria-label="Close workspace panel"
+              aria-label={t.aroShell.closeWorkspace}
               className="workspace-tab-toolbar"
               onClick={() => {
                 setFullscreen(false)
@@ -639,7 +639,7 @@ function FilesystemTab({
           <input
             className="w-full bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
             onChange={e => setFileFilter(e.target.value)}
-            placeholder="Filter files in workspace…"
+            placeholder={t.aroShell.filterFiles}
             type="text"
             value={fileFilter}
           />

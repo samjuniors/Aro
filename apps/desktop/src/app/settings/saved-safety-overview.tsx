@@ -1,3 +1,4 @@
+import { useI18n } from '@/i18n'
 import type { HermesConfigRecord } from '@/types/hermes'
 
 import { getNested } from './helpers'
@@ -52,13 +53,15 @@ export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[
  * The copy deliberately avoids claiming these preferences are enforced.
  */
 export function AroSavedSafetyOverview({ config }: { config: HermesConfigRecord }) {
+  const { t } = useI18n()
+
   return (
     <section
-      aria-label="Saved security preferences"
+      aria-label={t.aroUi.savedSecurity}
       className="mb-5 space-y-3 rounded-panel border border-(--ui-border-soft) bg-card/30 p-4"
     >
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-foreground">Saved security preferences</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t.aroUi.savedSecurity}</h3>
         <p className="text-xs leading-relaxed text-muted-foreground">
           Values recorded in the selected configuration profile. Runtime policy,
           managed restrictions and tool-specific approvals may be different.

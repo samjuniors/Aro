@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom'
 import { Orb, useMicLevel } from '@/app/chat/orb'
 import { AroWisp } from '@/components/pet/aro-wisp'
 import { Codicon } from '@/components/ui/codicon'
+import { useI18n } from '@/i18n'
 import { ArrowUp } from '@/lib/icons'
 import { persistBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
@@ -118,6 +119,7 @@ export function VoiceAgentOrb({
   voiceActivity?: VoiceActivityState
   voiceStatus?: VoiceStatus
 }) {
+  const { t } = useI18n()
   const visible = useStore($orbVisible)
   const appearance = useStore($companionAppearance)
   const petInfo = useStore($petInfo)
@@ -365,8 +367,8 @@ export function VoiceAgentOrb({
     >
       {open && (
         <section
-          aria-label="Aro Companion"
-          className="mb-3 w-[min(340px,calc(100vw-28px))] animate-in fade-in zoom-in-95 duration-150 overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-overlay/95 shadow-aro-e4 backdrop-blur-xl"
+          aria-label={t.aroShell.companion}
+          className="mb-3 w-[min(340px,calc(100vw-28px))] animate-in fade-in zoom-in-95 duration-aro-mid overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-overlay/95 shadow-aro-e4 backdrop-blur-xl"
           role="dialog"
         >
           <div
@@ -375,13 +377,13 @@ export function VoiceAgentOrb({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
           >
-            <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span>
+            <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span> {/* i18n-allow: brand */}
             <span className={cn('flex items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)]', tone)}>
               <i className="size-[5px] rounded-full bg-current" />
               {status.label.toLowerCase()}
             </span>
             <button
-              aria-label="Minimise to orb"
+              aria-label={t.aroShell.minimiseOrb}
               className="ml-auto flex size-6 cursor-pointer items-center justify-center rounded-full text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               onClick={() => setOpen(false)}
               type="button"
@@ -419,7 +421,7 @@ export function VoiceAgentOrb({
           {/* Single-shot dictation: the REAL composer dictation pipeline. */}
           <div className="flex gap-1.5 px-3.5 pb-3">
             <input
-              aria-label="Send a message"
+              aria-label={t.aroShell.sendMessage}
               className="h-[34px] min-w-0 flex-1 rounded-control border border-aro-line bg-aro-well px-3 text-xs text-aro-ink placeholder:text-aro-ink-4 focus:border-aro-iris/60 focus:outline-none"
               onChange={event => setDraft(event.target.value)}
               onKeyDown={event => {
@@ -427,14 +429,14 @@ export function VoiceAgentOrb({
                   sendDraft()
                 }
               }}
-              placeholder="Type instead…"
+              placeholder={t.aroShell.typeInstead}
               value={draft}
             />
             <button
-              aria-label="Dictate once — inserts into the composer"
+              aria-label={t.aroShell.dictateOnce}
               className={cn(
                 'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-control transition-colors',
-                voiceStatus === 'idle' ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover' : 'bg-aro-rose-tint text-aro-rose'
+                voiceStatus === 'idle' ? 'bg-aro-raise text-aro-ink-2 hover:bg-aro-hover' : 'bg-aro-rose-tint text-aro-rose-fg'
               )}
               disabled={conversationActive}
               onClick={() => dictate()}
@@ -443,7 +445,7 @@ export function VoiceAgentOrb({
               <Codicon name="mic" size="0.9rem" />
             </button>
             <button
-              aria-label="Send"
+              aria-label={t.aroShell.send}
               className={cn(
                 'flex size-[34px] shrink-0 cursor-pointer items-center justify-center rounded-control transition-colors',
                 draft.trim() ? 'bg-aro-iris text-white shadow-aro-e1' : 'bg-aro-raise text-aro-ink-4'
@@ -485,7 +487,7 @@ export function VoiceAgentOrb({
           </button>
           <span
             className={cn(
-              'pointer-events-none absolute top-1/2 right-[62px] -translate-y-1/2 rounded-full border border-aro-line-strong bg-aro-overlay/90 px-2.5 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] whitespace-nowrap shadow-aro-e2 backdrop-blur-md transition-[opacity,transform] duration-200',
+              'pointer-events-none absolute top-1/2 right-[62px] -translate-y-1/2 rounded-full border border-aro-line-strong bg-aro-overlay/90 px-2.5 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] whitespace-nowrap shadow-aro-e2 backdrop-blur-md transition-[opacity,transform] duration-aro-slow',
               orbState === 'idle'
                 ? 'translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
                 : 'opacity-100',

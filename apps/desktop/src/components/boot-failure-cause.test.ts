@@ -57,7 +57,7 @@ describe('local boot failure classification (Step 7)', () => {
 
     // Other core causes
     expect(classifyLocalBootFailure("EACCES: permission denied, open '/home/x/.hermes/state.db'")).toBe('permission')
-    expect(classifyLocalBootFailure('Timed out connecting to Hermes backend after 45000ms')).toBe('timedOut')
+    expect(classifyLocalBootFailure('Timed out connecting to Aro backend after 45000ms')).toBe('timedOut')
     expect(
       classifyLocalBootFailure('Hermes backend exited with code 9009 (Python was not found; run without arguments to install from the Microsoft Store)')
     ).toBe('windowsStoreAlias')
@@ -103,5 +103,12 @@ describe('local boot failure classification (Step 7)', () => {
     expect(copy.headline).toBe('Something odd happened')
     expect(copy.nextAction).toBeNull()
     expect(copy.rawDetail).toContain('line 3')
+  })
+
+  it('classifies a wrapped IPC failure as ipcBridge even when it also mentions a timeout', () => {
+    const raw = "Error invoking remote method 'hermes:desktop:boot': Error: request timed out"
+
+    expect(classifyLocalBootFailure(raw)).toBe('ipcBridge')
+    expect(localBootFailureCopy(raw, CAUSES).headline).toBe(DEFAULT_CAUSE_RESOLUTIONS.ipcBridge.headline)
   })
 })

@@ -757,13 +757,13 @@ export function AroDesignSystemPage() {
 
             <Spec label="feedback">
               <div className="space-y-2.5">
-                <div className="flex items-center gap-2 rounded-control border border-aro-amber/25 bg-aro-amber-tint/60 px-2.5 py-2 text-aro-xs text-aro-amber">
+                <div className="flex items-center gap-2 rounded-control border border-aro-amber/25 bg-aro-amber-tint/60 px-2.5 py-2 text-aro-xs text-aro-amber-fg">
                   <IconWarning size={12} /> Approval required — <span className="font-aro-mono">gh pr create</span>
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-aro-xs text-aro-rose">
+                <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-2.5 py-2 text-aro-xs text-aro-rose-fg">
                   <IconWarning size={12} /> Spend cap reached — run halted at 44%
                 </div>
-                <div className="flex items-center gap-2 rounded-control border border-aro-mint/25 bg-aro-mint-tint/60 px-2.5 py-2 text-aro-xs text-aro-mint">
+                <div className="flex items-center gap-2 rounded-control border border-aro-mint/25 bg-aro-mint-tint/60 px-2.5 py-2 text-aro-xs text-aro-mint-fg">
                   <IconCheck size={12} /> 14 tests passed in 284ms
                 </div>
                 <div className="flex items-center gap-2 rounded-control border border-aro-emerald/25 bg-aro-emerald-tint px-2.5 py-2 text-aro-xs text-aro-emerald">
@@ -1028,7 +1028,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
           <div className="mt-4 flex justify-center rounded-panel border border-dashed border-aro-line-soft bg-aro-sunken/40 p-4 overflow-hidden">
             <div
               className={cn(
-                'w-full transition-[max-width] duration-200 border border-aro-line rounded-panel bg-aro-bg overflow-hidden shadow-aro-e2',
+                'w-full transition-[max-width] duration-aro-slow border border-aro-line rounded-panel bg-aro-bg overflow-hidden shadow-aro-e2',
                 layoutWidth === 'narrow' && 'max-w-[420px]',
                 layoutWidth === 'standard' && 'max-w-[768px]',
                 layoutWidth === 'wide' && 'max-w-[1024px]'

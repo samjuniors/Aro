@@ -28,6 +28,7 @@ import {
   toolEntryDisclosureId
 } from '@/components/assistant-ui/tool/fallback-model'
 import type { ToolPart, ToolStatus, ToolTone, ToolView } from '@/components/assistant-ui/tool/fallback-model/types'
+import { useI18n } from '@/i18n'
 import { firstStringField } from '@/lib/text'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
 import { cn } from '@/lib/utils'
@@ -147,6 +148,7 @@ const statusBadge = (status: ToolStatus): ReactNode => {
 }
 
 export const AroToolCard: FC<AroToolCardProps> = props => {
+  const { t } = useI18n()
   const { args, completedAt, innerToolName, interrupted, isError, result, timestamp, toolCallId, toolName, toolResultMetadata } = props
   const messageId = useAuiState(s => s.message.id)
   const messageRunning = useAuiState(s => s.message.status?.type === 'running')
@@ -345,7 +347,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
                display:none'd by the scoped variant above but stays in the
                a11y tree in CSS-less environments); both write the same
                disclosure-store state. */
-            aria-label="Dismiss tool"
+            aria-label={t.aroUi.dismissTool}
             className="absolute right-1 top-1 z-10 flex size-5 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 opacity-0 transition-opacity group-hover/aro-tool:opacity-100 hover:bg-aro-hover hover:text-aro-ink focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris"
             onClick={event => {
               event.stopPropagation()

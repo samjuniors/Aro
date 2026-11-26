@@ -1,6 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { atom, map } from 'nanostores'
-import { useEffect, useId } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
 import {
@@ -25,6 +25,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
 import { readJson, writeJson } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
@@ -187,6 +188,13 @@ export function isOverviewPanelVisible(
   return true
 }
 
+/**
+ * Pane width below which the 300px card can no longer sit in the gutters beside
+ * the 736px reading column (736 + 2 * 300 + 16). Under it the card docks to the
+ * header as a full-width sheet instead of floating over the messages.
+ */
+export const SUMMARY_DOCK_BELOW_PX = 1352
+
 export interface PinnedSummaryProps {
   sessionKey: string
   title: string
@@ -197,6 +205,7 @@ export interface PinnedSummaryProps {
 }
 
 export function PinnedSummary({ sessionKey, title, running, completed, added, removed }: PinnedSummaryProps) {
+  const { t } = useI18n()
   const legacyWorkspaceOpen = useStore($fileBrowserOpen)
   const treeWorkspaceOpen = useStore($paneVisible('files'))
   const fileBrowserOpen = treeWorkspaceOpen || legacyWorkspaceOpen
@@ -275,6 +284,27 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
   }, [sessionKey, open])
 
   const panelId = useId()
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const sheetRef = useRef<HTMLElement>(null)
+  const [docked, setDocked] = useState(false)
+
+  // Presentation only: measure the chat pane, not the window, because the
+  // sidebar and workspace panel both narrow it.
+  useEffect(() => {
+    const screen = anchorRef.current?.closest('[data-aro-chat-screen]')
+
+    if (!screen || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(([entry]) => {
+      setDocked((entry?.contentRect.width ?? Infinity) < SUMMARY_DOCK_BELOW_PX)
+    })
+
+    observer.observe(screen)
+
+    return () => observer.disconnect()
+  }, [])
 
   const handleToggle = () => {
     const isWsOpen = fileBrowserOpen && workspacePct > 0
@@ -299,6 +329,29 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
     }
   }
 
+  // Docked: the header grows by the sheet's measured height so the transcript
+  // starts below it instead of sitting underneath. Instant, never animated
+  // (layout property); the sheet itself still fades.
+  useEffect(() => {
+    const screen = anchorRef.current?.closest<HTMLElement>('[data-aro-chat-screen]')
+    const sheet = sheetRef.current
+
+    if (!screen || !sheet || !docked || !open || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const apply = () => screen.style.setProperty('--aro-summary-dock-h', `${sheet.offsetHeight}px`)
+    apply()
+
+    const observer = new ResizeObserver(apply)
+    observer.observe(sheet)
+
+    return () => {
+      observer.disconnect()
+      screen.style.removeProperty('--aro-summary-dock-h')
+    }
+  }, [docked, open])
+
   const toggleCollapse = () => {
     $summaryCollapsed.setKey(sessionKey, !isCollapsed)
   }
@@ -312,12 +365,12 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
   }
 
   return (
-    <div className="aro-pinned-summary-anchor">
-      <Tip label={open ? 'Hide pinned summary' : 'Show pinned summary'} side="bottom">
+    <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
+      <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}
           aria-expanded={open}
-          aria-label={open ? 'Hide pinned summary' : 'Show pinned summary'}
+          aria-label={open ? t.aroSummary.hide : t.aroSummary.show}
           className={cn(open && 'bg-aro-hover text-aro-iris-soft')}
           data-aro-pinned-summary-trigger=""
           onClick={handleToggle}
@@ -329,25 +382,26 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
       </Tip>
       <aside
         aria-hidden={!open}
-        aria-label="Pinned task summary"
+        aria-label={t.aroSummary.taskSummary}
         className={cn(
           'aro-pinned-summary shadow-aro-e2',
           isCollapsed && 'pb-3'
         )}
         id={panelId}
         inert={!open}
+        ref={sheetRef}
       >
         {/* The titlebar toggle owns visibility; the card owns its disclosure. */}
         <div className="flex min-w-0 items-center justify-between gap-1.5 pb-1">
           <button
             aria-expanded={!isCollapsed}
-            aria-label={isCollapsed ? 'Expand summary' : 'Collapse summary'}
+            aria-label={isCollapsed ? t.aroSummary.expand : t.aroSummary.collapse}
             className="flex min-w-0 flex-1 items-center gap-1.5 text-start hover:opacity-85 transition-opacity cursor-pointer"
             onClick={toggleCollapse}
             type="button"
           >
             <IconChevronDown
-              className={cn('shrink-0 text-aro-ink-3 transition-transform duration-200', isCollapsed && '-rotate-90')}
+              className={cn('shrink-0 text-aro-ink-3 transition-transform duration-aro-slow', isCollapsed && '-rotate-90')}
               size={14}
             />
             <span className="truncate font-semibold text-aro-ink text-aro-sm font-aro-sans">{title || 'Aro'}</span>
@@ -363,7 +417,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
-                  aria-label="Customize visible items in summary"
+                  aria-label={t.aroSummary.customize}
                   className="text-aro-ink-4 hover:text-aro-ink"
                   size="icon-xs"
                   variant="ghost"
@@ -373,14 +427,14 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 p-1.5 shadow-aro-e3">
                 <DropdownMenuItem onSelect={() => openSection('terminal')}>
-                  <IconTerminal size={16} />Open terminal
+                  <IconTerminal size={16} />{t.aroSummary.openTerminal}
                 </DropdownMenuItem>
                 <DropdownMenuItem onSelect={() => openSection('context')}>
-                  <IconGlobe size={16} />View session context
+                  <IconGlobe size={16} />{t.aroSummary.viewContext}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-semibold tracking-wider uppercase text-aro-ink-4">
-                  Visible in Summary
+                  {t.aroSummary.visibleInSummary}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-aro-line-soft/60" />
                 <DropdownMenuCheckboxItem
@@ -390,7 +444,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconGit className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Commits & Changes</span>
+                    <span>{t.aroSummary.commitsChanges}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
@@ -400,7 +454,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconGit className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Pull Request</span>
+                    <span>{t.aroSummary.pullRequest}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
@@ -410,7 +464,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconGlobe className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Sources & Context</span>
+                    <span>{t.aroSummary.sourcesContext}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
@@ -420,7 +474,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconTerminal className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Background Tasks</span>
+                    <span>{t.aroSummary.backgroundTasks}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
@@ -430,7 +484,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconList className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Goals & Plan</span>
+                    <span>{t.aroSummary.goalsPlan}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
@@ -440,7 +494,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
                 >
                   <span className="flex items-center gap-2">
                     <IconLayers className="text-aro-ink-3 shrink-0" size={13} />
-                    <span>Fleet & Subagents</span>
+                    <span>{t.aroSummary.fleetSubagents}</span>
                   </span>
                 </DropdownMenuCheckboxItem>
               </DropdownMenuContent>

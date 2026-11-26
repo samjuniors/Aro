@@ -10,9 +10,12 @@ import { useNavigate } from 'react-router'
 import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 import { SETTINGS_ROUTE } from '@/app/routes'
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
+import { useI18n } from '@/i18n'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 
 export function CodexProfileMenu() {
+  const { t } = useI18n()
+
   const navigate = useNavigate()
   const profile = useStore($activeGatewayProfile) || 'default'
   const profiles = useStore($profiles)
@@ -52,7 +55,7 @@ export function CodexProfileMenu() {
             </span>
             <span>
               {label}
-              <small>Aro profile</small>
+              <small>{t.aroUi.aroProfile}</small>
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />

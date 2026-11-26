@@ -17,6 +17,7 @@ export type LocalBootCause =
   | 'crashLoop'
   | 'diskFull'
   | 'exitedEarly'
+  | 'ipcBridge'
   | 'installMissing'
   | 'permission'
   | 'portInUse'
@@ -29,6 +30,10 @@ export interface CauseResolution {
 }
 
 export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> = {
+  ipcBridge: {
+    headline: "Aro's desktop app couldn't reach its background service.",
+    nextAction: 'Click Restart runtime. If it keeps happening, quit and reopen Aro, then copy diagnostics.'
+  },
   windowsStoreAlias: {
     headline: 'Windows App Execution Alias intercepted Python (exit code 9009).',
     nextAction: 'Install Python 3.11+ from python.org or disable the Windows Store execution alias in Windows Settings.'
@@ -80,6 +85,9 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
 // install, windows store stub, antivirus, corruption, crash loops) are checked
 // before the generic exit/timeout shapes that usually accompany them in the same output.
 const CAUSE_PATTERNS: readonly [LocalBootCause, RegExp][] = [
+  // An Electron IPC failure wraps whatever the handler threw, so it must win over
+  // the generic timeout/exit shapes its message may also contain.
+  ['ipcBridge', /error invoking remote method/i],
   ['brokenVenv', /broken virtual environment|pyvenv\.cfg|uv trampoline failed|entity not found \(os error 2\)/i],
   ['windowsStoreAlias', /9009|microsoft store|manage app execution aliases/i],
   ['antivirusQuarantine', /quarantine|threat detected|blocked by administrator|operation did not complete successfully because the file contains a virus/i],

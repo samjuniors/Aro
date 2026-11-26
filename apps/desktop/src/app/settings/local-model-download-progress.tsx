@@ -39,7 +39,7 @@ export function ProgressBar({ percent, paused = false }: ProgressBarProps) {
       <div
         className={cn(
           'h-full rounded-full',
-          paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-300'
+          paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-aro-panel'
         )}
         style={{ width: `${Math.max(0, Math.min(100, percent ?? 0))}%` }}
       />

@@ -62,6 +62,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
   })
 
   test('full end-to-end acceptance across runtime, settings, sessions, skills hub, recovery, and isolation', async () => {
+    test.setTimeout(180_000)
     // 1. Launch with Hermes Gateway stopped/unavailable
     fixture = await setupDeadBackend({ fakeError: true })
     const { page, sandbox } = fixture
@@ -150,6 +151,22 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
     })
     expect(configAndProviders.hasConfigResult).toBe(true)
     expect(configAndProviders.providersIsArray).toBe(true)
+
+    // 4b. Routes with no dedicated RPC are served by the worker's in-process
+    // dashboard REST handlers (desktop.rest) — a real write, with hermes serve down.
+    const restParity = await page.evaluate(async () => {
+      const api = (window as unknown as { hermesDesktop: { api: (r: unknown) => Promise<any> } }).hermesDesktop.api
+      const schema = await api({ method: 'GET', path: '/api/config/schema' })
+      await api({ method: 'PUT', path: '/api/env', body: { key: 'TAVILY_API_KEY', value: 'aro-native-rest-e2e' } })
+      const env = await api({ method: 'GET', path: '/api/env' })
+      const missing = await api({ method: 'GET', path: '/api/definitely-not-a-route' }).then(() => 'resolved', e => String(e))
+
+      return { schemaIsObject: Boolean(schema && typeof schema === 'object'), tavily: env?.TAVILY_API_KEY, missing }
+    })
+    expect(restParity.schemaIsObject).toBe(true)
+    expect(restParity.tavily?.is_set).toBe(true)
+    expect(restParity.missing).toMatch(/404/)
+    expect(fs.readFileSync(path.join(sandbox.hermesHome, '.env'), 'utf8')).toContain('TAVILY_API_KEY=aro-native-rest-e2e')
 
     // 5. Verify Session Creation, Persistence, and Cancellation
     const sessionVerification = await page.evaluate(async () => {

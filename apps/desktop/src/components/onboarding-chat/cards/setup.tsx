@@ -18,6 +18,7 @@ import type { LayoutNode } from '@/components/pane-shell/tree/model'
 import { ConnectorLogo } from '@/components/ui/connector-logo'
 import { SearchField } from '@/components/ui/search-field'
 import { registry } from '@/contrib/registry'
+import { useI18n } from '@/i18n'
 import { connectorIconUrl, connectorTitle } from '@/lib/connector-tools'
 import { cn } from '@/lib/utils'
 import { type ConnectorCatalog, useConnectorCatalog } from '@/store/connector-catalog'
@@ -47,6 +48,8 @@ interface ConnectorPicksProps {
 }
 
 export function ConnectorPicks({ catalog, commit, done, locked, plugins }: ConnectorPicksProps) {
+  const { t } = useI18n()
+
   const answers = useStore($onboardingAnswers)
   const [query, setQuery] = useState('')
 
@@ -115,7 +118,7 @@ export function ConnectorPicks({ catalog, commit, done, locked, plugins }: Conne
       ) : (
         <>
           {rows.length + plugins.length > 12 ? (
-            <SearchField onChange={setQuery} placeholder="Find an app" value={query} />
+            <SearchField onChange={setQuery} placeholder={t.connectors.search} value={query} />
           ) : null}
           <div className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto">
             {shownPlugins.map(plugin => (
@@ -155,8 +158,8 @@ export function ConnectorPicks({ catalog, commit, done, locked, plugins }: Conne
         </>
       )}
       <p className="text-xs text-muted-foreground">
-        <strong className="font-medium text-foreground">Nothing connects or installs yet.</strong> Aro will offer to
-        link these, or install a plugin, when a task needs them, and asks first.
+        <strong className="font-medium text-foreground">{t.aroUi.nothingConnectsTitle}</strong>{' '}
+        {t.aroUi.nothingConnectsBody}
       </p>
     </CardFrame>
   )

@@ -413,6 +413,12 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
  * until the full composer transport is wired; do not silently fall back to
  * Hermes serve to make this pass.
  */
+/** App env for a direct-stdio launch with the compatibility gateway forced dead (reused by relaunch tests). */
+export const DIRECT_STDIO_APP_ENV = {
+  ARO_RUNTIME_TRANSPORT: 'direct-stdio',
+  HERMES_DESKTOP_BOOT_FAKE_ERROR: 'Hermes compatibility gateway deliberately unavailable for native chat acceptance',
+}
+
 export async function setupDirectStdioMockProvider(
   options: MockBackendOptions = {},
 ): Promise<MockBackendFixture> {
@@ -427,10 +433,7 @@ export async function setupDirectStdioMockProvider(
       options.modelContextLength,
     )
     writeEnvFile(sandbox.hermesHome)
-    const env = buildAppEnv(sandbox, {
-      ARO_RUNTIME_TRANSPORT: 'direct-stdio',
-      HERMES_DESKTOP_BOOT_FAKE_ERROR: 'Hermes compatibility gateway deliberately unavailable for native chat acceptance',
-    })
+    const env = buildAppEnv(sandbox, DIRECT_STDIO_APP_ENV)
     const { app, page } = await launchDesktop(env, options.deviceScaleFactor)
     return {
       app, page, mock, mockUrl: mock.url, sandbox,

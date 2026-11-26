@@ -65,7 +65,7 @@ import {
   registerGatewaySwitchLifecycle
 } from '@/store/gateway-switch'
 import { watchLocalRuntimeJobs } from '@/store/local-runtime-jobs'
-import { notify, notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
+import { logErrorToDesktopLog, notify, RECOVERY_ACTIONS } from '@/store/notifications'
 import { loadPoolLimits } from '@/store/pool-limits'
 import {
   $activeGatewayProfile,
@@ -464,7 +464,7 @@ export function useGatewayBoot({
         const conn = await withTimeout(
           desktop.getConnection(),
           RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out reconnecting to Hermes backend'
+          'Timed out reconnecting to Aro backend'
         )
 
         setPrimaryGatewayConnection(conn)
@@ -801,7 +801,7 @@ export function useGatewayBoot({
         const conn = await withTimeout(
           getWindowBackend(),
           BACKEND_BOOT_WAIT_TIMEOUT_MS,
-          'Timed out reconnecting to Hermes backend'
+          'Timed out reconnecting to Aro backend'
         )
 
         if (!ownsSwitch()) {
@@ -878,7 +878,9 @@ export function useGatewayBoot({
           // that cleanup did not preserve a recursively-started newer switch.
           setSessionsLoading(false)
 
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
         }
       } finally {
         // beginGatewaySwitch cleans up internally when setup throws before
@@ -991,7 +993,7 @@ export function useGatewayBoot({
     configureGatewayRegistry({
       onServerRequest: request => {
         if (!callbacksRef.current.handleServerRequest(request)) {
-          request.fail(JSON_RPC_METHOD_NOT_FOUND, `Hermes Desktop cannot answer ${request.method}`)
+          request.fail(JSON_RPC_METHOD_NOT_FOUND, `Aro Desktop cannot answer ${request.method}`)
         }
       },
       // The primary socket has no secondary entry to carry registry identity.
@@ -1180,7 +1182,7 @@ export function useGatewayBoot({
         activeGateway()?.close()
 
         if (!(await ensureActiveGatewayOpen({ explicit: true }))) {
-          throw new Error('Hermes gateway is not connected')
+          throw new Error('Aro gateway is not connected')
         }
 
         return
@@ -1446,7 +1448,7 @@ export function useGatewayBoot({
         const conn = await withTimeout(
           getWindowBackend(true),
           BACKEND_BOOT_WAIT_TIMEOUT_MS,
-          'Timed out connecting to Hermes backend'
+          'Timed out connecting to Aro backend'
         )
 
         if (cancelled) {
@@ -1606,7 +1608,9 @@ export function useGatewayBoot({
 
           bootFailed = true
           failDesktopBoot(message)
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
           setSessionsLoading(false)
         }
       }

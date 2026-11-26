@@ -33,6 +33,7 @@ import type { ReactNode } from 'react'
 
 import { $userTasks, adapters, type WorkspaceTask, type WorkspaceTaskStatus } from '@/adapters'
 import { openSessionFromPicker } from '@/app/open-session'
+import { useI18n } from '@/i18n'
 import type { ChatMessage, ChatMessagePart } from '@/lib/chat-messages/types'
 import { desktopGit } from '@/lib/desktop-git'
 import { parseTodos, type TodoItem } from '@/lib/todos'
@@ -366,13 +367,14 @@ export function SourceBadge({
   size?: 'xs' | 'sm'
   className?: string
 }) {
+  const { t } = useI18n()
   const isXs = size === 'xs'
 
   if (live) {
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint uppercase leading-none shrink-0 select-none',
+          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint-fg uppercase leading-none shrink-0 select-none',
           isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
           className
         )}
@@ -387,11 +389,11 @@ export function SourceBadge({
     return (
       <span
         className={cn(
-          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-iris-soft uppercase leading-none shrink-0 select-none',
+          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-iris-fg uppercase leading-none shrink-0 select-none',
           isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
           className
         )}
-        title="Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app."
+        title={t.aroLive.localTitle}
       >
         <i className="size-1.5 rounded-full bg-aro-iris shrink-0" />
         your list · local
@@ -406,7 +408,7 @@ export function SourceBadge({
         isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
         className
       )}
-      title="No active live data stream connected."
+      title={t.aroLive.offlineTitle}
     >
       <i className="size-1.5 rounded-full bg-aro-ink-4 shrink-0" />
       {demoLabel ?? 'offline'}
@@ -747,6 +749,7 @@ const relativeTime = (unix: number | null | undefined): string => {
 /** Compact R3 session picker: latest sessions from the store, switched
  *  through the host's own openSession flow (same path the sidebar rows use). */
 export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionInfo[]; activeStoredId: string | null }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const [q, setQ] = useState('')
 
@@ -768,7 +771,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
     <div className="relative">
       <UiPopover onOpenChange={setOpen} open={open}>
         <UiPopoverTrigger
-          aria-label="Switch session"
+          aria-label={t.aroLive.switchSession}
           className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none"
         >
           <span className="size-[5px] rounded-full bg-aro-iris" />
@@ -780,14 +783,14 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
           className="z-(--z-over-modal-content) w-[300px] overflow-hidden rounded-panel border border-aro-line-soft bg-aro-raise p-0 shadow-aro-e3 focus:outline-none"
           sideOffset={6}
         >
-          <UiPopoverTitle className="sr-only">Switch session</UiPopoverTitle>
+          <UiPopoverTitle className="sr-only">{t.aroLive.switchSession}</UiPopoverTitle>
           <div className="border-b border-aro-line-soft p-2">
             <input
-              aria-label="Search sessions"
+              aria-label={t.aroLive.searchSessions}
               autoFocus
               className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
               onChange={e => setQ(e.target.value)}
-              placeholder="Search sessions…"
+              placeholder={t.aroLive.searchSessionsPh}
               value={q}
             />
           </div>

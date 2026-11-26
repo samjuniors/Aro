@@ -1,6 +1,8 @@
 import type { SharedMetricsConsentResult } from '@hermes/shared'
 import { atom } from 'nanostores'
 
+import { TELEMETRY_UPLOAD_ENABLED } from '@/lib/telemetry-policy'
+
 import { recordOnboarding, setDesktopMetricsGate } from './desktop-metrics'
 
 /** Public page describing exactly what shared metrics contain and how consent windows work. */
@@ -46,7 +48,9 @@ export async function saveSharedMetricsConsent(
   flags: { enabled: boolean; send: boolean },
   { firstRun = false }: { firstRun?: boolean } = {}
 ): Promise<SharedMetricsConsent> {
-  const consent = await request<SharedMetricsConsent>('shared_metrics.set', { ...flags, first_run: firstRun })
+  // Uploads are closed in this build (telemetry-policy.ts): never let `send` through.
+  const safe = { ...flags, send: flags.send && TELEMETRY_UPLOAD_ENABLED }
+  const consent = await request<SharedMetricsConsent>('shared_metrics.set', { ...safe, first_run: firstRun })
 
   if (!isConsent(consent)) {
     throw new Error('Unexpected shared_metrics.set response')
@@ -67,7 +71,7 @@ export const $sharedMetricsDetailsOpen = atom(false)
 
 /** The first-run offer is still unanswered for the focused profile. */
 export function sharedMetricsOfferPending(consent: SharedMetricsConsent | null): boolean {
-  return consent?.decided === false
+  return TELEMETRY_UPLOAD_ENABLED && consent?.decided === false
 }
 
 /** Record a first-run answer; the strip and the dialog retire as soon as the backend reports it decided. */

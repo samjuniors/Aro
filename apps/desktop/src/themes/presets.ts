@@ -825,6 +825,16 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
 
 export const BUILTIN_THEME_LIST = Object.values(BUILTIN_THEMES)
 
+/**
+ * The themes Aro ships and tests (palette contrast, gallery). Every other built-in
+ * skin is a community theme: still installed, still resolvable by name (a saved
+ * choice or `/skin <name>` keeps working), but not offered in the Appearance
+ * picker and not part of `/skin` cycling.
+ */
+export const ARO_THEME_NAMES = ['codex', 'charcoal', 'obsidian', 'daylight', 'nord', 'ember', 'paper', 'ink'] as const
+
+export const isAroTheme = (name: string): boolean => (ARO_THEME_NAMES as readonly string[]).includes(name)
+
 /** Skin used when nothing is persisted or the persisted name is retired. */
 export const DEFAULT_SKIN_NAME = 'nous'
 

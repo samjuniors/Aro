@@ -107,7 +107,7 @@ export function KeyProviderRow({ onClick, pitch, title }: { onClick: () => void;
 export function FireworksProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.fireworksPitch} title="Fireworks AI" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.fireworksPitch} title="Fireworks AI" /> // i18n-allow: provider name
 }
 
 /** Onboarding row for the managed local runtime: no account, no key — the
@@ -123,7 +123,7 @@ export function LocalModelsProviderRow({ onClick }: { onClick: () => void }) {
 export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.openRouterPitch} title="OpenRouter" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.openRouterPitch} title="OpenRouter" /> // i18n-allow: provider name
 }
 
 export function ProviderRow({

@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 
 import { useTheme } from './context'
+import { isAroTheme } from './presets'
 
 // Old names land on a shipped theme so muscle memory works. `gold`/`hermes`
 // only ever meant the classic gold look, so they reach Classic Hermes; `default`
@@ -25,22 +26,31 @@ export function useSkinCommand() {
         return 'No desktop themes are available.'
       }
 
-      const activeIndex = Math.max(
-        0,
-        availableThemes.findIndex(t => t.name === themeName)
-      )
+      // Cycling and listing lead with Aro's themes; community skins stay reachable by name.
+      const featured = availableThemes.filter(t => isAroTheme(t.name))
+      const cycle = featured.length ? featured : availableThemes
+      const activeIndex = cycle.findIndex(t => t.name === themeName)
 
       if (!arg || arg === 'next') {
-        const next = availableThemes[(activeIndex + 1) % availableThemes.length]
+        const next = cycle[(activeIndex + 1) % cycle.length]!
         setTheme(next.name)
 
         return `Desktop theme switched to ${next.label}.`
       }
 
       if (arg === 'list' || arg === 'ls' || arg === 'status') {
-        const rows = availableThemes.map(t => `${t.name === themeName ? '*' : ' '} ${t.name.padEnd(10)} ${t.label}`)
+        const row = (t: (typeof availableThemes)[number]) =>
+          `${t.name === themeName ? '*' : ' '} ${t.name.padEnd(10)} ${t.label}`
 
-        return ['Desktop themes:', ...rows, '', 'Use /skin <name>, or /skin to cycle.'].join('\n')
+        const community = availableThemes.filter(t => !isAroTheme(t.name))
+
+        return [
+          'Desktop themes:',
+          ...featured.map(row),
+          ...(community.length ? ['', 'Community themes:', ...community.map(row)] : []),
+          '',
+          'Use /skin <name>, or /skin to cycle Aro themes.'
+        ].join('\n')
       }
 
       const normalized = arg.toLowerCase()

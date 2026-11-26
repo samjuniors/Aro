@@ -104,6 +104,9 @@ type BotsMessages = {
     createdOn: (name: string, target: string) => string
   }
   roster: {
+    hidden: string
+    allGateways: string
+    newItem: string
     search: string
     searchPlaceholder: string
     newBotOrGroup: string
@@ -165,6 +168,8 @@ type BotsMessages = {
   }
   /** Creating, editing and removing a bot. */
   bot: {
+    noPetsMatch: string
+    titlePlaceholder: string
     newTitle: string
     editTitle: string
     editMenu: string
@@ -249,6 +254,9 @@ type BotsMessages = {
   }
   /** Group chats: the room, its composer, threads and activity feed. */
   group: {
+    openGroupChat: string
+    manageMembers: string
+    manageGroupMembers: string
     newTitle: string
     manageDesc: string
     manageTitle: string
@@ -558,6 +566,9 @@ const en: BotsMessages = {
     createdOn: (name, target) => `Bot "${name}" created on ${target}`
   },
   roster: {
+    hidden: 'Hidden',
+    allGateways: 'All gateways',
+    newItem: 'New…',
     search: 'Search bots and group chats',
     searchPlaceholder: 'Search bots and group chats…',
     newBotOrGroup: 'New bot or group chat',
@@ -619,6 +630,8 @@ const en: BotsMessages = {
     undo: 'Undo'
   },
   bot: {
+    noPetsMatch: 'No pets match.',
+    titlePlaceholder: 'Inbox Triage',
     newTitle: 'New bot',
     editTitle: 'Edit profile',
     editMenu: 'Edit…',
@@ -691,6 +704,9 @@ const en: BotsMessages = {
     generating: 'Generating…'
   },
   group: {
+    openGroupChat: 'Open group chat',
+    manageMembers: 'Manage members',
+    manageGroupMembers: 'Manage group members',
     newTitle: 'New group chat',
     manageDesc: 'A bot can join multiple group chats. Memberships sync to every machine.',
     manageTitle: 'Manage groups',
@@ -996,6 +1012,9 @@ const ja: BotsMessages = {
     createdOn: (name, target) => `${target} にボット「${name}」を作成しました`
   },
   roster: {
+    hidden: '非表示',
+    allGateways: 'すべてのゲートウェイ',
+    newItem: '新規…',
     search: 'ボットとグループチャットを検索',
     searchPlaceholder: 'ボットとグループチャットを検索…',
     newBotOrGroup: '新しいボットまたはグループチャット',
@@ -1056,6 +1075,8 @@ const ja: BotsMessages = {
     undo: '元に戻す'
   },
   bot: {
+    noPetsMatch: '一致するペットはありません。',
+    titlePlaceholder: '受信トレイの整理',
     newTitle: '新しいボット',
     editTitle: 'プロファイルを編集',
     editMenu: '編集…',
@@ -1128,6 +1149,9 @@ const ja: BotsMessages = {
     generating: '生成中…'
   },
   group: {
+    openGroupChat: 'グループチャットを開く',
+    manageMembers: 'メンバーを管理',
+    manageGroupMembers: 'グループメンバーを管理',
     newTitle: '新しいグループチャット',
     manageDesc: 'ボットは複数のグループチャットに参加できます。メンバーシップはすべてのマシンに同期されます。',
     manageTitle: 'グループを管理',
@@ -1430,6 +1454,9 @@ const zh: BotsMessages = {
     createdOn: (name, target) => `已在 ${target} 上创建机器人“${name}”`
   },
   roster: {
+    hidden: '已隐藏',
+    allGateways: '所有网关',
+    newItem: '新建…',
     search: '搜索机器人和群聊',
     searchPlaceholder: '搜索机器人和群聊…',
     newBotOrGroup: '新建机器人或群聊',
@@ -1486,6 +1513,8 @@ const zh: BotsMessages = {
     undo: '撤销'
   },
   bot: {
+    noPetsMatch: '没有匹配的宠物。',
+    titlePlaceholder: '收件箱分拣',
     newTitle: '新建机器人',
     editTitle: '编辑配置档案',
     editMenu: '编辑…',
@@ -1558,6 +1587,9 @@ const zh: BotsMessages = {
     generating: '生成中…'
   },
   group: {
+    openGroupChat: '打开群聊',
+    manageMembers: '管理成员',
+    manageGroupMembers: '管理群聊成员',
     newTitle: '新建群聊',
     manageDesc: '一个机器人可以加入多个群聊。成员关系会同步到每台设备。',
     manageTitle: '管理群组',
@@ -1854,6 +1886,9 @@ const zhHant: BotsMessages = {
     createdOn: (name, target) => `已在 ${target} 上建立機器人「${name}」`
   },
   roster: {
+    hidden: '已隱藏',
+    allGateways: '所有閘道',
+    newItem: '新增…',
     search: '搜尋機器人和群組聊天',
     searchPlaceholder: '搜尋機器人和群組聊天…',
     newBotOrGroup: '新增機器人或群組聊天',
@@ -1910,6 +1945,8 @@ const zhHant: BotsMessages = {
     undo: '復原'
   },
   bot: {
+    noPetsMatch: '沒有符合的寵物。',
+    titlePlaceholder: '收件匣分類',
     newTitle: '新增機器人',
     editTitle: '編輯設定檔',
     editMenu: '編輯…',
@@ -1982,6 +2019,9 @@ const zhHant: BotsMessages = {
     generating: '生成中…'
   },
   group: {
+    openGroupChat: '開啟群組聊天',
+    manageMembers: '管理成員',
+    manageGroupMembers: '管理群組成員',
     newTitle: '新增群組聊天',
     manageDesc: '一個機器人可以加入多個群組聊天。成員關係會同步到每台裝置。',
     manageTitle: '管理群組',

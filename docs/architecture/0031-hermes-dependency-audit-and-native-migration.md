@@ -191,9 +191,72 @@ npx --prefix apps/desktop playwright test e2e/aro-direct-stdio-chat.spec.ts e2e/
 recovery UX, active-turn cancellation and UI-driven tools/approvals/browser
 execution remain unverified; the migration stays draft.
 
+### Native renderer chat transport (Issue #48, executed 2026-11-23)
+
+**Root cause of the WebSocket dependency:** every renderer RPC
+(`useGatewayRequest().requestGateway`, `requestGatewayForProfile`,
+`requestGatewayForAgent`) went to `JsonRpcGatewayClient` over `/api/ws`, and
+streamed events only entered the session store from that socket. With
+`hermes serve` down, `prompt.submit` never reached a worker.
+
+**Fix:** when the local transport is `direct-stdio` and the connection is
+local (`isAroDirectStdioActive`, `apps/desktop/src/store/aro-transport.ts`),
+those three request paths call `window.hermesDesktop.aroRuntime.request`
+(Electron IPC → `AroRuntimeSupervisor` → `tui_gateway` stdio worker). Worker
+`event` notifications (now carrying `session_id`/`seq`) are fed into the same
+`emitLocalGatewayEvent` dispatcher the WebSocket uses, and server requests
+(approvals/clarify) go through `dispatchPrimaryServerRequest`, so the existing
+transcript, Stop, and approval UI are reused, not duplicated. Remote
+connections never route natively. Gateway lease helpers are no-ops in native
+mode. UI readiness reads `$directRuntimeReady` instead of the socket state.
+Default transport is unchanged (`hermes-serve`).
+
+**Executed on Windows at this branch's head:** desktop typecheck PASS; build
+PASS; `aro-direct-stdio-chat.spec.ts` (composer Send → witnessed mock
+`POST /v1/chat/completions` → running message while held → completed reply;
+plus Stop mid-stream → turn ends → follow-up turn completes) PASS;
+`aro-direct-stdio-acceptance.spec.ts` PASS; Python native runtime + skill
+mutation + forced-kill tests 14 passed / 1 skipped. Second slice: manual approval
+approve/deny and app-restart persistence (Recents + transcript + follow-up turn)
+also pass natively; the REST bridge now serves session listings from
+`session.list`, and native resume returns the transcript. Third/fourth slices: a forced
+worker kill mid-turn now ends the turn with a recoverable error (the supervisor
+closes still-open turns, since a dead worker cannot), restarts the worker and
+never re-sends the prompt verbatim; separate profiles run in separate workers
+and never list each other's sessions. Still unverified through the UI:
+switching profiles via the profile picker.
+
 **Required gate:** run Python JSON-RPC contract validation plus real Windows Electron
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
 transport until every critical user journey passes.
+
+### Full REST parity via in-process dashboard handlers (2026-11-26)
+
+**Problem:** the renderer calls ~130 distinct `/api/*` routes; the bridge
+hand-translated ~33 to stdio RPCs and refused the rest, so config/env writes,
+model assignment, cron, files, providers etc. still needed `hermes serve`.
+Hand-translating every route duplicates the dashboard DTOs and drifts from them.
+
+**Decision:** the worker exposes one RPC, `desktop.rest`
+(`tui_gateway/methods_rest.py`), that dispatches the request into the SAME
+FastAPI app (`aro_cli.web_server.app`) over `httpx.ASGITransport` on one
+long-lived loop — no socket, no port, same handlers, validation and session-token
+auth (the precedent is `web_server._dashboard_selftest_once`). The bridge keeps
+its verified dedicated RPCs and sends every other route there
+(`viaDashboardRest`), mapping status/body exactly like `fetchJson` (>=400 →
+`httpStatusError`, empty → null, HTML refused). Skills Hub mutations stay on the
+tracked native plan/commit protocol. Only relative `/api/` paths without `#`,
+`\` or `..` segments are accepted. Each profile's worker has that profile's
+`HERMES_HOME`, so unscoped handlers resolve the right profile.
+
+**Default flipped:** `ARO_RUNTIME_TRANSPORT` now defaults to `direct-stdio`;
+`hermes-serve` / `serve` / `compat` opt back into the compatibility transport.
+
+**Not covered by `desktop.rest` (still `hermes serve`, started lazily by
+`ensureBackend`):** the embedded terminal PTY WebSocket (`ensureTerminalBackend`),
+the media protocol (`registerMediaProtocol`), `requestJsonForProfile` callers, and
+the dashboard lifespan's background services (cron ticker, auto-archive, PTY
+reaper, hosted rooms), which `desktop.rest` deliberately does not start.
 
 ---
 

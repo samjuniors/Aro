@@ -77,7 +77,8 @@ describe('createDirectStdioDesktopAdapter', () => {
   })
 
   it('resolves ARO_RUNTIME_TRANSPORT mode cleanly', () => {
-    assert.equal(resolveAroRuntimeTransportMode({}), 'hermes-serve')
+    assert.equal(resolveAroRuntimeTransportMode({}), 'direct-stdio')
+    assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'compat' }), 'hermes-serve')
     assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'direct-stdio' }), 'direct-stdio')
     assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'stdio' }), 'direct-stdio')
     assert.equal(resolveAroRuntimeTransportMode({ ARO_RUNTIME_TRANSPORT: 'hermes-serve' }), 'hermes-serve')

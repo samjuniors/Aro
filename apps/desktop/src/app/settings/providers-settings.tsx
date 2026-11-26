@@ -276,7 +276,7 @@ function ConnectedProviderRow({
   const showHint = !canDisconnect && !terminalDisconnect
 
   return (
-    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-150 motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)">
+    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)">
       <RowButton
         className="min-w-0 px-3 py-2.5 text-left"
         onClick={() => (terminalDisconnect ? onTerminalDisconnect(provider) : onSelect(provider))}
@@ -368,7 +368,7 @@ function LocalEndpointRow({ onOpen }: { onOpen: (reason: null | string) => void 
 
   return (
     <RowButton
-      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 px-3 py-2.5 text-left transition-[border-color,background-color] duration-150 motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 px-3 py-2.5 text-left transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)"
       onClick={() => onOpen(null)}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
@@ -377,7 +377,7 @@ function LocalEndpointRow({ onOpen }: { onOpen: (reason: null | string) => void 
           {copy.description}
         </span>
       </div>
-      <ChevronRight className="size-4 text-muted-foreground transition-transform duration-150 motion-reduce:transition-none group-hover:text-foreground" />
+      <ChevronRight className="size-4 text-muted-foreground transition-transform duration-aro-mid motion-reduce:transition-none group-hover:text-foreground" />
     </RowButton>
   )
 }

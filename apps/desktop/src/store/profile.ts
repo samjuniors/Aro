@@ -24,8 +24,10 @@ import {
   ensureGatewayForProfile,
   openGatewayForAgent,
   openGatewayForProfile,
-  openSecondaryCount
+  openSecondaryCount,
+  primaryGatewayProfile
 } from '@/store/gateway'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { notifyError } from '@/store/notifications'
 import { $poolLimits } from '@/store/pool-limits'
 import { notifyRemoteOverrideAuthFailure } from '@/store/profile-remote-override'
@@ -612,6 +614,33 @@ export async function ensureGatewayProfile(
   }
 
   const target = normalizeProfileKey(profile)
+
+  // Native direct-stdio has no profile sockets: each profile is its own stdio
+  // worker, so activation means that worker is ready. Routine ensures for the
+  // active profile are no-ops (requests auto-start their worker); running the
+  // socket-swap machinery here would flag the live chat as switching. A worker
+  // that cannot start rejects the switch — never a silent fallback.
+  const runtime = window.hermesDesktop?.aroRuntime
+
+  if (runtime && isAroDirectStdioActive()) {
+    if (normalizeProfileKey($activeGatewayProfile.get()) !== target) {
+      const diag = await runtime.start(target)
+
+      if (diag.state !== 'ready') {
+        throw new Error(diag.lastError || `Aro runtime for profile "${target}" is ${diag.state}`)
+      }
+
+      $activeGatewayProfile.set(target)
+    }
+
+    // Approvals, prompts and retry still read the published client ($gateway).
+    // For the primary profile publishing it is local (applyActive), never a dial.
+    if (!$gateway.get() && target === normalizeProfileKey(primaryGatewayProfile())) {
+      await ensureGatewayForProfile(target)
+    }
+
+    return
+  }
 
   // Fast path: only when the REGISTRY's active route — the authority that
   // selects the socket in applyActive — already serves the target. The

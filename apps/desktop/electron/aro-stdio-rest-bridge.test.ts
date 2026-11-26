@@ -37,6 +37,8 @@ function createMockSupervisor(overrides?: Partial<AroRuntimeSupervisor>): AroRun
   } as unknown as AroRuntimeSupervisor
 }
 
+const restOk = (data: unknown) => ({ status: 200, content_type: 'application/json', text: JSON.stringify(data) })
+
 describe('Aro Stdio REST Bridge', () => {
   it('detects direct-stdio mode correctly', () => {
     const supervisor = createMockSupervisor({ getTransportMode: () => 'direct-stdio' })
@@ -69,8 +71,8 @@ describe('Aro Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('config.get', { key: 'full' }, { profile: 'demo' })
   })
 
-  it('rejects full-document config writes, raw/config defaults/schema and env credential operations', async () => {
-    const supervisor = createMockSupervisor()
+  it('serves config writes, raw/config defaults/schema and env through the in-process REST handlers', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue(restOk({ ok: true })) })
     for (const request of [
       { path: '/api/config', method: 'PUT', body: { config: {} } },
       { path: '/api/config?include_defaults=false', method: 'GET' },
@@ -78,9 +80,35 @@ describe('Aro Stdio REST Bridge', () => {
       { path: '/api/config/schema', method: 'GET' },
       { path: '/api/env', method: 'PUT', body: { key: 'OPENAI_API_KEY', value: 'secret' } }
     ]) {
-      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/dedicated native adapter/)
+      await expect(handleAroStdioApiRequest(request, supervisor)).resolves.toEqual({ ok: true })
+      expect(supervisor.request).toHaveBeenLastCalledWith('desktop.rest', expect.objectContaining({
+        method: request.method, path: request.path, body: request.body
+      }), { profile: 'default', timeoutMs: undefined })
     }
-    expect(supervisor.request).not.toHaveBeenCalled()
+  })
+
+  it('keeps hermes-serve response semantics for desktop.rest: real HTTP errors, null and no HTML', async () => {
+    const respond = (result: unknown) => createMockSupervisor({ request: vi.fn().mockResolvedValue(result) })
+    const failure = await handleAroStdioApiRequest({ path: '/api/env', method: 'PUT' },
+      respond({ status: 409, content_type: 'application/json', text: '{"detail":"conflict"}' })).catch(e => e)
+    expect(failure).toMatchObject({ statusCode: 409, message: '409: {"detail":"conflict"}' })
+    await expect(handleAroStdioApiRequest({ path: '/api/env', method: 'DELETE' },
+      respond({ status: 204, content_type: '', text: '' }))).resolves.toBeNull()
+    await expect(handleAroStdioApiRequest({ path: '/api/x' },
+      respond({ status: 200, content_type: 'text/html', text: '<!doctype html>' }))).rejects.toThrow(/returned HTML/)
+    await expect(handleAroStdioApiRequest({ path: '/api/x' }, respond({ success: true })))
+      .rejects.toThrow(/invalid response/)
+  })
+
+  it('sends multipart uploads to desktop.rest as base64 bytes', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue(restOk({ saved: true })) })
+    await handleAroStdioApiRequest({
+      path: '/api/files/upload', method: 'POST', profile: 'work',
+      upload: { filename: 'a.txt', contentType: 'text/plain', bytes: new TextEncoder().encode('hi') }
+    }, supervisor)
+    expect(supervisor.request).toHaveBeenCalledWith('desktop.rest', expect.objectContaining({
+      upload: { filename: 'a.txt', content_type: 'text/plain', bytes_b64: 'aGk=' }
+    }), { profile: 'work', timeoutMs: undefined })
   })
 
   it('rejects malformed config documents instead of masking read errors', async () => {
@@ -100,9 +128,9 @@ describe('Aro Stdio REST Bridge', () => {
       })
     })
 
-    const listRes = await handleAroStdioApiRequest({ path: '/api/sessions?limit=20', method: 'GET' }, supervisor)
-    expect(listRes).toEqual({ sessions: [{ id: 's-1' }] })
-    expect(supervisor.request).toHaveBeenCalledWith('session.list', { limit: 20 }, { profile: 'default' })
+    const listRes = await handleAroStdioApiRequest({ path: '/api/sessions?limit=20', method: 'GET' }, supervisor) as any
+    expect(listRes.sessions.map((s: any) => [s.id, s.profile])).toEqual([['s-1', 'default']])
+    expect(supervisor.request).toHaveBeenCalledWith('session.list', { limit: 40, archived: 'exclude' }, { profile: 'default' })
 
     const historyRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1', method: 'GET' }, supervisor)
     expect(historyRes).toEqual({ session_id: 's-1', messages: [] })
@@ -115,6 +143,35 @@ describe('Aro Stdio REST Bridge', () => {
     const deleteRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1', method: 'DELETE' }, supervisor)
     expect(deleteRes).toEqual({ deleted: true })
     expect(supervisor.request).toHaveBeenCalledWith('session.delete', { session_id: 's-1' }, { profile: 'default' })
+  })
+
+  it('serves sidebar slices from the worker session list with REST filters applied', async () => {
+    const rows = [
+      { id: 'chat', title: 'Chat', preview: 'hi', started_at: 10, message_count: 2, source: 'desktop' },
+      { id: 'empty', title: '', preview: '', started_at: 9, message_count: 0, source: 'desktop' },
+      { id: 'job', title: 'Nightly', preview: '', started_at: 8, message_count: 3, source: 'cron' },
+      { id: 'tg', title: 'TG', preview: '', started_at: 7, message_count: 1, source: 'telegram' }
+    ]
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ sessions: rows }) })
+
+    const res = await handleAroStdioApiRequest({
+      path: '/api/profiles/sessions/sidebar?recents_profile=default&recents_limit=2&recents_exclude=cron,telegram&messaging_exclude=desktop,cron',
+      profile: 'default'
+    }, supervisor) as any
+
+    const ids = (slice: any) => slice.sessions.map((s: any) => s.id)
+    expect(ids(res.recents)).toEqual(['chat'])
+    expect(res.recents.profiles_truncated).toEqual({ default: false })
+    expect(ids(res.cron)).toEqual(['job'])
+    expect(ids(res.messaging)).toEqual(['tg'])
+
+    const other = await handleAroStdioApiRequest({ path: '/api/profiles/sessions?profile=work', profile: 'default' }, supervisor) as any
+    expect(other.sessions).toEqual([])
+    const listed = await handleAroStdioApiRequest({ path: '/api/profiles/sessions?min_messages=1&exclude_sources=cron' }, supervisor) as any
+    expect(listed.sessions.map((s: any) => s.id)).toEqual(['chat', 'tg'])
+
+    await handleAroStdioApiRequest({ path: '/api/profiles/sessions?archived=only' }, supervisor)
+    expect(supervisor.request).toHaveBeenLastCalledWith('session.list', { limit: 100, archived: 'only' }, { profile: 'default' })
   })
 
   it('routes actual model.options RPC with documented query flags and profile', async () => {
@@ -138,13 +195,15 @@ describe('Aro Stdio REST Bridge', () => {
     })
   })
 
-  it('rejects unsupported model assignments before mutating any provider config', async () => {
-    const supervisor = createMockSupervisor()
-    await expect(handleAroStdioApiRequest({ path: '/api/model/set', method: 'POST', body: {scope:'main',provider:'openai',model:'gpt-4o'} }, supervisor))
-      .rejects.toThrow(/mutation\/metadata parity is not implemented/)
-    await expect(handleAroStdioApiRequest({ path: '/api/models', method: 'GET' }, supervisor))
-      .rejects.toThrow(/mutation\/metadata parity is not implemented/)
-    expect(supervisor.request).not.toHaveBeenCalled()
+  it('serves model assignments and metadata through the REST model API', async () => {
+    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue(restOk({ ok: true })) })
+    const body = { scope: 'main', provider: 'openai', model: 'gpt-4o' }
+    await handleAroStdioApiRequest({ path: '/api/model/set', method: 'POST', body }, supervisor)
+    expect(supervisor.request).toHaveBeenLastCalledWith('desktop.rest',
+      expect.objectContaining({ method: 'POST', path: '/api/model/set', body }), expect.anything())
+    await handleAroStdioApiRequest({ path: '/api/models', method: 'GET' }, supervisor)
+    expect(supervisor.request).toHaveBeenLastCalledWith('desktop.rest',
+      expect.objectContaining({ method: 'GET', path: '/api/models' }), expect.anything())
   })
 
   it('refuses malformed provider inventories instead of claiming no models are configured', async () => {
@@ -288,7 +347,9 @@ describe('Aro Stdio REST Bridge', () => {
     }, supervisor)).rejects.toThrow(/valid tracked action/)
     await expect(handleAroStdioApiRequest({
       path: '/api/actions/arbitrary/status', method: 'GET'
-    }, supervisor)).rejects.toThrow(/Not a native Aro Skills Hub action/)
+    }, supervisor)).rejects.toThrow(/desktop.rest returned an invalid response/)
+    expect(supervisor.request).not.toHaveBeenCalledWith(
+      'desktop.skills.hub.action_status', expect.anything(), expect.anything())
   })
 
   it('rejects status success without a terminal exit code', async () => {
@@ -317,14 +378,16 @@ describe('Aro Stdio REST Bridge', () => {
     )
   })
 
-  it('rejects forged cancel acknowledgments and non-native action names', async () => {
+  it('rejects forged cancel acknowledgments; other actions are the dashboard REST ones', async () => {
     const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({
       ok: true, canceled: true, name: 'wrong-job'
     }) })
     await expect(handleAroStdioApiRequest({
       path: '/api/actions/arbitrary/cancel', method: 'POST'
-    }, supervisor)).rejects.toThrow(/Not a native Aro Skills Hub action/)
-    expect(supervisor.request).not.toHaveBeenCalled()
+    }, supervisor)).rejects.toThrow(/invalid response/)
+    expect(supervisor.request).toHaveBeenLastCalledWith('desktop.rest',
+      expect.objectContaining({ path: '/api/actions/arbitrary/cancel' }), expect.anything())
+    expect(supervisor.request).not.toHaveBeenCalledWith('desktop.skills.hub.cancel', expect.anything(), expect.anything())
     await expect(handleAroStdioApiRequest({
       path: '/api/actions/aro-skills-install-0123456789abcdefabcd/cancel',
       method: 'POST'
@@ -405,7 +468,7 @@ describe('Aro Stdio REST Bridge', () => {
       { path: '/api/skills/hub/uninstall', method: 'POST', body: { name: 'example' } },
       { path: '/api/skills/hub/update', method: 'POST', body: {} }
     ]) {
-      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/background-action parity/)
+      await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/plan\/commit protocol/)
     }
     expect(supervisor.request).not.toHaveBeenCalled()
   })
@@ -417,11 +480,11 @@ describe('Aro Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('cron.manage', { action: 'list' }, { profile: 'default' })
   })
 
-  it('rejects unknown, non-API and mutable status routes with actionable errors', async () => {
+  it('rejects non-API and mutable status routes with actionable errors', async () => {
     const supervisor = createMockSupervisor()
     for (const request of [
-      { path: '/api/unknown/route', method: 'GET' },
       { path: 'https://example.com/api/status', method: 'GET' },
+      { path: '/api/status#frag', method: 'GET' },
       { path: '/api/status', method: 'POST' }
     ]) {
       await expect(handleAroStdioApiRequest(request, supervisor)).rejects.toThrow(/does not support/)

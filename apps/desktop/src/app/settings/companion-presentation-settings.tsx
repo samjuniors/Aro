@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 
 import { getVoiceOrbVisible, setVoiceOrbVisible } from '@/aro/design-axes'
 import { AroWisp } from '@/components/pet/aro-wisp'
+import { useI18n } from '@/i18n'
 import { AudioLines, PawPrint } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 import {
@@ -34,6 +35,7 @@ export function CompanionPresentationSettings({
 }: {
   onOpenVoiceSettings?: (page: CompanionVoicePage) => void
 }) {
+  const { t } = useI18n()
   const [voiceControlVisible, setVoiceControlVisible] = useState(getVoiceOrbVisible)
   const appearance = useStore($companionAppearance)
   const petInfo = useStore($petInfo)
@@ -57,16 +59,16 @@ export function CompanionPresentationSettings({
   }
 
   return (
-    <section aria-label="Aro Companion preferences" className="mb-5 space-y-2">
+    <section aria-label={t.aroCompanion.preferences} className="mb-5 space-y-2">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold tracking-tight text-foreground">Aro Companion</h3>
+        <h3 className="text-sm font-semibold tracking-tight text-foreground">{t.aroCompanion.title}</h3>
         <p className="text-xs leading-relaxed text-(--ui-text-tertiary)">
           One optional presence for agent activity, voice and a selected pet appearance. Voice capture only starts when
           you explicitly choose to talk. Voice providers remain configurable in Voice settings.
         </p>
       </div>
       <fieldset className="space-y-2 border-t border-(--ui-border-soft) pt-4">
-        <legend className="text-xs font-medium text-foreground">Companion appearance</legend>
+        <legend className="text-xs font-medium text-foreground">{t.aroCompanion.appearance}</legend>
         <p className="text-xs leading-relaxed text-(--ui-text-tertiary)">
           Choose a visual skin. This does not enable voice, change Petdex installation, or change your agent.
         </p>
@@ -123,15 +125,15 @@ export function CompanionPresentationSettings({
       <ToggleRow
         checked={voiceControlVisible}
         description="Show the Companion voice and quick-chat control. Hiding it does not disable your pet, microphone permissions, or saved voice providers."
-        label="Show voice control"
+        label={t.aroCompanion.showVoice}
         onChange={updateVisibility}
       />
       <div className="space-y-2 border-t border-(--ui-border-soft) pt-4">
-        <h4 className="text-xs font-medium text-foreground">Voice within Aro Companion</h4>
+        <h4 className="text-xs font-medium text-foreground">{t.aroCompanion.voiceHeading}</h4>
         <p className="max-w-lg text-xs leading-relaxed text-(--ui-text-tertiary)">
           Use one Aro Companion for pet visuals and optional speech. Each audio engine is configured only when you choose it.
         </p>
-        <div aria-label="Configure Aro Companion voice" className="flex flex-wrap gap-2" role="group">
+        <div aria-label={t.aroCompanion.configureVoice} className="flex flex-wrap gap-2" role="group">
           {([
             { page: 'conversation', label: 'Conversation' },
             { page: 'transcription', label: 'Microphone & transcription' },

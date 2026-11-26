@@ -28,7 +28,7 @@ export function SourcesSection({ onActivateFile }: SourcesSectionProps) {
 
   return (
     <div className="flex flex-col gap-1 p-3">
-      {sources.length === 0 && <p className="px-2 py-1 text-aro-md text-aro-ink-3">No sources attached to this chat.</p>}
+      {sources.length === 0 && <p className="px-2 py-1 text-aro-md text-aro-ink-3">{t.aroUi.noSources}</p>}
       {sources.map(source => {
         const label = (
           <>

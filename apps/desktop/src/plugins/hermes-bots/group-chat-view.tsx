@@ -916,9 +916,9 @@ export function GroupChatWorkspace({ group, members, onBack, visible = true }: G
           <Codicon name="gear" />
         </Button>
       </Tip>
-      <Tip label="Manage members">
+      <Tip label={b.group.manageMembers}>
         <Button
-          aria-label="Manage group members"
+          aria-label={b.group.manageGroupMembers}
           className="shrink-0 text-(--ui-text-tertiary) hover:text-foreground"
           onClick={() => setMemberPickerOpen(true)}
           size="sm"

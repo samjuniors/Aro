@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
  */
 export const composerFill = 'bg-(--composer-fill)'
 
-const composerFillTransition = 'transition-[background-color] duration-150 ease-out'
+const composerFillTransition = 'transition-[background-color] duration-aro-mid ease-out'
 
 /** Paint for the frequently repainting editable surface. Keep backdrop filters
  *  off this hot path so typing does not re-blur the transcript each frame. */

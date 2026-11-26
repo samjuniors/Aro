@@ -793,7 +793,7 @@ export function ConnectionsRegistrySection() {
                         headers: editor.headers.map((h, i) => (i === index ? { ...h, name: e.target.value } : h))
                       })
                     }
-                    placeholder="CF-Access-Client-Id"
+                    placeholder="CF-Access-Client-Id" // i18n-allow: HTTP header name
                     value={row.name}
                   />
                   <Input
