@@ -76,3 +76,31 @@ no local network port.
 | Desktop unit tests | 4,015 pass (377 files) |
 | Python worker tests (`desktop.rest`, `desktop.services.start`) | pass |
 | Packaged installer: silent install → native launch → uninstall | see installer section below |
+
+### Installer check (2026-11-26, PR #51 head, NSIS `Aro-0.0.0-x64-setup.exe`, 125 MB)
+
+All launches used an isolated sandbox home; nothing touched the real `~/.hermes`.
+
+| Step | Result |
+|---|---|
+| Silent install `/S /D=<dir>` | PASS: exit 0, `Aro.exe` present, 386 MB, per-user uninstall entry "Aro 0.0.0" |
+| Upgrade install over the existing install | PASS: exit 0 |
+| Launch, clean machine (no runtime) | PASS: falls back to the classic first-run setup ("Waiting for first-run setup choice"); no crash, no native worker, no `hermes serve` until the user chooses |
+| Launch, runtime present | PARTIAL: native path chosen, `tui_gateway` worker started, **no `hermes serve` process**. Readiness not observed: the stand-in runtime was this source checkout, whose stale dependency stamp makes every worker launch sync dependencies first (`aro_cli/venv_sync.py`). A runtime installed by the real first-run bootstrap has a matching stamp. |
+| Silent uninstall `/S /currentuser` | PASS: exit 0, no files left, uninstall entry removed, no processes |
+
+**Test-setup hazard:** never point a test install's `HERMES_HOME/hermes-agent`
+at a development checkout. The installed app adopts that folder as its own
+self-updating runtime (writes `install-stamp.json`, "source: adoption"), after
+which every worker launched from the checkout insists on a dependency sync and
+the native e2e lane times out. Removing that git-ignored stamp restores it.
+
+**Not yet verified:** a real first-run install (downloads the runtime) followed
+by a native launch on that installed runtime. That needs network access and
+the owner's go-ahead, or a run on a clean test machine.
+
+**Build note:** `electron-builder` produced the installer and blockmap, then
+failed writing `latest.yml` because no `GH_TOKEN` was set (it builds the
+GitHub publisher even with `--publish never`). `latest.yml` is needed for the
+auto-updater, so the release build must run with a token, or produce
+`latest.yml` another way.

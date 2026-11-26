@@ -17948,7 +17948,9 @@ async function handleHermesApiRequest(request) {
     return rerouted
   }
 
-  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
+  // Native only once a worker runtime is installed: during first-run setup the
+  // classic path owns REST until the install lands (same rule as native boot).
+  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && (await resolveNativeWorkerRuntime())) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
@@ -19075,8 +19077,17 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
-/** The installed runtime a native stdio worker runs from, or null when none is installed yet. */
+let nativeWorkerRuntime: null | { python: string; runtimeRoot: string } = null
+
+/**
+ * The installed runtime a native stdio worker runs from, or null when none is
+ * installed yet. A found runtime is remembered: REST routing asks per request.
+ */
 async function resolveNativeWorkerRuntime(): Promise<null | { python: string; runtimeRoot: string }> {
+  if (nativeWorkerRuntime) {
+    return nativeWorkerRuntime
+  }
+
   const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
     (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
   )
@@ -19091,7 +19102,9 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ru
     python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
   }
 
-  return python ? { python, runtimeRoot } : null
+  nativeWorkerRuntime = python ? { python, runtimeRoot } : null
+
+  return nativeWorkerRuntime
 }
 
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
