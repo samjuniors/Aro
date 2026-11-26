@@ -1949,10 +1949,10 @@ function registerMediaProtocol(): void {
     // Claim-guarded (#90812): a media stream load can race a renderer's own
     // reconnect dial for the same (connectionId, profile) scope; coalescing
     // here avoids bootstrapping a second SSH tunnel / remote dashboard.
-    resolveRemoteConnection: ({ connectionId, profile }) =>
+    resolveRemoteConnection: async ({ connectionId, profile }) =>
       // A native local scope has no remote media backend; answer it without spawning hermes serve.
-      !connectionId && nativeLocalConnection({ connectionId: null, profile: profile || primaryProfileKey() })
-        ? Promise.resolve({ baseUrl: '', mode: 'local' as const })
+      !connectionId && (await nativeLocalConnection({ connectionId: null, profile: profile || primaryProfileKey() }))
+        ? { baseUrl: '', mode: 'local' as const }
         : backendDialClaims.run(backendScopeKey(connectionId, profile), () =>
             connectionId ? ensureRegistryBackend(connectionId, profile) : ensureBackend(profile)
           )
@@ -15802,11 +15802,9 @@ function createWindow() {
   // Native local transport: the profile's stdio worker serves chat and REST,
   // so nothing is spawned here; hermes serve starts lazily only for a caller
   // that explicitly needs the HTTP backend (plugin/voice/sibling sockets).
-  const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() })
-    ? Promise.resolve()
-    : defaultRoute
-      ? connectDesktopProfileRoute(defaultRoute)
-      : startHermes()
+  const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() }).then(
+    native => (native ? undefined : defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes())
+  )
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -15820,22 +15818,36 @@ function createWindow() {
 /**
  * The descriptor for a LOCAL route under the native direct-stdio transport:
  * no HTTP backend, no WebSocket, no token. The renderer boots it against the
- * profile's stdio worker. Null when the route is registry-scoped or remote, or
- * when the compatibility transport (hermes serve) is selected.
+ * profile's stdio worker. Null when the route is registry-scoped or remote,
+ * when the compatibility transport (hermes serve) is selected, or when no
+ * runtime is installed yet.
  */
-function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electron.WebContents) {
+async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electron.WebContents) {
   if (route.connectionId || !isAroDirectStdioMode(aroRuntimeSupervisor)) {
     return null
   }
 
-  const remote = resolveDesktopRemoteRoute({
-    config: readDesktopConnectionConfig(),
-    env: { token: process.env.HERMES_DESKTOP_REMOTE_TOKEN, url: process.env.HERMES_DESKTOP_REMOTE_URL },
-    profile: route.profile,
-    registry: readDesktopConnectionsRegistry()
-  })
+  // No installed runtime yet (a clean machine): the classic path owns the
+  // first-run setup choice and the runtime install. Native boot takes over on
+  // the next launch, once the worker has something to run.
+  if (!(await resolveNativeWorkerRuntime())) {
+    return null
+  }
 
-  if (remote) {
+  try {
+    const remote = resolveDesktopRemoteRoute({
+      config: readDesktopConnectionConfig(),
+      env: { token: process.env.HERMES_DESKTOP_REMOTE_TOKEN, url: process.env.HERMES_DESKTOP_REMOTE_URL },
+      profile: route.profile,
+      registry: readDesktopConnectionsRegistry()
+    })
+
+    if (remote) {
+      return null
+    }
+  } catch {
+    // Invalid remote config (URL without token, SSH without host): not native.
+    // The regular dial path surfaces the error on the boot-failure screen.
     return null
   }
 
@@ -15861,7 +15873,7 @@ ipcMain.handle('hermes:connection', async (event, profile, extra) => {
     primaryProfileKey()
   )
   // httpBackend: the caller dials the dashboard HTTP/WS server itself.
-  const native = extra?.httpBackend ? null : nativeLocalConnection(route, event.sender)
+  const native = extra?.httpBackend ? null : await nativeLocalConnection(route, event.sender)
 
   return native ?? connectDesktopProfileRoute(route, spawnPriorityFrom(extra?.priority), event.sender)
 })
@@ -19063,8 +19075,29 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
+/** The installed runtime a native stdio worker runs from, or null when none is installed yet. */
+async function resolveNativeWorkerRuntime(): Promise<null | { python: string; runtimeRoot: string }> {
+  const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
+    (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
+  )
+  const runtimeRoot =
+    rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
+    rootCandidates[0] ??
+    path.resolve(app.getAppPath(), '..', '..')
+
+  let python = await findPythonForRoot(runtimeRoot)
+
+  if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
+    python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+  }
+
+  return python ? { python, runtimeRoot } : null
+}
+
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
+  // The native worker is the boot path: give a cold first launch room to import.
+  readyTimeoutMs: 90_000,
   forceKillProcessTree,
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
     const profileName = String(profile || 'default').trim() || 'default'
@@ -19073,23 +19106,13 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
     }
 
-    const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
-      (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
-    )
-    const runtimeRoot =
-      rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
-      rootCandidates[0] ??
-      path.resolve(app.getAppPath(), '..', '..')
+    const runtime = await resolveNativeWorkerRuntime()
 
-    let python = await findPythonForRoot(runtimeRoot)
-
-    if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
-      python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
-    }
-
-    if (!python) {
+    if (!runtime) {
       return null
     }
+
+    const { python, runtimeRoot } = runtime
 
     const profilesDir = path.resolve(HERMES_HOME, 'profiles')
     const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)

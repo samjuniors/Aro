@@ -222,7 +222,7 @@ export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}
     HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
     // Specs written against a (mock) hermes serve exercise the compatibility
     // transport; native specs override this with DIRECT_STDIO_APP_ENV.
-    ARO_RUNTIME_TRANSPORT: 'hermes-serve',
+    ARO_RUNTIME_TRANSPORT: clean.ARO_RUNTIME_TRANSPORT || 'hermes-serve',
     ...(clean.HERMES_E2E_PYTHON ? { HERMES_DESKTOP_PYTHON: clean.HERMES_E2E_PYTHON } : {}),
     HERMES_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
     // `app.close()` in teardown must exit even when a spec leaves a turn

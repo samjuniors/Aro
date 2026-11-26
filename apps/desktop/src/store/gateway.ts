@@ -735,6 +735,12 @@ async function openSecondary(entry: Secondary, spawnPriority: SpawnPriority = 'b
     return
   }
 
+  // Native local profiles have no socket: dialing one would mint a WS URL and
+  // spawn hermes serve. Their stdio worker serves requests instead.
+  if (!entry.connectionId && isAroDirectStdioActive('local')) {
+    return
+  }
+
   if (entry.connectPromise) {
     if (spawnPriority === 'foreground') {
       // Hydration may already own this dial as a background slot wait. Kick a

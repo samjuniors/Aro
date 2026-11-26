@@ -1460,6 +1460,7 @@ export function useGatewayBoot({
       // gateway.connectionState. A socket can close after a successful dial;
       // later initialization errors must not be reclassified as boot dials.
       let stage: 'resolving' | 'minting' | 'dialing' | 'connected' = 'resolving'
+      let nativeStartFailed = false
 
       try {
         // A profile-pinned helper window (the HUD) dials its target profile's
@@ -1505,7 +1506,10 @@ export function useGatewayBoot({
         if (conn.transport === 'aro-direct-stdio') {
           // Native local transport: no socket to dial. The profile's stdio
           // worker serves chat and REST; boot succeeds only once it is ready.
-          await startNativeRuntime(conn.profile ?? 'default')
+          await startNativeRuntime(conn.profile ?? 'default').catch((error: unknown) => {
+            nativeStartFailed = true
+            throw error
+          })
         } else {
           // Mint a fresh WS URL right before connecting. For OAuth gateways the
           // ticket is single-use with a short TTL, so the ticket baked into
@@ -1623,13 +1627,16 @@ export function useGatewayBoot({
           // that never became usable is retryable on its own. Anything after a
           // successful dial keeps the terminal recovery surface.
           const canRetry = bootRetryAttempt < BOOT_RETRY_MAX_ATTEMPTS
-          const retryable = canRetry && (stage === 'dialing' || (await bootFailureIsRetryable()))
+          const retryable =
+            canRetry && (stage === 'dialing' || nativeStartFailed || (await bootFailureIsRetryable()))
 
           if (retryable && !cancelled) {
             const delay = reconnectBackoffDelayMs(bootRetryAttempt, { baseDelayMs: BOOT_RETRY_BASE_DELAY_MS })
             bootRetryAttempt += 1
             bootFailed = false
-            resumeDesktopBootForRetry(translateNow('boot.steps.retryingRemoteBackend'))
+            resumeDesktopBootForRetry(
+              translateNow(nativeStartFailed ? 'boot.steps.startingHermesDesktop' : 'boot.steps.retryingRemoteBackend')
+            )
             clearBootRetryTimer()
             bootRetryTimer = setTimeout(() => {
               bootRetryTimer = null
