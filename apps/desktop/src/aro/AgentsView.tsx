@@ -263,7 +263,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
             </Badge>
           </div>
           <p className="text-aro-xs text-aro-ink-3">
-            <strong>Built-in catalog entries</strong> are reference specifications from the prototype catalog, not verified local host installations. <strong>Custom agent registration</strong> saves adapter metadata locally to workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); it does not create an executable process or register a tool with the Hermes backend. <strong>Active Session Subagents</strong> below are genuine live subagents streamed from Hermes gateway events.
+            <strong>{t.aroUi.agentsBuiltInTitle}</strong> {t.aroUi.agentsBuiltInBody} <strong>{t.aroUi.agentsCustomTitle}</strong> {t.aroUi.agentsCustomBody} (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.agents</code>); {t.aroUi.agentsCustomTail} <strong>{t.aroAgents.activeSubagents}</strong> {t.aroUi.agentsLiveBody}
           </p>
         </section>
 
@@ -459,7 +459,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
                   className="font-aro-mono text-aro-xs uppercase"
                   maxLength={2}
                   onChange={e => setFormGlyph(e.target.value.slice(0, 2))}
-                  placeholder="CC"
+                  placeholder="CC" // i18n-allow: initials
                   value={formGlyph}
                 />
               </div>

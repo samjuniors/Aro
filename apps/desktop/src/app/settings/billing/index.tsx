@@ -24,9 +24,9 @@ import {
 } from '../primitives'
 
 import { RowValue } from './account-row-value'
+import { BillingApiProvider } from './api'
 import { AroCostDashboard } from './aro-cost-dashboard'
 import { AroPlanSection, ProviderBillingLinksSection } from './aro-plan-section'
-import { BillingApiProvider } from './api'
 import { AutoReloadRow } from './auto-reload-row'
 import { clampAmount, formatMoney } from './billing-amounts'
 import { CurrentPlanCard } from './current-plan-card'
@@ -409,7 +409,7 @@ function BillingFixtureSelect({
       <span className="text-xs font-normal">{b.preview}</span>
       <Select onValueChange={value => onValueChange(value as BillingFixtureSelection)} value={value}>
         <SelectTrigger
-          aria-label="Billing preview fixture (dev only)"
+          aria-label="Billing preview fixture (dev only)" // i18n-allow: dev-only fixture
           className="h-7 w-36 border-dashed border-(--ui-stroke-secondary) bg-transparent px-2 text-xs font-normal text-(--ui-text-tertiary) shadow-none hover:bg-(--ui-bg-tertiary) focus-visible:ring-0 focus-visible:ring-offset-0 data-[state=open]:bg-(--ui-bg-tertiary)"
           size="sm"
         >
@@ -522,8 +522,7 @@ export function NousProviderBillingPanel({
         )}
       </div>
       <p className="mt-1 leading-relaxed text-(--ui-text-tertiary)">
-        Subscriptions, balances, and charges below are billed by <strong>Nous Research</strong> for Nous Portal
-        inference, not by Aro. Nous credits are external provider credits and are never Aro credits.
+        {t.aroUi.billedByPrefix} <strong>Nous Research{/* i18n-allow: brand */}</strong> {t.aroUi.billedBySuffix}
       </p>
     </div>
   )

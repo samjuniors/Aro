@@ -27,7 +27,7 @@ export function EnvPill({
   const worktrees = useStore($worktrees)
 
   useEffect(() => {
-    if (!cwd) return
+    if (!cwd) {return}
     const unregister = registerRepoStatusCwd(cwd)
     return () => {
       unregister?.()
@@ -124,7 +124,7 @@ export function EnvPill({
               onClick={onBranchOff}
             >
               <IconPlus className="shrink-0" size={11} />
-              <span>Branch off into worktree…</span>
+              <span>{t.aroUi.branchOffWorktree}</span>
             </DropdownMenuItem>
           </>
         )}

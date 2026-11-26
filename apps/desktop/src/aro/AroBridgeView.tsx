@@ -77,7 +77,7 @@ function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> 
       </span>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <span className="text-aro-sm font-semibold text-aro-ink">Aro</span>
+          <span className="text-aro-sm font-semibold text-aro-ink">Aro</span> {/* i18n-allow: brand */}
           {!step.closed && <span className="font-aro-mono text-aro-xs text-aro-cyan"><span className="animate-aro-caret">▊</span></span>}
           {step.ms !== undefined && <span className="font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
         </div>
@@ -155,7 +155,7 @@ export function AroBridgeView() {
       {engine === 'demo' && (
         <div className="flex items-center gap-2 border-b border-aro-amber/20 bg-aro-amber-tint/40 px-5 py-2 text-aro-xs text-aro-ink-3">
           <IconWarning className="shrink-0 text-aro-amber" size={12} />
-          <span>Running in <strong>demo / test mode</strong> (canned responses). Switch to <strong>OpenAI</strong> above to run against a real model engine.</span>
+          <span>{t.aroUi.bridgeDemoPrefix} <strong>{t.aroUi.bridgeDemoMode}</strong> {t.aroUi.bridgeDemoMiddle} <strong>OpenAI</strong> {t.aroUi.bridgeDemoSuffix}</span>{/* i18n-allow: brand */}
         </div>
       )}
 

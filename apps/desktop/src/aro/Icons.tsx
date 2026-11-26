@@ -415,7 +415,7 @@ type MarkProps = { size?: number; className?: string }
 
 /** The Aro wordmark glyph â€” standalone satin-silver folded-ribbon mark. */
 export function LogoMark({ size = 22, className }: MarkProps) {
-  return <img alt="Aro mark" className={className} height={size} src={`${import.meta.env.BASE_URL}aro-icon.svg`} width={size} />
+  return <img alt="Aro mark" className={className} height={size} src={`${import.meta.env.BASE_URL}aro-icon.svg`} width={size} /> // i18n-allow: brand logo
 }
 
 /** Deterministic two-tone agent avatar mark. */

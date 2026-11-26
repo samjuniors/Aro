@@ -207,10 +207,10 @@ export function groupSessionsByDate(sessions: SessionInfo[]): DateGroup[] {
   }
 
   const groups: DateGroup[] = []
-  if (today.length > 0) groups.push({ label: 'Today', sessions: today })
-  if (yesterday.length > 0) groups.push({ label: 'Yesterday', sessions: yesterday })
-  if (past7Days.length > 0) groups.push({ label: 'Previous 7 Days', sessions: past7Days })
-  if (older.length > 0) groups.push({ label: 'Older', sessions: older })
+  if (today.length > 0) {groups.push({ label: 'Today', sessions: today })}
+  if (yesterday.length > 0) {groups.push({ label: 'Yesterday', sessions: yesterday })}
+  if (past7Days.length > 0) {groups.push({ label: 'Previous 7 Days', sessions: past7Days })}
+  if (older.length > 0) {groups.push({ label: 'Older', sessions: older })}
 
   if (groups.length === 1) {
     groups[0].label = ''
@@ -617,7 +617,7 @@ export function AroSidebar({
 
       // Arrow navigation across sessions
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        if (!visibleSessions.length) return
+        if (!visibleSessions.length) {return}
         e.preventDefault()
 
         const currentIndex = visibleSessions.findIndex(s => s.id === (cursorId || selectedSessionId))
@@ -1168,7 +1168,7 @@ export function AroSidebar({
             </span>
           </div>
           <div className="sidebar-audit-item">
-            <span>PR & Branch Filters</span>
+            <span>{t.aroUi.prBranchFilters}</span>
             <span className="font-aro-mono text-aro-xs">
               {filtersActive ? 'Active' : 'Idle'}
             </span>
@@ -1552,7 +1552,7 @@ export function AroSidebar({
                       unassignedSessions.map(renderSessionRow)
                     ) : (
                       groupSessionsByDate(unassignedSessions).map((g, idx) => (
-                        <div key={g.label || `group-${idx}`} className="space-y-0.5">
+                        <div className="space-y-0.5" key={g.label || `group-${idx}`}>
                           {g.label ? (
                             <p className="aro-recents-date-header text-aro-xs font-medium tracking-wider uppercase text-aro-ink-4 px-2 pt-2 pb-0.5 select-none">
                               {g.label}
@@ -1817,7 +1817,7 @@ export function AroSidebar({
           type="button"
         >
           <IconSettings size={15} />
-          <span className="rail-label">Settings</span>
+          <span className="rail-label">{t.aroUi.settings}</span>
           <Kbd className="rail-kbd ml-auto">⌘,</Kbd>
         </button>
 

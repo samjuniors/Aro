@@ -2,16 +2,14 @@ import {
   type ComponentType,
   type FormEvent,
   type ReactNode,
-  useState,
 } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { Button } from './button'
 import {
   ActionBar,
-  FormRow,
-  Inline,
   ListRow,
   type ListRowProps,
   OverlayMain,
@@ -19,7 +17,6 @@ import {
   OverlaySplitLayout,
   PageHeader,
   PageShell,
-  Section,
   Stack,
   Toolbar,
 } from './layout'
@@ -475,6 +472,8 @@ export function DialogTemplate({
   secondaryAction,
   title,
 }: DialogTemplateProps) {
+  const { t } = useI18n()
+
   return (
     <div
       className={cn(
@@ -495,7 +494,7 @@ export function DialogTemplate({
         </div>
         {onClose && (
           <Button
-            aria-label="Close dialog"
+            aria-label={t.aroUi.closeDialog}
             className="size-7 p-0"
             onClick={onClose}
             size="xs"

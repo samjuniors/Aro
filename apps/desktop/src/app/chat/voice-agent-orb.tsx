@@ -377,7 +377,7 @@ export function VoiceAgentOrb({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
           >
-            <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span>
+            <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span> {/* i18n-allow: brand */}
             <span className={cn('flex items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)]', tone)}>
               <i className="size-[5px] rounded-full bg-current" />
               {status.label.toLowerCase()}

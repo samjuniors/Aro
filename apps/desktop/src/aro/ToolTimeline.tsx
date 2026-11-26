@@ -258,7 +258,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
   if (step.type === 'user') {
     return (
       <div className="animate-aro-rise flex gap-3">
-        <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2 shadow-aro-e1">DV</div>
+        <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2 shadow-aro-e1">DV</div>{/* i18n-allow: avatar initials */}
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className="text-aro-xs font-semibold text-aro-ink">{t.aroTimeline.you}</span>
@@ -296,7 +296,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
 
   if (step.type === 'checkpoint') { return <Checkpoint step={step} /> }
 
-  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />Unknown step</div>
+  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />{t.aroUi.unknownStep}</div>
 }
 
 export function StreamingRow({ label }: { label: string }) {

@@ -2139,7 +2139,7 @@ function ProjectPickerControl({
               </button>
             )}
             {loading && explicitProjects.length === 0 ? (
-              <div className="p-3 text-center text-xs text-aro-ink-3">Loading projects…</div>
+              <div className="p-3 text-center text-xs text-aro-ink-3">{t.aroUi.loadingProjects}</div>
             ) : filteredProjects.length === 0 && search.trim() && !'default'.includes(search.toLowerCase()) ? (
               <p className="repo-chooser-empty">{t.aroComposer.noReposMatch(search)}</p>
             ) : (
@@ -2165,7 +2165,7 @@ function ProjectPickerControl({
                       </span>
                       {root ? <span className="repo-chooser-sub">{root}</span> : null}
                     </span>
-                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}
+                    {isDemo ? <span className="repo-chooser-demo">DEMO</span> : null}{/* i18n-allow: badge code */}
                     {isSelected ? <IconCheck className="repo-chooser-check" size={13} /> : null}
                   </button>
                 )

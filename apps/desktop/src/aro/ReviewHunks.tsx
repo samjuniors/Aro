@@ -255,9 +255,9 @@ export function AroReviewPage({
           <SourceBadge live={live} />
           <Segmented items={[{ value: 'unified', label: 'Unified' }, { value: 'split', label: 'Side by side' }]} onChange={setLayout} value={layout} />
           <Button icon={IconUndo} onClick={() => void restoreCheckpoint()} variant="secondary">{t.aroReview.restoreCheckpoint}</Button>
-          <Button onClick={() => toast(gRej > 0 ? `${gRej} hunk${gRej === 1 ? '' : 's'} marked as rejected — review verdict saved locally` : 'No rejected hunks marked', 'amber')} variant="danger">Request changes</Button>
-          <Button icon={IconCheck} onClick={() => toast(`Review verdict: ${gAcc}/${totalHunks} hunks accepted · ${gRej} rejected`, 'mint')} variant="primary">
-            Accept {gAcc}/{totalHunks} hunks
+          <Button onClick={() => toast(gRej > 0 ? t.aroUi.hunksRejected(gRej) : t.aroUi.noRejectedHunks, 'amber')} variant="danger">{t.aroUi.requestChanges}</Button>
+          <Button icon={IconCheck} onClick={() => toast(t.aroUi.reviewVerdict(gAcc, totalHunks, gRej), 'mint')} variant="primary">
+            {t.aroUi.acceptHunks(gAcc, totalHunks)}
           </Button>
         </div>
       </header>

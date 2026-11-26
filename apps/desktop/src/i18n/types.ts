@@ -3355,6 +3355,72 @@ export interface Translations {
     voiceControls: string
     openInAro: string
   }
+  aroUi: {
+    branchOffWorktree: string
+    loadingProjects: string
+    settings: string
+    telegramQrAlt: string
+    grabKeyFrom: string
+    removeReference: string
+    contextWindow: string
+    noSources: string
+    savedSecurity: string
+    billedByPrefix: string
+    billedBySuffix: string
+    loadingMemoryProvider: string
+    toggleThinking: string
+    directResponseModel: string
+    switchExternalIde: string
+    copyProjectPath: string
+    moaPresets: string
+    timelineScrubber: string
+    agentsBuiltInTitle: string
+    agentsBuiltInBody: string
+    agentsCustomTitle: string
+    agentsCustomBody: string
+    agentsCustomTail: string
+    agentsLiveBody: string
+    bridgeDemoPrefix: string
+    bridgeDemoMode: string
+    bridgeDemoMiddle: string
+    bridgeDemoSuffix: string
+    prBranchFilters: string
+    gitMergeStrategy: string
+    aroProfile: string
+    requestChanges: string
+    noRejectedHunks: string
+    blockedByDependency: string
+    decompose: string
+    decomposeLive: string
+    decomposeChat: string
+    addToMyTodos: string
+    copiedToTodos: string
+    split: string
+    splitToast: string
+    deleteTask: string
+    removedFromTodos: string
+    unknownStep: string
+    workspace: string
+    openDiagram: string
+    dismissTool: string
+    searchEmoji: string
+    moreEmoji: string
+    reactedByAro: string
+    conversationTimeline: string
+    searchLabel: string
+    generatedImage: string
+    runInTerminal: string
+    loadingAro: string
+    nothingConnectsTitle: string
+    nothingConnectsBody: string
+    hatchingProgress: string
+    moreActions: string
+    closeDialog: string
+    hunksRejected: (count: number) => string
+    reviewVerdict: (accepted: number, total: number, rejected: number) => string
+    acceptHunks: (accepted: number, total: number) => string
+    embedTitle: (name: string) => string
+  }
   aroSettingsGroups: {
     startHere: string
     makeAroYours: string

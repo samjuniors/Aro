@@ -34,19 +34,19 @@ function getFileBadge(path: string) {
   const ext = path.split('.').pop()?.toLowerCase()
 
   if (ext === 'tsx' || ext === 'ts') {
-    return <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">TS</span>
+    return <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">TS</span> // i18n-allow: file-type tag
   }
 
   if (ext === 'jsx' || ext === 'js') {
-    return <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">JS</span>
+    return <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">JS</span> // i18n-allow: file-type tag
   }
 
   if (ext === 'md') {
-    return <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">MD</span>
+    return <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">MD</span> // i18n-allow: file-type tag
   }
 
   if (ext === 'css' || ext === 'scss') {
-    return <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">CSS</span>
+    return <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">CSS</span> // i18n-allow: file-type tag
   }
 
   if (ext === 'json' || ext === 'yaml' || ext === 'yml') {

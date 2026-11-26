@@ -204,7 +204,7 @@ export function AroRepoBar({
       <button aria-label={t.aroRepo.openChanges} className="repo-dock-repo" onClick={onOpenDiff} type="button">
         <IconGit className="repo-dock-repo-icon" size={13} />
         <span className="repo-dock-repo-name">{repoName}</span>
-        {isDemo && <span className="repo-dock-demo">DEMO</span>}
+        {isDemo && <span className="repo-dock-demo">DEMO</span>}{/* i18n-allow: badge code */}
       </button>
 
       <span className="repo-dock-sep" />

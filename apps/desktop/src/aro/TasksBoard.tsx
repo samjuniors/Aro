@@ -36,6 +36,8 @@ const prioTone: Record<Task['priority'], Tone> = { p0: 'rose', p1: 'amber', p2: 
 const srcLabel: Record<Task['source'], string> = { linear: 'LIN', github: 'GH', manual: 'ME', agent: 'AGT' }
 
 function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; onOpen: () => void; active: boolean }) {
+  const { t: tr } = useI18n()
+
   const a = t.assignee ? agentById(t.assignee) : null
 
   return (
@@ -48,7 +50,7 @@ function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; 
       <p className="text-aro-xs leading-[1.45] font-medium text-aro-ink">{t.title}</p>
       <div className="flex items-center gap-1.5">
         {t.human ? (
-          <span aria-hidden className="flex size-4 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2">DV</span>
+          <span aria-hidden className="flex size-4 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2">DV{/* i18n-allow: avatar initials */}</span>
         ) : a ? (
           <AgentMark from={a.from} glyph={a.glyph} size={16} to={a.to} />
         ) : (
@@ -56,7 +58,7 @@ function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; 
         )}
         <span className="truncate font-aro-mono text-aro-xs text-aro-ink-4">{t.human ? 'you' : a?.name ?? 'auto-assign'}</span>
         {blocked && t.status !== 'done' && (
-          <Tip label="Blocked by an unfinished dependency">
+          <Tip label={tr.aroUi.blockedByDependency}>
             <span className="flex items-center gap-1 font-aro-mono text-aro-xs text-aro-rose"><IconWarning size={9} /> blocked</span>
           </Tip>
         )}
@@ -164,7 +166,7 @@ export function AroTasksPage({
             <Input aria-label={tr.aroTasks.filterAria} className="w-[190px] pl-7" onChange={(e) => setQ(e.target.value)} placeholder={tr.aroTasks.filterPlaceholder} value={q} />
           </div>
           <Segmented items={[{ value: 'board', label: 'Board', icon: IconGrid }, { value: 'list', label: 'List', icon: IconList }]} onChange={setLayout} value={layout} />
-          <Button icon={IconSpark} onClick={() => toast(live ? 'Ask the agent to decompose a goal — new todos stream onto this board' : 'Ask the agent in chat to plan or decompose a goal', live ? 'iris' : 'mint')} variant="secondary">Decompose</Button>
+          <Button icon={IconSpark} onClick={() => toast(live ? tr.aroUi.decomposeLive : tr.aroUi.decomposeChat, live ? 'iris' : 'mint')} variant="secondary">{tr.aroUi.decompose}</Button>
           {composing ? (
             <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); submitNewTask() }}>
               <Input aria-label={tr.aroTasks.newTaskAria} autoFocus className="w-[220px]" onChange={(e) => setDraft(e.target.value)} placeholder={tr.aroTasks.newTaskPlaceholder} value={draft} />
@@ -321,11 +323,11 @@ export function AroTasksPage({
                 {task.human ? 'Start' : 'Run with agent'}
               </Button>
               <div className="flex gap-1.5">
-                <Button className="flex-1" onClick={() => { createUserTask(task.title); toast('Copied to your local task list', 'mint') }} size="xs" variant="outline">Add to my todos</Button>
-                <Button className="flex-1" onClick={() => toast('Agent split the task into 3 subtasks', 'iris')} size="xs" variant="outline">Split</Button>
+                <Button className="flex-1" onClick={() => { createUserTask(task.title); toast(tr.aroUi.copiedToTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.addToMyTodos}</Button>
+                <Button className="flex-1" onClick={() => toast(tr.aroUi.splitToast, 'iris')} size="xs" variant="outline">{tr.aroUi.split}</Button>
               </div>
               {isUserTask(task.id) && (
-                <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast('Removed from your local task list', 'mint') }} size="xs" variant="outline">Delete task</Button>
+                <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast(tr.aroUi.removedFromTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.deleteTask}</Button>
               )}
             </div>
           </aside>

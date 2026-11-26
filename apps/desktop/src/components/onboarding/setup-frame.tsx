@@ -69,7 +69,7 @@ export function SetupFrame({
     >
       <div aria-hidden="true" className="aro-setup-wordmark">
         <LogoMark size={36} />
-        <span>Aro</span>
+        <span>Aro</span> {/* i18n-allow: brand */}
       </div>
       {action ? <div className="aro-setup-close">{action}</div> : null}
       <div className="aro-setup-task">

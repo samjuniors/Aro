@@ -193,6 +193,8 @@ function EffortSliderRow({
   supportsReasoning: boolean
   thinkingOn: boolean
 }) {
+  const { t } = useI18n()
+
   const targetIdx =
     effort === 'minimal'
       ? 0
@@ -305,7 +307,7 @@ function EffortSliderRow({
       </div>
 
       <div className="effort-slider-scale">
-        <span>Minimal</span>
+        <span>{t.shell.modelOptions.minimal}</span>
         <span>
           {supportsReasoning && effectiveMaxIdx < EFFORTS.length - 1
             ? `Max: ${EFFORTS[effectiveMaxIdx].label}`
@@ -455,7 +457,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
                     <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
                       <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.thinking}</span>
                       <Toggle
-                        aria-label="Toggle thinking"
+                        aria-label={t.aroUi.toggleThinking}
                         checked={thinkingOn}
                         onChange={() =>
                           controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
@@ -476,7 +478,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
             </>
           ) : (
             <div className="flex items-center justify-between gap-2 px-1 py-1 text-aro-xs text-aro-ink-4">
-              <span>Direct response model</span>
+              <span>{t.aroUi.directResponseModel}</span>
               <button
                 className="shrink-0 text-aro-iris hover:text-aro-iris-soft"
                 onClick={() => setExpanded(true)}

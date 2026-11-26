@@ -63,6 +63,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { IconCheck, IconChevronDown, IconX } from './Icons'
@@ -782,6 +783,8 @@ export function Modal({
   width?: number
   children: ReactNode
 }) {
+  const { t } = useI18n()
+
   return (
     <UiDialog
       onOpenChange={(next) => {
@@ -808,7 +811,7 @@ export function Modal({
             )}
           </div>
           <UiDialogClose
-            aria-label="Close"
+            aria-label={t.common.close}
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
           >
             <IconX size={14} />
@@ -1084,6 +1087,8 @@ export function ConfirmDialog({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const { t } = useI18n()
+
   return (
     <UiAlertDialog
       onOpenChange={(next, details) => {
@@ -1107,7 +1112,7 @@ export function ConfirmDialog({
             {title}
           </UiAlertDialogTitle>
           <UiAlertDialogClose
-            aria-label="Close"
+            aria-label={t.common.close}
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
           >
             <IconX size={14} />
