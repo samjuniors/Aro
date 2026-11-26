@@ -3397,7 +3397,8 @@ export interface Translations {
     copiedToTodos: string
     split: string
     splitPrompt: (title: string) => string
-    splitUnavailable: string
+    chatUnavailable: string
+    fixPrompt: (path: string, hunk: string, comment: string) => string
     deleteTask: string
     removedFromTodos: string
     unknownStep: string

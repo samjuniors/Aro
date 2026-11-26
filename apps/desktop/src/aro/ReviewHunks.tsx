@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils'
 import { activeGateway } from '@/store/gateway'
 import { $activeSessionId } from '@/store/session'
 
+import { handRequestToChat } from './chat-handoff'
 import { DiffView } from './DiffCard'
 import { AroIdeHandoffButton, parseHunkLine } from './EditorDeepLink'
 import { $aroFeatures } from './flags'
@@ -162,14 +163,15 @@ export function AroReviewPage({
     setCommenting((c) => (c === key ? null : key))
   }
 
-  const sendComment = (key: string) => {
+  // The comment stays on the hunk here; the fix itself is the agent's job, so the request goes to the session's chat.
+  const sendComment = (key: string, header: string) => {
     const text = draft.trim()
 
     if (!text) {return}
     setThreads((ts) => [...ts, { id: `t${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, hunkKey: key, text }])
     setDraft('')
     setCommenting(null)
-    toast('Review comment added', 'amber')
+    void handRequestToChat(t.aroUi.fixPrompt(file?.path ?? '', header, text), t.aroUi.chatUnavailable)
   }
 
   // Feature flag check (Slice 13.S1 reviewHunks)
@@ -403,13 +405,13 @@ export function AroReviewPage({
                           onKeyDown={(e) => {
                             if (e.key === 'Enter') {
                               e.preventDefault()
-                              sendComment(key)
+                              sendComment(key, h.header)
                             } else if (e.key === 'Escape') {setCommenting(null)}
                           }}
                           placeholder={t.aroReview.commentPlaceholder}
                           value={draft}
                         />
-                        <Button onClick={() => sendComment(key)} size="xs" variant="primary">{t.aroReview.askAgentFix}</Button>
+                        <Button onClick={() => sendComment(key, h.header)} size="xs" variant="primary">{t.aroReview.askAgentFix}</Button>
                       </div>
                     )}
                     {threads.filter((t) => t.hunkKey === key).map((t) => <HunkThread key={t.id} thread={t} />)}

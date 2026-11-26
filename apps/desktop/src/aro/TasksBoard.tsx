@@ -13,17 +13,13 @@
 import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
-import { NEW_CHAT_ROUTE, sessionRoute } from '@/app/routes'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
-import { notify } from '@/store/notifications'
-import { requestRoute } from '@/store/recovery-requests'
-import { $selectedStoredSessionId } from '@/store/session'
 
+import { handRequestToChat } from './chat-handoff'
 import { $aroFeatures } from './flags'
 import { AgentMark, IconBolt, IconCheck, IconGrid, IconList, IconPlus, IconSearch, IconSpark, IconWarning, IconX } from './Icons'
 import { InlineHint, SourceBadge, useAroTasks } from './live'
-import { insertIntoChatComposer } from './split-task'
 import { ToastHost, useToasts } from './toasts'
 import { Badge, Bar, Button, IconButton, Input, Segmented, Stat, Tip, type Tone, toneBg, toneDot, toneText } from './ui'
 import type { Task, TaskStatus } from './workbenchData'
@@ -84,16 +80,6 @@ export function AroTasksPage({
 } = {}) {
   const { t: tr } = useI18n()
   const { items, toast } = useToasts()
-  // Splitting is the agent's job (it owns the todo list): open this session's chat with the request in the composer.
-  const splitTask = async (title: string) => {
-    const storedId = $selectedStoredSessionId.get()
-
-    requestRoute(storedId ? sessionRoute(storedId) : NEW_CHAT_ROUTE)
-
-    if (!(await insertIntoChatComposer(tr.aroUi.splitPrompt(title)))) {
-      notify({ kind: 'warning', message: tr.aroUi.splitUnavailable })
-    }
-  }
   const liveTasks = useAroTasks()
   const features = useStore($aroFeatures)
   const enabled = forceEnabled ?? features.parallelTasksBoard
@@ -339,7 +325,7 @@ export function AroTasksPage({
               </Button>
               <div className="flex gap-1.5">
                 <Button className="flex-1" onClick={() => { createUserTask(task.title); toast(tr.aroUi.copiedToTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.addToMyTodos}</Button>
-                <Button className="flex-1" onClick={() => void splitTask(task.title)} size="xs" variant="outline">{tr.aroUi.split}</Button>
+                <Button className="flex-1" onClick={() => void handRequestToChat(tr.aroUi.splitPrompt(task.title), tr.aroUi.chatUnavailable)} size="xs" variant="outline">{tr.aroUi.split}</Button>
               </div>
               {isUserTask(task.id) && (
                 <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast(tr.aroUi.removedFromTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.deleteTask}</Button>
