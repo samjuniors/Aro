@@ -14,7 +14,23 @@ const PORT = Number(process.argv[2] ?? process.env.FAKE_GATEWAY_PORT ?? 3101)
 const NOW = Math.floor(Date.now() / 1000)
 
 /** state the specs can flip through POST /__state (e.g. { configured: false }) */
-const state = { configured: false, approved: false }
+const state = { configured: false, approved: false, sessions: false }
+
+/** Sidebar rows when `sessions` is on; fixed offsets from NOW keep the relative-time labels stable. */
+const sessionRow = (id, title, preview, minutesAgo, messages) => ({
+  id, title, preview, source: 'desktop', model: 'design-model', profile: 'default',
+  started_at: NOW - minutesAgo * 60 - 600, last_active: NOW - minutesAgo * 60, ended_at: null, is_active: false,
+  message_count: messages, tool_call_count: 2, input_tokens: 1200, output_tokens: 800, cwd: null
+})
+const sessions = () =>
+  state.sessions
+    ? [
+        sessionRow('design-s1', 'Refactor the settings page', 'Split the settings router into one file per tab', 5, 12),
+        sessionRow('design-s2', 'Fix flaky upload test', 'The retry loop never awaited the second attempt', 90, 8),
+        sessionRow('design-s3', 'Draft release notes', 'Summarise the November changes for the changelog', 60 * 26, 4)
+      ]
+    : []
+const slice = () => ({ sessions: sessions(), total: sessions().length })
 
 const providers = [
   { id: 'design-oauth', name: 'Design Provider', flow: 'pkce', status: { logged_in: false } },
@@ -46,7 +62,7 @@ const modelOptions = () => ({ providers: modelProviders(), model: 'design-model'
 const RPC = {
   'gateway.ping': () => ({ ok: true }),
   'profiles.list': () => ({ profiles: [profile], active: 'default' }),
-  'session.list': () => ({ sessions: [], next_cursor: null }),
+  'session.list': () => ({ sessions: sessions(), next_cursor: null }),
   'setup.status': () => ({
     configured: state.configured,
     provider_configured: state.configured,
@@ -64,7 +80,10 @@ const RPC = {
   'commands.catalog': () => ({ commands: [], categories: [] }),
   'config.get': () => ({ config: {} }),
   'free_tier.status': () => ({ has_guest: false, enabled: false, available: false, notice_pending: false }),
-  'shared_metrics.status': () => ({ decided: true, enabled: false, send: false })
+  'shared_metrics.status': () => ({ decided: true, enabled: false, send: false }),
+  'plugins.manage': () => ({ plugins: [] }),
+  'vault.list': () => ({ items: [] }),
+  'vault.sources': () => ({ sources: [] })
 }
 
 /** REST path (without query) -> body. */
@@ -75,12 +94,23 @@ const REST = {
   '/api/config': () => ({}),
   '/api/profiles': () => ({ profiles: [profile], active: 'default' }),
   '/api/profiles/active': () => ({ name: 'default' }),
-  '/api/profiles/sessions': () => ({ sessions: [], total: 0 }),
-  '/api/profiles/sessions/sidebar': () => ({ sessions: [], total: 0 }),
+  '/api/profiles/sessions': () => ({ sessions: sessions(), total: sessions().length, limit: 50, offset: 0 }),
+  '/api/profiles/sessions/sidebar': () => ({ recents: slice(), cron: { sessions: [], total: 0 }, messaging: { sessions: [], total: 0 } }),
   '/api/model/info': () => ({ model: 'design-model', provider: 'design-provider' }),
   '/api/config/defaults': () => ({}),
   '/api/cron/jobs': () => ({ jobs: [] }),
   '/api/audio/voice-live/status': () => ({ available: false }),
+  '/api/model/auxiliary': () => ({ main: { model: 'design-model', provider: 'design-provider' }, tasks: [] }),
+  '/api/model/moa': () => {
+    const slot = { provider: 'design-provider', model: 'design-model' }
+    const preset = { aggregator: slot, aggregator_temperature: 0.7, degraded_reference_policy: 'loud', enabled: false, reference_models: [], reference_temperature: 0.7, reference_timeout: null }
+
+    return { default_preset: 'default', active_preset: 'default', presets: { default: preset }, ...preset }
+  },
+  '/api/skills': () => [],
+  '/api/tools/toolsets': () => [],
+  '/api/config/schema': () => ({ fields: {}, category_order: [] }),
+  '/api/audio/elevenlabs/voices': () => ({ voices: [] }),
   '/api/tools/terminal/backends': () => ({ backends: [{ name: 'local', label: 'Local', active: true, status: 'ready' }] })
 }
 

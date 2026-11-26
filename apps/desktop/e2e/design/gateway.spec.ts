@@ -8,8 +8,8 @@ import { expect, type Page, test } from '@playwright/test'
 const GATEWAY = 'http://127.0.0.1:3101'
 const AXE_SOURCE = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8')
 
-async function open(page: Page, theme: string, configured: boolean, hash = '') {
-  await page.request.post(`${GATEWAY}/__state`, { data: { configured } })
+async function open(page: Page, theme: string, configured: boolean, hash = '', sessions = false) {
+  await page.request.post(`${GATEWAY}/__state`, { data: { configured, sessions } })
   await page.addInitScript(mode => {
     localStorage.setItem('hermes-desktop-mode-v1', mode)
     // The first-session tour starts by itself on a configured, connected app; keep it out of screenshots.
@@ -71,7 +71,13 @@ const AXE_BASELINE: Record<string, string[]> = {
 const CONFIGURED_SCREENS = [
   { name: 'home', hash: '', ready: /what should we build/i },
   { name: 'settings-overview', hash: '#/settings', ready: /manage your workspace/i },
-  { name: 'settings-appearance', hash: '#/settings?tab=config:appearance', ready: /appearance/i }
+  { name: 'settings-appearance', hash: '#/settings?tab=config:appearance', ready: /appearance/i },
+  { name: 'settings-keys', hash: '#/settings?tab=keys', ready: /credentials/i },
+  { name: 'settings-providers', hash: '#/settings?tab=providers', ready: /connect an account/i },
+  { name: 'settings-connections', hash: '#/settings?tab=connections', ready: /connection mode/i },
+  { name: 'settings-models', hash: '#/settings?tab=config:model', ready: /main model/i },
+  { name: 'settings-vault', hash: '#/settings?tab=vault', ready: /passwords & logins/i },
+  { name: 'settings-billing', hash: '#/settings?tab=billing', ready: /plan & usage/i }
 ]
 
 for (const screen of CONFIGURED_SCREENS) {
@@ -129,5 +135,28 @@ test.describe('configured: model picker', () => {
     await expect(list.locator('[data-kb-active]')).toContainText(/mini/i)
     await page.keyboard.press('Escape')
     await expect(dialog).toBeHidden()
+  })
+})
+
+test.describe('configured: sidebar with sessions', () => {
+  test.beforeEach(async ({ page }, info) => {
+    await open(page, info.project.name, true, '', true)
+    await expect(page.getByText('Fix flaky upload test').first()).toBeVisible({ timeout: 60_000 })
+    await page.waitForTimeout(1500)
+  })
+
+  test('layout holds', async ({ page }) => {
+    await expect(page).toHaveScreenshot('sidebar-sessions.png')
+  })
+
+  test('no new serious or critical accessibility violations', async ({ page }) => {
+    const fresh = (await serious(page)).filter(v => !(AXE_BASELINE['sidebar-sessions'] ?? []).includes(v.id))
+
+    expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
+  })
+
+  test('opening a session from the sidebar routes to it', async ({ page }) => {
+    await page.getByText('Draft release notes').first().click()
+    await expect(page).toHaveURL(/design-s3/)
   })
 })

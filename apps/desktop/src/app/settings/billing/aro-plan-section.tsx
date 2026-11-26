@@ -30,7 +30,7 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-base font-semibold text-foreground">{entitlement.label}</span>
-              <span className="rounded-full bg-(--ui-green)/12 px-2 py-0.5 text-aro-xs font-medium text-(--ui-green)">
+              <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-aro-xs font-medium text-aro-mint-fg">
                 Active
               </span>
               <span className="rounded-full border border-(--ui-stroke-secondary) px-2 py-0.5 text-aro-xs text-(--ui-text-tertiary)">
