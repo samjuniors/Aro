@@ -230,6 +230,34 @@ switching profiles via the profile picker.
 tests with `hermes serve` absent. Keep the `hermes-serve` default and compat
 transport until every critical user journey passes.
 
+### Full REST parity via in-process dashboard handlers (2026-11-26)
+
+**Problem:** the renderer calls ~130 distinct `/api/*` routes; the bridge
+hand-translated ~33 to stdio RPCs and refused the rest, so config/env writes,
+model assignment, cron, files, providers etc. still needed `hermes serve`.
+Hand-translating every route duplicates the dashboard DTOs and drifts from them.
+
+**Decision:** the worker exposes one RPC, `desktop.rest`
+(`tui_gateway/methods_rest.py`), that dispatches the request into the SAME
+FastAPI app (`aro_cli.web_server.app`) over `httpx.ASGITransport` on one
+long-lived loop — no socket, no port, same handlers, validation and session-token
+auth (the precedent is `web_server._dashboard_selftest_once`). The bridge keeps
+its verified dedicated RPCs and sends every other route there
+(`viaDashboardRest`), mapping status/body exactly like `fetchJson` (>=400 →
+`httpStatusError`, empty → null, HTML refused). Skills Hub mutations stay on the
+tracked native plan/commit protocol. Only relative `/api/` paths without `#`,
+`\` or `..` segments are accepted. Each profile's worker has that profile's
+`HERMES_HOME`, so unscoped handlers resolve the right profile.
+
+**Default flipped:** `ARO_RUNTIME_TRANSPORT` now defaults to `direct-stdio`;
+`hermes-serve` / `serve` / `compat` opt back into the compatibility transport.
+
+**Not covered by `desktop.rest` (still `hermes serve`, started lazily by
+`ensureBackend`):** the embedded terminal PTY WebSocket (`ensureTerminalBackend`),
+the media protocol (`registerMediaProtocol`), `requestJsonForProfile` callers, and
+the dashboard lifespan's background services (cron ticker, auto-archive, PTY
+reaper, hosted rooms), which `desktop.rest` deliberately does not start.
+
 ---
 
 ## 5. What Fails if `hermes serve` is Unavailable (Gaps to Bridge)

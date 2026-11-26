@@ -550,6 +550,10 @@ async function requestOnPrimaryGateway<T>(
     : gateway.request<T>(method, params, timeoutMs, signal)
 }
 
+export function primaryGatewayProfile(): string {
+  return g.primaryProfile
+}
+
 export function isActivePrimary(): boolean {
   return g.activeKey === g.primaryProfile
 }

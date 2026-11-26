@@ -25,11 +25,12 @@ export function resolveAroRuntimeTransportMode(
 ): 'direct-stdio' | 'hermes-serve' {
   const raw = String(env.ARO_RUNTIME_TRANSPORT || '').trim().toLowerCase()
 
-  if (raw === 'direct-stdio' || raw === 'stdio' || raw === 'direct') {
-    return 'direct-stdio'
+  // Native stdio is the default; hermes serve is an explicit compatibility opt-out (ADR-0031 §8).
+  if (raw === 'hermes-serve' || raw === 'serve' || raw === 'compat') {
+    return 'hermes-serve'
   }
 
-  return 'hermes-serve'
+  return 'direct-stdio'
 }
 
 export interface OptionalGatewayPolicy {

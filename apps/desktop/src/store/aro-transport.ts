@@ -7,7 +7,8 @@ import { $connection } from '@/store/session'
 
 export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 
-export const $preferredLocalTransport = atom<AroLocalTransportMode>('hermes-serve')
+// Matches main's default until runtime.getTransportMode() answers.
+export const $preferredLocalTransport = atom<AroLocalTransportMode>('direct-stdio')
 
 /** True when a local request should go over the Aro direct-stdio worker instead of the Hermes WebSocket. */
 export function isAroDirectStdioActive(connectionId?: string | null): boolean {

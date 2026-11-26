@@ -44,6 +44,9 @@ async function bootNativeOnly(extraConfig?: string): Promise<MockBackendFixture>
 }
 
 async function enterNativeMode(page: Page): Promise<void> {
+  // These are runtime gates, not first-run UX: start as a returning user so the
+  // first-session tour (first-session-tour.ts) does not spotlight over the chat.
+  await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
   await waitForBootFailure(page, 90_000)
   await page.getByTestId('boot-continue-offline').click()
   await expect(page.getByTestId('offline-runtime-banner')).toBeVisible()
@@ -367,7 +370,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
         defaultSidebar: await sidebar('default'), workSidebar: await sidebar('work')
       }
     })
-    const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/...$/, '')))
+    const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/\.\.\.$/, '')))
     await expect.poll(async () => mentions((await listings()).work, workPrompt), { timeout: 60_000 }).toBe(true)
     const listed = await listings()
 
@@ -377,5 +380,47 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     expect(mentions(listed.work, defaultTurn.prompt), 'work never lists the default session').toBe(false)
     expect(mentions(listed.defaultSidebar, workPrompt)).toBe(false)
     expect(mentions(listed.workSidebar, defaultTurn.prompt)).toBe(false)
+  })
+
+  test('switching profile in the sidebar menu re-homes native chat to that profile', async () => {
+    test.setTimeout(300_000)
+    const fx = await bootNativeOnly()
+    const { page, mock, mockUrl, sandbox } = fx
+    mock.releaseHeldStream()
+
+    const defaultTurn = await runDesktopChatSmoke(page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-switch-default')
+    })
+    expect(defaultTurn.turnComplete).toBe(true)
+
+    const workHome = path.join(sandbox.hermesHome, 'profiles', 'work')
+    fs.mkdirSync(workHome, { recursive: true })
+    writeMockProviderConfig(workHome, mockUrl)
+    writeEnvFile(workHome)
+
+    await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+    await page.getByRole('menuitemradio', { name: /^work$/i }).click({ timeout: 30_000 })
+
+    // The foreground is now a fresh draft on the work profile: the default
+    // conversation is neither open nor listed.
+    await expect(page.getByRole('button', { name: /^Open profile menu: work/i })).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator('[data-slot="aui_thread-viewport"]:visible')).not.toContainText(defaultTurn.prompt, { timeout: 30_000 })
+
+    const workTurn = await runDesktopChatSmoke(page, {
+      mockUrl, phase: 'installed', outDir: test.info().outputPath('native-switch-work')
+    })
+    expect(workTurn.turnComplete).toBe(true)
+
+    const listed = await page.evaluate(async () => {
+      const rt = (window as any).hermesDesktop.aroRuntime
+      const previews = async (profile: string) =>
+        ((await rt.request({ method: 'session.list', params: { limit: 50 }, profile })).sessions as any[])
+          .map(row => String(row.preview ?? ''))
+      return { default: await previews('default'), work: await previews('work') }
+    })
+    const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/\.\.\.$/, '')))
+    expect(mentions(listed.work, workTurn.prompt), 'the turn after the switch ran on the work profile').toBe(true)
+    expect(mentions(listed.default, workTurn.prompt), 'and did not land on default').toBe(false)
+    await page.screenshot({ path: test.info().outputPath('native-after-profile-switch.png') })
   })
 })

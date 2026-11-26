@@ -4,15 +4,19 @@
  * Translates renderer REST requests (`hermes:api`) to direct-stdio JSON-RPC
  * worker requests (`AroRuntimeSupervisor.request()`), eliminating the need for
  * an HTTP server, WebSocket port binding, or `hermes serve` process during
- * native desktop execution.
+ * native desktop execution. Routes without a dedicated RPC are served by the
+ * worker's `desktop.rest`, which runs the dashboard's own REST handlers
+ * in-process, so every contract keeps hermes-serve parity.
  */
 
+import { httpStatusError } from './api-transport'
 import type { AroRuntimeSupervisor } from './aro-runtime-supervisor'
 
 export interface RestApiRequest {
   method?: string
   path: string
   body?: unknown
+  upload?: { filename?: string; contentType?: string; bytes: ArrayBuffer | Uint8Array }
   profile?: string
   timeoutMs?: number
   connectionId?: string
@@ -43,6 +47,7 @@ export interface NativeSessionInfo {
   preview: string | null
   started_at: number
   last_active: number
+  archived?: boolean
   ended_at: null
   message_count: number
   source: string | null
@@ -67,9 +72,9 @@ export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessi
       title: typeof row.title === 'string' && row.title ? row.title : null,
       preview: typeof row.preview === 'string' && row.preview ? row.preview : null,
       started_at: startedAt,
-      // shortcut: the compact RPC row has no last_active; rows arrive in
-      // last-active order, so started_at only labels time. Add it to the RPC row if sorting moves client-side.
-      last_active: startedAt,
+      // Older workers omit last_active; their rows still arrive in last-active order.
+      last_active: typeof row.last_active === 'number' ? row.last_active : startedAt,
+      ...(row.archived === true ? { archived: true } : {}),
       ended_at: null,
       message_count: typeof row.message_count === 'number' ? row.message_count : 0,
       source: typeof row.source === 'string' && row.source ? row.source : null,
@@ -84,9 +89,51 @@ export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessi
   })
 }
 
-async function nativeSessionRows(supervisor: AroRuntimeSupervisor, profile: string, limit: number) {
-  const result = await supervisor.request<{ sessions?: unknown }>('session.list', { limit }, { profile })
+async function nativeSessionRows(
+  supervisor: AroRuntimeSupervisor, profile: string, limit: number, archived: 'exclude' | 'include' | 'only' = 'exclude'
+) {
+  const result = await supervisor.request<{ sessions?: unknown }>('session.list', { limit, archived }, { profile })
   return toNativeSessionInfo(result?.sessions, profile)
+}
+
+/**
+ * Serve a route through the worker's in-process dashboard REST app
+ * (`desktop.rest`) with the same response semantics as `fetchJson` against
+ * `hermes serve`: >=400 is an httpStatusError, an empty body is null, HTML is
+ * never parsed as data.
+ */
+async function viaDashboardRest(
+  request: RestApiRequest, method: string, path: string, profile: string, supervisor: AroRuntimeSupervisor
+): Promise<unknown> {
+  const upload = request.upload
+  const result = await supervisor.request<{ status?: number; content_type?: string; text?: string }>('desktop.rest', {
+    method,
+    path,
+    body: request.body,
+    timeout_ms: request.timeoutMs,
+    ...(upload ? {
+      upload: {
+        filename: upload.filename,
+        content_type: upload.contentType,
+        bytes_b64: Buffer.from(upload.bytes as Uint8Array).toString('base64')
+      }
+    } : {})
+  }, { profile, timeoutMs: request.timeoutMs })
+  if (!result || !Number.isInteger(result.status) || typeof result.text !== 'string') {
+    throw new Error('Aro desktop.rest returned an invalid response')
+  }
+  const status = result.status as number
+  if (status >= 400) throw httpStatusError(status, result.text)
+  if (status >= 300) throw new Error(`Aro desktop.rest ${method} ${path} redirected (status ${status})`)
+  if (!result.text) return null
+  if (/^\s*<(?:!doctype|html)/i.test(result.text) || String(result.content_type || '').includes('text/html')) {
+    throw new Error(`Aro desktop.rest ${method} ${path} returned HTML, not JSON (status ${status})`)
+  }
+  try {
+    return JSON.parse(result.text)
+  } catch {
+    throw new Error(`Invalid JSON from desktop.rest ${method} ${path} (status ${status}): ${result.text.slice(0, 200)}`)
+  }
 }
 
 export function isAroDirectStdioMode(supervisor: AroRuntimeSupervisor): boolean {
@@ -126,9 +173,7 @@ export async function handleAroStdioApiRequest(
   // 2. Direct config.get(key=full) exposes the merged config document.
   // The dashboard's GET /api/config normalizes model.default to a string and
   // provides model_context_length; leaving a dict here breaks Settings forms.
-  // Only the read path is safe to adapt: REST PUT config is a full-document,
-  // optimistic-concurrency write, whereas stdio config.set only changes keyed
-  // TUI settings. Those mutations must remain unsupported until parity exists.
+  // Writes (full-document, optimistic-concurrency) go to the REST handler.
   if (pathname === '/api/config' && method === 'GET' &&
       url.searchParams.get('include_defaults') !== 'false') {
     const result = await supervisor.request<{ config?: Record<string, unknown> }>(
@@ -147,10 +192,6 @@ export async function handleAroStdioApiRequest(
       cfg.model_context_length = 0
     }
     return cfg
-  }
-  if (pathname === '/api/config' || pathname.startsWith('/api/config/') ||
-      pathname === '/api/env' || pathname.startsWith('/api/env/')) {
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Full REST configuration writes/schema, raw-config reads and env credential operations need a dedicated native adapter.')
   }
 
   // 3. Sessions. Listings are served from the worker's session.list (one
@@ -184,15 +225,15 @@ export async function handleAroStdioApiRequest(
   if (method === 'GET' && (pathname === '/api/sessions' || pathname === '/api/profiles/sessions')) {
     const limit = listCap('limit', 50)
     const requestedProfile = listParam('profile') || 'all'
-    // shortcut: session.list does not expose archived rows, so archived-only
-    // listings are empty natively; add an RPC flag before shipping archive UI.
-    if (listParam('archived') === 'only' || (requestedProfile !== 'all' && requestedProfile !== profile)) {
+    const archivedParam = listParam('archived')
+    const archived = archivedParam === 'only' || archivedParam === 'include' ? archivedParam : 'exclude'
+    if (requestedProfile !== 'all' && requestedProfile !== profile) {
       return { sessions: [], total: 0, limit, offset: 0 }
     }
     const minMessages = Number(listParam('min_messages')) || 0
     const source = listParam('source')
     const exclude = new Set(listCsv('exclude_sources'))
-    const sessions = (await nativeSessionRows(supervisor, profile, limit * 2))
+    const sessions = (await nativeSessionRows(supervisor, profile, limit * 2, archived))
       .filter(row => row.message_count >= minMessages)
       .filter(row => (source ? row.source === source : !exclude.has(row.source ?? '')))
       .slice(0, limit)
@@ -262,22 +303,13 @@ export async function handleAroStdioApiRequest(
     return { model: result.model, provider: result.provider }
   }
 
-  // Model mutations, auxiliary assignments and managed metadata require the
-  // full provider routing and confirmation logic of the REST model API.
-  if (pathname === '/api/models' || pathname.startsWith('/api/models/') ||
-      pathname === '/api/model' || pathname.startsWith('/api/model/')) {
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Model REST mutation/metadata parity is not implemented.')
-  }
-
   // 6. Read-only toolset inventory is implemented by tools.list in Python.
-  // Mutation uses tools.configure with a different contract than REST.
-  if (pathname === '/api/tools' || pathname === '/api/toolsets' || pathname === '/api/tools/toolsets') {
-    if (method === 'GET') {
-      const result = await supervisor.request<{ toolsets?: unknown[] }>('tools.list', {}, { profile })
-      if (!result || !Array.isArray(result.toolsets)) throw new Error('Aro tools.list returned an invalid toolset inventory')
-      return pathname === '/api/tools' ? result : result.toolsets
-    }
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Toolset mutations require a verified tools.configure adapter.')
+  // Mutations go to the REST handler (tools.configure has a different contract).
+  if ((pathname === '/api/tools' || pathname === '/api/toolsets' || pathname === '/api/tools/toolsets') &&
+      method === 'GET') {
+    const result = await supervisor.request<{ toolsets?: unknown[] }>('tools.list', {}, { profile })
+    if (!result || !Array.isArray(result.toolsets)) throw new Error('Aro tools.list returned an invalid toolset inventory')
+    return pathname === '/api/tools' ? result : result.toolsets
   }
 
   if (pathname === '/api/mcp/reload' && method === 'POST') {
@@ -392,12 +424,11 @@ export async function handleAroStdioApiRequest(
 
   // getActionStatus() polls this route until running=false. An inaccessible or
   // expired job is an error from Python, never reported as a successful exit.
+  // Other actions (updates, gateway restarts) are the dashboard's own and go to REST.
+  const nativeSkillsAction = /^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/
   const actionMatch = pathname.match(/^\/api\/actions\/([^/]+)\/status$/)
-  if (actionMatch && method === 'GET') {
+  if (actionMatch && method === 'GET' && nativeSkillsAction.test(decodeURIComponent(actionMatch[1]))) {
     const name = decodeURIComponent(actionMatch[1])
-    if (!/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(name)) {
-      throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
-    }
     const lines = Math.min(2000, Math.max(1, Number(url.searchParams.get('lines')) || 200))
     const result = await supervisor.request<{
       name?: string; running?: boolean; exit_code?: number | null; pid?: number | null; lines?: unknown[]
@@ -411,11 +442,8 @@ export async function handleAroStdioApiRequest(
   }
 
   const cancelMatch = pathname.match(/^\/api\/actions\/([^/]+)\/cancel$/)
-  if (cancelMatch && method === 'POST') {
+  if (cancelMatch && method === 'POST' && nativeSkillsAction.test(decodeURIComponent(cancelMatch[1]))) {
     const name = decodeURIComponent(cancelMatch[1])
-    if (!/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(name)) {
-      throw new AroStdioUnsupportedRouteError(method, rawPath, 'Not a native Aro Skills Hub action.')
-    }
     const result = await supervisor.request<{ ok?: boolean; canceled?: boolean; name?: string; reason?: string }>(
       'desktop.skills.hub.cancel', { name }, { profile, timeoutMs: request.timeoutMs }
     )
@@ -468,9 +496,9 @@ export async function handleAroStdioApiRequest(
     return result
   }
 
-  if (pathname === '/api/skills' || pathname.startsWith('/api/skills/')) {
-    // Update/uninstall remain blocked pending separate safe native contracts.
-    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub update/uninstall still require native background-action parity.')
+  if (pathname.startsWith('/api/skills/hub/')) {
+    // Hub install/update/uninstall go only through the tracked native protocol above.
+    throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub changes use the native plan/commit protocol.')
   }
 
   // 8. cron.manage(action=list) exists; cron.list does not.
@@ -478,6 +506,5 @@ export async function handleAroStdioApiRequest(
     return supervisor.request('cron.manage', { action: 'list' }, { profile })
   }
 
-  // Deliberately fail closed: a fake 200 makes renderer boot/skills look healthy.
-  throw new AroStdioUnsupportedRouteError(method, rawPath)
+  return viaDashboardRest(request, method, rawPath, profile, supervisor)
 }
