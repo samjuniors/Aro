@@ -133,8 +133,8 @@ describe('Aro palette contrast', () => {
 
       expect(text.match(/--aro-ink-3:/g)?.length ?? 0, file).toBe(text.match(/--aro-ink-3-aa:/g)?.length ?? 0)
 
-      // Same trap for the on-tint foregrounds: every block that sets one sets all six.
-      const fgCounts = ['amber', 'mint', 'rose', 'cyan', 'sky', 'iris'].map(
+      // Same trap for the on-tint foregrounds: every block that sets one sets all seven.
+      const fgCounts = ['amber', 'mint', 'rose', 'cyan', 'sky', 'iris', 'plum'].map(
         name => text.match(new RegExp(`--aro-${name}-fg:`, 'g'))?.length ?? 0
       )
 
@@ -159,7 +159,8 @@ describe('Aro palette contrast', () => {
         ['rose', 0.12],
         ['cyan', 0.12],
         ['sky', 0.12],
-        ['iris', 0.14]
+        ['iris', 0.14],
+        ['plum', 0.12]
       ] as const) {
         const fg = vars[`aro-${name}-fg`]
 

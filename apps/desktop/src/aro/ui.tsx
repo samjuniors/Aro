@@ -172,7 +172,7 @@ export const toneBg: Record<Tone, string> = {
   amber: 'bg-aro-amber-tint text-aro-amber-fg',
   rose: 'bg-aro-rose-tint text-aro-rose-fg',
   sky: 'bg-aro-sky-tint text-aro-sky-fg',
-  plum: 'bg-aro-plum-tint text-aro-plum',
+  plum: 'bg-aro-plum-tint text-aro-plum-fg',
 }
 
 export const toneDot: Record<Tone, string> = {
