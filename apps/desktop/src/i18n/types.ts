@@ -3396,7 +3396,8 @@ export interface Translations {
     addToMyTodos: string
     copiedToTodos: string
     split: string
-    splitToast: string
+    splitPrompt: (title: string) => string
+    splitUnavailable: string
     deleteTask: string
     removedFromTodos: string
     unknownStep: string
