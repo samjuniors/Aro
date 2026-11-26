@@ -4,6 +4,8 @@ import { atom, map } from 'nanostores'
 // hub (un)install updates the Skills tab, not just the hub.
 import { SKILLS_QUERY_KEY } from '@/app/capabilities/skills/skills-data'
 import {
+  cancelSkillHubAction,
+  commitSkillHubMutation,
   getActionStatus,
   installSkillFromHub,
   type ProfileScope,
@@ -36,6 +38,7 @@ export interface HubAction {
   kind: HubActionKind
   running: boolean
   lines: string[]
+  actionName?: string
 }
 
 // Per-item action status, keyed by skill identifier (or UPDATE_ALL_KEY). Each
@@ -93,6 +96,9 @@ async function runHubAction(
 
   try {
     const started = await spawn()
+    if (!switched()) {
+      $hubActions.setKey(key, { kind, running: true, lines: [], actionName: started.name })
+    }
     let exitCode: number | null = null
 
     for (;;) {
@@ -101,11 +107,11 @@ async function runHubAction(
       // Profile switched mid-flight: the store was cleared for the new profile,
       // so drop this A-profile result instead of writing it back into B.
       if (switched()) {
-        return
+        throw new HubActionScopeChangedError(key)
       }
 
       upsertDesktopActionTask(status)
-      $hubActions.setKey(key, { kind, running: status.running, lines: status.lines })
+      $hubActions.setKey(key, { kind, running: status.running, lines: status.lines, actionName: started.name })
 
       if (!status.running) {
         exitCode = status.exit_code
@@ -131,6 +137,18 @@ async function runHubAction(
     // hour and would otherwise keep offering the skill we just removed.
     invalidateSlashCompletions()
 
+    // A backend that loses an action after a restart can report running=false
+    // with exit_code=null. This is UNKNOWN, not a successful installation.
+    if (exitCode === null) {
+      throw new Error('Action finished without a confirmed exit code; verify the skill before retrying')
+    }
+
+    // An explicitly canceled queued native job is NOT an install failure or
+    // success. It gets its own outcome; the UI must not show Installed.
+    if (exitCode === 130) {
+      throw new HubActionCancelledError(key)
+    }
+
     // A non-zero exit is a real failure — throw so the caller's catch toasts
     // it. Before this, a failed subprocess (scan gate, network, bad
     // identifier) just stopped silently: no flip, no toast, and the user read
@@ -154,7 +172,7 @@ async function runHubAction(
     // instead of letting the caller toast a phantom error. Real (same-profile)
     // failures still propagate.
     if (switched()) {
-      return
+      throw new HubActionScopeChangedError(key)
     }
 
     throw err
@@ -171,6 +189,43 @@ async function runHubAction(
 
 export function installHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
   return runHubAction(identifier, 'install', () => installSkillFromHub(identifier, profile), profile)
+}
+
+/** Cancel only the currently queued native job for this exact scope. */
+export async function cancelQueuedHubSkill(identifier: string, profile?: ProfileScope): Promise<void> {
+  const action = $hubActions.get()[identifier]
+  if (!action?.running || !action.actionName || !/^aro-skills-(?:install|update|uninstall)-[a-f0-9]{20}$/.test(action.actionName)) {
+    throw new Error('No cancellable native Skills Hub job is available')
+  }
+  const result = await cancelSkillHubAction(action.actionName, profile)
+  if (!result.canceled || result.ok !== true) {
+    throw new Error(result.reason || 'The installer has already started and cannot be interrupted safely')
+  }
+}
+
+export class HubActionScopeChangedError extends Error {
+  constructor(readonly identifier: string) {
+    super('The active Skills Hub profile changed while this operation was running')
+    this.name = 'HubActionScopeChangedError'
+  }
+}
+
+export class HubActionCancelledError extends Error {
+  constructor(readonly identifier: string) {
+    super('Skills Hub operation canceled before start')
+    this.name = 'HubActionCancelledError'
+  }
+}
+
+/** A confirmed, single-skill native update or archive uses the existing
+ *  action polling, store invalidation, and exit-code verification. */
+export function runConfirmedHubMutation(
+  identifier: string,
+  kind: 'update' | 'uninstall',
+  token: string,
+  profile?: ProfileScope
+): Promise<void> {
+  return runHubAction(identifier, kind, () => commitSkillHubMutation(token, profile), profile)
 }
 
 export function uninstallHubSkill(identifier: string, name: string, profile?: ProfileScope): Promise<void> {
@@ -246,6 +301,9 @@ export function notifyHubActionFailed(
   skillName?: string,
   profile?: ProfileScope
 ): void {
+  if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {
+    return
+  }
   if (!(err instanceof HubInstallBlockedError)) {
     notifyError(err, fallbackTitle)
 
@@ -262,7 +320,7 @@ export function notifyHubActionFailed(
     action: {
       label: translateNow('skills.hub.viewScan'),
       onClick: () =>
-        void scanSkillHub(err.identifier, typeof profile === 'object' ? profile?.profile : profile)
+        void scanSkillHub(err.identifier, profile)
           .then(scan =>
             notify({
               kind: 'warning',

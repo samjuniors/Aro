@@ -8,8 +8,12 @@ Helper names must not collide with server.py's own (``_cmd_`` / ``_toolset_`` / 
 import contextlib
 import sys
 from pathlib import Path
+from threading import RLock
 
 from .method_ctx import HandlerRegistry, bind_module
+
+# Serializes read-modify-write skill enablement within the stdio worker.
+_ARO_DESKTOP_SKILLS_LOCK = RLock()
 
 _registry = HandlerRegistry()
 method = _registry.method
@@ -1507,6 +1511,138 @@ def _run_action(rid, params: dict, table: dict, label: str, *extra) -> dict:
 def _(rid, params: dict) -> dict:
     """list/install use the scoped profile's skills dir; search/browse/inspect hit the shared hub."""
     return _run_action(rid, params, _SKILLS_ACTIONS, "skills", params.get("query", ""))
+
+
+# Native desktop Skills API. The legacy skills.manage(list) contract is
+# category->names and cannot satisfy the React SkillInfo[] list or toggle UI.
+# Keep the richer, profile-scoped methods distinct for compatibility.
+@_scoped_rpc("desktop.skills.list")
+def _(rid, params: dict) -> dict:
+    config = _tools_mod("aro_cli.config").load_config()
+    disabled = _tools_mod("aro_cli.skills_config").get_disabled_skills(config)
+    rows = _tools_mod("tools.skills_tool")._find_all_skills(skip_disabled=True)
+    usage_mod = _tools_mod("tools.skill_usage")
+    usage = usage_mod.load_usage()
+    bundled = usage_mod._read_bundled_names()
+    hub_names = usage_mod._read_hub_installed_names()
+    external = usage_mod._external_skill_names() - bundled - hub_names
+    skills = []
+    for row in rows:
+        name = str(row["name"])
+        skills.append({
+            "name": name,
+            "description": str(row.get("description") or ""),
+            "category": str(row.get("category") or ""),
+            "enabled": name not in disabled,
+            "usage": usage_mod.activity_count(usage.get(name, {})),
+            "provenance": ("hub" if name in hub_names else "bundled" if name in bundled
+                           else "external" if name in external else "agent"),
+        })
+    return _ok(rid, {"skills": skills})
+
+
+@_scoped_rpc("desktop.skills.toggle")
+def _(rid, params: dict) -> dict:
+    name = _str_arg(params, "name")
+    enabled = params.get("enabled")
+    if not name or not isinstance(enabled, bool):
+        return _err(rid, 4063, "name and boolean enabled required")
+    # Essential skills must never be silently reported disabled.
+    if name in _tools_mod("agent.skill_utils").ESSENTIAL_SKILLS and not enabled:
+        return _err(rid, 4063, f"essential skill '{name}' cannot be disabled")
+    with _ARO_DESKTOP_SKILLS_LOCK:
+        if name not in {str(s["name"]) for s in _tools_mod("tools.skills_tool")._find_all_skills(skip_disabled=True)}:
+            return _err(rid, 4064, f"skill '{name}' not found")
+        cfgmod = _tools_mod("aro_cli.config")
+        sc = _tools_mod("aro_cli.skills_config")
+        cfg = cfgmod.load_config()
+        disabled = sc.get_disabled_skills(cfg)
+        if enabled:
+            disabled.discard(name)
+        else:
+            disabled.add(name)
+        sc.save_disabled_skills(cfg, disabled)
+    # A newly enabled/disabled skill must not leave an old system-prompt snapshot.
+    try:
+        _tools_mod("agent.prompt_builder").clear_skills_system_prompt_cache(clear_snapshot=True)
+    except Exception:
+        pass
+    return _ok(rid, {"ok": True, "name": name, "enabled": enabled})
+
+
+@_scoped_rpc("desktop.skills.content")
+def _(rid, params: dict) -> dict:
+    name = _str_arg(params, "name")
+    if not name:
+        return _err(rid, 4063, "skill name required")
+    found = _tools_mod("tools.skill_manager_tool")._find_skill(name)
+    if not found:
+        return _err(rid, 4064, f"skill '{name}' not found")
+    skill_md = Path(found["path"]) / "SKILL.md"
+    if not skill_md.is_file():
+        return _err(rid, 4064, f"skill '{name}' has no SKILL.md")
+    return _ok(rid, {"name": name, "content": skill_md.read_text(encoding="utf-8-sig"), "path": str(skill_md)})
+
+
+
+# Read-only desktop Hub endpoints. Delegating to a library module avoids
+# importing FastAPI in the stdio worker and preserves source/scan contracts.
+@_scoped_rpc("desktop.skills.hub.official")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").official_skills())
+
+
+@_scoped_rpc("desktop.skills.hub.sources")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").sources())
+
+
+@_scoped_rpc("desktop.skills.hub.search")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").search(
+        params.get("query", ""), params.get("source", "all"), params.get("limit", 20)))
+
+
+@_scoped_rpc("desktop.skills.hub.preview")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").preview(params.get("identifier", "")))
+
+
+@_scoped_rpc("desktop.skills.hub.scan")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skills_hub").scan(params.get("identifier", "")))
+
+
+# Explicit, user-initiated native Skills Hub installation. It returns a
+# tracked job name, never synchronous or optimistic install success.
+@_scoped_rpc("desktop.skills.hub.install")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").start_install(
+        params.get("identifier", "")))
+
+
+@_scoped_rpc("desktop.skills.hub.action_status")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").action_status(
+        _str_arg(params, "name"), params.get("lines", 200)))
+
+
+@_scoped_rpc("desktop.skills.hub.cancel")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").cancel_queued(
+        _str_arg(params, "name")))
+
+
+@_scoped_rpc("desktop.skills.hub.mutation_plan")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_mutations").prepare(
+        _str_arg(params, "kind"), _str_arg(params, "name")))
+
+
+@_scoped_rpc("desktop.skills.hub.mutation_commit")
+def _(rid, params: dict) -> dict:
+    return _ok(rid, _tools_mod("tools.aro_desktop_skill_actions").start_confirmed_mutation(
+        _str_arg(params, "token"), params.get("confirmed") is True))
 
 
 @_rpc("skills.reload", 5025)

@@ -106,9 +106,9 @@ export function getOfficialSkills(profile?: ProfileScope): Promise<{ skills: Off
   })
 }
 
-export function getSkillHubSources(profile?: null | string): Promise<SkillHubSourcesResponse> {
-  return hermesApi<SkillHubSourcesResponse>({
-    ...profileScoped(profile),
+export function getSkillHubSources(profile?: ProfileScope): Promise<SkillHubSourcesResponse> {
+  return window.hermesDesktop.api<SkillHubSourcesResponse>({
+    ...capabilityScoped(profile),
     path: '/api/skills/hub/sources',
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
   })
@@ -118,12 +118,12 @@ export function searchSkillsHub(
   query: string,
   source = 'all',
   limit = 20,
-  profile?: null | string
+  profile?: ProfileScope
 ): Promise<SkillHubSearchResponse> {
   const params = new URLSearchParams({ q: query, source, limit: String(limit) })
 
-  return hermesApi<SkillHubSearchResponse>({
-    ...profileScoped(profile),
+  return window.hermesDesktop.api<SkillHubSearchResponse>({
+    ...capabilityScoped(profile),
     path: `/api/skills/hub/search?${params.toString()}`,
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
   })
@@ -137,9 +137,9 @@ export function previewSkillHub(identifier: string, profile?: ProfileScope): Pro
   })
 }
 
-export function scanSkillHub(identifier: string, profile?: null | string): Promise<SkillHubScanResult> {
-  return hermesApi<SkillHubScanResult>({
-    ...profileScoped(profile),
+export function scanSkillHub(identifier: string, profile?: ProfileScope): Promise<SkillHubScanResult> {
+  return window.hermesDesktop.api<SkillHubScanResult>({
+    ...capabilityScoped(profile),
     path: `/api/skills/hub/scan?identifier=${encodeURIComponent(identifier)}`,
     timeoutMs: HUB_REQUEST_TIMEOUT_MS
   })
@@ -151,6 +151,58 @@ export function installSkillFromHub(identifier: string, profile?: ProfileScope):
     path: '/api/skills/hub/install',
     method: 'POST',
     body: { identifier }
+  })
+}
+
+/** Cancel a queued native Skills Hub action. The server rejects interruption
+ *  of a running installer, rather than risking partially written files. */
+export function cancelSkillHubAction(
+  name: string,
+  profile?: ProfileScope
+): Promise<{ ok: boolean; canceled: boolean; name?: string; reason?: string }> {
+  return window.hermesDesktop.api<{ ok: boolean; canceled: boolean; name?: string; reason?: string }>({
+    ...capabilityScoped(profile),
+    path: `/api/actions/${encodeURIComponent(name)}/cancel`,
+    method: 'POST',
+    body: {}
+  })
+}
+
+/** A read-only preflight plan for one installed Hub skill. A new plan must be
+ *  explicitly approved; the worker rechecks on-disk bytes before modifying. */
+export interface SkillHubMutationPlan {
+  token: string
+  kind: 'uninstall' | 'update'
+  name: string
+  identifier: string
+  source: string
+  install_path: string
+  current_hash: string
+  local_edits: false
+  backup_retained: true
+  requires_confirmation: true
+  expires_at: number
+}
+
+export function prepareSkillHubMutation(
+  kind: 'update' | 'uninstall',
+  name: string,
+  profile?: ProfileScope
+): Promise<SkillHubMutationPlan> {
+  const params = new URLSearchParams({ kind, name })
+  return window.hermesDesktop.api<SkillHubMutationPlan>({
+    ...capabilityScoped(profile),
+    path: '/api/skills/hub/mutation/plan?' + params.toString(),
+    timeoutMs: HUB_REQUEST_TIMEOUT_MS
+  })
+}
+
+export function commitSkillHubMutation(token: string, profile?: ProfileScope): Promise<ActionResponse> {
+  return window.hermesDesktop.api<ActionResponse>({
+    ...capabilityScoped(profile),
+    path: '/api/skills/hub/mutation/commit',
+    method: 'POST',
+    body: { token, confirmed: true }
   })
 }
 

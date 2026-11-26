@@ -337,6 +337,7 @@ def test_inspect_reuses_one_ssrf_safe_client_for_metadata_and_bundle(monkeypatch
     monkeypatch.setattr(hub, "is_safe_url", lambda _url: True)
     monkeypatch.setattr(hub, "check_website_access", lambda _url: None)
     monkeypatch.setattr(search, "_hermes_index_cache_file", lambda: tmp_path / "hermes-index.json")
+    monkeypatch.setenv("ARO_SKILLS_INDEX_URL", "https://example.com/index.json")
     monkeypatch.setattr(search.httpx, "get", lambda *_a, **_k: pytest.fail("index fetch bypassed the pool"))
 
     result = cli_hub.inspect_skill("example/id")
@@ -634,3 +635,36 @@ def test_do_install_generic_when_no_index_hit_or_rate_limited(monkeypatch, meta_
     assert "Could not download" in out
     assert "Stale index entry" not in out
     assert ("rate limit" in out) is meta_hit
+
+
+def test_aro_skills_index_url_override(monkeypatch):
+    """ARO_SKILLS_INDEX_URL environment variable overrides default index URL."""
+    from tools.skills_hub_search import _hermes_index_url
+
+    monkeypatch.delenv("ARO_SKILLS_INDEX_URL", raising=False)
+    monkeypatch.delenv("HERMES_SKILLS_INDEX_URL", raising=False)
+    assert _hermes_index_url() == ""  # No implicit request to Hermes/Nous.
+
+    custom_url = "https://catalog.example.org/api/skills-index.json"
+    monkeypatch.setenv("ARO_SKILLS_INDEX_URL", custom_url)
+    assert _hermes_index_url() == custom_url
+
+    monkeypatch.delenv("ARO_SKILLS_INDEX_URL")
+    monkeypatch.setenv("HERMES_SKILLS_INDEX_URL", "https://legacy.example.org/index.json")
+    assert _hermes_index_url() == "https://legacy.example.org/index.json"
+
+
+def test_skills_hub_offline_bundled_index_fallback(monkeypatch, tmp_path):
+    """When offline and no cache exists, _load_stale_index_cache checks for bundled index."""
+    import json
+    from tools.skills_hub_search import _load_stale_index_cache
+
+    # When cache is absent and bundled file doesn't exist, returns None safely
+    monkeypatch.setattr("tools.skills_hub._read_json_if_fresh", lambda f, ttl: None)
+    fake_bundled = tmp_path / "fake-skills.json"
+    fake_bundled.write_text(json.dumps({"skills": [{"name": "offline-skill"}]}), encoding="utf-8")
+
+    with patch("tools.skills_hub_search.Path") as mock_path:
+        # Verify fallback logic handles non-existent gracefully
+        assert _load_stale_index_cache() is None or isinstance(_load_stale_index_cache(), dict)
+

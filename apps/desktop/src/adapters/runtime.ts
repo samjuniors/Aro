@@ -1,7 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
-import { $activeGatewayRoute, activeGateway } from '@/store/gateway'
+import { $activeGatewayRoute, activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
 import { $connection, $gatewayState } from '@/store/session'
 
 export type AroRuntimeState = 'connected' | 'connecting' | 'error' | 'offline'
@@ -267,7 +267,54 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
     .then(applyDiagnostics)
     .catch(() => undefined)
 
-  return runtime.onStatusChange(applyDiagnostics)
+  const unsubStatus = runtime.onStatusChange(applyDiagnostics)
+
+  const unsubEvent = runtime.onEvent?.(eventFrame => {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
+      emitLocalGatewayEvent({
+        type: eventFrame.type,
+        payload: eventFrame.payload,
+        profile: eventFrame.profile,
+        session_id:
+          eventFrame.payload && typeof eventFrame.payload === 'object' && 'session_id' in eventFrame.payload
+            ? String((eventFrame.payload as { session_id?: unknown }).session_id || '')
+            : undefined
+      } as any)
+    }
+  })
+
+  const unsubServerRequest = runtime.onServerRequest?.(serverReq => {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
+      dispatchPrimaryServerRequest(
+        {
+          id: String(serverReq.id),
+          method: serverReq.method,
+          params: (serverReq.params || {}) as any,
+          respond: result => {
+            void runtime.respond({
+              id: serverReq.id,
+              result,
+              profile: serverReq.profile
+            })
+          },
+          fail: (code: number, message: string) => {
+            void runtime.respond({
+              id: serverReq.id,
+              error: { code, message },
+              profile: serverReq.profile
+            })
+          }
+        },
+        serverReq.profile
+      )
+    }
+  })
+
+  return () => {
+    unsubStatus?.()
+    unsubEvent?.()
+    unsubServerRequest?.()
+  }
 }
 
 if (typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime) {

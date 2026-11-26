@@ -204,6 +204,223 @@ method("skills.manage", params=SkillsManageParams, result=SkillsManageResult,
        doc="Skills hub backend: list the profile's skills or search / browse / inspect / install from the hub.")
 
 
+# Dedicated desktop skills contracts. Unlike skills.manage(list), these return
+# full per-skill rows, not a category->names mapping.
+class DesktopSkillItem(Result):
+    name: str
+    description: str = ""
+    category: str = ""
+    enabled: bool
+    provenance: str = "agent"
+    usage: int = 0
+
+
+class DesktopSkillListResult(Result):
+    skills: list[DesktopSkillItem]
+
+
+method("desktop.skills.list", params=ProfileParams, result=DesktopSkillListResult,
+       doc="Profile-scoped Skills panel inventory including disabled and provenance metadata.")
+
+
+class DesktopSkillToggleParams(ProfileParams):
+    name: str
+    enabled: bool
+
+
+class DesktopSkillToggleResult(Result):
+    ok: bool
+    name: str
+    enabled: bool
+
+
+method("desktop.skills.toggle", params=DesktopSkillToggleParams, result=DesktopSkillToggleResult,
+       doc="Enable or disable an installed non-essential skill in one profile.")
+
+
+class DesktopSkillContentParams(ProfileParams):
+    name: str
+
+
+class DesktopSkillContentResult(Result):
+    name: str
+    content: str
+    path: str
+
+
+method("desktop.skills.content", params=DesktopSkillContentParams, result=DesktopSkillContentResult,
+       doc="Read an installed skill's SKILL.md for the desktop editor.")
+
+
+# Full desktop Hub read-only contracts; install/update/uninstall are separate,
+# intentionally unsupported until background action/status parity is verified.
+class DesktopHubQueryParams(ProfileParams):
+    query: str = ""
+    source: str = "all"
+    limit: int = 20
+
+
+class DesktopHubIdentifierParams(ProfileParams):
+    identifier: str
+
+
+class DesktopHubSource(Result):
+    id: str
+    label: str
+    available: bool | None = None
+    rate_limited: bool | None = None
+    searchable: bool | None = None
+
+
+class DesktopHubResult(Result):
+    name: str
+    description: str = ""
+    source: str = ""
+    identifier: str
+    trust_level: str = "community"
+    repo: str | None = None
+    tags: list[str] = Field(default_factory=list)
+
+
+class DesktopHubInstalled(Result):
+    name: str | None = None
+    trust_level: str | None = None
+    scan_verdict: str | None = None
+
+
+class DesktopHubOfficialItem(DesktopHubResult):
+    category: str = "general"
+    installed: bool = False
+
+
+class DesktopHubOfficialResult(Result):
+    skills: list[DesktopHubOfficialItem]
+
+
+class DesktopHubSourcesResult(Result):
+    sources: list[DesktopHubSource]
+    index_available: bool
+    featured: list[DesktopHubResult]
+    installed: dict[str, DesktopHubInstalled]
+
+
+class DesktopHubSearchResult(Result):
+    results: list[DesktopHubResult]
+    source_counts: dict[str, int]
+    timed_out: list[str]
+    installed: dict[str, DesktopHubInstalled]
+
+
+class DesktopHubPreviewResult(DesktopHubResult):
+    skill_md: str
+    files: list[str]
+
+
+class DesktopHubScanFinding(Result):
+    severity: str
+    category: str
+    file: str
+    line: int | None = None
+    description: str
+
+
+class DesktopHubScanResult(Result):
+    name: str
+    identifier: str
+    source: str
+    trust_level: str
+    verdict: str
+    summary: str
+    policy: str
+    policy_reason: str | None = None
+    findings: list[DesktopHubScanFinding]
+    severity_counts: dict[str, int]
+
+
+method("desktop.skills.hub.official", params=ProfileParams, result=DesktopHubOfficialResult,
+       doc="Read locally bundled optional skills and profile installation markers.")
+method("desktop.skills.hub.sources", params=ProfileParams, result=DesktopHubSourcesResult,
+       doc="Read independent skills sources and profile installation markers.")
+method("desktop.skills.hub.search", params=DesktopHubQueryParams, result=DesktopHubSearchResult,
+       doc="Search public skills adapters with source provenance and timeout reporting.")
+method("desktop.skills.hub.preview", params=DesktopHubIdentifierParams, result=DesktopHubPreviewResult,
+       doc="Fetch SKILL.md and manifest without executing or installing the skill.")
+method("desktop.skills.hub.scan", params=DesktopHubIdentifierParams, result=DesktopHubScanResult,
+       doc="Run pre-install security scan in a unique disposable quarantine.")
+
+
+class DesktopHubInstallParams(ProfileParams):
+    identifier: str
+
+
+class DesktopHubActionStarted(Result):
+    name: str
+    ok: bool
+    pid: int | None = None
+
+
+class DesktopHubActionStatusParams(ProfileParams):
+    name: str
+    lines: int = 200
+
+
+class DesktopHubActionStatus(Result):
+    name: str
+    running: bool
+    exit_code: int | None = None
+    pid: int | None = None
+    lines: list[str]
+
+
+method("desktop.skills.hub.install", params=DesktopHubInstallParams, result=DesktopHubActionStarted,
+       doc="Start an explicit, scan-gated background skill install and return its tracked action name.")
+method("desktop.skills.hub.action_status", params=DesktopHubActionStatusParams, result=DesktopHubActionStatus,
+       doc="Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs.")
+
+
+class DesktopHubCancelResult(Result):
+    ok: bool
+    canceled: bool
+    name: str | None = None
+    reason: str | None = None
+
+
+method("desktop.skills.hub.cancel", params=DesktopHubActionStatusParams, result=DesktopHubCancelResult,
+       doc="Cancel only a queued Skills Hub job. Running installer writes are never interrupted.")
+
+
+class DesktopHubMutationPlanParams(ProfileParams):
+    kind: str
+    name: str
+
+
+class DesktopHubMutationPlan(Result):
+    token: str
+    kind: str
+    name: str
+    identifier: str
+    source: str
+    install_path: str
+    current_hash: str
+    local_edits: bool
+    backup_retained: bool
+    requires_confirmation: bool
+    expires_at: float
+
+
+class DesktopHubMutationCommitParams(ProfileParams):
+    token: str
+    confirmed: bool
+
+
+method("desktop.skills.hub.mutation_plan", params=DesktopHubMutationPlanParams,
+       result=DesktopHubMutationPlan,
+       doc="Read-only local-edit/path-validated single-skill update/uninstall confirmation.")
+method("desktop.skills.hub.mutation_commit", params=DesktopHubMutationCommitParams,
+       result=DesktopHubActionStarted,
+       doc="Consume a one-shot approved change plan and start a safe background action.")
+
+
 class SkillsReloadParams(Params):
     """``session_id`` binds the rescan to that session's profile and workspace (project skills);
     ``profile`` scopes a session-less rescan."""
