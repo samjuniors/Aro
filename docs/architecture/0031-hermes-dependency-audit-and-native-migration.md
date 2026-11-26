@@ -273,11 +273,13 @@ themselves — plugin sockets (`api/plugins.ts`), voice playback and sibling-pro
 sockets — call `getConnection(profile, { httpBackend: true })`, which starts
 `hermes serve` lazily. Native-local media scopes answer without spawning it.
 
-**Background services:** when the primary profile's worker becomes ready, main
-calls `desktop.services.start` (`tui_gateway/methods_desktop_services.py`) once per
-worker process; the worker runs the dashboard's own desktop cron ticker (every
-local profile, `cron/.tick.lock` keeps it safe beside any other ticker) and the
-auto-archive/skill-maintenance loop. Hosted group-chat rooms still start only
+**Background services:** whenever a native worker becomes ready, main calls
+`desktop.services.start` (`tui_gateway/methods_desktop_services.py`) once per
+worker process. Every worker runs the auto-archive/skill-maintenance loop, which
+sweeps only its own profile (as each pooled per-profile backend's lifespan did);
+the primary profile's worker also runs the dashboard's desktop cron ticker, which
+ticks every local profile (`cron/.tick.lock` keeps it safe beside any other
+ticker). Hosted group-chat rooms still start only
 with `hermes serve`.
 
 **E2E lanes:** `buildAppEnv` pins `ARO_RUNTIME_TRANSPORT=hermes-serve` for specs

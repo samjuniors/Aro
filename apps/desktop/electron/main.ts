@@ -19199,27 +19199,29 @@ try {
   rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-// Native mode has no hermes serve lifespan: the primary profile's worker hosts
-// the desktop cron ticker and session maintenance (desktop.services.start),
-// once per worker process.
-let aroServicesWorkerPid: null | number = null
+// Native mode has no hermes serve lifespan, so each worker hosts what a pooled
+// backend's lifespan ran: its own profile's session maintenance, plus (primary
+// only) the all-profiles cron ticker. desktop.services.start, once per pid.
+const aroServicesWorkerPids = new Set<number>()
 
 aroRuntimeSupervisor.onStatusChange(diag => {
   if (
     diag.state !== 'ready' ||
     diag.pid === null ||
-    diag.pid === aroServicesWorkerPid ||
-    diag.profile !== primaryProfileKey() ||
+    aroServicesWorkerPids.has(diag.pid) ||
     !isAroDirectStdioMode(aroRuntimeSupervisor)
   ) {
     return
   }
 
-  aroServicesWorkerPid = diag.pid
-  aroRuntimeSupervisor.request('desktop.services.start', {}, { profile: diag.profile }).catch(error => {
-    aroServicesWorkerPid = null
-    rememberLog(`[aro-runtime] background services did not start: ${error instanceof Error ? error.message : String(error)}`)
-  })
+  const pid = diag.pid
+  aroServicesWorkerPids.add(pid)
+  aroRuntimeSupervisor
+    .request('desktop.services.start', { cron: diag.profile === primaryProfileKey() }, { profile: diag.profile })
+    .catch(error => {
+      aroServicesWorkerPids.delete(pid)
+      rememberLog(`[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`)
+    })
 })
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
