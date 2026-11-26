@@ -5555,6 +5555,8 @@ export const esOverrides = {
     appControls: 'Controles de app',
     modelMenu: {
       search: 'Buscar modelos',
+      dialogLabel: 'Elegir un modelo',
+      listLabel: 'Modelos',
       tierFilter: 'Filtrar por precio',
       noModels: 'No se encontraron modelos',
       editModels: 'Editar modelos…',

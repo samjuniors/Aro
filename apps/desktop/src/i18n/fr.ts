@@ -5577,6 +5577,8 @@ export const frOverrides = {
     appControls: "Contrôles d'application",
     modelMenu: {
       search: 'Rechercher des modèles',
+      dialogLabel: 'Choisir un modèle',
+      listLabel: 'Modèles',
       tierFilter: 'Filtrer par prix',
       noModels: 'Aucun modèle trouvé',
       editModels: 'Modifier les modèles…',

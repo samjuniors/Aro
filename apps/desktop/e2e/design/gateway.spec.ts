@@ -30,7 +30,10 @@ async function serious(page: Page) {
 
     return run.violations
       .filter((v: { impact: string }) => v.impact === 'serious' || v.impact === 'critical')
-      .map((v: { id: string; nodes: { target: string[] }[] }) => ({ id: v.id, targets: v.nodes.slice(0, 3).map(n => n.target.join(' ')) }))
+      .map((v: { id: string; nodes: { target: string[] }[] }) => ({
+        id: v.id,
+        targets: v.nodes.slice(0, 3).map(n => n.target.join(' '))
+      }))
   })
 }
 
@@ -57,16 +60,12 @@ test.describe('first-run welcome (provider not configured)', () => {
 })
 
 // Known serious/critical rule ids per screen. Only shrinks: a new id fails.
-// model-picker, two structural findings left (color-contrast was fixed):
-//  - aria-required-children: the Radix `role=menu` directly holds the panel's head button and the
-//    catalog search input (the price filter is now a labelled group of menuitemradio, so no longer
-//    listed). Wrapping them in role=group does not help: axe looks through groups. A real fix makes
-//    the popover a dialog holding a search box and a separate menu/listbox (a redesign across the
-//    Aro panel, model-menu-panel, kanban override and connection switcher, not a class).
+// model-picker: the popover is a labelled dialog holding the search box and a separate role=menu
+// list (aria-required-children fixed). One finding left:
 //  - aria-hidden-focus: Radix sets aria-hidden on #root while a modal menu is open and traps focus;
 //    axe still reports the focusable nodes behind it. Known Radix noise; confirm with a screen reader.
 const AXE_BASELINE: Record<string, string[]> = {
-  'model-picker': ['aria-hidden-focus', 'aria-required-children']
+  'model-picker': ['aria-hidden-focus']
 }
 
 const CONFIGURED_SCREENS = [
@@ -114,5 +113,21 @@ test.describe('configured: model picker', () => {
     const fresh = (await serious(page)).filter(v => !(AXE_BASELINE['model-picker'] ?? []).includes(v.id))
 
     expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
+  })
+
+  test('a dialog holds the search box beside the model menu, and the keyboard drives both', async ({ page }) => {
+    const dialog = page.getByRole('dialog', { name: 'Choose a model' })
+    const search = dialog.getByRole('textbox', { name: 'Search models' })
+    const list = dialog.getByRole('menu', { name: 'Models' })
+
+    await expect(list.getByRole('menuitemradio', { name: 'Free' })).toBeVisible()
+    await expect(list.getByRole('textbox')).toHaveCount(0)
+    await search.focus()
+    await page.keyboard.type('mini')
+    await page.keyboard.press('ArrowDown')
+    await expect(search).toBeFocused()
+    await expect(list.locator('[data-kb-active]')).toContainText(/mini/i)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
   })
 })

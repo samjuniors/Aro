@@ -5133,6 +5133,8 @@ export const en: Translations = {
     appControls: 'App controls',
     modelMenu: {
       search: 'Search models',
+      dialogLabel: 'Choose a model',
+      listLabel: 'Models',
       tierFilter: 'Filter by price',
       noModels: 'No models found',
       editModels: 'Edit models…',

@@ -5563,6 +5563,8 @@ export const deOverrides = {
     appControls: 'App-Bedienelemente',
     modelMenu: {
       search: 'Modelle durchsuchen',
+      dialogLabel: 'Modell auswählen',
+      listLabel: 'Modelle',
       tierFilter: 'Nach Preis filtern',
       noModels: 'Keine Modelle gefunden',
       editModels: 'Modelle bearbeiten…',

@@ -2,10 +2,11 @@ import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
+import { ModelPickerContent } from '@/app/shell/model-catalog-menu'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { IconChevronDown } from '@/aro/Icons'
 import { Button } from '@/components/ui/button'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { releaseTypingFocus } from '@/components/ui/keyboard-first'
 import { providerDisplayName } from '@/lib/model-status-label'
@@ -35,7 +36,11 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
   const pending = useStore(view.$reasoningEffortPending)
   const [open, setOpen] = useState(false)
 
-  const monogram = providerDisplayName(provider || '').trim().charAt(0).toUpperCase() || 'A'
+  const monogram =
+    providerDisplayName(provider || '')
+      .trim()
+      .charAt(0)
+      .toUpperCase() || 'A'
   const effortLabel = reasoningEffortLabel(reasoningEffort || '', reasoningEffortWire)
 
   // Closing the menu ends its claim on the keyboard (same contract as the
@@ -66,18 +71,25 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
           {pending ? (
             <GlyphSpinner className="opacity-50" spinner="braille" />
           ) : effortLabel ? (
-            <span className="model-effort inline-flex items-center gap-[5px] font-[550]" data-aro-reasoning-pill="" data-level={reasoningEffort}>
+            <span
+              className="model-effort inline-flex items-center gap-[5px] font-[550]"
+              data-aro-reasoning-pill=""
+              data-level={reasoningEffort}
+            >
               <span className="model-effort-dot" />
               {effortLabel}
             </span>
           ) : null}
           <IconChevronDown
-            className={cn('size-[11px] shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', open && 'rotate-180')}
+            className={cn(
+              'size-[11px] shrink-0 text-aro-ink-4 transition-transform duration-aro-slow',
+              open && 'rotate-180'
+            )}
             size={11}
           />
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
+      <ModelPickerContent
         align="end"
         className="w-[min(330px,calc(100vw-16px))] max-w-[calc(100vw-16px)] p-0"
         side="top"
@@ -86,7 +98,7 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>
           {model.aroMenu}
         </ModelMenuCloseContext.Provider>
-      </DropdownMenuContent>
+      </ModelPickerContent>
     </DropdownMenu>
   )
 }

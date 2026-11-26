@@ -16,11 +16,11 @@ import {
   cn,
   Codicon,
   DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuTrigger,
   ModelCatalogMenu,
   ModelMenuCloseContext,
   type ModelMenuController,
+  ModelPickerContent,
   reasoningEffortLabel
 } from '@hermes/plugin-sdk'
 import { useState } from 'react'
@@ -132,11 +132,11 @@ export function ModelOverrideField({
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-72 p-0">
+      <ModelPickerContent align="start" className="w-72 p-0">
         <ModelMenuCloseContext.Provider value={() => setOpen(false)}>
           <ModelCatalogMenu controller={controller} />
         </ModelMenuCloseContext.Provider>
-      </DropdownMenuContent>
+      </ModelPickerContent>
     </DropdownMenu>
   )
 }
