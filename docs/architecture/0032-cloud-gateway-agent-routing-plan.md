@@ -54,7 +54,7 @@ puts a second streaming hop in the hot path.
 
 ## Recommendation: Option C, in four steps
 
-1. **Contract and gateway alignment.**
+1. **Contract and gateway alignment.** *Done 2026-11-27:* alias `/v1/ai/anthropic/v1/messages` and validated `anthropic-beta` forwarding; verified with the pinned `openai` 2.24.0 (chat + Responses) and `anthropic` 0.87.0 SDKs against the real handler (ID token as `api_key` / `auth_token`; only the user's provider key reaches upstream).
    - Anthropic: the SDK appends `/v1/messages` to `base_url`, but the gateway serves
      `/v1/ai/anthropic/messages`. Add a gateway alias `/v1/ai/anthropic/v1/messages` (gateway tests
      cover it), or keep Anthropic on direct for the first slice.
@@ -88,5 +88,6 @@ puts a second streaming hop in the hot path.
   too low for agent work. Decide limits before beta.
 - **Renderer key exposure (existing):** `aro-auth-ipc.ts` accepts `providerKey` from the renderer for
   its streaming IPC. Option C does not need that path; consider removing it.
+- **Body size:** the gateway caps requests at 1 MiB. Agent turns with long history, many tools or images can exceed it; decide a limit (or compression policy) before step 3.
 - **Which providers:** only OpenAI-compatible and Anthropic routes exist. Gemini, Ollama and local
   models stay direct.
