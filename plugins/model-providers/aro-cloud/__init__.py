@@ -97,7 +97,8 @@ class AroCloudProfile(ProviderProfile):
         accepted = set(inspect.signature(openai.OpenAI.__init__).parameters) - {"self"}
         kwargs = {key: value for key, value in client_kwargs.items() if key in accepted}
         provider_key = str(kwargs.get("api_key") or "")
-        http_client = kwargs.get("http_client") or httpx.Client(timeout=kwargs.get("timeout"))
+        http_client = kwargs.get("http_client") or httpx.Client(
+            timeout=kwargs.get("timeout"), verify=client_kwargs.get("http_verify", True))
         http_client.auth = AroCloudAuth(provider_key)
         kwargs.update(
             api_key="aro-cloud-replaced-per-request",
