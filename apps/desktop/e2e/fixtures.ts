@@ -340,6 +340,10 @@ export interface MockBackendOptions {
   extraConfig?: string
   /** Override the mock model's context window for compression scenarios. */
   modelContextLength?: number
+  /** Extra app environment for one scenario (direct-stdio fixture). */
+  extraAppEnv?: Record<string, string>
+  /** Write scenario files into the sandbox HERMES_HOME before launch (direct-stdio fixture). */
+  prepareHome?: (hermesHome: string) => void
   /** Override Electron's device scale without changing the host display settings. */
   deviceScaleFactor?: number
 }
@@ -433,7 +437,8 @@ export async function setupDirectStdioMockProvider(
       options.modelContextLength,
     )
     writeEnvFile(sandbox.hermesHome)
-    const env = buildAppEnv(sandbox, DIRECT_STDIO_APP_ENV)
+    options.prepareHome?.(sandbox.hermesHome)
+    const env = buildAppEnv(sandbox, { ...DIRECT_STDIO_APP_ENV, ...options.extraAppEnv })
     const { app, page } = await launchDesktop(env, options.deviceScaleFactor)
     return {
       app, page, mock, mockUrl: mock.url, sandbox,

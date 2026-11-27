@@ -68,7 +68,7 @@ puts a second streaming hop in the hot path.
    listed from the user's real provider via the gateway or a static allowlist), 401 refresh branch,
    and a retry policy: retry only connection failures before any request bytes are sent; a read
    timeout or mid-stream drop is a visible error, not a retry (rule 5).
-4. **Settings UX + e2e.** Per-profile toggle "Route this provider through Aro Cloud" in the existing
+4. **Settings UX + e2e.** *E2E done 2026-11-27* (`apps/desktop/e2e/aro-cloud-gateway-chat.spec.ts`, opt-in): the real Worker handler served locally over HTTPS in front of the mock provider (upstream redirected by the handler's injected fetcher, so no Worker change); a signed-in turn goes through the gateway with the ID token and the user's own key, the provider sees only the key, quota counts the calls; signed out → visible error, no key sent, provider never called. **Open:** the signed-out card reads "rejected your API key" — needs a sign-in-specific error reason and copy. Settings toggle not started. Per-profile toggle "Route this provider through Aro Cloud" in the existing
    Aro Cloud Gateway settings section, off by default, showing sign-in state and daily usage.
    Native e2e with a **local** gateway: `wrangler dev` with local D1, a locally generated JWKS/issuer,
    and the upstream pointed at the existing mock provider (needs a dev-only upstream override in the
