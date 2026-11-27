@@ -19142,7 +19142,11 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
     // launch-profile secrets (API keys, bot tokens, OP tokens) never leak into
     // another profile, and Windows UTF-8 / Python runtime settings are applied.
     const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+    // spawn() uses this env verbatim: without the (profile-scoped) parent env
+    // the worker had no SystemRoot/LOCALAPPDATA/USERPROFILE/TEMP, so on Windows
+    // it could not find Git Bash and the terminal tool failed for real tasks.
     const workerEnv: NodeJS.ProcessEnv = {
+      ...parentEnv,
       ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
       HERMES_HOME: profileHome
     }

@@ -221,7 +221,8 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     expect(approvedResult).not.toContain('Command denied by user')
     // The side effect needs the bash Hermes requires (Git for Windows). A host
     // without it reports that honestly; then only the authorization is proven.
-    if (!approvedResult.includes('No shell found')) {
+    // The fixture hands the host's Git Bash to the worker; only a host with no Git may skip.
+    if ('HERMES_GIT_BASH_PATH' in DIRECT_STDIO_APP_ENV || !approvedResult.includes('No shell found')) {
       await expect.poll(() => fs.existsSync(approved), { timeout: 60_000, message: 'approved command ran' }).toBe(false)
     } else {
       test.info().annotations.push({ type: 'host-limit', description: 'No bash on host: approved side effect not observable' })
