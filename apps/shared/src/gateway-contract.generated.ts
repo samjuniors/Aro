@@ -4614,6 +4614,7 @@ export interface ServerRequestParams {
 }
 export interface CloudIdTokenResult {
   id_token: string
+  gateway_origin: string
 }
 export interface DisplayInstallSudoParams {
   session_id: string

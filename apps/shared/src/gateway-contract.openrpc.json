@@ -8147,10 +8147,15 @@
           "id_token": {
             "title": "Id Token",
             "type": "string"
+          },
+          "gateway_origin": {
+            "title": "Gateway Origin",
+            "type": "string"
           }
         },
         "required": [
-          "id_token"
+          "id_token",
+          "gateway_origin"
         ],
         "title": "CloudIdTokenResult",
         "type": "object"

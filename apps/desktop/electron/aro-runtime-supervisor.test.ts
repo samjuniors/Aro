@@ -200,7 +200,7 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
       resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
       resolveCloudIdToken: async profile => {
         asked.push(profile)
-        return profile === 'work' ? 'id-token-for-work' : null
+        return profile === 'work' ? { idToken: 'id-token-for-work', gatewayOrigin: 'https://gw.example' } : null
       },
       spawnChild: () => {
         const fake = createFakeChild(7000 + children.length)
@@ -222,7 +222,7 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     await settle()
 
     assert.deepEqual(asked, ['work', 'default'])
-    assert.deepEqual(work.writtenLines.find(line => line.id === 'w1'), { jsonrpc: '2.0', id: 'w1', result: { id_token: 'id-token-for-work' } })
+    assert.deepEqual(work.writtenLines.find(line => line.id === 'w1'), { jsonrpc: '2.0', id: 'w1', result: { id_token: 'id-token-for-work', gateway_origin: 'https://gw.example' } })
     const signedOut = other.writtenLines.find(line => line.id === 'd1') as { error?: { code: number }; result?: unknown }
     assert.equal(signedOut.error?.code, 4401)
     assert.equal(signedOut.result, undefined)

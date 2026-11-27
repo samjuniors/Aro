@@ -62,6 +62,7 @@ import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
 import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
+import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
 import type { AroAccountStoreIo } from './aro-account-store'
 import {
   AroRuntimeWorkerError,
@@ -19036,7 +19037,19 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   forceKillProcessTree,
   // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
-  resolveCloudIdToken: async profile => (await loadAroCloudSession(profile))?.idToken ?? null,
+  // Main also names the one trusted gateway origin, so the worker never sends the
+  // token to a base_url from a tampered config. Unset gateway URL -> not offered.
+  ...(process.env.ARO_CLOUD_GATEWAY_URL
+    ? {
+        resolveCloudIdToken: async (profile: string) => {
+          const configured = process.env.ARO_CLOUD_GATEWAY_URL as string
+          const gatewayOrigin = new URL(assertTrustedAroGatewayOrigin(configured, configured)).origin
+          const idToken = (await loadAroCloudSession(profile))?.idToken
+
+          return idToken ? { idToken, gatewayOrigin } : null
+        }
+      }
+    : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
     const profileName = String(profile || 'default').trim() || 'default'
 

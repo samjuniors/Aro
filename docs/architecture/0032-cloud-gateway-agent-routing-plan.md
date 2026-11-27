@@ -60,11 +60,11 @@ puts a second streaming hop in the hot path.
      cover it), or keep Anthropic on direct for the first slice.
    - Decide the gateway's `Authorization` for Anthropic: the SDK's `auth_token` parameter sends
      `Authorization: Bearer`, which matches; `x-api-key` must not carry the ID token.
-2. **Token bridge (Electron main + supervisor).** Supervisor intercepts `aro.cloud.id_token`
+2. **Token bridge (Electron main + supervisor).** *Done 2026-11-27:* `aro.cloud.id_token` answered in main for the worker's own profile, with the trusted gateway origin; not offered when `ARO_CLOUD_GATEWAY_URL` is unset. Supervisor intercepts `aro.cloud.id_token`
    server requests and answers from `ensureFreshSession(profile)`; not-signed-in returns a typed
    error the turn surfaces as "Sign in to Aro Cloud to use this model". Unit tests on the supervisor
    (fake child) and on main's handler.
-3. **Provider + refresh (Python).** `aro-cloud` model-provider plugin (base URL from config, models
+3. **Provider + refresh (Python).** *Done 2026-11-27 (OpenAI-compatible only):* `plugins/model-providers/aro-cloud`. Implemented in the client's httpx auth hook instead of a core `turn_recovery` branch: token + key attached only to the trusted origin; one resend after a 401 (the gateway rejects before spending quota); SDK retries off. **Still open:** the agent loop's own `api_max_retries` can resend after a timeout/5xx — decide a per-provider policy before beta. `aro-cloud` model-provider plugin (base URL from config, models
    listed from the user's real provider via the gateway or a static allowlist), 401 refresh branch,
    and a retry policy: retry only connection failures before any request bytes are sent; a read
    timeout or mid-stream drop is a visible error, not a retry (rule 5).

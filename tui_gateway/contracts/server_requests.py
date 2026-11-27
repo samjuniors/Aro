@@ -228,6 +228,7 @@ event("request.cancel", RequestCancelPayload,
 
 class CloudIdTokenResult(Result):
     id_token: str
+    gateway_origin: str  # the only https origin the worker may send this token to
 
 
 server_request("aro.cloud.id_token", params=ServerRequestParams, result=CloudIdTokenResult,

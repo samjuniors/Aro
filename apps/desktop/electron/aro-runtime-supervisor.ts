@@ -76,7 +76,7 @@ export interface AroRuntimeSupervisorOptions {
    * Answers the worker's `aro.cloud.id_token` request inside main: the token
    * never passes through the renderer (ADR-0032).
    */
-  resolveCloudIdToken?: (profile: string) => Promise<string | null>
+  resolveCloudIdToken?: (profile: string) => Promise<{ idToken: string; gatewayOrigin: string } | null>
   /** Graceful wait after closing stdin before sending SIGTERM/kill. */
   shutdownGraceMs?: number
   /** Hard upper bound on unread stdout line buffer bytes (default 16 MiB). */
@@ -505,7 +505,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       .then(token =>
         reply(
           token
-            ? { result: { id_token: token } }
+            ? { result: { id_token: token.idToken, gateway_origin: token.gatewayOrigin } }
             : { error: { code: 4401, message: `Sign in to Aro Cloud for profile "${worker.profile}" to use this model.` } }
         )
       )
