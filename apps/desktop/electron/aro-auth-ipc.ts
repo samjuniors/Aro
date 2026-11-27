@@ -70,35 +70,19 @@ interface ActiveAiStream {
   timeoutTimer: NodeJS.Timeout
 }
 
-export function registerAroAuthIpc({
-  ipcMain,
-  openExternal,
+/**
+ * Load a profile's Aro account session, refreshing the Firebase ID token when it
+ * is near expiry. Shared by the auth IPC and by the runtime supervisor, which
+ * hands the worker a fresh ID token for cloud-gateway model calls (ADR-0032).
+ * A refresh failure never returns an already-expired session.
+ */
+export function createAroSessionLoader({
   storeIo,
   defaultConfig = getDefaultFirebaseConfig(),
-  trustedGatewayUrl,
-  rememberLog = () => undefined,
-  fetcher = fetch
-}: RegisterAroAuthIpcOptions): () => void {
-  const activeStreams = new Map<string, ActiveAiStream>()
-
-  function resolveTargetGateway(requestedUrl?: string): string {
-    const raw = (requestedUrl || '').trim() || (trustedGatewayUrl || '').trim()
-    if (!raw) {
-      throw new Error('Aro Cloud Gateway URL is not configured')
-    }
-    return assertTrustedAroGatewayOrigin(raw, trustedGatewayUrl)
-  }
-
-  const sanitizeSession = (session: AroAccountSession, profileKey: string): SanitizedAroAccount => ({
-    uid: session.uid,
-    email: session.email,
-    displayName: session.displayName,
-    photoUrl: session.photoUrl,
-    profileKey,
-    expiresAt: session.expiresAt
-  })
-
-  async function ensureFreshSession(profileKey = 'default', apiKey?: string): Promise<AroAccountSession | null> {
+  fetcher = fetch,
+  rememberLog = () => undefined
+}: Pick<RegisterAroAuthIpcOptions, 'storeIo' | 'defaultConfig' | 'fetcher' | 'rememberLog'>) {
+  return async function ensureFreshSession(profileKey = 'default', apiKey?: string): Promise<AroAccountSession | null> {
     const session = loadAroAccountSession(storeIo, profileKey)
     if (!session) return null
 
@@ -140,6 +124,37 @@ export function registerAroAuthIpc({
 
     return session
   }
+}
+
+export function registerAroAuthIpc({
+  ipcMain,
+  openExternal,
+  storeIo,
+  defaultConfig = getDefaultFirebaseConfig(),
+  trustedGatewayUrl,
+  rememberLog = () => undefined,
+  fetcher = fetch
+}: RegisterAroAuthIpcOptions): () => void {
+  const activeStreams = new Map<string, ActiveAiStream>()
+
+  function resolveTargetGateway(requestedUrl?: string): string {
+    const raw = (requestedUrl || '').trim() || (trustedGatewayUrl || '').trim()
+    if (!raw) {
+      throw new Error('Aro Cloud Gateway URL is not configured')
+    }
+    return assertTrustedAroGatewayOrigin(raw, trustedGatewayUrl)
+  }
+
+  const sanitizeSession = (session: AroAccountSession, profileKey: string): SanitizedAroAccount => ({
+    uid: session.uid,
+    email: session.email,
+    displayName: session.displayName,
+    photoUrl: session.photoUrl,
+    profileKey,
+    expiresAt: session.expiresAt
+  })
+
+  const ensureFreshSession = createAroSessionLoader({ storeIo, defaultConfig, fetcher, rememberLog })
 
   // 1. aro:auth:login
   ipcMain.handle(ARO_AUTH_CHANNELS.login, async (_event, customConfig?: Partial<FirebaseClientConfig>, profileKey = 'default') => {

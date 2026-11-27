@@ -61,7 +61,7 @@ import { migrateHermesToAro } from './aro-migration'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
 import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
-import { registerAroAuthIpc } from './aro-auth-ipc'
+import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
 import type { AroAccountStoreIo } from './aro-account-store'
 import {
   AroRuntimeWorkerError,
@@ -19014,9 +19014,29 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
+// Public client IDs are configured for a controlled preview. They are never
+// Cloudflare gateway secrets or provider API keys.
+function aroCloudFirebaseConfig() {
+  return {
+    projectId: 'aro1-e35ac',
+    authDomain: 'aro1-e35ac.firebaseapp.com',
+    apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
+    googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
+  }
+}
+
+const loadAroCloudSession = createAroSessionLoader({
+  storeIo: _aroAccountStoreIo(),
+  defaultConfig: aroCloudFirebaseConfig(),
+  rememberLog
+})
+
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
   forceKillProcessTree,
+  // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
+  // for its profile's fresh Firebase ID token; the token never reaches the renderer.
+  resolveCloudIdToken: async profile => (await loadAroCloudSession(profile))?.idToken ?? null,
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
     const profileName = String(profile || 'default').trim() || 'default'
 
@@ -19100,14 +19120,7 @@ try {
     },
     storeIo: _aroAccountStoreIo(),
     trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-    // Public client IDs are configured for a controlled preview. They are
-    // never Cloudflare gateway secrets or provider API keys.
-    defaultConfig: {
-      projectId: 'aro1-e35ac',
-      authDomain: 'aro1-e35ac.firebaseapp.com',
-      apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
-      googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
-    },
+    defaultConfig: aroCloudFirebaseConfig(),
     rememberLog
   })
 } catch (error) {

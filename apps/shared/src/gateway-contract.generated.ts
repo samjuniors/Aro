@@ -4608,6 +4608,13 @@ export interface TourStep {
   side?: string | null
   [key: string]: unknown
 }
+/** Every request frame's params start with the session the question belongs to. */
+export interface ServerRequestParams {
+  session_id: string
+}
+export interface CloudIdTokenResult {
+  id_token: string
+}
 export interface DisplayInstallSudoParams {
   session_id: string
   profile_key: string
@@ -5850,6 +5857,8 @@ export const RPC_METHODS = [
 export interface ServerRequestMap {
   /** A dangerous command awaits the user's decision. */
   approval: { params: ApprovalRequestParams; result: ApprovalResult }
+  /** Fresh Aro Cloud (Firebase) ID token for the worker's own profile. Answered inside the desktop main process from its encrypted session store, never by the renderer (ADR-0032). */
+  'aro.cloud.id_token': { params: ServerRequestParams; result: CloudIdTokenResult }
   /** The clarify tool: ask the user 1-5 questions. */
   clarify: { params: ClarifyRequestParams; result: ClarifyResult }
   /** Masked sudo password for the Bot Screen package install; app-level (empty session). */
@@ -5878,6 +5887,7 @@ export interface ServerRequestMap {
 export type ServerRequestMethod = keyof ServerRequestMap
 export const SERVER_REQUEST_METHODS = [
   'approval',
+  'aro.cloud.id_token',
   'clarify',
   'display.install.sudo',
   'preview.act',
