@@ -601,7 +601,7 @@ export const nordTheme: DesktopTheme = {
     sidebarBackground: '#242933'
   },
   typography: {
-    fontSans: '"Inter", ' + SYSTEM_SANS,
+    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -656,7 +656,7 @@ export const paperTheme: DesktopTheme = {
     sidebarBackground: '#f1ede3'
   },
   typography: {
-    fontSans: '"DM Sans", "Inter", ' + SYSTEM_SANS,
+    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -711,7 +711,7 @@ export const inkTheme: DesktopTheme = {
     sidebarBackground: '#16120e'
   },
   typography: {
-    fontSans: '"DM Sans", "Inter", ' + SYSTEM_SANS,
+    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }

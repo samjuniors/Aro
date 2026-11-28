@@ -29,7 +29,7 @@
 }
 
 .driver-popover-title {
-  font-size: 0.75rem;
+  font-size: var(--aro-text-xs);
   font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1rem;
@@ -41,7 +41,7 @@
 
 .driver-popover-description {
   color: var(--ui-text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--aro-text-xs);
   line-height: 1.15rem;
 }
 
@@ -52,7 +52,7 @@
 
 .driver-popover-progress-text {
   color: var(--ui-text-tertiary);
-  font-size: 0.6875rem;
+  font-size: var(--aro-text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -70,10 +70,10 @@
 .driver-popover-footer-btn {
   background-color: var(--ui-bg-quaternary);
   border: none;
-  border-radius: 2.5px;
+  border-radius: var(--aro-radius-detail);
   color: var(--foreground);
   font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: var(--aro-text-xs);
   font-weight: 500;
   line-height: 1rem;
   padding: 0.1875rem 0.5rem;

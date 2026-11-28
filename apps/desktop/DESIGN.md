@@ -35,7 +35,7 @@ same change, rather than forking a one-off at the call site.
 
 ## 1. Look and feel
 
-Aro is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first (see `docs/brand/BRAND.md`: zinc near-black, family accent emerald, Workbench accent iris, Inter / Space Grotesk, JetBrains Mono as a first-class voice). The
+Aro is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first (see `docs/brand/BRAND.md`: graphite-first; default theme "Aro Signature" (internal id `codex`): graphite, satin silver, restrained lime accent; Geist Sans for UI / Space Grotesk for display only, JetBrains Mono as a first-class voice). The
 conversation is the product; chrome should recede.
 
 | Quality | Meaning in practice |
@@ -154,6 +154,11 @@ opportunistically, add new tokens as `--aro-*` and point legacy ones at them.
 | `--aro-radius-control` | 7px | Control |
 | `--aro-radius-panel` | 10px | Surface, Pane, Menu |
 | `--aro-radius-overlay` | 14px | Overlay |
+| `--aro-radius-detail` | 4px | Inline marks inside text or rows: kbd, code chips, tags, scroll thumbs |
+| `--aro-radius-pill` | 9999px | Dots, counts, switch thumbs, avatars (`50%` for true circles) |
+
+Every CSS `border-*radius` must be a `var(--aro-radius-*)` (or `0`, `%`,
+`inherit`); `no-raw-visuals.test.ts` fails on a bare length outside `tokens.css`.
 
 Tailwind classes after the theme reset: `rounded-control`, `rounded-panel`,
 `rounded-overlay`. Never `rounded-sm|md|lg|xl|2xl` or `rounded-[Npx]`
@@ -221,17 +226,21 @@ sizes only. Page gutters from `PAGE_INSET_X` / `PAGE_INSET_NEG_X`.
 ### 3.6 Typography
 
 Use the existing scale; no `text-[Npx]`. Weights: regular, medium, semibold
-only. Add the following named steps as `--aro-text-*` tokens *(new, default
-values)*:
+only. The ladder lives in `src/aro/tokens.css` (values below mirror it; the
+CSS is authoritative). Every CSS `font-size` must be `var(--aro-text-*)`;
+`no-raw-visuals.test.ts` fails on a raw px/rem/em literal anywhere except
+`tokens.css` (escape hatch: `design-allow: <reason>` on the line).
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `--aro-text-xs` | 11 / 16 | Badges, kbd, micro metadata |
-| `--aro-text-sm` | 12 / 16 | Secondary text, tips, table cells |
-| `--aro-text-md` | 13 / 20 | Default UI text |
-| `--aro-text-lg` | 15 / 22 | Section headings, dialog titles |
-| `--aro-text-xl` | 18 / 26 | Page headings |
-| `--aro-text-mono` | 12 / 18 | Logs, code, paths |
+| `--aro-text-2xs` | 10 / 14 | Uppercase mono labels, tiny badges only |
+| `--aro-text-xs` | 12 / 16 | Secondary text, metadata, tips, kbd |
+| `--aro-text-sm` | 13 / 18 | Default UI text, rows, menus |
+| `--aro-text-md` | 14 / 20 | Emphasised UI text, chat base |
+| `--aro-text-lg` | 16 / 22 | Section headings, dialog titles |
+| `--aro-text-xl` | 18 / 24 | Page headings |
+| `--aro-text-2xl` / `-3xl` | 24 / 32, 28 / 36 | Hero and onboarding headings |
+| `--aro-text-mono` | 12.5 / 18 | Logs, code, paths |
 
 Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` (font-size only, so existing
 leading is inherited; set `leading-*` explicitly where a row needs the

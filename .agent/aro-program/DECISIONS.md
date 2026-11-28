@@ -57,3 +57,15 @@ Owner requested resumable handoff and the ability to insert work then return to 
 ## 2026-11-03 Onboarding UI cleanup (intervening request)
 Owner requested: "First do onbording or cleans user interface onboarding minimilistic and professional acording to codex ui or use openai sdk, then resume the roadmap."
 Executed under PROGRAM section 18: removed cuneiform/scramble glitch decorations and custom bracket buttons in favor of standard Codex UI button and clean status labels; cleaned FeaturedProviderRow of arc-border and dither artifacts; prioritized OpenAI in API_KEY_OPTIONS for direct OpenAI / OpenAI SDK setup; verified 46 UI tests + 9 doctor tests PASS; resumed roadmap at Item 16.
+
+## 2026-11-28 - D1: Aro Workbench is the single visual identity
+Owner chose "Aro Workbench" for decision D1 in docs/research/51-aro-vs-claude-code-ux-audit-and-production-plan.md. Aro Workbench tokens (DESIGN.md, src/aro/tokens.css) are the only skin; the Codex parity skin (src/aro/codex-*.css) is retired in plan Phase 2 by migrating any still-needed geometry onto Workbench tokens, then deleting it. Supersedes the 2026-11-03 "according to codex ui" onboarding direction for visual styling. D2 (UI sans) and D3 (rail merges) remain open.
+
+## 2026-11-28 - D2: Geist is the single UI sans
+Owner chose "Geist (current)" for D2 in docs/research/51. UI text uses Geist Sans (bundled); JetBrains Mono stays the mono voice; Space Grotesk only via --font-display for brand/hero headings. Aro themes nord, paper and ink move from Inter / DM Sans to Geist. Legacy upstream palette themes (github, nous, catppuccin, cyberpunk, ...) keep their own stacks, and the user chat-font picker is unchanged.
+
+## 2026-11-28 - D1 premise correction (pending owner)
+The 2026-11-28 D1 entry assumed the Codex skin was a separate parity skin that could be deleted. It is the only shell layout (main.tsx sets data-aro-shell='codex' unconditionally; default theme id is 'codex'). D1 stands as "one Aro identity", but the implementation is rename-not-delete; see docs/research/51 section 9. Default palette choice is open.
+
+## 2026-11-28 - D1 resolved: Aro Signature (graphite/silver/lime) is the default identity
+Owner kept the current default palette ("Aro Signature", internal theme id `codex`: graphite, satin silver, restrained lime) over Obsidian iris. The shell layout under `data-aro-shell='codex'` is the Aro shell and stays. Renaming the internal `codex` ids (theme id, shell attribute, `.aro-codex-*` classes, `codex-*.css` files) is deferred to the deep-rebrand TODO (docs/research/04-rebrand-log.md): no user-visible text says Codex (the picker label is already "Aro Signature"), while the theme id is persisted in localStorage and per-profile skin prefs and would need a migration for zero visible gain.

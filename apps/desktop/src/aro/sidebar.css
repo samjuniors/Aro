@@ -45,7 +45,7 @@
   padding: 2.5px;
   background: var(--color-base, var(--aro-bg, var(--dt-background)));
   border: 1px solid var(--color-line, var(--aro-line, var(--dt-border)));
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   gap: 2px;
   flex-shrink: 0;
 }
@@ -57,11 +57,11 @@
   justify-content: center;
   gap: 6px;
   height: 28px;
-  border-radius: 6px;
+  border-radius: var(--aro-radius-control);
   border: none;
   background: transparent;
   color: var(--color-ink-3, var(--aro-ink-3, var(--dt-muted-foreground)));
-  font-size: 12px;
+  font-size: var(--aro-text-xs);
   font-weight: 500;
   cursor: pointer;
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard);
@@ -90,7 +90,7 @@
   line-height: var(--aro-lh-tight, 14px);
   text-transform: uppercase;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--aro-radius-detail);
   background: var(--color-iris-tint, var(--aro-iris-tint, rgba(124, 107, 255, 0.12)));
   color: var(--color-iris-soft, var(--aro-iris-soft, #a89cff));
 }
@@ -101,7 +101,7 @@
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   cursor: pointer;
   transition: background-color 140ms;
 }
@@ -133,7 +133,7 @@
   border: 1px solid var(--color-line, var(--aro-line, var(--dt-border)));
   background: var(--color-raise, var(--aro-raise, var(--dt-background)));
   color: var(--color-ink-2, var(--aro-ink-2, var(--dt-foreground)));
-  font-size: 13px;
+  font-size: var(--aro-text-sm);
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard);
@@ -164,7 +164,7 @@
   border: 1px solid var(--color-line, var(--aro-line, var(--dt-border)));
   background: var(--color-base, var(--aro-bg, var(--dt-background)));
   color: var(--color-ink, var(--aro-ink, var(--dt-foreground)));
-  font-size: 12px;
+  font-size: var(--aro-text-xs);
   outline: none;
   transition: border-color 140ms;
 }
@@ -228,7 +228,7 @@
 /* Project Group */
 .sidebar-project-group {
   margin-bottom: 5px;
-  border-radius: 7px;
+  border-radius: var(--aro-radius-control);
   padding: 0 4px;
   transition: background-color 140ms;
 }
@@ -283,7 +283,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--aro-radius-detail);
   border: none;
   background: transparent;
   color: var(--color-ink-4, var(--aro-ink-4, var(--dt-muted-foreground)));
@@ -311,7 +311,7 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: 4px;
+  border-radius: var(--aro-radius-detail);
   border: none;
   background: transparent;
   color: var(--color-ink-4, var(--aro-ink-4, var(--dt-muted-foreground)));
@@ -378,7 +378,7 @@
 /* Frozen & Audit Section */
 .sidebar-audit-section {
   margin: 10px 4px 6px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   border: 1px dashed var(--color-line-soft, var(--aro-line-soft, var(--dt-border)));
   background: color-mix(in srgb, var(--color-sunken, var(--aro-sunken, #12151c)) 80%, transparent);
   overflow: hidden;
@@ -390,7 +390,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 6px 8px;
-  font-size: 10px;
+  font-size: var(--aro-text-2xs);
   font-family: var(--font-mono, monospace);
   color: var(--color-ink-4, var(--aro-ink-4, #6b7280));
   background: transparent;
@@ -416,8 +416,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 4px 6px;
-  border-radius: 5px;
-  font-size: 11px;
+  border-radius: var(--aro-radius-detail);
+  font-size: var(--aro-text-xs);
   color: var(--color-ink-3, var(--aro-ink-3, #9ca3af));
   background: var(--color-base, var(--aro-bg, #0b0d11));
   border: 1px solid var(--color-line-soft, var(--aro-line-soft, var(--dt-border)));
