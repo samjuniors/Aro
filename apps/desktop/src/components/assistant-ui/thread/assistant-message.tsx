@@ -973,6 +973,13 @@ const ErrorRecoveryActions: FC = () => {
           {copy.errorSignInFreeTier}
         </button>
       )}
+      {plan.signInAroCloud && inRouter && (
+        <SettingsLinkAction
+          icon={<KeyRound className="size-3" />}
+          label={copy.errorSignInAroCloud}
+          to={`${SETTINGS_ROUTE}?tab=gateway`}
+        />
+      )}
       {plan.updateApiKey && inRouter && (
         <SettingsLinkAction
           icon={<KeyRound className="size-3" />}

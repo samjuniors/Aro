@@ -6255,6 +6255,10 @@ export const frOverrides = {
         free_tier_refused: {
           title: "Aro n'a pas pu envoyer ce message sans connexion",
           body: 'La connexion avec un compte Nous est gratuite.'
+        },
+        aro_cloud_sign_in: {
+          title: 'Connectez-vous à Aro Cloud pour utiliser ce modèle',
+          body: "Ce profil envoie ses appels au modèle via Aro Cloud et n'est pas connecté, ou la connexion a expiré. Connectez-vous, puis réessayez."
         }
       },
       errorAuthKinds: {
@@ -6285,6 +6289,7 @@ export const frOverrides = {
       errorUpdateApiKey: 'Mettre à jour la clé API',
       errorSignInAgain: provider => `Se reconnecter à ${provider}`,
       errorSignInFreeTier: 'Se connecter avec un compte Nous',
+      errorSignInAroCloud: 'Se connecter à Aro Cloud',
       errorOauthExpired: provider =>
         `Votre connexion à ${provider} a expiré ou a été révoquée. Reconnectez-vous pour continuer la conversation.`,
       errorOpenLogs: 'Ouvrir les journaux',

@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import inspect
 import json
+import re
 import threading
 import time
 from typing import Any
@@ -109,7 +110,18 @@ class AroCloudProfile(ProviderProfile):
         return openai.OpenAI(**kwargs)
 
 
+# The gateway's own rejection ({"error": {"code": "unauthorized"}}) means the Aro Cloud sign-in is
+# missing or expired; a 401 the provider returned for the user's key passes through with the
+# provider's own body ("invalid_api_key", …) and keeps the normal update-your-key recovery.
+_GATEWAY_UNAUTHORIZED = re.compile(r"""["']code["']\s*:\s*["']unauthorized["']""")
+
+
+def _auth_error_code(error_text: str) -> str | None:
+    return "aro_cloud_sign_in" if _GATEWAY_UNAUTHORIZED.search(error_text or "") else None
+
+
 aro_cloud = AroCloudProfile(
+    auth_error_code=_auth_error_code,
     name="aro-cloud",
     aliases=("aro-cloud-gateway", "aro_cloud"),
     display_name="Aro Cloud Gateway",

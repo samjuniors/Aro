@@ -74,6 +74,11 @@ class ProviderProfile:
     auth_handler: Callable[[str, Any], Any] | None = None
     refresh_credential: Callable[[Any], Any] | None = None
     classify_api_error: Callable[..., Any] | None = None
+    # ``auth_error_code(error_text) -> str | None``: for a provider whose credential rejections have
+    # more than one cause (a relay's own sign-in vs the upstream key it carries), the specific
+    # error-surface code for this rejection, so the client offers the right fix. None = the default
+    # key-or-sign-in wording.
+    auth_error_code: Callable[[str], str | None] | None = None
 
     # ── Vision support ────────────────────────────────────────
     # True when the provider's API accepts image content inside

@@ -121,3 +121,20 @@ def test_provider_or_gateway_errors_are_never_retried(profile, tokens):
     with pytest.raises(Exception):
         _chat(client)
     assert len(seen) == 1, "an uncertain POST may already be billed"
+
+
+@pytest.mark.parametrize("reason", ["auth", "auth_permanent"])
+def test_gateway_sign_in_rejection_gets_its_own_recovery_and_a_bad_key_keeps_update_key(profile, reason):
+    from agent.error_surface import build_error_surface_from_result
+
+    gateway_says = "Error code: 401 - {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}}"
+    surface = build_error_surface_from_result({"error": gateway_says, "failure_reason": reason}, provider="aro-cloud")
+    assert surface["layer"] == "auth"
+    assert surface["code"] == "aro_cloud_sign_in"
+    assert "auth_kind" not in surface and "api_key_env" not in surface
+
+    provider_says = ("Error code: 401 - {'error': {'message': 'Incorrect API key provided', "
+                     "'type': 'invalid_request_error', 'code': 'invalid_api_key'}}")
+    surface = build_error_surface_from_result({"error": provider_says, "failure_reason": reason}, provider="aro-cloud")
+    assert surface["code"] == reason
+    assert surface["auth_kind"] == "api_key"
