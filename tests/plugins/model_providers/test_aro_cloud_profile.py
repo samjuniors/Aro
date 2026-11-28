@@ -20,7 +20,8 @@ from tui_gateway import aro_cloud_token
 from tui_gateway.aro_cloud_token import CloudIdToken
 
 GATEWAY = "https://gw.example"
-GATEWAY_401 = {"error": {"code": "unauthorized", "message": "Authentication failed."}}
+GATEWAY_401 = {"error": {"code": "unauthorized", "message": "Authentication failed.", "source": "aro-gateway"}}
+GATEWAY_401_HEADERS = {"x-aro-gateway-error": "unauthorized"}
 OK = {"id": "c1", "object": "chat.completion", "created": 1, "model": "gpt-x",
       "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "hi"}}]}
 
@@ -104,14 +105,14 @@ def test_other_origin_or_signed_out_gets_no_secrets(profile, tokens):
 def test_401_resends_once_with_a_fresh_token_and_never_more(profile, tokens):
     queue, issued = tokens
     queue.extend([CloudIdToken(_jwt(time.time() + 3600), GATEWAY), CloudIdToken(_jwt(time.time() + 7200), GATEWAY)])
-    client, seen = _client(profile, lambda n: httpx.Response(401, json=GATEWAY_401) if n == 1
+    client, seen = _client(profile, lambda n: httpx.Response(401, json=GATEWAY_401, headers=GATEWAY_401_HEADERS) if n == 1
                            else httpx.Response(200, json=OK))
     assert _chat(client).choices[0].message.content == "hi"
     assert len(seen) == 2 and len(issued) == 2
     assert seen[0].headers["authorization"] != seen[1].headers["authorization"]
 
     queue.extend([CloudIdToken(_jwt(time.time() + 3600), GATEWAY)] * 2)
-    client, seen = _client(profile, lambda _n: httpx.Response(401, json=GATEWAY_401))
+    client, seen = _client(profile, lambda _n: httpx.Response(401, json=GATEWAY_401, headers=GATEWAY_401_HEADERS))
     with pytest.raises(Exception):
         _chat(client)
     assert len(seen) == 2, "a second 401 is final"
@@ -120,8 +121,9 @@ def test_401_resends_once_with_a_fresh_token_and_never_more(profile, tokens):
 def test_provider_401_for_the_users_key_is_not_resent(profile, tokens):
     queue, issued = tokens
     queue.extend([CloudIdToken(_jwt(time.time() + 3600), GATEWAY)] * 2)
-    bad_key = {"error": {"message": "Incorrect API key provided", "code": "invalid_api_key"}}
-    client, seen = _client(profile, lambda _n: httpx.Response(401, json=bad_key))
+    # Same code a gateway 401 carries, relayed from the provider: no gateway header, so no resend.
+    relayed = {"error": {"message": "bad key", "code": "unauthorized"}}
+    client, seen = _client(profile, lambda _n: httpx.Response(401, json=relayed))
     with pytest.raises(Exception):
         _chat(client)
     assert len(seen) == 1, "the gateway already counted this call"
@@ -151,17 +153,20 @@ def test_provider_or_gateway_errors_are_never_retried(profile, tokens):
 def test_gateway_sign_in_rejection_gets_its_own_recovery_and_a_bad_key_keeps_update_key(profile, reason):
     from agent.error_surface import build_error_surface_from_result
 
-    gateway_says = "Error code: 401 - {'error': {'code': 'unauthorized', 'message': 'Authentication required.'}}"
+    gateway_says = ("Error code: 401 - {'error': {'code': 'unauthorized', 'message': 'Authentication required.', "
+                    "'source': 'aro-gateway'}}")
     surface = build_error_surface_from_result({"error": gateway_says, "failure_reason": reason}, provider="aro-cloud")
     assert surface["layer"] == "auth"
     assert surface["code"] == "aro_cloud_sign_in"
     assert "auth_kind" not in surface and "api_key_env" not in surface
 
-    provider_says = ("Error code: 401 - {'error': {'message': 'Incorrect API key provided', "
-                     "'type': 'invalid_request_error', 'code': 'invalid_api_key'}}")
-    surface = build_error_surface_from_result({"error": provider_says, "failure_reason": reason}, provider="aro-cloud")
-    assert surface["code"] == reason
-    assert surface["auth_kind"] == "api_key"
+    for provider_says in ("Error code: 401 - {'error': {'message': 'Incorrect API key provided', "
+                          "'type': 'invalid_request_error', 'code': 'invalid_api_key'}}",
+                          "Error code: 401 - {'error': {'message': 'bad key', 'code': 'unauthorized'}}"):
+        surface = build_error_surface_from_result({"error": provider_says, "failure_reason": reason},
+                                                  provider="aro-cloud")
+        assert surface["code"] == reason
+        assert surface["auth_kind"] == "api_key"
 
 
 @pytest.mark.parametrize("status, cause, retried", [
@@ -181,3 +186,25 @@ def test_agent_loop_does_not_resend_a_post_that_may_be_billed(profile, status, c
     error.__cause__ = cause
     verdict = classify_api_error(error, provider="aro-cloud", model="gpt-x")
     assert verdict.retryable is retried
+
+
+def test_a_streamed_success_is_not_read_by_auth(profile, tokens):
+    queue, _ = tokens
+    queue.append(CloudIdToken(_jwt(time.time() + 3600), GATEWAY))
+    chunks = iter([b'data: {"id":"c1","object":"chat.completion.chunk","created":1,"model":"gpt-x",'
+                   b'"choices":[{"index":0,"delta":{"content":"hi"}}]}\n\n', b"data: [DONE]\n\n"])
+    pulled: list[bytes] = []
+
+    class _Body(httpx.SyncByteStream):
+        def __iter__(self):
+            for chunk in chunks:
+                pulled.append(chunk)
+                yield chunk
+
+    client, _ = _client(profile, lambda _n: httpx.Response(
+        200, headers={"content-type": "text/event-stream"}, stream=_Body()))
+    stream = client.chat.completions.create(model="gpt-x", messages=[{"role": "user", "content": "hi"}],
+                                            stream=True)
+    first = next(iter(stream))
+    assert first.choices[0].delta.content == "hi"
+    assert len(pulled) == 1, "the stream must reach the caller unread"

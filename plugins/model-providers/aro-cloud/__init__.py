@@ -21,10 +21,13 @@ import httpx
 from providers import register_provider
 from providers.base import ProviderProfile
 
-# The gateway's own rejection ({"error": {"code": "unauthorized"}}, checked before quota and before
-# the provider is called) means the Aro Cloud sign-in is missing or expired. A 401 the provider
-# returned for the user's key passes through with the provider's own body ("invalid_api_key", …).
-_GATEWAY_UNAUTHORIZED = re.compile(r"""["']code["']\s*:\s*["']unauthorized["']""")
+# The gateway's own rejection (checked before quota and before the provider is called) means the
+# Aro Cloud sign-in is missing or expired. The gateway relays a provider's status and body but never
+# its headers, so only the gateway can set ``x-aro-gateway-error``; its own bodies also carry
+# ``"source": "aro-gateway"``, the one marker the error text (no headers) still has.
+_GATEWAY_ERROR_HEADER = "x-aro-gateway-error"
+_UNAUTHORIZED_CODE = re.compile(r"""["']code["']\s*:\s*["']unauthorized["']""")
+_GATEWAY_SOURCE = re.compile(r"""["']source["']\s*:\s*["']aro-gateway["']""")
 
 
 def _current_session_id() -> str:
@@ -44,8 +47,6 @@ class AroCloudAuth(httpx.Auth):
     """Per-request gateway auth: the profile's current ID token + the user's provider key, pinned
     to one origin. The token is asked of main on every request, never cached here, so a sign-out
     or account switch in the desktop takes effect on the next call."""
-
-    requires_response_body = True  # the 401 resend depends on whose 401 it is
 
     def __init__(self, provider_key: str, fetch_token=None) -> None:
         if fetch_token is None:
@@ -69,7 +70,9 @@ class AroCloudAuth(httpx.Auth):
         response = yield request
         # Only the gateway's own 401 spent nothing (no quota, no provider call), so only it gets one
         # resend with a freshly issued token. A provider's 401 was already counted: never resent.
-        if (signed and response.status_code == 401 and _GATEWAY_UNAUTHORIZED.search(response.text)
+        # Decided from the header alone so no response body (an SSE stream) is read here.
+        if (signed and response.status_code == 401
+                and response.headers.get(_GATEWAY_ERROR_HEADER) == "unauthorized"
                 and self._sign(request, self._fetch())):
             yield request
 
@@ -114,7 +117,8 @@ class AroCloudProfile(ProviderProfile):
 
 
 def _auth_error_code(error_text: str) -> str | None:
-    return "aro_cloud_sign_in" if _GATEWAY_UNAUTHORIZED.search(error_text or "") else None
+    text = error_text or ""
+    return "aro_cloud_sign_in" if _UNAUTHORIZED_CODE.search(text) and _GATEWAY_SOURCE.search(text) else None
 
 
 aro_cloud = AroCloudProfile(

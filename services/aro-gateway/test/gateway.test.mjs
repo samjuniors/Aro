@@ -237,3 +237,24 @@ test('refreshes signing keys on rotation after a bounded refresh interval', asyn
     Date.now = now
   }
 })
+
+test("marks only the gateway's own errors, never a relayed provider error", async () => {
+  const f = fixture()
+  const own = await f.get('/v1/me')
+  assert.equal(own.status, 401)
+  assert.equal(own.headers.get('x-aro-gateway-error'), 'unauthorized')
+  assert.deepEqual((await own.json()).error, { code: 'unauthorized', message: 'Authentication required.', source: 'aro-gateway' })
+
+  const token = await f.sign()
+  const provider401 = async (url, init) => url.includes('/aro/openai/')
+    ? new Response('{"error":{"code":"unauthorized"}}', {
+      status: 401, headers: { 'content-type': 'application/json', 'x-aro-gateway-error': 'unauthorized' }
+    })
+    : f.fetcher(url, init)
+  const relayed = await handleRequest(f.req('/v1/ai/openai/chat/completions', {
+    method: 'POST', token, key: 'sk-bad', body: { model: 'gpt-x', messages: [] }
+  }), f.env, { fetcher: provider401 })
+  assert.equal(relayed.status, 401)
+  assert.equal(relayed.headers.get('x-aro-gateway-error'), null)
+  assert.equal((await relayed.json()).error.source, undefined)
+})

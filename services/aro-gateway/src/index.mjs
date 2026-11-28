@@ -35,8 +35,10 @@ function json(body, status = 200, extraHeaders = {}) {
   })
 }
 
+// The header and `source` mark the gateway's OWN errors: an upstream response is relayed with its
+// status and body but never its headers, so clients can tell "gateway said 401" from "provider said 401".
 function fail(code, message, status = 400, headers = {}) {
-  return json({ error: { code, message } }, status, headers)
+  return json({ error: { code, message, source: 'aro-gateway' } }, status, { 'x-aro-gateway-error': code, ...headers })
 }
 
 function requiredConfig(env) {
