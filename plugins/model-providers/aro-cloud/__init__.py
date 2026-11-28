@@ -12,12 +12,8 @@ re-route. Tools and approvals stay local; this only changes where model calls go
 
 from __future__ import annotations
 
-import base64
 import inspect
-import json
 import re
-import threading
-import time
 from typing import Any
 
 import httpx
@@ -25,17 +21,10 @@ import httpx
 from providers import register_provider
 from providers.base import ProviderProfile
 
-_REFRESH_MARGIN_SECONDS = 300
-
-
-def _jwt_exp(token: str) -> float:
-    """Expiry claim for cache timing only (the gateway verifies the signature); 0 = unknown."""
-    try:
-        payload = token.split(".")[1]
-        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-        return float(claims.get("exp") or 0)
-    except (IndexError, ValueError, TypeError):
-        return 0.0
+# The gateway's own rejection ({"error": {"code": "unauthorized"}}, checked before quota and before
+# the provider is called) means the Aro Cloud sign-in is missing or expired. A 401 the provider
+# returned for the user's key passes through with the provider's own body ("invalid_api_key", …).
+_GATEWAY_UNAUTHORIZED = re.compile(r"""["']code["']\s*:\s*["']unauthorized["']""")
 
 
 def _current_session_id() -> str:
@@ -52,7 +41,11 @@ def _current_session_id() -> str:
 
 
 class AroCloudAuth(httpx.Auth):
-    """Per-request gateway auth: fresh ID token + the user's provider key, pinned to one origin."""
+    """Per-request gateway auth: the profile's current ID token + the user's provider key, pinned
+    to one origin. The token is asked of main on every request, never cached here, so a sign-out
+    or account switch in the desktop takes effect on the next call."""
+
+    requires_response_body = True  # the 401 resend depends on whose 401 it is
 
     def __init__(self, provider_key: str, fetch_token=None) -> None:
         if fetch_token is None:
@@ -61,15 +54,6 @@ class AroCloudAuth(httpx.Auth):
             fetch_token = lambda: request_cloud_id_token(_current_session_id())  # noqa: E731
         self._provider_key = provider_key
         self._fetch = fetch_token
-        self._lock = threading.Lock()
-        self._cached = None
-
-    def _token(self, *, force: bool):
-        with self._lock:
-            cached = self._cached
-            if force or cached is None or _jwt_exp(cached.id_token) - _REFRESH_MARGIN_SECONDS < time.time():
-                self._cached = cached = self._fetch()
-            return cached
 
     def _sign(self, request: httpx.Request, token) -> bool:
         request.headers.pop("Authorization", None)  # the SDK's placeholder bearer never leaves
@@ -81,12 +65,31 @@ class AroCloudAuth(httpx.Auth):
         return True
 
     def auth_flow(self, request: httpx.Request):
-        signed = self._sign(request, self._token(force=False))
+        signed = self._sign(request, self._fetch())
         response = yield request
-        # The gateway checks the token before quota and before calling the provider, so a 401
-        # spent nothing: one resend with a freshly issued token is safe. Nothing else is retried.
-        if signed and response.status_code == 401 and self._sign(request, self._token(force=True)):
+        # Only the gateway's own 401 spent nothing (no quota, no provider call), so only it gets one
+        # resend with a freshly issued token. A provider's 401 was already counted: never resent.
+        if (signed and response.status_code == 401 and _GATEWAY_UNAUTHORIZED.search(response.text)
+                and self._sign(request, self._fetch())):
             yield request
+
+
+def _classify_api_error(error: Any, *, status_code: int | None = None, **_kw: Any) -> dict | None:
+    """Stop the agent loop resending a POST that may already be counted and billed (ADR-0030): a
+    timeout after the request left, or a 5xx from the gateway/provider. A connect failure sent
+    nothing, so it keeps the normal retry."""
+    if status_code is None:
+        cause = getattr(error, "__cause__", None) or error
+        if isinstance(cause, (httpx.ConnectError, httpx.ConnectTimeout)):
+            return None
+        if not isinstance(cause, (httpx.TimeoutException, httpx.RemoteProtocolError, httpx.ReadError)):
+            return None
+        return {"reason": "timeout", "retryable": False}
+    if status_code in (503, 529):
+        return {"reason": "overloaded", "retryable": False}
+    if status_code >= 500:
+        return {"reason": "server_error", "retryable": False}
+    return None
 
 
 class AroCloudProfile(ProviderProfile):
@@ -110,18 +113,13 @@ class AroCloudProfile(ProviderProfile):
         return openai.OpenAI(**kwargs)
 
 
-# The gateway's own rejection ({"error": {"code": "unauthorized"}}) means the Aro Cloud sign-in is
-# missing or expired; a 401 the provider returned for the user's key passes through with the
-# provider's own body ("invalid_api_key", …) and keeps the normal update-your-key recovery.
-_GATEWAY_UNAUTHORIZED = re.compile(r"""["']code["']\s*:\s*["']unauthorized["']""")
-
-
 def _auth_error_code(error_text: str) -> str | None:
     return "aro_cloud_sign_in" if _GATEWAY_UNAUTHORIZED.search(error_text or "") else None
 
 
 aro_cloud = AroCloudProfile(
     auth_error_code=_auth_error_code,
+    classify_api_error=_classify_api_error,
     name="aro-cloud",
     aliases=("aro-cloud-gateway", "aro_cloud"),
     display_name="Aro Cloud Gateway",
