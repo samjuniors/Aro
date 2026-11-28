@@ -407,6 +407,9 @@ export function useGatewayBoot({
     // genuinely changes between reads).
     const gatewayOpen = () => gateway.connectionState === 'open'
 
+    // Pid of the native primary worker this window is bound to (restart detection).
+    let nativeWorkerPid: null | number = null
+
     const clearReconnectTimer = () => {
       if (reconnectTimer !== null) {
         clearTimeout(reconnectTimer)
@@ -699,6 +702,8 @@ export function useGatewayBoot({
     // default profile's last session (#82285). The override wins over the
     // stored preference; absent, behavior is unchanged.
     async function startNativeRuntime(profile: string): Promise<void> {
+      // An already-ready worker emits no new "ready" event, so seed the restart
+      // baseline from the start result; otherwise its first restart is missed.
       const runtime = desktop.aroRuntime
 
       if (!runtime) {
@@ -714,6 +719,8 @@ export function useGatewayBoot({
       if (diag.state !== 'ready') {
         throw new Error(diag.lastError || `The Aro runtime for profile "${profile}" is ${diag.state}`)
       }
+
+      nativeWorkerPid = diag.pid
     }
 
     async function getWindowBackend(startup = false): Promise<HermesConnection> {
@@ -835,19 +842,24 @@ export function useGatewayBoot({
         publish(conn)
         setPrimaryGatewayConnection(conn)
 
-        // Bounded for the same reason as attemptReconnect() (#93454): a wedged
-        // ticket mint would otherwise hang the gateway switch forever.
-        const wsUrl = await withTimeout(
-          resolveDesktopGatewayWsUrl(desktop, conn),
-          RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out re-minting the gateway WebSocket URL'
-        )
+        if (conn.transport === 'aro-direct-stdio') {
+          // Same as boot(): no socket to dial; minting one would spawn hermes serve.
+          await startNativeRuntime(conn.profile ?? 'default')
+        } else {
+          // Bounded for the same reason as attemptReconnect() (#93454): a wedged
+          // ticket mint would otherwise hang the gateway switch forever.
+          const wsUrl = await withTimeout(
+            resolveDesktopGatewayWsUrl(desktop, conn),
+            RECONNECT_ATTEMPT_TIMEOUT_MS,
+            'Timed out re-minting the gateway WebSocket URL'
+          )
 
-        if (!ownsSwitch()) {
-          return
+          if (!ownsSwitch()) {
+            return
+          }
+
+          await gateway.connect(wsUrl)
         }
-
-        await gateway.connect(wsUrl)
 
         if (!ownsSwitch()) {
           return
@@ -1697,8 +1709,6 @@ export function useGatewayBoot({
     // Native local transport: a restarted primary worker (crash, kill) re-mints
     // runtime ids exactly like a respawned backend, so rebind the same way the
     // socket reconnect does after its dial — there is no socket to redial.
-    let nativeWorkerPid: null | number = null
-
     const offNativeStatus = desktop.aroRuntime?.onStatusChange?.(diag => {
       const conn = $connection.get()
 
