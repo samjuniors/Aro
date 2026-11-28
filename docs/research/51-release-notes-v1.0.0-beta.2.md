@@ -58,6 +58,19 @@ no local network port.
 
 ## Release blockers for the owner
 
+0. **First-run install pulls upstream Hermes, not Aro (also true of beta.1).**
+   The non-bundled installer has no runtime; first-run setup runs
+   `scripts/install.ps1`, whose source defaults to
+   `https://github.com/NousResearch/hermes-agent.git` branch `main` unless
+   `HERMES_REPO_URL` is set, and nothing in the desktop sets it. The build's
+   install stamp carries no pinned commit (`000000000000 (main) from fallback`).
+   So a clean machine installs and runs upstream Hermes `main`, not Aro's
+   runtime (no `desktop.rest`, no native services, Nous defaults), which also
+   contradicts ADR-0031 §6. `samjuniors/Aro` is private, so pointing the script
+   at it would fail an anonymous clone. Options: ship the **bundled** variant
+   (`npm run dist:bundled`, runtime inside the installer), or publish Aro's
+   runtime source publicly and set it as the install source with a pinned
+   commit. The first-run install test was not run for this reason.
 1. **Version number.** beta.1 shipped as app version `0.0.0`
    (`Aro-0.0.0-x64-setup.exe`, `latest.yml` version `0.0.0`). If beta.2 is built
    the same way, the auto-updater cannot tell the two apart and beta.1 users
