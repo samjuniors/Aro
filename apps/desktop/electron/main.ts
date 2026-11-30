@@ -62,6 +62,7 @@ import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
 import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
+import { resolveAroCloudConfig } from './aro-cloud-config'
 import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
 import type { AroAccountStoreIo } from './aro-account-store'
 import {
@@ -19072,20 +19073,13 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
-// Public client IDs are configured for a controlled preview. They are never
-// Cloudflare gateway secrets or provider API keys.
-function aroCloudFirebaseConfig() {
-  return {
-    projectId: 'aro1-e35ac',
-    authDomain: 'aro1-e35ac.firebaseapp.com',
-    apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
-    googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
-  }
-}
+// Public client IDs from the committed aro-cloud.config.json (never gateway
+// secrets or provider API keys), so a packaged app needs no environment.
+const aroCloud = resolveAroCloudConfig()
 
 const loadAroCloudSession = createAroSessionLoader({
   storeIo: _aroAccountStoreIo(),
-  defaultConfig: aroCloudFirebaseConfig(),
+  defaultConfig: aroCloud.firebase,
   rememberLog
 })
 
@@ -19208,10 +19202,10 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
   // Main also names the one trusted gateway origin, so the worker never sends the
   // token to a base_url from a tampered config. Unset gateway URL -> not offered.
-  ...(process.env.ARO_CLOUD_GATEWAY_URL
+  ...(aroCloud.gatewayUrl
     ? {
         resolveCloudIdToken: async (profile: string) => {
-          const configured = process.env.ARO_CLOUD_GATEWAY_URL as string
+          const configured = aroCloud.gatewayUrl
           const gatewayOrigin = new URL(assertTrustedAroGatewayOrigin(configured, configured)).origin
           const idToken = (await loadAroCloudSession(profile))?.idToken
 
@@ -19336,8 +19330,8 @@ try {
       }
     },
     storeIo: _aroAccountStoreIo(),
-    trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-    defaultConfig: aroCloudFirebaseConfig(),
+    trustedGatewayUrl: aroCloud.gatewayUrl,
+    defaultConfig: aroCloud.firebase,
     rememberLog
   })
 } catch (error) {

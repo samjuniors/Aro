@@ -12,6 +12,8 @@
 
 import crypto from 'node:crypto'
 
+import aroCloudFile from '../aro-cloud.config.json'
+
 export interface FirebaseClientConfig {
   apiKey?: string
   authDomain: string
@@ -45,14 +47,10 @@ export interface StoredAroSecret {
   value: string
 }
 
-const DEFAULT_FIREBASE_PROJECT_ID = 'aro1-e35ac'
 
 /** Default Firebase Web config for Aro (public client identifiers, not secrets). */
 export function getDefaultFirebaseConfig(): FirebaseClientConfig {
-  return {
-    projectId: DEFAULT_FIREBASE_PROJECT_ID,
-    authDomain: `${DEFAULT_FIREBASE_PROJECT_ID}.firebaseapp.com`
-  }
+  return { projectId: aroCloudFile.projectId, authDomain: aroCloudFile.authDomain }
 }
 
 /** Redact JWT and API keys from error messages, URLs and logs. */
@@ -227,7 +225,7 @@ export async function exchangeGoogleCredentialForFirebaseSession(
   },
   fetcher = fetch
 ): Promise<AroAccountSession> {
-  const expectedProjectId = params.expectedProjectId || DEFAULT_FIREBASE_PROJECT_ID
+  const expectedProjectId = params.expectedProjectId || aroCloudFile.projectId
   const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${encodeURIComponent(params.apiKey)}`
 
   const res = await fetcher(url, {
