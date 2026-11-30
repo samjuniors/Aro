@@ -48,7 +48,9 @@ const IS_WINDOWS = process.platform === 'win32'
 
 const STAMP_COMMIT_RE = /^[0-9a-f]{7,40}$/i
 const FALLBACK_COMMIT_RE = /^0{7,40}$/
-const FALLBACK_BRANCH = 'main'
+// Aro's default branch. Always passed to the installer, whose own default is the
+// repo's stale pre-fork `main` (channel/commit builds stamp branch: null).
+const FALLBACK_BRANCH = 'AroMain'
 
 function isPinnedCommit(commit) {
   return typeof commit === 'string' && STAMP_COMMIT_RE.test(commit) && !FALLBACK_COMMIT_RE.test(commit)
@@ -665,19 +667,13 @@ function buildPinArgs(installStamp, { pinCommit = true } = {}) {
     args.push('-Commit', installStamp.commit)
   }
 
-  if (installStamp && installStamp.branch) {
-    args.push('-Branch', installStamp.branch)
-  }
+  args.push('-Branch', installStamp?.branch || FALLBACK_BRANCH)
 
   return args
 }
 
 function buildPosixPinArgs({ installStamp, activeRoot, hermesHome, pinCommit = true }) {
-  const args = ['--dir', activeRoot, '--hermes-home', hermesHome]
-
-  if (installStamp && installStamp.branch) {
-    args.push('--branch', installStamp.branch)
-  }
+  const args = ['--dir', activeRoot, '--hermes-home', hermesHome, '--branch', installStamp?.branch || FALLBACK_BRANCH]
 
   if (pinCommit && installStamp && isPinnedCommit(installStamp.commit)) {
     args.push('--commit', installStamp.commit)

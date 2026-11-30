@@ -95,6 +95,21 @@ test('existing-checkout bootstrap args keep branch but skip the packaged commit 
   )
 })
 
+// Channel and commit builds stamp branch: null. The installer's own default is
+// the repo's stale pre-fork `main`, so the script ref and the installer branch
+// must both be AroMain, never left for the installer to pick.
+test('branchless stamps fetch and install from AroMain', () => {
+  const stamp = { commit: 'a'.repeat(40), branch: null }
+
+  assert.equal(installRefForStamp(stamp, { pinCommit: false }).ref, 'AroMain')
+  assert.deepEqual(buildPinArgs(stamp, { pinCommit: false }), ['-Branch', 'AroMain'])
+  assert.deepEqual(
+    buildPosixPinArgs({ installStamp: stamp, activeRoot: '/tmp/hermes', hermesHome: '/tmp/home', pinCommit: false }),
+    ['--dir', '/tmp/hermes', '--hermes-home', '/tmp/home', '--branch', 'AroMain']
+  )
+  assert.deepEqual(buildPinArgs(stamp), ['-Commit', stamp.commit, '-Branch', 'AroMain'])
+})
+
 test('fallback install stamps use an unpinned branch ref', () => {
   const stamp = { commit: ZERO_COMMIT, branch: 'main' }
 
