@@ -6,12 +6,15 @@ import path from 'node:path'
 import { test } from 'vitest'
 
 import {
+  ARO_RUNTIME_REPOSITORY,
   buildPinArgs,
   buildPosixPinArgs,
   cachedScriptPath,
   cleanInstallerLogLine,
   hasExistingGitCheckout,
+  installerEnv,
   installRefForStamp,
+  installScriptUrl,
   isPinnedCommit,
   resolveInstallScript,
   resolveMarkerPinnedCommit,
@@ -149,6 +152,37 @@ test('resolveMarkerPinnedCommit prefers installed checkout HEAD over the package
     }),
     null
   )
+})
+
+// A packaged first run must install Aro's runtime: the installer it downloads and
+// the checkout that installer clones name the same Aro repository, never upstream Hermes.
+test('first-run installer script and clone source are the Aro runtime repository', () => {
+  const previous = process.env.HERMES_REPO_URL
+  delete process.env.HERMES_REPO_URL
+
+  try {
+    const cloneUrl = installerEnv(mkTmpHome()).HERMES_REPO_URL
+    const repo = new URL(cloneUrl).pathname.replace(/^\//, '').replace(/\.git$/, '')
+    const scriptUrl = new URL(installScriptUrl('a'.repeat(40)))
+
+    assert.equal(repo, ARO_RUNTIME_REPOSITORY)
+    assert.equal(scriptUrl.pathname.split('/').slice(1, 3).join('/'), ARO_RUNTIME_REPOSITORY)
+    assert.doesNotMatch(`${cloneUrl} ${scriptUrl}`, /NousResearch|hermes-agent/i)
+  } finally {
+    if (previous !== undefined) process.env.HERMES_REPO_URL = previous
+  }
+})
+
+test('an explicit HERMES_REPO_URL (a mirror) still wins for the installer', () => {
+  const previous = process.env.HERMES_REPO_URL
+  process.env.HERMES_REPO_URL = 'https://mirror.example/aro.git'
+
+  try {
+    assert.equal(installerEnv(mkTmpHome()).HERMES_REPO_URL, 'https://mirror.example/aro.git')
+  } finally {
+    if (previous === undefined) delete process.env.HERMES_REPO_URL
+    else process.env.HERMES_REPO_URL = previous
+  }
 })
 
 test('resolveInstallScript downloads fallback stamps by branch instead of zero commit', async () => {
