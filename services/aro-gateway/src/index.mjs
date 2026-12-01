@@ -230,7 +230,10 @@ async function proxyByok(request, env, route, fetcher) {
   }
   const rawType = upstream.headers.get('content-type') || 'application/json'
   const contentType = rawType.startsWith('text/event-stream') ? 'text/event-stream' : 'application/json'
-  return new Response(upstream.body, {
+  // A relayed error body must never carry the gateway's own `source` marker (clients trust it to mean
+  // "the gateway rejected this", e.g. sign-in). Error bodies are small JSON; successes stream untouched.
+  const body = upstream.ok ? upstream.body : (await upstream.text()).replaceAll('aro-gateway', 'relayed-upstream')
+  return new Response(body, {
     status: upstream.status,
     headers: {
       'content-type': contentType,

@@ -77,10 +77,17 @@ class AroCloudAuth(httpx.Auth):
             yield request
 
 
+_GATEWAY_DAILY_QUOTA = frozenset({"daily_request_limit", "daily_ai_limit"})
+
+
 def _classify_api_error(error: Any, *, status_code: int | None = None, **_kw: Any) -> dict | None:
     """Stop the agent loop resending a POST that may already be counted and billed (ADR-0030): a
     timeout after the request left, or a 5xx from the gateway/provider. A connect failure sent
-    nothing, so it keeps the normal retry."""
+    nothing, so it keeps the normal retry. The gateway's daily quota is a quota wall (it lifts
+    tomorrow, not within any backoff), classified as ``billing`` like the built-in quota walls."""
+    headers = getattr(getattr(error, "response", None), "headers", None) or {}
+    if status_code == 429 and headers.get(_GATEWAY_ERROR_HEADER) in _GATEWAY_DAILY_QUOTA:
+        return {"reason": "billing", "retryable": False, "should_fallback": True}
     if status_code is None:
         cause = getattr(error, "__cause__", None) or error
         if isinstance(cause, (httpx.ConnectError, httpx.ConnectTimeout)):

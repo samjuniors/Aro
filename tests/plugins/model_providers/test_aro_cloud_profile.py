@@ -208,3 +208,16 @@ def test_a_streamed_success_is_not_read_by_auth(profile, tokens):
     first = next(iter(stream))
     assert first.choices[0].delta.content == "hi"
     assert len(pulled) == 1, "the stream must reach the caller unread"
+
+
+@pytest.mark.parametrize("code, terminal", [("daily_ai_limit", True), ("daily_request_limit", True), (None, False)])
+def test_gateway_daily_quota_is_not_retried_by_the_agent_loop(profile, code, terminal):
+    import openai
+    from agent.error_classifier import classify_api_error
+
+    headers = {"x-aro-gateway-error": code, "retry-after": "3600"} if code else {"retry-after": "3"}
+    response = httpx.Response(429, headers=headers, json={"error": {"code": code or "rate_limit_exceeded"}},
+                              request=httpx.Request("POST", f"{GATEWAY}/v1/ai/openai/chat/completions"))
+    error = openai.RateLimitError("limited", response=response, body=None)
+    verdict = classify_api_error(error, provider="aro-cloud", model="gpt-x")
+    assert (verdict.retryable is False) is terminal
