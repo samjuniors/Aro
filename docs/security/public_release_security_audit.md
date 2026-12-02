@@ -35,6 +35,7 @@ Status legend: **Verified** (checked and tested here), **Partial** (part checked
 | SEC-09 | P3 | The loopback OAuth listener: any local POST or `error=` request aborts a sign-in in progress (DoS only). A user cancelling at Google, which sends no `code`, waits out the timeout instead of failing fast. | Open, low |
 | SEC-10 | P3 | `builder-debug.yml` in the local `release/` folder contains the build machine username. It was **not** published (the beta.1 release has only the installer, blockmap and `latest.yml`). | Verified not published |
 | SEC-11 | P2 | An installed app honoured `ARO_*` env vars, so a hostile launching environment could swap the sign-in identity or trusted gateway. **Fixed here:** overrides and `.env.local` apply only when `!app.isPackaged`. | Verified (fixed) |
+| SEC-12 | **P1 (before public-source)** | Commit metadata: ~190 fork commits (153 on `AroMain`) are authored and committed with the founder's personal email (`git config user.email`). The content scan in §3 doesn't cover author fields. Once the repository is public, anyone can read the address from `git log`. The contributor-attribution CI check asks for each author email to be mapped in `contributors/emails/`, which would also put it in a tracked file. | Open; owner decision |
 
 ### SEC-01 — Windows provider-key storage (P1; open)
 
@@ -136,6 +137,7 @@ printing it.
 | Cloudflare token assignment / Firebase refresh token | 0 | No match | None | None |
 | Your email | 0 | No match | None | None |
 | Your home path | 10 files (all still in HEAD) | Docs, evidence, test fixtures | PII | SEC-06 |
+| Your email in commit **metadata** (author/committer) | ~190 commits | Not file content: git author fields | PII once public | SEC-12 |
 
 **No founder credential was found in Git history, the current tree, or the beta.1 build.**
 Nothing needs revoking on this evidence. Limitations: the patterns above only (no entropy-wide
@@ -224,6 +226,11 @@ Owner (console / decisions):
 - [ ] Review, then redeploy the gateway from current source (SEC-05).
 - [ ] Decide on abuse limits: per-IP rate limiting (Cloudflare rate-limiting rules) and a global
       daily cap (SEC-03), plus a provider-key policy for the relay (SEC-04).
+- [ ] SEC-12: switch `git config user.email` to the GitHub noreply address
+      (`<id>+<login>@users.noreply.github.com`) for all future commits, and enable "Block command line
+      pushes that expose my email" in GitHub settings. Before going public, decide whether to rewrite
+      existing author/committer emails (`git filter-repo --mailmap`). This rewrites every SHA and
+      needs coordinated force-pushes, so it is the owner's call.
 - [ ] Review `.agent/`, `docs/research/screenshots/`, `evidence/` and remove personal paths before
       making the repository public (SEC-06). A history rewrite is only needed if any of these
       contain something sensitive; paths alone can be fixed going forward.
