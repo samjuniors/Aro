@@ -146,7 +146,10 @@ installer wasn't downloaded. The identical local build was extracted and scanned
 
 `scan-artifact-secrets.mjs` over the extracted beta.1 `app.asar`, `app.asar.unpacked`,
 `install-stamp.json`, `app-update.yml`, `latest.yml` and `dist/`: **0 credential matches.** The only
-privacy finding was in the unpublished `builder-debug.yml` (SEC-10).
+privacy finding was in the unpublished `builder-debug.yml` (SEC-10). Re-run with the scanner reading
+`app.asar` entries directly (`scan-artifact-secrets.mjs release/win-unpacked`): 0 credentials; one
+privacy match, a sample `C:\Users\…` path inside node-pty's bundled `windowsPtyAgent.test.js`
+(third-party fixture, not the build machine's user).
 
 ## 4. Firebase / Google OAuth
 

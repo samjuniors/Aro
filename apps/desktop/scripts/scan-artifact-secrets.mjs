@@ -6,6 +6,8 @@
  *
  *   node scripts/scan-artifact-secrets.mjs dist release/win-unpacked
  *
+ * `.asar` archives are read entry by entry.
+ *
  * Public client identifiers (Firebase web key, OAuth desktop client ID) are allowed only inside
  * the committed aro-cloud.config.json values; anything else matching a credential shape fails.
  */
@@ -59,13 +61,38 @@ function* walk(path) {
   }
 }
 
-export function scanPaths(paths, { allowed = [] } = {}) {
+// A packaged app's main bundle lives inside resources/app.asar: read its entries rather than
+// skipping it as binary. @electron/asar ships with electron-builder; if it can't load, the scan
+// fails instead of reporting an archive it never read as clean.
+async function asarEntries(archive) {
+  const asar = await import('@electron/asar')
+  return asar.listPackage(archive, { isPack: false })
+    .map(entry => entry.replace(/^[\\/]+/, ''))
+    .filter(entry => TEXT_EXT.test(entry))
+    .map(entry => {
+      try {
+        return { name: entry, text: asar.extractFile(archive, entry).toString('utf8') }
+      } catch {
+        return null // a directory or an entry stored in app.asar.unpacked (scanned on disk)
+      }
+    })
+    .filter(Boolean)
+}
+
+export async function scanPaths(paths, { allowed = [] } = {}) {
   const results = []
+  const record = (file, text) => {
+    const findings = findSecrets(text, { allowed })
+    if (findings.length) results.push({ file, findings })
+  }
   for (const root of paths) {
     for (const file of walk(root)) {
+      if (file.endsWith('.asar')) {
+        for (const { name, text } of await asarEntries(file)) record(`${relative(process.cwd(), file)}!${name}`, text)
+        continue
+      }
       if (!TEXT_EXT.test(file) || statSync(file).size > 64 * 1024 * 1024) continue
-      const findings = findSecrets(readFileSync(file, 'utf8'), { allowed })
-      if (findings.length) results.push({ file: relative(process.cwd(), file), findings })
+      record(relative(process.cwd(), file), readFileSync(file, 'utf8'))
     }
   }
   return results
@@ -82,7 +109,7 @@ if (isMain(import.meta.url)) {
     console.error('usage: scan-artifact-secrets.mjs <dir|file>...')
     process.exit(2)
   }
-  const results = scanPaths(paths, { allowed: publicConfigValues() })
+  const results = await scanPaths(paths, { allowed: publicConfigValues() })
   let credentials = 0
   for (const { file, findings } of results) {
     for (const f of findings) {

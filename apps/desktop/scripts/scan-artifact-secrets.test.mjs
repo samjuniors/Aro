@@ -1,6 +1,11 @@
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+
+import { createPackage } from '@electron/asar'
 import { describe, expect, it } from 'vitest'
 
-import { findSecrets } from './scan-artifact-secrets.mjs'
+import { findSecrets, scanPaths } from './scan-artifact-secrets.mjs'
 
 // Fixture strings are assembled at run time so this file itself never matches a scanner.
 const fake = {
@@ -35,6 +40,30 @@ describe('artifact secret scan', () => {
 
   it('never returns the matched value', () => {
     expect(JSON.stringify(findSecrets(fake.openai))).not.toContain(fake.openai)
+  })
+
+  // A packaged release keeps the main-process bundle inside resources/app.asar; scanning the
+  // release folder must look inside it, not skip it as a binary.
+  it('scans the files inside an app.asar, reporting archive!entry', async () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-asar-scan-'))
+
+    try {
+      const src = path.join(root, 'src', 'dist')
+      fs.mkdirSync(src, { recursive: true })
+      fs.writeFileSync(path.join(src, 'electron-main.mjs'), `const k = "${fake.openai}"`)
+      fs.writeFileSync(path.join(src, 'clean.js'), 'export default 1')
+      const release = path.join(root, 'release', 'resources')
+      fs.mkdirSync(release, { recursive: true })
+      await createPackage(path.join(root, 'src'), path.join(release, 'app.asar'))
+
+      const results = await scanPaths([path.join(root, 'release')])
+
+      expect(results).toHaveLength(1)
+      expect(results[0].file).toMatch(/app\.asar!.*electron-main\.mjs$/)
+      expect(results[0].findings.map(f => f.type)).toEqual(['openai_key'])
+    } finally {
+      fs.rmSync(root, { recursive: true, force: true })
+    }
   })
 
   it('clean bundles produce no findings', () => {
