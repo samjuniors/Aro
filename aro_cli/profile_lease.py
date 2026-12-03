@@ -9,9 +9,10 @@ locks on ``<profile_home>/.profile-reader.lock``.
 from __future__ import annotations
 
 import atexit
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 import errno
+import json
 import os
 from pathlib import Path
 import stat
@@ -21,6 +22,9 @@ import time
 from typing import Callable, Iterable, Iterator
 
 _LOCK_FILENAME = ".profile-reader.lock"
+_CLAIMS_DIRNAME = ".profile-reader-claims"
+_CLAIM_LOCK_OFFSET = 0x40000000
+_MAX_CLAIM_BYTES = 16 * 1024
 _LOCK_POLL_SECONDS = 0.05
 
 
@@ -34,6 +38,8 @@ class _ActiveReaderLease:
     home: Path
     lock_path: Path
     fd: int
+    claim_path: Path | None = None
+    claim_fd: int | None = None
     refcount: int = 1
 
 
@@ -136,20 +142,28 @@ def canonical_profile_identity(home: str | Path, *, ensure_dir: bool = False) ->
     return ("posix", int(st.st_dev), int(st.st_ino))
 
 
-def _open_verified_lockfile(lock_path: Path) -> int:
+def _open_verified_lockfile(lock_path: Path, *, create: bool = True) -> int | None:
     """Open *lock_path* safely as a non-symlink regular file; raises ProfileLeaseError on tampering."""
     try:
         previous = lock_path.lstat()
     except FileNotFoundError:
+        if not create:
+            return None
         previous = None
     except OSError as exc:
         raise ProfileLeaseError(f"Cannot stat lockfile {lock_path}: {exc}") from exc
     if previous is not None and (not stat.S_ISREG(previous.st_mode) or _is_reparse_point(lock_path)):
         raise ProfileLeaseError(f"Unsafe profile lockfile target: {lock_path}")
 
-    flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+    flags = os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    if create:
+        flags |= os.O_CREAT
     try:
         fd = os.open(lock_path, flags, 0o600)
+    except FileNotFoundError:
+        if not create:
+            return None
+        raise
     except OSError as exc:
         raise ProfileLeaseError(f"Cannot open lockfile {lock_path}: {exc}") from exc
     try:
@@ -168,8 +182,8 @@ def _open_verified_lockfile(lock_path: Path) -> int:
         raise
 
 
-def _lock_fd_mode(fd: int, *, exclusive: bool, timeout: float = 0.0) -> bool:
-    """Acquire shared or exclusive non-blocking OS lock on byte 0; polls only up to *timeout*."""
+def _lock_fd_mode(fd: int, *, exclusive: bool, timeout: float = 0.0, offset: int = 0) -> bool:
+    """Acquire shared or exclusive non-blocking OS lock at *offset*; polls only up to *timeout*."""
     deadline = time.monotonic() + max(0.0, float(timeout))
     if sys.platform == "win32":
         import ctypes
@@ -200,8 +214,10 @@ def _lock_fd_mode(fd: int, *, exclusive: bool, timeout: float = 0.0) -> bool:
         # LOCKFILE_FAIL_IMMEDIATELY=0x1, LOCKFILE_EXCLUSIVE_LOCK=0x2
         flags = 0x1 | (0x2 if exclusive else 0)
         error_lock_violation = 33
+        off_low = offset & 0xFFFFFFFF
+        off_high = (offset >> 32) & 0xFFFFFFFF
         while True:
-            ov = _OVERLAPPED()
+            ov = _OVERLAPPED(Offset=off_low, OffsetHigh=off_high)
             if lock_file_ex(handle, flags, 0, 1, 0, ctypes.byref(ov)):
                 return True
             err = ctypes.get_last_error()
@@ -224,7 +240,7 @@ def _lock_fd_mode(fd: int, *, exclusive: bool, timeout: float = 0.0) -> bool:
                 time.sleep(_LOCK_POLL_SECONDS)
 
 
-def _unlock_and_close_fd(fd: int) -> None:
+def _unlock_and_close_fd(fd: int, *, offset: int = 0) -> None:
     try:
         if sys.platform == "win32":
             import ctypes
@@ -250,7 +266,7 @@ def _unlock_and_close_fd(fd: int) -> None:
                 wintypes.DWORD,
                 ctypes.POINTER(_OVERLAPPED),
             ]
-            ov = _OVERLAPPED()
+            ov = _OVERLAPPED(Offset=offset & 0xFFFFFFFF, OffsetHigh=(offset >> 32) & 0xFFFFFFFF)
             try:
                 handle = msvcrt.get_osfhandle(fd)
                 unlock_file_ex(handle, 0, 1, 0, ctypes.byref(ov))
@@ -268,6 +284,177 @@ def _unlock_and_close_fd(fd: int) -> None:
             os.close(fd)
         except OSError:
             pass
+
+
+def _verified_claims_dir(home: Path, *, create: bool) -> Path | None:
+    """Return ``home/.profile-reader-claims`` after verifying it is not a symlink or reparse point."""
+    claims_dir = home / _CLAIMS_DIRNAME
+    try:
+        info = claims_dir.lstat()
+    except FileNotFoundError:
+        if not create:
+            return None
+        claims_dir.mkdir(mode=0o700, exist_ok=True)
+        info = claims_dir.lstat()
+    except OSError as exc:
+        raise ProfileLeaseError(f"Cannot inspect profile claims directory {claims_dir}: {exc}") from exc
+    if not stat.S_ISDIR(info.st_mode) or _is_reparse_point(claims_dir):
+        raise ProfileLeaseError(f"Unsafe profile claims directory: {claims_dir}")
+    return claims_dir
+
+
+def _current_process_create_time() -> float | None:
+    try:
+        from aro_cli.process_identity import _process_create_time
+
+        return _process_create_time()
+    except Exception:
+        return None
+
+
+def _current_protocol_version() -> str:
+    try:
+        from aro_bootstrap import SEC01_LEASE_PROTOCOL_VERSION
+
+        return str(SEC01_LEASE_PROTOCOL_VERSION)
+    except Exception:
+        return "1"
+
+
+def _current_process_exe() -> str:
+    try:
+        import psutil  # type: ignore
+
+        return psutil.Process(os.getpid()).exe() or getattr(sys, "_base_executable", None) or sys.executable
+    except Exception:
+        return getattr(sys, "_base_executable", None) or sys.executable
+
+
+def _acquire_claim_fd(home: Path, identity: tuple) -> tuple[Path, int]:
+    """Create and exclusively lock this process's live v1 lease claim for *home*."""
+    claims_dir = _verified_claims_dir(home, create=True)
+    assert claims_dir is not None
+    claim_path = claims_dir / f"{os.getpid()}.json"
+    claim_fd = _open_verified_lockfile(claim_path, create=True)
+    assert claim_fd is not None
+    try:
+        if not _lock_fd_mode(claim_fd, exclusive=True, timeout=0.0, offset=_CLAIM_LOCK_OFFSET):
+            raise ProfileLeaseError(f"Could not lock profile lease claim {claim_path}.")
+        payload = json.dumps(
+            {
+                "protocol": _current_protocol_version(),
+                "pid": os.getpid(),
+                "create_time": _current_process_create_time(),
+                "profile_identity": list(identity),
+                "exe": _current_process_exe(),
+            },
+            separators=(",", ":"),
+        ).encode("utf-8")
+        os.ftruncate(claim_fd, 0)
+        os.lseek(claim_fd, 0, os.SEEK_SET)
+        os.write(claim_fd, payload)
+        return claim_path, claim_fd
+    except Exception:
+        _unlock_and_close_fd(claim_fd, offset=_CLAIM_LOCK_OFFSET)
+        with suppress(OSError):
+            os.unlink(claim_path)
+        raise
+
+
+def _release_lease_entry(entry: _ActiveReaderLease) -> None:
+    if entry.claim_fd is not None:
+        _unlock_and_close_fd(entry.claim_fd, offset=_CLAIM_LOCK_OFFSET)
+    if entry.claim_path is not None:
+        with suppress(OSError):
+            os.unlink(entry.claim_path)
+        with suppress(OSError):
+            entry.claim_path.parent.rmdir()
+    _unlock_and_close_fd(entry.fd)
+
+
+def _normalize_exe(exe: str | None) -> str:
+    if not exe:
+        return ""
+    try:
+        return os.path.normcase(os.path.realpath(exe))
+    except OSError:
+        return os.path.normcase(exe)
+
+
+def verify_process_lease_claim(
+    home: str | Path,
+    pid: int,
+    *,
+    create_time: float | None = None,
+    exe: str | None = None,
+    expected_protocol: str | None = None,
+) -> dict | None:
+    """Verify an active, OS-locked lease claim held by *pid* for *home*.
+
+    Returns the parsed claim dictionary if and only if:
+    - *home* resolves to a verified canonical profile identity;
+    - ``<home>/.profile-reader-claims/<pid>.json`` exists as a regular non-reparse file;
+    - an external live process currently holds the exclusive OS lock on the claim file;
+    - the payload matches *pid*, *expected_protocol*, *home*'s canonical identity, and
+      (when provided) *create_time* and *exe*.
+    Returns ``None`` on missing, unlocked/stale, or mismatched claims.
+    """
+    target = Path(home).expanduser()
+    if not target.exists():
+        return None
+    try:
+        resolved = target.resolve()
+        identity = canonical_profile_identity(resolved, ensure_dir=False)
+        claims_dir = _verified_claims_dir(resolved, create=False)
+    except ProfileLeaseError:
+        return None
+    if claims_dir is None:
+        return None
+    claim_path = claims_dir / f"{int(pid)}.json"
+    try:
+        fd = _open_verified_lockfile(claim_path, create=False)
+    except ProfileLeaseError:
+        return None
+    if fd is None:
+        return None
+    we_locked = False
+    try:
+        we_locked = _lock_fd_mode(fd, exclusive=True, timeout=0.0, offset=_CLAIM_LOCK_OFFSET)
+        if we_locked:
+            # Unlocked claim file means no live process holds it (stale/crashed or forged).
+            return None
+        os.lseek(fd, 0, os.SEEK_SET)
+        raw = os.read(fd, _MAX_CLAIM_BYTES + 1)
+    except OSError:
+        return None
+    finally:
+        if we_locked:
+            _unlock_and_close_fd(fd, offset=_CLAIM_LOCK_OFFSET)
+        else:
+            with suppress(OSError):
+                os.close(fd)
+    if not raw or len(raw) > _MAX_CLAIM_BYTES:
+        return None
+    try:
+        claim = json.loads(raw.decode("utf-8"))
+    except (UnicodeError, ValueError):
+        return None
+    if not isinstance(claim, dict):
+        return None
+    want_proto = expected_protocol or _current_protocol_version()
+    if str(claim.get("protocol") or "") != want_proto:
+        return None
+    if claim.get("pid") != int(pid):
+        return None
+    if claim.get("profile_identity") != list(identity):
+        return None
+    claim_ct = claim.get("create_time")
+    if create_time is not None:
+        if not isinstance(claim_ct, (int, float)) or abs(float(claim_ct) - float(create_time)) >= 2.0:
+            return None
+    if exe is not None and _normalize_exe(claim.get("exe")) != _normalize_exe(exe):
+        return None
+    return claim
 
 
 def acquire_profile_reader_lease(
@@ -294,19 +481,23 @@ def acquire_profile_reader_lease(
             existing.refcount += 1
             return True
         fd = _open_verified_lockfile(lock_path)
+        assert fd is not None
         try:
             if not _lock_fd_mode(fd, exclusive=False, timeout=timeout):
                 raise ProfileLeaseError(
                     f"Profile '{resolved}' is held by an exclusive transition lease."
                 )
+            claim_path, claim_fd = _acquire_claim_fd(resolved, identity)
         except Exception:
-            os.close(fd)
+            _unlock_and_close_fd(fd)
             raise
         _ACTIVE_READER_LEASES[identity] = _ActiveReaderLease(
             identity=identity,
             home=resolved,
             lock_path=lock_path,
             fd=fd,
+            claim_path=claim_path,
+            claim_fd=claim_fd,
             refcount=1,
         )
         return True
@@ -358,7 +549,7 @@ def release_profile_reader_lease(home: str | Path, *, force: bool = False) -> bo
             entry.refcount -= 1
             return False
         _ACTIVE_READER_LEASES.pop(entry.identity, None)
-        _unlock_and_close_fd(entry.fd)
+        _release_lease_entry(entry)
         return True
 
 
@@ -368,7 +559,7 @@ def release_all_profile_leases() -> None:
         entries = list(_ACTIVE_READER_LEASES.values())
         _ACTIVE_READER_LEASES.clear()
     for entry in entries:
-        _unlock_and_close_fd(entry.fd)
+        _release_lease_entry(entry)
 
 
 atexit.register(release_all_profile_leases)

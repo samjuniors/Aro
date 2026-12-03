@@ -171,15 +171,34 @@ def exchange_legacy_provider_keys(
     plan.commit(ack["result"], revoke_legacy=revoke_legacy)
 
 
+def _execute_legacy_migration(
+    home: Path, slots: Collection[str], exchange: Callable[[str], str]
+) -> bool:
+    plan = prepare_legacy_provider_keys(home, slots)
+    if plan is None:
+        return False
+    if set(plan.credentials) != {OPENAI_SLOT}:
+        raise ValueError(_UNVERIFIED)
+    exchange_legacy_provider_keys(plan, exchange, revoke_legacy=True)
+    return True
+
+
 def migrate_legacy_provider_keys(
     home: Path, slots: Collection[str], exchange: Callable[[str], str]
 ) -> bool:
     """Keep the writer lease from before snapshot through acknowledgment and cleanup."""
     with profile_env_transaction(home / ".env"):
-        plan = prepare_legacy_provider_keys(home, slots)
-        if plan is None:
-            return False
-        if set(plan.credentials) != {OPENAI_SLOT}:
-            raise ValueError(_UNVERIFIED)
-        exchange_legacy_provider_keys(plan, exchange, revoke_legacy=True)
-        return True
+        return _execute_legacy_migration(home, slots, exchange)
+
+
+def migrate_legacy_provider_keys_exclusive(
+    home: Path,
+    slots: Collection[str],
+    exchange: Callable[[str], str],
+    **preflight_kwargs,
+) -> bool:
+    """Run legacy provider migration only under an exclusive profile transition lease and census."""
+    from aro_cli.provider_key_transition_preflight import exclusive_profile_transition
+
+    with exclusive_profile_transition(home, **preflight_kwargs):
+        return _execute_legacy_migration(home, slots, exchange)

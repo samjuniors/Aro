@@ -16,7 +16,13 @@ PROFILE_TRANSFER_REFUSAL = (
     "This operation cannot copy or replace a profile managed by Aro's Windows credential "
     "vault. Keep the existing profile, or use a fresh profile and configure its credential separately."
 )
-_LOCAL_PROVIDER_STATE = {_MARKER, ".env.write.lock", "provider-keys-v1"}
+_LOCAL_PROVIDER_STATE = {
+    _MARKER,
+    ".env.write.lock",
+    ".profile-reader.lock",
+    ".profile-reader-claims",
+    "provider-keys-v1",
+}
 
 
 def is_provider_key_runtime_path(parts: tuple[str, ...]) -> bool:
