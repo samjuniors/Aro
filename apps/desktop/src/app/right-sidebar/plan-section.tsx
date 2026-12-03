@@ -51,7 +51,7 @@ export function PlanSection() {
       <Panel className="p-3">
         <div className="flex items-center justify-between">
           <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">Implementation plan</span>
-          <Badge mono tone="iris" className="text-aro-xs tabular-nums">
+          <Badge className="text-aro-xs tabular-nums" mono tone="iris">
             {completedCount}/{totalCount} tasks
           </Badge>
         </div>
@@ -59,7 +59,7 @@ export function PlanSection() {
           Agent-maintained outline tracking turn goals and execution progress.
         </p>
         <div className="mt-2.5 flex items-center gap-2">
-          <Bar value={progressPercent} tone="iris" height={4} />
+          <Bar height={4} tone="iris" value={progressPercent} />
           <span className="shrink-0 font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
             {progressPercent}%
           </span>
@@ -75,17 +75,17 @@ export function PlanSection() {
 
           return (
             <div
-              key={item.id}
               className={cn(
                 'overflow-hidden rounded-control border transition-colors',
                 isOpen ? 'border-aro-line-strong bg-aro-raise' : 'border-aro-line-soft bg-aro-raise/50 hover:border-aro-line',
                 isActive && 'border-aro-cyan/35 bg-aro-cyan-tint/10'
               )}
+              key={item.id}
             >
               <button
-                type="button"
-                onClick={() => setExpandedId(isOpen ? null : item.id)}
                 className="flex w-full cursor-pointer items-start gap-2 px-2.5 py-2 text-left"
+                onClick={() => setExpandedId(isOpen ? null : item.id)}
+                type="button"
               >
                 <span
                   className={cn(
@@ -102,7 +102,7 @@ export function PlanSection() {
                   {isDone ? (
                     <IconCheck size={9} />
                   ) : isActive ? (
-                    <IconRefresh size={9} className="animate-spin" />
+                    <IconRefresh className="animate-spin" size={9} />
                   ) : isCancelled ? (
                     <IconX size={9} />
                   ) : (
@@ -137,8 +137,8 @@ export function PlanSection() {
                   </span>
                 </span>
                 <IconChevronDown
-                  size={11}
                   className={cn('mt-0.5 shrink-0 text-aro-ink-4 transition-transform', isOpen && 'rotate-180')}
+                  size={11}
                 />
               </button>
 

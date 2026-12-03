@@ -22,18 +22,23 @@
  *   /aro-agent      — the aro_bridge daemon's own event stream (useAroBridge)
  */
 
+import { Link } from 'react-router'
+
 import { type RouteContribution, ROUTES_AREA, SIDEBAR_NAV_AREA, type SidebarNavContribution } from '@/app/routes'
 import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
+import { Button } from '@/components/ui/button'
 import { registry } from '@/contrib/registry'
 
 import { AroAgentsPage } from './AgentsView'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { AroBridgeView } from './AroBridgeView'
+import { IconTerminal } from './Icons'
 import { AroDoctorPage } from './OnboardingDoctorView'
 import { AroReviewPage } from './ReviewHunks'
 import { AroRulesPage } from './RulesView'
 import { AroTasksPage } from './TasksBoard'
 import { AroTranscriptPage } from './ToolTimeline'
+import { EmptyState } from './ui'
 
 /** Contributed routes (one segment each, reserved by the host router). */
 export const ARO_TRANSCRIPT_ROUTE = '/aro-transcript'
@@ -70,9 +75,16 @@ registry.registerMany([
   {
     id: 'aro-agent',
     area: ROUTES_AREA,
-    title: 'Aro Bridge',
+    title: 'Bridge diagnostics',
     data: { path: ARO_AGENT_ROUTE } satisfies RouteContribution,
-    render: () => <AroBridgeView />,
+    render: () => import.meta.env.DEV ? <AroBridgeView /> : (
+      <EmptyState
+        action={<Button asChild variant="secondary"><Link to="/">Return to chat</Link></Button>}
+        body="Bridge development tools are available in a development build. Your configured Aro agent is available in Chat."
+        icon={IconTerminal}
+        title="Bridge diagnostics"
+      />
+    ),
   },
   {
     id: 'aro-rules',
@@ -103,12 +115,12 @@ registry.registerMany([
     order: 50,
     data: { codicon: 'comment-discussion', label: 'Aro Transcript', path: ARO_TRANSCRIPT_ROUTE } satisfies SidebarNavContribution,
   },
-  {
+  ...(import.meta.env.DEV ? [{
     id: 'aro-agent',
     area: SIDEBAR_NAV_AREA,
     order: 50.5,
-    data: { codicon: 'rocket', label: 'Aro Bridge', path: ARO_AGENT_ROUTE } satisfies SidebarNavContribution,
-  },
+    data: { codicon: 'rocket', label: 'Bridge diagnostics', path: ARO_AGENT_ROUTE } satisfies SidebarNavContribution,
+  }] : []),
   {
     id: 'aro-review',
     area: SIDEBAR_NAV_AREA,

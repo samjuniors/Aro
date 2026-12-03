@@ -1,5 +1,6 @@
 import type { ModelCapabilities } from '@hermes/shared'
 import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+
 import { IconBrain, IconChevronDown } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
 import { useI18n } from '@/i18n'

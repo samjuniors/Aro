@@ -5,9 +5,9 @@ import { en } from '@/i18n/en'
 import { $currentCwd } from '@/store/session'
 
 import { $terminalInjection, $terminalTakeover, setTerminalTakeover } from './store'
+import { TerminalSection } from './terminal-section'
 import { registerTerminalClearer, setActiveTerminalId } from './terminal/buffer'
 import { $activeTerminalId, $terminals } from './terminal/terminals'
-import { TerminalSection } from './terminal-section'
 
 describe('TerminalSection', () => {
   beforeEach(() => {
@@ -89,5 +89,32 @@ describe('TerminalSection', () => {
     fireEvent.click(newButtons[newButtons.length - 1])
     expect($terminals.get()).toHaveLength(1)
     expect(document.querySelector('[data-terminal-slot]')).not.toBeNull()
+  })
+
+  it('navigates tabs from one tab stop without replacing the persistent terminal slot', () => {
+    render(<TerminalSection />)
+    fireEvent.click(screen.getByRole('button', { name: en.rightSidebar.terminalNew }))
+    fireEvent.click(screen.getByRole('button', { name: en.rightSidebar.terminalNew }))
+
+    const tabs = screen.getAllByRole('tab')
+    const slot = document.querySelector('[data-terminal-slot]')
+    expect(tabs.filter(tab => tab.tabIndex === 0)).toHaveLength(1)
+    tabs[2].focus()
+    fireEvent.keyDown(tabs[2], { key: 'Home' })
+    expect(document.activeElement).toBe(tabs[0])
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true')
+    expect(document.querySelector('[data-terminal-slot]')).toBe(slot)
+
+    fireEvent.keyDown(tabs[0], { key: 'ArrowRight' })
+    expect(document.activeElement).toBe(tabs[1])
+    expect($activeTerminalId.get()).toBe($terminals.get()[1].id)
+    const panel = screen.getByRole('tabpanel')
+    expect(tabs[1].getAttribute('aria-controls')).toBe(panel.id)
+    expect(panel.getAttribute('aria-labelledby')).toBe(tabs[1].id)
+    expect(document.querySelector('[data-terminal-slot]')).toBe(slot)
+
+    fireEvent.keyDown(tabs[1], { key: 'End' })
+    expect(document.activeElement).toBe(tabs[2])
+    expect(tabs.filter(tab => tab.tabIndex === 0)).toHaveLength(1)
   })
 })

@@ -11,12 +11,12 @@
  */
 
 import { useStore } from '@nanostores/react'
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 
 import { cn } from '@/lib/utils'
 
 import { $aroFeatures } from './flags'
-import { AgentMark, IconBolt, IconCheck, IconGrid, IconList, IconPlus, IconSearch, IconSpark, IconWarning, IconX } from './Icons'
+import { AgentMark, IconBolt, IconCheck, IconGrid, IconList, IconPlus, IconSearch, IconUser, IconWarning, IconX } from './Icons'
 import { InlineHint, SourceBadge, useAroTasks } from './live'
 import { ToastHost, useToasts } from './toasts'
 import { Badge, Bar, Button, IconButton, Input, Segmented, Stat, Tip, type Tone, toneBg, toneDot, toneText } from './ui'
@@ -47,7 +47,7 @@ function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; 
       <p className="text-aro-xs leading-[1.45] font-medium text-aro-ink">{t.title}</p>
       <div className="flex items-center gap-1.5">
         {t.human ? (
-          <span aria-hidden className="flex size-4 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2">DV</span>
+          <span aria-hidden className="flex size-4 items-center justify-center rounded-control bg-aro-hover text-aro-ink-2"><IconUser size={12} /></span>
         ) : a ? (
           <AgentMark from={a.from} glyph={a.glyph} size={16} to={a.to} />
         ) : (
@@ -91,16 +91,16 @@ export function AroTasksPage({
   const [layout, setLayout] = useState<'board' | 'list'>('board')
   const [sel, setSel] = useState<string | null>(null)
   const [q, setQ] = useState('')
-  const [overrides, setOverrides] = useState<Record<string, TaskStatus>>({})
   const [composing, setComposing] = useState(false)
   const [draft, setDraft] = useState('')
-  const tasks = useMemo(() => sourceTasks.map(t => (overrides[t.id] ? { ...t, status: overrides[t.id]! } : t)), [sourceTasks, overrides])
+  const tasks = sourceTasks
   const task = tasks.find((t) => t.id === sel)
   const filtered = tasks.filter((t) => (t.title + t.key + t.tags.join()).toLowerCase().includes(q.toLowerCase()))
   const isBlocked = (t: Task) => Boolean(t.deps?.some((d) => tasks.find((x) => x.id === d)?.status !== 'done'))
 
   // User tasks persist through the local adapter (survive restarts);
-  // agent-todo moves stay ephemeral — the agent owns its list (D-0009).
+  // Agent plans remain authoritative backend state; the board cannot dispatch
+  // or complete an agent task by changing presentation state.
   const move = (id: string, status: TaskStatus) => {
     if (isUserTask(id)) {
       moveUserTask(id, status)
@@ -108,7 +108,6 @@ export function AroTasksPage({
       return
     }
 
-    setOverrides((o) => ({ ...o, [id]: status }))
   }
 
   const submitNewTask = () => {
@@ -127,7 +126,7 @@ export function AroTasksPage({
 
   if (!enabled) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · tasks</div>
@@ -148,7 +147,7 @@ export function AroTasksPage({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · {live ? 'agent todo_list' : local ? 'your tasks' : 'tasks'}</div>
@@ -162,7 +161,6 @@ export function AroTasksPage({
             <Input aria-label="Filter tasks" className="w-[190px] pl-7" onChange={(e) => setQ(e.target.value)} placeholder="Filter tasks…" value={q} />
           </div>
           <Segmented items={[{ value: 'board', label: 'Board', icon: IconGrid }, { value: 'list', label: 'List', icon: IconList }]} onChange={setLayout} value={layout} />
-          <Button icon={IconSpark} onClick={() => toast(live ? 'Ask the agent to decompose a goal — new todos stream onto this board' : 'Ask the agent in chat to plan or decompose a goal', live ? 'iris' : 'mint')} variant="secondary">Decompose</Button>
           {composing ? (
             <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); submitNewTask() }}>
               <Input aria-label="New task title" autoFocus className="w-[220px]" onChange={(e) => setDraft(e.target.value)} placeholder="What needs to be done?" value={draft} />
@@ -211,7 +209,7 @@ export function AroTasksPage({
                     </div>
                     <div className="flex-1 space-y-2 p-2">
                       {list.map((t) => <TaskCard active={sel === t.id} blocked={isBlocked(t)} key={t.id} onOpen={() => setSel(t.id)} t={t} />)}
-                      {list.length === 0 && <div className="rounded-control border border-dashed border-aro-line px-3 py-5 text-center text-aro-xs text-aro-ink-4">drop here</div>}
+                      {list.length === 0 && <div className="px-3 py-5 text-center text-aro-xs text-aro-ink-3">No tasks</div>}
                     </div>
                   </div>
                 )
@@ -255,11 +253,11 @@ export function AroTasksPage({
               <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                 <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">status</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
-                  {COLS.map((c) => (
-                    <button className={cn('cursor-pointer rounded-full border px-2 py-px text-aro-xs', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-soft' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)}>
+                  {isUserTask(task.id) ? COLS.map((c) => (
+                    <button className={cn('min-h-6 cursor-pointer rounded-control border px-2 text-aro-xs focus-visible:aro-ring-focus', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-soft' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)} type="button">
                       {c.label}
                     </button>
-                  ))}
+                  )) : <p className="text-aro-sm text-aro-ink-2">{COLS.find(column => column.id === task.status)?.label} · updated by the active session</p>}
                 </div>
               </div>
               <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
@@ -302,25 +300,24 @@ export function AroTasksPage({
                 </div>
                 <div className="rounded-control border border-aro-line-soft bg-aro-raise p-2.5">
                   <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">spent</div>
-                  <div className="mt-1 text-aro-sm font-semibold text-aro-ink">{task.cost ?? '$0'}</div>
+                  <div className="mt-1 text-aro-sm font-semibold text-aro-ink">{task.cost ?? '—'}</div>
                 </div>
               </div>
             </div>
             <div className="space-y-1.5 border-t border-aro-line-soft p-3">
-              <Button
+              {isUserTask(task.id) && <Button
                 className="w-full"
                 icon={IconBolt}
                 onClick={() => {
                   move(task.id, 'running')
-                  toast(isUserTask(task.id) ? 'Status saved to your local task list' : `Dispatched ${task.key} to ${task.assignee ? agentById(task.assignee).name : 'best agent'}`, isUserTask(task.id) ? 'mint' : 'iris')
+                  toast('Status saved to your local task list', 'mint')
                 }}
                 variant="primary"
               >
-                {task.human ? 'Start' : 'Run with agent'}
-              </Button>
+                Start
+              </Button>}
               <div className="flex gap-1.5">
                 <Button className="flex-1" onClick={() => { createUserTask(task.title); toast('Copied to your local task list', 'mint') }} size="xs" variant="outline">Add to my todos</Button>
-                <Button className="flex-1" onClick={() => toast('Agent split the task into 3 subtasks', 'iris')} size="xs" variant="outline">Split</Button>
               </div>
               {isUserTask(task.id) && (
                 <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast('Removed from your local task list', 'mint') }} size="xs" variant="outline">Delete task</Button>

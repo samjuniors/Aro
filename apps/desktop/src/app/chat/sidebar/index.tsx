@@ -5,9 +5,8 @@ import type * as React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { LogoMark } from '@/aro/Icons'
 import { PlatformAvatar } from '@/app/messaging/platform-icon'
-import { ProfileSwitcher } from './profile-dropdown-switcher'
+import { LogoMark } from '@/aro/Icons'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
@@ -159,6 +158,7 @@ import { SidebarFilterMenu } from './filter-menu'
 import { buildGatewaySessionGroups, scopeGatewaySessionGroups, useGatewaySessionGroups } from './gateway-group-model'
 import { SidebarLoadMoreRow } from './load-more-row'
 import { orderByIds, reconcileOrderIds, resolveManualSessionOrderIds, sameIds } from './order'
+import { ProfileSwitcher } from './profile-dropdown-switcher'
 import { filterSessionsByProfileScope } from './profile-scope'
 import { ProfileRail } from './profile-switcher'
 import { ProjectDialog } from './project-dialog'
@@ -2102,11 +2102,11 @@ export function ChatSidebar({
       <SidebarFooter className="border-t border-line-soft p-2 gap-1.5 bg-(--ui-bg-sidebar)">
         <ProfileSwitcher variant="card" />
         <button
-          type="button"
-          onClick={() => navigate('/settings')}
           className="group flex h-[32px] w-full cursor-pointer items-center gap-2.5 rounded-panel px-2 text-xs text-(--ui-text-secondary) transition-colors hover:bg-(--ui-control-hover-background) hover:text-foreground"
+          onClick={() => navigate('/settings')}
+          type="button"
         >
-          <Codicon name="settings-gear" className="size-3.5 text-(--ui-text-tertiary) shrink-0" />
+          <Codicon className="size-3.5 text-(--ui-text-tertiary) shrink-0" name="settings-gear" />
           <span className="flex-1 text-left font-medium">Settings</span>
           <kbd className="font-mono text-[var(--aro-text-2xs,9px)] text-(--ui-text-quaternary)">⌘,</kbd>
         </button>

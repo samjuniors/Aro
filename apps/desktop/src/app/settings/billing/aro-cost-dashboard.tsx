@@ -9,12 +9,6 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Progress } from '@/components/ui/progress'
-import { cn } from '@/lib/utils'
-import { $currentUsage } from '@/store/session'
-
 import {
   $aroBudgetLimits,
   DEFAULT_BUDGET_LIMITS,
@@ -25,8 +19,13 @@ import {
   resetAroBudgetLimits,
   setAroBudgetLimits,
 } from '@/aro/cost-hud'
-import { IconCoin, IconSpark, IconCheck } from '@/aro/Icons'
+import { IconCoin } from '@/aro/Icons'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { Progress } from '@/components/ui/progress'
 import type { IconComponent } from '@/lib/icons'
+import { cn } from '@/lib/utils'
+import { $currentUsage } from '@/store/session'
 
 import { SettingsSection } from '../primitives'
 
@@ -135,8 +134,6 @@ export function AroCostDashboard() {
           </div>
           <div className="mt-1.5">
             <Progress
-              size="default"
-              value={percentOfHard}
               destructive={status === 'warning' || status === 'exceeded'}
               fillClassName={
                 status === 'normal'
@@ -145,6 +142,8 @@ export function AroCostDashboard() {
                     ? 'bg-(--ui-yellow)'
                     : undefined
               }
+              size="default"
+              value={percentOfHard}
             />
           </div>
         </div>
@@ -155,12 +154,12 @@ export function AroCostDashboard() {
             <span className="text-xs text-(--ui-text-tertiary)">Soft Warning ($):</span>
             <Input
               className="h-7 w-20 text-xs tabular-nums"
-              type="number"
-              step="0.5"
               min="0.1"
-              value={softInput}
-              onChange={e => setSoftInput(e.target.value)}
               onBlur={handleSoftBlur}
+              onChange={e => setSoftInput(e.target.value)}
+              step="0.5"
+              type="number"
+              value={softInput}
             />
           </div>
 
@@ -168,20 +167,20 @@ export function AroCostDashboard() {
             <span className="text-xs text-(--ui-text-tertiary)">Hard Cap ($):</span>
             <Input
               className="h-7 w-20 text-xs tabular-nums"
-              type="number"
-              step="0.5"
               min="0.5"
-              value={hardInput}
-              onChange={e => setHardInput(e.target.value)}
               onBlur={handleHardBlur}
+              onChange={e => setHardInput(e.target.value)}
+              step="0.5"
+              type="number"
+              value={hardInput}
             />
           </div>
 
           <Button
+            className="text-xs text-(--ui-text-tertiary) hover:text-foreground"
+            onClick={handleReset}
             size="xs"
             variant="ghost"
-            onClick={handleReset}
-            className="text-xs text-(--ui-text-tertiary) hover:text-foreground"
           >
             Reset Defaults
           </Button>

@@ -118,7 +118,7 @@ export function AroBridgeView() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>

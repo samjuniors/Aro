@@ -52,6 +52,7 @@ import { Separator as UiSeparator } from '@ui-sdk/react/separator'
 import { Switch as UiSwitch, SwitchThumb as UiSwitchThumb } from '@ui-sdk/react/switch'
 import { Tabs as UiTabs, TabsList as UiTabsList, TabsTab as UiTabsTab } from '@ui-sdk/react/tabs'
 import { Toggle as UiToggle, ToggleGroup as UiToggleGroup, ToggleIcon as UiToggleIcon } from '@ui-sdk/react/toggle'
+import { Tooltip as UiTooltip, TooltipContent as UiTooltipContent, TooltipTrigger as UiTooltipTrigger } from '@ui-sdk/react/tooltip'
 import { isValidElement, useState } from 'react'
 import type {
   ButtonHTMLAttributes,
@@ -728,16 +729,22 @@ export function Stat({
 /* ================================ MISC ================================ */
 export function Tip({ label, children, side = 'top' }: { label: string; children: ReactNode; side?: 'top' | 'bottom' }) {
   return (
-    <span className="group/tip relative inline-flex">
-      {children}
-      <span
-        className={cn(
-          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-150 delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
-          side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
+    <span className="inline-flex">
+      <UiTooltip delay={400}>
+        {isValidElement(children) ? (
+          <UiTooltipTrigger render={children} />
+        ) : (
+          <UiTooltipTrigger render={<span tabIndex={0} />}>{children}</UiTooltipTrigger>
         )}
-      >
-        {label}
-      </span>
+        <UiTooltipContent
+          className="pointer-events-none z-(--z-over-modal-content) max-w-96 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs text-aro-ink-2 shadow-(--aro-shadow-menu)"
+          collisionPadding={8}
+          side={side}
+          sideOffset={6}
+        >
+          {label}
+        </UiTooltipContent>
+      </UiTooltip>
     </span>
   )
 }
@@ -983,6 +990,14 @@ export function ListRow({
         className,
       )}
       onClick={disabled ? undefined : onClick}
+      onKeyDown={event => {
+        rest.onKeyDown?.(event)
+
+        if (!event.defaultPrevented && isInteractive && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          event.currentTarget.click()
+        }
+      }}
       role={isInteractive ? 'button' : undefined}
       tabIndex={isInteractive ? 0 : undefined}
     >

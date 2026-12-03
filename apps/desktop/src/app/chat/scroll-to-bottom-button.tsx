@@ -4,7 +4,6 @@ import { useMemo, useRef } from 'react'
 
 import { IconChevronDown } from '@/aro/Icons'
 import { useTranscriptWindow } from '@/components/assistant-ui/thread/transcript-window'
-import { Codicon } from '@/components/ui/codicon'
 import { AnimatedInt } from '@/components/ui/diff-count'
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
@@ -128,7 +127,7 @@ export function ScrollToBottomButton({ sessionId }: { sessionId: string | null }
       tabIndex={visible ? 0 : -1}
       type="button"
     >
-      <IconChevronDown size={11} className="shrink-0" />
+      <IconChevronDown className="shrink-0" size={11} />
       {visibleApproval || count <= 0 ? (
         <span>{label}</span>
       ) : (

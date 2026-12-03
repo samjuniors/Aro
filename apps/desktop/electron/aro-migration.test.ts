@@ -1,10 +1,10 @@
-import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { MIGRATION_MARKER_FILE, migrateHermesToAro } from './aro-migration'
+import { migrateHermesToAro, MIGRATION_MARKER_FILE } from './aro-migration'
 
 describe('aro-migration (ADR 0006 / P11.6)', () => {
   let tempRoot: string

@@ -173,7 +173,7 @@ export function AroReviewPage({
   // Feature flag check (Slice 13.S1 reviewHunks)
   if (!enabled) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
@@ -196,7 +196,7 @@ export function AroReviewPage({
   // Honest unavailable state when git review is unavailable or in error
   if (!available || error) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
@@ -219,7 +219,7 @@ export function AroReviewPage({
   // Genuine clean working tree empty state
   if (!file) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
@@ -242,7 +242,7 @@ export function AroReviewPage({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>

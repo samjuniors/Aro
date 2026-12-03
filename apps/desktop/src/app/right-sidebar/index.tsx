@@ -56,7 +56,6 @@ import { SidebarPanelLabel } from '../shell/sidebar-label'
 import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
-import { SourcesSection } from './sources-section'
 import { ProjectTree } from './files/tree'
 import { useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
@@ -65,6 +64,7 @@ import { WorkspaceLaunchpad } from './launchpad'
 import { OverviewSection } from './overview-section'
 import { PlanSection } from './plan-section'
 import { SearchSection } from './search-section'
+import { SourcesSection } from './sources-section'
 import {
   $rightSidebarSection,
   $workspaceOpenTabs,

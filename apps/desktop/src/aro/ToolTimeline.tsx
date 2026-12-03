@@ -18,7 +18,7 @@ import type { ComponentType } from 'react'
 import { cn } from '@/lib/utils'
 
 import { DiffView } from './DiffCard'
-import { AgentMark, IconBrain, IconCheck, IconChevronDown, IconEye, IconFile, IconList, IconMcp, IconSearch, IconShield, IconSpark, IconTerminal, IconUndo, IconWarning, IconX } from './Icons'
+import { AgentMark, IconBrain, IconCheck, IconChevronDown, IconEye, IconFile, IconList, IconMcp, IconSearch, IconShield, IconSpark, IconTerminal, IconUndo, IconUser, IconWarning, IconX } from './Icons'
 import { InlineHint, SessionPicker, SourceBadge, useAroTranscript } from './live'
 import { ToastHost, useToasts } from './toasts'
 import { Badge, Button, Kbd } from './ui'
@@ -255,7 +255,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
   if (step.type === 'user') {
     return (
       <div className="animate-aro-rise flex gap-3">
-        <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover font-aro-mono text-aro-xs font-semibold text-aro-ink-2 shadow-aro-e1">DV</div>
+        <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover text-aro-ink-2"><IconUser size={14} /></div>
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
             <span className="text-aro-xs font-semibold text-aro-ink">You</span>
@@ -277,7 +277,6 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
         <div className="min-w-0 flex-1 pt-0.5">
           <div className="mb-1.5 flex items-center gap-2">
             <span className="text-aro-xs font-semibold text-aro-ink">{a.name}</span>
-            <Badge className="text-aro-xs" mono tone="iris">aro-4-70b</Badge>
           </div>
           <Prose text={step.text} />
         </div>
@@ -315,7 +314,7 @@ export function AroTranscriptPage() {
   const { steps, live, busy, approvals, decide, sessionId, model, title, checkpoints, sessions, storedSessionId } = useAroTranscript()
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">tool timeline · {live ? 'live session' : 'session'}</div>
