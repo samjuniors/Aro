@@ -472,6 +472,14 @@ def export_scratch_tmp_env() -> None:
 def register_sec01_bootstrap_protocol() -> None:
     """Publish Stage 1 lease-protocol capability version without reading profile secrets."""
     os.environ.setdefault("SEC01_LEASE_PROTO", SEC01_LEASE_PROTOCOL_VERSION)
+    if _IS_WINDOWS:
+        try:
+            import ctypes
+
+            val = os.environ.get("SEC01_LEASE_PROTO", SEC01_LEASE_PROTOCOL_VERSION)
+            ctypes.windll.kernel32.SetEnvironmentVariableW("SEC01_LEASE_PROTO", val)
+        except Exception:
+            pass
 
 
 # Apply on import — entry points just need ``import aro_bootstrap``

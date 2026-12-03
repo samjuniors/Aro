@@ -12,7 +12,7 @@ import threading
 import time
 import zipfile
 import zlib
-from contextlib import contextmanager, suppress
+from contextlib import ExitStack, contextmanager, suppress
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -29,6 +29,7 @@ from aro_cli.archive_safe import normalize_archive_parts
 from aro_cli.backup_sqlite import _close_quietly, _safe_copy_db
 from aro_cli.home_data_layout import PM_RUNTIME_ROOT_DIRS, profile_root_entry
 from aro_cli.profile_env_transaction import profile_env_transaction
+from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
 from aro_cli.provider_key_legacy_policy import (
     OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, is_provider_key_runtime_path, legacy_slot_revoked,
 )
@@ -335,6 +336,26 @@ def _tree_has_managed_provider(home: Path) -> bool:
     return False
 
 
+@contextmanager
+def _lease_profile_tree(home: Path, *, include_profiles: bool = True):
+    """Hold reader leases across *home* (and named profiles under it) for a bulk transfer."""
+    from aro_cli.profile_lease import acquire_profile_reader_leases, release_profile_reader_lease
+
+    homes: list[Path] = [home] if home.exists() else []
+    if include_profiles:
+        profiles_dir = home / "profiles"
+        if profiles_dir.is_dir():
+            for child in profiles_dir.iterdir():
+                if child.is_dir() and not _is_link_path(child):
+                    homes.append(child)
+    acquired = acquire_profile_reader_leases(homes, ensure_dir=False) if homes else []
+    try:
+        yield
+    finally:
+        for leased in reversed(acquired):
+            release_profile_reader_lease(leased)
+
+
 def _should_exclude(rel_path: Path) -> bool:
     """Return True if *rel_path* (relative to hermes root) should be skipped."""
     parts = rel_path.parts
@@ -627,7 +648,7 @@ def run_backup(args) -> bool:
         sys.exit(1)
 
     try:
-        with _backup_operation_lock(hermes_root):
+        with _backup_operation_lock(hermes_root), _lease_profile_tree(hermes_root):
             if _tree_has_managed_provider(hermes_root):
                 print(f"Error: {PROFILE_TRANSFER_REFUSAL}")
                 return False
@@ -635,6 +656,9 @@ def run_backup(args) -> bool:
     except BackupInProgressError as exc:
         print(f"Error: {exc}")
         raise SystemExit(2) from exc
+    except ProfileLeaseError as exc:
+        print(f"Error: {exc}")
+        return False
 
 
 def _run_backup_locked(args, hermes_root: Path) -> bool:
@@ -804,6 +828,14 @@ def run_import(args) -> Optional[int]:
     if _tree_has_managed_provider(hermes_root):
         print(f"Error: {PROFILE_TRANSFER_REFUSAL}")
         return 1
+    try:
+        return _run_import_locked(args, zip_path, hermes_root)
+    except ProfileLeaseError as exc:
+        print(f"Error: {exc}")
+        return 1
+
+
+def _run_import_locked(args, zip_path: Path, hermes_root: Path) -> Optional[int]:
 
     with zipfile.ZipFile(zip_path, "r") as zf:
         # Validate
@@ -852,6 +884,21 @@ def run_import(args) -> Optional[int]:
         # Extract
         print(f"\nImporting {file_count} files ...")
         hermes_root.mkdir(parents=True, exist_ok=True)
+        with _lease_profile_tree(hermes_root):
+            if _tree_has_managed_provider(hermes_root):
+                print(f"Error: {PROFILE_TRANSFER_REFUSAL}")
+                return 1
+            return _extract_backup_members(args, zf, members, prefix, file_count, hermes_root)
+
+
+def _extract_backup_members(
+    args,
+    zf: zipfile.ZipFile,
+    members: List[str],
+    prefix: str,
+    file_count: int,
+    hermes_root: Path,
+) -> Optional[int]:
 
         errors = []
         restored = 0
@@ -1235,16 +1282,20 @@ def create_quick_snapshot(
 ) -> Optional[str]:
     """Create one atomic quick snapshot while holding the shared backup slot."""
     home = hermes_home or get_hermes_home()
-    with _backup_operation_lock(home):
-        if legacy_slot_revoked(home, OPENAI_SLOT):
-            logger.warning("Quick snapshot refused: %s", PROFILE_TRANSFER_REFUSAL)
-            return None
-        return _create_quick_snapshot_locked(
-            label=label,
-            hermes_home=home,
-            keep=keep,
-            max_file_size=max_file_size,
-        )
+    try:
+        with _backup_operation_lock(home), _lease_profile_tree(home, include_profiles=False):
+            if legacy_slot_revoked(home, OPENAI_SLOT):
+                logger.warning("Quick snapshot refused: %s", PROFILE_TRANSFER_REFUSAL)
+                return None
+            return _create_quick_snapshot_locked(
+                label=label,
+                hermes_home=home,
+                keep=keep,
+                max_file_size=max_file_size,
+            )
+    except ProfileLeaseError as exc:
+        logger.warning("Quick snapshot refused: %s", exc)
+        return None
 
 
 def _create_quick_snapshot_locked(
@@ -1542,9 +1593,18 @@ def restore_quick_snapshot(
     was not refused or skipped.
     """
     home = hermes_home or get_hermes_home()
-    if _tree_has_managed_provider(home):
-        logger.warning("Snapshot restore refused: %s", PROFILE_TRANSFER_REFUSAL)
+    try:
+        with _lease_profile_tree(home, include_profiles=False):
+            if _tree_has_managed_provider(home):
+                logger.warning("Snapshot restore refused: %s", PROFILE_TRANSFER_REFUSAL)
+                return False
+            return _restore_quick_snapshot_locked(snapshot_id, home)
+    except ProfileLeaseError as exc:
+        logger.warning("Snapshot restore refused: %s", exc)
         return False
+
+
+def _restore_quick_snapshot_locked(snapshot_id: str, home: Path) -> bool:
     root = _quick_snapshot_root(home)
 
     # Security: reject snapshot_id values that contain path separators or
@@ -2254,12 +2314,12 @@ def run_quick_backup(args) -> None:
 def _write_full_zip_backup(out_path: Path, hermes_root: Path) -> Optional[Path]:
     """Single-flight wrapper for automatic full zip backups."""
     try:
-        with _backup_operation_lock(hermes_root):
+        with _backup_operation_lock(hermes_root), _lease_profile_tree(hermes_root):
             if _tree_has_managed_provider(hermes_root):
                 logger.warning("Full-zip backup refused: %s", PROFILE_TRANSFER_REFUSAL)
                 return None
             return _write_full_zip_backup_locked(out_path, hermes_root)
-    except BackupInProgressError as exc:
+    except (BackupInProgressError, ProfileLeaseError) as exc:
         logger.warning("Full-zip backup skipped: %s", exc)
         return None
 

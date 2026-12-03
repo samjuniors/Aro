@@ -108,6 +108,9 @@ def _probe_browser(timeout: float) -> ProbeResult:
 
 def _probe_audio(kind: str, config: dict, timeout: float) -> ProbeResult:
     """Shared TTS/STT metadata probe (voices/models list GET only)."""
+    from agent.secret_scope import get_secret_str
+    from aro_cli.provider_key_legacy_policy import is_retired_openai_env_name, managed_openai_profile
+
     name = kind.upper()
     provider = (((config.get(kind) or {}).get("provider")) or "").strip().lower()
     if provider in _LOCAL_AUDIO_PROVIDERS:
@@ -115,7 +118,9 @@ def _probe_audio(kind: str, config: dict, timeout: float) -> ProbeResult:
     if provider not in _AUDIO_PROBES:
         return ProbeResult(name, "skip", f"(provider '{provider}' — no live probe implemented)")
     url, env_var, scheme = _AUDIO_PROBES[provider]
-    key = os.getenv(env_var, "").strip()
+    if is_retired_openai_env_name(env_var) and managed_openai_profile():
+        return ProbeResult(name, "skip", f"(provider '{provider}' — managed by Windows vault; direct probe disabled)")
+    key = get_secret_str(env_var).strip()
     if not key:
         return ProbeResult(name, "warn", f"(provider '{provider}' configured but {env_var} is not set)")
     headers = {"xi-api-key": key} if scheme == "xi" else {"Authorization": f"Bearer {key}"}

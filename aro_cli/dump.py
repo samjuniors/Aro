@@ -241,10 +241,17 @@ def _effective_terminal_backend(config: dict) -> str:
 
 
 def _api_key_lines(show_keys: bool) -> list[str]:
+    from agent.secret_scope import get_secret_str
+    from aro_cli.provider_key_legacy_policy import legacy_slot_revoked
+
+    home = get_hermes_home()
     dotenv_keys = _dotenv_key_names()
     lines = []
     for env_var, label in _API_KEYS:
-        val = os.getenv(env_var, "")
+        if legacy_slot_revoked(home, env_var):
+            lines.append(f"  {label:<20} managed (Windows vault)")
+            continue
+        val = get_secret_str(env_var)
         display = _redact(val) if show_keys and val else ("set" if val else "not set")
         # Set in this shell but absent from ~/.hermes/.env: a managed backend loads .env, not the login
         # shell, so it likely can't see this key — flag it so support doesn't chase a phantom "configured".
@@ -275,9 +282,15 @@ def _openai_version() -> str:
 
 def run_dump(args):
     """Output a compact, copy-pasteable setup summary."""
+    from aro_cli.profile_lease import ensure_profile_lease_and_dotenv
+
     show_keys = getattr(args, "show_keys", False)
-    # Load env from .env file so key checks work
-    load_hermes_dotenv(hermes_home=get_env_path().parent, project_env=get_project_root() / ".env")
+    # Acquire reader lease and load env from .env file so key checks work
+    ensure_profile_lease_and_dotenv(
+        hermes_home=get_env_path().parent,
+        project_env=get_project_root() / ".env",
+        loader=load_hermes_dotenv,
+    )
     project_root, hermes_home = get_project_root(), get_hermes_home()
     try:
         config = load_config()

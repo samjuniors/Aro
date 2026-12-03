@@ -503,6 +503,13 @@ import {
   tagRegistrySessionResponse,
   tagRemoteSessionRows
 } from './profile-session-routing'
+import {
+  isLegacyOpenAISlotRetired,
+  prepareWindowsWorkerProviderVault,
+  resolveCanonicalLocalProfileHome,
+  resolveProviderKeyHelperPath
+} from './provider-key-broker'
+import { registerProviderKeyIpc } from './provider-key-ipc'
 import { prepareProviderKeyProfilePurge } from './provider-key-vault-files.mjs'
 import {
   createQuickEntryShortcut,
@@ -19082,6 +19089,118 @@ const loadAroCloudSession = createAroSessionLoader({
   rememberLog
 })
 
+async function resolveLocalAroWorkerEnvironment(
+  profile: string,
+  { ensureExists = true }: { ensureExists?: boolean } = {}
+): Promise<{
+  profileName: string
+  profileHome: string
+  canonicalHome: string | null
+  python: string
+  runtimeRoot: string
+  workerEnv: NodeJS.ProcessEnv
+  assertStart: () => void
+} | null> {
+  const profileName = String(profile || 'default').trim() || 'default'
+
+  if (!isValidAroProfileName(profileName)) {
+    throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
+  }
+
+  const assertStart = () => assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+    directoryExists(path.join(HERMES_HOME, 'profiles', key))
+  )
+
+  if (ensureExists) {
+    assertStart()
+  }
+
+  const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
+    (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
+  )
+  const runtimeRoot =
+    rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
+    rootCandidates[0] ??
+    path.resolve(app.getAppPath(), '..', '..')
+
+  let python = await findPythonForRoot(runtimeRoot)
+
+  if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
+    python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+  }
+
+  if (!python) {
+    return null
+  }
+
+  const profilesDir = path.resolve(HERMES_HOME, 'profiles')
+  const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
+
+  if (profileName !== 'default') {
+    const rel = path.relative(profilesDir, profileHome)
+
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+      throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
+    }
+  }
+
+  const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+  const workerEnv: NodeJS.ProcessEnv = {
+    ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
+    HERMES_HOME: profileHome
+  }
+  delete workerEnv.HERMES_PROFILE
+  delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
+
+  if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
+    workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
+      ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
+      : runtimeRoot
+  }
+
+  const canonicalHome = resolveCanonicalLocalProfileHome({
+    hermesHome: HERMES_HOME,
+    profile: profileName,
+    ensureExists
+  })
+
+  if (process.platform === 'win32' && canonicalHome && isLegacyOpenAISlotRetired(canonicalHome)) {
+    for (const key of Object.keys(workerEnv)) {
+      const upper = key.toUpperCase()
+
+      if (upper === 'OPENAI_API_KEY' || upper.startsWith('OPENAI_API_KEY_')) {
+        delete workerEnv[key]
+      }
+    }
+  }
+
+  return {
+    profileName,
+    profileHome,
+    canonicalHome,
+    python,
+    runtimeRoot,
+    workerEnv,
+    assertStart
+  }
+}
+
+function getTrustedElectronPids(): number[] {
+  const pids = new Set<number>([process.pid])
+
+  try {
+    for (const metric of app.getAppMetrics()) {
+      if (Number.isInteger(metric.pid) && metric.pid > 0) {
+        pids.add(metric.pid)
+      }
+    }
+  } catch {
+    // app.getAppMetrics() unavailable outside ready window; main process.pid remains trusted.
+  }
+
+  return [...pids]
+}
+
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
   forceKillProcessTree,
@@ -19101,70 +19220,32 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       }
     : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
-    const profileName = String(profile || 'default').trim() || 'default'
+    const resolved = await resolveLocalAroWorkerEnvironment(profile, { ensureExists: true })
 
-    if (!isValidAroProfileName(profileName)) {
-      throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
-    }
-
-    const assertStart = () => assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
-      directoryExists(path.join(HERMES_HOME, 'profiles', key))
-    )
-
-    assertStart()
-
-    const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
-      (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
-    )
-    const runtimeRoot =
-      rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
-      rootCandidates[0] ??
-      path.resolve(app.getAppPath(), '..', '..')
-
-    let python = await findPythonForRoot(runtimeRoot)
-
-    if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
-      python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
-    }
-
-    if (!python) {
+    if (!resolved) {
       return null
     }
 
-    const profilesDir = path.resolve(HERMES_HOME, 'profiles')
-    const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
+    const cwd = fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home')
+    const vaultBroker = resolved.canonicalHome
+      ? await prepareWindowsWorkerProviderVault({
+          userData: app.getPath('userData'),
+          canonicalHome: resolved.canonicalHome,
+          python: resolved.python,
+          cwd,
+          env: resolved.workerEnv,
+          storage: safeStorage,
+          trustedPids: getTrustedElectronPids()
+        })
+      : null
 
-    if (profileName !== 'default') {
-      const rel = path.relative(profilesDir, profileHome)
-
-      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-        throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
-      }
-    }
-
-    // Build a profile-isolated environment matching the main backend spawn so
-    // launch-profile secrets (API keys, bot tokens, OP tokens) never leak into
-    // another profile, and Windows UTF-8 / Python runtime settings are applied.
-    const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
-    const workerEnv: NodeJS.ProcessEnv = {
-      ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
-      HERMES_HOME: profileHome
-    }
-    delete workerEnv.HERMES_PROFILE
-    delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
-
-    if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
-      workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
-        ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
-        : runtimeRoot
-    }
-
-    assertStart()
+    resolved.assertStart()
 
     return {
-      command: python,
-      cwd: fs.existsSync(runtimeRoot) ? runtimeRoot : app.getPath('home'),
-      env: workerEnv
+      command: resolved.python,
+      cwd,
+      env: resolved.workerEnv,
+      ...(vaultBroker ? { readProviderKey: vaultBroker.readProviderKey } : {})
     }
   }
 })
@@ -19178,6 +19259,71 @@ try {
   })
 } catch (error) {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+try {
+  registerProviderKeyIpc({
+    ipcMain,
+    supervisor: aroRuntimeSupervisor,
+    getUserDataPath: () => app.getPath('userData'),
+    getHelperPath: () =>
+      resolveProviderKeyHelperPath({
+        appRoot: APP_ROOT,
+        resourcesPath: process.resourcesPath,
+        isPackaged: IS_PACKAGED
+      }),
+    getTrustedPids: getTrustedElectronPids,
+    resolveTarget: async (scope, opts) => {
+      const rawCid = String(scope.connectionId ?? '').trim()
+      const registry = readDesktopConnectionsRegistry()
+      const effectiveCid = rawCid || String(registry?.primary ?? '').trim()
+      const isLocal = effectiveCid
+        ? effectiveCid === 'local'
+        : readDesktopConnectionConfig().mode !== 'remote'
+      const profileName = String(scope.profile || primaryProfileKey() || 'default').trim() || 'default'
+
+      if (!isLocal) {
+        return { local: false, profile: profileName, canonicalHome: null, pythonSpec: null }
+      }
+
+      if (opts?.withPython) {
+        const resolved = await resolveLocalAroWorkerEnvironment(profileName, {
+          ensureExists: Boolean(opts.ensureExists)
+        })
+
+        return {
+          local: true,
+          profile: profileName,
+          canonicalHome: resolved?.canonicalHome ?? null,
+          pythonSpec: resolved
+            ? {
+                command: resolved.python,
+                cwd: fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home'),
+                env: resolved.workerEnv
+              }
+            : null
+        }
+      }
+
+      if (opts?.ensureExists) {
+        assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+          directoryExists(path.join(HERMES_HOME, 'profiles', key))
+        )
+      }
+
+      return {
+        local: true,
+        profile: profileName,
+        canonicalHome: resolveCanonicalLocalProfileHome({
+          hermesHome: HERMES_HOME,
+          profile: profileName,
+          ensureExists: Boolean(opts?.ensureExists)
+        })
+      }
+    }
+  })
+} catch (error) {
+  rememberLog?.(`[provider-keys] failed to register provider key IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
 try {

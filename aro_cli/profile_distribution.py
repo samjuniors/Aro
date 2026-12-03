@@ -596,6 +596,7 @@ def install_distribution(
 ) -> InstallPlan:
     """Install a distribution from *source* into a new profile; returns the resolved plan.
     Use :func:`plan_install` first to preview + prompt."""
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
     from aro_cli.profiles import check_alias_collision, create_wrapper_script
     with tempfile.TemporaryDirectory(prefix="hermes_dist_install_") as tmp:
         plan = plan_install(source, Path(tmp), override_name=name)
@@ -607,10 +608,14 @@ def install_distribution(
 
         # Fresh install (or --force): config.yaml comes from the distribution. Roots the
         # payload does not ship are left alone either way, so --force keeps user skills.
-        if legacy_slot_revoked(plan.target_dir, OPENAI_SLOT):
-            raise DistributionError(PROFILE_TRANSFER_REFUSAL)
-        _bootstrap_user_dirs(plan.target_dir)
-        _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=False)
+        try:
+            with profile_reader_lease_scope(plan.target_dir, ensure_dir=True):
+                if legacy_slot_revoked(plan.target_dir, OPENAI_SLOT):
+                    raise DistributionError(PROFILE_TRANSFER_REFUSAL)
+                _bootstrap_user_dirs(plan.target_dir)
+                _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=False)
+        except ProfileLeaseError as exc:
+            raise DistributionError(str(exc)) from exc
         if create_alias and check_alias_collision(plan.manifest.name) is None:
             create_wrapper_script(plan.manifest.name)
         return plan
@@ -629,25 +634,31 @@ def _existing_profile(profile_name: str) -> Tuple[str, Path]:
 def update_distribution(profile_name: str, force_config: bool = False) -> InstallPlan:
     """Re-pull from the installed manifest's ``source:`` and apply: dist-owned files
     overwritten, user data never touched, ``config.yaml`` preserved unless ``force_config``."""
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
+
     canon, target = _existing_profile(profile_name)
-    if legacy_slot_revoked(target, OPENAI_SLOT):
-        raise DistributionError(PROFILE_TRANSFER_REFUSAL)
-    existing_manifest = read_manifest(target)
-    if existing_manifest is None:
-        raise DistributionError(
-            f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME}). "
-            "Only profiles installed via `hermes profile install` can be updated."
-        )
-    if not existing_manifest.source:
-        raise DistributionError(
-            f"Profile '{canon}' has no recorded source.  Re-install with "
-            "`hermes profile install <source> --name {canon} --force`."
-        )
-    with tempfile.TemporaryDirectory(prefix="hermes_dist_update_") as tmp:
-        plan = plan_install(existing_manifest.source, Path(tmp), override_name=canon)
-        plan.preserves_config = not force_config
-        _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=plan.preserves_config)
-        return plan
+    try:
+        with profile_reader_lease_scope(target, ensure_dir=False):
+            if legacy_slot_revoked(target, OPENAI_SLOT):
+                raise DistributionError(PROFILE_TRANSFER_REFUSAL)
+            existing_manifest = read_manifest(target)
+            if existing_manifest is None:
+                raise DistributionError(
+                    f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME}). "
+                    "Only profiles installed via `hermes profile install` can be updated."
+                )
+            if not existing_manifest.source:
+                raise DistributionError(
+                    f"Profile '{canon}' has no recorded source.  Re-install with "
+                    "`hermes profile install <source> --name {canon} --force`."
+                )
+            with tempfile.TemporaryDirectory(prefix="hermes_dist_update_") as tmp:
+                plan = plan_install(existing_manifest.source, Path(tmp), override_name=canon)
+                plan.preserves_config = not force_config
+                _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=plan.preserves_config)
+                return plan
+    except ProfileLeaseError as exc:
+        raise DistributionError(str(exc)) from exc
 
 
 def describe_distribution(profile_name: str) -> Dict[str, Any]:

@@ -1461,8 +1461,13 @@ def create_profile(
     # below has not removed yet.
     staging = _clone_staging_dir(profile_dir)
     try:
+        from aro_cli.profile_lease import profile_reader_lease_scope
+
+        lease_scope = (
+            profile_reader_lease_scope(source_dir, ensure_dir=False) if source_dir else contextlib.nullcontext()
+        )
         transaction = profile_env_transaction(source_dir / ".env") if source_dir else contextlib.nullcontext()
-        with transaction:
+        with lease_scope, transaction:
             if source_dir is not None:
                 require_unmanaged_profile(source_dir)
             if clone_all and source_dir:
@@ -2324,8 +2329,12 @@ def export_profile(name: str, output_path: str, extra_files: Optional[Dict[str, 
             ignored |= PM_RUNTIME_ROOT_DIRS & set(contents)
         return ignored
 
+    from aro_cli.profile_lease import profile_reader_lease_scope
+
     ignore = _default_export_ignore(profile_dir) if canon == "default" else _ignore_credentials
-    with profile_env_transaction(profile_dir / ".env"), tempfile.TemporaryDirectory() as tmpdir:
+    with profile_reader_lease_scope(profile_dir, ensure_dir=False), profile_env_transaction(
+        profile_dir / ".env"
+    ), tempfile.TemporaryDirectory() as tmpdir:
         require_unmanaged_profile(profile_dir)
         staged = Path(tmpdir) / canon
         shutil.copytree(profile_dir, staged, symlinks=True, ignore=ignore)

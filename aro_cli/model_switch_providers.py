@@ -259,8 +259,22 @@ def _prefetch_provider_models_parallel(provider_slugs: list[str]) -> None:
         list(executor.map(_fetch_one, stale_slugs))
 
 
+def _has_protected_openai_key() -> bool:
+    try:
+        from tui_gateway.protected_openai import has_protected_openai_key
+        return bool(has_protected_openai_key())
+    except Exception:
+        return False
+
+
 def _any_env(env_vars, read_env=os.environ.get) -> bool:
     return any(read_env(ev) for ev in env_vars)
+
+
+def _has_builtin_env_or_vault(env_vars, read_env=os.environ.get) -> bool:
+    if _any_env(env_vars, read_env):
+        return True
+    return "OPENAI_API_KEY" in env_vars and _has_protected_openai_key()
 
 
 def _skip(seen: set, excluded: set, *keys: str) -> bool:
@@ -655,7 +669,7 @@ def _collect_authed_provider_slugs(
         seen.update(k.lower() for k in keys)
 
     for hermes_id, _mdev_id, _pconfig, env_vars in _iter_builtin_candidates(models_dev_data, excluded_set, seen):
-        if _any_env(env_vars, _scoped_key_env) or _raw_pool_usable(hermes_id):
+        if _has_builtin_env_or_vault(env_vars, _scoped_key_env) or _raw_pool_usable(hermes_id):
             _emit(hermes_id, hermes_id)
 
     mdev_to_hermes = {v: k for k, v in PROVIDER_TO_MODELS_DEV.items()}
@@ -823,7 +837,7 @@ def _lap_builtin_rows(b: _PickerBuild, data: dict, user_providers: dict) -> None
     for hermes_id, mdev_id, pconfig, env_vars in _iter_builtin_candidates(data, b.excluded, b.seen_slugs):
         # Per-profile scope, never raw os.environ: a secondary profile's picker otherwise listed the
         # LAUNCH profile's env-keyed providers and hid its own .env-keyed ones.
-        if not (_any_env(env_vars, _scoped_key_env) or _raw_pool_usable(hermes_id)):
+        if not (_has_builtin_env_or_vault(env_vars, _scoped_key_env) or _raw_pool_usable(hermes_id)):
             continue
         model_ids = _live_or_curated_ids(hermes_id, b.curated, non_blocking=b.non_blocking_catalogs)
         # A providers.<built-in>.models block extends the discovered catalog; section 3 cannot

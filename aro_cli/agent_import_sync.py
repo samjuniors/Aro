@@ -131,11 +131,38 @@ def sync_imported_agents(args) -> None:
     """Handle ``hermes import-agent --sync``: re-import every registered source whose digest
     changed. Prompt-free (cron-friendly); ``--dry-run`` previews without touching the manifest."""
     from aro_cli.agent_import import AgentImporter, print_import_report
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, legacy_slot_revoked
     from aro_cli.setup import print_error, print_header, print_info, print_success
     from hermes_constants import get_hermes_home
 
     dry_run = bool(getattr(args, "dry_run", False))
     hermes_home = get_hermes_home().resolve()
+    try:
+        with profile_reader_lease_scope(hermes_home, ensure_dir=False):
+            if legacy_slot_revoked(hermes_home, OPENAI_SLOT):
+                print_error(PROFILE_TRANSFER_REFUSAL)
+                return
+            _sync_imported_agents_locked(
+                hermes_home, dry_run=dry_run, AgentImporter=AgentImporter,
+                print_import_report=print_import_report, print_error=print_error,
+                print_header=print_header, print_info=print_info, print_success=print_success,
+            )
+    except ProfileLeaseError as exc:
+        print_error(str(exc))
+
+
+def _sync_imported_agents_locked(
+    hermes_home: Path,
+    *,
+    dry_run: bool,
+    AgentImporter,
+    print_import_report,
+    print_error,
+    print_header,
+    print_info,
+    print_success,
+) -> None:
     agents: Dict[str, Any] = load_sync_manifest(hermes_home).get("agents", {})
     if not agents:
         print()

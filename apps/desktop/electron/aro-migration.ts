@@ -27,12 +27,35 @@ const MIGRATION_FILES = ['config.yaml', '.env', 'active_profile', 'hermes.db', '
 const MIGRATION_DIRS = ['sessions', 'memories', 'skills', 'cron', 'profiles']
 
 const MANAGED_PROVIDER_MARKER = '.aro-openai-key-managed' // Synced with provider_key_legacy_policy.py.
-const LOCAL_PROVIDER_STATE = new Set([MANAGED_PROVIDER_MARKER, '.env.write.lock', PROVIDER_KEY_DIRECTORY])
+const LEASE_LOCK_FILE = '.profile-reader.lock'
+const LEASE_CLAIMS_DIR = '.profile-reader-claims'
+
+const LOCAL_PROVIDER_STATE = new Set([
+  MANAGED_PROVIDER_MARKER,
+  '.env.write.lock',
+  LEASE_LOCK_FILE,
+  LEASE_CLAIMS_DIR,
+  PROVIDER_KEY_DIRECTORY
+])
 
 function hasManagedProfileTree(home: string): boolean {
-  // lstat treats even damaged or dangling markers as a denial, not as permission to copy.
+  // lstat treats even damaged or dangling markers (or active lease claims) as a denial, not as permission to copy.
+  const hasActiveClaims = (dir: string): boolean => {
+    const claimsDir = path.join(dir, LEASE_CLAIMS_DIR)
+
+    if (!fs.lstatSync(claimsDir, { throwIfNoEntry: false })) {
+      return false
+    }
+
+    try {
+      return fs.readdirSync(claimsDir).length > 0
+    } catch {
+      return true
+    }
+  }
+
   const marked = (dir: string): boolean =>
-    !!fs.lstatSync(path.join(dir, MANAGED_PROVIDER_MARKER), { throwIfNoEntry: false })
+    Boolean(fs.lstatSync(path.join(dir, MANAGED_PROVIDER_MARKER), { throwIfNoEntry: false })) || hasActiveClaims(dir)
 
   if (marked(home)) {
     return true

@@ -3,6 +3,7 @@ import { atom } from 'nanostores'
 
 import {
   cancelOAuthSession,
+  getApiRequestConnection,
   getGlobalModelOptions,
   getRecommendedDefaultModel,
   listOAuthProviders,
@@ -1179,7 +1180,24 @@ export async function saveOnboardingApiKey(
   // provider probes, self-hosted endpoints). We now save the value as-is and
   // let the user proceed; an actually-bad key surfaces later at chat time.
   try {
-    await setEnvVar(envKey, trimmed, ctx.scope, { providerSetup: true })
+    const providerKeysApi = typeof window !== 'undefined' ? window.hermesDesktop?.providerKeys : undefined
+
+    if (envKey === 'OPENAI_API_KEY' && providerKeysApi) {
+      const vaultStatus = await providerKeysApi.status({
+        connectionId: getApiRequestConnection(),
+        profile: typeof ctx.scope === 'string' ? ctx.scope : undefined
+      })
+
+      if (vaultStatus.supported) {
+        if (!vaultStatus.configured || value !== '__WIN_VAULT__') {
+          return { ok: false, message: 'Configure your OpenAI API key in Windows Vault first.' }
+        }
+      } else {
+        await setEnvVar(envKey, trimmed, ctx.scope, { providerSetup: true })
+      }
+    } else {
+      await setEnvVar(envKey, trimmed, ctx.scope, { providerSetup: true })
+    }
 
     if (generation !== flowGeneration) {
       return { ok: false }

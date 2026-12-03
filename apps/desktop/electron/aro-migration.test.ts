@@ -169,4 +169,26 @@ describe('aro-migration (ADR 0006 / P11.6)', () => {
     expect(result.status).toBe('permission_denied')
     expect(result.error).toContain('permission denied')
   })
+
+  it('refuses migration when an active profile lease claim is present and excludes lease files', () => {
+    const src = path.join(tempRoot, 'leased-src')
+    const tgt = path.join(tempRoot, 'leased-tgt')
+    const claimsDir = path.join(src, 'profiles', 'named', '.profile-reader-claims')
+    fs.mkdirSync(claimsDir, { recursive: true })
+    fs.writeFileSync(path.join(src, 'config.yaml'), 'model: synthetic\n')
+    fs.writeFileSync(path.join(claimsDir, '1234.json'), '{"protocol":"1"}')
+
+    const blocked = migrateHermesToAro({ sourceDir: src, targetDir: tgt })
+    expect(blocked.status).toBe('error')
+    expect(blocked.copied).toEqual([])
+    expect(fs.existsSync(path.join(tgt, 'config.yaml'))).toBe(false)
+
+    // Stale empty claims dir + lock file without claims is excluded from copied directories.
+    fs.unlinkSync(path.join(claimsDir, '1234.json'))
+    fs.writeFileSync(path.join(src, 'profiles', 'named', '.profile-reader.lock'), '')
+    const ok = migrateHermesToAro({ sourceDir: src, targetDir: tgt })
+    expect(ok.status).toBe('success')
+    expect(fs.existsSync(path.join(tgt, 'profiles', 'named', '.profile-reader.lock'))).toBe(false)
+    expect(fs.existsSync(path.join(tgt, 'profiles', 'named', '.profile-reader-claims'))).toBe(false)
+  })
 })

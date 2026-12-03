@@ -1,6 +1,24 @@
 """Profile-scoped route for the Windows worker's protected OpenAI slot."""
 
 
+def _pipe_request_openai() -> str | None:
+    from tui_gateway.provider_key_pipe import ProviderKeyUnavailable, current_provider_key_pipe
+    from hermes_constants import get_hermes_home
+
+    pipe = current_provider_key_pipe()
+    if pipe is None:
+        return None
+    try:
+        return pipe.request("OPENAI_API_KEY", get_hermes_home())
+    except ProviderKeyUnavailable:
+        return None
+
+
+def has_protected_openai_key() -> bool:
+    """True when the owned Electron pipe currently holds an OpenAI key for the active home."""
+    return bool(_pipe_request_openai())
+
+
 def resolve_protected_openai(model, requested, overrides):
     from tui_gateway.provider_key_pipe import ProviderKeyUnavailable, current_provider_key_pipe
 

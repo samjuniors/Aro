@@ -49,6 +49,7 @@ import { ModelSelect, withActive } from './model-select'
 import { ListRow, ListRowSkeleton, Pill, SectionHeading, SectionHeadingSkeleton } from './primitives'
 import { dismissStaleAux, readStaleAuxDismissal, staleAuxFingerprint } from './stale-aux-dismissal'
 import { useDeepLinkHighlight } from './use-deep-link-highlight'
+import { useWindowsProviderVault } from './windows-provider-vault'
 
 // Skeleton mirror of the Model settings DOM so the page keeps its shape while
 // the provider/model catalog loads, instead of collapsing to a centered
@@ -664,28 +665,9 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
     [config, m.defaultsFailed, scopeProfile, setConfig, writeScope]
   )
 
-  // Paste an API key for the selected `api_key` provider, persist it, then
-  // refresh so the now-authenticated provider's models populate. Auto-selects
-  // the recommended default model so the user can Apply in one more click.
-  const activateApiKeyProvider = useCallback(async () => {
-    const keyEnv = selectedProviderRow?.key_env
-    const slug = selectedProviderRow?.slug
-
-    if (!keyEnv || !slug || !apiKeyDraft.trim()) {
-      return
-    }
-
-    const epoch = profileEpoch.current
-    setActivating(true)
-    setError('')
-
-    try {
-      await setEnvVar(keyEnv, apiKeyDraft.trim(), scopeProfile, { providerSetup: true })
-      setApiKeyDraft('')
-
-      // Pick a sensible default for the freshly-activated provider (mirrors
-      // `hermes model` curation). Best-effort — fall through to the refreshed
-      // model list if it fails.
+  // Pick a sensible default for the freshly-activated provider and refresh options.
+  const refreshActivatedProviderOptions = useCallback(
+    async (slug: string, epoch: number) => {
       let nextModel = ''
 
       try {
@@ -705,12 +687,65 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
       const refreshedRow = options.providers?.find(p => p.slug === slug)
       const fallbackModel = refreshedRow?.models?.[0] ?? ''
       setSelectedModel(nextModel || fallbackModel)
+    },
+    [scopeProfile]
+  )
+
+  const openAiVault = useWindowsProviderVault({
+    varKey: selectedProviderRow?.key_env ?? '',
+    profile: scopeProfile,
+    enabled: Boolean(selectedProviderRow?.key_env === 'OPENAI_API_KEY')
+  })
+
+  // Paste an API key for the selected `api_key` provider, persist it, then
+  // refresh so the now-authenticated provider's models populate. Auto-selects
+  // the recommended default model so the user can Apply in one more click.
+  const activateApiKeyProvider = useCallback(async () => {
+    const keyEnv = selectedProviderRow?.key_env
+    const slug = selectedProviderRow?.slug
+
+    if (!keyEnv || !slug || !apiKeyDraft.trim()) {
+      return
+    }
+
+    const epoch = profileEpoch.current
+    setActivating(true)
+    setError('')
+
+    try {
+      await setEnvVar(keyEnv, apiKeyDraft.trim(), scopeProfile, { providerSetup: true })
+      setApiKeyDraft('')
+      await refreshActivatedProviderOptions(slug, epoch)
     } catch (err) {
       setCaughtError(err, m.loadFailed)
     } finally {
       setActivating(false)
     }
-  }, [apiKeyDraft, m.loadFailed, scopeProfile, selectedProviderRow, setCaughtError])
+  }, [apiKeyDraft, m.loadFailed, refreshActivatedProviderOptions, scopeProfile, selectedProviderRow, setCaughtError])
+
+  const activateWindowsVaultProvider = useCallback(async () => {
+    const slug = selectedProviderRow?.slug
+
+    if (!slug) {
+      return
+    }
+
+    const epoch = profileEpoch.current
+    setActivating(true)
+    setError('')
+
+    try {
+      const outcome = await openAiVault.promptSet()
+
+      if (outcome === 'saved') {
+        await refreshActivatedProviderOptions(slug, epoch)
+      }
+    } catch (err) {
+      setCaughtError(err, m.loadFailed)
+    } finally {
+      setActivating(false)
+    }
+  }, [m.loadFailed, openAiVault, refreshActivatedProviderOptions, selectedProviderRow, setCaughtError])
 
   // OAuth / external providers can't be activated with a pasted key — hand off
   // to the shared onboarding flow scoped to this provider's real sign-in. The
@@ -966,29 +1001,40 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
             </Select>
             {needsSetup ? (
               setupIsApiKey ? (
-                <>
-                  <Input
-                    autoComplete="off"
-                    className={cn('min-w-60 flex-1', CONTROL_TEXT)}
-                    onChange={event => setApiKeyDraft(event.target.value)}
-                    onKeyDown={event => {
-                      if (isSubmitEnter(event)) {
-                        void activateApiKeyProvider()
-                      }
-                    }}
-                    placeholder={`Paste ${selectedProviderRow?.key_env ?? 'API key'}`}
-                    type="password"
-                    value={apiKeyDraft}
-                  />
+                openAiVault.supported && selectedProviderRow?.key_env === 'OPENAI_API_KEY' ? (
                   <Button
-                    disabled={!apiKeyDraft.trim() || activating}
-                    onClick={() => void activateApiKeyProvider()}
+                    disabled={activating || openAiVault.busy}
+                    onClick={() => void activateWindowsVaultProvider()}
                     size="sm"
                   >
-                    {activating && <Loader2 className="size-3.5 animate-spin" />}
-                    {activating ? 'Activating...' : 'Activate'}
+                    {(activating || openAiVault.busy) && <Loader2 className="size-3.5 animate-spin" />}
+                    {activating || openAiVault.busy ? 'Activating...' : 'Add key in Windows Vault'}
                   </Button>
-                </>
+                ) : (
+                  <>
+                    <Input
+                      autoComplete="off"
+                      className={cn('min-w-60 flex-1', CONTROL_TEXT)}
+                      onChange={event => setApiKeyDraft(event.target.value)}
+                      onKeyDown={event => {
+                        if (isSubmitEnter(event)) {
+                          void activateApiKeyProvider()
+                        }
+                      }}
+                      placeholder={`Paste ${selectedProviderRow?.key_env ?? 'API key'}`}
+                      type="password"
+                      value={apiKeyDraft}
+                    />
+                    <Button
+                      disabled={!apiKeyDraft.trim() || activating}
+                      onClick={() => void activateApiKeyProvider()}
+                      size="sm"
+                    >
+                      {activating && <Loader2 className="size-3.5 animate-spin" />}
+                      {activating ? 'Activating...' : 'Activate'}
+                    </Button>
+                  </>
+                )
               ) : (
                 <Button onClick={startProviderSetup} size="sm" variant="textStrong">
                   {m.setUpProvider(selectedProviderRow?.name ?? m.setupProviderFallback)}

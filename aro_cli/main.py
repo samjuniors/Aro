@@ -1134,6 +1134,12 @@ def _has_any_provider_configured(*, strict_profile_scope: bool = False) -> bool:
         return True
     if _dotenv_has_provider_key(get_env_path(), provider_env_vars):
         return True
+    try:
+        from tui_gateway.protected_openai import has_protected_openai_key
+        if has_protected_openai_key():
+            return True
+    except Exception:
+        pass
 
     # Cheap on-disk checks (auth.json, config.yaml) first: the PROVIDER_REGISTRY
     # sweep below spawns subprocesses (gh) and can take 15-20s — long enough
