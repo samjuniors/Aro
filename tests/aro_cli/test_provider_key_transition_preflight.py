@@ -186,11 +186,12 @@ def test_real_subprocesses_different_profile_allowed_while_same_or_legacy_blocke
     # 1. Participating v1 worker bound strictly to profile_b MUST allow profile_a exclusive migration.
     worker_b = _spawn_worker_process(profile_b, use_bootstrap=True, acquire_lease=True)
     try:
+        leaf_b = _worker_leaf_proc(worker_b)
         claim = verify_process_lease_claim(
             profile_b,
-            worker_b.pid,
-            create_time=psutil.Process(worker_b.pid).create_time(),
-            exe=psutil.Process(worker_b.pid).exe(),
+            leaf_b.pid,
+            create_time=leaf_b.create_time(),
+            exe=leaf_b.exe(),
         )
         assert claim is not None and claim["protocol"] == "1"
 
@@ -325,14 +326,14 @@ def test_forged_unlocked_claim_file_rejected(tmp_path: Path):
         acquire_lease=False,
     )
     try:
-        proc = psutil.Process(worker_b.pid)
+        proc = _worker_leaf_proc(worker_b)
         claims_dir = profile_b / ".profile-reader-claims"
         claims_dir.mkdir()
-        (claims_dir / f"{worker_b.pid}.json").write_text(
+        (claims_dir / f"{proc.pid}.json").write_text(
             json.dumps(
                 {
                     "protocol": "1",
-                    "pid": worker_b.pid,
+                    "pid": proc.pid,
                     "create_time": proc.create_time(),
                     "profile_identity": list(canonical_profile_identity(profile_b)),
                     "exe": proc.exe(),
@@ -406,7 +407,7 @@ def test_pid_reuse_and_launch_during_scan_detected_on_post_lease_recheck(tmp_pat
 
     worker_b = _spawn_worker_process(profile_b, use_bootstrap=True, acquire_lease=True)
     try:
-        real_proc = psutil.Process(worker_b.pid)
+        real_proc = _worker_leaf_proc(worker_b)
         real_ct = real_proc.create_time()
         real_exe = real_proc.exe()
         real_cmd = real_proc.cmdline()
@@ -420,7 +421,7 @@ def test_pid_reuse_and_launch_during_scan_detected_on_post_lease_recheck(tmp_pat
             ct = real_ct if calls["n"] == 1 else real_ct + 10.0
             return [
                 _FakeProc(
-                    pid=worker_b.pid,
+                    pid=real_proc.pid,
                     create_time=ct,
                     exe=real_exe,
                     cmdline=real_cmd,
@@ -465,8 +466,9 @@ def test_owned_worker_exit_timeout_and_graceful_stop(tmp_path: Path):
 
     worker = _spawn_worker_process(home, use_bootstrap=True, acquire_lease=True)
     try:
-        ct = psutil.Process(worker.pid).create_time()
-        handle = OwnedWorkerHandle(pid=worker.pid, create_time=ct, profile_home=home)
+        leaf = _worker_leaf_proc(worker)
+        ct = leaf.create_time()
+        handle = OwnedWorkerHandle(pid=leaf.pid, create_time=ct, profile_home=home)
 
         # Uncooperative worker that ignores stop -> fails with worker_exit_timeout and leaves .env untouched.
         with pytest.raises(TransitionPreflightBlocked) as exc_info:
