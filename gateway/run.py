@@ -1592,6 +1592,12 @@ def _ensure_gateway_launch_env_loaded(*, force: bool = False) -> None:
         hermes_home=target,
         project_env=Path(__file__).resolve().parents[1] / '.env',
     )
+    if not force:
+        try:
+            from aro_cli.config import warn_deprecated_cwd_env_vars
+            warn_deprecated_cwd_env_vars()
+        except Exception as _bootstrap_exc:
+            print(f"  Warning: deprecation check failed: {_bootstrap_exc}", file=sys.stderr)
 
 
 def _reload_runtime_env_preserving_config_authority() -> None:
@@ -2189,12 +2195,6 @@ try:
     print_config_warnings()
 except Exception as _bootstrap_exc:
     print(f"  Warning: config validation failed: {_bootstrap_exc}", file=sys.stderr)
-
-try:
-    from aro_cli.config import warn_deprecated_cwd_env_vars
-    warn_deprecated_cwd_env_vars()
-except Exception as _bootstrap_exc:
-    print(f"  Warning: deprecation check failed: {_bootstrap_exc}", file=sys.stderr)
 
 os.environ["HERMES_QUIET"] = "1"  # gateway runs quiet: no debug output, cwd used directly
 

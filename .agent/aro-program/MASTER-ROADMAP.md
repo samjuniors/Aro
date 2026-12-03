@@ -88,11 +88,9 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   `test_compute_host_{borrowed_lease,routed_secret_hydration}.py`,
   `test_{launch_profile_scope_fallback,startup_launch_profile_hooks_scope}.py`) -> 66 passed,
   0 failed, 5 Linux skips (exit 0); `check_profile_scope_patterns.py` -> 0 findings.
-  Next exact work (gated on ADR per `PROGRAM.md §12`, Gate A/B still off): draft/approve the
-  SEC-01 ADR for deferring import-time `load_hermes_dotenv()` across the 6 core Python
-  entrypoints (`aro_cli/main.py`, `tui_gateway/server.py`, `gateway/run.py`, `run_agent.py`,
-  `cli.py`, `aro_cli/doctor.py`) behind Stage 2 per-stable-profile lease acquisition, then
-  implement and run the import-order/lease test gates.
+  2026-12-03 ADR-0031 foundation: documented and registered ADR-0031 (`docs/adr/0031-sec01-two-stage-bootstrap-and-profile-lease.md`), implemented Stage 1 (`SEC01_LEASE_PROTO=1` in `aro_bootstrap.py`), created OS per-stable-profile reader/exclusive lease module (`aro_cli/profile_lease.py`), removed import-time `load_hermes_dotenv()` across all 6 core Python entrypoints plus hidden import-time secret/dotenv readers (`router/__init__.py`, `gateway/run.py` deprecation warning, `commands_completion.py`), wired multiplex/compute_host/auxiliary_client/secret_scope/aro-ipc.ts boundaries, and added `tests/aro_cli/test_sec01_bootstrap_and_leases.py`.
+  Post-edit verification via Git Bash: 11-file SEC-01/CLI/Gateway/TUI suite -> 183 passed, 0 failed, 7 Linux skips (exit 0); Electron `aro-ipc.test.ts` + `aro-runtime-supervisor.test.ts` -> 22 passed (exit 0). **Gate A stays INACTIVE; Gate B and production migration remain DISABLED.**
+  Next exact work: remaining SEC-01 census/VM retirement policy + remaining managed-slot checks (`video_gen_provider.py`, `tts_streaming.py`, `acp_adapter`) prior to any Gate A evaluation.
   Current checkout HEAD is b4fc5f8e0575287d5c2603663325259b4057917b with the existing
   dirty tree preserved; the older b8f6d17729 reference below is historical.
   P0-1/P0-2 and SEC-02–06 remain separate.
