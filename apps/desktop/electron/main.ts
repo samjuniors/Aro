@@ -503,6 +503,7 @@ import {
   tagRegistrySessionResponse,
   tagRemoteSessionRows
 } from './profile-session-routing'
+import { prepareProviderKeyProfilePurge } from './provider-key-vault-files.mjs'
 import {
   createQuickEntryShortcut,
   createQuickEntrySubmitRelay,
@@ -12811,6 +12812,35 @@ async function exitAfterBackendShutdown(code) {
 // returned) lives in the pure decideProfileDeleteAction() in
 // profile-delete-routing.ts; this function only performs the side effects
 // that decision calls for.
+function prepareLocalProviderKeyPurge(profile: string | null) {
+  if (process.platform !== 'win32' || !profile || profile === 'default' || !PROFILE_NAME_RE.test(profile)) {
+    return undefined
+  }
+
+  try {
+    const home = path.join(fs.realpathSync.native(HERMES_HOME), 'profiles', profile)
+
+    if (!fs.lstatSync(home, { throwIfNoEntry: false })) {
+      return undefined
+    }
+
+    const purge = prepareProviderKeyProfilePurge(fs.realpathSync.native(app.getPath('userData')), home)
+
+    return response => {
+      try {
+        purge(response)
+      } catch {
+        // Profile DELETE already succeeded. Don't replay it or log file/crypto details.
+        rememberLog('[provider-keys] Could not purge the deleted profile’s encrypted records.')
+      }
+    }
+  } catch {
+    rememberLog('[provider-keys] Could not identify the local profile for encrypted record cleanup.')
+
+    return undefined
+  }
+}
+
 async function prepareProfileDeleteRequest(request) {
   const profile = profileNameFromDeleteRequest(request)
 
@@ -12823,6 +12853,8 @@ async function prepareProfileDeleteRequest(request) {
   if (decision.action === 'noop') {
     return null
   }
+
+  await aroRuntimeSupervisor.stop(decision.profile)
 
   if (decision.action === 'teardown-primary') {
     writeActiveDesktopProfile('default')
@@ -17814,6 +17846,7 @@ async function dispatchRegistryApiRequest(
     )
 
   const requestPath = pathForRegistryBackendRequest(request.path, requestProfile, connection)
+  const purge = connection.mode === 'local' ? prepareLocalProviderKeyPurge(profileNameFromDeleteRequest(request)) : undefined
 
   const response = await fetchJsonForBackend(connection, requestPath, {
     method: request?.method,
@@ -17822,6 +17855,7 @@ async function dispatchRegistryApiRequest(
     timeoutMs: resolveTimeoutMs(request?.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
   })
 
+  purge?.(response)
   desktopProfilePreferences.afterProfileRequest(registryConnectionId, request, response, connection.mode)
 
   return (request?.method || 'GET').toUpperCase() === 'GET'
@@ -17891,6 +17925,20 @@ async function handleHermesApiRequest(request) {
   if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
+    const deleting = profileNameFromDeleteRequest(request)
+    const renaming = profileRenameFromRequest(request)?.oldName
+    const target = deleting || renaming
+
+    if (target && target !== 'default' && PROFILE_NAME_RE.test(target)) {
+      const purge = prepareLocalProviderKeyPurge(deleting)
+      await aroRuntimeSupervisor.stop(target)
+      // Run mutation from a different profile so it cannot reopen the old home.
+      const result = await handleAroStdioApiRequest({ ...request, profile: 'default' }, aroRuntimeSupervisor)
+      purge?.(result)
+
+      return result
+    }
+
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
 
@@ -17930,12 +17978,14 @@ async function handleHermesApiRequest(request) {
     })
     const timeoutMs = resolveTimeoutMs(request?.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
+    const purge = connection.mode === 'local' ? prepareLocalProviderKeyPurge(tornDownProfile) : undefined
     response = await fetchJsonForBackend(connection, apiRoute.requestPath, {
       method: request?.method,
       body: request?.body,
       upload: request?.upload,
       timeoutMs
     })
+    purge?.(response)
   } catch (error) {
     // A failed rename PATCH must not strand the app on the temporary primary:
     // restore the original active profile and restart its backend.
@@ -19057,6 +19107,12 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
     }
 
+    const assertStart = () => assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+      directoryExists(path.join(HERMES_HOME, 'profiles', key))
+    )
+
+    assertStart()
+
     const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
       (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
     )
@@ -19102,6 +19158,8 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
         ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
         : runtimeRoot
     }
+
+    assertStart()
 
     return {
       command: python,

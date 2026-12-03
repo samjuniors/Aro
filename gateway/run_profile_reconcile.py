@@ -144,6 +144,10 @@ class GatewayProfileReconcileMixin:
             # Only acknowledge the configuration observed before connecting;
             # a setup save during an awaited handshake needs another scan.
             scan_signature = profile_serve_signature(current[name])
+            newly_leased = False
+            if name in added:
+                from aro_cli.profile_lease import acquire_profile_reader_lease
+                newly_leased = acquire_profile_reader_lease(current[name], ensure_dir=False)
             try:
                 connected = await self._start_one_profile_adapters(name, current[name], claimed)
             except MultiplexConfigError as exc:
@@ -154,6 +158,9 @@ class GatewayProfileReconcileMixin:
                 logger.error("[MULTIPLEX] Failed to start adapters for profile '%s'", name, exc_info=True)
                 connected = 0
                 transient_failed.add(name)
+                if newly_leased:
+                    from aro_cli.profile_lease import release_profile_reader_lease
+                    release_profile_reader_lease(current[name])
             else:
                 sigs[name] = scan_signature
             if name in added:
@@ -232,51 +239,59 @@ class GatewayProfileReconcileMixin:
             task.cancel()
         if tasks:
             await asyncio.wait(tasks, timeout=self._adapter_disconnect_timeout_secs())
-        with _profile_runtime_scope(Path(home), hydrate_secrets=False):
-            adapters = (getattr(self, "_profile_adapters", None) or {}).pop(name, None) or {}
-            for platform, adapter in list(adapters.items()):
-                await self._bounded_adapter_teardown(adapter, platform, profile=name)
-            # Its ``<name>:<platform>`` runtime entries describe a profile that no longer exists.
-            _write_runtime_status_quiet(drop_profile_platforms=name)
-            for attr in ("pairing_stores", "_busy_text_modes_by_profile", "_busy_input_modes_by_profile",
-                         "_busy_text_timing_by_profile", "_human_delay_by_profile", "_profile_configs"):
-                store = getattr(self, attr, None)
-                if isinstance(store, dict):
-                    store.pop(name, None)
-            if isinstance(self._served_profile_homes, dict):
-                self._served_profile_homes.pop(name, None)
-            if isinstance(self._served_profile_signatures, dict):
-                self._served_profile_signatures.pop(name, None)
-            from gateway.session import _session_key_namespace
-            prefix = _session_key_namespace(name) + ":"
-            cache = getattr(self, "_agent_cache", None)
-            for key in [k for k in list(cache or {}) if str(k).startswith(prefix)]:
-                with _log_suppressed(logging.DEBUG, "agent eviction failed for %s", key, exc_info=True):
-                    self._evict_cached_agent(key)
-            with _log_suppressed(logging.DEBUG, "profile handle release failed", exc_info=True):
-                from hermes_state_registry import close_all_under
-                close_all_under(home)
-            with _log_suppressed(logging.DEBUG, "memory-store release failed", exc_info=True):
-                from plugins.memory.holographic.store import MemoryStore
-                MemoryStore.release_all_under(home)
-            # The gateway process is a second holder the CLI-side delete cannot reach: its routed
-            # log files (logs/.__agent.lock, logs/.__errors.lock) and its scoped MCP servers'
-            # mcp-stderr.log handle live HERE, so unserve must release them in this process too
-            # (#130244) — the same two calls ``delete_profile`` makes for the deleting process.
-            # Both calls BLOCK (the log release stops/joins the QueueListener, which can be inside
-            # a ConcurrentRotatingFileHandler emit waiting on another process's rotation lock; the
-            # MCP shutdown waits on future.result for the MCP loop), so they run off the loop in a
-            # worker thread — otherwise every other served profile's events stall behind them.
-            # ``asyncio.to_thread`` copies the context, so the surrounding
-            # ``_profile_runtime_scope`` home/secret override stays visible in the worker.
-            with _log_suppressed(logging.DEBUG, "scoped MCP shutdown failed", exc_info=True):
-                from hermes_constants import hermes_home_key
-                from tools.mcp_tool_lifecycle import shutdown_mcp_servers
-                await asyncio.to_thread(shutdown_mcp_servers, scope=hermes_home_key(home))
-            with _log_suppressed(logging.DEBUG, "profile log handler release failed", exc_info=True):
-                from hermes_logging import release_profile_log_handlers
-                await asyncio.to_thread(release_profile_log_handlers, home)
-            logger.info("[MULTIPLEX] Profile '%s' unserved — %d adapter(s) stopped and unrouted", name, len(adapters))
+        try:
+            with _profile_runtime_scope(Path(home), hydrate_secrets=False):
+                adapters = (getattr(self, "_profile_adapters", None) or {}).pop(name, None) or {}
+                for platform, adapter in list(adapters.items()):
+                    await self._bounded_adapter_teardown(adapter, platform, profile=name)
+                # Its ``<name>:<platform>`` runtime entries describe a profile that no longer exists.
+                _write_runtime_status_quiet(drop_profile_platforms=name)
+                for attr in ("pairing_stores", "_busy_text_modes_by_profile", "_busy_input_modes_by_profile",
+                             "_busy_text_timing_by_profile", "_human_delay_by_profile", "_profile_configs"):
+                    store = getattr(self, attr, None)
+                    if isinstance(store, dict):
+                        store.pop(name, None)
+                if isinstance(self._served_profile_homes, dict):
+                    self._served_profile_homes.pop(name, None)
+                if isinstance(self._served_profile_signatures, dict):
+                    self._served_profile_signatures.pop(name, None)
+                from gateway.session import _session_key_namespace
+                prefix = _session_key_namespace(name) + ":"
+                cache = getattr(self, "_agent_cache", None)
+                for key in [k for k in list(cache or {}) if str(k).startswith(prefix)]:
+                    with _log_suppressed(logging.DEBUG, "agent eviction failed for %s", key, exc_info=True):
+                        self._evict_cached_agent(key)
+                with _log_suppressed(logging.DEBUG, "auxiliary client eviction failed", exc_info=True):
+                    from agent.auxiliary_client import evict_cached_clients_for_home
+                    evict_cached_clients_for_home(home)
+                with _log_suppressed(logging.DEBUG, "profile handle release failed", exc_info=True):
+                    from hermes_state_registry import close_all_under
+                    close_all_under(home)
+                with _log_suppressed(logging.DEBUG, "memory-store release failed", exc_info=True):
+                    from plugins.memory.holographic.store import MemoryStore
+                    MemoryStore.release_all_under(home)
+                # The gateway process is a second holder the CLI-side delete cannot reach: its routed
+                # log files (logs/.__agent.lock, logs/.__errors.lock) and its scoped MCP servers'
+                # mcp-stderr.log handle live HERE, so unserve must release them in this process too
+                # (#130244) — the same two calls ``delete_profile`` makes for the deleting process.
+                # Both calls BLOCK (the log release stops/joins the QueueListener, which can be inside
+                # a ConcurrentRotatingFileHandler emit waiting on another process's rotation lock; the
+                # MCP shutdown waits on future.result for the MCP loop), so they run off the loop in a
+                # worker thread — otherwise every other served profile's events stall behind them.
+                # ``asyncio.to_thread`` copies the context, so the surrounding
+                # ``_profile_runtime_scope`` home/secret override stays visible in the worker.
+                with _log_suppressed(logging.DEBUG, "scoped MCP shutdown failed", exc_info=True):
+                    from hermes_constants import hermes_home_key
+                    from tools.mcp_tool_lifecycle import shutdown_mcp_servers
+                    await asyncio.to_thread(shutdown_mcp_servers, scope=hermes_home_key(home))
+                with _log_suppressed(logging.DEBUG, "profile log handler release failed", exc_info=True):
+                    from hermes_logging import release_profile_log_handlers
+                    await asyncio.to_thread(release_profile_log_handlers, home)
+                logger.info("[MULTIPLEX] Profile '%s' unserved — %d adapter(s) stopped and unrouted", name, len(adapters))
+        finally:
+            with _log_suppressed(logging.DEBUG, "profile reader lease release failed", exc_info=True):
+                from aro_cli.profile_lease import release_profile_reader_lease
+                release_profile_reader_lease(home)
 
 
 def _profile_lifecycle_verb(runner, *, serve: bool):

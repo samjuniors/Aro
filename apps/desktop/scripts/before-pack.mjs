@@ -52,6 +52,7 @@
 import { existsSync, rmSync, renameSync } from 'node:fs'
 import path from 'node:path'
 import { Arch } from 'electron-builder'
+import { buildProviderKeyPrompt } from './build-provider-key-prompt.mjs'
 import { copyNativeInputs } from './prepared-native-deps.mjs'
 import { removeDirSync } from './stage-native-deps.mjs'
 
@@ -113,7 +114,7 @@ export function preserveRollbackBackup(appOutDir, productExeName = 'Hermes.exe')
 }
 
 /** @param {import("app-builder-lib").BeforePackContext} context @returns {Promise<void>} */
-export default async function beforePack(context) {
+export default async function beforePack(context, { buildPrompt = buildProviderKeyPrompt } = {}) {
   const appOutDir = context && context.appOutDir
   const platformName = context && context.electronPlatformName
   try {
@@ -135,8 +136,16 @@ export default async function beforePack(context) {
 
   const platform = context && context.electronPlatformName
   const arch = context && typeof context.arch === 'number' ? Arch[context.arch] : undefined
+  const app = context && context.packager && context.packager.projectDir
+
+  if (platform === 'win32') {
+    if (typeof app !== 'string' || !app) {
+      throw new Error('Windows packaging did not provide an application project directory for the provider-key prompt helper.')
+    }
+    buildPrompt({ appDir: app })
+  }
+
   if (!platform || !arch) return
-  const app = context.packager.projectDir
   const source = path.resolve(app, '../..')
   const nativeDeps = process.env.HERMES_PREPARED_NATIVE_DEPS || path.join(app, 'build/native-deps')
   copyNativeInputs({ source, nativeDeps, out: path.join(app, 'dist/node_modules'), platform, arch })

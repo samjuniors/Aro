@@ -158,6 +158,9 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
     precisely so subprocesses can consume them), plus the server config's own ``env``."""
     from agent.secret_scope import get_secret
     from aro_cli.env_loader import secret_source_names
+    from aro_cli.provider_key_legacy_policy import strip_revoked_openai_env
+    from hermes_constants import get_hermes_home
+
     env = {
         key: value for key, value in os.environ.items()
         if key in _SAFE_ENV_KEYS or key.upper() in _SAFE_ENV_KEYS_CASE_INSENSITIVE or key.startswith("XDG_")}
@@ -173,6 +176,7 @@ def _build_safe_env(user_env: Optional[dict]) -> dict:
             env[key] = os.environ[key]
     if user_env:
         env.update(user_env)
+    strip_revoked_openai_env(get_hermes_home(), env)
     from agent.delegation_context import delegated_child_subprocess_env
     return delegated_child_subprocess_env(env)
 

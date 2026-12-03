@@ -997,7 +997,16 @@ def resolve_runtime_provider(*, requested: Optional[str] = None, explicit_api_ke
          api_mode to ``codex_app_server``; the rung's credential/endpoint is then not used
     target_model overrides model_cfg["default"] when computing provider-specific api_mode (e.g.
     OpenCode Zen/Go where different models route through different API surfaces)."""
+    from aro_cli.provider_key_legacy_policy import (
+        managed_openai_profile, refuse_legacy_openai_route, require_independent_inference_provider,
+    )
+
     requested_provider = resolve_requested_provider(requested)
+    require_independent_inference_provider(
+        requested_provider, has_override=bool(explicit_api_key or explicit_base_url),
+    )
+    if managed_openai_profile() and _get_named_custom_provider(requested_provider) is not None:
+        refuse_legacy_openai_route("Named custom inference")
     _raise_if_provider_disabled(requested_provider)
     # Same alias expansion the auxiliary client applies, so ``provider: openai`` means one thing on
     # every path (background review, curator, MoA slots, delegation) instead of "Unknown provider".
@@ -1053,6 +1062,9 @@ def _ladder_rungs(requested_provider, explicit_api_key, explicit_base_url, targe
     if not explicit_base_url and not explicit_api_key:
         yield _local_endpoint_bypass(requested_provider, explicit_api_key, explicit_base_url)
     provider = resolve_provider(requested_provider, explicit_api_key=explicit_api_key, explicit_base_url=explicit_base_url)
+    from aro_cli.provider_key_legacy_policy import require_independent_inference_provider
+
+    require_independent_inference_provider(provider)
     model_cfg = _get_model_config()
     yield _resolve_explicit_runtime(provider=provider, requested_provider=requested_provider, model_cfg=model_cfg,
                                     explicit_api_key=explicit_api_key, explicit_base_url=explicit_base_url,
@@ -1105,6 +1117,8 @@ def resolve_runtime_with_fallback(config: Optional[Dict[str, Any]], *, requested
     ``model`` is the model the caller must send.
     """
     from aro_cli.auth import AuthError, primary_failure_wording
+    from aro_cli.provider_key_legacy_policy import require_independent_inference_provider
+
     try:
         return resolve_runtime_provider(requested=requested, target_model=target_model,
                                         explicit_base_url=explicit_base_url, explicit_api_key=explicit_api_key), None
@@ -1118,9 +1132,12 @@ def resolve_runtime_with_fallback(config: Optional[Dict[str, Any]], *, requested
             kwargs: Dict[str, Any] = {"requested": provider, "target_model": model}
             if entry.get("base_url"):
                 kwargs["explicit_base_url"] = entry["base_url"]
-            if entry_key := resolve_entry_api_key(entry):
-                kwargs["explicit_api_key"] = entry_key
             try:
+                require_independent_inference_provider(
+                    provider, has_override=any(entry.get(field) for field in ("base_url", "api_key", "key_env", "api_key_env")),
+                )
+                if entry_key := resolve_entry_api_key(entry):
+                    kwargs["explicit_api_key"] = entry_key
                 runtime = resolve_runtime_provider(**kwargs)
             except AuthError as fb_exc:
                 logger.debug("Fallback entry %s/%s failed: %s", provider, model, fb_exc)

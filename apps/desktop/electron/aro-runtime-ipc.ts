@@ -8,7 +8,7 @@
 
 import { type IpcMain, type WebContents } from 'electron'
 
-import { AroRuntimeWorkerError, type AroRuntimeSupervisor } from './aro-runtime-supervisor'
+import { type AroRuntimeSupervisor, AroRuntimeWorkerError } from './aro-runtime-supervisor'
 
 export const ARO_RUNTIME_CHANNELS = {
   start: 'aro:runtime:start',
@@ -71,6 +71,13 @@ export function registerAroRuntimeIpc({
       throw new AroRuntimeWorkerError('Invalid aro:runtime:request payload: method must be a non-empty string.', 'ARO_INVALID_REQUEST')
     }
 
+    const method = payload.method.trim()
+
+    // Profile lifecycle checks live in the main-process REST bridge.
+    if (method === 'desktop.rest') {
+      throw new AroRuntimeWorkerError('Use the Desktop API bridge for REST requests.', 'ARO_INVALID_REQUEST')
+    }
+
     const params = payload.params === undefined ? {} : isPlainRecord(payload.params) ? payload.params : null
 
     if (!params) {
@@ -80,7 +87,7 @@ export function registerAroRuntimeIpc({
     const profile = payload.profile === undefined ? undefined : typeof payload.profile === 'string' ? payload.profile : String(payload.profile)
     const timeoutMs = typeof payload.timeoutMs === 'number' && Number.isFinite(payload.timeoutMs) ? payload.timeoutMs : undefined
 
-    return supervisor.request(payload.method.trim(), params, { profile, timeoutMs })
+    return supervisor.request(method, params, { profile, timeoutMs })
   })
   ipcMain.handle(ARO_RUNTIME_CHANNELS.respond, (_event, payload: unknown) => {
     if (!isPlainRecord(payload) || (typeof payload.id !== 'number' && typeof payload.id !== 'string')) {
@@ -88,6 +95,7 @@ export function registerAroRuntimeIpc({
     }
 
     const profile = payload.profile === undefined ? undefined : typeof payload.profile === 'string' ? payload.profile : String(payload.profile)
+
     const error = isPlainRecord(payload.error)
       ? {
           code: typeof payload.error.code === 'number' ? payload.error.code : -32000,

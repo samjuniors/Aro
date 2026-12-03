@@ -11,6 +11,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
+import { PROVIDER_KEY_DIRECTORY } from './provider-key-vault-files.mjs'
+
 export interface AroMigrationResult {
   status: 'success' | 'already_migrated' | 'no_source' | 'permission_denied' | 'error'
   source: string
@@ -24,11 +26,39 @@ export const MIGRATION_MARKER_FILE = '.aro_migrated'
 const MIGRATION_FILES = ['config.yaml', '.env', 'active_profile', 'hermes.db', 'state.db']
 const MIGRATION_DIRS = ['sessions', 'memories', 'skills', 'cron', 'profiles']
 
+const MANAGED_PROVIDER_MARKER = '.aro-openai-key-managed' // Synced with provider_key_legacy_policy.py.
+const LOCAL_PROVIDER_STATE = new Set([MANAGED_PROVIDER_MARKER, '.env.write.lock', PROVIDER_KEY_DIRECTORY])
+
+function hasManagedProfileTree(home: string): boolean {
+  // lstat treats even damaged or dangling markers as a denial, not as permission to copy.
+  const marked = (dir: string): boolean =>
+    !!fs.lstatSync(path.join(dir, MANAGED_PROVIDER_MARKER), { throwIfNoEntry: false })
+
+  if (marked(home)) {
+    return true
+  }
+
+  const profiles = path.join(home, 'profiles')
+
+  try {
+    return fs.readdirSync(profiles, { withFileTypes: true }).some(entry =>
+      (entry.isDirectory() || entry.isSymbolicLink()) && marked(path.join(profiles, entry.name))
+    )
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return false
+    }
+
+    throw error
+  }
+}
+
 export function migrateHermesToAro(options: {
   sourceDir: string
   targetDir: string
 }): AroMigrationResult {
   const { sourceDir, targetDir } = options
+
   const result: AroMigrationResult = {
     status: 'success',
     source: sourceDir,
@@ -37,13 +67,30 @@ export function migrateHermesToAro(options: {
   }
 
   const markerPath = path.join(targetDir, MIGRATION_MARKER_FILE)
+
   if (fs.existsSync(markerPath)) {
     result.status = 'already_migrated'
+
     return result
   }
 
   if (!fs.existsSync(sourceDir)) {
     result.status = 'no_source'
+
+    return result
+  }
+
+  try {
+    if (hasManagedProfileTree(sourceDir) || hasManagedProfileTree(targetDir)) {
+      result.status = 'error'
+      result.error = 'Legacy data migration cannot copy or replace a profile managed by Aro’s Windows credential vault. Keep the existing profile or use a fresh one.'
+
+      return result
+    }
+  } catch {
+    result.status = 'error'
+    result.error = 'Legacy data migration could not verify the local credential policy. Check the profile directories and retry.'
+
     return result
   }
 
@@ -52,6 +99,7 @@ export function migrateHermesToAro(options: {
   } catch (err: unknown) {
     result.status = 'permission_denied'
     result.error = err instanceof Error ? err.message : String(err)
+
     return result
   }
 
@@ -61,9 +109,10 @@ export function migrateHermesToAro(options: {
   for (const file of MIGRATION_FILES) {
     const srcFile = path.join(sourceDir, file)
     const tgtFile = path.join(targetDir, file)
+
     if (fs.existsSync(srcFile) && !fs.existsSync(tgtFile)) {
       try {
-        fs.copyFileSync(srcFile, tgtFile)
+        fs.copyFileSync(srcFile, tgtFile, fs.constants.COPYFILE_EXCL)
         copied.push(file)
       } catch {
         // Non-fatal per-file copy error
@@ -75,9 +124,14 @@ export function migrateHermesToAro(options: {
   for (const dir of MIGRATION_DIRS) {
     const srcSubdir = path.join(sourceDir, dir)
     const tgtSubdir = path.join(targetDir, dir)
+
     if (fs.existsSync(srcSubdir)) {
       try {
-        fs.cpSync(srcSubdir, tgtSubdir, { recursive: true, errorOnExist: false })
+        fs.cpSync(srcSubdir, tgtSubdir, {
+          recursive: true,
+          errorOnExist: false,
+          filter: entry => !LOCAL_PROVIDER_STATE.has(path.basename(entry).toLowerCase())
+        })
         copied.push(dir)
       } catch {
         // Non-fatal per-directory copy error

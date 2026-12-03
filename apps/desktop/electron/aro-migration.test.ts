@@ -125,6 +125,28 @@ describe('aro-migration (ADR 0006 / P11.6)', () => {
     expect(fs.readFileSync(path.join(tgt, 'config.yaml'), 'utf8')).toBe('unicode: valid\n')
   })
 
+  it.each(['source', 'target'])('refuses a managed named profile in the %s before copying', location => {
+    const src = path.join(tempRoot, 'source')
+    const tgt = path.join(tempRoot, 'target')
+    const marker = path.join(tempRoot, location, 'profiles', 'named', '.aro-openai-key-managed')
+    const env = path.join(path.dirname(marker), '.env')
+    const original = Buffer.from('\ufeff# preserve\r\nOTHER_SETTING=allowed\n')
+    fs.mkdirSync(path.dirname(marker), { recursive: true })
+    fs.mkdirSync(src, { recursive: true })
+    fs.writeFileSync(marker, 'damaged marker still denies')
+    fs.writeFileSync(env, original)
+    fs.writeFileSync(path.join(src, 'config.yaml'), 'model: synthetic')
+
+    const result = migrateHermesToAro({ sourceDir: src, targetDir: tgt })
+    expect(result.status).toBe('error')
+    expect(result.error).toContain('Windows credential vault')
+    expect(result.copied).toEqual([])
+    expect(fs.existsSync(path.join(tgt, 'config.yaml'))).toBe(false)
+    expect(fs.existsSync(path.join(tgt, MIGRATION_MARKER_FILE))).toBe(false)
+    expect(fs.readFileSync(env)).toEqual(original)
+    expect(fs.readFileSync(marker, 'utf8')).toBe('damaged marker still denies')
+  })
+
   it('handles read-only target paths gracefully with permission_denied', () => {
     const src = path.join(tempRoot, '.hermes')
     fs.mkdirSync(src, { recursive: true })

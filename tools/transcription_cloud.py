@@ -130,6 +130,13 @@ def _transcribe_openai(
     OpenAI-compatible endpoint (DeepInfra etc.): explicit ``api_key``/``base_url`` skip the
     OpenAI-only auth chain; ``provider_label`` names the response's provider."""
     from tools.transcription_tools import _HAS_OPENAI, _resolve_stt_language
+    if provider_label == "openai" and (api_key is not None or base_url):
+        from aro_cli.provider_key_legacy_policy import ManagedOpenAIRouteUnavailable, refuse_legacy_openai_route
+
+        try:
+            refuse_legacy_openai_route("Override credentials or endpoints for OpenAI transcription")
+        except ManagedOpenAIRouteUnavailable as exc:
+            return _error_result(str(exc))
     if api_key is None:
         try:
             api_key, fallback_base = _resolve_openai_audio_client_config()
@@ -390,7 +397,10 @@ def _is_local_or_private_url(url: str) -> bool:
 def _direct_openai_credentials(cfg_api_key: str, cfg_base_url: str) -> Optional[tuple[str, str]]:
     """Direct-credential ladder: config key > keyless local base_url (placeholder key so the SDK
     constructs a client) > env key; None if none apply."""
+    from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
     from tools.tool_backend_helpers import resolve_openai_audio_api_key
+
+    refuse_legacy_openai_route("Direct OpenAI transcription")
     if cfg_api_key:
         return cfg_api_key, (cfg_base_url or OPENAI_BASE_URL)
     # A local OpenAI-compatible server needs no key — send a placeholder so the SDK doesn't refuse to

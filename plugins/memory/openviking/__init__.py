@@ -19,7 +19,6 @@ import os
 import re
 import shutil
 import socket
-import stat
 import subprocess
 import tempfile
 import threading
@@ -788,17 +787,6 @@ def _resolve_connection_settings(provider_config: Optional[dict] = None) -> dict
     }
 
 
-def _secure_secret_file(path: Path, *, create: bool = False) -> None:
-    """chmod 0600 a secret-bearing file; with ``create`` also pre-create it BEFORE writing
-    (write-then-chmod leaves a window where the fresh file is world-readable under the umask)."""
-    try:
-        if create and not path.exists():
-            os.close(os.open(str(path), os.O_CREAT | os.O_WRONLY, 0o600))
-        path.chmod(stat.S_IRUSR | stat.S_IWUSR)
-    except OSError as e:
-        logger.debug("Could not %s secret file %s: %s", "pre-create" if create else "restrict permissions on", path, e)
-
-
 def _env_line_safe(value: Any) -> str:
     """Strip CR/LF/NUL so a value can only occupy its single ``KEY=VALUE`` line — an
     embedded line break would be re-parsed as a separate variable (secret injection)."""
@@ -807,25 +795,14 @@ def _env_line_safe(value: Any) -> str:
 
 
 def _write_env_vars(env_path: Path, env_writes: dict, remove_keys: tuple[str, ...] = ()) -> None:
-    env_path.parent.mkdir(parents=True, exist_ok=True)
-    remove_set = set(remove_keys) - set(env_writes)
-    # utf-8-sig + surrogateescape: a Windows editor may leave a BOM (breaks the
-    # first key match) or save cp1252; round-trip undecodable bytes unchanged so
-    # updating one credential cannot corrupt an unrelated value.
-    existing_lines = env_path.read_text(encoding="utf-8-sig", errors="surrogateescape").splitlines() if env_path.exists() else []
-    updated_keys = set()
-    new_lines = []
-    for line in existing_lines:
-        key_match = line.split("=", 1)[0].strip() if "=" in line else ""
-        if key_match in remove_set:
-            continue
-        if key_match in env_writes:
-            updated_keys.add(key_match)
-        new_lines.append(f"{key_match}={_env_line_safe(env_writes[key_match])}" if key_match in env_writes else line)
-    new_lines += [f"{key}={_env_line_safe(val)}" for key, val in env_writes.items() if key not in updated_keys]
-    _secure_secret_file(env_path, create=True)
-    env_path.write_text("\n".join(new_lines) + ("\n" if new_lines else ""), encoding="utf-8", errors="surrogateescape")
-    _secure_secret_file(env_path)
+    from aro_cli.profile_env_transaction import update_profile_env_file
+
+    update_profile_env_file(env_path, {key: _env_line_safe(value) for key, value in env_writes.items()}, remove=remove_keys)
+    if env_path.exists():
+        try:
+            env_path.chmod(0o600)
+        except OSError as exc:
+            logger.debug("Could not restrict permissions on %s: %s", env_path, exc)
 
 
 def _ovcli_data_from_connection_values(values: dict) -> dict:

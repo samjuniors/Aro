@@ -18,6 +18,10 @@ from typing import Dict, List, Optional, Tuple
 
 from aro_cli.archive_safe import archive_root_dirs, make_targz, normalize_archive_parts, safe_extract_targz
 from aro_cli.home_data_layout import PM_RUNTIME_ROOT_DIRS
+from aro_cli.profile_env_transaction import profile_env_transaction
+from aro_cli.provider_key_legacy_policy import (
+    OPENAI_SLOT, is_provider_key_runtime_path, legacy_slot_revoked, require_unmanaged_profile,
+)
 from hermes_constants import (
     LOCAL_RUNTIME_ROOT_DIRS, PROFILE_ID_RE, clear_named_profile_deleted, mark_named_profile_deleted,
     named_profile_has_identity, named_profile_is_deleted, named_profile_is_live,
@@ -110,7 +114,7 @@ def _non_exportable_entries(directory: str, contents: list) -> set:
     :func:`shutil.copytree` cannot copy special files, so a single live Unix socket without a
     ``.sock`` name (or a FIFO, or a device node) would abort the whole export or clone with
     ``[Errno 6] No such device or address``. Symlinks survive — copytree recreates them."""
-    ignored: set = set()
+    ignored: set = {entry for entry in contents if is_provider_key_runtime_path((entry,))}
     for entry in contents:
         if entry == "__pycache__" or entry.endswith((".sock", ".tmp", ".pyc", ".pyo")):
             ignored.add(entry)
@@ -199,6 +203,8 @@ def _fold(parts: Tuple[str, ...]) -> Tuple[str, ...]:
 def profile_path_is_private(parts: Tuple[str, ...]) -> bool:
     """True for a PROFILE_CREDENTIAL_PATHS store, anything below one, or a root copy of one.
     Case-folded: on a case-insensitive filesystem ``Platforms/Pairing`` IS the pairing store."""
+    if is_provider_key_runtime_path(parts):
+        return True
     folded = _fold(parts)
     if len(folded) == 1 and _STORE_COPY_RE.fullmatch(folded[0]):
         return True
@@ -1426,6 +1432,7 @@ def create_profile(
     if canon == "default":
         raise ValueError("Cannot create a profile named 'default' — it is the built-in profile (~/.hermes).")
     profile_dir = get_profile_dir(canon)
+    require_unmanaged_profile(profile_dir)
     if profile_dir.exists() and not named_profile_has_identity(profile_dir):
         if named_profile_is_deleted(profile_dir):
             # Empty shell left by a post-delete mkdir: invisible to ``profile list``, safe to replace.
@@ -1440,6 +1447,8 @@ def create_profile(
     if profile_dir.exists():
         raise _profile_exists_error(canon)
     source_dir = _resolve_clone_source(clone_from) if cloning else None
+    if source_dir is not None:
+        require_unmanaged_profile(source_dir)
     if source_dir is not None and clone_channels:
         from aro_cli.profile_channels import clone_channels_refusal
         refusal = clone_channels_refusal(source_dir, clone_from or get_active_profile_name() or "default")
@@ -1452,15 +1461,19 @@ def create_profile(
     # below has not removed yet.
     staging = _clone_staging_dir(profile_dir)
     try:
-        if clone_all and source_dir:
-            _clone_all_into(source_dir, staging, canon)
-        else:
-            _bootstrap_profile_dir(staging, source_dir, sync_imports=sync_imports)
-        if source_dir is not None and not clone_channels:
-            from aro_cli.profile_channels import strip_channel_settings
-            stripped = strip_channel_settings(staging, include_state=clone_all, source_dir=source_dir)
-            if stripped:
-                logger.info("profile %s: cloned without messaging channels %s", canon, stripped)
+        transaction = profile_env_transaction(source_dir / ".env") if source_dir else contextlib.nullcontext()
+        with transaction:
+            if source_dir is not None:
+                require_unmanaged_profile(source_dir)
+            if clone_all and source_dir:
+                _clone_all_into(source_dir, staging, canon)
+            else:
+                _bootstrap_profile_dir(staging, source_dir, sync_imports=sync_imports)
+            if source_dir is not None and not clone_channels:
+                from aro_cli.profile_channels import strip_channel_settings
+                stripped = strip_channel_settings(staging, include_state=clone_all, source_dir=source_dir)
+                if stripped:
+                    logger.info("profile %s: cloned without messaging channels %s", canon, stripped)
         _finish_profile_layout(staging, no_skills=no_skills, clone_all=clone_all, description=description)
         os.rename(staging, profile_dir)
     except BaseException:
@@ -1594,15 +1607,18 @@ def backfill_profile_envs(quiet: bool = False) -> List[str]:
     default_env = _get_default_hermes_home() / ".env"
     for entry in _iter_named_profile_dirs():
         env_path = entry / ".env"
-        if env_path.exists():
+        if env_path.exists() or legacy_slot_revoked(entry, OPENAI_SLOT):
             continue
         try:
-            if default_env.is_file():
-                shutil.copy2(default_env, env_path)
-            else:
-                env_path.write_text(_PLACEHOLDER_ENV, encoding="utf-8")
-            os.chmod(str(env_path), 0o600)
-            backfilled.append(entry.name)
+            with profile_env_transaction(default_env), profile_env_transaction(env_path):
+                if env_path.exists() or legacy_slot_revoked(entry, OPENAI_SLOT):
+                    continue
+                if not legacy_slot_revoked(default_env.parent, OPENAI_SLOT) and default_env.is_file():
+                    shutil.copy2(default_env, env_path)
+                else:
+                    env_path.write_text(_PLACEHOLDER_ENV, encoding="utf-8")
+                os.chmod(str(env_path), 0o600)
+                backfilled.append(entry.name)
         except OSError as e:
             if not quiet:
                 print(f"⚠ Could not seed .env for profile '{entry.name}': {e}")
@@ -2309,11 +2325,15 @@ def export_profile(name: str, output_path: str, extra_files: Optional[Dict[str, 
         return ignored
 
     ignore = _default_export_ignore(profile_dir) if canon == "default" else _ignore_credentials
-    with tempfile.TemporaryDirectory() as tmpdir:
+    with profile_env_transaction(profile_dir / ".env"), tempfile.TemporaryDirectory() as tmpdir:
+        require_unmanaged_profile(profile_dir)
         staged = Path(tmpdir) / canon
         shutil.copytree(profile_dir, staged, symlinks=True, ignore=ignore)
         for rel, content in (extra_files or {}).items():
-            target = staged.joinpath(*normalize_archive_parts(rel))
+            parts = tuple(normalize_archive_parts(rel))
+            if is_provider_key_runtime_path(parts):
+                raise ValueError("A profile export cannot contain local provider vault state.")
+            target = staged.joinpath(*parts)
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
         _scrub_export_secrets(staged)
@@ -2355,6 +2375,9 @@ def import_profile(archive_path: str, name: Optional[str] = None) -> Path:
         extracted = staging_root / archive_root
         if not extracted.is_dir():
             raise ValueError(f"Profile archive root is missing or invalid: {archive_root}")
+        for _, dirs, files in os.walk(extracted):
+            if any(is_provider_key_runtime_path((entry,)) for entry in (*dirs, *files)):
+                raise ValueError("This archive contains local provider vault state. Create a portable profile export instead.")
         final_source = extracted
         if archive_root != canon:
             final_source = staging_root / canon

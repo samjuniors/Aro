@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1072
+Total registered documents: 1075
 Last full audit: 2026-11-04
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -1080,3 +1080,8 @@ Last full audit: 2026-11-04
 | `docs/research/47-teardown-browser-panel.md` | Browser panel comparison and blocked acceptance | ACTIVE | - | Owner browser request | 2026-11-12 |
 | `docs/adr/0027-browser-panel-adaptation.md` | Browser panel adaptation decision | ACTIVE | - | Owner browser request | 2026-11-12 |
 | `evidence/teardown/browser-panel-2026-11-12/checkpoint.md` | Browser comparison and startup evidence | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `docs/architecture/0033-windows-provider-key-vault.md` | Windows provider-key vault architecture and integration plan | ACTIVE | - | SEC-01 | 2026-11-30 |
+| `docs/security/public_release_security_audit.md` | SEC-01 status and release gates | ACTIVE | - | SEC-01 | 2026-11-30 |
+| `docs/security/SECRETS_AND_CONFIGURATION.md` | Windows provider-key storage and migration behavior | ACTIVE | - | SEC-01 | 2026-11-30 |
+| `docs/security/SEC-01-process-ownership-preflight-2026-12-02.md` | SEC-01 process ownership barrier design, closed 6-gap inventory, and bootstrap lease contract | ACTIVE | - | SEC-01 | 2026-12-03 |
+| `docs/adr/0031-sec01-two-stage-bootstrap-and-profile-lease.md` | ADR-0031: SEC-01 two-stage bootstrap, deferred dotenv hydration, and per-stable-profile reader lease foundation | ACTIVE | - | SEC-01 | 2026-12-03 |

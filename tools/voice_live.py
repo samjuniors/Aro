@@ -117,7 +117,10 @@ def _resolve_credentials(live: Dict[str, Any]) -> tuple[str, str]:
 
     The Nous-managed audio proxy does not carry ``/live/sessions``; this mode is direct-key only.
     """
+    from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
     from tools.tool_backend_helpers import resolve_openai_audio_api_key
+
+    refuse_legacy_openai_route("OpenAI live voice")
     api_key = str(live.get("api_key") or "").strip() or resolve_openai_audio_api_key()
     base_url = str(live.get("base_url") or DEFAULT_LIVE_BASE_URL).strip().rstrip("/")
     return api_key, base_url
@@ -134,7 +137,12 @@ def resolve_gpt_live_status() -> Dict[str, Any]:
     voice = _voice_section()
     mode = voice_chat_mode(voice)
     live = _live_section(voice)
-    api_key, _base = _resolve_credentials(live)
+    from aro_cli.provider_key_legacy_policy import ManagedOpenAIRouteUnavailable
+
+    try:
+        api_key, _base = _resolve_credentials(live)
+    except ManagedOpenAIRouteUnavailable as exc:
+        return {"mode": mode, "available": False, "reason": str(exc)}
     return {
         "mode": mode,
         "available": bool(api_key),

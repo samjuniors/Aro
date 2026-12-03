@@ -66,6 +66,9 @@ def _resolve_endpoint() -> Tuple[str, str]:
     """``(base_url, api_key)`` — ``image_gen.openai.base_url`` → ``OPENAI_BASE_URL`` → ``""`` (SDK default);
     the env var named by ``image_gen.openai.key_env`` → ``OPENAI_API_KEY``. Only the var NAME lives in
     config.yaml; ``is_available()`` and ``generate()`` share this so they cannot disagree (#65309)."""
+    from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+    refuse_legacy_openai_route("OpenAI image generation")
     cfg = load_image_gen_config("openai")
     named = str(cfg.get("provider") or "").strip()
     named_base, named_key = _named_endpoint(named) if named else ("", "")
@@ -142,7 +145,12 @@ class OpenAIImageGenProvider(StaticImageGenProvider):
         key="OPENAI_API_KEY", prompt="OpenAI API key", url="https://platform.openai.com/api-keys")
 
     def is_available(self) -> bool:
-        return bool(_resolve_endpoint()[1]) and openai_importable()
+        from aro_cli.provider_key_legacy_policy import ManagedOpenAIRouteUnavailable
+
+        try:
+            return bool(_resolve_endpoint()[1])
+        except ManagedOpenAIRouteUnavailable:
+            return False and openai_importable()
 
     def capabilities(self) -> Dict[str, Any]:
         # images.edit() accepts up to 16 source images.
@@ -157,7 +165,12 @@ class OpenAIImageGenProvider(StaticImageGenProvider):
         aspect = resolve_aspect_ratio(aspect_ratio)
         if not prompt:
             return prompt_required_error("openai", aspect)
-        base_url, api_key = _resolve_endpoint()
+        from aro_cli.provider_key_legacy_policy import ManagedOpenAIRouteUnavailable
+
+        try:
+            base_url, api_key = _resolve_endpoint()
+        except ManagedOpenAIRouteUnavailable as exc:
+            return error_factory("openai", aspect)(str(exc), "auth_required")
         if not api_key:
             return error_factory("openai", aspect)(
                 "OPENAI_API_KEY not set (or the variable named by image_gen.openai.key_env is empty). "

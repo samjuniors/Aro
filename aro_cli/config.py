@@ -2600,23 +2600,29 @@ def sanitize_env_file() -> int:
     env_path = get_env_path()
     if not env_path.exists():
         return 0
-    with open(env_path, encoding="utf-8-sig", errors="replace") as f:
-        original_lines = f.readlines()
-    sanitized = _sanitize_env_lines(original_lines)
-    if sanitized == original_lines:
-        return 0
-    fixes = abs(len(sanitized) - len(original_lines)) or sum(
-        1 for a, b in zip(original_lines, sanitized) if a != b)
-    _write_env_lines(env_path, sanitized, preserve_mode=False)
-    invalidate_env_cache()
-    return fixes
+    from aro_cli.profile_env_transaction import profile_env_transaction
+
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked
+
+    with profile_env_transaction(env_path):
+        if legacy_slot_revoked(env_path.parent, OPENAI_SLOT) or not env_path.exists():
+            return 0
+        with open(env_path, encoding="utf-8-sig", errors="replace") as f:
+            original_lines = f.readlines()
+        sanitized = _sanitize_env_lines(original_lines)
+        if sanitized == original_lines:
+            return 0
+        fixes = abs(len(sanitized) - len(original_lines)) or sum(
+            1 for a, b in zip(original_lines, sanitized) if a != b)
+        _write_env_lines(env_path, sanitized, preserve_mode=False)
+        invalidate_env_cache()
+        return fixes
 
 
 def _read_env_lines(env_path: Path) -> list:
-    """Read ``.env`` lines, normalized. Explicit UTF-8 (Windows defaults to cp1252) with BOM
-    tolerance (Notepad adds one)."""
-    with open(env_path, encoding="utf-8-sig", errors="replace") as f:
-        return _sanitize_env_lines(f.readlines())
+    """Read editable lines without normalizing unrelated bytes or newlines."""
+    with open(env_path, encoding="utf-8-sig", errors="surrogateescape", newline="") as f:
+        return f.readlines()
 
 
 def _write_env_lines(env_path: Path, lines: list, *, preserve_mode: bool) -> None:
@@ -2624,13 +2630,18 @@ def _write_env_lines(env_path: Path, lines: list, *, preserve_mode: bool) -> Non
     ``preserve_mode`` keeps the original file mode (e.g. 0640 for Docker volume mounts) instead of
     letting ``_secure_file`` tighten to 0600; a new file is always secured."""
     original_mode = None
+    encoding = "utf-8"
     try:
         original_mode = stat.S_IMODE(env_path.stat().st_mode) if preserve_mode else None
     except OSError:
         pass
+    if preserve_mode:
+        with env_path.open("rb") as source:
+            if source.read(3) == b"\xef\xbb\xbf":
+                encoding = "utf-8-sig"
     fd, tmp_path = mkstemp_beside(env_path, suffix=".tmp", prefix=".env_")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
+        with os.fdopen(fd, "w", encoding=encoding, errors="surrogateescape", newline="") as f:
             f.writelines(lines)
             f.flush()
             os.fsync(f.fileno())
@@ -2780,20 +2791,33 @@ def save_env_value(key: str, value: str):
     ensure_hermes_home()
     env_path = get_env_path()
 
-    lines = _read_env_lines(env_path) if env_path.exists() else []
-    serialized_value = _quote_env_value(value)
+    from aro_cli.profile_env_transaction import profile_env_transaction
+    from aro_cli.provider_key_legacy_policy import LEGACY_WRITE_REFUSAL, OPENAI_SLOT, legacy_slot_revoked
 
-    idx = next((i for i, line in enumerate(lines) if _env_line_defines_key(line, key)), None)
-    if idx is not None:
-        lines[idx] = f"{key}={serialized_value}\n"
-    else:
-        if lines and not lines[-1].endswith("\n"):
-            lines[-1] += "\n"
-        lines.append(f"{key}={serialized_value}\n")
+    with profile_env_transaction(env_path):
+        protected = legacy_slot_revoked(env_path.parent, OPENAI_SLOT)
+        if legacy_slot_revoked(env_path.parent, key):
+            raise ValueError(LEGACY_WRITE_REFUSAL)
+        lines = _read_env_lines(env_path) if env_path.exists() else []
+        if protected and any(_env_line_defines_key(line, OPENAI_SLOT, is_windows=True) for line in lines):
+            raise ValueError("Protected OpenAI key cleanup is pending. Retry the vault migration before editing .env.")
+        serialized_value = _quote_env_value(value)
 
-    _write_env_lines(env_path, lines, preserve_mode=env_path.exists())
-    _publish_env_value(key, value)
-    invalidate_env_cache()
+        idx = next((i for i, line in enumerate(lines) if _env_line_defines_key(line, key)), None)
+        if idx is not None:
+            line = lines[idx]
+            ending = line[len(line.rstrip("\r\n")):]
+            lines[idx] = f"{key}={serialized_value}{ending}"
+        else:
+            ending = next((line[len(line.rstrip("\r\n")):] for line in reversed(lines)
+                           if line.endswith(("\r", "\n"))), "\n")
+            if lines and not lines[-1].endswith(("\r", "\n")):
+                lines[-1] += ending
+            lines.append(f"{key}={serialized_value}{ending}")
+
+        _write_env_lines(env_path, lines, preserve_mode=env_path.exists())
+        _publish_env_value(key, value)
+        invalidate_env_cache()
 
 
 def custom_endpoint_key_env(identity: str) -> str:
@@ -2812,18 +2836,30 @@ def remove_env_value(key: str) -> bool:
     if not _ENV_VAR_NAME_RE.match(key):
         raise ValueError(f"Invalid environment variable name: {key!r}")
     env_path = get_env_path()
-    if not env_path.exists():
+    if not env_path.parent.exists():
         _publish_env_value(key, None)
         return False
+    from aro_cli.profile_env_transaction import profile_env_transaction
+    from aro_cli.provider_key_legacy_policy import LEGACY_WRITE_REFUSAL, OPENAI_SLOT, legacy_slot_revoked
 
-    lines = _read_env_lines(env_path)
-    new_lines = [line for line in lines if not _env_line_defines_key(line, key)]
-    found = len(new_lines) < len(lines)
-    if found:
-        _write_env_lines(env_path, new_lines, preserve_mode=True)
-    _publish_env_value(key, None)
-    invalidate_env_cache()
-    return found
+    with profile_env_transaction(env_path):
+        protected = legacy_slot_revoked(env_path.parent, OPENAI_SLOT)
+        if legacy_slot_revoked(env_path.parent, key):
+            raise ValueError(LEGACY_WRITE_REFUSAL)
+        if not env_path.exists():
+            _publish_env_value(key, None)
+            return False
+
+        lines = _read_env_lines(env_path)
+        if protected and any(_env_line_defines_key(line, OPENAI_SLOT, is_windows=True) for line in lines):
+            raise ValueError("Protected OpenAI key cleanup is pending. Retry the vault migration before editing .env.")
+        new_lines = [line for line in lines if not _env_line_defines_key(line, key)]
+        found = len(new_lines) < len(lines)
+        if found:
+            _write_env_lines(env_path, new_lines, preserve_mode=True)
+        _publish_env_value(key, None)
+        invalidate_env_cache()
+        return found
 
 
 def _write_anthropic_slots(token: str, api_key: str, save_fn=None, *, token_first: bool = True):

@@ -215,6 +215,10 @@ def resolve_openai_audio_api_key() -> str:
     auth add openai-api``) via ``resolve_provider_secret`` — same #68003 fix as the other voice providers.
     The dedicated voice-tools override remains env/scope-only.
     """
+    from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
+    if managed_openai_profile():
+        return ""
     return (resolve_provider_secret("VOICE_TOOLS_OPENAI_KEY", "")
             or resolve_provider_secret("OPENAI_API_KEY", "openai-api"))
 

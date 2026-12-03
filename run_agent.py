@@ -120,11 +120,28 @@ from aro_cli.env_loader import load_hermes_dotenv
 from aro_cli.timeouts import get_provider_request_timeout, get_provider_stale_timeout
 
 _hermes_home = get_hermes_home()  # read by agent_init via _ra()._hermes_home
-_loaded_env_paths = load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(__file__).parent / '.env')
-for _env_path in _loaded_env_paths:
-    logger.info("Loaded environment variables from %s", _env_path)
-if not _loaded_env_paths:
-    logger.info("No .env file found. Using system environment variables.")
+_AGENT_ENV_LOADED_HOMES: set[str] = set()
+
+
+def ensure_agent_env_loaded(hermes_home: Path | None = None, *, force: bool = False) -> list[Path]:
+    """Stage 2 profile reader lease acquisition + dotenv load on demand (never at import time)."""
+    from agent.secret_scope import is_multiplex_active
+    from aro_cli.profile_lease import acquire_profile_reader_lease
+
+    target = Path(hermes_home).expanduser() if hermes_home is not None else Path(get_hermes_home()).expanduser()
+    acquire_profile_reader_lease(target, ensure_dir=False)
+    if is_multiplex_active():
+        return []
+    key = str(target)
+    if not force and key in _AGENT_ENV_LOADED_HOMES:
+        return []
+    _AGENT_ENV_LOADED_HOMES.add(key)
+    loaded = load_hermes_dotenv(hermes_home=target, project_env=Path(__file__).parent / ".env")
+    for env_path in loaded:
+        logger.info("Loaded environment variables from %s", env_path)
+    if not loaded:
+        logger.info("No .env file found. Using system environment variables.")
+    return loaded
 
 
 from model_tools import get_toolset_for_tool
@@ -308,6 +325,7 @@ class AIAgent(
         if tool_delay is not None:
             warnings.warn("tool_delay is deprecated and ignored; sequential tool calls "
                           "no longer sleep between executions.", DeprecationWarning, stacklevel=2)
+        ensure_agent_env_loaded()
         from agent.agent_init import init_agent
         init_agent(self, **init_kwargs)
 
@@ -1534,6 +1552,7 @@ def main(
     Toolset Examples:
         - "research": Web search, extract, crawl + vision tools
     """
+    ensure_agent_env_loaded()
     print("🤖 AI Agent with Tool Calling")
     print("=" * 50)
     if list_tools:

@@ -269,6 +269,23 @@ test('resolveDefaultAroDaemon builds the checkout spec (venv python, repo root)'
 
   // The demo engine is the default when nothing is requested.
   assert.deepEqual(resolveDefaultAroDaemon()?.args, ['-m', 'aro_bridge.daemon', '--engine', 'demo'])
+
+  // Ambient provider credentials in Electron's process.env must not leak into aro_bridge.daemon.
+  const prevOpenAi = process.env.OPENAI_API_KEY
+  const prevOpenRouter = process.env.OPENROUTER_API_KEY
+  process.env.OPENAI_API_KEY = 'sk-ambient-leak'
+  process.env.OPENROUTER_API_KEY = 'or-ambient-leak'
+  try {
+    const scrubbedSpec = resolveDefaultAroDaemon()
+    assert.ok(scrubbedSpec)
+    assert.equal(scrubbedSpec.env.OPENAI_API_KEY, undefined)
+    assert.equal(scrubbedSpec.env.OPENROUTER_API_KEY, undefined)
+  } finally {
+    if (prevOpenAi === undefined) delete process.env.OPENAI_API_KEY
+    else process.env.OPENAI_API_KEY = prevOpenAi
+    if (prevOpenRouter === undefined) delete process.env.OPENROUTER_API_KEY
+    else process.env.OPENROUTER_API_KEY = prevOpenRouter
+  }
 })
 
 test('repeated start calls from same sender teardown the previous daemon without leaking duplicates', async (): Promise<void> => {

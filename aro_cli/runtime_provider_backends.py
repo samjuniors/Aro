@@ -122,7 +122,17 @@ def _resolve_openrouter_runtime(
     URLs); it is read only to keep an OPENAI_API_KEY bound to another host out of the OpenRouter
     fallback. OpenRouter contexts prefer OPENROUTER_API_KEY; custom endpoints never receive the
     OpenRouter key and only get env keys gated on their authoritative hosts."""
+    from aro_cli.provider_key_legacy_policy import managed_openai_profile, refuse_legacy_openai_route
+
     rp = _rp()
+    if managed_openai_profile():
+        if requested_provider != "openrouter" or explicit_api_key or explicit_base_url:
+            refuse_legacy_openai_route("Automatic OpenRouter fallback or custom routing")
+        key = get_secret_str("OPENROUTER_API_KEY").strip()
+        if not rp.looks_like_openrouter_key(key):
+            raise rp.AuthError("No independent OpenRouter credential is configured.",
+                               provider="openrouter", code="missing_api_key")
+        return rp._runtime("openrouter", "chat_completions", OPENROUTER_BASE_URL, key, source="env")
     model_cfg = rp._get_model_config()
     cfg_base_url = model_cfg.get("base_url") if isinstance(model_cfg.get("base_url"), str) else ""
     cfg_provider = (model_cfg.get("provider") if isinstance(model_cfg.get("provider"), str) else "").strip().lower()

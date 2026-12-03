@@ -69,6 +69,8 @@ class ComputeHost:
         heartbeat_secs: int | float | None = None) -> None:
         self._stdout = stdout or sys.stdout
         self._write_lock = threading.Lock()
+        self._profile_lease_lock = threading.Lock()
+        self._leased_profile_homes: set[str] = set()
         self._executor = concurrent.futures.ThreadPoolExecutor(
             max_workers=max_workers or _default_workers(), thread_name_prefix="compute-host-turn")
         self._closed = threading.Event()
@@ -107,6 +109,27 @@ class ComputeHost:
         with contextlib.suppress(Exception):
             from tools.environments.base import kill_live_foreground_processes
             kill_live_foreground_processes()
+        self._release_profile_reader_leases()
+
+    def _ensure_profile_reader_lease(self, home: str | Path) -> None:
+        resolved = str(Path(home).expanduser().resolve()) if Path(home).expanduser().exists() else str(home)
+        with self._profile_lease_lock:
+            if resolved in self._leased_profile_homes:
+                return
+            from aro_cli.profile_lease import acquire_profile_reader_lease
+            if acquire_profile_reader_lease(home, ensure_dir=False):
+                self._leased_profile_homes.add(resolved)
+
+    def _release_profile_reader_leases(self) -> None:
+        with self._profile_lease_lock:
+            homes = list(self._leased_profile_homes)
+            self._leased_profile_homes.clear()
+        if not homes:
+            return
+        with contextlib.suppress(Exception):
+            from aro_cli.profile_lease import release_profile_reader_lease
+            for leased in homes:
+                release_profile_reader_lease(leased)
 
     def shutdown(self, *, reason: str = "shutdown", wait: float = 10.0) -> None:
         """Drain in-flight turns, then finalize every session.
@@ -334,6 +357,7 @@ class ComputeHost:
         owns_db = False
         try:
             if profile_home:
+                self._ensure_profile_reader_lease(profile_home)
                 from hermes_constants import set_hermes_home_override
                 from agent.secret_scope import build_profile_secret_scope, set_secret_scope
                 from hermes_cli.env_loader import hydrate_profile_secret_sources
@@ -351,6 +375,9 @@ class ComputeHost:
                 # it. A RAISING _make_agent is the one path where nothing takes it (``owns_db``).
                 session_db = acquire(Path(profile_home) / "state.db")
                 owns_db = True
+            else:
+                from hermes_constants import get_process_hermes_home
+                self._ensure_profile_reader_lease(get_process_hermes_home())
             agent = server._make_agent(
                 sid, key, session_id=key, model_override=frame.get("model_override"),
                 reasoning_config_override=frame.get("reasoning_config_override"),

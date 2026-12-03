@@ -698,68 +698,68 @@ if sys.platform == "win32":
     except Exception:
         pass
 
-# Load .env from ~/.hermes/.env first, then project root as dev fallback.
-# User-managed env files should override stale shell exports on restart.
+# Deferred until Stage 2 profile selection completes in main(); kept at module scope for
+# helper/monkeypatch compatibility without hydrating secrets on import.
 from aro_cli.config import get_hermes_home
 from aro_cli.env_loader import load_hermes_dotenv
 
-# ``update`` must not resolve external secret sources (Windows self-lock via cryptography, slow
-# helpers inside the import probe) — ``_early_recovery._should_skip_external_secret_sources``
-# owns that argv check for every dotenv load in the process. See #73381.
-load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")
-
-# Bridge security.redact_secrets → HERMES_REDACT_SECRETS BEFORE hermes_logging
-# imports agent.redact, which snapshots the flag exactly once at import. A
-# .env value still wins — this is config.yaml fallback only. network.force_ipv4
-# is read from the same parse to avoid a second full load_config() (~17ms).
 _FORCE_IPV4_EARLY = False
-try:
-    # The effective-config cache (shared raw parse with read_raw_config()) means this SAME parse
-    # serves hermes_logging, hermes_time and later raw reads: 3-4 config.yaml parses become one.
-    # Managed overlay included: administrator-pinned redact_secrets / force_ipv4 win here too.
-    from aro_cli.config_effective import load_user_config_effective as _load_effective_early
+_CLI_RUNTIME_BOOTSTRAPPED = False
 
-    _cfg_path = get_hermes_home() / "config.yaml"
-    if _cfg_path.exists():
-        _early_cfg_raw = _load_effective_early(_cfg_path)
-        if "HERMES_REDACT_SECRETS" not in os.environ:
-            _early_sec_cfg = _early_cfg_raw.get("security", {})
-            if isinstance(_early_sec_cfg, dict):
-                _early_redact = _early_sec_cfg.get("redact_secrets")
-                if _early_redact is not None:
-                    os.environ["HERMES_REDACT_SECRETS"] = str(_early_redact).lower()
-        _early_net_cfg = _early_cfg_raw.get("network", {})
-        if isinstance(_early_net_cfg, dict) and _early_net_cfg.get("force_ipv4"):
-            _FORCE_IPV4_EARLY = True
-        del _early_cfg_raw
-    del _cfg_path
-except Exception:
-    pass  # best-effort — redaction stays at default (enabled) on config errors
 
-# Centralized file logging for every subcommand (agent.log + errors.log).
-# Dashboard entrypoints use GUI mode so gui.log captures pre-dispatch failures.
-try:
-    from hermes_logging import setup_logging as _setup_logging
+def _ensure_cli_runtime_bootstrapped() -> None:
+    """Stage 2 profile lease acquisition, dotenv hydration, early redaction, and logging setup."""
+    global _FORCE_IPV4_EARLY, _CLI_RUNTIME_BOOTSTRAPPED
+    if _CLI_RUNTIME_BOOTSTRAPPED:
+        return
+    _CLI_RUNTIME_BOOTSTRAPPED = True
 
-    _setup_logging(
-        mode=(
-            "gui"
-            if next((arg for arg in sys.argv[1:] if not arg.startswith("-")), "")
-            in {"dashboard", "serve", "gui", "desktop"}
-            else "cli"
-        )
-    )
-except Exception:
-    pass  # best-effort — don't crash the CLI if logging setup fails
+    from aro_cli.profile_lease import ensure_profile_lease_and_dotenv
 
-# Apply IPv4 preference before any HTTP client is created.
-if _FORCE_IPV4_EARLY:
+    # ``update`` skips external secret sources via _early_recovery._should_skip_external_secret_sources.
+    ensure_profile_lease_and_dotenv(project_env=PROJECT_ROOT / ".env", loader=load_hermes_dotenv)
+
+    # Bridge security.redact_secrets -> HERMES_REDACT_SECRETS BEFORE hermes_logging
+    # imports agent.redact, which snapshots the flag once at import.
     try:
-        from hermes_constants import apply_ipv4_preference as _apply_ipv4
+        from aro_cli.config_effective import load_user_config_effective as _load_effective_early
 
-        _apply_ipv4(force=True)
+        _cfg_path = get_hermes_home() / "config.yaml"
+        if _cfg_path.exists():
+            _early_cfg_raw = _load_effective_early(_cfg_path)
+            if "HERMES_REDACT_SECRETS" not in os.environ:
+                _early_sec_cfg = _early_cfg_raw.get("security", {})
+                if isinstance(_early_sec_cfg, dict):
+                    _early_redact = _early_sec_cfg.get("redact_secrets")
+                    if _early_redact is not None:
+                        os.environ["HERMES_REDACT_SECRETS"] = str(_early_redact).lower()
+            _early_net_cfg = _early_cfg_raw.get("network", {})
+            if isinstance(_early_net_cfg, dict) and _early_net_cfg.get("force_ipv4"):
+                _FORCE_IPV4_EARLY = True
     except Exception:
-        pass  # best-effort — don't crash if hermes_constants not importable yet
+        pass
+
+    try:
+        from hermes_logging import setup_logging as _setup_logging
+
+        _setup_logging(
+            mode=(
+                "gui"
+                if next((arg for arg in sys.argv[1:] if not arg.startswith("-")), "")
+                in {"dashboard", "serve", "gui", "desktop"}
+                else "cli"
+            )
+        )
+    except Exception:
+        pass
+
+    if _FORCE_IPV4_EARLY:
+        try:
+            from hermes_constants import apply_ipv4_preference as _apply_ipv4
+
+            _apply_ipv4(force=True)
+        except Exception:
+            pass
 
 import logging
 import threading
@@ -3603,6 +3603,7 @@ def main():
     _set_process_title()
     _warn_if_unsupervised_pid1()
     _advertise_agent_env()
+    _ensure_cli_runtime_bootstrapped()
 
     # Force UTF-8 stdio on Windows before anything prints.  No-op elsewhere.
     try:

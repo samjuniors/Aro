@@ -1938,6 +1938,21 @@ def _gemini_native_client(agent, client_kwargs: dict, httpx_verify, *, reason: s
 
 
 def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: bool) -> Any:
+    from agent.protected_openai_http import OPENAI_DIRECT_BASE, ProtectedOpenAIKey
+
+    if isinstance(key_ref := client_kwargs.get("api_key"), ProtectedOpenAIKey):
+        # Do not pass the capability to provider plugins or custom header/TLS policy.
+        if agent.provider != "openai-api" or client_kwargs.get("base_url") != OPENAI_DIRECT_BASE:
+            raise ValueError("Protected OpenAI authentication requires direct OpenAI inference.")
+        from agent import process_bootstrap
+
+        http_client = key_ref.http_client(agent)
+        try:
+            return process_bootstrap.OpenAI(api_key=str(key_ref), base_url=OPENAI_DIRECT_BASE, http_client=http_client,
+                                            max_retries=0, **{k: client_kwargs[k] for k in ("timeout",) if k in client_kwargs})
+        except BaseException:
+            http_client.close()
+            raise
     from agent.auxiliary_client import _validate_base_url, _validate_proxy_env_urls
     from agent.ssl_verify import resolve_httpx_verify
     # Treat client_kwargs as read-only: callers pass agent._client_kwargs, and in-place mutation

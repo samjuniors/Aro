@@ -112,6 +112,45 @@ def test_apply_external_secret_sources_records_bitwarden_origin(tmp_path, monkey
     )
 
 
+def test_revoked_openai_slot_is_neither_published_nor_returned_from_source_cache(tmp_path, monkeypatch):
+    from agent.secret_sources import bitwarden, registry
+    from aro_cli.provider_key_legacy_policy import revoke_openai_legacy_slot
+
+    monkeypatch.setenv("BWS_ACCESS_TOKEN", "0.synthetic-bootstrap")
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    managed, legacy = (tmp_path / "profiles" / name for name in ("managed", "legacy"))
+    for home in (managed, legacy):
+        home.mkdir(parents=True)
+        (home / ".env").write_text("BWS_ACCESS_TOKEN=0.synthetic-bootstrap\n", encoding="utf-8")
+        (home / "config.yaml").write_text(
+            "secrets:\n  bitwarden:\n    enabled: true\n    project_id: test\n"
+            "    access_token_env: BWS_ACCESS_TOKEN\n", encoding="utf-8",
+        )
+    monkeypatch.setattr(bitwarden, "find_bws", lambda **_: Path("/fake/bws"))
+    monkeypatch.setattr(bitwarden, "fetch_bitwarden_secrets", lambda **_: ({
+        "OPENAI_API_KEY": "synthetic-retired",
+        "OPENAI_API_KEY_MANAGED": "synthetic-retired-alias",
+        "ANTHROPIC_API_KEY": "synthetic-unrelated",
+    }, []))
+    registry._reset_registry_for_tests()
+    assert env_loader.hydrate_profile_secret_sources(managed)["OPENAI_API_KEY"] == "synthetic-retired"
+    revoke_openai_legacy_slot(managed)
+    assert env_loader.hydrate_profile_secret_sources(legacy)["OPENAI_API_KEY"] == "synthetic-retired"
+    expected = {"ANTHROPIC_API_KEY": "synthetic-unrelated"}
+    assert env_loader.hydrate_profile_secret_sources(managed) == expected
+
+    class NoRetiredPublish(dict):
+        def __setitem__(self, name, value):
+            assert not name.startswith("OPENAI_API_KEY"), "A source attempted to publish the retired slot"
+            super().__setitem__(name, value)
+
+    env = NoRetiredPublish(BWS_ACCESS_TOKEN="0.synthetic-bootstrap")
+    report = registry.apply_all(env_loader._load_secrets_config(managed), managed, environ=env)
+    assert set(report.provenance) == set(expected)
+    assert env == dict(expected, BWS_ACCESS_TOKEN="0.synthetic-bootstrap")
+    assert os.environ.get("OPENAI_API_KEY") is None
+
+
 def test_cold_profile_bitwarden_uses_profile_bootstrap_without_global_env(
     tmp_path, monkeypatch
 ):

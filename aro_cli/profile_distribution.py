@@ -25,6 +25,9 @@ from aro_cli.archive_safe import normalize_archive_parts
 from aro_cli.profiles import (
     DEFAULT_EXPORT_EXCLUDE_ROOT, profile_path_contains_private_store, profile_path_is_private,
 )
+from aro_cli.provider_key_legacy_policy import (
+    OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, is_provider_key_runtime_path, legacy_slot_revoked,
+)
 from utils import rmtree_readonly
 
 
@@ -378,7 +381,9 @@ def _replace_entry(src: Path, dest: Path) -> None:
     file<->directory transitions cannot raise or leave stale content behind."""
     _remove_existing(dest)
     if src.is_dir():
-        shutil.copytree(src, dest)
+        shutil.copytree(src, dest, ignore=lambda _, names: [
+            name for name in names if is_provider_key_runtime_path((name,))
+        ])
     else:
         shutil.copy2(src, dest)
 
@@ -538,6 +543,8 @@ def _copy_dist_payload(staged: Path, target: Path, manifest: DistributionManifes
     A top-level owned directory, and an owned container (``_is_container``), is merged per
     authored root. ``cron/jobs.json`` is special: it is one multi-record runtime store, so
     shipped definitions merge by job id instead of replacing the file."""
+    if legacy_slot_revoked(target, OPENAI_SLOT):
+        raise DistributionError(PROFILE_TRANSFER_REFUSAL)
     target.mkdir(parents=True, exist_ok=True)
     entries = list(_owned_entries(staged, manifest))
     _refuse_symlinked_targets(target, entries)
@@ -600,6 +607,8 @@ def install_distribution(
 
         # Fresh install (or --force): config.yaml comes from the distribution. Roots the
         # payload does not ship are left alone either way, so --force keeps user skills.
+        if legacy_slot_revoked(plan.target_dir, OPENAI_SLOT):
+            raise DistributionError(PROFILE_TRANSFER_REFUSAL)
         _bootstrap_user_dirs(plan.target_dir)
         _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=False)
         if create_alias and check_alias_collision(plan.manifest.name) is None:
@@ -621,6 +630,8 @@ def update_distribution(profile_name: str, force_config: bool = False) -> Instal
     """Re-pull from the installed manifest's ``source:`` and apply: dist-owned files
     overwritten, user data never touched, ``config.yaml`` preserved unless ``force_config``."""
     canon, target = _existing_profile(profile_name)
+    if legacy_slot_revoked(target, OPENAI_SLOT):
+        raise DistributionError(PROFILE_TRANSFER_REFUSAL)
     existing_manifest = read_manifest(target)
     if existing_manifest is None:
         raise DistributionError(

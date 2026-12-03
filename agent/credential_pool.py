@@ -3068,7 +3068,11 @@ def _seed_custom_pool(pool_key: str, entries: List[PooledCredential]) -> Tuple[b
 
 
 def load_pool(provider: str) -> CredentialPool:
+    from aro_cli.provider_key_legacy_policy import AMBIGUOUS_OPENAI_PROVIDERS, refuse_legacy_openai_route
+
     provider = (provider or "").strip().lower()
+    if provider in AMBIGUOUS_OPENAI_PROVIDERS or provider == "openrouter" or provider.startswith(CUSTOM_POOL_PREFIX):
+        refuse_legacy_openai_route("Credential pools that can use the legacy OpenAI slot")
     if provider in SINGLE_USE_REFRESH_POOL_PROVIDERS:
         # One-time heal for installs that forked this grant across profiles
         # before the clone-strip / root write-through existed (#100339).

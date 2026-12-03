@@ -36,10 +36,12 @@ describe('registerAroRuntimeIpc', () => {
     }
 
     const sent: Array<{ channel: string; payload: unknown }> = []
+
     const liveTarget = {
       isDestroyed: () => false,
       send: (channel: string, payload: unknown) => sent.push({ channel, payload })
     }
+
     const deadTarget = {
       isDestroyed: () => true,
       send: () => {
@@ -65,6 +67,9 @@ describe('registerAroRuntimeIpc', () => {
 
     const res = await handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', params: {} })
     assert.deepEqual(res, { echoed: 'config.get' })
+    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: ' desktop.rest ', params: {} }),
+      /Desktop API bridge/)
+    assert.equal(vi.mocked(supervisor.request).mock.calls.length, 1)
 
     assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: '' }))
     assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.respond)?.({}, null))

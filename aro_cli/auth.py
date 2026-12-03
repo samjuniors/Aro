@@ -379,6 +379,11 @@ def _model_level_key_env(provider_id: str) -> str:
 
 def _resolve_api_key_provider_secret(provider_id: str, pconfig: ProviderConfig) -> tuple[str, str]:
     """Resolve an API-key provider's token and indicate where it came from."""
+    from aro_cli.provider_key_legacy_policy import AMBIGUOUS_OPENAI_PROVIDERS, managed_openai_profile
+
+    protected = managed_openai_profile()
+    if protected and provider_id in AMBIGUOUS_OPENAI_PROVIDERS:
+        return "", ""
     if provider_id == "copilot":
         # The dedicated copilot auth module does proper token validation/exchange.
         try:
@@ -401,7 +406,7 @@ def _resolve_api_key_provider_secret(provider_id: str, pconfig: ProviderConfig) 
     # model.key_env → $HERMES_HOME/.env (e.g. HERMES_CUSTOM_LMSTUDIO_API_KEY) while keeping
     # model.provider on the registry id, so the pointer must be honored here or the UI-saved
     # key is silently ignored and lmstudio falls through to its no-auth placeholder (#106336).
-    key_env = _model_level_key_env(provider_id)
+    key_env = "" if protected else _model_level_key_env(provider_id)
     if key_env:
         val = _usable_declared_secret(provider_id, get_env_value_prefer_dotenv(key_env), key_env)
         if val:

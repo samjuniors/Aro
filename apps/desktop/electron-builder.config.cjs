@@ -245,7 +245,12 @@ module.exports = {
     // The updaters' relaunch waiter is PowerShell run outside the package. The
     // sealed payload's snapshot omits scripts/, so it ships as a resource
     // (RELAUNCH_WAITER_SCRIPT in electron/updater/relaunch-waiter.ts).
-    extraResources: [{ from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' }],
+    extraResources: [
+      { from: 'scripts/update-relaunch-waiter.ps1', to: 'update-relaunch-waiter.ps1' },
+      // Compiled by before-pack.mjs before electron-builder stages extra resources.
+      // The afterPack Windows signing pass includes this PE alongside other app binaries.
+      { from: 'build/provider-key-prompt.exe', to: 'provider-key-prompt.exe' }
+    ],
     ...windowsSigning()
   },
   nsis: {

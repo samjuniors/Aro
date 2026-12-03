@@ -1306,7 +1306,9 @@ def _openai_discovery_base_url(provider: str) -> str:
     """OpenAI endpoint for model discovery, mirroring runtime precedence so discovery probes the SAME
     endpoint inference uses: ``$OPENAI_BASE_URL`` → config ``model.base_url`` (when the configured
     provider matches) → the canonical default."""
-    env_raw = os.getenv("OPENAI_BASE_URL", "").strip().rstrip("/")
+    from agent.secret_scope import get_secret
+
+    env_raw = (get_secret("OPENAI_BASE_URL", "") or "").strip().rstrip("/")
     if env_raw:
         return env_raw
     try:
@@ -1457,7 +1459,9 @@ def _anthropic_catalog(normalized: str, force_refresh: bool) -> list[str]:
 
 
 def _openai_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]:
-    api_key = os.getenv("OPENAI_API_KEY", "").strip()
+    from agent.secret_scope import get_secret
+
+    api_key = (get_secret("OPENAI_API_KEY", "") or "").strip()
     if not api_key:
         return None
     base = _openai_discovery_base_url(normalized)
@@ -1497,11 +1501,13 @@ def _custom_catalog(normalized: str, force_refresh: bool) -> Optional[list[str]]
         return None
     model_cfg = _get_model_config_dict()
     # Try common API key env vars for custom endpoints.
+    from agent.secret_scope import get_secret
+
     api_key = (
         str(model_cfg.get("api_key", "") or "").strip()
-        or os.getenv("CUSTOM_API_KEY", "")
-        or os.getenv("OPENAI_API_KEY", "")
-        or os.getenv("OPENROUTER_API_KEY", ""))
+        or (get_secret("CUSTOM_API_KEY", "") or "")
+        or (get_secret("OPENAI_API_KEY", "") or "")
+        or (get_secret("OPENROUTER_API_KEY", "") or ""))
     api_mode = "anthropic_messages" if _base_url_looks_like_anthropic_messages(base_url) else None
     return fetch_api_models(api_key, base_url, api_mode=api_mode) or None
 
