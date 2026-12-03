@@ -191,6 +191,10 @@ class OpenAICompatibleVideoGenProvider(VideoGenProvider):
     ) -> Dict[str, Any]:
         if not prompt or not prompt.strip():
             return error_response(error="prompt is required", error_type="invalid_request", provider=self.name)
+        from aro_cli.provider_key_legacy_policy import is_retired_openai_env_name, refuse_legacy_openai_route
+
+        if is_retired_openai_env_name(self._env_key):
+            refuse_legacy_openai_route(f"Direct OpenAI video generation ({self.name})")
         if not self._api_key():
             return error_response(
                 error=f"{self._env_key} is not set", error_type="missing_credentials", provider=self.name

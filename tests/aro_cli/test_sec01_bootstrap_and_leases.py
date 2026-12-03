@@ -40,6 +40,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
         "run_agent",
         "cli",
         "batch_runner",
+        "acp_adapter.entry",
     ],
 )
 def test_entrypoint_imports_do_not_hydrate_dotenv_or_read_secrets(tmp_path: Path, module_name: str):
@@ -369,3 +370,26 @@ def test_direct_provider_readers_respect_secret_scope_and_revocation(tmp_path: P
             models_mod._custom_catalog("custom", False)
     finally:
         set_multiplex_active(False)
+
+
+def test_acp_entry_load_env_acquires_lease_before_dotenv(tmp_path: Path, monkeypatch):
+    import acp_adapter.entry as acp_entry
+
+    home = tmp_path / "acp-home"
+    home.mkdir()
+    (home / ".env").write_text("ACP_CANARY=loaded\n", encoding="utf-8")
+    events: list[tuple[str, bool]] = []
+
+    monkeypatch.setattr(acp_entry, "get_hermes_home", lambda: home)
+    monkeypatch.setattr(
+        "hermes_cli.env_loader.load_hermes_dotenv",
+        lambda *, hermes_home, project_env=None: (
+            events.append(("load", is_profile_lease_held(hermes_home))) or [Path(hermes_home) / ".env"]
+        ),
+    )
+
+    try:
+        acp_entry._load_env()
+        assert events == [("load", True)]
+    finally:
+        release_profile_reader_lease(home, force=True)

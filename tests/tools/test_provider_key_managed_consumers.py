@@ -12,6 +12,7 @@ def test_direct_consumers_do_not_recover_a_managed_empty_key(tmp_path, monkeypat
     from tools.delegate_tool_config import _resolve_delegation_credentials
     from tools.tool_backend_helpers import resolve_openai_audio_api_key
     from tools.transcription_cloud import _direct_openai_credentials, _transcribe_openai
+    from tools.tts_streaming import OpenAIStreamer
     from tools.tts_tool_openai import _resolve_openai_audio_client_config
     from tools.voice_live import _resolve_credentials, resolve_gpt_live_status
 
@@ -23,6 +24,7 @@ def test_direct_consumers_do_not_recover_a_managed_empty_key(tmp_path, monkeypat
 
     for resolve in (
         _resolve_openai_audio_client_config,
+        lambda: next(OpenAIStreamer({}, {"api_key": "synthetic-retired"}).stream("hi")),
         lambda: _direct_openai_credentials("synthetic-retired", ""),
         lambda: _resolve_credentials({"api_key": "synthetic-retired"}),
         lambda: _resolve_delegation_credentials({"api_key": "synthetic-retired"}, None),
@@ -30,6 +32,7 @@ def test_direct_consumers_do_not_recover_a_managed_empty_key(tmp_path, monkeypat
     ):
         with pytest.raises(ManagedOpenAIRouteUnavailable, match="vault-managed profile"):
             resolve()
+    assert not OpenAIStreamer.available()
     assert resolve_openai_audio_api_key() == ""
     assert not resolve_gpt_live_status()["available"]
     assert "vault-managed profile" in start("https://meet.google.com/abc-defg-hij")["error"]
