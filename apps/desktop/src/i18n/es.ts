@@ -3940,6 +3940,7 @@ export const esOverrides = {
     home: 'Inicio',
     chats: 'Chats',
     scheduledTasks: 'Tareas programadas',
+    chatBots: 'Bots de chat',
     skillsAndConnectors: 'Habilidades y conectores',
     artifacts: 'Artefactos',
     searchCommands: 'Buscar comandos',

@@ -3533,6 +3533,7 @@ export const en: Translations = {
     home: 'Home',
     chats: 'Chats',
     scheduledTasks: 'Scheduled tasks',
+    chatBots: 'Chat bots',
     skillsAndConnectors: 'Skills and connectors',
     artifacts: 'Artifacts',
     searchCommands: 'Search commands',

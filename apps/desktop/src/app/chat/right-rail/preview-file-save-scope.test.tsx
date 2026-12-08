@@ -128,7 +128,7 @@ it.each(['connection', 'profile', 'local', 'api-route'] as const)(
 
       // The editor is lazy-loaded; wait for it to mount.
       const editor = EditorView.findFromDOM(await waitFor(() => {
-        const node = rendered.container.querySelector('.cm-content')
+        const node = rendered.container.querySelector<HTMLElement>('.cm-content')
 
         if (!node) { throw new Error('editor not mounted') }
 

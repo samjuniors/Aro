@@ -3960,6 +3960,7 @@ export const frOverrides = {
     home: 'Accueil',
     chats: 'Conversations',
     scheduledTasks: 'Tâches planifiées',
+    chatBots: 'Bots de discussion',
     skillsAndConnectors: 'Compétences et connecteurs',
     artifacts: 'Artefacts',
     searchCommands: 'Rechercher des commandes',

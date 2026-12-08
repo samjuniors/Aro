@@ -2966,6 +2966,7 @@ export interface Translations {
     home: string
     chats: string
     scheduledTasks: string
+    chatBots: string
     skillsAndConnectors: string
     artifacts: string
     searchCommands: string

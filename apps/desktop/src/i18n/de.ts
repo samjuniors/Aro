@@ -3948,6 +3948,7 @@ export const deOverrides = {
     home: 'Start',
     chats: 'Chats',
     scheduledTasks: 'Geplante Aufgaben',
+    chatBots: 'Chat-Bots',
     skillsAndConnectors: 'Skills und Konnektoren',
     artifacts: 'Artefakte',
     searchCommands: 'Befehle suchen',
