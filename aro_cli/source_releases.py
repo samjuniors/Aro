@@ -13,8 +13,10 @@ import urllib.request
 from aro_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-_PUBLIC_BASE = "https://hermes-assets.nousresearch.com"
-OFFICIAL_REPOSITORY = "NousResearch/hermes-agent"
+# Aro publishes no channel records yet: empty means updates follow the source branch and
+# GitHub releases, and no update check ever contacts the upstream (Nous) asset host.
+_PUBLIC_BASE = ""
+OFFICIAL_REPOSITORY = "samjuniors/aro-public"
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
     r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.IGNORECASE,
@@ -67,8 +69,10 @@ def _resolve_channel(name: str, repository: str):
     GitHub fallback is allowed when a record is unavailable; the one exception
     is an unpublished ``main`` record, which resolves to the main branch.
     """
-    from aro_cli.release_channels import ChannelReader
+    from aro_cli.release_channels import ChannelNotFound, ChannelReader
 
+    if not _PUBLIC_BASE:
+        raise ChannelNotFound(f"No channel host configured for {name}")
     return ChannelReader(_PUBLIC_BASE, repository=repository).resolve(name)
 
 
@@ -220,6 +224,8 @@ def _published_fallback(channel: str, base: str) -> dict:
 
 
 def _release_pointer(channel: str) -> tuple[str | None, str | None]:
+    if not _PUBLIC_BASE:
+        return None, None
     # Stable's completion job writes this before publishing the GitHub draft.
     # Publication is checked separately, so that interval fails closed.
     if channel == "stable":

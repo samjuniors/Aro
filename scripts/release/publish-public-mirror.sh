@@ -43,6 +43,12 @@ fi
 find "$mirror" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 git -C "$repo_root" archive "$sha" | tar -x -C "$mirror"
 for path in "${exclude[@]}"; do rm -rf "${mirror:?}/$path"; done
+# The inherited Hermes docs site stays private. Keep only website/static/api: the model-catalog
+# snapshot that aro_cli/model_catalog.py reads from a checkout and fetches from the mirror.
+mv "$mirror/website/static/api" "$work/catalog-api"
+rm -rf "${mirror:?}/website"
+mkdir -p "$mirror/website/static"
+mv "$work/catalog-api" "$mirror/website/static/api"
 
 if hits="$(grep -rIlE "$ARO_MIRROR_DENY" --exclude-dir=.git "$mirror")"; then
   echo "Refusing to publish: personal strings found in:" >&2

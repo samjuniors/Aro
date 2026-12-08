@@ -131,18 +131,10 @@ class TestFetchFailure:
 
 
 class TestFallbackChain:
-    """``_fetch_manifest_with_fallback`` walks ``DEFAULT_CATALOG_FALLBACK_URLS``
-    when the primary URL fails. Regression: the Docusaurus site behind Vercel
-    occasionally returns HTTP 403 + x-vercel-mitigated: challenge for urllib;
-    without a fallback URL the user's disk cache freezes and new model
-    releases (opus 4.8, etc.) never reach the picker.
-    """
+    """``_fetch_manifest_with_fallback`` walks its fallback URLs when the primary URL fails."""
 
-    PRIMARY = "https://hermes-agent.nousresearch.com/docs/api/model-catalog.json"
-    FALLBACK = (
-        "https://raw.githubusercontent.com/NousResearch/hermes-agent"
-        "/main/website/static/api/model-catalog.json"
-    )
+    PRIMARY = "https://raw.githubusercontent.com/samjuniors/aro-public/main/website/static/api/model-catalog.json"
+    FALLBACK = "https://example.com/self-hosted/model-catalog.json"
 
     def test_uses_primary_when_it_succeeds(self, isolated_home):
         from hermes_cli import model_catalog
@@ -153,46 +145,35 @@ class TestFallbackChain:
             return _valid_manifest()
 
         with patch.object(model_catalog, "_fetch_manifest", side_effect=fake_fetch):
-            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0)
+            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0, (self.FALLBACK,))
 
         assert result is not None
         assert calls == [self.PRIMARY], "fallback URLs must not be touched on primary success"
 
-    def test_falls_through_to_raw_github_on_primary_failure(self, isolated_home):
+    def test_falls_through_on_primary_failure(self, isolated_home):
         from hermes_cli import model_catalog
-        calls: list[str] = []
-
-        def fake_fetch(url, timeout):
-            calls.append(url)
-            if url == self.PRIMARY:
-                return None  # simulate Vercel 403
-            return _valid_manifest()
-
-        with patch.object(model_catalog, "_fetch_manifest", side_effect=fake_fetch):
-            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0)
-
-        assert result is not None
-        assert calls == [self.PRIMARY, self.FALLBACK]
-
-
-    def test_get_catalog_uses_fallback_chain(self, isolated_home):
-        """End-to-end: ``get_catalog`` routes through the fallback helper so
-        a primary URL failure transparently produces a working catalog."""
-        from hermes_cli import model_catalog
-        manifest = _valid_manifest()
         calls: list[str] = []
 
         def fake_fetch(url, timeout):
             calls.append(url)
             if url == self.PRIMARY:
                 return None
-            return manifest
+            return _valid_manifest()
 
         with patch.object(model_catalog, "_fetch_manifest", side_effect=fake_fetch):
-            result = model_catalog.get_catalog(force_refresh=True)
+            result = model_catalog._fetch_manifest_with_fallback(self.PRIMARY, 5.0, (self.FALLBACK,))
 
-        assert result == manifest
-        assert self.FALLBACK in calls
+        assert result is not None
+        assert calls == [self.PRIMARY, self.FALLBACK]
+
+    def test_defaults_fetch_from_aro_not_nous(self):
+        from hermes_cli import model_catalog
+        from hermes_cli.config_defaults import DEFAULT_CONFIG
+
+        urls = [model_catalog.DEFAULT_CATALOG_URL, DEFAULT_CONFIG["model_catalog"]["url"],
+                *model_catalog.DEFAULT_CATALOG_FALLBACK_URLS]
+        assert all("samjuniors/aro-public" in url for url in urls)
+        assert not any("nousresearch" in url.lower() for url in urls)
 
 
 class TestCuratedAccessors:
