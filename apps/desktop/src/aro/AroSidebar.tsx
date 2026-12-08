@@ -94,7 +94,7 @@ import {
   setSessions
 } from '@/store/session'
 import { $sessionDotStateById, showsRunningArc } from '@/store/session-dot-state'
-import { $botChatScopes } from '@/store/session-states'
+import { $attentionSessionIds, $botChatScopes } from '@/store/session-states'
 import { $archivedSessions, loadArchivedSessions } from '@/store/sidebar-archive'
 import { useTheme } from '@/themes'
 import type { SessionInfo } from '@/types/hermes'
@@ -493,6 +493,14 @@ export function AroSidebar({
       return !pId
     })
   }, [visibleSessions, pinnedIds, archiveMode, effectiveProjects, projectOwners, aroSessionProjectMap])
+
+  const attentionIds = useStore($attentionSessionIds)
+
+  const needsYouSessions = useMemo(() => {
+    const ids = new Set(attentionIds)
+
+    return archiveMode || !ids.size ? [] : sessions.filter(s => ids.has(s.id))
+  }, [attentionIds, sessions, archiveMode])
 
   // Bot conversations (Bots / Agents mode)
   const botSessions = useMemo(() => {
@@ -1352,6 +1360,17 @@ export function AroSidebar({
             ) : (
               /* Active Sessions & Projects Hierarchy */
               <>
+                {/* ── 0. NEEDS YOU: sessions waiting on an approval or answer, across projects ── */}
+                {needsYouSessions.length > 0 && (
+                  <div className="mb-2" data-sidebar-needs-you>
+                    <div className="sidebar-projects-heading">
+                      <span className="rail-label text-aro-amber-soft">{t.aroSidebar.needsYou}</span>
+                      <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">{needsYouSessions.length}</span>
+                    </div>
+                    <div className="space-y-0.5">{needsYouSessions.map(renderSessionRow)}</div>
+                  </div>
+                )}
+
                 {/* ── 1. PINNED SECTION (Collapsible with Down Arrow) ── */}
                 <div className="mb-2" data-sidebar-pinned={totalPinnedCount ? 'populated' : 'empty'}>
                   <button

@@ -4461,6 +4461,7 @@ export const esOverrides = {
     newBotChat: 'Nuevo chat de bot',
     searchBots: 'Buscar bots y chats',
     botConversations: 'Conversaciones de bots',
+    needsYou: 'Te necesita',
     noBotConversations: 'Aún no hay conversaciones de bots',
     pickBotHint: 'Selecciona un bot arriba o inicia un chat nuevo.',
     startBotChat: 'Iniciar chat de bot',

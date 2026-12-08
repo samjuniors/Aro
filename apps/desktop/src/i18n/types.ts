@@ -3487,6 +3487,7 @@ export interface Translations {
     newBotChat: string
     searchBots: string
     botConversations: string
+    needsYou: string
     noBotConversations: string
     pickBotHint: string
     startBotChat: string

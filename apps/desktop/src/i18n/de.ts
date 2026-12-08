@@ -4469,6 +4469,7 @@ export const deOverrides = {
     newBotChat: 'Neuer Bot-Chat',
     searchBots: 'Bots und Chats suchen',
     botConversations: 'Bot-Unterhaltungen',
+    needsYou: 'Wartet auf dich',
     noBotConversations: 'Noch keine Bot-Unterhaltungen',
     pickBotHint: 'Wähle oben einen Bot oder starte einen neuen Chat.',
     startBotChat: 'Bot-Chat starten',
