@@ -150,7 +150,9 @@ const ANTI_THROTTLE_FLAGS = [
   '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding',
   '--disable-backgrounding-occluded-windows',
-  '--disable-features=CalculateNativeWinOcclusion'
+  '--disable-features=CalculateNativeWinOcclusion',
+  // Chromium refuses to start as root (CI containers) without this.
+  ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
 ]
 
 /**
