@@ -19093,29 +19093,32 @@ try {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-try {
-  registerAroAuthIpc({
-    ipcMain,
-    openExternal: async url => {
-      const res = await openExternalUrl(url)
-      if (res.ok === false) {
-        throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
-      }
-    },
-    storeIo: _aroAccountStoreIo(),
-    trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-    // Public client IDs are configured for a controlled preview. They are
-    // never Cloudflare gateway secrets or provider API keys.
-    defaultConfig: {
-      projectId: 'aro1-e35ac',
-      authDomain: 'aro1-e35ac.firebaseapp.com',
-      apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
-      googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
-    },
-    rememberLog
-  })
-} catch (error) {
-  rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC.
+if (!app.isPackaged) {
+  try {
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async url => {
+        const res = await openExternalUrl(url)
+        if (res.ok === false) {
+          throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
+        }
+      },
+      storeIo: _aroAccountStoreIo(),
+      trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
+      // Public client IDs are configured for a controlled preview. They are
+      // never Cloudflare gateway secrets or provider API keys.
+      defaultConfig: {
+        projectId: 'aro1-e35ac',
+        authDomain: 'aro1-e35ac.firebaseapp.com',
+        apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
+        googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
+      },
+      rememberLog
+    })
+  } catch (error) {
+    rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+  }
 }
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
