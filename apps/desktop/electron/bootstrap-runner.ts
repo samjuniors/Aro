@@ -226,9 +226,10 @@ function cachedScriptPath(hermesHome, cacheKey) {
   return path.join(bootstrapCacheDir(hermesHome), `install-${cacheKey}.${process.platform === 'win32' ? 'ps1' : 'sh'}`)
 }
 
-// Aro's runtime source. The first-run installer is fetched from here and clones
-// from here (HERMES_REPO_URL below), so a packaged Aro never installs upstream Hermes.
-const ARO_RUNTIME_REPOSITORY = 'samjuniors/Aro'
+// Aro's public runtime mirror (scripts/release/publish-public-mirror.sh). The first-run installer is
+// fetched from here and clones from here (HERMES_REPO_URL below), so a packaged Aro never installs upstream
+// Hermes and never needs access to the private development repo.
+const ARO_RUNTIME_REPOSITORY = 'samjuniors/aro-public'
 
 function installScriptUrl(ref) {
   return `https://raw.githubusercontent.com/${ARO_RUNTIME_REPOSITORY}/${ref}/scripts/${installScriptName()}`

@@ -57,9 +57,11 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'samjuniors/Aro').split('/')
+// Releases and the update feed live in the public mirror: the development repo is private, so its
+// release assets 404 for users. Not GITHUB_REPOSITORY, which CI sets to the private repo.
+const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/aro-public').split('/')
 if (!owner || !repo) {
-  throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
+  throw new Error(`invalid ARO_RELEASE_REPOSITORY ${process.env.ARO_RELEASE_REPOSITORY}`)
 }
 const electronVersion = require('./package.json').devDependencies.electron
 if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
