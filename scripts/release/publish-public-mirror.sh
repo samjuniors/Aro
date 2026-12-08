@@ -51,7 +51,8 @@ if hits="$(grep -rIlE "$ARO_MIRROR_DENY" --exclude-dir=.git "$mirror")"; then
 fi
 
 export GIT_AUTHOR_NAME=samjuniors GIT_COMMITTER_NAME=samjuniors
-export GIT_AUTHOR_EMAIL=136071252+samjuniors@users.noreply.github.com GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+export GIT_AUTHOR_EMAIL=136071252+samjuniors@users.noreply.github.com
+export GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
 git -C "$mirror" add -A
 if git -C "$mirror" diff --cached --quiet; then
   echo "Mirror already matches ${sha:0:10}; nothing to commit."
