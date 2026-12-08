@@ -93,29 +93,29 @@ class TestExposeCli:
         # sibling admitting this directory. Its old target is already gone.
         extra.mkdir()
         dangling = root / "venv/bin/hermes-acp"
-        acp = extra / "hermes-acp"
+        acp = extra / "aro-acp"
         acp.symlink_to(dangling)
         assert not acp.exists() and acp.is_symlink()
         foreign = b"#!/bin/sh\n# user-owned caf\xc3\xa9 command\nexit 19\n"
         if hermes == "foreign":
-            (extra / "hermes").write_bytes(foreign)
+            (extra / "aro").write_bytes(foreign)
         wrapper_dir.mkdir(parents=True)
-        (wrapper_dir / "hermes").write_bytes(foreign)
-        foreign_link = wrapper_dir / "hermes-acp"
+        (wrapper_dir / "aro").write_bytes(foreign)
+        foreign_link = wrapper_dir / "aro-acp"
         foreign_target = home / "other-install/hermes-acp"
         foreign_link.symlink_to(foreign_target)
-        before = {path: path.lstat().st_mtime_ns for path in (wrapper_dir, wrapper_dir / "hermes", foreign_link)}
+        before = {path: path.lstat().st_mtime_ns for path in (wrapper_dir, wrapper_dir / "aro", foreign_link)}
 
-        assert _launchers.expose_cli(create=False) == {"ok": True, "written": ["hermes-acp"]}
+        assert _launchers.expose_cli(create=False) == {"ok": True, "written": ["aro-acp"]}
         assert acp.is_file() and not acp.is_symlink() and os.access(acp, os.X_OK)
         assert not dangling.exists()
-        assert not (extra / "hermes-agent").exists()
-        assert not (wrapper_dir / "hermes-agent").exists()
+        assert not (extra / "aro-agent").exists()
+        assert not (wrapper_dir / "aro-agent").exists()
         if hermes == "foreign":
-            assert (extra / "hermes").read_bytes() == foreign
+            assert (extra / "aro").read_bytes() == foreign
         else:
-            assert not (extra / "hermes").exists()
-        assert (wrapper_dir / "hermes").read_bytes() == foreign
+            assert not (extra / "aro").exists()
+        assert (wrapper_dir / "aro").read_bytes() == foreign
         assert foreign_link.is_symlink() and foreign_link.readlink() == foreign_target
         assert before == {path: path.lstat().st_mtime_ns for path in before}
         assert _launchers.expose_cli(create=False) == {"ok": True, "written": []}
@@ -125,8 +125,8 @@ class TestExposeCli:
         home, root = fake_install
         result = _launchers.expose_cli()
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent"]
+        for name in ("aro", "aro-agent", "aro-acp"):
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
@@ -142,12 +142,15 @@ class TestExposeCli:
         wrapper_dir = home / ".local" / "bin"
         wrapper_dir.mkdir(parents=True)
         foreign = f'#!/bin/sh\nexec "{other}/venv/bin/python" "{other}/hermes" "$@"\n'
+        (wrapper_dir / "aro").write_text(foreign, encoding="utf-8")
+        # A separate Hermes Agent install's command is never Aro's to publish or touch.
         (wrapper_dir / "hermes").write_text(foreign, encoding="utf-8")
         result = _launchers.expose_cli()
+        assert (wrapper_dir / "aro").read_text(encoding="utf-8-sig") == foreign
         assert (wrapper_dir / "hermes").read_text(encoding="utf-8-sig") == foreign
-        assert "hermes" not in result["written"]
+        assert "aro" not in result["written"]
         # The other two had no file at all — those ARE written.
-        assert sorted(result["written"]) == ["hermes-acp", "hermes-agent"]
+        assert sorted(result["written"]) == ["aro-acp", "aro-agent"]
 
     @posix_only
     def test_config_gate_disables(self, fake_install, monkeypatch):
@@ -217,13 +220,13 @@ class TestExposeCli:
         wrapper_dir.mkdir(parents=True)
         console_script = root / "venv" / "bin" / "hermes"
         console_script.write_text("# real console script\n", encoding="utf-8")
-        (wrapper_dir / "hermes").symlink_to(console_script)
+        (wrapper_dir / "aro").symlink_to(console_script)
         result = _launchers.expose_cli()
-        assert "hermes" in result["written"]
+        assert "aro" in result["written"]
         # The venv console script survives untouched…
         assert console_script.read_text(encoding="utf-8-sig") == "# real console script\n"
         # …and the link-dir entry is now a real file, not a symlink.
-        assert not (wrapper_dir / "hermes").is_symlink()
+        assert not (wrapper_dir / "aro").is_symlink()
 
 
 @pytest.mark.platforms("macos")
@@ -254,9 +257,9 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
     result = subprocess.run([str(bin_dir / "hermes"), "--help"], env=env,
                             capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert result.returncode == 0, result.stderr
-    for name in ("hermes", "hermes-agent", "hermes-acp"):
+    for name, shim in (("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
         assert (home / ".local/bin" / name).is_symlink()
-        assert (home / ".local/bin" / name).resolve() == bin_dir / name
+        assert (home / ".local/bin" / name).resolve() == bin_dir / shim
 
 
 @posix_only
@@ -280,11 +283,11 @@ class TestSymlinkSealedLaunchers:
         home, payload_bin = payload
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["hermes", "hermes-acp", "hermes-agent"]
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
+        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent"]
+        for name, shim in (("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
             link = home / ".local" / "bin" / name
             assert link.is_symlink()
-            assert os.readlink(link) == str(payload_bin / name)
+            assert os.readlink(link) == str(payload_bin / shim)
 
     def test_second_run_is_a_no_op(self, payload):
         _, payload_bin = payload
@@ -299,22 +302,22 @@ class TestSymlinkSealedLaunchers:
         old = payload_bin.parent / "bin-old"
         link_dir = home / ".local" / "bin"
         link_dir.mkdir(parents=True)
-        (link_dir / "hermes").symlink_to(old / "hermes")  # dangling, old payload path
+        (link_dir / "aro").symlink_to(old / "hermes")  # dangling, old payload path
         result = _launchers._symlink_sealed_launchers(payload_bin)
-        assert "hermes" in result["written"]
-        assert os.readlink(link_dir / "hermes") == str(payload_bin / "hermes")
+        assert "aro" in result["written"]
+        assert os.readlink(link_dir / "aro") == str(payload_bin / "hermes")
 
     def test_never_touches_a_live_foreign_entry(self, payload, tmp_path):
         home, payload_bin = payload
         link_dir = home / ".local" / "bin"
         link_dir.mkdir(parents=True)
         # A real file (pipx-style launcher)…
-        (link_dir / "hermes").write_text("#!/bin/sh\n# pipx launcher\n", encoding="utf-8")
+        (link_dir / "aro").write_text("#!/bin/sh\n# pipx launcher\n", encoding="utf-8")
         # …and a live symlink to a different tool.
         other = tmp_path / "other-tool"
         other.write_text("other\n", encoding="utf-8")
-        (link_dir / "hermes-agent").symlink_to(other)
+        (link_dir / "aro-agent").symlink_to(other)
         result = _launchers._symlink_sealed_launchers(payload_bin)
-        assert (link_dir / "hermes").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
-        assert os.readlink(link_dir / "hermes-agent") == str(other)
-        assert sorted(result["written"]) == ["hermes-acp"]
+        assert (link_dir / "aro").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
+        assert os.readlink(link_dir / "aro-agent") == str(other)
+        assert sorted(result["written"]) == ["aro-acp"]

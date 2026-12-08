@@ -567,10 +567,6 @@ build-backend = "setuptools.build_meta"
 aro = "aro_cli.main:main"
 aro-agent = "agent.legacy_cli:main"
 aro-acp = "acp_adapter.entry:main"
-# upstream aliases kept for compatibility
-hermes = "hermes_cli.main:main"
-hermes-agent = "agent.legacy_cli:main"
-hermes-acp = "acp_adapter.entry:main"
 
 [tool.hermes]
 # Extras that only an explicit selection installs (setup, sync_venv). Bundles

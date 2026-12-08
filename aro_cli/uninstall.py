@@ -165,6 +165,12 @@ def remove_path_from_shell_configs():
 def remove_wrapper_script():
     """Remove the hermes wrapper script if it exists."""
     wrapper_paths = [
+        Path.home() / ".local" / "bin" / "aro",
+        Path.home() / ".local" / "bin" / "aro-acp",
+        Path.home() / ".local" / "bin" / "aro-agent",
+        Path("/usr/local/bin/aro"),
+        Path("/usr/local/bin/aro-acp"),
+        Path("/usr/local/bin/aro-agent"),
         Path.home() / ".local" / "bin" / "hermes",
         Path.home() / ".local" / "bin" / "hermes-acp",
         Path.home() / ".local" / "bin" / "hermes-agent",
@@ -748,8 +754,8 @@ def run_gui_uninstall(args):
     print()
     _print_box("│            ✓ Chat GUI Uninstalled!                      │", Colors.GREEN)
     print()
-    print("The Hermes agent is still installed. Run 'hermes' to use the CLI,")
-    print("or 'hermes uninstall' to remove the agent too.")
+    print("The Aro agent is still installed. Run 'aro' to use the CLI,")
+    print("or 'aro uninstall' to remove the agent too.")
     print()
 
 

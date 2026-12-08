@@ -95,6 +95,11 @@ ENTRY_POINTS = {
     "hermes-acp": ("acp_adapter.entry", "main"),
 }
 
+#: User-facing command -> the install-local launcher it forwards to. Only these
+#: names go on the user PATH, so Aro never claims a separate Hermes Agent's
+#: ``hermes`` command. Keep in lockstep with aro_cli/_install_repair.py.
+USER_LAUNCHERS = {"aro": "hermes", "aro-acp": "hermes-acp"}
+
 
 def _is_windows() -> bool:
     return os.name == "nt"
@@ -191,7 +196,7 @@ def mint_launcher(
     site_packages: Path | None,
 ) -> Path | None:
     """Write a native launcher with the shared bootstrap script, or return None."""
-    module, func = ENTRY_POINTS[name]
+    module, func = ENTRY_POINTS[USER_LAUNCHERS.get(name, name)]
     out_dir = Path(out_dir)
     script = _launcher_script(name, Path(repo_root), site_packages)
 
@@ -275,7 +280,7 @@ def mint_launcher(
 
 
 def _launcher_script(name: str, repo_root: Path, dependencies: Path | None) -> str:
-    module, func = ENTRY_POINTS[name]
+    module, func = ENTRY_POINTS[USER_LAUNCHERS.get(name, name)]
     # Profile boot repairs shared launchers: their default must stay at the
     # install's dependency root, not whichever profile triggered publication.
     return (
@@ -364,7 +369,8 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
             continue
         before = target.lstat().st_mtime_ns if target.exists() or target.is_symlink() else None
         command = ([str(root / ".hermes/bin/hermes"), "--run-module", "run_agent"]
-                   if name == "hermes-agent" else [str(root / ".hermes/bin" / name)])
+                   if name in ("aro-agent", "hermes-agent")
+                   else [str(root / ".hermes/bin" / USER_LAUNCHERS.get(name, name))])
         if _write_shell(target, command) is None:
             raise OSError(f"could not publish launcher {target}")
         published[target] = before != target.lstat().st_mtime_ns
@@ -400,9 +406,9 @@ def ensure_install_launchers(repo_root: Path, out_dir: Path) -> list[str]:
     if len(written) != len(WINDOWS_BIN_LAUNCHERS):
         return []
     if not _is_windows():
-        return [str(path) for path in _publish_conveniences(root, Path(out_dir), WINDOWS_BIN_LAUNCHERS)]
+        return [str(path) for path in _publish_conveniences(root, Path(out_dir), tuple(USER_LAUNCHERS))]
     Path(out_dir).mkdir(parents=True, exist_ok=True)
-    return [str(path) for name in WINDOWS_BIN_LAUNCHERS
+    return [str(path) for name in USER_LAUNCHERS
             if (path := stage_launcher(name, root, Path(out_dir))) is not None]
 
 
@@ -455,11 +461,11 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
         # entries or reclaim a convenience that was repointed to another root.
         from hermes_constants import get_default_hermes_root
         for directory in (get_default_hermes_root() / "bin", Path("/usr/local/bin")):
-            if directory not in dirs and (not create or _owns_launcher(directory / "hermes", root)):
+            if directory not in dirs and (not create or _owns_launcher(directory / "aro", root)):
                 dirs.append(directory)
         written = []
         for directory in dirs:
-            published = _publish_conveniences(root, directory, (*WINDOWS_BIN_LAUNCHERS, "hermes-agent"), create=create)
+            published = _publish_conveniences(root, directory, (*USER_LAUNCHERS, "aro-agent"), create=create)
             written.extend(path.name for path, changed in published.items() if changed)
         return {"ok": True, "written": written}
     except OSError as exc:
@@ -528,11 +534,11 @@ def _expose_windows_user_bin(root: Path, *, create: bool) -> dict:
     try:
         if not create:
             # Bootstrap: repair only commands we already own, enable nothing new.
-            published = _publish_conveniences(root, directory, WINDOWS_BIN_LAUNCHERS, create=False)
+            published = _publish_conveniences(root, directory, tuple(USER_LAUNCHERS), create=False)
             return {"ok": True, "written": [path.name for path, changed in published.items() if changed]}
         directory.mkdir(parents=True, exist_ok=True)
         written = ensure_install_launchers(root, directory)
-        if len(written) != len(WINDOWS_BIN_LAUNCHERS):
+        if len(written) != len(USER_LAUNCHERS):
             return {"ok": False, "error": "source launcher publication failed"}
         return {"ok": True, "path": _register_windows_user_path(directory),
                 "written": [Path(path).name for path in written]}
@@ -555,7 +561,7 @@ def _is_bundled_payload(root: Path) -> bool:
 
 
 def _symlink_sealed_launchers(payload_bin) -> dict:
-    """Link ~/.local/bin/{hermes,hermes-agent,hermes-acp} at a sealed
+    """Link ~/.local/bin/{aro,aro-agent,aro-acp} at a sealed
     bundle's own prebuilt shims (macOS only).
 
     Symlinks, not copies: the shims are signed as part of the app bundle,
@@ -573,8 +579,8 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
     written: list[str] = []
     try:
         link_dir.mkdir(parents=True, exist_ok=True)
-        for name in ("hermes", "hermes-agent", "hermes-acp"):
-            source = payload_bin / name
+        for name, shim in (("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
+            source = payload_bin / shim
             if not source.is_file():
                 continue
             target = link_dir / name
@@ -610,9 +616,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     repo_root = Path(__file__).resolve().parents[1]
     if resolve_store_python(repo_root) is None:
-        parser.exit(1, "hermes: store interpreter is missing; finish pm install before publishing launchers\n")
+        parser.exit(1, "aro: store interpreter is missing; finish pm install before publishing launchers\n")
     args.out_dir.mkdir(parents=True, exist_ok=True)
     written = ensure_install_launchers(repo_root, args.out_dir)
-    if len(written) != len(ENTRY_POINTS):
-        parser.exit(1, "hermes: launcher publication failed\n")
+    if len(written) != len(USER_LAUNCHERS):
+        parser.exit(1, "aro: launcher publication failed\n")
     print("\n".join(written))

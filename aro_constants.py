@@ -79,23 +79,20 @@ def _expand_hermes_home(path: str) -> Path:
 
 
 def _get_platform_default_hermes_home() -> Path:
-    """Return the platform default with the literal data-directory suffix (Aro-primary with Hermes fallback)."""
+    """Return the Aro platform default with the literal data-directory suffix.
+
+    Never falls back to ~/.hermes: that belongs to a separate Hermes Agent install.
+    """
     suffix = os.environ.get("ARO_DATA_DIR_SUFFIX") or os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = os.environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else Path.home() / "AppData" / "Local"
-        aro_default = base / ("aro" + suffix)
-        if aro_default.exists():
-            return aro_default
-        return base / ("hermes" + suffix)
-    aro_default = Path.home() / (".aro" + suffix)
-    if aro_default.exists():
-        return aro_default
-    return Path.home() / (".hermes" + suffix)
+        return base / ("aro" + suffix)
+    return Path.home() / (".aro" + suffix)
 
 
 def sudo_invoker_default_home() -> Path | None:
-    """The invoking user's native ``~/.hermes`` when this process is root under ``sudo``, else None.
+    """The invoking user's native ``~/.aro`` when this process is root under ``sudo``, else None.
 
     sudo strips HERMES_HOME and sets HOME=/root, so the process's own default is root's; the profile
     store and the system service being operated on belong to SUDO_USER.
@@ -108,7 +105,7 @@ def sudo_invoker_default_home() -> Path | None:
     import pwd
 
     try:
-        return Path(pwd.getpwnam(sudo_user).pw_dir) / ".hermes"
+        return Path(pwd.getpwnam(sudo_user).pw_dir) / ".aro"
     except KeyError:  # SUDO_USER not in passwd (chroot/container)
         return None
 
