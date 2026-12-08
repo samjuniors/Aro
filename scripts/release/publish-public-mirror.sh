@@ -62,7 +62,8 @@ fi
 [ -n "$tag" ] && git -C "$mirror" tag -a "$tag" -m "Aro $tag"
 
 if [ "$push" = 1 ]; then
-  git -C "$mirror" push --quiet origin "$branch" ${tag:+"refs/tags/$tag"}
+  # `main` mirrors AroMain: the install scripts default to -Branch main for direct CLI installs.
+  git -C "$mirror" push --quiet origin "$branch" "$branch:refs/heads/main" ${tag:+"refs/tags/$tag"}
   echo "Published ${sha:0:10} to $url ($branch${tag:+, $tag})."
 else
   trap - EXIT
