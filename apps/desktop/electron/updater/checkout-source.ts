@@ -63,7 +63,7 @@ export async function readSourceUpdate(probe: SourceUpdateProbe): Promise<Source
           '-c',
           // Inspect the target checkout's callable, not stderr strings or an editable
           // install elsewhere on sys.path. Exceptions inside a present probe propagate.
-          'from pathlib import Path; import runpy; p = Path("hermes_cli/source_check.py"); entry = runpy.run_path(str(p)).get("main") if p.is_file() else None; entry() if callable(entry) else print("null")'
+          'from pathlib import Path; import runpy; p = next((c for c in (Path("aro_cli/source_check.py"), Path("hermes_cli/source_check.py")) if c.is_file()), None); entry = runpy.run_path(str(p)).get("main") if p else None; entry() if callable(entry) else print("null")'
         ]),
     '--install-root',
     probe.updateRoot,

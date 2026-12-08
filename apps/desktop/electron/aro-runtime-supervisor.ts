@@ -666,8 +666,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
               worker.stdoutBuffer = ''
               worker.stopping = true
               clearTimers(worker)
-              terminateChildTree(child)
+              // Detach before killing: a synchronous 'exit' must not win the race and report a plain exit.
               worker.child = null
+              terminateChildTree(child)
               rejectAllPending(worker, overflowErr)
 
               if (worker.rejectReady) {

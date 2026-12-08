@@ -1889,7 +1889,7 @@ if (IS_WINDOWS) {
 app.setAboutPanelOptions({
   applicationName: APP_NAME,
   applicationVersion: nativeAboutVersion(appVersionInfo(INSTALL_STAMP, '', app.getVersion())),
-  copyright: 'Copyright © 2026 Nous Research'
+  copyright: 'Copyright © 2026 samjuniors. Based on Hermes Agent by Nous Research (MIT).'
 })
 
 // Custom scheme for streaming audio/video into the renderer. Local paths read
@@ -4073,7 +4073,11 @@ function resolveCheckoutUpdateStrategy(): UpdaterStrategy {
       preflightStateDb({
         python: managed ? null : await findPythonForRoot(root),
         launcher,
-        script: path.join(root, 'hermes_cli', 'backup_sqlite.py'),
+        // Post-rename installs ship aro_cli/; installs older than the rename still have hermes_cli/.
+        script:
+          ['aro_cli', 'hermes_cli']
+            .map((dir: string): string => path.join(root, dir, 'backup_sqlite.py'))
+            .find((file: string): boolean => fs.existsSync(file)) ?? path.join(root, 'aro_cli', 'backup_sqlite.py'),
         home,
         log
       })
@@ -19185,7 +19189,7 @@ function showAboutPanelFresh(): void {
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: skew.outOfSync ? `${display} — app build out of date, update the desktop app` : display,
-      copyright: 'Copyright © 2026 Nous Research'
+      copyright: 'Copyright © 2026 samjuniors. Based on Hermes Agent by Nous Research (MIT).'
     })
     app.showAboutPanel()
   })

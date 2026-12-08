@@ -293,6 +293,7 @@ it('carries each install channel from Python publication checks into the source 
     const address: AddressInfo = server.address() as AddressInfo
     // Redirect only network transport. Selection, config, tag validation and Git are real.
     fs.cpSync(path.join(repository, 'hermes_cli'), path.join(root, 'hermes_cli'), { recursive: true })
+    fs.cpSync(path.join(repository, 'aro_cli'), path.join(root, 'aro_cli'), { recursive: true })
     fs.writeFileSync(
       path.join(root, 'transport.py'),
       `import sys, os
@@ -349,7 +350,7 @@ urllib.request.build_opener = local_build
       )
     }
 
-    const checkerPath: string = path.join(root, 'hermes_cli', 'source_check.py')
+    const checkerPath: string = path.join(root, 'aro_cli', 'source_check.py')
     fs.writeFileSync(
       checkerPath,
       fs
