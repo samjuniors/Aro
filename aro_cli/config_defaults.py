@@ -1679,7 +1679,7 @@ DEFAULT_CONFIG = {
         # Shared by the CLI prompt and gateway/messaging waits. Messaging approvals arrive as a push
         # notification the user may not see immediately — 60s proved too tight on Telegram/Discord (the
         # prompt expired before the user reached their phone), so the default is 300.
-        "mode": "smart",
+        "mode": "manual",  # every flagged command asks the user; "smart" (LLM judge) stays opt-in
         "timeout": 300,
         "cron_mode": "deny",
         "single_query_mode": "deny",
