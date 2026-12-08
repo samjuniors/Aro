@@ -1096,9 +1096,9 @@ function Stage-Setup {
 }
 
 function Stage-Gateway {
+    # Local-first: no background service by default. Chat bots and cron are opt-in.
     if ($NonInteractive) { return }
-    # Setup installs the service when it handles the gateway; ask only if it did not.
-    Invoke-InstalledHermes @('gateway', 'install', '--if-missing')
+    Log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'aro setup gateway'"
 }
 
 function Stage-Desktop {

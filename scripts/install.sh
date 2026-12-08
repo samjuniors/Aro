@@ -785,13 +785,9 @@ stage_setup() {
 }
 
 stage_gateway() {
+    # Local-first: no background service by default. Chat bots and cron are opt-in.
     if [ "$NON_INTERACTIVE" = true ]; then return 0; fi
-    if ! has_terminal; then
-        log "gateway setup skipped (no terminal); run 'aro gateway install' after install"
-        return 0
-    fi
-    # Setup installs the service when it handles the gateway; ask only if it did not.
-    "$INSTALL_DIR/.hermes/bin/hermes" gateway install --if-missing </dev/tty || fail "gateway installation failed"
+    log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'aro setup gateway'"
 }
 
 stage_complete() {

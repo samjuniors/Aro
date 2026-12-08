@@ -1,11 +1,11 @@
 """The live multiplexer's recorded ``served_profiles`` decides "served"; every start verb honours it.
 
 - Probe: ``named_profile_served_by_running_multiplexer`` reads the pid-verified default
-  ``gateway_state.json`` first (env-only opt-in on the default profile is invisible to ``hermes -p X``);
+  ``gateway_state.json`` first (env-only opt-in on the default profile is invisible to ``aro -p X``);
   config/env derivation is only the fallback when the key is absent.
 - ``gateway start`` / ``install`` / ``restart`` refuse (exit 78) like ``run`` does, so a served profile
   never gets a permanently failing systemd unit or a launchd respawn loop; ``--force`` overrides.
-- ``hermes status`` / ``cron status`` on a satellite say running-via-multiplexer; the default lists served.
+- ``aro status`` / ``cron status`` on a satellite say running-via-multiplexer; the default lists served.
 """
 
 from __future__ import annotations
@@ -68,7 +68,7 @@ def test_probe_falls_back_to_config_only_without_recorded_key(served_root):
 def test_probe_survives_a_missing_default_pid_file(served_root):
     """A launch-service-managed multiplexer can be live with no ``gateway.pid``: a replace/cleanup path
     unlinks it while the process keeps serving. Keying liveness off that file alone made every surface
-    (``hermes -p X status``, ``cron list``, the dashboard ladder) say "not running" about the gateway
+    (``aro -p X status``, ``cron list``, the dashboard ladder) say "not running" about the gateway
     that was in fact serving the profile."""
     from hermes_cli.gateway import named_profile_served_by_running_multiplexer
     from hermes_cli.gateway_multiplex_served import live_default_gateway_pid
@@ -102,7 +102,7 @@ def test_setup_wizard_skips_service_install_for_profile_served_by_multiplexer(
 
 
 def test_setup_gateway_service_step_skips_install_for_served_profile(served_root, monkeypatch, capsys):
-    """``hermes -p <profile> setup gateway`` (and ``hermes setup`` / ``hermes import``) reach the service
+    """``aro -p <profile> setup gateway`` (and ``aro setup`` / ``aro import``) reach the service
     step through ``ensure_gateway_service``: a served profile gets the multiplexer note and no unit/plist
     (#111958), and a named profile the live record does not list gets no unit/plist either — one host
     gateway serves every profile, so setup must not grow a standalone fleet member that
@@ -130,7 +130,7 @@ def test_setup_gateway_service_step_skips_install_for_served_profile(served_root
 def test_recycled_pid_does_not_lend_a_stale_record_its_served_profiles(served_root):
     """A stale default record whose PID now belongs to an unrelated process (start time differs, command
     line is not a gateway's) must not make its ``served_profiles`` authoritative: bare PID existence
-    once did, so `hermes -p coder gateway start` exited 78 for a multiplexer that was long gone."""
+    once did, so `aro -p coder gateway start` exited 78 for a multiplexer that was long gone."""
     import subprocess
     import gateway.status as status
     from hermes_cli.gateway import named_profile_served_by_running_multiplexer
@@ -205,9 +205,9 @@ def test_satellite_gateway_identity_does_not_imply_cron_health(served_root, monk
     # the FULL line, so this cannot pass on the sibling "(multiplexing this profile)" rung.
     assert f"Scheduler host: the host gateway (PID {os.getpid()}) serving profiles default, coder" \
         in buf.getvalue()
-    # The remediation this rung prints must run for a served NAMED profile (`hermes gateway
+    # The remediation this rung prints must run for a served NAMED profile (`aro gateway
     # restart` exits 78 there).
-    assert "restart: hermes --profile default gateway restart" in buf.getvalue()
+    assert "restart: aro --profile default gateway restart" in buf.getvalue()
     # A live scheduler host alone does not prove this satellite's ticker is healthy.
     assert "has not reported a heartbeat" in buf.getvalue()
     assert "will fire automatically" not in buf.getvalue()
@@ -216,7 +216,7 @@ def test_satellite_gateway_identity_does_not_imply_cron_health(served_root, monk
 def test_dashboard_liveness_ladder_reports_served_profile_running(served_root):
     """`/api/status?profile=X` and `/api/messaging/platforms?profile=X` share this ladder: a served
     profile has no gateway.pid/gateway_state.json, so without the multiplexer rung the dashboard said
-    "stopped" while `hermes -p X status` said running. Alpha's `<X>:<platform>` entries project as its own."""
+    "stopped" while `aro -p X status` said running. Alpha's `<X>:<platform>` entries project as its own."""
     from gateway.status import profile_platforms_from_multiplexer, resolve_gateway_liveness
     (served_root / "gateway_state.json").write_text(json.dumps({
         "pid": os.getpid(), "hermes_home": str(served_root), "gateway_state": "running",
@@ -247,7 +247,7 @@ def test_dashboard_lifecycle_verbs_target_the_multiplexer(served_root, monkeypat
     restart = _gateway_subcommand("coder", "restart")
     assert restart[-2:] == ["gateway", "restart"] and "coder" not in restart
     assert _profile_action_environment(restart)["HERMES_HOME"] == str(served_root)
-    assert multiplexed_profile_refusal("coder", "stop") is None  # parks via `hermes -p coder gateway stop`
+    assert multiplexed_profile_refusal("coder", "stop") is None  # parks via `aro -p coder gateway stop`
     assert multiplexed_profile_refusal("coder", "start")
     assert _gateway_subcommand("coder", "stop") == ["-p", "coder", "gateway", "stop"]
     assert _gateway_subcommand("other", "restart") == ["-p", "other", "gateway", "restart"]

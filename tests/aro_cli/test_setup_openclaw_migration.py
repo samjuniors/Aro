@@ -245,7 +245,7 @@ class TestSetupWizardSkipsConfiguredSections:
             patch.object(setup_mod, "is_interactive_stdin", return_value=True),
             patch("hermes_cli.auth.get_active_provider", return_value=None),
             patch("builtins.input", return_value=""),
-            patch.object(setup_mod, "prompt_choice", return_value=1),
+            patch.object(setup_mod, "prompt_choice", return_value=0),  # 0 = Standard (full) setup
             # Migration succeeds and flips the env_side flag
             patch.object(
                 setup_mod, "_offer_openclaw_migration",
@@ -268,7 +268,7 @@ class TestSetupWizardSkipsConfiguredSections:
         # Terminal/agent always have a summary → skip offered, user said No
         mock_terminal.assert_not_called()
         mock_agent.assert_not_called()
-        # Gateway has no tokens (env_side returns "" for gateway keys) → section runs
-        mock_gateway.assert_called_once()
+        # Gateway has no tokens, so nothing was imported → messaging stays opt-in
+        mock_gateway.assert_not_called()
         # Tools have no keys → section runs
         mock_tools.assert_called_once()

@@ -352,7 +352,7 @@ def _db_flush_failed(agent, e: Exception, batch_rows: List[Dict[str, Any]], adop
     from hermes_state_errors import CompressionSessionClosedError
     agent._last_persistence_error_cause = classify_persistence_error(e)
     if agent._last_persistence_error_cause == "session_row_missing":
-        # The session row was removed under this live agent (`hermes sessions delete`, the Desktop/web
+        # The session row was removed under this live agent (`aro sessions delete`, the Desktop/web
         # delete, bulk prune, a profile-repair move, an in-place store rebuild — none visible to the
         # cached agent, so the cached `_session_db_created` flag is stale and every later append hits
         # the FK). The deletion already erased the session's message rows with it, so the durable

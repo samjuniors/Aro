@@ -17,7 +17,7 @@ def shared_profile_warning(*, home: Path | None = None, project_root: Path | Non
         for entry in ledger_entries(all_installs=True, verified_only=True)
     ):
         return (
-            "Another Hermes installation is using this profile. Both installations share "
+            "Another Aro installation is using this profile. Both installations share "
             "its settings and data, so changes can conflict. You can continue, or close "
             "the other installation before making changes."
         )

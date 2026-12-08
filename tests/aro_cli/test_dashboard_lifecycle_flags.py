@@ -1,6 +1,6 @@
-"""Tests for ``hermes dashboard --stop`` / ``--status`` flags.
+"""Tests for ``aro dashboard --stop`` / ``--status`` flags.
 
-These flags share the detection + kill path with the post-``hermes update``
+These flags share the detection + kill path with the post-``aro update``
 cleanup, so the heavy coverage of SIGTERM / SIGKILL / Windows taskkill lives
 in ``test_update_stale_dashboard.py``.  This file just verifies the flag
 dispatch: argparse wiring, no-op when nothing is running, and correct
@@ -33,16 +33,16 @@ class TestDashboardStatus:
             cmd_dashboard(_ns(status=True))
         assert exc.value.code == 0
         out = capsys.readouterr().out
-        assert "No hermes dashboard or serve processes running" in out
+        assert "No aro dashboard or serve processes running" in out
 
     def test_status_with_processes(self, capsys):
         # Includes a serve-mode backend: --status must LIST it, not hide it —
         # `--stop` kills serves, so hiding them let operators kill what they
         # couldn't see (#81564).
         processes = [
-            (12345, "hermes dashboard --port 9119"),
+            (12345, "aro dashboard --port 9119"),
             (12346, "python -m hermes_cli.main dashboard --host 0.0.0.0 --port 9120"),
-            (12347, "hermes serve --host 100.94.65.93 --port 9119"),
+            (12347, "aro serve --host 100.94.65.93 --port 9119"),
         ]
         with patch("hermes_cli.dashboard_procs._scan_dashboard_processes", return_value=processes), \
              patch("gateway.status._pid_exists", return_value=True), \
@@ -114,7 +114,7 @@ class TestDashboardStop:
         mock_kill.assert_called_once()
         # --stop should pass a reason so the output doesn't say "running
         # backend no longer matches the updated frontend" (that wording is
-        # for the post-`hermes update` path).
+        # for the post-`aro update` path).
         kwargs = mock_kill.call_args.kwargs
         assert "reason" in kwargs
         assert "stop" in kwargs["reason"].lower()
@@ -171,7 +171,7 @@ class TestLifecycleFlagsTakePrecedence:
     """If both --stop and --status are set, --status wins (it's listed
     first in cmd_dashboard).  Neither is allowed to fall through to the
     server-start path, which is the critical safety property — a user
-    who typed ``hermes dashboard --stop`` must not end up ALSO starting
+    who typed ``aro dashboard --stop`` must not end up ALSO starting
     a new server."""
 
     def test_stop_does_not_fall_through_to_server_start(self):
