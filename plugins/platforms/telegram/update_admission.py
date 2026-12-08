@@ -3,7 +3,7 @@
 Claims belong to the receiving adapter across Application rebuilds. Completed
 history is bounded and has no TTL in memory; dispatch and its PTB tasks pin active
 claims. Completed IDs are also written to a per-bot receipt file under the adapter's
-Hermes home, so a replacement adapter or a restarted gateway still drops updates that
+Aro home, so a replacement adapter or a restarted gateway still drops updates that
 Telegram redelivers because their getUpdates/webhook acknowledgement never landed.
 No cross-process coordination or exactly-once effects are promised.
 """

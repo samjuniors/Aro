@@ -150,8 +150,8 @@ def stop_for_relaunch(*, incomplete: bool = False) -> NoReturn:
         # A newly retired completion hook has no complete captured worklist.
         # It must not start another update or invent a successful receipt.
         print(
-            "You're updating from an older version of Hermes Agent. "
-            "To complete this update, run `hermes update` again.",
+            "You're updating from an older version of Aro. "
+            "To complete this update, run `aro update` again.",
             file=sys.stderr,
         )
         raise SystemExit(1)

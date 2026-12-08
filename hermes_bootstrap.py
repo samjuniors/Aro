@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_bootstrap)."""
+"""Aro backward compatibility facade (aliases aro_bootstrap)."""
 import sys
 import aro_bootstrap
 

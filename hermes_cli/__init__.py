@@ -1,4 +1,4 @@
-"""Hermes CLI - Compatibility redirection facade for Aro Agent.
+"""Aro CLI - Compatibility redirection facade for Aro Agent.
 
 Forwards all imports from hermes_cli to aro_cli with full module identity
 preservation so legacy and plugin consumers resolve identically.

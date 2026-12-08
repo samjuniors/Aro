@@ -177,7 +177,7 @@ class TestCodexOAuthBootstrapHook:
         assert saved == ([] if logged_in else [{"set_active": False}])
 
     def test_hook_prints_auth_command_instead_of_device_login_when_noninteractive(self, monkeypatch, capsys):
-        """Desktop's PostSetupRunner spawns `hermes tools post-setup openai_codex` with stdin=DEVNULL and
+        """Desktop's PostSetupRunner spawns `aro tools post-setup openai_codex` with stdin=DEVNULL and
         HERMES_NONINTERACTIVE=1: nobody can complete a device-code login there, so the hook must name
         the real command and return instead of starting one."""
         from hermes_cli import auth, tools_config_post_setup
@@ -190,7 +190,7 @@ class TestCodexOAuthBootstrapHook:
 
         tools_config_post_setup._POST_SETUP_HOOKS["openai_codex"]()
 
-        assert "hermes auth add openai-codex" in capsys.readouterr().out
+        assert "aro auth add openai-codex" in capsys.readouterr().out
 
     def test_readiness_reports_codex_row_from_auth_store(self, monkeypatch):
         from hermes_cli import auth, tools_config

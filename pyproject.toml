@@ -482,7 +482,7 @@ google = [
   "pyasn1==0.6.4",
 ]
 youtube = [
-  # Required by skills/media/youtube-content and
+  # Required by optional-skills/media/youtube-content and
   # optional-skills/productivity/memento-flashcards (youtube_quiz.py).
   # Without this declaration dependency sync omits the package and both skills fail
   # at first invocation with ModuleNotFoundError (issue #22243).
@@ -567,6 +567,11 @@ build-backend = "setuptools.build_meta"
 aro = "aro_cli.main:main"
 aro-agent = "agent.legacy_cli:main"
 aro-acp = "acp_adapter.entry:main"
+# Internal: the venv's own bin (Docker shim, desktop and pm probes) still calls these. They are
+# never published on the user PATH, which gets only the aro commands (aro_cli/_launchers.py).
+hermes = "hermes_cli.main:main"
+hermes-agent = "agent.legacy_cli:main"
+hermes-acp = "acp_adapter.entry:main"
 
 [tool.hermes]
 # Extras that only an explicit selection installs (setup, sync_venv). Bundles

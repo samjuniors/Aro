@@ -1,4 +1,4 @@
-"""langfuse — Hermes plugin tracing conversations, LLM calls and tool usage to Langfuse.
+"""langfuse — Aro plugin tracing conversations, LLM calls and tool usage to Langfuse.
 
 Activated via ``plugins.enabled``; hooks are inert without the ``langfuse`` SDK
 and credentials. Env: HERMES_LANGFUSE_PUBLIC_KEY / SECRET_KEY (required),
@@ -244,7 +244,7 @@ def _build_client() -> Optional[Langfuse]:
     if Langfuse is None:
         logger.warning(
             "Langfuse plugin is enabled but the langfuse SDK is unavailable; "
-            "tracing is disabled. Run `hermes tools` and configure Langfuse "
+            "tracing is disabled. Run `aro tools` and configure Langfuse "
             "Observability to reinstall it."
         )
         return None
@@ -492,7 +492,7 @@ def _serialize_assistant_message(message: Any) -> dict[str, Any]:
 
 def _canonical_usage_and_cost(canonical: Any, *, provider: str, model: str,
                               base_url: str) -> tuple[dict[str, int], dict[str, float]]:
-    """Translate canonical Hermes usage into Langfuse usage and cost maps."""
+    """Translate canonical Aro usage into Langfuse usage and cost maps."""
     usage_details: Dict[str, int] = {
         key: tokens for key, attr, _ in _USAGE_FIELDS
         if (tokens := getattr(canonical, attr)) or key in ("input", "output")
@@ -578,14 +578,14 @@ def _start_root_trace(task_key: str, *, task_id: str, session_id: str, platform:
     trace_ctx: Dict[str, Any] = {"trace_id": trace_id, **({"session_id": session_id} if session_id else {})}
 
     def open_root():
-        ctx = client.start_as_current_observation(trace_context=trace_ctx, name="Hermes turn", as_type="chain",
+        ctx = client.start_as_current_observation(trace_context=trace_ctx, name="Aro turn", as_type="chain",
                                                   input=trace_input, metadata=metadata, end_on_exit=False)
         return ctx, ctx.__enter__()
 
     root_ctx = root_span = None
     if propagate_attributes is not None:
         try:
-            with propagate_attributes(session_id=session_id or task_key, trace_name="Hermes turn",
+            with propagate_attributes(session_id=session_id or task_key, trace_name="Aro turn",
                                       tags=["hermes", "langfuse"]):
                 root_ctx, root_span = open_root()
         except Exception:

@@ -97,7 +97,7 @@ ENTRY_POINTS = {
 
 #: User-facing command -> the install-local launcher it forwards to. Only these
 #: names go on the user PATH, so Aro never claims a separate Hermes Agent's
-#: ``hermes`` command. Keep in lockstep with aro_cli/_install_repair.py.
+#: ``aro`` command. Keep in lockstep with aro_cli/_install_repair.py.
 USER_LAUNCHERS = {"aro": "hermes", "aro-acp": "hermes-acp"}
 
 
@@ -571,7 +571,7 @@ def _symlink_sealed_launchers(payload_bin) -> dict:
 
     Ownership guard mirrors expose_cli's wrapper logic: an existing
     entry is replaced only when it is ours — a symlink into THIS app
-    bundle's payload — or missing/broken. A user's own `hermes` (pipx,
+    bundle's payload — or missing/broken. A user's own `aro` (pipx,
     another checkout's wrapper) is never touched.
     """
     link_dir = Path.home() / ".local" / "bin"

@@ -142,7 +142,7 @@ def build_update_products(project_root: Path, *, desktop: bool) -> None:
             publish_stage("Building the desktop app")
             # The desktop build mutates checkout-scoped node_modules and
             # apps/desktop/release; serialize it against a concurrent manual
-            # `hermes desktop` (#93940). The update path waits rather than exits:
+            # `aro desktop` (#93940). The update path waits rather than exits:
             # the in-flight build it queues behind produces the same fresh tree
             # this update needs.
             from aro_cli.desktop_build_lock import DesktopBuildLock

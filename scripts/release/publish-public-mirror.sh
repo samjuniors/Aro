@@ -26,7 +26,7 @@ url="${ARO_MIRROR_URL:-https://github.com/samjuniors/aro-public.git}"
 branch=AroMain
 # Internal notes, audits and screenshots: not needed at runtime (only referenced from comments) and not
 # reviewed for personal data. Workflows stay out so the mirror never runs CI with this repo's secrets.
-exclude=(.agent evidence port prototype docs/research .github/workflows)
+exclude=(.agent evidence port prototype docs/research .github/workflows contributors)
 
 repo_root="$(git rev-parse --show-toplevel)"
 sha="$(git -C "$repo_root" rev-parse --verify "$ref^{commit}")"
@@ -43,12 +43,13 @@ fi
 find "$mirror" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 git -C "$repo_root" archive "$sha" | tar -x -C "$mirror"
 for path in "${exclude[@]}"; do rm -rf "${mirror:?}/$path"; done
-# The inherited Hermes docs site stays private. Keep only website/static/api: the model-catalog
-# snapshot that aro_cli/model_catalog.py reads from a checkout and fetches from the mirror.
-mv "$mirror/website/static/api" "$work/catalog-api"
+# The inherited Hermes docs site stays private. Keep only website/static/api (the model-catalog
+# snapshot aro_cli/model_catalog.py fetches from the mirror) and website/static/oauth (the MCP
+# OAuth client-metadata document tools/mcp_oauth.py names).
+mv "$mirror/website/static" "$work/static-keep"
 rm -rf "${mirror:?}/website"
 mkdir -p "$mirror/website/static"
-mv "$work/catalog-api" "$mirror/website/static/api"
+for keep in api oauth; do mv "$work/static-keep/$keep" "$mirror/website/static/$keep"; done
 
 if hits="$(grep -rIlE "$ARO_MIRROR_DENY" --exclude-dir=.git "$mirror")"; then
   echo "Refusing to publish: personal strings found in:" >&2
