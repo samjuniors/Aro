@@ -50,13 +50,6 @@ Examples:
             "are normally run through agent.redact.redact_sensitive_text "
             "with force=True before upload so credentials are not leaked "
             "into the public paste service.")
-    share_parser.add_argument(
-        "--nous", action="store_true",
-        help="Upload the debug bundle to Nous-internal storage (AWS S3) instead "
-            "of a public paste service. The bundle is private — viewable only "
-            "by Nous staff (and allowlisted Discord mods) via a Google-login-"
-            "gated viewer — and auto-deletes after 14 days. Still force-redacts "
-            "secrets unless --no-redact is also passed.")
     delete_parser = debug_sub.add_parser(
         "delete", help="Delete a paste uploaded by 'hermes debug share'")
     delete_parser.add_argument(
