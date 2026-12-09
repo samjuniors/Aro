@@ -512,7 +512,7 @@ if _legacy_post_swap is not None:
     # This continuation exists precisely because the replacement tree may not
     # run under the old release's dependency graph. Take it over before PM
     # activation, launch preparation, or argparse imports any of that graph.
-    from hermes_cli.update_handoff import _continue_legacy_post_swap
+    from aro_cli.update_handoff import _continue_legacy_post_swap
 
     _handoff_path, _argv_tail = _legacy_post_swap
     raise SystemExit(_continue_legacy_post_swap(_handoff_path, argv_tail=_argv_tail))
@@ -525,14 +525,14 @@ class RelaunchExit(SystemExit):
 
 
 from pm.environments import activate_dependencies, install_state_permission_message
-from hermes_cli._early_recovery import recover_if_needed
+from aro_cli._early_recovery import recover_if_needed
 
-from hermes_cli._parser import command_argv
+from aro_cli._parser import command_argv
 
 # Repair needs only stdlib. Do not activate the damaged tree to reach it.
 _pm_repair = command_argv(sys.argv[1:])[:2] == ["pm", "repair"]
 if not _pm_repair:
-    from hermes_cli.venv_sync import prepare_launch, relaunch_command
+    from aro_cli.venv_sync import prepare_launch, relaunch_command
 
     try:
         _launch_python = prepare_launch(_root, sys.argv[1:])

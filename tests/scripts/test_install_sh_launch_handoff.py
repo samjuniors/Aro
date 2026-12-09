@@ -31,7 +31,17 @@ def _with_controlling_terminal(tty_path: str):
 
 
 @pytest.mark.platforms('posix')
-@pytest.mark.parametrize('stage, expected', [('setup', ['setup']), ('gateway', ['gateway', 'install', '--if-missing'])])
+def test_installer_gateway_stage_only_points_at_opt_in_setup(tmp_path: Path) -> None:
+    # Local-first: the installer never installs a gateway service; bots are opt-in.
+    command = ['bash', '-c', 'source "$1" --manifest >/dev/null; INSTALL_DIR="$2"; NON_INTERACTIVE=false; stage_gateway',
+               'test', str(ROOT / 'scripts/install.sh'), str(tmp_path / 'missing')]
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=20)
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "aro setup gateway" in result.stdout + result.stderr
+
+
+@pytest.mark.platforms('posix')
+@pytest.mark.parametrize('stage, expected', [('setup', ['setup'])])
 def test_installer_post_pm_stages(tmp_path: Path, stage: str, expected: list[str]) -> None:
     install = tmp_path / 'source tree'
     calls = tmp_path / 'calls.json'
@@ -71,7 +81,7 @@ def test_products_and_desktop_stages_share_the_completion_tail(tmp_path: Path, s
     (or the external `desktop` stage) only adds --desktop to that one call."""
     install = tmp_path / 'source tree'
     calls = tmp_path / 'calls.json'
-    (install / 'hermes_cli').mkdir(parents=True)
+    (install / 'aro_cli').mkdir(parents=True)
     (install / 'aro_cli' / 'source_completion.py').write_text(
         "import json, os, sys\nfrom pathlib import Path\n"
         "Path(os.environ['CALLS']).write_text(json.dumps(sys.argv[1:]))\n", encoding='utf-8')

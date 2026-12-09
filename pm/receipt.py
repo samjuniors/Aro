@@ -110,7 +110,7 @@ def _ambient_update_id() -> Optional[str]:
     if worker is not None:
         return worker[0]
     try:
-        from hermes_cli.update_receipt import current_correlation_id
+        from aro_cli.update_receipt import current_correlation_id
 
         return current_correlation_id()
     except Exception:

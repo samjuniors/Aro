@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 
-from hermes_state_common import fts_rebuild_admission
+from aro_state_common import fts_rebuild_admission
 
 with fts_rebuild_admission(Path(sys.argv[1]), timeout_seconds=0) as acquired:
     assert acquired

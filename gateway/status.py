@@ -697,7 +697,7 @@ def _gateway_command_subcommand(command: str | None) -> str | None:
     if any(b in ("hermes-gateway", "hermes-gateway.exe") for b in basenames):
         return "run"
     joined = " ".join(tokens)
-    if "hermes_cli.main" not in joined and "hermes_cli/main.py" not in joined and not any(
+    if not any(m in joined for m in ("hermes_cli.main", "hermes_cli/main.py", "aro_cli.main", "aro_cli/main.py")) and not any(
         b in ("hermes", "hermes.exe", "aro", "aro.exe") for b in basenames
     ):
         return None

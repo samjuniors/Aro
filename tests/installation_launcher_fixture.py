@@ -9,7 +9,7 @@ from hermes_cli._launchers import mint_launcher
 
 def publish_fixture_launcher(root: Path, main_source: str) -> Path:
     repository = Path(__file__).resolve().parents[1]
-    package = root / "hermes_cli"
+    package = root / "aro_cli"  # launchers run aro_cli.main
     package.mkdir(parents=True, exist_ok=True)
     (package / "__init__.py").touch()
     (package / "main.py").write_text(main_source, encoding="utf-8")
