@@ -672,7 +672,7 @@ def _capture_real_kanban_root() -> Path:
         return get_default_hermes_root().resolve()
     # No pre-existing HERMES_HOME: the real root is the platform default,
     # NOT the sandbox tempdir now sitting in the env.
-    return (Path.home() / ".hermes").resolve()
+    return (Path.home() / ".aro").resolve()
 
 
 _REAL_KANBAN_ROOT = _capture_real_kanban_root()
@@ -694,8 +694,9 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
     Uses ``monkeypatch.setattr`` so pytest restores ``connect`` automatically
     after each test (no stacked wrappers or state leakage across tests).
     """
-    _kdb = sys.modules.get("hermes_cli.kanban_db")
-    _kdbc = sys.modules.get("hermes_cli.kanban_db_connect")
+    # aro_cli is the real package; hermes_cli.* names appear only if something imported them.
+    _kdb = sys.modules.get("aro_cli.kanban_db")
+    _kdbc = sys.modules.get("aro_cli.kanban_db_connect")
     if _kdb is None or _kdbc is None:
         return
 
@@ -727,7 +728,7 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
             f"kanban_write_guard: kanban DB path resolved to {resolved}, "
             f"which is under the REAL kanban root ({_REAL_KANBAN_ROOT}). "
             f"Hermetic isolation has been bypassed — refusing to write "
-            f"to the real ~/.hermes. See #69283."
+            f"to the real ~/.aro. See #69283."
         )
 
     monkeypatch.setattr(_kdbc, "connect", _guarded_connect)
@@ -1419,19 +1420,20 @@ def _capture_real_hermes_root() -> list[Path]:
     import platform
 
     roots: list[Path] = []
-    try:
-        default_root = (Path.home() / ".hermes").resolve()
-        roots.append(default_root)
-    except Exception:
-        pass
+    for name in (".aro", ".hermes"):  # Aro's real default plus the legacy upstream root
+        try:
+            roots.append((Path.home() / name).resolve())
+        except Exception:
+            pass
     # native-Windows default: %LOCALAPPDATA%\hermes (get_hermes_home's
     # platform-native path) — guard it too
     localappdata = os.environ.get("LOCALAPPDATA", "")
     if localappdata:
         try:
-            win_root = (Path(localappdata) / "hermes").resolve()
-            if win_root not in roots:
-                roots.append(win_root)
+            for name in ("aro", "hermes"):
+                win_root = (Path(localappdata) / name).resolve()
+                if win_root not in roots:
+                    roots.append(win_root)
         except Exception:
             pass
     if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(

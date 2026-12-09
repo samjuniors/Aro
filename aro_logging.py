@@ -286,9 +286,9 @@ COMPONENT_PREFIXES = {
     "gateway": ("gateway", "hermes_plugins", "plugins.platforms"),
     "agent": ("agent", "run_agent", "model_tools", "batch_runner"),
     "tools": ("tools",),
-    "cli": ("hermes_cli", "cli"),
+    "cli": ("aro_cli", "hermes_cli", "cli"),
     "cron": ("cron",),
-    "gui": ("hermes_cli.web_server", "hermes_cli.pty_bridge", "hermes_cli.desktop", "tui_gateway", "uvicorn"),
+    "gui": ("aro_cli.web_server", "aro_cli.pty_bridge", "aro_cli.desktop", "tui_gateway", "uvicorn"),
 }
 
 
