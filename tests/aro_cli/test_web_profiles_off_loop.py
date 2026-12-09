@@ -157,6 +157,20 @@ def test_rename_profile_does_not_block_the_dashboard(client, monkeypatch, tmp_pa
         lambda: client.patch("/api/profiles/demo", json={"new_name": "renamed"}),
     )
 
+# ── POST /api/profiles/{name}/open-terminal — `which` probes and terminal spawn ─
+
+def test_open_terminal_does_not_block_the_dashboard(client, monkeypatch):
+    from aro_cli.web_routers import profiles as profiles_router
+
+    blocker = _Blocker()
+    monkeypatch.setattr(profiles_router, "_open_terminal", blocker)
+
+    assert_serves_concurrently(
+        client,
+        blocker,
+        lambda: client.post("/api/profiles/demo/open-terminal"),
+    )
+
 # ── /api/profiles/active — sticky active-profile state file ──────────────────
 
 # ── PUT /api/profiles/{name}/description — profile.yaml read/modify/write ────
