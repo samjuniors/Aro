@@ -14,8 +14,8 @@ from unittest import mock
 import pytest
 
 import hermes_state
-import hermes_state_wal
-import hermes_state_common
+import aro_state_wal as hermes_state_wal
+import aro_state_common as hermes_state_common
 from agent.session_activity import ActivityProvenance, build_activity_snapshot
 from hermes_state import SessionDB
 from aro_state_common import FTS_SQL, FTS_STORAGE_VERSION, SCHEMA_SQL, SCHEMA_VERSION
@@ -3257,7 +3257,7 @@ class TestCompressionChainProjection:
         ``_COMPRESSION_LINEAGE_CTE``. Resuming a reset fork of a compression-ended parent must
         re-key only the fork: the CTE has to stop at the reset child exactly like
         ``get_compression_lineage`` does, or the real lineage's ancestors land on the fork's peer."""
-        import hermes_state_gateway as gateway_mod
+        import aro_state_gateway as gateway_mod
 
         t0 = time.time() - 3600
         db.create_session("root", "cli")

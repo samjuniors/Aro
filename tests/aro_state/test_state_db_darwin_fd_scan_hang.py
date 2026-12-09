@@ -21,7 +21,7 @@ import struct
 import threading
 import time
 
-import hermes_state_dbfile as dbfile
+import aro_state_dbfile as dbfile
 from aro_state_dbfile import (
     _DARWIN_FD_INO_OFFSET,
     _DARWIN_FD_PATH_OFFSET,

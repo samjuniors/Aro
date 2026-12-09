@@ -371,8 +371,8 @@ def test_selected_child_builds_and_finalizes_under_parent_lock(completion):
     built = subprocess.run([node, str(source / "ui-tui/dist/entry.js")],
                            capture_output=True, text=True, check=True)
     assert built.stdout.strip() == "compiled local graph"
-    assert (source / "hermes_cli/web_dist/index.html").is_file()
-    assert any("compiled local graph" in p.read_text() for p in (source / "hermes_cli/web_dist/assets").glob("*.js"))
+    assert (source / "aro_cli/web_dist/index.html").is_file()
+    assert any("compiled local graph" in p.read_text() for p in (source / "aro_cli/web_dist/assets").glob("*.js"))
     assert (source / "node_modules/.hermes-node-deps").is_file()
     environment = json.loads((source / "build-environment.json").read_text())
     assert "repairing the recorded dependency environment" not in child.stderr
@@ -413,7 +413,7 @@ def test_real_compiler_failure_retains_receipt_and_skips_completion(completion):
     assert "TypeScript build failed" in child.stdout + child.stderr
     assert (source / "npm-python.json").is_file()
     assert (source / "ui-tui/dist/entry.js").is_file()
-    assert not (source / "hermes_cli/web_dist/index.html").exists()
+    assert not (source / "aro_cli/web_dist/index.html").exists()
     assert not (source / "restarted-plan.json").exists()
     assert (home / "config.yaml").read_bytes() == config_before
     assert context.read_bytes() == context_before

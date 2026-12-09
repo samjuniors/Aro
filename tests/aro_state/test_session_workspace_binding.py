@@ -6,7 +6,7 @@ coarse workspace identity derived from fields already recorded on sessions
 NOT part of the key.
 """
 
-import hermes_state_sessions
+import aro_state_sessions as hermes_state_sessions
 from aro_state_sessions import workspace_key
 
 

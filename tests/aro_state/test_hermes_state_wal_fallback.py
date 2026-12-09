@@ -19,7 +19,7 @@ from unittest.mock import patch
 import pytest
 
 import hermes_state
-import hermes_state_wal
+import aro_state_wal as hermes_state_wal
 from hermes_state import SessionDB, get_last_init_error
 from aro_state_wal import WalUnsupportedError, apply_wal_with_fallback
 

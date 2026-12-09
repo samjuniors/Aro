@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pytest
 
-import hermes_state_dbfile
-import hermes_state_readpool
-import hermes_state_wal
+import aro_state_dbfile as hermes_state_dbfile
+import aro_state_readpool as hermes_state_readpool
+import aro_state_wal as hermes_state_wal
 from hermes_state import (
     DeletedWalGenerationError, SessionDB, StateDbReplacedError, _close_time_checkpoint_configurable,
     classify_persistence_error, refuse_deleted_wal_generation,

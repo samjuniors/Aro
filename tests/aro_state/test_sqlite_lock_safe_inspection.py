@@ -335,7 +335,7 @@ def test_byte_probe_never_cancels_the_repair_exclusion(tmp_path, clean_registry)
     the exclusion keeps holding; if the probe were allowed through, its ``close()``
     would cancel the lock and the intruder would commit into the file mid-repair.
     """
-    import hermes_state_repair as repair
+    import aro_state_repair as repair
 
     db_path = tmp_path / "state.db"
     _make_db(db_path, "DELETE")

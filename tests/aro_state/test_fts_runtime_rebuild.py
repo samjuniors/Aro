@@ -22,8 +22,8 @@ import time
 import pytest
 
 import hermes_state
-import hermes_state_holders
-import hermes_state_schema
+import aro_state_holders as hermes_state_holders
+import aro_state_schema as hermes_state_schema
 from hermes_state import SessionDB
 from aro_state_common import FTS_REBUILD_DEFERRAL_KEY, FTS_STALE_KEY, LEGACY_FTS_SQL, LEGACY_FTS_TRIGRAM_SQL, SCHEMA_SQL, _FTS_TRIGGERS
 from aro_state_dbfile import _concrete_state_db_holder_pids, _is_inactive_orphan_desktop_holder

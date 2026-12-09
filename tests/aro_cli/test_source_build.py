@@ -178,7 +178,7 @@ def source_products(source_checkout):
     for script, step, output in [
         ("generate-icons.mjs", "icons", "never-rendered-at-install"),
         ("build/tui.mjs", "tui", "ui-tui/dist/entry.js"),
-        ("build/web.mjs", "web", "hermes_cli/web_dist/index.html"),
+        ("build/web.mjs", "web", "aro_cli/web_dist/index.html"),
     ]:
         relative = "../../" if script.startswith("build/") else "../"
         (root / "scripts" / script).write_text(
@@ -267,7 +267,7 @@ def test_update_builds_selected_products_after_one_union_preparation(source_prod
     assert steps == ["deps", "tui", "web"] + (["desktop"] if desktop else [])
     assert acquired == ["npm"]
     assert (root / "ui-tui/dist/entry.js").read_text() == "tui"
-    assert (root / "hermes_cli/web_dist/index.html").read_text() == "web"
+    assert (root / "aro_cli/web_dist/index.html").read_text() == "web"
     assert not _web_ui_build_needed(root / "web")
     assert (root / "node_modules/apps-desktop").exists() == desktop
     assert not (root / "node_modules/unrelated").exists()
@@ -327,7 +327,7 @@ def test_module_cli_builds_the_requested_products(source_products, desktop, monk
     monkeypatch.delitem(sys.modules, "hermes_cli.source_build", raising=False)
     runpy.run_module("hermes_cli.source_build", run_name="__main__")
     assert acquired == ["npm"]
-    assert (root / "hermes_cli/web_dist/index.html").is_file()
+    assert (root / "aro_cli/web_dist/index.html").is_file()
     assert (root / "apps/desktop/release/linux-unpacked/hermes").exists() == desktop
 
 

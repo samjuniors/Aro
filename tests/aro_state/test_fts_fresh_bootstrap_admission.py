@@ -5,7 +5,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import hermes_state_common
+import aro_state_common as hermes_state_common
 from hermes_state import SessionDB
 
 

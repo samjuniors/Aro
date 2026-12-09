@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 
-import hermes_state_wal
+import aro_state_wal as hermes_state_wal
 import hermes_yaml as yaml
 
 

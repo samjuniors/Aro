@@ -834,7 +834,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
-hermes_cli = [
+aro_cli = [
   "observability/schemas/*.json",
   "data/*.json",
   "local_runtime/*.json",

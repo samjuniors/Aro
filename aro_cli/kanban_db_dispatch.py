@@ -2508,7 +2508,7 @@ def _propagate_module_import_root(cmd: list[str], env: dict[str, str]) -> None:
     then owns dependency activation as usual. A resolved shim path owns its
     imports and is left alone. Same pin cron's external worker uses (#112729).
     """
-    if cmd[1:3] != ["-m", "aro_cli.main"]:
+    if cmd[1:2] != ["-m"] or cmd[2:3] not in (["aro_cli.main"], ["hermes_cli.main"]):
         return
     from cron.scheduler_worker_env import pin_hermes_tree_on_pythonpath
 

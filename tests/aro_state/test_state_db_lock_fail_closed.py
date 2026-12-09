@@ -34,8 +34,8 @@ from pathlib import Path
 import pytest
 
 import hermes_state
-import hermes_state_repair
-import hermes_state_common
+import aro_state_repair as hermes_state_repair
+import aro_state_common as hermes_state_common
 from hermes_state import SessionDB
 from aro_state_repair import repair_state_db_schema
 

@@ -76,7 +76,7 @@ def _web_project_root(web_dir: Path) -> Path:
 
 
 def _web_dist_dir(web_dir: Path) -> Path:
-    """Vite outputs to ``hermes_cli/web_dist/`` (vite.config.ts outDir), NOT ``web/dist/``."""
+    """Vite outputs to ``aro_cli/web_dist/`` (vite.config.ts outDir), NOT ``web/dist/``."""
     return _web_project_root(web_dir) / "aro_cli" / "web_dist"
 
 
