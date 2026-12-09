@@ -179,7 +179,7 @@ def _detect_venv_python_processes(*, exclude_pids: set[int] | None = None) -> li
         # Fallback: uv/base-interpreter trampolines have an exe OUTSIDE the venv yet hold
         # its .pyd files — match cmdline (venv path, or `-m hermes_cli.main` + root/cwd).
         if in_venv or venv_prefix in cmdline_low or (
-            "aro_cli.main" in cmdline_low and (root_prefix in cmdline_low or _cwd_prefix(proc).startswith(root_prefix))
+            ("aro_cli.main" in cmdline_low or "hermes_cli.main" in cmdline_low) and (root_prefix in cmdline_low or _cwd_prefix(proc).startswith(root_prefix))
         ):
             matches.append((int(pid), name, cmdline_raw))
     return matches
@@ -252,8 +252,10 @@ def _hermes_holder_subcommand(cmdline: str) -> str | None:
 
     def _is_entry(i: int, token: str) -> bool:
         low = token.lower().strip("\"'").replace("\\", "/")
-        return (low.endswith("aro_cli.main") and i > 0 and tokens[i - 1] == "-m") or (
-            low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe", "aro", "aro.exe")) or low.endswith("aro_cli/main.py")
+        # The Desktop still spawns ``-m hermes_cli.main`` (the import facade), so accept both names.
+        return (low.endswith(("aro_cli.main", "hermes_cli.main")) and i > 0 and tokens[i - 1] == "-m") or (
+            low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe", "aro", "aro.exe")) or low.endswith(
+            ("aro_cli/main.py", "hermes_cli/main.py"))
 
     entry_idx = next((i for i, token in enumerate(tokens) if _is_entry(i, token)), None)
     if entry_idx is None:
@@ -621,7 +623,8 @@ def _looks_like_desktop_control_plane(cmdline: str) -> bool:
     A cmdline whose subcommand cannot be determined is NOT a control plane — callers must not guess
     ownership. See #90778, #91869.
     """
-    return "aro_cli.main" in (cmdline or "").lower() and _hermes_holder_subcommand(cmdline) in _BACKEND_PURPOSES
+    low = (cmdline or "").lower()
+    return ("aro_cli.main" in low or "hermes_cli.main" in low) and _hermes_holder_subcommand(cmdline) in _BACKEND_PURPOSES
 
 
 def _desktop_owns_gateway_lifecycle() -> bool:

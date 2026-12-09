@@ -555,7 +555,7 @@ def detect_self_repo_git_mutation(
 
 def _block_message(operation: str, root: Path) -> str:
     hermes_home = os.environ.get("HERMES_HOME", "").strip()
-    scratch = (Path(hermes_home).expanduser() if hermes_home else Path.home() / ".hermes") / "scratch"
+    scratch = (Path(hermes_home).expanduser() if hermes_home else Path.home() / ".aro") / "scratch"
     return (
         f"Blocked: `{operation}` would rewrite Aro's live source checkout "
         f"({root}) and can mix module versions in this running process. "
