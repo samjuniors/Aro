@@ -8991,7 +8991,7 @@ def test_config_get_approval_mode_uses_manual_default_when_key_is_missing(
     response = server.handle_request(
         {"id": "1", "method": "config.get", "params": {"key": "approvals.mode"}}
     )
-    assert response["result"]["value"] == "smart"
+    assert response["result"]["value"] == "manual"  # default since a48a6abf7b
 
 
 def test_config_get_approval_mode_fails_safe_to_manual_for_invalid_explicit_value(
