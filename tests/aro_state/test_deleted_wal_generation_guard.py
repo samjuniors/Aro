@@ -23,7 +23,7 @@ from hermes_state import (
     DeletedWalGenerationError, SessionDB, StateDbReplacedError, _close_time_checkpoint_configurable,
     classify_persistence_error, refuse_deleted_wal_generation,
 )
-from hermes_state_dbfile import _pread_db_header, iter_deleted_sqlite_sidecar_holders
+from aro_state_dbfile import _pread_db_header, iter_deleted_sqlite_sidecar_holders
 from tests.aro_state._wal_generation_harness import (
     gateway_writer, integrity_ok_path, lose_sidecars, make_db, message_count, pin_wal, require_wal,
     write_second_generation,

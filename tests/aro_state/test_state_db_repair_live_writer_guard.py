@@ -32,7 +32,7 @@ import hermes_state
 import hermes_state_repair
 import hermes_state_holders
 from hermes_state import SessionDB
-from hermes_state_repair import repair_state_db_schema
+from aro_state_repair import repair_state_db_schema
 
 
 def _make_wal_db(tmp_path: Path) -> Path:

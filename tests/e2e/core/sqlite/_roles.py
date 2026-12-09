@@ -289,7 +289,7 @@ def role_fts(a: dict, out: Out) -> int:
 
 def role_repair(a: dict, out: Out) -> int:
     """`repair_state_db_schema` as the CLI/doctor/startup recovery calls it."""
-    from hermes_state_repair import repair_state_db_schema
+    from aro_state_repair import repair_state_db_schema
 
     db_path = Path(a["db"])
     try:

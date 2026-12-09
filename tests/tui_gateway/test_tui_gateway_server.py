@@ -15844,6 +15844,7 @@ def test_get_db_degrades_cleanly_when_sessiondb_init_fails(monkeypatch):
     fake_registry = types.ModuleType("hermes_state_registry")
     fake_registry.acquire = _broken_shared
     monkeypatch.setitem(sys.modules, "hermes_state_registry", fake_registry)
+    monkeypatch.setitem(sys.modules, "aro_state_registry", fake_registry)
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr(server, "_db_error", None)
 
@@ -15869,6 +15870,7 @@ def test_ensure_session_db_row_false_when_store_unavailable(monkeypatch):
     fake_registry = types.ModuleType("hermes_state_registry")
     fake_registry.acquire = _broken_shared
     monkeypatch.setitem(sys.modules, "hermes_state_registry", fake_registry)
+    monkeypatch.setitem(sys.modules, "aro_state_registry", fake_registry)
     monkeypatch.setattr(server, "_db", None)
     monkeypatch.setattr(server, "_db_error", None)
 

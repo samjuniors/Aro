@@ -65,7 +65,7 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     run([uv, "python", "install", "--no-bin", "--no-registry", minor])
     source = tmp_path / "fixture source"
     source.mkdir()
-    for name in ("pm", "hermes_cli", "hermes_platform"):
+    for name in ("pm", "hermes_cli", "aro_cli", "hermes_platform", "aro_platform"):
         shutil.copytree(ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__"))
     for name in ("utils.py", "hermes_constants.py", "aro_constants.py", "hermes_yaml.py", "aro_yaml.py", "hermes_bootstrap.py", "aro_bootstrap.py", "setup-hermes.sh"):
         shutil.copy2(ROOT / name, source / name)

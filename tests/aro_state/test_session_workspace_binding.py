@@ -7,7 +7,7 @@ NOT part of the key.
 """
 
 import hermes_state_sessions
-from hermes_state_sessions import workspace_key
+from aro_state_sessions import workspace_key
 
 
 def test_repo_root_is_the_key_when_known():

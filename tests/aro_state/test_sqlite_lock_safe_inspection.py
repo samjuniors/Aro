@@ -304,7 +304,7 @@ def test_repair_connections_are_tracked_for_byte_probe_safety(tmp_path, clean_re
     """
     monkeypatch.setenv("HERMES_HOME", str(tmp_path))
     from hermes_state import SessionDB
-    from hermes_state_repair import _connect_repair_durable, _repair_conn
+    from aro_state_repair import _connect_repair_durable, _repair_conn
 
     db_path = tmp_path / "state.db"
     seed = SessionDB(db_path=db_path)
