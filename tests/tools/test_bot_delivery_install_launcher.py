@@ -67,14 +67,15 @@ def test_real_delivery_launcher_imports_new_generation(tmp_path, monkeypatch):
     real_python = Path(sys.executable)
     real_root = Path(bot_relay.__file__).resolve().parents[1]
     root = tmp_path / "install with spaces"
-    package = root / "hermes_cli"
+    package = root / "aro_cli"
     package.mkdir(parents=True)
     # Load the checkout's constants before the launcher's bootstrap import;
     # an editable test interpreter may also expose an older installed checkout.
     import shutil
-    shutil.copyfile(real_root / "hermes_constants.py", "aro_constants.py", root / "hermes_constants.py")
+    for name in ("hermes_constants.py", "aro_constants.py"):
+        shutil.copyfile(real_root / "aro_constants.py", root / name)
     (package / "__init__.py").write_text(
-        f"__path__.append({str(real_root / 'hermes_cli')!r})\n", encoding="utf-8")
+        f"__path__.append({str(real_root / 'aro_cli')!r})\n", encoding="utf-8")
     (package / "main.py").write_text(
         "import json, sys\n"
         "def main():\n"
@@ -97,7 +98,7 @@ def test_real_delivery_launcher_imports_new_generation(tmp_path, monkeypatch):
     old_bin = tmp_path / "old" / "Scripts"
     old_bin.mkdir(parents=True)
     # Both choices are executable: the old console script reports missing deps.
-    old_package = tmp_path / "old source" / "hermes_cli"
+    old_package = tmp_path / "old source" / "aro_cli"
     old_package.mkdir(parents=True)
     (old_package / "__init__.py").write_text("", encoding="utf-8")
     (old_package / "main.py").write_text(

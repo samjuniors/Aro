@@ -3700,7 +3700,9 @@ class TestDenormalizeProviderSwitch:
             }
         })
 
-        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"):
+        # No live /models listing: a retired upstream model must not fail this test.
+        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"), \
+                _patch("aro_cli.models.fetch_api_models", lambda *a, **k: None):
             result = _denormalize_config_from_web({"model": "google/gemini-2.5-flash"})
         model = result["model"]
         assert model["provider"] == "openrouter"
@@ -3719,7 +3721,9 @@ class TestDenormalizeProviderSwitch:
 
         save_config({"model": {"default": "llama3.2", "provider": "ollama-local"}})
 
-        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"):
+        # No live /models listing: a retired upstream model must not fail this test.
+        with _patch("hermes_cli.models_detect.provider_has_credentials", lambda p: p == "openrouter"), \
+                _patch("aro_cli.models.fetch_api_models", lambda *a, **k: None):
             result = _denormalize_config_from_web({
                 "model": "google/gemini-2.5-flash",
                 "model_context_length": 128000,

@@ -21,7 +21,7 @@ def _assert_hermes_identity_headers(headers):
     plus Perplexity's integration header."""
     from hermes_cli.version_info import get_version_info
 
-    assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
+    assert headers["HTTP-Referer"] == "https://github.com/samjuniors/aro-public"
     assert headers["X-Title"] == "Aro"
     assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"
     assert headers["X-Pplx-Integration"] == "hermes-agent"

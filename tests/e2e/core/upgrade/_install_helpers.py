@@ -106,7 +106,7 @@ class Sandbox:
     @property
     def hermes(self) -> str:
         """The command the installer put on PATH, as a user's shell resolves it."""
-        return str(self.home / ".local" / "bin" / "hermes")
+        return str(self.home / ".local" / "bin" / "aro")
 
     @property
     def python(self) -> str:

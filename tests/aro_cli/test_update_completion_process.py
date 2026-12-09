@@ -497,7 +497,7 @@ def test_interactive_configuration_keeps_terminal_input(transition):
     root, git, old, new, request = transition
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
     (root / "aro_cli/update_cmd_maint.py").write_text(
-        "import sys\nfrom hermes_cli.probe import event\n"
+        "import sys\nfrom aro_cli.probe import event\n"
         "def _run_post_update_maintenance(**kw):\n"
         "    assert sys.stdin.isatty() and sys.stdout.isatty()\n"
         "    event('answer', value=input('CONFIG? '))\n"
@@ -575,7 +575,7 @@ def test_taskkill_failure_still_reaps_child_and_preserves_interrupt(tmp_path, mo
     import io
     from hermes_cli import update_completion
 
-    package = tmp_path / "hermes_cli"
+    package = tmp_path / "aro_cli"
     package.mkdir()
     (package / "update_completion.py").write_text(
         "import time\nprint('READY', flush=True)\ntime.sleep(60)\n"

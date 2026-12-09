@@ -147,7 +147,8 @@ def test_generated_windows_pins_match_the_shared_authority(tmp_path):
         assert targets
         for target, pin in targets.items():
             authority = lock[name]["artifacts"][target]
-            assert (pin["Url"], pin["Sha256"], pin["MirrorUrl"]) == (authority["url"], authority["sha256"], mirror_url(authority["sha256"]))
+            # No artifact mirror configured: the generator omits MirrorUrl.
+            assert (pin["Url"], pin["Sha256"], pin.get("MirrorUrl", "")) == (authority["url"], authority["sha256"], mirror_url(authority["sha256"]))
 
 
 @pytest.mark.platforms("posix")

@@ -114,7 +114,7 @@ def test_earlier_pm_userbin_launcher_is_identity_checked(tmp_path: Path) -> None
     launcher.rename(external)
     wrong = tmp_path / 'other'
     (wrong / 'pm').mkdir(parents=True)
-    (wrong / 'hermes_cli').mkdir()
+    (wrong / 'aro_cli').mkdir()
     (wrong / 'aro_cli/_launchers.py').touch()
     helper = str(ROOT / 'scripts/desktop-update/runtime.ps1').replace("'", "''")
     for target, expected_code in [(root, 0), (wrong, 1)]:

@@ -243,7 +243,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         launcher.rename(launcher.with_name("renamed-launcher"))
         (frontend / "index.html").write_text("store web", encoding="utf-8")
         assert native.finish_native(prepared, {"web": frontend}) == 0
-    assert (output / "hermes-agent/hermes_cli/web_dist/index.html").read_text() == "store web"
+    assert (output / "hermes-agent/aro_cli/web_dist/index.html").read_text() == "store web"
     assert calls[0]["all_extras"] is True
     assert calls[0]["cache"] == tmp_path / "cache"
     assert (output / "hermes-agent/pyproject.toml").is_file()

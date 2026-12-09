@@ -160,7 +160,8 @@ def _desktop_packaged_executable_in(release_dir: Path) -> Optional[Path]:
     stage-and-swap staging dir (#86443).
     """
     if sys.platform == "darwin":
-        candidates = list(release_dir.glob("mac*/Hermes.app/Contents/MacOS/Hermes"))
+        candidates = [*release_dir.glob("mac*/Aro.app/Contents/MacOS/Aro"),
+                      *release_dir.glob("mac*/Hermes.app/Contents/MacOS/Hermes")]
     elif sys.platform == "win32":
         candidates = [
             release_dir / d / "Aro.exe" for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
@@ -1080,7 +1081,7 @@ def _running_macos_app_bundles() -> set[Path]:
     bundles: set[Path] = set()
     for proc in psutil.process_iter(["exe"]):
         exe = proc.info.get("exe") or ""
-        if exe.endswith("/Contents/MacOS/Hermes"):
+        if exe.endswith(("/Contents/MacOS/Aro", "/Contents/MacOS/Hermes")):
             bundles.add(Path(exe).resolve().parents[2])
     return bundles
 
@@ -1211,7 +1212,7 @@ def _installed_desktop_launch_target(desktop_dir: Path, packaged_executable: Pat
     rebuilt_hash = _app_asar_hash(packaged_executable.parents[2])
     for app in _installed_desktop_apps():
         if rebuilt_hash is not None and _app_asar_hash(app) == rebuilt_hash:
-            return app / "Contents" / "MacOS" / "Aro"
+            return app / "Contents" / "MacOS" / packaged_executable.name
     return packaged_executable
 
 

@@ -73,10 +73,11 @@ def payload_tree(tmp_path: Path):
                      # imports these two before it can tell.
                      "aro_cli/venv_sync.py", "aro_cli/steward.py"):
         shutil.copy2(_REPO / relative, repo / relative)
-    (repo / "hermes_cli" / "main.py").write_text(
+    # hermes_cli.main resolves through the facade to aro_cli.main.
+    (repo / "aro_cli" / "main.py").write_text(
         "import os, sys\n"
         "def main():\n"
-        "    import hermes_cli, stubdep\n"
+        "    import aro_cli, stubdep\n"
         "    assert sys.argv[0].lower().endswith('hermes.exe'), sys.argv[0]\n"
         "    assert sys.argv[1:] == ['--version'], sys.argv\n"
         "    print('OK', os.environ.get('PYTHONHOME'))\n"

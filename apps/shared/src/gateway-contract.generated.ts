@@ -1834,6 +1834,23 @@ export interface ClientCapabilitiesResult {
   server_requests: string[]
   declines_not_shown?: boolean
 }
+export interface DesktopRestParams {
+  method?: string
+  path: string
+  body?: unknown
+  upload?: DesktopRestUpload | null
+  timeout_ms?: number | null
+}
+export interface DesktopRestUpload {
+  filename?: string | null
+  bytes_b64?: string | null
+  content_type?: string | null
+}
+export interface DesktopRestResult {
+  status: number
+  content_type: string
+  text: string
+}
 /** ``word`` is the token under the cursor (``@`` prefix = context reference); ``cwd`` / ``session_id`` pick the directory the listing resolves against. */
 export interface CompletePathParams {
   profile?: string | null
@@ -5137,6 +5154,8 @@ export interface RpcMethods {
   'delegation.pause': { params: DelegationPauseParams; result: DelegationPauseResult }
   /** Running subagent tree plus the spawn pause flag and limits. */
   'delegation.status': { params: ProfileParams; result: DelegationStatusResult }
+  /** Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport). */
+  'desktop.rest': { params: DesktopRestParams; result: DesktopRestResult }
   /** Read an installed skill's SKILL.md for the desktop editor. */
   'desktop.skills.content': { params: DesktopSkillContentParams; result: DesktopSkillContentResult }
   /** Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs. */
@@ -5624,6 +5643,7 @@ export const RPC_METHODS = [
   'cron.manage',
   'delegation.pause',
   'delegation.status',
+  'desktop.rest',
   'desktop.skills.content',
   'desktop.skills.hub.action_status',
   'desktop.skills.hub.cancel',

@@ -1,7 +1,7 @@
 function Get-HermesRuntimeCommand {
     param(
         [Parameter(Mandatory = $true)][string]$InstallRoot,
-        [string]$Module = 'hermes_cli.main'
+        [string]$Module = 'aro_cli.main'
     )
 
     # The launcher owns interpreter/ABI and generation selection. Never infer
@@ -36,7 +36,7 @@ function Get-HermesRuntimeCommand {
                 $reported = [IO.Path]::GetFullPath($Matches[1].Trim()).TrimEnd('\', '/')
                 $expected = [IO.Path]::GetFullPath($InstallRoot).TrimEnd('\', '/')
                 if (-not [string]::Equals($reported, $expected, [StringComparison]::OrdinalIgnoreCase)) { continue }
-                if ($Module -ne 'hermes_cli.main') {
+                if ($Module -ne 'aro_cli.main') {
                     throw "This older installation needs its launcher refreshed before running $Module. Run the update through $legacy."
                 }
                 return @($legacy)
