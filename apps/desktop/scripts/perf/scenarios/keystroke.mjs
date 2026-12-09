@@ -37,7 +37,10 @@ const ARM = `
       const sel = window.getSelection()
       sel.removeAllRanges()
       sel.addRange(range)
-      if (document.activeElement !== el) return 'unfocusable'
+      if (document.activeElement !== el) {
+        const r = el.getBoundingClientRect()
+        return { x: r.left + Math.min(r.width / 2, 40), y: r.top + r.height / 2 }
+      }
     }
     K.pending = performance.now()
     return 'ok'
@@ -96,10 +99,20 @@ export default {
     const start = Date.now()
 
     for (let i = 0; i < text.length; i++) {
-      const armed = await cdp.eval(ARM)
+      let armed = await cdp.eval(ARM)
+
+      // Programmatic focus can be refused (e.g. window not foreground on
+      // Windows); a real click focuses the way a user would. Retry once.
+      if (armed && typeof armed === 'object') {
+        for (const type of ['mousePressed', 'mouseReleased']) {
+          await cdp.send('Input.dispatchMouseEvent', { type, x: armed.x, y: armed.y, button: 'left', clickCount: 1 })
+        }
+
+        armed = await cdp.eval(ARM)
+      }
 
       if (armed !== 'ok') {
-        throw new Error(`composer ${armed} after ${i} keystrokes`)
+        throw new Error(`composer ${typeof armed === 'object' ? 'unfocusable' : armed} after ${i} keystrokes`)
       }
 
       await cdp.send('Input.dispatchKeyEvent', { type: 'char', text: text[i], unmodifiedText: text[i] })
