@@ -1341,6 +1341,7 @@ export interface Translations {
       cloudRefresh: string
       cloudConnect: string
       cloudSavedTitle: string
+      cloudUsageQuotaTitle: string
       cloudSavedDesc: string
       cloudUseSaved: string
       cloudActive: string

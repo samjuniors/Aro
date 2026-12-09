@@ -172,7 +172,7 @@ def test_exec_falls_back_to_interpreter_module(tmp_path, xdg_home, monkeypatch):
     entry = lde.install_desktop_entry(root)
     exec_line = _parse(entry.read_text(encoding="utf-8"))["Exec"]
 
-    assert exec_line.endswith("-m hermes_cli.main desktop")
+    assert exec_line.endswith("-m aro_cli.main desktop")
     assert Path(exec_line.split(" ")[0]).is_absolute()
 
 
@@ -368,7 +368,7 @@ def test_exec_keeps_resolver_fallback_when_no_wrapper_on_path(
 
     # The runnable module fallback — NOT the bare repo script (its env
     # shebang would escape the venv under a DE) and NOT `<python> desktop`.
-    assert exec_line.endswith("-m hermes_cli.main desktop")
+    assert exec_line.endswith("-m aro_cli.main desktop")
     assert Path(exec_line.split(" ")[0].strip('"')).is_absolute()
     assert str(repo_script) not in exec_line
 
@@ -617,7 +617,7 @@ def test_exec_rejects_known_wrapper_from_another_checkout(
 
     # The foreign wrapper was rejected; the runnable module fallback won.
     assert str(foreign_wrapper) not in exec_line
-    assert exec_line.endswith("-m hermes_cli.main desktop")
+    assert exec_line.endswith("-m aro_cli.main desktop")
 
 
 @pytest.mark.parametrize(
@@ -981,7 +981,7 @@ def test_exec_falls_back_to_running_interpreter_when_probe_fails(
 
     # Runnable module form under the RUNNING interpreter - never the
     # unprobeable ELF fake, never a bare "<python> desktop".
-    assert exec_line.endswith("-m hermes_cli.main desktop")
+    assert exec_line.endswith("-m aro_cli.main desktop")
     first = exec_line.split(" ")[0].strip('"')
     assert first == os.path.abspath(sys.executable)
     assert str(interpreter) not in exec_line
@@ -1171,7 +1171,7 @@ def test_probe_skips_wrapper_with_escaping_python_shebang(
     exec_line = _parse(entry.read_text(encoding="utf-8"))["Exec"]
 
     assert str(broken_wrapper) not in exec_line
-    assert exec_line.endswith("-m hermes_cli.main desktop")
+    assert exec_line.endswith("-m aro_cli.main desktop")
 
 
 def test_probe_accepts_shell_launcher_wrapper(tmp_path, xdg_home, monkeypatch):
@@ -1461,7 +1461,7 @@ def test_module_form_passes_the_gate(tmp_path):
     """The module fallback is not second-guessed: only a process that already passed the desktop
     launch checks (or the bundled payload) ever writes it."""
     env_tree = _env_shaped_tree(tmp_path)
-    module_form = f'"{env_tree / "venv" / "bin" / "python"}" -m hermes_cli.main desktop'
+    module_form = f'"{env_tree / "venv" / "bin" / "python"}" -m aro_cli.main desktop'
     assert lde._persisted_exec_serves_desktop(module_form) is None
 
 

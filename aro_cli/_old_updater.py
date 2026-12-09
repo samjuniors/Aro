@@ -23,7 +23,8 @@ _result: int | None = None
 # audit list is wider on purpose (helpers run *under* these frames and are found
 # by the frame walk).
 _HISTORICAL_UPDATE_FRAMES = (
-    ("aro_cli.update_cmd", "aro_cli.main"),
+    # Pre-rename updaters run as hermes_cli.*; Aro releases run as aro_cli.*.
+    ("aro_cli.update_cmd", "aro_cli.main", "hermes_cli.update_cmd", "hermes_cli.main"),
     ("_cmd_update_impl", "cmd_update"),
 )
 

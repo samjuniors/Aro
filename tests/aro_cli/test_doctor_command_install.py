@@ -45,15 +45,15 @@ def _generation(project):
 def _pm_source(project, home):
     root = Path(__file__).resolve().parents[2]
     for relative in (
-        "hermes", "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
-        "pm/environments.py", "pm/filesystem.py", "hermes_cli/runtime_state.py",
-        "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
-        "hermes_cli/venv_sync.py", "hermes_cli/steward.py", "hermes_cli/stderr_timestamp.py",
+        "hermes", "hermes_bootstrap.py", "aro_bootstrap.py", "hermes_constants.py", "aro_constants.py", "hermes_cli/__init__.py", "aro_cli/__init__.py",
+        "pm/environments.py", "pm/filesystem.py", "aro_cli/runtime_state.py",
+        "aro_cli/_early_recovery.py", "aro_cli/_parser.py",
+        "aro_cli/venv_sync.py", "aro_cli/steward.py", "aro_cli/stderr_timestamp.py",
     ):
         target = project / relative
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(root / relative, target)
-    (project / "hermes_cli/main.py").write_text(
+    (project / "aro_cli/main.py").write_text(
         "def main():\n    import selected_probe\n    print(selected_probe.VALUE)\n    return 0\n",
         encoding="utf-8",
     )

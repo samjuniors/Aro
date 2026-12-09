@@ -42,7 +42,7 @@ def payload_tree(tmp_path: Path):
     py_dir = tmp_path / "stage" / "tools" / "py-1"
     repo = tmp_path / "stage" / "repo"
     site = tmp_path / "stage" / "venv" / "Lib" / "site-packages"
-    for d in (bin_dir, py_dir, repo / "hermes_cli", repo / "pm", site):
+    for d in (bin_dir, py_dir, repo / "hermes_cli", repo / "aro_cli", repo / "pm", site):
         d.mkdir(parents=True, exist_ok=True)
 
     # A real interpreter at the shebang's target: the launcher will create
@@ -66,12 +66,12 @@ def payload_tree(tmp_path: Path):
     )
 
     # Exercise the real bootstrap before the fixture entry point.
-    for relative in ("hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
-                     "pm/environments.py", "pm/filesystem.py", "hermes_cli/runtime_state.py",
-                     "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
+    for relative in ("hermes_bootstrap.py", "aro_bootstrap.py", "hermes_constants.py", "aro_constants.py", "hermes_cli/__init__.py", "aro_cli/__init__.py",
+                     "pm/environments.py", "pm/filesystem.py", "aro_cli/runtime_state.py",
+                     "aro_cli/_early_recovery.py", "aro_cli/_parser.py",
                      # prepare_launch returns early for a fixture repo (no .git), but the bootstrap
                      # imports these two before it can tell.
-                     "hermes_cli/venv_sync.py", "hermes_cli/steward.py"):
+                     "aro_cli/venv_sync.py", "aro_cli/steward.py"):
         shutil.copy2(_REPO / relative, repo / relative)
     (repo / "hermes_cli" / "main.py").write_text(
         "import os, sys\n"

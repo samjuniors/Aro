@@ -64,8 +64,8 @@ def source_launch(tmp_path, monkeypatch, isolated_python):
     # The startup heal hands the shared completion tail (launchers, products,
     # maintenance) to the checkout's own hermes_cli/source_completion.py. This
     # source slice has no products; record the hand-off instead of running it.
-    (root / "hermes_cli").mkdir()
-    (root / "hermes_cli" / "source_completion.py").write_text(
+    (root / "aro_cli").mkdir()
+    (root / "aro_cli" / "source_completion.py").write_text(
         "import json, sys\n"
         f"open({str(tmp_path / 'completion-calls')!r}, 'a').write(json.dumps(sys.argv[1:]) + '\\n')\n",
         encoding="utf-8",
@@ -369,6 +369,7 @@ def test_real_bootstrap_reexecs_before_app_imports(source_launch, tmp_path, isol
     # Copy the real bootstrap so it owns this disposable source install. The
     # other modules remain real checkout imports; only acquisition is injected.
     shutil.copy2(repository / "hermes_bootstrap.py", root / "hermes_bootstrap.py")
+    shutil.copy2(repository / "aro_bootstrap.py", root / "aro_bootstrap.py")
     (root / "launch_test_tools.py").write_text(
         "import sys\n"
         "from pathlib import Path\n"
@@ -458,6 +459,7 @@ def test_failed_launch_completion_degrades_to_a_warning(source_launch, tmp_path,
     root, store_python, worker_command = source_launch
     repository = Path(__file__).resolve().parents[2]
     shutil.copy2(repository / "hermes_bootstrap.py", root / "hermes_bootstrap.py")
+    shutil.copy2(repository / "aro_bootstrap.py", root / "aro_bootstrap.py")
     (root / "launch_test_tools.py").write_text(
         "import sys\n"
         "from pathlib import Path\n"
@@ -575,7 +577,7 @@ def test_failed_tail_attempt_is_counted_and_success_clears_it(source_launch, tmp
     pm.sync_venv(["all"], explicit=True, project_root=root)
     arm_completion(root)
     # The tail script the fixture records calls with — make it fail, then succeed.
-    calls = (root / "hermes_cli" / "source_completion.py")
+    calls = (root / "aro_cli" / "source_completion.py")
     original = calls.read_text(encoding="utf-8")
     calls.write_text("import sys\nsys.exit(3)\n", encoding="utf-8")
     with pytest.raises(RuntimeError, match="source update completion failed"):

@@ -39,7 +39,7 @@ def test_all_invalid_platform_toolsets_logs_runtime_warning(caplog):
     _tc._warned_invalid_platform_toolsets.discard("cli")
     config = {"platform_toolsets": {"cli": ["not-a-real-toolset"]}}
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.tools_config"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.tools_config"):
         _get_platform_tools(config, "cli")
 
     warnings = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
@@ -50,7 +50,7 @@ def test_valid_platform_toolsets_no_runtime_warning(caplog):
     """A correctly-configured platform must not emit the #38798 warning."""
     config = {"platform_toolsets": {"cli": ["hermes-cli"]}}
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.tools_config"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.tools_config"):
         _get_platform_tools(config, "cli")
 
     assert not any("#38798" in r.getMessage() for r in caplog.records)
@@ -62,7 +62,7 @@ def test_partially_valid_platform_toolsets_no_runtime_warning(caplog):
     flags the individual bad name)."""
     config = {"platform_toolsets": {"cli": ["hermes-cli", "bogus"]}}
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.tools_config"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.tools_config"):
         _get_platform_tools(config, "cli")
 
     assert not any("#38798" in r.getMessage() for r in caplog.records)
@@ -114,7 +114,7 @@ def test_malformed_list_string_platform_toolsets_warns_then_falls_back(caplog):
     config = {"platform_toolsets": {"cli": '["web", terminal'}}
     tc._warned_invalid_platform_toolsets.discard("cli")
 
-    with caplog.at_level("WARNING", logger="hermes_cli.tools_config"):
+    with caplog.at_level("WARNING", logger="aro_cli.tools_config"):
         enabled = _get_platform_tools(config, "cli", include_default_mcp_servers=False)
     default_enabled = _get_platform_tools({}, "cli", include_default_mcp_servers=False)
 

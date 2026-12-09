@@ -106,8 +106,8 @@ def _sync_auth_registry() -> None:
     because of the auth mirror.
     """
     for module, attr in (
-        ("hermes_cli.auth", "sync_plugin_provider_registry"),
-        ("hermes_cli.models_catalog_static", "sync_plugin_provider_catalog"),
+        ("aro_cli.auth", "sync_plugin_provider_registry"),
+        ("aro_cli.models_catalog_static", "sync_plugin_provider_catalog"),
     ):
         sync = getattr(sys.modules.get(module), attr, None)
         if sync is None:

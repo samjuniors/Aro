@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { $aroBudgetLimits, resetAroBudgetLimits, setAroBudgetLimits } from '@/aro/cost-hud'
+import { $aroBudgetLimits, resetAroBudgetLimits } from '@/aro/cost-hud'
 import { $currentUsage } from '@/store/session'
 
 import { AroCostDashboard } from './aro-cost-dashboard'

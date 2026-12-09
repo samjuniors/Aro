@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/loops.py — /loop recurring in-session wakeups."""
+"""Tests for aro_cli/loops.py — /loop recurring in-session wakeups."""
 
 from __future__ import annotations
 

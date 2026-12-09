@@ -551,7 +551,7 @@ def inline_source_flag_index(tokens: list[str]) -> int | None:
     *tokens* must be CASE-PRESERVING: the operand-taking ``-Q``/``-W``/``-X`` differ from the
     operand-less ``-q``/``-b``, so a lowercased argv would skip the token after a plain ``-q``.
     """
-    from hermes_state_holders import (
+    from aro_state_holders import (
         _PYTHON_LONG_OPTIONS_WITH_OPERANDS,
         _PYTHON_SHORT_OPTIONS_WITH_OPERANDS,
     )
@@ -697,7 +697,7 @@ def _gateway_command_subcommand(command: str | None) -> str | None:
     if any(b in ("hermes-gateway", "hermes-gateway.exe") for b in basenames):
         return "run"
     joined = " ".join(tokens)
-    if "hermes_cli.main" not in joined and "hermes_cli/main.py" not in joined and not any(
+    if not any(m in joined for m in ("hermes_cli.main", "hermes_cli/main.py", "aro_cli.main", "aro_cli/main.py")) and not any(
         b in ("hermes", "hermes.exe", "aro", "aro.exe") for b in basenames
     ):
         return None
@@ -889,7 +889,7 @@ def _record_argv() -> list[str]:
     ``_record_matches_live_gateway_pid``). Recording the module path follows runpy's ``alter_sys``
     convention, which is what the ``--run-module`` and store-launcher forms already persist."""
     argv = list(sys.argv)
-    entry = sys.modules.get("hermes_cli.main")
+    entry = sys.modules.get("aro_cli.main") or sys.modules.get("hermes_cli.main")
     if argv[:1] == ["-c"] and getattr(entry, "__file__", None):
         argv[0] = entry.__file__
     return argv

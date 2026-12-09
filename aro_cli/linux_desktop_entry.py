@@ -27,12 +27,14 @@ from typing import Callable, Mapping, Optional
 # verbatim (Wayland app_id, CHROME_DESKTOP). GNOME links a window to a launcher by StartupWMClass
 # or by a `<app_id>.desktop` file name, so the entry has to carry the same id — under the old
 # "hermes.desktop" name a packaged launch matches neither rung and lands on the placeholder icon.
-APP_ID = "com.nousresearch.hermes"
+APP_ID = "com.samjuniors.aro"  # matches apps/desktop/product-identity.cjs (StartupWMClass)
 DESKTOP_ENTRY_NAME = f"{APP_ID}.desktop"
 
 # Entry name written before the app-id rename; a successful install converts it into a hidden
 # alias (NoDisplay=true) so pre-rename taskbar pins keep resolving (see _alias_legacy_desktop_entry).
 LEGACY_DESKTOP_ENTRY_NAME = "hermes.desktop"
+# Pre-Aro app-id entry; pins made against it resolve through the same hidden alias.
+LEGACY_DESKTOP_ENTRY_NAMES = (LEGACY_DESKTOP_ENTRY_NAME, "com.nousresearch.hermes.desktop")
 
 # XDG startup notification: set by an app-grid / menu launch, absent for terminal and detached
 # (updater relaunch) launches. See launched_from_shell().
@@ -776,24 +778,27 @@ def _alias_legacy_desktop_entry(applications_dir: Path, exec_command: str, icon:
     twice. Only a file that still names this app is converted; anything else at that path
     is left alone. True when the legacy file was (re)written.
     """
-    legacy = applications_dir / LEGACY_DESKTOP_ENTRY_NAME
-    try:
-        text = legacy.read_text(encoding="utf-8-sig")
-    except OSError:
-        return False
-    if not any(line.strip() == "Name=Aro" for line in text.splitlines()):
-        return False
-    alias_contents = _render_legacy_alias_entry(exec_command, icon)
-    if text == alias_contents:
-        return False
-    try:
-        from utils import atomic_write_text
+    written = False
+    for name in LEGACY_DESKTOP_ENTRY_NAMES:
+        legacy = applications_dir / name
+        try:
+            text = legacy.read_text(encoding="utf-8-sig")
+        except OSError:
+            continue
+        if not any(line.strip() == "Name=Aro" for line in text.splitlines()):
+            continue
+        alias_contents = _render_legacy_alias_entry(exec_command, icon)
+        if text == alias_contents:
+            continue
+        try:
+            from utils import atomic_write_text
 
-        atomic_write_text(legacy, alias_contents, create_mode=0o755)
-        legacy.chmod(0o755)
-    except OSError:
-        return False
-    return True
+            atomic_write_text(legacy, alias_contents, create_mode=0o755)
+            legacy.chmod(0o755)
+        except OSError:
+            continue
+        written = True
+    return written
 
 
 def install_desktop_entry(project_root: Path) -> Optional[Path]:

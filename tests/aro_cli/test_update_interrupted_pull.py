@@ -36,7 +36,7 @@ import hermes_bootstrap
 from hermes_cli import _early_recovery as er
 
 venv, entry = os.path.realpath(sys.prefix), sys.argv[1]
-importlib.import_module(entry.rpartition(".")[0] or "hermes_cli")
+importlib.import_module(entry.rpartition(".")[0] or "aro_cli")
 before = set(sys.modules)
 
 def probe():
@@ -151,7 +151,7 @@ def test_killed_pull_is_restored_on_next_launch_and_update_reruns(checkout, monk
     # Every console script (`hermes`, `hermes-agent`, `hermes-acp`) repairs before its entry module imports
     # any other checkout module past hermes_bootstrap: any of them may be a half-written file.
     repo = os.path.realpath(Path(er.__file__).parent.parent)
-    for entry in ("hermes_cli.main", "agent.legacy_cli", "run_agent", "acp_adapter.entry"):
+    for entry in ("aro_cli.main", "agent.legacy_cli", "run_agent", "acp_adapter.entry"):
         run = subprocess.run([sys.executable, "-c", _ENTRY_SPY, entry], cwd=repo, capture_output=True, text=True,
                              encoding="utf-8", env={**os.environ, "PYTHONPATH": repo}, timeout=120)
         assert run.stdout.strip().splitlines()[-1:] == ["[]"], (entry, run.stdout[-500:], run.stderr[-2000:])

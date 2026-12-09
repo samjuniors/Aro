@@ -410,7 +410,7 @@ def test_retirement_waits_for_correlated_completion_process(source, monkeypatch,
     original = deepcopy(saved(source))
     # This child is the completion transport fixture, not a simulated PM install.
     # The existing completion-process suite exercises fresh PM/selected Python.
-    script = source.root / "hermes_cli/update_completion.py"
+    script = source.root / "aro_cli/update_completion.py"
     script.parent.mkdir()
     script.write_text(
         "import json, pathlib, sys\n"

@@ -1907,6 +1907,7 @@ export const esOverrides = {
       cloudRefresh: 'Actualizar',
       cloudConnect: 'Conectar',
       cloudSavedTitle: 'Gateways de Cloud guardados',
+      cloudUsageQuotaTitle: 'Cuota de uso (D1)',
       cloudSavedDesc:
         'Usa un gateway guardado sin cambiar el predeterminado. Inicia sesión abajo para añadir instancias. Gestiona los nombres y el inicio de sesión en la lista de conexiones guardadas.',
       cloudUseSaved: 'Usar gateway',

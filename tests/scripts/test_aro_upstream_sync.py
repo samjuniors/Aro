@@ -66,7 +66,7 @@ def test_generate_advisory_report_formatting():
                     "sha": "1234567890abcdef",
                     "subject": "fix(authz): credential leak on session restore",
                     "priority": "security-review",
-                    "paths": ["hermes_cli/auth.py"],
+                    "paths": ["aro_cli/auth.py"],
                 }
             ],
             "backend_candidates": [],

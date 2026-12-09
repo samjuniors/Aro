@@ -21,7 +21,7 @@ function Get-HermesRuntimeCommand {
 
     # Earlier PM installers published only to user-bin. The established
     # --version surface reports the bound source root; never trust PATH alone.
-    if (Test-Path -LiteralPath (Join-Path $InstallRoot 'hermes_cli/_launchers.py') -PathType Leaf) {
+    if ((Test-Path -LiteralPath (Join-Path $InstallRoot 'hermes_cli/_launchers.py') -PathType Leaf) -or (Test-Path -LiteralPath (Join-Path $InstallRoot 'aro_cli/_launchers.py') -PathType Leaf)) {
         $directories = @(
             (Join-Path $env:HERMES_HOME 'bin'),
             (Join-Path (Split-Path -Parent $InstallRoot) 'bin')

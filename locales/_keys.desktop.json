@@ -3604,6 +3604,7 @@
     "settings.gateway.cloudSignedOutTitle",
     "settings.gateway.cloudStatusLabel",
     "settings.gateway.cloudTitle",
+    "settings.gateway.cloudUsageQuotaTitle",
     "settings.gateway.cloudUseSaved",
     "settings.gateway.connectedTo",
     "settings.gateway.diagnostics",

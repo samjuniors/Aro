@@ -65,9 +65,9 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     run([uv, "python", "install", "--no-bin", "--no-registry", minor])
     source = tmp_path / "fixture source"
     source.mkdir()
-    for name in ("pm", "hermes_cli", "hermes_platform"):
+    for name in ("pm", "hermes_cli", "aro_cli", "hermes_platform", "aro_platform"):
         shutil.copytree(ROOT / name, source / name, ignore=shutil.ignore_patterns("__pycache__"))
-    for name in ("utils.py", "hermes_constants.py", "hermes_yaml.py", "hermes_bootstrap.py", "setup-hermes.sh"):
+    for name in ("utils.py", "hermes_constants.py", "aro_constants.py", "hermes_yaml.py", "aro_yaml.py", "hermes_bootstrap.py", "aro_bootstrap.py", "setup-hermes.sh", "setup-aro.sh"):
         shutil.copy2(ROOT / name, source / name)
     # The CLI's user-facing text resolves through the i18n kernel (agent.i18n + the English catalog);
     # the rest of agent/ stays out so the tail cannot grow a dependency on the agent runtime.
@@ -91,7 +91,7 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     run([uv, "lock", "--python", str(python)], cwd=source)
     # Only the application is a fixture; the shell, PM, bootstrap and writer run unchanged.
     # Completion still imports the CLI's checkout root during post-install maintenance.
-    (source / "hermes_cli/main.py").write_text(
+    (source / "aro_cli/main.py").write_text(
         "import installer_probe, json, sys\n"
         "from pathlib import Path\n"
         "PROJECT_ROOT = Path(__file__).resolve().parents[1]\n"
@@ -130,7 +130,7 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     assert not npm_called.exists()
     if fault:
         assert not (install / ".hermes-bootstrap-complete").exists()
-        assert not (home / ".local/bin/hermes").exists()
+        assert not (home / ".local/bin/aro").exists()
         for facts in (home / ".hermes/installs").glob("*/facts.json"):
             assert "venv" not in json.loads(facts.read_text())["packages"]
         assert '"stage":"python-deps"' in result.stdout
@@ -139,7 +139,7 @@ def test_current_installer_publishes_real_dependencies_and_warm_path(tmp_path, s
     assert json.loads((install / ".hermes-bootstrap-complete").read_text())["pinnedCommit"] == commit
     facts = next((home / ".hermes/installs").glob("*/facts.json"))
     selection = json.loads(facts.read_text())["packages"]["venv"]
-    launcher = home / ".local/bin/hermes"
+    launcher = home / ".local/bin/aro"
     child = json.loads(run([str(launcher), "from elsewhere"]).stdout)
     assert child["argv"] == ["from elsewhere"]
     assert Path(child["module"]).is_relative_to(Path(selection["environment"]))

@@ -40,7 +40,7 @@ from aro_cli.web_server_profiles import (
     _fallback_profile_dicts, _hub_action_name, _write_profile_mcp_servers,
 )
 from aro_cli.web_server_sessions import _open_session_db_at_path
-from hermes_state_health import STORAGE_CORRUPT, note_storage_error, storage_state
+from aro_state_health import STORAGE_CORRUPT, note_storage_error, storage_state
 from starlette.concurrency import run_in_threadpool
 from aro_cli.web_models import (
     ProfileCreate, ProfileActiveUpdate, ProfileExport, ProfileImport, ProfileRename,
@@ -927,7 +927,7 @@ def _linux_terminal_commands(command: str) -> list:
 
 
 @router.post("/api/profiles/{name}/open-terminal")
-async def open_profile_terminal_endpoint(name: str):
+def open_profile_terminal_endpoint(name: str):  # sync: FastAPI runs it off the event loop
     with _profile_errors("POST /api/profiles/%s/open-terminal failed", name):
         command = _profile_setup_command(name)
 

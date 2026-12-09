@@ -1914,6 +1914,7 @@ export const frOverrides = {
       cloudRefresh: 'Actualiser',
       cloudConnect: 'Connecter',
       cloudSavedTitle: 'Gateways Cloud enregistrés',
+      cloudUsageQuotaTitle: 'Quota d’utilisation (D1)',
       cloudSavedDesc:
         'Utilisez un gateway enregistré sans modifier celui par défaut. Connectez-vous ci-dessous pour ajouter des instances. Gérez leurs noms et leur connexion dans la liste des connexions enregistrées.',
       cloudUseSaved: 'Utiliser le gateway',

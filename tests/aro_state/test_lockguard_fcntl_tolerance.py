@@ -21,6 +21,7 @@ import pytest
 def _reimport_with_fcntl(monkeypatch, stub: types.ModuleType | None):
     """Import the guard fresh with ``fcntl`` replaced (or absent), leaving sys.modules clean."""
     monkeypatch.delitem(sys.modules, "hermes_state_lockguard", raising=False)
+    monkeypatch.delitem(sys.modules, "aro_state_lockguard", raising=False)
 
     if stub is None:
         monkeypatch.setitem(sys.modules, "fcntl", None)  # import fcntl -> ImportError

@@ -94,7 +94,7 @@ def _tui_session_db(*_args, **_kwargs):
 
 
 class TestTuiExitSummaryResumeHint:
-    """``_print_tui_exit_summary`` (hermes_cli/main_tui_launch.py) is a separate entry
+    """``_print_tui_exit_summary`` (aro_cli/main_tui_launch.py) is a separate entry
     point from the classic CLI summary above and must carry the same ``-p`` flag (#125078)."""
 
     def test_tui_hints_include_profile_flag_for_named_profile(self, capsys):

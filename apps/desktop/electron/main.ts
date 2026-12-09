@@ -56,19 +56,18 @@ import {
 } from './app-version'
 import { runAppInstallerChecker } from './appinstaller-checker'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
+import type { AroAccountStoreIo } from './aro-account-store'
+import { registerAroAuthIpc } from './aro-auth-ipc'
 import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
-import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
-import { registerAroAuthIpc } from './aro-auth-ipc'
-import type { AroAccountStoreIo } from './aro-account-store'
 import {
   AroRuntimeWorkerError,
+  type AroRuntimeWorkerSpec,
   createAroRuntimeSupervisor,
-  isValidAroProfileName,
-  type AroRuntimeWorkerSpec
+  isValidAroProfileName
 } from './aro-runtime-supervisor'
-import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
+import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { stopBackendChild as stopBackendChildImpl, waitForBackendExit } from './backend-child'
 import {
   type BackendOutputTail,
@@ -580,6 +579,7 @@ import { collectSshConfigHosts, parseSshGOutput } from './ssh-config'
 import { createSshProbeConnection, pickLocalPort, redactSecrets, SshConnection } from './ssh-connection'
 import { createSshIsolatedKeepaliveRegistry } from './ssh-isolated-keepalive'
 import { createSshTeardownTracker } from './ssh-teardown'
+import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
 import { createStreamThrottle } from './stream-throttle'
 import { installSystemCaTrust } from './system-ca'
 import { registerTerminalIpc } from './terminal-ipc'
@@ -8045,9 +8045,9 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
   return {
     encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
     decrypt: secret => {
-      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') return ''
+      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {return ''}
       try {
-        if (!safeStorage.isEncryptionAvailable()) return ''
+        if (!safeStorage.isEncryptionAvailable()) {return ''}
         return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
       } catch {
         return ''
@@ -19017,9 +19017,11 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
     }
 
-    const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
-      (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
-    )
+    const rootCandidates = [
+      process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
+      !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
+      ACTIVE_HERMES_ROOT
+    ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
     const runtimeRoot =
       rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
       rootCandidates[0] ??

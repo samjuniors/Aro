@@ -21,6 +21,19 @@ from aro_cli.update_cmd_common import _best_effort
 logger = logging.getLogger("aro_cli.update_cmd")
 
 
+
+def _project_root() -> Path:
+    """The checkout root, without importing ``aro_cli.main``: source completion runs this on the
+    bootstrap interpreter before third-party dependencies (dotenv) can be imported."""
+    if "aro_cli.main" in sys.modules:
+        from aro_cli import update_cmd
+
+        return Path(update_cmd._m().PROJECT_ROOT)  # tests patch update_cmd._m
+    from aro_cli import _startup_fast
+
+    return Path(_startup_fast.project_root_str())
+
+
 def _prepare_updated_checkout(project_root: Path, *, desktop: bool) -> None:
     """Historical updater hook: never complete inside the pre-swap interpreter."""
     from aro_cli._old_updater import stop_for_relaunch
@@ -327,7 +340,7 @@ def _read_project_version() -> str | None:
     from aro_cli.update_cmd import _m
     try:
         import tomllib
-        with open(_m().PROJECT_ROOT / "pyproject.toml", "rb") as fh:  # windows-footgun: ok — binary mode, tomllib requires bytes
+        with open(_project_root() / "pyproject.toml", "rb") as fh:  # windows-footgun: ok — binary mode, tomllib requires bytes
             version = tomllib.load(fh).get("project", {}).get("version")
         return str(version) if version else None
     except Exception:
@@ -342,7 +355,7 @@ def _checkout_version() -> str | None:
     """
     from aro_cli.update_cmd import _m
     from aro_cli.version_info import _git_version_info
-    info = _git_version_info(Path(_m().PROJECT_ROOT), include_untracked=True)
+    info = _git_version_info(Path(_project_root()), include_untracked=True)
     return info.derived_version if info.commit else None
 
 
@@ -622,7 +635,7 @@ def _ensure_acp_launcher() -> None:
     """Historical export; launcher policy belongs to the launcher owner."""
     from aro_cli import _launchers
     from aro_cli.update_cmd import _m
-    _launchers.expose_cli(_m().PROJECT_ROOT)
+    _launchers.expose_cli(_project_root())
 
 
 _BACKUP_MODE_ALIASES = {
@@ -812,7 +825,7 @@ def _sweep_bytecode_after_update(branch: str) -> None:
     bytecode), re-stamp the fingerprint, refresh the bootstrap cache scripts."""
     from aro_cli.update_cmd import _m
     # Timestamp-based .pyc validation can accept old bytecode after the source swap.
-    removed = _m()._clear_bytecode_cache(_m().PROJECT_ROOT)
+    removed = _m()._clear_bytecode_cache(_project_root())
     if removed:
         print(f"  ✓ Cleared {removed} stale __pycache__ director{'y' if removed == 1 else 'ies'}")
     _m()._record_bytecode_fingerprint()
@@ -939,7 +952,7 @@ def _print_post_update_notices_and_self_heals() -> None:
         # Windows launchers into the managed bin dir: in-checkout launchers were swept by the
         # autostash (--include-untracked) and updates never run install.ps1. No-op on POSIX.
         from aro_cli._install_repair import migrate_windows_bin_path
-        migrate_windows_bin_path(_m().PROJECT_ROOT)
+        migrate_windows_bin_path(_project_root())
 
     for message, step in (
         # v23 FTS layout is opt-in (existing indexes untouched); surface the command here.
@@ -947,7 +960,7 @@ def _print_post_update_notices_and_self_heals() -> None:
         ('Curator first-run notice failed: %s', _print_curator_first_run_notice),
         ('Curator recent-run notice failed: %s', _print_curator_recent_run_notice),
         ('FHS PATH guard check failed: %s', _ensure_fhs_path_guard),
-        ('CLI launcher exposure failed: %s', lambda: _launchers.expose_cli(_m().PROJECT_ROOT)),
+        ('CLI launcher exposure failed: %s', lambda: _launchers.expose_cli(_project_root())),
         ('Windows bin launcher migration failed: %s', _migrate_windows_bin_path),
         ('cua-driver refresh failed: %s', _refresh_cua_driver_after_update),
         ('Default PM tool install failed: %s', _install_default_tools_after_update),
@@ -1007,7 +1020,7 @@ def _run_post_update_maintenance(
     try:
         from aro_cli.gitlock import fetch_full_commit_graph
         from aro_cli.update_cmd import _no_prompt_git_kwargs
-        if fetch_full_commit_graph(Path(_m().PROJECT_ROOT), **_no_prompt_git_kwargs()):
+        if fetch_full_commit_graph(Path(_project_root()), **_no_prompt_git_kwargs()):
             print("  ✓ Fetched release history (commits only) for version identity")
     except (OSError, subprocess.SubprocessError) as exc:
         detail = (getattr(exc, "stderr", None) or str(exc)).strip().splitlines()[-1:] or [type(exc).__name__]
@@ -1016,7 +1029,7 @@ def _run_post_update_maintenance(
     # Seed the model-catalog cache from the checkout instead of a bot-gated, flaky fetch.
     with _best_effort('Model catalog seed during update failed: %s'):
         from aro_cli.model_catalog import seed_cache_from_checkout
-        if seed_cache_from_checkout(_m().PROJECT_ROOT):
+        if seed_cache_from_checkout(_project_root()):
             print("  ✓ Model catalog cache refreshed from checkout")
 
     # Drop the cached live plugin catalog under every profile: the checkout is shared, so a

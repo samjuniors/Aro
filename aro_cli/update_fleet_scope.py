@@ -125,7 +125,9 @@ def systemd_unit_hermes_home(scope_cmd: list, svc_name: str) -> str | None:
         if sep and key == "HERMES_HOME" and value.strip():
             return value.strip()
     if "--user" in scope_cmd:
-        return str(Path.home() / ".hermes")
+        from aro_constants import _get_platform_default_hermes_home
+
+        return str(_get_platform_default_hermes_home())
     return None
 
 

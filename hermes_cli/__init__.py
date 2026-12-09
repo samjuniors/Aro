@@ -10,7 +10,12 @@ import importlib
 import importlib.abc
 import importlib.machinery
 import importlib.util
+import os
 import sys
+
+# A venv whose editable finder predates the rename maps only hermes_* names; reach aro_cli beside us.
+if importlib.util.find_spec("aro_cli") is None:
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from aro_cli import *
 from aro_cli import (
@@ -64,3 +69,10 @@ for _f in sys.meta_path:
         break
 else:
     sys.meta_path.insert(0, _HermesCliMetaFinder())
+
+
+def __getattr__(name: str):
+    # Names the star import skips (``__version__``, private helpers) still come from aro_cli.
+    import aro_cli
+
+    return getattr(aro_cli, name)

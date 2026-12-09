@@ -140,7 +140,7 @@ class TestAuthStoreEncodingRoundTrip:
 
 # --- sibling readers of the same ~/.hermes/auth.json in other modules -------
 #
-# _load_auth_store lives in hermes_cli/auth.py, but several other modules read
+# _load_auth_store lives in aro_cli/auth.py, but several other modules read
 # the same ~/.hermes/auth.json directly. They had the same UTF-8-vs-cp1252
 # asymmetry on Windows — these tests pin the sibling reads too.
 

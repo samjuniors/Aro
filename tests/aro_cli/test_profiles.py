@@ -1718,7 +1718,7 @@ class TestProfilesToServe:
         default_home = _get_default_hermes_home()
         (default_home / "config.yaml").write_text("gateway:\n  standalone: true\n", encoding="utf-8")
         caplog.clear()
-        with caplog.at_level("WARNING", logger="hermes_cli.profiles"):
+        with caplog.at_level("WARNING", logger="aro_cli.profiles"):
             serve = dict(profiles_to_serve(multiplex=True))
             assert profiles.profile_is_standalone(default_home) is False
             assert profiles.profile_is_standalone(default_home) is False

@@ -66,6 +66,7 @@ def test_session_search_lazily_opens_db_when_entrypoint_did_not_pass_one(monkeyp
     hermes_state_registry = ModuleType("hermes_state_registry")
     hermes_state_registry.acquire = lambda db_path=None: sentinel_db
     monkeypatch.setitem(sys.modules, "hermes_state_registry", hermes_state_registry)
+    monkeypatch.setitem(sys.modules, "aro_state_registry", hermes_state_registry)
 
     session_search_mod = ModuleType("tools.session_search_tool")
 

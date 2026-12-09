@@ -140,10 +140,10 @@ def _hermes_home_points_at_production(value: str) -> bool:
         # ``%LOCALAPPDATA%\hermes``, and a dev shell exporting that path used to be honored as
         # "custom", pinning import-time paths (``tui_gateway.server._hermes_home``) to the live
         # install so the state.db guard tripped on every store-touching test (#112692).
-        from hermes_state_guard import _real_platform_state_root
+        from aro_state_guard import _real_platform_state_root
 
         resolved = Path(value).expanduser().resolve()
-        real_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+        real_root = _real_platform_state_root() or (Path.home() / ".aro").resolve()
     except Exception:
         return True
     if resolved == real_root:
@@ -173,9 +173,9 @@ if _HERMES_EXPORTED_TMP:
             del os.environ[_key]
     del os.environ[SCRATCH_DIR_MARKER_ENV]
 
-from hermes_state_guard import _real_platform_state_root
+from aro_state_guard import _real_platform_state_root
 
-_real_test_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+_real_test_root = _real_platform_state_root() or (Path.home() / ".aro").resolve()
 _guarded_tmp_roots = [_real_test_root]
 _custom_test_home = os.environ.get("HERMES_HOME")
 if _custom_test_home:
@@ -563,7 +563,7 @@ def _close_leaked_session_dbs():
     if wait is not None:
         wait()
     try:
-        from hermes_state_guard import _test_instance_registry as registry
+        from aro_state_guard import _test_instance_registry as registry
     except Exception:
         return
     if not registry:
@@ -672,7 +672,7 @@ def _capture_real_kanban_root() -> Path:
         return get_default_hermes_root().resolve()
     # No pre-existing HERMES_HOME: the real root is the platform default,
     # NOT the sandbox tempdir now sitting in the env.
-    return (Path.home() / ".hermes").resolve()
+    return (Path.home() / ".aro").resolve()
 
 
 _REAL_KANBAN_ROOT = _capture_real_kanban_root()
@@ -694,8 +694,9 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
     Uses ``monkeypatch.setattr`` so pytest restores ``connect`` automatically
     after each test (no stacked wrappers or state leakage across tests).
     """
-    _kdb = sys.modules.get("hermes_cli.kanban_db")
-    _kdbc = sys.modules.get("hermes_cli.kanban_db_connect")
+    # aro_cli is the real package; hermes_cli.* names appear only if something imported them.
+    _kdb = sys.modules.get("aro_cli.kanban_db")
+    _kdbc = sys.modules.get("aro_cli.kanban_db_connect")
     if _kdb is None or _kdbc is None:
         return
 
@@ -727,7 +728,7 @@ def _kanban_write_guard(_hermetic_environment, monkeypatch):
             f"kanban_write_guard: kanban DB path resolved to {resolved}, "
             f"which is under the REAL kanban root ({_REAL_KANBAN_ROOT}). "
             f"Hermetic isolation has been bypassed — refusing to write "
-            f"to the real ~/.hermes. See #69283."
+            f"to the real ~/.aro. See #69283."
         )
 
     monkeypatch.setattr(_kdbc, "connect", _guarded_connect)
@@ -1419,19 +1420,20 @@ def _capture_real_hermes_root() -> list[Path]:
     import platform
 
     roots: list[Path] = []
-    try:
-        default_root = (Path.home() / ".hermes").resolve()
-        roots.append(default_root)
-    except Exception:
-        pass
+    for name in (".aro", ".hermes"):  # Aro's real default plus the legacy upstream root
+        try:
+            roots.append((Path.home() / name).resolve())
+        except Exception:
+            pass
     # native-Windows default: %LOCALAPPDATA%\hermes (get_hermes_home's
     # platform-native path) — guard it too
     localappdata = os.environ.get("LOCALAPPDATA", "")
     if localappdata:
         try:
-            win_root = (Path(localappdata) / "hermes").resolve()
-            if win_root not in roots:
-                roots.append(win_root)
+            for name in ("aro", "hermes"):
+                win_root = (Path(localappdata) / name).resolve()
+                if win_root not in roots:
+                    roots.append(win_root)
         except Exception:
             pass
     if _PRE_SANDBOX_HERMES_HOME and not _hermes_home_points_at_production(

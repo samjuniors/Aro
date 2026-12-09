@@ -8,8 +8,16 @@
  */
 
 import crypto from 'node:crypto'
+
 import type { IpcMain } from 'electron'
 
+import {
+  type AroAccountStoreIo,
+  listStoredAroAccounts,
+  loadAroAccountSession,
+  persistAroAccountSession,
+  type SanitizedAroAccount
+} from './aro-account-store'
 import {
   type AroAccountSession,
   buildRefreshRequest,
@@ -20,13 +28,6 @@ import {
   redactAuthSecrets
 } from './aro-firebase-auth'
 import { runAroFirebaseLogin } from './aro-firebase-login'
-import {
-  type AroAccountStoreIo,
-  listStoredAroAccounts,
-  loadAroAccountSession,
-  persistAroAccountSession,
-  type SanitizedAroAccount
-} from './aro-account-store'
 import {
   assertTrustedAroGatewayOrigin,
   callGatewayAi,
@@ -100,7 +101,7 @@ export function registerAroAuthIpc({
 
   async function ensureFreshSession(profileKey = 'default', apiKey?: string): Promise<AroAccountSession | null> {
     const session = loadAroAccountSession(storeIo, profileKey)
-    if (!session) return null
+    if (!session) {return null}
 
     if (isSessionExpired(session)) {
       const keyToUse = apiKey || defaultConfig.apiKey
@@ -181,7 +182,7 @@ export function registerAroAuthIpc({
   ipcMain.handle(ARO_AUTH_CHANNELS.getSession, async (_event, profileKey = 'default') => {
     try {
       const session = await ensureFreshSession(profileKey)
-      if (!session) return { ok: true, account: null }
+      if (!session) {return { ok: true, account: null }}
       return { ok: true, account: sanitizeSession(session, profileKey) }
     } catch (err: any) {
       return { ok: false, error: redactAuthSecrets(err?.message || String(err)) }
@@ -230,7 +231,7 @@ export function registerAroAuthIpc({
   ipcMain.handle(ARO_AUTH_CHANNELS.gatewayMe, async (_event, gatewayUrl?: string, profileKey = 'default') => {
     try {
       const session = await ensureFreshSession(profileKey)
-      if (!session) throw new Error('Not logged in')
+      if (!session) {throw new Error('Not logged in')}
       const targetOrigin = resolveTargetGateway(gatewayUrl)
       const me = await getGatewayMe(targetOrigin, session.idToken, fetcher)
       return { ok: true, me }
@@ -243,7 +244,7 @@ export function registerAroAuthIpc({
   ipcMain.handle(ARO_AUTH_CHANNELS.gatewayUsage, async (_event, gatewayUrl?: string, profileKey = 'default') => {
     try {
       const session = await ensureFreshSession(profileKey)
-      if (!session) throw new Error('Not logged in')
+      if (!session) {throw new Error('Not logged in')}
       const targetOrigin = resolveTargetGateway(gatewayUrl)
       const usage = await getGatewayUsage(targetOrigin, session.idToken, fetcher)
       return { ok: true, usage }
@@ -350,7 +351,7 @@ export function registerAroAuthIpc({
 
     try {
       const session = await ensureFreshSession(profileKey)
-      if (!session) throw new Error('Not logged in to Aro Gateway')
+      if (!session) {throw new Error('Not logged in to Aro Gateway')}
 
       const targetOrigin = resolveTargetGateway(payload.gatewayUrl)
 
@@ -374,7 +375,7 @@ export function registerAroAuthIpc({
           try {
             while (true) {
               const { done, value } = await reader.read()
-              if (done) break
+              if (done) {break}
               const chunk = decoder.decode(value, { stream: true })
               if (chunk && event.sender && !event.sender.isDestroyed?.()) {
                 event.sender.send(ARO_AUTH_CHANNELS.gatewayStreamChunk, {

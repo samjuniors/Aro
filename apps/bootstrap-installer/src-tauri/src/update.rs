@@ -935,7 +935,7 @@ async fn resolve_hermes(install_root: &Path) -> Option<PathBuf> {
     }
     // Earlier PM publication lived in user-bin only. The CLI's existing
     // version surface proves which source tree that command belongs to.
-    if install_root.join("hermes_cli/_launchers.py").is_file() {
+    if install_root.join("hermes_cli/_launchers.py").is_file() || install_root.join("aro_cli/_launchers.py").is_file() {
         let mut directories = vec![crate::paths::hermes_home().join("bin")];
         if let Some(home) = dirs::home_dir() { directories.push(home.join(".local/bin")); }
         if let Some(parent) = install_root.parent() { directories.push(parent.join("bin")); }

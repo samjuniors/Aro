@@ -810,6 +810,8 @@ include = [
   "tools.*",
   "hermes_cli",
   "hermes_cli.*",
+  "aro_cli",
+  "aro_cli.*",
   "gateway",
   "gateway.*",
   "tui_gateway",
@@ -823,6 +825,8 @@ include = [
   "providers.*",
   "hermes_platform",
   "hermes_platform.*",
+  "aro_platform",
+  "aro_platform.*",
   "pm",
   "pm.*",
   "tools",
@@ -830,7 +834,7 @@ include = [
 ]
 
 [tool.setuptools.package-data]
-hermes_cli = [
+aro_cli = [
   "observability/schemas/*.json",
   "data/*.json",
   "local_runtime/*.json",

@@ -33,6 +33,7 @@ def test_setup_reads_pins_independent_of_indentation(tmp_path, served, indent, b
     core = tmp_path / "checkout with spaces"
     (core / "pm").mkdir(parents=True)
     shutil.copy2(REPO / "setup-hermes.sh", core / "setup-hermes.sh")
+    shutil.copy2(REPO / "setup-aro.sh", core / "setup-aro.sh")
     home = tmp_path / "home"
     home.mkdir()
     runtime = tmp_path / "runtime"

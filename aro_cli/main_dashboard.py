@@ -735,7 +735,10 @@ def _read_ssh_session_token_file(path: str) -> str:
     # validation there, NOT get_hermes_home(): a non-default profile or a Docker
     # /opt/data root re-homes get_hermes_home() and would reject every token.
     # See #69551.
-    token_root = Path.home() / ".hermes" / "desktop-ssh"
+    from aro_constants import _get_platform_default_hermes_home
+
+    # Same root the Desktop writes to (apps/desktop/electron/data-paths.mjs platformDefaultHermesHome).
+    token_root = _get_platform_default_hermes_home() / "desktop-ssh"
     try:
         relative = Path(path).relative_to(token_root)
     except ValueError as exc:

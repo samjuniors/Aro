@@ -1042,6 +1042,7 @@ async function runBootstrap(opts) {
 }
 
 export {
+  ARO_RUNTIME_REPOSITORY,
   buildPinArgs,
   buildPosixPinArgs,
   cachedScriptPath,
@@ -1051,7 +1052,6 @@ export {
   installRefForStamp,
   installScriptUrl,
   isPinnedCommit,
-  ARO_RUNTIME_REPOSITORY,
   // Exposed for testability
   parseStageResult,
   resolveCheckoutHead,
