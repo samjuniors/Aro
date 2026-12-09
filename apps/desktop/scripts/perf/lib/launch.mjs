@@ -51,6 +51,20 @@ async function waitFor(fn, { timeoutMs, label }) {
 // spawned instance reaches an empty chat view instead of the onboarding wizard.
 // A separate HERMES_HOME dir means a separate gateway lock — no collision with
 // the user's running app, which keeps its own sessions DB and state.
+// The user's real home: ARO_HOME/HERMES_HOME win (Windows installs use
+// %LOCALAPPDATA%\\hermes), then the first default dir that has a config.
+function userHome() {
+  const env = process.env.ARO_HOME?.trim() || process.env.HERMES_HOME?.trim()
+
+  if (env) {
+    return env
+  }
+
+  const dirs = [join(homedir(), '.aro'), join(homedir(), '.hermes')]
+
+  return dirs.find(dir => existsSync(join(dir, 'config.yaml'))) ?? dirs[1]
+}
+
 function seedConfigFrom(sourceHome, targetHome) {
   if (!existsSync(sourceHome)) {
     return
@@ -190,7 +204,7 @@ export async function startIsolatedInstance({
   const devUrl = prod ? null : `http://127.0.0.1:${devPort}`
 
   if (seedConfig && !hermesHome) {
-    seedConfigFrom(join(homedir(), '.hermes'), home)
+    seedConfigFrom(userHome(), home)
   }
 
   const teardown = () => {
@@ -240,6 +254,7 @@ export async function startIsolatedInstance({
     const env = {
       ...process.env,
       HERMES_HOME: home,
+      ARO_HOME: home, // the backend reads ARO_HOME first; an inherited one would bypass isolation
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
@@ -350,7 +365,7 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
     // runs 1..N are the representative warm samples.
     const home = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-home-'))
     const userDataDir = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-ud-'))
-    seedConfigFrom(join(homedir(), '.hermes'), home)
+    seedConfigFrom(userHome(), home)
 
     try {
       for (let i = 0; i <= runs; i++) {
