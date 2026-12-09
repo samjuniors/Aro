@@ -291,9 +291,11 @@ export async function startIsolatedInstance({
     }
 
     // Renderer-side boot marks (relative to its own navigation start).
-    const bootMarks = await readBootMarks(cdp)
+    const { time_origin: timeOrigin, ...bootMarks } = await readBootMarks(cdp)
     const timings = {
       spawn_to_cdp_ms: cdpAt ? cdpAt - spawnAt : null,
+      // Splits launch into Electron + main process (before) and renderer (after).
+      spawn_to_renderer_nav_ms: timeOrigin ? Math.round(timeOrigin - spawnAt) : null,
       spawn_to_driver_ms: driverAt - spawnAt,
       ...bootMarks
     }
@@ -414,6 +416,7 @@ async function readBootMarks(cdp) {
         main_script_kb: mainScript ? round((mainScript.encodedBodySize || 0) / 1024) : null,
         main_script_response_end_ms: mainScript ? round(mainScript.responseEnd) : null,
         nav_to_read_ms: round(performance.now()),
+        time_origin: performance.timeOrigin,
         composer_present: !!composer
       }
     })()`)
