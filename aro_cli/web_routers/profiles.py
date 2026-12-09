@@ -927,7 +927,7 @@ def _linux_terminal_commands(command: str) -> list:
 
 
 @router.post("/api/profiles/{name}/open-terminal")
-async def open_profile_terminal_endpoint(name: str):
+def open_profile_terminal_endpoint(name: str):  # sync: FastAPI runs it off the event loop
     with _profile_errors("POST /api/profiles/%s/open-terminal failed", name):
         command = _profile_setup_command(name)
 

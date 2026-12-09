@@ -31,27 +31,27 @@ def audit_repository(root: Path = ROOT) -> list[str]:
         if not path.is_file():
             errors.append(f"missing {filename}")
             continue
-        content = path.read_text(encoding="utf-8")
+        content = path.read_text(encoding="utf-8-sig")
         for item in expected:
             if item not in content:
                 errors.append(f"{filename} missing {item}")
     templates = root / ".github" / "ISSUE_TEMPLATE"
     for path in [root / ".github" / "CODEOWNERS", *templates.glob("*.yml")]:
-        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        text = path.read_text(encoding="utf-8-sig") if path.is_file() else ""
         if "NousResearch/hermes-agent" in text or "security@nousresearch.com" in text:
             errors.append(f"upstream support/ownership link in {path.relative_to(root)}")
     try:
-        manifest = json.loads((root / "package.json").read_text(encoding="utf-8"))
+        manifest = json.loads((root / "package.json").read_text(encoding="utf-8-sig"))
         if manifest.get("name") != "aro-workspace":
             errors.append("root private npm workspace must identify as aro-workspace")
         if not manifest.get("private"):
             errors.append("root npm workspace must remain private")
     except (ValueError, OSError) as exc:
         errors.append(f"invalid package.json: {exc}")
-    builder = (root / "apps/desktop/electron-builder.config.cjs").read_text(encoding="utf-8")
+    builder = (root / "apps/desktop/electron-builder.config.cjs").read_text(encoding="utf-8-sig")
     if "'samjuniors/aro-public'" not in builder:
         errors.append("builder fallback must point to samjuniors/aro-public")
-    smoke = (root / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8")
+    smoke = (root / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig")
     if "product=AroBundled" not in smoke:
         errors.append("desktop smoke must select AroBundled artifacts")
     return errors
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     else:
         tag, assets = args.tag, list(args.asset)
         if args.event:
-            payload = json.loads(args.event.read_text(encoding="utf-8"))
+            payload = json.loads(args.event.read_text(encoding="utf-8-sig"))
             published = payload.get("release", payload)
             event_tag = published.get("tag_name")
             if tag and event_tag and event_tag != tag:
