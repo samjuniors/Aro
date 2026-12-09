@@ -25,4 +25,24 @@ _none yet_
 _none yet_
 
 ## Backlog (proposed ADRs, not scope)
-_none yet_
+
+### 2026-12-09 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-09.md`. Not scope; does not change the active phase/step. No product code until approved.
+
+- [ ] CW-1. **Multiplayer gateway audit + positioning** (DIFFERENTIATE, top pick). Prove one shared Slack (or Teams) room end-to-end:
+  two users, in-thread steer (`busy_input_mode=steer`), approval in-thread, per-user attribution via room grants.
+  Accept: evidence note with pass/fail per path; gaps logged as NEEDS-BEHAVIOR; a positioning paragraph only for paths that pass.
+  Files likely: `gateway/platforms/api_server_room_grants.py`, `gateway/platforms/access_policy_mixin.py`, `plugins/platforms/slack/`,
+  `docs/`. Size: M (audit), no core change expected.
+- [ ] CW-2. **Session-bound repo events** (ADD). Step 1 verify how `gateway/platforms/webhook.py` routes a GitHub PR comment / CI
+  failure today. Step 2 (only if it opens a new session) route events for an Aro-opened PR into the originating session with a desktop badge.
+  Accept: E2E against a temp `HERMES_HOME` with a signed sample payload lands in the originating session; unsigned is rejected.
+  Files likely: `gateway/platforms/webhook*.py`, session lookup in `hermes_state_*.py`, desktop session badge. Size: S verify / M build.
+- [ ] CW-3. **Kanban card = worktree + diff review** (ADD). Reuse `tools/subagent_worktree.py` for Kanban-dispatched tasks; open the
+  result in Diff Review (13.S1). Accept: two cards edit the same file in parallel without conflict; each opens its own diff; clean
+  worktrees are pruned, dirty ones kept. Files likely: `tools/kanban_tools.py`, `tools/subagent_worktree.py`, desktop review route. Size: M.
+- [ ] CW-4. **De-emphasise commoditised slices** (REMOVE/DE-EMPHASISE). Release notes / onboarding stop leading with Cost HUD (13.S2) and
+  Browser Preview (13.S4); features unchanged. Accept: copy-only diff reviewed by founder. Size: S.
+- [ ] CW-5. **Skills format parity check** (DIFFERENTIATE). Confirm Aro `SKILL.md` frontmatter loads in the open SKILL.md format and
+  vice versa before claiming compatibility; lead skill messaging with the curator. Size: S.
+- Not pursued: swarm mode, realtime voice calls (conflicts with D-11), new-model catalog work (D-25 intake owns it).
