@@ -542,7 +542,7 @@ def _code_root_for_path(raw: Any) -> Optional[Path]:
         if not candidate.is_absolute():
             return None
         for parent in [candidate, *candidate.parents][:_CODE_ROOT_MAX_DEPTH]:
-            if (parent / "aro_cli" / "main.py").is_file():
+            if any((parent / pkg / "main.py").is_file() for pkg in ("aro_cli", "hermes_cli")):
                 return parent.resolve()
     return None
 

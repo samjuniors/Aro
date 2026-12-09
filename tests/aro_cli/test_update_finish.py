@@ -61,7 +61,7 @@ def completion(tmp_path, monkeypatch):
     python = tmp_path / "store/python/bin/python3"
     python.parent.mkdir(parents=True)
     python.symlink_to(Path(sys._base_executable).resolve())
-    _put(tmp_path / "store", "facts.json", json.dumps({"packages": {"python": {"entry": "python"}}}))
+    _put(tmp_path / "store", "facts.json", json.dumps({"schema": 1, "packages": {"python": {"entry": "python"}}}))
     # A real venv: isolated build children (icon generation, npm lifecycle scripts) run on the
     # selected generation's own interpreter, not on the store Python that hosts the completion.
     generation = install_state_dir(source) / "environments/prepared"

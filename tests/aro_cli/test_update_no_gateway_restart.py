@@ -16,7 +16,7 @@ def test_restart_deferral_crosses_real_completion_process(transition):
     shutil.copy2(update_completion.__file__, root / "aro_cli/update_completion.py")
     receipt = root / "aro_cli/update_receipt.py"
     with receipt.open("a", encoding="utf-8") as stream:
-        stream.write("\nfrom hermes_cli.probe import event\ndef record_skip(*args): event('deferred')\n")
+        stream.write("\nfrom aro_cli.probe import event\ndef record_skip(*args): event('deferred')\n")
     marker = root / "fleet_restart_pending"
     marker.write_text("pending", encoding="utf-8")
 
