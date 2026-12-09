@@ -34,7 +34,7 @@ def test_missing_and_reused_codex_credential_copy_names_the_profile(codex_profil
     ))
     for err in (missing.value, reused):
         text = str(err)
-        assert "`hermes -p codex auth add openai-codex --type oauth`" in text, text
+        assert "`aro -p codex auth add openai-codex --type oauth`" in text, text
         assert "`hermes auth`" not in text, text
 
 

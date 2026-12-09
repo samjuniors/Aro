@@ -480,7 +480,7 @@ class HermesConsoleEngine:
         if first.startswith("-"):
             return f"{first} is not available in Aro Console."
         if first in _BLOCKED_TOP:
-            return f"`hermes {first}` is not available in Aro Console."
+            return f"`aro {first}` is not available in Aro Console."
         return _BLOCKED_PAIRS.get(tuple(tokens[:2]), "")
 
     def _cap_output(self, output: str) -> str:

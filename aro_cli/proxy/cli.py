@@ -22,7 +22,7 @@ def _err(msg: str) -> None:
 def cmd_proxy_start(args: Any) -> int:
     """Run the proxy server in the foreground."""
     if not AIOHTTP_AVAILABLE:
-        _err("hermes proxy requires aiohttp. Run `aro setup` to install it.")
+        _err("aro proxy requires aiohttp. Run `aro setup` to install it.")
         return 1
     provider = getattr(args, "provider", None) or "nous"
     try:
@@ -96,7 +96,7 @@ def cmd_proxy(args: Any) -> int:
     if handler is not None:
         return handler(args)
     _err(
-        "hermes proxy — local OpenAI-compatible proxy that attaches your\n"
+        "aro proxy — local OpenAI-compatible proxy that attaches your\n"
         "OAuth-authenticated provider credentials to outbound requests.\n"
         "\n"
         "Subcommands:\n"
