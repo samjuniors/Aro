@@ -27,7 +27,7 @@ _none yet_
 ## Backlog (proposed ADRs, not scope)
 
 ### 2026-12-09 Competitor watch — PROPOSED, awaiting founder approval
-Source: `evidence/competitor-watch/2026-12-09.md`. Not scope; does not change the active phase/step. No product code until approved.
+Source: `evidence/competitor-watch/2026-12-09.md`. Not scope; does not change the active phase/step. Per founder request 2026-12-09, the daily watch implements one "proposed" item per run in its own branch `aro/cw-YYYY-MM-DD-<slug>` as a DRAFT PR into AroMain (never merged without founder approval); each item below records its PR once opened. Agents on the roadmap: check these PRs and combine/rebase them with current work.
 
 - [ ] CW-1. **Multiplayer gateway audit + positioning** (DIFFERENTIATE, top pick). Prove one shared Slack (or Teams) room end-to-end:
   two users, in-thread steer (`busy_input_mode=steer`), approval in-thread, per-user attribution via room grants.
