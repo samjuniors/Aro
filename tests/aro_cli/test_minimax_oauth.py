@@ -1,4 +1,4 @@
-"""Tests for MiniMax OAuth provider (hermes_cli/auth.py).
+"""Tests for MiniMax OAuth provider (aro_cli/auth.py).
 
 Covers:
 - PKCE pair generation (S256 challenge)

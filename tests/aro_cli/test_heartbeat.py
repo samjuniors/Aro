@@ -1,4 +1,4 @@
-"""Tests for /heartbeat (hermes_cli/heartbeat.py)."""
+"""Tests for /heartbeat (aro_cli/heartbeat.py)."""
 
 import time
 

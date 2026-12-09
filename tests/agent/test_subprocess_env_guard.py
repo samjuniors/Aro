@@ -49,13 +49,13 @@ ALLOWED_RAW_SPAWN_ENV_FILES = {
     # Bang-shell (`!cmd` in the CLI) goes through build_subprocess_env(); the
     # only raw copy is the except-fallback for when the tools package itself
     # cannot be imported, so the user's typed command still runs.
-    "hermes_cli/bang_shell.py",
+    "aro_cli/bang_shell.py",
     # These children are Hermes itself and need its full environment: the gateway respawn
     # watcher (generated script source), the launchd stderr-timestamp wrapper around the
     # gateway command, and the skills sync that seeds a new profile.
-    "hermes_cli/gateway.py",
-    "hermes_cli/stderr_timestamp.py",
-    "hermes_cli/profiles.py",
+    "aro_cli/gateway.py",
+    "aro_cli/stderr_timestamp.py",
+    "aro_cli/profiles.py",
     # The compute host runs agent turns for the dashboard: Home Assistant tools, Modal/Daytona
     # backends and platform sends read keys that exist only in the process env (#65895).
     "tui_gateway/host_supervisor.py",

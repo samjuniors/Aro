@@ -155,7 +155,7 @@ def test_explanation_persistence_corrupt_cause_never_says_free_space():
 def test_explanation_persistence_corrupt_backups_dir_follows_hermes_home(monkeypatch, tmp_path):
     """Step 3 must name the backups dir under the ACTIVE home, not ~/.hermes (#104250).
 
-    Pre-update backups live at ``<hermes_root>/backups`` (``hermes_cli/backup.py``), so a
+    Pre-update backups live at ``<hermes_root>/backups`` (``aro_cli/backup.py``), so a
     custom-HERMES_HOME deployment told to restore from ``~/.hermes/backups/`` is misdirected
     mid data-loss incident: that directory may not exist at all, or may hold an unrelated
     install's backups.

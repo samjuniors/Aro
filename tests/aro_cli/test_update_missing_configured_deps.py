@@ -41,7 +41,7 @@ def configured_update(source_launch, tmp_path, monkeypatch):
     for path in repository.iterdir():
         if path.name in {"hermes_cli", "gateway", "agent", "tools", "plugins", "pm"} or path.suffix == ".py":
             if (root / path.name).exists():
-                # source_launch already stubs hermes_cli/source_completion.py; link the rest of that
+                # source_launch already stubs aro_cli/source_completion.py; link the rest of that
                 # package's modules beside it.
                 for module in path.iterdir():
                     if not (root / path.name / module.name).exists():

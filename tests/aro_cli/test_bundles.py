@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/bundles.py — the `hermes bundles` CLI subcommand."""
+"""Tests for aro_cli/bundles.py — the `hermes bundles` CLI subcommand."""
 
 import argparse
 

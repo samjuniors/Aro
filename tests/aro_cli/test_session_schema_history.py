@@ -43,7 +43,7 @@ def test_replayed_history_ends_at_current_schema(table: str) -> None:
     declared = _declared_now(table)
     missing = [c for c in declared if c not in replayed]
     extra = [c for c in replayed if c not in declared]
-    hint = f"SCHEMA_HISTORY[{table!r}].events in hermes_cli/session_schema_history.py"
+    hint = f"SCHEMA_HISTORY[{table!r}].events in aro_cli/session_schema_history.py"
     assert not missing, (
         f"SCHEMA_SQL declares {missing} for {table} but the replayed history does not: "
         f"append ('+', <column>, <declared predecessor>) events to {hint}"

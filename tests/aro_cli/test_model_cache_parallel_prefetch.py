@@ -13,7 +13,7 @@ import time
 from unittest.mock import patch
 
 # ---------------------------------------------------------------------------
-# Thread-safe cache entry update (hermes_cli/models.py)
+# Thread-safe cache entry update (aro_cli/models.py)
 # ---------------------------------------------------------------------------
 
 class TestUpdateProviderCacheEntry:
@@ -89,7 +89,7 @@ class TestUpdateProviderCacheEntry:
             assert cache[p]["models"] == [f"model_{p}"]
 
 # ---------------------------------------------------------------------------
-# Parallel prefetch (hermes_cli/model_switch.py)
+# Parallel prefetch (aro_cli/model_switch.py)
 # ---------------------------------------------------------------------------
 
 class TestPrefetchProviderModelsParallel:

@@ -64,3 +64,10 @@ for _f in sys.meta_path:
         break
 else:
     sys.meta_path.insert(0, _HermesCliMetaFinder())
+
+
+def __getattr__(name: str):
+    # Names the star import skips (``__version__``, private helpers) still come from aro_cli.
+    import aro_cli
+
+    return getattr(aro_cli, name)

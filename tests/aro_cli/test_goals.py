@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/goals.py — persistent cross-turn goals."""
+"""Tests for aro_cli/goals.py — persistent cross-turn goals."""
 
 from __future__ import annotations
 

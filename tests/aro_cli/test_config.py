@@ -1316,7 +1316,7 @@ class TestEnvWriteDenylist:
     attacker who steals the token could plant
     ``LD_PRELOAD=/tmp/evil.so`` in ``.env`` and own the next Hermes
     process on next startup via the dotenv → ``os.environ`` chain in
-    ``hermes_cli/env_loader.py``.
+    ``aro_cli/env_loader.py``.
 
     Regression test for the dashboard pentest finding filed alongside
     the ``web-pentest`` skill (PR #32265 / issue #32267).

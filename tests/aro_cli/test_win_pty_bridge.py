@@ -7,7 +7,7 @@ set of platform-fallback assertions (``is_available``, ``PtyUnavailableError``)
 that run on every OS so the import surface stays exercised in CI.
 
 The bridge is the ConPTY backend behind the dashboard ``/chat`` tab — see
-``hermes_cli/web_server.py`` ``/api/pty`` handler — so these tests are the
+``aro_cli/web_server.py`` ``/api/pty`` handler — so these tests are the
 unit-level half of the integration check that the dashboard chat pane is
 actually live on native Windows.
 """

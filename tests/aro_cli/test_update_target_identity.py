@@ -392,10 +392,10 @@ def test_update_syntax_failure_restores_pre_update_head(update_tree, monkeypatch
         remote = upstream
     else:
         remote = t.origin
-    bad = remote / 'hermes_cli' / 'config.py'
+    bad = remote / 'aro_cli' / 'config.py'
     bad.parent.mkdir()
     bad.write_text('def broken(:\n', encoding='utf-8')
-    git(remote, 'add', 'hermes_cli/config.py')
+    git(remote, 'add', 'aro_cli/config.py')
     git(remote, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
         '-c', 'commit.gpgsign=false', 'commit', '-qm', 'invalid syntax')
     unexpected_head = git(remote, 'rev-parse', 'HEAD')
@@ -422,13 +422,13 @@ def test_update_syntax_failure_restores_pre_update_head(update_tree, monkeypatch
     if sync_phase == 'late-other-branch':
         assert git(t.clone, 'rev-parse', 'unexpected') == unexpected_head
         assert git(t.clone, 'branch', '--show-current') == 'unexpected'
-        assert (t.clone / 'hermes_cli/config.py').read_bytes() == bad.read_bytes()
+        assert (t.clone / 'aro_cli/config.py').read_bytes() == bad.read_bytes()
         assert "checkout is on 'unexpected'" in output
         assert 'Rolling back' not in output
     else:
         assert 'Pulled code has a syntax error' in output
         assert git(t.clone, 'rev-parse', 'HEAD') == t.base
-        assert not (t.clone / 'hermes_cli' / 'config.py').exists()
+        assert not (t.clone / 'aro_cli' / 'config.py').exists()
     assert not git(t.clone, 'status', '--porcelain')
     assert bool(git(t.clone, 'stash', 'list')) is dirty
     if dirty:

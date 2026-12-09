@@ -1,4 +1,4 @@
-"""Unit tests for hermes_cli/dingtalk_auth.py (QR device-flow registration)."""
+"""Unit tests for aro_cli/dingtalk_auth.py (QR device-flow registration)."""
 from __future__ import annotations
 
 import sys

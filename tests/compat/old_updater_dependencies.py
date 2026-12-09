@@ -1,6 +1,6 @@
 """Frozen historical updater function, executed by test_old_updater_shims.
 
-Verbatim extraction from hermes_cli/update_cmd.py at
+Verbatim extraction from aro_cli/update_cmd.py at
 096826bf7ded2170eafe6a0781af22c807fba6c2 (_sync_python_dependencies_after_pull
 and _install_psutil_android_compat).
 Only the module scaffolding is supplied by the test. Lazy imports stay intact:

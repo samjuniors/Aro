@@ -25,7 +25,7 @@ def _no_tool_downloads(monkeypatch):
 def completion_tail(monkeypatch):
     """Record the source-completion child prepare_launch spawns after a sync instead of running it.
 
-    The real child is ``hermes_cli/source_completion.py`` from the checkout under test — a
+    The real child is ``aro_cli/source_completion.py`` from the checkout under test — a
     scratch tree here — building products with the selected interpreter; the tests below
     cover the sync decision, not the build.
     """
@@ -220,7 +220,7 @@ def test_same_named_script_outside_the_checkout_still_repairs(tmp_path, monkeypa
     from hermes_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
-    foreign = tmp_path / "other" / "hermes_cli" / "source_completion.py"
+    foreign = tmp_path / "other" / "aro_cli" / "source_completion.py"
     foreign.parent.mkdir(parents=True)
     foreign.touch()
     venv_sync.arm_completion(root)

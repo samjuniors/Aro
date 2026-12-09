@@ -163,7 +163,7 @@ def isolated_checkout(tmp_path: Path) -> Path:
     (root / "scripts").mkdir()
     for relative in ("activate", "activate.fish", "activate.ps1", "scripts/_activation.sh",
                      "hermes_constants.py", "hermes_cli/__init__.py",
-                     "pm/environments.py", "hermes_cli/runtime_state.py"):
+                     "pm/environments.py", "aro_cli/runtime_state.py"):
         shutil.copy2(REPO_ROOT / relative, root / relative)
     # Environment-only tests do not exercise provisioning; the runtime tests
     # replace these stubs with a publisher that records and applies each sync.

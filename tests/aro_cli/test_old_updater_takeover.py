@@ -22,7 +22,7 @@ def test_historical_payload_maps_to_takeover_request_schema(tmp_path, desktop, r
     root = tmp_path / "updated checkout"
     package = root / "hermes_cli"
     package.mkdir(parents=True)
-    shutil.copy2(source / "hermes_cli/_old_updater.py", package / "_old_updater.py")
+    shutil.copy2(source / "aro_cli/_old_updater.py", package / "_old_updater.py")
     (package / "_update_takeover.py").write_text(
         "import json, os, sys\nfrom pathlib import Path\n"
         "request = json.loads(Path(sys.argv[1]).read_text())\n"
@@ -52,7 +52,7 @@ def test_historical_payload_maps_to_takeover_request_schema(tmp_path, desktop, r
         payload["windows_gateway_resume"] = resume
     # The retired updater reaches the takeover through the NEW tree's hand-off module; this
     # checkout is the whole tree the child sees (CI has no editable finder for the source).
-    shutil.copy2(source / "hermes_cli/update_handoff.py", package / "update_handoff.py")
+    shutil.copy2(source / "aro_cli/update_handoff.py", package / "update_handoff.py")
     # write_handoff resolves the home through hermes_constants; the child tree is the whole
     # sys.path (CI has no editable finder), so give it the one name the hand-off reads.
     (root / "hermes_constants.py").write_text(
@@ -95,7 +95,7 @@ def test_shipped_post_swap_argv_enters_takeover_before_current_cli(tmp_path):
         "import hermes_bootstrap\nraise AssertionError('current CLI parsed a legacy continuation')\n",
         encoding="utf-8",
     )
-    for relative in ("hermes_bootstrap.py", "hermes_cli/update_handoff.py", "hermes_cli/_old_updater.py"):
+    for relative in ("hermes_bootstrap.py", "aro_cli/update_handoff.py", "aro_cli/_old_updater.py"):
         shutil.copy2(source / relative, root / relative)
     (package / "_update_takeover.py").write_text(
         "import json, sys\nfrom pathlib import Path\n"
@@ -139,7 +139,7 @@ def test_takeover_waits_propagates_status_and_never_reenters_old_code(tmp_path, 
     root = tmp_path / "updated checkout"
     package = root / "hermes_cli"
     package.mkdir(parents=True)
-    shutil.copy2(source / "hermes_cli/_old_updater.py", package / "_old_updater.py")
+    shutil.copy2(source / "aro_cli/_old_updater.py", package / "_old_updater.py")
     # This is the process seam, not a counterfeit installer. Actual PM and
     # product construction are exercised separately against local packages.
     (package / "_update_takeover.py").write_text(
@@ -329,7 +329,7 @@ def test_serve_resume_child_reuses_respawn_without_updater_or_supervisors(tmp_pa
         f"    if {spawn_fails!r}:\n        raise OSError('probe spawn failed')\n"
         "    return _Proc()\n"
         "subprocess.Popen = spawn\nsubprocess.run = os.system = os.kill = forbidden\n"
-        f"sys.argv = [{str(root / 'hermes_cli/update_serve_resume.py')!r}, {str(context)!r}, {str(result_path)!r}]\n"
+        f"sys.argv = [{str(root / 'aro_cli/update_serve_resume.py')!r}, {str(context)!r}, {str(result_path)!r}]\n"
         "try:\n    runpy.run_path(sys.argv[0], run_name='__main__')\n"
         "finally:\n"
         "    assert not any(name in sys.modules for name in ('hermes_cli.update_cmd', 'hermes_cli.update_receipt', 'hermes_cli.main'))\n"
@@ -363,7 +363,7 @@ def test_serve_resume_child_leaves_token_unhandled_when_imports_fail(tmp_path):
     # -S and an empty checkout make application imports genuinely unavailable;
     # this is not a mocked exception or a path into the real update machinery.
     result = subprocess.run(
-        [sys.executable, "-I", "-S", "-B", "-X", "utf8", str(root / "hermes_cli/update_serve_resume.py"),
+        [sys.executable, "-I", "-S", "-B", "-X", "utf8", str(root / "aro_cli/update_serve_resume.py"),
          str(context), str(result_path)], env=env, capture_output=True, text=True, timeout=30,
     )
     assert result.returncode == 1
