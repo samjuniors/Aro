@@ -14,7 +14,8 @@ from pm.environments import install_state_dir, site_packages
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOT_FILES = (
-    "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py", "aro_cli/_launchers.py",
+    "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
+    "aro_bootstrap.py", "aro_constants.py", "aro_cli/__init__.py", "aro_cli/_launchers.py",
     "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "aro_cli/runtime_state.py",
     "aro_cli/_early_recovery.py", "aro_cli/_parser.py",
     "aro_cli/venv_sync.py", "aro_cli/steward.py",
@@ -40,12 +41,12 @@ def fixture_tree(tmp_path, monkeypatch):
         "    return 7\n"
         "if __name__ == '__main__':\n    sys.exit(main())\n"
     )
-    for path in (repo / "hermes_cli/main.py", repo / "acp_adapter/entry.py"):
+    for path in (repo / "hermes_cli/main.py", repo / "aro_cli/main.py", repo / "acp_adapter/entry.py"):
         path.write_text(entry, encoding="utf-8")
     # Windows resolves its default under LOCALAPPDATA, not HOME.
     if os.name == "nt":
         monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    home = tmp_path / ("hermes" if os.name == "nt" else ".hermes")
+    home = tmp_path / ("aro" if os.name == "nt" else ".aro")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
@@ -202,7 +203,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     out = tmp_path / "bin"
     out.mkdir()
     launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
-    assert {p.name for p in launchers} == set(_launchers.ENTRY_POINTS)
+    assert {p.name for p in launchers} == set(_launchers.USER_LAUNCHERS)
     assert all(os.access(p, os.X_OK) for p in launchers)
     assert set(out.iterdir()) == set(launchers)
     local = repo / ".hermes" / "bin"
@@ -261,8 +262,8 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
 
     result = _launchers.expose_cli()
     assert result["ok"], result
-    assert set(result["written"]) == {"hermes", "hermes-acp"}
-    for name in ("hermes", "hermes-acp"):
+    assert set(result["written"]) == {"aro", "aro-acp"}
+    for name in ("aro", "aro-acp"):
         run = subprocess.run([str(out / name), "quoted argument"], cwd=tmp_path,
                              capture_output=True, text=True, timeout=30, encoding="utf-8")
         assert run.returncode == 7, run.stderr
@@ -283,7 +284,7 @@ def _command_survives_generation_collection(tmp_path, monkeypatch, surface):
     out = tmp_path / "bin"
     out.mkdir()
     _launchers.ensure_install_launchers(repo, out)
-    launcher = next(path for path in out.iterdir() if path.stem == "hermes")
+    launcher = next(path for path in out.iterdir() if path.stem == "aro")
     args = ["café ' quoted", "", "$HOME; not a shell"]
     command = []
     for value in ("old", "new"):
@@ -369,7 +370,7 @@ def test_running_source_launcher_can_republish_itself(tmp_path, monkeypatch, lau
         monkeypatch.setattr(_launchers, "_load_script_maker", lambda: None)
     launchers = _launchers.ensure_install_launchers(repo, out)
     assert len(launchers) == len(_launchers.ENTRY_POINTS)
-    command = next(Path(p) for p in launchers if Path(p).stem == "hermes")
+    command = next(Path(p) for p in launchers if Path(p).stem == "aro")
     assert command.suffix == (".cmd" if launcher_form == "cmd" else ".exe")
     result = subprocess.run([str(command)], cwd=tmp_path, capture_output=True,
                             text=True, encoding="utf-8", timeout=30)
