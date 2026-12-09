@@ -5,10 +5,10 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { HermesGateway } from '@/hermes'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { $gateway, activeGateway, ensureActiveGatewayOpen, isActivePrimary } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState, setConnection } from '@/store/session'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
 
 export function useGatewayRequest() {
   const gatewayState = useStore($gatewayState)

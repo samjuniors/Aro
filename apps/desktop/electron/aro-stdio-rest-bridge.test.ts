@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import type { AroRuntimeSupervisor } from './aro-runtime-supervisor'
+import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 
 function createMockSupervisor(overrides?: Partial<AroRuntimeSupervisor>): AroRuntimeSupervisor {
   return {
@@ -120,10 +120,10 @@ describe('Aro Stdio REST Bridge', () => {
   it('translates /api/sessions list, history, resume, and delete', async () => {
     const supervisor = createMockSupervisor({
       request: vi.fn().mockImplementation((method, params) => {
-        if (method === 'session.list') return Promise.resolve({ sessions: [{ id: 's-1' }] })
-        if (method === 'session.history') return Promise.resolve({ session_id: params.session_id, messages: [] })
-        if (method === 'session.resume') return Promise.resolve({ session_id: params.session_id, resumed: true })
-        if (method === 'session.delete') return Promise.resolve({ deleted: true })
+        if (method === 'session.list') {return Promise.resolve({ sessions: [{ id: 's-1' }] })}
+        if (method === 'session.history') {return Promise.resolve({ session_id: params.session_id, messages: [] })}
+        if (method === 'session.resume') {return Promise.resolve({ session_id: params.session_id, resumed: true })}
+        if (method === 'session.delete') {return Promise.resolve({ deleted: true })}
         return Promise.reject(new Error(`unexpected method ${method}`))
       })
     })
@@ -246,10 +246,10 @@ describe('Aro Stdio REST Bridge', () => {
   it('loads native optional skill catalog and sources without HTTP', async () => {
     const supervisor = createMockSupervisor({
       request: vi.fn().mockImplementation((method) => {
-        if (method === 'desktop.skills.hub.official') return Promise.resolve({ skills: [{ name: 'a', identifier: 'official/a', installed: false }] })
-        if (method === 'desktop.skills.hub.sources') return Promise.resolve({
+        if (method === 'desktop.skills.hub.official') {return Promise.resolve({ skills: [{ name: 'a', identifier: 'official/a', installed: false }] })}
+        if (method === 'desktop.skills.hub.sources') {return Promise.resolve({
           sources: [{ id: 'github', label: 'GitHub' }], installed: {}, index_available: false, featured: []
-        })
+        })}
         return Promise.reject(new Error('unexpected '+ method))
       })
     })
@@ -276,12 +276,12 @@ describe('Aro Stdio REST Bridge', () => {
 
   it('routes preview and security scan as read-only RPCs without installing', async () => {
     const supervisor = createMockSupervisor({ request: vi.fn().mockImplementation((method, params) => {
-      if (method === 'desktop.skills.hub.preview') return Promise.resolve({
+      if (method === 'desktop.skills.hub.preview') {return Promise.resolve({
         identifier: params.identifier, skill_md: '# Hello', files: ['SKILL.md']
-      })
-      if (method === 'desktop.skills.hub.scan') return Promise.resolve({
+      })}
+      if (method === 'desktop.skills.hub.scan') {return Promise.resolve({
         identifier: params.identifier, findings: [], policy: 'ask', verdict: 'review'
-      })
+      })}
       throw new Error('unknown method')
     }) })
     await expect(handleAroStdioApiRequest({ path: '/api/skills/hub/preview?identifier=official%2Fhello' }, supervisor))

@@ -77,8 +77,8 @@ export function ReasoningPill({ disabled, model }: { disabled: boolean; model: C
           <Button
             aria-label={title}
             className={PILL}
-            data-testid="reasoning-pill"
             data-aro-reasoning-pill=""
+            data-testid="reasoning-pill"
             disabled={disabled}
             type="button"
             variant="ghost"

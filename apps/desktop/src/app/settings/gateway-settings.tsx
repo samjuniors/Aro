@@ -43,8 +43,8 @@ import {
 import { managedUpdatesSupported } from '@/store/managed-updates'
 import { notify, notifyError, readableError } from '@/store/notifications'
 
-import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
+import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { ConnectionsRegistrySection } from './connections-registry'
 import { CONTROL_TEXT } from './constants'
 import { ManagedUpdatesSection } from './managed-updates-section'

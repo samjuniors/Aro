@@ -117,8 +117,8 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   })
 
   const rows = useMemo<SkillHubResult[]>(() => {
-    if (debouncedText) return searchQuery.data?.results ?? []
-    if (sourceFilter !== 'all' && sourceFilter !== 'official') return []
+    if (debouncedText) {return searchQuery.data?.results ?? []}
+    if (sourceFilter !== 'all' && sourceFilter !== 'official') {return []}
     const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {})
       .map(([identifier, entry]) => ({
         identifier, name: entry.name || identifier.split('/').pop() || identifier,
@@ -134,7 +134,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
       }))
     const seen = new Set<string>()
     return [...installedHub, ...bundled, ...(sourcesQuery.data?.featured ?? [])].filter(item => {
-      if (seen.has(item.identifier)) return false
+      if (seen.has(item.identifier)) {return false}
       seen.add(item.identifier)
       return true
     }).slice(0, 60)
@@ -164,7 +164,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const installing = selected ? inFlight.has(selected.identifier) : false
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.button !== 0) return
+    if (event.button !== 0) {return}
     event.preventDefault()
     const startY = event.clientY
     const startHeight = height
@@ -186,24 +186,24 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   }
 
   const installSelected = () => {
-    if (!selected || selectedInstalled || installing || !scanAllowed) return
+    if (!selected || selectedInstalled || installing || !scanAllowed) {return}
     const { identifier, name } = selected
     void installHubSkill(identifier, profile)
       .then(() => notify({ kind: 'success', title: 'Installed ' + name, message: '' }))
       .catch(err => {
-        if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) return
+        if (err instanceof HubActionCancelledError || err instanceof HubActionScopeChangedError) {return}
         notifyHubActionFailed(err, h.actionFailed, name, profile)
       })
   }
 
   const cancelSelected = () => {
-    if (!selected) return
+    if (!selected) {return}
     void cancelQueuedHubSkill(selected.identifier, profile)
       .catch(err => notifyError(err, 'Could not cancel queued installation'))
   }
 
   const reviewMutation = async (kind: 'update' | 'uninstall') => {
-    if (!selected || !installedHubEntry || !nativeLocal || mutationBusy) return
+    if (!selected || !installedHubEntry || !nativeLocal || mutationBusy) {return}
     setMutationPlan(null)
     setMutationError(null)
     setMutationBusy(true)
@@ -223,7 +223,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   const confirmMutation = async () => {
     const plan = mutationPlan
-    if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) return
+    if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) {return}
     if (Date.now() / 1000 >= plan.expires_at) {
       setMutationPlan(null)
       setMutationError('This confirmation expired. Review the skill again.')
@@ -252,7 +252,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   }
 
   const updateAll = () => {
-    if (nativeLocal) return // No safe direct-stdio update job contract exists yet.
+    if (nativeLocal) {return} // No safe direct-stdio update job contract exists yet.
     void updateHubSkills(profile)
       .then(() => notify({ kind: 'success', title: 'Updated installed skills', message: '' }))
       .catch(err => notifyError(err, h.actionFailed))
@@ -306,7 +306,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
             <Button aria-label={t.aroHub.refreshAria} onClick={() => {
               void sourcesQuery.refetch()
               void officialQuery.refetch()
-              if (debouncedText) void searchQuery.refetch()
+              if (debouncedText) {void searchQuery.refetch()}
             }} size="xs" variant="text">{t.aroHub.refresh}</Button>
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-panel border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
@@ -386,7 +386,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                     </div>
                   </div>
                   {mutationError && (
-                    <p role="alert" className="mt-2 text-destructive">{mutationError}</p>
+                    <p className="mt-2 text-destructive" role="alert">{mutationError}</p>
                   )}
                   {mutationPlan && mutationPlan.identifier === selected.identifier && (
                     <div className="mt-2 rounded-control border border-(--ui-stroke-secondary) p-2">

@@ -184,7 +184,7 @@ test('first-run installer script and clone source are the Aro runtime repository
     assert.equal(scriptUrl.pathname.split('/').slice(1, 3).join('/'), ARO_RUNTIME_REPOSITORY)
     assert.doesNotMatch(`${cloneUrl} ${scriptUrl}`, /NousResearch|hermes-agent/i)
   } finally {
-    if (previous !== undefined) process.env.HERMES_REPO_URL = previous
+    if (previous !== undefined) {process.env.HERMES_REPO_URL = previous}
   }
 })
 
@@ -195,8 +195,8 @@ test('an explicit HERMES_REPO_URL (a mirror) still wins for the installer', () =
   try {
     assert.equal(installerEnv(mkTmpHome()).HERMES_REPO_URL, 'https://mirror.example/aro.git')
   } finally {
-    if (previous === undefined) delete process.env.HERMES_REPO_URL
-    else process.env.HERMES_REPO_URL = previous
+    if (previous === undefined) {delete process.env.HERMES_REPO_URL}
+    else {process.env.HERMES_REPO_URL = previous}
   }
 })
 

@@ -8,7 +8,7 @@
 
 import { type IpcMain, type WebContents } from 'electron'
 
-import { AroRuntimeWorkerError, type AroRuntimeSupervisor } from './aro-runtime-supervisor'
+import { type AroRuntimeSupervisor, AroRuntimeWorkerError } from './aro-runtime-supervisor'
 
 export const ARO_RUNTIME_CHANNELS = {
   start: 'aro:runtime:start',

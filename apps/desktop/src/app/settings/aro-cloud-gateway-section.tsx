@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
-import { useI18n } from '@/i18n'
-
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
 import { AlertCircle, Check, Cloud, Loader2, LogIn, Power, RefreshCw } from '@/lib/icons'
+
 import { ListRow, Pill, SettingsSection } from './primitives'
 
 export interface AroCloudGatewaySectionProps {
@@ -94,7 +94,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   }, [refreshState])
 
   const handleLogin = async () => {
-    if (!aroAuth) return
+    if (!aroAuth) {return}
     try {
       setLoggingIn(true)
       setError(null)
@@ -113,7 +113,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   }
 
   const handleLogout = async () => {
-    if (!aroAuth) return
+    if (!aroAuth) {return}
     try {
       setLoading(true)
       setError(null)

@@ -15,9 +15,7 @@ import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 
 import {
-  type AroRuntimeCapabilities,
   type AroRuntimeLaunchPlan,
-  type AroRuntimeTransportMode,
   createDirectStdioDesktopAdapter,
   type OptionalGatewayPolicy,
   resolveAroRuntimeTransportMode
