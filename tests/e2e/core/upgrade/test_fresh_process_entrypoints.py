@@ -654,6 +654,9 @@ _ENTRIES = {
     "hermes-acp-version": Entry("hermes-acp", ("--version",), frozenset({0}), prints_version=True),
     "hermes-acp-help": Entry("hermes-acp", ("--help",), frozenset({0})),
     "hermes-agent-help": Entry("hermes-agent", ("--help",), frozenset({0})),
+    "aro-version": Entry("aro", ("--version",), frozenset({0}), prints_version=True),
+    "aro-acp-version": Entry("aro-acp", ("--version",), frozenset({0}), prints_version=True),
+    "aro-agent-help": Entry("aro-agent", ("--help",), frozenset({0})),
 }
 def _run_on_tty(argv: list[str], *, env: dict[str, str], cwd: Path, writable: list[Path],
                 timeout: float) -> subprocess.CompletedProcess:

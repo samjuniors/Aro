@@ -56,7 +56,10 @@ def reported_success(cp: subprocess.CompletedProcess) -> bool:
 
 def n1_tag() -> str:
     """N-1: the newest release tag strictly before HEAD."""
-    return I.git("describe", "--tags", "--abbrev=0", "--match", "v20[0-9][0-9].*", "HEAD~1", cwd=H.WORKTREE)
+    try:
+        return I.git("describe", "--tags", "--abbrev=0", "--match", "v20[0-9][0-9].*", "HEAD~1", cwd=H.WORKTREE)
+    except AssertionError:  # no CalVer release before HEAD (Aro has none yet), or a tagless checkout
+        pytest.skip("no N-1 release tag to upgrade from")
 
 
 def n1_base() -> str:

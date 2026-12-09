@@ -619,38 +619,43 @@ def _check_command_installation(should_fix: bool, f: Finding) -> None:
     prefix = os.environ.get("PREFIX", "")
     termux = prefix and (os.environ.get("TERMUX_VERSION") or "com.termux/files/usr" in prefix)
     link_dir, display = (Path(prefix) / "bin", "$PREFIX/bin") if termux else (Path.home() / ".local" / "bin", "~/.local/bin")
-    link = link_dir / "hermes"
+    link = link_dir / "aro"
     if link.is_symlink():
         target, expected = link.resolve(), venv_bin.resolve()
         if target == expected:
-            return check_ok(f"{display}/hermes → correct target")
-        check_warn(f"{display}/hermes points to wrong target", f"(→ {target}, expected → {expected})")
+            return check_ok(f"{display}/aro → correct target")
+        check_warn(f"{display}/aro points to wrong target", f"(→ {target}, expected → {expected})")
         owned_targets = {(PROJECT_ROOT / name / "bin" / "hermes").resolve() for name in ("venv", ".venv")}
         if target not in owned_targets:
-            return f.manual_issues.append(f"Review {display}/hermes manually; its target is user-managed and was not changed")
+            return f.manual_issues.append(f"Review {display}/aro manually; its target is user-managed and was not changed")
         if not should_fix:
-            return f.issues.append(f"Broken symlink at {display}/hermes — run 'aro doctor --fix'")
+            return f.issues.append(f"Broken symlink at {display}/aro — run 'aro doctor --fix'")
         verb = "Fixed"
     elif link.exists():  # regular file (wrapper script), not a symlink
-        return check_ok(f"{display}/hermes exists (non-symlink)")
+        return check_ok(f"{display}/aro exists (non-symlink)")
     else:
-        check_fail(f"{display}/hermes not found", "(hermes command may not work outside the venv)")
+        check_fail(f"{display}/aro not found", "(the aro command may not work outside the venv)")
         if not should_fix:
-            return f.issues.append(f"Missing {display}/hermes symlink — run 'aro doctor --fix'")
+            return f.issues.append(f"Missing {display}/aro symlink — run 'aro doctor --fix'")
         link_dir.mkdir(parents=True, exist_ok=True)
         verb = "Created"
     if pm_launcher:
-        from aro_cli._launchers import stage_launcher
+        from aro_cli._launchers import ensure_install_launchers
 
-        if stage_launcher("hermes", PROJECT_ROOT, link_dir) is None:
+        # Stages the install-local launchers, then the user commands that forward to them.
+        try:
+            published = ensure_install_launchers(PROJECT_ROOT, link_dir)
+        except OSError:
+            published = []
+        if str(link) not in published:
             check_fail("Could not publish Aro launcher")
             return f.manual_issues.append("Repair the PM store interpreter through the installation owner, then rerun 'aro doctor --fix'")
-        check_ok(f"{verb} PM launcher: {display}/hermes")
+        check_ok(f"{verb} PM launcher: {display}/aro")
     else:
         if link.is_symlink():
             link.unlink()
         link.symlink_to(venv_bin)
-        check_ok(f"{verb} symlink: {display}/hermes → {venv_bin}")
+        check_ok(f"{verb} symlink: {display}/aro → {venv_bin}")
     f.fixed += 1
     if verb == "Created" and str(link_dir) not in os.environ.get("PATH", "").split(os.pathsep):
         check_warn(f"{display} is not on your PATH", "(add it to your shell config: export PATH=\"$HOME/.local/bin:$PATH\")")
