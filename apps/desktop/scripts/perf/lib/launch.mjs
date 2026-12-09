@@ -52,7 +52,7 @@ async function waitFor(fn, { timeoutMs, label }) {
 // A separate HERMES_HOME dir means a separate gateway lock — no collision with
 // the user's running app, which keeps its own sessions DB and state.
 // The user's real home: ARO_HOME/HERMES_HOME win (Windows installs use
-// %LOCALAPPDATA%\\hermes), then the first default dir that has a config.
+// %LOCALAPPDATA%\hermes), then the first default dir that has a config.
 function userHome() {
   const env = process.env.ARO_HOME?.trim() || process.env.HERMES_HOME?.trim()
 
@@ -255,6 +255,8 @@ export async function startIsolatedInstance({
       ...process.env,
       HERMES_HOME: home,
       ARO_HOME: home, // the backend reads ARO_HOME first; an inherited one would bypass isolation
+      // Run this checkout's backend, never offer to install one into the temp home.
+      HERMES_DESKTOP_HERMES_ROOT: process.env.HERMES_DESKTOP_HERMES_ROOT || resolve(DESKTOP_DIR, '..', '..'),
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
@@ -298,6 +300,10 @@ export async function startIsolatedInstance({
       { timeoutMs: 120000, label: 'isolated renderer + __PERF_DRIVE__' }
     )
     const driverAt = Date.now()
+
+    // A fresh profile gets the first-session tour once the gateway opens; its
+    // overlay takes the composer's clicks and focus. The e2e specs skip it the same way.
+    await cdp.eval("localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true')")
 
     try {
       await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
