@@ -11,6 +11,7 @@ def publish_fixture_launcher(root: Path, main_source: str) -> Path:
     repository = Path(__file__).resolve().parents[1]
     package = root / "hermes_cli"
     package.mkdir(parents=True, exist_ok=True)
+    (root / "aro_cli").mkdir(parents=True, exist_ok=True)
     (package / "__init__.py").touch()
     (package / "main.py").write_text(main_source, encoding="utf-8")
     # The application is a stand-in; launcher production and command queries
