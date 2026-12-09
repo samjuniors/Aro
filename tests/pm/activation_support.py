@@ -162,7 +162,7 @@ def isolated_checkout(tmp_path: Path) -> Path:
     (root / "hermes_cli").mkdir()
     (root / "scripts").mkdir()
     for relative in ("activate", "activate.fish", "activate.ps1", "scripts/_activation.sh",
-                     "hermes_constants.py", "hermes_cli/__init__.py",
+                     "hermes_constants.py", "aro_constants.py", "hermes_cli/__init__.py", "aro_cli/__init__.py",
                      "pm/environments.py", "aro_cli/runtime_state.py"):
         shutil.copy2(REPO_ROOT / relative, root / relative)
     # Environment-only tests do not exercise provisioning; the runtime tests

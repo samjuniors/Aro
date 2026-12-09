@@ -1816,6 +1816,13 @@ def test_voice_record_start_handles_non_dict_voice_cfg(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=fake_start_continuous, stop_continuous=lambda: None
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(
             start_continuous=fake_start_continuous, stop_continuous=lambda: None
@@ -1889,6 +1896,15 @@ def test_prompt_submit_typed_stop_phrase_ends_voice_chat(monkeypatch):
         "tools.voice_mode",
         types.SimpleNamespace(
             is_voice_stop_phrase=lambda t: t.strip().lower().strip(".!?") == "stop"
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            stop_continuous=lambda force_transcribe=False: calls.__setitem__(
+                "stop_continuous", calls["stop_continuous"] + 1
+            )
         ),
     )
     monkeypatch.setitem(
@@ -2011,6 +2027,14 @@ def test_wake_owner_is_sticky_and_routes_detection_to_first_transport(monkeypatc
         wake_word,
         "resume_listening",
         resume_listening,
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=start_continuous,
+            stop_continuous=lambda **_kwargs: None,
+        ),
     )
     monkeypatch.setitem(
         sys.modules,
@@ -2231,6 +2255,13 @@ def test_voice_record_start_forwards_max_recording_seconds(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=fake_start_continuous, stop_continuous=lambda: None
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(
             start_continuous=fake_start_continuous, stop_continuous=lambda: None
@@ -2282,6 +2313,13 @@ def test_voice_record_start_cuts_inflight_tts(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=fake_start_continuous, stop_continuous=lambda **_kwargs: None
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(
             start_continuous=fake_start_continuous, stop_continuous=lambda **_kwargs: None
@@ -2314,6 +2352,14 @@ def test_voice_record_stop_forces_transcription(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=lambda **_kwargs: None,
+            stop_continuous=fake_stop_continuous,
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(
             start_continuous=lambda **_kwargs: None,
@@ -2334,6 +2380,14 @@ def test_voice_record_stop_forces_transcription(monkeypatch):
 
 
 def test_voice_record_stop_updates_event_session_id(monkeypatch):
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=lambda **_kwargs: True,
+            stop_continuous=lambda **_kwargs: None,
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.voice",
@@ -2357,6 +2411,14 @@ def test_voice_record_stop_updates_event_session_id(monkeypatch):
 
 
 def test_voice_record_start_reports_busy_when_stop_is_in_progress(monkeypatch):
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            start_continuous=lambda **_kwargs: False,
+            stop_continuous=lambda **_kwargs: None,
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.voice",
@@ -2424,6 +2486,11 @@ def test_load_enabled_toolsets_filters_invalid_tui_env(monkeypatch, capsys):
     monkeypatch.setenv("HERMES_TUI_TOOLSETS", "web, nope")
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
@@ -2444,6 +2511,13 @@ def test_load_enabled_toolsets_accepts_plugin_env_after_discovery(monkeypatch):
         return name == "plugin_demo" and discovered["ready"] or original_validate(name)
 
     monkeypatch.setattr(toolsets, "validate_toolset", fake_validate)
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(
+            discover_plugins=lambda: discovered.update({"ready": True})
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.plugins",
@@ -2526,6 +2600,11 @@ def test_load_enabled_toolsets_rejects_disabled_mcp_env(monkeypatch, capsys):
     monkeypatch.setenv("HERMES_TUI_TOOLSETS", "mcp-off")
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
@@ -2561,6 +2640,11 @@ def test_load_enabled_toolsets_falls_back_when_tui_env_invalid(monkeypatch, caps
     monkeypatch.setenv("HERMES_TUI_TOOLSETS", "nope")
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
@@ -2583,6 +2667,11 @@ def test_load_enabled_toolsets_falls_back_when_tui_env_invalid(monkeypatch, caps
 
 def test_load_enabled_toolsets_warns_when_config_fallback_fails(monkeypatch, capsys):
     monkeypatch.setenv("HERMES_TUI_TOOLSETS", "nope")
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.plugins",
@@ -2648,6 +2737,11 @@ def test_load_disabled_toolsets_none_when_unset_or_config_fails(monkeypatch):
 
 def test_load_enabled_toolsets_reports_disabled_mcp_separately(monkeypatch, capsys):
     monkeypatch.setenv("HERMES_TUI_TOOLSETS", "web,mcp-off,nope")
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.plugins",
@@ -8880,7 +8974,7 @@ def test_config_set_yolo_global_scope_writes_approvals_mode(tmp_path, monkeypatc
     assert yaml.safe_load(cfg_path.read_text(encoding="utf-8-sig"))["approvals"]["mode"] == "manual"
 
 
-def test_config_get_approval_mode_uses_smart_default_when_key_is_missing(
+def test_config_get_approval_mode_uses_manual_default_when_key_is_missing(
     tmp_path, monkeypatch
 ):
     import hermes_yaml as yaml
@@ -21426,6 +21520,11 @@ def test_full_duplex_stop_phrase_mid_generation_ends_voice_chat(monkeypatch, tmp
     )
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(stop_continuous=lambda **_kw: None, speak_text=lambda *a, **k: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(stop_continuous=lambda **_kw: None, speak_text=lambda *a, **k: None),
     )
@@ -21476,6 +21575,11 @@ def test_speak_text_with_barge_arms_monitor_and_cuts_playback(monkeypatch, tmp_p
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(speak_text=fake_speak_text),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.voice",
         types.SimpleNamespace(speak_text=fake_speak_text),
     )
@@ -21521,6 +21625,13 @@ def test_speak_text_with_barge_no_monitor_when_voice_mode_off(monkeypatch):
         return None
 
     done_speaking = threading.Event()
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.voice",
+        types.SimpleNamespace(
+            speak_text=lambda text, stop_event=None: done_speaking.set()
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.voice",

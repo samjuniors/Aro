@@ -19,7 +19,7 @@ def transition(tmp_path):
     root.mkdir()
     home = tmp_path / "home"
     home.mkdir()
-    package = root / "hermes_cli"
+    package = root / "aro_cli"
     package.mkdir()
     (package / "__init__.py").write_text("")
     pm_package = root / "pm"
@@ -37,7 +37,7 @@ def transition(tmp_path):
     old = git("rev-parse", "HEAD")
     # Deliberately incompatible: a cached OLD_API-only PM cannot prepare this tree.
     (root / "pm/__init__.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "def sync_venv(*, explicit, project_root, evict_incompatible_plugins):\n"
         "    assert explicit and evict_incompatible_plugins\n"
         "    event('prepare')\n"
@@ -50,7 +50,7 @@ def transition(tmp_path):
         "    assert data['update_id'] == update_id\n"
     )
     (root / "pm/client.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "ensure_tools_for_sync = lambda: event('tools')\n"
     )
     (package / "probe.py").write_text(
@@ -69,7 +69,7 @@ def transition(tmp_path):
         f"project_python = lambda root: Path({str(selected_python)!r})\n"
         "activation_environment = lambda root: {**os.environ, 'PYTHONPATH': str(root)}\n"
         "def activate_dependencies(root):\n"
-        "    from hermes_cli.probe import event\n"
+        "    from aro_cli.probe import event\n"
         "    event('activate')\n"
     )
     (root / "hermes_constants.py").write_text(
@@ -81,7 +81,7 @@ def transition(tmp_path):
         "    return Path(os.environ['HERMES_HOME'])\n"
     )
     (package / "venv_sync.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "publish_launchers = lambda root: event('launchers')\n"
         "collect_superseded_generations = lambda root: event('collect')\n"
         "refuse_foreign_owned_venv = lambda root: None\n"
@@ -95,11 +95,11 @@ def transition(tmp_path):
         "    (Path(os.environ['HERMES_HOME']) / 'completion-pending').unlink()\n"
     )
     (package / "source_build.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "def build_update_products(root, *, desktop): event('build', desktop=desktop)\n"
     )
     (package / "source_stamp.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "write_source_stamp = lambda root: event('stamp')\n"
     )
     # The shared completion tail is part of the NEW tree the child runs from, and so are the
@@ -118,14 +118,14 @@ def transition(tmp_path):
         "from types import SimpleNamespace\nRuntimeRecord = UpdatePlan = SimpleNamespace\n"
     )
     (package / "update_cmd_maint.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "def _run_post_update_maintenance(**kwargs):\n"
-        "    from hermes_cli.update_cmd_config import _LAST_SIBLING_SNAPSHOTS\n"
+        "    from aro_cli.update_cmd_config import _LAST_SIBLING_SNAPSHOTS\n"
         "    event('maintenance', snapshots=_LAST_SIBLING_SNAPSHOTS, **kwargs)\n"
         "    return True\n"
     )
     (package / "update_cmd.py").write_text(
-        "from hermes_cli.probe import event\n"
+        "from aro_cli.probe import event\n"
         "_invalidate_update_cache = lambda: event('cache')\n"
         "_sweep_bytecode_after_update = lambda branch: event('bytecode')\n"
         "_write_fleet_restart_pending_marker = lambda **kw: event('pending')\n"
@@ -142,7 +142,7 @@ def transition(tmp_path):
         "        token['resume_needed'] = False\n"
         "        event('emergency_resume')\n"
         "def _verify_fleet_after_update(out, **kw):\n"
-        "    from hermes_cli.update_receipt import finalize_pending_update_receipt\n"
+        "    from aro_cli.update_receipt import finalize_pending_update_receipt\n"
         "    event('verify')\n"
         "    finalize_pending_update_receipt(0, 'verified')\n"
     )

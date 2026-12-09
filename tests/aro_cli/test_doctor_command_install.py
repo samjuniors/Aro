@@ -45,7 +45,7 @@ def _generation(project):
 def _pm_source(project, home):
     root = Path(__file__).resolve().parents[2]
     for relative in (
-        "hermes", "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
+        "hermes", "hermes_bootstrap.py", "aro_bootstrap.py", "hermes_constants.py", "aro_constants.py", "hermes_cli/__init__.py", "aro_cli/__init__.py",
         "pm/environments.py", "pm/filesystem.py", "aro_cli/runtime_state.py",
         "aro_cli/_early_recovery.py", "aro_cli/_parser.py",
         "aro_cli/venv_sync.py", "aro_cli/steward.py", "aro_cli/stderr_timestamp.py",

@@ -349,7 +349,7 @@ checkout = spec["checkout"]
 sys.path.insert(0, checkout)
 for name in spec["old_graph"]:
     importlib.import_module(name)
-main = sys.modules["hermes_cli.main"]
+main = sys.modules["aro_cli.main"]
 
 # The pull, in place: the same path now holds the new tree (running frames keep old objects).
 os.rename(checkout, checkout + ".pre-pull")

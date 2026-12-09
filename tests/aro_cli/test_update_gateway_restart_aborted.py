@@ -29,6 +29,7 @@ class TestSurvivingGatewayProbe:
             raise ImportError("cannot import name 'is_trivial_prompt'")
 
         fake.find_gateway_pids = _boom
+        monkeypatch.setitem(sys.modules, "aro_cli.gateway", fake)
         monkeypatch.setitem(sys.modules, "hermes_cli.gateway", fake)
 
         assert _surviving_gateway_pids_after_failed_restart() is None

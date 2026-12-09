@@ -65,6 +65,13 @@ def test_prepare_rejects_bad_config_before_plugin_discovery(monkeypatch, tmp_pat
     discovery_calls = []
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(
+            discover_plugins=lambda: discovery_calls.append("plugins")
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(
             discover_plugins=lambda: discovery_calls.append("plugins")

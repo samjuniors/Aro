@@ -50,6 +50,11 @@ def _wire_common(main_mod, monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
@@ -68,6 +73,11 @@ def test_env_dist_without_index_exits(main_mod, monkeypatch, tmp_path, capsys):
     monkeypatch.setenv("HERMES_WEB_DIST", str(empty_dist))
 
     started = []
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.web_server",
+        types.SimpleNamespace(start_server=lambda **k: started.append(k)),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.web_server",
@@ -110,6 +120,11 @@ def test_skip_build_missing_dist_attempts_one_recovery_build(
     monkeypatch.setattr(main_mod, "PROJECT_ROOT", project_root)
 
     started = []
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.web_server",
+        types.SimpleNamespace(start_server=lambda **k: started.append(k)),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.web_server",

@@ -95,7 +95,7 @@ def test_shipped_post_swap_argv_enters_takeover_before_current_cli(tmp_path):
         "import hermes_bootstrap\nraise AssertionError('current CLI parsed a legacy continuation')\n",
         encoding="utf-8",
     )
-    for relative in ("hermes_bootstrap.py", "aro_cli/update_handoff.py", "aro_cli/_old_updater.py"):
+    for relative in ("hermes_bootstrap.py", "aro_bootstrap.py", "aro_cli/update_handoff.py", "aro_cli/_old_updater.py"):
         shutil.copy2(source / relative, root / relative)
     (package / "_update_takeover.py").write_text(
         "import json, sys\nfrom pathlib import Path\n"

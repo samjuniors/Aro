@@ -95,6 +95,21 @@ def test_acp_real_agent_gets_session_db_for_recall(monkeypatch):
     monkeypatch.setattr("hermes_cli.config.load_config", lambda: {"model": {"default": "m", "provider": "p"}})
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.runtime_provider",
+        mod(
+            "hermes_cli.runtime_provider",
+            resolve_runtime_provider=lambda **_kwargs: {
+                "provider": "p",
+                "api_mode": "chat_completions",
+                "base_url": "u",
+                "api_key": "k",
+                "command": None,
+                "args": [],
+            },
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.runtime_provider",
         mod(
             "hermes_cli.runtime_provider",
