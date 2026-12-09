@@ -39,7 +39,7 @@ def configured_update(source_launch, tmp_path, monkeypatch):
     # Application source is unchanged; the toy manifest keeps PM resolution
     # offline while exercising the real selected-environment launch boundary.
     for path in repository.iterdir():
-        if path.name in {"hermes_cli", "gateway", "agent", "tools", "plugins", "pm"} or path.suffix == ".py":
+        if path.name in {"hermes_cli", "aro_cli", "aro_platform", "gateway", "agent", "tools", "plugins", "pm"} or path.suffix == ".py":
             if (root / path.name).exists():
                 # source_launch already stubs aro_cli/source_completion.py; link the rest of that
                 # package's modules beside it.
@@ -84,7 +84,7 @@ def test_update_names_missing_configured_features_from_selected_child(configured
     out = capfd.readouterr().out
     assert "fail to load them on restart" in out
     assert "Feishu / Lark" in out and "MCP servers" in out
-    assert "hermes setup" in out and "hermes pm" in out
+    assert "aro setup" in out and "aro pm" in out
     target = json.loads(next(line.removeprefix("TARGET=") for line in out.splitlines() if line.startswith("TARGET=")))
     assert Path(target["prefix"]) == selected
     assert Path(target["python"]).parent.parent == selected

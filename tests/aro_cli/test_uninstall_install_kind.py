@@ -132,8 +132,8 @@ def _make_home(tmp_path: Path) -> Path:
     (home / "config.yaml").write_text("x: 1\n", encoding="utf-8")
     (home / ".env").write_text("KEY=secret\n", encoding="utf-8")
     agent = home / "hermes-agent"
-    (agent / "hermes_cli").mkdir(parents=True)
-    (agent / "hermes_cli" / "__init__.py").write_text("", encoding="utf-8")
+    (agent / "aro_cli").mkdir(parents=True)
+    (agent / "aro_cli" / "__init__.py").write_text("", encoding="utf-8")
     return home
 
 

@@ -143,7 +143,7 @@ def _hermes_home_points_at_production(value: str) -> bool:
         from aro_state_guard import _real_platform_state_root
 
         resolved = Path(value).expanduser().resolve()
-        real_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+        real_root = _real_platform_state_root() or (Path.home() / ".aro").resolve()
     except Exception:
         return True
     if resolved == real_root:
@@ -175,7 +175,7 @@ if _HERMES_EXPORTED_TMP:
 
 from aro_state_guard import _real_platform_state_root
 
-_real_test_root = _real_platform_state_root() or (Path.home() / ".hermes").resolve()
+_real_test_root = _real_platform_state_root() or (Path.home() / ".aro").resolve()
 _guarded_tmp_roots = [_real_test_root]
 _custom_test_home = os.environ.get("HERMES_HOME")
 if _custom_test_home:

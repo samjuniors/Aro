@@ -201,7 +201,7 @@ def test_prepared_completion_import_does_not_start_another_tail(tmp_path, monkey
     from hermes_cli import _launchers
 
     root = _self_checkout(tmp_path, monkeypatch)
-    worker = root / "hermes_cli" / script
+    worker = root / "aro_cli" / script
     worker.parent.mkdir()
     worker.touch()
     venv_sync.arm_completion(root)
