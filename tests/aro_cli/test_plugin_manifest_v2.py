@@ -62,7 +62,7 @@ class TestV1Regression:
             manifest_extra={"mystery_field": True},
         )
         _enable(hermes_home, ["oldie"])
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr = PluginManager()
             mgr.discover_and_load()
         assert mgr._plugins["oldie"].enabled
@@ -449,7 +449,7 @@ class TestLoadIsolation:
         _write_plugin(hermes_home / "plugins", "c_after")
         _enable(hermes_home, ["b_exit", "c_after"])
         mgr = PluginManager()
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr.discover_and_load()  # must not raise
         assert mgr._discovered is True
         assert mgr._plugins["c_after"].enabled
@@ -480,7 +480,7 @@ class TestLoadIsolation:
             {"plugins": {"enabled": ["b_slow", "c_after"], "load_timeout_seconds": 0.3}}))
         mgr = PluginManager()
         try:
-            with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+            with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
                 mgr.discover_and_load()
                 assert mgr._plugins["c_after"].enabled
                 assert not mgr._plugins["b_slow"].enabled
@@ -531,7 +531,7 @@ class TestBundledKeyShadowing:
         _enable(home, ["genuine", "overridable"])
         import sys
         try:
-            with caplog.at_level(logging.INFO, logger="hermes_cli.plugins"):
+            with caplog.at_level(logging.INFO, logger="aro_cli.plugins"):
                 mgr = PluginManager()
                 mgr.discover_and_load()
             assert mgr._plugins["genuine"].manifest.source == "bundled"
@@ -555,7 +555,7 @@ class TestManifestParsingRobustness:
         bad.mkdir()
         (bad / "plugin.yaml").write_text("- name: listy\n")
         good = _write_plugin(hermes_home / "plugins", "hooky", manifest_extra={"hooks": ["pre_tool_call"]})
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             manifests = {m.name: m for m in scan_directory(hermes_home / "plugins", "user")}
         assert "listy" not in manifests
         assert "top level must be a mapping" in caplog.text

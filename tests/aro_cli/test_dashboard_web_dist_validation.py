@@ -115,7 +115,7 @@ def test_skip_build_missing_dist_attempts_one_recovery_build(
     _wire_common(main_mod, monkeypatch)
     monkeypatch.delenv("HERMES_WEB_DIST", raising=False)
     project_root = tmp_path / "proj"
-    dist = project_root / "hermes_cli" / "web_dist"
+    dist = project_root / "aro_cli" / "web_dist"
     dist.mkdir(parents=True)
     monkeypatch.setattr(main_mod, "PROJECT_ROOT", project_root)
 

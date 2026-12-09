@@ -456,7 +456,7 @@ def test_missing_successor_evidence_is_logged(caplog):
     evidence was missing or the restart was genuinely missed."""
     import logging
 
-    with caplog.at_level(logging.DEBUG, logger="hermes_cli.update_inventory"):
+    with caplog.at_level(logging.DEBUG, logger="aro_cli.update_inventory"):
         outcomes = match_runtime_outcomes(
             _plan(_rt("coder", 76508, supervisor="launchd")),
             restarted_services=["ai.hermes.gateway"], relaunched_profiles=[],

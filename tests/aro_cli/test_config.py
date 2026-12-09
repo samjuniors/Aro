@@ -2040,7 +2040,7 @@ class TestCompatibleProvidersMalformedLegacyKey:
             "custom_providers": "- name: broken",
             "providers": {"exl3": {"api": "http://127.0.0.1:8290/v1", "default_model": "m"}},
         }
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.config"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.config"):
             names = [e.get("name") for e in get_compatible_custom_providers(config)]
 
         assert names == ["exl3"]
@@ -2050,7 +2050,7 @@ class TestCompatibleProvidersMalformedLegacyKey:
         from hermes_cli.config_providers import get_compatible_custom_providers
 
         config = {"custom_providers": [{"name": "legacy", "base_url": "http://h/v1"}], "providers": {}}
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.config"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.config"):
             names = [e.get("name") for e in get_compatible_custom_providers(config)]
 
         assert names == ["legacy"]

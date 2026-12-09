@@ -31,7 +31,7 @@ def _make_web_dir(tmp_path: Path) -> tuple[Path, Path]:
     web_dir = tmp_path / "web"
     web_dir.mkdir(parents=True)
     (web_dir / "package.json").touch()
-    dist_dir = tmp_path / "hermes_cli" / "web_dist"
+    dist_dir = tmp_path / "aro_cli" / "web_dist"
     return web_dir, dist_dir
 
 
@@ -116,7 +116,7 @@ def test_contended_build_waits_and_rechecks_winner(tmp_path, monkeypatch, existi
     worker = threading.Thread(target=finish)
     worker.start()
     try:
-        with patch('hermes_cli.source_build.source_build_env', side_effect=AssertionError('duplicate preparation')):
+        with patch('aro_cli.source_build.source_build_env', side_effect=AssertionError('duplicate preparation')):
             assert _build_web_ui(web, fatal=True)
         assert (dist / 'index.html').read_text(encoding='utf-8') == 'winner'
     finally:

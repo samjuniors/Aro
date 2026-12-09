@@ -46,7 +46,7 @@ def test_noninteractive_guard_rejects_malformed_yaml(args, tmp_path, caplog, cap
     config_path = tmp_path / "config.yaml"
     config_path.write_text(broken, encoding="utf-8")
 
-    with caplog.at_level(logging.ERROR, logger="hermes_cli.config"):
+    with caplog.at_level(logging.ERROR, logger="aro_cli.config"):
         with pytest.raises(SystemExit) as exc_info:
             main_mod._guard_noninteractive_user_config(args)
 

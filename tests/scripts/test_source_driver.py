@@ -152,7 +152,7 @@ def test_pm_observer_accepts_ready_fixture_and_leaves_failed_fixture_untouched(t
     # stamps / compiler receipts. It never resolves or acquires a package.
     repo = ASSETS.parents[2]
     root = tmp_path / "source"
-    for directory in ("pm", "hermes_cli", "aro_cli"):
+    for directory in ("pm", "hermes_cli", "aro_cli", "aro_platform"):
         shutil.copytree(repo / directory, root / directory, ignore=shutil.ignore_patterns("__pycache__"))
     shutil.copy2(repo / "hermes_constants.py", root / "hermes_constants.py")
     shutil.copy2(repo / "aro_constants.py", root / "aro_constants.py")

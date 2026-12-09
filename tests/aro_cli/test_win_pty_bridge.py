@@ -188,7 +188,7 @@ class TestWinPtyBridgeUnavailable:
         proc = _StuckProc()
         bridge = WinPtyBridge(proc)
         with patch.object(win_pty_bridge, "_WRITE_SHUTDOWN_GRACE", 0.05), \
-                caplog.at_level(logging.WARNING, logger="hermes_cli.win_pty_bridge"):
+                caplog.at_level(logging.WARNING, logger="aro_cli.win_pty_bridge"):
             assert await bridge.write(b"x", timeout=0.01) is False
         proc.release_write.set()
         assert any("thread leaked" in r.getMessage() for r in caplog.records)

@@ -60,7 +60,7 @@ class TestResolveRuntimeWithFallback:
             return {"provider": kw["requested"]}
 
         monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", primary_down_first_entry_typo)
-        with caplog.at_level("WARNING", logger="hermes_cli.runtime_provider"):
+        with caplog.at_level("WARNING", logger="aro_cli.runtime_provider"):
             _, entry = resolve_runtime_with_fallback(_CFG, requested="openai-codex")
         assert entry["provider"] == "openai"
         assert any(r.levelname == "WARNING" and "anthropic" in r.getMessage() for r in caplog.records)
