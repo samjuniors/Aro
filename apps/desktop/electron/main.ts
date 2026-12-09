@@ -19017,9 +19017,11 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
     }
 
-    const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
-      (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
-    )
+    const rootCandidates = [
+      process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
+      !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
+      ACTIVE_HERMES_ROOT
+    ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
     const runtimeRoot =
       rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
       rootCandidates[0] ??

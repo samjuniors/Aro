@@ -1598,6 +1598,7 @@ export const en: Translations = {
       cloudRefresh: 'Refresh',
       cloudConnect: 'Connect',
       cloudSavedTitle: 'Saved Cloud gateways',
+      cloudUsageQuotaTitle: 'Usage quota (D1)',
       cloudSavedDesc:
         'Use a saved gateway without changing your default. Sign in below to add instances. Manage names and sign-in in the saved connections list.',
       cloudUseSaved: 'Use gateway',
