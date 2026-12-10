@@ -550,6 +550,8 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     // Simulate a worker that ignores stdin EOF; the normal fake-child fixture
     // exits gracefully on EOF, which would bypass the failed tree-kill path.
     child.stdin.removeAllListeners('finish')
+    // POSIX stops with SIGTERM rather than the tree kill, so the worker must ignore that too.
+    child.kill = () => true
 
     await assert.rejects(
       () => supervisor.stop('default'),
