@@ -24,7 +24,7 @@ describe('local boot failure classification (Step 7)', () => {
     // 1. Broken venv (relocated/missing Windows profile home in pyvenv.cfg)
     expect(
       classifyLocalBootFailure(
-        'Broken virtual environment: E:\\Projects\\Aro\\.venv\\pyvenv.cfg points to missing Python home "C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python"'
+        'Broken virtual environment: E:\\Projects\\Aro\\.venv\\pyvenv.cfg points to missing Python home "C:\\Users\\alice\\AppData\\Roaming\\uv\\python"'
       )
     ).toBe('brokenVenv')
     expect(

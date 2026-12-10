@@ -92,8 +92,8 @@ export function inspectPackagedApp(directory, version) {
   } else {
     const feed = fs.readFileSync(update, 'utf8')
     if (!/^channel:\s*beta\s*$/m.test(feed)) errors.push('Packaged updater channel is not beta')
-    if (!/^provider:\s*github\s*$/m.test(feed) || !/^owner:\s*samjuniors\s*$/m.test(feed) || !/^repo:\s*Aro\s*$/m.test(feed)) {
-      errors.push('Packaged updater points away from samjuniors/Aro')
+    if (!/^provider:\s*github\s*$/m.test(feed) || !/^owner:\s*samjuniors\s*$/m.test(feed) || !/^repo:\s*aro-public\s*$/m.test(feed)) {
+      errors.push('Packaged updater points away from samjuniors/aro-public')
     }
   }
   return errors
@@ -129,7 +129,7 @@ export function main(argv = process.argv.slice(2)) {
   const env = { ...process.env, HERMES_PAYLOAD_TAG: tag, HERMES_PAYLOAD_VERSION: version,
     HERMES_DESKTOP_VARIANT: '', ARO_DESKTOP_VARIANT: '', HERMES_BUILD_COMMIT: '',
     ARO_BETA_NSIS_ONLY: '1',
-    GITHUB_REPOSITORY: 'samjuniors/Aro' }
+    ARO_RELEASE_REPOSITORY: 'samjuniors/aro-public' }
   console.log('Aro beta candidate:', tag, 'output:', directory)
   if (dryRun) {
     console.log('Environment: HERMES_PAYLOAD_TAG=' + tag)

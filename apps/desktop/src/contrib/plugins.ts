@@ -3,9 +3,9 @@
  *
  *  - BUNDLED: every `src/plugins/<name>/plugin.{js,ts,tsx}` default-exporting
  *    a `HermesPlugin` registers automatically (vite glob — drop a folder in).
- *    `hermes-bots` (Bot Mode) ships in-tree and is ON by default; other
- *    reference/demo plugins live in the companion `hermes-example-plugins`
- *    repo. `.js` entries are SDK-consumer plugins adopted from standalone
+ *    Bot Mode (`hermes-bots`) is kept in-tree but not loaded (hidden for v1,
+ *    and off the startup path) until its role is decided. Reference/demo plugins
+ *    live in the companion `hermes-example-plugins` repo. `.js` entries are SDK-consumer plugins adopted from standalone
  *    repos — they keep the plain-ESM plugin.js form so the file stays
  *    loadable by older desktops' runtime door too.
  *  - RUNTIME: the on-disk doors (`<hermes home>/desktop-plugins/<name>/plugin.js`
@@ -18,7 +18,10 @@ import { createPluginContext, type HermesPlugin } from './plugin'
 import { pluginActive, publishPlugin } from './plugins-store'
 import { watchRuntimePlugins } from './runtime-loader'
 
-const modules = import.meta.glob<{ default: HermesPlugin }>('../plugins/*/plugin.{js,ts,tsx}', { eager: true })
+const modules = import.meta.glob<{ default: HermesPlugin }>(
+  ['../plugins/*/plugin.{js,ts,tsx}', '!../plugins/hermes-bots/**'],
+  { eager: true }
+)
 
 // One-shot init guard. Contributions themselves register by id (re-registering
 // is idempotent), but the disk-door watcher setup below (watchRuntimePlugins)

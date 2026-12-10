@@ -1,7 +1,7 @@
 """Write-lock patience for the shared state.db (#74478).
 
 A shared state.db is legitimately held for multi-second stretches by
-sibling Hermes processes (VACUUM after auto-prune, TRUNCATE checkpoint at
+sibling Aro processes (VACUUM after auto-prune, TRUNCATE checkpoint at
 close on a large WAL, a long FTS pass from an older still-running
 install).  The old attempt-counted retry budget (15 x <=150ms jitter)
 gave up in ~1-2s of retrying, so:
@@ -99,7 +99,7 @@ class TestTranscriptWritePatience:
             holder.join(timeout=10.0)
         assert not holder.is_alive()
         text = str(excinfo.value)
-        assert "another Hermes process" in text
+        assert "another Aro process" in text
         assert "healthy" in text
 
     def test_write_succeeds_immediately_when_uncontended(self, db):
@@ -210,7 +210,7 @@ def test_open_waits_out_lock_lost_inside_fts_constructor(tmp_path, monkeypatch, 
 def test_lock_lost_inside_fts_constructor_classifies_as_busy(tmp_path):
     """When patience does run out, the same error must read as "busy" (HTTP 503, "locked"
     guidance), not as an internal error: SQLite keeps SQLITE_BUSY but not the wording."""
-    from hermes_state_errors import classify_persistence_error, is_transient_sqlite_error
+    from aro_state_errors import classify_persistence_error, is_transient_sqlite_error
 
     db_path = tmp_path / "fts.db"
     setup = sqlite3.connect(str(db_path))

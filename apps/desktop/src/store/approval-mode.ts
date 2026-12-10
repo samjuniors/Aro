@@ -41,7 +41,7 @@ function normalizeApprovalMode(value: unknown): ApprovalMode {
 }
 
 export function approvalModeForProfile(profile: string): ApprovalMode {
-  return $approvalModes.get()[profileKey(profile)] ?? 'smart'
+  return $approvalModes.get()[profileKey(profile)] ?? 'manual'
 }
 
 function cacheApprovalMode(profile: string, mode: ApprovalMode): void {
@@ -105,7 +105,7 @@ export async function setApprovalModeForProfile(
     return authoritative
   } catch (error) {
     if (revisions.get(key) === revision) {
-      cacheApprovalMode(key, confirmedModes.get(key) ?? 'smart')
+      cacheApprovalMode(key, confirmedModes.get(key) ?? 'manual')
     }
 
     throw error

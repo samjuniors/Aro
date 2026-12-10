@@ -51,7 +51,7 @@ class Report:
 
 def read(path):
     try:
-        return Path(path).read_text(encoding="utf-8", errors="replace")
+        return Path(path).read_text(encoding="utf-8-sig", errors="replace")
     except OSError:
         return ""
 
@@ -123,7 +123,7 @@ def find_file(root, names, subdirs=("", ".github", "docs")):
 
 def git(root, *args):
     try:
-        out = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, timeout=20)
+        out = subprocess.run(["git", "-C", str(root)] + list(args), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=20)
         return out.stdout if out.returncode == 0 else ""
     except (OSError, subprocess.SubprocessError):
         return ""

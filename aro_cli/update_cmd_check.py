@@ -1,4 +1,4 @@
-"""Steps of ``hermes update --check``: debris cleanup, channel target, scoped fetch, verdict.
+"""Steps of ``aro update --check``: debris cleanup, channel target, scoped fetch, verdict.
 
 ``update_cmd._cmd_update_check`` (a frozen updater surface, see ``tests/compat``) orchestrates
 these. Facade helpers are read through ``_uc()`` at call time and origin helpers are imported
@@ -57,7 +57,7 @@ def fold_lazy_fetch_packs(root: Path) -> None:
         f"  Folding {count} lazy-fetch packs into one (one-time; can take several minutes)...", flush=True))
     if folded is None:
         print(f"  ⚠ Folding lazy-fetch packs did not finish within {LAZY_FETCH_GC_TIMEOUT_SECONDS // 60} min."
-              " With Hermes closed, run:")
+              " With Aro closed, run:")
         print(f'      git -C "{root}" -c gc.writeCommitGraph=false gc --auto')
     elif folded:
         print(f"  (folded {folded} lazy-fetch pack(s) into one)")
@@ -85,7 +85,7 @@ def channel_compare_branch(selected_channel: str, git_cmd: list[str], root: Path
         print(f"✓ Up to date with the latest release ({target.label}).")
     else:
         print(f"→ Selected release available: {target.label}")
-        print("  Run `hermes update` to install it.")
+        print("  Run `aro update` to install it.")
     return None
 
 

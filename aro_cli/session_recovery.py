@@ -1,4 +1,4 @@
-"""Offline, non-destructive recovery for a damaged Hermes session database.
+"""Offline, non-destructive recovery for a damaged Aro session database.
 
 The source is never opened by SQLite: it and its WAL/SHM/journal sidecars are copied to a disposable
 work dir first. Canonical rows are copied into a fresh current-schema database; derived FTS tables and
@@ -18,8 +18,8 @@ from typing import Any, Callable, Iterator, Optional
 
 from aro_cli.timefmt import EPOCH_MAX, EPOCH_MIN
 from hermes_state import SessionDB
-from hermes_state_common import FTS_STORAGE_VERSION, SCHEMA_VERSION
-from hermes_state_repair import _db_opens_cleanly
+from aro_state_common import FTS_STORAGE_VERSION, SCHEMA_VERSION
+from aro_state_repair import _db_opens_cleanly
 
 
 ProgressCallback = Callable[[dict[str, Any]], None]
@@ -328,11 +328,11 @@ def _snapshot_and_inspect(
         snapshot_source, copied = _copy_source_bundle(source, Path(temp_dir.name))
         if _source_fingerprint(source) != before:
             raise SessionRecoverySafetyError(
-                "The source database bundle changed while it was being copied. Stop every Hermes process using this "
-                "profile and retry. This includes the interactive `hermes` CLI session this command may have been "
+                "The source database bundle changed while it was being copied. Stop every Aro process using this "
+                "profile and retry. This includes the interactive `aro` CLI session this command may have been "
                 "launched from: a running parent CLI writes session bookkeeping (compression ticks, context "
-                "tracking) to state.db in the background and counts as a Hermes process even after the gateway is "
-                "stopped. Run the recovery from a fresh shell with no `hermes` session open, or point --source at an "
+                "tracking) to state.db in the background and counts as an Aro process even after the gateway is "
+                "stopped. Run the recovery from a fresh shell with no `aro` session open, or point --source at an "
                 "immutable snapshot copy of the database."
             )
         conn = _connect(snapshot_source)

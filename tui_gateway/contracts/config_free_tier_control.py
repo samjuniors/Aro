@@ -293,7 +293,7 @@ method("shared_metrics.startup_latency", params=SharedMetricsStartupLatencyParam
 # ---- v4 reliability ----
 class SharedMetricsUpdateRunParams(ProfileParams):
     """One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout
-    hand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the
+    hand-offs run ``aro update`` and are counted from its receipt, never here. Raw words; the
     backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``
     download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall
     time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known."""

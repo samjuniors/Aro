@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_yaml)."""
+"""Aro backward compatibility facade (aliases aro_yaml)."""
 import sys
 import aro_yaml
 

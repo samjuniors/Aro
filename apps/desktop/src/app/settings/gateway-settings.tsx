@@ -43,8 +43,8 @@ import {
 import { managedUpdatesSupported } from '@/store/managed-updates'
 import { notify, notifyError, readableError } from '@/store/notifications'
 
-import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
+import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { ConnectionsRegistrySection } from './connections-registry'
 import { CONTROL_TEXT } from './constants'
 import { ManagedUpdatesSection } from './managed-updates-section'
@@ -1505,7 +1505,8 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           mounting registry editors in connection-only or recovery views. */}
       {embedded || standalone ? null : (
         <>
-          <AroCloudGatewaySection />
+          {/* Aro Cloud is not part of the beta.2 release; dev builds keep it for gateway work. */}
+          {import.meta.env.DEV ? <AroCloudGatewaySection /> : null}
           <ConnectionsRegistrySection />
           {/* Per-connection driver for the transactional managed SSH update
               engine (#95942). Renders only when SSH sources are registered and

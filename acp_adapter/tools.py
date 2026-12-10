@@ -1,4 +1,4 @@
-"""ACP tool-call helpers for mapping hermes tools to ACP ToolKind and building content."""
+"""ACP tool-call helpers for mapping aro tools to ACP ToolKind and building content."""
 
 from __future__ import annotations
 
@@ -141,7 +141,7 @@ def _args_json(arguments: Any) -> str:
 def _json_loads_maybe(value: Optional[str]) -> Any:
     """Decode a JSON string; non-strings pass through, undecodable strings yield None.
 
-    Some Hermes tools append a human hint after the payload (``{...}\\n\\n[Hint: ...]``),
+    Some Aro tools append a human hint after the payload (``{...}\\n\\n[Hint: ...]``),
     so fall back to decoding the first JSON value to keep the structured rendering path."""
     if not isinstance(value, str):
         return value
@@ -167,7 +167,7 @@ def _fenced_text(text: str, language: str = "") -> str:
 
 
 def _tool_result_failed(result: Optional[str], tool_name: str | None = None) -> bool:
-    """Return True when a structured Hermes tool result clearly failed.
+    """Return True when a structured Aro tool result clearly failed.
 
     Deliberately conservative: plain text may legitimately contain "error", so
     only structured tool-level failures map to ACP failed status."""
@@ -192,7 +192,7 @@ def _tool_result_failed(result: Optional[str], tool_name: str | None = None) -> 
 
 def build_tool_title(tool_name: str, args: Args) -> str:
     """``<tool_name>: <preview>`` using the same per-tool preview (and argument redaction) as
-    every other Hermes surface, so ACP clients never show a different summary than the CLI/TUI;
+    every other Aro surface, so ACP clients never show a different summary than the CLI/TUI;
     bare tool name when the arguments yield no preview."""
     preview = build_tool_preview(tool_name, args, max_len=80)
     return f"{tool_name}: {preview}" if preview else tool_name

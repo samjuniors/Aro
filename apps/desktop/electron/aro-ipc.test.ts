@@ -275,16 +275,18 @@ test('resolveDefaultAroDaemon builds the checkout spec (venv python, repo root)'
   const prevOpenRouter = process.env.OPENROUTER_API_KEY
   process.env.OPENAI_API_KEY = 'sk-ambient-leak'
   process.env.OPENROUTER_API_KEY = 'or-ambient-leak'
+
   try {
     const scrubbedSpec = resolveDefaultAroDaemon()
     assert.ok(scrubbedSpec)
     assert.equal(scrubbedSpec.env.OPENAI_API_KEY, undefined)
     assert.equal(scrubbedSpec.env.OPENROUTER_API_KEY, undefined)
   } finally {
-    if (prevOpenAi === undefined) delete process.env.OPENAI_API_KEY
-    else process.env.OPENAI_API_KEY = prevOpenAi
-    if (prevOpenRouter === undefined) delete process.env.OPENROUTER_API_KEY
-    else process.env.OPENROUTER_API_KEY = prevOpenRouter
+    if (prevOpenAi === undefined) {delete process.env.OPENAI_API_KEY}
+    else {process.env.OPENAI_API_KEY = prevOpenAi}
+
+    if (prevOpenRouter === undefined) {delete process.env.OPENROUTER_API_KEY}
+    else {process.env.OPENROUTER_API_KEY = prevOpenRouter}
   }
 })
 

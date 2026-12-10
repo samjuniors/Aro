@@ -16,8 +16,8 @@ import time
 
 import pytest
 
-import hermes_state_wal
-from hermes_state_wal import apply_wal_with_fallback, is_sqlite_wal_reset_vulnerable
+import aro_state_wal as hermes_state_wal
+from aro_state_wal import apply_wal_with_fallback, is_sqlite_wal_reset_vulnerable
 
 @pytest.fixture(autouse=True)
 def _reset_wal_reset_bug_warnings():

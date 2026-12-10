@@ -29,14 +29,12 @@ import {
 } from '@/store/profile'
 import { $projectScope, ALL_PROJECTS } from '@/store/project-scope'
 import {
-  $configuredDefaultProjectDir,
   $currentCwd,
   $selectedStoredSessionId,
   $sessions,
   applyConfiguredDefaultProjectDir,
   commitWorkspaceCwdForSelectedSession,
   ensureDefaultWorkspaceCwd,
-  getConfiguredDefaultProjectDir,
   sessionMatchesStoredId,
   setCurrentCwd,
   setNewChatWorkspaceTarget,
@@ -168,10 +166,10 @@ export function resolveNewSessionCwd(): string {
   // preference, because the user's current scope is the most explicit choice.
   if (scope !== ALL_PROJECTS) {
     const cwd = projectRootCwd(tree.find(node => node.id === scope))
-    if (cwd) return cwd
+    if (cwd) {return cwd}
     const explicit = $projects.get().find(p => p.id === scope)
     const fallback = (explicit?.primary_path || explicit?.folders?.[0]?.path || '').trim()
-    if (fallback) return fallback
+    if (fallback) {return fallback}
   }
 
   // In the overview, inherit the explicitly selected active project before
@@ -179,10 +177,10 @@ export function resolveNewSessionCwd(): string {
   const activeId = $activeProjectId.get()
   if (activeId) {
     const cwd = projectRootCwd(tree.find(node => node.id === activeId))
-    if (cwd) return cwd
+    if (cwd) {return cwd}
     const explicit = $projects.get().find(p => p.id === activeId)
     const fallback = (explicit?.primary_path || explicit?.folders?.[0]?.path || '').trim()
-    if (fallback) return fallback
+    if (fallback) {return fallback}
   }
 
   return workspaceCwdForNewSession()

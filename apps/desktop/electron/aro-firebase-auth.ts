@@ -55,7 +55,7 @@ export function getDefaultFirebaseConfig(): FirebaseClientConfig {
 
 /** Redact JWT and API keys from error messages, URLs and logs. */
 export function redactAuthSecrets(input: string): string {
-  if (typeof input !== 'string') return ''
+  if (typeof input !== 'string') {return ''}
   return input
     .replace(/(Bearer\s+)[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/gi, '$1[REDACTED_JWT]')
     .replace(/(key=)[A-Za-z0-9_-]+/gi, '$1[REDACTED_KEY]')
@@ -66,13 +66,13 @@ export function redactAuthSecrets(input: string): string {
 
 /** Check if session has expired or is about to expire within threshold seconds (default 300s = 5m). */
 export function isSessionExpired(session: AroAccountSession, thresholdSeconds = 300): boolean {
-  if (!session || typeof session.expiresAt !== 'number') return true
+  if (!session || typeof session.expiresAt !== 'number') {return true}
   return Date.now() >= session.expiresAt - thresholdSeconds * 1000
 }
 
 /** Base64url decoder without external dependencies. */
 export function b64urlDecode(value: string): string {
-  if (typeof value !== 'string') throw new Error('Invalid base64url input')
+  if (typeof value !== 'string') {throw new Error('Invalid base64url input')}
   const base64 = value.replace(/-/g, '+').replace(/_/g, '/')
   const padded = base64 + '='.repeat((4 - (base64.length % 4)) % 4)
   return Buffer.from(padded, 'base64').toString('utf8')
@@ -80,9 +80,9 @@ export function b64urlDecode(value: string): string {
 
 /** Decodes JWT payload without verifying signature (signature is strictly verified by Cloudflare Worker). */
 export function decodeJwtPayload(token: string): Record<string, any> {
-  if (typeof token !== 'string') throw new Error('Invalid token')
+  if (typeof token !== 'string') {throw new Error('Invalid token')}
   const parts = token.split('.')
-  if (parts.length !== 3) throw new Error('Malformed JWT structure')
+  if (parts.length !== 3) {throw new Error('Malformed JWT structure')}
   try {
     return JSON.parse(b64urlDecode(parts[1]))
   } catch {
@@ -98,8 +98,8 @@ export function buildRefreshRequest(
   refreshToken: string,
   apiKey: string
 ): { url: string; method: string; headers: Record<string, string>; body: string } {
-  if (!refreshToken) throw new Error('Missing refresh token')
-  if (!apiKey) throw new Error('Firebase API key is required to refresh session')
+  if (!refreshToken) {throw new Error('Missing refresh token')}
+  if (!apiKey) {throw new Error('Firebase API key is required to refresh session')}
 
   return {
     url: `https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`,

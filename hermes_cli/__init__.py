@@ -1,4 +1,4 @@
-"""Hermes CLI - Compatibility redirection facade for Aro Agent.
+"""Aro CLI - Compatibility redirection facade for Aro Agent.
 
 Forwards all imports from hermes_cli to aro_cli with full module identity
 preservation so legacy and plugin consumers resolve identically.
@@ -10,24 +10,12 @@ import importlib
 import importlib.abc
 import importlib.machinery
 import importlib.util
-from pathlib import Path
+import os
 import sys
 
-if "aro_cli" not in sys.modules and importlib.util.find_spec("aro_cli") is None:
-    # Pre-PM editable installs map only top-level `hermes_cli` until `hermes_bootstrap`
-    # runs harden_import_path(); resolve sibling `aro_cli` without mutating sys.path early.
-    _aro_dir = Path(__file__).resolve().parent.parent / "aro_cli"
-    _aro_init = _aro_dir / "__init__.py"
-    if _aro_init.is_file():
-        _aro_spec = importlib.util.spec_from_file_location(
-            "aro_cli",
-            str(_aro_init),
-            submodule_search_locations=[str(_aro_dir)],
-        )
-        if _aro_spec is not None and _aro_spec.loader is not None:
-            _aro_mod = importlib.util.module_from_spec(_aro_spec)
-            sys.modules["aro_cli"] = _aro_mod
-            _aro_spec.loader.exec_module(_aro_mod)
+# A venv whose editable finder predates the rename maps only hermes_* names; reach aro_cli beside us.
+if importlib.util.find_spec("aro_cli") is None:
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from aro_cli import *
 from aro_cli import (
@@ -81,3 +69,10 @@ for _f in sys.meta_path:
         break
 else:
     sys.meta_path.insert(0, _HermesCliMetaFinder())
+
+
+def __getattr__(name: str):
+    # Names the star import skips (``__version__``, private helpers) still come from aro_cli.
+    import aro_cli
+
+    return getattr(aro_cli, name)

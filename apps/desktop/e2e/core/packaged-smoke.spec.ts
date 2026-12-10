@@ -39,6 +39,8 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, expect, type Page, test } from '@playwright/test'
 
+import { allowInspect } from '../allow-inspect'
+
 import {
   coreAppEnv,
   createCoreSandbox,
@@ -436,6 +438,8 @@ async function launchPackaged(
   cwd: string
 ): Promise<{ app: ElectronApplication; page: Page; logs: string[] }> {
   const logs: string[] = []
+
+  await allowInspect(build.executable)
 
   const app = await _electron.launch({
     executablePath: build.executable,

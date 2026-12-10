@@ -475,7 +475,7 @@ async function completeWithModelConfirm(
     }
 
     for (const candidate of candidates) {
-      if (!candidate) continue
+      if (!candidate) {continue}
       try {
         const res = await setMainModelAssignment(
           {

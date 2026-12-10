@@ -375,8 +375,8 @@ def test_plugin_error_containing_conflict_text_is_not_misclassified(
             host._plugin_configuration_state
             is relay_runtime._RelayPluginConfigurationState.FAILED
         )
-        assert "Hermes Relay plugin initialization failed" in caplog.text
-        assert "already active outside Hermes native ownership" not in caplog.text
+        assert "Aro Relay plugin initialization failed" in caplog.text
+        assert "already active outside Aro native ownership" not in caplog.text
     finally:
         host.shutdown()
 
@@ -597,7 +597,7 @@ def test_two_profile_hosts_initialize_once_and_clear_after_final_shutdown(
     assert (
         caplog.text.count(
             "The Relay plugin host is active process-wide and applies to all "
-            "profiles hosted by this Hermes process."
+            "profiles hosted by this Aro process."
         )
         == 1
     )
@@ -1007,7 +1007,7 @@ manifest_ref = "relay-plugin.toml"
             is relay_runtime._RelayPluginConfigurationState.FAILED
         )
         assert relay.events == []
-        assert "Hermes [[dynamic_plugins]] records are unsupported" in caplog.text
+        assert "Aro [[dynamic_plugins]] records are unsupported" in caplog.text
         assert "use Relay [[plugins.dynamic]] records" in caplog.text
     finally:
         host.shutdown()
@@ -1058,7 +1058,7 @@ mode = "strict"
             host._plugin_configuration_state
             is relay_runtime._RelayPluginConfigurationState.FAILED
         )
-        assert "Hermes Relay plugin initialization failed" in caplog.text
+        assert "Aro Relay plugin initialization failed" in caplog.text
         assert "relay-plugin.toml" in caplog.text
     finally:
         host.shutdown()
@@ -1263,7 +1263,7 @@ mode = "overwrite"
 enabled = true
 output_directory = "{atif_dir.as_posix()}"
 filename_template = "trajectory-{{session_id}}.json"
-agent_name = "Hermes Native Test"
+agent_name = "Aro Native Test"
 agent_version = "test"
 """.strip(),
         encoding="utf-8",

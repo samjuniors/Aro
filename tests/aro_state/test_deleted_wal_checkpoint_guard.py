@@ -18,7 +18,7 @@ from unittest.mock import ANY, patch
 import pytest
 
 import hermes_state
-import hermes_state_wal
+import aro_state_wal as hermes_state_wal
 from hermes_state import DeletedWalGenerationError, SessionDB
 
 

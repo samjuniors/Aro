@@ -4,8 +4,8 @@
 
 import { describe, expect, it, vi } from 'vitest'
 
-import { ARO_AUTH_CHANNELS, registerAroAuthIpc } from './aro-auth-ipc'
 import type { AroAccountStoreIo } from './aro-account-store'
+import { ARO_AUTH_CHANNELS, registerAroAuthIpc } from './aro-auth-ipc'
 import type { AroAccountSession } from './aro-firebase-auth'
 
 function createFakeStoreIo(): { io: AroAccountStoreIo; getRaw: () => string } {

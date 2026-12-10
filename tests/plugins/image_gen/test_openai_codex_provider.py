@@ -96,8 +96,8 @@ class TestMetadata:
         schema = provider.get_setup_schema()
         assert schema["env_vars"] == []
         assert schema["post_setup"] == "openai_codex"
-        assert "hermes auth add openai-codex" in schema["post_setup_hint"]
-        assert "hermes auth codex`" not in schema["post_setup_hint"]
+        assert "aro auth add openai-codex" in schema["post_setup_hint"]
+        assert "aro auth codex`" not in schema["post_setup_hint"]
 
 
 # ── Availability ────────────────────────────────────────────────────────────

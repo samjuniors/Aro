@@ -14,7 +14,7 @@ interpreter, or the restart phase of a pre-hand-off updater imports new code int
   tolerated; every first-party ``ImportError``/``NameError``/``AttributeError``/
   ``SyntaxError``/circular import fails.
 * **Stale graph** – the newest release whose updater still finished in the pre-pull
-  interpreter (no ``hermes_cli/update_handoff.py``) is extracted from git, its updater graph
+  interpreter (no ``aro_cli/update_handoff.py``) is extracted from git, its updater graph
   is imported, the checkout is swapped in place, the OLD release's own reload + purge run,
   and every module that updater imports after its purge must import from the new tree.
 * **Entrypoints** – ``python -m hermes_cli.main`` and every ``[project.scripts]`` console
@@ -206,7 +206,7 @@ def _shipped_modules() -> tuple[list[dict], set[str]]:
                 continue
             # This frozen old-updater shim exits at import time to force a relaunch.
             # Importing it is neither safe nor an import-graph smoke test.
-            if rel == "hermes_cli/psutil_android.py":
+            if rel == "aro_cli/psutil_android.py":
                 continue
             if tracked is not None and rel not in tracked:
                 continue
@@ -349,7 +349,7 @@ checkout = spec["checkout"]
 sys.path.insert(0, checkout)
 for name in spec["old_graph"]:
     importlib.import_module(name)
-main = sys.modules["hermes_cli.main"]
+main = sys.modules["aro_cli.main"]
 
 # The pull, in place: the same path now holds the new tree (running frames keep old objects).
 os.rename(checkout, checkout + ".pre-pull")
@@ -461,7 +461,7 @@ def _sandbox_or_skip() -> None:
 
 
 def test_relaunch_shim_is_excluded_only_while_it_exits_on_import():
-    shim = WORKTREE / "hermes_cli" / "psutil_android.py"
+    shim = WORKTREE / "aro_cli" / "psutil_android.py"
     top_level = ast.parse(shim.read_text(encoding="utf-8")).body
     assert any(isinstance(node, ast.Expr) and isinstance(node.value, ast.Call)
                and isinstance(node.value.func, ast.Name) and node.value.func.id == "stop_for_relaunch"
@@ -539,7 +539,7 @@ def _pre_handoff_tag() -> tuple[str, str] | None:
     cp = _git("for-each-ref", "--merged=HEAD", "--sort=-version:refname",
               "--format=%(refname:short)", "refs/tags/v20*")
     for tag in cp.stdout.split()[:15] if cp.returncode == 0 else []:
-        if _git("cat-file", "-e", f"{tag}:hermes_cli/update_handoff.py").returncode == 0:
+        if _git("cat-file", "-e", f"{tag}:aro_cli/update_handoff.py").returncode == 0:
             continue
         grep = _git("grep", "-l", "def _purge_stale_hermes_modules", tag, "--", "hermes_cli")
         return (tag, grep.stdout.strip()) if grep.returncode == 0 and grep.stdout.strip() else None
@@ -565,7 +565,7 @@ def _copy_tree(src: Path, dst: Path, names: list[str]) -> None:
 def test_pre_handoff_updater_stale_graph_imports_post_update_modules(tmp_path):
     """#114616 / #112522 shape: v2026.9.14's updater purges package prefixes only, keeps root
     modules (``utils``, ``hermes_constants``) cached, then imports new restart-phase code.
-    Retire this leg together with ``hermes_cli/stale_modules.py``."""
+    Retire this leg together with ``aro_cli/stale_modules.py``."""
     _sandbox_or_skip()
     found = _pre_handoff_tag()
     if found is None:
@@ -654,6 +654,9 @@ _ENTRIES = {
     "hermes-acp-version": Entry("hermes-acp", ("--version",), frozenset({0}), prints_version=True),
     "hermes-acp-help": Entry("hermes-acp", ("--help",), frozenset({0})),
     "hermes-agent-help": Entry("hermes-agent", ("--help",), frozenset({0})),
+    "aro-version": Entry("aro", ("--version",), frozenset({0}), prints_version=True),
+    "aro-acp-version": Entry("aro-acp", ("--version",), frozenset({0}), prints_version=True),
+    "aro-agent-help": Entry("aro-agent", ("--help",), frozenset({0})),
 }
 def _run_on_tty(argv: list[str], *, env: dict[str, str], cwd: Path, writable: list[Path],
                 timeout: float) -> subprocess.CompletedProcess:

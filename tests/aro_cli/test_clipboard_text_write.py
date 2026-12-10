@@ -1,4 +1,4 @@
-"""Tests for native clipboard text write (hermes_cli/clipboard.py).
+"""Tests for native clipboard text write (aro_cli/clipboard.py).
 
 Mirrors the TUI's writeClipboardText fallback chain: pbcopy /
 PowerShell Set-Clipboard / wl-copy / xclip / xsel, with OSC 52 left to

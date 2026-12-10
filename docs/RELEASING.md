@@ -56,3 +56,21 @@ The builder refuses to certify when the installer or blockmap is missing, `beta.
 **Do not create the GitHub release or move tags before these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes. After acceptance, create a new annotated version tag at the reviewed `AroMain` commit and publish an explicitly marked prerelease with its immutable versioned installer, blockmap, matching beta feed, checksum, known issues, and upgrade instructions.
 
 **As of November 17, 2026, GitHub Actions is blocked by an account billing or spending-limit issue.** A local test pass is not a substitute for GitHub CI and signing/Windows acceptance. The release remains held until these gates can run.
+
+## Public mirror (from beta.2)
+
+This repo is private, so users install from the public mirror `samjuniors/aro-public`. Publish it with
+`scripts/release/publish-public-mirror.sh` (one snapshot commit per release, noreply author; see the script header).
+
+**Build release artifacts from a clone of the mirror at the release tag, not from this repo.** Desktop builds
+stamp the source commit and the first-run installer pins it (`-Commit`). Commits in this repo do not exist in the
+mirror, so a desktop built here would fail its first-run install.
+
+CLI and TUI (`aro`, `aro --tui`) install directly from the mirror:
+
+```powershell
+irm https://raw.githubusercontent.com/samjuniors/aro-public/main/scripts/install.ps1 | iex
+```
+```bash
+curl -fsSL https://raw.githubusercontent.com/samjuniors/aro-public/main/scripts/install.sh | bash
+```

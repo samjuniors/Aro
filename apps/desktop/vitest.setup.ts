@@ -88,3 +88,6 @@ if (typeof document !== 'undefined' && document.head) {
 // as the 15s testTimeout above it while still finishing below it, so a
 // genuinely hung await still surfaces as this assertion, not a test timeout.
 configure({ asyncUtilTimeout: 12_000 })
+
+// Non-English catalogs load lazily in the app; tests read them synchronously.
+await (await import('./src/i18n/catalog')).loadAllBundledLocales()

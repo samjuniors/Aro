@@ -1,7 +1,7 @@
 """OpenAI native web search — declares the Responses API server-side ``web_search`` built-in.
 
 Config: ``web.search_backend: openai-native`` (or ``web.backend``).
-Auth: openai-codex OAuth (``hermes auth add openai-codex``); no API key of its own.
+Auth: openai-codex OAuth (``aro auth add openai-codex``); no API key of its own.
 
 Unlike every other provider here, this one never executes a search itself. Selecting it
 tells the Codex Responses transport to declare the provider-executed ``web_search`` tool
@@ -37,7 +37,7 @@ def has_codex_credentials() -> bool:
 
     Mirrors ``tools/xai_http.has_xai_credentials`` — deliberately avoids
     ``resolve_codex_runtime_credentials`` (disk locks, OAuth network refresh), because
-    this runs on every ``hermes tools`` repaint. Checks, fast-to-slow:
+    this runs on every ``aro tools`` repaint. Checks, fast-to-slow:
     ``providers.openai-codex.tokens.access_token`` in ``auth.json``, then any
     ``credential_pool.openai-codex`` entry carrying an ``access_token`` (pool-only
     multi-account grants never write the providers singleton). Returns False on any

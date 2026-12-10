@@ -57,9 +57,11 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-const [owner, repo] = (process.env.GITHUB_REPOSITORY || 'samjuniors/Aro').split('/')
+// Releases and the update feed live in the public mirror: the development repo is private, so its
+// release assets 404 for users. Not GITHUB_REPOSITORY, which CI sets to the private repo.
+const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/aro-public').split('/')
 if (!owner || !repo) {
-  throw new Error(`invalid GITHUB_REPOSITORY ${process.env.GITHUB_REPOSITORY}`)
+  throw new Error(`invalid ARO_RELEASE_REPOSITORY ${process.env.ARO_RELEASE_REPOSITORY}`)
 }
 const electronVersion = require('./package.json').devDependencies.electron
 if (!/^\d+\.\d+\.\d+$/.test(electronVersion)) {
@@ -274,7 +276,7 @@ module.exports = {
     applicationId: appNamePascal,
     displayName,
     publisher: store ? mustStoreMsix(storeMsixWhenStore).publisher : OUT_OF_STORE_PUBLISHER,
-    publisherDisplayName: store ? mustStoreMsix(storeMsixWhenStore).publisherDisplayName : 'Nous Research',
+    publisherDisplayName: store ? mustStoreMsix(storeMsixWhenStore).publisherDisplayName : 'samjuniors',
     // The native quad is the build time (scripts/msix-shared.mjs::nativeQuad),
     // baked into the manifest template, so the builder's own build-number
     // override would stamp a second, conflicting version.
@@ -304,10 +306,10 @@ module.exports = {
   },
   linux: {
     category: 'Development',
-    maintainer: 'Nous Research <support@nousresearch.com>',
+    maintainer: 'samjuniors <https://github.com/samjuniors/Aro/issues>',
     synopsis: light
-      ? 'Remote-only desktop client for Hermes Agent.'
-      : 'Native desktop shell for Hermes Agent.',
+      ? 'Remote-only desktop client for Aro.'
+      : 'Native desktop workspace for Aro.',
     target: ['AppImage']
   }
 }
