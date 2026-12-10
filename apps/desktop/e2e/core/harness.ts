@@ -194,19 +194,8 @@ export async function launchCoreApp(env: Record<string, string>): Promise<{ app:
   APP_LOGS.set(app, lines)
 
   const page = await app.firstWindow()
-  await skipFirstSessionTour(page)
 
   return { app, page }
-}
-
-/**
- * The first-session tour (src/lib/first-session-tour.ts) spotlights over the chat
- * once the app is connected, and its overlay eats the clicks these suites make.
- * Mark it seen before the app finishes booting; the tour itself is unit-tested.
- */
-export async function skipFirstSessionTour(page: Page): Promise<void> {
-  await page.waitForLoadState('domcontentloaded')
-  await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
 }
 
 const APP_LOGS = new WeakMap<ElectronApplication, string[]>()
