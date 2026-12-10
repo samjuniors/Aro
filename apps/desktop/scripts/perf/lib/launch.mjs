@@ -12,7 +12,7 @@
 // spent regardless of the isolated backend.
 
 import { spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -80,6 +80,23 @@ function seedConfigFrom(sourceHome, targetHome) {
         // best-effort — a missing file just means onboarding may appear.
       }
     }
+  }
+}
+
+// Without a config that selects a provider the app shows "connect a provider"
+// and hides the composer, so keystroke/multitab/transcript can't run. A custom
+// endpoint on a closed port satisfies the check and never reaches a real model.
+const DUMMY_PROVIDER_CONFIG = `model:
+  default: perf-dummy
+  provider: custom
+  base_url: http://127.0.0.1:9/v1
+`
+
+function ensureProviderConfig(home) {
+  const path = join(home, 'config.yaml')
+
+  if (!existsSync(path)) {
+    writeFileSync(path, DUMMY_PROVIDER_CONFIG)
   }
 }
 
@@ -205,6 +222,7 @@ export async function startIsolatedInstance({
 
   if (seedConfig && !hermesHome) {
     seedConfigFrom(userHome(), home)
+    ensureProviderConfig(home)
   }
 
   const teardown = () => {
@@ -372,6 +390,7 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
     const home = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-home-'))
     const userDataDir = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-ud-'))
     seedConfigFrom(userHome(), home)
+    ensureProviderConfig(home)
 
     try {
       for (let i = 0; i <= runs; i++) {
