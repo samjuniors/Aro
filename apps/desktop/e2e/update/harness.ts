@@ -19,6 +19,7 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
+import { allowInspect } from '../allow-inspect'
 import { type CoreSandbox, type ProcInfo, providerConfigYaml, sandboxProcesses } from '../core/harness'
 import { type ScriptedProvider, startScriptedProvider } from '../core/provider'
 
@@ -221,6 +222,8 @@ export interface LaunchedApp {
 
 export async function launchInstalledApp(facts: InstallFacts, env: Record<string, string>): Promise<LaunchedApp> {
   const logs: string[] = []
+
+  await allowInspect(packagedExe(facts))
 
   const app = await _electron.launch({
     executablePath: packagedExe(facts),
