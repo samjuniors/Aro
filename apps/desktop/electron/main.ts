@@ -17912,7 +17912,9 @@ async function handleHermesApiRequest(request) {
     return rerouted
   }
 
-  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId) {
+  // The stdio worker is the LOCAL runtime: with a remote primary (app-global remote/cloud/ssh)
+  // the data lives on that host, so its REST stays on the remote route below.
+  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && !globalRemoteActive()) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
