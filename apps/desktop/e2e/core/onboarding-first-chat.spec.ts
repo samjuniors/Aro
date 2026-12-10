@@ -60,8 +60,8 @@ test('onboarding (custom endpoint) then first chat renders exactly once', async 
       await openKeyForm.click()
       await setup.getByRole('combobox', { name: 'Provider' }).selectOption('OPENAI_BASE_URL')
 
-      // The endpoint URL is the form's only plain-text input (API keys are password inputs).
-      await setup.getByPlaceholder('http://127.0.0.1:8000/v1', { exact: true }).fill(provider.url)
+      // The endpoint URL is the local form's first plain-text input (API keys are password inputs).
+      await setup.locator('[data-local] input[type="text"]').first().fill(provider.url)
       await setup.getByRole('button', { name: 'Save and continue', exact: true }).click()
       // The overlay unmounts only after the backend probed the endpoint, saved
       // the assignment and confirmed the runtime is ready; waitForInteractive
