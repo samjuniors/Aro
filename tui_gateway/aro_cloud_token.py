@@ -26,7 +26,8 @@ def request_cloud_id_token(sid: str, *, timeout: float = _TIMEOUT_SECONDS) -> Cl
         return None
     from tui_gateway import server_requests
 
-    result = server_requests.send(CLOUD_ID_TOKEN_METHOD, sid, {}, timeout=timeout) or {}
+    # Literal, not CLOUD_ID_TOKEN_METHOD: the contract completeness scan reads send("...") call sites.
+    result = server_requests.send("aro.cloud.id_token", sid, {}, timeout=timeout) or {}
     token, origin = result.get("id_token"), result.get("gateway_origin")
     if not (isinstance(token, str) and token and isinstance(origin, str) and origin.startswith("https://")):
         return None
