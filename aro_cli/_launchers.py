@@ -79,7 +79,7 @@ def installation_command(repo_root: Path, args=(), *, module: str = "aro_cli.mai
     the managed Python pin changes.
     """
     root = Path(repo_root)
-    if resolve_store_python(root) is None:
+    if launch_store_python(root) is None:
         return runtime_command(root, args, module=module, python=python, home=home)
     prefix = [] if module == "aro_cli.main" else ["--run-module", module]
     return [str(root / ".hermes" / "bin" / "hermes"), *prefix, *args]
@@ -125,6 +125,34 @@ def resolve_store_python(repo_root: Path) -> Path | None:
                 return candidate
 
     return None
+
+
+def launch_store_python(repo_root: Path) -> Path | None:
+    """PM's store Python, only when this install has a committed dependency environment.
+
+    Store Python boots with no packages. A developer checkout running from its own
+    ``.venv`` (with HERMES_HOME pointing at a managed home) has no committed environment,
+    so binding its launchers to store Python would leave every command without
+    dependencies (``No module named 'ruamel'``).
+    """
+    if _runs_from_checkout_venv(repo_root):
+        from pm.environments import committed_venv
+
+        try:
+            if committed_venv(repo_root) is None:
+                return None
+        except RuntimeError:
+            return None
+    return resolve_store_python(repo_root)
+
+
+def _runs_from_checkout_venv(repo_root: Path) -> bool:
+    """True when this process is the checkout's own ``venv``/``.venv`` (a developer setup)."""
+    if sys.prefix == sys.base_prefix:
+        return False
+    prefix = Path(sys.prefix).resolve()
+    root = Path(repo_root).resolve()
+    return any(prefix == root / name for name in ("venv", ".venv"))
 
 
 def _load_script_maker():
@@ -380,7 +408,7 @@ def _publish_conveniences(root: Path, out_dir: Path, names, *, create: bool = Tr
 def stage_launcher(name: str, repo_root: Path, out_dir: Path) -> Path | None:
     """Publish one launcher bound to store Python, or refuse missing tools."""
     repo_root = Path(repo_root)
-    store_python = resolve_store_python(repo_root)
+    store_python = launch_store_python(repo_root)
     if store_python is not None:
         path = mint_launcher(name, repo_root, out_dir, store_python, None)
         if path is not None and path.suffix == ".cmd":
@@ -450,7 +478,7 @@ def expose_cli(project_root: Path | None = None, *, create: bool = True) -> dict
         return {"ok": True, "skipped": "bundle-owns-launchers"}
     if read_install_stamp(root).get("updateMechanism") == "external":
         return {"ok": True, "skipped": "externally-owned"}
-    if resolve_store_python(root) is None:
+    if launch_store_python(root) is None:
         return {"ok": True, "skipped": "no-store-python"}
     try:
         local = root / ".hermes" / "bin"

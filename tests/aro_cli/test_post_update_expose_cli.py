@@ -321,3 +321,21 @@ class TestSymlinkSealedLaunchers:
         assert (link_dir / "aro").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
         assert os.readlink(link_dir / "aro-agent") == str(other)
         assert sorted(result["written"]) == ["aro-acp"]
+
+
+def test_checkout_venv_without_committed_env_never_binds_store_python(monkeypatch, tmp_path):
+    """A developer checkout running its own .venv must not rebind launchers to PM's bare
+    store Python found through HERMES_HOME (it has no packages: "No module named 'ruamel'")."""
+    store = tmp_path / "tools"
+    store.mkdir()
+    monkeypatch.setenv("HERMES_RUNTIME_DIR", str(store))
+    interpreter = Path(sys._base_executable).resolve()
+    (store / "facts.json").write_text(json.dumps({"schema": 1, "packages": {"python": {
+        "entry": str(interpreter.parent if os.name == "nt" else interpreter.parents[1]),
+    }}}), encoding="utf-8")
+    root = tmp_path / "checkout"
+    (root / ".venv").mkdir(parents=True)
+    assert _launchers.launch_store_python(root) is not None
+    monkeypatch.setattr(sys, "prefix", str(root / ".venv"))
+    assert _launchers.launch_store_python(root) is None
+    assert _launchers.stage_launcher("hermes", root, tmp_path / "bin") is None
