@@ -16,7 +16,7 @@ export async function insertIntoChatComposer(text: string, timeoutMs = 2000): Pr
       return false
     }
 
-    await new Promise(resolve => window.setTimeout(resolve, 50))
+    await new Promise(resolve => setTimeout(resolve, 50))
   }
 
   return requestComposerInsertAcked(text, { mode: 'block', target: 'main' })
