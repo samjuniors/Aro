@@ -158,6 +158,55 @@ describe('aro-auth-ipc', () => {
     const res = await handlers.get(ARO_AUTH_CHANNELS.login)!({}, { projectId: 'attacker-project' }, 'default')
     expect(res.ok).toBe(false)
     expect(browserOpens).toBe(0)
+
+  })
+
+  it('a build with empty public config says "not configured", opens no browser and offers no gateway', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+    let browserOpens = 0
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async () => { browserOpens++ },
+      storeIo: io,
+      trustedGatewayUrl: undefined,
+      defaultConfig: { projectId: 'aro1-e35ac', authDomain: 'aro1-e35ac.firebaseapp.com' }
+    })
+
+    const res = await handlers.get(ARO_AUTH_CHANNELS.login)!({}, undefined, 'default')
+    expect(res).toMatchObject({ ok: false, error: expect.stringMatching(/not configured/) })
+    expect(browserOpens).toBe(0)
+    expect((await handlers.get(ARO_AUTH_CHANNELS.gatewayGetConfig)!({})).trustedGatewayUrl).toBeFalsy()
+  })
+
+  it('rejects a renderer-supplied API key or OAuth client: sign-in uses only main\'s shipped identity', async () => {
+    const handlers = new Map<string, Function>()
+    const ipcMain: any = { handle: (channel: string, fn: Function) => handlers.set(channel, fn) }
+    const { io } = createFakeStoreIo()
+    const opened: string[] = []
+    registerAroAuthIpc({
+      ipcMain,
+      // Records the consent URL, then fails so an accepted login ends at once instead of waiting for a callback.
+      openExternal: async url => { opened.push(url); throw new Error('no browser in tests') },
+      storeIo: io,
+      defaultConfig: {
+        projectId: 'aro1-e35ac',
+        authDomain: 'aro1-e35ac.firebaseapp.com',
+        apiKey: 'shipped-key',
+        googleClientId: 'shipped.apps.googleusercontent.com'
+      }
+    })
+
+    for (const override of [{ apiKey: 'attacker-key' }, { googleClientId: 'attacker.apps.googleusercontent.com' }]) {
+      expect((await handlers.get(ARO_AUTH_CHANNELS.login)!({}, override, 'default')).ok).toBe(false)
+    }
+
+    expect(opened).toEqual([])
+
+    await handlers.get(ARO_AUTH_CHANNELS.login)!({}, undefined, 'default')
+    expect(opened).toHaveLength(1)
+    expect(new URL(opened[0]).searchParams.get('client_id')).toBe('shipped.apps.googleusercontent.com')
   })
 
   it('never returns or uses an expired token when token refresh fails', async () => {
