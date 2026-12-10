@@ -251,17 +251,14 @@ export async function handleAroStdioApiRequest(
     const sessionId = decodeURIComponent(sessionMatch[1])
     const subRoute = sessionMatch[2]
 
+    // GET /api/sessions/:id and /messages fall through to desktop.rest: they address STORED
+    // sessions, while session.history only knows sessions live in this worker ("session not found").
     if (!subRoute) {
-      if (method === 'GET') {
-        return await supervisor.request('session.history', { session_id: sessionId }, { profile })
-      }
       if (method === 'DELETE') {
         return await supervisor.request('session.delete', { session_id: sessionId }, { profile })
       }
     } else if (subRoute === 'resume' && method === 'POST') {
       return await supervisor.request('session.resume', { session_id: sessionId, ...body }, { profile })
-    } else if (subRoute === 'messages' && method === 'GET') {
-      return await supervisor.request('session.history', { session_id: sessionId }, { profile })
     }
   }
 

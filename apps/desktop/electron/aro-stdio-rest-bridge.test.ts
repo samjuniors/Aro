@@ -117,11 +117,10 @@ describe('Aro Stdio REST Bridge', () => {
       .rejects.toThrow(/invalid config document/)
   })
 
-  it('translates /api/sessions list, history, resume, and delete', async () => {
+  it('translates /api/sessions list, resume, and delete', async () => {
     const supervisor = createMockSupervisor({
       request: vi.fn().mockImplementation((method, params) => {
         if (method === 'session.list') {return Promise.resolve({ sessions: [{ id: 's-1' }] })}
-        if (method === 'session.history') {return Promise.resolve({ session_id: params.session_id, messages: [] })}
         if (method === 'session.resume') {return Promise.resolve({ session_id: params.session_id, resumed: true })}
         if (method === 'session.delete') {return Promise.resolve({ deleted: true })}
         return Promise.reject(new Error(`unexpected method ${method}`))
@@ -132,9 +131,6 @@ describe('Aro Stdio REST Bridge', () => {
     expect(listRes.sessions.map((s: any) => [s.id, s.profile])).toEqual([['s-1', 'default']])
     expect(supervisor.request).toHaveBeenCalledWith('session.list', { limit: 40, archived: 'exclude' }, { profile: 'default' })
 
-    const historyRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1', method: 'GET' }, supervisor)
-    expect(historyRes).toEqual({ session_id: 's-1', messages: [] })
-    expect(supervisor.request).toHaveBeenCalledWith('session.history', { session_id: 's-1' }, { profile: 'default' })
 
     const resumeRes = await handleAroStdioApiRequest({ path: '/api/sessions/s-1/resume', method: 'POST' }, supervisor)
     expect(resumeRes).toEqual({ session_id: 's-1', resumed: true })
