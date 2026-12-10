@@ -43,9 +43,9 @@ Source: `evidence/competitor-watch/2026-12-09.md`. Not scope; does not change th
   worktrees are pruned, dirty ones kept. Files likely: `tools/kanban_tools.py`, `tools/subagent_worktree.py`, desktop review route. Size: M.
 - [ ] CW-4. **De-emphasise commoditised slices** (REMOVE/DE-EMPHASISE). Release notes / onboarding stop leading with Cost HUD (13.S2) and
   Browser Preview (13.S4); features unchanged. Accept: copy-only diff reviewed by founder. Size: S.
-- [ ] CW-5. **Skills format parity check** (DIFFERENTIATE). Confirm Aro `SKILL.md` frontmatter loads in the open SKILL.md format and
+- [x] CW-5. **Skills format parity check** (DIFFERENTIATE). Confirm Aro `SKILL.md` frontmatter loads in the open SKILL.md format and
   vice versa before claiming compatibility; lead skill messaging with the curator. Size: S.
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/65 (branch `aro/cw-2026-12-10-skills-format-parity`) — awaiting founder review.
+  Status: merged 2026-12-10 by founder (PR https://github.com/samjuniors/Aro/pull/65, merge 4eb282d1).
   Verified 2026-12-10: names portable 210/210; inbound open-format skill loads; agent-created names could be non-portable → advisory lint.
   Open: nested `metadata.hermes` (204/210) is not string→string per spec — founder decision; curator-led messaging not done.
 - Not pursued: swarm mode, realtime voice calls (conflicts with D-11), new-model catalog work (D-25 intake owns it).
