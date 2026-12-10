@@ -80,6 +80,12 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
   requiresHermesGateway: false
 })
 
+/** This window is served by the direct-stdio worker: preferred locally and not pointed at a remote backend. */
+export const $directStdioActive = computed(
+  [$preferredLocalTransport, $connection],
+  (transport, connection) => transport === 'direct-stdio' && connection?.mode !== 'remote'
+)
+
 export const $directRuntimeReady = atom<boolean>(false)
 export const $directRuntimeError = atom<string | null>(null)
 

@@ -226,7 +226,7 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
         ;(dialog as any).showOpenDialog = async () => ({ canceled: false, filePaths: [filePath] })
       }, clientPath)
       await page
-        .locator('[data-slot="composer-root"] button:has(.codicon-add)')
+        .locator('[data-slot="composer-root"] button[aria-label="Add context"]')
         .filter({ visible: true })
         .first()
         .click()

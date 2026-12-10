@@ -36,10 +36,12 @@ describe('registerAroRuntimeIpc', () => {
     }
 
     const sent: Array<{ channel: string; payload: unknown }> = []
+
     const liveTarget = {
       isDestroyed: () => false,
       send: (channel: string, payload: unknown) => sent.push({ channel, payload })
     }
+
     const deadTarget = {
       isDestroyed: () => true,
       send: () => {
@@ -82,5 +84,33 @@ describe('registerAroRuntimeIpc', () => {
     dispose()
     assert.equal(removed.length, 8)
     assert.equal(handlers.size, 0)
+  })
+
+  it('starts no local worker while a remote backend is active', () => {
+    const handlers = new Map<string, (...args: unknown[]) => unknown>()
+
+    const supervisor = {
+      start: vi.fn(),
+      request: vi.fn(),
+      onEvent: () => () => undefined,
+      onServerRequest: () => () => undefined,
+      onStatusChange: () => () => undefined
+    } as unknown as AroRuntimeSupervisor
+
+    registerAroRuntimeIpc({
+      ipcMain: {
+        handle: ((channel: string, listener: (...args: unknown[]) => unknown) => {
+          handlers.set(channel, listener)
+        }) as unknown as Electron.IpcMain['handle']
+      },
+      supervisor,
+      getBroadcastTargets: () => [],
+      remoteActive: () => true
+    })
+
+    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', params: {} }), /remote backend/)
+    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.start)?.({}, 'default'), /remote backend/)
+    assert.equal(vi.mocked(supervisor.request).mock.calls.length, 0)
+    assert.equal(vi.mocked(supervisor.start).mock.calls.length, 0)
   })
 })

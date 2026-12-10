@@ -65,11 +65,11 @@ function imageParts(body: any): string[] {
     .map((part: any) => String(part.image_url?.url ?? part.image_url ?? ''))
 }
 
-/** The sidebar session row showing `text` (rows own a [data-row-actions] cluster; chat bubbles do not). */
+/** The sidebar session row showing `text`: an Aro sidebar `[data-session]` row, or a legacy row owning a [data-row-actions] cluster. */
 function sidebarRow(page: Page, text: string) {
   const row = '*:has(> [data-row-actions])'
 
-  return page.locator(`${row}:not(${row} *)`).filter({ hasText: text, visible: true }).first()
+  return page.locator(`[data-session], ${row}:not(${row} *)`).filter({ hasText: text, visible: true }).first()
 }
 
 async function stubImagePicker(app: Awaited<ReturnType<typeof launchCoreApp>>['app'], filePath: string) {
@@ -137,7 +137,7 @@ test('remote backend: first chat, image bytes not client paths, rename across a 
 
       await stubImagePicker(app, clientPath)
       await page
-        .locator('[data-slot="composer-root"] button:has(.codicon-add)')
+        .locator('[data-slot="composer-root"] button[aria-label="Add context"]')
         .filter({ visible: true })
         .first()
         .click()

@@ -39,6 +39,8 @@ export interface RegisterAroRuntimeIpcOptions {
   ipcMain: Pick<IpcMain, 'handle'> & Partial<Pick<IpcMain, 'removeHandler'>>
   supervisor: AroRuntimeSupervisor
   getBroadcastTargets: () => WebContents[]
+  /** True while the app is pointed at a remote backend: no local worker may start then. */
+  remoteActive?: () => boolean
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -48,8 +50,17 @@ function isPlainRecord(value: unknown): value is Record<string, unknown> {
 export function registerAroRuntimeIpc({
   ipcMain,
   supervisor,
-  getBroadcastTargets
+  getBroadcastTargets,
+  remoteActive = () => false
 }: RegisterAroRuntimeIpcOptions): () => void {
+  // Refused here, before the supervisor, so a renderer request that races the
+  // connection config at boot neither spawns a local agent nor flips worker status.
+  const refuseWhileRemote = () => {
+    if (remoteActive()) {
+      throw new AroRuntimeWorkerError('A remote backend is active; the local Aro worker is not started.', 'ARO_REMOTE_ACTIVE')
+    }
+  }
+
   const broadcast = (channel: string, payload: unknown) => {
     for (const wc of getBroadcastTargets()) {
       if (!wc.isDestroyed()) {
@@ -62,11 +73,17 @@ export function registerAroRuntimeIpc({
   const unsubServerRequest = supervisor.onServerRequest(req => broadcast(ARO_RUNTIME_CHANNELS.serverRequest, req))
   const unsubStatus = supervisor.onStatusChange(diag => broadcast(ARO_RUNTIME_CHANNELS.statusChanged, diag))
 
-  ipcMain.handle(ARO_RUNTIME_CHANNELS.start, (_event, profile?: string) => supervisor.start(profile))
+  ipcMain.handle(ARO_RUNTIME_CHANNELS.start, (_event, profile?: string) => {
+    refuseWhileRemote()
+
+    return supervisor.start(profile)
+  })
   ipcMain.handle(ARO_RUNTIME_CHANNELS.stop, (_event, profile?: string) => supervisor.stop(profile))
   ipcMain.handle(ARO_RUNTIME_CHANNELS.restart, (_event, profile?: string) => supervisor.restart(profile))
   ipcMain.handle(ARO_RUNTIME_CHANNELS.diagnostics, (_event, profile?: string) => supervisor.getDiagnostics(profile))
   ipcMain.handle(ARO_RUNTIME_CHANNELS.request, (_event, payload: unknown) => {
+    refuseWhileRemote()
+
     if (!isPlainRecord(payload) || typeof payload.method !== 'string' || !payload.method.trim()) {
       throw new AroRuntimeWorkerError('Invalid aro:runtime:request payload: method must be a non-empty string.', 'ARO_INVALID_REQUEST')
     }
@@ -88,6 +105,7 @@ export function registerAroRuntimeIpc({
     }
 
     const profile = payload.profile === undefined ? undefined : typeof payload.profile === 'string' ? payload.profile : String(payload.profile)
+
     const error = isPlainRecord(payload.error)
       ? {
           code: typeof payload.error.code === 'number' ? payload.error.code : -32000,

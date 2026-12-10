@@ -19121,6 +19121,7 @@ try {
   registerAroRuntimeIpc({
     ipcMain,
     supervisor: aroRuntimeSupervisor,
+    remoteActive: globalRemoteActive,
     getBroadcastTargets: () =>
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
   })
