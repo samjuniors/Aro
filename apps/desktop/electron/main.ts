@@ -62,7 +62,7 @@ import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
 import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
-import { resolveAroCloudConfig } from './aro-cloud-config'
+import { devEnvironment, resolveAroCloudConfig } from './aro-cloud-config'
 import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
 import type { AroAccountStoreIo } from './aro-account-store'
 import {
@@ -19075,7 +19075,10 @@ try {
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
 // Public client IDs from the committed aro-cloud.config.json (never gateway
 // secrets or provider API keys), so a packaged app needs no environment.
-const aroCloud = resolveAroCloudConfig()
+// An installed app ignores both the environment and any .env.local.
+const aroCloud = app.isPackaged
+  ? resolveAroCloudConfig(undefined, {}, { allowEnvOverrides: false })
+  : resolveAroCloudConfig(undefined, devEnvironment(APP_ROOT))
 
 const loadAroCloudSession = createAroSessionLoader({
   storeIo: _aroAccountStoreIo(),

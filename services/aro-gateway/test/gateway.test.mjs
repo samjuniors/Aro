@@ -114,6 +114,32 @@ test('requires signed valid OIDC identity and rejects invalid audience, issuer, 
   assert.equal((await f.get('/v1/me', { token: await f.sign({ exp: nowSeconds() - 10 }) })).status, 401)
 })
 
+// Anonymous Firebase sign-in mints unlimited identities from the public API key, so a per-user
+// quota keyed on such a subject is no quota at all.
+test('rejects anonymous identities even when the token is otherwise valid', async () => {
+  const f = fixture()
+  const anon = await f.sign({ firebase: { sign_in_provider: 'anonymous', identities: {} } })
+  assert.equal((await f.get('/v1/me', { token: anon })).status, 401)
+  const google = await f.sign({ firebase: { sign_in_provider: 'google.com', identities: {} } })
+  assert.equal((await f.get('/v1/me', { token: google })).status, 200)
+})
+
+test('usage and quota are attributed to the verified subject only; client-supplied identity is ignored', async () => {
+  const f = fixture({ requestLimit: 3 })
+  const a = await f.sign({ subject: 'user-a' })
+  const b = await f.sign({ subject: 'user-b' })
+  // A client claiming to be someone else via headers cannot shift spend or read their usage.
+  const spoof = { 'x-aro-subject': 'user-b', 'x-forwarded-user': 'user-b' }
+  assert.equal((await f.get('/v1/me', { token: a, extraHeaders: spoof })).status, 200)
+  assert.equal((await f.get('/v1/me', { token: a, extraHeaders: spoof })).status, 200)
+  const usageB = await (await f.get('/v1/usage', { token: b })).json()
+  assert.equal(usageB.requests.used, 1)
+  const usageA = await (await f.get('/v1/usage', { token: a })).json()
+  assert.equal(usageA.requests.used, 3)
+  assert.equal((await f.get('/v1/me', { token: a })).status, 429)
+  assert.equal((await f.get('/v1/me', { token: b })).status, 200)
+})
+
 test('enforces atomic D1-backed per-user request quotas, not global shared quotas', async () => {
   const f = fixture({ requestLimit: 2 })
   const token = await f.sign()
