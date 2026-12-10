@@ -20,7 +20,7 @@ import * as path from 'node:path'
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
 import { allowInspect } from '../allow-inspect'
-import { type CoreSandbox, type ProcInfo, providerConfigYaml, sandboxProcesses } from '../core/harness'
+import { type CoreSandbox, type ProcInfo, providerConfigYaml, sandboxProcesses, skipFirstSessionTour } from '../core/harness'
 import { type ScriptedProvider, startScriptedProvider } from '../core/provider'
 
 import { gatedOn, KNOWN } from './gates'
@@ -246,6 +246,8 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
 
     throw new Error(`installed app never opened a window: ${(error as Error).message.split('\n')[0]}\n${logTail()}`)
   })
+
+  await skipFirstSessionTour(page)
 
   return { app, page, logs, logTail }
 }
