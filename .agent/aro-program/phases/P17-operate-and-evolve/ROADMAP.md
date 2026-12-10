@@ -45,4 +45,22 @@ Source: `evidence/competitor-watch/2026-12-09.md`. Not scope; does not change th
   Browser Preview (13.S4); features unchanged. Accept: copy-only diff reviewed by founder. Size: S.
 - [ ] CW-5. **Skills format parity check** (DIFFERENTIATE). Confirm Aro `SKILL.md` frontmatter loads in the open SKILL.md format and
   vice versa before claiming compatibility; lead skill messaging with the curator. Size: S.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/65 (branch `aro/cw-2026-12-10-skills-format-parity`) — awaiting founder review.
+  Verified 2026-12-10: names portable 210/210; inbound open-format skill loads; agent-created names could be non-portable → advisory lint.
+  Open: nested `metadata.hermes` (204/210) is not string→string per spec — founder decision; curator-led messaging not done.
 - Not pursued: swarm mode, realtime voice calls (conflicts with D-11), new-model catalog work (D-25 intake owns it).
+
+### 2026-12-10 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-10.md`. Not scope; same draft-PR rule as above.
+
+- Re-rank: CW-2 becomes the top ADD (Qwen 12-03 PR watch, Codex 0.175). Step 1 verified 2026-12-10: each webhook delivery runs in a
+  one-shot session keyed by (profile, route, delivery id) and is closed (`gateway/platforms/webhook.py:76-96,694-740`) — events never reach
+  the session that opened the PR. Step 2 now needs a design ADR choosing the PR→session mapping (branch convention vs templated
+  `deliver_extra` target) before any build; no role-alternation or cache break allowed. Size: S (ADR) then M.
+- [ ] CW-6. **Credential-safety proof** (DIFFERENTIATE). Step 1 verify the terminal path: does `terminal` reading `~/.ssh/id_*`,
+  `~/.aws/credentials`, `~/.config/gh/hosts.yml` hit an approval gate like the file tools (`agent/file_safety.py`)? Step 2 only if a
+  path is ungated: route it through the same gate. Accept: E2E against a temp HOME + `HERMES_HOME` showing each path gated or denied;
+  evidence note; one plain sentence for docs only for proven paths. Files likely: `tools/terminal_tool*.py`, `agent/file_safety.py`,
+  `tests/tools/`. Size: S verify / S–M fix.
+- Folded into CW-4: OpenTelemetry export and per-model presets are now commoditised (Antigravity 12-08, Qwen 12-03) — keep, don't headline.
+- Not pursued: move-session-to-workspace, Swarm panel, personal-key routing, enterprise MCP allowlists.

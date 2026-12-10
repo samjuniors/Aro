@@ -19,6 +19,9 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   `phases/P17-operate-and-evolve/ROADMAP.md` Backlog — proposed, awaiting founder approval. Evidence:
   `evidence/competitor-watch/2026-12-09.md`, ledger `evidence/competitor-watch/LEDGER.md`. No product code changed.
   Return point unchanged: Active phase/step above.
+- 2026-12-10 competitor watch: CW-6 proposed, CW-2 re-ranked (evidence `evidence/competitor-watch/2026-12-10.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-5 #65 `aro/cw-2026-12-10-skills-format-parity`. Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
