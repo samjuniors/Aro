@@ -7,7 +7,7 @@ at startup, by THREE separate code paths:
   1. cli.py            -> ``env_mappings`` dict (CLI / TUI startup)
   2. gateway/run.py    -> ``_terminal_env_map`` dict (gateway / messaging
                           platforms)
-  3. hermes_cli/config.py:set_config_value
+  3. aro_cli/config.py:set_config_value
                        -> bridges via the canonical ``TERMINAL_CONFIG_ENV_MAP``
                           (one-shot when the user runs ``hermes config set …``)
 
@@ -145,5 +145,5 @@ def test_save_config_set_bridges_every_cli_terminal_key():
     assert not missing, (
         f"`hermes config set terminal.X` doesn't sync these keys to .env: "
         f"{sorted(missing)}.  Add them to TERMINAL_CONFIG_ENV_MAP in "
-        f"hermes_cli/config.py (set_config_value bridges through it)."
+        f"aro_cli/config.py (set_config_value bridges through it)."
     )

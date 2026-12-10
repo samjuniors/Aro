@@ -21,7 +21,7 @@ function createFakeIo(initialDisk: Record<string, any> = {}): { io: AroAccountSt
       value: Buffer.from(plaintext, 'utf8').toString('base64')
     }),
     decrypt: (secret: any) => {
-      if (!secret || secret.encoding !== 'safeStorage') return ''
+      if (!secret || secret.encoding !== 'safeStorage') {return ''}
       return Buffer.from(secret.value, 'base64').toString('utf8')
     },
     readStoreText: () => storeText,

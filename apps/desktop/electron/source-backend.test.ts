@@ -222,7 +222,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Hermes/
+            /Aro Agent/
           )
           assert.equal(fs.existsSync(poison), false)
         }
@@ -279,7 +279,7 @@ test('createSourcePythonBackend fails preflight cleanly when venv pyvenv.cfg poi
     fs.writeFileSync(
       path.join(venvDir, 'pyvenv.cfg'),
       windows
-        ? 'home = C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python\\missing-3.14\r\n'
+        ? 'home = C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\missing-3.14\r\n'
         : 'home = /nonexistent/user/uv/python/missing-3.14\n'
     )
 

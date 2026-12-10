@@ -135,7 +135,7 @@ def tool_call_issue(
     """The first problem with one emitted call, most severe first; ``none`` when clean.
 
     Empty arguments are only an issue when the tool declares required parameters: for a
-    parameterless tool Hermes's normalization to ``{}`` is exactly what the model meant.
+    parameterless tool Aro's normalization to ``{}`` is exactly what the model meant.
     """
     if name not in valid_names:
         return "unknown_tool"
@@ -155,9 +155,9 @@ def tool_call_issue(
 
 
 def record_tool_call_quality(agent: Any, tool_calls: Iterable[Any], repaired_ids: frozenset[int] | set[int]) -> None:
-    """Count every tool call one primary response emitted, before Hermes normalizes it.
+    """Count every tool call one primary response emitted, before Aro normalizes it.
 
-    ``repaired_ids`` holds ``id(tc)`` of calls whose name Hermes auto-repaired; streamed calls
+    ``repaired_ids`` holds ``id(tc)`` of calls whose name Aro auto-repaired; streamed calls
     whose argument JSON was repaired carry ``function.args_repaired``. No-op unless enabled.
     """
     try:

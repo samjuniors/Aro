@@ -206,9 +206,9 @@ def mcp_discovery_in_flight() -> bool:
     """True if ANY background MCP discovery thread is still running: the late-refresh
     scheduler calls this regardless of surface, so it MUST consult both owners.
 
-    There are two independent discovery-thread owners by surface: the stdio ``hermes --tui`` path spawns ITS
+    There are two independent discovery-thread owners by surface: the stdio ``aro --tui`` path spawns ITS
     thread here (``_mcp_discovery_thread``), while the desktop app + dashboard WebSocket sidecar
-    (``tui_gateway/ws.py``) and ``hermes dashboard`` spawn theirs via
+    (``tui_gateway/ws.py``) and ``aro dashboard`` spawn theirs via
     ``hermes_cli.mcp_startup.start_background_mcp_discovery``. The late-refresh scheduler imports this
     function regardless of surface, so it MUST consult both — checking only the entry thread left the
     desktop/dashboard surfaces with no late refresh, so a slow MCP server's tools never surfaced for the

@@ -33,7 +33,7 @@ from pathlib import Path
 
 import pytest
 
-import hermes_state_repair
+import aro_state_repair as hermes_state_repair
 from hermes_state import SessionDB
 from hermes_cli.backup import (
     _safe_copy_db,

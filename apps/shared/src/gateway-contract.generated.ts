@@ -686,7 +686,7 @@ export interface SharedMetricsStartupLatencyParams {
 export interface SharedMetricsStartupLatencyResult {
   ok: boolean
 }
-/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
+/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``aro update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
 export interface SharedMetricsUpdateRunParams {
   profile?: string | null
   outcome: string
@@ -1833,6 +1833,23 @@ export interface ClientCapabilitiesParams {
 export interface ClientCapabilitiesResult {
   server_requests: string[]
   declines_not_shown?: boolean
+}
+export interface DesktopRestParams {
+  method?: string
+  path: string
+  body?: unknown
+  upload?: DesktopRestUpload | null
+  timeout_ms?: number | null
+}
+export interface DesktopRestUpload {
+  filename?: string | null
+  bytes_b64?: string | null
+  content_type?: string | null
+}
+export interface DesktopRestResult {
+  status: number
+  content_type: string
+  text: string
 }
 /** ``word`` is the token under the cursor (``@`` prefix = context reference); ``cwd`` / ``session_id`` pick the directory the listing resolves against. */
 export interface CompletePathParams {
@@ -5137,6 +5154,8 @@ export interface RpcMethods {
   'delegation.pause': { params: DelegationPauseParams; result: DelegationPauseResult }
   /** Running subagent tree plus the spawn pause flag and limits. */
   'delegation.status': { params: ProfileParams; result: DelegationStatusResult }
+  /** Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport). */
+  'desktop.rest': { params: DesktopRestParams; result: DesktopRestResult }
   /** Read an installed skill's SKILL.md for the desktop editor. */
   'desktop.skills.content': { params: DesktopSkillContentParams; result: DesktopSkillContentResult }
   /** Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs. */
@@ -5624,6 +5643,7 @@ export const RPC_METHODS = [
   'cron.manage',
   'delegation.pause',
   'delegation.status',
+  'desktop.rest',
   'desktop.skills.content',
   'desktop.skills.hub.action_status',
   'desktop.skills.hub.cancel',
@@ -5924,7 +5944,7 @@ export interface BackendGatewayEventMap {
   'display.install.log': DisplayInstallLogPayload
   /** The takeover lease changed hands; every client repaints. */
   'display.lease': DisplayLeasePayload
-  /** This profile's screen started or stopped (also for transitions made outside hermes serve). */
+  /** This profile's screen started or stopped (also for transitions made outside aro serve). */
   'display.status': DisplayStatusPayload
   /** A session-level failure outside a turn (agent init, model switch, compression, resume). */
   error: ErrorPayload

@@ -25,6 +25,16 @@ def _install_discover_spy(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(
+            discover_plugins=_discover,
+            # main.py now kicks discovery off in a background thread; both
+            # entry points count as "discovery work happened in the launcher".
+            start_background_plugin_discovery=_discover,
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(
             discover_plugins=_discover,

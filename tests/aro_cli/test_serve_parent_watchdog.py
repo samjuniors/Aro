@@ -168,7 +168,7 @@ def test_parent_watchdog_warns_when_disarmed_by_unusable_marker(monkeypatch, cap
     monkeypatch.setattr(
         web_server_lifecycle.threading, "Thread", lambda *a, **k: started.append(1) or _NoThread()
     )
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.web_server"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.web_server"):
         web_server_lifecycle._start_parent_death_watchdog()
     assert started == [], "an unusable marker must disarm, not arm, the watchdog"
     assert any("watchdog disabled" in r.getMessage() for r in caplog.records)

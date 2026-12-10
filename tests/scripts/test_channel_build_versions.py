@@ -22,7 +22,7 @@ def channel_request(commit: str, sequence: int = 65536) -> dict:
         "identity": {
             "token": token, "displayName": "Hermes unregistered-preview",
             "appId": f"com.nousresearch.hermes-channel-{token}",
-            "appNamePascal": f"HermesChannel{token}", "artifactNamePascal": "HermesBundled",
+            "appNamePascal": f"HermesChannel{token}", "artifactNamePascal": "AroBundled",
             "cliName": "hermes-unregistered-preview", "windowsExecutableName": "hermes-unregistered-preview",
             "msixAppIdWithOrg": f"NousResearch.HermesChannel{token}",
         },

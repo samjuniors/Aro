@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-import hermes_state_wal
+import aro_state_wal as hermes_state_wal
 
 from hermes_cli.gateway import (
     _ORPHAN_EXIT_GRACE_SECONDS,

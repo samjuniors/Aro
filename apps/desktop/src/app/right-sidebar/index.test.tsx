@@ -7,7 +7,7 @@ import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, s
 import { $sessionTiles } from '@/store/session-states'
 
 import { resetProjectTreeState } from './files/use-project-tree'
-import { $rightSidebarSection, openWorkspaceTab, setRightSidebarSection } from './store'
+import { openWorkspaceTab, setRightSidebarSection } from './store'
 
 import { RightSidebarPane } from './index'
 

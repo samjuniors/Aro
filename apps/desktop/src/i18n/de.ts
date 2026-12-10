@@ -1910,6 +1910,7 @@ export const deOverrides = {
       cloudRefresh: 'Aktualisieren',
       cloudConnect: 'Verbinden',
       cloudSavedTitle: 'Gespeicherte Cloud-Gateways',
+      cloudUsageQuotaTitle: 'Nutzungskontingent (D1)',
       cloudSavedDesc:
         'Verwenden Sie ein gespeichertes Gateway, ohne Ihren Standard zu ändern. Melden Sie sich unten an, um Instanzen hinzuzufügen. Namen und Anmeldung verwalten Sie in der Liste der gespeicherten Verbindungen.',
       cloudUseSaved: 'Gateway verwenden',
@@ -3948,6 +3949,7 @@ export const deOverrides = {
     home: 'Start',
     chats: 'Chats',
     scheduledTasks: 'Geplante Aufgaben',
+    chatBots: 'Chat-Bots',
     skillsAndConnectors: 'Skills und Konnektoren',
     artifacts: 'Artefakte',
     searchCommands: 'Befehle suchen',
@@ -4469,6 +4471,7 @@ export const deOverrides = {
     newBotChat: 'Neuer Bot-Chat',
     searchBots: 'Bots und Chats suchen',
     botConversations: 'Bot-Unterhaltungen',
+    needsYou: 'Wartet auf dich',
     noBotConversations: 'Noch keine Bot-Unterhaltungen',
     pickBotHint: 'Wähle oben einen Bot oder starte einen neuen Chat.',
     startBotChat: 'Bot-Chat starten',

@@ -200,11 +200,11 @@ def test_stable_git_uses_remote_identity_without_moving_local_tags(update_tree, 
     t = update_tree
     # The stable channel is an R2 record whose published build pins t.wanted
     # (the documented reader seam; see test_source_channel_integration).
-    record = {"schema": 1, "name": "stable", "repository": "NousResearch/hermes-agent",
+    record = {"schema": 1, "name": "stable", "repository": "samjuniors/aro-public",
               "policy": "stable-release", "state": "active", "identity": {}, "nextSequence": 2,
               "head": {"buildId": "build-fixture", "sequence": 1}}
     manifest = {"schema": 1, "request": {"buildId": "build-fixture", "channel": "stable", "sequence": 1,
-                "repository": "NousResearch/hermes-agent", "commit": t.wanted, "sourceVersion": "1.1.0",
+                "repository": "samjuniors/aro-public", "commit": t.wanted, "sourceVersion": "1.1.0",
                 "version": "0.0.1", "identity": {}, "bundleEnv": {}}, "packages": []}
     monkeypatch.setattr(source_releases, '_resolve_channel',
                         lambda name, repository: ChannelResolution(record, record, manifest))
@@ -277,16 +277,16 @@ def test_stable_zip_consumes_the_same_commit_through_the_real_swap(update_tree, 
     archive = tmp_path / 'source.zip'
     git(t.origin, 'archive', '--format=zip', '--prefix=hermes-agent-source/', f'--output={archive}', t.wanted)
     archive_bytes = archive.read_bytes()
-    record = {"schema": 1, "name": "stable", "repository": "NousResearch/hermes-agent",
+    record = {"schema": 1, "name": "stable", "repository": "samjuniors/aro-public",
               "policy": "stable-release", "state": "active", "identity": {}, "nextSequence": 2,
               "head": {"buildId": "build-fixture", "sequence": 1}}
     manifest = {"schema": 1, "request": {"buildId": "build-fixture", "channel": "stable", "sequence": 1,
-                "repository": "NousResearch/hermes-agent", "commit": t.wanted, "sourceVersion": "1.1.0",
+                "repository": "samjuniors/aro-public", "commit": t.wanted, "sourceVersion": "1.1.0",
                 "version": "0.0.1", "identity": {}, "bundleEnv": {}}, "packages": []}
     monkeypatch.setattr(source_releases, '_resolve_channel',
                         lambda name, repository: ChannelResolution(record, record, manifest))
     routes = {
-        f'/NousResearch/hermes-agent/archive/{t.wanted}.zip': archive_bytes,
+        f'/samjuniors/aro-public/archive/{t.wanted}.zip': archive_bytes,
     }
 
     class Handler(BaseHTTPRequestHandler):
@@ -365,7 +365,7 @@ def test_stable_zip_consumes_the_same_commit_through_the_real_swap(update_tree, 
             assert request['snapshot_id'] == 'release-snapshot'
             assert (t.clone / 'content.txt').read_text(encoding='utf-8-sig') == 'release\n'
             assert [url for url in urls if '/archive/' in url] == [
-                f'https://github.com/NousResearch/hermes-agent/archive/{t.wanted}.zip']
+                f'https://github.com/samjuniors/aro-public/archive/{t.wanted}.zip']
         assert t.resumed
         if transport in {'git-error', 'dirty'}:
             assert failed and fetched
@@ -392,10 +392,10 @@ def test_update_syntax_failure_restores_pre_update_head(update_tree, monkeypatch
         remote = upstream
     else:
         remote = t.origin
-    bad = remote / 'hermes_cli' / 'config.py'
+    bad = remote / 'aro_cli' / 'config.py'
     bad.parent.mkdir()
     bad.write_text('def broken(:\n', encoding='utf-8')
-    git(remote, 'add', 'hermes_cli/config.py')
+    git(remote, 'add', 'aro_cli/config.py')
     git(remote, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
         '-c', 'commit.gpgsign=false', 'commit', '-qm', 'invalid syntax')
     unexpected_head = git(remote, 'rev-parse', 'HEAD')
@@ -422,13 +422,13 @@ def test_update_syntax_failure_restores_pre_update_head(update_tree, monkeypatch
     if sync_phase == 'late-other-branch':
         assert git(t.clone, 'rev-parse', 'unexpected') == unexpected_head
         assert git(t.clone, 'branch', '--show-current') == 'unexpected'
-        assert (t.clone / 'hermes_cli/config.py').read_bytes() == bad.read_bytes()
+        assert (t.clone / 'aro_cli/config.py').read_bytes() == bad.read_bytes()
         assert "checkout is on 'unexpected'" in output
         assert 'Rolling back' not in output
     else:
         assert 'Pulled code has a syntax error' in output
         assert git(t.clone, 'rev-parse', 'HEAD') == t.base
-        assert not (t.clone / 'hermes_cli' / 'config.py').exists()
+        assert not (t.clone / 'aro_cli' / 'config.py').exists()
     assert not git(t.clone, 'status', '--porcelain')
     assert bool(git(t.clone, 'stash', 'list')) is dirty
     if dirty:

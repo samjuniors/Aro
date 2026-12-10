@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
 
@@ -38,18 +38,17 @@ describe('AroCloudGatewaySection', () => {
 
     render(<AroCloudGatewaySection />)
 
-    expect(await screen.findByText('Aro Cloud Gateway')).toBeTruthy()
-    expect(screen.getByText('Google Sign-In')).toBeTruthy()
-    expect(screen.getByText('Sign In with Google')).toBeTruthy()
+    expect(await screen.findByText('Aro Cloud')).toBeTruthy()
+    expect(screen.getByText('Signed out of Aro Cloud')).toBeTruthy()
 
     // Trigger Sign In
-    fireEvent.click(screen.getByText('Sign In with Google'))
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }))
 
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalled()
       expect(screen.getByText('Aro Developer')).toBeTruthy()
       expect(screen.getByText(/developer@aro.test/)).toBeTruthy()
-      expect(screen.getByText('Sign Out')).toBeTruthy()
+      expect(screen.getByText('Sign out')).toBeTruthy()
     })
   })
 
@@ -89,15 +88,15 @@ describe('AroCloudGatewaySection', () => {
 
     expect(await screen.findByText('Active User')).toBeTruthy()
     expect(screen.getByText(/user@aro.test/)).toBeTruthy()
-    expect(screen.getByText('Worker Ready')).toBeTruthy()
+    expect(screen.getAllByText('Connected')).toHaveLength(2)
     expect(screen.getByText('12 / 1000 requests today')).toBeTruthy()
 
     // Click Sign Out
-    fireEvent.click(screen.getByText('Sign Out'))
+    fireEvent.click(screen.getByText('Sign out'))
 
     await waitFor(() => {
       expect(mockLogout).toHaveBeenCalled()
-      expect(screen.getByText('Sign In with Google')).toBeTruthy()
+      expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy()
     })
   })
 })

@@ -2,7 +2,7 @@
 and CLI integration.
 
 Coverage:
-  hermes_cli/clipboard.py  — platform-specific image extraction (macOS, WSL, Wayland, X11)
+  aro_cli/clipboard.py  — platform-specific image extraction (macOS, WSL, Wayland, X11)
   cli.py                   — _try_attach_clipboard_image, _build_multimodal_content,
                               image attachment state, queue tuple routing
 """

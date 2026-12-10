@@ -17,7 +17,7 @@ def remember_onboarding(answers: dict) -> dict:
         if value and value.strip():
             facts.append(f'{label}: {value.strip()}')
     for key, label in (('focus', 'Focus areas'), ('connectors', 'Tools the user uses (not connection status)'),
-                       ('plugins', 'Hermes plugins the user picked during onboarding (not install status)')):
+                       ('plugins', 'Aro plugins the user picked during onboarding (not install status)')):
         values = answers.get(key, [])
         if not isinstance(values, list) or not all(isinstance(value, str) for value in values):
             raise ValueError(f'{key} must be a list of text')

@@ -112,7 +112,7 @@ describe('ApiKeyForm manual local-model fallback', () => {
 
     render(<ApiKeyForm canGoBack={false} initialEnvKey="OPENAI_BASE_URL" onBack={() => undefined} onSave={onSave} />)
 
-    fireEvent.change(screen.getByPlaceholderText('http://127.0.0.1:8000/v1'), {
+    fireEvent.change(screen.getByPlaceholderText('http://127.0.0.1:11434/v1'), {
       target: { value: 'https://api.cohere.ai/compatibility/v1' }
     })
 

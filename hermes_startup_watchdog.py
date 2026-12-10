@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_startup_watchdog)."""
+"""Aro backward compatibility facade (aliases aro_startup_watchdog)."""
 import sys
 import aro_startup_watchdog
 

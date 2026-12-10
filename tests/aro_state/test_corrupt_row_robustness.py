@@ -38,7 +38,7 @@ def corrupt_db(tmp_path):
 
 
 def test_list_export_and_insights_survive_corrupt_timestamp_rows(corrupt_db, capsys, caplog):
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.timefmt"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.timefmt"):
         _cmd_list(corrupt_db, argparse.Namespace(limit=20, source=None, all=False, workspace=None))
         listing = capsys.readouterr().out
         exported = corrupt_db.export_all()

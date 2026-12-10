@@ -190,7 +190,7 @@ class TestRuntimeProvider:
 # ---------------------------------------------------------------------------
 
 class TestProvidersModule:
-    """Verify bedrock is wired into hermes_cli/providers.py."""
+    """Verify bedrock is wired into aro_cli/providers.py."""
 
 
 

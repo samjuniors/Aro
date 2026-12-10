@@ -2,7 +2,7 @@
 
 The GitHub source ZIP carries only source; the BUILT desktop app
 (release/win-unpacked/Hermes.exe), its renderer bundle (dist/), its own
-node_modules and the dashboard assets (hermes_cli/web_dist/) exist only in
+node_modules and the dashboard assets (aro_cli/web_dist/) exist only in
 the live tree. Swapping `apps` / `hermes_cli` without grafting them deletes
 them — and the dirty-tree guard must admit their ``!!`` status lines, or the
 fallback refuses every install that has them.
@@ -28,40 +28,40 @@ def test_zip_swap_keeps_every_nested_build_output_and_the_guard_admits_them(tmp_
         "apps/desktop/release/win-unpacked/Hermes.exe": b"MZbuilt",
         "apps/desktop/node_modules/electron/index.js": b"electron",
         "apps/desktop/dist/index.html": b"live renderer",
-        "hermes_cli/web_dist/index.html": b"<dashboard>",
+        "aro_cli/web_dist/index.html": b"<dashboard>",
     }
     for rel, data in outputs.items():
         (root / rel).parent.mkdir(parents=True)
         (root / rel).write_bytes(data)
-    (root / "hermes_cli" / "__pycache__").mkdir()
-    (root / "hermes_cli" / "x.py").write_text("old", encoding="utf-8")
+    (root / "aro_cli" / "__pycache__").mkdir()
+    (root / "aro_cli" / "x.py").write_text("old", encoding="utf-8")
 
     # Extracted ZIP: new source, none of the outputs — except dist/, which a future archive may ship.
     extracted = tmp_path / "extracted"
     (extracted / "apps" / "desktop" / "dist").mkdir(parents=True)
     (extracted / "apps" / "desktop" / "dist" / "index.html").write_bytes(b"shipped renderer")
-    (extracted / "hermes_cli").mkdir()
-    (extracted / "hermes_cli" / "x.py").write_text("new", encoding="utf-8")
+    (extracted / "aro_cli").mkdir()
+    (extracted / "aro_cli" / "x.py").write_text("new", encoding="utf-8")
 
-    _commit_staged_replacements(_stage_entries(str(extracted), ["apps", "hermes_cli"], str(root)))
+    _commit_staged_replacements(_stage_entries(str(extracted), ["apps", "aro_cli"], str(root)))
 
-    assert (root / "hermes_cli" / "x.py").read_text(encoding="utf-8") == "new"
+    assert (root / "aro_cli" / "x.py").read_text(encoding="utf-8") == "new"
     for rel, data in outputs.items():
         if rel.startswith("apps/desktop/dist/"):
             continue
         assert (root / rel).read_bytes() == data, rel
     # What the ZIP ships wins over the live copy; the graft never clobbers it.
     assert (root / "apps" / "desktop" / "dist" / "index.html").read_bytes() == b"shipped renderer"
-    assert not (root / "hermes_cli" / "__pycache__").exists()  # regenerable, dropped with the old tree
+    assert not (root / "aro_cli" / "__pycache__").exists()  # regenerable, dropped with the old tree
 
     # The dirty-tree guard sees these outputs as ``!!`` lines; they must not refuse the swap.
     for line in ("!! apps/desktop/release/", "!! apps/desktop/dist/", "!! apps/desktop/node_modules/",
-                 "!! apps/desktop/build/", "!! hermes_cli/web_dist/", "!! hermes_cli/__pycache__/",
+                 "!! apps/desktop/build/", "!! aro_cli/web_dist/", "!! aro_cli/__pycache__/",
                  "!! __pycache__/", "!! ui-tui/dist/", "!! ui-tui/packages/hermes-ink/dist/",
                  "!! scripts/whatsapp-bridge/node_modules/", "!! web/node_modules/", "!! tests-js/node_modules/"):
         assert _is_zip_preserved_entry_status_line(line), line
     # ...while other gitignored data, untracked files and renames into those dirs still block.
-    for line in ("!! apps/desktop/notes.local", "?? apps/desktop/release/", "!! hermes_cli/web_dist_backup/",
+    for line in ("!! apps/desktop/notes.local", "?? apps/desktop/release/", "!! aro_cli/web_dist_backup/",
                  "R  src/x -> apps/desktop/release/x"):
         assert not _is_zip_preserved_entry_status_line(line), line
 
@@ -89,10 +89,10 @@ def test_guard_admits_a_real_installs_ignored_set_and_blocks_only_what_the_swap_
     subprocess.run(["git", "-C", str(root), "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "init"],
                    check=True)
     for ignored in (".bytecode-fingerprint", ".hermes-bootstrap-complete", ".install_method",
-                    "hermes_agent.egg-info/PKG-INFO", "hermes_cli/__pycache__/main.pyc", "__pycache__/x.pyc",
+                    "hermes_agent.egg-info/PKG-INFO", "aro_cli/__pycache__/main.pyc", "__pycache__/x.pyc",
                     "apps/desktop/release/win-unpacked/Hermes.exe", "apps/desktop/dist/index.html",
                     "apps/desktop/build/icon.ico", "apps/desktop/node_modules/electron/index.js",
-                    "hermes_cli/web_dist/index.html", "ui-tui/dist/entry.js", "ui-tui/node_modules/x/index.js",
+                    "aro_cli/web_dist/index.html", "ui-tui/dist/entry.js", "ui-tui/node_modules/x/index.js",
                     "ui-tui/packages/hermes-ink/dist/index.js", "web/node_modules/x/index.js",
                     "tests-js/node_modules/x/index.js", "scripts/whatsapp-bridge/node_modules/x/index.js",
                     "venv/lib.py", "node_modules/x/index.js", ".env"):

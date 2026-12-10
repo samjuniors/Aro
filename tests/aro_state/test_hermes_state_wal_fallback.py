@@ -19,9 +19,9 @@ from unittest.mock import patch
 import pytest
 
 import hermes_state
-import hermes_state_wal
+import aro_state_wal as hermes_state_wal
 from hermes_state import SessionDB, get_last_init_error
-from hermes_state_wal import WalUnsupportedError, apply_wal_with_fallback
+from aro_state_wal import WalUnsupportedError, apply_wal_with_fallback
 
 
 # ``sqlite3.Connection.execute`` is a C-level slot and can't be monkeypatched
@@ -328,7 +328,7 @@ class TestApplyWalWithFallback:
         """Repeated calls with the same db_label log exactly ONE error.
 
         Prevents log spam when NFS users run kanban (which opens a fresh
-        connection on every operation — see hermes_cli/kanban_db.py).
+        connection on every operation — see aro_cli/kanban_db.py).
         Regression guard: the fix for #22032 ran apply_wal_with_fallback()
         on every kb.connect() call; without dedup, errors.log fills with
         hundreds of identical errors per hour.

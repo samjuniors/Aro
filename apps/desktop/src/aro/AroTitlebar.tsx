@@ -32,7 +32,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
-import { $openBotChat, $selectedBot } from '@/plugins/hermes-bots/bot-state'
 import { openCommandPalette } from '@/store/command-palette'
 import { $fileBrowserOpen, $leftSideOpen, toggleLeftSide, toggleRightSide } from '@/store/layout'
 import { $activeGatewayProfile, $profiles, profileLabel, selectProfile } from '@/store/profile'
@@ -120,8 +119,6 @@ export function AroTitlebar() {
   // Hermes Agent/Bot Stores
   const profiles = useStore($profiles)
   const activeGatewayProfile = useStore($activeGatewayProfile)
-  const selectedBot = useStore($selectedBot)
-  const openBotChat = useStore($openBotChat)
   const workspaceOwnerLabels = useStore($workspaceOwnerLabels)
 
   // Shared product mode (Code = Sessions vs Bots = Agents)
@@ -207,8 +204,8 @@ export function AroTitlebar() {
   const botScope = selectedSessionId ? botChatScopes[selectedSessionId] : undefined
 
   // Determine current active Bot identity:
-  const currentProfileName = activeSession?.profile || activeGatewayProfile || selectedBot || 'default'
-  const matchedProfile = profiles.find(p => p.name === currentProfileName || p.name === selectedBot)
+  const currentProfileName = activeSession?.profile || activeGatewayProfile || 'default'
+  const matchedProfile = profiles.find(p => p.name === currentProfileName)
 
   const profileDisplayName = matchedProfile
     ? profileLabel(matchedProfile)
@@ -216,14 +213,11 @@ export function AroTitlebar() {
       ? currentProfileName
       : ''
 
-  const activeBotKey = openBotChat?.key || selectedBot || 'default'
-
   const botDisplayName =
-    workspaceOwnerLabels[activeBotKey] ||
+    workspaceOwnerLabels.default ||
     botScope?.workspaceTabTitle ||
     profileDisplayName ||
-    (selectedBot && selectedBot !== 'default' ? selectedBot : '') ||
-    'Aro Bot'
+    'Aro'
 
   const botName = botDisplayName
   const botInitials = getInitials(profileDisplayName || botName || 'Aro')
@@ -342,10 +336,10 @@ export function AroTitlebar() {
 
         {/* Active Profile / Agent Bot Switcher */}
         <Popover onOpenChange={setProfilePopoverOpen} open={profilePopoverOpen}>
-          <Tip label={`Agent Bot: ${profileDisplayName || botName} · Switch profile`} side="bottom">
+          <Tip label={`Profile: ${profileDisplayName || botName} · Switch profile`} side="bottom">
             <PopoverTrigger asChild>
               <button
-                aria-label={`Agent Bot: ${profileDisplayName || botName}`}
+                aria-label={`Profile: ${profileDisplayName || botName}`}
                 className="titlebar-profile-btn"
                 type="button"
               >

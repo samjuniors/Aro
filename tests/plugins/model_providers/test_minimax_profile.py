@@ -5,7 +5,7 @@ API, `minimax-oauth` browser OAuth) all advertise a `default_aux_model` on
 their `ProviderProfile`. The previous M2.7 / M2.7-highspeed values were
 stale relative to the current frontier model (M3, released 2026-06-01) and
 inconsistent with the `_PROVIDER_MODELS["minimax"]` catalog top entry in
-`hermes_cli/models.py`.
+`aro_cli/models.py`.
 
 This file pins the new defaults so the choice is reviewable and any future
 revert shows up in a failing test rather than silent behavior drift.

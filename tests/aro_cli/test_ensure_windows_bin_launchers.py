@@ -32,6 +32,7 @@ import pytest
 pytestmark = pytest.mark.platforms("windows")
 
 from hermes_cli._install_repair import (
+    _LOCAL_LAUNCHERS,
     _WINDOWS_BIN_LAUNCHERS,
     _normalize_windows_path,
     ensure_windows_bin_launchers,
@@ -167,6 +168,7 @@ def test_healthy_store_launcher_is_a_noop(tmp_path, monkeypatch):
         # A launcher that does NOT embed the venv interpreter counts as
         # present, whatever wrote it.
         (bin_dir / f"{name}.exe").write_bytes(b"MZ already-staged launcher")
+    for name in _LOCAL_LAUNCHERS:
         (local / f"{name}.exe").write_bytes(b"MZ already-staged launcher")
 
     assert ensure_windows_bin_launchers(root, windows=True, user_path_entries=[]) == []

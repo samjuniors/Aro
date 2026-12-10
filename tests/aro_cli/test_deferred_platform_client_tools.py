@@ -346,7 +346,7 @@ class TestDeferredPlatformToolPreregistration:
         )
 
         mgr = PluginManager()
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr._register_deferred_platform(manifest)  # must not raise
 
         assert mgr._plugins["probeplat-platform"].deferred is True
@@ -377,7 +377,7 @@ class TestDeferredPlatformToolPreregistration:
         )
 
         mgr = PluginManager()
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr._register_deferred_platform(manifest)  # must not raise
 
         # Attribution without a live tool would be a lie, so check the registry
@@ -419,7 +419,7 @@ class TestDeferredPlatformToolPreregistration:
         )
 
         mgr = PluginManager()
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr._register_deferred_platform(manifest)
             platform_registry.get("probeplat")  # gateway startup; register() raises
 
@@ -449,7 +449,7 @@ class TestDeferredPlatformToolPreregistration:
         )
 
         mgr = PluginManager()
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             mgr._register_deferred_platform(manifest)
 
         assert probe.package_execs == 0

@@ -1598,6 +1598,7 @@ export const en: Translations = {
       cloudRefresh: 'Refresh',
       cloudConnect: 'Connect',
       cloudSavedTitle: 'Saved Cloud gateways',
+      cloudUsageQuotaTitle: 'Usage quota (D1)',
       cloudSavedDesc:
         'Use a saved gateway without changing your default. Sign in below to add instances. Manage names and sign-in in the saved connections list.',
       cloudUseSaved: 'Use gateway',
@@ -3533,6 +3534,7 @@ export const en: Translations = {
     home: 'Home',
     chats: 'Chats',
     scheduledTasks: 'Scheduled tasks',
+    chatBots: 'Chat bots',
     skillsAndConnectors: 'Skills and connectors',
     artifacts: 'Artifacts',
     searchCommands: 'Search commands',
@@ -4054,6 +4056,7 @@ export const en: Translations = {
     newBotChat: 'New bot chat',
     searchBots: 'Search bots & chats',
     botConversations: 'Bot Conversations',
+    needsYou: 'Needs you',
     noBotConversations: 'No bot conversations yet',
     pickBotHint: 'Select a bot above or start a new chat.',
     startBotChat: 'Start Bot Chat',

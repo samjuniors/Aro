@@ -1,7 +1,7 @@
+import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 import { Ring } from '@/aro/ui'
 import { Tip } from '@/components/ui/tooltip'
 import type { HermesGateway } from '@/hermes'
-import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 
 export function ContextPill({
   busy,

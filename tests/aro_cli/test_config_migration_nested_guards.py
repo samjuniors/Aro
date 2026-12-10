@@ -77,7 +77,7 @@ def test_failing_step_is_skipped_with_warning_and_config_still_migrates(tmp_path
     ladder = tuple((v, _boom if v == 13 else fn) for v, fn in config_migrations.MIGRATIONS)
     with patch.dict(os.environ, {"HERMES_HOME": str(tmp_path)}), \
             patch.object(config_migrations, "MIGRATIONS", ladder), \
-            caplog.at_level(logging.WARNING, logger="hermes_cli.config_migrations"):
+            caplog.at_level(logging.WARNING, logger="aro_cli.config_migrations"):
         results = migrate_config(interactive=False, quiet=True)
 
     assert any(w.startswith("config migration to v13 failed and was skipped") for w in results["warnings"])

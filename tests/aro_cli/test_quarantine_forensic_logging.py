@@ -53,7 +53,7 @@ def _error():
 def test_raw_refresh_token_never_logged(caplog):
     """Load-bearing redaction-safety test: the raw secret must never appear."""
     state = _make_state()
-    with caplog.at_level(logging.DEBUG, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.DEBUG, logger="aro_cli.auth"):
         _quarantine_nous_oauth_state(state, _error(), reason="unit_test_quarantine")
 
     text = caplog.text

@@ -21,7 +21,7 @@ Watch product, flight, or listing prices; alert on target.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Prices`, `Availability`, `Shopping`, `Travel`, `Alerts` |
-| Related skills | [`maps`](../../bundled/productivity/productivity-maps.md) |
+| Related skills | [`maps`](../../optional/productivity/productivity-maps.md) |
 
 ## Reference: full SKILL.md
 

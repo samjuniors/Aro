@@ -94,7 +94,7 @@ for (const screen of CONFIGURED_SCREENS) {
     })
 
     test('no new serious or critical accessibility violations', async ({ page }) => {
-      const fresh = (await serious(page)).filter(v => !(AXE_BASELINE[screen.name] ?? []).includes(v.id))
+      const fresh = (await serious(page)).filter((v: { id: string }) => !(AXE_BASELINE[screen.name] ?? []).includes(v.id))
 
       expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
     })
@@ -116,7 +116,7 @@ test.describe('configured: model picker', () => {
   })
 
   test('no new serious or critical accessibility violations', async ({ page }) => {
-    const fresh = (await serious(page)).filter(v => !(AXE_BASELINE['model-picker'] ?? []).includes(v.id))
+    const fresh = (await serious(page)).filter((v: { id: string }) => !(AXE_BASELINE['model-picker'] ?? []).includes(v.id))
 
     expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
   })
@@ -150,7 +150,7 @@ test.describe('configured: sidebar with sessions', () => {
   })
 
   test('no new serious or critical accessibility violations', async ({ page }) => {
-    const fresh = (await serious(page)).filter(v => !(AXE_BASELINE['sidebar-sessions'] ?? []).includes(v.id))
+    const fresh = (await serious(page)).filter((v: { id: string }) => !(AXE_BASELINE['sidebar-sessions'] ?? []).includes(v.id))
 
     expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
   })

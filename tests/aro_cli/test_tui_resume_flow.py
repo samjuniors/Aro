@@ -97,6 +97,11 @@ def test_oneshot_subprocess_exits_without_teardown_abort():
 def _stub_plugin_discovery(monkeypatch):
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.plugins",
+        types.SimpleNamespace(discover_plugins=lambda: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.plugins",
         types.SimpleNamespace(discover_plugins=lambda: None),
     )
@@ -132,6 +137,12 @@ def test_oneshot_wires_session_db_for_recall(monkeypatch):
     monkeypatch.setitem(sys.modules, "run_agent", mod("run_agent", AIAgent=FakeAgent))
     # Oneshot borrows the process-shared registry handle (one writer per state.db path).
     monkeypatch.setitem(sys.modules, "hermes_state_registry", mod("hermes_state_registry", acquire=fake_acquire))
+    monkeypatch.setitem(sys.modules, "aro_state_registry", mod("hermes_state_registry", acquire=fake_acquire))
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.config",
+        mod("hermes_cli.config", load_config=lambda: {"model": {"default": "m"}}),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.config",
@@ -139,8 +150,30 @@ def test_oneshot_wires_session_db_for_recall(monkeypatch):
     )
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.models",
+        mod("hermes_cli.models", detect_provider_for_model=lambda *_args, **_kwargs: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.models",
         mod("hermes_cli.models", detect_provider_for_model=lambda *_args, **_kwargs: None),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.runtime_provider",
+        mod(
+            "hermes_cli.runtime_provider",
+            resolve_runtime_with_fallback=lambda _cfg, **_kwargs: (
+                {
+                    "api_key": "k",
+                    "base_url": "u",
+                    "provider": "p",
+                    "api_mode": "chat_completions",
+                    "credential_pool": None,
+                },
+                None,
+            ),
+        ),
     )
     monkeypatch.setitem(
         sys.modules,
@@ -158,6 +191,11 @@ def test_oneshot_wires_session_db_for_recall(monkeypatch):
                 None,
             ),
         ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.tools_config",
+        mod("hermes_cli.tools_config", _get_platform_tools=lambda *_args, **_kwargs: {"session_search"}),
     )
     monkeypatch.setitem(
         sys.modules,

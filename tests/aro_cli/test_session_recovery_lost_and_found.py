@@ -225,6 +225,8 @@ def test_unreadable_schema_without_cli_names_the_sqlite3_requirement(
     import hermes_cli.session_lost_and_found as laf
 
     monkeypatch.setattr(laf, "find_sqlite3_cli", lambda: None)
+    # No CLI at all, not an unsafe one the runner happens to ship.
+    monkeypatch.setattr(laf, "find_sqlite3_cli_refusal", lambda: {})
     with pytest.raises(SessionRecoverySourceError) as excinfo:
         recover_session_database(
             source,
@@ -618,7 +620,7 @@ def test_fingerprint_error_enumerates_parent_cli_session(
     with pytest.raises(SessionRecoverySafetyError) as excinfo:
         session_recovery.inspect_session_database(source, work_dir=tmp_path)
     message = str(excinfo.value)
-    assert "Stop every Hermes process" in message
+    assert "Stop every Aro process" in message
     # The gap from #72291: the parent CLI session itself must be enumerated.
     assert "CLI session" in message
     assert "fresh shell" in message

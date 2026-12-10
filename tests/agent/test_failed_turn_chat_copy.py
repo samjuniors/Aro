@@ -92,13 +92,13 @@ def test_oauth_rejection_chat_text_names_the_provider_slug_and_the_failing_profi
         provider="openai-codex", model="gpt-5.6-sol", agent=_Recorder(),
     )
     text = result["final_response"]
-    assert "`hermes -p codex auth add openai-codex --type oauth`" in text
+    assert "`aro -p codex auth add openai-codex --type oauth`" in text
     assert "<provider>" not in text
     assert "token_revoked" in text  # the raw error survives for the judge to quote
-    # The CLI 💡 hint names the same command; it no longer sends the user to a bare `hermes auth`.
+    # The CLI 💡 hint names the same command; it no longer sends the user to a bare `aro auth`.
     cli_hint = "\n".join(hints)
-    assert "`hermes -p codex auth add openai-codex --type oauth`" in cli_hint, cli_hint
-    assert "`hermes auth`" not in cli_hint, cli_hint
+    assert "`aro -p codex auth add openai-codex --type oauth`" in cli_hint, cli_hint
+    assert "`aro auth`" not in cli_hint, cli_hint
 
 
 def test_max_retries_exhausted_chat_text_has_next_step_and_no_mechanism_lead():
@@ -200,7 +200,7 @@ def test_interpreter_shutdown_copy_substitutes_the_real_session_id():
         _outer_error_count=0, api_call_count=1, messages=[], conversation_history=None,
         _turn_exit_reason="unknown", failed=False, final_response=None,
     )
-    assert "hermes --resume 20260914_abc" in verdict.final_response
+    assert "aro --resume 20260914_abc" in verdict.final_response
     assert "<session-id>" not in verdict.final_response
 
 

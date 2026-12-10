@@ -105,7 +105,7 @@ def test_broadcast_without_a_gateway_module_is_a_logged_no_op(monkeypatch, caplo
         return real_import(name, *args, **kwargs)
 
     monkeypatch.setattr(builtins, "__import__", _no_gateway)
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.plugin_events"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.plugin_events"):
         plugin_events.broadcast_plugin_event("rss-reader", "feed.updated")
     assert "plugin.rss-reader.feed.updated" in caplog.text
 
