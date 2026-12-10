@@ -160,19 +160,14 @@ export function registerAroAuthIpc({
   // 1. aro:auth:login
   ipcMain.handle(ARO_AUTH_CHANNELS.login, async (_event, customConfig?: Partial<FirebaseClientConfig>, profileKey = 'default') => {
     try {
-      // Project identity is pinned by the main process. The renderer may
-      // supply only public Google/Firebase client identifiers, never a
-      // different issuer/project or an OAuth client secret.
-      if (Object.keys(customConfig || {}).some(key => key !== 'apiKey' && key !== 'googleClientId')) {
+      // The whole sign-in identity is pinned by main (aro-cloud.config.json). A renderer, even a
+      // compromised one, cannot point sign-in at another OAuth client, key or project.
+      if (Object.keys(customConfig || {}).length) {
         throw new Error('Unsupported Firebase login configuration override')
       }
-      const config: FirebaseClientConfig = {
-        ...defaultConfig,
-        ...(customConfig?.apiKey ? { apiKey: customConfig.apiKey } : {}),
-        ...(customConfig?.googleClientId ? { googleClientId: customConfig.googleClientId } : {})
-      }
+      const config: FirebaseClientConfig = defaultConfig
       if (!config.apiKey || !config.googleClientId) {
-        throw new Error('Firebase API key and Google Desktop OAuth Client ID are required')
+        throw new Error('Aro Cloud sign-in is not configured in this build (no Firebase API key or Google OAuth client ID).')
       }
 
       const session = await runAroFirebaseLogin(config, {
