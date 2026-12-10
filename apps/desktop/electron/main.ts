@@ -17973,9 +17973,16 @@ async function handleHermesApiRequest(request) {
     return rerouted
   }
 
+  // The stdio worker is the LOCAL runtime: with a remote primary (app-global remote/cloud/ssh)
+  // the data lives on that host, so its REST stays on the remote route below.
   // Native only once a worker runtime is installed: during first-run setup the
   // classic path owns REST until the install lands (same rule as native boot).
-  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && (await resolveNativeWorkerRuntime())) {
+  if (
+    isAroDirectStdioMode(aroRuntimeSupervisor) &&
+    !registryConnectionId &&
+    !globalRemoteActive() &&
+    (await resolveNativeWorkerRuntime())
+  ) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)

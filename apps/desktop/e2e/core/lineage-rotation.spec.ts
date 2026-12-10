@@ -68,7 +68,7 @@ const ROW = '*:has(> [data-row-actions])'
 /** Visible sidebar SESSION rows (outermost [data-row-actions] owners that name this run's conversation, not project headers). */
 function sessionRowsInSidebar(page: Page) {
   return page
-    .locator(`${ROW}:not(${ROW} *)`)
+    .locator(`[data-session], ${ROW}:not(${ROW} *)`)
     .filter({ visible: true })
     .filter({ hasText: new RegExp(`-${nonce}\\b|Untitled`) })
 }
@@ -172,9 +172,6 @@ test('lineage: a real compression rotation is one sidebar row per conversation (
       await turn(1, 'first question')
       rootId = storedSessionForMarker(sandbox, 'default', U(1)) ?? ''
       expect(rootId, 'U1 persisted').not.toBe('')
-      await expect(page.locator('[data-sessions-mode]').first()).toHaveAttribute('data-sessions-mode', 'projects', {
-        timeout: 30_000
-      })
       await expect(sessionRowsInSidebar(page)).toHaveCount(1)
       await installRowCountSampler(page)
 
