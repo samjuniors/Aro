@@ -217,3 +217,50 @@ def test_oversized_body_flagged_above_budget_and_not_below():
     found = [f for f in lint_content(over) if f.rule == "oversized-body"]
     assert found and found[0].severity == WARNING
     assert "oversized-body" not in _rules(lint_content(under))
+
+
+# Open Agent Skills format (https://agentskills.io/specification): only name + description are
+# required; compatibility / allowed-tools / string-valued metadata are optional spec fields.
+OPEN_FORMAT = """---
+name: pdf-processing
+description: Extract PDF text and fill forms. Use when handling PDFs.
+license: Apache-2.0
+compatibility: Requires Python 3 and network access.
+allowed-tools: Bash(git:*) Read
+metadata:
+  author: example-org
+  version: "1.0"
+---
+
+# PDF Processing
+
+## When to Use
+- When the user mentions PDFs.
+"""
+
+
+def test_name_portability_warns_only_where_open_spec_rejects():
+    def portability(name):
+        return "name-portability" in _rules(lint_content(CLEAN.replace("name: my-skill", f"name: {name}")))
+
+    for portable in ("my-skill", "a", "pdf2-text", "x" * 64):
+        assert not portability(portable), portable
+    for loads_here_only in ("my_skill", "my--skill", "my-skill-", "x" * 65):
+        findings = lint_content(CLEAN.replace("name: my-skill", f"name: {loads_here_only}"))
+        assert "name-portability" in _rules(findings), loads_here_only
+        assert "name-format" not in _rules(findings), loads_here_only  # Aro still accepts it
+
+
+def test_open_format_skill_lints_clean_of_errors_and_is_listed():
+    import json
+
+    from hermes_constants import get_hermes_home
+    from tools.skills_tool import skills_list
+
+    skill_dir = get_hermes_home() / "skills" / "pdf-processing"
+    skill_dir.mkdir(parents=True)
+    (skill_dir / "SKILL.md").write_text(OPEN_FORMAT, encoding="utf-8")
+
+    assert not [f for f in lint_skill(skill_dir / "SKILL.md") if f.severity == ERROR]
+    listed = {s["name"]: s for s in json.loads(skills_list())["skills"]}
+    assert listed["pdf-processing"]["description"].startswith("Extract PDF text")
