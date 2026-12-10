@@ -2967,6 +2967,7 @@ export interface Translations {
     home: string
     chats: string
     scheduledTasks: string
+    chatBots: string
     skillsAndConnectors: string
     artifacts: string
     searchCommands: string
@@ -3488,6 +3489,7 @@ export interface Translations {
     newBotChat: string
     searchBots: string
     botConversations: string
+    needsYou: string
     noBotConversations: string
     pickBotHint: string
     startBotChat: string
