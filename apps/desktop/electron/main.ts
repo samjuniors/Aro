@@ -1,4 +1,4 @@
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -3362,6 +3362,38 @@ function looksLikeDesktopAppBinary(commandPath) {
 
 function isHermesSourceRoot(root) {
   return directoryExists(root) && fileExists(path.join(root, 'hermes_cli', 'main.py'))
+}
+
+/**
+ * `[python, ...args]` that runs `tui_gateway.entry` under a PM install's selected dependencies,
+ * or null. The adapter appends `-u -m tui_gateway.entry`; after `-c` those land in sys.argv,
+ * which the entry ignores, so `-u` goes first here to keep stdio unbuffered.
+ */
+async function managedWorkerCommand(root: string): Promise<string[] | null> {
+  const launcher = resolveInstallationLauncher(root, IS_WINDOWS, HERMES_HOME)
+
+  if (!launcher) {
+    return null
+  }
+
+  const shell = IS_WINDOWS && /\.(cmd|bat)$/i.test(launcher)
+
+  return new Promise(resolve => {
+    execFile(
+      shell ? `"${launcher}"` : launcher,
+      ['--print-runtime-command', '--module', 'tui_gateway.entry'],
+      { cwd: root, shell, timeout: 30_000, windowsHide: true },
+      (error, stdout) => {
+        try {
+          const argv: unknown = error ? null : JSON.parse(String(stdout).trim().split('\n').pop() ?? '')
+          const valid = Array.isArray(argv) && argv.length > 1 && argv.every(part => typeof part === 'string')
+          resolve(valid ? [argv[0], '-u', ...argv.slice(1)] : null)
+        } catch {
+          resolve(null)
+        }
+      }
+    )
+  })
 }
 
 async function findPythonForRoot(root: string): Promise<string | null> {
@@ -19028,13 +19060,22 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       path.resolve(app.getAppPath(), '..', '..')
 
     let python = await findPythonForRoot(runtimeRoot)
+    let baseArgs: string[] | undefined
 
     if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
       python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
     }
 
     if (!python) {
-      return null
+      // PM-managed installs carry no in-tree venv: ask the installation launcher for its
+      // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
+      const managed = await managedWorkerCommand(runtimeRoot)
+
+      if (!managed) {
+        return null
+      }
+
+      ;[python, ...baseArgs] = managed
     }
 
     const profilesDir = path.resolve(HERMES_HOME, 'profiles')
@@ -19067,6 +19108,7 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
 
     return {
       command: python,
+      baseArgs,
       cwd: fs.existsSync(runtimeRoot) ? runtimeRoot : app.getPath('home'),
       env: workerEnv
     }
