@@ -144,7 +144,7 @@ def test_canary_changes_only_desktop_background_preserving_art_and_native_geomet
     stable = generate("v1.2.3")
     canary = generate("v1.2.3+canary.20260911T010203Z")
     for path in (stable / "apps/desktop").rglob("*"):
-        if not path.is_file() or LAYERED_ICON in path.parts or path.relative_to(stable) == DMG_VOLUME:
+        if not path.is_file() or path.suffix == ".svg" or LAYERED_ICON in path.parts or path.relative_to(stable) == DMG_VOLUME:
             continue  # the layered macOS icon carries its flavor in icon.json; the DMG volume art is unflavoured (both tested below)
         original_frames = list(frames(path))
         canary_frames = list(frames(canary / path.relative_to(stable)))
@@ -174,7 +174,7 @@ def test_commit_icons_are_red_and_print_only_the_actual_seven_digit_prefix(gener
             continue
         rel = path.relative_to(first)
         assert path.read_bytes() == (same_prefix / rel).read_bytes(), rel
-        if LAYERED_ICON in path.parts or rel == DMG_VOLUME:
+        if path.suffix == ".svg" or LAYERED_ICON in path.parts or rel == DMG_VOLUME:
             continue  # the layered macOS icon carries its flavor in icon.json; the DMG volume art is unflavoured (both tested below)
         first_frames = list(frames(path))
         other_frames = list(frames(changed / rel))
@@ -204,20 +204,20 @@ def test_commit_icons_are_red_and_print_only_the_actual_seven_digit_prefix(gener
         (2, 6, 10, 18, 31, 2, 2), (31, 16, 16, 30, 1, 1, 30),
         (14, 16, 16, 30, 17, 17, 14),
     )
-    # The portrait renders in front of the badge (her hair crosses its lower rows), so a
-    # cell is only judged where the stable icon shows no art at that spot; every glyph
+    # The mark renders in front of the badge, so a cell is only judged where the
+    # stable icon shows the bare tile at that spot; every glyph
     # must still be identified by a majority of its uncovered cells.
     for name in ("icon.png", "icon-dark.png"):
         image = Image.open(first / "apps/desktop/assets" / name).convert("RGB")
         unbadged = Image.open(stable / "apps/desktop/assets" / name).convert("RGB")
-        art = (0, 0, 0) if name == "icon.png" else (255, 255, 255)
+        plate = tile_color(Image.open(stable / "apps/desktop/assets" / name).convert("RGBA"))
         for digit, rows in enumerate(expected):
             judged = 0
             for y, row in enumerate(rows):
                 for x in range(5):
                     point = (gx + (digit * 6 + x) * 16 + 8, gy + y * 16 + 8)
-                    if unbadged.getpixel(point) == art:
-                        continue
+                    if max(abs(u - v) for u, v in zip(unbadged.getpixel(point), plate)) > 12:
+                        continue  # the mark covers this cell
                     judged += 1
                     pixel = image.getpixel(point)
                     assert (min(pixel) > 240) == bool(row & (1 << (4 - x))), (name, digit, x, y)

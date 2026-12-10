@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+
 import { aroApi, AroGateway, getHermesConfigRecord } from './aro'
 
 describe('aro barrel', () => {

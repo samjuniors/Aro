@@ -78,7 +78,7 @@ class TestScanContextContent:
         assert "[BLOCKED: AGENTS.md" in _scan_context_content(guidance, "AGENTS.md")
 
     def test_distribution_owned_soul_md_still_blocks_on_a_hit(self, tmp_path):
-        """`hermes profile install <git-url>` copies a third-party SOUL.md into the profile home unscanned
+        """`aro profile install <git-url>` copies a third-party SOUL.md into the profile home unscanned
         (profile_distribution.DEFAULT_DIST_OWNED), so a SOUL.md owned by distribution.yaml is not the
         user's own file and an injection phrase in it must stay BLOCKED; the same text with no manifest
         loads (#112570 review)."""
@@ -361,7 +361,7 @@ class TestBuildContextFilesPrompt:
         with patch("pathlib.Path.home", return_value=fake_home):
             result = build_context_files_prompt(cwd=str(tmp_path))
         assert "Project Context" in result
-        assert "Hermes Agent" in result
+        assert "Aro" in result
 
     def test_loads_agents_md(self, tmp_path):
         (tmp_path / "AGENTS.md").write_text("Use Ruff for linting.")
@@ -1013,7 +1013,7 @@ class TestBuildSkillsSystemPromptConditional:
 class TestContextFileReadTimeout:
     def test_slow_hermes_md_is_skipped_and_agents_md_still_loads(self, tmp_path, monkeypatch, caplog):
         (tmp_path / ".git").mkdir()
-        (tmp_path / ".hermes.md").write_text("Hermes project rules.")
+        (tmp_path / ".hermes.md").write_text("Aro project rules.")
         (tmp_path / "AGENTS.md").write_text("Agent fallback rules.")
         # Patch the module object build_context_files_prompt actually closes
         # over: an earlier test re-imports agent.prompt_builder, so the
@@ -1037,7 +1037,7 @@ class TestContextFileReadTimeout:
 
         assert elapsed < 0.4, f"context load blocked for {elapsed:.2f}s"
         assert "Agent fallback rules" in result
-        assert "Hermes project rules" not in result
+        assert "Aro project rules" not in result
         assert "timed out" in caplog.text.lower()
 
     def test_read_errors_still_propagate_to_caller(self, tmp_path):

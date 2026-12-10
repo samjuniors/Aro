@@ -29,6 +29,6 @@ def test_fail_inside_a_stage_emits_one_json_frame_with_the_reason(tmp_path):
     assert result.returncode == 1
     assert len(frames) == 1, result.stdout
     assert frames[0]["ok"] is False and frames[0]["stage"] == "repository"
-    assert "exists and is not a Hermes git checkout" in frames[0]["reason"]
+    assert "exists and is not an Aro git checkout" in frames[0]["reason"]
     assert (install_dir / "user-file").read_text(encoding="utf-8-sig") == "preserve me"
     assert not tools.exists()

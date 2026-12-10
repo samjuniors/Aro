@@ -1,4 +1,4 @@
-"""Shared leaf helpers for the ``hermes update`` modules (no Hermes imports; no cycle)."""
+"""Shared leaf helpers for the ``aro update`` modules (no Aro imports; no cycle)."""
 
 import logging
 from contextlib import contextmanager

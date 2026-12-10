@@ -105,7 +105,7 @@ export function AroProjectDialog() {
   }, [open, state?.folder, state?.name])
 
   const executeAddFolder = async (dir: string) => {
-    if (!state?.projectId) return
+    if (!state?.projectId) {return}
     setSubmitting(true)
 
     try {
@@ -215,7 +215,7 @@ export function AroProjectDialog() {
   }
 
   const handleConfirmTrust = async () => {
-    if (!pendingTrustFolder) return
+    if (!pendingTrustFolder) {return}
     const folder = pendingTrustFolder
     trustFolder(folder)
     setPendingTrustFolder(null)

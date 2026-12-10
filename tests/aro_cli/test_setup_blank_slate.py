@@ -1,4 +1,4 @@
-"""Tests for Blank Slate setup mode (hermes_cli/setup.py).
+"""Tests for Blank Slate setup mode (aro_cli/setup.py).
 
 Blank Slate is the third first-time setup option: everything off except the
 bare minimum needed to run an agent (provider/model + file + terminal). These

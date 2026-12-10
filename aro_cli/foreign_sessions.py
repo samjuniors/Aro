@@ -14,7 +14,7 @@ from pathlib import Path
 from stat import S_ISREG
 from typing import Any, Dict, List, Optional, Tuple
 
-from hermes_state_ids import new_session_id
+from aro_state_ids import new_session_id
 
 # User-message texts that are really injected context wrappers, not typed input.
 _WRAPPER_TAG_RE = re.compile(
@@ -229,7 +229,7 @@ def _list_sessions(source: str, root: Optional[Path]) -> List[ForeignSession]:
 
 
 def import_foreign_session(source: str, path, db=None) -> str:
-    """Import one foreign session into the Hermes SessionDB; returns the new Hermes session id.
+    """Import one foreign session into the Aro SessionDB; returns the new Aro session id.
 
     Raises ``ValueError`` on unknown source or a session with no usable conversation turns."""
     source = (source or "").strip().lower().lstrip("@")
@@ -248,7 +248,7 @@ def import_foreign_session(source: str, path, db=None) -> str:
     tool = _SOURCE_DB_NAMES[source]
     owns_db = db is None
     if owns_db:
-        from hermes_state_registry import acquire
+        from aro_state_registry import acquire
         db = acquire()  # the CLI resume that follows acquires this same handle
     try:
         session_id = new_session_id()
@@ -287,7 +287,7 @@ def pick_foreign_session(source: Optional[str] = None, *, limit: int = 25) -> Op
         print(f"  {i:>2}. {datetime.fromtimestamp(s.mtime):%Y-%m-%d %H:%M}  {s.label}{ws}  [{s.turn_count} turns]")
     if not sys.stdin.isatty():
         print("Non-interactive terminal — pass the file path directly:\n"
-              "  hermes sessions import --from claude|codex <path>")
+              "  aro sessions import --from claude|codex <path>")
         return None
     try:
         raw = input(f"Import which session? [1-{len(sessions)}, empty to cancel] ").strip()
@@ -305,7 +305,7 @@ def pick_foreign_session(source: Optional[str] = None, *, limit: int = 25) -> Op
 
 
 def run_sessions_import(args, db=None) -> Optional[str]:
-    """`hermes sessions import` entry point. Returns new session id or None."""
+    """`aro sessions import` entry point. Returns new session id or None."""
     source = getattr(args, "from_source", None)
     path = getattr(args, "path", None)
     if path:
@@ -333,5 +333,5 @@ def run_sessions_import(args, db=None) -> Optional[str]:
         print(f"Error: {e}")
         return None
     print(f"✓ Imported {_SOURCE_LABELS.get(source, source)} session as {session_id}")
-    print(f"  Continue it with:  hermes --resume {session_id}")
+    print(f"  Continue it with:  aro --resume {session_id}")
     return session_id

@@ -1910,6 +1910,7 @@ export const deOverrides = {
       cloudRefresh: 'Aktualisieren',
       cloudConnect: 'Verbinden',
       cloudSavedTitle: 'Gespeicherte Cloud-Gateways',
+      cloudUsageQuotaTitle: 'Nutzungskontingent (D1)',
       cloudSavedDesc:
         'Verwenden Sie ein gespeichertes Gateway, ohne Ihren Standard zu ändern. Melden Sie sich unten an, um Instanzen hinzuzufügen. Namen und Anmeldung verwalten Sie in der Liste der gespeicherten Verbindungen.',
       cloudUseSaved: 'Gateway verwenden',

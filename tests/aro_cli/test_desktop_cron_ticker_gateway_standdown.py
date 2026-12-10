@@ -60,7 +60,7 @@ def test_external_provider_waits_while_gateway_owns_cron(ticker_env, gateway, ca
     stopped = threading.Event()
     stopped.set()
 
-    with caplog.at_level(logging.INFO, logger="hermes_cli.web_server"):
+    with caplog.at_level(logging.INFO, logger="aro_cli.web_server"):
         web_server._start_desktop_cron_ticker(stopped, interval=0)
 
     assert started == {}  # backend shut down while the gateway still owned cron
@@ -111,7 +111,7 @@ def test_ticker_fails_open_when_ownership_probe_raises(ticker_env, monkeypatch, 
 
     monkeypatch.setattr(profiles, "_check_gateway_running", _boom)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.web_server"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.web_server"):
         web_server._start_desktop_cron_ticker(threading.Event(), interval=0)
 
     assert "kwargs" in started  # not a silent stand-down

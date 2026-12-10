@@ -12,8 +12,8 @@ import sqlite3
 import pytest
 
 import hermes_state
-import hermes_state_repair
-from hermes_state_repair import repair_state_db_schema
+import aro_state_repair as hermes_state_repair
+from aro_state_repair import repair_state_db_schema
 
 
 def _make_db(path):

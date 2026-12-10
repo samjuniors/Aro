@@ -102,7 +102,7 @@ def _make_packaged_executable(root: Path, monkeypatch) -> Path:
     if sys.platform == "darwin":
         exe = desktop_dir / "release" / "mac-arm64" / "Hermes.app" / "Contents" / "MacOS" / "Hermes"
     elif sys.platform == "win32":
-        exe = desktop_dir / "release" / "win-unpacked" / "Hermes.exe"
+        exe = desktop_dir / "release" / "win-unpacked" / "Aro.exe"
     else:
         exe = desktop_dir / "release" / "linux-unpacked" / "hermes"
     exe.parent.mkdir(parents=True, exist_ok=True)
@@ -126,7 +126,7 @@ def _packaged_exe_rel() -> Path:
     if sys.platform == "darwin":
         return Path("mac-arm64") / "Hermes.app" / "Contents" / "MacOS" / "Hermes"
     if sys.platform == "win32":
-        return Path("win-unpacked") / "Hermes.exe"
+        return Path("win-unpacked") / "Aro.exe"
     return Path("linux-unpacked") / "hermes"
 
 

@@ -732,7 +732,7 @@ def dmg_volume_image(art: IconArt) -> Image.Image:
 
 def flat_svg_mark(art: IconArt, color: str) -> bytes:
     """Generate a flat monochrome SVG variant from the canonical mark."""
-    content = art.mark.read_text(encoding="utf-8")
+    content = art.mark.read_text(encoding="utf-8-sig")
     content = re.sub(r"<defs>.*?</defs>\s*", "", content, flags=re.DOTALL)
     content = re.sub(r'fill="[^"]*"', f'fill="{color}"', content)
     return content.encode("utf-8")

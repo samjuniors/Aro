@@ -2,7 +2,7 @@
 
 Profiles are islands (93889b770da): a bare ``hermes auth`` / ``hermes model`` from a named
 profile's error text re-signs the ROOT store, which is exactly the loop #114012 measured.
-Every relogin hint raised by ``hermes_cli/auth_codex.py`` and appended by
+Every relogin hint raised by ``aro_cli/auth_codex.py`` and appended by
 ``format_auth_error`` must carry the ``-p <profile>`` selector under a profile HERMES_HOME.
 """
 
@@ -34,7 +34,7 @@ def test_missing_and_reused_codex_credential_copy_names_the_profile(codex_profil
     ))
     for err in (missing.value, reused):
         text = str(err)
-        assert "`hermes -p codex auth add openai-codex --type oauth`" in text, text
+        assert "`aro -p codex auth add openai-codex --type oauth`" in text, text
         assert "`hermes auth`" not in text, text
 
 

@@ -779,7 +779,7 @@ select_update_invoke() {
     UPDATE_INVOKE=("$HERMES_BIN")
     return 0
   fi
-  if [ -f "$INSTALL_ROOT/hermes_cli/_launchers.py" ]; then
+  if [ -f "$INSTALL_ROOT/hermes_cli/_launchers.py" ] || [ -f "$INSTALL_ROOT/aro_cli/_launchers.py" ]; then
     local candidate version reported expected
     expected="$(cd "$INSTALL_ROOT" && pwd -P)" || return 1
     for candidate in "$HOME/.local/bin/hermes" "$HERMES_HOME/bin/hermes"; do

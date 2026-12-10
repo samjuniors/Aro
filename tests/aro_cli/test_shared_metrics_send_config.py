@@ -23,10 +23,12 @@ class TestDefaults:
         assert shared["enabled"] is False
         assert shared["send"] is False
 
-    def test_default_endpoint_is_production(self):
+    def test_default_endpoint_is_unset(self):
+        """Aro runs no ingest service: nothing goes to a third party (Nous) by default."""
         shared = DEFAULT_CONFIG["telemetry"]["shared_metrics"]
-        assert shared["endpoint"] == DEFAULT_ENDPOINT
-        assert DEFAULT_ENDPOINT.startswith("https://")
+        assert shared["endpoint"] == DEFAULT_ENDPOINT == ""
+        resolved = resolve_send_config(_config(enabled=True, send=True))
+        assert resolved.send is False
 
     def test_empty_config_sends_nothing(self):
         resolved = resolve_send_config({})
@@ -44,7 +46,7 @@ class TestSendRequiresCollection:
         assert resolved.send is False
 
     def test_send_with_collection_sends(self):
-        resolved = resolve_send_config(_config(enabled=True, send=True))
+        resolved = resolve_send_config(_config(enabled=True, send=True, endpoint="https://ingest.example.com/v1"))
         assert resolved.send is True
 
     def test_send_without_collection_is_refused(self):

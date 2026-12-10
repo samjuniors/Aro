@@ -55,7 +55,7 @@ def migrate_hermes_to_aro(
     source_home: Path | str | None = None,
     target_home: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Perform a one-time, non-destructive copy migration from source Hermes home to target Aro home.
+    """Perform a one-time, non-destructive copy migration from source Aro home to target Aro home.
 
     Returns a dict with:
       - 'status': 'success' | 'already_migrated' | 'no_source' | 'permission_denied' | 'error'

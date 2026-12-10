@@ -74,6 +74,8 @@ def runtime():
 
 
 def _config(**shared):
+    # Aro ships no default ingest endpoint, so sending needs one configured.
+    shared.setdefault("endpoint", "https://metrics.example.test/v1")
     return {"telemetry": {"shared_metrics": shared}}
 
 

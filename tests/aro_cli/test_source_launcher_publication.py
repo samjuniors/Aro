@@ -14,11 +14,12 @@ from pm.environments import install_state_dir, site_packages
 
 ROOT = Path(__file__).resolve().parents[2]
 BOOT_FILES = (
-    "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py", "hermes_cli/_launchers.py",
-    "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "hermes_cli/runtime_state.py",
-    "hermes_cli/_early_recovery.py", "hermes_cli/_parser.py",
-    "hermes_cli/venv_sync.py", "hermes_cli/steward.py",
-    "hermes_cli/stderr_timestamp.py",
+    "hermes_bootstrap.py", "hermes_constants.py", "hermes_cli/__init__.py",
+    "aro_bootstrap.py", "aro_constants.py", "aro_cli/__init__.py", "aro_cli/_launchers.py",
+    "pm/environments.py", "pm/filesystem.py", "pm/paths.py", "aro_cli/runtime_state.py",
+    "aro_cli/_early_recovery.py", "aro_cli/_parser.py",
+    "aro_cli/venv_sync.py", "aro_cli/steward.py",
+    "aro_cli/stderr_timestamp.py",
     "scripts/hermes-gateway",
 )
 
@@ -40,12 +41,12 @@ def fixture_tree(tmp_path, monkeypatch):
         "    return 7\n"
         "if __name__ == '__main__':\n    sys.exit(main())\n"
     )
-    for path in (repo / "hermes_cli/main.py", repo / "acp_adapter/entry.py"):
+    for path in (repo / "hermes_cli/main.py", repo / "aro_cli/main.py", repo / "acp_adapter/entry.py"):
         path.write_text(entry, encoding="utf-8")
     # Windows resolves its default under LOCALAPPDATA, not HOME.
     if os.name == "nt":
         monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
-    home = tmp_path / ("hermes" if os.name == "nt" else ".hermes")
+    home = tmp_path / ("aro" if os.name == "nt" else ".aro")
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(home))
     monkeypatch.delenv("HERMES_RUNTIME_DIR", raising=False)
@@ -116,14 +117,14 @@ def test_launcher_resolves_default_home_at_use_not_publication(tmp_path, monkeyp
     new_user_home = tmp_path / "second-user"
     new_user_home.mkdir()
     monkeypatch.setenv("HOME", str(new_user_home))
-    monkeypatch.setenv("HERMES_HOME", str(new_user_home / ".hermes"))
+    monkeypatch.setenv("HERMES_HOME", str(new_user_home / ".aro"))
     select_generation(repo, "second", "from-second-user")
     env = dict(os.environ)
     env.pop("HERMES_HOME")
     result = subprocess.run([str(launcher)], cwd=tmp_path, env=env,
                             capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert result.returncode == 7, result.stdout + result.stderr
-    assert json.loads(result.stdout)["home"] == str(new_user_home / ".hermes")
+    assert json.loads(result.stdout)["home"] == str(new_user_home / ".aro")
     assert json.loads(result.stdout)["value"] == "from-second-user"
     assert published_home != new_user_home / ".hermes"
 
@@ -202,7 +203,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     out = tmp_path / "bin"
     out.mkdir()
     launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
-    assert {p.name for p in launchers} == set(_launchers.ENTRY_POINTS)
+    assert {p.name for p in launchers} == set(_launchers.USER_LAUNCHERS)
     assert all(os.access(p, os.X_OK) for p in launchers)
     assert set(out.iterdir()) == set(launchers)
     local = repo / ".hermes" / "bin"
@@ -214,7 +215,7 @@ def test_posix_materializer_publishes_only_executable_shell_launchers(tmp_path, 
     # Shell executables need exact bytes: neither a BOM before #! nor CRLF is
     # interchangeable with the generated script, even if text decoding agrees.
     assert launcher.read_bytes() == expected
-    result = subprocess.run([str(out / "hermes"), "--print-runtime-command"],
+    result = subprocess.run([str(out / "aro"), "--print-runtime-command"],
                             capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert result.returncode == 0, result.stderr
     assert Path(json.loads(result.stdout)[0]).samefile(_interpreter)
@@ -230,7 +231,7 @@ def test_materializer_cli_refuses_missing_store_without_publishing(tmp_path, mon
     orphan.parent.mkdir(parents=True)
     orphan.touch()  # uncommitted tool bytes are not an installed interpreter
     out = tmp_path / "bin"
-    result = subprocess.run([sys.executable, "-I", str(repo / "hermes_cli/_launchers.py"), str(out)],
+    result = subprocess.run([sys.executable, "-I", str(repo / "aro_cli/_launchers.py"), str(out)],
                             cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", timeout=30)
     assert result.returncode == 1, result.stdout + result.stderr
     assert "store interpreter" in result.stderr
@@ -261,8 +262,8 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
 
     result = _launchers.expose_cli()
     assert result["ok"], result
-    assert set(result["written"]) == {"hermes", "hermes-acp"}
-    for name in ("hermes", "hermes-acp"):
+    assert set(result["written"]) == {"aro", "aro-acp", "aro-agent"}
+    for name in ("aro", "aro-acp"):
         run = subprocess.run([str(out / name), "quoted argument"], cwd=tmp_path,
                              capture_output=True, text=True, timeout=30, encoding="utf-8")
         assert run.returncode == 7, run.stderr
@@ -283,7 +284,7 @@ def _command_survives_generation_collection(tmp_path, monkeypatch, surface):
     out = tmp_path / "bin"
     out.mkdir()
     _launchers.ensure_install_launchers(repo, out)
-    launcher = next(path for path in out.iterdir() if path.stem == "hermes")
+    launcher = next(path for path in out.iterdir() if path.stem == "aro")
     args = ["café ' quoted", "", "$HOME; not a shell"]
     command = []
     for value in ("old", "new"):
@@ -353,10 +354,10 @@ def test_running_source_launcher_can_republish_itself(tmp_path, monkeypatch, lau
         import distlib
 
         shutil.copytree(Path(distlib.__file__).parent, site_packages(selected) / "distlib")
-    entry = repo / "hermes_cli/main.py"
+    entry = repo / "aro_cli/main.py"
     entry.write_text(
         "from pathlib import Path\n"
-        "from hermes_cli._launchers import ensure_install_launchers, ENTRY_POINTS\n"
+        "from aro_cli._launchers import ensure_install_launchers, ENTRY_POINTS\n"
         "def main():\n"
         "    root = Path(__file__).resolve().parents[1]\n"
         "    written = ensure_install_launchers(root, root / '.hermes/bin')\n"
@@ -369,6 +370,7 @@ def test_running_source_launcher_can_republish_itself(tmp_path, monkeypatch, lau
         monkeypatch.setattr(_launchers, "_load_script_maker", lambda: None)
     launchers = _launchers.ensure_install_launchers(repo, out)
     assert len(launchers) == len(_launchers.ENTRY_POINTS)
+    # The install-local launchers keep their internal names.
     command = next(Path(p) for p in launchers if Path(p).stem == "hermes")
     assert command.suffix == (".cmd" if launcher_form == "cmd" else ".exe")
     result = subprocess.run([str(command)], cwd=tmp_path, capture_output=True,
@@ -507,7 +509,7 @@ def test_sync_migrates_old_store_wrapper_before_python_collection(tmp_path, monk
         original_import = builtins.__import__
 
         def without_config(name, *args, **kwargs):
-            assert name != "hermes_cli.config", "bootstrap publication imported application config"
+            assert name not in ("hermes_cli.config", "aro_cli.config"), "bootstrap publication imported application config"
             return original_import(name, *args, **kwargs)
 
         monkeypatch.setattr(builtins, "__import__", without_config)
@@ -518,18 +520,18 @@ def test_sync_migrates_old_store_wrapper_before_python_collection(tmp_path, monk
         python.symlink_to(interpreter)
         (store / "facts.json").write_text(json.dumps({"schema": 1, "packages": {"python": {"entry": version}}}), encoding="utf-8")
         if version == "python-A":
-            _launchers.mint_launcher("hermes", repo, out, python, None)
+            _launchers.mint_launcher("aro", repo, out, python, None)
         else:
             if create:
                 publish_launchers(repo)
             else:
                 publish_launchers(repo, create=False)
-                assert set(out.iterdir()) == {out / "hermes"}
+                assert set(out.iterdir()) == {out / "aro"}
                 assert not (home / "bin").exists()
                 assert not (home / "config.yaml").exists()
                 assert not (home / "skills").exists()
     shutil.rmtree(store / "python-A")
-    result = subprocess.run([str(out / "hermes")], cwd=tmp_path,
+    result = subprocess.run([str(out / "aro")], cwd=tmp_path,
                             capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert result.returncode == 7, result.stderr
     assert json.loads(result.stdout)["value"] == "ready"

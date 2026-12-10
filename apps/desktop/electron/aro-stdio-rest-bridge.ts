@@ -61,11 +61,11 @@ export interface NativeSessionInfo {
 
 /** Map worker session.list rows (already ordered most-recently-active first) to REST rows. */
 export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessionInfo[] {
-  if (!Array.isArray(rows)) throw new Error('Aro session.list returned an invalid session list')
+  if (!Array.isArray(rows)) {throw new Error('Aro session.list returned an invalid session list')}
   return rows.flatMap(raw => {
     const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
     const id = typeof row.resolved_id === 'string' && row.resolved_id ? row.resolved_id : row.id
-    if (typeof id !== 'string' || !id) return []
+    if (typeof id !== 'string' || !id) {return []}
     const startedAt = typeof row.started_at === 'number' ? row.started_at : 0
     return [{
       id,
@@ -123,9 +123,9 @@ async function viaDashboardRest(
     throw new Error('Aro desktop.rest returned an invalid response')
   }
   const status = result.status as number
-  if (status >= 400) throw httpStatusError(status, result.text)
-  if (status >= 300) throw new Error(`Aro desktop.rest ${method} ${path} redirected (status ${status})`)
-  if (!result.text) return null
+  if (status >= 400) {throw httpStatusError(status, result.text)}
+  if (status >= 300) {throw new Error(`Aro desktop.rest ${method} ${path} redirected (status ${status})`)}
+  if (!result.text) {return null}
   if (/^\s*<(?:!doctype|html)/i.test(result.text) || String(result.content_type || '').includes('text/html')) {
     throw new Error(`Aro desktop.rest ${method} ${path} returned HTML, not JSON (status ${status})`)
   }
@@ -157,7 +157,7 @@ export async function handleAroStdioApiRequest(
 
   // 1. System & Liveness Status
   if (pathname === '/api/status' || pathname === '/api/system') {
-    if (method !== 'GET') throw new AroStdioUnsupportedRouteError(method, rawPath)
+    if (method !== 'GET') {throw new AroStdioUnsupportedRouteError(method, rawPath)}
     const diag = supervisor.getDiagnostics(profile)
     return {
       status: diag.state === 'ready' ? 'ok' : 'degraded',
@@ -251,17 +251,14 @@ export async function handleAroStdioApiRequest(
     const sessionId = decodeURIComponent(sessionMatch[1])
     const subRoute = sessionMatch[2]
 
+    // GET /api/sessions/:id and /messages fall through to desktop.rest: they address STORED
+    // sessions, while session.history only knows sessions live in this worker ("session not found").
     if (!subRoute) {
-      if (method === 'GET') {
-        return await supervisor.request('session.history', { session_id: sessionId }, { profile })
-      }
       if (method === 'DELETE') {
         return await supervisor.request('session.delete', { session_id: sessionId }, { profile })
       }
     } else if (subRoute === 'resume' && method === 'POST') {
       return await supervisor.request('session.resume', { session_id: sessionId, ...body }, { profile })
-    } else if (subRoute === 'messages' && method === 'GET') {
-      return await supervisor.request('session.history', { session_id: sessionId }, { profile })
     }
   }
 
@@ -308,7 +305,7 @@ export async function handleAroStdioApiRequest(
   if ((pathname === '/api/tools' || pathname === '/api/toolsets' || pathname === '/api/tools/toolsets') &&
       method === 'GET') {
     const result = await supervisor.request<{ toolsets?: unknown[] }>('tools.list', {}, { profile })
-    if (!result || !Array.isArray(result.toolsets)) throw new Error('Aro tools.list returned an invalid toolset inventory')
+    if (!result || !Array.isArray(result.toolsets)) {throw new Error('Aro tools.list returned an invalid toolset inventory')}
     return pathname === '/api/tools' ? result : result.toolsets
   }
 
@@ -321,7 +318,7 @@ export async function handleAroStdioApiRequest(
   // map and is NOT the renderer's detailed SkillInfo[] contract.
   if (pathname === '/api/skills' && method === 'GET') {
     const result = await supervisor.request<{ skills?: unknown[] }>('desktop.skills.list', {}, { profile })
-    if (!result || !Array.isArray(result.skills)) throw new Error('Aro desktop.skills.list returned an invalid skills inventory')
+    if (!result || !Array.isArray(result.skills)) {throw new Error('Aro desktop.skills.list returned an invalid skills inventory')}
     return result.skills
   }
 
@@ -340,7 +337,7 @@ export async function handleAroStdioApiRequest(
 
   if (pathname === '/api/skills/content' && method === 'GET') {
     const name = url.searchParams.get('name')?.trim()
-    if (!name) throw new Error('Aro skill content requires a skill name')
+    if (!name) {throw new Error('Aro skill content requires a skill name')}
     const result = await supervisor.request<{ name?: string; content?: string; path?: string }>(
       'desktop.skills.content', { name }, { profile }
     )
@@ -357,7 +354,7 @@ export async function handleAroStdioApiRequest(
     const result = await supervisor.request<{ skills?: unknown[] }>(
       'desktop.skills.hub.official', {}, { profile, timeoutMs: request.timeoutMs }
     )
-    if (!result || !Array.isArray(result.skills)) throw new Error('Invalid native official skills catalog')
+    if (!result || !Array.isArray(result.skills)) {throw new Error('Invalid native official skills catalog')}
     return result
   }
 
@@ -374,7 +371,7 @@ export async function handleAroStdioApiRequest(
 
   if (method === 'GET' && pathname === '/api/skills/hub/search') {
     const query = url.searchParams.get('q') || ''
-    if (!query.trim()) return { results: [], source_counts: {}, timed_out: [], installed: {} }
+    if (!query.trim()) {return { results: [], source_counts: {}, timed_out: [], installed: {} }}
     const limit = Math.min(50, Math.max(1, Number(url.searchParams.get('limit')) || 20))
     const result = await supervisor.request<{ results?: unknown[]; source_counts?: unknown; timed_out?: unknown; installed?: unknown }>(
       'desktop.skills.hub.search',
@@ -391,7 +388,7 @@ export async function handleAroStdioApiRequest(
 
   if (method === 'GET' && (pathname === '/api/skills/hub/preview' || pathname === '/api/skills/hub/scan')) {
     const identifier = url.searchParams.get('identifier')?.trim()
-    if (!identifier) throw new Error('A Skills Hub identifier is required for preview or scan')
+    if (!identifier) {throw new Error('A Skills Hub identifier is required for preview or scan')}
     const preview = pathname.endsWith('/preview')
     const result = await supervisor.request<Record<string, unknown>>(
       preview ? 'desktop.skills.hub.preview' : 'desktop.skills.hub.scan',

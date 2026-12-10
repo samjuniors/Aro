@@ -77,7 +77,7 @@ When syncing or pulling new features, bug fixes, or updates from upstream `NousR
 | Variable | Upstream Legacy | Aro Primary | Behavior |
 |---|---|---|---|
 | Home Directory | `HERMES_HOME` | `ARO_HOME` | `ARO_HOME` > `HERMES_HOME` > `~/.aro` (auto-migrating `~/.hermes`). |
-| Runtime Dir | `HERMES_RUNTIME_DIR` | `ARO_RUNTIME_DIR` | `ARO_RUNTIME_DIR` > `HERMES_RUNTIME_DIR` > `/tmp/aro-run`. |
+| Runtime Dir | `HERMES_RUNTIME_DIR` | `ARO_RUNTIME_DIR` | `ARO_RUNTIME_DIR` > `HERMES_RUNTIME_DIR` > `/tmp/aro-run`. | <!-- no-tmp: ok — documents the fallback path -->
 | Desktop Variant | `HERMES_DESKTOP_VARIANT` | `ARO_DESKTOP_VARIANT` | Default `Aro`. |
 | Child Process Flag | `HERMES_DESKTOP` | `ARO_DESKTOP` | Set by Electron launcher. |
 | Billing Portal URL | `HERMES_PORTAL_BASE_URL` | `ARO_BILLING_PORTAL_URL` | Configurable billing endpoint. |

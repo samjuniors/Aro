@@ -1,4 +1,4 @@
-"""Skills Hub discovery: the centralized Hermes index fetch (cached, stale-
+"""Skills Hub discovery: the centralized Aro index fetch (cached, stale-
 fallback), the source router, and parallel/unified search across source
 adapters.
 
@@ -34,12 +34,12 @@ def _hermes_index_url() -> str:
     return (
         os.environ.get("ARO_SKILLS_INDEX_URL")
         or os.environ.get("HERMES_SKILLS_INDEX_URL")
-        or ""  # No implicit Hermes endpoint; public registries remain available.
+        or ""  # No implicit Aro endpoint; public registries remain available.
     )
 
 
 def _hermes_index_cache_file() -> Path:
-    """Keep Aro-owned indices separate from explicitly opted-in legacy Hermes caches."""
+    """Keep Aro-owned indices separate from explicitly opted-in legacy Aro caches."""
     from tools.skills_hub import _index_cache_dir
     import os
     legacy = bool(os.environ.get("HERMES_SKILLS_INDEX_URL")) and not os.environ.get("ARO_SKILLS_INDEX_URL")

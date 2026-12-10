@@ -77,7 +77,7 @@ def profile_lifecycle(command: str, args) -> bool:
         answer = request_unserve_profile(host_home, name)
         if _confirmed(answer, "unserved", name):
             print(f"Profile '{name}' parked; its bots and cron are stopped. "
-                  f"Start again with: hermes -p {name} gateway start")
+                  f"Start again with: aro -p {name} gateway start")
         else:
             print(f"Profile '{name}' parked, but immediate stop was not confirmed: {_failure(answer)}.")
             print("The host drops it on its next rescan (within 30s).")
@@ -101,7 +101,7 @@ def print_parked_status() -> bool:
     from aro_cli import gateway as gw
     name = gw._current_profile_name()
     if name and name != "default" and profile_is_parked(get_hermes_home()):
-        print(f"Profile '{name}': parked (hermes -p {name} gateway start)")
+        print(f"Profile '{name}': parked (aro -p {name} gateway start)")
         return True
     if not name or name == "default":
         parked = [profile for profile, home in profiles_to_serve(True, include_parked=True)
@@ -111,5 +111,5 @@ def print_parked_status() -> bool:
             if owner is not None:
                 print(f"Served profiles: {', '.join(owner.profiles)}")
             for profile in parked:
-                print(f"Profile '{profile}': parked (hermes -p {profile} gateway start)")
+                print(f"Profile '{profile}': parked (aro -p {profile} gateway start)")
     return False

@@ -47,7 +47,7 @@ export function GitSection() {
       {/* Current branch status */}
       <Panel className="p-3">
         <div className="flex items-center gap-2">
-          <IconBranch size={13} className="text-aro-iris-soft" />
+          <IconBranch className="text-aro-iris-soft" size={13} />
           <span className="truncate font-aro-mono text-aro-sm font-medium text-aro-iris-soft">
             {branchName}
           </span>
@@ -67,7 +67,7 @@ export function GitSection() {
             )}
           </span>
           {dirtyCount > 0 && (
-            <Badge mono tone="amber" className="text-aro-xs tabular-nums">
+            <Badge className="text-aro-xs tabular-nums" mono tone="amber">
               {dirtyCount} modified
             </Badge>
           )}
@@ -75,11 +75,11 @@ export function GitSection() {
 
         <div className="mt-3 flex gap-1.5">
           <Button
+            className="flex-1"
+            icon={IconPlus}
+            onClick={handleOpenWorktreeDialog}
             size="xs"
             variant="primary"
-            icon={IconPlus}
-            className="flex-1"
-            onClick={handleOpenWorktreeDialog}
           >
             Branch / Worktree
           </Button>
@@ -92,7 +92,7 @@ export function GitSection() {
           <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
             Worktrees
           </span>
-          <Badge mono tone="neutral" className="text-aro-xs tabular-nums">
+          <Badge className="text-aro-xs tabular-nums" mono tone="neutral">
             {worktrees.length} total
           </Badge>
         </div>
@@ -109,15 +109,15 @@ export function GitSection() {
 
               return (
                 <div
-                  key={wt.path}
                   className={cn(
                     'flex items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-aro-sm transition-colors',
                     isCurrent ? 'bg-aro-iris-tint/60 text-aro-ink' : 'text-aro-ink-2 hover:bg-aro-hover/60'
                   )}
+                  key={wt.path}
                 >
                   <IconBranch
-                    size={11}
                     className={cn('shrink-0', isCurrent ? 'text-aro-iris-soft' : 'text-aro-ink-4')}
+                    size={11}
                   />
                   <div className="min-w-0 flex-1 truncate">
                     <span className="font-aro-mono font-medium">{wtBranch}</span>
@@ -126,15 +126,15 @@ export function GitSection() {
                     )}
                   </div>
                   {isCurrent ? (
-                    <Badge mono tone="iris" className="text-aro-xs">
+                    <Badge className="text-aro-xs" mono tone="iris">
                       current
                     </Badge>
                   ) : (
                     <Button
-                      size="xs"
-                      variant="ghost"
                       className="h-5 px-1.5 text-aro-xs"
                       onClick={() => handleSwitchWorktree(wt.path)}
+                      size="xs"
+                      variant="ghost"
                     >
                       Open
                     </Button>

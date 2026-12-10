@@ -1,4 +1,4 @@
-"""The ``bot_mode_dm.py`` runner entry boots Hermes' dependency environment itself.
+"""The ``bot_mode_dm.py`` runner entry boots Aro' dependency environment itself.
 
 ``message_agent`` spawns ``<sys.executable> tools/bot_mode_dm.py --run-delivery …`` and the relay
 spawns ``… --wait-reply …`` (``bot_relay.waiter_command``). Under a PM-managed install
@@ -76,7 +76,7 @@ def _run(argv, env):
 
 
 def test_delivery_runner_admits_through_dependencies_it_activates(tmp_path, committed_home):
-    """Live admission (``_admit_live_dm``) imports Hermes' third-party graph. Launched bare, the
+    """Live admission (``_admit_live_dm``) imports Aro' third-party graph. Launched bare, the
     runner must activate the committed environment, find no live owner, and hand the DM to the
     transport, which consumes the file — never report an ``ambiguous`` import failure."""
     _home, env = committed_home
@@ -98,7 +98,7 @@ def test_delivery_runner_admits_through_dependencies_it_activates(tmp_path, comm
 
 def test_delivery_runner_that_cannot_activate_names_the_repair_remedy(tmp_path, uncommittable_home):
     """When the committed environment cannot be activated, the runner exits with PM's
-    ``hermes pm repair`` remedy before touching the DM, instead of an ambiguous
+    ``aro pm repair`` remedy before touching the DM, instead of an ambiguous
     ``No module named …`` outcome the sender is told not to resend."""
     _home, env = uncommittable_home
     dm_file = tmp_path / "dm.txt"
@@ -108,7 +108,7 @@ def test_delivery_runner_that_cannot_activate_names_the_repair_remedy(tmp_path, 
                    sys.executable, "-c", "pass"], env)
 
     assert result.returncode == 1, result
-    assert "hermes pm repair" in result.stderr
+    assert "aro pm repair" in result.stderr
     assert "No module named" not in result.stdout + result.stderr
     assert result.stdout == ""  # nothing was handed over, so no "do not resend" outcome
     assert dm_file.read_text(encoding="utf-8") == "hello teammate"
@@ -128,7 +128,7 @@ def test_delivery_runner_that_cannot_activate_after_live_admission_stays_ambiguo
                    "--profile-home", str(tmp_path), sys.executable, "-c", "pass"], env)
 
     assert result.returncode == 1, result
-    assert "hermes pm repair" in result.stderr
+    assert "aro pm repair" in result.stderr
     payload = json.loads(result.stdout)
     assert payload["status"] == "ambiguous"
     assert payload["delivery_id"] == _dm_delivery_id(str(dm_file))

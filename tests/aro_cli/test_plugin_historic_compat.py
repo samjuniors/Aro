@@ -50,7 +50,9 @@ def test_candidate_member_dirs_preserves_proposed_home_order_and_extras(isolated
     extra_existing = expected[0]
     before = {p: p.read_bytes() for p in home.rglob("*") if p.is_file()}
     # Discovery must use PM's independent manifest reader, not application config/UI.
+    monkeypatch.setitem(sys.modules, "aro_cli.config", None)
     monkeypatch.setitem(sys.modules, "hermes_cli.config", None)
+    monkeypatch.setitem(sys.modules, "aro_cli.plugins_cmd", None)
     monkeypatch.setitem(sys.modules, "hermes_cli.plugins_cmd", None)
     result = plugins_admission.candidate_member_dirs(
         iter(["new", "blocked", "plain", "new"]), iter(["blocked"]),

@@ -800,9 +800,9 @@ export function TreeGroup({
               ? body => (
                   <ZoneMenu {...zoneMenu} includeAppActions>
                     <div
-                      role="group"
                       aria-label={t.zones.zoneMenuLabel(tabText(activeId))}
                       data-zone-body={node.id}
+                      role="group"
                       style={{ display: 'contents' }}
                     >
                       {body}

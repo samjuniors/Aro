@@ -88,6 +88,14 @@ def test_acp_background_discovery_does_not_block_startup(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.config",
+        _mod(
+            "hermes_cli.config",
+            read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.config",
         _mod(
             "hermes_cli.config",
@@ -135,6 +143,14 @@ def test_acp_late_refresh_adds_tools_when_discovery_lands_after_build(monkeypatc
         discovery_block.wait(timeout=5.0)
         discovery_done.set()
 
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.config",
+        _mod(
+            "hermes_cli.config",
+            read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.config",
@@ -214,6 +230,14 @@ def test_acp_late_refresh_skips_after_first_turn(monkeypatch):
 
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.config",
+        _mod(
+            "hermes_cli.config",
+            read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.config",
         _mod(
             "hermes_cli.config",
@@ -279,6 +303,14 @@ def test_acp_late_refresh_skips_while_turn_running(monkeypatch):
     def _slow_discover():
         discovery_block.wait(timeout=5.0)
 
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.config",
+        _mod(
+            "hermes_cli.config",
+            read_raw_config=lambda: {"mcp_servers": {"slow": {"url": "https://mcp.example.test"}}},
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.config",

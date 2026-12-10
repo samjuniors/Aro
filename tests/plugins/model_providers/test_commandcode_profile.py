@@ -132,7 +132,7 @@ class TestCommandCodeAnthropicBearerAuth:
 class TestCommandCodeFetchModelsPickerContract:
     """``fetch_models`` must accept the kwargs the model picker passes.
 
-    Regression: the generic live-fetch path in ``hermes_cli/models.py``
+    Regression: the generic live-fetch path in ``aro_cli/models.py``
     (``provider_model_ids``) calls ``profile.fetch_models(api_key=...,
     base_url=...)``. The original CommandCode overrides only accepted
     ``api_key``/``timeout``, so every picker open raised TypeError, which
@@ -140,7 +140,7 @@ class TestCommandCodeFetchModelsPickerContract:
     """
 
 
-    def test_resolve_provider_full(self):
+    def test_resolve_provider_full(self, monkeypatch):
         """Both profiles must resolve through the model-switch path.
 
         Regression: ``resolve_provider_full`` only knew models.dev + overlay
@@ -150,6 +150,8 @@ class TestCommandCodeFetchModelsPickerContract:
         """
         from hermes_cli.providers import resolve_provider_full
 
+        # Plugin-only path: live models.dev later listed its own "commandcode" entry.
+        monkeypatch.setattr("agent.models_dev.get_provider_info", lambda *a, **k: None)
         chat = resolve_provider_full("commandcode", {}, [])
         assert chat is not None and chat.id == "commandcode"
         assert chat.transport == "openai_chat"

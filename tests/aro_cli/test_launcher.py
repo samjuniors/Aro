@@ -17,6 +17,7 @@ def test_launcher_delegates_to_argparse_entrypoint(monkeypatch):
         called.append("hermes_cli.main")
 
     fake_main_module.main = fake_main
+    monkeypatch.setitem(sys.modules, "aro_cli.main", fake_main_module)
     monkeypatch.setitem(sys.modules, "hermes_cli.main", fake_main_module)
 
     fake_cli_module = types.ModuleType("cli")

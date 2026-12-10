@@ -15,6 +15,7 @@ import {
   storedStringRecord
 } from '@/lib/storage'
 import { withTimeout } from '@/lib/with-timeout'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { registryConnectionKind } from '@/store/connection-registry-state'
 import {
   $gateway,
@@ -27,7 +28,6 @@ import {
   openSecondaryCount,
   primaryGatewayProfile
 } from '@/store/gateway'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { notifyError } from '@/store/notifications'
 import { $poolLimits } from '@/store/pool-limits'
 import { notifyRemoteOverrideAuthFailure } from '@/store/profile-remote-override'
