@@ -1,4 +1,4 @@
-"""Tests for the shared session-listing helpers (hermes_cli/session_listing.py)."""
+"""Tests for the shared session-listing helpers (aro_cli/session_listing.py)."""
 
 import pytest
 

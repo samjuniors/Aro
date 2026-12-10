@@ -14,7 +14,7 @@ feature silently dies and no current test catches it. This test closes that gap.
 
 It also pins the named-custom-provider case: a provider declared under
 `providers.<name>` resolves at runtime to `provider == "custom"` (see
-`hermes_cli/runtime_provider.py`), and the echo flag must still take effect for
+`aro_cli/runtime_provider.py`), and the echo flag must still take effect for
 it. A future refactor keying the flag on provider *name* would reintroduce that
 miss; this test is the tripwire.
 

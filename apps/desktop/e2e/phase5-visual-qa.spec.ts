@@ -1,8 +1,9 @@
+import * as os from 'node:os'
 import * as path from 'node:path'
 import { test, expect } from './test'
 import { type MockBackendFixture, setupMockBackend, waitForAppReady } from './fixtures'
 
-const BRAIN_DIR = 'C:\\Users\\Sumit\\.gemini\\antigravity\\brain\\b9c03783-0115-4e91-994b-98743ae1259d'
+const BRAIN_DIR = process.env.ARO_VISUAL_QA_DIR ?? path.join(os.tmpdir(), 'aro-phase5-visual-qa')
 
 let fixture: MockBackendFixture | undefined
 

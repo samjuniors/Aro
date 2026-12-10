@@ -42,7 +42,7 @@ def pairing_code_reply(platform_name: str, code: str, profile_arg: str = "") -> 
     whether they are the owner or a guest, and that they must message again after approval."""
     hours = max(1, CODE_TTL_SECONDS // 3600)
     validity = t("gateway.pairing.validity_hour" if hours == 1 else "gateway.pairing.validity_hours", hours=hours)
-    approve_cmd = f"hermes {profile_arg}pairing approve {platform_name} {code}"
+    approve_cmd = f"aro {profile_arg}pairing approve {platform_name} {code}"
     return t("gateway.pairing.code_reply", code=code, validity=validity, approve_cmd=approve_cmd)
 
 

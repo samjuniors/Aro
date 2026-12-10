@@ -14,14 +14,14 @@ import {
 describe('parsePyvenvCfgHome', () => {
   it('extracts home path from Windows pyvenv.cfg', () => {
     const cfg = [
-      'home = C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none',
+      'home = C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none',
       'implementation = CPython',
       'version_info = 3.14'
     ].join('\r\n')
 
     assert.equal(
       parsePyvenvCfgHome(cfg),
-      'C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none'
+      'C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\cpython-3.14-windows-x86_64-none'
     )
   })
 })
@@ -35,22 +35,22 @@ describe('inspectVenvPyvenvCfg', () => {
       isWindows: true,
       fileExists: target => target === py || target === cfgPath,
       dirExists: () => false,
-      readFile: () => 'home = C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python\\cpython-3.14\n'
+      readFile: () => 'home = C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\cpython-3.14\n'
     })
 
     assert.equal(result.ok, false)
 
     if (!result.ok) {
       assert.equal(result.code, 'broken-venv')
-      assert.equal(result.staleHomePath, 'C:\\Users\\Sumit\\AppData\\Roaming\\uv\\python\\cpython-3.14')
-      assert.match(result.message, /C:\\Users\\Sumit/)
+      assert.equal(result.staleHomePath, 'C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\cpython-3.14')
+      assert.match(result.message, /C:\\Users\\alice/)
     }
   })
 
   it('accepts a valid venv whose home directory and python.exe exist', () => {
     const py = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\Scripts\\python.exe'
     const cfgPath = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\pyvenv.cfg'
-    const homeDir = 'C:\\Users\\User_S\\AppData\\Local\\hermes\\tools\\python-3.14.7+20260901-win32-x64'
+    const homeDir = 'C:\\Users\\alice\\AppData\\Local\\hermes\\tools\\python-3.14.7+20260901-win32-x64'
     const basePy = `${homeDir}\\python.exe`
 
     const result = inspectVenvPyvenvCfg(py, {
@@ -84,7 +84,7 @@ describe('runStartupPreflight and runWithBoundedRetry', () => {
             isWindows: true,
             fileExists: target => target === py || target === cfgPath,
             dirExists: () => false,
-            readFile: () => 'home = C:\\Users\\Sumit\\missing\n'
+            readFile: () => 'home = C:\\Users\\alice\\missing\n'
           })
         },
         { maxAttempts: 3, sleep: async () => {} }

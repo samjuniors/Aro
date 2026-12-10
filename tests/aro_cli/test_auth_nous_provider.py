@@ -319,7 +319,7 @@ def test_nous_inference_auth_logs_do_not_include_secret_values(
     monkeypatch.setattr(auth_mod, "_refresh_access_token", _fake_refresh_access_token)
     monkeypatch.setattr(auth_nous, "_refresh_access_token", _fake_refresh_access_token)
 
-    caplog.set_level(logging.DEBUG, logger="hermes_cli.auth")
+    caplog.set_level(logging.DEBUG, logger="aro_cli.auth")
     auth_mod.resolve_nous_runtime_credentials(
         force_refresh=True,
     )

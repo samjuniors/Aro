@@ -38,6 +38,8 @@ function resolveDashboardWebDist(options: any = {}) {
   const candidates = []
 
   if (options.activeHermesRoot) {
+    // Aro builds into aro_cli/web_dist; older checkouts built into hermes_cli/web_dist.
+    candidates.push(path.join(options.activeHermesRoot, 'aro_cli', 'web_dist'))
     candidates.push(path.join(options.activeHermesRoot, 'hermes_cli', 'web_dist'))
   }
 
@@ -45,6 +47,7 @@ function resolveDashboardWebDist(options: any = {}) {
     // Dev/source layout: <repo>/apps/desktop/electron/main.ts has APP_ROOT at
     // <repo>/apps/desktop. Packaged layout can put APP_ROOT under resources/app.asar;
     // this candidate is harmless there and useful in tests/source checkouts.
+    candidates.push(path.resolve(options.appRoot, '..', '..', 'aro_cli', 'web_dist'))
     candidates.push(path.resolve(options.appRoot, '..', '..', 'hermes_cli', 'web_dist'))
   }
 

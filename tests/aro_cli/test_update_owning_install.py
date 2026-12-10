@@ -7,14 +7,14 @@ from pm.environments import install_key
 
 def test_pm_generation_venv_is_owned_by_the_checkout_its_install_key_names(tmp_path, monkeypatch):
     checkout = tmp_path / "hermes-agent"
-    (checkout / "hermes_cli").mkdir(parents=True)
-    (checkout / "hermes_cli" / "main.py").write_text("", encoding="utf-8")
+    (checkout / "aro_cli").mkdir(parents=True)
+    (checkout / "aro_cli" / "main.py").write_text("", encoding="utf-8")
     state = tmp_path / "installs" / install_key(checkout)
     generation = state / "environments" / "0123abcd"
     (generation / "venv").mkdir(parents=True)
     workspace = generation / "workspace"
-    (workspace / "hermes_cli").mkdir(parents=True)
-    (workspace / "hermes_cli" / "main.py").write_text("", encoding="utf-8")
+    (workspace / "aro_cli").mkdir(parents=True)
+    (workspace / "aro_cli" / "main.py").write_text("", encoding="utf-8")
     (state / "inputs").mkdir()
     record = state / "inputs" / ".project-root"
     record.write_text(str(checkout), encoding="utf-8")

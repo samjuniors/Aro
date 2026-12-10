@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/webhook.py — webhook subscription CLI."""
+"""Tests for aro_cli/webhook.py — webhook subscription CLI."""
 
 import json
 import os

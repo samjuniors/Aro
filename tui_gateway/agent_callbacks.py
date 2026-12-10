@@ -365,7 +365,7 @@ def _sync_agent_fallback_with_config(sid: str, session: dict) -> None:
     """Adopt ``fallback_providers`` edits into the cached agent at turn start.
 
     Desktop/TUI chats keep one agent across turns, and ``_make_agent`` reads the chain once: a chat
-    opened before ``hermes fallback add`` kept an empty chain forever and a provider-quota 429 ended in
+    opened before ``aro fallback add`` kept an empty chain forever and a provider-quota 429 ended in
     a provider error with a healthy fallback configured (#95066). Same per-turn contract the messaging
     gateway applies to its cached agents (``GatewayRunner._refresh_fallback_model``): the config is
     read fail-closed, so a torn/invalid config.yaml keeps the agent's last known-good chain instead of
@@ -434,7 +434,7 @@ def _side_agent_session_db(parent_db):
     if parent_db is None or path is None:
         yield parent_db
         return
-    from hermes_state_registry import acquire, release_or_close
+    from aro_state_registry import acquire, release_or_close
     db = acquire(path)
     try:
         yield db

@@ -58,11 +58,11 @@ export function loadAroAccountSession(
   const store = readStore(io)
   const entry = store[profileKey]
   // Aro account credentials must never be read from legacy plaintext envelopes.
-  if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') return null
+  if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') {return null}
 
   try {
     const decrypted = io.decrypt(entry)
-    if (!decrypted) return null
+    if (!decrypted) {return null}
 
     const session: AroAccountSession = JSON.parse(decrypted)
     if (!session || typeof session !== 'object' || !session.uid || !session.idToken) {
@@ -113,10 +113,10 @@ export function listStoredAroAccounts(io: AroAccountStoreIo): SanitizedAroAccoun
   const results: SanitizedAroAccount[] = []
 
   for (const [profileKey, secret] of Object.entries(store)) {
-    if (secret?.encoding !== 'safeStorage' || typeof secret.value !== 'string') continue
+    if (secret?.encoding !== 'safeStorage' || typeof secret.value !== 'string') {continue}
     try {
       const decrypted = io.decrypt(secret)
-      if (!decrypted) continue
+      if (!decrypted) {continue}
       const session: AroAccountSession = JSON.parse(decrypted)
       if (session?.uid) {
         results.push({

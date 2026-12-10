@@ -8,7 +8,7 @@ from hermes_cli import update_cmd_fleet, update_receipt
 
 def _checkout(tmp_path: Path, name: str) -> Path:
     root = tmp_path / name
-    module = root / "hermes_cli" / "main.py"
+    module = root / "aro_cli" / "main.py"
     module.parent.mkdir(parents=True)
     module.write_text("", encoding="utf-8")
     return root

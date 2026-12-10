@@ -193,14 +193,14 @@ export async function runAroFirebaseLogin(
     }
 
     const fail = (error: Error) => {
-      if (settled) return
+      if (settled) {return}
       settled = true
       cleanup()
       reject(error)
     }
 
     const finishWith = (session: AroAccountSession) => {
-      if (settled) return
+      if (settled) {return}
       settled = true
       cleanup()
       resolve(session)

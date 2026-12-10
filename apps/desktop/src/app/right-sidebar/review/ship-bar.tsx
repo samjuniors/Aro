@@ -112,7 +112,6 @@ export function ReviewShipBar() {
           fills the right edge on one row, then sticks to the top as it grows. */}
       <div className="relative">
         <Textarea
-          ref={textareaRef}
           className="field-sizing-content max-h-40 min-h-0 resize-none pr-9"
           disabled={generating}
           onChange={event => setMessage(event.target.value)}
@@ -123,6 +122,7 @@ export function ReviewShipBar() {
             }
           }}
           placeholder={c.commitPlaceholder(formatCombo('mod+enter'))}
+          ref={textareaRef}
           rows={1}
           size="sm"
           value={message}

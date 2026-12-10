@@ -46,3 +46,19 @@ test('packaged verifier refuses missing embedded version and updater config', ()
     fs.rmSync(dir, { recursive: true, force: true })
   }
 })
+
+test('packaged updater must point at the public mirror, not the private repo', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-beta-feed-'))
+  const resources = path.join(dir, 'win-unpacked', 'resources')
+  fs.mkdirSync(resources, { recursive: true })
+  const write = repo => fs.writeFileSync(path.join(resources, 'app-update.yml'), `provider: github\nowner: samjuniors\nrepo: ${repo}\nchannel: beta\n`)
+  const feedErrors = () => inspectPackagedApp(dir, '1.0.0-beta.2').filter(message => message.includes('updater'))
+  try {
+    write('Aro')
+    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/aro-public'])
+    write('aro-public')
+    assert.deepEqual(feedErrors(), [])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})

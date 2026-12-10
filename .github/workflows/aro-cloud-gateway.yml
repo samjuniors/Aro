@@ -5,6 +5,7 @@ on:
       - 'services/aro-gateway/**'
       - '.github/workflows/aro-cloud-gateway.yml'
   push:
+    branches: ['**']
     paths:
       - 'services/aro-gateway/**'
       - '.github/workflows/aro-cloud-gateway.yml'

@@ -140,7 +140,7 @@ def test_unlink_failure_is_surfaced_at_warning(tmp_path, monkeypatch, caplog):
 
     monkeypatch.setattr(Path, "unlink", failing_unlink)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.gitlock"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.gitlock"):
         assert clear_stale_tmp_packs(repo) == []
     assert any(
         r.levelname == "WARNING" and "tmp_pack_stuck" in r.getMessage()

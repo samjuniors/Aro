@@ -1907,6 +1907,7 @@ export const esOverrides = {
       cloudRefresh: 'Actualizar',
       cloudConnect: 'Conectar',
       cloudSavedTitle: 'Gateways de Cloud guardados',
+      cloudUsageQuotaTitle: 'Cuota de uso (D1)',
       cloudSavedDesc:
         'Usa un gateway guardado sin cambiar el predeterminado. Inicia sesión abajo para añadir instancias. Gestiona los nombres y el inicio de sesión en la lista de conexiones guardadas.',
       cloudUseSaved: 'Usar gateway',
@@ -3940,6 +3941,7 @@ export const esOverrides = {
     home: 'Inicio',
     chats: 'Chats',
     scheduledTasks: 'Tareas programadas',
+    chatBots: 'Bots de chat',
     skillsAndConnectors: 'Habilidades y conectores',
     artifacts: 'Artefactos',
     searchCommands: 'Buscar comandos',
@@ -4461,6 +4463,7 @@ export const esOverrides = {
     newBotChat: 'Nuevo chat de bot',
     searchBots: 'Buscar bots y chats',
     botConversations: 'Conversaciones de bots',
+    needsYou: 'Te necesita',
     noBotConversations: 'Aún no hay conversaciones de bots',
     pickBotHint: 'Selecciona un bot arriba o inicia un chat nuevo.',
     startBotChat: 'Iniciar chat de bot',

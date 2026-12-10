@@ -1,6 +1,6 @@
 """Regression tests: ``/api/profiles`` handlers must not block the event loop.
 
-``hermes_cli/web_routers/profiles.py`` holds handler bodies that were extracted
+``aro_cli/web_routers/profiles.py`` holds handler bodies that were extracted
 verbatim from ``web_server.py``, so the blocking library calls they inherited
 run inline on the ASGI event loop. The worst of them are unbounded from the
 dashboard's point of view: deleting a profile whose gateway is up sleeps up to

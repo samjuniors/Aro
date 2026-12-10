@@ -1,4 +1,4 @@
-"""Per-install update-channel records (hermes_cli/update_channel.py).
+"""Per-install update-channel records (aro_cli/update_channel.py).
 
 Channel is config, keyed by the install id (sha16 of the canonical
 install-root path — inline helper, to be deduped with

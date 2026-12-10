@@ -1,4 +1,4 @@
-import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
+import { type ChildProcess, execFile, execFileSync, spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import http from 'node:http'
@@ -56,21 +56,19 @@ import {
 } from './app-version'
 import { runAppInstallerChecker } from './appinstaller-checker'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
-import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
-import { migrateHermesToAro } from './aro-migration'
-import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
-import { registerAroRuntimeIpc } from './aro-runtime-ipc'
-import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
+import type { AroAccountStoreIo } from './aro-account-store'
 import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
 import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
-import type { AroAccountStoreIo } from './aro-account-store'
+import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
+import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
+import { registerAroRuntimeIpc } from './aro-runtime-ipc'
 import {
   AroRuntimeWorkerError,
+  type AroRuntimeWorkerSpec,
   createAroRuntimeSupervisor,
-  isValidAroProfileName,
-  type AroRuntimeWorkerSpec
+  isValidAroProfileName
 } from './aro-runtime-supervisor'
-import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
+import { handleAroStdioApiRequest, isAroDirectStdioMode } from './aro-stdio-rest-bridge'
 import { stopBackendChild as stopBackendChildImpl, waitForBackendExit } from './backend-child'
 import {
   type BackendOutputTail,
@@ -590,6 +588,7 @@ import { collectSshConfigHosts, parseSshGOutput } from './ssh-config'
 import { createSshProbeConnection, pickLocalPort, redactSecrets, SshConnection } from './ssh-connection'
 import { createSshIsolatedKeepaliveRegistry } from './ssh-isolated-keepalive'
 import { createSshTeardownTracker } from './ssh-teardown'
+import { isRetryableStartupError, StartupPreflightError } from './startup-preflight'
 import { createStreamThrottle } from './stream-throttle'
 import { installSystemCaTrust } from './system-ca'
 import { registerTerminalIpc } from './terminal-ipc'
@@ -1288,16 +1287,6 @@ const HERMES_HOME: string = resolveDesktopHermesHome({
   readWindowsHome: (): string | null => readWindowsUserEnvVar('HERMES_HOME')
 })
 
-try {
-  const legacyHermesHome = path.join(app.getPath('home'), '.hermes')
-
-  if (directoryExists(legacyHermesHome) && path.resolve(HERMES_HOME) !== path.resolve(legacyHermesHome)) {
-    migrateHermesToAro({ sourceDir: legacyHermesHome, targetDir: HERMES_HOME })
-  }
-} catch {
-  // Non-blocking background migration
-}
-
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
 // (`desktop.renderer_max_old_space_mb`) used to reach Chromium only through
 // the `hermes desktop` launcher's argv, so a packaged app opened from its
@@ -1898,7 +1887,7 @@ if (IS_WINDOWS) {
 app.setAboutPanelOptions({
   applicationName: APP_NAME,
   applicationVersion: nativeAboutVersion(appVersionInfo(INSTALL_STAMP, '', app.getVersion())),
-  copyright: 'Copyright © 2026 Nous Research'
+  copyright: 'Copyright © 2026 samjuniors. Based on Hermes Agent by Nous Research (MIT).'
 })
 
 // Custom scheme for streaming audio/video into the renderer. Local paths read
@@ -3384,6 +3373,38 @@ function isHermesSourceRoot(root) {
   return directoryExists(root) && fileExists(path.join(root, 'hermes_cli', 'main.py'))
 }
 
+/**
+ * `[python, ...args]` that runs `tui_gateway.entry` under a PM install's selected dependencies,
+ * or null. The adapter appends `-u -m tui_gateway.entry`; after `-c` those land in sys.argv,
+ * which the entry ignores, so `-u` goes first here to keep stdio unbuffered.
+ */
+async function managedWorkerCommand(root: string): Promise<string[] | null> {
+  const launcher = resolveInstallationLauncher(root, IS_WINDOWS, HERMES_HOME)
+
+  if (!launcher) {
+    return null
+  }
+
+  const shell = IS_WINDOWS && /\.(cmd|bat)$/i.test(launcher)
+
+  return new Promise(resolve => {
+    execFile(
+      shell ? `"${launcher}"` : launcher,
+      ['--print-runtime-command', '--module', 'tui_gateway.entry'],
+      { cwd: root, shell, timeout: 30_000, windowsHide: true },
+      (error, stdout) => {
+        try {
+          const argv: unknown = error ? null : JSON.parse(String(stdout).trim().split('\n').pop() ?? '')
+          const valid = Array.isArray(argv) && argv.length > 1 && argv.every(part => typeof part === 'string')
+          resolve(valid ? [argv[0], '-u', ...argv.slice(1)] : null)
+        } catch {
+          resolve(null)
+        }
+      }
+    )
+  })
+}
+
 async function findPythonForRoot(root: string): Promise<string | null> {
   return resolveSourcePython(root, {
     override: process.env.HERMES_DESKTOP_PYTHON,
@@ -4082,7 +4103,11 @@ function resolveCheckoutUpdateStrategy(): UpdaterStrategy {
       preflightStateDb({
         python: managed ? null : await findPythonForRoot(root),
         launcher,
-        script: path.join(root, 'hermes_cli', 'backup_sqlite.py'),
+        // Post-rename installs ship aro_cli/; installs older than the rename still have hermes_cli/.
+        script:
+          ['aro_cli', 'hermes_cli']
+            .map((dir: string): string => path.join(root, dir, 'backup_sqlite.py'))
+            .find((file: string): boolean => fs.existsSync(file)) ?? path.join(root, 'aro_cli', 'backup_sqlite.py'),
         home,
         log
       })
@@ -8061,9 +8086,9 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
   return {
     encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
     decrypt: secret => {
-      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') return ''
+      if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {return ''}
       try {
-        if (!safeStorage.isEncryptionAvailable()) return ''
+        if (!safeStorage.isEncryptionAvailable()) {return ''}
         return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
       } catch {
         return ''
@@ -19097,6 +19122,7 @@ async function resolveLocalAroWorkerEnvironment(
   profileHome: string
   canonicalHome: string | null
   python: string
+  baseArgs?: string[]
   runtimeRoot: string
   workerEnv: NodeJS.ProcessEnv
   assertStart: () => void
@@ -19115,22 +19141,33 @@ async function resolveLocalAroWorkerEnvironment(
     assertStart()
   }
 
-  const rootCandidates = [SOURCE_REPO_ROOT, ACTIVE_HERMES_ROOT].filter(
-    (candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate))
-  )
+  const rootCandidates = [
+    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
+    !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
+    ACTIVE_HERMES_ROOT
+  ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
     path.resolve(app.getAppPath(), '..', '..')
 
   let python = await findPythonForRoot(runtimeRoot)
+  let baseArgs: string[] | undefined
 
   if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
     python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
   }
 
   if (!python) {
-    return null
+    // PM-managed installs carry no in-tree venv: ask the installation launcher for its
+    // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
+    const managed = await managedWorkerCommand(runtimeRoot)
+
+    if (!managed) {
+      return null
+    }
+
+    ;[python, ...baseArgs] = managed
   }
 
   const profilesDir = path.resolve(HERMES_HOME, 'profiles')
@@ -19179,6 +19216,7 @@ async function resolveLocalAroWorkerEnvironment(
     profileHome,
     canonicalHome,
     python,
+    baseArgs,
     runtimeRoot,
     workerEnv,
     assertStart
@@ -19243,6 +19281,7 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
 
     return {
       command: resolved.python,
+      baseArgs: resolved.baseArgs,
       cwd,
       env: resolved.workerEnv,
       ...(vaultBroker ? { readProviderKey: vaultBroker.readProviderKey } : {})
@@ -19326,22 +19365,25 @@ try {
   rememberLog?.(`[provider-keys] failed to register provider key IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-try {
-  registerAroAuthIpc({
-    ipcMain,
-    openExternal: async url => {
-      const res = await openExternalUrl(url)
-      if (res.ok === false) {
-        throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
-      }
-    },
-    storeIo: _aroAccountStoreIo(),
-    trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-    defaultConfig: aroCloudFirebaseConfig(),
-    rememberLog
-  })
-} catch (error) {
-  rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC.
+if (!app.isPackaged) {
+  try {
+    registerAroAuthIpc({
+      ipcMain,
+      openExternal: async url => {
+        const res = await openExternalUrl(url)
+        if (res.ok === false) {
+          throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
+        }
+      },
+      storeIo: _aroAccountStoreIo(),
+      trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
+      defaultConfig: aroCloudFirebaseConfig(),
+      rememberLog
+    })
+  } catch (error) {
+    rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+  }
 }
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
@@ -19415,7 +19457,7 @@ function showAboutPanelFresh(): void {
     app.setAboutPanelOptions({
       applicationName: APP_NAME,
       applicationVersion: skew.outOfSync ? `${display} — app build out of date, update the desktop app` : display,
-      copyright: 'Copyright © 2026 Nous Research'
+      copyright: 'Copyright © 2026 samjuniors. Based on Hermes Agent by Nous Research (MIT).'
     })
     app.showAboutPanel()
   })

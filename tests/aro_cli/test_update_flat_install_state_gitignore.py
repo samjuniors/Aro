@@ -3,7 +3,7 @@ autostash cannot sweep the live state.db (#110648).
 
 On a flat install (checkout root == $HERMES_HOME) the profile's runtime files
 live inside the repo as untracked paths. ``git stash push --include-untracked``
-(hermes_cli/update_cmd_stash.py) moves the whole untracked set into the stash and
+(aro_cli/update_cmd_stash.py) moves the whole untracked set into the stash and
 unlinks it from the working tree under the running gateway, silently stranding
 every transcript when the restore is declined or fails its health check. The
 tracked .gitignore must cover the runtime state set, mirroring the

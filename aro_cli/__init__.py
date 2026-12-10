@@ -1,4 +1,4 @@
-"""Hermes CLI - Unified command-line interface for Hermes Agent."""
+"""Aro CLI - Unified command-line interface for Aro."""
 
 import sys
 
@@ -44,7 +44,7 @@ def _ensure_utf8() -> bool:
 
     The CLI prints box-drawing characters and the ☤ glyph in the setup wizard, doctor, and status
     banners; under a non-UTF-8 codec that raises before the command can even start (e.g.
-    `hermes setup` on a fresh Pi).
+    `aro setup` on a fresh Pi).
     """
     repaired = False
     for stream_name in ("stdout", "stderr"):

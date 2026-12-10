@@ -7,6 +7,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSepara
 import { Tip } from '@/components/ui/tooltip'
 import type { HermesGateway } from '@/hermes'
 import { useI18n } from '@/i18n'
+import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { setSessionYolo, setYoloEnabled } from '@/lib/yolo-session'
 import { $approvalModes, type ApprovalMode, setApprovalModeForProfile } from '@/store/approval-mode'
@@ -73,8 +74,9 @@ export function ApprovalModePill({
   const { t } = useI18n()
   const profile = useStore($activeGatewayProfile) || 'default'
   const approvalModes = useStore($approvalModes)
-  const currentMode = approvalModes[profile] ?? 'smart'
-  const sessionStates = useStore($sessionStates)
+  const currentMode = approvalModes[profile] ?? 'manual'
+  // Scalar selector: $sessionStates is republished on every streamed token.
+  const sessionYolo = useStoreSelector($sessionStates, s => (sessionId ? Boolean(s[sessionId]?.yolo) : false))
   const activeSessionId = useStore($activeSessionId)
   const armedYolo = useStore($yoloActive)
   const [open, setOpen] = useState(false)
@@ -82,7 +84,7 @@ export function ApprovalModePill({
   const [yoloPending, setYoloPending] = useState(false)
 
   const yoloActive = sessionId
-    ? Boolean(sessionStates[sessionId]?.yolo)
+    ? sessionYolo
     : // Fresh draft: the armed flag belongs to the next created session, but
       // only while nothing else is active — otherwise it reflects THAT
       // session, not this draft, and showing it here would be a lie.

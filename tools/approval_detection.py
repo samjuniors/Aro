@@ -256,6 +256,23 @@ DANGEROUS_PATTERNS = [
     (r'\bdiskpart\b', "disk partitioning (diskpart)"),
     (r'\bformat(?:\.com)?\s+[a-z]:', "format drive (format.com)"),
     (r'\bcipher\s+/w\b', "wipe free space (cipher /w)"),
+    # ── Windows persistence / defense evasion: autostart, scheduled tasks, services, Defender. Windows is
+    # Aro's primary desktop target and these ran with no prompt. Read-only forms (`reg query`, `schtasks
+    # /query`, `Get-MpPreference`) stay silent.
+    (r'\breg(?:\.exe)?\s+(?:add|import|copy)\b[^\n]*(?:currentversion\\?(?:run|runonce|runservices|winlogon|image\s+file\s+execution\s+options)|policies\\?explorer\\?run)\b',
+     "Windows autostart registry write (Run/Winlogon/IFEO)"),
+    (r'\b(?:new-itemproperty|set-itemproperty|new-item|set-item)\b[^\n]*(?:currentversion\\?(?:run|runonce|winlogon|image\s+file\s+execution\s+options)|policies\\?explorer\\?run)\b',
+     "Windows autostart registry write via PowerShell"),
+    (r'\bschtasks(?:\.exe)?\s+/(?:create|change)\b', "create or change a scheduled task (schtasks)"),
+    (r'\bregister-scheduledtask\b', "create a scheduled task (Register-ScheduledTask)"),
+    (r'\b(?:sc(?:\.exe)?\s+(?:create|config)|new-service)\b', "create or reconfigure a Windows service"),
+    (r'\bset-mppreference\b[^\n]*\s-disable', "disable Microsoft Defender protection"),
+    (r'\badd-mppreference\b[^\n]*\s-exclusion', "add a Microsoft Defender exclusion"),
+    (r'(?:shell:(?:common\s*)?startup\b|start\s+menu\\?[/]?programs\\?[/]?startup)', "write to the Windows Startup folder"),
+    (r'\b(?:add-content|set-content|out-file)\s+(?:-(?:path|filepath|literalpath)\s+)?["\']?~/\.ssh\b',
+     "write into ~/.ssh (PowerShell)"),
+    (r'\b(?:copy-item|move-item|copy|move)\b[^\n;|&]*\s["\']?~/\.ssh\b[^\s;|&"\']*["\']?\s*(?:$|[;|&])',
+     "copy or move into ~/.ssh (PowerShell/cmd)"),
     # ACL destruction — Windows analogue of chmod 777.
     (r'\bicacls\b[^\n]*\s/grant\b[^\n]*\b(?:everyone|todos|jeder|tout\s+le\s+monde|\*s-1-1-0)\b', "grant Everyone access (icacls)"),
     (r'\bicacls\b[^\n]*\s/reset\b', "reset ACLs recursively (icacls /reset)"),
@@ -347,8 +364,8 @@ DANGEROUS_PATTERNS = [
      "dynamic shell word may expand to arbitrary program execution flag"),
     # Gateway lifecycle: stopping/restarting the gateway kills all running agents. Global flags
     # between `hermes` and `gateway` (`hermes -p ade gateway restart`) are allowed so a profile flag can't slip past.
-    (r'\bhermes\s+' + _GLOBAL_FLAGS + r'gateway\s+(stop|restart)\b', "stop/restart hermes gateway (kills running agents)"),
-    (r'\bhermes\s+update\b', "hermes update (restarts gateway, kills running agents)"),
+    (r'\b(?:hermes|aro)\s+' + _GLOBAL_FLAGS + r'gateway\s+(stop|restart)\b', "stop/restart hermes gateway (kills running agents)"),
+    (r'\b(?:hermes|aro)\s+update\b', "hermes update (restarts gateway, kills running agents)"),
     # Docker/Podman daemon redirect — global flags or env that point the CLI at a DIFFERENT (often remote) daemon:
     # `docker -H ssh://prod stop app` looks local but operates on remote infra, so any redirect requires approval
     # regardless of subcommand. The flag must be in global position (before the subcommand) and -H/--host/--context
@@ -369,7 +386,7 @@ DANGEROUS_PATTERNS = [
     (r'gateway\s+run\b.*(&\s*$|&\s*;|\bdisown\b|\bsetsid\b)', "start gateway outside systemd (use 'systemctl --user restart hermes-gateway')"),
     (r'\bnohup\b.*gateway\s+run\b', "start gateway outside systemd (use 'systemctl --user restart hermes-gateway')"),
     # Self-termination protection: prevent agent from killing its own process
-    (r'\b(pkill|killall)\b.*\b(hermes|gateway|cli\.py)\b', "kill hermes/gateway process (self-termination)"),
+    (r'\b(pkill|killall)\b.*\b(hermes|aro|gateway|cli\.py)\b', "kill hermes/gateway process (self-termination)"),
     # Self-termination via kill + $(pgrep/pidof): the substitution is opaque to the name-based
     # pattern above, so catch the structural form.
     (r'\bkill\b.*\$\(\s*(pgrep|pidof)\b', "kill process via pgrep/pidof expansion (self-termination)"),
@@ -494,6 +511,9 @@ def _approval_key_aliases(pattern_key: str) -> set[str]:
 
 
 # ---- Detection ----------------------------------------------------------------------------
+_WINDOWS_HOME_PATH_RE = re.compile(r'(?:%userprofile%|\$env:userprofile|\$\{env:userprofile\}|\$home)(\\[^\s"\'`;|&]*)', re.IGNORECASE)
+
+
 def _normalize_command_for_detection(command: str) -> str:
     """Normalize a command before pattern matching so ANSI escapes, null bytes, Unicode fullwidth
     forms, and shell splicing tricks cannot bypass detection."""
@@ -509,6 +529,9 @@ def _normalize_command_for_detection(command: str) -> str:
     # first: on Windows it nests under the user home, and folding the user home first would eat the prefix it needs.
     command = _rewrite_resolved_hermes_home(command)
     command = _rewrite_resolved_user_home(command)
+    # Windows home spellings (%USERPROFILE%\.ssh, $env:USERPROFILE\.ssh, $HOME\.ssh) -> ~/.ssh before the
+    # backslash strip below dissolves their separators.
+    command = _WINDOWS_HOME_PATH_RE.sub(lambda m: '~' + m.group(1).replace('\\', '/'), command)
     # Strip backslash-escapes (r\m -> rm) and empty-string literals (r''m -> rm).
     command = re.sub(r'\\([^\n])', r'\1', command)
     command = re.sub(r"''|\"\"", '', command)

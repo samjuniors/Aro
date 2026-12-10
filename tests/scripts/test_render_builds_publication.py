@@ -40,15 +40,15 @@ def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server,
     base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
     version = tag[1:]
     prefix = f'releases/tag/{tag}/'
-    visible = [f'HermesBundled-{version}-mac-arm64.dmg', f'HermesBundled-{version}-win-x64.msix',
-               f'HermesBundled-{version}-win-arm64.msix', f'HermesBundled-{version}-linux-x64.AppImage',
-               f'HermesLight-{version}-win-x64.msix']
-    hidden = [f'HermesBundled-{version}-mac-arm64.zip', f'HermesBundled-{version}-win.msixbundle',
-              f'HermesBundled-{version}-win-x64.msix.blockmap', 'latest.yml',
-              'HermesBundled-9.9.9-win-x64.msix']
+    visible = [f'AroBundled-{version}-mac-arm64.dmg', f'AroBundled-{version}-win-x64.msix',
+               f'AroBundled-{version}-win-arm64.msix', f'AroBundled-{version}-linux-x64.AppImage',
+               f'AroLight-{version}-win-x64.msix']
+    hidden = [f'AroBundled-{version}-mac-arm64.zip', f'AroBundled-{version}-win.msixbundle',
+              f'AroBundled-{version}-win-x64.msix.blockmap', 'latest.yml',
+              'AroBundled-9.9.9-win-x64.msix']
     for name in visible + hidden:
         r2_server.store[prefix + name] = (name.encode(), '"e"')
-    r2_server.store['releases/tag/v9.9.9/HermesBundled-9.9.9-win-x64.msix'] = (b'neighbor', '"e"')
+    r2_server.store['releases/tag/v9.9.9/AroBundled-9.9.9-win-x64.msix'] = (b'neighbor', '"e"')
     monkeypatch.setenv('RELEASE_NEEDS', '{"build-win32":{"result":"success"}}')
     args = ['render-builds-table.py', '--tag', tag, '--repo', 'o/r', '--r2-base-url', base + '/']
 
@@ -100,7 +100,7 @@ def test_tag_publication_pending_rerun_stale_and_dry_run(monkeypatch, r2_server,
 def test_incomplete_tag_keeps_channel_and_links_diagnostics(monkeypatch, r2_server, release_body, asset_present, result):
     tag = 'v1.2.3+canary.20260818T101010Z'
     base = f'http://127.0.0.1:{r2_server.server_port}/hermes-releases'
-    key = f'releases/tag/{tag}/HermesBundled-{tag[1:]}-win-x64.msix'
+    key = f'releases/tag/{tag}/AroBundled-{tag[1:]}-win-x64.msix'
     r2_server.store['releases/canary/index.html'] = (b'previous good page', '"e"')
     if asset_present:
         r2_server.store[key] = (b'transport fixture', '"e"')
@@ -129,20 +129,20 @@ def test_attempt_page_warns_and_canary_page_does_not():
 
 
 @pytest.mark.parametrize('version,name', [
-    ('1.2.3', 'HermesBundled-1.2.3-win-x64.msix'),
-    ('1.2.3+canary.20260818T000000Z', 'HermesBundled-1.2.3+canary.20260818T000000Z-win-x64.msix'),
+    ('1.2.3', 'AroBundled-1.2.3-win-x64.msix'),
+    ('1.2.3+canary.20260818T000000Z', 'AroBundled-1.2.3+canary.20260818T000000Z-win-x64.msix'),
 ])
 def test_exact_version_and_flat_name_boundaries(version, name):
-    names = [name, 'HermesBundled-1.2.3+canary.20260817T000000Z-win-x64.msix', 'HermesBundled-1.2.4-win-x64.msix', name + '.blockmap']
+    names = [name, 'AroBundled-1.2.3+canary.20260817T000000Z-win-x64.msix', 'AroBundled-1.2.4-win-x64.msix', name + '.blockmap']
     assert rbt.filter_names_for_version(names, version) == [name]
-    assert rbt.parse_assets([name])['HermesBundled'][('win', 'x64')] == (name, 'msix')
+    assert rbt.parse_assets([name])['AroBundled'][('win', 'x64')] == (name, 'msix')
 
 
 def test_attempt_archive_objects_are_listed_by_their_plain_version(monkeypatch):
-    keys = ['releases/tag/rc.2-v1.2.3/HermesBundled-1.2.3-win-x64.msix',
-            'releases/tag/rc.2-v1.2.3/HermesBundled-1.2.3-win-x64.msix.blockmap',
+    keys = ['releases/tag/rc.2-v1.2.3/AroBundled-1.2.3-win-x64.msix',
+            'releases/tag/rc.2-v1.2.3/AroBundled-1.2.3-win-x64.msix.blockmap',
             'releases/tag/rc.2-v1.2.3/latest.yml',
-            'releases/tag/rc.2-v1.2.3/HermesBundled-1.2.4-win-x64.msix']
+            'releases/tag/rc.2-v1.2.3/AroBundled-1.2.4-win-x64.msix']
     monkeypatch.setattr(rbt, 'r2_object_names_under', lambda prefix: keys)
     assert rbt.r2_object_names('rc.2-v1.2.3') == [keys[0]]
 

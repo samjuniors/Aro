@@ -9,6 +9,7 @@ import {
   IconHomeFilled,
   IconLayoutSidebar,
   IconMessage2,
+  IconMessageChatbot,
   IconMessages,
   IconPuzzle,
   IconSettings
@@ -17,7 +18,7 @@ import { Menubar } from 'radix-ui'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, MESSAGING_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { useI18n } from '@/i18n'
 import { showFirstSessionTour } from '@/lib/first-session-tour'
@@ -34,6 +35,7 @@ const destinations = [
   { icon: IconHome, charcoalIcon: IconHomeFilled, id: 'home', path: NEW_CHAT_ROUTE },
   { icon: IconMessage2, charcoalIcon: IconMessages, id: 'chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
   { icon: IconClock, id: 'scheduledTasks', path: CRON_ROUTE },
+  { icon: IconMessageChatbot, id: 'chatBots', path: MESSAGING_ROUTE },
   { icon: IconPuzzle, charcoalIcon: IconBooks, id: 'skillsAndConnectors', path: CAPABILITIES_ROUTE },
   { icon: IconFiles, id: 'artifacts', path: ARTIFACTS_ROUTE }
 ] as const
