@@ -945,7 +945,7 @@ def _open_terminal(command: str) -> None:
 
 
 @router.post("/api/profiles/{name}/open-terminal")
-def open_profile_terminal_endpoint(name: str):  # sync: FastAPI runs it off the event loop
+async def open_profile_terminal_endpoint(name: str):
     with _profile_errors("POST /api/profiles/%s/open-terminal failed", name):
         command = _profile_setup_command(name)
         await run_in_threadpool(_open_terminal, command)
