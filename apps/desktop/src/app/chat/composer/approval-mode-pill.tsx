@@ -74,7 +74,7 @@ export function ApprovalModePill({
   const { t } = useI18n()
   const profile = useStore($activeGatewayProfile) || 'default'
   const approvalModes = useStore($approvalModes)
-  const currentMode = approvalModes[profile] ?? 'smart'
+  const currentMode = approvalModes[profile] ?? 'manual'
   // Scalar selector: $sessionStates is republished on every streamed token.
   const sessionYolo = useStoreSelector($sessionStates, s => (sessionId ? Boolean(s[sessionId]?.yolo) : false))
   const activeSessionId = useStore($activeSessionId)
