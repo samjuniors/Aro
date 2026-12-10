@@ -1851,6 +1851,13 @@ export interface DesktopRestResult {
   content_type: string
   text: string
 }
+export interface DesktopServicesStartParams {
+  cron?: boolean
+}
+export interface DesktopServicesStartResult {
+  maintenance: boolean
+  cron: boolean
+}
 /** ``word`` is the token under the cursor (``@`` prefix = context reference); ``cwd`` / ``session_id`` pick the directory the listing resolves against. */
 export interface CompletePathParams {
   profile?: string | null
@@ -5156,6 +5163,8 @@ export interface RpcMethods {
   'delegation.status': { params: ProfileParams; result: DelegationStatusResult }
   /** Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport). */
   'desktop.rest': { params: DesktopRestParams; result: DesktopRestResult }
+  /** Hosts the desktop background loops (maintenance, and cron when asked) in the native worker; each starts at most once per worker process. */
+  'desktop.services.start': { params: DesktopServicesStartParams; result: DesktopServicesStartResult }
   /** Read an installed skill's SKILL.md for the desktop editor. */
   'desktop.skills.content': { params: DesktopSkillContentParams; result: DesktopSkillContentResult }
   /** Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs. */
@@ -5644,6 +5653,7 @@ export const RPC_METHODS = [
   'delegation.pause',
   'delegation.status',
   'desktop.rest',
+  'desktop.services.start',
   'desktop.skills.content',
   'desktop.skills.hub.action_status',
   'desktop.skills.hub.cancel',

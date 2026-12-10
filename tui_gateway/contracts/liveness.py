@@ -71,3 +71,18 @@ class DesktopRestResult(Result):
 
 method("desktop.rest", params=DesktopRestParams, result=DesktopRestResult,
        doc="Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport).")
+
+
+class DesktopServicesStartParams(Params):
+    #: Also tick every local profile's cron store; the desktop asks only the primary profile's worker.
+    cron: bool = False
+
+
+class DesktopServicesStartResult(Result):
+    maintenance: bool
+    cron: bool
+
+
+method("desktop.services.start", params=DesktopServicesStartParams, result=DesktopServicesStartResult,
+       doc="Hosts the desktop background loops (maintenance, and cron when asked) in the native worker; "
+           "each starts at most once per worker process.")
