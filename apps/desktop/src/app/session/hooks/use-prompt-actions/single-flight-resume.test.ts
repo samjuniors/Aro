@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import {
+  beginResumeApply,
   clearSingleFlightSessionResumeState,
   registerRecoveredRuntime,
+  resumeApplySettled,
   singleFlightSessionResume,
   takeRecoveredRuntime
 } from './single-flight-resume'
@@ -131,5 +133,50 @@ describe('drift-abort recovered-runtime cache', () => {
 
     expect(takeRecoveredRuntime('stored-a', 'rt-dead')).toBeUndefined()
     expect(takeRecoveredRuntime('stored-a')).toBeUndefined()
+  })
+})
+
+describe('resumeApplySettled', () => {
+  it('holds a submit until the cold resume for that session has merged its transcript', async () => {
+    const release = beginResumeApply('stored-1')
+    let settled = false
+
+    const waiting = resumeApplySettled('stored-1').then(() => (settled = true))
+    await expect(resumeApplySettled('stored-2')).resolves.toBe(false)
+    await Promise.resolve()
+    expect(settled).toBe(false)
+
+    release()
+    await waiting
+    expect(settled).toBe(true)
+  })
+
+  it('waits for every overlapping resume of the session, not just the latest', async () => {
+    const releaseA = beginResumeApply('stored-1')
+    const releaseB = beginResumeApply('stored-1')
+    let settled = false
+
+    releaseB()
+    const waiting = resumeApplySettled('stored-1').then(() => (settled = true))
+    await Promise.resolve()
+    expect(settled).toBe(false)
+
+    releaseA()
+    await waiting
+    expect(settled).toBe(true)
+  })
+
+  it('never blocks a submit past its bound', async () => {
+    vi.useFakeTimers()
+
+    try {
+      beginResumeApply('stored-stuck')
+      const waiting = resumeApplySettled('stored-stuck', 50)
+      vi.advanceTimersByTime(50)
+      await vi.advanceTimersByTimeAsync(0)
+      await expect(waiting).resolves.toBe(true)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
