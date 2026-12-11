@@ -1628,6 +1628,32 @@ export function removeRepresentedLocalLiveProjection(
 }
 
 /**
+ * The row live deltas should extend after a resume swapped the transcript.
+ * Reconcile can keep the backend's projected row (`assistant-stream-<sid>`)
+ * over the local stream row when the projection is further along; deltas
+ * still aimed at the dropped row would seed a second copy of the reply. With
+ * no stream id yet (the resume landed before the first delta), the turn's
+ * deltas must extend the projected row rather than seed a new one.
+ */
+export function retargetLiveStreamId(messages: ChatMessage[], streamId: null | string): null | string {
+  if (streamId && messages.some(message => message.id === streamId)) {
+    return streamId
+  }
+
+  const lastUser = messages.findLastIndex(message => message.role === 'user')
+
+  const live = messages.findLast(
+    (message, index) =>
+      index > lastUser &&
+      message.role === 'assistant' &&
+      message.pending === true &&
+      message.id.startsWith('assistant-stream-')
+  )
+
+  return live?.id ?? streamId
+}
+
+/**
  * Overlay messages that changed while activation waited on REST. Existing ids
  * replace the older activation row; only rows added or changed since the warm
  * cache baseline are appended. This is identity-based, never text-based.
@@ -1696,6 +1722,37 @@ export function overlayConcurrentMessageChanges(
     )
   }
 
+  // prompt.submit persists the user row before the turn runs (#111868), so a
+  // page read after a racing send can already carry the committed twin of an
+  // optimistic row added meanwhile. Each committed row pairs with one copy,
+  // and only rows past the baseline's committed user turns count (ids can be
+  // re-minted, so an earlier turn with the same words must not match).
+  const committedUser = (message: ChatMessage) =>
+    message.role === 'user' && !message.id.startsWith('user-') && !isGatewaySystemMarker(message)
+
+  const newCommittedUsers = nextMessages
+    .filter(committedUser)
+    .slice(baselineMessages.filter(committedUser).length)
+    .filter(message => !baselineById.has(message.id))
+
+  const claimedUserTwins = new Set<ChatMessage>()
+
+  const claimCommittedUserTwin = (current: ChatMessage): boolean => {
+    const text = chatMessageText(current).trim()
+
+    const twin = newCommittedUsers.find(
+      message => !claimedUserTwins.has(message) && chatMessageText(message).trim() === text
+    )
+
+    if (!text || !twin) {
+      return false
+    }
+
+    claimedUserTwins.add(twin)
+
+    return true
+  }
+
   for (const current of currentMessages) {
     const baseline = baselineById.get(current.id)
     const changedSinceBaseline = !baseline || !chatMessagesEquivalent(baseline, current)
@@ -1705,6 +1762,16 @@ export function overlayConcurrentMessageChanges(
     }
 
     const nextIndex = nextIndexById.get(current.id)
+
+    if (
+      !baseline &&
+      nextIndex === undefined &&
+      current.role === 'user' &&
+      current.id.startsWith('user-') &&
+      claimCommittedUserTwin(current)
+    ) {
+      continue
+    }
 
     // The page can still carry the row's older streaming copy by id when it
     // was composed from the baseline; the committed row replaces both.

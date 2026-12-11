@@ -166,7 +166,7 @@ import {
   routeTargetFromToken,
   sessionContextDrift
 } from '../session-context-drift'
-import { singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
+import { beginResumeApply, singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
 
 import { sessionCreateOverrideParams, type SessionCreateOverrides, type SessionSeedMessage } from './create-overrides'
 import { markSessionCreatedThisRun, sessionCreatedThisRun } from './created-this-run'
@@ -199,6 +199,7 @@ import {
   preserveLocalPendingTurnMessages,
   reconcileDurableHistory,
   removeRepresentedLocalLiveProjection,
+  retargetLiveStreamId,
   resolveResumedBusy,
   resolveSessionProfile,
   resolveStoredSession,
@@ -2139,6 +2140,7 @@ export function useSessionActions({
       // it resumes into the streaming state rather than the "awaiting first
       // token" spinner.
       let recoveredInFlightTail = false
+      const releaseResumeApply = beginResumeApply(storedSessionId)
 
       try {
         const watchWindow = isWatchWindow()
@@ -2478,42 +2480,47 @@ export function useSessionActions({
               })
             : undefined
 
+        // Deltas must keep landing on a row this transcript still carries.
+        const withLiveStreamTarget = (next: ClientSessionState): ClientSessionState =>
+          resumedRunning ? { ...next, streamId: retargetLiveStreamId(next.messages, next.streamId) } : next
+
         updateSessionState(
           resumed.session_id,
-          state => ({
-            // The deferred build reports the session's own effort later (#79807).
-            ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
-            runtimeStartedAt,
-            messages: visibleMessagesForView,
-            transcriptProvenance,
-            busy: resumedRunning,
-            awaitingResponse: resumedRunning && !recoveredInFlightTail,
-            // Backend reported this turn running at resume time — live proof.
-            turnLive: state.turnLive || resumedRunning,
-            needsInput:
-              pendingApproval ||
-              Boolean(pendingClarify) ||
-              Boolean(pendingConnection) ||
-              (clarifyAuthoritativelyAbsent ? false : state.needsInput),
-            adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
-            ...(inFlightRecovery.applied
-              ? {
-                  sawAssistantPayload: true,
-                  // Point live deltas at the recovered row when the backend is
-                  // still mid-turn; a settled recovery keeps the stream idle.
-                  streamId: resumedRunning ? inFlightRecovery.streamId : null,
-                  turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
-                }
-              : {
-                  turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
-                }),
-            ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
-            ...(clearedClarifyProjection
-              ? {
-                  streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
-                }
-              : {})
-          }),
+          state =>
+            withLiveStreamTarget({
+              // The deferred build reports the session's own effort later (#79807).
+              ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
+              runtimeStartedAt,
+              messages: visibleMessagesForView,
+              transcriptProvenance,
+              busy: resumedRunning,
+              awaitingResponse: resumedRunning && !recoveredInFlightTail,
+              // Backend reported this turn running at resume time — live proof.
+              turnLive: state.turnLive || resumedRunning,
+              needsInput:
+                pendingApproval ||
+                Boolean(pendingClarify) ||
+                Boolean(pendingConnection) ||
+                (clarifyAuthoritativelyAbsent ? false : state.needsInput),
+              adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
+              ...(inFlightRecovery.applied
+                ? {
+                    sawAssistantPayload: true,
+                    // Point live deltas at the recovered row when the backend is
+                    // still mid-turn; a settled recovery keeps the stream idle.
+                    streamId: resumedRunning ? inFlightRecovery.streamId : null,
+                    turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
+                  }
+                : {
+                    turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
+                  }),
+              ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
+              ...(clearedClarifyProjection
+                ? {
+                    streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
+                  }
+                : {})
+            }),
           storedSessionId
         )
 
@@ -2699,6 +2706,7 @@ export function useSessionActions({
 
         notifyError(err, copy.resumeFailed)
       } finally {
+        releaseResumeApply()
         displayRead.release()
 
         if (isCurrentResume()) {

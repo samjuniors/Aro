@@ -49,7 +49,12 @@ import { routeTargetFromToken, sessionContextDrift } from '../session-context-dr
 import type { CreateBackendSessionForSend } from '../use-session-actions/create-overrides'
 import { resolveSessionOwner, resolveSessionProfile } from '../use-session-actions/utils'
 
-import { registerRecoveredRuntime, singleFlightSessionResume, takeRecoveredRuntime } from './single-flight-resume'
+import {
+  registerRecoveredRuntime,
+  resumeApplySettled,
+  singleFlightSessionResume,
+  takeRecoveredRuntime
+} from './single-flight-resume'
 import {
   acquireSubmitInFlight,
   type GatewayRequest,
@@ -988,6 +993,8 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
         // Hoisted out of the recovery call so the acceptance report can name
         // the durable session even when no recovery was needed.
         const recoverStoredSessionId = targetStoredSessionId ?? selectedStoredSessionIdRef.current
+
+        await resumeApplySettled(recoverStoredSessionId)
 
         try {
           // A bot's chat is a tile scoped to the `bots` workspace; the primary chat is Sessions mode.

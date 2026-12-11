@@ -79,4 +79,39 @@ export function takeRecoveredRuntime(storedSessionId: string, deadRuntimeId?: nu
 export function clearSingleFlightSessionResumeState(): void {
   _inFlightResumeByStoredSessionId.clear()
   _recoveredRuntimeByStoredSessionId.clear()
+  _resumeApplyByStoredSessionId.clear()
+}
+
+/**
+ * A cold resume (route open, reconnect after a backend respawn) merges its
+ * REST page and the backend's in-flight projection into the live transcript
+ * after the RPC returns. A prompt submitted inside that window has its turn
+ * stream into rows the merge then rewrites, painting the reply or the prompt
+ * twice. Submit waits for the merge (bounded) before it sends.
+ */
+const _resumeApplyByStoredSessionId = new Map<string, Promise<void>>()
+
+export function beginResumeApply(storedSessionId: string): () => void {
+  let release!: () => void
+  const applied = new Promise<void>(resolve => (release = resolve))
+
+  _resumeApplyByStoredSessionId.set(storedSessionId, applied)
+
+  return () => {
+    release()
+
+    if (_resumeApplyByStoredSessionId.get(storedSessionId) === applied) {
+      _resumeApplyByStoredSessionId.delete(storedSessionId)
+    }
+  }
+}
+
+export function resumeApplySettled(storedSessionId: null | string | undefined, timeoutMs = 10_000): Promise<void> {
+  const applied = storedSessionId ? _resumeApplyByStoredSessionId.get(storedSessionId) : undefined
+
+  if (!applied) {
+    return Promise.resolve()
+  }
+
+  return Promise.race([applied, new Promise<void>(resolve => setTimeout(resolve, timeoutMs))])
 }
