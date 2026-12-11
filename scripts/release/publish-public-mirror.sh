@@ -51,11 +51,18 @@ rm -rf "${mirror:?}/website"
 mkdir -p "$mirror/website/static"
 for keep in api oauth; do mv "$work/static-keep/$keep" "$mirror/website/static/$keep"; done
 
-if hits="$(grep -rIlE "$ARO_MIRROR_DENY" --exclude-dir=.git "$mirror")"; then
-  echo "Refusing to publish: personal strings found in:" >&2
-  echo "${hits//$mirror\//  }" >&2
-  exit 1
-fi
+scan_status=0
+hits="$(grep -rIlE --exclude-dir=.git -e "$ARO_MIRROR_DENY" -- "$mirror")" || scan_status=$?
+case "$scan_status" in
+  0)
+    echo "Refusing to publish: personal strings found in:" >&2
+    echo "${hits//$mirror\//  }" >&2
+    exit 1 ;;
+  1) ;;  # grep completed the scan with no matches
+  *)
+    echo "Refusing to publish: mirror exclusion scan failed (grep exit $scan_status)" >&2
+    exit 1 ;;
+esac
 
 export GIT_AUTHOR_NAME=samjuniors GIT_COMMITTER_NAME=samjuniors
 export GIT_AUTHOR_EMAIL=136071252+samjuniors@users.noreply.github.com

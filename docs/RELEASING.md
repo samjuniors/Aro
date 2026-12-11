@@ -17,7 +17,7 @@ The `0.0.0` values in the source manifests are **intentional development placeho
 5. Verify the specific installer SHA-256, signature/publisher, version, package contents, and update-channel isolation. A prerelease must not overwrite a stable feed.
 6. Run security, dependency, typecheck, unit, desktop UI, installer, and updater regression checks appropriate to the changes. Record links to CI and native evidence.
 7. Prepare accurate release notes, known issues, support links, and rollback instructions. Review third-party license and attribution obligations.
-8. Obtain explicit founder go/no-go. Only then publish the immutable tag and corresponding GitHub Release assets; re-check release names, digests, and update metadata after upload.
+8. Obtain explicit founder go/no-go before publishing a GitHub Release or its assets. A separately approved mirror source tag may exist before the build; it is not a binary release. Do not replace a published tag or its assets. Re-check names, digests, and update metadata after upload.
 
 ## Automated asset-name guard
 
@@ -41,7 +41,12 @@ Aro may selectively reuse backend improvements from upstream, subject to license
 
 The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
 
-From a clean, committed release source revision on Windows, using the repository-managed Node/npm toolchain (see `pm/lock.json`):
+First have the release owner preview and approve the exported source, then
+publish the reviewed snapshot and matching Git tag to the public mirror. This
+is distinct from publishing installer assets.
+On Windows, check out that exact mirror tag in a clean clone, install the locked
+workspace dependencies, and use the repository-managed Node/npm toolchain
+(see `pm/lock.json`):
 
 ```powershell
 node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --dry-run
@@ -51,16 +56,39 @@ node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --build
 
 The controlled builder sets `HERMES_PAYLOAD_TAG` to the beta tag and passes an explicit `extraMetadata.version` override, without changing the source manifest's `0.0.0` development placeholder. It writes an isolated candidate directory under `apps/desktop/build/`. The beta identity uses a dedicated application ID, `AroBeta` data folder and `beta` feed, not the stable `latest` feed.
 
-The builder refuses to certify when the installer or blockmap is missing, `beta.yml` disagrees with the exact version/digest, `latest.yml` is present, or the Windows Authenticode signature is invalid. Even after this preflight passes, validate the app's embedded version, first run, provider configuration, agent execution, clean install, update, rollback, uninstall, and credential separation on disposable Windows test profiles. Confirm signing issuer and user-facing branding before publication.
+`--dry-run` prints the commands without contacting the mirror. `--build`
+requires the public mirror to advertise the exact source tag at the checked-out
+commit, then packages with publishing disabled. It checks that the packaged
+install stamp points to that commit, so first run can fetch it.
 
-**Do not create the GitHub release or move tags before these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes. After acceptance, create a new annotated version tag at the reviewed `AroMain` commit and publish an explicitly marked prerelease with its immutable versioned installer, blockmap, matching beta feed, checksum, known issues, and upgrade instructions.
+The builder rejects a missing or empty blockmap, a feed whose installer path,
+version, size, or digest disagrees with the file, stable `latest*.yml` feeds,
+an updater pointing away from the public beta feed, and an invalid Windows
+Authenticode signature. These are packaging checks, not native acceptance.
+Verify the signing publisher and test clean install, first run, provider
+configuration, agent execution, update, rollback, uninstall, and credential
+separation on a disposable Windows machine.
 
-**As of November 17, 2026, GitHub Actions is blocked by an account billing or spending-limit issue.** A local test pass is not a substitute for GitHub CI and signing/Windows acceptance. The release remains held until these gates can run.
+**Do not create the GitHub Release or move the tagged mirror revision before
+these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes.
+After acceptance and owner approval, publish the prerelease against the existing
+mirror tag with the versioned installer, blockmap, matching beta feed, checksum,
+known issues, and upgrade instructions.
+
+Require green hosted CI on the exact `AroMain` commit used to export the
+snapshot. Record that commit and the public mirror tag's commit separately;
+they differ because the mirror has its own history and omits internal files.
+Also require native acceptance of the signed installer built from the tagged
+mirror snapshot. Local tests do not replace either gate.
 
 ## Public mirror (from beta.2)
 
-This repo is private, so users install from the public mirror `samjuniors/aro-public`. Publish it with
-`scripts/release/publish-public-mirror.sh` (one snapshot commit per release, noreply author; see the script header).
+End users install from the public mirror `samjuniors/aro-public`, not this
+development repository. Publish it with `scripts/release/publish-public-mirror.sh`
+(one snapshot commit per release, noreply author; see the script header).
+Run it first without `--push` to inspect the snapshot locally. The required
+`ARO_MIRROR_DENY` text scan must complete without matches; a scanner error
+blocks publication. Review the exported paths and binaries separately.
 
 **Build release artifacts from a clone of the mirror at the release tag, not from this repo.** Desktop builds
 stamp the source commit and the first-run installer pins it (`-Commit`). Commits in this repo do not exist in the
