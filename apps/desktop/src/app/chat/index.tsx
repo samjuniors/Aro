@@ -7,7 +7,7 @@ import type * as React from 'react'
 import { memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
-import { $directRuntimeReady } from '@/adapters/runtime'
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import type { SubmitTextOptions } from '@/app/session/hooks/use-prompt-actions/utils'
 import { sessionShouldHaveTranscript } from '@/app/session/hooks/use-session-actions/utils'
 import { Thread } from '@/components/assistant-ui/thread'
@@ -25,7 +25,6 @@ import { useIncrementalExternalStoreRuntime } from '@/lib/incremental-external-s
 import { currentModelCapabilities, modelOptionsQueryKey, requestModelOptions } from '@/lib/model-options'
 import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
-import { $preferredLocalTransport } from '@/store/aro-transport'
 import { migrateSessionDraft } from '@/store/composer'
 import { migrateQueuedPrompts, parkQueuedPrompts } from '@/store/composer-queue'
 import { $introSplash } from '@/store/intro-splash'
@@ -487,9 +486,8 @@ const ChatViewContent = memo(function ChatViewContent({
   const gatewayState = useStore($gatewayState)
   const gatewaySwapTarget = useStore($gatewaySwapTarget)
   const hydrationSyncProfile = useStore($hydrationSyncProfile)
-  const preferredTransport = useStore($preferredLocalTransport)
   const directReady = useStore($directRuntimeReady)
-  const isDirectStdio = preferredTransport === 'direct-stdio'
+  const isDirectStdio = useStore($directStdioActive)
   const isRuntimeReady = isDirectStdio ? directReady : gatewayState === 'open'
   const gatewayOpen = isRuntimeReady
   const introPersonality = useStore($introPersonality)
