@@ -6,9 +6,9 @@ import { PassThrough } from 'node:stream'
 import { describe, it } from 'vitest'
 
 import {
+  ARO_CLOUD_ID_TOKEN_METHOD,
   type AroRuntimeEventFrame,
   type AroRuntimeServerRequest,
-  ARO_CLOUD_ID_TOKEN_METHOD,
   AroRuntimeWorkerError,
   createAroRuntimeSupervisor
 } from './aro-runtime-supervisor'
