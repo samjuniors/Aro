@@ -21,10 +21,13 @@ def test_legacy_module_entrypoint_runs_canonical_cli(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert "usage:" in result.stdout.lower()
 
+
 def test_legacy_source_completion_file_entrypoint_supports_isolated_mode(tmp_path):
     repo_root = Path(__file__).resolve().parents[2]
+    command = [sys.executable, "-I", "-B",
+               str(repo_root / "hermes_cli" / "source_completion.py"), "--help"]
     result = subprocess.run(
-        [sys.executable, "-I", "-B", str(repo_root / "hermes_cli" / "source_completion.py"), "--help"],
+        command,
         cwd=tmp_path,
         capture_output=True,
         text=True,
