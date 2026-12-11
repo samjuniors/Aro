@@ -11,7 +11,7 @@ export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 export const $preferredLocalTransport = atom<AroLocalTransportMode>('direct-stdio')
 
 /** True when a local request should go over the Aro direct-stdio worker instead of the Hermes WebSocket. */
-export function isAroDirectStdioActive(connectionId?: string | null): boolean {
+export function isAroDirectStdioActive(connectionId?: string | null, profile?: string | null): boolean {
   if (typeof window === 'undefined' || !window.hermesDesktop?.aroRuntime) {
     return false
   }
@@ -26,5 +26,28 @@ export function isAroDirectStdioActive(connectionId?: string | null): boolean {
     return false
   }
 
-  return $connection.get()?.mode !== 'remote'
+  const targetProfile = String(profile ?? '').trim()
+
+  if (targetProfile && window.hermesDesktop.aroRuntime.isProfileRemote?.(targetProfile)) {
+    return false
+  }
+
+  return connectionIsLocal($connection.get())
+}
+
+let lastKnownLocal: boolean | null = null
+
+/**
+ * Is this connection served locally? A null descriptor (boot, a failed
+ * re-mint) is not evidence of local mode: fall back to the last known mode,
+ * else to main's answer at preload, so a remote window never routes locally.
+ */
+export function connectionIsLocal(connection: { mode?: string } | null): boolean {
+  if (connection) {
+    lastKnownLocal = connection.mode !== 'remote'
+
+    return lastKnownLocal
+  }
+
+  return lastKnownLocal ?? !(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.remoteActiveAtBoot)
 }

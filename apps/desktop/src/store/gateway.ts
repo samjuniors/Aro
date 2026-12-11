@@ -1304,7 +1304,7 @@ export async function requestGatewayForProfile<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive('local')) {
+  if (isAroDirectStdioActive('local', key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
       return runtime.request<T>({ method, params, profile: key, timeoutMs })
@@ -1363,7 +1363,7 @@ export async function requestGatewayForAgent<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive(connectionId)) {
+  if (isAroDirectStdioActive(connectionId, key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
       return runtime.request<T>({ method, params, profile: key, timeoutMs })
@@ -1603,7 +1603,7 @@ export async function retainGatewayForAgent(
   profile: string,
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId)) {
+  if (isAroDirectStdioActive(connectionId, profile)) {
     return () => undefined
   }
 
@@ -1727,7 +1727,7 @@ export async function retainGatewayForSessionTurn(
   profile: string,
   sessionId: string
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId)) {
+  if (isAroDirectStdioActive(connectionId, profile)) {
     return () => undefined
   }
 

@@ -79,8 +79,13 @@ def test_python_script_job_delivers_stdout(tmp_path: Path) -> None:
 
 
 def test_sh_script_job_runs_under_git_bash(tmp_path: Path) -> None:
-    git_bash = Path(os.environ.get("ProgramFiles", r"C:\Program Files"), "Git", "bin", "bash.exe")
-    assert git_bash.is_file(), f"precondition: Git for Windows installed at {git_bash}"
+    # Git for Windows may be machine-wide or per-user (%LOCALAPPDATA%\Programs\Git):
+    # accept either, the latter found from the git.exe on PATH (<root>\cmd\git.exe).
+    git = shutil.which("git")
+    candidates = [Path(os.environ.get("ProgramFiles", r"C:\Program Files"), "Git", "bin", "bash.exe")]
+    if git:
+        candidates.append(Path(git).parent.parent / "bin" / "bash.exe")
+    assert any(c.is_file() for c in candidates), f"precondition: Git for Windows installed (looked for {candidates})"
     marker = nonce("SHJOB")
     home = make_home(tmp_path, "http://127.0.0.1:9/v1")
     scripts = home.hermes_home / "scripts"
