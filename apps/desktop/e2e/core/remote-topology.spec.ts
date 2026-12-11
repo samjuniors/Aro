@@ -90,6 +90,8 @@ test('remote backend: first chat, image bytes not client paths, rename across a 
   const backend = await startRemoteBackend(backendBox, { hide: [picturesDir] })
   const { app, page } = await launchCoreApp(coreAppEnv(clientBox, remoteEnv(backend)))
   const ws = recordWebSockets(page)
+  // The remote socket can open before the recorder attaches; reload so it is recorded from the first frame.
+  await page.reload()
 
   const finished = (marker: string) =>
     expect

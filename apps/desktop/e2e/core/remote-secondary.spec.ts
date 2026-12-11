@@ -1,11 +1,18 @@
 /**
- * Bot Mode across two machines (#120730, the reported shape): the Desktop
- * runs its OWN local primary backend (Electron-spawned `hermes serve`, the
- * default profile only) and has a second, REMOTE connection registered in
- * connections.json — a real `hermes serve` the test spawns under a different
- * HOME/HERMES_HOME (./remote-helpers.ts) that hosts the bot profile. The user
- * opens that bot from the Bots roster, so the chat is owned by the remote
- * secondary while the window's primary stays local. Only the LLM is faked.
+ * A chat on a remote secondary connection (#120730): the Desktop runs its OWN
+ * local primary backend (the default profile only) and has a second, REMOTE
+ * connection registered in connections.json — a real `hermes serve` the test
+ * spawns under a different HOME/HERMES_HOME (./remote-helpers.ts) that hosts
+ * a profile. The user makes that remote profile the default ("Set as default"
+ * in the profile menu) and starts a New chat, so the chat is owned by the
+ * remote secondary while the window's primary backend stays local. Only the
+ * LLM is faked.
+ *
+ * A normal chat re-homes the window's active connection to its owner
+ * (ensureGatewayAgent), and the composer queue only drains on screen, so
+ * here the owner and active connection agree when the image is staged. The
+ * owner-vs-active split itself (Bot Mode tiles) is pinned by the
+ * isSessionRemote unit tests in src/store/session-states.test.ts.
  *
  * Attaching an image that exists only on the client must reach the remote
  * backend as bytes (image.attach_bytes), never as a client path the remote
@@ -27,6 +34,7 @@ import {
   createCoreSandbox,
   launchCoreApp,
   recordWebSockets,
+  send,
   storedSessionForMarker,
   waitForInteractive,
   writeProviderHome
@@ -45,7 +53,7 @@ const A1 = `A1-${nonce}`
 
 const REMOTE_ID = 'linuxhost'
 const REMOTE_LABEL = 'Linux host'
-const BOT = 's120730bot'
+const PROFILE = 's120730remote'
 const IMAGE_CONFIG = 'agent:\n  image_input_mode: native\n'
 
 function viewport(page: Page) {
@@ -144,7 +152,7 @@ function writeConnectionsRegistry(userDataDir: string, url: string, token: strin
 const port = (url: string) => new URL(url).port
 const attachReplyText = (calls: AttachCall[]) => JSON.stringify(calls.map(c => [c.method, c.reply ?? 'no reply']))
 
-test('bot on a remote secondary connection: a client-only image reaches it as bytes, not a client path (#120730)', async () => {
+test('chat on a remote secondary connection: a client-only image reaches it as bytes, not a client path (#120730)', async () => {
   const provider = await startScriptedProvider()
   const remoteBox = createCoreSandbox('secondary-remote')
   const clientBox = createCoreSandbox('secondary-client')
@@ -152,8 +160,8 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
   // mis-routed turn would still complete — only the owner assertions tell.
   writeProviderHome(clientBox.hermesHome, provider.url, IMAGE_CONFIG)
   writeProviderHome(remoteBox.hermesHome, provider.url, IMAGE_CONFIG)
-  const botHome = path.join(remoteBox.hermesHome, 'profiles', BOT)
-  writeProviderHome(botHome, provider.url, IMAGE_CONFIG)
+  const profileHome = path.join(remoteBox.hermesHome, 'profiles', PROFILE)
+  writeProviderHome(profileHome, provider.url, IMAGE_CONFIG)
   // The picture exists on the client. The remote backend gets a private mount
   // namespace in which this directory is empty: the other machine's view.
   const png = uniquePng(`client-only-${nonce}`)
@@ -193,32 +201,35 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
       )
     })
 
-    await test.step('open the remote bot from the Bots roster', async () => {
-      await page
-        .getByRole('button', { name: 'Bots', exact: true })
-        .or(page.getByRole('tab', { name: 'Bots', exact: true }))
-        .first()
-        .click()
-      const row = page.locator(`[data-slot="bots-roster"] [data-roster-key="${REMOTE_ID}::${BOT}"]`)
-      await expect(row, 'the remote connection enumerated its bot').toBeVisible({ timeout: 60_000 })
-      await row.click()
-      // The bot's canonical chat is resumed on a socket to the REMOTE backend, scoped to the bot profile.
-      await expect
-        .poll(
-          () =>
-            ws.sent.some(f => {
-              const url = new URL(ws.sockets[f.socket]!.url)
-
-              return (
-                f.method === 'session.resume' &&
-                url.port === String(remote.port) &&
-                url.searchParams.get('profile') === BOT
-              )
-            }),
-          { message: 'bot chat resumed on the remote backend', timeout: 90_000 }
-        )
-        .toBe(true)
+    const newChat = async () => {
+      await page.getByRole('button', { name: 'New chat', exact: true }).first().click()
       await expect(composer(page)).toBeVisible()
+    }
+
+    const onRemoteProfileSocket = (url: string) =>
+      port(url) === String(remote.port) && new URL(url).searchParams.get('profile') === PROFILE
+
+    await test.step('start a normal chat on the remote connection', async () => {
+      // Once the profile menu lists the remote connection's profile, do what
+      // that entry's "Set as default" does: later New chats open there.
+      await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+      await expect(
+        page.getByRole('menuitem', { name: new RegExp(`\\b${PROFILE}\\b`) }).first(),
+        'the remote connection enumerated its profile'
+      ).toBeVisible({ timeout: 60_000 })
+      await page.keyboard.press('Escape')
+      await page.evaluate(route => window.hermesDesktop!.profile!.setDefault!(route), {
+        connectionId: REMOTE_ID,
+        profile: PROFILE
+      })
+      await newChat()
+      // The new chat's owner is dialed before anything is attached to it.
+      await expect
+        .poll(() => ws.sockets.some(s => onRemoteProfileSocket(s.url)), {
+          message: 'the remote profile socket opened',
+          timeout: 60_000
+        })
+        .toBe(true)
     })
 
     await test.step('attach a client-only image and send', async () => {
@@ -231,29 +242,9 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
         .first()
         .click()
       await page.getByRole('menuitem', { name: /image/i }).first().click()
-      const chip = page.locator('[data-slot="composer-root"]').getByText(`shot-${nonce}.png`).first()
-      await expect(chip).toBeVisible()
+      await expect(page.locator('[data-slot="composer-root"]').getByText(`shot-${nonce}.png`).first()).toBeVisible()
       provider.script(U1, [{ text: [`${A1} `, 'saw ', 'it'] }])
-      const box = composer(page)
-      await box.click()
-      await box.fill(`${U1} what is in this picture`)
-      await expect(box).toContainText(U1)
-      // Enter until the submit is taken (the composer keeps the draft while a
-      // gateway is still waking); stop at the first attach so it never repeats.
-      await expect
-        .poll(
-          async () => {
-            if (attaches.length > 0) {
-              return 'submitted'
-            }
-
-            await box.press('Enter')
-
-            return 'pending'
-          },
-          { timeout: 120_000, intervals: [1_000, 2_000, 4_000], message: 'the send staged its attachment' }
-        )
-        .toBe('submitted')
+      await send(page, `${U1} what is in this picture`, 'Enter', ws)
 
       // Settle: every attach answered, then the turn finished or the attach failed.
       await expect
@@ -282,7 +273,7 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
       ).toEqual(['image.attach_bytes'])
       const [call] = attaches
       expect(port(call!.socketUrl), 'the bytes went to the remote backend').toBe(String(remote.port))
-      expect(new URL(call!.socketUrl).searchParams.get('profile'), 'on the bot profile socket').toBe(BOT)
+      expect(new URL(call!.socketUrl).searchParams.get('profile'), 'on the remote profile socket').toBe(PROFILE)
       expect(Buffer.from(String(call!.params.content_base64), 'base64').equals(png), 'uploaded bytes == file').toBe(
         true
       )
@@ -293,19 +284,19 @@ test('bot on a remote secondary connection: a client-only image reaches it as by
     await test.step('the remote backend ran the turn and the model saw the image', async () => {
       await expect(viewport(page)).toContainText(A1)
       await expect
-        .poll(() => storedSessionForMarker(remoteBox, BOT, U1), {
-          message: 'turn persisted in the REMOTE bot state.db'
+        .poll(() => storedSessionForMarker(remoteBox, PROFILE, U1), {
+          message: 'turn persisted in the REMOTE profile state.db'
         })
         .not.toBeNull()
       expect(storedSessionForMarker(clientBox, 'default', U1), 'nothing persisted in the LOCAL state.db').toBeNull()
-      expect(storedSessionForMarker(clientBox, BOT, U1), 'no local bot profile ran it either').toBeNull()
+      expect(storedSessionForMarker(clientBox, PROFILE, U1), 'no local copy of the profile ran it either').toBeNull()
       const submit = ws.sent.find(f => f.method === 'prompt.submit' && String(f.params?.text ?? '').includes(U1))
       expect(submit, 'prompt.submit was sent').toBeTruthy()
       expect(port(ws.sockets[submit!.socket]!.url), 'the turn was submitted to the remote backend').toBe(
         String(remote.port)
       )
 
-      // The remote staged those bytes under ITS bot home, byte-identical.
+      // The remote staged those bytes under ITS profile home, byte-identical.
       const turn = provider.completions.find(c => c.marker === U1)!
       const user = lastUser(turn.body)
       const userText = typeof user?.content === 'string' ? user.content : JSON.stringify(user?.content ?? '')
