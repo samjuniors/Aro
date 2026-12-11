@@ -120,6 +120,17 @@ These are not changed by this housekeeping PR, but they must remain visible in t
 
 A public prerelease plus unresolved install/update failures is not production-stable. Repository tidiness alone cannot satisfy release readiness.
 
+
+## Branch and merge governance snapshot (2026-12-11)
+
+- GitHub lists 63 branches. The branch listing reports `protected: false` for all 63, including default `AroMain` and legacy `main`.
+- The repository rulesets endpoint returned an empty list. The branch-protection detail endpoint returned HTTP 403 to this integration, so required-check/review settings could not be inspected directly.
+- `.github/CODEOWNERS` explicitly warns that it does not block merges unless required-review rules are configured separately.
+- This is a high-priority repository governance gap to verify with an administrator: require pull requests, required CI checks, and appropriate owner review on `AroMain`; prevent unreviewed direct pushes.
+- No branch was deleted. Branch age, merged status, open PR references, and unique work must be reconciled before any deletion; branch names alone are insufficient evidence.
+
+The current open PR inventory includes 11 PRs. Housekeeping remains isolated from active product, security, CI, and competitor-watch work.
+
 ## Evidence log
 
 | Date | Work | Result |
