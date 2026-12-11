@@ -109,6 +109,17 @@ Verified against the complete recursive Git tree for `AroMain` (tree response wa
 
 These checks establish metadata alignment only. They do not replace `npm ci`, `uv lock --check`, package builds, or local clean-checkout validation.
 
+
+## Production-readiness blockers observed (2026-12-11)
+
+These are not changed by this housekeeping PR, but they must remain visible in the repository acceptance workstream:
+
+- GitHub release metadata confirms `v1.0.0-beta.1` is a prerelease and its Windows installer asset is named `Aro-0.0.0-x64-setup.exe`. The README already flags this version-label discrepancy. Do not rename a published asset or move tags as routine housekeeping; trace the version source and use a dedicated, tested release correction.
+- Open issue [#5](https://github.com/samjuniors/Aro/issues/5) records 70 failing legs in the scheduled Install & Update E2E matrix from the 2026-12-11 run. Treat install/update acceptance as blocked until each failure class is root-caused or explicitly classified as a known historical-release limitation.
+- Open PRs #75 and #76 contain related desktop runtime and Windows CI fixes, while #77 is a draft credential-redaction change. They are independent work and must not be folded into repository housekeeping or merged without their own review and evidence.
+
+A public prerelease plus unresolved install/update failures is not production-stable. Repository tidiness alone cannot satisfy release readiness.
+
 ## Evidence log
 
 | Date | Work | Result |
