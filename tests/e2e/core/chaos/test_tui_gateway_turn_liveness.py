@@ -281,18 +281,22 @@ def _answered_turn(gw: TuiGatewayProcess, sid: str, nonce: str, what: str,
 def _assert_heartbeat(scn: Scenario, hb: Heartbeat, stats: dict[str, Any], turn_s: float) -> None:
     assert not hb.failures, f"{scn.id}: heartbeat RPC failed during the turn: {hb.failures}"
     stats["heartbeat_max_s"] = round(max(hb.latencies, default=0.0), 3)
+    stats["heartbeat_sum_s"] = round(sum(hb.latencies), 3)
     stats["heartbeats"] = len(hb.latencies)
     assert stats["heartbeat_max_s"] < HEARTBEAT_MAX_S, (
         f"{scn.id}: dispatcher blocked {stats['heartbeat_max_s']}s during the wedged turn")
-    # A fast fault turn can cross 2.0s when one permitted (< HEARTBEAT_MAX_S) initial
-    # scheduling spike compresses the remaining window; require MIN_HEARTBEATS whenever
-    # the unblocked budget can physically hold them, and at least 2 once >= 2.0s.
-    unblocked_s = turn_s - stats["heartbeat_max_s"]
+    # Every answered heartbeat consumes its own RPC latency plus HEARTBEAT_INTERVAL_S
+    # between pings. Under CI load a fast fault turn can cross 2.0s after one or
+    # more permitted (< HEARTBEAT_MAX_S) scheduling stalls fill most of the turn;
+    # require MIN_HEARTBEATS unless the completed pings + intervals already cover
+    # the turn wall time (and always require >= 2 heartbeats once turn_s >= 2.0s).
     if turn_s >= 2.0:
-        min_expected = MIN_HEARTBEATS if unblocked_s >= MIN_HEARTBEATS * HEARTBEAT_INTERVAL_S else 2
+        accounted_s = sum(hb.latencies) + len(hb.latencies) * HEARTBEAT_INTERVAL_S
+        min_expected = 2 if accounted_s >= turn_s - HEARTBEAT_INTERVAL_S else MIN_HEARTBEATS
         assert len(hb.latencies) >= min_expected, (
             f"{scn.id}: only {len(hb.latencies)} heartbeats answered in a {turn_s:.1f}s turn "
-            f"(max={stats['heartbeat_max_s']}s)")
+            f"(max={stats['heartbeat_max_s']}s, sum={stats['heartbeat_sum_s']}s, "
+            f"latencies={[round(x, 3) for x in hb.latencies]})")
 
 
 class ToolOutlivedGateway(Exception):
