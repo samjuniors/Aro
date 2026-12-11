@@ -215,7 +215,7 @@ export function AroTasksPage({
                     </div>
                     <div className="flex-1 space-y-2 p-2">
                       {list.map((t) => <TaskCard active={sel === t.id} blocked={isBlocked(t)} key={t.id} onOpen={() => setSel(t.id)} t={t} />)}
-                      {list.length === 0 && <div className="px-3 py-5 text-center text-aro-xs text-aro-ink-3">No tasks</div>}
+                      {list.length === 0 && <div className="px-3 py-5 text-center text-aro-xs text-aro-ink-3">{tr.aroUi.noTasks}</div>}
                     </div>
                   </div>
                 )
@@ -322,7 +322,7 @@ export function AroTasksPage({
                 }}
                 variant="primary"
               >
-                Start
+                {tr.aroUi.startTask}
               </Button>}
               <div className="flex gap-1.5">
                 <Button className="flex-1" onClick={() => { createUserTask(task.title); toast(tr.aroUi.copiedToTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.addToMyTodos}</Button>

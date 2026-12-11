@@ -213,7 +213,7 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     const commentBtn = screen.getByLabelText('Comment on hunk 1')
     fireEvent.click(commentBtn)
 
-    const input = screen.getByPlaceholderText('Add a local note')
+    const input = screen.getByPlaceholderText(/Comment on this hunk — ⏎ to send/i)
     expect(input).toBeTruthy()
 
     // Type comment and press Enter

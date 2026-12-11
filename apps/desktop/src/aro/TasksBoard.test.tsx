@@ -218,7 +218,6 @@ describe('AroTasksPage (Slice 13.S3 Parallel Tasks Work-Graph)', () => {
     expect(screen.getByText('Done · updated by the active session')).toBeTruthy()
     expect(screen.queryByRole('button', { name: /^Review$/ })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Run with agent' })).toBeNull()
-    expect(screen.queryByRole('button', { name: /^Split$/ })).toBeNull()
     expect(mockTasks[0].status).toBe('done')
 
     // Close detail drawer

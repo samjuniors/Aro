@@ -3399,6 +3399,9 @@ export interface Translations {
     addToMyTodos: string
     copiedToTodos: string
     split: string
+    startTask: string
+    noTasks: string
+    restoreCheckpointShort: string
     splitPrompt: (title: string) => string
     chatUnavailable: string
     fixPrompt: (path: string, hunk: string, comment: string) => string

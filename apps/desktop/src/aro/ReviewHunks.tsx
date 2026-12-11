@@ -309,7 +309,7 @@ export function AroReviewPage({
                   <p className="truncate text-aro-xs text-aro-ink-2">{label}</p>
                   <p className="font-aro-mono text-aro-xs text-aro-ink-4">{hash}{at ? ` · ${at}` : ''}</p>
                 </div>
-                <Button disabled={!live || !sessionId} onClick={() => void restoreCheckpoint(hash)} size="xs" variant="ghost">Restore</Button>
+                <Button disabled={!live || !sessionId} onClick={() => void restoreCheckpoint(hash)} size="xs" variant="ghost">{t.aroUi.restoreCheckpointShort}</Button>
               </div>
             ))}
           </div>
