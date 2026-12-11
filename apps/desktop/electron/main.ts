@@ -17919,7 +17919,7 @@ async function handleHermesApiRequest(request) {
 
   // The stdio worker is the LOCAL runtime: with a remote primary (app-global remote/cloud/ssh)
   // the data lives on that host, so its REST stays on the remote route below.
-  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && !globalRemoteActive()) {
+  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && !profileBackendIsRemote(request?.profile)) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
@@ -19126,11 +19126,10 @@ try {
   registerAroRuntimeIpc({
     ipcMain,
     supervisor: aroRuntimeSupervisor,
-    // App-wide remote mode only: the renderer cannot yet route a single
-    // per-profile-override profile to its remote, so refusing it here would
-    // turn a working (local) answer into an error.
-    // shortcut: per-profile remote overrides still reach the local worker; route them in the renderer, then refuse them here.
-    remoteActive: () => globalRemoteActive(),
+    // Refuse per-profile remote overrides as well as app-wide remote mode; the
+    // renderer checks the same predicate so remote-overridden profiles fall
+    // through to their WebSocket gateway while local profiles stay on stdio.
+    remoteActive: profile => Boolean(profileHasRemoteOverride(profile)) || globalRemoteActive(),
     getBroadcastTargets: () =>
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
   })
@@ -19138,11 +19137,13 @@ try {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-// Read once by the preload so the renderer knows the window is remote before
-// its connection descriptor resolves (it must not route that window locally).
-ipcMain.on('aro:runtime:remoteActiveSync', event => {
+// Read synchronously by preload so the renderer knows before its connection
+// descriptor resolves (or when inspecting another profile) whether a route is
+// remote and must not start or dial the local stdio worker.
+ipcMain.on('aro:runtime:remoteActiveSync', (event, profile?: string) => {
   try {
-    event.returnValue = profileBackendIsRemote(windowConnectionRoutes.get(event.sender.id)?.profile)
+    const target = profile !== undefined ? profile || 'default' : windowConnectionRoutes.get(event.sender.id)?.profile
+    event.returnValue = profileBackendIsRemote(target)
   } catch {
     // An unreadable connection config must not hang the preload's sync call.
     event.returnValue = false

@@ -80,10 +80,15 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
   requiresHermesGateway: false
 })
 
+function activeProfileIsRemote(profile?: string | null): boolean {
+  return Boolean(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.isProfileRemote?.(profile || 'default'))
+}
+
 /** This window is served by the direct-stdio worker: preferred locally and not pointed at a remote backend. */
 export const $directStdioActive = computed(
-  [$preferredLocalTransport, $connection],
-  (transport, connection) => transport === 'direct-stdio' && connectionIsLocal(connection)
+  [$preferredLocalTransport, $connection, $activeGatewayProfile],
+  (transport, connection, profile) =>
+    transport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
 )
 
 export const $directRuntimeReady = atom<boolean>(false)
@@ -94,7 +99,8 @@ export const $aroRuntimeStatus = computed(
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
-    const usingDirect = preferredTransport === 'direct-stdio' && connectionIsLocal(connection)
+    const usingDirect =
+      preferredTransport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
     const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState
@@ -205,13 +211,7 @@ export const hermesServeRuntimeAdapter = createHermesServeRuntimeAdapter()
 
 /** Resolve the active runtime adapter for the current connection & local transport mode. */
 export function getActiveAroRuntimeAdapter(): AroRuntimeAdapter {
-  const connection = $connection.get()
-
-  if (connection?.mode === 'remote') {
-    return hermesServeRuntimeAdapter
-  }
-
-  if ($preferredLocalTransport.get() === 'direct-stdio' && connectionIsLocal(connection) && directStdioRuntimeAdapter.isAvailable()) {
+  if ($directStdioActive.get() && directStdioRuntimeAdapter.isAvailable()) {
     return directStdioRuntimeAdapter
   }
 

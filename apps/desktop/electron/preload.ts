@@ -506,6 +506,13 @@ const desktopBridge = {
         return false
       }
     })(),
+    isProfileRemote: profile => {
+      try {
+        return Boolean(ipcRenderer.sendSync('aro:runtime:remoteActiveSync', profile || 'default'))
+      } catch {
+        return false
+      }
+    },
     start: profile => ipcRenderer.invoke('aro:runtime:start', profile),
     stop: profile => ipcRenderer.invoke('aro:runtime:stop', profile),
     restart: profile => ipcRenderer.invoke('aro:runtime:restart', profile),

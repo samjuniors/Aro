@@ -2160,7 +2160,7 @@ export function useSessionActions({
 
         let resumeRuntimeBaselineMessages: ChatMessage[] = []
         const resumeStartedAt = Date.now() / 1000
-        const nativeResume = isAroDirectStdioActive()
+        const nativeResume = isAroDirectStdioActive(null, sessionProfile || $activeGatewayProfile.get() || 'default')
 
         const resumePromise = singleFlightSessionResume(storedSessionId, () =>
           requestForSession<SessionResumeResult>('session.resume', {

@@ -33,6 +33,19 @@ describe('isAroDirectStdioActive', () => {
     setConnection({ mode: 'remote' } as never)
     expect(isAroDirectStdioActive('local')).toBe(false)
   })
+
+  it('skips only profiles with a remote override while keeping local profiles on stdio', () => {
+    ;(window as any).hermesDesktop = {
+      aroRuntime: {
+        isProfileRemote: (profile?: string) => profile === 'work'
+      }
+    }
+    setConnection({ mode: 'local' } as never)
+    $preferredLocalTransport.set('direct-stdio')
+    expect(isAroDirectStdioActive('local', 'default')).toBe(true)
+    expect(isAroDirectStdioActive('local', 'work')).toBe(false)
+    expect(isAroDirectStdioActive(null, 'work')).toBe(false)
+  })
 })
 
 describe('connectionIsLocal', () => {

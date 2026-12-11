@@ -11,7 +11,7 @@ export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 export const $preferredLocalTransport = atom<AroLocalTransportMode>('direct-stdio')
 
 /** True when a local request should go over the Aro direct-stdio worker instead of the Hermes WebSocket. */
-export function isAroDirectStdioActive(connectionId?: string | null): boolean {
+export function isAroDirectStdioActive(connectionId?: string | null, profile?: string | null): boolean {
   if (typeof window === 'undefined' || !window.hermesDesktop?.aroRuntime) {
     return false
   }
@@ -23,6 +23,12 @@ export function isAroDirectStdioActive(connectionId?: string | null): boolean {
   const id = String(connectionId ?? '').trim()
 
   if (id && id !== 'local') {
+    return false
+  }
+
+  const targetProfile = String(profile ?? '').trim()
+
+  if (targetProfile && window.hermesDesktop.aroRuntime.isProfileRemote?.(targetProfile)) {
     return false
   }
 
