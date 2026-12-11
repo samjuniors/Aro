@@ -128,6 +128,7 @@ A public prerelease plus unresolved install/update failures is not production-st
 - `.github/CODEOWNERS` explicitly warns that it does not block merges unless required-review rules are configured separately.
 - This is a high-priority repository governance gap to verify with an administrator: require pull requests, required CI checks, and appropriate owner review on `AroMain`; prevent unreviewed direct pushes.
 - No branch was deleted. Branch age, merged status, open PR references, and unique work must be reconciled before any deletion; branch names alone are insufficient evidence.
+- Two concrete cleanup candidates are now evidenced but intentionally untouched: legacy `main` is 589 commits behind `AroMain` with zero commits ahead and no PR referencing it; `chore/aro-production-repository-cleanup` is 287 commits behind with zero commits ahead and only closed PR #41. Confirm no external/worktree dependency and obtain explicit authorization before deleting either ref.
 
 The current open PR inventory includes 11 PRs. Housekeeping remains isolated from active product, security, CI, and competitor-watch work.
 
