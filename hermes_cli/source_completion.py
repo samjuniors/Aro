@@ -6,14 +6,14 @@ the canonical Aro implementation.
 """
 from __future__ import annotations
 
-import sys
 from pathlib import Path
+import sys
 
 # Python isolated mode excludes the checkout from sys.path. Re-add the source
 # root explicitly before importing aro_cli.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from aro_cli.source_completion import main
+from aro_cli.source_completion import main  # noqa: E402
 
 
 if __name__ == "__main__":
