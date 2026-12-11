@@ -13,7 +13,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
-import { $directRuntimeReady } from '@/adapters/runtime'
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import { formatRefValue } from '@/components/assistant-ui/directive-text'
 import { BootFailureOverlay } from '@/components/boot-failure-overlay'
 import { ConfirmHost } from '@/components/confirm-host'
@@ -45,7 +45,6 @@ import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
 import { activateWakeIndicator } from '@/lib/wake-indicator'
 import { playWakeSound } from '@/lib/wake-sound'
-import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $billingSettingsRequest, $billingSettingsTargetView } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
 import { requestVoiceConversationStart } from '@/store/composer'
@@ -221,9 +220,8 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   const actionsRef = useRef<WiringActions | null>(null)
 
   const gatewayState = useStore($gatewayState)
-  const preferredTransport = useStore($preferredLocalTransport)
   const directReady = useStore($directRuntimeReady)
-  const isDirect = preferredTransport === 'direct-stdio'
+  const isDirect = useStore($directStdioActive)
   const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
   const effectiveGatewayOpen = effectiveGatewayState === 'open'
   const activeSessionId = useStore($activeSessionId)

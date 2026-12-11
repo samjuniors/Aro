@@ -10814,6 +10814,11 @@ function primaryBackendIsRemote() {
   return Boolean(profileHasRemoteOverride(primaryProfileKey())) || globalRemoteActive()
 }
 
+/** Is this profile (default: the primary) served by a remote backend? */
+function profileBackendIsRemote(profile?: string | null) {
+  return Boolean(profileHasRemoteOverride(profile || primaryProfileKey())) || globalRemoteActive()
+}
+
 // GET a profile's resolved backend (remote pool or local primary), parsed JSON.
 async function fetchJsonForProfile(profile, path) {
   return requestJsonForProfile(profile, path, 'GET')
@@ -17980,7 +17985,7 @@ async function handleHermesApiRequest(request) {
   if (
     isAroDirectStdioMode(aroRuntimeSupervisor) &&
     !registryConnectionId &&
-    !globalRemoteActive() &&
+    !profileBackendIsRemote(request?.profile) &&
     (await resolveNativeWorkerRuntime())
   ) {
     // Never silently fall through to ensureBackend()/hermes serve after an
@@ -19217,12 +19222,29 @@ try {
   registerAroRuntimeIpc({
     ipcMain,
     supervisor: aroRuntimeSupervisor,
+    // Refuse per-profile remote overrides as well as app-wide remote mode; the
+    // renderer checks the same predicate so remote-overridden profiles fall
+    // through to their WebSocket gateway while local profiles stay on stdio.
+    remoteActive: profile => Boolean(profileHasRemoteOverride(profile)) || globalRemoteActive(),
     getBroadcastTargets: () =>
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
   })
 } catch (error) {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
+
+// Read synchronously by preload so the renderer knows before its connection
+// descriptor resolves (or when inspecting another profile) whether a route is
+// remote and must not start or dial the local stdio worker.
+ipcMain.on('aro:runtime:remoteActiveSync', (event, profile?: string) => {
+  try {
+    const target = profile !== undefined ? profile || 'default' : windowConnectionRoutes.get(event.sender.id)?.profile
+    event.returnValue = profileBackendIsRemote(target)
+  } catch {
+    // An unreadable connection config must not hang the preload's sync call.
+    event.returnValue = false
+  }
+})
 
 // Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC.
 if (!app.isPackaged) {
