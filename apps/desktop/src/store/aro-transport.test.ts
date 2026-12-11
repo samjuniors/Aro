@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setConnection } from '@/store/session'
 
-import { $preferredLocalTransport, connectionIsLocal, isAroDirectStdioActive } from './aro-transport'
+import { $preferredLocalTransport, isAroDirectStdioActive } from './aro-transport'
 
 const withBridge = () => {
   ;(window as any).hermesDesktop = { aroRuntime: {} }
@@ -35,13 +35,26 @@ describe('isAroDirectStdioActive', () => {
   })
 })
 
-// Last: these leave the module's last-known connection mode set.
 describe('connectionIsLocal', () => {
-  it("trusts a known descriptor, else the last known mode, else main's boot answer", () => {
+  // A fresh module: the last-known mode is module state.
+  const fresh = async () => {
+    vi.resetModules()
+
+    return (await import('./aro-transport')).connectionIsLocal
+  }
+
+  it("falls back to main's boot answer while no connection was ever known", async () => {
     ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: true } }
-    expect(connectionIsLocal(null)).toBe(false)
+    expect((await fresh())(null)).toBe(false)
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: false } }
+    expect((await fresh())(null)).toBe(true)
+  })
+
+  it('keeps the last known mode across a later null descriptor', async () => {
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: true } }
+    const connectionIsLocal = await fresh()
+
     expect(connectionIsLocal({ mode: 'local' })).toBe(true)
-    // A later null descriptor (a failed re-mint) keeps the last known mode.
     expect(connectionIsLocal(null)).toBe(true)
     expect(connectionIsLocal({ mode: 'remote' })).toBe(false)
     expect(connectionIsLocal(null)).toBe(false)

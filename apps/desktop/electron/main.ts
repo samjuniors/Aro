@@ -19126,7 +19126,11 @@ try {
   registerAroRuntimeIpc({
     ipcMain,
     supervisor: aroRuntimeSupervisor,
-    remoteActive: profileBackendIsRemote,
+    // App-wide remote mode only: the renderer cannot yet route a single
+    // per-profile-override profile to its remote, so refusing it here would
+    // turn a working (local) answer into an error.
+    // shortcut: per-profile remote overrides still reach the local worker; route them in the renderer, then refuse them here.
+    remoteActive: () => globalRemoteActive(),
     getBroadcastTargets: () =>
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
   })
