@@ -6,8 +6,8 @@ the canonical Aro implementation.
 """
 from __future__ import annotations
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 # Python isolated mode excludes the checkout from sys.path. Re-add the source
 # root explicitly before importing aro_cli.
