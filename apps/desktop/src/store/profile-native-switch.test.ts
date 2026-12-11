@@ -2,26 +2,40 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $preferredLocalTransport } from '@/store/aro-transport'
+import { $connection, setConnection } from '@/store/session'
 
 import { $activeGatewayProfile, $gatewaySwapTarget, ensureGatewayProfile } from './profile'
 
-const withRuntime = (state: string, lastError: null | string = null) => {
+const withRuntime = (
+  state: string,
+  lastError: null | string = null,
+  isProfileRemote?: (profile?: string) => boolean
+) => {
   const start = vi.fn().mockResolvedValue({ state, lastError })
-  ;(window as any).hermesDesktop = { aroRuntime: { start } }
+  const getConnection = vi.fn().mockResolvedValue({ mode: 'local', url: '', token: '', profile: 'default' })
+
+  ;(window as any).hermesDesktop = {
+    aroRuntime: {
+      start,
+      ...(isProfileRemote ? { isProfileRemote } : {})
+    },
+    getConnection
+  }
   $preferredLocalTransport.set('direct-stdio')
 
-  return start
+  return { start, getConnection }
 }
 
 afterEach(() => {
   delete (window as any).hermesDesktop
   $preferredLocalTransport.set('hermes-serve')
   $activeGatewayProfile.set('default')
+  setConnection(null)
 })
 
 describe('ensureGatewayProfile on the native direct-stdio transport', () => {
   it('activates a profile by making its own worker ready', async () => {
-    const start = withRuntime('ready')
+    const { start } = withRuntime('ready')
 
     await ensureGatewayProfile('work')
 
@@ -30,7 +44,7 @@ describe('ensureGatewayProfile on the native direct-stdio transport', () => {
   })
 
   it('treats an ensure for the already-active profile as a no-op (no swap, no worker call)', async () => {
-    const start = withRuntime('ready')
+    const { start } = withRuntime('ready')
 
     await ensureGatewayProfile('default')
 
@@ -43,5 +57,21 @@ describe('ensureGatewayProfile on the native direct-stdio transport', () => {
 
     await expect(ensureGatewayProfile('work')).rejects.toThrow('no python')
     expect($activeGatewayProfile.get()).toBe('default')
+  })
+
+  it('never starts a local worker for a remote-overridden profile and restores local connection on return', async () => {
+    const { start, getConnection } = withRuntime('ready', null, profile => profile === 'work')
+
+    await expect(ensureGatewayProfile('work')).rejects.toThrow()
+    expect(start).not.toHaveBeenCalled()
+    expect(getConnection).toHaveBeenCalledWith('work')
+
+    setConnection({ mode: 'remote' } as never)
+    $activeGatewayProfile.set('work')
+
+    await ensureGatewayProfile('default')
+    expect(start).toHaveBeenCalledWith('default')
+    expect($activeGatewayProfile.get()).toBe('default')
+    expect($connection.get()?.mode).toBe('local')
   })
 })
