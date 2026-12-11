@@ -221,21 +221,24 @@ sizes only. Page gutters from `PAGE_INSET_X` / `PAGE_INSET_NEG_X`.
 ### 3.6 Typography
 
 Use the existing scale; no `text-[Npx]`. Weights: regular, medium, semibold
-only. Add the following named steps as `--aro-text-*` tokens *(new, default
-values)*:
+only. These tokens already exist in `src/aro/tokens.css`; treat their values
+as the current contract rather than re-adding or redefining them:
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `--aro-text-xs` | 11 / 16 | Badges, kbd, micro metadata |
-| `--aro-text-sm` | 12 / 16 | Secondary text, tips, table cells |
-| `--aro-text-md` | 13 / 20 | Default UI text |
-| `--aro-text-lg` | 15 / 22 | Section headings, dialog titles |
-| `--aro-text-xl` | 18 / 26 | Page headings |
-| `--aro-text-mono` | 12 / 18 | Logs, code, paths |
+| `--aro-text-2xs` | 10 / 14 | Dense metadata and compact labels |
+| `--aro-text-xs` | 12 / 16 | Badges, kbd, micro metadata |
+| `--aro-text-sm` | 13 / 18 | Secondary text, tips, table cells |
+| `--aro-text-md` | 14 / 20 | Default UI text |
+| `--aro-text-lg` | 16 / 22 | Section headings, dialog titles |
+| `--aro-text-xl` | 18 / 24 | Page headings |
+| `--aro-text-2xl` | 24 / 32 | Large page and section headings |
+| `--aro-text-3xl` | 28 / 36 | Display headings |
+| `--aro-text-mono` | 12.5 / 18 | Logs, code, paths |
 
-Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` (font-size only, so existing
-leading is inherited; set `leading-*` explicitly where a row needs the
-`--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
+Tailwind utilities: `text-aro-2xs|xs|sm|md|lg|xl|2xl|3xl|mono` (font-size
+only, so existing leading is inherited; set `leading-*` explicitly where a
+row needs the corresponding `--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
 be added to the `extendTailwindMerge` theme in `src/lib/utils.ts`, otherwise
 `cn()` mis-merges it (a size class next to a color class silently disappears).
 
