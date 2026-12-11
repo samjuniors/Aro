@@ -1077,6 +1077,7 @@ export const ja = defineLocale({
         'このデスクトップセッションはグローバルな修飾キータップに対応していません。Linux では X11 が必要です。Wayland には対応していません。'
     },
     screenshot: {
+      unsupported: 'グローバルスクリーンショットのショートカットは macOS でのみ利用できます。',
       enabledTitle: 'スクリーンショットのショートカット',
       enabledDesc:
         'どのアプリからでも左右の Command キーを同時に押すと、最前面のウインドウを撮影し、Aro の現在の下書きに添付します。自動送信はしません。初期設定はオフで、この Mac にのみ適用されます。機密情報が写る可能性があるため、送信前に添付画像を確認してください。',
@@ -3459,7 +3460,7 @@ export const ja = defineLocale({
       connectionSsh: host => `SSH: ${host}`,
       connectionRemote: host => `リモート: ${host}`,
       connectionCloud: host => `クラウド: ${host}`,
-      connectionCloudTooltip: host => `Hermes Cloud · ${host}`,
+      connectionCloudTooltip: host => `Aro Cloud · ${host}`,
       connectionSshTooltip: host => `SSH · ${host}`,
       connectionRemoteTooltip: host => `Remote · ${host}`,
       backendLabel: version => `バックエンド v${version}`,

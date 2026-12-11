@@ -192,7 +192,7 @@ describe('AroTasksPage (Slice 13.S3 Parallel Tasks Work-Graph)', () => {
     expect(screen.queryByText('Deploy multi-agent test harness')).toBeNull()
   })
 
-  it('opens task detail drawer, displays criteria, and allows status transition', () => {
+  it('opens agent task details without inventing status changes or dispatch results', () => {
     render(
       <AroTasksPage
         forceEnabled={true}
@@ -215,10 +215,10 @@ describe('AroTasksPage (Slice 13.S3 Parallel Tasks Work-Graph)', () => {
     expect(screen.getByText('estimate')).toBeTruthy()
     expect(screen.getByText('spent')).toBeTruthy()
 
-    // Move to Review status
-    const reviewBtn = screen.getAllByRole('button', { name: 'Review' })
-    // The button inside the status control
-    fireEvent.click(reviewBtn[reviewBtn.length - 1]!)
+    expect(screen.getByText('Done · updated by the active session')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /^Review$/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Run with agent' })).toBeNull()
+    expect(mockTasks[0].status).toBe('done')
 
     // Close detail drawer
     const closeBtn = screen.getByLabelText('Close')

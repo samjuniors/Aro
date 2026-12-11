@@ -100,16 +100,20 @@ export function AroReviewPage({
   const hkey = (i: number) => `${file?.path ?? 'file'}#${i}`
   const isStaged = (path: string) => stagedSet.has(path)
 
-  const onToggleStaged = (path: string) => {
-    toggleStaged(path)
-    toast(`Git index updated — ${path}`, 'mint')
+  const onToggleStaged = async (path: string) => {
+    try {
+      await toggleStaged(path)
+      toast(`Git index updated — ${path}`, 'mint')
+    } catch {
+      toast(`Could not update the Git index — ${path}`, 'rose')
+    }
   }
 
   const restoreCheckpoint = async (hash?: string) => {
     const target = hash ?? checkpoints[0]?.hash
 
     if (!live || !target || !sessionId) {
-      toast('Checkpoint restored — working tree rolled back', 'mint')
+      toast('No live checkpoint is available to restore.', 'rose')
 
       return
     }
@@ -177,10 +181,9 @@ export function AroReviewPage({
   // Feature flag check (Slice 13.S1 reviewHunks)
   if (!enabled) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
@@ -200,10 +203,9 @@ export function AroReviewPage({
   // Honest unavailable state when git review is unavailable or in error
   if (!available || error) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="unavailable" live={false} /></div>
@@ -223,10 +225,9 @@ export function AroReviewPage({
   // Genuine clean working tree empty state
   if (!file) {
     return (
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
-            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge live={true} /></div>
@@ -246,21 +247,17 @@ export function AroReviewPage({
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
-          <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">changes · p3</div>
           <h1 className="text-aro-sm font-semibold text-aro-ink">{t.aroReview.title}</h1>
           <p className="mt-0.5 text-aro-xs text-aro-ink-3">Agent edits, editor edits and cloud runs land here as one reviewable diff — with a checkpoint behind every change.</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} />
           <Segmented items={[{ value: 'unified', label: 'Unified' }, { value: 'split', label: 'Side by side' }]} onChange={setLayout} value={layout} />
-          <Button icon={IconUndo} onClick={() => void restoreCheckpoint()} variant="secondary">{t.aroReview.restoreCheckpoint}</Button>
-          <Button onClick={() => toast(gRej > 0 ? t.aroUi.hunksRejected(gRej) : t.aroUi.noRejectedHunks, 'amber')} variant="danger">{t.aroUi.requestChanges}</Button>
-          <Button icon={IconCheck} onClick={() => toast(t.aroUi.reviewVerdict(gAcc, totalHunks, gRej), 'mint')} variant="primary">
-            {t.aroUi.acceptHunks(gAcc, totalHunks)}
-          </Button>
+          <Button disabled={!live || !sessionId || checkpoints.length === 0} icon={IconUndo} onClick={() => void restoreCheckpoint()} variant="secondary">{t.aroReview.restoreCheckpoint}</Button>
+          <span className="text-aro-xs text-aro-ink-3">{t.aroUi.reviewVerdict(gAcc, totalHunks, gRej)}</span>
         </div>
       </header>
 
@@ -279,25 +276,25 @@ export function AroReviewPage({
               const s = isStaged(f.path)
 
               return (
-                <div aria-label={`Open ${f.path}`} className={cn('flex cursor-pointer items-start gap-2 rounded-control px-2 py-2 transition-colors', on ? 'bg-aro-raise shadow-aro-e1' : 'hover:bg-aro-raise/60')} key={f.path} onClick={() => setActive(i)} onKeyDown={(e) => e.key === 'Enter' && setActive(i)} role="button" tabIndex={0}>
+                <div className={cn('flex items-start gap-2 rounded-control px-2 py-2 transition-colors', on ? 'bg-aro-raise shadow-aro-e1' : 'hover:bg-aro-raise/60')} key={f.path}>
                   <button
                     aria-label={s ? `Unstage ${f.path}` : `Stage ${f.path}`}
-                    className={cn('mt-[2px] flex size-[15px] shrink-0 cursor-pointer items-center justify-center rounded-control border', s ? 'border-aro-iris bg-aro-iris text-aro-on-iris' : 'border-aro-line-strong')}
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      onToggleStaged(f.path)
-                    }}
+                    className={cn('flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control border', s ? 'border-aro-iris bg-aro-iris text-aro-on-iris' : 'border-aro-line-strong')}
+                    onClick={() => void onToggleStaged(f.path)}
+                    type="button"
                   >
                     {s && <IconCheck size={9} />}
                   </button>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-aro-mono text-aro-xs text-aro-ink-2">{f.path.split('/').pop()}</p>
-                    <p className="truncate font-aro-mono text-aro-xs text-aro-ink-4">{f.path.split('/').slice(0, -1).join('/')}</p>
-                  </div>
-                  <div className="text-right font-aro-mono text-aro-xs">
-                    <div className="text-aro-mint">+{f.adds}</div>
-                    <div className="text-aro-rose">−{f.dels}</div>
-                  </div>
+                  <button aria-label={`Open ${f.path}`} className="flex min-w-0 flex-1 cursor-pointer items-start gap-2 rounded-control text-left" onClick={() => setActive(i)} type="button">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-2">{f.path.split('/').pop()}</span>
+                      <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">{f.path.split('/').slice(0, -1).join('/')}</span>
+                    </span>
+                    <span className="text-right font-aro-mono text-aro-xs">
+                      <span className="block text-aro-mint">+{f.adds}</span>
+                      <span className="block text-aro-rose">−{f.dels}</span>
+                    </span>
+                  </button>
                 </div>
               )
             })}
@@ -312,7 +309,7 @@ export function AroReviewPage({
                   <p className="truncate text-aro-xs text-aro-ink-2">{label}</p>
                   <p className="font-aro-mono text-aro-xs text-aro-ink-4">{hash}{at ? ` · ${at}` : ''}</p>
                 </div>
-                <button className="cursor-pointer font-aro-mono text-aro-xs text-aro-iris-soft opacity-0 group-hover:opacity-100" onClick={() => void restoreCheckpoint(hash)}>restore</button>
+                <Button disabled={!live || !sessionId} onClick={() => void restoreCheckpoint(hash)} size="xs" variant="ghost">{t.aroUi.restoreCheckpointShort}</Button>
               </div>
             ))}
           </div>
@@ -374,7 +371,7 @@ export function AroReviewPage({
                       </span>
                       <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3">{h.header}</span>
                       {v && (
-                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex shrink-0 cursor-pointer items-center rounded-full px-1.5 py-px font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint-fg' : 'bg-aro-rose-tint text-aro-rose-fg')} onDoubleClick={() => resetVerdict(key)}>
+                        <button aria-label={`Reset hunk ${i + 1}`} className={cn('inline-flex min-h-6 shrink-0 cursor-pointer items-center rounded-full px-1.5 font-aro-mono text-aro-xs transition-opacity hover:opacity-75', v === 'accepted' ? 'bg-aro-mint-tint text-aro-mint-fg' : 'bg-aro-rose-tint text-aro-rose-fg')} onClick={() => resetVerdict(key)} type="button">
                           {v === 'accepted' ? 'accepted ✓' : 'rejected'}
                         </button>
                       )}

@@ -178,7 +178,6 @@ describe('Aro Pages Component Tests', () => {
 
       // Check action buttons
       expect(screen.getByText('Restore checkpoint')).toBeDefined()
-      expect(screen.getByText('Request changes')).toBeDefined()
 
       // Accept hunk
       const acceptButton = screen.getByRole('button', { name: /Accept hunk 1/i })

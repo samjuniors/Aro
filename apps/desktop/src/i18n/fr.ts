@@ -1736,6 +1736,7 @@ export const frOverrides = {
         'Cette session de bureau ne prend pas en charge les appuis globaux sur les touches de modification. Linux nécessite X11 ; Wayland n’est pas pris en charge.'
     },
     screenshot: {
+      unsupported: 'Le raccourci global de capture d’écran est disponible uniquement sur macOS.',
       enabledTitle: "Raccourci de capture d'écran",
       enabledDesc:
         "Appuyez simultanément sur les deux touches Commande depuis n'importe quelle application pour capturer sa fenêtre au premier plan et la joindre au brouillon Aro actuel. Rien n'est envoyé automatiquement. Désactivé par défaut et limité à ce Mac. Le contenu peut être sensible : vérifiez la pièce jointe avant l'envoi.",
@@ -1792,7 +1793,7 @@ export const frOverrides = {
     connections: {
       title: 'Connexions',
       intro:
-        'Enregistrez tous les emplacements où vivent vos agents : cet appareil, les gateways distantes de votre réseau et les instances Hermes Cloud. Ils sont tous conservés ici.',
+        'Enregistrez tous les emplacements où vivent vos agents : cet appareil, les gateways distantes de votre réseau et les instances Aro Cloud. Ils sont tous conservés ici.',
       stagedNote:
         "Les conversations et la liste des agents suivent la source choisie ; le backend de fenêtre géré par l'application reste sélectionné dans Paramètres → Gateway.",
       launchModeTitle: 'Au démarrage, revenir aux sessions de la dernière gateway utilisée',
@@ -1819,14 +1820,14 @@ export const frOverrides = {
       updateAllRunning: 'Mise à jour de toutes les instances…',
       updateAllDone: 'Mises à jour envoyées',
       updateAllFailed: "L'envoi groupé des mises à jour a échoué",
-      updateSkippedCloud: 'Gérée par Hermes Cloud',
+      updateSkippedCloud: 'Gérée par Aro Cloud',
       kindLocal: 'Locale',
       kindRemote: 'Gateway distante',
-      kindCloud: 'Hermes Cloud',
+      kindCloud: 'Aro Cloud',
       kindSsh: 'SSH',
       kindLocalDesc: "L'environnement Aro géré par cette application.",
       kindRemoteDesc: 'Une gateway Aro accessible en HTTP(S), par le LAN, Tailscale ou Internet.',
-      kindCloudDesc: 'Une instance hébergée découverte via votre compte Hermes Cloud.',
+      kindCloudDesc: 'Une instance hébergée découverte via votre compte Aro Cloud.',
       kindSshDesc: 'Une installation Aro accessible en SSH.',
       labelTitle: 'Nom',
       labelDesc:
@@ -1848,7 +1849,7 @@ export const frOverrides = {
       localAddHint:
         "La connexion locale est indisponible : la connexion gérée existe déjà (il ne peut y en avoir qu'une).",
       cloudAddHint:
-        "Astuce : connectez-vous à Hermes Cloud ci-dessus pour découvrir automatiquement vos agents — utilisez ce formulaire uniquement pour enregistrer manuellement l'URL d'une instance connue.",
+        "Astuce : connectez-vous à Aro Cloud ci-dessus pour découvrir automatiquement vos agents — utilisez ce formulaire uniquement pour enregistrer manuellement l'URL d'une instance connue.",
       save: 'Enregistrer la connexion',
       saving: 'Enregistrement…',
       cancel: 'Annuler',
@@ -1891,13 +1892,13 @@ export const frOverrides = {
       remoteDesc: 'Connecter ce shell desktop à un backend Aro distant.',
       remoteAuthHint:
         "Les gateways hébergés utilisent OAuth ou un nom d'utilisateur et un mot de passe ; les auto-hébergés peuvent utiliser un jeton de session.",
-      cloudTitle: 'Hermes Cloud',
+      cloudTitle: 'Aro Cloud',
       cloudDesc:
-        "Connectez-vous une fois à Hermes Cloud et choisissez parmi les agents de votre compte — pas d'URL à coller.",
-      cloudSignInTitle: 'Hermes Cloud',
-      cloudSignIn: 'Se connecter à Hermes Cloud',
-      cloudSignedIn: 'Connecté à Hermes Cloud',
-      cloudNeedsSignIn: 'Connectez-vous à Hermes Cloud pour découvrir les agents de votre compte.',
+        "Connectez-vous une fois à Aro Cloud et choisissez parmi les agents de votre compte — pas d'URL à coller.",
+      cloudSignInTitle: 'Aro Cloud',
+      cloudSignIn: 'Se connecter à Aro Cloud',
+      cloudSignedIn: 'Connecté à Aro Cloud',
+      cloudNeedsSignIn: 'Connectez-vous à Aro Cloud pour découvrir les agents de votre compte.',
       cloudSignedInDesc:
         'Vous êtes connecté. Choisissez un agent ci-dessous ; la session se rafraîchit automatiquement.',
       cloudAgentsTitle: 'Vos agents',
@@ -1920,11 +1921,11 @@ export const frOverrides = {
       cloudUseSaved: 'Utiliser le gateway',
       cloudActive: 'Actif dans cette fenêtre',
       cloudConnecting: 'Connexion…',
-      cloudDiscoverFailed: 'Impossible de charger vos agents Hermes Cloud',
+      cloudDiscoverFailed: 'Impossible de charger vos agents Aro Cloud',
       cloudConnectFailed: 'Impossible de se connecter à cet agent',
-      cloudSignInFailed: 'Échec de la connexion à Hermes Cloud',
-      cloudSignedOutTitle: 'Déconnecté de Hermes Cloud',
-      cloudSignedOutMessage: 'Session Hermes Cloud effacée.',
+      cloudSignInFailed: 'Échec de la connexion à Aro Cloud',
+      cloudSignedOutTitle: 'Déconnecté de Aro Cloud',
+      cloudSignedOutMessage: 'Session Aro Cloud effacée.',
       cloudConnectedTitle: 'Connecté',
       cloudConnectedPill: 'Connecté',
       cloudConnectedTo: name => `Connecté à ${name}.`,
@@ -4392,6 +4393,9 @@ export const frOverrides = {
     addToMyTodos: 'Ajouter à mes tâches',
     copiedToTodos: 'Copiée dans votre liste de tâches locale',
     split: 'Scinder',
+    startTask: 'Démarrer',
+    noTasks: 'Aucune tâche',
+    restoreCheckpointShort: 'Restaurer',
     splitPrompt: (title: string) => `Scinde cette tâche en sous-tâches plus petites et mets à jour ta liste de tâches : ${title}`,
     chatUnavailable: 'Impossible d’ouvrir le champ de message. Demandez plutôt à l’agent dans la conversation.',
     fixPrompt: (path: string, hunk: string, comment: string) => `Corrige ce commentaire de revue dans ${path} (bloc ${hunk}) : ${comment}`,
@@ -5720,7 +5724,7 @@ export const frOverrides = {
       connectionSsh: host => `SSH : ${host}`,
       connectionRemote: host => `Distant : ${host}`,
       connectionCloud: host => `Cloud : ${host}`,
-      connectionCloudTooltip: host => `Hermes Cloud · ${host}`,
+      connectionCloudTooltip: host => `Aro Cloud · ${host}`,
       connectionSshTooltip: host => `SSH · ${host}`,
       connectionRemoteTooltip: host => `Distant · ${host}`,
       backendLabel: version => `backend v${version}`,
