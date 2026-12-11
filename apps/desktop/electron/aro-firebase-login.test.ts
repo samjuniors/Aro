@@ -3,6 +3,7 @@
  */
 
 import { EventEmitter } from 'node:events'
+
 import { describe, expect, it } from 'vitest'
 
 import { runAroFirebaseLogin } from './aro-firebase-login'

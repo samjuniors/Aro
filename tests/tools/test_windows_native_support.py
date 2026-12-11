@@ -260,7 +260,7 @@ class TestTzdataDependencyDeclared:
 
 
 class TestSubprocessCompatHelpers:
-    """hermes_cli/_subprocess_compat.py POSIX + Windows behaviour."""
+    """aro_cli/_subprocess_compat.py POSIX + Windows behaviour."""
 
 
     def test_resolve_node_command_returns_absolute_on_posix(self):

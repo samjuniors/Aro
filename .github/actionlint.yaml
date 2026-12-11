@@ -1,10 +1,6 @@
-# actionlint knows only GitHub-hosted runner labels. An org admin names the
-# larger runners. Each one therefore reads as "unknown runner label" and hides
-# the real findings, unless this file declares it.
+# actionlint knows only GitHub-hosted runner labels. Aro runs on the standard
+# GitHub-hosted runners (larger runners need an organization plan), so no extra
+# labels are declared. Add a label here if a self-hosted or larger runner is
+# introduced later.
 self-hosted-runner:
-  labels:
-    - ubuntu-latest-96-core
-    - ubuntu-latest-32-core
-    - ubuntu-latest-32-arm-core
-    - windows-latest-32-core
-    - windows-latest-32-arm-core
+  labels: []

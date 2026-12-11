@@ -114,6 +114,16 @@ test('requires signed valid OIDC identity and rejects invalid audience, issuer, 
   assert.equal((await f.get('/v1/me', { token: await f.sign({ exp: nowSeconds() - 10 }) })).status, 401)
 })
 
+// Anonymous Firebase sign-in mints unlimited identities from the public API key, so a per-user
+// quota keyed on such a subject is no quota at all.
+test('rejects anonymous identities even when the token is otherwise valid', async () => {
+  const f = fixture()
+  const anon = await f.sign({ firebase: { sign_in_provider: 'anonymous', identities: {} } })
+  assert.equal((await f.get('/v1/me', { token: anon })).status, 401)
+  const google = await f.sign({ firebase: { sign_in_provider: 'google.com', identities: {} } })
+  assert.equal((await f.get('/v1/me', { token: google })).status, 200)
+})
+
 test('enforces atomic D1-backed per-user request quotas, not global shared quotas', async () => {
   const f = fixture({ requestLimit: 2 })
   const token = await f.sign()

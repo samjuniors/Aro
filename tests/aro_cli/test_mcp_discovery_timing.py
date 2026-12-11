@@ -86,6 +86,15 @@ def _stub_mcp_modules(monkeypatch):
     """Stub MCP-related modules for helper tests."""
     monkeypatch.setitem(
         sys.modules,
+        "aro_cli.config",
+        types.SimpleNamespace(
+            read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
+            load_config=lambda: {},
+            DEFAULT_CONFIG={"mcp_discovery_timeout": 0.1, "mcp_single_query_discovery_timeout": 0.2},
+        ),
+    )
+    monkeypatch.setitem(
+        sys.modules,
         "hermes_cli.config",
         types.SimpleNamespace(
             read_raw_config=lambda: {"mcp_servers": {"demo": {"transport": "stdio"}}},
@@ -139,6 +148,15 @@ def test_ensure_helper_starts_discovery_and_waits(monkeypatch):
 
 def test_ensure_helper_swallows_errors(monkeypatch):
     """A broken MCP config never aborts agent construction."""
+    monkeypatch.setitem(
+        sys.modules,
+        "aro_cli.config",
+        types.SimpleNamespace(
+            read_raw_config=lambda: (_ for _ in ()).throw(RuntimeError("boom")),
+            load_config=lambda: {},
+            DEFAULT_CONFIG={},
+        ),
+    )
     monkeypatch.setitem(
         sys.modules,
         "hermes_cli.config",

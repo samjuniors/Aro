@@ -1,4 +1,4 @@
-"""``hermes checkpoints`` subcommand parser."""
+"""``aro checkpoints`` subcommand parser."""
 
 from __future__ import annotations
 

@@ -147,7 +147,8 @@ def test_generated_windows_pins_match_the_shared_authority(tmp_path):
         assert targets
         for target, pin in targets.items():
             authority = lock[name]["artifacts"][target]
-            assert (pin["Url"], pin["Sha256"], pin["MirrorUrl"]) == (authority["url"], authority["sha256"], mirror_url(authority["sha256"]))
+            # No artifact mirror configured: the generator omits MirrorUrl.
+            assert (pin["Url"], pin["Sha256"], pin.get("MirrorUrl", "")) == (authority["url"], authority["sha256"], mirror_url(authority["sha256"]))
 
 
 @pytest.mark.platforms("posix")
@@ -160,6 +161,7 @@ def test_dev_setup_reaches_the_same_mirror_without_python(tmp_path, server):
     repo = tmp_path / "repo"
     (repo / "pm").mkdir(parents=True)
     shutil.copyfile(ROOT / "setup-hermes.sh", repo / "setup-hermes.sh")
+    shutil.copyfile(ROOT / "setup-aro.sh", repo / "setup-aro.sh")
     (repo / "pm/artifact-mirror.json").write_text(json.dumps({"origin": base, "prefix": "archive/"}, indent=2), encoding="utf-8")
     (repo / "pm/lock.json").write_text(json.dumps({"packages": {
         "uv": {"version": "fixture", "artifacts": {current_target(): {"url": base + "/missing.tar.gz", "sha256": digest}}},

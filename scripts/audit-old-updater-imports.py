@@ -1070,6 +1070,12 @@ def resolve_in_tree(module: str, symbol: str | None, root: Path) -> tuple[bool, 
     RUN the module, and the question is what an updater finds on disk,
     not what this interpreter can execute.
     """
+    # Every Aro release ships hermes_cli as an import facade whose meta-path finder
+    # loads hermes_cli.X as aro_cli.X (hermes_cli/__init__.py), so resolve it there.
+    if module == "hermes_cli" and symbol is not None:
+        return resolve_in_tree("aro_cli", symbol, root)
+    if module.startswith("hermes_cli."):
+        return resolve_in_tree("aro_cli." + module.removeprefix("hermes_cli."), symbol, root)
     rel = Path(module.replace(".", "/"))
     for candidate in (root / f"{rel}.py", root / rel / "__init__.py"):
         if candidate.is_file():
@@ -1091,6 +1097,16 @@ def resolve_in_tree(module: str, symbol: str | None, root: Path) -> tuple[bool, 
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     except (OSError, SyntaxError) as exc:
         return False, f"{module}: unreadable ({exc})"
+
+    # A top-level alias module (hermes_constants.py: ``import aro_constants;
+    # sys.modules[__name__] = aro_constants``) is replaced by its target on import.
+    imported = {(a.asname or a.name): a.name for n in tree.body if isinstance(n, ast.Import) for a in n.names}
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and isinstance(node.value, ast.Name)
+                and any(isinstance(t, ast.Subscript) and ast.unparse(t) == "sys.modules[__name__]"
+                        for t in node.targets)
+                and node.value.id in imported):
+            return resolve_in_tree(imported[node.value.id], symbol, root)
 
     pending: list[ast.AST] = list(tree.body)
     while pending:

@@ -42,7 +42,7 @@ def _no_other_copilot_creds(monkeypatch):
     no env tokens, no configured ACP endpoint, no auth-store entry, no seeded
     credential pool."""
     # COPILOT_ACP_BASE_URL is not a credential, but an `acp+tcp://` value marks
-    # the provider configured with no executable at all (hermes_cli/auth.py), so
+    # the provider configured with no executable at all (aro_cli/auth.py), so
     # a host that sets it would decide the outcome instead of the test.
     for var in ("GH_TOKEN", "GITHUB_TOKEN", "HERMES_COPILOT_ACP_COMMAND",
                 "COPILOT_CLI_PATH", "COPILOT_ACP_BASE_URL"):

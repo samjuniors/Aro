@@ -22,6 +22,7 @@ import {
   createFreeBetaBillingAdapter,
   DEFAULT_ARO_FREE_BETA_ENTITLEMENT
 } from './aro-billing-contract'
+
 import { BillingSettings } from './index'
 
 const apiMocks = vi.hoisted(() => ({

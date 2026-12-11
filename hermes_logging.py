@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_logging)."""
+"""Aro backward compatibility facade (aliases aro_logging)."""
 import sys
 import aro_logging
 

@@ -15,7 +15,7 @@ function inspect(tag = '', variant = '') {
     encoding: 'utf8',
     env: {
       ...process.env,
-      GITHUB_REPOSITORY: 'samjuniors/Aro',
+      ARO_RELEASE_REPOSITORY: '',
       HERMES_PAYLOAD_TAG: tag,
       HERMES_DESKTOP_VARIANT: variant,
       ARO_DESKTOP_VARIANT: variant,
@@ -38,7 +38,7 @@ test('beta identity isolates app data and update feed from stable', () => {
   assert.notEqual(beta.identity.msixAppIdWithOrg, stable.identity.msixAppIdWithOrg)
   assert.equal(beta.feed[0].provider, 'github')
   assert.equal(beta.feed[0].owner, 'samjuniors')
-  assert.equal(beta.feed[0].repo, 'Aro')
+  assert.equal(beta.feed[0].repo, 'aro-public')
   assert.equal(beta.feed[0].channel, 'beta')
 })
 

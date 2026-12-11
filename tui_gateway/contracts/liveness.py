@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from .base import Params, Result
+from .base import JsonValue, Params, Result
 from .registry import method
 
 
@@ -46,3 +46,28 @@ class ClientCapabilitiesResult(Result):
 method("client.capabilities", params=ClientCapabilitiesParams, result=ClientCapabilitiesResult,
        doc="What the calling client handles, sent once per connection (after gateway.ready); returns the "
            "server→client request methods this backend may send.")
+
+
+class DesktopRestUpload(Params):
+    filename: str | None = None
+    bytes_b64: str | None = None
+    content_type: str | None = None
+
+
+class DesktopRestParams(Params):
+    method: str = "GET"
+    #: A relative ``/api/...`` path, query string allowed.
+    path: str
+    body: JsonValue = None
+    upload: DesktopRestUpload | None = None
+    timeout_ms: float | None = None
+
+
+class DesktopRestResult(Result):
+    status: int
+    content_type: str
+    text: str
+
+
+method("desktop.rest", params=DesktopRestParams, result=DesktopRestResult,
+       doc="Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport).")

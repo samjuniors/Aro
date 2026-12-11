@@ -320,7 +320,7 @@ class TestReadManifest:
 
     def test_invalid_yaml_returns_empty_and_logs(self, tmp_path, caplog):
         (tmp_path / "plugin.yaml").write_text(": : : bad yaml [[[", encoding="utf-8")
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins_cmd"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins_cmd"):
             result = _read_manifest(tmp_path)
         assert result == {}
         assert any("Failed to read plugin.yaml" in r.message for r in caplog.records)

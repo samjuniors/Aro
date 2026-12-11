@@ -12,7 +12,7 @@
 // spent regardless of the isolated backend.
 
 import { spawn } from 'node:child_process'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
@@ -51,6 +51,20 @@ async function waitFor(fn, { timeoutMs, label }) {
 // spawned instance reaches an empty chat view instead of the onboarding wizard.
 // A separate HERMES_HOME dir means a separate gateway lock — no collision with
 // the user's running app, which keeps its own sessions DB and state.
+// The user's real home: ARO_HOME/HERMES_HOME win (Windows installs use
+// %LOCALAPPDATA%\hermes), then the first default dir that has a config.
+function userHome() {
+  const env = process.env.ARO_HOME?.trim() || process.env.HERMES_HOME?.trim()
+
+  if (env) {
+    return env
+  }
+
+  const dirs = [join(homedir(), '.aro'), join(homedir(), '.hermes')]
+
+  return dirs.find(dir => existsSync(join(dir, 'config.yaml'))) ?? dirs[1]
+}
+
 function seedConfigFrom(sourceHome, targetHome) {
   if (!existsSync(sourceHome)) {
     return
@@ -66,6 +80,23 @@ function seedConfigFrom(sourceHome, targetHome) {
         // best-effort — a missing file just means onboarding may appear.
       }
     }
+  }
+}
+
+// Without a config that selects a provider the app shows "connect a provider"
+// and hides the composer, so keystroke/multitab/transcript can't run. A custom
+// endpoint on a closed port satisfies the check and never reaches a real model.
+const DUMMY_PROVIDER_CONFIG = `model:
+  default: perf-dummy
+  provider: custom
+  base_url: http://127.0.0.1:9/v1
+`
+
+function ensureProviderConfig(home) {
+  const path = join(home, 'config.yaml')
+
+  if (!existsSync(path)) {
+    writeFileSync(path, DUMMY_PROVIDER_CONFIG)
   }
 }
 
@@ -150,7 +181,9 @@ const ANTI_THROTTLE_FLAGS = [
   '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding',
   '--disable-backgrounding-occluded-windows',
-  '--disable-features=CalculateNativeWinOcclusion'
+  '--disable-features=CalculateNativeWinOcclusion',
+  // Chromium refuses to start as root (CI containers) without this.
+  ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])
 ]
 
 /**
@@ -188,7 +221,8 @@ export async function startIsolatedInstance({
   const devUrl = prod ? null : `http://127.0.0.1:${devPort}`
 
   if (seedConfig && !hermesHome) {
-    seedConfigFrom(join(homedir(), '.hermes'), home)
+    seedConfigFrom(userHome(), home)
+    ensureProviderConfig(home)
   }
 
   const teardown = () => {
@@ -238,6 +272,9 @@ export async function startIsolatedInstance({
     const env = {
       ...process.env,
       HERMES_HOME: home,
+      ARO_HOME: home, // the backend reads ARO_HOME first; an inherited one would bypass isolation
+      // Run this checkout's backend, never offer to install one into the temp home.
+      HERMES_DESKTOP_HERMES_ROOT: process.env.HERMES_DESKTOP_HERMES_ROOT || resolve(DESKTOP_DIR, '..', '..'),
       // The app's dev-CDP resolver (electron/dev-cdp.ts) appends its own
       // remote-debugging-port switch AFTER argv, so on a non-default --port the
       // Chromium flag below loses and the instance binds 9222 anyway. The env
@@ -282,6 +319,10 @@ export async function startIsolatedInstance({
     )
     const driverAt = Date.now()
 
+    // A fresh profile gets the first-session tour once the gateway opens; its
+    // overlay takes the composer's clicks and focus. The e2e specs skip it the same way.
+    await cdp.eval("localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true')")
+
     try {
       await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: true })
     } catch {
@@ -289,9 +330,11 @@ export async function startIsolatedInstance({
     }
 
     // Renderer-side boot marks (relative to its own navigation start).
-    const bootMarks = await readBootMarks(cdp)
+    const { time_origin: timeOrigin, ...bootMarks } = await readBootMarks(cdp)
     const timings = {
       spawn_to_cdp_ms: cdpAt ? cdpAt - spawnAt : null,
+      // Splits launch into Electron + main process (before) and renderer (after).
+      spawn_to_renderer_nav_ms: timeOrigin ? Math.round(timeOrigin - spawnAt) : null,
       spawn_to_driver_ms: driverAt - spawnAt,
       ...bootMarks
     }
@@ -346,7 +389,8 @@ export async function coldStartSamples({ runs = 3, port = 9222, devPort = 5174, 
     // runs 1..N are the representative warm samples.
     const home = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-home-'))
     const userDataDir = mkdtempSync(join(tmpdir(), 'hermes-perf-cold-ud-'))
-    seedConfigFrom(join(homedir(), '.hermes'), home)
+    seedConfigFrom(userHome(), home)
+    ensureProviderConfig(home)
 
     try {
       for (let i = 0; i <= runs; i++) {
@@ -412,6 +456,7 @@ async function readBootMarks(cdp) {
         main_script_kb: mainScript ? round((mainScript.encodedBodySize || 0) / 1024) : null,
         main_script_response_end_ms: mainScript ? round(mainScript.responseEnd) : null,
         nav_to_read_ms: round(performance.now()),
+        time_origin: performance.timeOrigin,
         composer_present: !!composer
       }
     })()`)

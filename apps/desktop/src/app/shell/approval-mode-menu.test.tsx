@@ -36,21 +36,21 @@ function Harness({
 
 describe('approval mode statusbar item', () => {
   it('writes the selected mode through the gateway and updates its shared trigger label', async () => {
-    const requestGateway = vi.fn(async (_method, params) => ({ value: params?.value ?? 'smart' }))
+    const requestGateway = vi.fn(async (_method, params) => ({ value: params?.value ?? 'manual' }))
     render(<Harness profile="work" requestGateway={requestGateway} />)
 
-    fireEvent.pointerDown(screen.getByRole('button', { name: /smart/i }), { button: 0 })
-    fireEvent.click(await screen.findByRole('menuitemradio', { name: /manual/i }))
+    fireEvent.pointerDown(screen.getByRole('button', { name: /manual/i }), { button: 0 })
+    fireEvent.click(await screen.findByRole('menuitemradio', { name: /smart/i }))
 
     await waitFor(() => {
       // The menu shows the "work" profile, so the write must name it (#125969); an unscoped
       // `config.set` would edit whichever profile the backend was launched with instead.
       expect(requestGateway).toHaveBeenCalledWith('config.set', {
         key: 'approvals.mode',
-        value: 'manual',
+        value: 'smart',
         profile: 'work'
       })
-      expect(screen.getByRole('button', { name: /manual/i })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /smart/i })).toBeTruthy()
     })
   })
 })

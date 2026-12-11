@@ -1,8 +1,8 @@
 import { atom, computed } from 'nanostores'
 
+import { $preferredLocalTransport, type AroLocalTransportMode } from '@/store/aro-transport'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
-import { $preferredLocalTransport, type AroLocalTransportMode } from '@/store/aro-transport'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $connection, $gatewayState, setGatewayState } from '@/store/session'
 

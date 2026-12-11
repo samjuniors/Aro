@@ -130,6 +130,8 @@ export async function verifyIdentity(token, env, fetcher = fetch) {
       typeof payload.sub !== 'string' || payload.sub.trim().length < 1 || payload.sub.length > 200) {
     throw new Error('Invalid identity claims')
   }
+  // Anonymous sign-in mints identities at will from the public API key, defeating per-user quotas.
+  if (payload.firebase?.sign_in_provider === 'anonymous') throw new Error('Anonymous identities are not accepted')
   return { subject: payload.sub }
 }
 

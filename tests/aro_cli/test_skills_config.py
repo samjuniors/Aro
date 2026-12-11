@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/skills_config.py and skills_tool disabled filtering."""
+"""Tests for aro_cli/skills_config.py and skills_tool disabled filtering."""
 from unittest.mock import patch
 
 

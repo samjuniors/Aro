@@ -29,10 +29,10 @@ from pathlib import Path
 import pytest
 
 import hermes_state
-import hermes_state_repair
-import hermes_state_holders
+import aro_state_repair as hermes_state_repair
+import aro_state_holders as hermes_state_holders
 from hermes_state import SessionDB
-from hermes_state_repair import repair_state_db_schema
+from aro_state_repair import repair_state_db_schema
 
 
 def _make_wal_db(tmp_path: Path) -> Path:

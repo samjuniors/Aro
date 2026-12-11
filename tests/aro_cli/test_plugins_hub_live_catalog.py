@@ -26,6 +26,8 @@ from tools import registry as tools_registry
 @pytest.fixture(autouse=True)
 def _isolated_live_catalog(monkeypatch, tmp_path):
     monkeypatch.setattr(pc, "_live_fetch_failed_until", 0.0, raising=False)
+    # Aro ships with no live catalog URL; these tests exercise an opted-in one.
+    monkeypatch.setattr(pc, "LIVE_CATALOG_URL", "https://catalog.example.invalid/plugin-catalog.json")
     monkeypatch.setattr(pc, "_live_cache_path", lambda: tmp_path / "cache" / "plugin-catalog.json")
     tools_registry.invalidate_check_fn_cache()
     _web_server_dashboard._invalidate_plugins_hub_cache()
@@ -149,3 +151,10 @@ def test_update_invalidates_the_live_catalog_cache_for_every_profile(tmp_path, m
     update_cmd_maint._invalidate_live_plugin_catalog_caches()
 
     assert not any(cache.exists() for cache in caches)
+
+
+def test_no_live_catalog_url_never_touches_the_network(monkeypatch):
+    monkeypatch.setattr(pc, "LIVE_CATALOG_URL", "")
+    import httpx
+    monkeypatch.setattr(httpx, "get", lambda *a, **k: pytest.fail("contacted a catalog host"))
+    assert pc.fetch_live_catalog(force=True) is None

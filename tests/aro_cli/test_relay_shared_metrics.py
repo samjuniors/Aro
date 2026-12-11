@@ -75,7 +75,7 @@ from hermes_cli.observability.shared_metrics_contract import (
 
 SCHEMA_PATH = (
     Path(__file__).resolve().parents[2]
-    / "hermes_cli"
+    / "aro_cli"
     / "observability"
     / "schemas"
     / "hermes.shared_metrics.v3.schema.json"

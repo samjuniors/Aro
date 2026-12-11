@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useI18n } from '@/i18n'
 import { AlertCircle, Check, Cloud, Loader2, LogIn, Power, RefreshCw } from '@/lib/icons'
+
 import { ListRow, Pill, SettingsSection } from './primitives'
 
 export interface AroCloudGatewaySectionProps {
@@ -9,6 +11,7 @@ export interface AroCloudGatewaySectionProps {
 }
 
 export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionProps) {
+  const { t } = useI18n()
   const [account, setAccount] = useState<{
     uid: string
     email: string
@@ -91,7 +94,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   }, [refreshState])
 
   const handleLogin = async () => {
-    if (!aroAuth) return
+    if (!aroAuth) {return}
     try {
       setLoggingIn(true)
       setError(null)
@@ -110,7 +113,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   }
 
   const handleLogout = async () => {
-    if (!aroAuth) return
+    if (!aroAuth) {return}
     try {
       setLoading(true)
       setError(null)
@@ -140,22 +143,22 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
           {account ? (
             <Pill tone="primary">
               <Check className="size-3" />
-              Connected
+              {t.settings.gateway.cloudConnectedPill}
             </Pill>
           ) : (
-            <Pill tone="muted">Signed Out</Pill>
+            <Pill tone="muted">{t.settings.gateway.cloudSignedOutTitle}</Pill>
           )}
         </div>
       }
       icon={Cloud}
       meta="Firebase & Cloudflare"
-      title="Aro Cloud Gateway"
+      title={t.settings.gateway.cloudTitle}
     >
       {error && (
         <div className="mb-3 flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <div className="flex-1">
-            <span className="font-medium">Authentication notice:</span> {error}
+            <span className="font-medium">{t.settings.gateway.authTitle}:</span> {error}
           </div>
           <button
             className="text-xs font-semibold underline hover:no-underline"
@@ -178,7 +181,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
                 variant="outline"
               >
                 <Power className="size-3.5 text-muted-foreground" />
-                Sign Out
+                {t.settings.gateway.signOut}
               </Button>
             }
             description={`Account: ${account.email} • Profile: ${account.profileKey}`}
@@ -190,7 +193,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
               action={
                 <div className="flex items-center gap-2">
                   <Pill tone={gatewayStatus === 'ready' ? 'primary' : 'muted'}>
-                    {gatewayStatus === 'ready' ? 'Worker Ready' : gatewayStatus || 'Checking...'}
+                    {gatewayStatus === 'ready' ? t.settings.gateway.cloudConnectedTitle : gatewayStatus || t.settings.gateway.cloudConnecting}
                   </Pill>
                   <Button
                     disabled={loading}
@@ -203,7 +206,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
                 </div>
               }
               description={displayUrl || 'Configured via main process'}
-              title="Cloudflare Worker Gateway"
+              title={t.settings.gateway.cloudTitle}
             />
           )}
 
@@ -215,7 +218,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
                 </Pill>
               }
               description={`AI BYOK calls: ${usage.ai.used} / ${usage.ai.limit}`}
-              title="Usage Quota (D1)"
+              title={t.settings.gateway.cloudUsageQuotaTitle}
             />
           )}
         </>
@@ -235,13 +238,13 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
               ) : (
                 <>
                   <LogIn className="size-3.5" />
-                  Sign In with Google
+                  {t.settings.gateway.signInWith('Google')}
                 </>
               )}
             </Button>
           }
-          description="Sign in with your Google account via external browser to authenticate with Aro Cloud Gateway and access Cloudflare AI Gateway routing."
-          title="Google Sign-In"
+          description={t.settings.gateway.cloudDesc}
+          title={t.settings.gateway.signInWith('Google')}
         />
       )}
     </SettingsSection>

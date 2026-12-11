@@ -2,11 +2,9 @@ import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
 import {
-  IconBranch,
   IconChevronDown,
   IconFile,
   IconFilePlus,
-  IconList,
   IconMore,
   IconPanelRight,
   IconPlus,
@@ -93,12 +91,12 @@ function getFileIcon(path: string) {
     )
   }
   if (ext === 'json' || ext === 'yaml' || ext === 'yml') {
-    return <Codicon name="json" size="0.82rem" className="text-aro-amber shrink-0" />
+    return <Codicon className="text-aro-amber shrink-0" name="json" size="0.82rem" />
   }
   if (['py', 'rs', 'go', 'cpp', 'c', 'java'].includes(ext || '')) {
-    return <Codicon name="file-code" size="0.82rem" className="text-aro-iris-soft shrink-0" />
+    return <Codicon className="text-aro-iris-soft shrink-0" name="file-code" size="0.82rem" />
   }
-  return <IconFile size={13} className="text-aro-ink-4 shrink-0" />
+  return <IconFile className="text-aro-ink-4 shrink-0" size={13} />
 }
 
 export function ReviewPane() {
@@ -177,8 +175,8 @@ export function ReviewPane() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
-                type="button"
                 className="flex items-center gap-1.5 px-2 py-1 rounded-control text-aro-sm font-semibold text-aro-ink hover:bg-aro-hover transition-colors"
+                type="button"
               >
                 <span>
                   {scope === 'uncommitted'
@@ -187,23 +185,23 @@ export function ReviewPane() {
                       ? `Branch ${currentBranch}`
                       : 'Agent Edits'}
                 </span>
-                <IconChevronDown size={11} className="text-aro-ink-3 shrink-0" />
+                <IconChevronDown className="text-aro-ink-3 shrink-0" size={11} />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-64 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50">
               {(['uncommitted', 'branch', 'lastTurn'] as HermesReviewScope[]).map(sc => (
                 <DropdownMenuItem
+                  className="flex flex-col items-start gap-0.5 py-1.5 px-2.5 cursor-pointer rounded-control focus:bg-aro-hover"
                   key={sc}
                   onClick={() => {
                     $reviewScope.set(sc)
                     clearReviewSelection()
                     void refreshReview()
                   }}
-                  className="flex flex-col items-start gap-0.5 py-1.5 px-2.5 cursor-pointer rounded-control focus:bg-aro-hover"
                 >
                   <div className="flex items-center justify-between w-full font-medium text-aro-sm text-aro-ink">
                     <span>{scopeLabels[sc].title}</span>
-                    {scope === sc && <Codicon name="check" size="0.75rem" className="text-aro-iris-soft" />}
+                    {scope === sc && <Codicon className="text-aro-iris-soft" name="check" size="0.75rem" />}
                   </div>
                   <span className="text-aro-xs text-aro-ink-4 leading-normal">{scopeLabels[sc].desc}</span>
                 </DropdownMenuItem>
@@ -218,7 +216,7 @@ export function ReviewPane() {
           </div>
 
           {/* Accessible screen-reader/test buttons for direct text matches in test suite */}
-          <div className="sr-only" aria-hidden="true">
+          <div aria-hidden="true" className="sr-only">
             {scope !== 'uncommitted' && (
               <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>{t.aroReviewPane.uncommitted}</button>
             )}
@@ -235,20 +233,20 @@ export function ReviewPane() {
         <div className="codex-changes-subheader-right flex items-center gap-1.5">
           {/* Accessible buttons for Stage all / Revert all for test compatibility */}
           <button
-            type="button"
             aria-label={c.stageAll}
+            className="sr-only"
             disabled={!hasFiles || !isUncommitted}
             onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
-            className="sr-only"
+            type="button"
           >
             {c.stageAll}
           </button>
           <button
-            type="button"
             aria-label={c.revertAll}
+            className="sr-only"
             disabled={!hasFiles || !isUncommitted}
             onClick={() => requestRevert(null)}
-            className="sr-only"
+            type="button"
           >
             {c.revertAll}
           </button>
@@ -258,9 +256,9 @@ export function ReviewPane() {
             <Tip label={t.aroReviewPane.options} side="bottom">
               <DropdownMenuTrigger asChild>
                 <button
-                  type="button"
                   aria-label={t.aroReviewPane.options}
                   className="codex-changes-action-icon"
+                  type="button"
                 >
                   <IconMore size={13} />
                 </button>
@@ -268,57 +266,57 @@ export function ReviewPane() {
             </Tip>
             <DropdownMenuContent align="end" className="w-48 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50">
               <DropdownMenuItem
-                onClick={() => setDiffMode(m => (m === 'unified' ? 'split' : 'unified'))}
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
+                onClick={() => setDiffMode(m => (m === 'unified' ? 'split' : 'unified'))}
               >
                 <span>{diffMode === 'split' ? 'Unified diff' : 'Side-by-side diff'}</span>
-                <IconSplitVertical size={13} className="text-aro-ink-3" />
+                <IconSplitVertical className="text-aro-ink-3" size={13} />
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => setWrapText(w => !w)}
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
+                onClick={() => setWrapText(w => !w)}
               >
                 <span>{wrapText ? 'Disable word wrap' : 'Enable word wrap'}</span>
-                <IconWrapText size={13} className="text-aro-ink-3" />
+                <IconWrapText className="text-aro-ink-3" size={13} />
               </DropdownMenuItem>
               <DropdownMenuSeparator className="my-1 bg-aro-line" />
               {isUncommitted && (
                 <>
                   <DropdownMenuItem
+                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                     disabled={!hasFiles}
                     onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                   >
                     <span>{c.stageAll}</span>
-                    <IconPlus size={13} className="text-aro-ink-3" />
+                    <IconPlus className="text-aro-ink-3" size={13} />
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-rose hover:bg-aro-hover flex items-center justify-between"
                     disabled={!hasFiles}
                     onClick={() => requestRevert(null)}
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-rose hover:bg-aro-hover flex items-center justify-between"
                   >
                     <span>{c.revertAll}</span>
-                    <IconUndo size={13} className="text-aro-rose" />
+                    <IconUndo className="text-aro-rose" size={13} />
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="my-1 bg-aro-line" />
                   <DropdownMenuItem
+                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                     disabled={!hasFiles}
                     onClick={handleCommitPrimary}
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                   >
                     Commit...
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                     disabled={!hasFiles}
                     onClick={handleAmend}
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                   >
                     Amend
                   </DropdownMenuItem>
                   <DropdownMenuItem
+                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                     disabled={!hasFiles}
                     onClick={handlePush}
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                   >
                     Push
                   </DropdownMenuItem>
@@ -326,23 +324,23 @@ export function ReviewPane() {
                 </>
               )}
               <DropdownMenuItem
-                onClick={() => void refreshReview()}
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
+                onClick={() => void refreshReview()}
               >
                 <span>{t.rightSidebar.refreshTree}</span>
-                <IconRefresh size={13} className="text-aro-ink-3" />
+                <IconRefresh className="text-aro-ink-3" size={13} />
               </DropdownMenuItem>
               {diff && (
                 <DropdownMenuItem
+                  className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                   onClick={() => {
                     navigator.clipboard.writeText(diff).then(() => {
                       toast('Diff copied to clipboard', 'mint')
                     }).catch(() => { })
                   }}
-                  className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                 >
                   <span>{t.aroReviewPane.copyDiff}</span>
-                  <Codicon name="copy" size="0.75rem" className="text-aro-ink-3" />
+                  <Codicon className="text-aro-ink-3" name="copy" size="0.75rem" />
                 </DropdownMenuItem>
               )}
             </DropdownMenuContent>
@@ -351,14 +349,14 @@ export function ReviewPane() {
           {/* 1-Click Toggle for File Sidebar */}
           <Tip label={showRightFiles ? 'Hide files' : 'Show files'} side="bottom">
             <button
-              type="button"
               aria-label={t.aroReviewPane.toggleFileList}
               aria-pressed={showRightFiles}
-              onClick={() => setShowRightFiles(v => !v)}
               className={cn(
                 'codex-changes-action-icon rounded-control border border-transparent transition-colors',
                 showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
               )}
+              onClick={() => setShowRightFiles(v => !v)}
+              type="button"
             >
               <IconPanelRight size={13} />
             </button>
@@ -373,7 +371,7 @@ export function ReviewPane() {
           {!hasFiles ? (
             <div className="codex-changes-empty-stage">
               <div className="codex-empty-file-icon-box">
-                <IconFilePlus size={36} className="text-aro-ink-4 opacity-75" />
+                <IconFilePlus className="text-aro-ink-4 opacity-75" size={36} />
               </div>
               <h3 className="codex-empty-title">{t.aroReviewPane.emptyTitle}</h3>
               <p className="codex-empty-subtitle">{t.aroReviewPane.emptySubtitle}</p>
@@ -391,10 +389,10 @@ export function ReviewPane() {
                 if (!isSelected) {
                   return (
                     <button
-                      key={file.path}
-                      type="button"
-                      onClick={() => void selectReviewFile(file)}
                       className="flex items-center justify-between border-b border-aro-line-soft px-3 py-1.5 bg-aro-base hover:bg-aro-hover/60 transition-colors cursor-pointer select-none group text-left w-full"
+                      key={file.path}
+                      onClick={() => void selectReviewFile(file)}
+                      type="button"
                     >
                       <div className="flex items-center gap-2 font-aro-mono text-aro-sm text-aro-ink-3 group-hover:text-aro-ink min-w-0">
                         {getFileIcon(file.path)}
@@ -405,7 +403,7 @@ export function ReviewPane() {
                       <div className="flex items-center gap-2 font-aro-mono text-aro-xs tabular-nums shrink-0">
                         <span className="text-aro-mint font-medium">+{file.added}</span>
                         <span className="text-aro-rose font-medium">−{file.removed}</span>
-                        <IconMore size={12} className="text-aro-ink-4 opacity-50 group-hover:opacity-100" />
+                        <IconMore className="text-aro-ink-4 opacity-50 group-hover:opacity-100" size={12} />
                       </div>
                     </button>
                   )
@@ -428,7 +426,6 @@ export function ReviewPane() {
                         {isUncommitted && (
                           <Tip label={file.staged ? c.unstage : c.stage}>
                             <button
-                              type="button"
                               className="codex-changes-action-icon"
                               onClick={() =>
                                 void (
@@ -437,6 +434,7 @@ export function ReviewPane() {
                                     : stageReviewFile(file.path)
                                 ).catch(err => notifyError(err, c.stage))
                               }
+                              type="button"
                             >
                               <Codicon name={file.staged ? 'remove' : 'add'} size="0.75rem" />
                             </button>
@@ -445,9 +443,9 @@ export function ReviewPane() {
                         {isUncommitted && (
                           <Tip label={c.revert}>
                             <button
-                              type="button"
                               className="codex-changes-action-icon hover:text-aro-rose"
                               onClick={() => requestRevert(file.path)}
+                              type="button"
                             >
                               <Codicon name="discard" size="0.75rem" />
                             </button>
@@ -486,19 +484,19 @@ export function ReviewPane() {
           )}
         >
           <div className="codex-changes-filter-box">
-            <IconSearch size={12} className="text-aro-ink-4 shrink-0" />
+            <IconSearch className="text-aro-ink-4 shrink-0" size={12} />
             <input
-              type="text"
-              placeholder={t.aroReviewPane.filterFiles}
-              value={filterQuery}
-              onChange={e => setFilterQuery(e.target.value)}
               className="codex-changes-filter-input"
+              onChange={e => setFilterQuery(e.target.value)}
+              placeholder={t.aroReviewPane.filterFiles}
+              type="text"
+              value={filterQuery}
             />
             {filterQuery && (
               <button
-                type="button"
-                onClick={() => setFilterQuery('')}
                 className="text-aro-ink-4 hover:text-aro-ink text-aro-xs"
+                onClick={() => setFilterQuery('')}
+                type="button"
               >
                 <IconX size={11} />
               </button>
@@ -520,9 +518,9 @@ export function ReviewPane() {
               <span className="text-aro-ink-4 tabular-nums">{files.length} changed</span>
               {isUncommitted && (
                 <button
-                  type="button"
-                  onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
                   className="text-aro-sm font-medium text-aro-iris-soft hover:underline cursor-pointer"
+                  onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
+                  type="button"
                 >
                   {c.stageAll}
                 </button>

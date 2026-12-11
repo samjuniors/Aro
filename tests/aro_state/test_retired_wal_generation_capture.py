@@ -20,7 +20,7 @@ import pytest
 
 import hermes_state
 from hermes_state import DeletedWalGenerationError, SessionDB
-from hermes_state_dbfile import (
+from aro_state_dbfile import (
     RETIRED_GENERATION_MANIFEST, RetiredGenerationCaptureError, capture_retired_wal_generation,
 )
 from tests.aro_state._wal_generation_harness import (
@@ -170,7 +170,7 @@ def test_failed_capture_still_pins_the_handle_and_surfaces_through_the_registry(
     """Production closes go through hermes_state_registry.release_or_close, which swallows close()
     errors. A failed capture must still (a) log above DEBUG and (b) on runtimes without setconfig take
     the retention pin, so an interpreter exit before the retry cannot checkpoint the stale frames."""
-    from hermes_state_registry import release_or_close
+    from aro_state_registry import release_or_close
 
     path = tmp_path / "state.db"
     db = make_db(path, "gw-0", "seed")

@@ -15,9 +15,7 @@ import { type ChildProcess, execFileSync, spawn } from 'node:child_process'
 import { EventEmitter } from 'node:events'
 
 import {
-  type AroRuntimeCapabilities,
   type AroRuntimeLaunchPlan,
-  type AroRuntimeTransportMode,
   createDirectStdioDesktopAdapter,
   type OptionalGatewayPolicy,
   resolveAroRuntimeTransportMode
@@ -710,8 +708,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
               worker.stdoutBuffer = ''
               worker.stopping = true
               clearTimers(worker)
-              terminateChildTree(child)
+              // Detach before killing: a synchronous 'exit' must not win the race and report a plain exit.
               worker.child = null
+              terminateChildTree(child)
               rejectAllPending(worker, overflowErr)
 
               if (worker.rejectReady) {

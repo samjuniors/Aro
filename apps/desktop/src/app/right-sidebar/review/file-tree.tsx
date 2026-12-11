@@ -110,7 +110,7 @@ const OVERSCAN_ROWS = 12
 export function ReviewFileTree({ filterQuery = '' }: { filterQuery?: string } = {}) {
   const allFiles = useStore($reviewFiles)
   const files = useMemo(() => {
-    if (!filterQuery.trim()) return allFiles
+    if (!filterQuery.trim()) {return allFiles}
     const q = filterQuery.toLowerCase()
     return allFiles.filter(f => f.path.toLowerCase().includes(q))
   }, [allFiles, filterQuery])

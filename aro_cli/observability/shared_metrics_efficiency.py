@@ -1,4 +1,4 @@
-"""Efficiency shared metrics: what one user turn costs, what users throw away, and where Hermes
+"""Efficiency shared metrics: what one user turn costs, what users throw away, and where Aro
 spends tokens it did not have to (spilled tool output, idle tool schemas, prompt-cache breaks).
 
 Per-turn state lives on the relay runtime's task/session objects (see ``TurnCost`` and
@@ -211,8 +211,8 @@ class SessionEfficiency:
     def observe_cache(
         self, route: dict[str, str], usage: Any, started_ns: int, ended_ns: int, *, expected: bool,
     ) -> str | None:
-        """A cold primary read after a warm one on the same route is a break Hermes did not announce
-        (``expected``: Hermes already counted the cause); a gap past the cache TTL is plain expiry."""
+        """A cold primary read after a warm one on the same route is a break Aro did not announce
+        (``expected``: Aro already counted the cause); a gap past the cache TTL is plain expiry."""
         read = _int(usage.get("cache_read_tokens")) if isinstance(usage, dict) else None
         if read is None:
             return None
@@ -331,7 +331,7 @@ def _tool_names(tools: Iterable[Any]) -> Iterable[str]:
 
 
 def record_cache_break(agent: Any, cause: str) -> None:
-    """Hermes itself invalidated the conversation's cached prefix (compression, a rebuilt prompt)."""
+    """Aro itself invalidated the conversation's cached prefix (compression, a rebuilt prompt)."""
     try:
         if cause not in contract.CACHE_BREAK_CAUSES or getattr(agent, "_persist_disabled", False):
             return

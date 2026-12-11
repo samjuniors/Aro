@@ -33,7 +33,7 @@ export const ALLOWED_AI_ROUTES = new Set([
  */
 export function assertTrustedAroGatewayOrigin(requestedUrl: string, configuredUrl?: string): string {
   const normalize = (input?: string): string => {
-    if (!input || typeof input !== 'string') throw new Error('Trusted Aro Cloud Gateway is not configured')
+    if (!input || typeof input !== 'string') {throw new Error('Trusted Aro Cloud Gateway is not configured')}
     let url: URL
     try {
       url = new URL(input)
@@ -90,7 +90,7 @@ export async function getGatewayMe(
   idToken: string,
   fetcher = fetch
 ): Promise<AroGatewayMe> {
-  if (!idToken) throw new Error('Authentication required for gateway access')
+  if (!idToken) {throw new Error('Authentication required for gateway access')}
 
   const res = await fetcher(cleanUrl(gatewayUrl, '/v1/me'), {
     method: 'GET',
@@ -117,7 +117,7 @@ export async function getGatewayUsage(
   idToken: string,
   fetcher = fetch
 ): Promise<AroGatewayUsage> {
-  if (!idToken) throw new Error('Authentication required for gateway access')
+  if (!idToken) {throw new Error('Authentication required for gateway access')}
 
   const res = await fetcher(cleanUrl(gatewayUrl, '/v1/usage'), {
     method: 'GET',

@@ -100,7 +100,7 @@ def load(owner: str, name: str) -> dict | None:
     if path.stat().st_size > _MAX_BYTES:
         raise RuntimeError("Skills Hub receipt exceeds size limit")
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
     except (ValueError, UnicodeError, OSError) as exc:
         raise RuntimeError("Skills Hub receipt is unreadable") from exc
     if not isinstance(data, dict) or data.get("name") != name or data.get("version") != 1:

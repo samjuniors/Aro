@@ -57,7 +57,7 @@ These are **source-diff measurements**, not a claim that all upstream changes ar
 - Existing `AroMain` → `main` check gate is failing. No merge has been performed.
 - Failing CI categories (observed in the 2026-10-24 GitHub Actions runs):
   - Ruff: unterminated triple-quoted string in `tests/pm/test_held_entry_windows_live.py` near line 8.
-  - Windows footguns: `apps/desktop/.eslint-ci-fixes.json` has an absolute Windows path rejected by the literal-`/tmp` check.
+  - Windows footguns: `apps/desktop/.eslint-ci-fixes.json` has an absolute Windows path rejected by the literal-`/tmp` check. <!-- no-tmp: ok — names the check -->
   - Icon freshness: generated icon assets differ from committed assets (reported 90 files).
   - Attribution: contributor mapping check reports unmapped contributor emails.
 

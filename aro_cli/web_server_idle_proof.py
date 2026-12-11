@@ -1,4 +1,4 @@
-"""Diagnostic work snapshot for a Desktop-pooled ``hermes serve`` child.
+"""Diagnostic work snapshot for a Desktop-pooled ``aro serve`` child.
 
 Reads process admission, session/worker, delegation, cron and human-input ledgers. Unreadable
 state is indeterminate, never idle. This snapshot alone is NOT permission to retire: only

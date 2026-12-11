@@ -13,7 +13,7 @@ import sys
 
 import pytest
 
-import hermes_state_lockguard as lg
+import aro_state_lockguard as lg
 from hermes_state import SessionDB
 from tests.aro_state._wal_generation_harness import make_db, pin_wal, require_wal
 

@@ -9,7 +9,6 @@ import { installWindowStateBridge, setDocumentHidden, type WindowStateBridge } f
 import { $terminalTakeover } from '../store'
 
 import { PersistentTerminal, TerminalSlot } from './persistent'
-
 import { ensureTerminal, redrawAllTerminals } from './terminals'
 
 vi.mock('../store', async () => ({

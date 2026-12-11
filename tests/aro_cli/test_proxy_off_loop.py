@@ -6,7 +6,7 @@ blocking I/O:
 
   * ``NousPortalAdapter.get_credential`` takes ``_auth_store_lock()``, a
     *cross-process* advisory lock with ``AUTH_LOCK_TIMEOUT_SECONDS = 15.0``
-    (``hermes_cli/auth.py:110``), reads ``auth.json`` from disk, and may issue a
+    (``aro_cli/auth.py:110``), reads ``auth.json`` from disk, and may issue a
     token-refresh POST. Its terminal-error path takes that lock a second time to
     persist the quarantined state.
   * ``NousPortalAdapter.get_retry_credential`` routes to that same

@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_time)."""
+"""Aro backward compatibility facade (aliases aro_time)."""
 import sys
 import aro_time
 

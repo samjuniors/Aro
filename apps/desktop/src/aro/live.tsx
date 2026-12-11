@@ -37,6 +37,7 @@ import { useI18n } from '@/i18n'
 import type { ChatMessage, ChatMessagePart } from '@/lib/chat-messages/types'
 import { desktopGit } from '@/lib/desktop-git'
 import { parseTodos, type TodoItem } from '@/lib/todos'
+import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { activeGateway } from '@/store/gateway'
 import { $approvalRequests, answerApproval, type ApprovalRequest } from '@/store/prompts'
@@ -468,10 +469,10 @@ export function useAroTranscript() {
   const sessionId = useStore($activeSessionId)
   const busy = useStore($busy)
   const approvalsMap = useStore($approvalRequests)
-  const states = useStore($sessionStates)
   const sessions = useStore($sessions)
-
-  const state = sessionId ? states[sessionId] : undefined
+  // Two scalars, not the whole map: $sessionStates is republished on every token of every session.
+  const storedSessionId = useStoreSelector($sessionStates, s => (sessionId ? s[sessionId]?.storedSessionId : undefined))
+  const stateModel = useStoreSelector($sessionStates, s => (sessionId ? s[sessionId]?.model : undefined))
   const live = messages.length > 0 || busy
 
   const steps = useMemo<Step[]>(() => (live ? messagesToSteps(messages) : []), [live, messages])
@@ -498,12 +499,12 @@ export function useAroTranscript() {
   }, [])
 
   const title = useMemo(() => {
-    const storedId = state?.storedSessionId
+    const storedId = storedSessionId
 
     if (!storedId) { return '' }
 
     return sessions.find(s => s.id === storedId)?.title?.trim() ?? ''
-  }, [sessions, state?.storedSessionId])
+  }, [sessions, storedSessionId])
 
   const checkpoints = useAroCheckpoints(live ? sessionId : null, live)
 
@@ -514,11 +515,11 @@ export function useAroTranscript() {
     approvals,
     decide,
     sessionId,
-    model: live ? state?.model ?? '' : '',
+    model: live ? stateModel ?? '' : '',
     title,
     checkpoints,
     sessions,
-    storedSessionId: state?.storedSessionId ?? null,
+    storedSessionId: storedSessionId ?? null,
   }
 }
 

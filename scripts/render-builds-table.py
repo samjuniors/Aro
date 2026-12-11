@@ -62,9 +62,9 @@ DEFAULT_REPO = "NousResearch/hermes-agent"
 # Asset name shapes (electron-builder artifactName in
 # apps/desktop/electron-builder.config.cjs):
 #   Hermes-0.28.0-mac-arm64.dmg        (bundled)
-#   HermesBundled-0.28.0-win-x64.msix  (bundled)
+#   AroBundled-0.28.0-win-x64.msix  (bundled)
 _ASSET_RE = re.compile(
-    r"^(?P<app>HermesBundled|HermesLight)-(?P<version>[^-]+)"
+    r"^(?P<app>AroBundled|AroLight)-(?P<version>[^-]+)"
     r"-(?P<os>mac|win|linux)-(?P<arch>x64|arm64)\.(?P<ext>dmg|msix|AppImage)$"
 )
 
@@ -89,7 +89,7 @@ def parse_assets(names: list[str]) -> dict[str, dict[tuple[str, str], tuple[str,
     the basename, but the stored name keeps the full key so the download
     link points at the object's real location.
     """
-    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"HermesBundled": {}, "HermesLight": {}}
+    out: dict[str, dict[tuple[str, str], tuple[str, str]]] = {"AroBundled": {}, "AroLight": {}}
     for name in names:
         base = name.rsplit("/", 1)[-1]
         m = _ASSET_RE.match(base)
@@ -105,7 +105,7 @@ def table_rows(assets_by_app: dict) -> list[tuple[str, list[tuple[str, str, str,
     a row exists only for an object that is actually in the bucket.
     """
     sections: list[tuple[str, list[tuple[str, str, str, str]]]] = []
-    for app, title in (("HermesBundled", "Hermes Desktop"), ("HermesLight", "Hermes Light (remote-only client)")):
+    for app, title in (("AroBundled", "Aro Desktop"), ("AroLight", "Aro Light (remote-only client)")):
         rows = []
         for key in _ROW_ORDER:
             entry = assets_by_app.get(app, {}).get(key)
@@ -176,19 +176,19 @@ def filter_names_for_version(names: list[str], version: str) -> list[str]:
 # A row needs a unique receipt-listed artifact and its uploaded object.
 _COMMIT_EXPECTED = [
     ("Windows x64 (MSIX)", "win32-x64",
-     r"^HermesBundled-[^-]+-win-x64\.msix$"),
+     r"^AroBundled-[^-]+-win-x64\.msix$"),
     ("Windows ARM64 (MSIX)", "win32-arm64",
-     r"^HermesBundled-[^-]+-win-arm64\.msix$"),
+     r"^AroBundled-[^-]+-win-arm64\.msix$"),
     ("Windows universal bundle (MSIXBUNDLE)", "windows-universal",
-     r"^HermesBundled-[^-]+-win\.msixbundle$"),
+     r"^AroBundled-[^-]+-win\.msixbundle$"),
     ("macOS Apple Silicon (DMG)", "darwin-arm64",
-     r"^HermesBundled-[^-]+-mac-arm64\.dmg$"),
+     r"^AroBundled-[^-]+-mac-arm64\.dmg$"),
     ("macOS Intel (DMG)", "darwin-x64",
-     r"^HermesBundled-[^-]+-mac-x64\.dmg$"),
+     r"^AroBundled-[^-]+-mac-x64\.dmg$"),
     ("macOS Apple Silicon (ZIP)", "darwin-arm64",
-     r"^HermesBundled-[^-]+-mac-arm64\.zip$"),
+     r"^AroBundled-[^-]+-mac-arm64\.zip$"),
     ("macOS Intel (ZIP)", "darwin-x64",
-     r"^HermesBundled-[^-]+-mac-x64\.zip$"),
+     r"^AroBundled-[^-]+-mac-x64\.zip$"),
     ("Termux aarch64 (.deb)", "termux", r"^.*\.deb$"),
 ]
 
@@ -495,7 +495,7 @@ def supersedes(existing_page: str | None, tag: str) -> bool:
     recorded = recorded_build(existing_page)
     if not recorded:
         return True
-    from hermes_cli.update_channel import canary_timestamp, is_canary_tag
+    from aro_cli.update_channel import canary_timestamp, is_canary_tag
     if is_canary_tag(recorded) != is_canary_tag(tag):
         return False
     if is_canary_tag(tag):
@@ -639,7 +639,7 @@ def main() -> int:
     archive = args.archive or args.tag
 
     if args.channel_build:
-        from hermes_cli.release_channels import ChannelReader
+        from aro_cli.release_channels import ChannelReader
         from scripts.releases.channel_publish import read_request
         if args.tag or args.summary_commit or not args.summary_out or not args.r2_base_url:
             parser.error("Channel summary needs --summary-out and --r2-base-url; no tag/commit mode")

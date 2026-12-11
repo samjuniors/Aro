@@ -66,7 +66,7 @@ class PluginSelection:
         self.configs = selection_snapshot()
         self.home = Path(selection["home"]).resolve()
         if not self.home.is_relative_to(dependency_home_root().resolve()):
-            raise ValueError("config path is outside Hermes state")
+            raise ValueError("config path is outside Aro state")
         self.path = self.home / "config.yaml"
         self.previous = read_bytes_or_none(self.path)
         expected = selection.get("expected_config")
@@ -142,7 +142,7 @@ class StagedPlugin:
     def publish(self, project: Path) -> None:
         import os
         import uuid
-        from hermes_cli.auth import _file_lock
+        from aro_cli.auth import _file_lock
         from pm.store import tree_digest
 
         if selection_snapshot() != self.configs:

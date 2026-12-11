@@ -52,7 +52,7 @@ test('desktop stamp uses the admitted checkout rather than the dispatch SHA', ()
     assert.equal(stamp.tag, null)
     assert.equal(stamp.updateMechanism, 'external')
     assert.equal(stamp.bundleEnv, undefined)
-    assert.deepEqual(stamp.runtime, { ...runtime, commands: { hermes: `bin/hermes-${feature.slice(0, 7)}` } })
+    assert.deepEqual(stamp.runtime, { ...runtime, commands: { hermes: `bin/aro-${feature.slice(0, 7)}` } })
     assert.deepEqual(JSON.parse(fs.readFileSync(path.join(build, 'agent-payload/app/install-stamp.json'), 'utf8')), stamp)
     // A commit bundle records its baked defaults/clears as data so the smoke
     // driver can replay them without running the app.
@@ -70,7 +70,7 @@ test('desktop stamp uses the admitted checkout rather than the dispatch SHA', ()
     }
     assert.equal(run({ HERMES_BUILD_COMMIT: '', HERMES_PAYLOAD_TAG: 'v1.2.3', GITHUB_SHA: feature }).status, 0)
     assert.equal(JSON.parse(fs.readFileSync(out, 'utf8')).tag, 'v1.2.3')
-    assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')).runtime, runtime)
+    assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')).runtime, { ...runtime, commands: { hermes: 'bin/aro' } })
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
   }

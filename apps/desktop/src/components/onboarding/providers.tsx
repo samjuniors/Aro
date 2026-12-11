@@ -6,14 +6,12 @@ import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
 // the neutral BYOK/OAuth provider ordering (Aro does not privilege Nous Portal).
+// Claude, ChatGPT and Grok first; the rest (Nous Portal included) alphabetically.
 const PROVIDER_ORDER: Record<string, number> = {
-  'openai-codex': 0,
-  anthropic: 1,
-  'claude-code': 2,
-  'minimax-oauth': 3,
-  'qwen-oauth': 4,
-  'xai-oauth': 5,
-  nous: 6
+  anthropic: 0,
+  'claude-code': 1,
+  'openai-codex': 2,
+  'xai-oauth': 3
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`

@@ -22,7 +22,7 @@ export function useApprovalModeStatusbarItem(profile: string, requestGateway: Ap
   const { t } = useI18n()
   const copy = t.shell.approvalMode
   const modes = useStore($approvalModes)
-  const mode = modes[profile.trim() || 'default'] ?? 'smart'
+  const mode = modes[profile.trim() || 'default'] ?? 'manual'
 
   const labels = useMemo<Record<ApprovalMode, string>>(
     () => ({ manual: copy.manual, smart: copy.smart, off: copy.off }),
