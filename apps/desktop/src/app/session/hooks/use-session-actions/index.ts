@@ -160,8 +160,13 @@ import type {
 
 import { navigateToWorkspacePage, NEW_CHAT_ROUTE, sessionRoute, SETTINGS_ROUTE } from '../../../routes'
 import type { ClientSessionState, SidebarNavItem } from '../../../types'
-import { pinStoredSessionForOwner, releaseStoredSessionPins, sessionContextDrift } from '../session-context-drift'
-import { singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
+import {
+  pinStoredSessionForOwner,
+  releaseStoredSessionPins,
+  routeTargetFromToken,
+  sessionContextDrift
+} from '../session-context-drift'
+import { beginResumeApply, singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
 
 import { sessionCreateOverrideParams, type SessionCreateOverrides, type SessionSeedMessage } from './create-overrides'
 import { markSessionCreatedThisRun, sessionCreatedThisRun } from './created-this-run'
@@ -198,6 +203,7 @@ import {
   resolveSessionProfile,
   resolveStoredSession,
   restoreListedSession,
+  retargetLiveStreamId,
   selectBranchMessages,
   sessionMatchesStoredId,
   sessionShouldHaveTranscript,
@@ -1314,10 +1320,13 @@ export function useSessionActions({
       resumeRequestRef.current = requestId
       const resumedSameSelectedSession = selectedStoredSessionIdRef.current === storedSessionId
 
+      // A caller that navigates onto this session and resumes it in the same
+      // tick (branch, create) starts before the router commits; the route then
+      // catching up onto this session is not a switch away from it.
       const isCurrentResume = () =>
         resumeRequestRef.current === requestId &&
         selectedStoredSessionIdRef.current === storedSessionId &&
-        getRouteToken() === routeToken
+        (getRouteToken() === routeToken || routeTargetFromToken(getRouteToken()) === storedSessionId)
 
       // A reconnect re-resumes the runtime this view is streaming. Let its
       // replay land while that runtime still owns the view. Otherwise the REST
@@ -2131,6 +2140,7 @@ export function useSessionActions({
       // it resumes into the streaming state rather than the "awaiting first
       // token" spinner.
       let recoveredInFlightTail = false
+      const releaseResumeApply = beginResumeApply(storedSessionId)
 
       try {
         const watchWindow = isWatchWindow()
@@ -2152,7 +2162,7 @@ export function useSessionActions({
 
         let resumeRuntimeBaselineMessages: ChatMessage[] = []
         const resumeStartedAt = Date.now() / 1000
-        const nativeResume = isAroDirectStdioActive()
+        const nativeResume = isAroDirectStdioActive(null, sessionProfile || $activeGatewayProfile.get() || 'default')
 
         const resumePromise = singleFlightSessionResume(storedSessionId, () =>
           requestForSession<SessionResumeResult>('session.resume', {
@@ -2470,42 +2480,47 @@ export function useSessionActions({
               })
             : undefined
 
+        // Deltas must keep landing on a row this transcript still carries.
+        const withLiveStreamTarget = (next: ClientSessionState): ClientSessionState =>
+          resumedRunning ? { ...next, streamId: retargetLiveStreamId(next.messages, next.streamId) } : next
+
         updateSessionState(
           resumed.session_id,
-          state => ({
-            // The deferred build reports the session's own effort later (#79807).
-            ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
-            runtimeStartedAt,
-            messages: visibleMessagesForView,
-            transcriptProvenance,
-            busy: resumedRunning,
-            awaitingResponse: resumedRunning && !recoveredInFlightTail,
-            // Backend reported this turn running at resume time — live proof.
-            turnLive: state.turnLive || resumedRunning,
-            needsInput:
-              pendingApproval ||
-              Boolean(pendingClarify) ||
-              Boolean(pendingConnection) ||
-              (clarifyAuthoritativelyAbsent ? false : state.needsInput),
-            adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
-            ...(inFlightRecovery.applied
-              ? {
-                  sawAssistantPayload: true,
-                  // Point live deltas at the recovered row when the backend is
-                  // still mid-turn; a settled recovery keeps the stream idle.
-                  streamId: resumedRunning ? inFlightRecovery.streamId : null,
-                  turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
-                }
-              : {
-                  turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
-                }),
-            ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
-            ...(clearedClarifyProjection
-              ? {
-                  streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
-                }
-              : {})
-          }),
+          state =>
+            withLiveStreamTarget({
+              // The deferred build reports the session's own effort later (#79807).
+              ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
+              runtimeStartedAt,
+              messages: visibleMessagesForView,
+              transcriptProvenance,
+              busy: resumedRunning,
+              awaitingResponse: resumedRunning && !recoveredInFlightTail,
+              // Backend reported this turn running at resume time — live proof.
+              turnLive: state.turnLive || resumedRunning,
+              needsInput:
+                pendingApproval ||
+                Boolean(pendingClarify) ||
+                Boolean(pendingConnection) ||
+                (clarifyAuthoritativelyAbsent ? false : state.needsInput),
+              adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
+              ...(inFlightRecovery.applied
+                ? {
+                    sawAssistantPayload: true,
+                    // Point live deltas at the recovered row when the backend is
+                    // still mid-turn; a settled recovery keeps the stream idle.
+                    streamId: resumedRunning ? inFlightRecovery.streamId : null,
+                    turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
+                  }
+                : {
+                    turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
+                  }),
+              ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
+              ...(clearedClarifyProjection
+                ? {
+                    streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
+                  }
+                : {})
+            }),
           storedSessionId
         )
 
@@ -2691,6 +2706,7 @@ export function useSessionActions({
 
         notifyError(err, copy.resumeFailed)
       } finally {
+        releaseResumeApply()
         displayRead.release()
 
         if (isCurrentResume()) {

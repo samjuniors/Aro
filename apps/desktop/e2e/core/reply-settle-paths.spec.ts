@@ -33,6 +33,7 @@ import {
   recordWebSockets,
   send,
   waitForInteractive,
+  WEBSOCKET_TRANSPORT,
   writeProviderHome,
   type WsRecorder
 } from './harness'
@@ -106,6 +107,7 @@ async function openSession(page: Page, sessionId: string, waitFor: string) {
 async function withApp(
   label: string,
   extraYaml: string,
+  extraEnv: Record<string, string>,
   body: (ctx: {
     app: ElectronApplication
     page: Page
@@ -117,7 +119,7 @@ async function withApp(
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox(label)
   writeProviderHome(sandbox.hermesHome, provider.url, extraYaml)
-  const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
+  const { app, page } = await launchCoreApp(coreAppEnv(sandbox, extraEnv))
   const ws = recordWebSockets(page)
 
   try {
@@ -204,7 +206,8 @@ const eventOf = (type: string, text?: string) => (msg: any) =>
   (text === undefined || String(msg.params.payload?.text ?? '').includes(text))
 
 test('an answer repeated as the final reply renders once, with or without a row between', async () => {
-  await withApp('repeat-final', REVIEW_EVERY_TURN, async ({ app, page, provider, ws }) => {
+  // Holds a live /api/ws frame, so it drives the WebSocket transport (direct-stdio has no frames).
+  await withApp('repeat-final', REVIEW_EVERY_TURN, WEBSOCKET_TRANSPORT, async ({ app, page, provider, ws }) => {
     const session: OracleTarget = { sessionId: '', expectUserMarkers: [] }
     const frames = await routeHeldFrame(page, ws)
     await page.reload()
@@ -262,7 +265,7 @@ test('an answer repeated as the final reply renders once, with or without a row 
 })
 
 test('a steer at every point of a tool turn, then reload and switch back', async () => {
-  await withApp('steer-matrix', '', async ({ page, provider, sandbox, ws }) => {
+  await withApp('steer-matrix', '', {}, async ({ page, provider, sandbox, ws }) => {
     const session: OracleTarget = { sessionId: '', expectUserMarkers: [] }
 
     const steer = async (label: string, turn: number, by: number, onAir: () => Promise<void>) => {

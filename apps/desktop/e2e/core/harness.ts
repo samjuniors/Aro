@@ -194,6 +194,9 @@ export async function launchCoreApp(env: Record<string, string>): Promise<{ app:
   APP_LOGS.set(app, lines)
 
   const page = await app.firstWindow()
+  // The first-session tour's driver.js scrim intercepts every click outside its target; specs
+  // drive the app, not the tour, so mark it seen before any session can start it.
+  await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
 
   return { app, page }
 }
@@ -296,6 +299,8 @@ export interface WsRecorder {
 export function recordWebSockets(page: Page): WsRecorder {
   const rec: WsRecorder = { sockets: [], events: [], sent: [] }
 
+  recordDirectStdioEvents(page, rec)
+
   page.on('websocket', ws => {
     if (!ws.url().includes('/api/ws')) {
       return
@@ -338,6 +343,45 @@ export function recordWebSockets(page: Page): WsRecorder {
   })
 
   return rec
+}
+
+/** App env for specs that hold, drop or route `/api/ws` frames: local chat defaults to direct-stdio IPC. */
+export const WEBSOCKET_TRANSPORT: Readonly<Record<string, string>> = { ARO_RUNTIME_TRANSPORT: 'hermes-serve' }
+
+/** Socket id recorded for events that arrive over the direct-stdio IPC transport (no WebSocket). */
+export const DIRECT_STDIO_SOCKET = -1
+
+/**
+ * Local chat defaults to the direct-stdio worker (ADR-0031), whose gateway events reach the
+ * renderer over `aroRuntime.onEvent` IPC rather than `/api/ws` frames. Record them in the same
+ * stream so event oracles hold on either transport.
+ */
+function recordDirectStdioEvents(page: Page, rec: WsRecorder): void {
+  const subscribe = () => {
+    const w = window as any
+
+    if (w.__e2eAroEventsSubscribed || !w.hermesDesktop?.aroRuntime?.onEvent) {
+      return
+    }
+
+    w.__e2eAroEventsSubscribed = true
+    w.hermesDesktop.aroRuntime.onEvent((event: unknown) => void w.__e2eAroEvent?.(event))
+  }
+
+  void page
+    .exposeBinding('__e2eAroEvent', (_source, event: any) => {
+      rec.events.push({
+        socket: DIRECT_STDIO_SOCKET,
+        type: String(event?.type ?? ''),
+        sessionId: String(event?.sessionId ?? ''),
+        seq: typeof event?.seq === 'number' ? event.seq : null,
+        payload: event?.payload
+      })
+    })
+    .then(() => Promise.all([page.addInitScript(subscribe), page.evaluate(subscribe)]))
+    .catch(() => {
+      /* page closed before the recorder attached */
+    })
 }
 
 // ─── Network fault injection ────────────────────────────────────────────

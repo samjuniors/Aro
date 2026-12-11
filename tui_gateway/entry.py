@@ -120,6 +120,18 @@ def _hard_exit() -> None:
     os._exit(0)
 
 
+def _finalize_process_shutdown() -> None:
+    """Flush active sessions with a bounded hard-exit backstop if teardown stalls."""
+    timer = threading.Timer(_shutdown_grace_seconds(), _hard_exit)
+    timer.daemon = True
+    timer.start()
+    # atexit (_shutdown_sessions) can be blocked past the grace window by a worker holding
+    # the GIL/_stdout_lock; finalize explicitly so unpersisted messages reach state.db first.
+    with suppress(Exception):
+        from tui_gateway.server import _shutdown_sessions
+        _shutdown_sessions()
+
+
 def _log_signal(signum: int, frame) -> None:
     """Capture WHICH thread and WHERE a termination signal hit us, then exit. ``sys.exit(0)``
     alone raced the worker pool (a thread holding ``_stdout_lock`` mid-flush blocks interpreter
@@ -141,14 +153,7 @@ def _log_signal(signum: int, frame) -> None:
     _append_crash_log(f"{name} received · {time.strftime('%Y-%m-%d %H:%M:%S')}", _dump)
     print(f"[gateway-signal] {name}", file=sys.stderr, flush=True)
     # ``os._exit`` skips atexit but breaks the mid-flush deadlock; the crash log is the trail.
-    timer = threading.Timer(_shutdown_grace_seconds(), _hard_exit)
-    timer.daemon = True
-    timer.start()
-    # atexit (_shutdown_sessions) can be blocked past the grace window by a worker holding
-    # the GIL/_stdout_lock; finalize explicitly so unpersisted messages reach state.db first.
-    with suppress(Exception):
-        from tui_gateway.server import _shutdown_sessions
-        _shutdown_sessions()
+    _finalize_process_shutdown()
     # Unwind the main thread so atexit + finalisers run; the daemon timer is the safety net.
     sys.exit(0)
 
@@ -390,3 +395,5 @@ def _read_requests(input_stream, provider_key_pipe: ProviderKeyPipe | None = Non
 
 if __name__ == "__main__":
     main()
+    _finalize_process_shutdown()
+    sys.exit(0)

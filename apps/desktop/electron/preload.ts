@@ -499,6 +499,20 @@ const desktopBridge = {
   },
   // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
   aroRuntime: {
+    remoteActiveAtBoot: (() => {
+      try {
+        return Boolean(ipcRenderer.sendSync('aro:runtime:remoteActiveSync'))
+      } catch {
+        return false
+      }
+    })(),
+    isProfileRemote: profile => {
+      try {
+        return Boolean(ipcRenderer.sendSync('aro:runtime:remoteActiveSync', profile || 'default'))
+      } catch {
+        return false
+      }
+    },
     start: profile => ipcRenderer.invoke('aro:runtime:start', profile),
     stop: profile => ipcRenderer.invoke('aro:runtime:stop', profile),
     restart: profile => ipcRenderer.invoke('aro:runtime:restart', profile),
