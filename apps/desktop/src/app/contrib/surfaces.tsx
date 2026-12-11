@@ -11,11 +11,10 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, lazy, memo, type ReactNode, Suspense, useMemo } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router'
 
-import { $directRuntimeReady } from '@/adapters/runtime'
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import { AroSidebar } from '@/aro/AroSidebar'
 import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
 import { useContributions } from '@/contrib/react/use-contributions'
-import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $activeConnectionId } from '@/store/connections'
 import { $gateway } from '@/store/gateway'
 import { $guideOpening } from '@/store/onboarding-gate'
@@ -98,9 +97,8 @@ export const StatusbarSurface = memo(function StatusbarSurface({
   const activeConnectionId = useStore($activeConnectionId)
   const activeGatewayProfile = useStore($activeGatewayProfile)
   const gatewayState = useStore($gatewayState)
-  const preferredTransport = useStore($preferredLocalTransport)
   const directReady = useStore($directRuntimeReady)
-  const isDirect = preferredTransport === 'direct-stdio'
+  const isDirect = useStore($directStdioActive)
   const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
   const guideOpening = useStore($guideOpening)
   const freshDraftReady = useStore($freshDraftReady)
@@ -143,9 +141,8 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
   const activeGatewayProfile = useStore($activeGatewayProfile)
   const gateway = useStore($gateway)
   const gatewayState = useStore($gatewayState)
-  const preferredTransport = useStore($preferredLocalTransport)
   const directReady = useStore($directRuntimeReady)
-  const isDirect = preferredTransport === 'direct-stdio'
+  const isDirect = useStore($directStdioActive)
   const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
   const isGatewayOpen = effectiveGatewayState === 'open'
   const routeSnapshot = useContributions(ROUTES_AREA)
