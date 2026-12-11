@@ -140,6 +140,40 @@ def test_owner_exit_kills_router_tree_not_external(tmp_path, stop_mode, nested):
                 launcher.wait(timeout=10)
 
 
+def _suspend_counts(pid):
+    """Kernel suspend count of each thread in *pid* (Windows).
+
+    Read with SuspendThread/ResumeThread, which return the previous count and so
+    leave it unchanged. ``psutil.Process.status()`` is not a substitute: it reports
+    STOPPED only once every thread sits in a Waiting/Suspended scheduler state, and a
+    CREATE_SUSPENDED thread that the scheduler has not dispatched yet still reads as
+    running on a loaded host although it has never executed an instruction.
+    """
+    import ctypes
+    from ctypes import wintypes
+
+    api = ctypes.WinDLL('kernel32', use_last_error=True)
+    api.OpenThread.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    api.OpenThread.restype = wintypes.HANDLE
+    api.SuspendThread.argtypes = [wintypes.HANDLE]
+    api.SuspendThread.restype = wintypes.DWORD
+    api.ResumeThread.argtypes = [wintypes.HANDLE]
+    api.ResumeThread.restype = wintypes.DWORD
+    api.CloseHandle.argtypes = [wintypes.HANDLE]
+    counts = []
+    for thread in psutil.Process(pid).threads():
+        handle = api.OpenThread(0x0002, False, thread.id)  # THREAD_SUSPEND_RESUME
+        assert handle, ctypes.WinError(ctypes.get_last_error())
+        try:
+            previous = api.SuspendThread(handle)
+            assert previous != 0xFFFFFFFF, ctypes.WinError(ctypes.get_last_error())
+            assert api.ResumeThread(handle) == previous + 1
+        finally:
+            api.CloseHandle(handle)
+        counts.append(previous)
+    return counts
+
+
 @pytest.mark.platforms("windows")
 @pytest.mark.parametrize('failure', ['assign', 'resume', 'popen', 'configure'])
 def test_failed_setup_never_runs_child_and_releases_handles(tmp_path, monkeypatch, failure):
@@ -174,7 +208,8 @@ def test_failed_setup_never_runs_child_and_releases_handles(tmp_path, monkeypatc
 
     def assign(job, proc):
         children.append(proc)
-        assert psutil.Process(proc.pid).status() == psutil.STATUS_STOPPED
+        counts = _suspend_counts(proc.pid)
+        assert counts and all(n >= 1 for n in counts), counts
         assert not marker.exists()
         # Query the actual kernel object, not implementation source/constants.
         limits = processes._ExtendedLimits()
