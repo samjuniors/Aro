@@ -1,16 +1,15 @@
-"""Release-channel records: the updater follows the stable record exactly, or refuses.
+"""Release-channel records: a stable subscriber is never moved without one.
 
-A source install subscribed to ``stable`` resolves its target from the channel record at
-``https://hermes-assets.nousresearch.com/releases/channels/stable.json`` and the build manifest
-it names (digest-pinned). The edge serves those objects (a fake of the R2 bucket, behind the
-TLS-inspecting proxy that is the namespace's only egress) and the git server behind the same
-proxy serves the source. In every cell origin/main has moved past what stable pins, so "the
+Upstream Hermes resolves a ``stable`` source install from the channel record at
+``https://hermes-assets.nousresearch.com/releases/channels/stable.json``. Aro publishes no
+channel records yet (``source_releases._PUBLIC_BASE`` is empty), so it must never read that
+host: whatever the edge serves there (a valid record, a 404, a 503, a cut tunnel, malformed
+objects), the update refuses stable with a clear message, changes nothing, and never falls
+through to main. In every cell origin/main has moved past what the record pins, so "the
 updater silently followed main" is visible as a HEAD that landed on the main tip.
 
-Classes: the record is valid (land exactly on its commit), unavailable (404 / 503 / tunnel cut),
-malformed (not JSON, manifest digest mismatch, another repository's record), or names a commit
-the forge does not have. #124309 is the missing live record; this suite pins that the updater
-then refuses stable with a clear message instead of moving to main.
+When Aro publishes its own channel host, the valid-record cell should go back to landing
+exactly on the record's commit (#124309 is the upstream missing-record case).
 """
 
 from __future__ import annotations
@@ -62,21 +61,23 @@ def _update(inst: S.Installed, assets: N.App | None = None, **edge_kw) -> S.Resu
         edge.close()
 
 
-def test_valid_stable_record_lands_exactly_on_its_commit(inst):
-    release, tip = _release_and_main_tip(inst, "valid")
-    r = _update(inst, N.static_app(S.stable_objects(release)))
-    assert r.rc == 0, "update to a valid stable record failed\n" + r.report(inst)
-    head = inst.head()
-    assert head != tip, "stable subscriber was moved to the unreleased main tip\n" + r.report(inst)
-    assert head == release, f"stable update landed on {head}, not the released {release}\n" + r.report(inst)
-    reads = [h.path for h in r.edge.proxy.requests(S.ASSETS)] if r.edge else []
-    assert STABLE in reads, f"the stable record was not read through the proxy: {reads}\n" + r.report(inst)
-
-
 def _refused(inst: S.Installed, r: S.Result, before: dict, what: str) -> None:
     S.assert_nothing_changed(inst, before, r, what)
     assert "stable" in r.out and "No update was applied" in r.out, (
         f"{what}: the refusal does not name the stable channel and say nothing was applied\n" + r.report(inst))
+
+
+def test_stable_refuses_without_a_channel_host_even_if_upstream_publishes(inst):
+    """Aro publishes no channel records (``source_releases._PUBLIC_BASE`` is empty), so a stable
+    subscriber has nothing to resolve: even with a valid stable record served at the upstream host,
+    the update refuses stable with a clear message, never moves to main, and never reads that record."""
+    release, tip = _release_and_main_tip(inst, "valid")
+    before = inst.state()
+    r = _update(inst, N.static_app(S.stable_objects(release)))
+    _refused(inst, r, before, "stable with no channel host")
+    assert inst.head() not in (release, tip), "stable subscriber moved without a channel record\n" + r.report(inst)
+    reads = [h.path for h in r.edge.proxy.requests(S.ASSETS)] if r.edge else []
+    assert not reads, f"the update read the upstream release host Aro does not use: {reads}\n" + r.report(inst)
 
 
 UNAVAILABLE = {

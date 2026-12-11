@@ -238,3 +238,59 @@ def test_aro_direct_stdio_native_skills_hub_read_contract_without_gateway(tmp_pa
         if proc.poll() is None:
             proc.kill()
             proc.wait(timeout=5)
+
+
+def test_aro_direct_stdio_worker_exits_cleanly_on_eof_even_with_slow_pool_work(tmp_path: Path):
+    """Issue #81: stdin EOF must not wait on in-flight background pool/readiness threads."""
+    repo_root = Path(__file__).resolve().parents[2]
+    home = tmp_path / "aro-eof-pool"
+    home.mkdir()
+
+    env = os.environ.copy()
+    env.update({
+        "HERMES_HOME": str(home),
+        "ARO_OPTIONAL_GATEWAYS": "1",
+        "ARO_OPTIONAL_REMOTE_GATEWAY": "1",
+        "ARO_OPTIONAL_MESSAGING_GATEWAYS": "1",
+        "HERMES_DESKTOP": "1",
+        "PYTHONUNBUFFERED": "1",
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONPATH": str(repo_root),
+    })
+
+    # Submit a slow task onto both _pool and _readiness_pool before running entry.main(),
+    # mirroring an in-flight setup/RPC probe when the parent closes stdin.
+    script = (
+        "import time, tui_gateway.entry as e, tui_gateway.server as s, tui_gateway.methods_config as mc; "
+        "s._pool.submit(time.sleep, 30); "
+        "mc._readiness_pool.submit(time.sleep, 30); "
+        "e.main(); e._finalize_process_shutdown()"
+    )
+    proc = subprocess.Popen(
+        [sys.executable, "-u", "-c", script],
+        cwd=str(repo_root),
+        env=env,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    try:
+        ready, seen = _read_until(
+            proc,
+            lambda f: f.get("method") == "event"
+            and isinstance(f.get("params"), dict)
+            and f["params"].get("type") == "gateway.ready",
+            timeout_s=25.0,
+        )
+        assert ready is not None, f"Worker did not emit gateway.ready: {seen}"
+        assert proc.stdin is not None
+        proc.stdin.close()
+        exit_code = proc.wait(timeout=5)
+        assert exit_code == 0, f"Expected clean exit 0 on stdin EOF with active pools, got {exit_code}"
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+            proc.wait(timeout=5)
