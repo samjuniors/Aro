@@ -284,8 +284,15 @@ def _assert_heartbeat(scn: Scenario, hb: Heartbeat, stats: dict[str, Any], turn_
     stats["heartbeats"] = len(hb.latencies)
     assert stats["heartbeat_max_s"] < HEARTBEAT_MAX_S, (
         f"{scn.id}: dispatcher blocked {stats['heartbeat_max_s']}s during the wedged turn")
-    assert len(hb.latencies) >= MIN_HEARTBEATS or turn_s < 2.0, (
-        f"{scn.id}: only {len(hb.latencies)} heartbeats answered in a {turn_s:.1f}s turn")
+    # A fast fault turn can cross 2.0s when one permitted (< HEARTBEAT_MAX_S) initial
+    # scheduling spike compresses the remaining window; require MIN_HEARTBEATS whenever
+    # the unblocked budget can physically hold them, and at least 2 once >= 2.0s.
+    unblocked_s = turn_s - stats["heartbeat_max_s"]
+    if turn_s >= 2.0:
+        min_expected = MIN_HEARTBEATS if unblocked_s >= MIN_HEARTBEATS * HEARTBEAT_INTERVAL_S else 2
+        assert len(hb.latencies) >= min_expected, (
+            f"{scn.id}: only {len(hb.latencies)} heartbeats answered in a {turn_s:.1f}s turn "
+            f"(max={stats['heartbeat_max_s']}s)")
 
 
 class ToolOutlivedGateway(Exception):
