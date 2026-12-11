@@ -87,7 +87,40 @@ run_source_installer() {
     && git -C "$repo" cat-file -e "$ref:aro_cli/source_completion.py" 2>/dev/null; then
     sed 's#hermes_cli/source_completion.py#aro_cli/source_completion.py#g' "$script" > "$script.compat" || return
     mv "$script.compat" "$script" || return
-    printf '  [compat] historical seed: used the canonical source-completion path present in %s; no installed-tree files or git refs were changed\\n' "$ref"
+
+    # The same migration left the old build helper's generated-output allowlist
+    # on hermes_cli/web_dist even though this tag's source_build.py writes to
+    # aro_cli/web_dist. Adapt the temporary installer script so it adds that
+    # destination only during the seed build, then restores the file before the
+    # updater runs. The old checkout SHA and final worktree stay unchanged.
+    python3 - "$script" <<'PY' || return
+from pathlib import Path
+import sys
+
+path = Path(sys.argv[1])
+text = path.read_text()
+old = """    (cd "$INSTALL_DIR" && run_logged "Building the hermes command and apps" \\\n        "$boot_py" -I -B -X utf8 aro_cli/source_completion.py "${args[@]}") \\\n        || fail "app products or command publication failed"
+"""
+new = """    local compat_frontend="$INSTALL_DIR/scripts/build/frontend-common.mjs"
+    local compat_backup="$compat_frontend.e2e-backup"
+    local completion_status=0
+    if [ -f "$compat_frontend" ] && grep -q "hermes_cli/web_dist" "$compat_frontend" && ! grep -q "aro_cli/web_dist" "$compat_frontend"; then
+      cp "$compat_frontend" "$compat_backup" || fail "cannot back up historical frontend output allowlist"
+      sed "s#'ui-tui/dist', 'hermes_cli/web_dist'#'ui-tui/dist', 'aro_cli/web_dist', 'hermes_cli/web_dist'#" "$compat_frontend" > "$compat_frontend.tmp" || fail "cannot adapt historical frontend output allowlist"
+      mv "$compat_frontend.tmp" "$compat_frontend" || fail "cannot apply historical frontend output allowlist"
+      printf '  [compat] historical seed: temporarily allowed aro_cli/web_dist in the beta.1 build helper\\n'
+    fi
+    (cd "$INSTALL_DIR" && run_logged "Building the hermes command and apps" \\\n        "$boot_py" -I -B -X utf8 aro_cli/source_completion.py "${args[@]}") || completion_status=$?
+    if [ -f "$compat_backup" ]; then
+      mv "$compat_backup" "$compat_frontend" || fail "cannot restore historical frontend output allowlist"
+    fi
+    [ "$completion_status" -eq 0 ] || fail "app products or command publication failed"
+"""
+if old not in text:
+    raise SystemExit("historical stage_products block not found")
+path.write_text(text.replace(old, new, 1))
+PY
+    printf '  [compat] historical seed: adapted the missing entrypoint and generated-output allowlist in the temporary installer only; restored the checkout before update\\n'
   fi
   local flags=(--skip-setup)
   # Historical (pre-PM) installers ran their own Playwright/npm browser
