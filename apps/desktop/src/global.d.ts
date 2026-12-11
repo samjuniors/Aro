@@ -563,6 +563,8 @@ declare global {
       }
       // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
       aroRuntime?: {
+        /** Main's answer, read once at preload: the primary backend is remote. */
+        remoteActiveAtBoot?: boolean
         start: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
         stop: (profile?: string) => Promise<void>
         restart: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>

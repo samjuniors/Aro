@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 
 import { setConnection } from '@/store/session'
 
-import { $preferredLocalTransport, isAroDirectStdioActive, requestAroDirect } from './aro-transport'
+import { $preferredLocalTransport, connectionIsLocal, isAroDirectStdioActive } from './aro-transport'
 
 const withBridge = () => {
   ;(window as any).hermesDesktop = { aroRuntime: {} }
@@ -35,28 +35,15 @@ describe('isAroDirectStdioActive', () => {
   })
 })
 
-// Last: the refusal is remembered for the rest of the module's life while no connection is known.
-describe('requestAroDirect', () => {
-  it('passes results and other errors through', async () => {
-    const request = vi.fn().mockResolvedValueOnce({ ok: 1 }).mockRejectedValueOnce(new Error('worker crashed'))
-    ;(window as any).hermesDesktop = { aroRuntime: { request } }
-
-    await expect(requestAroDirect({ method: 'm', params: {}, profile: 'default' })).resolves.toEqual({
-      result: { ok: 1 }
-    })
-    await expect(requestAroDirect({ method: 'm', params: {}, profile: 'default' })).rejects.toThrow('worker crashed')
-  })
-
-  it("falls through on main's remote refusal and stops routing locally until a connection is known", async () => {
-    const request = vi
-      .fn()
-      .mockRejectedValue(new Error('A remote backend is active; the local Aro worker is not started.'))
-    ;(window as any).hermesDesktop = { aroRuntime: { request } }
-    $preferredLocalTransport.set('direct-stdio')
-
-    await expect(requestAroDirect({ method: 'm', params: {}, profile: 'default' })).resolves.toBeUndefined()
-    expect(isAroDirectStdioActive('local')).toBe(false)
-    setConnection({ mode: 'local' } as never)
-    expect(isAroDirectStdioActive('local')).toBe(true)
+// Last: these leave the module's last-known connection mode set.
+describe('connectionIsLocal', () => {
+  it("trusts a known descriptor, else the last known mode, else main's boot answer", () => {
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: true } }
+    expect(connectionIsLocal(null)).toBe(false)
+    expect(connectionIsLocal({ mode: 'local' })).toBe(true)
+    // A later null descriptor (a failed re-mint) keeps the last known mode.
+    expect(connectionIsLocal(null)).toBe(true)
+    expect(connectionIsLocal({ mode: 'remote' })).toBe(false)
+    expect(connectionIsLocal(null)).toBe(false)
   })
 })

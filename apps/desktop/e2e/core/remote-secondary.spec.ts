@@ -209,8 +209,8 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
       port(url) === String(remote.port) && new URL(url).searchParams.get('profile') === PROFILE
 
     await test.step('start a normal chat on the remote connection', async () => {
-      // Once the profile menu lists the remote connection's profile, do what
-      // that entry's "Set as default" does: later New chats open there.
+      // Once the profile menu lists the remote connection's profile, the
+      // preload call below stands in for its "Set as default" entry.
       await page.getByRole('button', { name: /^Open profile menu:/ }).click()
       await expect(
         page.getByRole('menuitem', { name: new RegExp(`\\b${PROFILE}\\b`) }).first(),

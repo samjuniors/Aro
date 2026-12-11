@@ -19121,9 +19121,14 @@ try {
   registerAroRuntimeIpc({
     ipcMain,
     supervisor: aroRuntimeSupervisor,
-    remoteActive: globalRemoteActive,
+    remoteActive: primaryBackendIsRemote,
     getBroadcastTargets: () =>
       [...(chatWindows.size > 0 ? chatWindows : BrowserWindow.getAllWindows())].map(win => win.webContents)
+  })
+  // Read once by the preload so the renderer knows the window is remote before
+  // its connection descriptor resolves (it must not route that window locally).
+  ipcMain.on('aro:runtime:remoteActiveSync', event => {
+    event.returnValue = primaryBackendIsRemote()
   })
 } catch (error) {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)

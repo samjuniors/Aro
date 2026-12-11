@@ -1,6 +1,6 @@
 import { atom, computed } from 'nanostores'
 
-import { $preferredLocalTransport, type AroLocalTransportMode } from '@/store/aro-transport'
+import { $preferredLocalTransport, type AroLocalTransportMode, connectionIsLocal } from '@/store/aro-transport'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -83,7 +83,7 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
 /** This window is served by the direct-stdio worker: preferred locally and not pointed at a remote backend. */
 export const $directStdioActive = computed(
   [$preferredLocalTransport, $connection],
-  (transport, connection) => transport === 'direct-stdio' && connection?.mode !== 'remote'
+  (transport, connection) => transport === 'direct-stdio' && connectionIsLocal(connection)
 )
 
 export const $directRuntimeReady = atom<boolean>(false)
