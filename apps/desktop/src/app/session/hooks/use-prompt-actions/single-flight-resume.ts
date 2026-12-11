@@ -79,4 +79,62 @@ export function takeRecoveredRuntime(storedSessionId: string, deadRuntimeId?: nu
 export function clearSingleFlightSessionResumeState(): void {
   _inFlightResumeByStoredSessionId.clear()
   _recoveredRuntimeByStoredSessionId.clear()
+  _resumeApplyByStoredSessionId.clear()
+}
+
+/**
+ * A cold resume (route open, reconnect after a backend respawn) merges its
+ * REST page and the backend's in-flight projection into the live transcript
+ * after the RPC returns. A prompt submitted inside that window has its turn
+ * stream into rows the merge then rewrites, painting the reply or the prompt
+ * twice. Submit waits for the merge (bounded) before it sends.
+ */
+const _resumeApplyByStoredSessionId = new Map<string, Set<Promise<void>>>()
+
+export function beginResumeApply(storedSessionId: string): () => void {
+  let release!: () => void
+  const applied = new Promise<void>(resolve => (release = resolve))
+  const active = _resumeApplyByStoredSessionId.get(storedSessionId) ?? new Set<Promise<void>>()
+
+  active.add(applied)
+  _resumeApplyByStoredSessionId.set(storedSessionId, active)
+
+  return () => {
+    release()
+    active.delete(applied)
+
+    if (active.size === 0 && _resumeApplyByStoredSessionId.get(storedSessionId) === active) {
+      _resumeApplyByStoredSessionId.delete(storedSessionId)
+    }
+  }
+}
+
+/**
+ * Resolves once every resume of this session in flight now has merged, or at
+ * the bound (a hung resume must not strand the send). True when it waited.
+ */
+export async function resumeApplySettled(
+  storedSessionId: null | string | undefined,
+  timeoutMs = 10_000
+): Promise<boolean> {
+  const active = storedSessionId ? _resumeApplyByStoredSessionId.get(storedSessionId) : undefined
+
+  if (!active?.size) {
+    return false
+  }
+
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  try {
+    await Promise.race([
+      Promise.all([...active]),
+      new Promise<void>(resolve => {
+        timer = setTimeout(resolve, timeoutMs)
+      })
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+
+  return true
 }
