@@ -148,21 +148,17 @@ test.runIf(process.platform === 'linux')('origin proof finds the live child list
   } finally { child.kill(); await new Promise<void>((resolve): void => { child.once('exit', (): void => resolve()) }) }
 })
 
-test('a backend bound to the tree by environment needs no root in argv', (): void => {
+test.each(['aro_cli', 'hermes_cli'])('a %s backend bound to the tree by environment needs no root in argv', (cliPackage): void => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-env-origin-'))
 
   try {
     const root = path.join(home, 'hermes-agent')
     fs.mkdirSync(path.join(root, 'venv'), { recursive: true })
-    // The macOS shape: a venv's interpreter is a SYMLINK to the framework
-    // binary, and the app resolves it before spawning, so argv names that binary
-    // and never the installation root.
-    const resolvedPython = fs.realpathSync(process.execPath)
-    const interpreter = path.join(home, 'python3.11')
-    fs.symlinkSync(resolvedPython, interpreter)
-
+    // The app can resolve the venv shim to a shared interpreter before
+    // spawning; neither the interpreter nor argv names the installed tree.
+    const interpreter = path.join(home, 'system-python', 'python3.11')
     const base = { pid: process.pid, parentPid: 1, executable: interpreter, cwd: home,
-      command: `"${resolvedPython}" "-m" "hermes_cli.main" serve --host 127.0.0.1 --port 0` }
+      command: `"${interpreter}" "-m" "${cliPackage}.main" serve --host 127.0.0.1 --port 0` }
 
     // Control: with no environment evidence this is still a different tree.
     expect((): void => { assertBackendOrigin(base, root, 'source') }).toThrow('source tree')
@@ -430,7 +426,7 @@ test('Windows source settle bypasses the current cmd launcher beside a stale his
   } finally { fs.rmSync(root, { recursive: true, force: true }) }
 })
 
-test('Windows source settle bypasses the generated cmd command line', (): void => {
+test.each(['aro_cli', 'hermes_cli'])('Windows source settle runs preparation from %s in the checked-out tree', (cliPackage): void => {
   const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'smoke-windows-settle-live-'))
   const root = path.join(workspace, 'source with spaces')
 
@@ -442,7 +438,7 @@ test('Windows source settle bypasses the generated cmd command line', (): void =
     expect(pythonProbe.status, pythonProbe.stderr || String(pythonProbe.error)).toBe(0)
     const python = pythonProbe.stdout.trim()
     fs.writeFileSync(path.join(bin, 'hermes.cmd'), `@"${python}" -I -c "import base64; exec(base64.b64decode('eA=='))" %*\r\n`)
-    const prepareLaunch = path.join(root, 'hermes_cli', 'venv_sync.py')
+    const prepareLaunch = path.join(root, cliPackage, 'venv_sync.py')
     fs.mkdirSync(path.dirname(prepareLaunch), { recursive: true })
     fs.writeFileSync(prepareLaunch, `from pathlib import Path\ndef prepare_launch(root, args):\n    Path(${JSON.stringify(witness)}).write_text(str(root) + '\\n' + '\\n'.join(args))\n`)
     fs.writeFileSync(path.join(bin, 'hermes.exe'), 'locked historical launcher')

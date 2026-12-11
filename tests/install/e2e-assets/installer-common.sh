@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # Driver-only setup; these helpers never install into the caller's real HOME.
+ARO_E2E_PUBLIC_HTTPS='https://github.com/samjuniors/aro-public.git'
+ARO_E2E_PUBLIC_SSH='git@github.com:samjuniors/aro-public.git'
+# beta.1 shipped the upstream clone URL. Rehearse those immutable installer
+# bytes against the staged Aro commit, not upstream's moving main.
+ARO_E2E_BETA1_HTTPS='https://github.com/NousResearch/hermes-agent.git'
+
 arm_source_redirect() {
   local repo="$1" work="$2" serve="$3"
-  local https='https://github.com/samjuniors/aro-public.git'
-  local ssh='git@github.com:samjuniors/aro-public.git'
-  local actual real_git quoted_git cfg="$work/gitconfig" shim="$work/shim"
+  local actual real_git quoted_git url cfg="$work/gitconfig" shim="$work/shim"
   actual="$(git -C "$repo" remote get-url origin)"
   real_git="$(command -v git)"
   quoted_git="$(printf '%q' "$real_git")"
@@ -15,7 +19,7 @@ arm_source_redirect() {
   export HERMES_E2E_REAL_GIT="$real_git"
   # A global file survives install.sh replacing GIT_CONFIG_COUNT/KEY_n/VALUE_n.
   printf '' > "$cfg"
-  for url in "$actual" "$https" "$ssh"; do
+  for url in "$actual" "$ARO_E2E_PUBLIC_HTTPS" "$ARO_E2E_PUBLIC_SSH" "$ARO_E2E_BETA1_HTTPS"; do
     "$real_git" config --file "$cfg" --add "url.file://$serve.insteadOf" "$url"
   done
   export GIT_CONFIG_GLOBAL="$cfg"
@@ -30,7 +34,7 @@ prev2=""
 prev1=""
 for arg in "\$@"; do
   if [ "\$prev2" = remote ] && [ "\$prev1" = get-url ] && [ "\$arg" = origin ]; then
-    printf '%s\n' '$https'
+    printf '%s\n' '$ARO_E2E_PUBLIC_HTTPS'
     exit 0
   fi
   prev2="\$prev1"
@@ -40,9 +44,25 @@ exec $quoted_git "\$@"
 EOF
   chmod +x "$shim/git"
   export PATH="$shim:$PATH"
-  [ "$(git -C "$repo" remote get-url origin)" = "$https" ] \
+  [ "$(git -C "$repo" remote get-url origin)" = "$ARO_E2E_PUBLIC_HTTPS" ] \
     || fail 'git origin shim did not report the official repository'
   ok "git transport redirected via $cfg; origin reported by $shim/git"
+}
+
+# Keep the real release URL in .git/config while making sure it cannot
+# reach the network in this rehearsal. The shim hides the rewritten URL.
+assert_source_redirect() {
+  local install="$1" serve="$2" configured observed
+  configured="$(git -C "$install" config --get remote.origin.url)" || return
+  case "$configured" in
+    "$ARO_E2E_PUBLIC_HTTPS"|"$ARO_E2E_PUBLIC_SSH"|"$ARO_E2E_BETA1_HTTPS") ;;
+    *) fail "origin is configured as '$configured', not a known installer origin"; return 1 ;;
+  esac
+  observed="$("${HERMES_E2E_REAL_GIT:-git}" -C "$install" remote get-url origin)" || return
+  [ "$observed" = "file://$serve" ] || {
+    fail "origin transport '$observed' is not redirected to the staged repo"; return 1;
+  }
+  ok "redirect is transport-only (configured: $configured, transport: $observed)"
 }
 
 # Print the commit an update ref names. NEXT is not a git ref: it mints a

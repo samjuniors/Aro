@@ -16,6 +16,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager, suppress
 from pathlib import Path
 
 import pytest
@@ -49,14 +50,12 @@ def _read_until(proc: subprocess.Popen, predicate, timeout_s: float = 25.0):
     return matched, seen
 
 
-def test_aro_direct_stdio_worker_boots_and_answers_rpc_without_gateway(tmp_path: Path):
+@contextmanager
+def _worker(home: Path, *, scrub: tuple[str, ...] = ()):
     repo_root = Path(__file__).resolve().parents[2]
-    hermes_home = tmp_path / "aro-home"
-    hermes_home.mkdir(parents=True, exist_ok=True)
-
-    env = os.environ.copy()
+    env = {k: v for k, v in os.environ.items() if k not in scrub}
     env.update({
-        "HERMES_HOME": str(hermes_home),
+        "HERMES_HOME": str(home),
         "ARO_OPTIONAL_GATEWAYS": "1",
         "ARO_OPTIONAL_REMOTE_GATEWAY": "1",
         "ARO_OPTIONAL_MESSAGING_GATEWAYS": "1",
@@ -66,19 +65,54 @@ def test_aro_direct_stdio_worker_boots_and_answers_rpc_without_gateway(tmp_path:
         "PYTHONPATH": str(repo_root),
     })
 
-    proc = subprocess.Popen(
+    # The JSON-RPC client must not leave a second, undrained pipe that can
+    # block the worker during startup or shutdown. Keep stderr for failures.
+    with (home / "worker-stderr.log").open("wb") as stderr, subprocess.Popen(
         [sys.executable, "-u", "-m", "tui_gateway.entry"],
-        cwd=str(repo_root),
-        env=env,
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-    )
+        cwd=repo_root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=stderr, text=True, encoding="utf-8", errors="replace",
+    ) as proc:
+        try:
+            yield proc
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait(timeout=5)
 
+
+def _worker_diagnostics(home: Path) -> str:
+    parts = []
+    for log in (home / "worker-stderr.log", home / "logs/tui_gateway_crash.log"):
+        with suppress(FileNotFoundError), log.open("rb") as stream:
+            end = stream.seek(0, os.SEEK_END)
+            stream.seek(max(0, end - 8192))
+            if tail := stream.read().decode("utf-8", errors="replace").strip():
+                parts.append(f"{log.name} (tail):\n{tail}")
+    return "\n".join(parts) or "no worker diagnostics"
+
+
+def _assert_stdin_eof_exit(proc: subprocess.Popen, home: Path) -> None:
+    assert proc.stdin is not None
+    proc.stdin.close()
+    proc.stdin = None  # communicate() drains any remaining notifications, without flushing closed stdin.
     try:
+        proc.communicate(timeout=15)
+    except subprocess.TimeoutExpired:
+        # The gateway's POSIX SIGTERM handler records live thread stacks. A
+        # diagnostic signal is only sent after the actual EOF assertion fails.
+        if os.name == "posix" and proc.poll() is None:
+            proc.terminate()
+            with suppress(subprocess.TimeoutExpired):
+                proc.communicate(timeout=3)
+        pytest.fail(f"Worker did not exit after stdin EOF (15 s)\n{_worker_diagnostics(home)}", pytrace=False)
+    assert proc.returncode == 0, f"Worker exit {proc.returncode} after stdin EOF\n{_worker_diagnostics(home)}"
+
+
+def test_aro_direct_stdio_worker_boots_and_answers_rpc_without_gateway(tmp_path: Path):
+    hermes_home = tmp_path / "aro-home"
+    hermes_home.mkdir()
+
+    with _worker(hermes_home) as proc:
         ready, seen = _read_until(
             proc,
             lambda f: f.get("method") == "event"
@@ -86,7 +120,7 @@ def test_aro_direct_stdio_worker_boots_and_answers_rpc_without_gateway(tmp_path:
             and f["params"].get("type") == "gateway.ready",
             timeout_s=25.0,
         )
-        assert ready is not None, f"Worker did not emit gateway.ready. Seen: {seen}"
+        assert ready is not None, f"Worker did not emit gateway.ready. Seen: {seen}\n{_worker_diagnostics(hermes_home)}"
 
         assert proc.stdin is not None
         proc.stdin.write(json.dumps({"jsonrpc": "2.0", "id": 1, "method": "session.list", "params": {}}) + "\n")
@@ -111,18 +145,10 @@ def test_aro_direct_stdio_worker_boots_and_answers_rpc_without_gateway(tmp_path:
         assert setup_resp is not None, "Did not receive JSON-RPC response for setup.status"
         assert "result" in setup_resp, f"Expected setup.status result, got: {setup_resp}"
 
-        # Clean shutdown on stdin EOF.
-        proc.stdin.close()
-        exit_code = proc.wait(timeout=15)
-        assert exit_code == 0, f"Expected clean exit 0 on stdin EOF, got {exit_code}"
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait(timeout=5)
+        _assert_stdin_eof_exit(proc, hermes_home)
 
 
 def test_aro_direct_stdio_two_profiles_remain_isolated(tmp_path: Path):
-    repo_root = Path(__file__).resolve().parents[2]
     home_a = tmp_path / "profile-a"
     home_b = tmp_path / "profile-b"
     home_a.mkdir(parents=True, exist_ok=True)
@@ -132,29 +158,7 @@ def test_aro_direct_stdio_two_profiles_remain_isolated(tmp_path: Path):
     (home_b / ".env").write_text("ANTHROPIC_API_KEY=sk-profile-b-only\n", encoding="utf-8")
 
     def _probe_home(home: Path) -> Path:
-        env = {k: v for k, v in os.environ.items() if k not in {"OPENAI_API_KEY", "ANTHROPIC_API_KEY", "HERMES_PROFILE"}}
-        env.update({
-            "HERMES_HOME": str(home),
-            "ARO_OPTIONAL_GATEWAYS": "1",
-            "ARO_OPTIONAL_REMOTE_GATEWAY": "1",
-            "ARO_OPTIONAL_MESSAGING_GATEWAYS": "1",
-            "HERMES_DESKTOP": "1",
-            "PYTHONUNBUFFERED": "1",
-            "PYTHONIOENCODING": "utf-8",
-            "PYTHONPATH": str(repo_root),
-        })
-        proc = subprocess.Popen(
-            [sys.executable, "-u", "-m", "tui_gateway.entry"],
-            cwd=str(repo_root),
-            env=env,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-        )
-        try:
+        with _worker(home, scrub=("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "HERMES_PROFILE")) as proc:
             ready, seen = _read_until(
                 proc,
                 lambda f: f.get("method") == "event"
@@ -169,13 +173,8 @@ def test_aro_direct_stdio_two_profiles_remain_isolated(tmp_path: Path):
             resp, _ = _read_until(proc, lambda f: f.get("id") == 1, timeout_s=15.0)
             assert resp is not None and "result" in resp, f"Expected profile result, got {resp}"
             resolved_home = Path(resp["result"]["home"]).resolve()
-            proc.stdin.close()
-            assert proc.wait(timeout=15) == 0
+            _assert_stdin_eof_exit(proc, home)
             return resolved_home
-        finally:
-            if proc.poll() is None:
-                proc.kill()
-                proc.wait(timeout=5)
 
     assert _probe_home(home_a) == home_a.resolve()
     assert _probe_home(home_b) == home_b.resolve()
@@ -184,31 +183,11 @@ def test_aro_direct_stdio_two_profiles_remain_isolated(tmp_path: Path):
 
 def test_aro_direct_stdio_native_skills_hub_read_contract_without_gateway(tmp_path: Path):
     """Real worker RPC contract for bundled catalog; no HTTP backend or Nous auth."""
-    repo_root = Path(__file__).resolve().parents[2]
     home = tmp_path / "aro-native-skills"
     home.mkdir()
+    scrub = ("ARO_SKILLS_INDEX_URL", "HERMES_SKILLS_INDEX_URL", "NOUS_API_KEY", "NOUS_AUTH_TOKEN")
 
-    env = {k: v for k, v in os.environ.items() if k not in {
-        "ARO_SKILLS_INDEX_URL", "HERMES_SKILLS_INDEX_URL", "NOUS_API_KEY", "NOUS_AUTH_TOKEN",
-    }}
-    env.update({
-        "HERMES_HOME": str(home),
-        "ARO_OPTIONAL_GATEWAYS": "1",
-        "ARO_OPTIONAL_REMOTE_GATEWAY": "1",
-        "ARO_OPTIONAL_MESSAGING_GATEWAYS": "1",
-        "HERMES_DESKTOP": "1",
-        "PYTHONUNBUFFERED": "1",
-        "PYTHONIOENCODING": "utf-8",
-        "PYTHONPATH": str(repo_root),
-    })
-    proc = subprocess.Popen(
-        [sys.executable, "-u", "-m", "tui_gateway.entry"],
-        cwd=str(repo_root),
-        env=env,
-        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-        text=True, encoding="utf-8", errors="replace",
-    )
-    try:
+    with _worker(home, scrub=scrub) as proc:
         ready, seen = _read_until(
             proc,
             lambda f: f.get("method") == "event" and
@@ -232,9 +211,4 @@ def test_aro_direct_stdio_native_skills_hub_read_contract_without_gateway(tmp_pa
             assert isinstance(skill["identifier"], str)
             assert isinstance(skill["installed"], bool)
 
-        proc.stdin.close()
-        assert proc.wait(timeout=15) == 0
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-            proc.wait(timeout=5)
+        _assert_stdin_eof_exit(proc, home)

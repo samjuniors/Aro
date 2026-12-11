@@ -11,7 +11,8 @@ HELPER = Path(__file__).resolve().parents[1] / "install/e2e-assets/installer-com
 @pytest.mark.platforms("posix")
 def test_redirect_and_historical_installer_keep_transport_flags_and_exit(tmp_path):
     env = {**os.environ, "HOME": str(tmp_path), "GIT_CONFIG_GLOBAL": os.devnull,
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_ALLOW_PROTOCOL": "file",
+           "GIT_AUTHOR_NAME": "Fixture", "GIT_AUTHOR_EMAIL": "fixture@example.invalid",
            "GIT_COMMITTER_NAME": "Fixture", "GIT_COMMITTER_EMAIL": "fixture@example.invalid"}
     repo, work, serve = (tmp_path / name for name in ("repo", "work", "serve.git"))
     work.mkdir()
@@ -47,8 +48,12 @@ arm_source_redirect "$2" "$3" "$4"
                               env=env, text=True, capture_output=True, timeout=30)
 
     result = run('''[ "$(git -C "$2" remote get-url origin)" = 'https://github.com/samjuniors/aro-public.git' ]
-git clone -q https://github.com/samjuniors/aro-public.git "$3/clone"
-[ "$(git -C "$3/clone" rev-parse HEAD)" = "$6" ]
+for origin in https://github.com/samjuniors/aro-public.git https://github.com/NousResearch/hermes-agent.git; do
+  git clone -q "$origin" "$3/${origin##*/}"
+  [ "$(git -C "$3/${origin##*/}" rev-parse HEAD)" = "$6" ]
+  [ "$(git -C "$3/${origin##*/}" config --get remote.origin.url)" = "$origin" ]
+  assert_source_redirect "$3/${origin##*/}" "$4"
+done
 run_source_installer "$2" "$3" "$3" "$5" old
 run_source_installer "$2" "$3" "$3" "$6" new desktop
 ''')
