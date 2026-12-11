@@ -11,6 +11,7 @@ from ._env import env_int
 
 from hermes_constants import DEFAULT_INDICATOR_STYLE, INDICATOR_STYLES
 from hermes_constants import display_hermes_home as _display_hermes_home
+from tools.daemon_pool import DaemonThreadPoolExecutor
 
 _registry = HandlerRegistry()
 method = _registry.method
@@ -41,7 +42,7 @@ _profile_scoped = _registry.profile_scoped
 # * a probe that outlives the budget answers the same retryable error while it
 #   keeps running in the background; the in-flight entry is cleared when it
 #   settles, so the next poll starts a fresh probe and never reads a stale one.
-_readiness_pool = concurrent.futures.ThreadPoolExecutor(
+_readiness_pool = DaemonThreadPoolExecutor(
     max_workers=max(2, min(4, env_int("HERMES_TUI_RPC_POOL_WORKERS", 8))),
     thread_name_prefix="tui-readiness")
 atexit.register(lambda: _readiness_pool.shutdown(wait=False, cancel_futures=True))
