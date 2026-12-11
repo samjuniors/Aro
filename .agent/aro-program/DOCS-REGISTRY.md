@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1072
+Total registered documents: 1077
 Last full audit: 2026-11-04
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -14,7 +14,7 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/DOCS-GOVERNANCE.md` | Docs governance: reconcile, supersede, archive | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/FEATURE-TEARDOWN.md` | Feature teardown: learn from another app, build... | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/HANDOFF.md` | Aro agent handoff | ACTIVE | - | P10 | 2026-11-04 |
-| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-10-21 |
+| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/PROGRAM.md` | PROGRAM: rules for every phase | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/PROJECT-DESCRIPTION.md` | Text for the Claude Project description (paste ... | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/README.md` | aro-program | ACTIVE | - | P10 | 2026-10-21 |
@@ -31,6 +31,8 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/evidence/auxiliary-readback-2026-11-03.md` | Auxiliary reasoning readback fix - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/capability-gap-audit-2026-11-03.md` | Capability gap audit & five-candidate revalidat... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md` | Consolidation & Aro identity sweep audit - 2026... | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-11.md` | Competitor watch: 2026-12-11 evidence | ACTIVE | - | P17 | 2026-12-11 |
+| `.agent/aro-program/evidence/competitor-watch/LEDGER.md` | Competitor watch ledger | ACTIVE | - | P17 | 2026-12-11 |
 | `.agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md` | Evidence: Cross-Interface Agent Profiles Sync A... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/cross-surface-acceptance-2026-11-03.md` | Cross-surface interactive reconnect & approval ... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/desktop-packaging-smoke-2026-11-04.md` | Evidence: Desktop Packaging Smoke & Windows Bin... | ACTIVE | - | P10 | 2026-11-04 |
@@ -75,7 +77,7 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/phases/P16-release-and-launch/ROADMAP.md` | ROADMAP P16: Release and launch | ACTIVE | - | P16 | 2026-10-21 |
 | `.agent/aro-program/phases/P16-release-and-launch/SKILLS.md` | SKILLS P16 | ACTIVE | - | P16 | 2026-10-21 |
 | `.agent/aro-program/phases/P16-release-and-launch/START-PROMPT.md` | START PROMPT: P16 Release and launch (paste onc... | ACTIVE | - | P16 | 2026-10-21 |
-| `.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md` | ROADMAP P17: Operate and evolve | ACTIVE | - | P17 | 2026-10-21 |
+| `.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md` | ROADMAP P17: Operate and evolve | ACTIVE | - | P17 | 2026-12-11 |
 | `.agent/aro-program/phases/P17-operate-and-evolve/SKILLS.md` | SKILLS P17 | ACTIVE | - | P17 | 2026-10-21 |
 | `.agent/aro-program/phases/P17-operate-and-evolve/START-PROMPT.md` | START PROMPT: P17 Operate and evolve (paste onc... | ACTIVE | - | P17 | 2026-10-21 |
 | `.agent/aro-ux-assembly/AGENT.md` | Agent Instructions: Aro layout, UX and screen a... | COMPLETE (frozen) | - | P9 | 2026-10-21 |

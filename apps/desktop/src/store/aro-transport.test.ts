@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setConnection } from '@/store/session'
 
@@ -32,5 +32,44 @@ describe('isAroDirectStdioActive', () => {
     expect(isAroDirectStdioActive('remote-1')).toBe(false)
     setConnection({ mode: 'remote' } as never)
     expect(isAroDirectStdioActive('local')).toBe(false)
+  })
+
+  it('skips only profiles with a remote override while keeping local profiles on stdio', () => {
+    ;(window as any).hermesDesktop = {
+      aroRuntime: {
+        isProfileRemote: (profile?: string) => profile === 'work'
+      }
+    }
+    setConnection({ mode: 'local' } as never)
+    $preferredLocalTransport.set('direct-stdio')
+    expect(isAroDirectStdioActive('local', 'default')).toBe(true)
+    expect(isAroDirectStdioActive('local', 'work')).toBe(false)
+    expect(isAroDirectStdioActive(null, 'work')).toBe(false)
+  })
+})
+
+describe('connectionIsLocal', () => {
+  // A fresh module: the last-known mode is module state.
+  const fresh = async () => {
+    vi.resetModules()
+
+    return (await import('./aro-transport')).connectionIsLocal
+  }
+
+  it("falls back to main's boot answer while no connection was ever known", async () => {
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: true } }
+    expect((await fresh())(null)).toBe(false)
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: false } }
+    expect((await fresh())(null)).toBe(true)
+  })
+
+  it('keeps the last known mode across a later null descriptor', async () => {
+    ;(window as any).hermesDesktop = { aroRuntime: { remoteActiveAtBoot: true } }
+    const connectionIsLocal = await fresh()
+
+    expect(connectionIsLocal({ mode: 'local' })).toBe(true)
+    expect(connectionIsLocal(null)).toBe(true)
+    expect(connectionIsLocal({ mode: 'remote' })).toBe(false)
+    expect(connectionIsLocal(null)).toBe(false)
   })
 })
