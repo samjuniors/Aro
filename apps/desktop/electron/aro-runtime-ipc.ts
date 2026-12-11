@@ -79,7 +79,11 @@ export function registerAroRuntimeIpc({
     return supervisor.start(profile)
   })
   ipcMain.handle(ARO_RUNTIME_CHANNELS.stop, (_event, profile?: string) => supervisor.stop(profile))
-  ipcMain.handle(ARO_RUNTIME_CHANNELS.restart, (_event, profile?: string) => supervisor.restart(profile))
+  ipcMain.handle(ARO_RUNTIME_CHANNELS.restart, (_event, profile?: string) => {
+    refuseWhileRemote()
+
+    return supervisor.restart(profile)
+  })
   ipcMain.handle(ARO_RUNTIME_CHANNELS.diagnostics, (_event, profile?: string) => supervisor.getDiagnostics(profile))
   ipcMain.handle(ARO_RUNTIME_CHANNELS.request, (_event, payload: unknown) => {
     refuseWhileRemote()

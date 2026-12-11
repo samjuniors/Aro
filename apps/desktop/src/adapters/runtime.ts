@@ -223,7 +223,7 @@ export async function setPreferredLocalTransport(mode: AroLocalTransportMode): P
   const applied = runtime ? await runtime.setTransportMode(mode) : mode
   $preferredLocalTransport.set(applied)
 
-  if (applied === 'direct-stdio') {
+  if ($directStdioActive.get()) {
     if ($directRuntimeReady.get()) {
       setGatewayState('open')
     }
@@ -268,7 +268,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
       $directRuntimeReady.set(isReady)
       $directRuntimeError.set(diag.lastError)
 
-      if ($preferredLocalTransport.get() === 'direct-stdio') {
+      if ($directStdioActive.get()) {
         if (isReady) {
           setGatewayState('open')
         } else if (diag.state === 'crashed' || diag.state === 'stopped') {
@@ -293,7 +293,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   const unsubStatus = runtime.onStatusChange(applyDiagnostics)
 
   const unsubEvent = runtime.onEvent?.(eventFrame => {
-    if ($preferredLocalTransport.get() === 'direct-stdio') {
+    if ($directStdioActive.get()) {
       const sessionId =
         eventFrame.sessionId ||
         (eventFrame.payload && typeof eventFrame.payload === 'object' && 'session_id' in eventFrame.payload
@@ -311,7 +311,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   })
 
   const unsubServerRequest = runtime.onServerRequest?.(serverReq => {
-    if ($preferredLocalTransport.get() === 'direct-stdio') {
+    if ($directStdioActive.get()) {
       dispatchPrimaryServerRequest(
         {
           id: String(serverReq.id),

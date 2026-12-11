@@ -26,7 +26,7 @@ import {
   SOURCE_SWITCH_DIAL_TIMEOUT_MS,
   withTimeout
 } from '@/lib/with-timeout'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
+import { isAroDirectStdioActive, requestAroDirect } from '@/store/aro-transport'
 import { notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
 import { markNativeNotifyBaseline } from '@/store/notify-baseline'
 import { setConnection, setGatewayState } from '@/store/session'
@@ -1305,9 +1305,10 @@ export async function requestGatewayForProfile<T>(
   const key = normKey(profile)
 
   if (isAroDirectStdioActive('local')) {
-    const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
-    if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+    const direct = await requestAroDirect<T>({ method, params, profile: key, timeoutMs })
+
+    if (direct) {
+      return direct.result
     }
   }
 
@@ -1364,9 +1365,10 @@ export async function requestGatewayForAgent<T>(
   const key = normKey(profile)
 
   if (isAroDirectStdioActive(connectionId)) {
-    const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
-    if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+    const direct = await requestAroDirect<T>({ method, params, profile: key, timeoutMs })
+
+    if (direct) {
+      return direct.result
     }
   }
 

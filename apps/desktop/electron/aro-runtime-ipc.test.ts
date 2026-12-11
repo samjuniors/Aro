@@ -18,7 +18,9 @@ describe('registerAroRuntimeIpc', () => {
       restart: vi.fn(async () => ({ state: 'ready' }) as AroRuntimeDiagnostics),
       request: vi.fn(async (method: string) => ({ echoed: method }) as never),
       respondToServerRequest: vi.fn(() => true),
-      getDiagnostics: vi.fn(() => ({ state: 'ready', preferredLocalTransport: 'direct-stdio' }) as AroRuntimeDiagnostics),
+      getDiagnostics: vi.fn(
+        () => ({ state: 'ready', preferredLocalTransport: 'direct-stdio' }) as AroRuntimeDiagnostics
+      ),
       getActivePids: vi.fn(() => []),
       getTransportMode: vi.fn(() => 'direct-stdio' as const),
       setTransportMode: vi.fn(mode => mode),
@@ -91,6 +93,7 @@ describe('registerAroRuntimeIpc', () => {
 
     const supervisor = {
       start: vi.fn(),
+      restart: vi.fn(),
       request: vi.fn(),
       onEvent: () => () => undefined,
       onServerRequest: () => () => undefined,
@@ -108,8 +111,13 @@ describe('registerAroRuntimeIpc', () => {
       remoteActive: () => true
     })
 
-    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', params: {} }), /remote backend/)
+    assert.throws(
+      () => handlers.get(ARO_RUNTIME_CHANNELS.request)?.({}, { method: 'config.get', params: {} }),
+      /remote backend/
+    )
     assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.start)?.({}, 'default'), /remote backend/)
+    assert.throws(() => handlers.get(ARO_RUNTIME_CHANNELS.restart)?.({}, 'default'), /remote backend/)
+    assert.equal(vi.mocked(supervisor.restart).mock.calls.length, 0)
     assert.equal(vi.mocked(supervisor.request).mock.calls.length, 0)
     assert.equal(vi.mocked(supervisor.start).mock.calls.length, 0)
   })

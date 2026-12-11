@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import type { HermesGateway } from '@/hermes'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
+import { isAroDirectStdioActive, requestAroDirect } from '@/store/aro-transport'
 import { $gateway, activeGateway, ensureActiveGatewayOpen, isActivePrimary } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $gatewayState, setConnection } from '@/store/session'
@@ -135,10 +135,11 @@ export function useGatewayRequest() {
   const requestGateway = useCallback(
     async <T>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number, signal?: AbortSignal) => {
       if (isAroDirectStdioActive('local')) {
-        const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
-        if (runtime) {
-          const profile = $activeGatewayProfile.get() || 'default'
-          return runtime.request<T>({ method, params, profile, timeoutMs })
+        const profile = $activeGatewayProfile.get() || 'default'
+        const direct = await requestAroDirect<T>({ method, params, profile, timeoutMs })
+
+        if (direct) {
+          return direct.result
         }
       }
 

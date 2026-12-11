@@ -34,7 +34,6 @@ import {
   createCoreSandbox,
   launchCoreApp,
   recordWebSockets,
-  send,
   storedSessionForMarker,
   waitForInteractive,
   writeProviderHome
@@ -244,7 +243,26 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
       await page.getByRole('menuitem', { name: /image/i }).first().click()
       await expect(page.locator('[data-slot="composer-root"]').getByText(`shot-${nonce}.png`).first()).toBeVisible()
       provider.script(U1, [{ text: [`${A1} `, 'saw ', 'it'] }])
-      await send(page, `${U1} what is in this picture`, 'Enter', ws)
+      const box = composer(page)
+      await box.click()
+      await box.fill(`${U1} what is in this picture`)
+      await expect(box).toContainText(U1)
+      // Enter until the submit is taken (the composer keeps the draft while a
+      // gateway is still waking); stop at the first attach so it never repeats.
+      await expect
+        .poll(
+          async () => {
+            if (attaches.length > 0) {
+              return 'submitted'
+            }
+
+            await box.press('Enter')
+
+            return 'pending'
+          },
+          { timeout: 120_000, intervals: [1_000, 2_000, 4_000], message: 'the send staged its attachment' }
+        )
+        .toBe('submitted')
 
       // Settle: every attach answered, then the turn finished or the attach failed.
       await expect
