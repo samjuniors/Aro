@@ -36,4 +36,4 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 ## Run log
 - 2026-12-09: first run; 10 updates analysed; report 2026-12-09.md.
 - 2026-12-10: 5 updates analysed; report 2026-12-10.md; implemented CW-5 → draft PR #65. Anthropic platform release notes not fetchable this run (re-check).
-- 2026-12-11: 4 updates analysed; report 2026-12-11.md; CW-7 proposed; implemented CW-6 → draft PR #77.
+- 2026-12-11: 4 updates analysed; report [2026-12-11.md](2026-12-11.md); CW-7 proposed; CW-6 remains in draft [PR #77](https://github.com/samjuniors/Aro/pull/77).

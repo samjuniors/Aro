@@ -22,7 +22,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 - 2026-12-10 competitor watch: CW-6 proposed, CW-2 re-ranked (evidence `evidence/competitor-watch/2026-12-10.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   none open (CW-5 #65 merged 2026-12-10). Return point unchanged.
-- 2026-12-11 competitor watch: CW-7 proposed; CW-6 implemented (evidence `evidence/competitor-watch/2026-12-11.md`).
+- 2026-12-11 competitor watch: CW-7 proposed; CW-6 remains a draft implementation (evidence `evidence/competitor-watch/2026-12-11.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-6 https://github.com/samjuniors/Aro/pull/77 (branch `aro/cw-2026-12-11-credential-store-redaction`). Return point unchanged.
 
