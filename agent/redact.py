@@ -945,7 +945,7 @@ def redact_sensitive_text(text: str, *, force: bool = False, code_file: bool = F
 
     if not code_file:
         text = _redact_assignments(text, mask_nonreusable=file_read)
-        if secret_file and (":" in text or "password" in text):
+        if secret_file and (":" in text or "password" in text.lower()):
             text = _CREDENTIAL_STORE_FIELD_RE.sub(lambda m: m.group(1) + "***", text)
 
     if "uthorization" in text or "UTHORIZATION" in text:  # cheapest gate over every casing
@@ -1025,7 +1025,7 @@ _CREDENTIAL_STORE_TAILS = (
 # ``"auth": "<base64 user:pass>"``, kubeconfig ``client-key-data`` and pgpass
 # ``host:port:db:user:<password>`` lines. Only applied when the source is classified secret-bearing.
 _CREDENTIAL_STORE_FIELD_RE = re.compile(
-    r'(\bpassword[ \t]+|"auth"\s*:\s*"|\bclient-key-data:[ \t]*|^[^:\s]+:(?:\d+|\*):[^:\s]+:[^:\s]+:)'
+    r'(\b(?i:password)[ \t]+"?|"auth"\s*:\s*"|\bclient-key-data:[ \t]*"?|^[^:\s]+:(?:\d+|\*):[^:\s]+:[^:\s]+:)'
     r'([^\s"=:][^\s"]*)', re.MULTILINE)
 _HERMES_HOME_PREFIXES = ("$HERMES_HOME/", "${HERMES_HOME}/")
 # ``$HOME/.hermes/config.yaml`` keeps the ``.hermes`` segment, so stripping the prefix is

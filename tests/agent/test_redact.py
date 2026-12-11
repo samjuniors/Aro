@@ -1078,9 +1078,11 @@ class TestTerminalOutputRedaction:
     @pytest.mark.parametrize("path,body,secret", [
         ("~/.aws/credentials", "[default]\naws_secret_access_key = {s}\n", "Zx9Qw8Er7Ty6Ui5Op4As3Df2Gh1Jk0LzXcVbNm12"),
         ("~/.netrc", "machine api.example.com login bob password {s}\n", "S3cr3tPassw0rdXyz"),
+        ("~/.netrc", 'machine api.example.com login bob PASSWORD "{s}"\n', "S3cr3tQuotedPass"),
         ("/home/u/.pgpass", "db.example.com:5432:app:bob:{s}\n", "Pg5ecretPassw0rd"),
         ("~/.docker/config.json", '{{"auths":{{"ghcr.io":{{"auth":"{s}"}}}}}}', "Ym9iOmdocF9BYjEyQ2QzNEVm"),
         ("~/.kube/config", "users:\n- user:\n    client-key-data: {s}\n", "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk="),
+        ("~/.kube/config", 'users:\n- user:\n    client-key-data: "{s}"\n', "QuotedKubeKeyDataXyz123"),
     ])
     def test_credential_store_read_never_returns_raw_secret(self, path, body, secret):
         """Credential-store reads are not approval-gated where shell is permitted (SECURITY.md §3.2),
