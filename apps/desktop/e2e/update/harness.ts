@@ -246,6 +246,10 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
 
     throw new Error(`installed app never opened a window: ${(error as Error).message.split('\n')[0]}\n${logTail()}`)
   })
+  // The first-session tour's driver.js scrim intercepts clicks outside its
+  // target. Update E2E drives the app itself, so suppress the tour just as the
+  // core E2E harness does; this does not suppress bootstrap/setup screens.
+  await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
 
   return { app, page, logs, logTail }
 }
