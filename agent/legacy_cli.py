@@ -13,9 +13,9 @@ from __future__ import annotations
 try:
     import hermes_bootstrap  # noqa: F401
 except ModuleNotFoundError:
-    pass  # partial `hermes update` — only skips the Windows UTF-8 stdio setup
+    pass  # partial `aro update` — only skips the Windows UTF-8 stdio setup
 
-# The `hermes-agent` console script lands here without hermes_cli.main: repair a `hermes update` killed
+# The `hermes-agent` console script lands here without hermes_cli.main: repair a `aro update` killed
 # while git wrote the new tree before importing anything else from the checkout.
 from aro_cli import _early_recovery
 
@@ -31,7 +31,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="hermes-agent",
-        description="Legacy single-query Hermes Agent runner. For the full CLI use `hermes`.",
+        description="Legacy single-query Aro runner. For the full CLI use `hermes`.",
     )
     parser.add_argument("--version", action="version", version=f"Aro Agent v{__version__} ({__release_date__})")
     parser.add_argument("prompt", nargs="*", help="query to run (same as --query)")
@@ -71,7 +71,7 @@ def main(argv: Optional[List[str]] = None, *, run: Optional[Callable[..., object
     query = args.query or positional or None
     if query is None and not args.list_tools:
         parser.print_help()
-        print("\nNo query given: pass one with --query (or run `hermes` for the interactive CLI).")
+        print("\nNo query given: pass one with --query (or run `aro` for the interactive CLI).")
         return 0
 
     if run is None:

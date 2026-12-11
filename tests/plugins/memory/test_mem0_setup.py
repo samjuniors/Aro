@@ -28,7 +28,9 @@ def _inject_fake_hermes_cli(monkeypatch):
     fake_hermes_cli.memory_setup = fake_setup_mod
 
     monkeypatch.setitem(sys.modules, "hermes_cli", fake_hermes_cli)
+    monkeypatch.setitem(sys.modules, "aro_cli.config", fake_config_mod)
     monkeypatch.setitem(sys.modules, "hermes_cli.config", fake_config_mod)
+    monkeypatch.setitem(sys.modules, "aro_cli.memory_setup", fake_setup_mod)
     monkeypatch.setitem(sys.modules, "hermes_cli.memory_setup", fake_setup_mod)
 
     monkeypatch.setattr("plugins.memory.mem0._setup._curses_select", lambda *a, **kw: 0)

@@ -89,7 +89,7 @@ def test_present_blank_or_null_allowlist_skips_all_cards(
     (kanban_home / "config.yaml").write_text(
         f"kanban:\n  dispatch_profiles:{rendered}\n", encoding="utf-8",
     )
-    with kbc.connect() as conn, caplog.at_level("WARNING", logger="hermes_cli.kanban_db"):
+    with kbc.connect() as conn, caplog.at_level("WARNING", logger="aro_cli.kanban_db"):
         tid = kb.create_task(conn, title="foreign card", assignee="default")
         res = kbd.dispatch_once(conn, dry_run=True)
     assert res.spawned == []

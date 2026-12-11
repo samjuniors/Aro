@@ -25,8 +25,8 @@ from pathlib import Path
 
 from tests.e2e.core.upgrade import _helpers as H
 
-OFFICIAL_HTTPS = "https://github.com/NousResearch/hermes-agent.git"
-OFFICIAL_SSH = "git@github.com:NousResearch/hermes-agent.git"
+OFFICIAL_HTTPS = "https://github.com/samjuniors/aro-public.git"
+OFFICIAL_SSH = "git@github.com:samjuniors/aro-public.git"
 TRACEBACK = "Traceback (most recent call last)"
 FAKE_KEY = "sk-fake-e2e-install-update"
 
@@ -106,7 +106,7 @@ class Sandbox:
     @property
     def hermes(self) -> str:
         """The command the installer put on PATH, as a user's shell resolves it."""
-        return str(self.home / ".local" / "bin" / "hermes")
+        return str(self.home / ".local" / "bin" / "aro")
 
     @property
     def python(self) -> str:

@@ -416,7 +416,7 @@ def test_heal_consolidates_existing_forks_to_the_live_copy(fleet, caplog):
     assert fleet["rows"](forge)[0]["refresh_token"] == "sk-ant-ort-RT1"
     assert fleet["rows"](atlas)[0]["refresh_token"] == "sk-ant-ort-RT0"
 
-    with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.INFO, logger="aro_cli.auth"):
         fleet["use"](forge)
         sel = load_pool("anthropic").select()
     assert sel is not None and sel.access_token == "sk-ant-oat01-AT2"
@@ -447,7 +447,7 @@ def test_heal_is_idempotent_and_logs_once(fleet, caplog):
 
     kid = _fork(fleet, "kid")
     fleet["use"](kid)
-    with caplog.at_level(logging.INFO, logger="hermes_cli.auth"):
+    with caplog.at_level(logging.INFO, logger="aro_cli.auth"):
         load_pool("anthropic")
         assert fleet["rows"](kid) is None
         notices = consume_oauth_heal_notices()

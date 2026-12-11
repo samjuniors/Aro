@@ -5,9 +5,9 @@ import { en } from '@/i18n/en'
 import { $currentCwd } from '@/store/session'
 
 import { $terminalInjection, $terminalTakeover, setTerminalTakeover } from './store'
+import { TerminalSection } from './terminal-section'
 import { registerTerminalClearer, setActiveTerminalId } from './terminal/buffer'
 import { $activeTerminalId, $terminals } from './terminal/terminals'
-import { TerminalSection } from './terminal-section'
 
 describe('TerminalSection', () => {
   beforeEach(() => {

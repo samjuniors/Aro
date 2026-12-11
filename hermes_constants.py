@@ -1,4 +1,4 @@
-"""Hermes backward compatibility facade (aliases aro_constants)."""
+"""Aro backward compatibility facade (aliases aro_constants)."""
 import sys
 import aro_constants
 

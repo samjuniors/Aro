@@ -54,10 +54,12 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
     repo.mkdir()
     source = Path(__file__).resolve().parents[2]
     shutil.copytree(source / "pm", repo / "pm", ignore=shutil.ignore_patterns("__pycache__"))
-    (repo / "hermes_cli").mkdir()
-    for name in ("__init__.py", "runtime_state.py"):
-        shutil.copy2(source / "hermes_cli" / name, repo / "hermes_cli" / name)
+    for relative in ("hermes_cli/__init__.py", "aro_cli/__init__.py", "aro_cli/runtime_state.py"):
+        destination = repo / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source / relative, destination)
     shutil.copy2(source / "hermes_constants.py", repo / "hermes_constants.py")
+    shutil.copy2(source / "aro_constants.py", repo / "aro_constants.py")
     wheels = repo / "wheels"
     wheels.mkdir()
     witness = tmp_path / "inventory-python.json"
@@ -241,7 +243,7 @@ def test_bundle_stages_git_tree_and_runs_native_children_before_manifest(tmp_pat
         launcher.rename(launcher.with_name("renamed-launcher"))
         (frontend / "index.html").write_text("store web", encoding="utf-8")
         assert native.finish_native(prepared, {"web": frontend}) == 0
-    assert (output / "hermes-agent/hermes_cli/web_dist/index.html").read_text() == "store web"
+    assert (output / "hermes-agent/aro_cli/web_dist/index.html").read_text() == "store web"
     assert calls[0]["all_extras"] is True
     assert calls[0]["cache"] == tmp_path / "cache"
     assert (output / "hermes-agent/pyproject.toml").is_file()

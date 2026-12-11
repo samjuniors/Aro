@@ -44,6 +44,7 @@ export function OverlayView({
 }: OverlayViewProps) {
   const triggerRef = useRef<HTMLElement | null>(null)
 
+  // eslint-disable-next-line no-restricted-syntax -- captures the focused DOM element, not an atom mirror
   useEffect(() => {
     triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
 

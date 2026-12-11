@@ -22,6 +22,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { $pinnedSessionIds } from '@/store/layout'
 import { $freshSessionRequest } from '@/store/profile'
 import { $sessions } from '@/store/session'
+import { $attentionSessionIds } from '@/store/session-states'
 
 import { AroSidebar } from './AroSidebar'
 
@@ -44,6 +45,10 @@ vi.mock('@/store/session', async importOriginal => ({
 }))
 vi.mock('@/store/connection-registry-state', () => ({
   $connectionsRegistry: atom<Array<{ id: string; label: string }>>([])
+}))
+vi.mock('@/store/session-states', async importOriginal => ({
+  ...(await importOriginal()),
+  $attentionSessionIds: atom<string[]>([])
 }))
 vi.mock('@/store/cron', () => ({ $cronJobs: atom<Array<{ id: string }>>([]) }))
 vi.mock('@/store/session-dot-state', () => ({
@@ -226,5 +231,23 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Expand Projects' }))
     expect(screen.getByRole('button', { name: 'Collapse Projects' })).toBeDefined()
   })
-})
 
+  it('lists sessions waiting on the user under "Needs you", only while any are waiting', () => {
+    $sessions.set([
+      { id: 's-wait', title: 'Fix login bug' },
+      { id: 's-idle', title: 'Refactor parser' }
+    ] as any)
+    renderSidebarAt('/')
+    expect(document.querySelector('[data-sidebar-needs-you]')).toBeNull()
+
+    act(() => ($attentionSessionIds as any).set(['s-wait']))
+    const section = document.querySelector('[data-sidebar-needs-you]')!
+    expect(section.textContent).toContain('Needs you')
+    expect(section.textContent).toContain('Fix login bug')
+    expect(section.textContent).not.toContain('Refactor parser')
+
+    act(() => ($attentionSessionIds as any).set([]))
+    expect(document.querySelector('[data-sidebar-needs-you]')).toBeNull()
+    $sessions.set([])
+  })
+})

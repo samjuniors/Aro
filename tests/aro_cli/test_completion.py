@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/completion.py — shell completion script generation."""
+"""Tests for aro_cli/completion.py — shell completion script generation."""
 
 import argparse
 import os

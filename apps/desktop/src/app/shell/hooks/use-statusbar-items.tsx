@@ -8,10 +8,17 @@ import type { CommandCenterSection } from '@/app/command-center'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { useApprovalModeStatusbarItem } from '@/app/shell/approval-mode-menu'
 import { ContextMeterDetail, ContextUsagePanel } from '@/app/shell/context-usage-panel'
-import { GatewayMenuPanel } from '@/app/shell/gateway-menu-panel'
 import { ExternalIdeControl } from '@/app/shell/external-ide-control'
+import { GatewayMenuPanel } from '@/app/shell/gateway-menu-panel'
 import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 import { useSystemResourcesStatusbarItem } from '@/app/shell/system-resources-statusbar'
+import {
+  $aroDraftProjectId,
+  $aroSessionProjectMap,
+  clearAroProjectAndRevertToDefault,
+  resolveAroDraftProjectId,
+  resolveAroSessionProjectId
+} from '@/aro/project-session-map'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { Badge } from '@/components/ui/badge'
 import { Codicon } from '@/components/ui/codicon'
@@ -46,13 +53,6 @@ import { revealFileInTree } from '@/store/layout'
 import { $onboardingGate, guidedOnboardingActive } from '@/store/onboarding-gate'
 import { $activeGatewayProfile } from '@/store/profile'
 import { $profileRailVisible } from '@/store/profile-rail-prefs'
-import {
-  $aroDraftProjectId,
-  $aroSessionProjectMap,
-  clearAroProjectAndRevertToDefault,
-  resolveAroDraftProjectId,
-  resolveAroSessionProjectId
-} from '@/aro/project-session-map'
 import { $projectScope } from '@/store/project-scope'
 import {
   $projectOwnerBySessionId,

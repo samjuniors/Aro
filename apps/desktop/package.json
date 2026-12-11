@@ -169,6 +169,7 @@
   },
   "devDependencies": {
     "@babel/core": "8.0.1",
+    "@electron/fuses": "2.1.3",
     "@electron/rebuild": "4.2.0",
     "@playwright/test": "1.62.1",
     "@rolldown/plugin-babel": "0.2.3",

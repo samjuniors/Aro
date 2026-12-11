@@ -1,4 +1,4 @@
-"""Tests for hermes_cli/setup_terminal.py backend wizards."""
+"""Tests for aro_cli/setup_terminal.py backend wizards."""
 
 import pytest
 

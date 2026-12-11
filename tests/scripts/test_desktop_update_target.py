@@ -50,9 +50,11 @@ def _run_handoff(tmp_path, target, *, windows=False, inherited_home=True, modern
             capture_output=True,
             timeout=60,
         )
+    legacy_windows = windows and not modern
+    # windows.ps1 runs `python -m aro_cli.main`; Aro installs have shipped aro_cli since beta.1.
     package = (
-        install / "venv" / "Lib" / "site-packages" if windows and not modern else install
-    ) / "hermes_cli"
+        install / "venv" / "Lib" / "site-packages" if legacy_windows else install
+    ) / ("aro_cli" if legacy_windows else "hermes_cli")
     package.mkdir(parents=True)
     (package / "__init__.py").touch()
     (package / "main.py").write_text(FAKE_CLI, encoding="utf-8")

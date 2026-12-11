@@ -34,6 +34,7 @@ def test_auto_decompose_tick_reads_launch_profile_secrets_under_multiplex(monkey
         return SimpleNamespace(ok=True, fanout=False, child_ids=None, reason=None)
 
     fake = SimpleNamespace(list_triage_ids=lambda: ["t1"], decompose_task=fake_decompose)
+    monkeypatch.setitem(sys.modules, "aro_cli.kanban_decompose", fake)
     monkeypatch.setitem(sys.modules, "hermes_cli.kanban_decompose", fake)
     monkeypatch.setattr(hermes_cli, "kanban_decompose", fake, raising=False)
 

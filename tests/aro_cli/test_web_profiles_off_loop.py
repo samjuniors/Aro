@@ -1,6 +1,6 @@
 """Regression tests: ``/api/profiles`` handlers must not block the event loop.
 
-``hermes_cli/web_routers/profiles.py`` holds handler bodies that were extracted
+``aro_cli/web_routers/profiles.py`` holds handler bodies that were extracted
 verbatim from ``web_server.py``, so the blocking library calls they inherited
 run inline on the ASGI event loop. The worst of them are unbounded from the
 dashboard's point of view: deleting a profile whose gateway is up sleeps up to
@@ -155,6 +155,20 @@ def test_rename_profile_does_not_block_the_dashboard(client, monkeypatch, tmp_pa
         client,
         blocker,
         lambda: client.patch("/api/profiles/demo", json={"new_name": "renamed"}),
+    )
+
+# ── POST /api/profiles/{name}/open-terminal — `which` probes and terminal spawn ─
+
+def test_open_terminal_does_not_block_the_dashboard(client, monkeypatch):
+    from aro_cli.web_routers import profiles as profiles_router
+
+    blocker = _Blocker()
+    monkeypatch.setattr(profiles_router, "_open_terminal", blocker)
+
+    assert_serves_concurrently(
+        client,
+        blocker,
+        lambda: client.post("/api/profiles/demo/open-terminal"),
     )
 
 # ── /api/profiles/active — sticky active-profile state file ──────────────────

@@ -13,14 +13,14 @@ import {
 describe('profile-scoped approval mode cache', () => {
   beforeEach(() => $approvalModes.set({}))
 
-  it('labels an unread profile Smart by default and adopts backend truth', async () => {
-    expect(approvalModeForProfile('default')).toBe('smart')
+  it('labels an unread profile Manual by default (the backend default) and adopts backend truth', async () => {
+    expect(approvalModeForProfile('default')).toBe('manual')
 
-    const request = vi.fn(async () => ({ value: 'manual' }))
+    const request = vi.fn(async () => ({ value: 'smart' }))
     await syncApprovalModeForProfile(request, 'default')
 
     expect(request).toHaveBeenCalledWith('config.get', { key: 'approvals.mode', profile: 'default' })
-    expect(approvalModeForProfile('default')).toBe('manual')
+    expect(approvalModeForProfile('default')).toBe('smart')
   })
 
   it('scopes reads and writes to the named profile so a non-launch profile is not misrouted', async () => {
@@ -59,7 +59,7 @@ describe('profile-scoped approval mode cache', () => {
 
     expect(approvalModeForProfile('work')).toBe('manual')
     expect(approvalModeForProfile('personal')).toBe('off')
-    expect(approvalModeForProfile('default')).toBe('smart')
+    expect(approvalModeForProfile('default')).toBe('manual')
   })
 
   it('rolls consecutive failed writes back to the last authoritative value', async () => {

@@ -6,12 +6,15 @@ import path from 'node:path'
 import { test } from 'vitest'
 
 import {
+  ARO_RUNTIME_REPOSITORY,
   buildPinArgs,
   buildPosixPinArgs,
   cachedScriptPath,
   cleanInstallerLogLine,
   hasExistingGitCheckout,
+  installerEnv,
   installRefForStamp,
+  installScriptUrl,
   isPinnedCommit,
   resolveInstallScript,
   resolveMarkerPinnedCommit,
@@ -92,6 +95,21 @@ test('existing-checkout bootstrap args keep branch but skip the packaged commit 
   )
 })
 
+// Channel and commit builds stamp branch: null. The installer's own default is
+// the repo's stale pre-fork `main`, so the script ref and the installer branch
+// must both be AroMain, never left for the installer to pick.
+test('branchless stamps fetch and install from AroMain', () => {
+  const stamp = { commit: 'a'.repeat(40), branch: null }
+
+  assert.equal(installRefForStamp(stamp, { pinCommit: false }).ref, 'AroMain')
+  assert.deepEqual(buildPinArgs(stamp, { pinCommit: false }), ['-Branch', 'AroMain'])
+  assert.deepEqual(
+    buildPosixPinArgs({ installStamp: stamp, activeRoot: '/tmp/hermes', hermesHome: '/tmp/home', pinCommit: false }),
+    ['--dir', '/tmp/hermes', '--hermes-home', '/tmp/home', '--branch', 'AroMain']
+  )
+  assert.deepEqual(buildPinArgs(stamp), ['-Commit', stamp.commit, '-Branch', 'AroMain'])
+})
+
 test('fallback install stamps use an unpinned branch ref', () => {
   const stamp = { commit: ZERO_COMMIT, branch: 'main' }
 
@@ -149,6 +167,37 @@ test('resolveMarkerPinnedCommit prefers installed checkout HEAD over the package
     }),
     null
   )
+})
+
+// A packaged first run must install Aro's runtime: the installer it downloads and
+// the checkout that installer clones name the same Aro repository, never upstream Hermes.
+test('first-run installer script and clone source are the Aro runtime repository', () => {
+  const previous = process.env.HERMES_REPO_URL
+  delete process.env.HERMES_REPO_URL
+
+  try {
+    const cloneUrl = installerEnv(mkTmpHome()).HERMES_REPO_URL
+    const repo = new URL(cloneUrl).pathname.replace(/^\//, '').replace(/\.git$/, '')
+    const scriptUrl = new URL(installScriptUrl('a'.repeat(40)))
+
+    assert.equal(repo, ARO_RUNTIME_REPOSITORY)
+    assert.equal(scriptUrl.pathname.split('/').slice(1, 3).join('/'), ARO_RUNTIME_REPOSITORY)
+    assert.doesNotMatch(`${cloneUrl} ${scriptUrl}`, /NousResearch|hermes-agent/i)
+  } finally {
+    if (previous !== undefined) {process.env.HERMES_REPO_URL = previous}
+  }
+})
+
+test('an explicit HERMES_REPO_URL (a mirror) still wins for the installer', () => {
+  const previous = process.env.HERMES_REPO_URL
+  process.env.HERMES_REPO_URL = 'https://mirror.example/aro.git'
+
+  try {
+    assert.equal(installerEnv(mkTmpHome()).HERMES_REPO_URL, 'https://mirror.example/aro.git')
+  } finally {
+    if (previous === undefined) {delete process.env.HERMES_REPO_URL}
+    else {process.env.HERMES_REPO_URL = previous}
+  }
 })
 
 test('resolveInstallScript downloads fallback stamps by branch instead of zero commit', async () => {

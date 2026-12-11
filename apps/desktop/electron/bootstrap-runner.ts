@@ -48,7 +48,9 @@ const IS_WINDOWS = process.platform === 'win32'
 
 const STAMP_COMMIT_RE = /^[0-9a-f]{7,40}$/i
 const FALLBACK_COMMIT_RE = /^0{7,40}$/
-const FALLBACK_BRANCH = 'main'
+// Aro's default branch. Always passed to the installer, whose own default is the
+// repo's stale pre-fork `main` (channel/commit builds stamp branch: null).
+const FALLBACK_BRANCH = 'AroMain'
 
 function isPinnedCommit(commit) {
   return typeof commit === 'string' && STAMP_COMMIT_RE.test(commit) && !FALLBACK_COMMIT_RE.test(commit)
@@ -224,12 +226,21 @@ function cachedScriptPath(hermesHome, cacheKey) {
   return path.join(bootstrapCacheDir(hermesHome), `install-${cacheKey}.${process.platform === 'win32' ? 'ps1' : 'sh'}`)
 }
 
+// Aro's public runtime mirror (scripts/release/publish-public-mirror.sh). The first-run installer is
+// fetched from here and clones from here (HERMES_REPO_URL below), so a packaged Aro never installs upstream
+// Hermes and never needs access to the private development repo.
+const ARO_RUNTIME_REPOSITORY = 'samjuniors/aro-public'
+
+function installScriptUrl(ref) {
+  return `https://raw.githubusercontent.com/${ARO_RUNTIME_REPOSITORY}/${ref}/scripts/${installScriptName()}`
+}
+
 function downloadInstallScript(ref, destPath) {
   // Fetch from GitHub raw at the install ref: the packaged SHA for a fresh
   // install, the branch for an existing checkout or a non-git fallback stamp
   // (never the all-zero placeholder, which is not a real GitHub commit).
   const scriptName = installScriptName()
-  const url = `https://raw.githubusercontent.com/NousResearch/hermes-agent/${ref}/scripts/${scriptName}`
+  const url = installScriptUrl(ref)
 
   return new Promise((resolve, reject) => {
     fs.mkdirSync(path.dirname(destPath), { recursive: true })
@@ -430,7 +441,13 @@ function cleanInstallerLogLine(raw: string): string {
 // when it is new enough), so store dirs already on PATH stay ahead of the
 // login-shell entries shell-path.ts merged in front of them.
 function installerEnv(hermesHome) {
-  const env = { ...process.env, HERMES_HOME: hermesHome || process.env.HERMES_HOME || '' }
+  const env = {
+    ...process.env,
+    HERMES_HOME: hermesHome || process.env.HERMES_HOME || '',
+    // Explicit, so the installer also re-points an existing checkout's origin
+    // (a beta.1 install cloned upstream). A caller-set mirror still wins.
+    HERMES_REPO_URL: process.env.HERMES_REPO_URL || `https://github.com/${ARO_RUNTIME_REPOSITORY}.git`
+  }
   const key = pathEnvKey(env)
 
   env[key] = storeFirstPath(env[key] || '', { currentEnv: env })
@@ -651,19 +668,13 @@ function buildPinArgs(installStamp, { pinCommit = true } = {}) {
     args.push('-Commit', installStamp.commit)
   }
 
-  if (installStamp && installStamp.branch) {
-    args.push('-Branch', installStamp.branch)
-  }
+  args.push('-Branch', installStamp?.branch || FALLBACK_BRANCH)
 
   return args
 }
 
 function buildPosixPinArgs({ installStamp, activeRoot, hermesHome, pinCommit = true }) {
-  const args = ['--dir', activeRoot, '--hermes-home', hermesHome]
-
-  if (installStamp && installStamp.branch) {
-    args.push('--branch', installStamp.branch)
-  }
+  const args = ['--dir', activeRoot, '--hermes-home', hermesHome, '--branch', installStamp?.branch || FALLBACK_BRANCH]
 
   if (pinCommit && installStamp && isPinnedCommit(installStamp.commit)) {
     args.push('--commit', installStamp.commit)
@@ -1031,12 +1042,15 @@ async function runBootstrap(opts) {
 }
 
 export {
+  ARO_RUNTIME_REPOSITORY,
   buildPinArgs,
   buildPosixPinArgs,
   cachedScriptPath,
   cleanInstallerLogLine,
   hasExistingGitCheckout,
+  installerEnv,
   installRefForStamp,
+  installScriptUrl,
   isPinnedCommit,
   // Exposed for testability
   parseStageResult,
