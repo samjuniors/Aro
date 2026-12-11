@@ -863,6 +863,24 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
       }
 
       try {
+        // A cold resume of this chat (route open, reconnect after a backend
+        // respawn) is still merging its transcript: a turn started now streams
+        // into rows that merge rewrites, painting the prompt or reply twice.
+        const resumingStoredSessionId = targetStoredSessionId ?? selectedStoredSessionIdRef.current
+
+        if (await resumeApplySettled(resumingStoredSessionId)) {
+          const resumeApplyDrift = sessionDriftReason()
+
+          if (resumeApplyDrift) {
+            console.warn('[submit-drift-abort]', resumeApplyDrift, { phase: 'post-resume-apply' })
+
+            return abortForSessionSwitch(sessionId)
+          }
+
+          // That resume may have bound a fresh runtime (backend respawn).
+          sessionId = (resumingStoredSessionId && getRuntimeIdForStoredSession(resumingStoredSessionId)) || sessionId
+        }
+
         // Attach runs BEFORE prompt.submit, so a stale runtime id fails there
         // first and submit's own recovery never runs — that asymmetry is why
         // plain text survived sleep/wake but images reported "session not
@@ -993,8 +1011,6 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
         // Hoisted out of the recovery call so the acceptance report can name
         // the durable session even when no recovery was needed.
         const recoverStoredSessionId = targetStoredSessionId ?? selectedStoredSessionIdRef.current
-
-        await resumeApplySettled(recoverStoredSessionId)
 
         try {
           // A bot's chat is a tile scoped to the `bots` workspace; the primary chat is Sessions mode.

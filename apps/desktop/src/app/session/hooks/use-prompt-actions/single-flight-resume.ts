@@ -89,29 +89,52 @@ export function clearSingleFlightSessionResumeState(): void {
  * stream into rows the merge then rewrites, painting the reply or the prompt
  * twice. Submit waits for the merge (bounded) before it sends.
  */
-const _resumeApplyByStoredSessionId = new Map<string, Promise<void>>()
+const _resumeApplyByStoredSessionId = new Map<string, Set<Promise<void>>>()
 
 export function beginResumeApply(storedSessionId: string): () => void {
   let release!: () => void
   const applied = new Promise<void>(resolve => (release = resolve))
+  const active = _resumeApplyByStoredSessionId.get(storedSessionId) ?? new Set<Promise<void>>()
 
-  _resumeApplyByStoredSessionId.set(storedSessionId, applied)
+  active.add(applied)
+  _resumeApplyByStoredSessionId.set(storedSessionId, active)
 
   return () => {
     release()
+    active.delete(applied)
 
-    if (_resumeApplyByStoredSessionId.get(storedSessionId) === applied) {
+    if (active.size === 0 && _resumeApplyByStoredSessionId.get(storedSessionId) === active) {
       _resumeApplyByStoredSessionId.delete(storedSessionId)
     }
   }
 }
 
-export function resumeApplySettled(storedSessionId: null | string | undefined, timeoutMs = 10_000): Promise<void> {
-  const applied = storedSessionId ? _resumeApplyByStoredSessionId.get(storedSessionId) : undefined
+/**
+ * Resolves once every resume of this session in flight now has merged, or at
+ * the bound (a hung resume must not strand the send). True when it waited.
+ */
+export async function resumeApplySettled(
+  storedSessionId: null | string | undefined,
+  timeoutMs = 10_000
+): Promise<boolean> {
+  const active = storedSessionId ? _resumeApplyByStoredSessionId.get(storedSessionId) : undefined
 
-  if (!applied) {
-    return Promise.resolve()
+  if (!active?.size) {
+    return false
   }
 
-  return Promise.race([applied, new Promise<void>(resolve => setTimeout(resolve, timeoutMs))])
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  try {
+    await Promise.race([
+      Promise.all([...active]),
+      new Promise<void>(resolve => {
+        timer = setTimeout(resolve, timeoutMs)
+      })
+    ])
+  } finally {
+    clearTimeout(timer)
+  }
+
+  return true
 }

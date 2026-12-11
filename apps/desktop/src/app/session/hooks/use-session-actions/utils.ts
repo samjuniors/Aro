@@ -1636,11 +1636,12 @@ export function removeRepresentedLocalLiveProjection(
  * deltas must extend the projected row rather than seed a new one.
  */
 export function retargetLiveStreamId(messages: ChatMessage[], streamId: null | string): null | string {
-  if (streamId && messages.some(message => message.id === streamId)) {
+  // A queued next prompt sits after this turn's reply; it does not open a turn.
+  const lastUser = messages.findLastIndex(message => message.role === 'user' && !message.id.startsWith('user-queued-'))
+
+  if (streamId && messages.findIndex(message => message.id === streamId) > lastUser) {
     return streamId
   }
-
-  const lastUser = messages.findLastIndex(message => message.role === 'user')
 
   const live = messages.findLast(
     (message, index) =>
@@ -1722,37 +1723,6 @@ export function overlayConcurrentMessageChanges(
     )
   }
 
-  // prompt.submit persists the user row before the turn runs (#111868), so a
-  // page read after a racing send can already carry the committed twin of an
-  // optimistic row added meanwhile. Each committed row pairs with one copy,
-  // and only rows past the baseline's committed user turns count (ids can be
-  // re-minted, so an earlier turn with the same words must not match).
-  const committedUser = (message: ChatMessage) =>
-    message.role === 'user' && !message.id.startsWith('user-') && !isGatewaySystemMarker(message)
-
-  const newCommittedUsers = nextMessages
-    .filter(committedUser)
-    .slice(baselineMessages.filter(committedUser).length)
-    .filter(message => !baselineById.has(message.id))
-
-  const claimedUserTwins = new Set<ChatMessage>()
-
-  const claimCommittedUserTwin = (current: ChatMessage): boolean => {
-    const text = chatMessageText(current).trim()
-
-    const twin = newCommittedUsers.find(
-      message => !claimedUserTwins.has(message) && chatMessageText(message).trim() === text
-    )
-
-    if (!text || !twin) {
-      return false
-    }
-
-    claimedUserTwins.add(twin)
-
-    return true
-  }
-
   for (const current of currentMessages) {
     const baseline = baselineById.get(current.id)
     const changedSinceBaseline = !baseline || !chatMessagesEquivalent(baseline, current)
@@ -1763,12 +1733,13 @@ export function overlayConcurrentMessageChanges(
 
     const nextIndex = nextIndexById.get(current.id)
 
+    // The submit ack bound this optimistic prompt to its stored row; a page
+    // read after the commit already carries that row under its durable id.
     if (
-      !baseline &&
       nextIndex === undefined &&
       current.role === 'user' &&
-      current.id.startsWith('user-') &&
-      claimCommittedUserTwin(current)
+      current.rowId !== undefined &&
+      nextMessages.some(message => message.role === 'user' && message.rowId === current.rowId)
     ) {
       continue
     }

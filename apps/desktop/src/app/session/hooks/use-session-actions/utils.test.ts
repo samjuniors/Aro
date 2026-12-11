@@ -2087,6 +2087,18 @@ describe('retargetLiveStreamId', () => {
     expect(retargetLiveStreamId(earlier, null)).toBeNull()
   })
 
+  it('looks past a queued next prompt and drops a stream id from an earlier turn', () => {
+    const messages = [
+      msg('assistant-stream-old', 'assistant', 'earlier', { pending: false }),
+      msg('1-user', 'user', 'q'),
+      msg('assistant-stream-sess', 'assistant', 'after ', { pending: true }),
+      msg('user-queued-1', 'user', 'next')
+    ]
+
+    expect(retargetLiveStreamId(messages, 'assistant-stream-old')).toBe('assistant-stream-sess')
+    expect(retargetLiveStreamId(messages, null)).toBe('assistant-stream-sess')
+  })
+
   it('adopts the projected row when the resume landed before the first delta', () => {
     const messages = [
       msg('1-user', 'user', 'q'),
@@ -2098,41 +2110,14 @@ describe('retargetLiveStreamId', () => {
 })
 
 describe('overlayConcurrentMessageChanges', () => {
-  // prompt.submit persists the user row before the turn runs (#111868), so a
-  // page read after a racing send already carries that row's committed twin.
-  it('drops a racing optimistic user row whose committed twin the page newly carries', () => {
-    const baseline = [msg('10-0-user', 'user', 'first'), msg('10-1-assistant', 'assistant', 'answer')]
+  it('drops an optimistic prompt the page carries under its acknowledged row id', () => {
+    const authoritative = [msg('20-0-user', 'user', 'still there', { rowId: 7 })]
 
-    const authoritative = [
-      msg('20-0-user', 'user', 'first'),
-      msg('20-1-assistant', 'assistant', 'answer'),
-      msg('20-2-user', 'user', 'still there')
-    ]
-
-    const current = [...baseline, msg('user-racing', 'user', 'still there')]
-
-    const overlaid = overlayConcurrentMessageChanges(authoritative, baseline, current)
-
-    expect(overlaid.map(message => message.id)).toEqual(['20-0-user', '20-1-assistant', '20-2-user'])
-  })
-
-  it('does not pair a racing optimistic row with an earlier turn that used the same words', () => {
-    const baseline = [msg('10-0-user', 'user', 'continue'), msg('10-1-assistant', 'assistant', 'done')]
-    const authoritative = [msg('20-0-user', 'user', 'continue'), msg('20-1-assistant', 'assistant', 'done')]
-    const current = [...baseline, msg('user-racing', 'user', 'continue')]
-
-    const overlaid = overlayConcurrentMessageChanges(authoritative, baseline, current)
-
-    expect(overlaid.map(message => message.id)).toEqual(['20-0-user', '20-1-assistant', 'user-racing'])
-  })
-
-  it('keeps a racing optimistic repeat beyond the committed twins on the page', () => {
-    const authoritative = [msg('20-0-user', 'user', 'continue')]
-    const current = [msg('user-a', 'user', 'continue'), msg('user-b', 'user', 'continue')]
+    const current = [msg('user-racing', 'user', 'still there', { rowId: 7 }), msg('user-other', 'user', 'still there')]
 
     const overlaid = overlayConcurrentMessageChanges(authoritative, [], current)
 
-    expect(overlaid.map(message => message.id)).toEqual(['20-0-user', 'user-b'])
+    expect(overlaid.map(message => message.id)).toEqual(['20-0-user', 'user-other'])
   })
 
   it('does not replace an authoritative row with an unchanged baseline cache row', () => {
