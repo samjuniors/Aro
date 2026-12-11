@@ -94,7 +94,10 @@ These observations are a starting point, not a complete repository inventory. No
 | --- | --- | --- |
 | 2026-12-11 | Initial GitHub metadata and selected-file inspection | Completed; full tracked-file inventory and local test execution still required |
 | 2026-12-11 | Created isolated housekeeping branch from `AroMain` | Completed |
+| 2026-12-11 | Removed two exact duplicate `.gitignore` entries | Completed; ignore semantics unchanged; full filesystem inventory and local checks remain pending |
 
 ## Change log
 
 Changes should be recorded here with commit/PR links, affected paths, checks run, and known limitations.
+
+- `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified by fetching the updated file and checking each occurs once. No local Git status or test run was possible because no remote desktop device is connected.
