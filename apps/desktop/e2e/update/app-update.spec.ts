@@ -104,10 +104,20 @@ test('clicking Update now moves the backend to the new commit, relaunches the ap
       expect(desktopLog(facts), `the relaunched app reports the update as finished OK\n${explain()}`).toMatch(
         /\[updates\] detached update finished OK/
       )
-      await waitFor('the relaunched app to start its backend', () => backendServeProcesses(facts).length > 0, {
-        timeout: 3 * 60_000,
-        explain
-      })
+      const desktopLogBeforeRelaunch = desktopLog(facts)
+      await waitFor(
+        'the relaunched app backend to become ready before shutdown',
+        () =>
+          backendServeProcesses(facts).length > 0 &&
+          /Aro backend is ready\. Finalizing desktop startup/.test(
+            desktopLog(facts).slice(desktopLogBeforeRelaunch.length)
+          ),
+        {
+          timeout: 3 * 60_000,
+          interval: 1_000,
+          explain: () => explain(`desktop log:\n${desktopLog(facts)}`)
+        }
+      )
       expect(
         git(facts.checkout, 'status', '--porcelain', '--untracked-files=no'),
         'the updated checkout is clean'
