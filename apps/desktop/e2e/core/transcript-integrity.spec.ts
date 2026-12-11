@@ -242,7 +242,7 @@ test('transcript oracle holds across every transition', async () => {
     await test.step('non-default profile on the shared host backend: one socket per session', async () => {
       // The profile menu on the navigation rail (Bot Mode's roster is not shipped).
       await page.getByRole('button', { name: /^Open profile menu:/ }).click()
-      await page.getByRole('menuitem', { name: /\bp2\b/ }).first().click()
+      await page.getByRole('menuitemradio', { name: /\bp2\b/ }).first().click()
       await expect(page.getByRole('button', { name: /^Open profile menu: p2/ })).toBeVisible({ timeout: 60_000 })
       await waitForInteractive(app, page)
       provider.script(U(9), [{ text: words(A(9), 'profile', 'two', 'first') }])
