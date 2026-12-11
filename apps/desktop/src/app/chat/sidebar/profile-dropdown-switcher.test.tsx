@@ -13,6 +13,7 @@ import { ProfileSwitcher } from './profile-dropdown-switcher'
 
 const selectProfile = vi.fn()
 const setShowAllProfiles = vi.fn()
+const refreshProfiles = vi.fn().mockResolvedValue([])
 
 vi.mock('react-router', () => ({ useNavigate: () => vi.fn() }))
 
@@ -46,6 +47,7 @@ vi.mock('@/store/profile', () => ({
   normalizeProfileKey: (name: string) => name,
   profileLabel: (profile: { name: string }) => profile.name,
   refreshActiveProfile: vi.fn().mockResolvedValue(undefined),
+  refreshProfiles: () => refreshProfiles(),
   selectProfile: (name: string) => selectProfile(name),
   setShowAllProfiles: (value: boolean) => setShowAllProfiles(value),
   sortByProfileOrder: (profiles: Array<{ name: string }>) => profiles
@@ -89,4 +91,13 @@ it('switches profiles from the statusbar dropdown while the rail is hidden', asy
 
   expect(selectProfile).toHaveBeenCalledWith('clippy')
   expect(setShowAllProfiles).not.toHaveBeenCalled()
+})
+
+it('re-reads the profile list each time the menu opens', async () => {
+  render(<ProfileSwitcher compact />)
+  const trigger = screen.getByRole('button', { name: 'Profiles: default' })
+  await act(async () => {
+    fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: 'mouse' })
+  })
+  expect(refreshProfiles).toHaveBeenCalledTimes(1)
 })
