@@ -88,6 +88,27 @@ Verified from GitHub metadata and selected repository files:
 
 These observations are a starting point, not a complete repository inventory. No source files, dependencies, branches, releases, or product behavior have been removed or modified as part of this initial planning commit.
 
+
+## Repository inventory snapshot (2026-12-11)
+
+Verified against the complete recursive Git tree for `AroMain` (tree response was not truncated):
+
+- 18,098 tracked files and 1,360 tracked directories.
+- 40 top-level product/tooling directories, including `apps/desktop`, `aro_cli`, `aro_platform`, `agent`, `providers`, `gateway`, `tools`, `plugins`, `skills`, `web`, `website`, and `prototype`.
+- The tree also contains retained Hermes-named modules and platform/CLI directories. Their names alone do not prove they are obsolete; treat them as compatibility-sensitive until references, packaging, tests, and migration contracts are traced.
+- Largest tracked items include design/media assets, documentation/reference corpora, generated API contract JSON, and large test fixtures. Size alone is not grounds for removal.
+
+### Dependency topology snapshot
+
+- Root npm workspace: `package.json` and root `package-lock.json` both declare lockfile v3, the same workspace globs, and the same root name/version/Node/npm engine constraints.
+- All seven root workspace manifests discovered in the recursive tree are present in the root lockfile, and their package names and declared versions match the corresponding lock entries.
+- Five tracked npm lockfiles exist: root, website, Photon sidecar, WhatsApp bridge, and Aro Cloud Gateway. These nested projects are not all members of the root npm workspace; preserve their independent install boundaries unless build scripts prove otherwise.
+- Two tracked Python lockfiles exist: root `uv.lock` and `pm/uv.lock`. The PM project declares an independent uv workspace with no members, intentionally isolating its dependency resolution.
+- `.nvmrc` selects Node 26; the root manifest allows Node 22.22+, 24.11+, or 26+. `.python-version` selects Python 3.14; the root Python metadata retains a broader updater-compatibility range while PM is constrained to Python 3.14.
+- `.gitattributes` marks `web/package-lock.json` as generated, but that path is absent from the complete tracked tree. This is a stale/inert attribute candidate, not a runtime defect; leave it unchanged until the intended web lockfile ownership is confirmed.
+
+These checks establish metadata alignment only. They do not replace `npm ci`, `uv lock --check`, package builds, or local clean-checkout validation.
+
 ## Evidence log
 
 | Date | Work | Result |
