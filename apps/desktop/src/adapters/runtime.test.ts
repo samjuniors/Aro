@@ -3,12 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $preferredLocalTransport } from '@/store/aro-transport'
 import { $desktopBoot, completeDesktopBoot, enterOfflineWorkspaceMode, failDesktopBoot } from '@/store/boot'
+import { $activeGatewayProfile } from '@/store/profile'
 import { setConnection, setGatewayState } from '@/store/session'
 
 import {
   $aroRuntimeStatus,
   $directRuntimeError,
   $directRuntimeReady,
+  $directStdioActive,
   AroRuntimeUnavailableError,
   createDirectStdioRuntimeAdapter,
   createHermesServeRuntimeAdapter,
@@ -21,6 +23,7 @@ afterEach(() => {
   setGatewayState('closed')
   setConnection(null)
   $preferredLocalTransport.set('hermes-serve')
+  $activeGatewayProfile.set('default')
   $directRuntimeReady.set(false)
   $directRuntimeError.set(null)
   delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
@@ -100,6 +103,29 @@ describe('Aro renderer runtime adapter', () => {
 
     // Switching to an optional remote gateway routes via the remote-compatible adapter.
     setConnection({ mode: 'remote' } as never)
+    expect(getActiveAroRuntimeAdapter().id).toBe('aro-hermes-serve')
+  })
+
+  it('routes a per-profile remote override via hermes-serve without affecting local profiles', async () => {
+    Object.defineProperty(window, 'hermesDesktop', {
+      configurable: true,
+      value: {
+        aroRuntime: {
+          isProfileRemote: (profile?: string) => profile === 'work',
+          setTransportMode: vi.fn(async (mode: 'direct-stdio' | 'hermes-serve') => mode)
+        }
+      }
+    })
+
+    await setPreferredLocalTransport('direct-stdio')
+    setConnection({ mode: 'local' } as never)
+    $activeGatewayProfile.set('default')
+    expect($directStdioActive.get()).toBe(true)
+    expect(getActiveAroRuntimeAdapter().id).toBe('aro-direct-stdio')
+
+    $activeGatewayProfile.set('work')
+    expect($directStdioActive.get()).toBe(false)
+    expect($aroRuntimeStatus.get().transport).toBe('aro-hermes-serve')
     expect(getActiveAroRuntimeAdapter().id).toBe('aro-hermes-serve')
   })
 

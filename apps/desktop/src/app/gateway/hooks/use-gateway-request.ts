@@ -134,11 +134,13 @@ export function useGatewayRequest() {
 
   const requestGateway = useCallback(
     async <T>(method: string, params: Record<string, unknown> = {}, timeoutMs?: number, signal?: AbortSignal) => {
-      if (isAroDirectStdioActive('local')) {
+      const activeProfile = $activeGatewayProfile.get() || 'default'
+
+      if (isAroDirectStdioActive('local', activeProfile)) {
         const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
         if (runtime) {
-          const profile = $activeGatewayProfile.get() || 'default'
-          return runtime.request<T>({ method, params, profile, timeoutMs })
+          return runtime.request<T>({ method, params, profile: activeProfile, timeoutMs })
         }
       }
 
