@@ -119,7 +119,9 @@ class TransitionPreflightBlocked(RuntimeError):
 
 
 def _exe_stem(exe: str) -> str:
-    name = Path(exe).name.lower()
+    # Split on both separators so a Windows-shaped path classifies the same on every host
+    # (``Path`` on POSIX keeps backslashes inside the name), matching _normalized_token_set.
+    name = str(exe).replace("\\", "/").rsplit("/", 1)[-1].lower()
     if name.endswith(".exe"):
         name = name[:-4]
     return name
