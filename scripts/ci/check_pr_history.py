@@ -14,7 +14,7 @@ _COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 
 def _common_ancestor(event_path: Path) -> str:
     try:
-        pr = json.loads(event_path.read_text(encoding="utf-8"))["pull_request"]
+        pr = json.loads(event_path.read_text(encoding="utf-8-sig"))["pull_request"]
         base, head = pr["base"]["sha"], pr["head"]["sha"]
     except (OSError, ValueError, KeyError, TypeError):
         raise ValueError("Could not read the pull request base and head from the GitHub event.") from None

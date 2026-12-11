@@ -30,7 +30,12 @@ exclude=(.agent evidence port prototype docs/research .github/workflows contribu
 
 repo_root="$(git rev-parse --show-toplevel)"
 sha="$(git -C "$repo_root" rev-parse --verify "$ref^{commit}")"
-work="$(mktemp -d)"
+# An explicit template honors TMPDIR even on BSD mktemp.
+if [ -n "${TMPDIR:-}" ]; then
+  work="$(mktemp -d "${TMPDIR%/}/aro-mirror.XXXXXX")"
+else
+  work="$(mktemp -d)"
+fi
 trap 'rm -rf "$work"' EXIT
 mirror="$work/mirror"
 

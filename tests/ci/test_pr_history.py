@@ -30,11 +30,11 @@ def history(tmp_path):
     return git, base, tree, orphan
 
 
-def _run_check(tmp_path, monkeypatch, base, head):
+def _run_check(tmp_path, monkeypatch, base, head, *, event_encoding="utf-8"):
     event = tmp_path / "event.json"
     event.write_text(
         json.dumps({"pull_request": {"base": {"sha": base}, "head": {"sha": head}}}),
-        encoding="utf-8",
+        encoding=event_encoding,
     )
     output = tmp_path / "output.txt"
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
@@ -45,13 +45,16 @@ def _run_check(tmp_path, monkeypatch, base, head):
     return result, json.loads(payload)
 
 
-def test_accepts_target_branch_history_even_when_legacy_main_is_unrelated(tmp_path, monkeypatch, history):
+@pytest.mark.parametrize("event_encoding", ["utf-8", "utf-8-sig"])
+def test_accepts_target_branch_history_even_when_legacy_main_is_unrelated(
+    tmp_path, monkeypatch, history, event_encoding,
+):
     git, base, _, orphan = history
     git("update-ref", "refs/remotes/origin/main", orphan)
     git("commit", "--quiet", "--allow-empty", "--message=contributor change")
     head = git("rev-parse", "HEAD")
 
-    result, report = _run_check(tmp_path, monkeypatch, base, head)
+    result, report = _run_check(tmp_path, monkeypatch, base, head, event_encoding=event_encoding)
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert base in result.stdout

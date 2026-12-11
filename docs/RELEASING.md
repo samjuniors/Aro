@@ -33,6 +33,13 @@ The published-release check also accepts `--event path/to/github-release-event.j
 
 Do not silently replace the `v1.0.0-beta.1` tag or its original asset. Fix the version/packager path, test the updated native package, and publish a new prerelease version only after all gates pass. Clearly note that the earlier beta is superseded and was not considered production-ready.
 
+The tagged beta.1 POSIX source installer calls `hermes_cli/source_completion.py`,
+but the tag contains the module only under `aro_cli/`. The Linux and macOS
+beta.1 source rehearsals stop during installation, before testing the update.
+Passing current-source updates do not cover this path. Document and verify a
+supported recovery or migration that preserves user profiles before shipping a
+successor; do not patch the historical tag to make the rehearsal pass.
+
 ## Upstream dependency policy
 
 Aro may selectively reuse backend improvements from upstream, subject to license review and Aro-specific tests. Internal `hermes_*` modules, CLI adapters, and historical package identities remain until call-site and persistence migration tests prove safe removal. Aro UI, branding, support, and release communication are independently owned.
