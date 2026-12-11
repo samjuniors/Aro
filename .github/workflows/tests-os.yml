@@ -275,7 +275,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $names = 'python.exe', 'pythonw.exe', 'hermes.exe'
+          $names = 'python.exe', 'pythonw.exe', 'hermes.exe', 'aro.exe'
           $deadline = (Get-Date).AddSeconds(20)
           do {
             $left = @(Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name.ToLower() })

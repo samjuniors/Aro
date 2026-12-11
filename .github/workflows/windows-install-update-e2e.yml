@@ -82,7 +82,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $names = 'python.exe', 'pythonw.exe', 'hermes.exe', 'node.exe'
+          $names = 'python.exe', 'pythonw.exe', 'hermes.exe', 'aro.exe', 'node.exe'
           # Work dirs live under runner.temp\wm; profiles are C:\Users\*hermes-e2e-<id>.
           $root = "${{ runner.temp }}\wm".ToLower()
           $profileMark = 'hermes-e2e-'
