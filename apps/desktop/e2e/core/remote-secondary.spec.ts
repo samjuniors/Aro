@@ -218,7 +218,7 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
         'the remote connection enumerated its profile'
       ).toBeVisible({ timeout: 60_000 })
       await page.keyboard.press('Escape')
-      await page.evaluate(route => window.hermesDesktop!.profile!.setDefault!(route), {
+      await page.evaluate(route => (window as any).hermesDesktop.profile.setDefault(route), {
         connectionId: REMOTE_ID,
         profile: PROFILE
       })
