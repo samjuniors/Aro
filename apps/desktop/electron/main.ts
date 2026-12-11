@@ -15857,13 +15857,6 @@ async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electr
     return null
   }
 
-  // No installed runtime yet (a clean machine): the classic path owns the
-  // first-run setup choice and the runtime install. Native boot takes over on
-  // the next launch, once the worker has something to run.
-  if (!(await resolveNativeWorkerRuntime())) {
-    return null
-  }
-
   try {
     const remote = resolveDesktopRemoteRoute({
       config: readDesktopConnectionConfig(),
@@ -15878,6 +15871,14 @@ async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electr
   } catch {
     // Invalid remote config (URL without token, SSH without host): not native.
     // The regular dial path surfaces the error on the boot-failure screen.
+    return null
+  }
+
+  // No installed runtime yet (a clean machine): the classic path owns the
+  // first-run setup choice and the runtime install. Native boot takes over on
+  // the next launch, once the worker has something to run. Probed only after
+  // the route is known to be local, so a remote boot never waits on it.
+  if (!(await resolveNativeWorkerRuntime())) {
     return null
   }
 
@@ -19276,8 +19277,28 @@ if (!app.isPackaged) {
 
 // Native mode has no hermes serve lifespan, so each worker hosts what a pooled
 // backend's lifespan ran: its own profile's session maintenance, plus (primary
-// only) the all-profiles cron ticker. desktop.services.start, once per pid.
+// only, or the first local worker when the primary route is remote) the
+// all-profiles cron ticker. desktop.services.start, once per pid.
 const aroServicesWorkerPids = new Set<number>()
+// The local profile whose worker hosts the all-profiles cron ticker when the
+// primary route is remote (the remote primary has no local worker).
+let aroRemotePrimaryCronOwner: string | null = null
+
+function aroWorkerOwnsCron(profile: string): boolean {
+  const primary = primaryProfileKey()
+
+  if (!profileBackendIsRemote(primary)) {
+    aroRemotePrimaryCronOwner = null
+
+    return profile === primary
+  }
+
+  if (aroRemotePrimaryCronOwner === null) {
+    aroRemotePrimaryCronOwner = profile
+  }
+
+  return profile === aroRemotePrimaryCronOwner
+}
 
 aroRuntimeSupervisor.onStatusChange(diag => {
   if (
@@ -19292,7 +19313,7 @@ aroRuntimeSupervisor.onStatusChange(diag => {
   const pid = diag.pid
   aroServicesWorkerPids.add(pid)
   aroRuntimeSupervisor
-    .request('desktop.services.start', { cron: diag.profile === primaryProfileKey() }, { profile: diag.profile })
+    .request('desktop.services.start', { cron: aroWorkerOwnsCron(diag.profile) }, { profile: diag.profile })
     .catch(error => {
       aroServicesWorkerPids.delete(pid)
       rememberLog(`[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`)
