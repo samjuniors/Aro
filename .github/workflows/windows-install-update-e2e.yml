@@ -35,6 +35,8 @@ jobs:
     timeout-minutes: 50
     strategy:
       fail-fast: false
+      # Bound concurrent Windows runners to avoid queue saturation while keeping 1 journey per runner.
+      max-parallel: 3
       matrix:
         journey:
           - fresh_install_update
