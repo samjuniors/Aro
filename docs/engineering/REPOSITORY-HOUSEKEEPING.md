@@ -116,9 +116,11 @@ These checks establish metadata alignment only. They do not replace `npm ci`, `u
 | 2026-12-11 | Initial GitHub metadata and selected-file inspection | Completed; full tracked-file inventory and local test execution still required |
 | 2026-12-11 | Created isolated housekeeping branch from `AroMain` | Completed |
 | 2026-12-11 | Removed two exact duplicate `.gitignore` entries | Completed; ignore semantics unchanged; full filesystem inventory and local checks remain pending |
+| 2026-12-11 | Aligned root `AGENTS.md` branch guidance with `AroMain` | Replaced stale `main` references in contributor instructions and removed the destructive `reset --hard` recipe in favor of preserving-work rebase/merge guidance |
 
 ## Change log
 
 Changes should be recorded here with commit/PR links, affected paths, checks run, and known limitations.
 
+- `AGENTS.md`: changed the contributor guidance's three "current main" references to `AroMain`; replaced `git reset --hard origin/main` with `git rebase origin/AroMain` (or a deliberate merge) so the documented branch-sync procedure no longer targets the legacy branch or instructs contributors to discard their branch state. Static verification only; no tests apply to this text change.
 - `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified by fetching the updated file and checking each occurs once. No local Git status or test run was possible because no remote desktop device is connected.
