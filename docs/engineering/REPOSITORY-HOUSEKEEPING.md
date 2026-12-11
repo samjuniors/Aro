@@ -1,8 +1,8 @@
 # Repository Housekeeping
 
-Status: in progress  
-Target branch: `AroMain`  
-Working branch: `chore/repository-housekeeping-2026-12-11`
+- Status: in progress
+- Target branch: `AroMain`
+- Tracking: [PR #79](https://github.com/samjuniors/Aro/pull/79)
 
 ## Objective
 
@@ -79,8 +79,7 @@ This is an execution plan, not a claim that the repository has already passed a 
 Verified from GitHub metadata and selected repository files:
 
 - The default integration target is `AroMain`.
-- A prior branch named `chore/aro-production-repository-cleanup` is 285 commits behind `AroMain` and has no commits ahead; it is not the base for this effort.
-- Ten pull requests were reported open during the initial inspection. Their scope and dependencies must be reviewed before any action.
+- Review the [live PR queue](https://github.com/samjuniors/Aro/pulls) and its dependencies before merging or changing branch settings.
 - The README describes Aro as a public prerelease and calls out a release installer filename/version discrepancy. This needs verification against current release assets and build configuration before correction.
 - The root `.gitignore` contains extensive inherited Hermes/runtime rules and multiple explicit unignore exceptions. These may be intentional compatibility protections; no broad simplification is safe without testing.
 - Python project metadata retains the `hermes-agent` distribution identity. This is a compatibility-sensitive contract, not automatically a cleanup defect.
@@ -91,18 +90,18 @@ These observations are a starting point, not a complete repository inventory. No
 
 ## Repository inventory snapshot (2026-12-11)
 
-Verified against the complete recursive Git tree for `AroMain` (tree response was not truncated):
+Verified against the complete recursive Git tree for `AroMain` at `fe39b1d16c`:
 
 - 18,098 tracked files and 1,360 tracked directories.
-- 40 top-level product/tooling directories, including `apps/desktop`, `aro_cli`, `aro_platform`, `agent`, `providers`, `gateway`, `tools`, `plugins`, `skills`, `web`, `website`, and `prototype`.
+- 41 top-level directories, including `apps/desktop`, `aro_cli`, `aro_platform`, `agent`, `providers`, `gateway`, `tools`, `plugins`, `skills`, `web`, `website`, and `prototype`.
 - The tree also contains retained Hermes-named modules and platform/CLI directories. Their names alone do not prove they are obsolete; treat them as compatibility-sensitive until references, packaging, tests, and migration contracts are traced.
 - Largest tracked items include design/media assets, documentation/reference corpora, generated API contract JSON, and large test fixtures. Size alone is not grounds for removal.
 
 ### Dependency topology snapshot
 
-- Root npm workspace: `package.json` and root `package-lock.json` both declare lockfile v3, the same workspace globs, and the same root name/version/Node/npm engine constraints.
+- Root npm workspace: `package-lock.json` declares lockfile version 3, and its root entry matches `package.json` for name, version, workspaces, and Node/npm engine constraints.
 - All seven root workspace manifests discovered in the recursive tree are present in the root lockfile, and their package names and declared versions match the corresponding lock entries.
-- Five tracked npm lockfiles exist: root, website, Photon sidecar, WhatsApp bridge, and Aro Cloud Gateway. These nested projects are not all members of the root npm workspace; preserve their independent install boundaries unless build scripts prove otherwise.
+- Six npm lockfiles are tracked: the root workspace, website, Photon sidecar, WhatsApp bridge, Aro Cloud Gateway, and a separate node-gyp lockfile under `nix/`. These are not all root workspace members; preserve independent install boundaries unless build scripts prove otherwise.
 - Two tracked Python lockfiles exist: root `uv.lock` and `pm/uv.lock`. The PM project declares an independent uv workspace with no members, intentionally isolating its dependency resolution.
 - `.nvmrc` selects Node 26; the root manifest allows Node 22.22+, 24.11+, or 26+. `.python-version` selects Python 3.14; the root Python metadata retains a broader updater-compatibility range while PM is constrained to Python 3.14.
 - `.gitattributes` marks `web/package-lock.json` as generated, but that path is absent from the complete tracked tree. This is a stale/inert attribute candidate, not a runtime defect; leave it unchanged until the intended web lockfile ownership is confirmed.
@@ -126,11 +125,11 @@ A public prerelease plus unresolved install/update failures is not production-st
 - GitHub lists 63 branches. The branch listing reports `protected: false` for all 63, including default `AroMain` and legacy `main`.
 - The repository rulesets endpoint returned an empty list. The branch-protection detail endpoint returned HTTP 403 to this integration, so required-check/review settings could not be inspected directly.
 - `.github/CODEOWNERS` explicitly warns that it does not block merges unless required-review rules are configured separately.
-- This is a high-priority repository governance gap to verify with an administrator: require pull requests, required CI checks, and appropriate owner review on `AroMain`; prevent unreviewed direct pushes.
+- This governance gap is tracked in [issue #80](https://github.com/samjuniors/Aro/issues/80): require pull requests, required CI checks, and appropriate owner review on `AroMain`; prevent unreviewed direct pushes.
 - No branch was deleted. Branch age, merged status, open PR references, and unique work must be reconciled before any deletion; branch names alone are insufficient evidence.
 - Two concrete cleanup candidates are now evidenced but intentionally untouched: legacy `main` is 589 commits behind `AroMain` with zero commits ahead and no PR referencing it; `chore/aro-production-repository-cleanup` is 287 commits behind with zero commits ahead and only closed PR #41. Confirm no external/worktree dependency and obtain explicit authorization before deleting either ref.
 
-The current open PR inventory includes 11 PRs. Housekeeping remains isolated from active product, security, CI, and competitor-watch work.
+Housekeeping remains separate from active product, security, CI, and competitor-watch work.
 
 ## Evidence log
 
@@ -145,5 +144,5 @@ The current open PR inventory includes 11 PRs. Housekeeping remains isolated fro
 
 Changes should be recorded here with commit/PR links, affected paths, checks run, and known limitations.
 
-- `AGENTS.md`: changed the contributor guidance's three "current main" references to `AroMain`; replaced `git reset --hard origin/main` with `git rebase origin/AroMain` (or a deliberate merge) so the documented branch-sync procedure no longer targets the legacy branch or instructs contributors to discard their branch state. Static verification only; no tests apply to this text change.
-- `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified by fetching the updated file and checking each occurs once. No local Git status or test run was possible because no remote desktop device is connected.
+- `AGENTS.md`: changed the contributor guidance's three "current main" references to `AroMain`; removed the destructive branch-sync recipe. The replacement uses the actual PR target and distinguishes unpublished commits from a shared branch. No product code changed.
+- `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified with local `git check-ignore --no-index` against the base and proposed rule sets.

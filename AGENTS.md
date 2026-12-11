@@ -372,11 +372,12 @@ that guidance.
 
 ## Commits, Merges, PRs
 
-- **Squash merges from stale branches silently revert recent fixes.** Before squash-merging,
-  bring the branch up to date with canonical `AroMain` (`git fetch origin AroMain && git rebase origin/AroMain`,
-  or merge `origin/AroMain` when the branch workflow requires it). Preserve the PR's commits and
-  resolve conflicts deliberately. Verify with `git diff HEAD~1..HEAD` after merging — unexpected
-  deletions are a red flag.
+- **Review the actual change against the current target before merging.** For a PR targeting
+  `AroMain`, fetch it with `git fetch origin AroMain`. From a clean checkout of the PR branch,
+  rebase unpublished commits onto `origin/AroMain`, or merge `origin/AroMain` into a published PR
+  branch to avoid rewriting its history. For a stacked PR, use its actual base branch instead.
+  Resolve conflicts deliberately, rerun applicable checks, and inspect the landed diff for
+  unintended changes.
 - Salvage by cherry-pick so contributor authorship survives (see rubric).
 - Tests per fix: 1–2 INVARIANT tests (behaviour contract, proven red on base), never
   change-detectors; ≤ 2 tests is the salvage bar too. Reject/rewrite in salvaged diffs:
