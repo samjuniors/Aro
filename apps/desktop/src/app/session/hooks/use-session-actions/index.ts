@@ -1304,7 +1304,7 @@ export function useSessionActions({
     navigate(NEW_CHAT_ROUTE)
   }, [navigate, selectedStoredSessionId])
 
-  const resumeSession = useCallback(
+  const resumeSessionUnguarded = useCallback(
     async (storedSessionId: string, replaceRoute = false, capturedOwner?: SessionProfileRoute) => {
       // Delete/archive tombstones the durable id before the route flips, and
       // requestSessionResume already refuses to queue for a doomed id. This is
@@ -2140,7 +2140,6 @@ export function useSessionActions({
       // it resumes into the streaming state rather than the "awaiting first
       // token" spinner.
       let recoveredInFlightTail = false
-      const releaseResumeApply = beginResumeApply(storedSessionId)
 
       try {
         const watchWindow = isWatchWindow()
@@ -2706,7 +2705,6 @@ export function useSessionActions({
 
         notifyError(err, copy.resumeFailed)
       } finally {
-        releaseResumeApply()
         displayRead.release()
 
         if (isCurrentResume()) {
@@ -2731,6 +2729,22 @@ export function useSessionActions({
       syncSessionStateToView,
       updateSessionState
     ]
+  )
+
+  // A send while this chat resumes waits for it (resumeApplySettled): owner and
+  // gateway setup, a failed warm activation and the cold merge all rewrite the
+  // transcript a new turn would stream into.
+  const resumeSession = useCallback(
+    async (storedSessionId: string, replaceRoute = false, capturedOwner?: SessionProfileRoute) => {
+      const releaseResumeApply = beginResumeApply(storedSessionId)
+
+      try {
+        return await resumeSessionUnguarded(storedSessionId, replaceRoute, capturedOwner)
+      } finally {
+        releaseResumeApply()
+      }
+    },
+    [resumeSessionUnguarded]
   )
 
   // Shared fork: create a child session seeded with `branchMessages`, linked to

@@ -1068,6 +1068,12 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
                 return state
               }
 
+              // A resume merged while this RPC was in flight can already show
+              // the stored row; the optimistic copy is then a duplicate.
+              if (state.messages.some(message => message.role === 'user' && message.rowId === rowId)) {
+                return { ...state, messages: state.messages.filter((_message, i) => i !== index) }
+              }
+
               return {
                 ...state,
                 messages: state.messages.map((message, i) => (i === index ? { ...message, rowId } : message))
