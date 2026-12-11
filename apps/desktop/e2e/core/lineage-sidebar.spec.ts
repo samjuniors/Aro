@@ -44,11 +44,11 @@ function viewport(page: Page) {
   return page.locator('[data-slot="aui_thread-viewport"]').filter({ visible: true }).first()
 }
 
-/** Visible sidebar session rows (rows own a [data-row-actions] cluster; chat bubbles do not). */
+/** Visible sidebar session rows: the Aro sidebar's `[data-session]` rows, or the classic sidebar's [data-row-actions] owners. */
 function sidebarRows(page: Page) {
   const row = '*:has(> [data-row-actions])'
 
-  return page.locator(`${row}:not(${row} *)`).filter({ visible: true })
+  return page.locator(`[data-session], ${row}:not(${row} *)`).filter({ visible: true })
 }
 
 /** Markers of every user bubble, in order, and how often each assistant marker renders. */
@@ -119,12 +119,10 @@ test('lineage: a branch child is its own titled row and switching never leaks tu
     await test.step('a branch child is titled and is its own row (#121062)', async () => {
       parentId = await currentSessionId(page)
       const before = new Set(sessionRows(sandbox).map(r => r.id))
-      const row = sidebarRows(page).first()
-      await row.click({ button: 'right' })
-      await page
-        .getByRole('menuitem', { name: /^branch/i })
-        .first()
-        .click()
+      // The transcript's own "Branch in new chat" action (the Aro sidebar has no branch item).
+      const reply = page.getByText(A(2), { exact: false }).last()
+      await reply.hover()
+      await page.getByRole('button', { name: 'Branch in new chat', exact: true }).last().click()
       await expect
         .poll(() => sessionRows(sandbox).filter(r => !before.has(r.id)).length, {
           timeout: 60_000,

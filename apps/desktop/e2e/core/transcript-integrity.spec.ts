@@ -33,6 +33,7 @@ import {
   startTcpProxy,
   storedSessionForMarker,
   waitForInteractive,
+  WEBSOCKET_TRANSPORT,
   writeProviderHome
 } from './harness'
 import { assertTranscriptOracle, installDuplicateSampler, type OracleTarget } from './oracle'
@@ -71,7 +72,8 @@ test('transcript oracle holds across every transition', async () => {
   const sandbox = createCoreSandbox('transcript')
   writeProviderHome(sandbox.hermesHome, provider.url)
   writeProviderHome(path.join(sandbox.hermesHome, 'profiles', 'p2'), provider.url)
-  const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
+  // Drops and reconnects the live /api/ws socket, so it drives the WebSocket transport.
+  const { app, page } = await launchCoreApp(coreAppEnv(sandbox, WEBSOCKET_TRANSPORT))
   const ws = recordWebSockets(page)
   const proxies: { close: () => Promise<void> }[] = []
 
@@ -238,15 +240,10 @@ test('transcript oracle holds across every transition', async () => {
     let sessionP2: OracleTarget = { sessionId: '', profile: 'p2', expectUserMarkers: [] }
 
     await test.step('non-default profile on the shared host backend: one socket per session', async () => {
-      await page
-        .getByRole('button', { name: 'Bots', exact: true })
-        .or(page.getByRole('tab', { name: 'Bots', exact: true }))
-        .first()
-        .click()
-      const row = page.locator('[data-slot="bots-roster"] [data-roster-key="local::p2"]')
-      await expect(row).toBeVisible({ timeout: 60_000 })
-      await row.click()
-      await expect(row).not.toHaveAttribute('aria-busy', 'true')
+      // The profile menu on the navigation rail (Bot Mode's roster is not shipped).
+      await page.getByRole('button', { name: /^Open profile menu:/ }).click()
+      await page.getByRole('menuitemradio', { name: /\bp2\b/ }).first().click()
+      await expect(page.getByRole('button', { name: /^Open profile menu: p2/ })).toBeVisible({ timeout: 60_000 })
       await waitForInteractive(app, page)
       provider.script(U(9), [{ text: words(A(9), 'profile', 'two', 'first') }])
       await send(page, `${U(9)} on p2`, 'Enter', ws)

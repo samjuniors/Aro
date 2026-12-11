@@ -12,7 +12,7 @@ name: OS-specific tests
 # is where those markers actually execute:
 #
 #   macos    → ``-m platforms``    on macos-latest
-#   windows  → ``-m platforms``    on windows-latest-32-core and windows-latest-32-arm-core
+#   windows  → ``-m platforms``    on windows-latest
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
 # foreign-OS ``platforms(...)`` markers on each host, so one shared ``-m
@@ -85,8 +85,7 @@ jobs:
           - name: Windows-only tests
             runner: windows-latest
             marker: windows
-          # Note: Windows ARM64 (`windows-latest-32-arm-core`) requires GitHub Larger Runners
-          # and is omitted until larger-runner capacity is provisioned on this repository.
+          # Windows ARM64 (windows-11-arm) is omitted for now; add a leg here to cover it.
     steps:
       - name: Checkout code
         uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1

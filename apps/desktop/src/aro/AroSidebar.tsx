@@ -39,6 +39,7 @@ import {
   NEW_CHAT_ROUTE,
   SETTINGS_ROUTE
 } from '@/app/routes'
+import { prepareDefaultNewSession } from '@/app/session/new-session-route'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -541,6 +542,8 @@ export function AroSidebar({
         $activeProjectId.set(null)
         exitProjectScope()
         setCurrentCwd('')
+        // Same as the classic New session row: a saved default profile picks the owner.
+        prepareDefaultNewSession()
         requestFreshSession()
       }
 
