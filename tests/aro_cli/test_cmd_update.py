@@ -121,9 +121,13 @@ class TestGitTrampolineSelfHeal:
         monkeypatch.setattr(hermes_constants, "get_hermes_home", lambda: profile_home)
 
         candidates = _portable_git_candidates()
-        assert candidates[0] == (
-            root / "git" / "mingw64" / "libexec" / "git-core" / "git.exe"
-        )
-        assert candidates[1] == (
-            profile_home / "git" / "mingw64" / "libexec" / "git-core" / "git.exe"
-        )
+        shared = [c for c in candidates if root / "git" in c.parents]
+        profile = [c for c in candidates if profile_home / "git" in c.parents]
+        assert shared and profile and len(shared) + len(profile) == len(candidates)
+        # Every shared-root candidate is tried before any profile-home one.
+        assert candidates.index(shared[-1]) < candidates.index(profile[0])
+        # Each tree is searched under every Git for Windows environment dir,
+        # including x64's mingw64 (PortableGit <= 2.55) and ucrt64 (>= 2.56).
+        for base in (root, profile_home):
+            for env in ("mingw64", "ucrt64", "clangarm64"):
+                assert base / "git" / env / "libexec" / "git-core" / "git.exe" in candidates
