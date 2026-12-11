@@ -6,8 +6,6 @@ The Electron DPAPI store independently verifies ownership and key material.
 from collections.abc import MutableMapping
 from pathlib import Path
 
-from utils import atomic_write_bytes
-
 OPENAI_SLOT = "OPENAI_API_KEY"
 _MARKER = ".aro-openai-key-managed"
 _TAG = b"aro-openai-key-managed-v1\n"
@@ -102,4 +100,7 @@ def require_independent_inference_provider(provider: str, *, has_override: bool 
 def revoke_openai_legacy_slot(home: Path) -> None:
     """Called only under the profile dotenv lock after verified vault readback."""
     if not legacy_slot_revoked(home, OPENAI_SLOT):
+        # Imported here: ``utils`` pulls in YAML, and profile resolution must work under ``python -S``.
+        from utils import atomic_write_bytes
+
         atomic_write_bytes(home / _MARKER, _TAG, mode=0o600, fsync_dir=True)
