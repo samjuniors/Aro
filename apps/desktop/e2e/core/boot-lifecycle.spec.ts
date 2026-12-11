@@ -32,6 +32,7 @@ import {
   sandboxProcesses,
   send,
   waitForInteractive,
+  WEBSOCKET_TRANSPORT,
   writeProviderHome
 } from './harness'
 import { assertTranscriptOracle, installDuplicateSampler, type OracleTarget } from './oracle'
@@ -72,11 +73,13 @@ function taggedProcesses(tag: string): ProcInfo[] {
   return out
 }
 
+// These specs supervise the `hermes serve` backend itself, so they pin that transport;
+// native (direct-stdio) boot starts no serve process (ADR-0031).
 test('boot handshake, supervised respawn, and zero orphans on quit', async () => {
   const provider = await startScriptedProvider()
   const sandbox = createCoreSandbox('boot')
   writeProviderHome(sandbox.hermesHome, provider.url)
-  const { app, page } = await launchCoreApp(coreAppEnv(sandbox))
+  const { app, page } = await launchCoreApp(coreAppEnv(sandbox, WEBSOCKET_TRANSPORT))
   const ws = recordWebSockets(page)
   let closed = false
 
@@ -220,7 +223,7 @@ test('relaunching the same home: one backend per boot, zero after each quit, tra
   try {
     for (let launch = 1; launch <= 3; launch++) {
       await test.step(`launch ${launch}`, async () => {
-        live = await launchCoreApp(coreAppEnv(sandbox))
+        live = await launchCoreApp(coreAppEnv(sandbox, WEBSOCKET_TRANSPORT))
         const { app, page } = live
         const ws = recordWebSockets(page)
         await waitForInteractive(app, page)
