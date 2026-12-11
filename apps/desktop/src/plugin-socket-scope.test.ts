@@ -89,7 +89,7 @@ describe('pluginSocket active-backend scoping (#73044)', () => {
     const dispose = pluginSocket('kanban', '/events', () => {})
 
     await vi.waitFor(() => expect(getConnection).toHaveBeenCalled())
-    expect(getConnection).toHaveBeenCalledWith('work')
+    expect(getConnection).toHaveBeenCalledWith('work', { httpBackend: true })
     expect(getConnectionFor).not.toHaveBeenCalled()
 
     dispose()
@@ -113,7 +113,7 @@ describe('pluginSocket active-backend scoping (#73044)', () => {
     const dispose = pluginSocket('kanban', '/events', () => {})
 
     await vi.waitFor(() => expect(getConnection).toHaveBeenCalled())
-    expect(getConnection).toHaveBeenCalledWith(null)
+    expect(getConnection).toHaveBeenCalledWith(null, { httpBackend: true })
 
     dispose()
   })
