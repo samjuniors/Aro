@@ -225,7 +225,7 @@ assert_desktop_artifact() {
 
 assert_checkout() {
   # $1: expected sha, $2: label
-  local got
+  local got label="$2"
   got="$(git -C "$INSTALL_DIR" rev-parse HEAD)"
   [ "$got" = "$1" ] || fail "installed checkout is $got, expected $2 ($1)"
   ok "checkout is $2 ($1)"
