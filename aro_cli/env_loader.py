@@ -62,6 +62,8 @@ _SECRET_SOURCE_WRITES_BY_HOME: dict[str, dict[str, tuple[str, str, str | None]]]
 # several hot modules, so without this the Bitwarden status line prints 3-5x per startup and the config
 # re-parse + ASCII sweep re-run each time (Bitwarden's own cache only saves the network call).
 _APPLIED_HOMES: set[str] = set()
+# Homes whose plaintext provider keys this process already moved into (or out of) the encrypted vault.
+_VAULT_MIGRATED_HOMES: set[str] = set()
 _SECRET_SOURCE_CACHE_LOCK = threading.RLock()
 
 # What THIS process has published from dotenv files, per variable: (value before our first publish, or
@@ -330,8 +332,17 @@ def _load_dotenv_with_fallback(
 
     ``load_pass`` groups the layered files of one ``load_hermes_dotenv`` call: within a pass a later layer
     (project, managed) still sees the earlier layer's output, as it always did; only OTHER passes' output
-    is peeled. A bare call (``hermes send``'s direct reload) is its own pass."""
-    raw = path.read_bytes()
+    is peeled. A bare call (``hermes send``'s direct reload) is its own pass.
+
+    A profile ``.env`` (never the managed one) also carries the provider keys stored encrypted beside
+    it (``agent.env_vault``): they are applied as already-resolved values UNDER the file's own
+    assignments, so the file still wins a collision, ``${VAR}`` lines can still reference a migrated
+    key, and a stored key is never itself interpolated."""
+    vault_values = {} if managed else _vault_values_beside(path)
+    if vault_values and not path.exists():
+        raw = b""  # every key already migrated and the .env deleted by hand: the vault alone still loads
+    else:
+        raw = path.read_bytes()
     try:
         # utf-8-sig strips a leading BOM (PowerShell 5.1 / Notepad); plain utf-8 would keep U+FEFF on the
         # first key name and silently drop it from os.environ under its canonical name.
@@ -357,7 +368,7 @@ def _load_dotenv_with_fallback(
                     del lookup_env[name]  # absent, so ``${VAR:-default}`` takes the default again
                 else:
                     lookup_env[name] = baseline
-        resolved: dict[str, str | None] = {}
+        resolved: dict[str, str | None] = dict(vault_values)
         for name, value in assignments:
             if value is not None:  # mirrors dotenv.main.resolve_variables, minus the live os.environ
                 lookup = {**lookup_env, **resolved} if override else {**resolved, **lookup_env}
@@ -379,7 +390,38 @@ def _load_dotenv_with_fallback(
     # removed from the launch .env stays in os.environ and a re-parse of the file no longer names it.
     # Managed keys are recorded separately: they are administrator policy, not launch-profile residue.
     (_MANAGED_DOTENV_KEYS if managed else _LOADED_DOTENV_KEYS).update(name for name, _value in assignments)
+    _LOADED_DOTENV_KEYS.update(vault_values)
     _sanitize_loaded_credentials()  # httpx encodes headers as ASCII
+
+
+def _vault_values_beside(path: Path) -> dict[str, str]:
+    """Decrypted provider keys stored next to a profile ``.env`` (``{}`` for any other file, or when
+    there is no vault). Fails soft: a vault problem must never block startup."""
+    if path.name != ".env":
+        return {}
+    try:
+        from agent.env_vault import read_vault
+
+        return read_vault(path.parent)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def migrate_profile_secrets(home_path: Path) -> None:
+    """Once per home per process: move plaintext provider keys from ``.env`` into the encrypted
+    vault (or, with ``ARO_SECRET_STORAGE=plaintext``, move them back). Never raises."""
+    home_key = str(Path(home_path).resolve())
+    if home_key in _VAULT_MIGRATED_HOMES:
+        return
+    _VAULT_MIGRATED_HOMES.add(home_key)
+    try:
+        from aro_cli.config import sync_env_vault
+    except ImportError:
+        return  # early bootstrap — config module not available yet
+    try:
+        sync_env_vault(Path(home_path))
+    except Exception as exc:  # noqa: BLE001 — keys stay where they are; never block startup
+        logger.warning("Could not update encrypted API key storage for %s: %s", home_path, exc)
 
 
 def _sanitize_env_file_if_needed(path: Path) -> None:
@@ -494,6 +536,7 @@ def load_hermes_dotenv(
         return []
 
     loaded: list[Path] = []
+    user_layer_loaded = False
     user_env = home_path / ".env"
     project_env_path = Path(project_env) if project_env else None
     load_pass = next(_DOTENV_PASSES)  # one pass: later layers below see the earlier layers' output
@@ -502,10 +545,16 @@ def load_hermes_dotenv(
         _sanitize_env_file_if_needed(user_env)
     if project_env_path and project_env_path.exists():
         _sanitize_env_file_if_needed(project_env_path)
+    if load_external_secrets:  # the updater only reads keys; it never rewrites where they live
+        migrate_profile_secrets(home_path)
 
-    if user_env.exists():
+    from agent.env_vault import vault_path
+
+    if user_env.exists() or vault_path(home_path).exists():
         _load_dotenv_with_fallback(user_env, override=True, load_pass=load_pass)
-        loaded.append(user_env)
+        user_layer_loaded = True
+        if user_env.exists():
+            loaded.append(user_env)
         _clear_known_keys_missing_from_dotenv(user_env)  # mirrors reload_env(): inherited keys must not leak
 
     # .op.env AFTER .env so .env wins, but the bootstrap OP_SERVICE_ACCOUNT_TOKEN reaches
@@ -516,7 +565,7 @@ def load_hermes_dotenv(
         _load_dotenv_with_fallback(op_env, override=False, load_pass=load_pass)
 
     if project_env_path and project_env_path.exists():
-        _load_dotenv_with_fallback(project_env_path, override=not loaded, load_pass=load_pass)
+        _load_dotenv_with_fallback(project_env_path, override=not user_layer_loaded, load_pass=load_pass)
         loaded.append(project_env_path)
 
     # The override=True loads above wrote the raw .env line (``__BITWARDEN_MANAGED__`` placeholder, stale
