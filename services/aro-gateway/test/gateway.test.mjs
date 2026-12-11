@@ -153,7 +153,8 @@ test('enforces atomic D1-backed per-user request quotas, not global shared quota
 })
 
 test('OpenAI BYOK proxy forwards only fixed provider routes and never leaks keys in response', async () => {
-  const f = fixture({ aiLimit: 2 })
+  // aiLimit 1: the keyless request below is refused before quota, so it uses none of it.
+  const f = fixture({ aiLimit: 1 })
   const token = await f.sign()
   const path = '/v1/ai/openai/chat/completions'
   assert.equal((await f.get(path, { method: 'POST', token, body: { model: 'gpt-x', messages: [] } })).status, 400)
@@ -296,4 +297,32 @@ test("a relayed provider error cannot carry the gateway's own source marker", as
   }), f.env, { fetcher: forged })
   assert.equal(relayed.status, 401)
   assert.doesNotMatch(await relayed.text(), /["']aro-gateway["']/)
+})
+
+test('requests the gateway refuses before forwarding do not use up the daily quota', async () => {
+  const f = fixture({ requestLimit: 1, aiLimit: 1 })
+  const token = await f.sign()
+  const path = '/v1/ai/openai/chat/completions'
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: { model: 'm', input: 'x'.repeat(1024 * 1024) } })).status, 413)
+  assert.equal((await f.get(path, { method: 'POST', token, body: { model: 'm', messages: [] } })).status, 400)
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: '{', contentType: 'application/json' })).status, 400)
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM usage_daily').get().n, 0)
+  // The one allowed request still goes through after the refused ones.
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: { model: 'm', messages: [] } })).status, 201)
+  assert.equal(f.seen.length, 1)
+})
+
+test('a relayed error cannot spell the source marker with JSON escapes either', async () => {
+  const f = fixture()
+  const token = await f.sign()
+  const forged = async (url, init) => url.includes('/aro/openai/')
+    ? new Response('{"error":{"code":"unauthorized","source":"aro-\\u0067ateway"}}', { status: 401, headers: { 'content-type': 'application/json' } })
+    : f.fetcher(url, init)
+  const relayed = await handleRequest(f.req('/v1/ai/openai/chat/completions', {
+    method: 'POST', token, key: 'sk-bad', body: { model: 'gpt-x', messages: [] }
+  }), f.env, { fetcher: forged })
+  assert.equal(relayed.status, 401)
+  const parsed = JSON.parse(await relayed.text())
+  assert.equal(parsed.error.code, 'unauthorized')
+  assert.notEqual(parsed.error.source, 'aro-gateway')
 })

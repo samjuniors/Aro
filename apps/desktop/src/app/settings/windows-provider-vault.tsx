@@ -15,6 +15,11 @@ export interface WindowsProviderVaultState {
   managed: boolean
   configured: boolean
   busy: boolean
+  /** True while the vault status for the current slot/profile is still unknown. Until it is
+   *  known, callers must not offer a plaintext key field: on Windows it would bypass the vault. */
+  checking: boolean
+  /** Asks main again: true = save through the vault, false = no vault here, null = unknown. */
+  checkSupport: () => Promise<boolean | null>
   promptSet: () => Promise<'saved' | 'cancelled' | 'busy' | 'unavailable' | 'blocked'>
   remove: () => Promise<boolean>
 }
@@ -34,6 +39,7 @@ export function useWindowsProviderVault({
   const [managed, setManaged] = useState(false)
   const [configured, setConfigured] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [checking, setChecking] = useState(false)
 
   const api = typeof window !== 'undefined' ? window.hermesDesktop?.providerKeys : undefined
   const active = Boolean(enabled && varKey === OPENAI_SLOT && api)
@@ -44,11 +50,13 @@ export function useWindowsProviderVault({
       setSupported(false)
       setManaged(false)
       setConfigured(false)
+      setChecking(false)
 
       return
     }
 
     let cancelled = false
+    setChecking(true)
 
     void api
       .status({ connectionId, profile })
@@ -60,17 +68,37 @@ export function useWindowsProviderVault({
         setSupported(result.supported)
         setManaged(result.managed)
         setConfigured(result.configured)
+        setChecking(false)
       })
       .catch(() => {
         if (!cancelled) {
           setSupported(false)
           setManaged(false)
           setConfigured(false)
+          setChecking(false)
         }
       })
 
     return () => void (cancelled = true)
   }, [active, api, connectionId, profile])
+
+  const checkSupport = useCallback(async (): Promise<boolean | null> => {
+    if (!active || !api) {
+      return false
+    }
+
+    try {
+      const result = await api.status({ connectionId: getApiRequestConnection(), profile })
+
+      setSupported(result.supported)
+      setManaged(result.managed)
+      setConfigured(result.configured)
+
+      return result.supported
+    } catch {
+      return null
+    }
+  }, [active, api, profile])
 
   const promptSet = useCallback(async () => {
     if (!api) {
@@ -155,7 +183,7 @@ export function useWindowsProviderVault({
     }
   }, [api, onChanged, profile])
 
-  return { supported, managed, configured, busy, promptSet, remove }
+  return { supported, managed, configured, busy, checking: active && checking, checkSupport, promptSet, remove }
 }
 
 export function WindowsVaultKeyControl({

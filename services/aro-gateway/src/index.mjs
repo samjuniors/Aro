@@ -188,7 +188,27 @@ function resolveUpstream(env, route) {
   return url
 }
 
-async function proxyByok(request, env, route, fetcher) {
+// The relayed body must never carry the gateway's own `source` marker, in any spelling a JSON
+// decoder turns into it (e.g. `aro-\u0067ateway`): parse JSON bodies and rewrite every string.
+function scrubGatewayMarker(text) {
+  const scrub = value => {
+    if (typeof value === 'string') return value.replaceAll('aro-gateway', 'relayed-upstream')
+    if (Array.isArray(value)) return value.map(scrub)
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [scrub(k), scrub(v)]))
+    }
+    return value
+  }
+  try {
+    return JSON.stringify(scrub(JSON.parse(text)))
+  } catch {
+    return text.replaceAll('aro-gateway', 'relayed-upstream')
+  }
+}
+
+// Everything that can reject a BYOK call is checked here, before any quota is taken, so a
+// request the gateway refuses (too large, no key, bad JSON) never uses up the user's daily limit.
+async function readByokRequest(request, env, route) {
   const key = request.headers.get('x-aro-provider-key')
   if (!key || key.length > 4096 || /[\r\n]/.test(key)) return fail('provider_key_required', 'Provide your own provider API key.', 400)
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
@@ -208,6 +228,10 @@ async function proxyByok(request, env, route, fetcher) {
   }
   const upstreamUrl = resolveUpstream(env, route)
   if (!upstreamUrl) return fail('upstream_not_configured', 'AI Gateway is not configured.', 503)
+  return { key, beta, bytes, payload, upstreamUrl }
+}
+
+async function proxyByok(request, env, route, fetcher, { key, beta, bytes, payload, upstreamUrl }) {
   const headers = new Headers({
     'content-type': 'application/json',
     'accept': payload.stream === true ? 'text/event-stream' : 'application/json',
@@ -234,7 +258,7 @@ async function proxyByok(request, env, route, fetcher) {
   const contentType = rawType.startsWith('text/event-stream') ? 'text/event-stream' : 'application/json'
   // A relayed error body must never carry the gateway's own `source` marker (clients trust it to mean
   // "the gateway rejected this", e.g. sign-in). Error bodies are small JSON; successes stream untouched.
-  const body = upstream.ok ? upstream.body : (await upstream.text()).replaceAll('aro-gateway', 'relayed-upstream')
+  const body = upstream.ok ? upstream.body : scrubGatewayMarker(await upstream.text())
   return new Response(body, {
     status: upstream.status,
     headers: {
@@ -278,6 +302,11 @@ export async function handleRequest(request, env, { fetcher = fetch } = {}) {
   const aiLimit = intLimit(env.DAILY_AI_LIMIT, 30, 10000)
   if (requestLimit === null || aiLimit === null) return fail('service_unconfigured', 'Invalid gateway quotas.', 503)
   const day = new Date().toISOString().slice(0, 10)
+  let byok = null
+  if (aiRoute) {
+    byok = await readByokRequest(request, env, aiRoute)
+    if (byok instanceof Response) return byok
+  }
   let requestsUsed, aiUsed = null
   try {
     requestsUsed = await takeQuota(env, identity.subject, 'requests', requestLimit, day)
@@ -289,7 +318,7 @@ export async function handleRequest(request, env, { fetcher = fetch } = {}) {
   } catch {
     return fail('database_unavailable', 'Gateway quota service unavailable.', 503)
   }
-  if (aiRoute) return proxyByok(request, env, aiRoute, fetcher)
+  if (aiRoute) return proxyByok(request, env, aiRoute, fetcher, byok)
   if (url.pathname === '/v1/me') {
     return json({ subject: identity.subject, mode: 'bring_your_own_key', managed_billing: false })
   }

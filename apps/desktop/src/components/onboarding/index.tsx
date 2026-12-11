@@ -653,7 +653,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
           saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
         }
         options={apiKeyOptions}
-        profile={typeof ctx.scope === 'string' ? ctx.scope : undefined}
+        profile={ctx.scope?.profile || ctx.profile || undefined}
         secondaryAction={manual ? undefined : <ChooseLaterLink />}
       />
     )
@@ -832,7 +832,9 @@ export function ApiKeyForm({
   // model is still broken from the runtime's POV).
   const canSave = isWindowsVault
     ? true
-    : value.trim().length >= 1 && (!isLocal || !showModelInput || modelName.trim().length >= 1)
+    : !openAiVault.checking &&
+      value.trim().length >= 1 &&
+      (!isLocal || !showModelInput || modelName.trim().length >= 1)
   const optionCopy = t.onboarding.apiKeyOptions[option.id]
   const optionDescription = optionCopy?.description ?? option.description
 
@@ -864,6 +866,22 @@ export function ApiKeyForm({
       setSaving(false)
 
       return
+    }
+
+    // The vault status may not have been known when the field showed: ask again before a
+    // plaintext OpenAI key is written, so it cannot bypass the Windows vault.
+    if (option.envKey === 'OPENAI_API_KEY') {
+      const vaultSupported = await openAiVault.checkSupport()
+
+      if (vaultSupported !== false) {
+        if (vaultSupported === null) {
+          setError(t.onboarding.couldNotSave)
+        }
+
+        setSaving(false)
+
+        return
+      }
     }
 
     const result = await onSave(

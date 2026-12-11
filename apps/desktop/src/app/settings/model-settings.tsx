@@ -713,6 +713,20 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
     setError('')
 
     try {
+      if (keyEnv === 'OPENAI_API_KEY') {
+        // Never write a plaintext OpenAI key where the Windows vault owns it: ask main again
+        // right before saving, in case the first status lookup had not finished or failed.
+        const vaultSupported = await openAiVault.checkSupport()
+
+        if (vaultSupported !== false) {
+          if (vaultSupported === null) {
+            setError('Could not check Windows Vault. Try again.')
+          }
+
+          return
+        }
+      }
+
       await setEnvVar(keyEnv, apiKeyDraft.trim(), scopeProfile, { providerSetup: true })
       setApiKeyDraft('')
       await refreshActivatedProviderOptions(slug, epoch)
@@ -721,7 +735,15 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
     } finally {
       setActivating(false)
     }
-  }, [apiKeyDraft, m.loadFailed, refreshActivatedProviderOptions, scopeProfile, selectedProviderRow, setCaughtError])
+  }, [
+    apiKeyDraft,
+    m.loadFailed,
+    openAiVault,
+    refreshActivatedProviderOptions,
+    scopeProfile,
+    selectedProviderRow,
+    setCaughtError
+  ])
 
   const activateWindowsVaultProvider = useCallback(async () => {
     const slug = selectedProviderRow?.slug
@@ -1001,7 +1023,12 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
             </Select>
             {needsSetup ? (
               setupIsApiKey ? (
-                openAiVault.supported && selectedProviderRow?.key_env === 'OPENAI_API_KEY' ? (
+                openAiVault.checking && selectedProviderRow?.key_env === 'OPENAI_API_KEY' ? (
+                  <Button disabled size="sm">
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Checking Windows Vault...
+                  </Button>
+                ) : openAiVault.supported && selectedProviderRow?.key_env === 'OPENAI_API_KEY' ? (
                   <Button
                     disabled={activating || openAiVault.busy}
                     onClick={() => void activateWindowsVaultProvider()}

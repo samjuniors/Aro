@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type * as HermesModule from '@/hermes'
@@ -26,6 +26,7 @@ vi.mock('@/hermes', async importOriginal => {
 })
 
 import { ProvidersSettings } from './providers-settings'
+import { useWindowsProviderVault } from './windows-provider-vault'
 
 describe('Windows Vault status-only provider controls', () => {
   beforeEach(() => {
@@ -97,5 +98,31 @@ describe('Windows Vault status-only provider controls', () => {
     await waitFor(() => expect(promptSet).toHaveBeenCalledWith({ connectionId: 'local', profile: 'default' }))
     expect(setEnvVar).not.toHaveBeenCalledWith('OPENAI_API_KEY', expect.anything(), expect.anything())
     expect(revealEnvVar).not.toHaveBeenCalled()
+  })
+
+  it('reports the vault status as unknown until main answers, and rechecks on demand', async () => {
+    let answer: (value: { supported: boolean; managed: boolean; configured: boolean }) => void = () => undefined
+    const status = vi
+      .fn()
+      .mockReturnValueOnce(new Promise(resolve => (answer = resolve)))
+      .mockResolvedValue({ supported: true, managed: false, configured: false })
+
+    ;(window as any).hermesDesktop = { providerKeys: { status, promptSet: vi.fn(), remove: vi.fn() } }
+
+    const { result } = renderHook(() => useWindowsProviderVault({ varKey: 'OPENAI_API_KEY', profile: 'work' }))
+
+    expect(result.current.checking).toBe(true)
+    expect(result.current.supported).toBe(false)
+
+    await act(async () => answer({ supported: false, managed: false, configured: false }))
+    expect(result.current.checking).toBe(false)
+
+    let rechecked: boolean | null = null
+    await act(async () => {
+      rechecked = await result.current.checkSupport()
+    })
+    expect(rechecked).toBe(true)
+    expect(result.current.supported).toBe(true)
+    expect(status).toHaveBeenLastCalledWith({ connectionId: 'local', profile: 'work' })
   })
 })
