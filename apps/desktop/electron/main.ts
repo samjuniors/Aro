@@ -20141,27 +20141,6 @@ function registerChatWindow(window: BrowserWindow) {
   window.once('closed', () => chatWindows.delete(window))
 }
 
-// SIGTERM/SIGINT are how Linux/macOS session shutdown and process supervisors
-// ask a desktop app to exit. Node's default signal action terminates the main
-// process immediately, bypassing Electron's before-quit teardown and orphaning
-// the supervised Python backend. Convert the OS request into app.quit() so the
-// existing bounded backend/runtime teardown and quit finalization still run.
-// OS shutdown must not be blocked by the in-app active-work confirmation.
-let processSignalQuitRequested = false
-for (const signal of ['SIGTERM', 'SIGINT'] as const) {
-  process.on(signal, () => {
-    if (processSignalQuitRequested) {
-      rememberLog(`[quit] repeated ${signal} while graceful shutdown is already in progress`)
-      return
-    }
-
-    processSignalQuitRequested = true
-    quitConfirmedWithActiveWork = true
-    rememberLog(`[quit] received ${signal}; entering graceful Electron shutdown`)
-    app.quit()
-  })
-}
-
 app.on('before-quit', event => {
   // Latch first, before ANY teardown below closes the pet overlay: its
   // 'closed' handler must not echo pop-in during quit, or the persisted
