@@ -83,6 +83,9 @@ test('clicking Update now moves the backend to the new commit, relaunches the ap
         target
       )
 
+      // Capture the log boundary before the new process starts; otherwise a fast
+      // backend boot could write its ready marker before the wait begins.
+      const desktopLogBeforeRelaunch = desktopLog(facts)
       // The updater's progress window can be the same Electron binary (--app=http://127.0.0.1:...): not a relaunch.
       const relaunched = await waitFor(
         'the app to relaunch itself',
@@ -104,7 +107,6 @@ test('clicking Update now moves the backend to the new commit, relaunches the ap
       expect(desktopLog(facts), `the relaunched app reports the update as finished OK\n${explain()}`).toMatch(
         /\[updates\] detached update finished OK/
       )
-      const desktopLogBeforeRelaunch = desktopLog(facts)
       await waitFor(
         'the relaunched app backend to become ready before shutdown',
         () =>
