@@ -39,9 +39,8 @@ export interface RegisterAroRuntimeIpcOptions {
   ipcMain: Pick<IpcMain, 'handle'> & Partial<Pick<IpcMain, 'removeHandler'>>
   supervisor: AroRuntimeSupervisor
   getBroadcastTargets: () => WebContents[]
-  /** True while the app is pointed at a remote backend: no local worker may start then. */
-  /** Is this profile (undefined: the primary) served by a remote backend? */
-  remoteActive?: (profile?: string) => boolean
+  /** Is this profile served by a remote backend? No local worker may start for it then. */
+  remoteActive?: (profile: string) => boolean
 }
 
 function isPlainRecord(value: unknown): value is Record<string, unknown> {
@@ -52,12 +51,13 @@ export function registerAroRuntimeIpc({
   ipcMain,
   supervisor,
   getBroadcastTargets,
-  remoteActive = (_profile?: string) => false
+  remoteActive = (_profile: string) => false
 }: RegisterAroRuntimeIpcOptions): () => void {
   // Refused here, before the supervisor, so a renderer request that races the
   // connection config at boot neither spawns a local agent nor flips worker status.
+  // A missing profile means 'default', as the supervisor reads it.
   const refuseWhileRemote = (profile?: string) => {
-    if (remoteActive(profile)) {
+    if (remoteActive(profile || 'default')) {
       throw new AroRuntimeWorkerError('A remote backend is active; the local Aro worker is not started.', 'ARO_REMOTE_ACTIVE')
     }
   }
