@@ -736,8 +736,9 @@ async function openSecondary(entry: Secondary, spawnPriority: SpawnPriority = 'b
   }
 
   // Native local profiles have no socket: dialing one would mint a WS URL and
-  // spawn hermes serve. Their stdio worker serves requests instead.
-  if (!entry.connectionId && isAroDirectStdioActive('local')) {
+  // spawn hermes serve. Their stdio worker serves requests instead; per-profile
+  // remote overrides still dial through their remote route.
+  if (!entry.connectionId && isAroDirectStdioActive('local', entry.profile)) {
     return
   }
 
