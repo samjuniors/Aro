@@ -1505,7 +1505,9 @@ def test_command_stt_idle_timeout_preserves_transcription_contract(tmp_path, pro
         "import sys, time\n"
         "from pathlib import Path\n"
         "assert Path(sys.argv[1]).read_bytes() == b'fixture audio'\n"
-        + ("for i in range(6):\n    print('progress', file=sys.stderr, flush=True)\n    time.sleep(.6)\n"
+        # 8 x 1s of progress outlasts the 5s idle budget, so only the idle reset keeps it
+        # alive; 5s (not 2s) leaves room for a cold interpreter start on a loaded runner.
+        + ("for i in range(8):\n    print('progress', file=sys.stderr, flush=True)\n    time.sleep(1)\n"
            if progress else "time.sleep(30)\n")
         + "Path(sys.argv[2]).write_text('actual transcript', encoding='utf-8')\n",
         encoding="utf-8",
@@ -1513,14 +1515,14 @@ def test_command_stt_idle_timeout_preserves_transcription_contract(tmp_path, pro
     args = [sys.executable, "-u", str(script)]
     command = subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)
     result = _transcribe_command_stt(str(audio), "probe", {
-        "command": command + " {input_path} {output_path}", "timeout": 2,
+        "command": command + " {input_path} {output_path}", "timeout": 5,
     }, {})
     assert result["success"] is progress
     assert result["provider"] == "probe"
     if progress:
         assert result["transcript"] == "actual transcript"
     else:
-        assert "STT command provider 'probe' timed out after 2s" in result["error"]
+        assert "STT command provider 'probe' timed out after 5s" in result["error"]
 
 
 # ============================================================================

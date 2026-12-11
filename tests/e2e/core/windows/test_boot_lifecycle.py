@@ -140,7 +140,16 @@ def test_serve_tree_kill_leaves_no_orphans_and_reboots(tmp_path: Path) -> None:
             assert first.pid in owned, f"ownership scan cannot see serve pid {first.pid} (saw {owned})"
 
             killed = taskkill_tree(first.pid)
-            assert killed.returncode == 0, killed.stderr
+            # taskkill /T kills the children before the root. The root here waits on its child,
+            # so it can exit on its own before taskkill reaches it, and taskkill then reports
+            # "no running instance" for the root (rc 128/255) after killing everything else.
+            # The contract is that the whole tree is gone: accept exactly that one error, for
+            # the root alone, once the root has really exited.
+            errors = re.findall(rb"ERROR: The process with PID (\d+)", killed.stderr)
+            root_exited_first = (killed.returncode != 0 and errors == [str(first.pid).encode()]
+                                 and b"no running instance" in killed.stderr)
+            assert killed.returncode == 0 or root_exited_first, killed.stderr
+            first.wait(timeout=30)
             # Ownership, not ancestry: anything the backend spawned detached (a broken
             # parent link taskkill /T cannot follow) still carries this profile's
             # HERMES_HOME / cwd, and is an orphan the Desktop quit leaves behind.
