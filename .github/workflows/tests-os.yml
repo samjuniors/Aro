@@ -150,20 +150,28 @@ jobs:
           cat "$LIST"
 
           # Desktop-update hand-off integration tests spawn the real
-          # windows.ps1; drop them unless the PR touched that surface (see the
-          # workflow_call input). They are filtered out of the file list itself:
-          # the runner names every file on pytest's command line, and pytest never
-          # applies --ignore/--ignore-glob to a path it was given explicitly, so an
-          # --ignore-glob here was a no-op and the six files ran on every PR.
+          # windows.ps1 and assert wall-clock budgets (pipe throughput, stall
+          # detection), so they are split out of the main list. They are filtered
+          # out of the list itself: the runner names every file on pytest's
+          # command line, and pytest never applies --ignore/--ignore-glob to a path
+          # it was given explicitly (an --ignore-glob here was a no-op).
+          # With the desktop_updater lane off (see the workflow_call input) they
+          # are dropped. With it on they run after the main batch, at low
+          # parallelism: sharing a 4-core runner with 16 PowerShell-heavy workers,
+          # the pipe-drain self-test pushed 8 MB in 50s against a 25s budget, while
+          # the same file passes alone in about 80s end to end.
+          DESKTOP_RE='tests/scripts/desktop_update/test_desktop_update_windows_[^/]*\.py'
+          DESKTOP_LIST="$LIST.desktop"
+          grep -E "$DESKTOP_RE" "$LIST" > "$DESKTOP_LIST" || true
+          grep -vE "$DESKTOP_RE" "$LIST" > "$LIST.kept" || true
+          mv "$LIST.kept" "$LIST"
+          if [ ! -s "$LIST" ]; then
+            echo "::error::empty ${{ matrix.marker }} file list after splitting out desktop-update files"
+            exit 1
+          fi
           if [ "${{ inputs.desktop_updater }}" != "true" ]; then
             echo "desktop_updater lane off: skipping tests/scripts/desktop_update/test_desktop_update_windows_*.py"
-            KEPT="$LIST.kept"
-            grep -v 'tests/scripts/desktop_update/test_desktop_update_windows_[^/]*\.py' "$LIST" > "$KEPT" || true
-            if [ ! -s "$KEPT" ]; then
-              echo "::error::empty ${{ matrix.marker }} file list after dropping desktop-update files"
-              exit 1
-            fi
-            mv "$KEPT" "$LIST"
+            : > "$DESKTOP_LIST"
           fi
 
           # ``tr -d '\r'``: on Windows the helper's redirected stdout gains
@@ -173,11 +181,22 @@ jobs:
           # Any non-zero exit propagates red: real test failures, or the
           # runner's own zero-run guard (every file filtered to empty by
           # ``-m`` — "must never pass without running its OS's tests").
+          # Both batches always run; the step fails if either does.
           SEPARATOR="$(python -c 'import os, sys; sys.stdout.write(os.pathsep)')"
           FILES="$(tr -d '\r' < "$LIST" | paste -sd "$SEPARATOR" -)"
+          rc=0
           scripts/run_tests.sh --files "$FILES" -- \
             -m "platforms and not integration" \
-            -v --tb=short
+            -v --tb=short || rc=$?
+          if [ -s "$DESKTOP_LIST" ]; then
+            echo "desktop-update hand-off files, run after the main batch:"
+            cat "$DESKTOP_LIST"
+            DESKTOP_FILES="$(tr -d '\r' < "$DESKTOP_LIST" | paste -sd "$SEPARATOR" -)"
+            HERMES_TEST_WORKERS=3 scripts/run_tests.sh --files "$DESKTOP_FILES" -- \
+              -m "platforms and not integration" \
+              -v --tb=short || rc=$?
+          fi
+          exit "$rc"
         env:
           # These files spawn nested PowerShell trees. CPU-count parallelism
           # starves cold child startup before the fixture's idle deadline.
