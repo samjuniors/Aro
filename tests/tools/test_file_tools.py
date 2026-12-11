@@ -986,6 +986,19 @@ class TestSecretFileReadRedaction:
         assert self.SYNTH in out["content"]
 
     @patch("tools.file_tools._get_file_ops")
+    def test_read_file_of_credential_store_masks_secret(self, mock_get, tmp_path):
+        # Same classifier as the terminal side: a resolved ~/.netrc is secret-bearing, so its
+        # space-separated password is masked even through the rendered line gutter.
+        netrc = tmp_path / ".netrc"
+        mock_get.return_value = self._read_ops(f"1|machine h login bob password {self.SYNTH}\n")
+
+        from tools.file_tools import read_file_tool
+        out = json.loads(read_file_tool(str(netrc), task_id="netrc-read"))
+
+        assert self.SYNTH not in out["content"]
+        assert "1|machine h login bob password" in out["content"]
+
+    @patch("tools.file_tools._get_file_ops")
     def test_search_in_hermes_home_masks_opaque_token(self, mock_get, hermes_home):
         config = hermes_home / "config.yaml"
         ops = MagicMock()

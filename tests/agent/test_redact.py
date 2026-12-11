@@ -1075,6 +1075,22 @@ class TestTerminalOutputRedaction:
 
     # ── .env file detection (issue #61352 v2) ──
 
+    @pytest.mark.parametrize("path,body,secret", [
+        ("~/.aws/credentials", "[default]\naws_secret_access_key = {s}\n", "Zx9Qw8Er7Ty6Ui5Op4As3Df2Gh1Jk0LzXcVbNm12"),
+        ("~/.netrc", "machine api.example.com login bob password {s}\n", "S3cr3tPassw0rdXyz"),
+        ("/home/u/.pgpass", "db.example.com:5432:app:bob:{s}\n", "Pg5ecretPassw0rd"),
+        ("~/.docker/config.json", '{{"auths":{{"ghcr.io":{{"auth":"{s}"}}}}}}', "Ym9iOmdocF9BYjEyQ2QzNEVm"),
+        ("~/.kube/config", "users:\n- user:\n    client-key-data: {s}\n", "LS0tLS1CRUdJTiBSU0EgUFJJVkFURSBLRVk="),
+    ])
+    def test_credential_store_read_never_returns_raw_secret(self, path, body, secret):
+        """Credential-store reads are not approval-gated where shell is permitted (SECURITY.md §3.2),
+        so output redaction is the guard: the store's secret never reaches the model, while the same
+        text read from an ordinary file is left untouched (no false positives on source dumps)."""
+        from agent.redact import redact_terminal_output
+        text = body.format(s=secret)
+        assert secret not in redact_terminal_output(text, f"cat {path}", force=True)
+        assert redact_terminal_output(text, "cat notes.txt", force=True) == text
+
     def test_command_reads_secret_file_detection(self):
         from agent.redact import _command_reads_secret_file
         # Basic detection

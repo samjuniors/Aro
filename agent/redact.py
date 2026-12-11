@@ -945,6 +945,8 @@ def redact_sensitive_text(text: str, *, force: bool = False, code_file: bool = F
 
     if not code_file:
         text = _redact_assignments(text, mask_nonreusable=file_read)
+        if secret_file and (":" in text or "password" in text):
+            text = _CREDENTIAL_STORE_FIELD_RE.sub(lambda m: m.group(1) + "***", text)
 
     if "uthorization" in text or "UTHORIZATION" in text:  # cheapest gate over every casing
         text = _AUTH_HEADER_RE.sub(lambda m: m.group(1) + (m.group(2) or "") + _mask_token(m.group(3)), text)
@@ -1013,6 +1015,18 @@ _SHELL_RC_BASENAMES = frozenset({
 # Filter readers take a PATTERN/program as their first positional; only the operands after
 # it are files, so ``grep .bashrc app.py`` must not gate on the pattern.
 _PATTERN_FIRST_COMMANDS = frozenset({"grep", "awk", "sed"})
+# Well-known per-user credential stores, matched on the trailing path parts. Reads are not
+# approval-gated where shell is permitted (SECURITY.md §3.2), so output redaction is the guard.
+_CREDENTIAL_STORE_TAILS = (
+    (".aws", "credentials"), (".netrc",), (".pgpass",), (".npmrc",), (".pypirc",),
+    (".git-credentials",), (".docker", "config.json"), ("gh", "hosts.yml"), (".kube", "config"),
+)
+# Credential-store fields the assignment pass cannot see: netrc ``password <x>``, docker
+# ``"auth": "<base64 user:pass>"``, kubeconfig ``client-key-data`` and pgpass
+# ``host:port:db:user:<password>`` lines. Only applied when the source is classified secret-bearing.
+_CREDENTIAL_STORE_FIELD_RE = re.compile(
+    r'(\bpassword[ \t]+|"auth"\s*:\s*"|\bclient-key-data:[ \t]*|^[^:\s]+:(?:\d+|\*):[^:\s]+:[^:\s]+:)'
+    r'([^\s"=:][^\s"]*)', re.MULTILINE)
 _HERMES_HOME_PREFIXES = ("$HERMES_HOME/", "${HERMES_HOME}/")
 # ``$HOME/.hermes/config.yaml`` keeps the ``.hermes`` segment, so stripping the prefix is
 # enough to gate it; ``~/`` already survives the ``$``-bearing-path bail-out.
@@ -1097,6 +1111,8 @@ def _is_secret_file_arg(arg: str) -> bool:
         return False
     if parts[-1] in _ENV_FILE_BASENAMES or parts[-1] in _SHELL_RC_BASENAMES:
         return True
+    if any(tuple(parts[-len(tail):]) == tail for tail in _CREDENTIAL_STORE_TAILS):
+        return True
     # ``config.yaml`` plus the ``config.yaml.good.<stamp>`` / ``.corrupt.<stamp>`` copies Hermes
     # writes under ``backups/config/`` — same contents, same secrets.
     if parts[-1] != "config.yaml" and not parts[-1].startswith(("config.yaml.good.", "config.yaml.corrupt.")):
@@ -1169,8 +1185,9 @@ def redact_terminal_output(output: str, command: str | None = None, *, force: bo
     source/config dumps."""
     if not output:
         return output
-    code_file = not (is_env_dump_command(command) or _command_reads_secret_file(command))
-    redacted = redact_sensitive_text(output, force=force, code_file=code_file)
+    secret_file = _command_reads_secret_file(command)
+    code_file = not (is_env_dump_command(command) or secret_file)
+    redacted = redact_sensitive_text(output, force=force, code_file=code_file, secret_file=secret_file)
     # Source-preserving output still gets the Python-repr pass on high-confidence
     # diagnostic lines (pytest ``E   `` introspection, final exception lines): that is
     # where {'BRAVE_API_KEY': '…'} leaks, not in source dumps.
