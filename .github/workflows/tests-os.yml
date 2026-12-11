@@ -174,6 +174,26 @@ jobs:
             : > "$DESKTOP_LIST"
           fi
 
+          # Installer files that spawn a cold PowerShell tree per test (and dot-
+          # source the 68 KB install.ps1 each time) run in their own batch at
+          # core-count parallelism. Sharing the 4-core runner with 16 workers,
+          # single PowerShell calls in them blew their 120 s / 300 s budgets
+          # (7 files failed once and passed on retry in run 48706017512; the
+          # same files take about 30 s alone). Every file still runs.
+          PS_RE='tests/scripts/(install/)?test_install_ps1_[^/]*\.py|tests/scripts/test_bootstrap_mirror\.py|tests/scripts/test_desktop_update_target\.py|tests/pm/test_windows_build_deps\.py|tests/scripts/test_source_build_env\.py'
+          PS_LIST="$LIST.powershell"
+          if [ "${{ matrix.marker }}" = "windows" ]; then
+            grep -E "$PS_RE" "$LIST" > "$PS_LIST" || true
+            grep -vE "$PS_RE" "$LIST" > "$LIST.kept" || true
+            mv "$LIST.kept" "$LIST"
+          else
+            : > "$PS_LIST"
+          fi
+          if [ ! -s "$LIST" ]; then
+            echo "::error::empty ${{ matrix.marker }} file list after splitting out PowerShell-heavy files"
+            exit 1
+          fi
+
           # ``tr -d '\r'``: on Windows the helper's redirected stdout gains
           # CRLF line endings; a stray \r would corrupt the path. The list
           # uses the native path-list separator consumed by --files.
@@ -188,6 +208,14 @@ jobs:
           scripts/run_tests.sh --files "$FILES" -- \
             -m "platforms and not integration" \
             -v --tb=short || rc=$?
+          if [ -s "$PS_LIST" ]; then
+            echo "PowerShell-heavy installer files, run after the main batch:"
+            cat "$PS_LIST"
+            PS_FILES="$(tr -d '\r' < "$PS_LIST" | paste -sd "$SEPARATOR" -)"
+            HERMES_TEST_WORKERS=4 scripts/run_tests.sh --files "$PS_FILES" -- \
+              -m "platforms and not integration" \
+              -v --tb=short || rc=$?
+          fi
           if [ -s "$DESKTOP_LIST" ]; then
             echo "desktop-update hand-off files, run after the main batch:"
             cat "$DESKTOP_LIST"
