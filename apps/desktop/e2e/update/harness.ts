@@ -241,14 +241,23 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
   app.process().stderr?.on('data', collect)
   const logTail = () => logs.slice(-80).join('\n')
 
+  // The first-session tour's driver.js scrim intercepts every click outside its target; the
+  // suites drive the app, not the tour (which is unit-tested), so seed it at the context level
+  // before the first window loads as well as immediately after DOM creation.
+  await app.context().addInitScript(() => {
+    try {
+      localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true')
+    } catch {
+      // ignore opaque origins prior to app load
+    }
+  })
+
   const page = await app.firstWindow().catch(async error => {
     await app.close().catch(() => undefined)
 
     throw new Error(`installed app never opened a window: ${(error as Error).message.split('\n')[0]}\n${logTail()}`)
   })
 
-  // The first-session tour's driver.js scrim intercepts every click outside its target; the
-  // suites drive the app, not the tour (which is unit-tested), so mark it seen.
   await page.waitForLoadState('domcontentloaded')
   await page.evaluate(() => localStorage.setItem('aro.desktop.firstSessionTourSeen.v1', 'true'))
 
