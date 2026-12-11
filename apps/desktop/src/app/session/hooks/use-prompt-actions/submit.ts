@@ -879,6 +879,14 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
 
           // That resume may have bound a fresh runtime (backend respawn).
           sessionId = (resumingStoredSessionId && getRuntimeIdForStoredSession(resumingStoredSessionId)) || sessionId
+
+          // The resume's settle reset busy to its own (idle) answer; this send
+          // is still in flight, so the composer must not offer a second Enter.
+          if (targetIsCurrentView()) {
+            setMutableRef(busyRef, true)
+            scope.setBusy(true)
+            scope.setAwaitingResponse(true)
+          }
         }
 
         // Attach runs BEFORE prompt.submit, so a stale runtime id fails there
