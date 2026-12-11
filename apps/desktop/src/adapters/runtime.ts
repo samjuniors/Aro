@@ -1,6 +1,6 @@
 import { atom, computed } from 'nanostores'
 
-import { $preferredLocalTransport, type AroLocalTransportMode } from '@/store/aro-transport'
+import { $preferredLocalTransport, type AroLocalTransportMode, connectionIsLocal } from '@/store/aro-transport'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -80,6 +80,17 @@ export const ARO_DIRECT_STDIO_CAPABILITIES: AroRuntimeCapabilities = Object.free
   requiresHermesGateway: false
 })
 
+function activeProfileIsRemote(profile?: string | null): boolean {
+  return Boolean(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.isProfileRemote?.(profile || 'default'))
+}
+
+/** This window is served by the direct-stdio worker: preferred locally and not pointed at a remote backend. */
+export const $directStdioActive = computed(
+  [$preferredLocalTransport, $connection, $activeGatewayProfile],
+  (transport, connection, profile) =>
+    transport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
+)
+
 export const $directRuntimeReady = atom<boolean>(false)
 export const $directRuntimeError = atom<string | null>(null)
 
@@ -88,7 +99,8 @@ export const $aroRuntimeStatus = computed(
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
-    const usingDirect = preferredTransport === 'direct-stdio' && connectionMode !== 'remote'
+    const usingDirect =
+      preferredTransport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
     const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState
@@ -199,13 +211,7 @@ export const hermesServeRuntimeAdapter = createHermesServeRuntimeAdapter()
 
 /** Resolve the active runtime adapter for the current connection & local transport mode. */
 export function getActiveAroRuntimeAdapter(): AroRuntimeAdapter {
-  const connection = $connection.get()
-
-  if (connection?.mode === 'remote') {
-    return hermesServeRuntimeAdapter
-  }
-
-  if ($preferredLocalTransport.get() === 'direct-stdio' && directStdioRuntimeAdapter.isAvailable()) {
+  if ($directStdioActive.get() && directStdioRuntimeAdapter.isAvailable()) {
     return directStdioRuntimeAdapter
   }
 
@@ -217,7 +223,7 @@ export async function setPreferredLocalTransport(mode: AroLocalTransportMode): P
   const applied = runtime ? await runtime.setTransportMode(mode) : mode
   $preferredLocalTransport.set(applied)
 
-  if (applied === 'direct-stdio') {
+  if ($directStdioActive.get()) {
     if ($directRuntimeReady.get()) {
       setGatewayState('open')
     }
@@ -262,7 +268,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
       $directRuntimeReady.set(isReady)
       $directRuntimeError.set(diag.lastError)
 
-      if ($preferredLocalTransport.get() === 'direct-stdio') {
+      if ($directStdioActive.get()) {
         if (isReady) {
           setGatewayState('open')
         } else if (diag.state === 'crashed' || diag.state === 'stopped') {
