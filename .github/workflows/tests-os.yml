@@ -150,16 +150,20 @@ jobs:
           cat "$LIST"
 
           # Desktop-update hand-off integration tests spawn the real
-          # windows.ps1; deselect them unless the PR touched that surface
-          # (see the workflow_call input). ``--ignore-glob`` keeps the file
-          # list above intact, so a renamed test file still trips the
-          # zero-tests guard rather than silently vanishing.
-          # (bash 3.2 on the macOS runner: an empty array under ``set -u`` is
-          # an unbound-variable error, hence the ``${arr[@]+...}`` idiom.)
-          EXTRA_ARGS=()
+          # windows.ps1; drop them unless the PR touched that surface (see the
+          # workflow_call input). They are filtered out of the file list itself:
+          # the runner names every file on pytest's command line, and pytest never
+          # applies --ignore/--ignore-glob to a path it was given explicitly, so an
+          # --ignore-glob here was a no-op and the six files ran on every PR.
           if [ "${{ inputs.desktop_updater }}" != "true" ]; then
             echo "desktop_updater lane off: skipping tests/scripts/desktop_update/test_desktop_update_windows_*.py"
-            EXTRA_ARGS+=(--ignore-glob='*test_desktop_update_windows_*.py')
+            KEPT="$LIST.kept"
+            grep -v 'tests/scripts/desktop_update/test_desktop_update_windows_[^/]*\.py' "$LIST" > "$KEPT" || true
+            if [ ! -s "$KEPT" ]; then
+              echo "::error::empty ${{ matrix.marker }} file list after dropping desktop-update files"
+              exit 1
+            fi
+            mv "$KEPT" "$LIST"
           fi
 
           # ``tr -d '\r'``: on Windows the helper's redirected stdout gains
@@ -172,7 +176,6 @@ jobs:
           SEPARATOR="$(python -c 'import os, sys; sys.stdout.write(os.pathsep)')"
           FILES="$(tr -d '\r' < "$LIST" | paste -sd "$SEPARATOR" -)"
           scripts/run_tests.sh --files "$FILES" -- \
-            ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
             -m "platforms and not integration" \
             -v --tb=short
         env:
@@ -180,6 +183,11 @@ jobs:
           # starves cold child startup before the fixture's idle deadline.
           HERMES_TEST_WORKERS: ${{ matrix.marker == 'windows' && (runner.arch == 'ARM64' && '16' || '16') || '' }}
           HERMES_TEST_SLICE: ${{ matrix.slice || '' }}
+          # Same per-file cap as the Linux lane (tests.yml). Several Windows files
+          # spawn a cold PowerShell per test; at 16 workers on a 4-core runner
+          # tests/pm/test_windows_build_deps.py alone ran 254s and 298s on AroMain
+          # and was killed at the default 300s (a kill is not retried).
+          HERMES_TEST_FILE_TIMEOUT: '600'
           # Belt-and-suspenders with tests/conftest.py's env blanking: no
           # test may reach a real provider API.
           OPENROUTER_API_KEY: ''
