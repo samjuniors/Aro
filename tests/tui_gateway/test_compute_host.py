@@ -45,7 +45,15 @@ def test_compute_host_line_json_hello_and_shutdown():
     assert proc.stdin is not None
     out = _stdout_queue(proc)
     try:
-        hello = _read_json_line(out)
+        # Cold start imports the whole gateway before the hello frame; a loaded
+        # standard runner can take well over 2s. Show the host's stderr if it never comes.
+        try:
+            hello = _read_json_line(out, timeout=30.0)
+        except AssertionError:
+            proc.kill()
+            proc.wait(timeout=5)
+            err = proc.stderr.read() if proc.stderr else ""
+            raise AssertionError(f"compute host sent no hello frame; stderr:\n{err[-4000:]}") from None
         assert hello["type"] == "hello"
         assert hello["host_pid"] == proc.pid
 
