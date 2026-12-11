@@ -200,9 +200,9 @@ export const SyntaxHighlighter: FC<HermesSyntaxHighlighterProps> = ({
         {/* Prototype prose-code head: actions are ALWAYS visible (the
             prototype's 22×20 controls), not hover-revealed. */}
         <div className="flex shrink-0 items-center gap-1">
-          <Tip label="Run in terminal">
+          <Tip label={t.aroUi.runInTerminal}>
             <button
-              aria-label="Run in terminal"
+              aria-label={t.aroUi.runInTerminal}
               className="flex size-5 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 transition-colors hover:bg-aro-hover hover:text-aro-ink"
               onClick={() => runInTerminal(copyableCodeText(content))}
               type="button"

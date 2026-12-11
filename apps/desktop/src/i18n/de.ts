@@ -232,8 +232,8 @@ export const deOverrides = {
     tools: {
       title: 'Tools',
       notInstalledBody: 'Installieren Sie ihn auf diesem Gerät, um seine Tools zu sehen.',
-      summaryTitle: (name: string) => `Was Hermes mit ${name} tun darf`,
-      summaryPreviewTitle: (name: string) => `Was Hermes mit ${name} tun könnte, sobald Sie verbunden sind`,
+      summaryTitle: (name: string) => `Was Aro mit ${name} tun darf`,
+      summaryPreviewTitle: (name: string) => `Was Aro mit ${name} tun könnte, sobald Sie verbunden sind`,
       summaryCount: (count: number) => `${count} Tool${count === 1 ? '' : 's'}`,
       summaryAllTools: 'Alle Tools',
       summaryOther: 'Sonstige',
@@ -444,7 +444,7 @@ export const deOverrides = {
       connectingGateway: 'Live-Desktop-Gateway wird verbunden',
       loadingSettings: 'Aro-Einstellungen werden geladen',
       loadingSessions: 'Letzte Sessions werden geladen',
-      retryingRemoteBackend: 'Wird mit dem Remote-Hermes-Backend neu verbunden…',
+      retryingRemoteBackend: 'Wird mit dem Remote-Aro-Backend neu verbunden…',
       startingDesktopConnection: 'Desktop-Verbindung wird gestartet',
       startingHermesDesktop: 'Aro Desktop wird gestartet…'
     },
@@ -465,6 +465,11 @@ export const deOverrides = {
         'Melden Sie sich erneut an, um die Verbindung wiederherzustellen. Ihre Chats und Einstellungen sind sicher.',
       signInAgain: 'Erneut anmelden',
       ipcBridgeUnavailable: 'Der Desktop-IPC-Bridge ist nicht verfügbar.'
+    },
+    offlineBanner: {
+      title: 'Offline-Arbeitsbereich — Aro-Agent-Laufzeit nicht verfügbar',
+      restart: 'Laufzeit neu starten',
+      details: 'Wiederherstellungsdetails'
     },
     causes: {
       exitedEarly: 'Der Hintergrunddienst von Aro hat direkt nach dem Start aufgehört.',
@@ -1501,7 +1506,7 @@ export const deOverrides = {
       timezone: 'IANA-Zeitzonenkennung. Leer verwendet die Systemzeitzone.',
       browser: {
         useRealProfile:
-          'Lokales Browsen nutzt Ihre echten Anmeldungen. Hermes kopiert das Profil Ihres Standardbrowsers (Cookies, Anmeldungen, Einstellungen) in einen verwalteten Schnappschuss und steuert ihn mit seinem gebündelten Chromium – Ihr Live-Profil wird nie direkt geöffnet, und die Kopie wird bei jedem Lauf daraus aktualisiert. Erlaubt dem Agenten außerdem, auf Anfrage eine lokale Session mit echtem Profil zu öffnen, selbst wenn ein Cloud-Browser-Backend konfiguriert ist. Nur Chromium-Browser (Chrome, Edge, Brave, Brave Origin, Chromium) werden unterstützt; ein Nicht-Chromium-Standard schlägt mit einer klaren Meldung fehl. Standardmäßig aus.'
+          'Lokales Browsen nutzt Ihre echten Anmeldungen. Aro kopiert das Profil Ihres Standardbrowsers (Cookies, Anmeldungen, Einstellungen) in einen verwalteten Schnappschuss und steuert ihn mit seinem gebündelten Chromium – Ihr Live-Profil wird nie direkt geöffnet, und die Kopie wird bei jedem Lauf daraus aktualisiert. Erlaubt dem Agenten außerdem, auf Anfrage eine lokale Session mit echtem Profil zu öffnen, selbst wenn ein Cloud-Browser-Backend konfiguriert ist. Nur Chromium-Browser (Chrome, Edge, Brave, Brave Origin, Chromium) werden unterstützt; ein Nicht-Chromium-Standard schlägt mit einer klaren Meldung fehl. Standardmäßig aus.'
       },
       agent: {
         imageInputMode: 'Steuert, wie Bildanhänge an das Modell gesendet werden.',
@@ -1550,7 +1555,7 @@ export const deOverrides = {
       voice: {
         autoTts: 'Assistentenantworten automatisch vorlesen.',
         voiceChatMode:
-          'chained: Sprache zu Text → Hermes → Text zu Sprache mit den Anbietern unten. gpt-live: Ein Vollduplex-Sprachmodell von OpenAI (gpt-live-1) hört zu und spricht und übergibt jede echte Anfrage an Hermes – das von Ihnen gewählte Modell antwortet mit allen Tools. Erfordert einen OpenAI-API-Schlüssel; die Sprachschicht kostet 0,05 $ pro Minute.',
+          'chained: Sprache zu Text → Aro → Text zu Sprache mit den Anbietern unten. gpt-live: Ein Vollduplex-Sprachmodell von OpenAI (gpt-live-1) hört zu und spricht und übergibt jede echte Anfrage an Aro – das von Ihnen gewählte Modell antwortet mit allen Tools. Erfordert einen OpenAI-API-Schlüssel; die Sprachschicht kostet 0,05 $ pro Minute.',
         gptLive: {
           voice: 'Stimme für den GPT-Live-Modus. Eigene Stimm-IDs werden akzeptiert.',
           instructions:
@@ -1677,7 +1682,7 @@ export const deOverrides = {
     config: {
       minimizeToTrayTitle: 'In den Infobereich minimieren',
       minimizeToTrayDesc:
-        'Beim Minimieren von Fenstern oder Schließen des Hauptfensters werden diese im Infobereich (Menüleiste unter macOS) ausgeblendet und Hermes läuft weiter. Beenden Sie über „Hermes beenden“ im Infobereich-Menü oder mit Cmd+Q. Standardmäßig aus; gilt nur für dieses Gerät.',
+        'Beim Minimieren von Fenstern oder Schließen des Hauptfensters werden diese im Infobereich (Menüleiste unter macOS) ausgeblendet und Aro läuft weiter. Beenden Sie über „Aro beenden“ im Infobereich-Menü oder mit Cmd+Q. Standardmäßig aus; gilt nur für dieses Gerät.',
       minimizeToTrayUnavailable:
         'Der Infobereich ist nicht verfügbar. Fenster werden normal minimiert und geschlossen. Schalten Sie die Option aus und wieder ein, um es erneut zu versuchen.',
       none: 'Keine',
@@ -1735,9 +1740,9 @@ export const deOverrides = {
       ready:
         'Der Kurzbefehl ist bereit. Screenshots werden an Ihren aktuellen Entwurf angehängt, ohne gesendet zu werden.',
       inputPermission:
-        'Mit der Berechtigung „Eingabeüberwachung“ kann Hermes beide Befehlstasten erkennen, während eine andere App aktiv ist. Erlauben Sie Hermes unter Systemeinstellungen → Datenschutz & Sicherheit → Eingabeüberwachung, kehren Sie dann hierher zurück und versuchen Sie es erneut.',
+        'Mit der Berechtigung „Eingabeüberwachung“ kann Aro beide Befehlstasten erkennen, während eine andere App aktiv ist. Erlauben Sie Aro unter Systemeinstellungen → Datenschutz & Sicherheit → Eingabeüberwachung, kehren Sie dann hierher zurück und versuchen Sie es erneut.',
       screenPermission:
-        'Mit der Berechtigung „Bildschirmaufnahme“ kann Hermes das vorderste App-Fenster aufnehmen, wenn Sie diesen Kurzbefehl verwenden. Erlauben Sie Hermes unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme, kehren Sie dann hierher zurück und versuchen Sie es erneut. Starten Sie Hermes neu, wenn macOS dazu auffordert.',
+        'Mit der Berechtigung „Bildschirmaufnahme“ kann Aro das vorderste App-Fenster aufnehmen, wenn Sie diesen Kurzbefehl verwenden. Erlauben Sie Aro unter Systemeinstellungen → Datenschutz & Sicherheit → Bildschirmaufnahme, kehren Sie dann hierher zurück und versuchen Sie es erneut. Starten Sie Aro neu, wenn macOS dazu auffordert.',
       openSettings: 'Systemeinstellungen öffnen',
       retry: 'Erneut versuchen',
       unavailable: 'Der Screenshot-Kurzbefehl ist nicht verfügbar. Versuchen Sie es erneut oder schalten Sie ihn aus.',
@@ -1755,7 +1760,7 @@ export const deOverrides = {
     quickEntry: {
       enabledTitle: 'Schnelleingabe',
       enabledDesc:
-        'Öffnen Sie mit einem globalen Tastaturkürzel von überall einen kleinen Eingabebereich und senden Sie einen Prompt, ohne Hermes zu öffnen.',
+        'Öffnen Sie mit einem globalen Tastaturkürzel von überall einen kleinen Eingabebereich und senden Sie einen Prompt, ohne Aro zu öffnen.',
       shortcutTitle: 'Tastaturkürzel der Schnelleingabe',
       shortcutDesc: 'Benötigt mindestens eine Zusatztaste, z. B. CommandOrControl+Shift+Leertaste.',
       active: 'Das Tastaturkürzel ist aktiv.',
@@ -1829,7 +1834,7 @@ export const deOverrides = {
       sshHostTitle: 'SSH-Host',
       headersTitle: 'Zusätzliche Gateway-Header',
       headersDesc:
-        'Wird mit jeder HTTP- und WebSocket-Anfrage an dieses Gateway gesendet – für Zugriffs-Proxys wie Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Werte werden verschlüsselt gespeichert. Header, die Hermes verwaltet (Authorization, Cookie, Host…), werden ignoriert.',
+        'Wird mit jeder HTTP- und WebSocket-Anfrage an dieses Gateway gesendet – für Zugriffs-Proxys wie Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Werte werden verschlüsselt gespeichert. Header, die Aro verwaltet (Authorization, Cookie, Host…), werden ignoriert.',
       headerValuePlaceholder: 'Wert',
       headerValueSaved: 'Gespeichert – leer lassen, um zu behalten',
       headerAdd: 'Header hinzufügen',
@@ -1872,7 +1877,7 @@ export const deOverrides = {
       title: 'Gateway-Verbindung',
       envOverride: 'ENV-Überschreibung',
       intro:
-        'Standardmäßig lokal. Verwenden Sie Remote, wenn diese App ein Hermes-Backend an einem anderen Ort steuern soll. Gateway-Verbindungen gelten pro Gerät; Profile werden von den Gateways ermittelt, mit denen Sie sich verbinden.',
+        'Standardmäßig lokal. Verwenden Sie Remote, wenn diese App ein Aro-Backend an einem anderen Ort steuern soll. Gateway-Verbindungen gelten pro Gerät; Profile werden von den Gateways ermittelt, mit denen Sie sich verbinden.',
       envOverrideTitle: 'Umgebungsvariablen steuern diese Desktop-Session.',
       envOverrideDesc:
         'Entfernen Sie HERMES_DESKTOP_REMOTE_URL und HERMES_DESKTOP_REMOTE_TOKEN, um die unten gespeicherte Einstellung zu verwenden.',
@@ -1880,7 +1885,7 @@ export const deOverrides = {
       localTitle: 'Lokales Gateway',
       localDesc: 'Startet ein privates Aro-Backend auf localhost. Das ist der Standard und funktioniert offline.',
       remoteTitle: 'Remote-Gateway',
-      remoteDesc: 'Verbindet diese Desktop-Shell mit einem entfernten Hermes-Backend.',
+      remoteDesc: 'Verbindet diese Desktop-Shell mit einem entfernten Aro-Backend.',
       remoteAuthHint:
         'Gehostete Gateways verwenden OAuth oder Benutzername und Passwort; selbst gehostete können ein Session-Token verwenden.',
       cloudTitle: 'Aro Cloud',
@@ -1906,6 +1911,7 @@ export const deOverrides = {
       cloudRefresh: 'Aktualisieren',
       cloudConnect: 'Verbinden',
       cloudSavedTitle: 'Gespeicherte Cloud-Gateways',
+      cloudUsageQuotaTitle: 'Nutzungskontingent (D1)',
       cloudSavedDesc:
         'Verwenden Sie ein gespeichertes Gateway, ohne Ihren Standard zu ändern. Melden Sie sich unten an, um Instanzen hinzuzufügen. Namen und Anmeldung verwalten Sie in der Liste der gespeicherten Verbindungen.',
       cloudUseSaved: 'Gateway verwenden',
@@ -1971,7 +1977,7 @@ export const deOverrides = {
       restartingTitle: 'Gateway-Verbindung wird neu gestartet',
       savedTitle: 'Gateway-Einstellungen gespeichert',
       restartingMessage:
-        'Hermes Desktop stellt mit den gespeicherten Einstellungen die Verbindung wieder her — die Shell bleibt offen.',
+        'Aro Desktop stellt mit den gespeicherten Einstellungen die Verbindung wieder her — die Shell bleibt offen.',
       savedMessage: 'Für den nächsten Neustart gespeichert.',
       connectedTo: (baseUrl, version) => `Verbunden mit ${baseUrl}${version ? ` · Aro ${version}` : ''}`,
       reachableTitle: 'Remote-Gateway erreichbar',
@@ -2014,11 +2020,11 @@ export const deOverrides = {
       sshErrHostKey:
         'Der Host-Key hat sich seit Ihrer letzten Verbindung GEÄNDERT. Prüfen Sie, ob das erwartet ist, führen Sie dann ssh-keygen -R <host> aus und verbinden Sie sich erneut.',
       sshErrNotInstalled:
-        'Hermes ist auf dem Remote-Host nicht installiert. Installieren Sie es dort (curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh) oder legen Sie den Hermes-Pfad fest.',
+        'Aro ist auf dem Remote-Host nicht installiert. Installieren Sie es dort (curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh) oder legen Sie den Aro-Pfad fest.',
       sshErrPlatform:
         'Nicht unterstützte Remote-Plattform. Der Desktop-SSH-Modus von Aro unterstützt Linux-, macOS- und Windows-Remote-Hosts.',
       sshErrTimeout: 'SSH-Verbindung ist ausgelaufen. Der Host ist möglicherweise nicht erreichbar oder schläft.',
-      sshErrUpdateRequired: 'Aktualisieren Sie Hermes auf dem Remote-Host, bevor Sie sich mit Desktop-SSH verbinden.',
+      sshErrUpdateRequired: 'Aktualisieren Sie Aro auf dem Remote-Host, bevor Sie sich mit Desktop-SSH verbinden.',
       sshErrUnknown: 'SSH-Verbindung fehlgeschlagen.'
     },
     keys: {
@@ -2589,7 +2595,7 @@ export const deOverrides = {
       connectAccount: 'Ein Konto verbinden',
       haveApiKey: 'Haben Sie stattdessen einen API-Key?',
       intro:
-        'Melden Sie sich mit einem Abo an – kein API-Key zum Kopieren. Hermes übernimmt die Browser-Anmeldung für Sie, direkt hier in der App.',
+        'Melden Sie sich mit einem Abo an – kein API-Key zum Kopieren. Aro übernimmt die Browser-Anmeldung für Sie, direkt hier in der App.',
       connected: 'Verbunden',
       collapse: 'Einklappen',
       connectAnother: 'Weiteren Provider verbinden',
@@ -2612,7 +2618,7 @@ export const deOverrides = {
       localEndpoint: {
         title: 'Lokaler / eigener Endpoint',
         description:
-          'Verbinden Sie Hermes mit einem beliebigen OpenAI-kompatiblen Endpunkt (Zyphra, vLLM, llama.cpp, Ollama usw.).'
+          'Verbinden Sie Aro mit einem beliebigen OpenAI-kompatiblen Endpunkt (Zyphra, vLLM, llama.cpp, Ollama usw.).'
       },
       loading: 'Provider werden geladen…'
     },
@@ -2757,7 +2763,7 @@ export const deOverrides = {
         failedSave: 'Die Echtes-Profil-Einstellung konnte nicht gespeichert werden',
         prompt: {
           title: 'Auf Ihren Websites angemeldet bleiben',
-          body: 'Lassen Sie Hermes mit einem Schnappschuss Ihres Standard-Browserprofils browsen, damit Websites bereits angemeldet öffnen.',
+          body: 'Lassen Sie Aro mit einem Schnappschuss Ihres Standard-Browserprofils browsen, damit Websites bereits angemeldet öffnen.',
           bulletSnapshot: 'Cookies und Anmeldungen werden in einen verwalteten Schnappschuss kopiert.',
           bulletLiveProfile: 'Ihr Live-Browserprofil wird nie direkt geöffnet.',
           bulletLocal: 'Nichts verlässt diesen Computer.',
@@ -3939,6 +3945,546 @@ export const deOverrides = {
     missingTitle: 'Artifact nicht verfügbar',
     missingBody: 'Dieses Artifact ist nicht mehr in der lokalen Registry.'
   },
+  aroNav: {
+    appNavigation: 'App-Navigation',
+    home: 'Start',
+    chats: 'Chats',
+    scheduledTasks: 'Geplante Aufgaben',
+    chatBots: 'Chat-Bots',
+    skillsAndConnectors: 'Skills und Konnektoren',
+    artifacts: 'Artefakte',
+    searchCommands: 'Befehle suchen',
+    settings: 'Einstellungen',
+    back: 'Zurück',
+    forward: 'Vorwärts',
+    toggleSidebar: 'Seitenleiste umschalten',
+    applicationMenu: 'Anwendungsmenü',
+    menuFile: 'Datei',
+    menuEdit: 'Bearbeiten',
+    menuView: 'Ansicht',
+    menuHelp: 'Hilfe',
+    newChat: 'Neuer Chat',
+    manageProfiles: 'Profile verwalten',
+    keyboardShortcuts: 'Tastenkürzel',
+    toggleFullScreen: 'Vollbild umschalten',
+    appearance: 'Darstellung',
+    aboutAro: 'Über Aro'
+  },
+  aroApproval: {
+    heading: 'Genehmigungsmodus',
+    smartLabel: 'Für mich genehmigen (Smart)',
+    smartShort: 'Für mich genehmigen',
+    smartDesc: 'Bearbeitet und führt Befehle aus. Fragt vor riskanten Aktionen nach.',
+    manualLabel: 'Zuerst fragen (Manuell)',
+    manualShort: 'Zuerst fragen',
+    manualDesc: 'Fragt vor jedem Tool oder Befehl nach Bestätigung.',
+    offLabel: 'Vollzugriff (Autonom)',
+    offShort: 'Vollzugriff',
+    offDesc: 'Autonome Änderungen und Shell. Durch strikte Sperrregeln geschützt.',
+    yoloBypass: 'YOLO-Umgehung',
+    nextSession: ' (nächste Sitzung)',
+    yoloDesc: 'Genehmigungsabfragen für diese Sitzung überspringen',
+    toggleYolo: 'YOLO-Umgehung umschalten',
+    hardline: 'Strikte Sperrregeln und deine Sperrliste gelten immer – auch mit aktivem YOLO.',
+    updateFailed: 'Genehmigungsmodus konnte nicht aktualisiert werden',
+    yoloFailed: 'YOLO-Umgehung konnte nicht umgeschaltet werden',
+    triggerLabel: (mode: string, yolo: boolean) => `Genehmigungsmodus: ${mode}${yolo ? ' (YOLO-Umgehung an)' : ''}`,
+    triggerTip: (mode: string, yolo: boolean) => `Genehmigungsmodus: ${mode}${yolo ? ' · YOLO-Umgehung an' : ''} · zum Ändern klicken`
+  },
+  aroLaunchpad: {
+    changesLabel: 'Änderungen',
+    changesDetail: 'Nicht committete Änderungen und Git-Diffs prüfen',
+    terminalLabel: 'Terminal',
+    terminalDetail: 'Interaktive Shell- oder PowerShell-Sitzung öffnen',
+    filesLabel: 'Dateien',
+    filesDetail: 'Projektdateien und Verzeichnisse durchsuchen',
+    sideChatLabel: 'Seiten-Chat',
+    sideChatDetail: 'Eine zweite Unterhaltung neben dem aktiven Chat öffnen',
+    fleetLabel: 'Flotte & Subagenten',
+    fleetDetail: 'Hintergrund-Agenten und Delegationen überwachen',
+    planLabel: 'Plan',
+    planDetail: 'Aufgaben, Schritte und Zielausführung',
+    gitLabel: 'Git-Verlauf',
+    gitDetail: 'Commit-Protokoll, Branches und Repository-Status',
+    browserLabel: 'Browser',
+    browserDetail: 'Integrierter Webbrowser und Live-Vorschauen',
+    overviewLabel: 'Übersicht',
+    overviewDetail: 'Zusammenfassung des Durchlaufs, Liste berührter Dateien',
+    contextLabel: 'Kontext',
+    contextDetail: 'Kontextfenster, MCP-Konnektoren und Speicher',
+    searchLabel: 'Suchen',
+    searchDetail: 'Textmuster in Dateien finden',
+    back: 'Zurück',
+    forward: 'Vorwärts',
+    refresh: 'Aktualisieren',
+    searchAria: 'Arbeitsbereich-Tools durchsuchen',
+    searchPlaceholder: 'Tools suchen oder URL eingeben',
+    clearSearch: 'Suche löschen',
+    moreOptions: 'Weitere Arbeitsbereich-Optionen',
+    openPages: 'Geöffnete Seiten'
+  },
+  aroAgents: {
+    pageTitle: 'Coding-Agent-Adapter',
+    pageDescription: 'Referenzkatalog für Coding-Agent-Definitionen und aktive Aro-Sitzungs-Subagenten. Katalogeinträge sind Referenzspezifikationen; eigene Registrierungen speichern nur lokale Metadaten.',
+    executionNotice: 'Hinweis zur Agent-Ausführung',
+    catalogStatistics: 'Katalogstatistik',
+    totalAdapters: 'Adapter gesamt',
+    selectedAdapter: 'Ausgewählter Adapter',
+    activeSubagents: 'Aktive Sitzungs-Subagenten',
+    registerAdapter: 'Neuen Agent-Adapter registrieren',
+    closeForm: 'Formular schließen',
+    phId: 'z. B. custom-coder',
+    phName: 'z. B. Custom Coder',
+    phVendor: 'z. B. Intern / Selbst gehostet',
+    agentKind: 'Agent-Typ',
+    phCapabilities: 'Schnelle Vervollständigungen, lokale Ausführung, selbstverbessernde Schleife',
+    searchAdapters: 'Adapter suchen...',
+    agentAdapters: 'Agent-Adapter',
+    unregister: 'Adapter abmelden'
+  },
+  aroShell: {
+    workspaceTools: 'Arbeitsbereich-Tools',
+    newTab: 'Neuer Tab',
+    closeNewTab: 'Neuen Tab schließen',
+    newTabTip: 'Neuer Tab · Tools öffnen',
+    newTabLaunchpad: 'Neuer Tab · Launchpad öffnen',
+    refreshWorkspace: 'Arbeitsbereich aktualisieren',
+    closeWorkspaceTip: 'Arbeitsbereich-Panel schließen · ⌘J',
+    closeWorkspace: 'Arbeitsbereich-Panel schließen',
+    filterFiles: 'Dateien im Arbeitsbereich filtern…',
+    working: 'Arbeitet',
+    searchHistory: 'Chatverlauf durchsuchen',
+    searchHistoryPh: 'Verlauf durchsuchen…',
+    recentChats: 'Letzte Chats',
+    newSession: 'Neue Sitzung',
+    sessionActions: 'Sitzungsaktionen',
+    localWorkingTree: 'Lokaler Arbeitsbaum',
+    worktrees: 'Worktrees',
+    companion: 'Aro-Begleiter',
+    minimiseOrb: 'Zur Kugel minimieren',
+    sendMessage: 'Nachricht senden',
+    typeInstead: 'Stattdessen tippen…',
+    dictateOnce: 'Einmal diktieren – fügt in den Composer ein',
+    send: 'Senden'
+  },
+  aroRules: {
+    globalRules: 'Globale Regeln',
+    runtimeNotice: 'Hinweis zur Runtime-Integration',
+    ruleStatistics: 'Regelstatistik',
+    totalRules: 'Regeln gesamt',
+    activeRules: 'Aktive Regeln',
+    disabledRules: 'Deaktivierte Regeln',
+    addRuleAria: 'Anweisungsregel hinzufügen',
+    addNewRule: 'Neue Regel hinzufügen',
+    globalScope: 'Globaler Geltungsbereich',
+    rulePlaceholder: 'z. B. TypeScript immer mit expliziten Rückgabetypen und ohne any schreiben.',
+    searchRules: 'Regeln suchen...',
+    rulesList: 'Regelliste',
+    editRule: 'Regel bearbeiten',
+    removeRule: 'Regel entfernen'
+  },
+  aroDoctor: {
+    getAroRunning: 'Aro starten',
+    stepRuntime: 'Runtime',
+    stepModel: 'Modell',
+    stepWorkspace: 'Arbeitsbereich',
+    stepChannels: 'Kanäle',
+    dismissOnboarding: 'Einführung schließen',
+    doctorTitle: 'System-Bereitschaftsprüfung',
+    activeChecklist: 'Aktive Einführungs-Checkliste',
+    doctorStatistics: 'Prüfungsstatistik',
+    verifiedChecks: 'Bestandene Prüfungen',
+    warnings: 'Warnungen',
+    backendDependent: 'Backend-abhängig',
+    gatewayState: 'Gateway-Status',
+    readinessChecks: 'Bereitschaftsprüfungen',
+    deepDiagnostics: 'Tiefe Backend-Diagnose',
+    persistenceSettings: 'Einstellungen zur Einführungs-Persistenz'
+  },
+  aroBrowser: {
+    browserPreview: 'Browser-Vorschau',
+    browserTabs: 'Browser-Tabs',
+    newTab: 'Neuer Tab',
+    newBrowserTab: 'Neuer Browser-Tab',
+    previewUrl: 'Vorschau-URL',
+    urlPlaceholder: 'https://example.com oder localhost:3000',
+    reload: 'Neu laden',
+    reloadPreview: 'Vorschau neu laden',
+    viewportSize: 'Viewport-Größe',
+    openExternalTip: 'Im externen Browser öffnen',
+    openExternally: 'Extern öffnen',
+    noPageOpen: 'Keine Seite geöffnet',
+    closeTab: (title: string) => `${title || 'Tab'} schließen`
+  },
+  aroSummary: {
+    hide: 'Angeheftete Zusammenfassung ausblenden',
+    show: 'Angeheftete Zusammenfassung anzeigen',
+    taskSummary: 'Angeheftete Aufgabenzusammenfassung',
+    customize: 'Sichtbare Elemente der Zusammenfassung anpassen',
+    expand: 'Zusammenfassung erweitern',
+    collapse: 'Zusammenfassung einklappen',
+    openTerminal: 'Terminal öffnen',
+    viewContext: 'Sitzungskontext anzeigen',
+    visibleInSummary: 'In der Zusammenfassung sichtbar',
+    commitsChanges: 'Commits & Änderungen',
+    pullRequest: 'Pull Request',
+    sourcesContext: 'Quellen & Kontext',
+    backgroundTasks: 'Hintergrundaufgaben',
+    goalsPlan: 'Ziele & Plan',
+    fleetSubagents: 'Flotte & Subagenten',
+    changes: 'Änderungen',
+    fleet: 'Flotte',
+    viewSources: 'Quellen anzeigen',
+    noActivity: 'Noch keine Aktivität in dieser Sitzung'
+  },
+  aroHub: {
+    hubAria: 'Aro-Skills-Hub',
+    searchAria: 'Skills in Aro suchen',
+    searchPlaceholder: 'Skills, Tools, Workflows suchen…',
+    sourceAria: 'Skill-Quelle',
+    allSources: 'Alle Quellen',
+    refreshAria: 'Skills-Hub aktualisieren',
+    refresh: 'Aktualisieren',
+    resultsAria: 'Skill-Ergebnisse',
+    reviewUpdate: 'Update prüfen',
+    reviewRemoval: 'Entfernung prüfen',
+    cancelTitle: 'Nur Aufgaben in der Warteschlange können abgebrochen werden; laufende Installationen lassen sich nicht unterbrechen',
+    blocked: 'Die Installation ist bis zur Sicherheitsprüfung gesperrt.',
+    selectPrompt: 'Wähle eine Skill, um Anweisungen anzusehen und die Sicherheit zu prüfen.',
+    bulkUnavailable: 'Sammelupdate ist im direkten Modus nicht verfügbar; prüfe die einzelnen Skills unten'
+  },
+  aroComposer: {
+    slashCommands: 'Slash-Befehle',
+    pathRefs: 'Pfad- und Kontextverweise',
+    dropToAttach: 'Zum Anhängen an diese Sitzung ablegen',
+    clearProject: 'Projekt entfernen (zum Standard-Arbeitsbereich zurückkehren)',
+    clean: 'Sauber',
+    searchRepos: 'Repositories suchen',
+    searchReposPh: 'Repositories suchen…',
+    defaultLabel: 'Standard',
+    setDefaultDir: 'Standard-Arbeitsverzeichnis für Chats ohne Projekt festlegen',
+    noReposMatch: (query: string) => `Keine Repositories passen zu „${query}“.`
+  },
+  aroTitlebar: {
+    showSidebarTip: 'Seitenleiste anzeigen · ⇧⌘B',
+    showSidebar: 'Seitenleiste anzeigen',
+    searchTip: 'Befehle und Sitzungen suchen · ⌘K',
+    search: 'Befehle und Sitzungen suchen',
+    manageModels: 'Modelle & Agenten verwalten',
+    quickSettings: 'Schnelleinstellungen',
+    themeSwitcher: 'Themenauswahl',
+    workspacePanel: 'Arbeitsbereich-Panel',
+    terminal: 'Terminal',
+    statusBar: 'Statusleiste',
+    voiceOrb: 'Sprachkugel',
+    openFullSettings: 'Alle Einstellungen öffnen'
+  },
+  aroOverview: {
+    turnOverview: 'Durchlauf-Übersicht',
+    touched: 'Berührt',
+    netChurn: 'Netto-Änderung',
+    steps: 'Schritte',
+    planProgress: 'Planfortschritt',
+    reviewDiffs: 'Diffs prüfen',
+    treeClean: 'Arbeitsbaum sauber',
+    treeCleanHint: 'Vom Agenten in dieser Sitzung geänderte Dateien erscheinen hier.',
+    noCheckpoints: 'Für diesen Durchlauf wurden keine Checkpoints aufgezeichnet.'
+  },
+  aroTasks: {
+    tasks: 'Aufgaben',
+    filterAria: 'Aufgaben filtern',
+    filterPlaceholder: 'Aufgaben filtern…',
+    newTaskAria: 'Titel der neuen Aufgabe',
+    newTaskPlaceholder: 'Was ist zu tun?',
+    add: 'Hinzufügen',
+    cancelNewTask: 'Neue Aufgabe abbrechen',
+    newTask: 'Neue Aufgabe',
+    emptyTitle: 'Noch keine Aufgaben auf diesem Board',
+    addFirst: 'Erste Aufgabe hinzufügen',
+    close: 'Schließen'
+  },
+  aroReview: {
+    title: 'Änderungen prüfen',
+    cleanHint: 'Arbeitsbaum sauber. Keine nicht committeten Änderungen im Repository. Geänderte Dateien erscheinen hier als prüfbare Abschnitte.',
+    restoreCheckpoint: 'Checkpoint wiederherstellen',
+    comment: 'Kommentieren',
+    openInEditor: 'Im Editor öffnen',
+    accept: 'Akzeptieren',
+    reject: 'Ablehnen',
+    jump: 'Springen',
+    commentPlaceholder: 'Diesen Abschnitt kommentieren – ⏎ zum Senden',
+    askAgentFix: 'Agent um Korrektur bitten',
+    acceptHunk: (index: number) => `Abschnitt akzeptieren ${index}`,
+    rejectHunk: (index: number) => `Abschnitt ablehnen ${index}`,
+    commentOnHunk: (index: number) => `Abschnitt kommentieren ${index}`,
+    jumpToHunk: (index: number) => `Zu Abschnitt springen ${index} im Editor`
+  },
+  aroReviewPane: {
+    uncommitted: 'Nicht committet',
+    branch: 'Branch',
+    lastTurn: 'Letzter Durchlauf',
+    options: 'Prüfoptionen',
+    copyDiff: 'Git-Diff kopieren',
+    toggleFileList: 'Dateiliste umschalten',
+    emptyTitle: 'Noch keine Dateiänderungen',
+    emptySubtitle: 'Änderungen in diesem Projekt erscheinen hier.',
+    filterFiles: 'Dateien filtern…',
+    treeView: 'Baumansicht'
+  },
+  aroRepo: {
+    openChanges: 'Änderungspanel öffnen',
+    createBranchHeading: 'Neuen Branch erstellen',
+    filterBranchesAria: 'Branches filtern',
+    filterBranchesPh: 'Branches filtern…',
+    noMatchingBranches: 'Keine passenden Branches',
+    createBranchItem: 'Neuen Branch erstellen…',
+    branchOff: 'In Worktree verzweigen…',
+    noChanges: 'Keine Änderungen',
+    mergePrAria: 'PR mergen (kein offener PR)',
+    projectSettings: 'Projekteinstellungen'
+  },
+  aroCost: {
+    forensics: 'Token-Verbrauchsanalyse',
+    sessionSpend: 'Sitzungskosten',
+    totalTokens: 'Tokens gesamt',
+    cacheHitRate: 'Cache-Trefferquote',
+    contextUtilization: 'Kontextauslastung',
+    quotaGuard: 'Sitzungs-Kontingentwächter',
+    softLimit: 'Weiche Warngrenze',
+    hardLimit: 'Hartes Kontingentlimit',
+    save: 'Speichern'
+  },
+  aroBridge: {
+    resolve: 'Auflösen',
+    fail: 'Fehlschlag',
+    title: 'Bridge-Sitzung',
+    apiKeyAria: 'API-Schlüssel',
+    apiKeyPh: 'API-Schlüssel (optional)',
+    retry: 'Erneut versuchen'
+  },
+  aroTimeline: {
+    approvalRequired: 'Genehmigung erforderlich',
+    allowOnce: 'Einmal erlauben',
+    deny: 'Ablehnen',
+    you: 'Du',
+    transcript: 'Sitzungsprotokoll',
+    working: 'Aro arbeitet – Tool-Ereignisse erscheinen während der Ausführung'
+  },
+  aroIde: {
+    selectIde: 'Bevorzugte IDE auswählen',
+    handoff: 'Übergabe an aktiven Editor',
+    targetPath: 'Zieldateipfad',
+    pathPh: 'Pfad zur Datei',
+    targetLine: 'Ziel-Zeilennummer',
+    linePh: 'Zeile',
+    launch: 'IDE starten'
+  },
+  aroCompanion: {
+    preferences: 'Aro-Begleiter-Einstellungen',
+    title: 'Aro-Begleiter',
+    appearance: 'Aussehen des Begleiters',
+    showVoice: 'Sprachsteuerung anzeigen',
+    voiceHeading: 'Sprache im Aro-Begleiter',
+    configureVoice: 'Sprache des Aro-Begleiters konfigurieren'
+  },
+  aroLive: {
+    localTitle: 'Deine eigenen Aufgaben, auf diesem Gerät gespeichert (conductor.workspace.v3.tasks). Es sind keine Agenten-Todos und sie verlassen die App nie.',
+    offlineTitle: 'Kein aktiver Live-Datenstrom verbunden.',
+    switchSession: 'Sitzung wechseln',
+    searchSessions: 'Sitzungen durchsuchen',
+    searchSessionsPh: 'Sitzungen durchsuchen…'
+  },
+  aroPanels: {
+    terminal: 'Terminal',
+    clearTerminal: 'Terminal leeren',
+    noTerminal: 'Kein aktives Terminal',
+    noTerminalHint: 'Starte eine interaktive Shell im Arbeitsbereich-Stammverzeichnis.',
+    noWorkspace: 'Kein Arbeitsbereich geöffnet',
+    searchFilesAria: 'Projektdateien durchsuchen',
+    searchFilesPh: 'Projektdateien durchsuchen…',
+    clearSearch: 'Suche löschen',
+    noRepo: 'Kein Git-Repository',
+    treeClean: 'Arbeitsbaum sauber',
+    noSubagents: 'Keine Subagenten in dieser Sitzung',
+    fleetSubagents: 'Flotte & Subagenten',
+    noPlan: 'Kein aktiver Plan',
+    implPlan: 'Implementierungsplan'
+  },
+  aroBilling: {
+    costTitle: 'Aro Token- & Kostenanalyse (BYOK & lokal)',
+    estimatedSpend: 'Geschätzte Kosten',
+    totalTokens: 'Tokens gesamt',
+    promptCacheHit: 'Prompt-Cache-Treffer',
+    planTitle: 'Aro-Tarif',
+    providerBilling: 'Abrechnung der Modellanbieter',
+    local: 'Lokal'
+  },
+  aroAppearance: {
+    layoutDensity: 'Layout-Dichte',
+    animationMotion: 'Animationsbewegung',
+    ambientLayer: 'Raum-Ambiente-Ebene'
+  },
+  aroProject: {
+    accentColor: 'Akzentfarbe des Projekts',
+    chooseLocal: 'Lokalen Ordner auswählen',
+    chooseToAdd: 'Ordner zum Hinzufügen auswählen'
+  },
+  aroZoom: {
+    zoomOut: 'Verkleinern',
+    reset: 'Zurücksetzen',
+    zoomIn: 'Vergrößern',
+    close: 'Schließen'
+  },
+  aroPet: {
+    messagePh: 'Nachricht…',
+    voiceControls: 'Aro-Sprachsteuerung öffnen',
+    openInAro: 'In Aro öffnen'
+  },
+  aroUi: {
+    branchOffWorktree: 'In einen Worktree abzweigen…',
+    loadingProjects: 'Projekte werden geladen…',
+    settings: 'Einstellungen',
+    telegramQrAlt: 'QR-Code für die Telegram-Einrichtung',
+    grabKeyFrom: 'Schlüssel holen bei',
+    removeReference: 'Referenz entfernen',
+    contextWindow: 'Kontextfenster',
+    noSources: 'Diesem Chat sind keine Quellen angehängt.',
+    savedSecurity: 'Gespeicherte Sicherheitseinstellungen',
+    billedByPrefix: 'Abonnements, Guthaben und Gebühren unten werden abgerechnet von',
+    billedBySuffix: 'für Nous-Portal-Inferenz, nicht von Aro. Nous-Guthaben sind Guthaben eines externen Anbieters und niemals Aro-Guthaben.',
+    loadingMemoryProvider: 'Einstellungen des Speicheranbieters werden geladen…',
+    toggleThinking: 'Denken umschalten',
+    directResponseModel: 'Modell mit direkter Antwort',
+    switchExternalIde: 'Externe IDE wechseln',
+    copyProjectPath: 'Projektpfad kopieren',
+    moaPresets: 'MoA-Voreinstellungen',
+    timelineScrubber: 'Zeitleisten-Regler',
+    agentsBuiltInTitle: 'Integrierte Katalogeinträge',
+    agentsBuiltInBody: 'sind Referenzspezifikationen aus dem Prototyp-Katalog, keine geprüften lokalen Installationen.',
+    agentsCustomTitle: 'Die Registrierung eigener Agenten',
+    agentsCustomBody: 'speichert Adapter-Metadaten lokal in den Arbeitsbereich-Einstellungen',
+    agentsCustomTail: 'es erstellt keinen ausführbaren Prozess und registriert kein Werkzeug im Aro-Backend.',
+    agentsLiveBody: 'unten sind echte Live-Subagenten, die aus Aro-Gateway-Ereignissen gestreamt werden.',
+    bridgeDemoPrefix: 'Läuft im',
+    bridgeDemoMode: 'Demo-/Testmodus',
+    bridgeDemoMiddle: '(vorgefertigte Antworten). Wechsle oben zu',
+    bridgeDemoSuffix: ', um mit einem echten Modell zu arbeiten.',
+    prBranchFilters: 'PR- und Branch-Filter',
+    gitMergeStrategy: 'Bevorzugte Git-Merge-Strategie',
+    aroProfile: 'Aro-Profil',
+    requestChanges: 'Änderungen anfordern',
+    noRejectedHunks: 'Keine abgelehnten Blöcke markiert',
+    blockedByDependency: 'Durch eine unerledigte Abhängigkeit blockiert',
+    decompose: 'Zerlegen',
+    decomposeLive: 'Bitte den Agenten, ein Ziel zu zerlegen — neue Aufgaben erscheinen auf diesem Board',
+    decomposeChat: 'Bitte den Agenten im Chat, ein Ziel zu planen oder zu zerlegen',
+    addToMyTodos: 'Zu meinen Aufgaben',
+    copiedToTodos: 'In deine lokale Aufgabenliste kopiert',
+    split: 'Aufteilen',
+    splitPrompt: (title: string) => `Teile diese Aufgabe in kleinere Teilaufgaben auf und aktualisiere deine Aufgabenliste: ${title}`,
+    chatUnavailable: 'Das Eingabefeld des Chats ließ sich nicht öffnen. Bitte den Agenten stattdessen im Chat.',
+    fixPrompt: (path: string, hunk: string, comment: string) => `Behebe diesen Review-Kommentar in ${path} (Block ${hunk}): ${comment}`,
+    deleteTask: 'Aufgabe löschen',
+    removedFromTodos: 'Aus deiner lokalen Aufgabenliste entfernt',
+    unknownStep: 'Unbekannter Schritt',
+    workspace: 'Arbeitsbereich',
+    openDiagram: 'Diagramm öffnen',
+    dismissTool: 'Werkzeug ausblenden',
+    searchEmoji: 'Suchen…',
+    moreEmoji: 'Weitere Emojis',
+    reactedByAro: 'Reaktion von Aro',
+    conversationTimeline: 'Gesprächsverlauf',
+    searchLabel: 'Suche',
+    generatedImage: 'Generiertes Bild',
+    runInTerminal: 'Im Terminal ausführen',
+    loadingAro: 'Aro wird geladen',
+    nothingConnectsTitle: 'Noch wird nichts verbunden oder installiert.',
+    nothingConnectsBody: 'Aro bietet an, diese zu verbinden oder ein Plugin zu installieren, wenn eine Aufgabe sie braucht, und fragt vorher.',
+    hatchingProgress: 'Schlüpf-Fortschritt',
+    moreActions: 'Weitere Aktionen',
+    closeDialog: 'Dialog schließen',
+    hunksRejected: (count: number) => `${count} ${count === 1 ? 'Block' : 'Blöcke'} als abgelehnt markiert — Urteil lokal gespeichert`,
+    reviewVerdict: (accepted: number, total: number, rejected: number) => `Urteil: ${accepted}/${total} Blöcke angenommen · ${rejected} abgelehnt`,
+    acceptHunks: (accepted: number, total: number) => `${accepted}/${total} Blöcke annehmen`,
+    embedTitle: (name: string) => `${name}-Einbettung`
+  },
+  aroSettingsGroups: {
+    startHere: 'Hier starten',
+    makeAroYours: 'Aro personalisieren',
+    exploreWhenNeeded: 'Bei Bedarf erkunden'
+  },
+  aroWindow: {
+    controls: 'Fenstersteuerung',
+    minimize: 'Fenster minimieren',
+    close: 'Fenster schließen'
+  },
+  aroQuick: {
+    quickEntry: 'Schnelleingabe',
+    targetSession: 'Zielsitzung'
+  },
+  aroOnboarding: {
+    appearanceTitle: 'Wähle das Aussehen von Aro',
+    appearanceDescription: 'Wähle jetzt einen Modus. Du kannst ihn jederzeit in den Einstellungen ändern.',
+    stepOf: (n: number, total: number) => `Schritt ${n} von ${total}`
+  },
+  aroPrivacy: {
+    uploadsClosed: 'Nutzungsfreigabe und Diagnose-Upload sind in dieser Version deaktiviert. Nichts verlässt deinen Rechner; Protokolle bleiben lokal und können weiterhin kopiert oder geöffnet werden.'
+  },
+  aroTour: {
+    composerTitle: 'Frag hier alles',
+    composerText: 'Gib eine Aufgabe oder Frage ein. Enter sendet; Umschalt+Enter fügt eine neue Zeile hinzu.',
+    modelTitle: 'Modell wählen',
+    modelText: 'Wechsle hier das Modell für diesen Chat.',
+    workspaceTitle: 'Dein Arbeitsbereich',
+    workspaceText: 'Öffne Dateien, Änderungen, Terminal und Browser neben dem Chat.',
+    replay: 'Tour wiederholen'
+  },
+  aroSidebar: {
+    runningTurn: 'Durchlauf läuft',
+    sessionError: 'Sitzungsfehler',
+    archiveChat: 'Chat archivieren',
+    rename: 'Umbenennen',
+    copyTitle: 'Titel kopieren',
+    duplicate: 'Duplizieren',
+    moveToProject: 'In Projekt verschieben',
+    removeFromProject: 'Aus Projekt entfernen',
+    deleteSession: 'Sitzung löschen',
+    renameProject: 'Projekt umbenennen',
+    newSessionHere: 'Neue Sitzung hier',
+    projectColor: 'Projektfarbe',
+    deleteProject: 'Projekt löschen',
+    cronTasks: 'Cron-Aufgaben',
+    messagingGateways: 'Messaging-Gateways',
+    remoteConnections: 'Remote-Verbindungen',
+    searchSessions: 'Sitzungen durchsuchen',
+    collapseSidebar: 'Seitenleiste einklappen',
+    newSession: 'Neue Sitzung',
+    newChat: 'Neuer Chat',
+    clearSearch: 'Suche löschen',
+    workspaceNavigation: 'Arbeitsbereich-Navigation',
+    archive: 'Archiv',
+    sessionListOptions: 'Optionen der Sitzungsliste',
+    activeSessions: 'Aktive Sitzungen',
+    newProject: 'Neues Projekt',
+    createProject: 'Projekt erstellen',
+    unassignedSessions: 'Nicht zugewiesene Sitzungen',
+    recents: 'Zuletzt',
+    newBotChat: 'Neuer Bot-Chat',
+    searchBots: 'Bots und Chats suchen',
+    botConversations: 'Bot-Unterhaltungen',
+    needsYou: 'Wartet auf dich',
+    noBotConversations: 'Noch keine Bot-Unterhaltungen',
+    pickBotHint: 'Wähle oben einen Bot oder starte einen neuen Chat.',
+    startBotChat: 'Bot-Chat starten',
+    switchProfile: 'Profil wechseln',
+    settings: 'Einstellungen',
+    renameSessionTitle: 'Sitzung umbenennen',
+    deleteSessionTitle: 'Sitzung löschen?',
+    deleteSessionSub: 'Dadurch wird diese Unterhaltung dauerhaft von diesem Gerät entfernt.',
+    deleteProjectTitle: 'Projekt löschen?',
+    deleteProjectSub: 'Dadurch wird das Projekt von diesem Gerät entfernt.',
+    archiveChatNamed: (title: string) => `Chat archivieren: ${title}`
+  },
   sidebar: {
     filter: {
       grouping: 'Gruppierung',
@@ -4784,8 +5330,8 @@ export const deOverrides = {
     retryAfterRun: "Ich hab's ausgeführt – erneut versuchen",
     setupChoiceTitle: 'Aro Desktop einrichten',
     setupChoiceDesc:
-      'Verbinden Sie diese App mit einem Hermes Gateway, das Sie bereits betreiben, oder installieren Sie Hermes lokal auf diesem Computer.',
-    connectExistingTitle: 'Mit bestehendem Hermes verbinden',
+      'Verbinden Sie diese App mit einem Aro Gateway, das Sie bereits betreiben, oder installieren Sie Aro lokal auf diesem Computer.',
+    connectExistingTitle: 'Mit bestehendem Aro verbinden',
     connectExistingShort: 'Bestehendes verbinden',
     connectExistingDesc:
       'Ein Remote-Backend mit Session-Token oder Browser-Anmeldung verwenden. Es wird keine lokale Installation gestartet.',
@@ -4794,11 +5340,11 @@ export const deOverrides = {
       'Aro herunterladen, seine Python-Umgebung erstellen und das Backend auf diesem Computer ausführen.',
     localStartUnavailable:
       'Die lokale Installation konnte nicht gestartet werden. Starten Sie Aro Desktop neu und versuchen Sie es erneut.',
-    remoteSetupTitle: 'Mit bestehendem Hermes verbinden',
+    remoteSetupTitle: 'Mit bestehendem Aro verbinden',
     remoteSetupDesc:
       'Geben Sie die URL Ihres Gateways ein. Aro Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Gateway-URL',
-    remoteUrlDesc: 'Verwenden Sie die Basis-URL des Hermes Gateways, bei Remote-Gateways einschließlich https://.',
+    remoteUrlDesc: 'Verwenden Sie die Basis-URL des Aro Gateways, bei Remote-Gateways einschließlich https://.',
     remoteUrlPlaceholder: 'https://gateway.example.com/hermes',
     probing: 'Gateway-Authentifizierung wird erkannt...',
     probeError: 'Dieses Aro Gateway konnte nicht erreicht werden.',
@@ -4924,7 +5470,7 @@ export const deOverrides = {
       local: {
         short: 'selbst gehostet',
         description:
-          'Verbinden Sie Hermes mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Ollama usw.).'
+          'Verbinden Sie Aro mit einem lokalen oder selbst gehosteten OpenAI-kompatiblen Endpunkt (vLLM, llama.cpp, Ollama usw.).'
       }
     },
     backToSignIn: 'Zurück zur Anmeldung',
@@ -5025,7 +5571,7 @@ export const deOverrides = {
     unreachableBody:
       'Aro konnte den Nous-Dienst nicht erreichen, um Ihre Anmeldung abzuschließen. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut. Ihre Session bleibt erhalten.',
     alreadySignedInHeading: 'Bereits angemeldet.',
-    alreadySignedInBody: 'Dieses Hermes ist bereits mit einem Nous-Konto angemeldet.',
+    alreadySignedInBody: 'Dieses Aro ist bereits mit einem Nous-Konto angemeldet.',
     setupFailed: {
       gateClosed:
         'Diese Aro-Version kann ohne Nous-Konto nicht starten. Melden Sie sich an oder legen Sie eines an – kostenlos und in einer Minute erledigt.',
@@ -5089,6 +5635,9 @@ export const deOverrides = {
     appControls: 'App-Bedienelemente',
     modelMenu: {
       search: 'Modelle durchsuchen',
+      dialogLabel: 'Modell auswählen',
+      listLabel: 'Modelle',
+      tierFilter: 'Nach Preis filtern',
       noModels: 'Keine Modelle gefunden',
       editModels: 'Modelle bearbeiten…',
       followDefault: 'Standard aus den Einstellungen verwenden',
@@ -5423,7 +5972,7 @@ export const deOverrides = {
       'Vom einfachen Modus festgelegt. Eine Änderung hier gilt für diese Session; wechseln Sie zu „Erweitert“, um sie dauerhaft zu übernehmen.',
     simple: {
       label: 'Einfach',
-      description: 'Zum Chatten mit Hermes. Seitenleiste und Chat; keine Terminal-, Datei- oder Diff-Bereiche.'
+      description: 'Zum Chatten mit Aro. Seitenleiste und Chat; keine Terminal-, Datei- oder Diff-Bereiche.'
     },
     advanced: {
       label: 'Erweitert',
@@ -5685,7 +6234,7 @@ export const deOverrides = {
         },
         free_tier_model_not_free: {
           title: 'Dieses Modell gibt es ohne Anmeldung nicht',
-          body: 'Hermes verwendet vorerst das kostenlose Modell. Melden Sie sich mit einem Nous-Konto an, um mehr Modelle zu nutzen – es ist kostenlos.'
+          body: 'Aro verwendet vorerst das kostenlose Modell. Melden Sie sich mit einem Nous-Konto an, um mehr Modelle zu nutzen – es ist kostenlos.'
         },
         free_tier_route: {
           title: 'Aro hat das kostenlose Modell über diese Route nicht erreicht',
@@ -6066,7 +6615,7 @@ export const deOverrides = {
       `${site} verlangt einen Einmalcode (SMS, E-Mail oder Authenticator-App). Geben Sie ihn hier ein, Aro trägt ihn in die Seite ein; das Modell sieht ihn nie.`,
     vaultCodeLabel: 'Code',
     vaultCodeFootnote:
-      'Tipp: Speichern Sie den Authentifizierungsschlüssel zusammen mit diesem Login unter Einstellungen → Passwörter & Logins, dann gibt Hermes die Codes für Sie ein.',
+      'Tipp: Speichern Sie den Authentifizierungsschlüssel zusammen mit diesem Login unter Einstellungen → Passwörter & Logins, dann gibt Aro die Codes für Sie ein.',
     vaultCodeSkip: 'Überspringen',
     vaultCodeConfirm: 'Code eingeben'
   },
@@ -6175,7 +6724,7 @@ export const deOverrides = {
       },
       skills: {
         title: 'Einmal beibringen',
-        text: 'Skills sind Ordner mit Anweisungen, die Hermes lädt, wenn die Arbeit danach verlangt.'
+        text: 'Skills sind Ordner mit Anweisungen, die Aro lädt, wenn die Arbeit danach verlangt.'
       },
       messaging: {
         title: 'Aro abseits Ihres Schreibtischs',

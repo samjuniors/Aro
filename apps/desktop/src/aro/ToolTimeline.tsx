@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react'
 import type { ComponentType } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { DiffView } from './DiffCard'
@@ -103,7 +104,7 @@ export function ToolCard({ step }: { step: Extract<Step, { type: 'tool' }> }) {
         {step.status === 'running' && <span className="flex shrink-0 items-center gap-1.5 font-aro-mono text-aro-xs text-aro-cyan"><i className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />running</span>}
         {step.status === 'done' && !!step.ms && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
         {step.status === 'error' && <Badge mono tone="rose">failed</Badge>}
-        {hasBody && <IconChevronDown className={cn('shrink-0 text-aro-ink-4 transition-transform duration-200', open && 'rotate-180')} size={12} />}
+        {hasBody && <IconChevronDown className={cn('shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', open && 'rotate-180')} size={12} />}
       </button>
       {open && hasBody && (
         <div className="animate-aro-slide-down border-t border-aro-line-soft">
@@ -148,6 +149,7 @@ export function ApprovalCard({
   allowAlways?: boolean
   alwaysLabel?: string
 }) {
+  const { t } = useI18n()
   const [state, setState] = useState(step.state)
   const [busy, setBusy] = useState(false)
   const [left, setLeft] = useState(deadlineS ?? 18)
@@ -186,7 +188,7 @@ export function ApprovalCard({
     <div className={cn('animate-aro-rise overflow-hidden rounded-panel border bg-aro-well', state === 'denied' ? 'border-aro-rose/30' : state === 'allowed' ? 'border-aro-mint/25' : 'border-aro-amber/40')}>
       <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2">
         <IconShield className={state === 'allowed' ? 'text-aro-mint' : state === 'denied' ? 'text-aro-rose' : 'text-aro-amber'} size={13} />
-        <span className="text-aro-xs font-semibold text-aro-ink">Approval required</span>
+        <span className="text-aro-xs font-semibold text-aro-ink">{t.aroTimeline.approvalRequired}</span>
         <Badge className="capitalize" mono tone={riskTone}>{step.risk} risk</Badge>
         <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">{onDecide ? 'gateway approval' : 'rule: ask-before-publish'}</span>
       </div>
@@ -195,13 +197,13 @@ export function ApprovalCard({
         <p className="text-aro-xs text-aro-ink-3">{step.reason}</p>
         {state === 'open' ? (
           <div className="flex flex-wrap items-center gap-2">
-            <Button disabled={busy} icon={IconCheck} onClick={() => void decide('once')} variant="success">Allow once</Button>
+            <Button disabled={busy} icon={IconCheck} onClick={() => void decide('once')} variant="success">{t.aroTimeline.allowOnce}</Button>
             {allowAlways && (
               <Button disabled={busy} onClick={() => void decide('always')} variant="outline">
                 Always in <span className="ml-1 font-aro-mono text-aro-xs text-aro-ink-3">{alwaysLabel}</span>
               </Button>
             )}
-            <Button disabled={busy} icon={IconX} onClick={() => void decide('deny')} variant="danger">Deny</Button>
+            <Button disabled={busy} icon={IconX} onClick={() => void decide('deny')} variant="danger">{t.aroTimeline.deny}</Button>
             <span className="ml-auto text-aro-xs text-aro-ink-4">auto-deny in <Kbd className="ml-1">{countdown}</Kbd></span>
           </div>
         ) : (
@@ -250,6 +252,7 @@ function Checkpoint({ step }: { step: Extract<Step, { type: 'checkpoint' }> }) {
 /* ============================ step router ============================ */
 
 export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: string }) {
+  const { t } = useI18n()
   const a = agentById(agentId)
 
   if (step.type === 'user') {
@@ -258,7 +261,7 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
         <div aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-control bg-aro-hover text-aro-ink-2"><IconUser size={14} /></div>
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span className="text-aro-xs font-semibold text-aro-ink">You</span>
+            <span className="text-aro-xs font-semibold text-aro-ink">{t.aroTimeline.you}</span>
             <span className="font-aro-mono text-aro-xs text-aro-ink-4">{step.at}</span>
             {step.attachments?.map((x) => (
               <span className="inline-flex items-center gap-1 rounded-control border border-aro-line bg-aro-raise px-1.5 py-px font-aro-mono text-aro-xs text-aro-ink-3" key={x}><IconFile size={9} /> {x}</span>
@@ -292,13 +295,13 @@ export function StepView({ step, agentId = 'aro' }: { step: Step; agentId?: stri
 
   if (step.type === 'checkpoint') { return <Checkpoint step={step} /> }
 
-  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />Unknown step</div>
+  return <div className="flex items-center gap-2 rounded-control border border-aro-line-soft bg-aro-raise px-3 py-2 text-aro-xs text-aro-ink-3"><IconWarning className="text-aro-amber" size={12} />{t.aroUi.unknownStep}</div>
 }
 
 export function StreamingRow({ label }: { label: string }) {
   return (
     <div className="flex items-center gap-2.5 pl-10">
-      <span className="flex size-6.5 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"><IconSpark className="animate-aro-breathe" size={12} /></span>
+      <span className="flex size-6.5 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"><IconSpark className="animate-aro-breathe" size={12} /></span>
       <span className="text-aro-xs text-aro-ink-3">{label}</span>
       <span className="flex gap-1">
         {[0, 1, 2].map((i) => <i className="size-1 rounded-full bg-aro-iris-soft animate-aro-breathe" key={i} style={{ animationDelay: `${i * 0.16}s` }} />)}
@@ -310,6 +313,7 @@ export function StreamingRow({ label }: { label: string }) {
 /* ============================ the page ============================ */
 
 export function AroTranscriptPage() {
+  const { t } = useI18n()
   const { items, toast } = useToasts()
   const { steps, live, busy, approvals, decide, sessionId, model, title, checkpoints, sessions, storedSessionId } = useAroTranscript()
 
@@ -318,7 +322,7 @@ export function AroTranscriptPage() {
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">tool timeline · {live ? 'live session' : 'session'}</div>
-          <h1 className="font-aro-display text-aro-lg font-semibold text-aro-ink">Session transcript</h1>
+          <h1 className="font-aro-display text-aro-lg font-semibold text-aro-ink">{t.aroTimeline.transcript}</h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} />
@@ -348,7 +352,7 @@ export function AroTranscriptPage() {
             ))
             : null}
           {busy && (
-            <StreamingRow label="Aro is working — tool events stream in as they run" />
+            <StreamingRow label={t.aroTimeline.working} />
           )}
           {steps.length === 0 && !busy && (
             <div className="flex flex-col items-center justify-center py-16 text-center">

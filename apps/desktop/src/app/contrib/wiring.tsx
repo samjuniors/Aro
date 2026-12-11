@@ -13,15 +13,18 @@ import { useQueryClient } from '@tanstack/react-query'
 import { type CSSProperties, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useRef } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import { formatRefValue } from '@/components/assistant-ui/directive-text'
 import { BootFailureOverlay } from '@/components/boot-failure-overlay'
 import { ConfirmHost } from '@/components/confirm-host'
 import { DesktopInstallOverlay } from '@/components/desktop-install-overlay'
 import { ExternalOpenFailedDialog } from '@/components/external-open-failed-dialog'
 import { FindBar } from '@/components/find-bar'
+import { FirstSessionTourHost } from '@/components/first-session-tour-host'
 import { FreeTierSignInDialog } from '@/components/free-tier/sign-in-dialog'
 import { GatewayConnectingOverlay } from '@/components/gateway-connecting-overlay'
 import { NotificationStack } from '@/components/notifications'
+import { OfflineRuntimeBanner } from '@/components/offline-runtime-banner'
 import { DesktopOnboardingOverlay } from '@/components/onboarding'
 import { OnboardingChatGate } from '@/components/onboarding-chat/gate'
 import { $newSessionTabAction, $newSideChatAction, registerPaneCloser } from '@/components/pane-shell/tree/store'
@@ -42,7 +45,7 @@ import { type ChatMessage, chatMessageText } from '@/lib/chat-messages'
 import { isMessagingSource } from '@/lib/session-source'
 import { activateWakeIndicator } from '@/lib/wake-indicator'
 import { playWakeSound } from '@/lib/wake-sound'
-import { $billingSettingsRequest } from '@/store/billing-block'
+import { $billingSettingsRequest, $billingSettingsTargetView } from '@/store/billing-block'
 import { $desktopBoot } from '@/store/boot'
 import { requestVoiceConversationStart } from '@/store/composer'
 import { $activeConnectionId } from '@/store/connections'
@@ -217,6 +220,10 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   const actionsRef = useRef<WiringActions | null>(null)
 
   const gatewayState = useStore($gatewayState)
+  const directReady = useStore($directRuntimeReady)
+  const isDirect = useStore($directStdioActive)
+  const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
+  const effectiveGatewayOpen = effectiveGatewayState === 'open'
   const activeSessionId = useStore($activeSessionId)
   const billingSettingsRequest = useStore($billingSettingsRequest)
   const poolLimitsSettingsRequest = useStore($poolLimitsSettingsRequest)
@@ -271,7 +278,12 @@ export function ContribWiring({ children }: { children: ReactNode }) {
     billingSettingsSeenRef.current = billingSettingsRequest
 
     if (billingSettingsRequest > 0) {
-      navigate(`${SETTINGS_ROUTE}?tab=billing`)
+      const target = $billingSettingsTargetView.get()
+      navigate(
+        target === 'nous-provider'
+          ? `${SETTINGS_ROUTE}?tab=billing&bview=nous-provider`
+          : `${SETTINGS_ROUTE}?tab=billing`
+      )
     }
   }, [billingSettingsRequest, navigate])
 
@@ -784,7 +796,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
   // Runs outside the selected ChatBar so queues belonging to background
   // sessions continue once those sessions are idle.
   useBackgroundQueueDrain({
-    enabled: gatewayState === 'open',
+    enabled: effectiveGatewayOpen,
     runtimeIdByStoredSessionIdRef,
     selectedStoredSessionId,
     submitText
@@ -960,7 +972,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
 
   useDesktopMetrics({
     enabled: !isAuxiliaryWindow(),
-    gatewayOpen: gatewayState === 'open',
+    gatewayOpen: effectiveGatewayOpen,
     pathname: location.pathname,
     profile: activeGatewayProfile
   })
@@ -1370,14 +1382,14 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       {!isAuxiliaryWindow() && <DesktopInstallOverlay />}
       {!isAuxiliaryWindow() && (
         <OnboardingChatGate
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           onKickoff={kickoffFirstChat}
           requestGateway={ambientRequestGateway}
         />
       )}
       {!isAuxiliaryWindow() && (
         <DesktopOnboardingOverlay
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           onCompleted={() => {
             void refreshHermesConfig()
             void refreshCurrentModel()
@@ -1389,7 +1401,7 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       )}
       {!isAuxiliaryWindow() && (
         <SharedMetricsConsentDialog
-          enabled={gatewayState === 'open'}
+          enabled={effectiveGatewayOpen}
           profile={activeGatewayProfile}
           requestGateway={requestGateway}
         />
@@ -1415,6 +1427,8 @@ export function ContribWiring({ children }: { children: ReactNode }) {
       <UpdatesOverlay />
       <GatewayConnectingOverlay />
       <BootFailureOverlay />
+      <OfflineRuntimeBanner />
+      <FirstSessionTourHost />
       <CommandPalette />
       <PluginInstallModal />
       <PetGenerateOverlay />

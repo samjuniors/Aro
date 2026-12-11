@@ -193,6 +193,8 @@ function EffortSliderRow({
   supportsReasoning: boolean
   thinkingOn: boolean
 }) {
+  const { t } = useI18n()
+
   const targetIdx =
     effort === 'minimal'
       ? 0
@@ -305,7 +307,7 @@ function EffortSliderRow({
       </div>
 
       <div className="effort-slider-scale">
-        <span>Minimal</span>
+        <span>{t.shell.modelOptions.minimal}</span>
         <span>
           {supportsReasoning && effectiveMaxIdx < EFFORTS.length - 1
             ? `Max: ${EFFORTS[effectiveMaxIdx].label}`
@@ -393,7 +395,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
           <span className="flex items-center gap-1.5">
             <span className="truncate text-aro-sm font-medium text-aro-ink">{model}</span>
             {supportsReasoning && thinkingOn && (
-              <span className="shrink-0 rounded-control px-1 text-aro-xs font-semibold uppercase tracking-wider text-aro-iris bg-aro-iris/10 border border-aro-iris/20">
+              <span className="shrink-0 rounded-control px-1 text-aro-xs font-semibold uppercase tracking-wider text-aro-iris-fg bg-aro-iris/10 border border-aro-iris/20">
                 {EFFORTS.find(e => e.id === effortValue)?.short ?? 'Think'}
               </span>
             )}
@@ -403,7 +405,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
           </span>
         </span>
         <IconChevronDown
-          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-200', expanded && 'rotate-180')}
+          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', expanded && 'rotate-180')}
           size={12}
         />
       </button>
@@ -455,7 +457,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
                     <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
                       <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.thinking}</span>
                       <Toggle
-                        aria-label="Toggle thinking"
+                        aria-label={t.aroUi.toggleThinking}
                         checked={thinkingOn}
                         onChange={() =>
                           controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
@@ -476,7 +478,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
             </>
           ) : (
             <div className="flex items-center justify-between gap-2 px-1 py-1 text-aro-xs text-aro-ink-4">
-              <span>Direct response model</span>
+              <span>{t.aroUi.directResponseModel}</span>
               <button
                 className="shrink-0 text-aro-iris hover:text-aro-iris-soft"
                 onClick={() => setExpanded(true)}

@@ -716,7 +716,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
                       inputMode="numeric"
                       maxLength={2}
                       onChange={e => setForm(f => ({ ...f, expMonth: e.target.value }))}
-                      placeholder="MM"
+                      placeholder="MM" // i18n-allow: date format
                       value={form.expMonth}
                     />
                   </Field>
@@ -726,7 +726,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
                       inputMode="numeric"
                       maxLength={4}
                       onChange={e => setForm(f => ({ ...f, expYear: e.target.value }))}
-                      placeholder="YYYY"
+                      placeholder="YYYY" // i18n-allow: date format
                       value={form.expYear}
                     />
                   </Field>

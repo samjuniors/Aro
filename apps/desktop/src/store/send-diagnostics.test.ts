@@ -8,6 +8,9 @@ import {
   requestSendDiagnostics
 } from '@/store/send-diagnostics'
 
+// The behaviors under test only exist while uploads are enabled (telemetry-policy.ts).
+vi.mock('@/lib/telemetry-policy', () => ({ TELEMETRY_UPLOAD_ENABLED: true }))
+
 function stubGateway(
   request: (method: string, params?: Record<string, unknown>, timeout?: number) => Promise<unknown>
 ) {

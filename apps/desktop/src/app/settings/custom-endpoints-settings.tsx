@@ -350,7 +350,7 @@ export function CustomEndpointsSettings({ onConfigSaved, onMainModelChanged }: C
           <div className="divide-y divide-border/40 rounded-control border border-border/50">
             {endpoints.length ? (
               endpoints.map(endpoint => (
-                <div className="grid gap-3 p-3 transition-colors duration-150 motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center hover:bg-(--ui-control-hover-background)/50" key={endpoint.id}>
+                <div className="grid gap-3 p-3 transition-colors duration-aro-mid motion-reduce:transition-none sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center hover:bg-(--ui-control-hover-background)/50" key={endpoint.id}>
                   <button
                     className="min-w-0 text-left cursor-pointer"
                     onClick={() => {

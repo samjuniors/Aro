@@ -6,12 +6,15 @@ import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
 import { IconBrain, IconMcp } from '@/aro/Icons'
 import { Badge, Bar, Panel, Ring } from '@/aro/ui'
 import { listMcpServers } from '@/hermes'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { activeGateway } from '@/store/gateway'
 import { $activeSessionId, $busy, $selectedStoredSessionId } from '@/store/session'
 import type { McpServerSummary } from '@/types/hermes'
 
 export function ContextSection() {
+  const { t } = useI18n()
+
   const activeSessionId = useStore($activeSessionId)
   const selectedStoredId = useStore($selectedStoredSessionId)
   const sessionId = activeSessionId || selectedStoredId
@@ -81,7 +84,7 @@ export function ContextSection() {
           </Ring>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-baseline justify-between">
-              <span className="text-aro-sm font-medium text-aro-ink-2">Context window</span>
+              <span className="text-aro-sm font-medium text-aro-ink-2">{t.aroUi.contextWindow}</span>
               <span className="font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
                 {compactNumber(totalTokens)} / {compactNumber(maxTokens)}
               </span>

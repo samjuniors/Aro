@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
 import { $desktopOnboarding } from '@/store/onboarding'
@@ -11,6 +11,9 @@ import {
 } from '@/store/shared-metrics'
 
 import { SharedMetricsConsentDialog } from './consent-dialog'
+
+// The behaviors under test only exist while uploads are enabled (telemetry-policy.ts).
+vi.mock('@/lib/telemetry-policy', () => ({ TELEMETRY_UPLOAD_ENABLED: true }))
 
 const copy = en.sharedMetrics
 

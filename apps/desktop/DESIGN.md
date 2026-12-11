@@ -245,21 +245,24 @@ sizes only. Page gutters from `PAGE_INSET_X` / `PAGE_INSET_NEG_X`.
 ### 3.6 Typography
 
 Use the existing scale; no `text-[Npx]`. Weights: regular, medium, semibold
-only. Add the following named steps as `--aro-text-*` tokens *(new, default
-values)*:
+only. These tokens already exist in `src/aro/tokens.css`; treat their values
+as the current contract rather than re-adding or redefining them:
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `--aro-text-xs` | 11 / 16 | Badges, kbd, micro metadata |
-| `--aro-text-sm` | 12 / 16 | Secondary text, tips, table cells |
-| `--aro-text-md` | 13 / 20 | Default UI text |
-| `--aro-text-lg` | 15 / 22 | Section headings, dialog titles |
-| `--aro-text-xl` | 18 / 26 | Page headings |
-| `--aro-text-mono` | 12 / 18 | Logs, code, paths |
+| `--aro-text-2xs` | 10 / 14 | Dense metadata and compact labels |
+| `--aro-text-xs` | 12 / 16 | Badges, kbd, micro metadata |
+| `--aro-text-sm` | 13 / 18 | Secondary text, tips, table cells |
+| `--aro-text-md` | 14 / 20 | Default UI text |
+| `--aro-text-lg` | 16 / 22 | Section headings, dialog titles |
+| `--aro-text-xl` | 18 / 24 | Page headings |
+| `--aro-text-2xl` | 24 / 32 | Large page and section headings |
+| `--aro-text-3xl` | 28 / 36 | Display headings |
+| `--aro-text-mono` | 12.5 / 18 | Logs, code, paths |
 
-Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` (font-size only, so existing
-leading is inherited; set `leading-*` explicitly where a row needs the
-`--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
+Tailwind utilities: `text-aro-2xs|xs|sm|md|lg|xl|2xl|3xl|mono` (font-size
+only, so existing leading is inherited; set `leading-*` explicitly where a
+row needs the corresponding `--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
 be added to the `extendTailwindMerge` theme in `src/lib/utils.ts`, otherwise
 `cn()` mis-merges it (a size class next to a color class silently disappears).
 
@@ -376,7 +379,8 @@ async), error (inputs)`.
 - Hit area: at least 24x24 CSS px for any control (icon-xs may visually be
   smaller but extends its hit area); 32px preferred in toolbars.
 - Disabled: `aria-disabled` / `disabled`, no hover, `cursor-default`.
-- Loading: replace the label glyph with the shared `Loader` at the same size;
+- Loading: replace the label glyph with the shared inline spinner (`Loader2` with
+  `animate-spin`, the one `Button`'s `loading` state renders) at the same size;
   width must not jump (reserve width).
 - Pressed: instant (0ms) background step, no scale transform on text buttons.
 - `cursor-pointer` set in the primitive, never at call sites.
@@ -472,7 +476,11 @@ and address share the browser geometry; page tools reuse the standard menu,
 focus and motion primitives. Viewport presets describe maximum-width layouts.
 Live reference fidelity remains unverified.
 
-- `Loader`: animated math/ascii curves; never the text "Loading…".
+- Two loaders, by role. **Inline action spinner** (a button, row or chip that is busy):
+  `Loader2` with `animate-spin`, as `Button loading` renders it; set it through the
+  primitive, not per call site. **Page or panel loader** (a surface whose content is
+  loading, 16 to 64px): `Loader`, the animated math/ascii curve. Never the text
+  "Loading…", and never `Loader` at button size.
 - `Skeleton` (exists, polish): flat `--ui-bg-quaternary` block, control or panel
   radius per role, opacity pulse (not shimmer gradient) at 1.2s, disabled under
   reduced motion. Use only where layout is known; otherwise `Loader`.
@@ -565,7 +573,7 @@ tokens; never multiply global tokens or nest CSS zoom.
 
 ## 11. i18n and state
 
-- Every user-facing string goes through `useI18n()`. No literals in JSX.
+- Every user-facing string goes through `useI18n()`. A per-file ratchet (`src/i18n/__tests__/no-literal-ui-strings.test.ts`, baseline JSON beside it) fails when a `.tsx` file gains a static capitalised `aria-label|placeholder|title|alt|label` attribute or JSX text node; lower the baseline with `UPDATE_RATCHET=1 npx vitest run no-literal-ui-strings`; exempt a line with `i18n-allow: <reason>`. No literals in JSX.
   Update **all** registered locales together (`fr`, `de`, `es` are complete
   `Translations`; `ar`, `ru` overlay via `defineLocale()`; Arabic source in
   `src/i18n/ar_<topic>.ts`). Layout must survive RTL and 40% longer strings:
@@ -606,7 +614,7 @@ tokens; never multiply global tokens or nest CSS zoom.
 - `shadow-[…]` and raw `shadow-(sm|md|lg|xl|2xl)`
 - hex, `rgb(a)(`, `hsl(a)(` literals in `.ts` / `.tsx`
 - `bg-white`, `text-black`, `border-(gray|slate|zinc|neutral)-*`
-- `z-[…]`, `transition-all`
+- `z-[…]`, `transition-all`, raw `duration-75|100|120|150|200|300|500` (use `duration-aro-*`)
 - arbitrary `p|m|gap|space-*` values and `text-[Npx]`
 
 Existing violations are grandfathered by a **ratchet**
@@ -793,7 +801,11 @@ change.
   cards with copied reference-chat content. Disclosures retain content for
   motion while making collapsed and hidden controls inert. Pin identity follows
   the conversation lineage through compression.
-- In the Codex preset, the pinned summary overlays the transcript at every pane
-  width. Toggling it must not resize or translate the reading column or its
+- In the Codex preset, the pinned summary floats in the gutter beside the reading
+  column and does not move it. When the chat pane is narrower than 1352px
+  (`SUMMARY_DOCK_BELOW_PX`; the card no longer fits beside the 736px column) it docks to
+  the header edge as a full-width sheet (`data-docked`); the header grows by the sheet's measured
+  height (`--aro-summary-dock-h`, set instantly) so the transcript starts below it.
+  Unverified live. Toggling it must not resize or translate the reading column or its
   scrollbar. Its header toggle owns visibility; no duplicate cross lives in the
   card. The transcript's scrollbar ends above the measured composer footprint.

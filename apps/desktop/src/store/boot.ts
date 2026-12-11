@@ -4,6 +4,8 @@ import type { DesktopBootProgress } from '@/global'
 import { translateNow } from '@/i18n'
 
 export interface DesktopBootState extends DesktopBootProgress {
+  offlineMode?: boolean
+  offlineModeForError?: string | null
   visible: boolean
 }
 
@@ -11,6 +13,8 @@ const INITIAL_BOOT_STATE: DesktopBootState = {
   error: null,
   fakeMode: false,
   message: translateNow('boot.steps.startingHermesDesktop'),
+  offlineMode: false,
+  offlineModeForError: null,
   phase: 'renderer.init',
   progress: 2,
   running: true,
@@ -37,12 +41,19 @@ export function applyDesktopBootProgress(progress: DesktopBootProgress) {
   // boot failure — failDesktopBoot is terminal for this boot cycle.
   const error = progress.error ?? (current.running ? null : current.error)
 
+  const offlineMode =
+    progress.running || !error || (current.offlineModeForError != null && current.offlineModeForError !== error)
+      ? false
+      : Boolean(current.offlineMode)
+
   $desktopBoot.set({
     ...current,
     ...progress,
     error,
+    offlineMode,
+    offlineModeForError: offlineMode ? (current.offlineModeForError ?? error) : null,
     progress: mergedProgress,
-    visible: progress.running || mergedProgress < 100 || Boolean(error)
+    visible: !offlineMode && (progress.running || mergedProgress < 100 || Boolean(error))
   })
 }
 
@@ -80,6 +91,8 @@ export function resumeDesktopBootForRetry(message: string) {
     ...current,
     error: null,
     message,
+    offlineMode: false,
+    offlineModeForError: null,
     phase: 'renderer.boot.retry',
     running: true,
     timestamp: Date.now(),
@@ -93,6 +106,8 @@ export function completeDesktopBoot(message = translateNow('boot.ready')) {
     ...current,
     error: null,
     message,
+    offlineMode: false,
+    offlineModeForError: null,
     phase: 'renderer.ready',
     progress: 100,
     running: false,
@@ -107,10 +122,38 @@ export function failDesktopBoot(message: string) {
     ...current,
     error: message,
     message: translateNow('boot.desktopBootFailedWithMessage', message),
+    offlineMode: false,
+    offlineModeForError: null,
     phase: 'renderer.error',
     progress: clampProgress(current.progress),
     running: false,
     timestamp: Date.now(),
     visible: true
+  })
+}
+
+/**
+ * Dismiss the blocking boot-failure modal and let the user continue using
+ * local Aro workspace surfaces (files, tasks, rules, local settings) while
+ * keeping the latched backend error available for retry or recovery.
+ */
+export function enterOfflineWorkspaceMode() {
+  const current = $desktopBoot.get()
+  $desktopBoot.set({
+    ...current,
+    offlineMode: true,
+    offlineModeForError: current.error,
+    running: false,
+    visible: false
+  })
+}
+
+export function exitOfflineWorkspaceMode() {
+  const current = $desktopBoot.get()
+  $desktopBoot.set({
+    ...current,
+    offlineMode: false,
+    offlineModeForError: null,
+    visible: Boolean(current.error) || current.running
   })
 }

@@ -40,9 +40,12 @@ import { localCodeSearchAdapter } from './code-search'
 import { localDoctorAdapter } from './doctor'
 import { $preferredIde, EDITOR_CATALOG, localEditorsAdapter } from './editors'
 import { $rules, localRulesAdapter } from './rules'
+import { $aroRuntimeStatus, AroRuntimeUnavailableError, hermesServeRuntimeAdapter } from './runtime'
 import { $userTasks, localTasksAdapter } from './tasks'
 
 export const adapters = {
+  /** Aro-owned runtime boundary backed by hermes serve JSON-RPC + offline mode. */
+  runtime: hermesServeRuntimeAdapter,
   /** local — BACKEND-TODO(tasks): [D-10, research/11 §6] `tasks.list/create/update` per project. */
   tasks: localTasksAdapter,
   /** local — BACKEND-TODO(rules): [D-10, research/11 §4] `rules.list/add/remove`. */
@@ -67,14 +70,22 @@ export type { CodeSearchAdapter, CodeSearchQuery, CodeSearchResult, SearchHit } 
 export type { DoctorAdapter, DoctorCheck, DoctorCheckState } from './doctor'
 export type { EditorInstall, ExternalEditorsAdapter, SupportedIde } from './editors'
 export type { RulesAdapter } from './rules'
+export type {
+  AroRuntimeAdapter,
+  AroRuntimeCapabilities,
+  AroRuntimeState,
+  AroRuntimeStatus
+} from './runtime'
 /* Re-exports: components import interface types and stores from here. */
 export type { NewTaskInput, TasksAdapter, WorkspaceTask, WorkspaceTaskStatus } from './tasks'
 export {
+  $aroRuntimeStatus,
   $customAgents,
   $preferredIde,
   $previewTabs,
   $previewViewport,
   $rules,
   $userTasks,
+  AroRuntimeUnavailableError,
   EDITOR_CATALOG
 }

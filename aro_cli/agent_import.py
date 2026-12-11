@@ -1,8 +1,8 @@
-"""hermes import-agent — import Claude Code / Codex CLI setups into Hermes.
+"""hermes import-agent — import Claude Code / Codex CLI setups into Aro.
 
 Secrets are NEVER imported: credential files are never read, and MCP env vars with secret-looking
 names (KEY, TOKEN, SECRET, PASSWORD, ...) are stripped and reported so the user re-adds them via
-``hermes setup`` or config.yaml.
+``aro setup`` or config.yaml.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def load_yaml_file(path: Path) -> Dict[str, Any]:
     :class:`ConfigReadError` so the caller refuses and leaves the file byte-identical."""
     if not path.exists():
         return {}
-    fix_hint = "Fix it with `hermes config edit` (or move it aside), then re-run the import."
+    fix_hint = "Fix it with `aro config edit` (or move it aside), then re-run the import."
 
     def refusal(detail: str) -> ConfigReadError:
         return ConfigReadError(f"Refusing to overwrite {path}: {detail}")
@@ -205,7 +205,7 @@ def sanitize_mcp_env(env: Any) -> Tuple[Dict[str, str], List[str]]:
 
 
 def _translate_mcp_server(name: str, srv: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
-    """Map one Claude/Codex MCP server entry to Hermes shape; returns (server, stripped secret paths)."""
+    """Map one Claude/Codex MCP server entry to Aro shape; returns (server, stripped secret paths)."""
     hermes_srv: Dict[str, Any] = {}
     stripped: List[str] = []
     if srv.get("command"):
@@ -317,7 +317,7 @@ class AgentImporter:
         commands_dir = self.source_root / "commands"
         if commands_dir.is_dir() and any(commands_dir.glob("*.md")):
             self.record("slash-commands", commands_dir, None, "skipped",
-                        "Claude slash commands have no direct Hermes equivalent — "
+                        "Claude slash commands have no direct Aro equivalent — "
                         "consider converting them into skills")
 
     def _run_codex(self) -> None:
@@ -473,7 +473,7 @@ class AgentImporter:
                 continue
             if name in existing and not self.overwrite:
                 self.record(kind, name, f"mcp_servers.{name}", "conflict",
-                            "MCP server already exists in Hermes config")
+                            "MCP server already exists in Aro config")
                 continue
             hermes_srv, stripped = _translate_mcp_server(name, srv)
             self.stripped_secrets.extend(stripped)
@@ -552,7 +552,7 @@ def import_agent_command(args) -> None:
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.MAGENTA))
-    print(color("│          ☤ Hermes — Import From Another Agent          │", Colors.MAGENTA))
+    print(color("│          ☤ Aro — Import From Another Agent          │", Colors.MAGENTA))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.MAGENTA))
     if not source_dir.is_dir():
         print()
@@ -566,7 +566,7 @@ def import_agent_command(args) -> None:
     print_info(f"Source:      {source_dir}")
     print_info(f"Target:      {hermes_home}")
     print_info(f"Overwrite:   {'yes' if overwrite else 'no (skip conflicts)'}")
-    print_info("Secrets:     never imported — run 'hermes setup' for credentials")
+    print_info("Secrets:     never imported — run 'aro setup' for credentials")
     # Ensure config.yaml exists before the import tries to merge into it
     if not get_config_path().exists():
         save_config(load_config())
@@ -616,13 +616,13 @@ def import_agent_command(args) -> None:
     from aro_cli.agent_import_sync import update_sync_manifest
     try:
         update_sync_manifest(agent, source_dir.resolve(), hermes_home.resolve(), overwrite, report)
-        print_info("Source registered for sync — re-run 'hermes import-agent --sync' "
+        print_info("Source registered for sync — re-run 'aro import-agent --sync' "
                    "any time to pull in changes.")
     except OSError as exc:
         logger.warning("Could not update import sync manifest: %s", exc)
     print()
     print_success("Import complete.")
-    print_info("API keys and credentials were NOT imported — run 'hermes setup' "
+    print_info("API keys and credentials were NOT imported — run 'aro setup' "
                "to configure providers, or add them to ~/.hermes/.env.")
 
 
@@ -657,7 +657,7 @@ def print_import_report(report: Dict[str, Any], dry_run: bool) -> None:
         print(color("  ⚷ Secrets stripped (never imported):", Colors.YELLOW))
         for name in stripped:
             print(f"      {name}")
-        print_info("Re-add credentials deliberately via 'hermes setup' or ~/.hermes/.env.")
+        print_info("Re-add credentials deliberately via 'aro setup' or ~/.hermes/.env.")
         print()
     summary = report.get("summary", {})
     parts = [f"{summary[k]} {label}" for k, _, _, label in groups if summary.get(k)]

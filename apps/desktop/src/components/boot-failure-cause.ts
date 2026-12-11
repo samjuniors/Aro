@@ -12,10 +12,12 @@
 
 export type LocalBootCause =
   | 'antivirusQuarantine'
+  | 'brokenVenv'
   | 'corruptedState'
   | 'crashLoop'
   | 'diskFull'
   | 'exitedEarly'
+  | 'ipcBridge'
   | 'installMissing'
   | 'permission'
   | 'portInUse'
@@ -28,9 +30,18 @@ export interface CauseResolution {
 }
 
 export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> = {
+  ipcBridge: {
+    headline: "Aro's desktop app couldn't reach its background service.",
+    nextAction: 'Click Restart runtime. If it keeps happening, quit and reopen Aro, then copy diagnostics.'
+  },
   windowsStoreAlias: {
     headline: 'Windows App Execution Alias intercepted Python (exit code 9009).',
     nextAction: 'Install Python 3.11+ from python.org or disable the Windows Store execution alias in Windows Settings.'
+  },
+  brokenVenv: {
+    headline: 'Local Python virtual environment points to a missing or relocated Python installation.',
+    nextAction:
+      'Back up the broken .venv, rebuild it under the current user account, or click Repair install. You can also continue offline to use the local workspace.'
   },
   antivirusQuarantine: {
     headline: 'Antivirus software quarantined or blocked an application component.',
@@ -74,6 +85,10 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
 // install, windows store stub, antivirus, corruption, crash loops) are checked
 // before the generic exit/timeout shapes that usually accompany them in the same output.
 const CAUSE_PATTERNS: readonly [LocalBootCause, RegExp][] = [
+  // An Electron IPC failure wraps whatever the handler threw, so it must win over
+  // the generic timeout/exit shapes its message may also contain.
+  ['ipcBridge', /error invoking remote method/i],
+  ['brokenVenv', /broken virtual environment|pyvenv\.cfg|uv trampoline failed|entity not found \(os error 2\)/i],
   ['windowsStoreAlias', /9009|microsoft store|manage app execution aliases/i],
   ['antivirusQuarantine', /quarantine|threat detected|blocked by administrator|operation did not complete successfully because the file contains a virus/i],
   ['corruptedState', /database disk image is malformed|sqlite3\.DatabaseError|corrupt|database is locked|file is not a database/i],
@@ -122,6 +137,7 @@ export function localBootFailureCopy(
     const resolution = DEFAULT_CAUSE_RESOLUTIONS[cause]
     const headline = causes[cause] ?? resolution.headline
     const nextAction = resolution.nextAction
+
     return { headline, nextAction, rawDetail: raw || null }
   }
 

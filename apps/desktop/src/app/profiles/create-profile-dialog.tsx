@@ -134,7 +134,12 @@ export function CreateProfileDialog({
             <FieldHint>{p.cloneFromDesc}</FieldHint>
           </Field>
 
-          <Field htmlFor="new-profile-soul" label="SOUL.md" optional optionalLabel={p.soulOptional}>
+          <Field
+            htmlFor="new-profile-soul"
+            label="SOUL.md" // i18n-allow: file name
+            optional
+            optionalLabel={p.soulOptional}
+          >
             <Textarea
               className="min-h-28 font-mono text-xs leading-5"
               id="new-profile-soul"

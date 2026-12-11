@@ -32,6 +32,7 @@ import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { purgeInFlightTurnJournals, recoverInFlightTurnJournal } from '@/lib/inflight-turn-journal'
 import { latestSessionTodoSnapshot } from '@/lib/todos'
 import { setSessionYolo } from '@/lib/yolo-session'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { $clarifyRequests, clearClarifyRequest } from '@/store/clarify'
 import { announceGoneSessionDraft, announceNewSessionDraftKey, migrateSessionDraft } from '@/store/composer'
 import { clearQueuedPrompts, migrateQueuedPrompts } from '@/store/composer-queue'
@@ -159,8 +160,13 @@ import type {
 
 import { navigateToWorkspacePage, NEW_CHAT_ROUTE, sessionRoute, SETTINGS_ROUTE } from '../../../routes'
 import type { ClientSessionState, SidebarNavItem } from '../../../types'
-import { pinStoredSessionForOwner, releaseStoredSessionPins, sessionContextDrift } from '../session-context-drift'
-import { singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
+import {
+  pinStoredSessionForOwner,
+  releaseStoredSessionPins,
+  routeTargetFromToken,
+  sessionContextDrift
+} from '../session-context-drift'
+import { beginResumeApply, singleFlightSessionResume } from '../use-prompt-actions/single-flight-resume'
 
 import { sessionCreateOverrideParams, type SessionCreateOverrides, type SessionSeedMessage } from './create-overrides'
 import { markSessionCreatedThisRun, sessionCreatedThisRun } from './created-this-run'
@@ -197,6 +203,7 @@ import {
   resolveSessionProfile,
   resolveStoredSession,
   restoreListedSession,
+  retargetLiveStreamId,
   selectBranchMessages,
   sessionMatchesStoredId,
   sessionShouldHaveTranscript,
@@ -1297,7 +1304,7 @@ export function useSessionActions({
     navigate(NEW_CHAT_ROUTE)
   }, [navigate, selectedStoredSessionId])
 
-  const resumeSession = useCallback(
+  const resumeSessionUnguarded = useCallback(
     async (storedSessionId: string, replaceRoute = false, capturedOwner?: SessionProfileRoute) => {
       // Delete/archive tombstones the durable id before the route flips, and
       // requestSessionResume already refuses to queue for a doomed id. This is
@@ -1313,10 +1320,13 @@ export function useSessionActions({
       resumeRequestRef.current = requestId
       const resumedSameSelectedSession = selectedStoredSessionIdRef.current === storedSessionId
 
+      // A caller that navigates onto this session and resumes it in the same
+      // tick (branch, create) starts before the router commits; the route then
+      // catching up onto this session is not a switch away from it.
       const isCurrentResume = () =>
         resumeRequestRef.current === requestId &&
         selectedStoredSessionIdRef.current === storedSessionId &&
-        getRouteToken() === routeToken
+        (getRouteToken() === routeToken || routeTargetFromToken(getRouteToken()) === storedSessionId)
 
       // A reconnect re-resumes the runtime this view is streaming. Let its
       // replay land while that runtime still owns the view. Otherwise the REST
@@ -2151,13 +2161,16 @@ export function useSessionActions({
 
         let resumeRuntimeBaselineMessages: ChatMessage[] = []
         const resumeStartedAt = Date.now() / 1000
+        const nativeResume = isAroDirectStdioActive(null, sessionProfile || $activeGatewayProfile.get() || 'default')
 
         const resumePromise = singleFlightSessionResume(storedSessionId, () =>
           requestForSession<SessionResumeResult>('session.resume', {
             session_id: storedSessionId,
             cols: 96,
             source: 'desktop',
-            defer_history: !watchWindow,
+            // Native direct-stdio has no REST transcript server: the resume RPC
+            // must return the transcript itself, so neither defer nor omit it.
+            defer_history: !watchWindow && !nativeResume,
             // REST is the transcript authority for Desktop. Avoid duplicating a
             // potentially huge compression lineage in the WebSocket response.
             // Watch windows attach lazily (live mirror). Every other cold resume
@@ -2165,7 +2178,7 @@ export function useSessionActions({
             // transcript immediately instead of blocking the switch on _make_agent
             // (MCP discovery / prompt build), and the agent pre-warms in the
             // background while the prefetch above paints the transcript.
-            ...(watchWindow ? { lazy: true } : { omit_messages: true }),
+            ...(watchWindow ? { lazy: true } : nativeResume ? {} : { omit_messages: true }),
             ...(sessionProfile ? { profile: sessionProfile } : {})
           })
         ).then(resumed => {
@@ -2466,42 +2479,47 @@ export function useSessionActions({
               })
             : undefined
 
+        // Deltas must keep landing on a row this transcript still carries.
+        const withLiveStreamTarget = (next: ClientSessionState): ClientSessionState =>
+          resumedRunning ? { ...next, streamId: retargetLiveStreamId(next.messages, next.streamId) } : next
+
         updateSessionState(
           resumed.session_id,
-          state => ({
-            // The deferred build reports the session's own effort later (#79807).
-            ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
-            runtimeStartedAt,
-            messages: visibleMessagesForView,
-            transcriptProvenance,
-            busy: resumedRunning,
-            awaitingResponse: resumedRunning && !recoveredInFlightTail,
-            // Backend reported this turn running at resume time — live proof.
-            turnLive: state.turnLive || resumedRunning,
-            needsInput:
-              pendingApproval ||
-              Boolean(pendingClarify) ||
-              Boolean(pendingConnection) ||
-              (clarifyAuthoritativelyAbsent ? false : state.needsInput),
-            adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
-            ...(inFlightRecovery.applied
-              ? {
-                  sawAssistantPayload: true,
-                  // Point live deltas at the recovered row when the backend is
-                  // still mid-turn; a settled recovery keeps the stream idle.
-                  streamId: resumedRunning ? inFlightRecovery.streamId : null,
-                  turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
-                }
-              : {
-                  turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
-                }),
-            ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
-            ...(clearedClarifyProjection
-              ? {
-                  streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
-                }
-              : {})
-          }),
+          state =>
+            withLiveStreamTarget({
+              // The deferred build reports the session's own effort later (#79807).
+              ...markReasoningEffortPending({ ...state, ...(runtimeInfo ?? {}) }),
+              runtimeStartedAt,
+              messages: visibleMessagesForView,
+              transcriptProvenance,
+              busy: resumedRunning,
+              awaitingResponse: resumedRunning && !recoveredInFlightTail,
+              // Backend reported this turn running at resume time — live proof.
+              turnLive: state.turnLive || resumedRunning,
+              needsInput:
+                pendingApproval ||
+                Boolean(pendingClarify) ||
+                Boolean(pendingConnection) ||
+                (clarifyAuthoritativelyAbsent ? false : state.needsInput),
+              adoptedRunningTurn: state.adoptedRunningTurn || resumedRunning,
+              ...(inFlightRecovery.applied
+                ? {
+                    sawAssistantPayload: true,
+                    // Point live deltas at the recovered row when the backend is
+                    // still mid-turn; a settled recovery keeps the stream idle.
+                    streamId: resumedRunning ? inFlightRecovery.streamId : null,
+                    turnStartedAt: resumedRunning ? (inFlightRecovery.turnStartedAt ?? resumedTurnStartedAt) : null
+                  }
+                : {
+                    turnStartedAt: resumedRunning && resumedTurnStartedAt !== null ? resumedTurnStartedAt : null
+                  }),
+              ...livePromptStreamId(pendingConnectionProjection, pendingClarifyProjection),
+              ...(clearedClarifyProjection
+                ? {
+                    streamId: resumedRunning ? (clearedClarifyProjection.streamId ?? state.streamId) : null
+                  }
+                : {})
+            }),
           storedSessionId
         )
 
@@ -2711,6 +2729,22 @@ export function useSessionActions({
       syncSessionStateToView,
       updateSessionState
     ]
+  )
+
+  // A send while this chat resumes waits for it (resumeApplySettled): owner and
+  // gateway setup, a failed warm activation and the cold merge all rewrite the
+  // transcript a new turn would stream into.
+  const resumeSession = useCallback(
+    async (storedSessionId: string, replaceRoute = false, capturedOwner?: SessionProfileRoute) => {
+      const releaseResumeApply = beginResumeApply(storedSessionId)
+
+      try {
+        return await resumeSessionUnguarded(storedSessionId, replaceRoute, capturedOwner)
+      } finally {
+        releaseResumeApply()
+      }
+    },
+    [resumeSessionUnguarded]
   )
 
   // Shared fork: create a child session seeded with `branchMessages`, linked to

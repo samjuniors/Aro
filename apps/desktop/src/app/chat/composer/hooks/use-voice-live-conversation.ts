@@ -399,7 +399,7 @@ export function useVoiceLiveConversation({
 
       if (tool && tool !== lastToolLabelRef.current) {
         lastToolLabelRef.current = tool
-          session.think(delegationId, `Hermes is working: ${tool}. Not done yet.`)
+          session.think(delegationId, `Aro is working: ${tool}. Not done yet.`)
       }
 
       const response = latest.current.pendingResponse()

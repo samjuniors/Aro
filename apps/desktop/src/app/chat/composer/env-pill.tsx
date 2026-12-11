@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { IconCheck, IconChevronDown, IconGit, IconLaptop, IconPlus } from '@/aro/Icons'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { registerRepoStatusCwd, repoStatusForCwd, repoWorktreesForCwd } from '@/store/coding-status'
 
@@ -18,6 +19,7 @@ export function EnvPill({
   onBranchOff?: () => void
   onOpenWorktree?: (path: string) => void
 }) {
+  const { t } = useI18n()
   const [open, setOpen] = useState(false)
   const $repoStatus = repoStatusForCwd(cwd)
   const repoStatus = useStore($repoStatus)
@@ -82,14 +84,14 @@ export function EnvPill({
           }}
         >
           <IconLaptop className="shrink-0 text-aro-ink-3" size={12} />
-          <div className="min-w-0 flex-1 truncate font-aro-mono">Local working tree</div>
+          <div className="min-w-0 flex-1 truncate font-aro-mono">{t.aroShell.localWorkingTree}</div>
           {!isWorktree && <IconCheck className="shrink-0 text-aro-mint" size={12} />}
         </DropdownMenuItem>
 
         {worktrees.length > 0 && (
           <>
             <DropdownMenuSeparator className="my-1 bg-aro-line-soft" />
-            <div className="px-2 py-0.5 font-aro-mono text-aro-xs text-aro-ink-4">Worktrees</div>
+            <div className="px-2 py-0.5 font-aro-mono text-aro-xs text-aro-ink-4">{t.aroShell.worktrees}</div>
             {worktrees.map(wt => {
               const active = wt.branch === currentBranch
               return (
@@ -122,7 +124,7 @@ export function EnvPill({
               onClick={onBranchOff}
             >
               <IconPlus className="shrink-0" size={11} />
-              <span>Branch off into worktree…</span>
+              <span>{t.aroUi.branchOffWorktree}</span>
             </DropdownMenuItem>
           </>
         )}

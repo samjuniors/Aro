@@ -3,12 +3,14 @@ import { useCallback } from 'react'
 
 import { IconBranch, IconGit, IconPlus } from '@/aro/Icons'
 import { Badge, Button, Panel } from '@/aro/ui'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { openWorktreeDialog, repoStatusForCwd, repoWorktreesForCwd } from '@/store/coding-status'
 import { openFolderAsProject } from '@/store/projects'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 
 export function GitSection() {
+  const { t } = useI18n()
   const cwd = useStore($focusedWorkspaceCwd)
   const status = useStore(repoStatusForCwd(cwd))
   const worktrees = useStore(repoWorktreesForCwd(cwd))
@@ -27,7 +29,7 @@ export function GitSection() {
         <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
           <IconGit size={18} />
         </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">No Git Repository</h3>
+        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noRepo}</h3>
         <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
           Open a folder containing a Git repository to view branches, worktrees, and working tree changes.
         </p>
@@ -57,7 +59,7 @@ export function GitSection() {
         <div className="mt-2 flex items-center justify-between text-aro-sm text-aro-ink-3">
           <span>
             {dirtyCount === 0 ? (
-              <span className="text-aro-mint">Working tree clean</span>
+              <span className="text-aro-mint">{t.aroPanels.treeClean}</span>
             ) : (
               <span className="tabular-nums">
                 {status.staged ?? 0} staged · {status.unstaged ?? 0} unstaged

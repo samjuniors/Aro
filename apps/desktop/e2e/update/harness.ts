@@ -19,6 +19,7 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
+import { allowInspect } from '../allow-inspect'
 import { type CoreSandbox, type ProcInfo, providerConfigYaml, sandboxProcesses } from '../core/harness'
 import { type ScriptedProvider, startScriptedProvider } from '../core/provider'
 
@@ -147,10 +148,10 @@ export function releaseDir(facts: InstallFacts): string {
 /** The packaged executable `hermes desktop` built into the install (electron-builder names it after productName). */
 export function packagedExe(facts: InstallFacts): string {
   const dir = releaseDir(facts)
-  const name = fs.readdirSync(dir).find(entry => /^hermes$/i.test(entry))
+  const name = fs.readdirSync(dir).find(entry => /^(aro|hermes)$/i.test(entry))
 
   if (!name) {
-    throw new Error(`no packaged Hermes executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
+    throw new Error(`no packaged Aro executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
   }
 
   return path.join(dir, name)
@@ -221,6 +222,8 @@ export interface LaunchedApp {
 
 export async function launchInstalledApp(facts: InstallFacts, env: Record<string, string>): Promise<LaunchedApp> {
   const logs: string[] = []
+
+  await allowInspect(packagedExe(facts))
 
   const app = await _electron.launch({
     executablePath: packagedExe(facts),

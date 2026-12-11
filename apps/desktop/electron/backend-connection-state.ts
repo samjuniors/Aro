@@ -26,6 +26,8 @@ export interface BackendConnectionState<TProcess, TConnection> {
     claim: (current: TProcess) => Promise<unknown>
   ): Promise<BackendProcessOwner<TProcess> | null>
   clearForCurrentProcess(owner: BackendProcessOwner<TProcess>): boolean
+  /** Detach the owned child process without clearing the outer connection promise (for mid-retry teardown). */
+  detachProcess(owner: BackendProcessOwner<TProcess>): boolean
   clearPromiseForAttempt(attempt: BackendConnectionAttempt<TConnection>): boolean
   getProcess(): TProcess | null
   getPromise(): Promise<TConnection> | null
@@ -132,6 +134,16 @@ export function createBackendConnectionState<TProcess, TConnection>(): BackendCo
       process = null
       promise = null
       pendingPromise = null
+
+      return true
+    },
+
+    detachProcess(owner: BackendProcessOwner<TProcess>): boolean {
+      if (owner.generation !== generation || owner.process !== process) {
+        return false
+      }
+
+      process = null
 
       return true
     },

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aro-cloud-gateway",
+  "main": "src/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "ARO_DB",
+      "database_name": "aro-cloud-gateway",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "JWT_ISSUER": "https://securetoken.google.com/REPLACE_FIREBASE_PROJECT_ID",
+    "JWT_AUDIENCE": "REPLACE_FIREBASE_PROJECT_ID",
+    "JWT_JWKS_URL": "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com",
+    "CF_ACCOUNT_ID": "REPLACE_WITH_32_HEX_CLOUDFLARE_ACCOUNT_ID",
+    "CF_AI_GATEWAY_ID": "aro",
+    "DAILY_REQUEST_LIMIT": "100",
+    "DAILY_AI_LIMIT": "30"
+  }
+}

@@ -47,7 +47,6 @@ import { OverlayView } from '../overlays/overlay-view'
 import { AboutSettings } from './about-settings'
 import { AppearanceSettings } from './appearance-settings'
 import { BILLING_VIEWS, BillingSettings, type BillingSubView } from './billing'
-import { deriveBillingView, useBillingState, useSubscriptionState } from './billing/use-billing-state'
 import { ConfigSettings } from './config-settings'
 import { SECTIONS } from './constants'
 import { contextualSettingsNavigation } from './contextual-navigation'
@@ -164,10 +163,6 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [providerView, setProviderView] = useRouteEnumParam<ProviderView>('pview', PROVIDER_VIEWS, 'accounts')
   const [keysView] = useRouteEnumParam<KeysView>('kview', KEYS_VIEWS, 'tools')
   const [billingView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
-  const billingState = useBillingState()
-  const subscriptionState = useSubscriptionState()
-  const billingPresentation = deriveBillingView(billingState.data, subscriptionState.data)
-  const canViewPlans = billingPresentation.status === 'normal' && Boolean(billingPresentation.plan?.action)
 
   // Jump to a section + its sub-view in one navigate. Two sequential setters
   // would each read the same stale `search` and the second would clobber the
@@ -302,23 +297,19 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
             active: activeView === 'billing',
             children: [
               {
-                active: activeView === 'billing' && (billingView === 'overview' || !canViewPlans),
+                active: activeView === 'billing' && billingView === 'overview',
                 icon: BarChart3,
                 id: 'bview:overview',
-                label: t.settings.subpages.billingOverview,
+                label: 'Aro Plan',
                 onSelect: () => openSubView('billing', 'bview', 'overview', 'overview')
               },
-              ...(canViewPlans
-                ? [
-                    {
-                      active: activeView === 'billing' && billingView === 'plans',
-                      icon: BarChart3,
-                      id: 'bview:plans',
-                      label: t.settings.subpages.billingPlans,
-                      onSelect: () => openSubView('billing', 'bview', 'plans', 'overview')
-                    }
-                  ]
-                : [])
+              {
+                active: activeView === 'billing' && billingView === 'usage',
+                icon: BarChart3,
+                id: 'bview:usage',
+                label: 'Usage & Costs',
+                onSelect: () => openSubView('billing', 'bview', 'usage', 'overview')
+              }
             ],
             icon: BarChart3,
             id: 'billing',
@@ -355,14 +346,14 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
               // rather than a hidden feature).
               ...($localModelsEnabled.get()
                 ? [
-                    {
-                      active: activeView === 'providers' && providerView === 'local',
-                      icon: Cpu,
-                      id: 'pview:local',
-                      label: t.settings.nav.providerLocalModels,
-                      onSelect: () => openProviderView('local')
-                    }
-                  ]
+                  {
+                    active: activeView === 'providers' && providerView === 'local',
+                    icon: Cpu,
+                    id: 'pview:local',
+                    label: t.settings.nav.providerLocalModels,
+                    onSelect: () => openProviderView('local')
+                  }
+                ]
                 : [])
             ],
             gapBefore: true,
@@ -430,21 +421,20 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
 
         return children.length
           ? {
-              ...group,
-              children: children.map(page => ({
-                active: group.active && subpage === page.id,
-                icon: settingsSubpageIcon(page, group.icon),
-                id: `${view}:${page.id}`,
-                label: t.settings.subpages[page.labelKey],
-                onSelect: () => openSettingsPage(view, page.id)
-              }))
-            }
+            ...group,
+            children: children.map(page => ({
+              active: group.active && subpage === page.id,
+              icon: settingsSubpageIcon(page, group.icon),
+              id: `${view}:${page.id}`,
+              label: t.settings.subpages[page.labelKey],
+              onSelect: () => openSettingsPage(view, page.id)
+            }))
+          }
           : group
       }),
     [
       activeView,
       billingView,
-      canViewPlans,
       keysView,
       providerView,
       subpage,
@@ -511,7 +501,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const searchPill = (
     <button
       className={cn(
-        'flex h-(--titlebar-control-height) items-center gap-1.5 rounded-full border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) px-2.5 text-(--ui-text-tertiary) shadow-(--aro-shadow-e1) transition-[color,transform,opacity] duration-200 ease-out hover:text-foreground motion-reduce:transition-none',
+        'flex h-(--titlebar-control-height) items-center gap-1.5 rounded-full border border-(--ui-stroke-secondary) bg-(--ui-chat-surface-background) px-2.5 text-(--ui-text-tertiary) shadow-(--aro-shadow-e1) transition-[color,transform,opacity] duration-aro-slow ease-out hover:text-foreground motion-reduce:transition-none',
         paletteOpen && 'pointer-events-none scale-110 opacity-0'
       )}
       data-glass-opaque=""
@@ -622,7 +612,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     ) : activeView === 'notifications' ? (
       <NotificationsSettings subpage={subpage} />
     ) : activeView === 'billing' ? (
-      <BillingSettings />
+      <BillingSettings onOpenProviders={() => setActiveView('providers')} />
     ) : activeView === 'vault' ? (
       <VaultSettings key={vaultOwnerKey(activeConnectionId, scopeProfile)} subpage={subpage} />
     ) : (

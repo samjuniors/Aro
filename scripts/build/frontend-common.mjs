@@ -31,7 +31,7 @@ function contains(parent, child) {
 
 const productMarker = '.hermes-product'
 const productOwner = 'hermes-frontend-product-v1\n'
-const developerOutputs = ['ui-tui/dist', 'hermes_cli/web_dist', 'apps/desktop/dist', 'apps/desktop/build/native-deps']
+const developerOutputs = ['ui-tui/dist', 'aro_cli/web_dist', 'apps/desktop/dist', 'apps/desktop/build/native-deps']
 
 function developerOutput(source, out) {
   return source && developerOutputs.some(name => path.resolve(out) === path.join(path.resolve(source), name))
@@ -64,7 +64,12 @@ export function productOutput(source, out, inputs) {
   })) throw new Error(`Output must not overlap build inputs: ${out}`)
   // In-tree products have explicit homes; everything else under source is an
   // input, even when this particular compiler does not read it.
+  // The source Electron packager stages an exact native dependency tree per
+  // platform/architecture (native-deps-win32-x64, etc.). It is generated output,
+  // not an input; still require the ownership marker before replacing it.
+  const nativeTarget = path.relative(path.join(src, 'apps/desktop/build'), dest)
   const generated = developerOutput(src, dest)
+    || /^(?:native-deps)-(?:win32|darwin|linux)-(?:x64|arm64|ia32|armv7l)$/.test(nativeTarget)
     || ['.build', 'apps/desktop/build/products'].some(name => {
       const root = path.join(src, name)
       return dest !== root && contains(root, dest)

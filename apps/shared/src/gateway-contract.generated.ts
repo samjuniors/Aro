@@ -686,7 +686,7 @@ export interface SharedMetricsStartupLatencyParams {
 export interface SharedMetricsStartupLatencyResult {
   ok: boolean
 }
-/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
+/** One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout hand-offs run ``aro update`` and are counted from its receipt, never here. Raw words; the backend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage`` download|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall time, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known. */
 export interface SharedMetricsUpdateRunParams {
   profile?: string | null
   outcome: string
@@ -1833,6 +1833,23 @@ export interface ClientCapabilitiesParams {
 export interface ClientCapabilitiesResult {
   server_requests: string[]
   declines_not_shown?: boolean
+}
+export interface DesktopRestParams {
+  method?: string
+  path: string
+  body?: unknown
+  upload?: DesktopRestUpload | null
+  timeout_ms?: number | null
+}
+export interface DesktopRestUpload {
+  filename?: string | null
+  bytes_b64?: string | null
+  content_type?: string | null
+}
+export interface DesktopRestResult {
+  status: number
+  content_type: string
+  text: string
 }
 /** ``word`` is the token under the cursor (``@`` prefix = context reference); ``cwd`` / ``session_id`` pick the directory the listing resolves against. */
 export interface CompletePathParams {
@@ -3120,7 +3137,9 @@ export interface SessionListParams {
   title?: string | null
   limit?: number | null
   include_hidden?: boolean
+  archived?: SessionArchivedFilter
 }
+export type SessionArchivedFilter = 'exclude' | 'include' | 'only'
 export interface SessionListResult {
   sessions: SessionListRow[]
 }
@@ -3131,9 +3150,11 @@ export interface SessionListRow {
   title?: string
   preview?: string
   started_at?: number
+  last_active?: number | null
   message_count?: number
   live_message_count?: number | null
   source?: string
+  archived?: boolean | null
 }
 export interface SessionMostRecentParams {
   profile?: string | null
@@ -3966,6 +3987,173 @@ export interface SkillInspectInfo {
   tags?: string[] | null
   skill_md_preview?: string | null
   [key: string]: unknown
+}
+export interface DesktopSkillListResult {
+  skills: DesktopSkillItem[]
+}
+export interface DesktopSkillItem {
+  name: string
+  description?: string
+  category?: string
+  enabled: boolean
+  provenance?: string
+  usage?: number
+}
+export interface DesktopSkillToggleParams {
+  profile?: string | null
+  name: string
+  enabled: boolean
+}
+export interface DesktopSkillToggleResult {
+  ok: boolean
+  name: string
+  enabled: boolean
+}
+export interface DesktopSkillContentParams {
+  profile?: string | null
+  name: string
+}
+export interface DesktopSkillContentResult {
+  name: string
+  content: string
+  path: string
+}
+export interface DesktopHubOfficialResult {
+  skills: DesktopHubOfficialItem[]
+}
+export interface DesktopHubOfficialItem {
+  name: string
+  description?: string
+  source?: string
+  identifier: string
+  trust_level?: string
+  repo?: string | null
+  tags?: string[]
+  category?: string
+  installed?: boolean
+}
+export interface DesktopHubSourcesResult {
+  sources: DesktopHubSource[]
+  index_available: boolean
+  featured: DesktopHubResult[]
+  installed: Record<string, DesktopHubInstalled>
+}
+export interface DesktopHubSource {
+  id: string
+  label: string
+  available?: boolean | null
+  rate_limited?: boolean | null
+  searchable?: boolean | null
+}
+export interface DesktopHubResult {
+  name: string
+  description?: string
+  source?: string
+  identifier: string
+  trust_level?: string
+  repo?: string | null
+  tags?: string[]
+}
+export interface DesktopHubInstalled {
+  name?: string | null
+  trust_level?: string | null
+  scan_verdict?: string | null
+}
+export interface DesktopHubQueryParams {
+  profile?: string | null
+  query?: string
+  source?: string
+  limit?: number
+}
+export interface DesktopHubSearchResult {
+  results: DesktopHubResult[]
+  source_counts: Record<string, number>
+  timed_out: string[]
+  installed: Record<string, DesktopHubInstalled>
+}
+export interface DesktopHubIdentifierParams {
+  profile?: string | null
+  identifier: string
+}
+export interface DesktopHubPreviewResult {
+  name: string
+  description?: string
+  source?: string
+  identifier: string
+  trust_level?: string
+  repo?: string | null
+  tags?: string[]
+  skill_md: string
+  files: string[]
+}
+export interface DesktopHubScanResult {
+  name: string
+  identifier: string
+  source: string
+  trust_level: string
+  verdict: string
+  summary: string
+  policy: string
+  policy_reason?: string | null
+  findings: DesktopHubScanFinding[]
+  severity_counts: Record<string, number>
+}
+export interface DesktopHubScanFinding {
+  severity: string
+  category: string
+  file: string
+  line?: number | null
+  description: string
+}
+export interface DesktopHubInstallParams {
+  profile?: string | null
+  identifier: string
+}
+export interface DesktopHubActionStarted {
+  name: string
+  ok: boolean
+  pid?: number | null
+}
+export interface DesktopHubActionStatusParams {
+  profile?: string | null
+  name: string
+  lines?: number
+}
+export interface DesktopHubActionStatus {
+  name: string
+  running: boolean
+  exit_code?: number | null
+  pid?: number | null
+  lines: string[]
+}
+export interface DesktopHubCancelResult {
+  ok: boolean
+  canceled: boolean
+  name?: string | null
+  reason?: string | null
+}
+export interface DesktopHubMutationPlanParams {
+  profile?: string | null
+  kind: string
+  name: string
+}
+export interface DesktopHubMutationPlan {
+  token: string
+  kind: string
+  name: string
+  identifier: string
+  source: string
+  install_path: string
+  current_hash: string
+  local_edits: boolean
+  backup_retained: boolean
+  requires_confirmation: boolean
+  expires_at: number
+}
+export interface DesktopHubMutationCommitParams {
+  profile?: string | null
+  token: string
+  confirmed: boolean
 }
 /** ``session_id`` binds the rescan to that session's profile and workspace (project skills); ``profile`` scopes a session-less rescan. */
 export interface SkillsReloadParams {
@@ -4966,6 +5154,34 @@ export interface RpcMethods {
   'delegation.pause': { params: DelegationPauseParams; result: DelegationPauseResult }
   /** Running subagent tree plus the spawn pause flag and limits. */
   'delegation.status': { params: ProfileParams; result: DelegationStatusResult }
+  /** Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport). */
+  'desktop.rest': { params: DesktopRestParams; result: DesktopRestResult }
+  /** Read an installed skill's SKILL.md for the desktop editor. */
+  'desktop.skills.content': { params: DesktopSkillContentParams; result: DesktopSkillContentResult }
+  /** Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs. */
+  'desktop.skills.hub.action_status': { params: DesktopHubActionStatusParams; result: DesktopHubActionStatus }
+  /** Cancel only a queued Skills Hub job. Running installer writes are never interrupted. */
+  'desktop.skills.hub.cancel': { params: DesktopHubActionStatusParams; result: DesktopHubCancelResult }
+  /** Start an explicit, scan-gated background skill install and return its tracked action name. */
+  'desktop.skills.hub.install': { params: DesktopHubInstallParams; result: DesktopHubActionStarted }
+  /** Consume a one-shot approved change plan and start a safe background action. */
+  'desktop.skills.hub.mutation_commit': { params: DesktopHubMutationCommitParams; result: DesktopHubActionStarted }
+  /** Read-only local-edit/path-validated single-skill update/uninstall confirmation. */
+  'desktop.skills.hub.mutation_plan': { params: DesktopHubMutationPlanParams; result: DesktopHubMutationPlan }
+  /** Read locally bundled optional skills and profile installation markers. */
+  'desktop.skills.hub.official': { params: ProfileParams; result: DesktopHubOfficialResult }
+  /** Fetch SKILL.md and manifest without executing or installing the skill. */
+  'desktop.skills.hub.preview': { params: DesktopHubIdentifierParams; result: DesktopHubPreviewResult }
+  /** Run pre-install security scan in a unique disposable quarantine. */
+  'desktop.skills.hub.scan': { params: DesktopHubIdentifierParams; result: DesktopHubScanResult }
+  /** Search public skills adapters with source provenance and timeout reporting. */
+  'desktop.skills.hub.search': { params: DesktopHubQueryParams; result: DesktopHubSearchResult }
+  /** Read independent skills sources and profile installation markers. */
+  'desktop.skills.hub.sources': { params: ProfileParams; result: DesktopHubSourcesResult }
+  /** Profile-scoped Skills panel inventory including disabled and provenance metadata. */
+  'desktop.skills.list': { params: ProfileParams; result: DesktopSkillListResult }
+  /** Enable or disable an installed non-essential skill in one profile. */
+  'desktop.skills.toggle': { params: DesktopSkillToggleParams; result: DesktopSkillToggleResult }
   /** Upload a force-redacted debug bundle to Nous-internal diagnostics storage. */
   'diagnostics.share_nous': { params: DiagnosticsShareNousParams; result: DiagnosticsShareNousResult }
   /** Run the distro package install on the gateway host; progress streams as display.install.log/.done. */
@@ -5427,6 +5643,20 @@ export const RPC_METHODS = [
   'cron.manage',
   'delegation.pause',
   'delegation.status',
+  'desktop.rest',
+  'desktop.skills.content',
+  'desktop.skills.hub.action_status',
+  'desktop.skills.hub.cancel',
+  'desktop.skills.hub.install',
+  'desktop.skills.hub.mutation_commit',
+  'desktop.skills.hub.mutation_plan',
+  'desktop.skills.hub.official',
+  'desktop.skills.hub.preview',
+  'desktop.skills.hub.scan',
+  'desktop.skills.hub.search',
+  'desktop.skills.hub.sources',
+  'desktop.skills.list',
+  'desktop.skills.toggle',
   'diagnostics.share_nous',
   'display.install',
   'display.lease.acquire',
@@ -5714,7 +5944,7 @@ export interface BackendGatewayEventMap {
   'display.install.log': DisplayInstallLogPayload
   /** The takeover lease changed hands; every client repaints. */
   'display.lease': DisplayLeasePayload
-  /** This profile's screen started or stopped (also for transitions made outside hermes serve). */
+  /** This profile's screen started or stopped (also for transitions made outside aro serve). */
   'display.status': DisplayStatusPayload
   /** A session-level failure outside a turn (agent init, model switch, compression, resume). */
   error: ErrorPayload

@@ -13,10 +13,12 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
+import { handRequestToChat } from './chat-handoff'
 import { $aroFeatures } from './flags'
-import { AgentMark, IconBolt, IconCheck, IconGrid, IconList, IconPlus, IconSearch, IconUser, IconWarning, IconX } from './Icons'
+import { AgentMark, IconBolt, IconCheck, IconGrid, IconList, IconPlus, IconSearch, IconSpark, IconUser, IconWarning, IconX } from './Icons'
 import { InlineHint, SourceBadge, useAroTasks } from './live'
 import { ToastHost, useToasts } from './toasts'
 import { Badge, Bar, Button, IconButton, Input, Segmented, Stat, Tip, type Tone, toneBg, toneDot, toneText } from './ui'
@@ -35,6 +37,8 @@ const prioTone: Record<Task['priority'], Tone> = { p0: 'rose', p1: 'amber', p2: 
 const srcLabel: Record<Task['source'], string> = { linear: 'LIN', github: 'GH', manual: 'ME', agent: 'AGT' }
 
 function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; onOpen: () => void; active: boolean }) {
+  const { t: tr } = useI18n()
+
   const a = t.assignee ? agentById(t.assignee) : null
 
   return (
@@ -55,7 +59,7 @@ function TaskCard({ t, blocked, onOpen, active }: { t: Task; blocked?: boolean; 
         )}
         <span className="truncate font-aro-mono text-aro-xs text-aro-ink-4">{t.human ? 'you' : a?.name ?? 'auto-assign'}</span>
         {blocked && t.status !== 'done' && (
-          <Tip label="Blocked by an unfinished dependency">
+          <Tip label={tr.aroUi.blockedByDependency}>
             <span className="flex items-center gap-1 font-aro-mono text-aro-xs text-aro-rose"><IconWarning size={9} /> blocked</span>
           </Tip>
         )}
@@ -74,6 +78,7 @@ export function AroTasksPage({
   overrideData?: Partial<ReturnType<typeof useAroTasks>>
   forceEnabled?: boolean
 } = {}) {
+  const { t: tr } = useI18n()
   const { items, toast } = useToasts()
   const liveTasks = useAroTasks()
   const features = useStore($aroFeatures)
@@ -130,7 +135,7 @@ export function AroTasksPage({
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
           <div className="min-w-0">
             <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · tasks</div>
-            <h1 className="text-aro-sm font-semibold text-aro-ink">Tasks</h1>
+            <h1 className="text-aro-sm font-semibold text-aro-ink">{tr.aroTasks.tasks}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2"><SourceBadge demoLabel="disabled" live={false} /></div>
         </header>
@@ -151,24 +156,25 @@ export function AroTasksPage({
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · {live ? 'agent todo_list' : local ? 'your tasks' : 'tasks'}</div>
-          <h1 className="text-aro-sm font-semibold text-aro-ink">Tasks</h1>
+          <h1 className="text-aro-sm font-semibold text-aro-ink">{tr.aroTasks.tasks}</h1>
           <p className="mt-0.5 text-aro-xs text-aro-ink-3">{live ? 'This board is the session’s live todo_list — statuses stream in as the agent works.' : local ? 'Your own tasks, saved on this device — separate from the agent’s plans.' : 'Tasks and plans appear here as you add them or as Aro plans its work.'}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} local={local} />
           <div className="relative">
             <IconSearch className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-aro-ink-4" size={12} />
-            <Input aria-label="Filter tasks" className="w-[190px] pl-7" onChange={(e) => setQ(e.target.value)} placeholder="Filter tasks…" value={q} />
+            <Input aria-label={tr.aroTasks.filterAria} className="w-[190px] pl-7" onChange={(e) => setQ(e.target.value)} placeholder={tr.aroTasks.filterPlaceholder} value={q} />
           </div>
           <Segmented items={[{ value: 'board', label: 'Board', icon: IconGrid }, { value: 'list', label: 'List', icon: IconList }]} onChange={setLayout} value={layout} />
+          <Button icon={IconSpark} onClick={() => toast(live ? tr.aroUi.decomposeLive : tr.aroUi.decomposeChat, live ? 'iris' : 'mint')} variant="secondary">{tr.aroUi.decompose}</Button>
           {composing ? (
             <form className="flex items-center gap-1.5" onSubmit={(e) => { e.preventDefault(); submitNewTask() }}>
-              <Input aria-label="New task title" autoFocus className="w-[220px]" onChange={(e) => setDraft(e.target.value)} placeholder="What needs to be done?" value={draft} />
-              <Button disabled={!draft.trim()} icon={IconCheck} size="sm" type="submit" variant="primary">Add</Button>
-              <IconButton icon={IconX} label="Cancel new task" onClick={() => { setComposing(false); setDraft('') }} size={24} />
+              <Input aria-label={tr.aroTasks.newTaskAria} autoFocus className="w-[220px]" onChange={(e) => setDraft(e.target.value)} placeholder={tr.aroTasks.newTaskPlaceholder} value={draft} />
+              <Button disabled={!draft.trim()} icon={IconCheck} size="sm" type="submit" variant="primary">{tr.aroTasks.add}</Button>
+              <IconButton icon={IconX} label={tr.aroTasks.cancelNewTask} onClick={() => { setComposing(false); setDraft('') }} size={24} />
             </form>
           ) : (
-            <Button icon={IconPlus} onClick={() => setComposing(true)} variant="primary">New task</Button>
+            <Button icon={IconPlus} onClick={() => setComposing(true)} variant="primary">{tr.aroTasks.newTask}</Button>
           )}
         </div>
       </header>
@@ -180,12 +186,12 @@ export function AroTasksPage({
           )}
           {tasks.length === 0 && !composing && (
             <div className="mb-4 rounded-panel border border-dashed border-aro-line-soft bg-aro-well/40 p-6 text-center">
-              <h3 className="text-aro-sm font-semibold text-aro-ink">No tasks on this board yet</h3>
+              <h3 className="text-aro-sm font-semibold text-aro-ink">{tr.aroTasks.emptyTitle}</h3>
               <p className="mx-auto mt-1 max-w-[420px] text-aro-xs text-aro-ink-3">
                 Create a task above to keep a personal list on this device, or prompt Aro to plan a goal and watched todos will populate here automatically.
               </p>
               <div className="mt-3 flex justify-center gap-2">
-                <Button icon={IconPlus} onClick={() => setComposing(true)} size="sm" variant="primary">Add your first task</Button>
+                <Button icon={IconPlus} onClick={() => setComposing(true)} size="sm" variant="primary">{tr.aroTasks.addFirst}</Button>
               </div>
             </div>
           )}
@@ -243,7 +249,7 @@ export function AroTasksPage({
             <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2.5">
               <span className="font-aro-mono text-aro-xs text-aro-ink-4">{task.key}</span>
               <Badge className="text-aro-xs" mono tone={prioTone[task.priority]}>{task.priority}</Badge>
-              <IconButton className="ml-auto" icon={IconX} label="Close" onClick={() => setSel(null)} size={24} />
+              <IconButton className="ml-auto" icon={IconX} label={tr.aroTasks.close} onClick={() => setSel(null)} size={24} />
             </div>
             <div className="aro-scroll-thin flex-1 space-y-3 overflow-y-auto p-3">
               <h3 className="text-aro-sm leading-[1.4] font-semibold text-aro-ink">{task.title}</h3>
@@ -254,7 +260,7 @@ export function AroTasksPage({
                 <div className="font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">status</div>
                 <div className="mt-1.5 flex flex-wrap gap-1">
                   {isUserTask(task.id) ? COLS.map((c) => (
-                    <button className={cn('min-h-6 cursor-pointer rounded-control border px-2 text-aro-xs focus-visible:aro-ring-focus', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-soft' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)} type="button">
+                    <button className={cn('min-h-6 cursor-pointer rounded-control border px-2 text-aro-xs focus-visible:aro-ring-focus', task.status === c.id ? 'border-aro-iris/50 bg-aro-iris-tint text-aro-iris-fg' : 'border-aro-line text-aro-ink-3 hover:text-aro-ink')} key={c.id} onClick={() => move(task.id, c.id)} type="button">
                       {c.label}
                     </button>
                   )) : <p className="text-aro-sm text-aro-ink-2">{COLS.find(column => column.id === task.status)?.label} · updated by the active session</p>}
@@ -319,10 +325,11 @@ export function AroTasksPage({
                 Start
               </Button>}
               <div className="flex gap-1.5">
-                <Button className="flex-1" onClick={() => { createUserTask(task.title); toast('Copied to your local task list', 'mint') }} size="xs" variant="outline">Add to my todos</Button>
+                <Button className="flex-1" onClick={() => { createUserTask(task.title); toast(tr.aroUi.copiedToTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.addToMyTodos}</Button>
+                <Button className="flex-1" onClick={() => void handRequestToChat(tr.aroUi.splitPrompt(task.title), tr.aroUi.chatUnavailable)} size="xs" variant="outline">{tr.aroUi.split}</Button>
               </div>
               {isUserTask(task.id) && (
-                <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast('Removed from your local task list', 'mint') }} size="xs" variant="outline">Delete task</Button>
+                <Button className="w-full" onClick={() => { removeUserTask(task.id); setSel(null); toast(tr.aroUi.removedFromTodos, 'mint') }} size="xs" variant="outline">{tr.aroUi.deleteTask}</Button>
               )}
             </div>
           </aside>

@@ -1769,12 +1769,15 @@ export { ToolsetConfigPanel } from '@/app/settings/toolset-config-panel'
  *  thinking/effort/fast submenu. Drive it with a `ModelMenuController`: the
  *  menu renders and navigates, your controller decides what a selection MEANS
  *  (write to a session, hold a per-task override, …). Never fork it — a copy
- *  drifts from the composer the first time either side changes. */
+ *  drifts from the composer the first time either side changes. Host it in
+ *  `ModelPickerContent` (a labelled dialog popover), not a bare
+ *  `DropdownMenuContent`: the catalog renders its own `role=menu` list. */
 export {
   ModelCatalogMenu,
   type ModelChoice,
   ModelMenuCloseContext,
-  type ModelMenuController
+  type ModelMenuController,
+  ModelPickerContent
 } from '@/app/shell/model-catalog-menu'
 /** Per-model marks inside that same menu: register a `MODEL_MENU_ROW_AREA`
  *  data contribution whose `decorate({ provider, model, label })` returns

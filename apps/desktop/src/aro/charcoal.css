@@ -7,15 +7,26 @@
   --aro-well: #282828;
   --aro-overlay: #282828;
   --aro-hover: #2c3336;
+  --aro-active: #394246;
   --aro-code: #222222;
   --aro-track: #2e3436;
-  --aro-line-soft: #242829;
-  --aro-line: #2e3436;
-  --aro-line-strong: #414141;
+  --aro-line-soft: rgba(255, 255, 255, 0.09);
+  --aro-line: rgba(255, 255, 255, 0.14);
+  --aro-line-strong: rgba(255, 255, 255, 0.22);
   --aro-ink: #f5f5f5;
   --aro-ink-2: #dedede;
   --aro-ink-3: #a6a6a6;
   --aro-ink-4: #929292;
+  --aro-ink-3-aa: var(--aro-ink-3);
+  --aro-ink-4-aa: var(--aro-ink-4);
+  --aro-iris-solid: var(--aro-iris);
+  --aro-amber-fg: #f2b33d;
+  --aro-mint-fg: #46d68f;
+  --aro-rose-fg: #ff6b7a;
+  --aro-cyan-fg: #35d6c4;
+  --aro-sky-fg: #5ba8ff;
+  --aro-iris-fg: #84aff4;
+  --aro-plum-fg: #e879c8;
   --aro-iris: #2c67c5;
   --aro-iris-soft: #84aff4;
   --aro-iris-deep: #2c67c5;
@@ -53,6 +64,16 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'][data-theme='charcoal'] .codex-sidebar {
   background: var(--aro-sunken);
   box-shadow: inset -1px 0 var(--aro-line);
+  border-inline-end: 1px solid var(--aro-line);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'][data-theme='charcoal'] .aro-workspace-sidebar {
+  border-inline-start: 1px solid var(--aro-line) !important;
+}
+
+:root[data-aro-ui='true'][data-theme='charcoal'] [role='separator'] > span.opacity-10 {
+  opacity: 0.8 !important;
+  background-color: var(--aro-line) !important;
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] .sidebar-brand {
@@ -108,21 +129,37 @@
 :root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context {
   display: flex;
   align-items: center;
-  gap: 14px;
-  min-height: 44px;
-  padding: 6px 12px 10px;
-  border-radius: 20px 20px 0 0;
-}
-
-:root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context button {
-  border-color: transparent;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 6px;
+  margin-block-end: 4px;
+  border-radius: 12px;
   background: transparent;
-  color: var(--aro-ink-3);
 }
 
-:root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context button:hover {
+:root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context [data-aro-project-control] {
+  border-radius: 9999px !important;
+  border: 1px solid var(--aro-line);
+  background: var(--aro-raise);
+  color: var(--aro-ink-2);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard),
+              border-color var(--aro-dur-fast) var(--aro-ease-standard),
+              color var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context [data-aro-project-control]:hover {
   background: var(--aro-hover);
+  border-color: var(--aro-line-strong);
   color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-theme='charcoal'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) {
+  border-radius: 9999px !important;
+  overflow: hidden;
+}
+
+:root[data-aro-ui='true'][data-theme='charcoal'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) > * {
+  border-radius: 9999px !important;
 }
 
 .charcoal-local-context {
@@ -148,8 +185,9 @@
 }
 
 :root[data-theme='charcoal'] :is(.workspace-tabstrip, [data-zone-tabstrip]:has([data-preview-browser-tab])) {
-  min-height: 52px;
-  padding-inline: 8px;
+  height: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
   background: var(--codex-canvas);
   border-block-end: 1px solid var(--aro-line-soft);
 }

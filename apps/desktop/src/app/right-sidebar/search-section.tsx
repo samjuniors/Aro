@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adapters, type SearchHit } from '@/adapters'
 import { IconFolder, IconSearch, IconX } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
+import { useI18n } from '@/i18n'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 
 interface SearchSectionProps {
@@ -20,6 +21,7 @@ interface SearchSectionProps {
  * - BACKEND-TODO(code-search): [D-10, research/11 §2] grep over workspace via future search RPC.
  */
 export function SearchSection({ onPreviewFile }: SearchSectionProps) {
+  const { t } = useI18n()
   const cwd = useStore($focusedWorkspaceCwd)
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
@@ -104,7 +106,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
         <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
           <IconSearch size={18} />
         </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">No workspace open</h3>
+        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noWorkspace}</h3>
         <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
           Open a project or folder to search text and code across workspace files.
         </p>
@@ -118,16 +120,16 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
       <div className="flex shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/50 px-3 py-2">
         <IconSearch className="shrink-0 text-aro-ink-4" size={13} />
         <input
-          aria-label="Search project files"
+          aria-label={t.aroPanels.searchFilesAria}
           className="h-[24px] min-w-0 flex-1 bg-transparent font-aro-mono text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
           onChange={e => setQuery(e.target.value)}
-          placeholder="Search project files…"
+          placeholder={t.aroPanels.searchFilesPh}
           type="text"
           value={query}
         />
         {query.length > 0 && (
           <button
-            aria-label="Clear search"
+            aria-label={t.aroPanels.clearSearch}
             className="flex size-4 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink"
             onClick={() => setQuery('')}
             type="button"

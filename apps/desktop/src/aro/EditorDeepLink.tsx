@@ -12,6 +12,7 @@ import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
 import { $preferredIde, adapters, type SupportedIde } from '@/adapters'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { notify } from '@/store/notifications'
 import { $currentCwd } from '@/store/session'
@@ -205,6 +206,7 @@ export interface AroIdeSelectorProps {
 
 /** Segmented/toggle control to switch preferred editor. */
 export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSelectorProps) {
+  const { t } = useI18n()
   const features = useStore($aroFeatures)
   const preferred = useStore($preferredIde)
   const enabled = forceEnabled ?? features.editorDeepLink
@@ -215,7 +217,7 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
 
   return (
     <div
-      aria-label="Select preferred IDE"
+      aria-label={t.aroIde.selectIde}
       className={cn('inline-flex items-center gap-1 rounded-control border border-aro-line-soft bg-aro-sunken p-0.5', className)}
       role="radiogroup"
     >
@@ -262,6 +264,7 @@ export function AroIdeHandoffPanel({
   defaultPath?: string
   defaultLine?: number
 }) {
+  const { t } = useI18n()
   const preferred = useStore($preferredIde)
   const [testPath, setTestPath] = useState(defaultPath)
   const [testLine, setTestLine] = useState<number | undefined>(defaultLine)
@@ -279,7 +282,7 @@ export function AroIdeHandoffPanel({
     <div className="space-y-3 rounded-panel border border-aro-line-soft bg-aro-raise/40 p-4 font-aro-sans text-aro-xs">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="font-semibold text-aro-ink">Active Editor Handoff</span>
+          <span className="font-semibold text-aro-ink">{t.aroIde.handoff}</span>
           <p className="text-aro-xs text-aro-ink-3">
             One-click jumps to exact file and line coordinates in your preferred IDE.
           </p>
@@ -289,21 +292,21 @@ export function AroIdeHandoffPanel({
 
       <div className="flex flex-wrap items-center gap-2 rounded-control border border-aro-line-soft bg-aro-sunken p-2">
         <input
-          aria-label="Target file path"
-          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none"
+          aria-label={t.aroIde.targetPath}
+          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
           onChange={(e) => setTestPath(e.target.value)}
-          placeholder="Path to file"
+          placeholder={t.aroIde.pathPh}
           type="text"
           value={testPath}
         />
         <input
-          aria-label="Target line number"
-          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none"
+          aria-label={t.aroIde.targetLine}
+          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
           onChange={(e) => {
             const val = parseInt(e.target.value, 10)
             setTestLine(isNaN(val) ? undefined : val)
           }}
-          placeholder="Line"
+          placeholder={t.aroIde.linePh}
           type="number"
           value={testLine ?? ''}
         />
@@ -319,7 +322,7 @@ export function AroIdeHandoffPanel({
         <AroIdeHandoffButton
           filePath={testPath}
           forceEnabled={forceEnabled}
-          label="Launch IDE"
+          label={t.aroIde.launch}
           line={testLine}
           size="xs"
           variant="primary"

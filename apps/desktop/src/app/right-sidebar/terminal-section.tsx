@@ -112,7 +112,7 @@ export function TerminalSection() {
           ) : (
             <div className="flex items-center gap-1.5 px-1 text-aro-xs font-medium text-aro-ink-3">
               <IconTerminal className="text-aro-ink-4" size={12} />
-              <span>Terminal</span>
+              <span>{t.aroPanels.terminal}</span>
             </div>
           )}
         </TabsList>
@@ -136,9 +136,9 @@ export function TerminalSection() {
               <IconPlus size={12} />
             </button>
           </Tip>
-          <Tip label="Clear terminal" side="bottom">
+          <Tip label={t.aroPanels.clearTerminal} side="bottom">
             <button
-              aria-label="Clear terminal"
+              aria-label={t.aroPanels.clearTerminal}
               className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
               disabled={terminals.length === 0}
               onClick={() => clearActiveTerminal()}
@@ -160,8 +160,8 @@ export function TerminalSection() {
               <IconTerminal size={16} />
             </div>
             <div className="space-y-0.5">
-              <p className="text-aro-sm font-medium text-aro-ink">No active terminal</p>
-              <p className="text-aro-xs text-aro-ink-3">Start an interactive shell in the workspace root.</p>
+              <p className="text-aro-sm font-medium text-aro-ink">{t.aroPanels.noTerminal}</p>
+              <p className="text-aro-xs text-aro-ink-3">{t.aroPanels.noTerminalHint}</p>
             </div>
             <Button icon={IconPlus} onClick={() => createTerminal()} size="xs" variant="secondary">
               {t.rightSidebar.terminalNew}

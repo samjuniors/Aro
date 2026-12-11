@@ -222,7 +222,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Hermes/
+            /Aro Agent/
           )
           assert.equal(fs.existsSync(poison), false)
         }
@@ -261,6 +261,32 @@ test('Windows console selection uses only the selected interpreter directory', (
     assert.equal(backend?.env.PYTHONHOME, '')
     assert.equal(createSourcePythonBackend(root, selected, [], { isWindows: false })?.command, selected)
     assert.equal(createSourcePythonBackend(root, null, []), null)
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true })
+  }
+})
+
+test('createSourcePythonBackend fails preflight cleanly when venv pyvenv.cfg points to a missing home', (): void => {
+  const temp: string = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-broken-venv-'))
+  const root: string = path.join(temp, 'repo')
+  const windows: boolean = process.platform === 'win32'
+  const venvDir: string = path.join(root, '.venv')
+  const python: string = path.join(venvDir, windows ? 'Scripts/python.exe' : 'bin/python')
+
+  try {
+    fs.mkdirSync(path.dirname(python), { recursive: true })
+    fs.writeFileSync(python, 'uv trampoline stub')
+    fs.writeFileSync(
+      path.join(venvDir, 'pyvenv.cfg'),
+      windows
+        ? 'home = C:\\Users\\alice\\AppData\\Roaming\\uv\\python\\missing-3.14\r\n'
+        : 'home = /nonexistent/user/uv/python/missing-3.14\n'
+    )
+
+    assert.throws(
+      () => createSourcePythonBackend(root, python, ['serve'], { isWindows: windows }),
+      /Broken virtual environment/i
+    )
   } finally {
     fs.rmSync(temp, { recursive: true, force: true })
   }

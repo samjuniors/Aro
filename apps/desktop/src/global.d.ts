@@ -2,6 +2,7 @@ import type { GatewayWsUrlResult } from '@hermes/shared'
 import type { HermesSkin } from '@hermes/shared/skin'
 import type { TranslucencyState } from '@hermes/shared/translucency'
 
+import type { AroRuntimeDiagnostics as AroRuntimeDiagnosticsWire } from '../electron/aro-runtime-types'
 import type { ScreenshotApi } from '../electron/command-screenshot-types'
 import type { HudModifierApi } from '../electron/hud-modifier-types'
 import type { MachineProfile } from '../electron/machine-profile'
@@ -560,6 +561,49 @@ declare global {
         start: (options?: { cols?: number; cwd?: string; rows?: number }) => Promise<HermesTerminalSession>
         write: (id: string, data: string) => Promise<boolean>
       }
+      // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+      aroRuntime?: {
+        /** Main's answer, read once at preload: the primary backend is remote. */
+        remoteActiveAtBoot?: boolean
+        /** Synchronous check whether a specific profile is served by a remote backend. */
+        isProfileRemote?: (profile?: string) => boolean
+        start: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        stop: (profile?: string) => Promise<void>
+        restart: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        diagnostics: (profile?: string) => Promise<AroRuntimeDiagnosticsWire>
+        request: <T = unknown>(payload: {
+          method: string
+          params?: Record<string, unknown>
+          profile?: string
+          timeoutMs?: number
+        }) => Promise<T>
+        respond: (payload: {
+          id: number | string
+          result?: unknown
+          error?: { code: number; message: string; data?: unknown }
+          profile?: string
+        }) => Promise<boolean>
+        getTransportMode: () => Promise<'direct-stdio' | 'hermes-serve'>
+        setTransportMode: (mode: 'direct-stdio' | 'hermes-serve') => Promise<'direct-stdio' | 'hermes-serve'>
+        onEvent: (
+          callback: (payload: {
+            type: string
+            payload: Record<string, unknown>
+            profile: string
+            sessionId?: string
+            seq?: number
+          }) => void
+        ) => () => void
+        onServerRequest: (
+          callback: (payload: {
+            id: number | string
+            method: string
+            params: Record<string, unknown>
+            profile: string
+          }) => void
+        ) => () => void
+        onStatusChange: (callback: (payload: AroRuntimeDiagnosticsWire) => void) => () => void
+      }
       // The aro bridge daemon (aro.jsonl/1): Electron main owns the python
       // child; the renderer only sees these invokes plus the per-session
       // event/exit channels. Tools are delegated BACK through toolResult.
@@ -687,6 +731,21 @@ declare global {
       // renderer can still open the FindBar when the OS compositor has
       // already grabbed the chord (#81727, e.g. Pop!_OS / GNOME).
       onOpenFindBarRequested: (callback: () => void) => () => void
+      aroAuth?: {
+        login: (customConfig?: any, profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        getSession: (profileKey?: string) => Promise<{ ok: boolean; account?: any; error?: string }>
+        logout: (profileKey?: string) => Promise<{ ok: boolean; error?: string }>
+        listAccounts: () => Promise<{ ok: boolean; accounts?: any[]; error?: string }>
+      }
+      aroGateway?: {
+        getConfig: () => Promise<{ ok: boolean; trustedGatewayUrl: string | null }>
+        ready: (gatewayUrl?: string) => Promise<{ ok: boolean; status: string; ai: boolean }>
+        me: (gatewayUrl?: string, profileKey?: string) => Promise<{ ok: boolean; me?: any; error?: string }>
+        usage: (gatewayUrl?: string, profileKey?: string) => Promise<{ ok: boolean; usage?: any; error?: string }>
+        callAi: (payload: { gatewayUrl?: string; route: string; providerKey: string; body: any; profileKey?: string; streamId?: string }) => Promise<{ ok: boolean; data?: any; text?: string; streamId?: string; done?: boolean; error?: string }>
+        cancelStream: (streamId: string, profileKey?: string) => Promise<{ ok: boolean; error?: string }>
+        onStreamChunk: (callback: (data: { streamId: string; chunk?: string; done?: boolean; error?: string }) => void) => () => void
+      }
     }
   }
 }

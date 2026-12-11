@@ -1,4 +1,4 @@
-"""Plugin catalog contracts (hermes_cli/plugin_catalog.py): the in-tree seed is valid, bad entries are
+"""Plugin catalog contracts (aro_cli/plugin_catalog.py): the in-tree seed is valid, bad entries are
 skipped not raised, kill-list matching is name-or-repo, and the live catalog degrades to in-tree."""
 
 from __future__ import annotations

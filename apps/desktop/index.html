@@ -11,6 +11,56 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="shortcut icon" href="/aro-icon.svg" />
     <title>Aro</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      #root {
+        width: 100%;
+        height: 100%;
+      }
+      .aro-preload-splash {
+        position: fixed;
+        inset: 0;
+        width: 100vw;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: inherit;
+        z-index: 99999;
+        pointer-events: none;
+      }
+      .transparent-window .aro-preload-splash {
+        display: none !important;
+      }
+      @keyframes aro-ribbon-shimmer-sweep {
+        0% {
+          transform: translateX(-100%);
+        }
+        60%,
+        100% {
+          transform: translateX(100%);
+        }
+      }
+      .aro-preload-mark-shimmer {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: aro-ribbon-shimmer-sweep 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .aro-preload-mark-shimmer {
+          animation: none;
+          display: none;
+        }
+      }
+    </style>
     <script>
       // Pre-paint the themed background before the app bundle loads. Without
       // this, the first frame (which is what `ready-to-show` waits for) is the
@@ -31,15 +81,24 @@
           let bg = localStorage.getItem('hermes-boot-background')
           let scheme = localStorage.getItem('hermes-boot-color-scheme')
           if (!bg) {
-            const mode = window.hermesDesktop?.installerAppearance
-            const dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
-            bg = dark ? '#151c19' : '#f7faf8'
-            scheme = dark ? 'dark' : 'light'
+            const aroTheme = localStorage.getItem('aro.theme')
+            const isLight = aroTheme === 'daylight' || aroTheme === 'paper'
+            if (aroTheme) {
+              bg = isLight ? '#f7faf8' : '#121214'
+              scheme = isLight ? 'light' : 'dark'
+            } else {
+              const mode = window.hermesDesktop?.installerAppearance
+              const dark = mode === 'dark' || (mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+              bg = dark ? '#121214' : '#f7faf8'
+              scheme = dark ? 'dark' : 'light'
+            }
           }
           document.documentElement.style.backgroundColor = bg
           if (scheme === 'dark' || scheme === 'light') {
             document.documentElement.style.colorScheme = scheme
           }
+        } else {
+          document.documentElement.classList.add('transparent-window')
         }
       } catch {
         // localStorage unavailable — keep UA defaults.
@@ -47,7 +106,80 @@
     </script>
   </head>
   <body>
-    <div id="root" class="scrollbar-dt"></div>
+    <div id="root" class="scrollbar-dt">
+      <div class="aro-preload-splash" id="aro-preload-splash" data-glass-opaque="" role="status" aria-label="Loading Aro">
+        <svg
+          aria-hidden="true"
+          class="inline-block select-none overflow-visible"
+          focusable="false"
+          height="72"
+          role="presentation"
+          viewBox="0 0 32 32"
+          width="72"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient
+              gradientUnits="objectBoundingBox"
+              id="aro-preload-satin"
+              x1="0.08"
+              x2="0.94"
+              y1="0.03"
+              y2="0.96"
+            >
+              <stop offset="0%" stop-color="#F7F8FA" />
+              <stop offset="32%" stop-color="#D7D9DF" />
+              <stop offset="60%" stop-color="#8F949F" />
+              <stop offset="81%" stop-color="#E4E6EC" />
+              <stop offset="100%" stop-color="#A5A9B3" />
+            </linearGradient>
+
+            <linearGradient
+              gradientUnits="userSpaceOnUse"
+              id="aro-preload-shimmer"
+              x1="0"
+              x2="32"
+              y1="0"
+              y2="0"
+            >
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0" />
+              <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.6" />
+              <stop offset="52%" stop-color="#FFFFFF" stop-opacity="0.7" />
+              <stop offset="62%" stop-color="#FFFFFF" stop-opacity="0.25" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+
+            <!-- Mask: white fill = visible area clipped to the Aro logo shape -->
+            <mask id="aro-preload-mask">
+              <path
+                d="M13.759 4.945 C13.525 5.109 12.990 5.545 12.751 5.804 C12.512 6.063 13.117 4.611 11.966 6.887 C10.816 9.163 5.209 20.621 4.123 22.872 C3.038 25.123 3.874 23.514 3.825 23.768 C3.775 24.022 3.745 24.553 3.750 24.777 C3.755 25.001 3.797 25.250 3.862 25.449 C3.927 25.648 4.111 26.071 4.236 26.271 C4.360 26.470 4.597 26.779 4.796 26.943 C4.995 27.107 5.535 27.408 5.729 27.503 C5.924 27.598 5.993 27.652 6.252 27.652 C6.511 27.652 7.343 27.593 7.671 27.503 C8.000 27.413 7.896 27.548 8.717 26.980 C9.539 26.412 12.693 24.012 13.834 23.245 C14.974 22.479 16.772 21.503 17.270 21.229 C17.768 20.955 17.384 21.156 17.569 21.191 C17.753 21.226 18.303 21.316 18.652 21.490 C19.000 21.664 19.814 22.205 20.183 22.498 C20.551 22.792 20.922 23.141 21.415 23.694 C21.908 24.246 23.467 26.176 23.880 26.644 C24.294 27.112 24.286 27.075 24.515 27.204 C24.744 27.334 25.364 27.565 25.598 27.615 C25.832 27.665 26.111 27.608 26.271 27.578 C26.430 27.548 26.629 27.491 26.793 27.391 C26.958 27.291 27.329 27.060 27.503 26.831 C27.677 26.602 28.006 25.997 28.101 25.673 C28.195 25.349 28.223 24.697 28.213 24.403 C28.203 24.109 29.116 25.795 28.026 23.470 C26.935 21.144 21.264 9.372 20.034 6.962 C18.804 4.552 19.070 5.677 18.801 5.393 C18.532 5.109 18.251 4.963 18.017 4.833 C17.783 4.704 17.374 4.492 17.046 4.422 C16.717 4.353 15.890 4.290 15.552 4.310 C15.213 4.330 14.745 4.487 14.506 4.572 C14.267 4.656 13.993 4.781 13.759 4.945 Z M16.075 10.062 C16.219 10.161 16.553 10.420 16.747 10.659 C16.941 10.898 17.063 10.983 17.531 11.854 C17.999 12.726 20.203 16.458 20.258 17.195 C20.312 17.932 18.565 17.267 17.942 17.382 C17.320 17.496 16.212 17.825 15.589 18.054 C14.967 18.283 14.075 18.667 13.274 19.100 C12.472 19.533 10.054 21.084 9.576 21.303 C9.098 21.522 9.544 21.117 9.688 20.743 C9.833 20.370 10.047 19.772 10.659 18.502 C11.272 17.232 13.679 12.355 14.282 11.220 C14.885 10.084 14.994 10.161 15.178 9.987 C15.363 9.813 15.544 9.902 15.664 9.912 C15.783 9.922 15.930 9.962 16.075 10.062 Z"
+                fill="white"
+                fill-rule="evenodd"
+              />
+            </mask>
+          </defs>
+
+          <!-- Base logo: satin silver gradient fill -->
+          <path
+            d="M13.759 4.945 C13.525 5.109 12.990 5.545 12.751 5.804 C12.512 6.063 13.117 4.611 11.966 6.887 C10.816 9.163 5.209 20.621 4.123 22.872 C3.038 25.123 3.874 23.514 3.825 23.768 C3.775 24.022 3.745 24.553 3.750 24.777 C3.755 25.001 3.797 25.250 3.862 25.449 C3.927 25.648 4.111 26.071 4.236 26.271 C4.360 26.470 4.597 26.779 4.796 26.943 C4.995 27.107 5.535 27.408 5.729 27.503 C5.924 27.598 5.993 27.652 6.252 27.652 C6.511 27.652 7.343 27.593 7.671 27.503 C8.000 27.413 7.896 27.548 8.717 26.980 C9.539 26.412 12.693 24.012 13.834 23.245 C14.974 22.479 16.772 21.503 17.270 21.229 C17.768 20.955 17.384 21.156 17.569 21.191 C17.753 21.226 18.303 21.316 18.652 21.490 C19.000 21.664 19.814 22.205 20.183 22.498 C20.551 22.792 20.922 23.141 21.415 23.694 C21.908 24.246 23.467 26.176 23.880 26.644 C24.294 27.112 24.286 27.075 24.515 27.204 C24.744 27.334 25.364 27.565 25.598 27.615 C25.832 27.665 26.111 27.608 26.271 27.578 C26.430 27.548 26.629 27.491 26.793 27.391 C26.958 27.291 27.329 27.060 27.503 26.831 C27.677 26.602 28.006 25.997 28.101 25.673 C28.195 25.349 28.223 24.697 28.213 24.403 C28.203 24.109 29.116 25.795 28.026 23.470 C26.935 21.144 21.264 9.372 20.034 6.962 C18.804 4.552 19.070 5.677 18.801 5.393 C18.532 5.109 18.251 4.963 18.017 4.833 C17.783 4.704 17.374 4.492 17.046 4.422 C16.717 4.353 15.890 4.290 15.552 4.310 C15.213 4.330 14.745 4.487 14.506 4.572 C14.267 4.656 13.993 4.781 13.759 4.945 Z M16.075 10.062 C16.219 10.161 16.553 10.420 16.747 10.659 C16.941 10.898 17.063 10.983 17.531 11.854 C17.999 12.726 20.203 16.458 20.258 17.195 C20.312 17.932 18.565 17.267 17.942 17.382 C17.320 17.496 16.212 17.825 15.589 18.054 C14.967 18.283 14.075 18.667 13.274 19.100 C12.472 19.533 10.054 21.084 9.576 21.303 C9.098 21.522 9.544 21.117 9.688 20.743 C9.833 20.370 10.047 19.772 10.659 18.502 C11.272 17.232 13.679 12.355 14.282 11.220 C14.885 10.084 14.994 10.161 15.178 9.987 C15.363 9.813 15.544 9.902 15.664 9.912 C15.783 9.922 15.930 9.962 16.075 10.062 Z"
+            fill="url(#aro-preload-satin)"
+            fill-rule="evenodd"
+          />
+
+          <!-- Shimmer sweep: clipped to logo shape via mask, animates across -->
+          <rect
+            class="aro-preload-mark-shimmer"
+            fill="url(#aro-preload-shimmer)"
+            height="32"
+            mask="url(#aro-preload-mask)"
+            width="32"
+            x="0"
+            y="0"
+          />
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

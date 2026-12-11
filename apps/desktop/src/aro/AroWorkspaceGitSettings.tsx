@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 
 import { SETTING_IDS, settingElementId } from '@/app/settings/settings-manifest'
+import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
 
@@ -16,6 +17,8 @@ import {
  * The visible owner is Workspace → Projects, not Appearance.
  */
 export function AroWorkspaceGitSettings() {
+  const { t } = useI18n()
+
   const [strategy, setStrategy] = useState<MergeStrategy>(getMergeStrategy)
 
   useEffect(() => {
@@ -31,12 +34,12 @@ export function AroWorkspaceGitSettings() {
       </summary>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-aro-xs font-medium text-foreground">Preferred Git merge strategy</div>
+          <div className="text-aro-xs font-medium text-foreground">{t.aroUi.gitMergeStrategy}</div>
           <p className="max-w-lg text-aro-xs leading-relaxed text-muted-foreground">
             Default branch integration preference. Aro saves this on this computer, not in your project configuration.
           </p>
         </div>
-        <div aria-label="Preferred Git merge strategy" className="inline-flex rounded-panel border border-(--ui-border-soft) bg-background/80 p-0.5" role="group">
+        <div aria-label={t.aroUi.gitMergeStrategy} className="inline-flex rounded-panel border border-(--ui-border-soft) bg-background/80 p-0.5" role="group">
           {MERGE_STRATEGIES.map(option => (
             <button
               aria-pressed={strategy === option}

@@ -77,7 +77,7 @@ describe('SessionHeader', () => {
     expect($sessions.get()).toEqual([])
   })
 
-  it('toggles between New tab icon and Close workspace panel icon in the right corner', () => {
+  it('renders workspace panel toggle when closed and omits it from chat header when open to prevent sitting before workspace panel', () => {
     const { rerender } = render(
       <MemoryRouter>
         <SessionHeader
@@ -93,8 +93,8 @@ describe('SessionHeader', () => {
       </MemoryRouter>
     )
 
-    const newTabBtn = screen.getByLabelText(/New tab/i)
-    fireEvent.click(newTabBtn)
+    const openBtn = screen.getByLabelText(/New tab/i)
+    fireEvent.click(openBtn)
     expect($rightSidebarSection.get()).toBe('launchpad')
     expect(toggleRightSide).toHaveBeenCalledTimes(1)
 
@@ -115,9 +115,8 @@ describe('SessionHeader', () => {
       </MemoryRouter>
     )
 
-    const closeBtn = screen.getByLabelText(/Close workspace panel/i)
-    fireEvent.click(closeBtn)
-    expect(toggleRightSide).toHaveBeenCalledTimes(2)
+    // When the workspace panel is open, the chat header omits the toggle so the corner toolbar in right-sidebar owns it
+    expect(screen.queryByLabelText(/Toggle workspace panel|New tab/i)).toBeNull()
   })
 
   it('opens the summary when a task starts and keeps it pinned after outside interaction', () => {

@@ -40,7 +40,7 @@ import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding
 
 import { DocsLink, FlowPanel, Status } from './flow'
 import { PresentationSteps } from './presentation-steps'
-import { LocalModelsProviderRow, ProviderRow } from './providers'
+import { LocalModelsProviderRow, ProviderRow, sortProviders } from './providers'
 import { SetupFrame } from './setup-frame'
 
 export {
@@ -74,31 +74,22 @@ export interface ApiKeyOption {
   short?: string
 }
 
-// Curated order prioritizes OpenAI and primary frontier model providers:
+// Curated order: the three frontier labs first (Claude, OpenAI, Grok), then
+// other strong coding models, an aggregator, and local. Everything else the
+// backend knows follows alphabetically.
 const API_KEY_OPTIONS: ApiKeyOption[] = [
+  {
+    id: 'anthropic',
+    name: 'Anthropic Claude',
+    envKey: 'ANTHROPIC_API_KEY',
+    docsUrl: 'https://console.anthropic.com/settings/keys',
+    placeholder: 'sk-ant-...'
+  },
   {
     id: 'openai',
     name: 'OpenAI',
     envKey: 'OPENAI_API_KEY',
     docsUrl: 'https://platform.openai.com/api-keys'
-  },
-  {
-    id: 'openrouter',
-    name: 'OpenRouter',
-    envKey: 'OPENROUTER_API_KEY',
-    docsUrl: 'https://openrouter.ai/keys'
-  },
-  {
-    id: 'fireworks',
-    name: 'Fireworks AI',
-    envKey: 'FIREWORKS_API_KEY',
-    docsUrl: 'https://app.fireworks.ai/settings/users/api-keys'
-  },
-  {
-    id: 'gemini',
-    name: 'Google Gemini',
-    envKey: 'GEMINI_API_KEY',
-    docsUrl: 'https://aistudio.google.com/app/apikey'
   },
   {
     id: 'xai',
@@ -107,11 +98,30 @@ const API_KEY_OPTIONS: ApiKeyOption[] = [
     docsUrl: 'https://console.x.ai/'
   },
   {
+    id: 'gemini',
+    name: 'Google Gemini',
+    envKey: 'GEMINI_API_KEY',
+    docsUrl: 'https://aistudio.google.com/app/apikey'
+  },
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    envKey: 'DEEPSEEK_API_KEY',
+    docsUrl: 'https://platform.deepseek.com/api_keys'
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    envKey: 'OPENROUTER_API_KEY',
+    docsUrl: 'https://openrouter.ai/keys'
+  },
+  {
     id: 'local',
     name: 'Local / custom endpoint',
+    description: 'Ollama, LM Studio, vLLM or any OpenAI-compatible server.',
     envKey: 'OPENAI_BASE_URL',
-    docsUrl: 'https://github.com/NousResearch/hermes-agent#bring-your-own-endpoint',
-    placeholder: 'http://127.0.0.1:8000/v1'
+    docsUrl: 'https://github.com/ollama/ollama/blob/main/docs/openai.md',
+    placeholder: 'http://127.0.0.1:11434/v1'
   }
 ]
 
@@ -371,6 +381,10 @@ export function DesktopOnboardingOverlay({
     }
   }, [ctx, onboarding.flow.status, onboarding.manual, onboarding.providers])
 
+  if (boot.offlineMode && !onboarding.manual) {
+    return null
+  }
+
   if (!onboarding.manual && onboardingSurfaceActive()) {
     return null
   }
@@ -598,22 +612,12 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
   )
 }
 
-export const FEATURED_ID = 'nous'
-
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
   const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key'>(manual || requested ? 'accounts' : 'welcome')
 
-  const ordered = useMemo(
-    () =>
-      providers
-        ? [...providers].sort(
-            (a, b) => Number(b.id === 'openai-codex') - Number(a.id === 'openai-codex') || a.name.localeCompare(b.name)
-          )
-        : [],
-    [providers]
-  )
+  const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
 
   const apiKeyOptions = useApiKeyCatalog(ctx.scope)
 

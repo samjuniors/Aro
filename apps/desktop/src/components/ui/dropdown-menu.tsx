@@ -33,7 +33,7 @@ function searchHoldsFocus(row: HTMLElement): boolean {
   const active = row.ownerDocument.activeElement
 
   return Boolean(
-    active?.closest('[data-slot="dropdown-menu-search"]') && row.closest('[role="menu"]')?.contains(active)
+    active?.closest('[data-slot="dropdown-menu-search"]') && row.closest('[data-radix-menu-content]')?.contains(active)
   )
 }
 

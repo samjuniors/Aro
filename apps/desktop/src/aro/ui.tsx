@@ -65,6 +65,7 @@ import type {
 } from 'react'
 
 import { DialogPortalContainerContext } from '@/components/ui/dialog-portal-context'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { IconCheck, IconChevronDown, IconX } from './Icons'
@@ -79,8 +80,8 @@ const variantMap: Record<Variant, string> = {
   ghost: 'text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink',
   outline:
     'border border-aro-line text-aro-ink-2 bg-transparent hover:border-aro-line-strong hover:text-aro-ink hover:bg-aro-hover/60',
-  danger: 'bg-aro-rose-tint text-aro-rose border border-aro-rose/25 hover:brightness-110',
-  success: 'bg-aro-mint-tint text-aro-mint border border-aro-mint/25 hover:brightness-110',
+  danger: 'bg-aro-rose-tint text-aro-rose-fg border border-aro-rose/25 hover:brightness-110',
+  success: 'bg-aro-mint-tint text-aro-mint-fg border border-aro-mint/25 hover:brightness-110',
 }
 
 const sizeMap: Record<Size, string> = {
@@ -141,7 +142,7 @@ export function IconButton({
       aria-label={label}
       className={cn(
         'inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus active:bg-aro-raise active:duration-0 disabled:pointer-events-none disabled:opacity-40',
-        active && 'bg-aro-iris-tint text-aro-iris-soft',
+        active && 'bg-aro-iris-tint text-aro-iris-fg',
         className,
       )}
       style={{ width: size, height: size }}
@@ -168,13 +169,13 @@ export const toneText: Record<Tone, string> = {
 
 export const toneBg: Record<Tone, string> = {
   neutral: 'bg-aro-hover text-aro-ink-2',
-  iris: 'bg-aro-iris-tint text-aro-iris-soft',
-  cyan: 'bg-aro-cyan-tint text-aro-cyan',
-  mint: 'bg-aro-mint-tint text-aro-mint',
-  amber: 'bg-aro-amber-tint text-aro-amber',
-  rose: 'bg-aro-rose-tint text-aro-rose',
-  sky: 'bg-aro-sky-tint text-aro-sky',
-  plum: 'bg-aro-plum-tint text-aro-plum',
+  iris: 'bg-aro-iris-tint text-aro-iris-fg',
+  cyan: 'bg-aro-cyan-tint text-aro-cyan-fg',
+  mint: 'bg-aro-mint-tint text-aro-mint-fg',
+  amber: 'bg-aro-amber-tint text-aro-amber-fg',
+  rose: 'bg-aro-rose-tint text-aro-rose-fg',
+  sky: 'bg-aro-sky-tint text-aro-sky-fg',
+  plum: 'bg-aro-plum-tint text-aro-plum-fg',
 }
 
 export const toneDot: Record<Tone, string> = {
@@ -354,7 +355,7 @@ export function MenuItem({
       className={cn(
         'flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-start text-aro-sm outline-none transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-visible:aro-ring-focus data-disabled:cursor-not-allowed data-disabled:opacity-40',
         active
-          ? 'bg-aro-iris-tint text-aro-iris-soft'
+          ? 'bg-aro-iris-tint text-aro-iris-fg'
           : danger
             ? 'text-aro-rose data-highlighted:bg-aro-rose-tint'
             : 'text-aro-ink-2 data-highlighted:bg-aro-hover data-highlighted:text-aro-ink',
@@ -595,7 +596,7 @@ export function Tabs<T extends string>({
               <span className="flex items-center gap-1.5">
                 {it.label}
                 {it.count !== undefined && (
-                  <span className={cn('rounded-full px-1.5 font-aro-mono text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-soft' : 'bg-aro-hover text-aro-ink-4')}>
+                  <span className={cn('rounded-full px-1.5 font-aro-mono text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-fg' : 'bg-aro-hover text-aro-ink-4')}>
                     {it.count}
                   </span>
                 )}
@@ -638,7 +639,7 @@ export function Bar({
         <UiProgressIndicator
           className={cn(
             'h-full rounded-full',
-            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-500',
+            indeterminate ? 'w-1/3 animate-aro-sweep' : 'transition-[width] duration-aro-hero',
           )}
           style={
             indeterminate
@@ -790,6 +791,7 @@ export function Modal({
   width?: number
   children: ReactNode
 }) {
+  const { t } = useI18n()
   const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
 
   return (
@@ -819,7 +821,7 @@ export function Modal({
             )}
           </div>
           <UiDialogClose
-            aria-label="Close"
+            aria-label={t.common.close}
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
           >
             <IconX size={14} />
@@ -867,7 +869,7 @@ export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLText
     <textarea
       {...rest}
       className={cn(
-        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-150 focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
+        'w-full rounded-control border border-aro-line bg-aro-well px-3 py-2 text-aro-sm text-aro-ink placeholder:text-aro-ink-4 outline-none transition-[border-color,background-color,box-shadow] duration-aro-mid focus:border-aro-line-strong focus:bg-aro-bg focus:ring-1 focus:ring-aro-iris disabled:pointer-events-none disabled:opacity-40',
         className,
       )}
     />
@@ -900,7 +902,7 @@ export function Checkbox({
       <UiCheckbox
         aria-label={label ? undefined : (ariaLabel ?? 'Checkbox')}
         checked={checked}
-        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-150 hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
+        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control border border-aro-line bg-aro-well transition-colors duration-aro-mid hover:border-aro-line-strong focus-visible:aro-ring-focus focus-visible:outline-none data-checked:border-aro-iris data-checked:bg-aro-iris data-checked:text-aro-on-iris data-disabled:cursor-not-allowed"
         disabled={disabled}
         onCheckedChange={(next) => onChange(next === true)}
       >
@@ -989,7 +991,7 @@ export function ListRow({
       {...rest}
       aria-disabled={disabled || undefined}
       className={cn(
-        'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-150',
+        'group flex items-center justify-between gap-3 rounded-panel border border-transparent px-3 py-2.5 transition-colors duration-aro-mid',
         isInteractive &&
         'cursor-pointer hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-aro-iris',
         disabled && 'pointer-events-none opacity-40',
@@ -1041,7 +1043,7 @@ export function ErrorState({
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center p-8 text-center', className)}>
-      <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-aro-rose/10 text-aro-rose">
+      <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-aro-rose/10 text-aro-rose-fg">
         <svg className="size-5 stroke-current stroke-2 fill-none" viewBox="0 0 24 24">
           <circle cx="12" cy="12" r="10" />
           <line x1="12" x2="12" y1="8" y2="12" />
@@ -1105,6 +1107,8 @@ export function ConfirmDialog({
   onConfirm: () => void
   onClose: () => void
 }) {
+  const { t } = useI18n()
+
   return (
     <UiAlertDialog
       onOpenChange={(next, details) => {
@@ -1128,7 +1132,7 @@ export function ConfirmDialog({
             {title}
           </UiAlertDialogTitle>
           <UiAlertDialogClose
-            aria-label="Close"
+            aria-label={t.common.close}
             className="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink active:bg-aro-raise focus-visible:aro-ring-focus focus-visible:outline-none"
           >
             <IconX size={14} />

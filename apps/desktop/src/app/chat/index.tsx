@@ -7,6 +7,7 @@ import type * as React from 'react'
 import { memo, Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router'
 
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import type { SubmitTextOptions } from '@/app/session/hooks/use-prompt-actions/utils'
 import { sessionShouldHaveTranscript } from '@/app/session/hooks/use-session-actions/utils'
 import { Thread } from '@/components/assistant-ui/thread'
@@ -485,7 +486,10 @@ const ChatViewContent = memo(function ChatViewContent({
   const gatewayState = useStore($gatewayState)
   const gatewaySwapTarget = useStore($gatewaySwapTarget)
   const hydrationSyncProfile = useStore($hydrationSyncProfile)
-  const gatewayOpen = gatewayState === 'open'
+  const directReady = useStore($directRuntimeReady)
+  const isDirectStdio = useStore($directStdioActive)
+  const isRuntimeReady = isDirectStdio ? directReady : gatewayState === 'open'
+  const gatewayOpen = isRuntimeReady
   const introPersonality = useStore($introPersonality)
   const introSeed = useStore($introSeed)
   const introSplash = useStore($introSplash)

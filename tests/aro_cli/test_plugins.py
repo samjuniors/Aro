@@ -1223,7 +1223,7 @@ class TestForceReloadSymmetry:
         mgr = PluginManager()
         mgr._hooks["post_tool_call"] = [exits, lambda **_kw: "survived"]
 
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             assert mgr.invoke_hook("post_tool_call") == ["survived"]
         assert "bounded plugin requested process exit" in caplog.text
 
@@ -1292,7 +1292,7 @@ class TestForceReloadSymmetry:
         mgr = PluginManager()
         mgr._hooks["subagent_stop"] = [exits, lambda **_kw: "survived"]
 
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             assert mgr.invoke_hook("subagent_stop", parent_session_id="p1") == ["survived"]
         assert "plugin requested process exit" in caplog.text
 
@@ -1324,7 +1324,7 @@ class TestForceReloadSymmetry:
         mgr = PluginManager()
         mgr._middleware["tool_call"] = [exits, lambda **_kw: "survived"]
 
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             assert mgr.invoke_middleware("tool_call") == ["survived"]
         assert "middleware requested process exit" in caplog.text
 
@@ -1453,7 +1453,7 @@ class TestForceReloadSymmetry:
         mgr._hook_timeout_suppression_seconds = 0.0  # isolate the gate from suppression
         mgr._hooks["post_tool_call"] = [blocker]
 
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             for i in range(dispatch._HOOK_MAX_ABANDONED_WORKERS + 3):
                 assert mgr.invoke_hook("post_tool_call", tool_name="read_file", tool_call_id=f"call-{i}") == []
 
@@ -2351,7 +2351,7 @@ class TestPluginCommands:
         manifest = PluginManifest(name="test-plugin", source="user")
         ctx = PluginContext(manifest, mgr)
 
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             ctx.register_command("", lambda a: a)
         assert len(mgr._plugin_commands) == 0
 
@@ -2717,7 +2717,7 @@ class TestAsyncHookOnCallerLoop:
             return {"seen_async": event}
 
         mgr._hooks.setdefault("pre_gateway_dispatch", []).extend([narrow, boom, narrow_async])
-        with caplog.at_level(logging.WARNING, logger="hermes_cli.plugins"):
+        with caplog.at_level(logging.WARNING, logger="aro_cli.plugins"):
             results = asyncio.run(mgr.ainvoke_hook("pre_gateway_dispatch", event="e", gateway="g"))
         assert results == [{"seen": "e"}, {"seen_async": "e"}]
         assert "async plugin blew up" in caplog.text

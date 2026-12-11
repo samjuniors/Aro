@@ -696,7 +696,7 @@ export function CreateAgentDialog({ open, onClose, onConfigureModel, roster }: C
           ) : null}
           {labeled(
             b.editor.title,
-            <Input onChange={event => setTitle(event.target.value)} placeholder="Inbox Triage" value={title} />
+            <Input onChange={event => setTitle(event.target.value)} placeholder={b.bot.titlePlaceholder} value={title} />
           )}
           {labeled(
             b.editor.description,

@@ -403,6 +403,54 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
   }
 }
 
+/**
+ * Launch Electron against a LOCAL fake model provider without ever enabling
+ * the Hermes Gateway. The Aro direct-stdio chat acceptance spec uses this
+ * fixture to prove renderer -> native RPC -> provider -> streamed reply.
+ *
+ * A controlled boot failure deliberately prevents the compatibility gateway
+ * from starting. The spec must recover into direct mode itself and may fail
+ * until the full composer transport is wired; do not silently fall back to
+ * Hermes serve to make this pass.
+ */
+/** App env for a direct-stdio launch with the compatibility gateway forced dead (reused by relaunch tests). */
+export const DIRECT_STDIO_APP_ENV = {
+  ARO_RUNTIME_TRANSPORT: 'direct-stdio',
+  HERMES_DESKTOP_BOOT_FAKE_ERROR: 'Hermes compatibility gateway deliberately unavailable for native chat acceptance',
+}
+
+export async function setupDirectStdioMockProvider(
+  options: MockBackendOptions = {},
+): Promise<MockBackendFixture> {
+  const mock = await startMockServer(options.mockServer)
+  const sandbox = createSandbox('aro-direct-stdio-chat')
+  try {
+    writeMockProviderConfig(
+      sandbox.hermesHome,
+      mock.url,
+      options.extraDisplayConfig,
+      options.extraConfig,
+      options.modelContextLength,
+    )
+    writeEnvFile(sandbox.hermesHome)
+    const env = buildAppEnv(sandbox, DIRECT_STDIO_APP_ENV)
+    const { app, page } = await launchDesktop(env, options.deviceScaleFactor)
+    return {
+      app, page, mock, mockUrl: mock.url, sandbox,
+      cleanup: async () => {
+        await app.close().catch(() => undefined)
+        await mock.close()
+        sandbox.cleanup()
+      },
+    }
+  } catch (err) {
+    await mock.close()
+    sandbox.cleanup()
+    throw err
+  }
+}
+
+
 export interface NoProviderFixture {
   app: ElectronApplication
   page: Page

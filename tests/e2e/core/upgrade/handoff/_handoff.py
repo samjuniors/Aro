@@ -101,8 +101,9 @@ class Install:
 
     @property
     def hermes(self) -> str:
-        """The command on the user's PATH (``~/.local/bin/hermes``)."""
-        return str(self.home / ".local" / "bin" / "hermes")
+        """The command on the user's PATH: ``aro`` from the installer, ``hermes`` for a seeded N-1."""
+        local_bin = self.home / ".local" / "bin"
+        return str(local_bin / "aro" if (local_bin / "aro").exists() else local_bin / "hermes")
 
     def sha(self) -> str:
         return I.git("rev-parse", "HEAD", cwd=self.checkout)

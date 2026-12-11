@@ -1,6 +1,7 @@
 import type { CSSProperties, PointerEvent } from 'react'
 
 import { Codicon } from '@/components/ui/codicon'
+import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
 import { TITLEBAR_HEIGHT } from './titlebar'
@@ -16,7 +17,7 @@ interface WslgWindowControlsProps {
 // the contrib shell zeroes for content subtrees (controller.tsx), collapsing
 // the buttons if inherited.
 const buttonClass =
-  'grid h-full w-[46px] place-items-center border-0 bg-transparent p-0 text-white transition-colors duration-75 select-none [-webkit-app-region:no-drag] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-white/10 hover:text-white active:bg-white/15'
+  'grid h-full w-[46px] place-items-center border-0 bg-transparent p-0 text-white transition-colors duration-aro-fast select-none [-webkit-app-region:no-drag] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:bg-white/10 hover:text-white active:bg-white/15'
 
 // Match the native titlebar tools: stopPropagation (NOT preventDefault) on
 // pointerdown. preventDefault on pointerdown suppresses the synthesized click
@@ -27,6 +28,7 @@ const buttonClass =
 const stopTitlebarDrag = (event: PointerEvent<HTMLButtonElement>) => event.stopPropagation()
 
 export function WslgWindowControls({ isFullscreen, isMaximized }: WslgWindowControlsProps) {
+  const { t } = useI18n()
   const controls = window.hermesDesktop?.windowControls
 
   if (!controls || isFullscreen) {
@@ -40,14 +42,14 @@ export function WslgWindowControls({ isFullscreen, isMaximized }: WslgWindowCont
   // and the button silently does nothing.
   return (
     <div
-      aria-label="Window controls"
+      aria-label={t.aroWindow.controls}
       className="fixed right-0 top-0 z-80 flex items-stretch overflow-hidden bg-(--ui-chat-surface-background) text-aro-xs"
       // Pin the real titlebar height: the shared --titlebar-height var is
       // contextually zeroed inside the contrib shell, so read the constant.
       style={{ height: `${TITLEBAR_HEIGHT}px` } as CSSProperties}
     >
       <button
-        aria-label="Minimize window"
+        aria-label={t.aroWindow.minimize}
         className={buttonClass}
         onClick={() => controls.minimize()}
         onPointerDown={stopTitlebarDrag}
@@ -65,7 +67,7 @@ export function WslgWindowControls({ isFullscreen, isMaximized }: WslgWindowCont
         <Codicon name={isMaximized ? 'chrome-restore' : 'chrome-maximize'} size={10} />
       </button>
       <button
-        aria-label="Close window"
+        aria-label={t.aroWindow.close}
         className={cn(
           buttonClass,
           'hover:bg-[#c42b1c] hover:text-white active:bg-[#b3271a] active:text-white dark:hover:bg-[#c42b1c]'

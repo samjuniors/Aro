@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect } from 'react'
 
 import { endChatOnboardingSolo, takeGuideShape } from '@/components/onboarding-chat/assembly'
 import { isOnboardingEnabled } from '@/lib/onboarding-enabled'
+import { $desktopBoot } from '@/store/boot'
 import { ackFreeTierNotice, type FreeTierRequester } from '@/store/free-tier'
 import { $desktopOnboarding, clearFreeTierIntro } from '@/store/onboarding'
 import {
@@ -24,6 +25,7 @@ interface OnboardingChatGateProps {
 export function OnboardingChatGate({ enabled, onKickoff, requestGateway }: OnboardingChatGateProps) {
   const gate = useStore($onboardingGate)
   const opening = useStore($guideOpening)
+  const boot = useStore($desktopBoot)
 
   useLayoutEffect(() => {
     beginOnboardingFlow($desktopOnboarding.get().firstRunSkipped)
@@ -68,6 +70,10 @@ export function OnboardingChatGate({ enabled, onKickoff, requestGateway }: Onboa
       }, recover)
     }
   }, [enabled, gate.guideQueued, onKickoff])
+
+  if (boot.offlineMode || boot.error) {
+    return null
+  }
 
   return opening ? <GuideLoading /> : null
 }

@@ -3,6 +3,7 @@ import { DEFAULT_REASONING_EFFORT } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useQuery } from '@tanstack/react-query'
 import {
+  type ComponentProps,
   createContext,
   Fragment,
   type ReactElement,
@@ -18,6 +19,7 @@ import { Badge } from '@/components/ui/badge'
 import { Codicon } from '@/components/ui/codicon'
 import { DisclosureCaret } from '@/components/ui/disclosure-caret'
 import {
+  DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -115,7 +117,9 @@ function ModelPrice({ pricing }: { pricing: ModelPricing }) {
         </span>
       ) : null}
       {discount ? (
-        <span className="rounded-control bg-(--ui-green)/10 px-1 py-px font-medium text-(--ui-green)">−{discount}%</span>
+        <span className="rounded-control bg-(--ui-green)/10 px-1 py-px font-medium text-(--ui-green)">
+          −{discount}%
+        </span>
       ) : null}
     </span>
   )
@@ -150,8 +154,10 @@ export function isModelFree(family: ModelFamily, provider: ModelOptionProvider):
     const inStr = (pricing.input || '').trim().toLowerCase()
     const outStr = (pricing.output || '').trim().toLowerCase()
 
-    const inFree = !inStr || inStr === 'free' || inStr === '0' || inStr === '$0' || inStr === '0.00' || inStr === '$0.00'
-    const outFree = !outStr || outStr === 'free' || outStr === '0' || outStr === '$0' || outStr === '0.00' || outStr === '$0.00'
+    const inFree =
+      !inStr || inStr === 'free' || inStr === '0' || inStr === '$0' || inStr === '0.00' || inStr === '$0.00'
+    const outFree =
+      !outStr || outStr === 'free' || outStr === '0' || outStr === '$0' || outStr === '0.00' || outStr === '$0.00'
 
     if (inFree && outFree && (pricing.input || pricing.output)) {
       return true
@@ -419,7 +425,9 @@ export function ModelCatalogMenu({
   // nothing staged yet, so the catalog has no local provider row).
   // Downloads are local on-device models (free), so hide when filtering by paid.
   const shownDownloads = useMemo(() => {
-    if (tierFilter === 'paid') {return []}
+    if (tierFilter === 'paid') {
+      return []
+    }
 
     return q ? downloads.filter(job => foldIncludes(job.target || '', q)) : downloads
   }, [downloads, q, tierFilter])
@@ -444,7 +452,9 @@ export function ModelCatalogMenu({
   // explicit "always show me this one". A search turns the section off — a
   // query means "show me every match", listed in their provider's place.
   const favoriteRows = useMemo(() => {
-    if (q) {return []}
+    if (q) {
+      return []
+    }
     const all = resolveFavoriteRows(pickerProviders, favoriteKeys)
 
     if (tierFilter === 'free') {
@@ -484,7 +494,9 @@ export function ModelCatalogMenu({
   // sitting under zero model matches would otherwise become the "first match"
   // Enter commits.
   const shownMoaPresets = useMemo(() => {
-    if (tierFilter !== 'all') {return []}
+    if (tierFilter !== 'all') {
+      return []
+    }
 
     return q ? moaPresets.filter(preset => foldIncludes(`moa ${preset}`, q)) : moaPresets
   }, [moaPresets, q, tierFilter])
@@ -544,7 +556,7 @@ export function ModelCatalogMenu({
     const selected = controller.select(targetId, provider.slug)
 
     if (selected && typeof selected === 'object' && 'then' in selected) {
-      return Promise.resolve(selected).then(result => result === false ? false : applyPreset())
+      return Promise.resolve(selected).then(result => (result === false ? false : applyPreset()))
     }
 
     return applyPreset()
@@ -661,11 +673,13 @@ export function ModelCatalogMenu({
       const selected = selectFamily(row.family, row.provider)
 
       if (selected && typeof selected === 'object' && 'then' in selected) {
-        void selected.then(success => {
-          if (success) {
-            closeMenu()
-          }
-        }).catch(() => {})
+        void selected
+          .then(success => {
+            if (success) {
+              closeMenu()
+            }
+          })
+          .catch(() => {})
       } else if (selected) {
         closeMenu()
       }
@@ -821,267 +835,288 @@ export function ModelCatalogMenu({
         value={search}
       />
 
-      {!hideCatalog && (
-        <div className="flex items-center gap-1 px-2.5 pb-1.5 pt-0.5" role="tablist">
-          <button
-            aria-selected={tierFilter === 'all'}
-            className={cn(
-              'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
-              tierFilter === 'all'
-                ? 'bg-(--ui-control-active-background) font-semibold text-foreground shadow-2xs'
-                : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
-            )}
-            onClick={() => {
-              setTierFilter('all')
-              setKbOverride(null)
-            }}
-            role="tab"
-            tabIndex={-1}
-            type="button"
-          >
-            All
-          </button>
-          <button
-            aria-selected={tierFilter === 'free'}
-            className={cn(
-              'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
-              tierFilter === 'free'
-                ? 'bg-emerald-500/15 font-semibold text-emerald-600 dark:text-emerald-400 shadow-2xs'
-                : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
-            )}
-            onClick={() => {
-              setTierFilter('free')
-              setKbOverride(null)
-            }}
-            role="tab"
-            tabIndex={-1}
-            type="button"
-          >
-            Free
-          </button>
-          <button
-            aria-selected={tierFilter === 'paid'}
-            className={cn(
-              'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
-              tierFilter === 'paid'
-                ? 'bg-amber-500/15 font-semibold text-amber-600 dark:text-amber-400 shadow-2xs'
-                : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
-            )}
-            onClick={() => {
-              setTierFilter('paid')
-              setKbOverride(null)
-            }}
-            role="tab"
-            tabIndex={-1}
-            type="button"
-          >
-            Paid
-          </button>
-        </div>
-      )}
-
-      {!hideCatalog && <DropdownMenuSeparator className="mx-0" />}
-
-      {hideCatalog ? null : loading ? (
-        <DropdownMenuGroup className="py-1">
-          {Array.from({ length: 4 }, (_, index) => (
-            <DropdownMenuItem
-              className={dropdownMenuRow}
-              disabled
-              key={index}
-              onSelect={event => event.preventDefault()}
+      {/* The popover is a dialog (ModelPickerContent): the search box sits beside the menu, never inside it. */}
+      <div aria-label={copy.listLabel} aria-orientation="vertical" role="menu">
+        {!hideCatalog && (
+          <div aria-label={copy.tierFilter} className="flex items-center gap-1 px-2.5 pb-1.5 pt-0.5" role="group">
+            <button
+              aria-checked={tierFilter === 'all'}
+              className={cn(
+                'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
+                tierFilter === 'all'
+                  ? 'bg-(--ui-control-active-background) font-semibold text-foreground shadow-2xs'
+                  : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
+              )}
+              onClick={() => {
+                setTierFilter('all')
+                setKbOverride(null)
+              }}
+              role="menuitemradio"
+              tabIndex={-1}
+              type="button"
             >
-              <Skeleton className="h-4 w-full" />
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
-      ) : error ? (
-        <DropdownMenuItem className={dropdownMenuRow} disabled>
-          {error}
-        </DropdownMenuItem>
-      ) : groups.length === 0 &&
-        favoriteRows.length === 0 &&
-        moaPresets.length === 0 &&
-        shownDownloads.length === 0 &&
-        !customSlug ? (
-        <DropdownMenuItem className={dropdownMenuRow} disabled>
-          {copy.noModels}
-        </DropdownMenuItem>
-      ) : hasList ? (
-        <div className="max-h-[max(150px,30dvh)] overflow-y-auto py-0.5" ref={listRef}>
-          {/* Favorites first — the shortcut the star exists for. The section
+              All
+            </button>
+            <button
+              aria-checked={tierFilter === 'free'}
+              className={cn(
+                'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
+                tierFilter === 'free'
+                  ? 'bg-aro-mint-tint font-semibold text-aro-mint-fg shadow-2xs'
+                  : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
+              )}
+              onClick={() => {
+                setTierFilter('free')
+                setKbOverride(null)
+              }}
+              role="menuitemradio"
+              tabIndex={-1}
+              type="button"
+            >
+              Free
+            </button>
+            <button
+              aria-checked={tierFilter === 'paid'}
+              className={cn(
+                'cursor-pointer rounded-control px-2 py-0.5 text-aro-xs font-medium transition-colors',
+                tierFilter === 'paid'
+                  ? 'bg-amber-500/15 font-semibold text-amber-600 dark:text-amber-400 shadow-2xs'
+                  : 'text-(--ui-text-tertiary) hover:bg-(--ui-control-hover-background) hover:text-foreground'
+              )}
+              onClick={() => {
+                setTierFilter('paid')
+                setKbOverride(null)
+              }}
+              role="menuitemradio"
+              tabIndex={-1}
+              type="button"
+            >
+              Paid
+            </button>
+          </div>
+        )}
+
+        {!hideCatalog && <DropdownMenuSeparator className="mx-0" />}
+
+        {hideCatalog ? null : loading ? (
+          <DropdownMenuGroup className="py-1">
+            {Array.from({ length: 4 }, (_, index) => (
+              <DropdownMenuItem
+                className={dropdownMenuRow}
+                disabled
+                key={index}
+                onSelect={event => event.preventDefault()}
+              >
+                <Skeleton className="h-4 w-full" />
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        ) : error ? (
+          <DropdownMenuItem className={dropdownMenuRow} disabled>
+            {error}
+          </DropdownMenuItem>
+        ) : groups.length === 0 &&
+          favoriteRows.length === 0 &&
+          moaPresets.length === 0 &&
+          shownDownloads.length === 0 &&
+          !customSlug ? (
+          <DropdownMenuItem className={dropdownMenuRow} disabled>
+            {copy.noModels}
+          </DropdownMenuItem>
+        ) : hasList ? (
+          <div className="max-h-[max(150px,30dvh)] overflow-y-auto py-0.5" ref={listRef}>
+            {/* Favorites first — the shortcut the star exists for. The section
               paints nothing with no favorites, and nothing while searching,
               where every match is listed in its provider's place instead. */}
-          {favoriteRows.length > 0 ? (
-            <DropdownMenuGroup className="py-0.5">
-              <DropdownMenuLabel className={catalogGroupLabel}>{copy.favorites}</DropdownMenuLabel>
-              {favoriteRows.map(({ family, provider }, index) => (
-                <Fragment key={`${provider.slug}:${family.id}`}>
-                  {favoritesSpanProviders && favoriteRows[index - 1]?.provider.slug !== provider.slug ? (
-                    <DropdownMenuLabel className={favoriteProviderLabel}>{provider.name}</DropdownMenuLabel>
-                  ) : null}
-                  <ModelFamilyRow
-                    controller={controller}
-                    current={current}
-                    defaultEffort={defaultEffort}
-                    family={family}
-                    favorite
-                    hideSubmenu={hideSubmenu}
-                    kbProps={kbRowProps(`${provider.slug}:${family.id}`)}
-                    loadingModels={loadingModels}
-                    onSelect={selectFamily}
-                    onSubOpenChange={handleSubOpenChange}
-                    provider={provider}
-                    search={search}
-                  />
-                </Fragment>
-              ))}
-            </DropdownMenuGroup>
-          ) : null}
-          {groups.map(group => {
-            const slug = group.provider.slug
-
-            // Collapsed when the user stored it (and not while searching, which
-            // spans every model regardless of collapse state).
-            const collapsed = collapsedProviders.includes(slug) && !search
-
-            return (
-              <DropdownMenuGroup className="py-0.5" key={slug}>
-                <DropdownMenuItem
-                  className={cn(
-                    catalogGroupLabel,
-                    'group/label flex w-full cursor-pointer items-center gap-1 !bg-transparent focus:!bg-transparent'
-                  )}
-                  onSelect={event => {
-                    event.preventDefault()
-                    toggleCollapsedProvider(slug)
-                  }}
-                  textValue=""
-                >
-                  <span className="truncate">
-                    <HighlightMatches foldSeparators query={search} text={group.provider.name} />
-                  </span>
-                  <DisclosureCaret
-                    className="shrink-0 text-(--ui-text-tertiary) opacity-0 transition group-hover/label:opacity-100"
-                    open={!collapsed}
-                    size="0.625rem"
-                  />
-                </DropdownMenuItem>
-                {!collapsed &&
-                  group.families.map(family => (
+            {favoriteRows.length > 0 ? (
+              <DropdownMenuGroup className="py-0.5">
+                <DropdownMenuLabel className={catalogGroupLabel}>{copy.favorites}</DropdownMenuLabel>
+                {favoriteRows.map(({ family, provider }, index) => (
+                  <Fragment key={`${provider.slug}:${family.id}`}>
+                    {favoritesSpanProviders && favoriteRows[index - 1]?.provider.slug !== provider.slug ? (
+                      <DropdownMenuLabel className={favoriteProviderLabel}>{provider.name}</DropdownMenuLabel>
+                    ) : null}
                     <ModelFamilyRow
                       controller={controller}
                       current={current}
                       defaultEffort={defaultEffort}
                       family={family}
-                      favorite={favoriteSet.has(favoriteModelKey(group.provider.slug, family.id))}
+                      favorite
                       hideSubmenu={hideSubmenu}
-                      kbProps={kbRowProps(`${group.provider.slug}:${family.id}`)}
-                      key={`${group.provider.slug}:${family.id}`}
+                      kbProps={kbRowProps(`${provider.slug}:${family.id}`)}
                       loadingModels={loadingModels}
                       onSelect={selectFamily}
                       onSubOpenChange={handleSubOpenChange}
-                      provider={group.provider}
+                      provider={provider}
                       search={search}
                     />
-                  ))}
-                {!collapsed &&
-                  slug === LOCAL_PROVIDER_SLUG &&
-                  shownDownloads.map(job => (
-                    <DownloadingModelRow jobId={job.jobId} key={job.jobId} owner={owner} target={job.target} />
-                  ))}
+                  </Fragment>
+                ))}
               </DropdownMenuGroup>
-            )
-          })}
-          {!hasLocalGroup && shownDownloads.length > 0 && (
-            <DropdownMenuGroup className="py-0.5" key="local-downloads">
-              <DropdownMenuLabel className={catalogGroupLabel}>{copyPicker.localDownloadsHeading}</DropdownMenuLabel>
-              {shownDownloads.map(job => (
-                <DownloadingModelRow jobId={job.jobId} key={job.jobId} owner={owner} target={job.target} />
-              ))}
-            </DropdownMenuGroup>
-          )}
-        </div>
-      ) : null}
+            ) : null}
+            {groups.map(group => {
+              const slug = group.provider.slug
 
-      {!hideCatalog && shownMoaPresets.length > 0 ? (
-        <div>
-          {hasList ? <DropdownMenuSeparator className="mx-0" /> : null}
-          <DropdownMenuLabel className={dropdownMenuSectionLabel}>MoA presets</DropdownMenuLabel>
-          {shownMoaPresets.map(preset => {
-            const isCurrentMoa = current.provider === 'moa' && current.model === preset
+              // Collapsed when the user stored it (and not while searching, which
+              // spans every model regardless of collapse state).
+              const collapsed = collapsedProviders.includes(slug) && !search
 
-            return (
+              return (
+                <DropdownMenuGroup className="py-0.5" key={slug}>
+                  <DropdownMenuItem
+                    className={cn(
+                      catalogGroupLabel,
+                      'group/label flex w-full cursor-pointer items-center gap-1 !bg-transparent focus:!bg-transparent'
+                    )}
+                    onSelect={event => {
+                      event.preventDefault()
+                      toggleCollapsedProvider(slug)
+                    }}
+                    textValue=""
+                  >
+                    <span className="truncate">
+                      <HighlightMatches foldSeparators query={search} text={group.provider.name} />
+                    </span>
+                    <DisclosureCaret
+                      className="shrink-0 text-(--ui-text-tertiary) opacity-0 transition group-hover/label:opacity-100"
+                      open={!collapsed}
+                      size="0.625rem"
+                    />
+                  </DropdownMenuItem>
+                  {!collapsed &&
+                    group.families.map(family => (
+                      <ModelFamilyRow
+                        controller={controller}
+                        current={current}
+                        defaultEffort={defaultEffort}
+                        family={family}
+                        favorite={favoriteSet.has(favoriteModelKey(group.provider.slug, family.id))}
+                        hideSubmenu={hideSubmenu}
+                        kbProps={kbRowProps(`${group.provider.slug}:${family.id}`)}
+                        key={`${group.provider.slug}:${family.id}`}
+                        loadingModels={loadingModels}
+                        onSelect={selectFamily}
+                        onSubOpenChange={handleSubOpenChange}
+                        provider={group.provider}
+                        search={search}
+                      />
+                    ))}
+                  {!collapsed &&
+                    slug === LOCAL_PROVIDER_SLUG &&
+                    shownDownloads.map(job => (
+                      <DownloadingModelRow jobId={job.jobId} key={job.jobId} owner={owner} target={job.target} />
+                    ))}
+                </DropdownMenuGroup>
+              )
+            })}
+            {!hasLocalGroup && shownDownloads.length > 0 && (
+              <DropdownMenuGroup className="py-0.5" key="local-downloads">
+                <DropdownMenuLabel className={catalogGroupLabel}>{copyPicker.localDownloadsHeading}</DropdownMenuLabel>
+                {shownDownloads.map(job => (
+                  <DownloadingModelRow jobId={job.jobId} key={job.jobId} owner={owner} target={job.target} />
+                ))}
+              </DropdownMenuGroup>
+            )}
+          </div>
+        ) : null}
+
+        {!hideCatalog && shownMoaPresets.length > 0 ? (
+          <div>
+            {hasList ? <DropdownMenuSeparator className="mx-0" /> : null}
+            <DropdownMenuLabel className={dropdownMenuSectionLabel}>{t.aroUi.moaPresets}</DropdownMenuLabel>
+            {shownMoaPresets.map(preset => {
+              const isCurrentMoa = current.provider === 'moa' && current.model === preset
+
+              return (
+                <DropdownMenuItem
+                  key={`moa:${preset}`}
+                  onSelect={event => {
+                    event.preventDefault()
+                    void selectMoaPreset(preset)
+                  }}
+                  {...kbRowProps(`moa:${preset}`)}
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    MoA: <HighlightMatches foldSeparators query={search} text={preset} />
+                  </span>
+                  {isCurrentMoa ? <Codicon className="ml-auto text-foreground" name="check" size="0.75rem" /> : null}
+                </DropdownMenuItem>
+              )
+            })}
+          </div>
+        ) : null}
+
+        {customSlug && customProviders.length > 0 ? (
+          <div>
+            {hasList || shownMoaPresets.length > 0 ? <DropdownMenuSeparator className="mx-0" /> : null}
+            <DropdownMenuLabel className={dropdownMenuSectionLabel}>{copyPicker.customModel}</DropdownMenuLabel>
+            {customProviders.map(provider => (
               <DropdownMenuItem
-                key={`moa:${preset}`}
+                key={`custom:${provider.slug}`}
                 onSelect={event => {
                   event.preventDefault()
-                  void selectMoaPreset(preset)
+                  void selectCustom(customSlug, provider)
                 }}
-                {...kbRowProps(`moa:${preset}`)}
+                {...kbRowProps(`custom:${provider.slug}`)}
               >
                 <span className="min-w-0 flex-1 truncate">
-                  MoA: <HighlightMatches foldSeparators query={search} text={preset} />
+                  {customSlug}
+                  <span className="text-(--ui-text-tertiary)"> {provider.name}</span>
                 </span>
-                {isCurrentMoa ? <Codicon className="ml-auto text-foreground" name="check" size="0.75rem" /> : null}
               </DropdownMenuItem>
-            )
-          })}
-        </div>
-      ) : null}
+            ))}
+          </div>
+        ) : null}
 
-      {customSlug && customProviders.length > 0 ? (
-        <div>
-          {hasList || shownMoaPresets.length > 0 ? <DropdownMenuSeparator className="mx-0" /> : null}
-          <DropdownMenuLabel className={dropdownMenuSectionLabel}>{copyPicker.customModel}</DropdownMenuLabel>
-          {customProviders.map(provider => (
-            <DropdownMenuItem
-              key={`custom:${provider.slug}`}
-              onSelect={event => {
-                event.preventDefault()
-                void selectCustom(customSlug, provider)
-              }}
-              {...kbRowProps(`custom:${provider.slug}`)}
-            >
-              <span className="min-w-0 flex-1 truncate">
-                {customSlug}
-                <span className="text-(--ui-text-tertiary)"> {provider.name}</span>
-              </span>
-            </DropdownMenuItem>
-          ))}
-        </div>
-      ) : null}
-
-      {/* Curation belongs to the catalog, not to one host: wherever you can
+        {/* Curation belongs to the catalog, not to one host: wherever you can
           pick a model you can say which models you want, and the shortlist is
           the same everywhere because it's one stored preference. It shares the
           host footer's group rather than opening a second one, so a host that
           contributes rows (the composer's Refresh Models) keeps the single
           trailing block it has always rendered. */}
-      <DropdownMenuSeparator className="mx-0" />
-      {footer}
-      <DropdownMenuItem
-        className={cn(dropdownMenuRow, 'text-(--ui-text-tertiary)', slugEntry && 'text-foreground')}
-        onSelect={event => {
-          event.preventDefault()
-          setSearch('')
-          setKbOverride(null)
-          setSlugEntry(true)
-          // Radix hands focus back to the row after onSelect; refocus after.
-          window.setTimeout(() => searchRef.current?.focus(), 0)
-        }}
-      >
-        <Codicon name="add" size="0.75rem" />
-        {copyPicker.addCustomModelAction}
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        className={cn(dropdownMenuRow, 'text-(--ui-text-tertiary)')}
-        onSelect={() => setModelVisibilityOpen(true)}
-      >
-        <Codicon name="settings-gear" size="0.75rem" />
-        {copy.editModels}
-      </DropdownMenuItem>
+        <DropdownMenuSeparator className="mx-0" />
+        {footer}
+        <DropdownMenuItem
+          className={cn(dropdownMenuRow, 'text-(--ui-text-tertiary)', slugEntry && 'text-foreground')}
+          onSelect={event => {
+            event.preventDefault()
+            setSearch('')
+            setKbOverride(null)
+            setSlugEntry(true)
+            // Radix hands focus back to the row after onSelect; refocus after.
+            window.setTimeout(() => searchRef.current?.focus(), 0)
+          }}
+        >
+          <Codicon name="add" size="0.75rem" />
+          {copyPicker.addCustomModelAction}
+        </DropdownMenuItem>
+        <DropdownMenuItem
+          className={cn(dropdownMenuRow, 'text-(--ui-text-tertiary)')}
+          onSelect={() => setModelVisibilityOpen(true)}
+        >
+          <Codicon name="settings-gear" size="0.75rem" />
+          {copy.editModels}
+        </DropdownMenuItem>
+      </div>
     </>
+  )
+}
+
+/** The popover every catalog host renders into: a labelled dialog, because it holds a search box
+ *  and (in the Aro panel) a head button, which a role=menu may not own. */
+export function ModelPickerContent(props: ComponentProps<typeof DropdownMenuContent>) {
+  const { t } = useI18n()
+
+  // Radix gives role=menu content aria-orientation (not allowed on a dialog) and labels it by the
+  // trigger, whose text is just the current model id; the dialog names its purpose instead.
+  return (
+    <DropdownMenuContent
+      aria-label={t.shell.modelMenu.dialogLabel}
+      aria-labelledby={undefined}
+      aria-orientation={undefined}
+      role="dialog"
+      {...props}
+    />
   )
 }
 
@@ -1244,11 +1279,13 @@ function ModelFamilyRow({
     const selected = onSelect(family, provider)
 
     if (selected && typeof selected === 'object' && 'then' in selected) {
-      void Promise.resolve(selected).then(result => {
-        if (result !== false) {
-          closeMenu()
-        }
-      }).catch(() => {})
+      void Promise.resolve(selected)
+        .then(result => {
+          if (result !== false) {
+            closeMenu()
+          }
+        })
+        .catch(() => {})
 
       return
     }
@@ -1286,7 +1323,7 @@ function ModelFamilyRow({
             aria-label={favoriteLabel}
             aria-pressed={favorite}
             className={cn(
-              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-100 hover:text-foreground hover:transition-none',
+              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-aro-fast hover:text-foreground hover:transition-none',
               favorite
                 ? 'text-(--ui-text-secondary)'
                 : 'text-(--ui-text-quaternary) group-hover/model:text-(--ui-text-tertiary) group-hover/model:transition-none group-data-[kb-active]/model:text-(--ui-text-tertiary)'
@@ -1318,7 +1355,7 @@ function ModelFamilyRow({
           <span className="flex shrink-0 items-center gap-1.5" title={copyPicker.loadingIntoMemory}>
             <span className="h-1 w-14 overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
               <span
-                className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                className="block h-full rounded-full bg-primary transition-[width] duration-aro-hero"
                 style={{ width: `${Math.max(2, loadProgress.percent)}%` }}
               />
             </span>
@@ -1326,19 +1363,15 @@ function ModelFamilyRow({
           </span>
         ) : null}
         {isFree ? (
-          <span className="shrink-0 rounded-control px-1.5 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-emerald-500 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20">
+          <span className="shrink-0 rounded-control px-1.5 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-aro-mint-fg bg-aro-mint-tint border border-aro-mint/30">
             Free
           </span>
         ) : pricing ? (
           <ModelPrice pricing={pricing} />
         ) : (
-          <span className="shrink-0 font-aro-mono text-aro-xs text-(--ui-text-tertiary) opacity-70">
-            {provider.name}
-          </span>
+          <span className="shrink-0 font-aro-mono text-aro-xs text-(--ui-text-tertiary)">{provider.name}</span>
         )}
-        {fastControl.kind !== 'none' && fastControl.on ? (
-          <ModelChip setting>{copy.fast}</ModelChip>
-        ) : null}
+        {fastControl.kind !== 'none' && fastControl.on ? <ModelChip setting>{copy.fast}</ModelChip> : null}
         {isCurrent ? <Codicon className="text-foreground" name="check" size="0.75rem" /> : null}
       </DropdownMenuItem>
     )
@@ -1377,7 +1410,7 @@ function ModelFamilyRow({
             aria-label={favoriteLabel}
             aria-pressed={favorite}
             className={cn(
-              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-100 hover:text-foreground hover:transition-none',
+              '-mx-0.5 grid size-4 shrink-0 place-items-center rounded-control transition-colors duration-aro-fast hover:text-foreground hover:transition-none',
               favorite
                 ? 'text-(--ui-text-secondary)'
                 : 'text-(--ui-text-quaternary) group-hover/model:text-(--ui-text-tertiary) group-hover/model:transition-none group-data-[kb-active]/model:text-(--ui-text-tertiary)'
@@ -1409,7 +1442,7 @@ function ModelFamilyRow({
           <span className="flex shrink-0 items-center gap-1.5" title={copyPicker.loadingIntoMemory}>
             <span className="h-1 w-14 overflow-hidden rounded-full bg-(--ui-bg-tertiary)">
               <span
-                className="block h-full rounded-full bg-primary transition-[width] duration-500"
+                className="block h-full rounded-full bg-primary transition-[width] duration-aro-hero"
                 style={{ width: `${Math.max(2, loadProgress.percent)}%` }}
               />
             </span>
@@ -1522,7 +1555,7 @@ function DownloadingModelRow({
           <span
             className={cn(
               'block h-full rounded-full',
-              paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-500'
+              paused ? 'bg-muted-foreground/60' : 'bg-primary transition-[width] duration-aro-hero'
             )}
             style={{ width: `${Math.max(2, percent ?? 0)}%` }}
           />
@@ -1591,23 +1624,24 @@ function groupModels(
 
     // Favorites already paint in the Favorites section, so drop them here:
     // an open menu never lists the same model twice.
-    const families = allFamilies.filter(
-      family => {
-        if (!((shown.has(family.id) || family.id === activeId) && !favorites?.has(favoriteModelKey(provider.slug, family.id)))) {
-          return false
-        }
-
-        if (tierFilter === 'free') {
-          return isModelFree(family, provider)
-        }
-
-        if (tierFilter === 'paid') {
-          return isModelPaid(family, provider)
-        }
-
-        return true
+    const families = allFamilies.filter(family => {
+      if (!(
+        (shown.has(family.id) || family.id === activeId) &&
+        !favorites?.has(favoriteModelKey(provider.slug, family.id))
+      )) {
+        return false
       }
-    )
+
+      if (tierFilter === 'free') {
+        return isModelFree(family, provider)
+      }
+
+      if (tierFilter === 'paid') {
+        return isModelPaid(family, provider)
+      }
+
+      return true
+    })
 
     if (families.length > 0) {
       groups.push({ families, provider })

@@ -4,7 +4,7 @@ Every file here drives the REAL user entry points on a real Windows runner:
 
 * ``scripts/install.ps1 -NonInteractive`` (this checkout's script, run as a file from a
   directory that is not a project, like a user who downloaded it);
-* the ``hermes.exe`` it publishes in ``%LOCALAPPDATA%\\hermes\\bin`` for every later
+* the ``aro.exe`` it publishes in ``%LOCALAPPDATA%\\aro\\bin`` for every later
   command (``--version``, one-shot turns, ``gateway run/status/stop``, ``update``);
 * ``hermes update --yes`` from HEAD to NEXT, a synthetic child of HEAD.
 
@@ -22,7 +22,7 @@ exactly like the real installer.
 
 Each machine is a fake user profile: ``USERPROFILE``/``HOME``/``LOCALAPPDATA``/``APPDATA``
 point inside it and ``HERMES_HOME`` is NOT set, so the installer and every ``hermes``
-command resolve the default ``%LOCALAPPDATA%\\hermes`` the way a real user's do. CI
+command resolve the default ``%LOCALAPPDATA%\\aro`` the way a real user's do. CI
 puts the profiles in ``C:\\Users`` itself (``HERMES_E2E_PROFILES_ROOT``): the checkout
 carries 159-character paths, so a profile any deeper than a real one would hit MAX_PATH
 where no user does. The installer also prepends its bin dir to the user PATH in HKCU;
@@ -72,9 +72,9 @@ UPDATE_TIMEOUT = 1200.0
 CMD_TIMEOUT = 300.0
 GATEWAY_READY_TIMEOUT = 240.0
 CANONICAL_URLS = (
-    "https://github.com/NousResearch/hermes-agent.git",
-    "https://github.com/NousResearch/hermes-agent",
-    "git@github.com:NousResearch/hermes-agent.git",
+    "https://github.com/samjuniors/aro-public.git",
+    "https://github.com/samjuniors/aro-public",
+    "git@github.com:samjuniors/aro-public.git",
 )
 NEXT_MARKER = ".hermes-e2e-next"
 # Captured before any machine strips PATH: harness plumbing (serve.git, rev-parse) only.
@@ -170,7 +170,9 @@ class Machine:
 
     @property
     def hermes_home(self) -> Path:
-        return self.local / "hermes"
+        # aro_constants._get_platform_default_hermes_home() and install.ps1's default
+        # $HermesHome: %LOCALAPPDATA%\aro (not the upstream %LOCALAPPDATA%\hermes).
+        return self.local / "aro"
 
     @property
     def install_dir(self) -> Path:
@@ -178,7 +180,8 @@ class Machine:
 
     @property
     def hermes_exe(self) -> Path:
-        return self.hermes_home / "bin" / "hermes.exe"
+        # install.ps1's Publish-UserCommand stages aro_cli/_launchers.USER_LAUNCHERS ("aro").
+        return self.hermes_home / "bin" / "aro.exe"
 
     @property
     def serve(self) -> Path:
@@ -571,7 +574,7 @@ def one_shot_turn(machine: Machine, srv: Any, label: str) -> Turn:
 
 
 # Printed only when a launch detours through source-update completion instead of running
-# the requested command (hermes_cli/venv_sync.py, hermes_cli/source_build.py, update_cmd).
+# the requested command (aro_cli/venv_sync.py, aro_cli/source_build.py, update_cmd).
 SOURCE_COMPLETION_MARKERS = ("completing source-update", "Preparing Node dependencies", "Update complete")
 
 

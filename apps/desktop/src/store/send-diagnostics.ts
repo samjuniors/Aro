@@ -14,6 +14,7 @@
 // halves in one bundle.
 import { atom } from 'nanostores'
 
+import { TELEMETRY_UPLOAD_ENABLED } from '@/lib/telemetry-policy'
 import { $gateway } from '@/store/gateway'
 
 export interface SendDiagnosticsResult {
@@ -43,6 +44,10 @@ let generation = 0
 
 /** Open the consent modal. No network I/O happens until the user confirms. */
 export function requestSendDiagnostics(errorContext?: string): void {
+  if (!TELEMETRY_UPLOAD_ENABLED) {
+    return
+  }
+
   generation += 1
   $sendDiagnostics.set({ errorContext, phase: 'consent' })
 }

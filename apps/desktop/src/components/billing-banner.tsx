@@ -30,7 +30,10 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
 
   const { block } = active
   const copy = t.billingBlock
-  const title = block.is_nous ? copy.titleNous : copy.titleProvider(block.provider_label)
+  const providerLabel = block.provider_label || (block.is_nous ? 'Nous Portal' : 'Model provider')
+  const title = block.is_nous
+    ? `${providerLabel} billing (billed by Nous Research)`
+    : copy.titleProvider(providerLabel)
   const message = firstLine(block.message) || copy.fallbackMessage
 
   return (

@@ -49,6 +49,7 @@
   --color-aro-bg: var(--aro-bg);             /* panels, modals               */
   --color-aro-raise: var(--aro-raise);       /* cards, bars, rows            */
   --color-aro-hover: var(--aro-hover);       /* hover target                 */
+  --color-aro-active: var(--aro-active);     /* active / click target        */
   --color-aro-overlay: var(--aro-overlay);   /* menus, popovers              */
   --color-aro-well: var(--aro-well);         /* sunken content wells         */
   --color-aro-code: var(--aro-code);        /* code surfaces                */
@@ -62,8 +63,15 @@
   /* ---- ink (text hierarchy) ---------------------------------------------- */
   --color-aro-ink: var(--aro-ink);
   --color-aro-ink-2: var(--aro-ink-2);
-  --color-aro-ink-3: var(--aro-ink-3);
-  --color-aro-ink-4: var(--aro-ink-4);
+  --color-aro-ink-3: var(--aro-ink-3-aa, var(--aro-ink-3));
+  --color-aro-ink-4: var(--aro-ink-4-aa, var(--aro-ink-4));
+  --color-aro-amber-fg: var(--aro-amber-fg, var(--aro-amber));
+  --color-aro-mint-fg: var(--aro-mint-fg, var(--aro-mint));
+  --color-aro-rose-fg: var(--aro-rose-fg, var(--aro-rose));
+  --color-aro-cyan-fg: var(--aro-cyan-fg, var(--aro-cyan));
+  --color-aro-sky-fg: var(--aro-sky-fg, var(--aro-sky));
+  --color-aro-iris-fg: var(--aro-iris-fg, var(--aro-iris));
+  --color-aro-plum-fg: var(--aro-plum-fg, var(--aro-plum));
 
   /* ---- signal: iris (brand / primary / agent) ----------------------------- */
   --color-aro-iris: var(--aro-iris);
@@ -243,18 +251,24 @@
   --aro-dist-lg: 16px;
   --aro-dist-xl: 28px;
 
-  /* Typography scale per DESIGN.md §3.6 */
-  --aro-text-xs: 11px;
+  /* Typography scale per Codex consistency & DESIGN.md §3.6 */
+  --aro-text-2xs: 10px;
+  --aro-text-2xs-lh: 14px;
+  --aro-text-xs: 12px;
   --aro-text-xs-lh: 16px;
-  --aro-text-sm: 12px;
-  --aro-text-sm-lh: 16px;
-  --aro-text-md: 13px;
+  --aro-text-sm: 13px;
+  --aro-text-sm-lh: 18px;
+  --aro-text-md: 14px;
   --aro-text-md-lh: 20px;
-  --aro-text-lg: 15px;
+  --aro-text-lg: 16px;
   --aro-text-lg-lh: 22px;
   --aro-text-xl: 18px;
-  --aro-text-xl-lh: 26px;
-  --aro-text-mono: 12px;
+  --aro-text-xl-lh: 24px;
+  --aro-text-2xl: 24px;
+  --aro-text-2xl-lh: 32px;
+  --aro-text-3xl: 28px;
+  --aro-text-3xl-lh: 36px;
+  --aro-text-mono: 12.5px;
   --aro-text-mono-lh: 18px;
 
   /* Status roles mapped to theme signals per DESIGN.md §3.4 */
@@ -338,6 +352,7 @@ html[data-theme='obsidian'],
   --aro-bg: #0c0e14;
   --aro-raise: #12151d;
   --aro-hover: #1a1e29;
+  --aro-active: #232838;
   --aro-overlay: #1b202b;
   --aro-well: #0f1218;
   --aro-code: #07080b;
@@ -349,6 +364,17 @@ html[data-theme='obsidian'],
   --aro-ink-2: #a3acbe;
   --aro-ink-3: #727c94;
   --aro-ink-4: #4e5768;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #7d869d;
+  --aro-ink-4-aa: #5c6475;
+  --aro-iris-solid: #7060f0;
+  --aro-amber-fg: #f2b33d;
+  --aro-mint-fg: #46d68f;
+  --aro-rose-fg: #ff6b7a;
+  --aro-cyan-fg: #35d6c4;
+  --aro-sky-fg: #5ba8ff;
+  --aro-iris-fg: #a89cff;
+  --aro-plum-fg: #e879c8;
   --aro-iris: #7c6bff;
   --aro-iris-soft: #a89cff;
   --aro-iris-deep: #4a3ec2;
@@ -441,6 +467,7 @@ html[data-theme='daylight'],
   --aro-bg: #ffffff;
   --aro-raise: #f7f8fb;
   --aro-hover: #eceef3;
+  --aro-active: #dfe2ea;
   --aro-overlay: #ffffff;
   --aro-well: #f3f4f8;
   --aro-code: #f6f7fa;
@@ -452,6 +479,17 @@ html[data-theme='daylight'],
   --aro-ink-2: #3f4655;
   --aro-ink-3: #6b7383;
   --aro-ink-4: #9aa1b0;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #646c7b;
+  --aro-ink-4-aa: #898f9d;
+  --aro-iris-solid: #5b4ce6;
+  --aro-amber-fg: #90620f;
+  --aro-mint-fg: #1c7b4e;
+  --aro-rose-fg: #be3846;
+  --aro-cyan-fg: #0b796d;
+  --aro-sky-fg: #2468c1;
+  --aro-iris-fg: #4e3fd6;
+  --aro-plum-fg: #ae3e94;
   --aro-iris: #5b4ce6;
   --aro-iris-soft: #4e3fd6;
   --aro-iris-deep: #3f33b8;
@@ -477,6 +515,7 @@ html[data-theme='nord'],
   --aro-bg: #2a303b;
   --aro-raise: #313845;
   --aro-hover: #3a4252;
+  --aro-active: #434c5e;
   --aro-overlay: #333b49;
   --aro-well: #2d3440;
   --aro-code: #232832;
@@ -488,6 +527,17 @@ html[data-theme='nord'],
   --aro-ink-2: #c8cfdb;
   --aro-ink-3: #8d97a8;
   --aro-ink-4: #667184;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #a7afbd;
+  --aro-ink-4-aa: #798394;
+  --aro-iris-solid: #88c0d0;
+  --aro-amber-fg: #ebcb8b;
+  --aro-mint-fg: #a3be8c;
+  --aro-rose-fg: #d29097;
+  --aro-cyan-fg: #8fbcbb;
+  --aro-sky-fg: #8eaac7;
+  --aro-iris-fg: #a3d2df;
+  --aro-plum-fg: #bd9cb7;
   --aro-iris: #88c0d0;
   --aro-iris-soft: #a3d2df;
   --aro-iris-deep: #5e81ac;
@@ -513,6 +563,7 @@ html[data-theme='ember'],
   --aro-bg: #171210;
   --aro-raise: #1f1815;
   --aro-hover: #2a211d;
+  --aro-active: #382c26;
   --aro-overlay: #2a211d;
   --aro-well: #1b1512;
   --aro-code: #100c0a;
@@ -524,6 +575,17 @@ html[data-theme='ember'],
   --aro-ink-2: #c9b9ad;
   --aro-ink-3: #8f8074;
   --aro-ink-4: #62564d;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #96887c;
+  --aro-ink-4-aa: #6f645b;
+  --aro-iris-solid: #ff8a4c;
+  --aro-amber-fg: #f5c05a;
+  --aro-mint-fg: #7bd389;
+  --aro-rose-fg: #ff6b6b;
+  --aro-cyan-fg: #4fd1b5;
+  --aro-sky-fg: #6cb4ff;
+  --aro-iris-fg: #ffab7d;
+  --aro-plum-fg: #e48fd0;
   --aro-iris: #ff8a4c;
   --aro-iris-soft: #ffab7d;
   --aro-iris-deep: #c85f26;
@@ -549,6 +611,7 @@ html[data-theme='paper'],
   --aro-bg: #faf7f0;
   --aro-raise: #f4f0e6;
   --aro-hover: #e9e3d5;
+  --aro-active: #ded5c2;
   --aro-overlay: #fbf9f3;
   --aro-well: #f0ebe0;
   --aro-code: #f3efe5;
@@ -560,6 +623,17 @@ html[data-theme='paper'],
   --aro-ink-2: #4b463c;
   --aro-ink-3: #7a7262;
   --aro-ink-4: #a59c88;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #6b6456;
+  --aro-ink-4-aa: #928978;
+  --aro-iris-solid: #8557f1;
+  --aro-amber-fg: #8b5d0e;
+  --aro-mint-fg: #387536;
+  --aro-rose-fg: #b33e39;
+  --aro-cyan-fg: #0c756e;
+  --aro-sky-fg: #2966b2;
+  --aro-iris-fg: #714bca;
+  --aro-plum-fg: #a13d89;
   --aro-iris: #8a5cf6;
   --aro-iris-soft: #7748e8;
   --aro-iris-deep: #5f36c9;
@@ -587,6 +661,7 @@ html[data-theme='ink'],
   --aro-bg: #1a1611;
   --aro-raise: #221d17;
   --aro-hover: #2b241c;
+  --aro-active: #382e23;
   --aro-overlay: #241e18;
   --aro-well: #1e1913;
   --aro-code: #0c0a07;
@@ -598,6 +673,17 @@ html[data-theme='ink'],
   --aro-ink-2: #c3b8a3;
   --aro-ink-3: #8d8271;
   --aro-ink-4: #6a6152;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #968b7a;
+  --aro-ink-4-aa: #716859;
+  --aro-iris-solid: #e8663a;
+  --aro-amber-fg: #d9a441;
+  --aro-mint-fg: #7bbf7a;
+  --aro-rose-fg: #dd6a5c;
+  --aro-cyan-fg: #5cb8a8;
+  --aro-sky-fg: #7ba4d4;
+  --aro-iris-fg: #f08c62;
+  --aro-plum-fg: #b882ab;
   --aro-iris: #e8663a;
   --aro-iris-soft: #f08c62;
   --aro-iris-deep: #b8411c;

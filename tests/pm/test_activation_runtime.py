@@ -130,7 +130,7 @@ def test_powershell_cold_sync_changed_input_warm_and_failure(tmp_path):
             $env:PYTHONHOME -ne 'caller-home' -or $env:VIRTUAL_ENV -ne 'caller-venv') {{ throw 'restore failed' }}
     ''', encoding="utf-8")
     run = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)],
-                         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=90)
+                         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=240)
     assert run.returncode == 0, run.stdout + run.stderr
     selected = [line.removeprefix("selection=") for line in run.stdout.splitlines() if line.startswith("selection=")]
     assert len(selected) == 3

@@ -487,6 +487,11 @@ export interface Translations {
       signInAgain: string
       ipcBridgeUnavailable: string
     }
+    offlineBanner: {
+      title: string
+      restart: string
+      details: string
+    }
     causes: {
       exitedEarly: string
       timedOut: string
@@ -943,12 +948,21 @@ export interface Translations {
       terminalFontPlaceholder: string
       terminalFontPreview: string
       terminalFontReset: string
+      terminalFontSizeTitle: string
+      terminalFontSizeDesc: string
       chatFontTitle: string
       chatFontDesc: string
       chatFontPlaceholder: string
       chatFontPreview: string
       chatFontSample: string
       chatFontReset: string
+      codeFontTitle: string
+      codeFontDesc: string
+      codeFontPlaceholder: string
+      codeFontPreview: string
+      codeFontReset: string
+      codeFontSizeTitle: string
+      codeFontSizeDesc: string
       translucencyTitle: string
       translucencyDesc: string
       translucencyGlassDesc: string
@@ -1328,6 +1342,7 @@ export interface Translations {
       cloudRefresh: string
       cloudConnect: string
       cloudSavedTitle: string
+      cloudUsageQuotaTitle: string
       cloudSavedDesc: string
       cloudUseSaved: string
       cloudActive: string
@@ -2948,6 +2963,546 @@ export interface Translations {
     missingBody: string
   }
 
+  aroNav: {
+    appNavigation: string
+    home: string
+    chats: string
+    scheduledTasks: string
+    chatBots: string
+    skillsAndConnectors: string
+    artifacts: string
+    searchCommands: string
+    settings: string
+    back: string
+    forward: string
+    toggleSidebar: string
+    applicationMenu: string
+    menuFile: string
+    menuEdit: string
+    menuView: string
+    menuHelp: string
+    newChat: string
+    manageProfiles: string
+    keyboardShortcuts: string
+    toggleFullScreen: string
+    appearance: string
+    aboutAro: string
+  }
+  aroApproval: {
+    heading: string
+    smartLabel: string
+    smartShort: string
+    smartDesc: string
+    manualLabel: string
+    manualShort: string
+    manualDesc: string
+    offLabel: string
+    offShort: string
+    offDesc: string
+    yoloBypass: string
+    nextSession: string
+    yoloDesc: string
+    toggleYolo: string
+    hardline: string
+    updateFailed: string
+    yoloFailed: string
+    triggerLabel: (mode: string, yolo: boolean) => string
+    triggerTip: (mode: string, yolo: boolean) => string
+  }
+  aroLaunchpad: {
+    changesLabel: string
+    changesDetail: string
+    terminalLabel: string
+    terminalDetail: string
+    filesLabel: string
+    filesDetail: string
+    sideChatLabel: string
+    sideChatDetail: string
+    fleetLabel: string
+    fleetDetail: string
+    planLabel: string
+    planDetail: string
+    gitLabel: string
+    gitDetail: string
+    browserLabel: string
+    browserDetail: string
+    overviewLabel: string
+    overviewDetail: string
+    contextLabel: string
+    contextDetail: string
+    searchLabel: string
+    searchDetail: string
+    back: string
+    forward: string
+    refresh: string
+    searchAria: string
+    searchPlaceholder: string
+    clearSearch: string
+    moreOptions: string
+    openPages: string
+  }
+  aroAgents: {
+    pageTitle: string
+    pageDescription: string
+    executionNotice: string
+    catalogStatistics: string
+    totalAdapters: string
+    selectedAdapter: string
+    activeSubagents: string
+    registerAdapter: string
+    closeForm: string
+    phId: string
+    phName: string
+    phVendor: string
+    agentKind: string
+    phCapabilities: string
+    searchAdapters: string
+    agentAdapters: string
+    unregister: string
+  }
+  aroShell: {
+    workspaceTools: string
+    newTab: string
+    closeNewTab: string
+    newTabTip: string
+    newTabLaunchpad: string
+    refreshWorkspace: string
+    closeWorkspaceTip: string
+    closeWorkspace: string
+    filterFiles: string
+    working: string
+    searchHistory: string
+    searchHistoryPh: string
+    recentChats: string
+    newSession: string
+    sessionActions: string
+    localWorkingTree: string
+    worktrees: string
+    companion: string
+    minimiseOrb: string
+    sendMessage: string
+    typeInstead: string
+    dictateOnce: string
+    send: string
+  }
+  aroRules: {
+    globalRules: string
+    runtimeNotice: string
+    ruleStatistics: string
+    totalRules: string
+    activeRules: string
+    disabledRules: string
+    addRuleAria: string
+    addNewRule: string
+    globalScope: string
+    rulePlaceholder: string
+    searchRules: string
+    rulesList: string
+    editRule: string
+    removeRule: string
+  }
+  aroDoctor: {
+    getAroRunning: string
+    stepRuntime: string
+    stepModel: string
+    stepWorkspace: string
+    stepChannels: string
+    dismissOnboarding: string
+    doctorTitle: string
+    activeChecklist: string
+    doctorStatistics: string
+    verifiedChecks: string
+    warnings: string
+    backendDependent: string
+    gatewayState: string
+    readinessChecks: string
+    deepDiagnostics: string
+    persistenceSettings: string
+  }
+  aroBrowser: {
+    browserPreview: string
+    browserTabs: string
+    newTab: string
+    newBrowserTab: string
+    previewUrl: string
+    urlPlaceholder: string
+    reload: string
+    reloadPreview: string
+    viewportSize: string
+    openExternalTip: string
+    openExternally: string
+    noPageOpen: string
+    closeTab: (title: string) => string
+  }
+  aroSummary: {
+    hide: string
+    show: string
+    taskSummary: string
+    customize: string
+    expand: string
+    collapse: string
+    openTerminal: string
+    viewContext: string
+    visibleInSummary: string
+    commitsChanges: string
+    pullRequest: string
+    sourcesContext: string
+    backgroundTasks: string
+    goalsPlan: string
+    fleetSubagents: string
+    changes: string
+    fleet: string
+    viewSources: string
+    noActivity: string
+  }
+  aroHub: {
+    hubAria: string
+    searchAria: string
+    searchPlaceholder: string
+    sourceAria: string
+    allSources: string
+    refreshAria: string
+    refresh: string
+    resultsAria: string
+    reviewUpdate: string
+    reviewRemoval: string
+    cancelTitle: string
+    blocked: string
+    selectPrompt: string
+    bulkUnavailable: string
+  }
+  aroComposer: {
+    slashCommands: string
+    pathRefs: string
+    dropToAttach: string
+    clearProject: string
+    clean: string
+    searchRepos: string
+    searchReposPh: string
+    defaultLabel: string
+    setDefaultDir: string
+    noReposMatch: (query: string) => string
+  }
+  aroTitlebar: {
+    showSidebarTip: string
+    showSidebar: string
+    searchTip: string
+    search: string
+    manageModels: string
+    quickSettings: string
+    themeSwitcher: string
+    workspacePanel: string
+    terminal: string
+    statusBar: string
+    voiceOrb: string
+    openFullSettings: string
+  }
+  aroOverview: {
+    turnOverview: string
+    touched: string
+    netChurn: string
+    steps: string
+    planProgress: string
+    reviewDiffs: string
+    treeClean: string
+    treeCleanHint: string
+    noCheckpoints: string
+  }
+  aroTasks: {
+    tasks: string
+    filterAria: string
+    filterPlaceholder: string
+    newTaskAria: string
+    newTaskPlaceholder: string
+    add: string
+    cancelNewTask: string
+    newTask: string
+    emptyTitle: string
+    addFirst: string
+    close: string
+  }
+  aroReview: {
+    title: string
+    cleanHint: string
+    restoreCheckpoint: string
+    comment: string
+    openInEditor: string
+    accept: string
+    reject: string
+    jump: string
+    commentPlaceholder: string
+    askAgentFix: string
+    acceptHunk: (index: number) => string
+    rejectHunk: (index: number) => string
+    commentOnHunk: (index: number) => string
+    jumpToHunk: (index: number) => string
+  }
+  aroReviewPane: {
+    uncommitted: string
+    branch: string
+    lastTurn: string
+    options: string
+    copyDiff: string
+    toggleFileList: string
+    emptyTitle: string
+    emptySubtitle: string
+    filterFiles: string
+    treeView: string
+  }
+  aroRepo: {
+    openChanges: string
+    createBranchHeading: string
+    filterBranchesAria: string
+    filterBranchesPh: string
+    noMatchingBranches: string
+    createBranchItem: string
+    branchOff: string
+    noChanges: string
+    mergePrAria: string
+    projectSettings: string
+  }
+  aroCost: {
+    forensics: string
+    sessionSpend: string
+    totalTokens: string
+    cacheHitRate: string
+    contextUtilization: string
+    quotaGuard: string
+    softLimit: string
+    hardLimit: string
+    save: string
+  }
+  aroBridge: {
+    resolve: string
+    fail: string
+    title: string
+    apiKeyAria: string
+    apiKeyPh: string
+    retry: string
+  }
+  aroTimeline: {
+    approvalRequired: string
+    allowOnce: string
+    deny: string
+    you: string
+    transcript: string
+    working: string
+  }
+  aroIde: {
+    selectIde: string
+    handoff: string
+    targetPath: string
+    pathPh: string
+    targetLine: string
+    linePh: string
+    launch: string
+  }
+  aroCompanion: {
+    preferences: string
+    title: string
+    appearance: string
+    showVoice: string
+    voiceHeading: string
+    configureVoice: string
+  }
+  aroLive: {
+    localTitle: string
+    offlineTitle: string
+    switchSession: string
+    searchSessions: string
+    searchSessionsPh: string
+  }
+  aroPanels: {
+    terminal: string
+    clearTerminal: string
+    noTerminal: string
+    noTerminalHint: string
+    noWorkspace: string
+    searchFilesAria: string
+    searchFilesPh: string
+    clearSearch: string
+    noRepo: string
+    treeClean: string
+    noSubagents: string
+    fleetSubagents: string
+    noPlan: string
+    implPlan: string
+  }
+  aroBilling: {
+    costTitle: string
+    estimatedSpend: string
+    totalTokens: string
+    promptCacheHit: string
+    planTitle: string
+    providerBilling: string
+    local: string
+  }
+  aroAppearance: {
+    layoutDensity: string
+    animationMotion: string
+    ambientLayer: string
+  }
+  aroProject: {
+    accentColor: string
+    chooseLocal: string
+    chooseToAdd: string
+  }
+  aroZoom: {
+    zoomOut: string
+    reset: string
+    zoomIn: string
+    close: string
+  }
+  aroPet: {
+    messagePh: string
+    voiceControls: string
+    openInAro: string
+  }
+  aroUi: {
+    branchOffWorktree: string
+    loadingProjects: string
+    settings: string
+    telegramQrAlt: string
+    grabKeyFrom: string
+    removeReference: string
+    contextWindow: string
+    noSources: string
+    savedSecurity: string
+    billedByPrefix: string
+    billedBySuffix: string
+    loadingMemoryProvider: string
+    toggleThinking: string
+    directResponseModel: string
+    switchExternalIde: string
+    copyProjectPath: string
+    moaPresets: string
+    timelineScrubber: string
+    agentsBuiltInTitle: string
+    agentsBuiltInBody: string
+    agentsCustomTitle: string
+    agentsCustomBody: string
+    agentsCustomTail: string
+    agentsLiveBody: string
+    bridgeDemoPrefix: string
+    bridgeDemoMode: string
+    bridgeDemoMiddle: string
+    bridgeDemoSuffix: string
+    prBranchFilters: string
+    gitMergeStrategy: string
+    aroProfile: string
+    requestChanges: string
+    noRejectedHunks: string
+    blockedByDependency: string
+    decompose: string
+    decomposeLive: string
+    decomposeChat: string
+    addToMyTodos: string
+    copiedToTodos: string
+    split: string
+    splitPrompt: (title: string) => string
+    chatUnavailable: string
+    fixPrompt: (path: string, hunk: string, comment: string) => string
+    deleteTask: string
+    removedFromTodos: string
+    unknownStep: string
+    workspace: string
+    openDiagram: string
+    dismissTool: string
+    searchEmoji: string
+    moreEmoji: string
+    reactedByAro: string
+    conversationTimeline: string
+    searchLabel: string
+    generatedImage: string
+    runInTerminal: string
+    loadingAro: string
+    nothingConnectsTitle: string
+    nothingConnectsBody: string
+    hatchingProgress: string
+    moreActions: string
+    closeDialog: string
+    hunksRejected: (count: number) => string
+    reviewVerdict: (accepted: number, total: number, rejected: number) => string
+    acceptHunks: (accepted: number, total: number) => string
+    embedTitle: (name: string) => string
+  }
+  aroSettingsGroups: {
+    startHere: string
+    makeAroYours: string
+    exploreWhenNeeded: string
+  }
+  aroWindow: {
+    controls: string
+    minimize: string
+    close: string
+  }
+  aroQuick: {
+    quickEntry: string
+    targetSession: string
+  }
+  aroOnboarding: {
+    appearanceTitle: string
+    appearanceDescription: string
+    stepOf: (n: number, total: number) => string
+  }
+  aroPrivacy: {
+    uploadsClosed: string
+  }
+  aroTour: {
+    composerTitle: string
+    composerText: string
+    modelTitle: string
+    modelText: string
+    workspaceTitle: string
+    workspaceText: string
+    replay: string
+  }
+  aroSidebar: {
+    runningTurn: string
+    sessionError: string
+    archiveChat: string
+    rename: string
+    copyTitle: string
+    duplicate: string
+    moveToProject: string
+    removeFromProject: string
+    deleteSession: string
+    renameProject: string
+    newSessionHere: string
+    projectColor: string
+    deleteProject: string
+    cronTasks: string
+    messagingGateways: string
+    remoteConnections: string
+    searchSessions: string
+    collapseSidebar: string
+    newSession: string
+    newChat: string
+    clearSearch: string
+    workspaceNavigation: string
+    archive: string
+    sessionListOptions: string
+    activeSessions: string
+    newProject: string
+    createProject: string
+    unassignedSessions: string
+    recents: string
+    newBotChat: string
+    searchBots: string
+    botConversations: string
+    needsYou: string
+    noBotConversations: string
+    pickBotHint: string
+    startBotChat: string
+    switchProfile: string
+    settings: string
+    renameSessionTitle: string
+    deleteSessionTitle: string
+    deleteSessionSub: string
+    deleteProjectTitle: string
+    deleteProjectSub: string
+    archiveChatNamed: (title: string) => string
+  }
   sidebar: {
     filter: {
       grouping: string
@@ -3905,6 +4460,9 @@ export interface Translations {
     appControls: string
     modelMenu: {
       search: string
+      dialogLabel: string
+      listLabel: string
+      tierFilter: string
       noModels: string
       editModels: string
       followDefault: string

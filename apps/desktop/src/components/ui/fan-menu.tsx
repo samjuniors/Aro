@@ -271,7 +271,7 @@ export function FanMenu({ direction = 'vertical', gap = 4, hint = true, hub, ite
         {hint ? (
           <Codicon
             className={cn(
-              'pointer-events-none absolute -top-px right-0 text-(--ui-text-quaternary) transition-opacity duration-100',
+              'pointer-events-none absolute -top-px right-0 text-(--ui-text-quaternary) transition-opacity duration-aro-fast',
               open && 'opacity-0'
             )}
             name="chevron-up"

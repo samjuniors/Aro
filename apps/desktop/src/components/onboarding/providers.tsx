@@ -5,16 +5,13 @@ import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
 import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
-// only the featured order. Both Anthropic entries sit at the bottom: the API-key
-// path first, then the subscription OAuth path (only works with extra usage credits).
+// the neutral BYOK/OAuth provider ordering (Aro does not privilege Nous Portal).
+// Claude, ChatGPT and Grok first; the rest (Nous Portal included) alphabetically.
 const PROVIDER_ORDER: Record<string, number> = {
-  nous: 0,
-  'openai-codex': 1,
-  'minimax-oauth': 2,
-  'qwen-oauth': 3,
-  'xai-oauth': 4,
-  anthropic: 5,
-  'claude-code': 6
+  anthropic: 0,
+  'claude-code': 1,
+  'openai-codex': 2,
+  'xai-oauth': 3
 }
 
 const assetPath = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`
@@ -108,7 +105,7 @@ export function KeyProviderRow({ onClick, pitch, title }: { onClick: () => void;
 export function FireworksProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.fireworksPitch} title="Fireworks AI" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.fireworksPitch} title="Fireworks AI" /> // i18n-allow: provider name
 }
 
 /** Onboarding row for the managed local runtime: no account, no key — the
@@ -124,7 +121,7 @@ export function LocalModelsProviderRow({ onClick }: { onClick: () => void }) {
 export function OpenRouterProviderRow({ onClick }: { onClick: () => void }) {
   const { t } = useI18n()
 
-  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.openRouterPitch} title="OpenRouter" />
+  return <KeyProviderRow onClick={onClick} pitch={t.onboarding.openRouterPitch} title="OpenRouter" /> // i18n-allow: provider name
 }
 
 export function ProviderRow({

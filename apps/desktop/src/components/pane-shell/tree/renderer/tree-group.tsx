@@ -789,6 +789,10 @@ export function TreeGroup({
           scroll positions and measurements survive the round-trip — which also
           makes a hidden layer's rect identical to the visible one's, hence the
           marker document-wide lookups filter on (see pane-visibility.ts).
+          `content-visibility: hidden` additionally skips style and layout
+          inside the hidden layer (its own box and scroll offsets are kept):
+          five streaming tabs spent most of each frame restyling the four
+          nobody could see.
           The body carries the zone's right-click menu too: a pane without a
           header (no strip showing) otherwise has no Close anywhere on screen
           (#92500) — same ZoneMenu the strip and the edit veil already serve. */}
@@ -802,6 +806,7 @@ export function TreeGroup({
                     <div
                       aria-label={t.zones.zoneMenuLabel(tabText(activeId))}
                       data-zone-body={node.id}
+                      role="group"
                       style={{ display: 'contents' }}
                     >
                       {body}
@@ -835,7 +840,7 @@ export function TreeGroup({
                   aria-hidden={!isActive || undefined}
                   className={cn(
                     'absolute inset-0 overflow-auto',
-                    !isActive && 'pointer-events-none invisible opacity-0'
+                    !isActive && 'pointer-events-none invisible opacity-0 [content-visibility:hidden]'
                   )}
                   inert={!isActive || undefined}
                   key={paneId}
@@ -1054,7 +1059,7 @@ function ZoneDropOverlay({ node }: { node: GroupNode }) {
           // backdrop-filter, and a blur interpolating while the insets glide
           // re-blurs half a zone every frame — the single most expensive
           // paint in the whole drag.
-          'absolute transition-[top,right,bottom,left,background-color,border-color,opacity] duration-150 ease-out',
+          'absolute transition-[top,right,bottom,left,background-color,border-color,opacity] duration-aro-mid ease-out',
           // Blur only the live target — idle outlines must not fog the app.
           active && !centerLink && DROP_SHEET_BLUR_CLASS,
           centerLink && 'opacity-0'

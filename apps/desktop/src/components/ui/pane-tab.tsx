@@ -40,7 +40,7 @@ const TAB_ACTIVE_UNDERLINE = 'shadow-tab-active'
 // the raw (unmixed) card seed. Hover DARKENS: surfaces this close in value need
 // a darkening wash to register at all.
 const TAB_IDLE =
-  'text-(--ui-text-tertiary) [--tab-bg:var(--pane-tab-strip-bg,var(--ui-sidebar-surface-background))] hover:shadow-tab-hover hover:text-(--ui-text-secondary)'
+  'text-(--ui-text-tertiary) [--tab-bg:var(--pane-tab-strip-bg,var(--ui-sidebar-surface-background))] hover:shadow-tab-hover hover:bg-(--ui-row-hover-background,var(--aro-hover)) hover:text-(--ui-text-secondary) active:scale-[0.99] active:bg-(--aro-active) transition-[color,background-color,box-shadow,transform] duration-(--aro-dur-fast) ease-(--aro-ease-standard)'
 
 // A tab riding a multi-tab selection: an accent wash over whatever surface the
 // tab sits on. A background-image gradient (not a shadow) so it stacks cleanly
@@ -175,7 +175,7 @@ export const PaneTab = React.forwardRef<HTMLDivElement, PaneTabProps>(function P
         <span className="pointer-events-none absolute inset-y-0 right-0 flex items-stretch opacity-0 transition-opacity group-hover/tab:pointer-events-auto group-hover/tab:opacity-100">
           <button
             aria-label={translateNow('common.close')}
-            className="grid w-(--pane-tab-close-width) cursor-pointer place-items-center bg-transparent text-(--ui-text-tertiary) outline-none hover:text-foreground"
+            className="grid w-(--pane-tab-close-width) cursor-pointer place-items-center bg-transparent text-(--ui-text-tertiary) outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring hover:text-foreground"
             onClick={event => {
               event.preventDefault()
               event.stopPropagation()
@@ -217,7 +217,7 @@ export const PaneTabLabel = React.forwardRef<HTMLElement, PaneTabLabelProps>(fun
 
   return (
     <Comp
-      className="flex h-full min-w-0 max-w-full items-center overflow-hidden px-2 text-left outline-none group-data-[vertical]/tab:h-auto group-data-[vertical]/tab:w-full group-data-[vertical]/tab:justify-center group-data-[vertical]/tab:py-2"
+      className="flex h-full min-w-0 max-w-full items-center overflow-hidden px-2 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring group-data-[vertical]/tab:h-auto group-data-[vertical]/tab:w-full group-data-[vertical]/tab:justify-center group-data-[vertical]/tab:py-2"
       ref={ref}
       {...props}
     >

@@ -166,6 +166,10 @@ describe('ConnectionSwitcher', () => {
     })
 
     const search = screen.getByPlaceholderText('Search gateways…')
+    // A menu may not own a text box: the searchable popover is a dialog with the box beside the menu.
+    expect(screen.getByRole('dialog').contains(search)).toBe(true)
+    expect(screen.getByRole('menu').contains(search)).toBe(false)
+    expect(screen.getByRole('menu').contains(screen.getAllByRole('menuitemradio')[0])).toBe(true)
     expect(screen.getByRole('menuitem', { name: 'Manage gateways…' })).toBeTruthy()
     expect(screen.getAllByRole('menuitemradio').map(item => item.textContent)).toEqual([
       'This device',

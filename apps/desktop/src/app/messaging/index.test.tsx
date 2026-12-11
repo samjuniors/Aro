@@ -87,15 +87,15 @@ function platform(patch: Partial<MessagingPlatformInfo> = {}): MessagingPlatform
     enabled: false,
     env_vars: [],
     gateway_running: true,
-    id: 'teams',
-    name: 'Microsoft Teams',
+    id: 'webhook',
+    name: 'Webhooks',
     state: 'disabled',
     ...patch
   }
 }
 
 beforeEach(() => {
-  updateMessagingPlatform.mockResolvedValue({ ok: true, platform: 'teams' })
+  updateMessagingPlatform.mockResolvedValue({ ok: true, platform: 'webhook' })
   getPairing.mockResolvedValue({ approved: [], pending: [] })
   runGatewayRestart.mockResolvedValue(true)
   watchGatewayRestartOutcome.mockResolvedValue(true)
@@ -150,7 +150,7 @@ describe('MessagingView status filter', () => {
       platforms: [
         platform({ enabled: true, id: 'discord', name: 'Discord', state: 'connected' }),
         platform({ enabled: true, id: 'slack', name: 'Slack', state: 'retrying' }),
-        platform({ id: 'teams', name: 'Microsoft Teams' })
+        platform({ id: 'webhook', name: 'Webhooks' })
       ]
     })
 
@@ -171,7 +171,7 @@ describe('MessagingView enable switch', () => {
 
     await renderMessaging()
 
-    const toggle = await screen.findByRole('switch', { name: 'Disable Microsoft Teams' })
+    const toggle = await screen.findByRole('switch', { name: 'Disable Webhooks' })
     expect(toggle.closest('label')?.textContent).toBe('Enabled')
   })
 
@@ -306,7 +306,7 @@ describe('MessagingView setup-guide link', () => {
 
     await renderMessaging()
 
-    expect((await screen.findAllByText('Microsoft Teams')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Webhooks')).length).toBeGreaterThan(0)
     expect(screen.queryByText('Open setup guide')).toBeNull()
   })
 
@@ -328,7 +328,7 @@ describe('MessagingView setup-guide link', () => {
 describe('MessagingView pairing', () => {
   const pendingUser = {
     age_minutes: 3,
-    platform: 'teams',
+    platform: 'webhook',
     request_id: 'a1b2c3d4e5f60718',
     user_id: '7712345',
     user_name: 'Bee'
@@ -349,7 +349,7 @@ describe('MessagingView pairing', () => {
       fireEvent.click(approve)
     })
 
-    await waitFor(() => expect(approvePairing).toHaveBeenCalledWith('teams', 'a1b2c3d4e5f60718', 'default'))
+    await waitFor(() => expect(approvePairing).toHaveBeenCalledWith('webhook', 'a1b2c3d4e5f60718', 'default'))
   })
 
   it('restores the pending row when approval fails', async () => {
@@ -376,7 +376,7 @@ describe('MessagingView pairing', () => {
 
     await renderMessaging()
 
-    expect((await screen.findAllByText('Microsoft Teams')).length).toBeGreaterThan(0)
+    expect((await screen.findAllByText('Webhooks')).length).toBeGreaterThan(0)
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
   })
 
@@ -517,5 +517,24 @@ describe('MessagingView Telegram quick setup', () => {
     } finally {
       $settingsScopeOverride.set(null)
     }
+  })
+})
+
+describe('MessagingView platform scope', () => {
+  it('shows Slack, Discord, Telegram and webhooks, plus any other platform already enabled', async () => {
+    getMessagingPlatforms.mockResolvedValue({
+      platforms: [
+        platform({ id: 'slack', name: 'Slack' }),
+        platform({ id: 'whatsapp', name: 'WhatsApp' }),
+        platform({ enabled: true, id: 'matrix', name: 'Matrix', state: 'connected' })
+      ]
+    })
+
+    const { container } = await renderMessaging()
+
+    const names = () =>
+      [...container.querySelectorAll('ul > li > button')].map(row => row.querySelector('.truncate')?.textContent).sort()
+
+    await waitFor(() => expect(names()).toEqual(['Matrix', 'Slack']))
   })
 })

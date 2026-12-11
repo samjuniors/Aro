@@ -16,7 +16,7 @@ import { BootFailureOverlay } from './boot-failure-overlay'
 
 function failBoot() {
   $desktopBoot.set({
-    error: 'Could not connect to Hermes gateway',
+    error: 'Could not connect to Aro gateway',
     fakeMode: false,
     message: 'boot failed',
     phase: 'renderer.error',
@@ -92,7 +92,7 @@ describe('BootFailureOverlay', () => {
       </>
     )
 
-    const recoverySurface = screen.getByRole('dialog', { name: /Aro couldn't start/i })
+    const recoverySurface = screen.getByRole('dialog', { name: /(?:Aro|Hermes) couldn't start/i })
     const retry = screen.getByRole('button', { name: /retry/i })
     const backgroundAction = screen.getByText(/background action/i)
 
@@ -129,7 +129,7 @@ describe('BootFailureOverlay', () => {
 
     $desktopBoot.set({ ...$desktopBoot.get(), error: 'A different startup failure' })
     rerender(<BootFailureOverlay />)
-    expect(screen.getByRole('dialog', { name: /Aro couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /(?:Aro|Hermes) couldn't start/i })).toBeTruthy()
 
     fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -139,14 +139,14 @@ describe('BootFailureOverlay', () => {
     $desktopBoot.set({ ...$desktopBoot.get(), error, running: false })
     rerender(<BootFailureOverlay />)
 
-    expect(screen.getByRole('dialog', { name: /Aro couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /(?:Aro|Hermes) couldn't start/i })).toBeTruthy()
   })
 
   it('dismisses on Escape and keeps the boot error latched', () => {
     render(<BootFailureOverlay />)
     const error = $desktopBoot.get().error
 
-    fireEvent.keyDown(screen.getByRole('dialog', { name: /Aro couldn't start/i }), { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('dialog', { name: /(?:Aro|Hermes) couldn't start/i }), { key: 'Escape' })
 
     expect(screen.queryByRole('dialog')).toBeNull()
     expect($desktopBoot.get().error).toBe(error)
@@ -174,7 +174,7 @@ describe('BootFailureOverlay', () => {
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), running: true }))
     act(() => $desktopBoot.set({ ...$desktopBoot.get(), error, running: false }))
 
-    expect(screen.getByRole('dialog', { name: /Aro couldn't start/i })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: /(?:Aro|Hermes) couldn't start/i })).toBeTruthy()
   })
 
   it('drops local-only Repair and Use-local-gateway on a local failure', () => {
@@ -468,13 +468,33 @@ describe('BootFailureOverlay', () => {
 
       await waitFor(() => expect(writeText).toHaveBeenCalled())
       expect(writeText.mock.calls[0][0]).toContain('Boot Error:')
-      expect(writeText.mock.calls[0][0]).toContain('Could not connect to Hermes gateway')
+      expect(writeText.mock.calls[0][0]).toContain('Could not connect to Aro gateway')
       expect($notifications.get().some(n => n.title === 'Diagnostics copied')).toBe(true)
     } finally {
       restore()
       vi.unstubAllGlobals()
       $notifications.set([])
     }
+  })
+
+  it('allows entering offline workspace mode without clearing the latched boot error', () => {
+    render(<BootFailureOverlay />)
+    const error = $desktopBoot.get().error
+
+    fireEvent.click(screen.getByTestId('boot-continue-offline'))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect($desktopBoot.get().offlineMode).toBe(true)
+    expect($desktopBoot.get().error).toBe(error)
+  })
+
+  it('routes Close dismissal into offline mode so recovery stays reachable', () => {
+    render(<BootFailureOverlay />)
+
+    fireEvent.click(screen.getByRole('button', { name: /^close$/i }))
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect($desktopBoot.get().offlineMode).toBe(true)
   })
 })
 

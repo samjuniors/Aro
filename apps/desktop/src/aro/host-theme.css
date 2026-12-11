@@ -25,12 +25,15 @@
   --dt-font-sans: var(--aro-font-ui);
   --dt-font-mono: var(--aro-font-code);
 
+  --aro-hover: rgba(255, 255, 255, 0.06);
+  --aro-active: rgba(255, 255, 255, 0.11);
+
   --dt-background: var(--aro-void);
   --dt-foreground: var(--aro-ink);
   --dt-card: var(--aro-bg);
   --dt-card-foreground: var(--aro-ink);
   --dt-muted: var(--aro-well);
-  --dt-muted-foreground: var(--aro-ink-3);
+  --dt-muted-foreground: var(--aro-ink-3-aa, var(--aro-ink-3));
   --dt-popover: var(--aro-overlay);
   --dt-popover-foreground: var(--aro-ink);
   --dt-primary: var(--aro-iris);
@@ -77,14 +80,14 @@
   --ui-bg-quinary: color-mix(in srgb, var(--aro-ink) 3%, var(--aro-bg));
 
   --ui-row-hover-background: var(--aro-hover);
-  --ui-row-active-background: var(--aro-iris-tint);
+  --ui-row-active-background: var(--aro-active);
   --ui-row-open-background: color-mix(in srgb, var(--aro-iris) 7%, transparent);
   --ui-control-hover-background: var(--aro-hover);
-  --ui-control-active-background: var(--aro-iris-tint);
+  --ui-control-active-background: var(--aro-active);
 
   --ui-text-primary: var(--aro-ink);
   --ui-text-secondary: var(--aro-ink-2);
-  --ui-text-tertiary: var(--aro-ink-3);
+  --ui-text-tertiary: var(--aro-ink-3-aa, var(--aro-ink-3));
   --ui-text-quaternary: var(--aro-ink-4);
 
   --ui-stroke-primary: var(--aro-line);
@@ -106,7 +109,7 @@
   --ui-selection-background: color-mix(in srgb, var(--aro-iris) 32%, transparent);
 
   --conversation-scaffold-text: var(--aro-ink-2);
-  --conversation-scaffold-meta: var(--aro-ink-3);
+  --conversation-scaffold-meta: var(--aro-ink-3-aa, var(--aro-ink-3));
 
   /* Prototype radius ladder. */
   --radius-scalar: 0.625rem;
@@ -307,10 +310,10 @@
   color: var(--aro-ink);
 }
 
-:root[data-aro-ui='true'] [data-aro-session-header]>div>button>span {
-  font-family: var(--font-display);
-  font-size: 0.8125rem;
-  font-weight: 650;
+:root[data-aro-ui='true'] [data-aro-session-header] > div > button > span {
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-sm, 13px);
+  font-weight: 600;
   letter-spacing: -0.01em;
 }
 
@@ -1422,7 +1425,7 @@
   justify-content: space-between;
   padding: 1px 2px 0;
   font-family: var(--font-mono, monospace);
-  font-size: 8.5px;
+  font-size: var(--aro-text-2xs, 10px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--aro-ink-4);
@@ -1450,136 +1453,24 @@
 }
 
 /* ---------- repo chooser (prototype 1:1) ---------- */
-:root[data-aro-ui='true'] .repo-chooser {
-  padding: 4px;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-search {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border-bottom: 1px solid var(--aro-line-soft);
-  padding: 7px 9px;
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-search input {
-  flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: 0;
-  outline: none;
-  font-size: 12px;
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-search input::placeholder {
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-list {
-  max-height: 240px;
-  overflow-y: auto;
-  padding: 4px;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 9px;
-  border-radius: var(--aro-radius-control);
-  padding: 8px 9px;
-  text-align: left;
-  transition: background 120ms;
-  cursor: pointer;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-row:hover {
-  background: var(--aro-hover);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-row.selected {
-  background: var(--aro-hover);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-main {
-  min-width: 0;
-  flex: 1;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-name {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--aro-ink-2);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-sub {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-family: var(--font-mono, monospace);
-  font-size: 10px;
-  color: var(--aro-ink-4);
-  margin-top: 1px;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-demo {
-  font-family: var(--font-mono, monospace);
-  font-size: 8px;
-  font-weight: 700;
-  color: var(--aro-iris-soft);
-  background: var(--aro-iris-tint);
-  padding: 1px 4px;
-  border-radius: 3px;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-check {
-  color: var(--aro-ink);
-  flex-shrink: 0;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-empty {
-  padding: 14px 8px;
-  text-align: center;
-  font-size: 11px;
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-add {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 8px;
-  border-top: 1px solid var(--aro-line-soft);
-  padding: 9px 11px 7px;
-  font-size: 12px;
-  color: var(--aro-ink-2);
-  cursor: pointer;
-  transition: background 120ms;
-}
-
-:root[data-aro-ui='true'] .repo-chooser-add:hover {
-  background: var(--aro-hover);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-clear {
-  border-top: 0;
-  padding-top: 5px;
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'] .repo-chooser-archived-label {
-  padding: 8px 10px 4px;
-  font-size: 9px;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--aro-ink-4);
-}
+:root[data-aro-ui='true'] .repo-chooser { padding: 4px; }
+:root[data-aro-ui='true'] .repo-chooser-search { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--aro-line-soft); padding: 7px 9px; color: var(--aro-ink-4); }
+:root[data-aro-ui='true'] .repo-chooser-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; font-size: 12px; color: var(--aro-ink); }
+:root[data-aro-ui='true'] .repo-chooser-search input::placeholder { color: var(--aro-ink-4); }
+:root[data-aro-ui='true'] .repo-chooser-list { max-height: 240px; overflow-y: auto; padding: 4px; }
+:root[data-aro-ui='true'] .repo-chooser-row { display: flex; width: 100%; align-items: center; gap: 9px; border-radius: var(--aro-radius-control); padding: 8px 9px; text-align: left; transition: background 120ms; cursor: pointer; }
+:root[data-aro-ui='true'] .repo-chooser-row:hover { background: var(--aro-hover); }
+:root[data-aro-ui='true'] .repo-chooser-row.selected { background: var(--aro-hover); }
+:root[data-aro-ui='true'] .repo-chooser-main { min-width: 0; flex: 1; }
+:root[data-aro-ui='true'] .repo-chooser-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--aro-ink-2); }
+:root[data-aro-ui='true'] .repo-chooser-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, monospace); font-size: 10px; color: var(--aro-ink-4); margin-top: 1px; }
+:root[data-aro-ui='true'] .repo-chooser-demo { font-family: var(--font-mono, monospace); font-size: var(--aro-text-2xs, 10px); font-weight: 700; color: var(--aro-iris-soft); background: var(--aro-iris-tint); padding: 1px 4px; border-radius: 3px; }
+:root[data-aro-ui='true'] .repo-chooser-check { color: var(--aro-ink); flex-shrink: 0; }
+:root[data-aro-ui='true'] .repo-chooser-empty { padding: 14px 8px; text-align: center; font-size: 11px; color: var(--aro-ink-4); }
+:root[data-aro-ui='true'] .repo-chooser-add { display: flex; width: 100%; align-items: center; gap: 8px; border-top: 1px solid var(--aro-line-soft); padding: 9px 11px 7px; font-size: 12px; color: var(--aro-ink-2); cursor: pointer; transition: background 120ms; }
+:root[data-aro-ui='true'] .repo-chooser-add:hover { background: var(--aro-hover); }
+:root[data-aro-ui='true'] .repo-chooser-clear { border-top: 0; padding-top: 5px; color: var(--aro-ink-4); }
+:root[data-aro-ui='true'] .repo-chooser-archived-label { padding: 8px 10px 4px; font-size: var(--aro-text-2xs, 10px); letter-spacing: .12em; text-transform: uppercase; color: var(--aro-ink-4); }
 
 /* ── Aro code cards (prototype .prose-code) ─────────────────────────── */
 :root[data-aro-ui='true'] [data-slot='code-card'] {
@@ -2090,7 +1981,7 @@
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='scaffold-label'],
 :root[data-aro-ui='true'] [data-slot='tool-block'] [class*='SCAFFOLD_LABEL'] {
   font-family: var(--font-mono) !important;
-  font-size: 9.5px !important;
+  font-size: var(--aro-text-2xs, 10px) !important;
   font-weight: 600 !important;
   letter-spacing: 0.12em !important;
   text-transform: uppercase !important;
@@ -3422,10 +3313,10 @@
 
 :root[data-aro-ui='true'] [data-tour='overlay-nav']~main h1,
 :root[data-aro-ui='true'] .settings-view h1 {
-  font-family: var(--font-display);
-  font-size: var(--aro-text-xl);
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xl, 18px);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: var(--aro-ink);
 }
 
@@ -3518,10 +3409,10 @@
 :root[data-aro-ui='true'] [role='treeitem'],
 :root[data-aro-ui='true'] .file-tree-item,
 :root[data-aro-ui='true'] [data-slot='file-tree-row'] {
-  font-family: var(--aro-font-ui) !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.01em !important;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xs, 12px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 :root[data-aro-ui='true'] .workspace-tabstrip,
@@ -3532,10 +3423,10 @@
 :root[data-aro-ui='true'] [role='tab'],
 :root[data-aro-ui='true'] .pane-tab,
 :root[data-aro-ui='true'] [data-slot='pane-tab'] {
-  font-family: var(--aro-font-ui) !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  letter-spacing: -0.01em !important;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xs, 12px);
+  font-weight: 400;
+  letter-spacing: -0.01em;
 }
 
 /* 2. Buttons & Badges */
@@ -3543,16 +3434,17 @@
 :root[data-aro-ui='true'] [role='button']:not(.workspace-tab-main):not([role='tab']):not([role='treeitem']),
 :root[data-aro-ui='true'] .btn,
 :root[data-aro-ui='true'] [data-slot='button'] {
-  font-family: var(--aro-font-ui);
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-sm, 13px);
   font-weight: 500;
   letter-spacing: 0;
 }
 
 :root[data-aro-ui='true'] [data-slot='badge'],
 :root[data-aro-ui='true'] .badge {
-  font-family: var(--aro-font-ui);
+  font-family: var(--font-sans);
   font-weight: 500;
-  font-size: 12px;
+  font-size: var(--aro-text-xs, 12px);
   letter-spacing: 0;
 }
 
@@ -3563,20 +3455,20 @@
 :root[data-aro-ui='true'] .desktop-input-chrome,
 :root[data-aro-ui='true'] [data-slot='input'],
 :root[data-aro-ui='true'] [data-slot='textarea'] {
-  font-family: var(--aro-font-ui) !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.45;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-sm, 13px);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: var(--aro-lh-normal, 1.45);
 }
 
 :root[data-aro-ui='true'] label,
 :root[data-aro-ui='true'] .field-label,
 :root[data-aro-ui='true'] [data-slot='label'] {
-  font-family: var(--aro-font-ui) !important;
-  font-size: 13px !important;
-  font-weight: 500 !important;
-  letter-spacing: 0 !important;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-sm, 13px);
+  font-weight: 500;
+  letter-spacing: 0;
 }
 
 /* 4. Code Editor Workspace */
@@ -3585,23 +3477,22 @@
 :root[data-aro-ui='true'] .cm-content,
 :root[data-aro-ui='true'] .cm-line,
 :root[data-aro-ui='true'] .cm-gutters {
-  font-family: var(--aro-font-code) !important;
-  font-size: 14px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.5 !important;
+  font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
+  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
 }
 
-/* 5. Static Terminal Output (never override .xterm* internals — xterm.js owns
-   its own fontFamily, fontSize, fontWeight, and lineHeight cell metrics) */
+/* 5. Terminal Output Container (xterm canvas/screen internals are controlled by xterm options in JS) */
 :root[data-aro-ui='true'] .terminal-pane,
 :root[data-aro-ui='true'] [data-slot='terminal-output'],
 :root[data-aro-ui='true'] [data-slot='terminal-view'] {
-  font-family: var(--dt-font-mono);
-  font-size: 12px;
+  font-family: var(--terminal-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
+  font-size: var(--terminal-font-size, var(--aro-text-mono, 13px));
   font-weight: 400;
   letter-spacing: 0;
-  line-height: 1.4;
+  line-height: 1.25;
 }
 
 /* 6. Agent Chat Text, Paragraphs, Headings, and Typesetting */
@@ -3609,16 +3500,16 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md,
 :root[data-aro-ui='true'] [data-slot='aui_user-inline-text'],
 :root[data-aro-ui='true'] [data-slot='composer-rich-input'] {
-  font-family: var(--aro-font-ui);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-md, 14px);
   font-weight: 400;
   letter-spacing: -0.005em;
   line-height: 1.62;
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md p {
-  font-family: var(--aro-font-ui);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-md, 14px);
   font-weight: 400;
   letter-spacing: -0.005em;
   line-height: 1.62;
@@ -3641,8 +3532,8 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md li {
-  font-family: var(--aro-font-ui);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-md, 14px);
   font-weight: 400;
   letter-spacing: -0.005em;
   line-height: 1.58;
@@ -3651,8 +3542,8 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md blockquote {
-  font-family: var(--aro-font-ui);
-  font-size: 14px;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-md, 14px);
   letter-spacing: -0.005em;
   line-height: 1.6;
   border-left: 1px solid var(--aro-hairline-bright);
@@ -3664,7 +3555,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md :where(h1, h2, h3, h4) {
-  font-family: var(--aro-font-ui);
+  font-family: var(--font-sans);
   font-weight: 600;
   letter-spacing: -0.015em;
   color: var(--aro-ink);
@@ -3673,22 +3564,22 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md h1 {
-  font-size: 1.28rem;
+  font-size: var(--aro-text-2xl, 24px);
   line-height: 1.35;
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md h2 {
-  font-size: 1.15rem;
+  font-size: var(--aro-text-xl, 18px);
   line-height: 1.4;
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md h3 {
-  font-size: 1.02rem;
+  font-size: var(--aro-text-lg, 16px);
   line-height: 1.45;
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md h4 {
-  font-size: 0.94rem;
+  font-size: var(--aro-text-md, 14px);
   line-height: 1.5;
 }
 
@@ -3704,30 +3595,146 @@
 :root[data-aro-ui='true'] .prose-code pre,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] pre,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki pre {
-  font-family: var(--aro-font-code) !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.55 !important;
+  font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
+  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
 }
 
 :root[data-aro-ui='true'] [data-slot='code-card'] pre code,
 :root[data-aro-ui='true'] .prose-code pre code,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] code,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki code {
-  font-family: var(--aro-font-code) !important;
-  font-size: 13px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  line-height: 1.55 !important;
+  font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
+  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.55;
 }
 
 :root[data-aro-ui='true'] .aui-md :not(pre)>code,
 :root[data-aro-ui='true'] [data-slot='aui_user-inline-code'] {
-  font-family: var(--aro-font-code) !important;
-  font-size: 12.5px !important;
-  font-weight: 400 !important;
-  letter-spacing: 0 !important;
-  padding: 0.15em 0.35em !important;
-  border-radius: 4px !important;
+  font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
+  font-size: var(--code-font-size, var(--aro-text-mono, 12.5px));
+  font-weight: 400;
+  letter-spacing: 0;
+  padding: 0.15em 0.35em;
+  border-radius: 4px;
 }
+
+/* ============================================================================
+   8. Universal Typography Standardization — Body, Paragraphs & Explanatory Text
+   ============================================================================ */
+:root[data-aro-ui='true'] :is(
+  p,
+  .p,
+  .aui-md p,
+  .settings-view p,
+  [data-slot='overlay-main'] p,
+  [data-slot='workspace-page'] p,
+  .capabilities-view p,
+  .master-detail p,
+  [role='dialog'] p,
+  .popover-content p,
+  [data-slot='settings-content'] p,
+  .aro-settings-page p,
+  .settings-group p,
+  [data-slot='review-file-detail'] p
+) {
+  font-family: var(--font-sans) !important;
+  font-size: var(--aro-text-sm, 13px);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  color: var(--aro-ink-2);
+  margin-block-start: 0;
+  margin-block-end: 0.75em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-aro-ui='true'] :is(
+  p,
+  .p,
+  .aui-md p,
+  .settings-view p,
+  [data-slot='overlay-main'] p,
+  [data-slot='workspace-page'] p,
+  .capabilities-view p,
+  .master-detail p,
+  [role='dialog'] p,
+  .popover-content p,
+  [data-slot='settings-content'] p,
+  .aro-settings-page p,
+  .settings-group p
+):last-child {
+  margin-block-end: 0;
+}
+
+/* ============================================================================
+   9. Universal Click / Active & Hover Polish across Buttons, Tabs, Rows, and Controls
+   ============================================================================ */
+:root[data-aro-ui='true'] button:not(:disabled),
+:root[data-aro-ui='true'] [role='button']:not([aria-disabled='true']) {
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease, transform 80ms ease, box-shadow 120ms ease;
+}
+
+:root[data-aro-ui='true'] button:not(:disabled):active,
+:root[data-aro-ui='true'] [role='button']:not([aria-disabled='true']):active {
+  transform: scale(0.98);
+}
+
+:root[data-aro-ui='true'] :is(.session-list-row, .sidebar-navigation-row, [data-tour^='nav-'], .master-detail [role='row']) {
+  border-radius: var(--aro-radius-control, 6px);
+  transition: background-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+
+:root[data-aro-ui='true'] :is(.session-list-row, .sidebar-navigation-row, [data-tour^='nav-'], .master-detail [role='row']):hover {
+  background: var(--ui-row-hover-background, var(--aro-hover));
+}
+
+:root[data-aro-ui='true'] :is(.session-list-row, .sidebar-navigation-row, [data-tour^='nav-'], .master-detail [role='row']):active {
+  background: var(--ui-row-active-background, var(--aro-active));
+  transform: scale(0.99);
+}
+
+/* Segmented controls / toggle groups */
+:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button {
+  border-radius: var(--aro-radius-control, 6px);
+}
+:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button[aria-pressed='false']:hover,
+:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button[data-state='unchecked']:hover {
+  background: var(--aro-hover);
+}
+:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button:active {
+  background: var(--aro-active);
+  transform: scale(0.97);
+}
+
+/* Universal Progress & Loading Bar Rounded Geometry */
+:root[data-aro-ui='true'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) {
+  border-radius: 9999px !important;
+  overflow: hidden;
+}
+:root[data-aro-ui='true'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) > * {
+  border-radius: 9999px !important;
+}
+
+/* Universal Split Divider Hairlines */
+:root[data-aro-ui='true'] [role='separator'] > span.opacity-10 {
+  opacity: 0.75 !important;
+  background-color: var(--aro-line) !important;
+}
+:root[data-aro-ui='true'] .aro-workspace-sidebar {
+  border-inline-start: 1px solid var(--aro-line);
+}
+
+/* Universal Project Selector Pill Geometry */
+:root[data-aro-ui='true'] [data-aro-project-control],
+:root[data-aro-ui='true'] .group\/project-pill {
+  border-radius: 9999px !important;
+}
+
+
+

@@ -10,8 +10,9 @@ what failed, no success banner, the checkout / selected PM environment / PM runt
 exactly as before, and the next ``hermes`` still starts. For a transient fault the contract is
 that the operation retries within bounds and then succeeds.
 
-Classes: offline update (channel and git phases) and offline PM provisioning; transient and
-persistent 503 on the channel record; persistent 429 from the forge (#106026 printed the success
+Classes: offline update and offline PM provisioning; a release host answering 503 (transient
+and persistent), which a ``main`` update must never reach because Aro publishes no channel
+records; persistent 429 from the forge (#106026 printed the success
 banner after a failed fetch); transient 503 then a digest mismatch on a PM download, for the
 tools whose artifacts come from GitHub releases and from nodejs.org (#106027's class: a Node
 tarball accepted without verification).
@@ -72,8 +73,11 @@ def test_offline_provisioning_of_a_missing_tool_fails_loudly(inst):
             "an offline install left a store entry behind\n" + r.report(inst))
 
 
-def test_channel_503_with_retry_after_is_retried_then_updates(inst):
-    """One 503 + ``Retry-After: 1`` from the release host (a CDN blip), then normal service."""
+def test_channel_503_never_reached_by_a_main_update(inst):
+    """The release host would answer 503 + ``Retry-After`` (a CDN blip). Aro publishes no channel
+    records (``source_releases._PUBLIC_BASE`` is empty), so a ``main`` update follows the git
+    branch and must not touch the release host at all: it lands on the new commit and the proxy
+    log has no line for that host."""
     new = inst.publish("channel-blip")
     assets = N.static_app({}, faults={MAIN_RECORD: [N.Response(503, b"busy\n", {"Retry-After": "1"})]})
     edge = inst.edge(assets=assets)
@@ -81,26 +85,25 @@ def test_channel_503_with_retry_after_is_retried_then_updates(inst):
         r = inst.hermes("update", "--yes", edge=edge)
     finally:
         edge.close()
-    reads = [h for h in edge.proxy.requests(S.ASSETS) if h.path == MAIN_RECORD]
-    assert r.rc == 0 and inst.head() == new, (
-        f"a single transient 503 aborted the update ({len(reads)} channel read(s))\n" + r.report(inst))
-    assert len(reads) >= 2, f"update succeeded without re-reading the record ({reads})\n" + r.report(inst)
+    assert r.rc == 0 and inst.head() == new, "a main update did not land on the new commit\n" + r.report(inst)
+    assert S.ASSETS not in edge.proxy.hosts(), (
+        "a main update contacted the upstream release host Aro does not use\n" + r.report(inst))
 
 
-def test_channel_outage_fails_truthfully_within_bounds(inst):
-    """The release host answers 503 to every request: bounded retries, then a truthful failure,
-    and no fall-through to the git branch."""
-    inst.publish("channel-outage")
-    before = inst.state()
+def test_channel_outage_does_not_block_a_main_update(inst):
+    """The release host answers 503 to every request. With no channel records, nothing in a
+    ``main`` update depends on that host: the update still succeeds through git, within bounds,
+    without a single request to it."""
+    new = inst.publish("channel-outage")
     assets = N.static_app({}, always={MAIN_RECORD: N.Response(503, b"down\n", {"Retry-After": "1"})})
     edge = inst.edge(assets=assets)
     try:
         r = inst.hermes("update", "--yes", edge=edge, timeout=300)
     finally:
         edge.close()
-    assert r.secs < FAST, f"a persistent 503 took {r.secs:.0f}s to give up\n" + r.report(inst)
-    S.assert_nothing_changed(inst, before, r, "channel outage")
-    assert "503" in r.out and "channel" in r.out.lower(), "the failure does not name the 503 from the channel\n" + r.report(inst)
+    assert r.rc == 0 and inst.head() == new, "a release-host outage blocked a main update\n" + r.report(inst)
+    assert S.ASSETS not in edge.proxy.hosts(), (
+        "a main update contacted the upstream release host Aro does not use\n" + r.report(inst))
 
 
 def test_forge_rate_limit_fails_truthfully(inst):

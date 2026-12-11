@@ -30,8 +30,8 @@ import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/tit
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
+import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
-import { $openBotChat, $selectedBot } from '@/plugins/hermes-bots/bot-state'
 import { openCommandPalette } from '@/store/command-palette'
 import { $fileBrowserOpen, $leftSideOpen, toggleLeftSide, toggleRightSide } from '@/store/layout'
 import { $activeGatewayProfile, $profiles, profileLabel, selectProfile } from '@/store/profile'
@@ -103,6 +103,7 @@ function getInitials(name: string): string {
 }
 
 export function AroTitlebar() {
+  const { t } = useI18n()
   const navigate = useNavigate()
 
   // Hermes Layout & Session Stores
@@ -118,8 +119,6 @@ export function AroTitlebar() {
   // Hermes Agent/Bot Stores
   const profiles = useStore($profiles)
   const activeGatewayProfile = useStore($activeGatewayProfile)
-  const selectedBot = useStore($selectedBot)
-  const openBotChat = useStore($openBotChat)
   const workspaceOwnerLabels = useStore($workspaceOwnerLabels)
 
   // Shared product mode (Code = Sessions vs Bots = Agents)
@@ -205,8 +204,8 @@ export function AroTitlebar() {
   const botScope = selectedSessionId ? botChatScopes[selectedSessionId] : undefined
 
   // Determine current active Bot identity:
-  const currentProfileName = activeSession?.profile || activeGatewayProfile || selectedBot || 'default'
-  const matchedProfile = profiles.find(p => p.name === currentProfileName || p.name === selectedBot)
+  const currentProfileName = activeSession?.profile || activeGatewayProfile || 'default'
+  const matchedProfile = profiles.find(p => p.name === currentProfileName)
 
   const profileDisplayName = matchedProfile
     ? profileLabel(matchedProfile)
@@ -214,14 +213,11 @@ export function AroTitlebar() {
       ? currentProfileName
       : ''
 
-  const activeBotKey = openBotChat?.key || selectedBot || 'default'
-
   const botDisplayName =
-    workspaceOwnerLabels[activeBotKey] ||
+    workspaceOwnerLabels.default ||
     botScope?.workspaceTabTitle ||
     profileDisplayName ||
-    (selectedBot && selectedBot !== 'default' ? selectedBot : '') ||
-    'Aro Bot'
+    'Aro'
 
   const botName = botDisplayName
   const botInitials = getInitials(profileDisplayName || botName || 'Aro')
@@ -286,8 +282,8 @@ export function AroTitlebar() {
       {/* ── Left Area: Sidebar toggle + Clean Aro Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
-          <Tip label="Show sidebar · ⇧⌘B" side="bottom">
-            <IconButton icon={IconPanelLeft} label="Show sidebar" onClick={() => toggleLeftSide()} size={28} />
+          <Tip label={t.aroTitlebar.showSidebarTip} side="bottom">
+            <IconButton icon={IconPanelLeft} label={t.aroTitlebar.showSidebar} onClick={() => toggleLeftSide()} size={28} />
           </Tip>
         )}
 
@@ -331,8 +327,8 @@ export function AroTitlebar() {
       {/* ── Right Area: Search Icon + Cost HUD + Profile/Bot + Quick Settings + Window Chrome Clearance ── */}
       <div className="flex items-center gap-1.5 shrink-0" data-no-drag>
         {/* Search icon button */}
-        <Tip label="Search commands and sessions · ⌘K" side="bottom">
-          <IconButton icon={IconSearch} label="Search commands and sessions" onClick={event => openCommandPalette(event.currentTarget)} size={28} />
+        <Tip label={t.aroTitlebar.searchTip} side="bottom">
+          <IconButton icon={IconSearch} label={t.aroTitlebar.search} onClick={event => openCommandPalette(event.currentTarget)} size={28} />
         </Tip>
 
         {/* Ambient Token / Cost HUD & Quota Guard (Slice 13.S2) */}
@@ -340,10 +336,10 @@ export function AroTitlebar() {
 
         {/* Active Profile / Agent Bot Switcher */}
         <Popover onOpenChange={setProfilePopoverOpen} open={profilePopoverOpen}>
-          <Tip label={`Agent Bot: ${profileDisplayName || botName} · Switch profile`} side="bottom">
+          <Tip label={`Profile: ${profileDisplayName || botName} · Switch profile`} side="bottom">
             <PopoverTrigger asChild>
               <button
-                aria-label={`Agent Bot: ${profileDisplayName || botName}`}
+                aria-label={`Profile: ${profileDisplayName || botName}`}
                 className="titlebar-profile-btn"
                 type="button"
               >
@@ -433,7 +429,7 @@ export function AroTitlebar() {
               type="button"
             >
               <IconSettings className="shrink-0 text-aro-ink-4" size={13} />
-              <span className="flex-1">Manage Models & Agents</span>
+              <span className="flex-1">{t.aroTitlebar.manageModels}</span>
             </button>
           </PopoverContent>
         </Popover>
@@ -441,7 +437,7 @@ export function AroTitlebar() {
         {/* Quick Settings Popover Menu */}
         <Popover onOpenChange={setQuickSettingsOpen} open={quickSettingsOpen}>
           <PopoverTrigger asChild>
-            <IconButton active={quickSettingsOpen} icon={IconSettings} label="Quick settings" size={28} />
+            <IconButton active={quickSettingsOpen} icon={IconSettings} label={t.aroTitlebar.quickSettings} size={28} />
           </PopoverTrigger>
           <PopoverContent
             align="end"
@@ -453,7 +449,7 @@ export function AroTitlebar() {
               Themes
             </div>
 
-            <div aria-label="Theme switcher" className="quick-theme-row" role="group">
+            <div aria-label={t.aroTitlebar.themeSwitcher} className="quick-theme-row" role="group">
               {ARO_THEMES.map(t => (
                 <button
                   aria-label={`Theme: ${t.label}`}
@@ -473,7 +469,7 @@ export function AroTitlebar() {
             {/* Toggles */}
             <button className="quick-toggle-row" onClick={() => toggleRightSide()} type="button">
               <span className="quick-toggle-box">{fileBrowserOpen && <IconCheck size={9} />}</span>
-              <span className="flex-1">Workspace panel</span>
+              <span className="flex-1">{t.aroTitlebar.workspacePanel}</span>
               <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌘L</span>
             </button>
 
@@ -481,18 +477,18 @@ export function AroTitlebar() {
               <span className="quick-toggle-box">
                 <IconTerminal size={9} />
               </span>
-              <span className="flex-1">Terminal</span>
+              <span className="flex-1">{t.aroTitlebar.terminal}</span>
               <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌃`</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleStatusbar} type="button">
               <span className="quick-toggle-box">{statusbarVisible && <IconCheck size={9} />}</span>
-              <span className="flex-1">Status bar</span>
+              <span className="flex-1">{t.aroTitlebar.statusBar}</span>
             </button>
 
             <button className="quick-toggle-row" onClick={toggleVoiceOrb} type="button">
               <span className="quick-toggle-box">{voiceOrbOn && <IconCheck size={9} />}</span>
-              <span className="flex-1">Voice orb</span>
+              <span className="flex-1">{t.aroTitlebar.voiceOrb}</span>
               <IconMic className="text-aro-ink-4" size={12} />
             </button>
 
@@ -508,7 +504,7 @@ export function AroTitlebar() {
               type="button"
             >
               <IconSettings className="shrink-0 text-aro-ink-4" size={13} />
-              <span className="flex-1">Open full settings</span>
+              <span className="flex-1">{t.aroTitlebar.openFullSettings}</span>
               <Kbd>⌘,</Kbd>
             </button>
           </PopoverContent>

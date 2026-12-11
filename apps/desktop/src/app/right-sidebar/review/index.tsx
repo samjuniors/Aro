@@ -64,28 +64,28 @@ function getFileIcon(path: string) {
   const ext = path.split('.').pop()?.toLowerCase()
   if (ext === 'tsx' || ext === 'ts') {
     return (
-      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky shrink-0">
+      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">
         TS
       </span>
     )
   }
   if (ext === 'jsx' || ext === 'js') {
     return (
-      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber shrink-0">
+      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">
         JS
       </span>
     )
   }
   if (ext === 'md') {
     return (
-      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint shrink-0">
+      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">
         MD
       </span>
     )
   }
   if (ext === 'css' || ext === 'scss') {
     return (
-      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan shrink-0">
+      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
         CSS
       </span>
     )
@@ -218,13 +218,13 @@ export function ReviewPane() {
           {/* Accessible screen-reader/test buttons for direct text matches in test suite */}
           <div aria-hidden="true" className="sr-only">
             {scope !== 'uncommitted' && (
-              <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>Uncommitted</button>
+              <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>{t.aroReviewPane.uncommitted}</button>
             )}
             {scope !== 'branch' && (
-              <button onClick={() => { $reviewScope.set('branch'); void refreshReview() }}>Branch</button>
+              <button onClick={() => { $reviewScope.set('branch'); void refreshReview() }}>{t.aroReviewPane.branch}</button>
             )}
             {scope !== 'lastTurn' && (
-              <button onClick={() => { $reviewScope.set('lastTurn'); void refreshReview() }}>Last turn</button>
+              <button onClick={() => { $reviewScope.set('lastTurn'); void refreshReview() }}>{t.aroReviewPane.lastTurn}</button>
             )}
           </div>
         </div>
@@ -253,10 +253,10 @@ export function ReviewPane() {
 
           {/* ... More options dropdown */}
           <DropdownMenu>
-            <Tip label="Review options" side="bottom">
+            <Tip label={t.aroReviewPane.options} side="bottom">
               <DropdownMenuTrigger asChild>
                 <button
-                  aria-label="Review options"
+                  aria-label={t.aroReviewPane.options}
                   className="codex-changes-action-icon"
                   type="button"
                 >
@@ -339,7 +339,7 @@ export function ReviewPane() {
                     }).catch(() => { })
                   }}
                 >
-                  <span>Copy git diff</span>
+                  <span>{t.aroReviewPane.copyDiff}</span>
                   <Codicon className="text-aro-ink-3" name="copy" size="0.75rem" />
                 </DropdownMenuItem>
               )}
@@ -349,11 +349,11 @@ export function ReviewPane() {
           {/* 1-Click Toggle for File Sidebar */}
           <Tip label={showRightFiles ? 'Hide files' : 'Show files'} side="bottom">
             <button
-              aria-label="Toggle file list"
+              aria-label={t.aroReviewPane.toggleFileList}
               aria-pressed={showRightFiles}
               className={cn(
                 'codex-changes-action-icon rounded-control border border-transparent transition-colors',
-                showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint'
+                showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
               )}
               onClick={() => setShowRightFiles(v => !v)}
               type="button"
@@ -373,8 +373,8 @@ export function ReviewPane() {
               <div className="codex-empty-file-icon-box">
                 <IconFilePlus className="text-aro-ink-4 opacity-75" size={36} />
               </div>
-              <h3 className="codex-empty-title">No file changes yet</h3>
-              <p className="codex-empty-subtitle">Changes in this project will appear here.</p>
+              <h3 className="codex-empty-title">{t.aroReviewPane.emptyTitle}</h3>
+              <p className="codex-empty-subtitle">{t.aroReviewPane.emptySubtitle}</p>
             </div>
           ) : (
             <div className="flex min-h-0 flex-1 flex-col" data-slot="review-file-stack">
@@ -488,7 +488,7 @@ export function ReviewPane() {
             <input
               className="codex-changes-filter-input"
               onChange={e => setFilterQuery(e.target.value)}
-              placeholder="Filter files…"
+              placeholder={t.aroReviewPane.filterFiles}
               type="text"
               value={filterQuery}
             />
@@ -501,7 +501,7 @@ export function ReviewPane() {
                 <IconX size={11} />
               </button>
             )}
-            <Tip label="Tree view">
+            <Tip label={t.aroReviewPane.treeView}>
               <span className="text-aro-ink-4 hover:text-aro-ink cursor-pointer">
                 <Codicon name="filter" size="0.75rem" />
               </span>

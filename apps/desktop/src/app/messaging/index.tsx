@@ -91,6 +91,14 @@ const pairingKey = (user: PairingUser) => `${user.platform}:${user.user_id}`
 
 const pairingLabel = (user: PairingUser) => user.user_name || user.user_id
 
+// Aro v1 shows the chat apps developers drive an agent from, plus webhooks
+// (GitHub and CI events). Other adapters stay in the backend; one the user
+// already enabled keeps showing so it can still be managed or turned off.
+export const DEV_CHAT_PLATFORMS = new Set(['slack', 'discord', 'telegram', 'webhook'])
+
+export const isShownPlatform = (platform: MessagingPlatformInfo) =>
+  DEV_CHAT_PLATFORMS.has(platform.id) || Boolean(platform.enabled)
+
 /** Group pairing rows by platform id so a detail pane can slice its own. */
 function byPlatform(rows: PairingUser[]): Record<string, PairingUser[]> {
   const grouped: Record<string, PairingUser[]> = {}
@@ -199,7 +207,7 @@ export function MessagingView({ setStatusbarItemGroup: _setStatusbarItemGroup, .
         const result = await getMessagingPlatforms(scopeProfile)
 
         if (scopeRef.current === scopeProfile) {
-          setPlatforms(result.platforms)
+          setPlatforms(result.platforms.filter(isShownPlatform))
         }
       } catch (err) {
         if (!silent) {

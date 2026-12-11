@@ -463,4 +463,16 @@ describe('ProvidersSettings', () => {
 
     await waitFor(() => expect(startManualLocalEndpoint).toHaveBeenCalledWith(null))
   })
+
+  it('does not promote Nous Portal as a featured/recommended banner when unconnected', async () => {
+    listOAuthProviders.mockResolvedValue({
+      providers: [provider('nous', false), provider('openai-codex', false, { name: 'OpenAI' })]
+    })
+
+    await renderProvidersSettings()
+
+    expect(await screen.findByText('ChatGPT or Codex Subscription')).toBeTruthy()
+    expect(screen.getByText('Nous Portal')).toBeTruthy()
+    expect(screen.queryByText(/recommended/i)).toBeNull()
+  })
 })

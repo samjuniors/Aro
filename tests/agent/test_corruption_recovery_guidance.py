@@ -22,7 +22,7 @@ The fix adds:
 def test_gateway_corruption_banner_backups_dir_follows_hermes_home(monkeypatch, tmp_path):
     """The gateway broadcast's step 3 must name the live backups dir, not ~/.hermes (#104250).
 
-    Pre-update backups live at ``<hermes_root>/backups`` (``hermes_cli/backup.py``); a
+    Pre-update backups live at ``<hermes_root>/backups`` (``aro_cli/backup.py``); a
     custom-HERMES_HOME gateway must not be told to restore from a directory that never
     held its backups.
     """
@@ -105,7 +105,7 @@ def test_corrupt_guidance_pins_the_failing_profile(tmp_path, monkeypatch):
 
     import gateway.run as gateway_run
     from hermes_state import _default_db_path
-    from hermes_state_repair import _persistent_repair_exhausted_error
+    from aro_state_repair import _persistent_repair_exhausted_error
     from run_agent import AIAgent
 
     root = tmp_path / "hermes"

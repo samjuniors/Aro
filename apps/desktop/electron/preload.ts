@@ -497,6 +497,49 @@ const desktopBridge = {
       createPr: repoPath => ipcRenderer.invoke('hermes:git:review:createPr', repoPath)
     }
   },
+  // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+  aroRuntime: {
+    remoteActiveAtBoot: (() => {
+      try {
+        return Boolean(ipcRenderer.sendSync('aro:runtime:remoteActiveSync'))
+      } catch {
+        return false
+      }
+    })(),
+    isProfileRemote: profile => {
+      try {
+        return Boolean(ipcRenderer.sendSync('aro:runtime:remoteActiveSync', profile || 'default'))
+      } catch {
+        return false
+      }
+    },
+    start: profile => ipcRenderer.invoke('aro:runtime:start', profile),
+    stop: profile => ipcRenderer.invoke('aro:runtime:stop', profile),
+    restart: profile => ipcRenderer.invoke('aro:runtime:restart', profile),
+    diagnostics: profile => ipcRenderer.invoke('aro:runtime:diagnostics', profile),
+    request: payload => ipcRenderer.invoke('aro:runtime:request', payload),
+    respond: payload => ipcRenderer.invoke('aro:runtime:respond', payload),
+    getTransportMode: () => ipcRenderer.invoke('aro:runtime:getTransportMode'),
+    setTransportMode: mode => ipcRenderer.invoke('aro:runtime:setTransportMode', mode),
+    onEvent: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:event', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:event', listener)
+    },
+    onServerRequest: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:server-request', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:server-request', listener)
+    },
+    onStatusChange: callback => {
+      const listener = (_event, payload) => callback(payload)
+      ipcRenderer.on('aro:runtime:status-changed', listener)
+
+      return () => ipcRenderer.removeListener('aro:runtime:status-changed', listener)
+    }
+  },
   // The aro bridge daemon (aro.jsonl/1): Electron main owns the python child;
   // the renderer only ever sees these invokes + per-session event channels.
   aroBridge: {
@@ -733,6 +776,25 @@ const desktopBridge = {
     ipcRenderer.on('hermes:open-find-bar', listener)
 
     return () => ipcRenderer.removeListener('hermes:open-find-bar', listener)
+  },
+  aroAuth: {
+    login: (customConfig?: any, profileKey?: string) => ipcRenderer.invoke('aro:auth:login', customConfig, profileKey),
+    getSession: (profileKey?: string) => ipcRenderer.invoke('aro:auth:get-session', profileKey),
+    logout: (profileKey?: string) => ipcRenderer.invoke('aro:auth:logout', profileKey),
+    listAccounts: () => ipcRenderer.invoke('aro:auth:list-accounts')
+  },
+  aroGateway: {
+    getConfig: () => ipcRenderer.invoke('aro:gateway:get-config'),
+    ready: (gatewayUrl?: string) => ipcRenderer.invoke('aro:gateway:ready', gatewayUrl),
+    me: (gatewayUrl?: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:me', gatewayUrl, profileKey),
+    usage: (gatewayUrl?: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:usage', gatewayUrl, profileKey),
+    callAi: (payload: any) => ipcRenderer.invoke('aro:gateway:call-ai', payload),
+    cancelStream: (streamId: string, profileKey?: string) => ipcRenderer.invoke('aro:gateway:cancel-stream', streamId, profileKey),
+    onStreamChunk: (callback: (data: { streamId: string; chunk?: string; done?: boolean; error?: string }) => void) => {
+      const listener = (_e: any, data: any) => callback(data)
+      ipcRenderer.on('aro:gateway:stream-chunk', listener)
+      return () => ipcRenderer.removeListener('aro:gateway:stream-chunk', listener)
+    }
   }
 }
 

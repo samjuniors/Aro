@@ -26,6 +26,7 @@ import {
   SOURCE_SWITCH_DIAL_TIMEOUT_MS,
   withTimeout
 } from '@/lib/with-timeout'
+import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
 import { markNativeNotifyBaseline } from '@/store/notify-baseline'
 import { setConnection, setGatewayState } from '@/store/session'
@@ -547,6 +548,10 @@ async function requestOnPrimaryGateway<T>(
   return timeoutMs === undefined && signal === undefined
     ? gateway.request<T>(method, params)
     : gateway.request<T>(method, params, timeoutMs, signal)
+}
+
+export function primaryGatewayProfile(): string {
+  return g.primaryProfile
 }
 
 export function isActivePrimary(): boolean {
@@ -1297,6 +1302,15 @@ export async function requestGatewayForProfile<T>(
   signal?: AbortSignal,
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<T> {
+  const key = normKey(profile)
+
+  if (isAroDirectStdioActive('local', key)) {
+    const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+    if (runtime) {
+      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+    }
+  }
+
   // A user-initiated Settings-scoped RPC (the Vault tab's "Applies to" pick)
   // dials `foreground` so a cold profile spawn is not queued behind background
   // work (#111651); ambient callers keep the background default.
@@ -1348,6 +1362,14 @@ export async function requestGatewayForAgent<T>(
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<T> {
   const key = normKey(profile)
+
+  if (isAroDirectStdioActive(connectionId, key)) {
+    const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+    if (runtime) {
+      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+    }
+  }
+
   const scope = registryBackendScopeKey(connectionId, key)
 
   if (scope === key) {
@@ -1581,6 +1603,10 @@ export async function retainGatewayForAgent(
   profile: string,
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<() => void> {
+  if (isAroDirectStdioActive(connectionId, profile)) {
+    return () => undefined
+  }
+
   const key = normKey(profile)
   const scope = registryBackendScopeKey(connectionId, key)
 
@@ -1701,6 +1727,10 @@ export async function retainGatewayForSessionTurn(
   profile: string,
   sessionId: string
 ): Promise<() => void> {
+  if (isAroDirectStdioActive(connectionId, profile)) {
+    return () => undefined
+  }
+
   // Primary events do not flow through a Secondary's terminal-event listener.
   // Registering a no-op lease here would leave a phantom key that can suppress
   // the real hold if this route is later re-homed as a secondary.

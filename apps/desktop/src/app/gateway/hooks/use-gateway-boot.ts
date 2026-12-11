@@ -65,7 +65,7 @@ import {
   registerGatewaySwitchLifecycle
 } from '@/store/gateway-switch'
 import { watchLocalRuntimeJobs } from '@/store/local-runtime-jobs'
-import { notify, notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
+import { logErrorToDesktopLog, notify, RECOVERY_ACTIONS } from '@/store/notifications'
 import { loadPoolLimits } from '@/store/pool-limits'
 import {
   $activeGatewayProfile,
@@ -878,7 +878,9 @@ export function useGatewayBoot({
           // that cleanup did not preserve a recursively-started newer switch.
           setSessionsLoading(false)
 
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
         }
       } finally {
         // beginGatewaySwitch cleans up internally when setup throws before
@@ -1395,7 +1397,13 @@ export function useGatewayBoot({
       // Retry, and the reconnect handler below is a no-op before boot completes
       // — a toast whose button does nothing would only mislead. Fail the
       // overlay and stop there.
-      if ($desktopBoot.get().running || $desktopBoot.get().visible) {
+      const currentBoot = $desktopBoot.get()
+
+      if (currentBoot.offlineMode) {
+        return
+      }
+
+      if (currentBoot.running || currentBoot.visible) {
         // Concludes the in-flight boot on its behalf, so it latches like the
         // catch blocks that conclude one.
         bootFailed = true
@@ -1600,7 +1608,9 @@ export function useGatewayBoot({
 
           bootFailed = true
           failDesktopBoot(message)
-          notifyError(err, translateNow('boot.errors.desktopBootFailed'))
+          // The blocking boot-failure overlay owns this message; a toast would report
+          // the same failure a second time (and linger over the offline banner).
+          logErrorToDesktopLog(err, translateNow('boot.errors.desktopBootFailed'))
           setSessionsLoading(false)
         }
       }

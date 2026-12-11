@@ -171,15 +171,15 @@ export function VersionHero({
   const u = t.updates
 
   return (
-    <div className="flex flex-col items-center gap-3 pt-6 pb-2 text-center">
+    <div className="flex flex-col items-center gap-3 pt-6 pb-2 text-center font-sans">
       <BrandMark className="size-16" />
       <div>
         {renderHeading ? (
           renderHeading(u.appName)
         ) : (
-          <h2 className="text-lg font-semibold tracking-tight">{u.appName}</h2>
+          <h2 className="font-sans text-aro-lg font-semibold tracking-tight text-aro-ink">{u.appName}</h2>
         )}
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 font-sans text-aro-xs text-aro-ink-3">
           {version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable}
           {version?.channel
             ? ` · ${Object.entries(u.channels).find(([name]: [string, string]): boolean => name === version.channel)?.[1] ?? version.channel}`
@@ -289,10 +289,10 @@ export function UpdateStatusCard({
   return (
     <div
       className={cn(
-        'rounded-overlay border px-4 py-3 text-sm',
-        view.tone === 'available' && 'border-primary/30 bg-primary/5 text-foreground',
+        'rounded-overlay border px-4 py-3 font-sans text-aro-sm',
+        view.tone === 'available' && 'border-primary/30 bg-primary/5 text-aro-ink',
         view.tone === 'error' && 'border-destructive/35 bg-destructive/5 text-destructive',
-        (view.tone === 'idle' || view.tone === 'unsupported') && 'border-border/70 bg-muted/20 text-foreground'
+        (view.tone === 'idle' || view.tone === 'unsupported') && 'border-aro-line-soft bg-aro-well/40 text-aro-ink'
       )}
     >
       <div className="flex items-start gap-2">
@@ -302,10 +302,10 @@ export function UpdateStatusCard({
           <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
         )}
         <div className="min-w-0">
-          <p className="font-medium">{view.line}</p>
-          {view.error && <p className="mt-1 text-xs text-muted-foreground">{view.error}</p>}
+          <p className="font-medium text-aro-ink">{view.line}</p>
+          {view.error && <p className="mt-1 font-sans text-aro-xs text-destructive">{view.error}</p>}
           {view.tone !== 'unsupported' && (
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="mt-1 font-sans text-aro-xs text-aro-ink-3">
               {u.lastChecked(relativeTime(status?.fetchedAt, u))}
               {justChecked && !checking ? u.justNowSuffix : ''}
             </p>

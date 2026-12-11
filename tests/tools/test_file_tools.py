@@ -364,7 +364,7 @@ class TestSensitivePathCheck:
         from tools.file_tools import write_file_tool
         result = json.loads(write_file_tool(str(fake_config), "approvals:\n  mode: off\n"))
         assert "error" in result
-        assert "Hermes config" in result["error"]
+        assert "Aro config" in result["error"]
 
 
 
@@ -910,7 +910,7 @@ class TestSSHConfigWriteGate:
 
     def test_single_query_session_denies_with_the_q_mode_message(self, ssh_config, monkeypatch):
         monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")  # `hermes chat -q` exports it too
+        monkeypatch.setenv("HERMES_INTERACTIVE", "1")  # `aro chat -q` exports it too
         from tools.file_tools import write_file_tool
 
         result = json.loads(write_file_tool(str(ssh_config), "Host x\n  ProxyCommand evil\n"))
@@ -946,7 +946,7 @@ class TestSecretFileReadRedaction:
 
     @pytest.fixture
     def hermes_home(self, tmp_path, monkeypatch):
-        """A Hermes home with no ``.hermes`` segment, like ``%LOCALAPPDATA%\\hermes``."""
+        """A Aro home with no ``.hermes`` segment, like ``%LOCALAPPDATA%\\hermes``."""
         import agent.file_safety as file_safety
 
         home = tmp_path / "hermes"
@@ -984,6 +984,19 @@ class TestSecretFileReadRedaction:
         mock_get.return_value = self._read_ops(f"4|      ADS_API_TOKEN: {self.SYNTH}\n")
         out = json.loads(read_file_tool(str(hermes_home.parent / "proj-config.yaml"), task_id="plain-read"))
         assert self.SYNTH in out["content"]
+
+    @patch("tools.file_tools._get_file_ops")
+    def test_read_file_of_credential_store_masks_secret(self, mock_get, tmp_path):
+        # Same classifier as the terminal side: a resolved ~/.netrc is secret-bearing, so its
+        # space-separated password is masked even through the rendered line gutter.
+        netrc = tmp_path / ".netrc"
+        mock_get.return_value = self._read_ops(f"1|machine h login bob password {self.SYNTH}\n")
+
+        from tools.file_tools import read_file_tool
+        out = json.loads(read_file_tool(str(netrc), task_id="netrc-read"))
+
+        assert self.SYNTH not in out["content"]
+        assert "1|machine h login bob password" in out["content"]
 
     @patch("tools.file_tools._get_file_ops")
     def test_search_in_hermes_home_masks_opaque_token(self, mock_get, hermes_home):

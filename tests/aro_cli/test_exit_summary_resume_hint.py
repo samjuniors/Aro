@@ -35,7 +35,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # No `-p` for the default profile.
-        assert "hermes --resume 20260524_000001_abc123" in out
+        assert "aro --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
     def test_resume_hint_no_profile_flag_on_custom(self, capsys):
@@ -44,7 +44,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # "custom" is the standard HERMES_HOME indicator — no -p needed.
-        assert "hermes --resume 20260524_000001_abc123" in out
+        assert "aro --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
     def test_resume_hint_includes_profile_flag_for_named_profile(self, capsys):
@@ -52,10 +52,10 @@ class TestExitSummaryResumeHint:
         with patch("hermes_cli.profiles.get_active_profile_name", return_value="dev"):
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
-        assert "hermes --resume 20260524_000001_abc123 -p dev" in out
+        assert "aro --resume 20260524_000001_abc123 -p dev" in out
 
     def test_resume_hint_includes_profile_flag_on_title_hint_too(self, capsys, tmp_path):
-        """When a session title is available, the `hermes -c "title"` hint
+        """When a session title is available, the `aro -c "title"` hint
         must also include the `-p` flag for non-default profiles.
         """
         cli_obj = _make_cli()
@@ -66,12 +66,12 @@ class TestExitSummaryResumeHint:
         with patch("hermes_cli.profiles.get_active_profile_name", return_value="dev"):
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
-        assert 'hermes -c "My Cool Session" -p dev' in out
-        assert "hermes --resume 20260524_000001_abc123 -p dev" in out
+        assert 'aro -c "My Cool Session" -p dev' in out
+        assert "aro --resume 20260524_000001_abc123 -p dev" in out
 
     def test_resume_hint_falls_back_when_profile_lookup_fails(self, capsys):
         """If `get_active_profile_name` raises (e.g. profiles module
-        missing during ``hermes update`` mid-flight), fall back to no
+        missing during ``aro update`` mid-flight), fall back to no
         flag rather than crashing the exit summary.
         """
         cli_obj = _make_cli()
@@ -82,7 +82,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # Resume hint still printed without -p.
-        assert "hermes --resume 20260524_000001_abc123" in out
+        assert "aro --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
 
@@ -94,7 +94,7 @@ def _tui_session_db(*_args, **_kwargs):
 
 
 class TestTuiExitSummaryResumeHint:
-    """``_print_tui_exit_summary`` (hermes_cli/main_tui_launch.py) is a separate entry
+    """``_print_tui_exit_summary`` (aro_cli/main_tui_launch.py) is a separate entry
     point from the classic CLI summary above and must carry the same ``-p`` flag (#125078)."""
 
     def test_tui_hints_include_profile_flag_for_named_profile(self, capsys):
@@ -103,8 +103,8 @@ class TestTuiExitSummaryResumeHint:
         ):
             _print_tui_exit_summary("20260524_000001_abc123")
         out = capsys.readouterr().out
-        assert "hermes --tui --resume 20260524_000001_abc123 -p dev" in out
-        assert 'hermes --tui -c "My TUI Session" -p dev' in out
+        assert "aro --tui --resume 20260524_000001_abc123 -p dev" in out
+        assert 'aro --tui -c "My TUI Session" -p dev' in out
 
     def test_tui_hints_no_profile_flag_on_default(self, capsys):
         with patch("hermes_state.SessionDB", _tui_session_db), patch(
@@ -112,5 +112,5 @@ class TestTuiExitSummaryResumeHint:
         ):
             _print_tui_exit_summary("20260524_000001_abc123")
         out = capsys.readouterr().out
-        assert "hermes --tui --resume 20260524_000001_abc123" in out
+        assert "aro --tui --resume 20260524_000001_abc123" in out
         assert " -p " not in out

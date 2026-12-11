@@ -799,6 +799,258 @@
       }
     },
     {
+      "name": "desktop.rest",
+      "summary": "Runs one dashboard REST call in-process over stdio (desktop direct-stdio transport).",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopRestParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopRestResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.content",
+      "summary": "Read an installed skill's SKILL.md for the desktop editor.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopSkillContentParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopSkillContentResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.action_status",
+      "summary": "Poll a native skill action scoped to the requesting profile; no fabricated success on missing jobs.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubActionStatusParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubActionStatus"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.cancel",
+      "summary": "Cancel only a queued Skills Hub job. Running installer writes are never interrupted.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubActionStatusParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubCancelResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.install",
+      "summary": "Start an explicit, scan-gated background skill install and return its tracked action name.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubInstallParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubActionStarted"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.mutation_commit",
+      "summary": "Consume a one-shot approved change plan and start a safe background action.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubMutationCommitParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubActionStarted"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.mutation_plan",
+      "summary": "Read-only local-edit/path-validated single-skill update/uninstall confirmation.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubMutationPlanParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubMutationPlan"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.official",
+      "summary": "Read locally bundled optional skills and profile installation markers.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ProfileParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubOfficialResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.preview",
+      "summary": "Fetch SKILL.md and manifest without executing or installing the skill.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubIdentifierParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubPreviewResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.scan",
+      "summary": "Run pre-install security scan in a unique disposable quarantine.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubIdentifierParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubScanResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.search",
+      "summary": "Search public skills adapters with source provenance and timeout reporting.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopHubQueryParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubSearchResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.hub.sources",
+      "summary": "Read independent skills sources and profile installation markers.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ProfileParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopHubSourcesResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.list",
+      "summary": "Profile-scoped Skills panel inventory including disabled and provenance metadata.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ProfileParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopSkillListResult"
+        }
+      }
+    },
+    {
+      "name": "desktop.skills.toggle",
+      "summary": "Enable or disable an installed non-essential skill in one profile.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopSkillToggleParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopSkillToggleResult"
+        }
+      }
+    },
+    {
       "name": "diagnostics.share_nous",
       "summary": "Upload a force-redacted debug bundle to Nous-internal diagnostics storage.",
       "params": [
@@ -12198,6 +12450,1137 @@
           "max_concurrent_children"
         ],
         "title": "DelegationStatusResult",
+        "type": "object"
+      },
+      "DesktopHubActionStarted": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pid"
+          }
+        },
+        "required": [
+          "name",
+          "ok"
+        ],
+        "title": "DesktopHubActionStarted",
+        "type": "object"
+      },
+      "DesktopHubActionStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "exit_code": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Exit Code"
+          },
+          "pid": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pid"
+          },
+          "lines": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Lines",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "running",
+          "lines"
+        ],
+        "title": "DesktopHubActionStatus",
+        "type": "object"
+      },
+      "DesktopHubActionStatusParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "lines": {
+            "default": 200,
+            "title": "Lines",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "DesktopHubActionStatusParams",
+        "type": "object"
+      },
+      "DesktopHubCancelResult": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "canceled": {
+            "title": "Canceled",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reason"
+          }
+        },
+        "required": [
+          "ok",
+          "canceled"
+        ],
+        "title": "DesktopHubCancelResult",
+        "type": "object"
+      },
+      "DesktopHubIdentifierParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "title": "DesktopHubIdentifierParams",
+        "type": "object"
+      },
+      "DesktopHubInstallParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "title": "DesktopHubInstallParams",
+        "type": "object"
+      },
+      "DesktopHubInstalled": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Name"
+          },
+          "trust_level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Trust Level"
+          },
+          "scan_verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Scan Verdict"
+          }
+        },
+        "title": "DesktopHubInstalled",
+        "type": "object"
+      },
+      "DesktopHubMutationCommitParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "confirmed": {
+            "title": "Confirmed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "token",
+          "confirmed"
+        ],
+        "title": "DesktopHubMutationCommitParams",
+        "type": "object"
+      },
+      "DesktopHubMutationPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "install_path": {
+            "title": "Install Path",
+            "type": "string"
+          },
+          "current_hash": {
+            "title": "Current Hash",
+            "type": "string"
+          },
+          "local_edits": {
+            "title": "Local Edits",
+            "type": "boolean"
+          },
+          "backup_retained": {
+            "title": "Backup Retained",
+            "type": "boolean"
+          },
+          "requires_confirmation": {
+            "title": "Requires Confirmation",
+            "type": "boolean"
+          },
+          "expires_at": {
+            "title": "Expires At",
+            "type": "number"
+          }
+        },
+        "required": [
+          "token",
+          "kind",
+          "name",
+          "identifier",
+          "source",
+          "install_path",
+          "current_hash",
+          "local_edits",
+          "backup_retained",
+          "requires_confirmation",
+          "expires_at"
+        ],
+        "title": "DesktopHubMutationPlan",
+        "type": "object"
+      },
+      "DesktopHubMutationPlanParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "DesktopHubMutationPlanParams",
+        "type": "object"
+      },
+      "DesktopHubOfficialItem": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "trust_level": {
+            "default": "community",
+            "title": "Trust Level",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repo"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "category": {
+            "default": "general",
+            "title": "Category",
+            "type": "string"
+          },
+          "installed": {
+            "default": false,
+            "title": "Installed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "identifier"
+        ],
+        "title": "DesktopHubOfficialItem",
+        "type": "object"
+      },
+      "DesktopHubOfficialResult": {
+        "additionalProperties": false,
+        "properties": {
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopHubOfficialItem"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "title": "DesktopHubOfficialResult",
+        "type": "object"
+      },
+      "DesktopHubPreviewResult": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "trust_level": {
+            "default": "community",
+            "title": "Trust Level",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repo"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          },
+          "skill_md": {
+            "title": "Skill Md",
+            "type": "string"
+          },
+          "files": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "identifier",
+          "skill_md",
+          "files"
+        ],
+        "title": "DesktopHubPreviewResult",
+        "type": "object"
+      },
+      "DesktopHubQueryParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "query": {
+            "default": "",
+            "title": "Query",
+            "type": "string"
+          },
+          "source": {
+            "default": "all",
+            "title": "Source",
+            "type": "string"
+          },
+          "limit": {
+            "default": 20,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "title": "DesktopHubQueryParams",
+        "type": "object"
+      },
+      "DesktopHubResult": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "source": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "trust_level": {
+            "default": "community",
+            "title": "Trust Level",
+            "type": "string"
+          },
+          "repo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Repo"
+          },
+          "tags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tags",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "identifier"
+        ],
+        "title": "DesktopHubResult",
+        "type": "object"
+      },
+      "DesktopHubScanFinding": {
+        "additionalProperties": false,
+        "properties": {
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "file": {
+            "title": "File",
+            "type": "string"
+          },
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Line"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "category",
+          "file",
+          "description"
+        ],
+        "title": "DesktopHubScanFinding",
+        "type": "object"
+      },
+      "DesktopHubScanResult": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "identifier": {
+            "title": "Identifier",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "trust_level": {
+            "title": "Trust Level",
+            "type": "string"
+          },
+          "verdict": {
+            "title": "Verdict",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "policy": {
+            "title": "Policy",
+            "type": "string"
+          },
+          "policy_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Policy Reason"
+          },
+          "findings": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopHubScanFinding"
+            },
+            "title": "Findings",
+            "type": "array"
+          },
+          "severity_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Severity Counts",
+            "type": "object"
+          }
+        },
+        "required": [
+          "name",
+          "identifier",
+          "source",
+          "trust_level",
+          "verdict",
+          "summary",
+          "policy",
+          "findings",
+          "severity_counts"
+        ],
+        "title": "DesktopHubScanResult",
+        "type": "object"
+      },
+      "DesktopHubSearchResult": {
+        "additionalProperties": false,
+        "properties": {
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopHubResult"
+            },
+            "title": "Results",
+            "type": "array"
+          },
+          "source_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Source Counts",
+            "type": "object"
+          },
+          "timed_out": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Timed Out",
+            "type": "array"
+          },
+          "installed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DesktopHubInstalled"
+            },
+            "title": "Installed",
+            "type": "object"
+          }
+        },
+        "required": [
+          "results",
+          "source_counts",
+          "timed_out",
+          "installed"
+        ],
+        "title": "DesktopHubSearchResult",
+        "type": "object"
+      },
+      "DesktopHubSource": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Available"
+          },
+          "rate_limited": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Rate Limited"
+          },
+          "searchable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Searchable"
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ],
+        "title": "DesktopHubSource",
+        "type": "object"
+      },
+      "DesktopHubSourcesResult": {
+        "additionalProperties": false,
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopHubSource"
+            },
+            "title": "Sources",
+            "type": "array"
+          },
+          "index_available": {
+            "title": "Index Available",
+            "type": "boolean"
+          },
+          "featured": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopHubResult"
+            },
+            "title": "Featured",
+            "type": "array"
+          },
+          "installed": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/DesktopHubInstalled"
+            },
+            "title": "Installed",
+            "type": "object"
+          }
+        },
+        "required": [
+          "sources",
+          "index_available",
+          "featured",
+          "installed"
+        ],
+        "title": "DesktopHubSourcesResult",
+        "type": "object"
+      },
+      "DesktopRestParams": {
+        "additionalProperties": false,
+        "properties": {
+          "method": {
+            "default": "GET",
+            "title": "Method",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          },
+          "body": {
+            "default": null,
+            "title": "Body"
+          },
+          "upload": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DesktopRestUpload"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "timeout_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Timeout Ms"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "title": "DesktopRestParams",
+        "type": "object"
+      },
+      "DesktopRestResult": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "title": "Status",
+            "type": "integer"
+          },
+          "content_type": {
+            "title": "Content Type",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "content_type",
+          "text"
+        ],
+        "title": "DesktopRestResult",
+        "type": "object"
+      },
+      "DesktopRestUpload": {
+        "additionalProperties": false,
+        "properties": {
+          "filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Filename"
+          },
+          "bytes_b64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Bytes B64"
+          },
+          "content_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Content Type"
+          }
+        },
+        "title": "DesktopRestUpload",
+        "type": "object"
+      },
+      "DesktopSkillContentParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "DesktopSkillContentParams",
+        "type": "object"
+      },
+      "DesktopSkillContentResult": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "content",
+          "path"
+        ],
+        "title": "DesktopSkillContentResult",
+        "type": "object"
+      },
+      "DesktopSkillItem": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "title": "Description",
+            "type": "string"
+          },
+          "category": {
+            "default": "",
+            "title": "Category",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "provenance": {
+            "default": "agent",
+            "title": "Provenance",
+            "type": "string"
+          },
+          "usage": {
+            "default": 0,
+            "title": "Usage",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "enabled"
+        ],
+        "title": "DesktopSkillItem",
+        "type": "object"
+      },
+      "DesktopSkillListResult": {
+        "additionalProperties": false,
+        "properties": {
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/DesktopSkillItem"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills"
+        ],
+        "title": "DesktopSkillListResult",
+        "type": "object"
+      },
+      "DesktopSkillToggleParams": {
+        "additionalProperties": false,
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Profile"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "enabled"
+        ],
+        "title": "DesktopSkillToggleParams",
+        "type": "object"
+      },
+      "DesktopSkillToggleResult": {
+        "additionalProperties": false,
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "name",
+          "enabled"
+        ],
+        "title": "DesktopSkillToggleResult",
         "type": "object"
       },
       "DiagnosticsShareNousParams": {
@@ -28637,6 +30020,15 @@
         "title": "SessionArchiveResult",
         "type": "object"
       },
+      "SessionArchivedFilter": {
+        "enum": [
+          "exclude",
+          "include",
+          "only"
+        ],
+        "title": "SessionArchivedFilter",
+        "type": "string"
+      },
       "SessionBranchParams": {
         "additionalProperties": false,
         "properties": {
@@ -30650,6 +32042,10 @@
             "default": false,
             "title": "Include Hidden",
             "type": "boolean"
+          },
+          "archived": {
+            "$ref": "#/components/schemas/SessionArchivedFilter",
+            "default": "exclude"
           }
         },
         "title": "SessionListParams",
@@ -30707,6 +32103,18 @@
             "title": "Started At",
             "type": "number"
           },
+          "last_active": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Last Active"
+          },
           "message_count": {
             "default": 0,
             "title": "Message Count",
@@ -30728,6 +32136,18 @@
             "default": "",
             "title": "Source",
             "type": "string"
+          },
+          "archived": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Archived"
           }
         },
         "required": [
@@ -32898,7 +34318,7 @@
       },
       "SharedMetricsUpdateRunParams": {
         "additionalProperties": false,
-        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``hermes update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
+        "description": "One Desktop PACKAGED self-update (electron-updater / App Installer / Store). Source-checkout\nhand-offs run ``aro update`` and are counted from its receipt, never here. Raw words; the\nbackend buckets them: ``outcome`` success|failed|noop|refused, ``failed_stage``\ndownload|verify|apply|restart, ``mechanism`` the updater strategy kind, ``duration_ms`` wall\ntime, ``from_commit_date`` the updated-from build's commit time (epoch seconds) when known.",
         "properties": {
           "profile": {
             "anyOf": [
@@ -39524,7 +40944,7 @@
     },
     {
       "name": "display.status",
-      "summary": "This profile's screen started or stopped (also for transitions made outside hermes serve).",
+      "summary": "This profile's screen started or stopped (also for transitions made outside aro serve).",
       "params": [
         {
           "name": "payload",

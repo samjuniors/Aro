@@ -306,7 +306,7 @@ const ActiveThreadTimeline: FC = () => {
 
   return (
     <div
-      aria-label="Conversation timeline"
+      aria-label={t.aroUi.conversationTimeline}
       data-slot="thread-timeline"
       data-suppress-pane-reveal=""
       ref={root}

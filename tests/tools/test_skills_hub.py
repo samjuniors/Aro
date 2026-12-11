@@ -2069,6 +2069,7 @@ class TestLoadHermesIndex:
         import tools.skills_hub_search as hub_search
 
         self._isolate_cache(monkeypatch, tmp_path)
+        monkeypatch.setenv("ARO_SKILLS_INDEX_URL", "https://catalog.example.org/skills.json")
 
         captured = {}
 
@@ -2096,6 +2097,7 @@ class TestLoadHermesIndex:
         import tools.skills_hub_search as hub_search
 
         cache_file = self._isolate_cache(monkeypatch, tmp_path)
+        monkeypatch.setenv("ARO_SKILLS_INDEX_URL", "https://catalog.example.org/skills.json")
         cache_file.write_text(json.dumps({"skills": [{"name": "stale"}]}))
         # Force the cache to look expired so the network path runs.
         old = time.time() - (HERMES_INDEX_TTL + 100)
@@ -2110,6 +2112,17 @@ class TestLoadHermesIndex:
 
         data = _load_hermes_index()
         assert data == {"skills": [{"name": "stale"}]}
+
+    def test_no_configured_index_never_contacts_hermes(self, monkeypatch, tmp_path):
+        """Default Aro discovery cannot accidentally contact the legacy Nous URL."""
+        import tools.skills_hub_search as hub_search
+
+        self._isolate_cache(monkeypatch, tmp_path)
+        monkeypatch.delenv("ARO_SKILLS_INDEX_URL", raising=False)
+        monkeypatch.delenv("HERMES_SKILLS_INDEX_URL", raising=False)
+        monkeypatch.setattr(hub_search, "_load_stale_index_cache", lambda: None)
+        monkeypatch.setattr(hub_search, "hub", lambda: (_ for _ in ()).throw(AssertionError("unexpected outbound hub HTTP")))
+        assert _load_hermes_index() is None
 
 # ---------------------------------------------------------------------------
 # Referenced-path extraction & missing support files (regression: a prose

@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -143,6 +143,16 @@ export function ConnectionSwitcher({ compact = false, onConnect }: { compact?: b
         </DropdownMenuTrigger>
         <DropdownMenuContent
           align="start"
+          // Searchable, it holds a text box, which a role=menu may not own: the popover becomes a
+          // dialog with the box beside the menu (same shape as ModelPickerContent).
+          {...(searchable
+            ? {
+                'aria-label': t.settings.connections.title,
+                'aria-labelledby': undefined,
+                'aria-orientation': undefined,
+                role: 'dialog'
+              }
+            : {})}
           className={cn('min-w-52 max-w-72', searchable && 'w-72 overflow-hidden p-0')}
           collisionPadding={8}
           onKeyDownCapture={event => {
@@ -189,39 +199,41 @@ export function ConnectionSwitcher({ compact = false, onConnect }: { compact?: b
               <DropdownMenuSeparator className="m-0" />
             </>
           )}
-          <DropdownMenuRadioGroup
-            className={
-              searchable
-                ? 'dt-portal-scrollbar h-48 max-h-[calc(var(--radix-dropdown-menu-content-available-height)-4.5rem)] overflow-y-auto p-1'
-                : undefined
-            }
-            onValueChange={choose}
-            ref={connectionListRef}
-            value={activeConnectionId ?? ''}
-          >
-            {displayedConnections.length === 0 ? (
-              <div
-                className="flex h-full items-center justify-center px-4 text-center text-xs text-(--ui-text-tertiary)"
-                role="status"
-              >
-                {t.settings.connections.noSearchResults}
-              </div>
-            ) : (
-              displayedConnections.map(connection => (
-                <DropdownMenuRadioItem
-                  className={cn('min-w-0', searchable && dropdownMenuRow)}
-                  key={connection.id}
-                  value={connection.id}
+          <SearchableMenuList label={t.settings.connections.title} searchable={searchable}>
+            <DropdownMenuRadioGroup
+              className={
+                searchable
+                  ? 'dt-portal-scrollbar h-48 max-h-[calc(var(--radix-dropdown-menu-content-available-height)-4.5rem)] overflow-y-auto p-1'
+                  : undefined
+              }
+              onValueChange={choose}
+              ref={connectionListRef}
+              value={activeConnectionId ?? ''}
+            >
+              {displayedConnections.length === 0 ? (
+                <div
+                  className="flex h-full items-center justify-center px-4 text-center text-xs text-(--ui-text-tertiary)"
+                  role="status"
                 >
-                  <ConnectionLabel connection={connection} />
-                </DropdownMenuRadioItem>
-              ))
-            )}
-          </DropdownMenuRadioGroup>
-          <DropdownMenuSeparator className={searchable ? 'm-0' : undefined} />
-          <DropdownMenuItem className={searchable ? dropdownMenuRow : undefined} onSelect={onConnect}>
-            <ManageGatewaysLabel label={t.profiles.connectGateway} />
-          </DropdownMenuItem>
+                  {t.settings.connections.noSearchResults}
+                </div>
+              ) : (
+                displayedConnections.map(connection => (
+                  <DropdownMenuRadioItem
+                    className={cn('min-w-0', searchable && dropdownMenuRow)}
+                    key={connection.id}
+                    value={connection.id}
+                  >
+                    <ConnectionLabel connection={connection} />
+                  </DropdownMenuRadioItem>
+                ))
+              )}
+            </DropdownMenuRadioGroup>
+            <DropdownMenuSeparator className={searchable ? 'm-0' : undefined} />
+            <DropdownMenuItem className={searchable ? dropdownMenuRow : undefined} onSelect={onConnect}>
+              <ManageGatewaysLabel label={t.profiles.connectGateway} />
+            </DropdownMenuItem>
+          </SearchableMenuList>
         </DropdownMenuContent>
       </DropdownMenu>
       {localDeviceDialog}
@@ -284,5 +296,23 @@ function ConnectionLabel({ connection }: { connection: DesktopRegistryConnection
       <ConnectionGlyph connection={connection} />
       <span className="truncate">{connection.label}</span>
     </span>
+  )
+}
+
+function SearchableMenuList({
+  children,
+  label,
+  searchable
+}: {
+  children: ReactNode
+  label: string
+  searchable: boolean
+}) {
+  return searchable ? (
+    <div aria-label={label} aria-orientation="vertical" role="menu">
+      {children}
+    </div>
+  ) : (
+    <>{children}</>
   )
 }

@@ -42,6 +42,7 @@ export function OverlayView({
   rootClassName,
   titlebarActions
 }: OverlayViewProps) {
+  // eslint-disable-next-line no-restricted-syntax -- captures the focused DOM element, not an atom mirror
   useEffect(() => {
     const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
 

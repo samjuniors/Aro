@@ -228,7 +228,7 @@ def test_utf32_le_bom_leaves_file_untouched(tmp_path, caplog):
     raw = codecs.BOM_UTF32_LE + content.encode("utf-32-le")
     env_file.write_bytes(raw)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.env_loader"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.env_loader"):
         _sanitize_env_file_if_needed(env_file)
 
     assert env_file.read_bytes() == raw  # untouched
@@ -256,7 +256,7 @@ def test_utf32_warning_fires_once_per_path(tmp_path, caplog, monkeypatch):
     raw = codecs.BOM_UTF32_LE + content.encode("utf-32-le")
     env_file.write_bytes(raw)
 
-    with caplog.at_level(logging.WARNING, logger="hermes_cli.env_loader"):
+    with caplog.at_level(logging.WARNING, logger="aro_cli.env_loader"):
         _sanitize_env_file_if_needed(env_file)
         _sanitize_env_file_if_needed(env_file)
         _sanitize_env_file_if_needed(env_file)

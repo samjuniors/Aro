@@ -21,7 +21,7 @@ Gmail, Calendar, Drive, Docs, Sheets via gws CLI or Python.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Google`, `Gmail`, `Calendar`, `Drive`, `Sheets`, `Docs`, `Contacts`, `Email`, `OAuth` |
-| Related skills | [`himalaya`](../../bundled/email/email-himalaya.md) |
+| Related skills | [`himalaya`](../../optional/email/email-himalaya.md) |
 
 ## Reference: full SKILL.md
 

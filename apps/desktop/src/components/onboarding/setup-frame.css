@@ -62,12 +62,6 @@
   font-size: 14px;
   line-height: 1.5;
 }
-.aro-setup-theme-toggle {
-  position: fixed;
-  inset-block-start: 10px;
-  inset-inline-start: 14px;
-  z-index: 10;
-}
 .aro-setup-close {
   position: fixed;
   inset-block-start: 10px;
@@ -215,7 +209,8 @@
   line-height: 1.45;
   color: var(--muted-foreground);
 }
-.aro-setup-tile[aria-pressed='true'] {
+.aro-setup-tile[aria-pressed='true'],
+.aro-setup-tile[aria-checked='true'] {
   border-color: var(--primary);
   background: color-mix(in srgb, var(--codex-panel, var(--background)) 92%, var(--primary));
 }

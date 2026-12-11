@@ -12,6 +12,8 @@
 
 import { useState } from 'react'
 
+import { useI18n } from '@/i18n'
+
 import { type AroBridgeStep, useAroBridge } from './bridge'
 import { IconBolt, IconBrain, IconRefresh, IconSearch, IconStop, IconWarning, IconX, IconZap } from './Icons'
 import { Badge, Button, EmptyState, Input, Panel, Segmented } from './ui'
@@ -29,6 +31,7 @@ function ThinkingRow({ step }: { step: Extract<AroBridgeStep, { kind: 'thinking'
 }
 
 function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 'tool' }>; onResolve: (callId: string, ok: boolean, output: string) => void }) {
+  const { t } = useI18n()
   const [output, setOutput] = useState('')
   const pending = step.ok === undefined
 
@@ -58,8 +61,8 @@ function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 't
             placeholder="tool runs in the host — paste its output (or send empty)"
             value={output}
           />
-          <Button onClick={() => onResolve(step.callId, true, output)} size="xs" variant="success">Resolve</Button>
-          <Button onClick={() => onResolve(step.callId, false, output || 'tool failed')} size="xs" variant="danger">Fail</Button>
+          <Button onClick={() => onResolve(step.callId, true, output)} size="xs" variant="success">{t.aroBridge.resolve}</Button>
+          <Button onClick={() => onResolve(step.callId, false, output || 'tool failed')} size="xs" variant="danger">{t.aroBridge.fail}</Button>
         </div>
       )}
     </div>
@@ -69,12 +72,12 @@ function ToolCard({ step, onResolve }: { step: Extract<AroBridgeStep, { kind: 't
 function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> }) {
   return (
     <div className="flex gap-3">
-      <span className="mt-0.5 flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft">
+      <span className="mt-0.5 flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg">
         <IconZap size={12} />
       </span>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <span className="text-aro-sm font-semibold text-aro-ink">Aro</span>
+          <span className="text-aro-sm font-semibold text-aro-ink">Aro</span> {/* i18n-allow: brand */}
           {!step.closed && <span className="font-aro-mono text-aro-xs text-aro-cyan"><span className="animate-aro-caret">▊</span></span>}
           {step.ms !== undefined && <span className="font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
         </div>
@@ -86,7 +89,7 @@ function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> 
 
 function ErrorRow({ step }: { step: Extract<AroBridgeStep, { kind: 'error' }> }) {
   return (
-    <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2 text-aro-sm text-aro-rose">
+    <div className="flex items-center gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2 text-aro-sm text-aro-rose-fg">
       <IconWarning size={12} />
       {step.message}
     </div>
@@ -96,6 +99,7 @@ function ErrorRow({ step }: { step: Extract<AroBridgeStep, { kind: 'error' }> })
 /* ================================ page ================================ */
 
 export function AroBridgeView() {
+  const { t } = useI18n()
   const { status, sessionId, activeSessionId, startError, steps, busy, send, toolResult, interrupt, stop, restart } = useAroBridge()
   const [engine, setEngine] = useState<'demo' | 'openai'>(import.meta.env.DEV ? 'demo' : 'openai')
   const [baseUrl, setBaseUrl] = useState('http://localhost:8642/v1')
@@ -122,7 +126,7 @@ export function AroBridgeView() {
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>
-          <h1 className="text-aro-md font-semibold text-aro-ink">Bridge session</h1>
+          <h1 className="text-aro-md font-semibold text-aro-ink">{t.aroBridge.title}</h1>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           {chip}
@@ -153,7 +157,7 @@ export function AroBridgeView() {
       {import.meta.env.DEV && engine === 'demo' && (
         <div className="flex items-center gap-2 border-b border-aro-amber/20 bg-aro-amber-tint/40 px-5 py-2 text-aro-xs text-aro-ink-3">
           <IconWarning className="shrink-0 text-aro-amber" size={12} />
-          <span>Running in <strong>demo / test mode</strong> (canned responses). Switch to <strong>OpenAI</strong> above to run against a real model engine.</span>
+          <span>{t.aroUi.bridgeDemoPrefix} <strong>{t.aroUi.bridgeDemoMode}</strong> {t.aroUi.bridgeDemoMiddle} <strong>OpenAI</strong> {t.aroUi.bridgeDemoSuffix}</span>{/* i18n-allow: brand */}
         </div>
       )}
 
@@ -162,7 +166,7 @@ export function AroBridgeView() {
           <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">endpoint</span>
           <Input aria-label="base url" className="w-[200px]" onChange={e => setBaseUrl(e.target.value)} placeholder="https://api.openai.com/v1" value={baseUrl} />
           <Input aria-label="model" className="w-[140px]" onChange={e => setModel(e.target.value)} placeholder="model name" value={model} />
-          <Input aria-label="api key" className="w-[140px]" onChange={e => setApiKey(e.target.value)} placeholder="API key (optional)" type="password" value={apiKey} />
+          <Input aria-label={t.aroBridge.apiKeyAria} className="w-[140px]" onChange={e => setApiKey(e.target.value)} placeholder={t.aroBridge.apiKeyPh} type="password" value={apiKey} />
           <Button
             onClick={() => restart({ engine: 'openai', baseUrl, model, apiKey })}
             size="xs"
@@ -176,7 +180,7 @@ export function AroBridgeView() {
       <div className="aro-scroll-thin flex-1 overflow-y-auto">
         <div className="mx-auto flex max-w-[760px] flex-col gap-3.5 px-5 py-6">
           {startError && (
-            <div className="flex items-start gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2.5 text-aro-sm leading-relaxed text-aro-rose">
+            <div className="flex items-start gap-2 rounded-control border border-aro-rose/25 bg-aro-rose-tint/60 px-3 py-2.5 text-aro-sm leading-relaxed text-aro-rose-fg">
               <IconWarning className="mt-0.5 shrink-0" size={13} />
               <div className="flex-1">
                 <div>{startError}</div>
@@ -186,7 +190,7 @@ export function AroBridgeView() {
                     : "The daemon requires the checkout's venv python (HERMES_DESKTOP_PYTHON overrides it)."}
                 </div>
               </div>
-              <Button icon={IconRefresh} onClick={() => restart({ engine, ...(engine === 'openai' ? { baseUrl, model, apiKey } : {}) })} size="xs" variant="outline">Retry</Button>
+              <Button icon={IconRefresh} onClick={() => restart({ engine, ...(engine === 'openai' ? { baseUrl, model, apiKey } : {}) })} size="xs" variant="outline">{t.aroBridge.retry}</Button>
             </div>
           )}
 
@@ -220,7 +224,7 @@ export function AroBridgeView() {
 
           {busy && (
             <div className="flex items-center gap-2.5 pl-10">
-              <span className="flex size-[26px] items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-soft"><IconZap className="animate-aro-breathe" size={12} /></span>
+              <span className="flex size-[26px] items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"><IconZap className="animate-aro-breathe" size={12} /></span>
               <span className="text-aro-sm text-aro-ink-3">Aro is working — events stream in as they run</span>
             </div>
           )}

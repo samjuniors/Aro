@@ -207,7 +207,10 @@ export function CapabilityScopeSelector({
         <span className="text-[var(--aro-text-2xs,10px)] font-medium text-(--ui-text-tertiary)">{t.skills.configuringProfile}</span>
       )}
       <Select onValueChange={scope.onChange} value={scope.value}>
-        <SelectTrigger className={cn('text-xs', compact ? 'h-6 min-w-0 w-full px-2 truncate' : 'h-7 w-56')}>
+        <SelectTrigger
+          aria-label={t.skills.configuringProfile.replace(/[:：]/g, '').trim() || 'Configuring'}
+          className={cn('text-xs', compact ? 'h-6 min-w-0 w-full px-2 truncate' : 'h-7 w-56')}
+        >
           {compact ? (
             <span className="min-w-0 truncate" data-slot="compact-select-value">
               <SelectValue />

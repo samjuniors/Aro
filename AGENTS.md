@@ -51,7 +51,7 @@ grow: expansive at the edges, conservative at the waist.
 
 ### What we want
 
-- **Fix real bugs, well.** Reproduce the symptom on current `main`, point to the exact line
+- **Fix real bugs, well.** Reproduce the symptom on current `AroMain`, point to the exact line
   where it manifests, and fix the whole bug class — sibling call paths included.
 - **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/
   dashboard features land routinely, including large ones — as long as they integrate with
@@ -133,7 +133,7 @@ the sweeper when a PR is NOT safe to close (when in doubt, leave it open for a h
   rest as a focused follow-up.
 
 Throughline: **verify the claim AND the intent against the codebase before writing or merging
-a fix.** A reproduction on current `main` plus a line-level account beats a plausible
+a fix.** A reproduction on current `AroMain` plus a line-level account beats a plausible
 rationale. When unsure about intent, asking is cheaper than shipping a fix that fights the
 design.
 
@@ -154,7 +154,7 @@ scope authority; these are the rules that matter at submission time:
   vulnerabilities. File them as regular issues/PRs; don't route them through the private
   channel or describe them as vulnerabilities.
 - **Name the boundary.** A security issue or PR states which §2 trust boundary is crossed,
-  with `path/to/file.py:line` references and a reproduction on current `main`.
+  with `path/to/file.py:line` references and a reproduction on current `AroMain`.
 - **Sweeper:** a public issue or PR that discloses an apparent §3.1 vulnerability is never a
   sweeper close or merge candidate; leave it for a maintainer.
 
@@ -372,10 +372,12 @@ that guidance.
 
 ## Commits, Merges, PRs
 
-- **Squash merges from stale branches silently revert recent fixes.** Before squash-merging,
-  bring the branch to `main` (`git fetch origin main && git reset --hard origin/main`, re-apply
-  the PR's commits). Verify with `git diff HEAD~1..HEAD` after merging — unexpected deletions
-  are a red flag.
+- **Review the actual change against the current target before merging.** For a PR targeting
+  `AroMain`, fetch it with `git fetch origin AroMain`. From a clean checkout of the PR branch,
+  rebase unpublished commits onto `origin/AroMain`, or merge `origin/AroMain` into a published PR
+  branch to avoid rewriting its history. For a stacked PR, use its actual base branch instead.
+  Resolve conflicts deliberately, rerun applicable checks, and inspect the landed diff for
+  unintended changes.
 - Salvage by cherry-pick so contributor authorship survives (see rubric).
 - Tests per fix: 1–2 INVARIANT tests (behaviour contract, proven red on base), never
   change-detectors; ≤ 2 tests is the salvage bar too. Reject/rewrite in salvaged diffs:

@@ -11,6 +11,7 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, lazy, memo, type ReactNode, Suspense, useMemo } from 'react'
 import { Navigate, Route, Routes, useParams } from 'react-router'
 
+import { $directRuntimeReady, $directStdioActive } from '@/adapters/runtime'
 import { AroSidebar } from '@/aro/AroSidebar'
 import { ContribBoundary, ContribRender } from '@/contrib/react/boundary'
 import { useContributions } from '@/contrib/react/use-contributions'
@@ -96,10 +97,13 @@ export const StatusbarSurface = memo(function StatusbarSurface({
   const activeConnectionId = useStore($activeConnectionId)
   const activeGatewayProfile = useStore($activeGatewayProfile)
   const gatewayState = useStore($gatewayState)
+  const directReady = useStore($directRuntimeReady)
+  const isDirect = useStore($directStdioActive)
+  const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
   const guideOpening = useStore($guideOpening)
   const freshDraftReady = useStore($freshDraftReady)
   const gatewayScope = `${activeConnectionId ?? ''}\0${activeGatewayProfile}`
-  const { inferenceStatus, statusSnapshot } = useStatusSnapshot(gatewayState, actions.requestGateway, gatewayScope)
+  const { inferenceStatus, statusSnapshot } = useStatusSnapshot(effectiveGatewayState, actions.requestGateway, gatewayScope)
   const extraLeftItems = useStatusbarContributions('left')
   const extraRightItems = useStatusbarContributions('right')
 
@@ -110,7 +114,7 @@ export const StatusbarSurface = memo(function StatusbarSurface({
     extraLeftItems,
     extraRightItems,
     freshDraftReady,
-    gatewayState,
+    gatewayState: effectiveGatewayState,
     inferenceStatus,
     openAgents: actions.openAgents,
     openCommandCenterSection: actions.openCommandCenterSection,
@@ -137,12 +141,16 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
   const activeGatewayProfile = useStore($activeGatewayProfile)
   const gateway = useStore($gateway)
   const gatewayState = useStore($gatewayState)
+  const directReady = useStore($directRuntimeReady)
+  const isDirect = useStore($directStdioActive)
+  const effectiveGatewayState = isDirect ? (directReady ? 'open' : 'connecting') : gatewayState
+  const isGatewayOpen = effectiveGatewayState === 'open'
   const routeSnapshot = useContributions(ROUTES_AREA)
   const routeContributions = contributedRoutes(routeSnapshot)
 
   const modelMenuContent = useMemo(
     () =>
-      gatewayState === 'open' ? (
+      isGatewayOpen ? (
         <ModelMenuPanel
           gateway={gateway || undefined}
           onFollowDefaultModel={actions.followDefaultModel}
@@ -152,12 +160,12 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
           requestGateway={actions.requestGateway}
         />
       ) : null,
-    [actions, activeConnectionId, activeGatewayProfile, gateway, gatewayState]
+    [actions, activeConnectionId, activeGatewayProfile, gateway, isGatewayOpen]
   )
 
   const reasoningMenuContent = useMemo(
     () =>
-      gatewayState === 'open' ? (
+      isGatewayOpen ? (
         <ReasoningMenuPanel
           gateway={gateway || undefined}
           onSelectModel={actions.selectModel}
@@ -166,7 +174,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
           requestGateway={actions.requestGateway}
         />
       ) : null,
-    [actions, activeConnectionId, activeGatewayProfile, gateway, gatewayState]
+    [actions, activeConnectionId, activeGatewayProfile, gateway, isGatewayOpen]
   )
 
   const chatActions = useMemo(() => latestChatActions(actions), [actions])
@@ -176,7 +184,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
   // host props as the two panels above — one controller, one code path.
   const aroModelMenuContent = useMemo(
     () =>
-      gatewayState === 'open' ? (
+      isGatewayOpen ? (
         <AroModelMenuPanel
           gateway={gateway || undefined}
           onSelectModel={actions.selectModel}
@@ -187,7 +195,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
           {modelMenuContent}
         </AroModelMenuPanel>
       ) : null,
-    [actions, activeConnectionId, activeGatewayProfile, gateway, gatewayState, modelMenuContent]
+    [actions, activeConnectionId, activeGatewayProfile, gateway, isGatewayOpen, modelMenuContent]
   )
 
   const chatView = (

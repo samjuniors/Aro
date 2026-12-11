@@ -72,6 +72,11 @@
   background: var(--color-hover, var(--aro-hover, var(--dt-accent)));
 }
 
+.sidebar-mode-tab:active {
+  background: var(--color-active, var(--aro-active, var(--dt-accent)));
+  transform: scale(0.98);
+}
+
 .sidebar-mode-tab.selected {
   background: var(--color-raise, var(--aro-raise, var(--dt-card)));
   color: var(--color-ink, var(--aro-ink, var(--dt-foreground)));
@@ -81,7 +86,8 @@
 
 .sidebar-mode-badge {
   font-family: var(--font-mono, monospace);
-  font-size: 8.5px;
+  font-size: var(--aro-text-2xs, 10px);
+  line-height: var(--aro-lh-tight, 14px);
   text-transform: uppercase;
   padding: 1px 4px;
   border-radius: 4px;
@@ -137,6 +143,11 @@
   background: var(--color-hover, var(--aro-hover, var(--dt-accent)));
   border-color: var(--color-line-strong, var(--aro-line-strong, var(--dt-primary)));
   color: var(--color-ink, var(--aro-ink, var(--dt-foreground)));
+}
+
+.new-session-action:active {
+  background: var(--color-active, var(--aro-active, var(--dt-accent)));
+  transform: scale(0.98);
 }
 
 .sidebar-search-wrap {

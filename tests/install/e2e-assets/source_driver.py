@@ -22,7 +22,13 @@ def desktop_outputs(root: Path) -> list[Path]:
     ) for path in desktop.glob(pattern)]
 
 
-def verify_products(root: Path, desktop: str, node: Path | None = None) -> None:
+def verify_products(
+    root: Path,
+    desktop: str,
+    node: Path | None = None,
+    *,
+    legacy_product_receipts: bool = False,
+) -> None:
     app = root / "apps/desktop"
     outputs = desktop_outputs(root)
     has_desktop = (app / "dist/index.html").exists() or any((app / "release").glob("*"))
@@ -37,9 +43,21 @@ def verify_products(root: Path, desktop: str, node: Path | None = None) -> None:
         ) for path in app.glob(pattern) if path.is_file() and path.stat().st_size]
         if not executables:
             raise RuntimeError("desktop executable is missing or empty")
+    if legacy_product_receipts:
+        # beta.1 predates the hermes-build.json freshness receipt. Still verify
+        # the actual shipped entrypoints; do not apply today's receipt contract
+        # to a historical build that could not have produced those receipts.
+        legacy_outputs = (
+            ("tui", root / "ui-tui/dist/entry.js"),
+            ("web", root / "aro_cli/web_dist/index.html"),
+        )
+        for product, entrypoint in legacy_outputs:
+            if not entrypoint.is_file() or entrypoint.stat().st_size == 0:
+                raise RuntimeError(f"legacy {product} output is missing or empty: {entrypoint}")
+        return
     if node is None:
         return  # Historical builds have no compiler receipt contract.
-    products = [("tui", root / "ui-tui/dist"), ("web", root / "hermes_cli/web_dist")]
+    products = [("tui", root / "ui-tui/dist"), ("web", root / "aro_cli/web_dist")]
     if desktop == "present":
         products.extend(("desktop", out) for out in outputs)
     for product, out in products:
@@ -52,7 +70,13 @@ def verify_products(root: Path, desktop: str, node: Path | None = None) -> None:
             raise RuntimeError(f"{product} output is missing, stale, or damaged: {out}")
 
 
-def probe_pm(root: Path, desktop: str, command: list[str]) -> None:
+def probe_pm(
+    root: Path,
+    desktop: str,
+    command: list[str],
+    *,
+    legacy_product_receipts: bool = False,
+) -> None:
     # Use the launcher's Python ABI, but deliberately do NOT execute its
     # bootstrap: that would complete dependencies or recover markers for it.
     sys.path.insert(0, str(root))
@@ -71,7 +95,7 @@ def probe_pm(root: Path, desktop: str, command: list[str]) -> None:
     node = installed_package("node")
     if node is None or node.binary is None:
         raise RuntimeError("installed Node is missing or does not match the target pin")
-    verify_products(root, desktop, node.binary)
+    verify_products(root, desktop, node.binary, legacy_product_receipts=legacy_product_receipts)
 
 
 def main() -> None:
@@ -80,10 +104,20 @@ def main() -> None:
     parser.add_argument("--launcher", type=Path, required=True)
     parser.add_argument("--desktop", choices=("absent", "present"), required=True)
     parser.add_argument("--runtime-command", help=argparse.SUPPRESS)
+    parser.add_argument(
+        "--legacy-product-receipts",
+        action="store_true",
+        help="Verify legacy entrypoints without requiring the newer hermes-build.json receipt.",
+    )
     args = parser.parse_args()
     root = args.root.resolve()
     if args.runtime_command:
-        probe_pm(root, args.desktop, json.loads(args.runtime_command))
+        probe_pm(
+            root,
+            args.desktop,
+            json.loads(args.runtime_command),
+            legacy_product_receipts=args.legacy_product_receipts,
+        )
     elif (root / "pm/lock.json").is_file():
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", HERMES_DISABLE_LAZY_INSTALLS="1")
         result = subprocess.run([str(args.launcher), "--print-runtime-command"],
@@ -93,7 +127,8 @@ def main() -> None:
             raise RuntimeError("invalid published runtime command")
         subprocess.run([command[0], "-I", "-B", str(Path(__file__).resolve()),
                         "--root", str(root), "--launcher", str(args.launcher),
-                        "--desktop", args.desktop, "--runtime-command", json.dumps(command)],
+                        "--desktop", args.desktop, "--runtime-command", json.dumps(command),
+                        *(["--legacy-product-receipts"] if args.legacy_product_receipts else [])],
                        env=env, check=True, timeout=300)
     else:
         verify_products(root, args.desktop)

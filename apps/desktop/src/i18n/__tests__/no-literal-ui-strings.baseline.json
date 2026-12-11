@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Per-file ratchet baseline for hardcoded English UI strings in apps/desktop/src. Counts only shrink; lower them with UPDATE_RATCHET=1 npx vitest run no-literal-ui-strings.",
+  "generated": true,
+  "files": {}
+}

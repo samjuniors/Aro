@@ -102,3 +102,28 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section > div:first-child > div { opacity: 0; transition: opacity 120ms ease-out; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section:is(:hover, :focus-within) > div:first-child > div { opacity: 1; }
+
+/* Docked summary: when the chat pane is too narrow for the card to sit in the
+   gutters beside the reading column, it attaches to the header edge as a
+   full-width sheet instead of floating over messages. Presentation only. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-docked] .aro-pinned-summary {
+  inset-inline: 0;
+  width: auto;
+  max-height: min(45vh, 360px);
+  overflow-y: auto;
+  top: 52px;
+  border-radius: 0 0 var(--aro-radius-panel) var(--aro-radius-panel);
+  border-inline: none;
+  border-block-start: 1px solid var(--aro-line-soft);
+  translate: 0 0;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-docked] .aro-pinned-summary[aria-hidden='true'] {
+  translate: 0 calc(-1 * var(--aro-dist-sm));
+}
+
+/* Push-down: the header (box-sizing: border-box) grows by the measured sheet
+   height; its own content stays centered in the first 52px. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-aro-session-header-mode='session']:has(.aro-pinned-summary-anchor[data-docked]) {
+  height: calc(52px + var(--aro-summary-dock-h, 0px));
+  padding-block-end: var(--aro-summary-dock-h, 0px);
+}

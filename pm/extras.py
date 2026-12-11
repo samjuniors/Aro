@@ -180,7 +180,7 @@ def _evaluate_in_runtime(marker: str, environment: dict[str, str]) -> bool:
 
 def install_hint(extra: str) -> str:
     """The one command users are told to run for a missing extra."""
-    return f"hermes pm install --extra {extra}"
+    return f"aro pm install --extra {extra}"
 
 
 def ensure_import(extra: str) -> None:
@@ -209,7 +209,7 @@ def ensure_import(extra: str) -> None:
         app_running = bool(getattr(get_app_or_none(), "is_running", False))
     if not app_running and sys.stdin.isatty() and sys.stdout.isatty():
         try:
-            answer = input(f"\nThis needs Hermes' optional {extra!r} feature, which isn't installed yet.\n"
+            answer = input(f"\nThis needs Aro's optional {extra!r} feature, which isn't installed yet.\n"
                            "Install it now? [Y/n] ").strip().lower()
         except (EOFError, KeyboardInterrupt):
             answer = "n"
@@ -233,7 +233,7 @@ def ensure_import(extra: str) -> None:
         selected = site_packages(selected_venv(root)).resolve()
         if selected not in {Path(entry).resolve() for entry in sys.path}:
             reason = restart_needed(root) or "this process does not run from the install's dependency environment"
-            raise InstallError("venv", f"{extra} installed; restart Hermes to activate it ({reason})")
+            raise InstallError("venv", f"{extra} installed; restart Aro to activate it ({reason})")
 
 
 def ensure_and_bind(extra, importer, target_globals) -> bool:
