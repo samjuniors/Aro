@@ -94,7 +94,7 @@ export const $aroRuntimeStatus = computed(
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
-    const usingDirect = preferredTransport === 'direct-stdio' && connectionMode !== 'remote'
+    const usingDirect = preferredTransport === 'direct-stdio' && connectionIsLocal(connection)
     const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState
@@ -211,7 +211,7 @@ export function getActiveAroRuntimeAdapter(): AroRuntimeAdapter {
     return hermesServeRuntimeAdapter
   }
 
-  if ($preferredLocalTransport.get() === 'direct-stdio' && directStdioRuntimeAdapter.isAvailable()) {
+  if ($preferredLocalTransport.get() === 'direct-stdio' && connectionIsLocal(connection) && directStdioRuntimeAdapter.isAvailable()) {
     return directStdioRuntimeAdapter
   }
 
@@ -293,7 +293,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   const unsubStatus = runtime.onStatusChange(applyDiagnostics)
 
   const unsubEvent = runtime.onEvent?.(eventFrame => {
-    if ($directStdioActive.get()) {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
       const sessionId =
         eventFrame.sessionId ||
         (eventFrame.payload && typeof eventFrame.payload === 'object' && 'session_id' in eventFrame.payload
@@ -311,7 +311,7 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
   })
 
   const unsubServerRequest = runtime.onServerRequest?.(serverReq => {
-    if ($directStdioActive.get()) {
+    if ($preferredLocalTransport.get() === 'direct-stdio') {
       dispatchPrimaryServerRequest(
         {
           id: String(serverReq.id),
