@@ -7,6 +7,7 @@ import subprocess
 
 import pytest
 
+from aro_cli import _launchers
 from hermes_platform.host.facts import native_arch
 from pm.environments import install_state_dir, site_packages
 from pm.lock import Lockfile
@@ -84,7 +85,9 @@ exit 0
     assert calls.read_text(encoding='utf-8-sig').splitlines() == [
         f'python find --managed-python --no-project {py_request}',
     ]
-    for name in ('hermes', 'hermes-acp'):
+    # Publish-UserCommand puts the user-facing names on PATH (aro, aro-acp), not the
+    # install-local hermes/hermes-acp launchers they forward to.
+    for name in _launchers.USER_LAUNCHERS:
         command = home / 'bin' / (name + ('.exe' if (home / 'bin' / (name + '.exe')).is_file() else '.cmd'))
         child_env = dict(env)
         child_env.pop('HERMES_HOME', None)
