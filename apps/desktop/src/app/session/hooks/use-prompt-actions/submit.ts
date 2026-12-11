@@ -879,6 +879,14 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
 
           // That resume may have bound a fresh runtime (backend respawn).
           sessionId = (resumingStoredSessionId && getRuntimeIdForStoredSession(resumingStoredSessionId)) || sessionId
+
+          // The resume's settle reset busy to its own (idle) answer; this send
+          // is still in flight, so the composer must not offer a second Enter.
+          if (targetIsCurrentView()) {
+            setMutableRef(busyRef, true)
+            scope.setBusy(true)
+            scope.setAwaitingResponse(true)
+          }
         }
 
         // Attach runs BEFORE prompt.submit, so a stale runtime id fails there
@@ -1066,6 +1074,12 @@ export function useSubmitPrompt(deps: SubmitPromptDeps) {
 
               if (index < 0 || state.messages[index].rowId === rowId) {
                 return state
+              }
+
+              // A resume merged while this RPC was in flight can already show
+              // the stored row; the optimistic copy is then a duplicate.
+              if (state.messages.some(message => message.role === 'user' && message.rowId === rowId)) {
+                return { ...state, messages: state.messages.filter((_message, i) => i !== index) }
               }
 
               return {

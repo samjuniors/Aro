@@ -6677,3 +6677,41 @@ describe('usePromptActions cron run write gate (#88443)', () => {
     )
   })
 })
+
+describe('usePromptActions prompt.submit acknowledgement', () => {
+  afterEach(() => {
+    cleanup()
+    vi.restoreAllMocks()
+  })
+
+  it('drops the optimistic prompt when a resume already merged its stored row', async () => {
+    let latest: Record<string, unknown> = {}
+
+    const requestGateway = vi.fn(async (method: string) => {
+      if (method === 'prompt.submit') {
+        // A route-open resume merged the stored prompt while this RPC ran.
+        ;(latest.messages as unknown[]).push({ id: '20-0-user', role: 'user', parts: [textPart('hello')], rowId: 42 })
+
+        return { user_row_id: 42 } as never
+      }
+
+      return {} as never
+    })
+
+    let handle: HarnessHandle | null = null
+    await actRender(
+      <Harness
+        onReady={h => (handle = h)}
+        onUpdateState={(_sessionId, _storedSessionId, state) => (latest = state)}
+        refreshSessions={async () => undefined}
+        requestGateway={requestGateway}
+      />
+    )
+
+    await handle!.submitText('hello')
+
+    const users = (latest.messages as Array<{ id: string; role: string }>).filter(message => message.role === 'user')
+
+    expect(users.map(message => message.id)).toEqual(['20-0-user'])
+  })
+})

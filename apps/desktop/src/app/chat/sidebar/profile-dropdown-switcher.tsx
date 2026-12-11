@@ -38,6 +38,7 @@ import {
   normalizeProfileKey,
   profileLabel,
   refreshActiveProfile,
+  refreshProfiles,
   selectProfile,
   setShowAllProfiles,
   sortByProfileOrder
@@ -194,7 +195,8 @@ export function ProfileSwitcher({
       data-slot="profile-switcher"
       role="group"
     >
-      <DropdownMenu>
+      {/* A profile made outside the app (CLI, another window) shows up the next time the menu opens. */}
+      <DropdownMenu onOpenChange={open => void (open && refreshProfiles().catch(() => undefined))}>
         <DropdownMenuTrigger asChild>
           {trigger ??
             (isCard ? (
