@@ -73,6 +73,22 @@ run_source_installer() {
   # Buffer before grep: git show | grep -q can lose to SIGPIPE under pipefail.
   text="$(git -C "$repo" show "$ref:scripts/install.sh")" || return
   git -C "$repo" show "$ref:scripts/install.sh" > "$script" || return
+
+  # v1.0.0-beta.1's tracked install.sh calls hermes_cli/source_completion.py,
+  # but that tag already moved the implementation to aro_cli/source_completion.py
+  # and contains no file at the legacy path. A fresh install from that tag is
+  # therefore impossible; the supported scenario is an ALREADY-installed beta.1
+  # checkout upgrading to HEAD. For this E2E seed only, adapt the temporary copy
+  # of the historical installer to invoke the canonical file from the SAME tag.
+  # The installed tree and its git SHA remain untouched; the real update path
+  # still runs against HEAD, where the compatibility shim is tested separately.
+  if grep -qF 'hermes_cli/source_completion.py' <<< "$text" \
+    && ! git -C "$repo" cat-file -e "$ref:hermes_cli/source_completion.py" 2>/dev/null \
+    && git -C "$repo" cat-file -e "$ref:aro_cli/source_completion.py" 2>/dev/null; then
+    sed 's#hermes_cli/source_completion.py#aro_cli/source_completion.py#g' "$script" > "$script.compat" || return
+    mv "$script.compat" "$script" || return
+    printf '  [compat] historical seed: used the canonical source-completion path present in %s; no installed-tree files or git refs were changed\\n' "$ref"
+  fi
   local flags=(--skip-setup)
   # Historical (pre-PM) installers ran their own Playwright/npm browser
   # install, which is slow and can prompt for sudo; skip it there. A PM
