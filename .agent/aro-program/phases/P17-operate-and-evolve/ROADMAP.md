@@ -62,5 +62,23 @@ Source: `evidence/competitor-watch/2026-12-10.md`. Not scope; same draft-PR rule
   path is ungated: route it through the same gate. Accept: E2E against a temp HOME + `HERMES_HOME` showing each path gated or denied;
   evidence note; one plain sentence for docs only for proven paths. Files likely: `tools/terminal_tool*.py`, `agent/file_safety.py`,
   `tests/tools/`. Size: S verify / S–M fix.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/77 (branch aro/cw-2026-12-11-credential-store-redaction) — awaiting founder review.
 - Folded into CW-4: OpenTelemetry export and per-model presets are now commoditised (Antigravity 12-08, Qwen 12-03) — keep, don't headline.
 - Not pursued: move-session-to-workspace, Swarm panel, personal-key routing, enterprise MCP allowlists.
+
+### 2026-12-11 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-11.md`. Not scope; same draft-PR rule as above.
+
+- CW-6 status: in draft PR https://github.com/samjuniors/Aro/pull/77 (branch aro/cw-2026-12-11-credential-store-redaction) — awaiting
+  founder review. Step 1 verified 2026-12-11: credential-store reads are NOT approval-gated, by design (SECURITY.md §3.2), so no read gate;
+  the guard is output redaction, which leaked AWS secret key, netrc/pgpass passwords, docker `auth`, kube `client-key-data` in cleartext
+  (terminal + `read_file`). PR classifies those stores as secret-bearing + one field pass; ADR 0034 (proposed). Re-ranked up by
+  Proton Lumo Code's privacy mode (12-10).
+- [ ] CW-7. **Per-agent least-privilege start** (ADD, verify first). Step 1 verify: a newly added gateway room/agent starts with no tools or
+  connectors beyond its room grant, and sensitive actions need in-thread approval (Gemini team minis, 12-10, start with no data access).
+  Step 2 only if a path over-grants: default it to the grant. Accept: E2E against a temp `HERMES_HOME` with two rooms (A→B→A) showing each
+  room's effective toolset; evidence note; results feed CW-1. Files likely: `gateway/platforms/api_server_room_grants.py`,
+  `gateway/platforms/access_policy_mixin.py`, toolset resolver in `toolsets.py`, `tests/gateway/`. Size: S verify / M fix.
+- Folded into CW-4: OTel cost events and enterprise SSO options (Claude Code 2.1.345) are table stakes — keep, don't headline.
+- Not pursued: persona catalogue à la Gemini minis (skills + profiles cover it), team artifact Explore page, VS Code terminal tools.
+

@@ -20,12 +20,20 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 | 2026-12-10 | OpenAI | Codex CLI 0.175.0 | 2026-12-09 | https://learn.chatgpt.com/codex/changelog |
 | 2026-12-10 | Alibaba | Qwen Code v0.28.3–v0.28.6 | 2026-11-26 | https://qwenlm.github.io/qwen-code-docs/en/blog/updates/ |
 | 2026-12-10 | Alibaba | Qwen Code v0.28.7–v0.29.3 | 2026-12-03 | https://qwenlm.github.io/qwen-code-docs/en/blog/updates/weekly-update-2026-12-03/ |
+| 2026-12-11 | Anthropic | Claude Code 2.1.345 | 2026-12-10 | https://code.claude.com/docs/en/changelog.md |
+| 2026-12-11 | Google | Gemini agent GA + minis (preview) | 2026-12-09..10 | https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-10-2026/ |
+| 2026-12-11 | Proton | Lumo Code + Lumo API | 2026-12-10 | https://thenewstack.io/proton-lumo-code-privacy/ |
+| 2026-12-11 | Anthropic | Claude Explore page (beta) | 2026-12-09 | https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-10-2026/ |
 
 ## Unverified leads (re-check next run; not analysed)
 - xAI Grok Bot 1.3 / Grok Build API retirement (secondary only: https://www.bighatgroup.com/blog/xai-weekly-2026-11-23/)
 - Moonshot Kimi K3.1 Pro, Zhipu GLM-5.3, MiniMax M3.1 (no official dated agent release found)
+- Anthropic Claude Duet out of research preview / waitlist dropped (only llm-stats.com citing SiliconAngle, 2026-12-10)
+- Google Workspace/Cloud official posts for Gemini agent + minis (not reachable this run; press only)
+- Antigravity changelog and Qwen Code blog not fetchable 2026-12-11 (re-check for releases after 12-08 / 12-03)
 - OpenAI Composer predictions GA (https://www.neowin.net/news/openai-finally-brings-a-useful-claude-code-feature-to-chatgpt-and-codex/, no date)
 
 ## Run log
 - 2026-12-09: first run; 10 updates analysed; report 2026-12-09.md.
 - 2026-12-10: 5 updates analysed; report 2026-12-10.md; implemented CW-5 → draft PR #65. Anthropic platform release notes not fetchable this run (re-check).
+- 2026-12-11: 4 updates analysed; report 2026-12-11.md; CW-7 proposed; implemented CW-6 → draft PR #77.
