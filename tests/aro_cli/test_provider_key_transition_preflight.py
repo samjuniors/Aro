@@ -172,6 +172,9 @@ def _worker_leaf_proc(proc: subprocess.Popen[str]) -> psutil.Process:
     return children[0] if len(children) == 1 else parent
 
 
+# SEC01_LEASE_PROTO is published to the live environment only on Windows (PEB export in
+# aro_bootstrap); POSIX /proc environ shows launch env only, and the broker runs only on win32.
+@pytest.mark.platforms("windows")
 def test_real_subprocesses_different_profile_allowed_while_same_or_legacy_blocked(tmp_path: Path):
     profile_a = tmp_path / "profiles" / "alpha"
     profile_b = tmp_path / "profiles" / "beta"
@@ -292,10 +295,9 @@ def test_racing_reader_start_blocked_by_exclusive_transition(tmp_path: Path):
         assert res.stdout.strip() == "BLOCKED"
 
 
+@pytest.mark.platforms("windows")
 def test_real_windows_kernel_processes_do_not_block_census(tmp_path: Path):
     """Real psutil.process_iter on Windows clears OS kernel PIDs and unrelated apps."""
-    if sys.platform != "win32":
-        pytest.skip("Windows kernel virtual process census check")
     home = tmp_path / "profiles" / "clean-host"
     home.mkdir(parents=True)
     try:
@@ -307,6 +309,9 @@ def test_real_windows_kernel_processes_do_not_block_census(tmp_path: Path):
             assert blocker.reason_code not in ("inaccessible_executable", "unknown_executable")
 
 
+# SEC01_LEASE_PROTO is published to the live environment only on Windows (PEB export in
+# aro_bootstrap); POSIX /proc environ shows launch env only, and the broker runs only on win32.
+@pytest.mark.platforms("windows")
 def test_forged_unlocked_claim_file_rejected(tmp_path: Path):
     profile_a = tmp_path / "profiles" / "alpha"
     profile_b = tmp_path / "profiles" / "beta"
@@ -392,6 +397,9 @@ def test_unrelated_non_candidate_and_unrelated_shell_node_processes_are_cleared(
     assert res.verified_candidates == ()
 
 
+# SEC01_LEASE_PROTO is published to the live environment only on Windows (PEB export in
+# aro_bootstrap); POSIX /proc environ shows launch env only, and the broker runs only on win32.
+@pytest.mark.platforms("windows")
 def test_pid_reuse_and_launch_during_scan_detected_on_post_lease_recheck(tmp_path: Path):
     profile_a = tmp_path / "profiles" / "alpha"
     profile_b = tmp_path / "profiles" / "beta"
@@ -488,6 +496,9 @@ def test_owned_worker_exit_timeout_and_graceful_stop(tmp_path: Path):
         _stop_proc(worker)
 
 
+# SEC01_LEASE_PROTO is published to the live environment only on Windows (PEB export in
+# aro_bootstrap); POSIX /proc environ shows launch env only, and the broker runs only on win32.
+@pytest.mark.platforms("windows")
 def test_ambiguous_profile_flag_and_challenge_failure_block(tmp_path: Path):
     profile_a = tmp_path / "profiles" / "alpha"
     profile_b = tmp_path / "profiles" / "beta"
