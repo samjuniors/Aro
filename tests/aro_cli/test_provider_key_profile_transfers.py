@@ -174,3 +174,18 @@ def test_backup_restore_rollback_and_replacement_refuse_a_managed_home(profile_r
     finally:
         reset_hermes_home_override(token)
     assert marker.read_bytes() == b"local ownership"
+
+
+def test_backfill_does_not_copy_encrypted_keys_from_a_revoked_default(profile_root):
+    """A default whose OpenAI slot moved to the Windows vault must not seed a new profile through its
+    encrypted ``.env`` copy either: the new profile is not revoked, so nothing would filter the key."""
+    (profile_root / _MARKER).write_bytes(b"local ownership")
+    (profile_root / ".env").write_bytes(_DOTENV)
+    (profile_root / ".env.encrypted").write_bytes(b'{"backend": "synthetic", "entries": {}}')
+    fresh = profile_root / "profiles" / "fresh"
+    fresh.mkdir(parents=True)
+    (fresh / "config.yaml").write_text("model: test\n", encoding="utf-8")
+
+    assert backfill_profile_envs(quiet=True) == ["fresh"]
+    assert not (fresh / ".env.encrypted").exists()
+    assert b"OPENAI_API_KEY" not in (fresh / ".env").read_bytes()

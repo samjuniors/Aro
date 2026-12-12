@@ -19249,8 +19249,9 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
   // Main also names the one trusted gateway origin, so the worker never sends the
-  // token to a base_url from a tampered config. Unset gateway URL -> not offered.
-  ...(aroCloud.gatewayUrl
+  // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
+  // packaged builds (Aro Cloud sign-in is not part of the beta.2 release).
+  ...(aroCloud.gatewayUrl && !app.isPackaged
     ? {
         resolveCloudIdToken: async (profile: string) => {
           const configured = aroCloud.gatewayUrl
@@ -19398,7 +19399,7 @@ if (!app.isPackaged) {
         }
       },
       storeIo: _aroAccountStoreIo(),
-      trustedGatewayUrl: aroCloud.gatewayUrl,
+      trustedGatewayUrl: app.isPackaged ? undefined : aroCloud.gatewayUrl,
       defaultConfig: aroCloud.firebase,
       rememberLog
     })

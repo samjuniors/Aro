@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1127
+Total registered documents: 1128
 Last registry/link scan: 2026-12-12
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -33,6 +33,7 @@ Last registry/link scan: 2026-12-12
 | `.agent/aro-program/evidence/competitor-watch/2026-12-09.md` | Competitor watch — 2026-12-09 (first run; windo... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/2026-12-10.md` | Competitor watch — 2026-12-10 (window: after 20... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/2026-12-11.md` | Competitor watch — 2026-12-11 (window: after 20... | ACTIVE | - | P17 | 2026-12-11 |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-12.md` | Competitor watch — 2026-12-12 | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/LEDGER.md` | Competitor watch ledger | ACTIVE | - | P17 | 2026-12-11 |
 | `.agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md` | Consolidation & Aro identity sweep audit - 2026... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md` | Evidence: Cross-Interface Agent Profiles Sync A... | ACTIVE | - | P10 | 2026-11-04 |

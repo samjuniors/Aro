@@ -1621,12 +1621,13 @@ def backfill_profile_envs(quiet: bool = False) -> List[str]:
             with profile_env_transaction(default_env), profile_env_transaction(env_path):
                 if env_path.exists() or legacy_slot_revoked(entry, OPENAI_SLOT):
                     continue
+                default_usable = not legacy_slot_revoked(default_env.parent, OPENAI_SLOT)
                 default_vault = default_env.with_name(".env.encrypted")
-                if default_vault.is_file() and not (entry / ".env.encrypted").exists():
+                if default_usable and default_vault.is_file() and not (entry / ".env.encrypted").exists():
                     # The default profile's provider keys may live encrypted beside its .env.
                     shutil.copy2(default_vault, entry / ".env.encrypted")
                     os.chmod(str(entry / ".env.encrypted"), 0o600)
-                if not legacy_slot_revoked(default_env.parent, OPENAI_SLOT) and default_env.is_file():
+                if default_usable and default_env.is_file():
                     shutil.copy2(default_env, env_path)
                 else:
                     env_path.write_text(_PLACEHOLDER_ENV, encoding="utf-8")
