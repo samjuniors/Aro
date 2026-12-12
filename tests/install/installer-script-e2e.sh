@@ -282,36 +282,6 @@ close_running_desktop() {
     "$HERMES_DESKTOP_USER_DATA_DIR/SingletonCookie"
 }
 
-# The redirect must stay at TRANSPORT level. `hermes update` resolves its
-# update channel from the release archive and validates the record against
-# `git config --get remote.origin.url`; if the configured URL ever looked like
-# the rehearsal source, channel resolution would fail outright and the leg
-# would be testing a fork install instead of the real user path.
-assert_redirect_is_transport_only() {
-  # Either official form is valid: the installer clones over SSH or HTTPS
-  # depending on the environment, and both are "the official URL" as far as
-  # channel resolution is concerned.
-  local official_https='https://github.com/samjuniors/aro-public.git'
-  local official_ssh='git@github.com:samjuniors/aro-public.git'
-  local configured observed
-  configured="$(git -C "$INSTALL_DIR" config --get remote.origin.url)"
-  case "$configured" in
-    "$official_https"|"$official_ssh") ;;
-    *) fail "origin is configured as '$configured', not an official URL — the redirect is not transport-only" ;;
-  esac
-  # `git` on PATH is the shim here (it reports the official origin so fork
-  # detection sees it), so read the TRANSPORT url through the real git that
-  # arm_source_redirect exported — otherwise `remote get-url origin` returns
-  # the official URL and this check would always fail.
-  local real="${HERMES_E2E_REAL_GIT:-git}"
-  observed="$("$real" -C "$INSTALL_DIR" remote get-url origin)"
-  case "$observed" in
-    file://*|*serve.git*) ;;
-    *) fail "origin transport '$observed' is not redirected to the staged repo" ;;
-  esac
-  ok "redirect is transport-only (configured: $configured, transport: $observed)"
-}
-
 # The user-visible launcher must survive the upgrade and still run. A launcher
 # left pointing at a vanished tree is exactly the "update lost something" shape
 # a checkout-hash assertion cannot see.
@@ -367,7 +337,7 @@ desktop_checkpoint old "$OLD_SHA" "$INSTALL_METHOD"
 HERMES="$(source_hermes "$INSTALL_DIR")" || fail "no installed command to drive"
 source_build_env user_state_produce "$HERMES"
 user_state_before_upgrade
-assert_redirect_is_transport_only
+assert_source_redirect "$INSTALL_DIR" "$SERVE_REPO"
 # Configure the provider LAST, immediately before the snapshot. The steps above
 # drive the CLI and the app, and .env was not left where this run configured it by
 # the time they finished -- the verifier caught OPENAI_API_KEY/OPENAI_BASE_URL as

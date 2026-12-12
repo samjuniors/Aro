@@ -15,6 +15,11 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 
 ### Interruption / return bookmark
 
+- 2026-12-11 side task (`codex/aro-repository-quality`, base `fe39b1d16c`): local CI, installer rehearsal and beta release guard updates complete in the isolated worktree; the primary checkout is preserved.
+  Evidence: 295 focused Python, 26 Vitest and 17 Node packaging checks passed on Windows. Local Git fixtures exercised historical and current install URLs and mirror preview rejection. The hosted Linux stdio failure (#81) now has diagnostics but is not verified fixed.
+  Hosted draft PR #83 (`6cd4e0948f`): identity and current-source update rehearsals passed on Linux/Windows; the beta.1 POSIX installers failed on Linux/macOS before the update because the fixed tag calls a missing `hermes_cli/source_completion.py`. The follow-up fixes BOM input and BSD scratch-directory handling in the review tooling; it does not change the historical installer.
+  Return point unchanged: founder remote unblock and release staging instructions; G0 stays on HOLD. Owner approved a draft PR for hosted CI only, not a merge or release.
+
 - 2026-12-09 scheduled competitor watch (side task, branch `competitor-watch`): proposed backlog items CW-1..CW-5 added to
   `phases/P17-operate-and-evolve/ROADMAP.md` Backlog — proposed, awaiting founder approval. Evidence:
   `evidence/competitor-watch/2026-12-09.md`, ledger `evidence/competitor-watch/LEDGER.md`. No product code changed.

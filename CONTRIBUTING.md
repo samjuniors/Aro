@@ -26,6 +26,12 @@ Create a branch from `AroMain` (not the legacy `main` branch). Write focused tes
 
 Include the user problem, affected modules, changes, reproducible verification, limitations, and rollback strategy. Separate backend compatibility migrations from branding/documentation cleanup. Keep all PRs directed at `AroMain`.
 
+Configure `AroMain` to require pull requests, the **All required checks pass**
+job from **CI**, and code-owner review, and to block force pushes and deletion.
+[`.github/CODEOWNERS`](.github/CODEOWNERS) does not enforce reviews by itself.
+Make sure an eligible reviewer can approve owner-authored changes before
+requiring code-owner review.
+
 - Do not commit credentials, environment files, compiled application artifacts, local state, or downloaded dependencies.
 - Do not claim feature or release readiness without validation.
 - Preserve copyright, attribution, and third-party license notices.
