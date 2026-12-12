@@ -34,6 +34,7 @@ import {
 import { coerceRemoteUrlScheme } from '@/lib/remote-url'
 import { selectableCardClass } from '@/lib/selectable-card'
 import { cn } from '@/lib/utils'
+import { $aroCloudEnabled } from '@/store/aro-cloud-flag'
 import {
   $activeConnectionId,
   $connectionsRegistry,
@@ -1505,8 +1506,9 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           mounting registry editors in connection-only or recovery views. */}
       {embedded || standalone ? null : (
         <>
-          {/* Aro Cloud is not part of the beta.2 release; dev builds keep it for gateway work. */}
-          {import.meta.env.DEV ? <AroCloudGatewaySection /> : null}
+          {/* Aro Cloud is not part of the beta.2 release: dev builds keep it for gateway work, and an
+              installed build shows it only when launched with --aro-cloud. */}
+          {import.meta.env.DEV || $aroCloudEnabled.get() ? <AroCloudGatewaySection /> : null}
           <ConnectionsRegistrySection />
           {/* Per-connection driver for the transactional managed SSH update
               engine (#95942). Renders only when SSH sources are registered and

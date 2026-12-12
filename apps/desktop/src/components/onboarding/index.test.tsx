@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { makeOAuthProvider } from '@/test/oauth-provider'
 import type { OAuthProvider } from '@/types/hermes'
@@ -26,6 +27,7 @@ const ctx: OnboardingContext = { requestGateway: async () => undefined as never 
 
 afterEach(() => {
   cleanup()
+  $localModelsEnabled.set(false)
 
   try {
     window.localStorage.clear()
@@ -55,6 +57,23 @@ describe('onboarding Picker', () => {
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Sign in', 'Add API Key'])
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(screen.getByRole('status', { name: '' }).textContent).toContain('Looking up providers')
+  })
+
+  it('puts running a model locally first when local models are available', () => {
+    $localModelsEnabled.set(true)
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
+    render(<Picker ctx={ctx} />)
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+      'Run models locally',
+      'Sign in',
+      'Add API Key'
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    const rows = screen.getAllByRole('button').map(button => button.textContent ?? '')
+    const local = rows.findIndex(text => text.includes('Run models locally'))
+    const cloud = rows.findIndex(text => text.includes('ChatGPT or Codex Subscription'))
+    expect(local).toBeGreaterThanOrEqual(0)
+    expect(cloud).toBeGreaterThan(local)
   })
 
   it('shows Nous as an ordinary account option after Sign in', () => {

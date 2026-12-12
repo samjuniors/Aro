@@ -3121,6 +3121,25 @@ function relaunchIntoSwappedBundle() {
   return true
 }
 
+// Native (direct stdio) boot never reaches connectDesktopProfileRoute, so it
+// never passed waitForLocalStart: a relaunch after an update started workers
+// on a runtime the hand-off script might still be replacing, and a failed
+// detached update was never reported (#51). Both the boot descriptor and every
+// stdio worker start pass this gate. Memoized so the hand-off result is read
+// once and later worker starts do not re-poll; a rejected wait (app quitting)
+// is forgotten so a later start tries again.
+let nativeUpdateGate: Promise<boolean> | null = null
+
+function waitForNativeUpdateGate(): Promise<boolean> {
+  nativeUpdateGate ??= waitForUpdateToFinish().catch((error: unknown) => {
+    nativeUpdateGate = null
+
+    throw error
+  })
+
+  return nativeUpdateGate
+}
+
 // Block until no live update is in progress (or we hit the wait timeout).
 // Emits a boot-progress phase so the renderer shows "Update in progress…"
 // rather than a frozen splash. Returns true if it parked at all.
@@ -15915,6 +15934,11 @@ async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electr
     return null
   }
 
+  // Wait out a running update before probing the runtime: mid-update the venv
+  // may be half replaced, and this is where a native boot reports how the last
+  // detached update ended.
+  await waitForNativeUpdateGate()
+
   // No installed runtime yet (a clean machine): the classic path owns the
   // first-run setup choice and the runtime install. Native boot takes over on
   // the next launch, once the worker has something to run. Probed only after
@@ -19248,6 +19272,12 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
 // Public client IDs from the committed aro-cloud.config.json (never gateway
 // secrets or provider API keys), so a packaged app needs no environment.
 // An installed app ignores both the environment and any .env.local.
+// Aro Cloud is not part of the beta.2 release: an installed build registers no
+// aro:auth/aro:gateway IPC and offers workers no cloud ID token unless it was
+// launched with --aro-cloud (feature-flags.ts). Development builds always have it.
+const ARO_CLOUD_ENABLED: boolean =
+  !app.isPackaged || resolveFeatureFlags({ argv: process.argv, canary: false }).aroCloud
+
 const aroCloud = app.isPackaged
   ? resolveAroCloudConfig(undefined, {}, { allowEnvOverrides: false })
   : resolveAroCloudConfig(undefined, devEnvironment(APP_ROOT))
@@ -19396,8 +19426,8 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
   // Main also names the one trusted gateway origin, so the worker never sends the
   // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
-  // packaged builds (Aro Cloud sign-in is not part of the beta.2 release).
-  ...(aroCloud.gatewayUrl && !app.isPackaged
+  // packaged builds unless launched with --aro-cloud (Aro Cloud is not part of beta.2).
+  ...(aroCloud.gatewayUrl && ARO_CLOUD_ENABLED
     ? {
         resolveCloudIdToken: async (profile: string) => {
           const configured = aroCloud.gatewayUrl
@@ -19409,6 +19439,10 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       }
     : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
+    // Same update mutual exclusion as hermes serve: no worker starts on a
+    // runtime an update is replacing.
+    await waitForNativeUpdateGate()
+
     const resolved = await resolveLocalAroWorkerEnvironment(profile, { ensureExists: true })
 
     if (!resolved) {
@@ -19533,8 +19567,9 @@ ipcMain.on('aro:runtime:remoteActiveSync', (event, profile?: string) => {
   }
 })
 
-// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC.
-if (!app.isPackaged) {
+// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC
+// unless launched with --aro-cloud.
+if (ARO_CLOUD_ENABLED) {
   try {
     registerAroAuthIpc({
       ipcMain,
@@ -19545,7 +19580,7 @@ if (!app.isPackaged) {
         }
       },
       storeIo: _aroAccountStoreIo(),
-      trustedGatewayUrl: app.isPackaged ? undefined : aroCloud.gatewayUrl,
+      trustedGatewayUrl: aroCloud.gatewayUrl,
       defaultConfig: aroCloud.firebase,
       rememberLog
     })

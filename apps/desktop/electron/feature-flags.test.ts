@@ -1,7 +1,7 @@
 // feature-flags.ts is the single resolver for which gated surfaces are on in
 // this artifact. These tests pin the flag table: local models ship on the
 // packaged desktop platforms (Windows, macOS) on every channel; elsewhere the
-// launch argv opts in with --local.
+// launch argv opts in with --local. Aro Cloud is off unless --aro-cloud is passed.
 import assert from 'node:assert/strict'
 
 import { test } from 'vitest'
@@ -12,14 +12,28 @@ const shipsLocalModels: boolean = process.platform === 'win32' || process.platfo
 
 test('without --local, local models follow the platform on every channel', () => {
   for (const canary of [false, true]) {
-    assert.deepEqual(resolveFeatureFlags({ argv: [], canary }), { localModels: shipsLocalModels })
-    assert.deepEqual(resolveFeatureFlags({ argv: ['Hermes.exe'], canary }), { localModels: shipsLocalModels })
+    assert.deepEqual(resolveFeatureFlags({ argv: [], canary }), { localModels: shipsLocalModels, aroCloud: false })
+    assert.deepEqual(resolveFeatureFlags({ argv: ['Hermes.exe'], canary }), {
+      localModels: shipsLocalModels,
+      aroCloud: false
+    })
   }
 })
 
 test('--local in argv opts into local models on any channel and platform', () => {
-  assert.deepEqual(resolveFeatureFlags({ argv: ['Hermes.exe', '--local'], canary: false }), { localModels: true })
-  assert.deepEqual(resolveFeatureFlags({ argv: ['--local'], canary: true }), { localModels: true })
+  assert.deepEqual(resolveFeatureFlags({ argv: ['Hermes.exe', '--local'], canary: false }), {
+    localModels: true,
+    aroCloud: false
+  })
+  assert.deepEqual(resolveFeatureFlags({ argv: ['--local'], canary: true }), { localModels: true, aroCloud: false })
+})
+
+test('Aro Cloud stays hidden unless --aro-cloud is passed, on every channel', () => {
+  for (const canary of [false, true]) {
+    assert.equal(resolveFeatureFlags({ argv: ['Hermes.exe'], canary }).aroCloud, false)
+    assert.equal(resolveFeatureFlags({ argv: ['Hermes.exe', '--local'], canary }).aroCloud, false)
+    assert.equal(resolveFeatureFlags({ argv: ['Hermes.exe', '--aro-cloud'], canary }).aroCloud, true)
+  }
 })
 
 test('isCanaryTag recognizes canary stamps and rejects stable/dev tags', () => {
