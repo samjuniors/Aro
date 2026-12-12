@@ -807,8 +807,8 @@
 }
 
 [data-aro-composer-controls]>div:first-child>div:first-child>button {
-  width: 30px !important;
-  height: 30px !important;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border-radius: var(--aro-radius-control);
   background: transparent;
