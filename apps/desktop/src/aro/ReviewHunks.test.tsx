@@ -102,9 +102,9 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     expect(screen.getByText(/scanning working tree…/i)).toBeTruthy()
   })
 
-  it('renders changed files list with additions, deletions, and staging controls', () => {
+  it('renders changed files and reports a failed index change without claiming success', async () => {
     const stagedSet = new Set<string>(['src/agent/turn.ts'])
-    const toggleStaged = vi.fn()
+    const toggleStaged = vi.fn().mockRejectedValue(new Error('index locked'))
 
     render(
       <AroReviewPage
@@ -129,6 +129,8 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     expect(stageButton).toBeTruthy()
     fireEvent.click(stageButton)
     expect(toggleStaged).toHaveBeenCalledWith('src/agent/turn.ts')
+    expect(await screen.findByText('Could not update the Git index — src/agent/turn.ts')).toBeTruthy()
+    expect(screen.queryByText(/Git index updated/)).toBeNull()
   })
 
   it('switches active file when clicking file row in sidebar', () => {
@@ -153,7 +155,7 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     expect(screen.getAllByText('src/tools/git.ts').length).toBeGreaterThan(0)
   })
 
-  it('handles hunk verdicts: accept, reject, reset on double click', () => {
+  it('handles hunk verdicts: accept, reject and reset using the button', () => {
     render(
       <AroReviewPage
         forceEnabled={true}
@@ -181,8 +183,7 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     const resetChip = screen.getByLabelText('Reset hunk 1')
     expect(resetChip.textContent).toContain('accepted')
 
-    // Double-click resets verdict
-    fireEvent.doubleClick(resetChip)
+    fireEvent.click(resetChip)
     expect(screen.getByText('0 accepted')).toBeTruthy()
     expect(screen.getByText('1 pending')).toBeTruthy()
 
@@ -234,7 +235,7 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     expect(screen.queryByText(/resolved/i)).toBeNull()
   })
 
-  it('renders checkpoints and triggers restore', () => {
+  it('does not offer a restore without a live checkpoint owner', () => {
     const checkpoints = [
       { hash: 'a1b2c3d', label: 'Added cost HUD computation', at: '14:22' },
       { hash: 'e4f5g6h', label: 'Initial tool setup', at: '14:10' },
@@ -257,10 +258,9 @@ describe('AroReviewPage (Slice 13.S1 Diff-First Review & Rollback)', () => {
     expect(screen.getByText('Added cost HUD computation')).toBeTruthy()
     expect(screen.getByText('Initial tool setup')).toBeTruthy()
 
-    const restoreButtons = screen.getAllByText('restore')
+    const restoreButtons = screen.getAllByRole('button', { name: /^Restore$/ })
     expect(restoreButtons.length).toBe(2)
-    fireEvent.click(restoreButtons[0])
-
-    expect(screen.getByText(/Checkpoint restored — working tree rolled back/i)).toBeTruthy()
+    expect(restoreButtons.every(button => button.hasAttribute('disabled'))).toBe(true)
+    expect(screen.queryByText(/working tree rolled back/i)).toBeNull()
   })
 })

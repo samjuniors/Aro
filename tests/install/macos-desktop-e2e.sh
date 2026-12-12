@@ -112,6 +112,9 @@ log_group() {
 # env is re-established here, not inherited.
 arm_redirect() {
   arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
+  # The DMG bootstrap inherits this environment when launched directly. Older
+  # install.sh releases otherwise clone upstream NousResearch instead of serve.git.
+  export HERMES_REPO_URL="https://github.com/samjuniors/aro-public.git"
   export HOME="$HOME_SANDBOX"
   export PATH="$HOME/.local/bin:$PATH"
   export HERMES_HOME="$HOME/.hermes"

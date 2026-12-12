@@ -1450,7 +1450,7 @@ export const GROUP_CHAT_MAX_MEMBERS = 6
  *  ($lastRoster is empty until the Bots pane mounts; the owning connection
  *  may be gone) still resolves through the route-keyed meta and the profile
  *  segment — a keyed caller never renders the raw key. */
-export function groupSpeakerLabel(name?: null | string, group?: null | string) {
+export function groupSpeakerLabel(name?: null | string, group?: null | string, defaultName = 'Hermes') {
   const trimmed = (name || '').trim()
 
   if (!trimmed) {
@@ -1460,7 +1460,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
   const roster = $lastRoster.get()
   const rows: RosterRow[] = Array.isArray(roster) ? roster.filter(Boolean) : []
   const meta = $botMeta.get()
-  const friendly = (bot: RosterRow) => displayName(bot, botRosterMeta(bot, meta))
+  const friendly = (bot: RosterRow) => displayName(bot, botRosterMeta(bot, meta), defaultName)
 
   const exact = rows.find(bot => botRosterKey(bot) === trimmed)
 
@@ -1481,7 +1481,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     // Exact key only: the bare `profile` key is a single-source record and
     // names whichever machine wrote it, never this connection's bot.
     const title = String(meta?.[trimmed]?.title || '').trim()
-    const label = title || (profile.toLowerCase() === 'default' ? 'Hermes' : profile)
+    const label = title || (profile.toLowerCase() === 'default' ? defaultName : profile)
 
     // Another connection still exposes this name: keep them tellable apart.
     return rows.some(bot => bot.name === profile) ? `${label} · ${connection}` : label
@@ -1514,7 +1514,7 @@ export function groupSpeakerLabel(name?: null | string, group?: null | string) {
     return renamed
   }
 
-  return isDefault ? 'Hermes' : trimmed
+  return isDefault ? defaultName : trimmed
 }
 
 /** Trim a room log + its watermarks to the retained window, keeping

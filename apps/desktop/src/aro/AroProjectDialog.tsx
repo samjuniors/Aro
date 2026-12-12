@@ -7,7 +7,7 @@
  */
 
 import { useStore } from '@nanostores/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 
 import { useI18n } from '@/i18n'
 import { desktopGit } from '@/lib/desktop-git'
@@ -64,6 +64,7 @@ export function AroProjectDialog() {
   const [submitting, setSubmitting] = useState(false)
   const [pendingTrustFolder, setPendingTrustFolder] = useState<string | null>(null)
   const nameInputRef = useRef<HTMLInputElement>(null)
+  const nameInputId = useId()
 
   const activateProject = (projectId: string, folder?: string) => {
     enterProject(projectId)
@@ -371,15 +372,16 @@ export function AroProjectDialog() {
         <form className="p-5 pt-3 space-y-4" onSubmit={handleSubmit}>
           {mode !== 'add-folder' && (
             <div>
-              <label className="mb-1.5 block text-aro-xs font-medium text-aro-ink-2">
+              <label className="mb-1.5 block text-aro-xs font-medium text-aro-ink-2" htmlFor={nameInputId}>
                 Project name
               </label>
               <div className="flex h-[40px] items-center rounded-control border border-aro-line bg-aro-sunken/40 px-3 focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
                 <IconFolder className="mr-2.5 text-aro-ink-3 shrink-0" size={15} />
                 <input
                   autoComplete="off"
-                  className="h-full min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink placeholder:text-aro-ink-4 focus:outline-none"
+                  className="h-full min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink placeholder:text-aro-ink-4 focus:outline-none focus-visible:shadow-none!"
                   disabled={submitting}
+                  id={nameInputId}
                   maxLength={80}
                   onChange={e => {
                     setName(e.target.value)

@@ -322,7 +322,7 @@ export function useVoiceLiveConversation({
           refreshStatus()
           void Promise.resolve(latest.current.onSubmit(prompt, voiceContext)).catch(error => {
             notifyError(error, voiceCopy.liveDelegationFailed)
-            session.speak(delegationId, 'Sorry, I could not reach Hermes for that request.')
+            session.speak(delegationId, 'Sorry, I could not reach Aro for that request.')
             setDelegation(null)
             refreshStatus()
           })
@@ -399,7 +399,7 @@ export function useVoiceLiveConversation({
 
       if (tool && tool !== lastToolLabelRef.current) {
         lastToolLabelRef.current = tool
-        session.think(delegationId, `Aro is working: ${tool}. Not done yet.`)
+          session.think(delegationId, `Aro is working: ${tool}. Not done yet.`)
       }
 
       const response = latest.current.pendingResponse()

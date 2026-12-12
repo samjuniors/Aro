@@ -37,6 +37,7 @@ import {
   reconcileResumeMessages,
   removeRepresentedLocalLiveProjection,
   resolveResumedBusy,
+  retargetLiveStreamId,
   selectBranchMessages,
   sessionMatchesStoredId,
   sessionShouldHaveTranscript,
@@ -2067,7 +2068,58 @@ describe('removeRepresentedLocalLiveProjection', () => {
   })
 })
 
+describe('retargetLiveStreamId', () => {
+  it('points live deltas at the projected row when the local stream row was replaced', () => {
+    const messages = [
+      msg('1-user', 'user', 'still there'),
+      msg('assistant-stream-sess', 'assistant', 'after respawn', { pending: true })
+    ]
+
+    expect(retargetLiveStreamId(messages, 'assistant-stream-live')).toBe('assistant-stream-sess')
+  })
+
+  it('keeps a stream id the transcript still carries, and never targets an earlier turn', () => {
+    const kept = [msg('1-user', 'user', 'q'), msg('assistant-stream-live', 'assistant', 'a', { pending: true })]
+    expect(retargetLiveStreamId(kept, 'assistant-stream-live')).toBe('assistant-stream-live')
+
+    const earlier = [msg('assistant-stream-old', 'assistant', 'a', { pending: true }), msg('2-user', 'user', 'q')]
+    expect(retargetLiveStreamId(earlier, 'assistant-stream-live')).toBe('assistant-stream-live')
+    expect(retargetLiveStreamId(earlier, null)).toBeNull()
+  })
+
+  it('looks past a queued next prompt and drops a stream id from an earlier turn', () => {
+    const messages = [
+      msg('assistant-stream-old', 'assistant', 'earlier', { pending: false }),
+      msg('1-user', 'user', 'q'),
+      msg('assistant-stream-sess', 'assistant', 'after ', { pending: true }),
+      msg('user-queued-1', 'user', 'next')
+    ]
+
+    expect(retargetLiveStreamId(messages, 'assistant-stream-old')).toBe('assistant-stream-sess')
+    expect(retargetLiveStreamId(messages, null)).toBe('assistant-stream-sess')
+  })
+
+  it('adopts the projected row when the resume landed before the first delta', () => {
+    const messages = [
+      msg('1-user', 'user', 'q'),
+      msg('assistant-stream-sess', 'assistant', 'after ', { pending: true })
+    ]
+
+    expect(retargetLiveStreamId(messages, null)).toBe('assistant-stream-sess')
+  })
+})
+
 describe('overlayConcurrentMessageChanges', () => {
+  it('drops an optimistic prompt the page carries under its acknowledged row id', () => {
+    const authoritative = [msg('20-0-user', 'user', 'still there', { rowId: 7 })]
+
+    const current = [msg('user-racing', 'user', 'still there', { rowId: 7 }), msg('user-other', 'user', 'still there')]
+
+    const overlaid = overlayConcurrentMessageChanges(authoritative, [], current)
+
+    expect(overlaid.map(message => message.id)).toEqual(['20-0-user', 'user-other'])
+  })
+
   it('does not replace an authoritative row with an unchanged baseline cache row', () => {
     const baseline = [msg('shared-assistant', 'assistant', 'stale cached answer')]
     const authoritative = [msg('shared-assistant', 'assistant', 'completed persisted answer')]

@@ -52,6 +52,7 @@ import { Separator as UiSeparator } from '@ui-sdk/react/separator'
 import { Switch as UiSwitch, SwitchThumb as UiSwitchThumb } from '@ui-sdk/react/switch'
 import { Tabs as UiTabs, TabsList as UiTabsList, TabsTab as UiTabsTab } from '@ui-sdk/react/tabs'
 import { Toggle as UiToggle, ToggleGroup as UiToggleGroup, ToggleIcon as UiToggleIcon } from '@ui-sdk/react/toggle'
+import { Tooltip as UiTooltip, TooltipContent as UiTooltipContent, TooltipTrigger as UiTooltipTrigger } from '@ui-sdk/react/tooltip'
 import { isValidElement, useState } from 'react'
 import type {
   ButtonHTMLAttributes,
@@ -63,6 +64,7 @@ import type {
   TextareaHTMLAttributes,
 } from 'react'
 
+import { DialogPortalContainerContext } from '@/components/ui/dialog-portal-context'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 
@@ -729,16 +731,22 @@ export function Stat({
 /* ================================ MISC ================================ */
 export function Tip({ label, children, side = 'top' }: { label: string; children: ReactNode; side?: 'top' | 'bottom' }) {
   return (
-    <span className="group/tip relative inline-flex">
-      {children}
-      <span
-        className={cn(
-          'pointer-events-none absolute left-1/2 z-(--z-pane-overlay) -translate-x-1/2 scale-95 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs whitespace-nowrap text-aro-ink-2 opacity-0 shadow-aro-e3 transition-[opacity,transform] duration-aro-mid delay-150 group-hover/tip:scale-100 group-hover/tip:opacity-100 group-focus-within/tip:scale-100 group-focus-within/tip:opacity-100',
-          side === 'top' ? 'bottom-[calc(100%+7px)]' : 'top-[calc(100%+7px)]',
+    <span className="inline-flex">
+      <UiTooltip delay={400}>
+        {isValidElement(children) ? (
+          <UiTooltipTrigger render={children} />
+        ) : (
+          <UiTooltipTrigger render={<span tabIndex={0} />}>{children}</UiTooltipTrigger>
         )}
-      >
-        {label}
-      </span>
+        <UiTooltipContent
+          className="pointer-events-none z-(--z-over-modal-content) max-w-96 rounded-control border border-aro-line-strong bg-aro-overlay px-2 py-1 text-aro-xs text-aro-ink-2 shadow-(--aro-shadow-menu)"
+          collisionPadding={8}
+          side={side}
+          sideOffset={6}
+        >
+          {label}
+        </UiTooltipContent>
+      </UiTooltip>
     </span>
   )
 }
@@ -784,6 +792,7 @@ export function Modal({
   children: ReactNode
 }) {
   const { t } = useI18n()
+  const [contentNode, setContentNode] = useState<HTMLDivElement | null>(null)
 
   return (
     <UiDialog
@@ -796,10 +805,11 @@ export function Modal({
     >
       <UiDialogBackdrop className="fixed inset-0 z-(--z-modal) animate-aro-fade bg-black/55 backdrop-blur-[3px]" />
       <UiDialogContent
-        className="fixed left-1/2 top-[10vh] z-(--z-modal) m-0 max-h-[78vh] -translate-x-1/2 animate-aro-pop overflow-hidden rounded-overlay border border-aro-line-strong bg-aro-bg p-0 shadow-aro-e4 focus:outline-none"
+        className="fixed left-1/2 top-[10vh] z-(--z-modal) m-0 max-h-[78vh] -translate-x-1/2 animate-aro-pop overflow-visible rounded-overlay border border-aro-line-strong bg-aro-bg p-0 shadow-aro-e4 focus:outline-none"
+        ref={setContentNode}
         style={{ width, maxWidth: '94vw' }}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
+        <div className="flex items-start justify-between gap-4 rounded-t-overlay border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
           <div>
             <UiDialogTitle className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">
               {title}
@@ -817,7 +827,9 @@ export function Modal({
             <IconX size={14} />
           </UiDialogClose>
         </div>
-        <div className="aro-scroll-thin max-h-[66vh] overflow-y-auto">{children}</div>
+        <DialogPortalContainerContext.Provider value={contentNode}>
+          <div className="aro-scroll-thin max-h-[66vh] overflow-y-auto rounded-b-overlay">{children}</div>
+        </DialogPortalContainerContext.Provider>
       </UiDialogContent>
     </UiDialog>
   )
@@ -986,6 +998,14 @@ export function ListRow({
         className,
       )}
       onClick={disabled ? undefined : onClick}
+      onKeyDown={event => {
+        rest.onKeyDown?.(event)
+
+        if (!event.defaultPrevented && isInteractive && event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+          event.preventDefault()
+          event.currentTarget.click()
+        }
+      }}
       role={isInteractive ? 'button' : undefined}
       tabIndex={isInteractive ? 0 : undefined}
     >
