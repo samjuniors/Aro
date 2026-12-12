@@ -140,6 +140,9 @@ on:
       - 'aro_cli/venv_sync.py'
       - 'aro_cli/relaunch.py'
       - 'aro_cli/gateway.py'
+      # Legacy file-path entry points that beta.1 installers still execute.
+      - 'hermes_cli/_launchers.py'
+      - 'hermes_cli/source_completion.py'
       - 'gateway/status.py'
       - 'apps/bootstrap-installer/**'
       - 'apps/desktop/electron/*update*'
