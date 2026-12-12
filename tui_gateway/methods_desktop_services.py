@@ -9,6 +9,9 @@ lifespan starts for a desktop-owned backend:
 * ``web_server._start_desktop_cron_ticker`` ticks EVERY local profile's store (cross-process safe
   via each store's ``cron/.tick.lock``, yielding to a running messaging gateway), so only the
   primary profile's worker is asked for it (``cron: true``).
+* ``free_tier_bootstrap.start_background_bootstrap`` is the one place the free-tier identity and
+  setup record are created (guest onboarding); the dashboard lifespan runs it once per launch, so
+  the primary worker (``cron: true``) runs it here.
 
 Each loop starts at most once per worker process; repeated calls are no-ops.
 
@@ -50,6 +53,14 @@ def _(rid, params: dict) -> dict:
             threading.Thread(target=_start_desktop_cron_ticker, args=(stop,), daemon=True,
                              name="desktop-cron-ticker").start()
             _DESKTOP_SERVICES["cron"] = stop
+        if want_cron and "free_tier" not in _DESKTOP_SERVICES:
+            try:
+                from aro_cli.free_tier_bootstrap import start_background_bootstrap
+
+                start_background_bootstrap()
+                _DESKTOP_SERVICES["free_tier"] = True
+            except Exception:
+                logger.warning("free-tier bootstrap did not start in the native worker", exc_info=True)
     return _ok(rid, {"maintenance": True, "cron": "cron" in _DESKTOP_SERVICES})
 
 

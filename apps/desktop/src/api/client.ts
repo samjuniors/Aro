@@ -2,7 +2,7 @@ import { JsonRpcGatewayClient } from '@hermes/shared'
 import { map, type MapStore } from 'nanostores'
 
 import type { HermesApiRequest } from '@/global'
-import { nativeGatewayRequestFor } from '@/lib/native-gateway-route'
+import { abortable, nativeGatewayRequestFor } from '@/lib/native-gateway-route'
 
 // Desktop startup fires a burst of read-only data calls (config, profiles,
 // model info/options, cron) the moment the backend passes readiness. On a
@@ -61,7 +61,7 @@ export class HermesGateway extends JsonRpcGatewayClient {
       const native = nativeGatewayRequestFor(this)
 
       if (native) {
-        return native<T>(method, params, timeoutMs)
+        return abortable(native<T>(method, params, timeoutMs), signal)
       }
     }
 

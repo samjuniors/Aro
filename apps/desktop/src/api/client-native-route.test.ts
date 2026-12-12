@@ -15,6 +15,18 @@ describe('HermesGateway on a native local boot', () => {
     expect(native).toHaveBeenCalledWith('reload.mcp', { confirm: true }, undefined)
   })
 
+  it('settles a native call when its signal aborts, like the socket path', async () => {
+    const native = vi.fn(() => new Promise(() => undefined))
+    const gateway = new HermesGateway()
+    const controller = new AbortController()
+    setNativeGatewayRequestResolver(() => native as unknown as NativeGatewayRequest)
+
+    const pending = gateway.request('session.list', {}, undefined, controller.signal)
+    controller.abort()
+
+    await expect(pending).rejects.toMatchObject({ name: 'AbortError' })
+  })
+
   it('keeps the not-connected error when no native route applies', async () => {
     const gateway = new HermesGateway()
     setNativeGatewayRequestResolver(() => null)

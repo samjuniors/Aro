@@ -7,6 +7,7 @@ import hermes_bootstrap
 
 hermes_bootstrap.harden_import_path()
 
+import atexit
 import json
 import logging
 import signal
@@ -275,7 +276,23 @@ def _write_or_exit(payload: dict, reason: str) -> None:
         sys.exit(0)
 
 
+def _shutdown_local_runtime() -> None:
+    """Stop a managed llama-server this worker started (an orphan pins VRAM after quit).
+
+    The dashboard lifespan does this for ``hermes serve``; a native worker exits on stdin EOF with
+    no lifespan, so the same cleanup runs at interpreter exit. Only when the module was loaded:
+    a worker that never touched a local model imports nothing here."""
+    bootstrap = sys.modules.get("aro_cli.local_runtime.bootstrap")
+    if bootstrap is None:
+        return
+    try:
+        bootstrap.shutdown_local_runtime()
+    except Exception:
+        logger.debug("local runtime shutdown skipped", exc_info=True)
+
+
 def main():
+    atexit.register(_shutdown_local_runtime)
     # stdout is this process's JSON-RPC client channel: peer-less global broadcasts belong on it.
     server._stdio_is_rpc_channel = True
     try:

@@ -17984,15 +17984,33 @@ async function handleHermesApiRequest(request) {
   // the data lives on that host, so its REST stays on the remote route below.
   // Native only once a worker runtime is installed: during first-run setup the
   // classic path owns REST until the install lands (same rule as native boot).
+  //
+  // Two kinds of request stay on the classic path even then: a profile rename
+  // or delete, which needs Electron's lifecycle (saved startup route, pool
+  // teardown, afterProfileRequest), and the all-profiles session sidebar,
+  // which only the dashboard's multi-profile handler can answer (one stdio
+  // worker sees one profile's rows). The dashboard starts on demand for them.
+  const nativeProfileMutation = profileNameFromDeleteRequest(request) || profileRenameFromRequest(request)?.oldName || null
+
   if (
     isAroDirectStdioMode(aroRuntimeSupervisor) &&
     !registryConnectionId &&
     !profileBackendIsRemote(request?.profile) &&
+    !nativeProfileMutation &&
+    !isAllProfilesSessionListRequest(request?.method, request?.path) &&
     (await resolveNativeWorkerRuntime())
   ) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
+  }
+
+  if (nativeProfileMutation && !registryConnectionId && isAroDirectStdioMode(aroRuntimeSupervisor)) {
+    // The renamed or deleted profile's native worker must not keep running
+    // against a home that is about to move or disappear.
+    await aroRuntimeSupervisor.stop(nativeProfileMutation).catch(error => {
+      rememberLog(`Failed to stop native worker for profile "${nativeProfileMutation}": ${String(error)}`)
+    })
   }
 
   const profileRename = await prepareProfileRenameRequest(request)

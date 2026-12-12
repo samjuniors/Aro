@@ -20,7 +20,7 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { traceIdentityChange } from '@/lib/identity-trace'
-import { type NativeGatewayRequest, setNativeGatewayRequestResolver } from '@/lib/native-gateway-route'
+import { abortable, type NativeGatewayRequest, setNativeGatewayRequestResolver } from '@/lib/native-gateway-route'
 import {
   isTimeoutError,
   RECONNECT_ATTEMPT_TIMEOUT_MS,
@@ -1380,7 +1380,7 @@ export async function requestGatewayForProfile<T>(
   if (isLocalProfileNative('local', key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+      return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }
   }
 
@@ -1439,7 +1439,7 @@ export async function requestGatewayForAgent<T>(
   if (isAroDirectStdioActive(connectionId, key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+      return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }
   }
 

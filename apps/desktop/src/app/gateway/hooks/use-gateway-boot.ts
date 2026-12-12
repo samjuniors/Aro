@@ -23,7 +23,7 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
-import { setNativeWorkerReady } from '@/store/aro-transport'
+import { isLocalProfileNative, setNativeWorkerReady } from '@/store/aro-transport'
 import {
   $desktopBoot,
   applyDesktopBootProgress,
@@ -1716,11 +1716,14 @@ export function useGatewayBoot({
     // runtime ids exactly like a respawned backend, so rebind the same way the
     // socket reconnect does after its dial — there is no socket to redial.
     const offNativeStatus = desktop.aroRuntime?.onStatusChange?.(diag => {
-      if (cancelled || $connection.get()?.transport !== 'aro-direct-stdio') {
+      const profile = diag.profile || 'default'
+
+      // Decided by the reported profile's own route, not the foreground
+      // connection: a local secondary keeps its native worker while a remote
+      // primary is in front (requestGatewayForProfile routes it the same way).
+      if (cancelled || !isLocalProfileNative('local', profile)) {
         return
       }
-
-      const profile = diag.profile || 'default'
       const seen = nativeWorkers.get(profile)
       const pid = diag.pid ?? null
 
@@ -1743,7 +1746,9 @@ export function useGatewayBoot({
         return
       }
 
-      if (normalizeProfileKey(profile) !== normalizeProfileKey($activeGatewayProfile.get())) {
+      const foregroundNative = $connection.get()?.transport === 'aro-direct-stdio'
+
+      if (!foregroundNative || normalizeProfileKey(profile) !== normalizeProfileKey($activeGatewayProfile.get())) {
         // A background profile's worker restarted while another profile is in
         // the foreground. Only that profile's runtimes are stale: rebind the
         // tiles that name it as their owner and retire busy claims recorded
