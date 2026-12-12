@@ -83,7 +83,10 @@ def probe_pm(
     # Use the launcher's Python ABI, but deliberately do NOT execute its
     # bootstrap: that would complete dependencies or recover markers for it.
     sys.path.insert(0, str(root))
-    from hermes_cli._launchers import runtime_command
+    try:
+        from aro_cli._launchers import runtime_command
+    except ImportError:  # releases packaged before the Aro rename
+        from hermes_cli._launchers import runtime_command
     from pm.environments import selected_venv, site_packages
 
     if command != runtime_command(root):
