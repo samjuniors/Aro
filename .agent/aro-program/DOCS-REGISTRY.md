@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1128
+Total registered documents: 1130
 Last registry/link scan: 2026-12-12
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -14,6 +14,8 @@ Last registry/link scan: 2026-12-12
 | `.agent/aro-program/DOCS-GOVERNANCE.md` | Docs governance: reconcile, supersede, archive | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/FEATURE-TEARDOWN.md` | Feature teardown: learn from another app, build... | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/HANDOFF.md` | Aro agent handoff | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
+| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/PROGRAM.md` | PROGRAM: rules for every phase | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/PROJECT-DESCRIPTION.md` | Text for the Claude Project description (paste ... | ACTIVE | - | P10 | 2026-10-21 |

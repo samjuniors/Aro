@@ -1,5 +1,6 @@
 """Run the tagged-build summary step against a disposable R2 transport."""
 import json
+import os
 import shlex
 import sys
 
@@ -53,24 +54,27 @@ def test_admitted_failure_publishes_tag_info_without_promoting_channel(tmp_path,
     r2_server.store[channel_key] = (previous, "text/html")
     helper = tmp_path / "bin"
     helper.mkdir()
-    gh = helper / "gh"
-    gh.write_text(
-        f"#!{sys.executable}\n"
-        "import json, sys\n"
-        f"sys.exit(1) if not {gh_available!r} else None\n"
+    edited = tmp_path / "edited-release-notes"
+    code = (
+        "import json, sys\nfrom pathlib import Path\n"
+        f"if not {gh_available!r}: sys.exit(1)\n"
         "if sys.argv[1:3] == ['release', 'view']:\n"
         "    print(json.dumps({'body': '<!-- HERMES_BUILDS_TABLE -->'}))\n"
         "elif sys.argv[1:3] == ['release', 'edit']:\n"
-        "    assert 'Build incomplete' in sys.stdin.read()\n"
-        "else: raise AssertionError(sys.argv)\n",
-        encoding="utf-8",
+        f"    Path({str(edited)!r}).write_text(sys.stdin.read(), encoding='utf-8')\n"
+        "else: raise AssertionError(sys.argv)\n"
     )
-    # Use a shell trampoline for interpreters whose full Nix path exceeds
-    # the host's shebang limit.
-    driver = helper / "gh-driver.py"
-    gh.rename(driver)
-    gh.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(driver))} "$@"\n')
-    gh.chmod(0o755)
+    # The renderer uses subprocess (not Bash) to run gh. Windows needs a
+    # native launcher to ensure the fixture, never the installed CLI, runs.
+    if os.name == "nt":
+        from scripts.build.mint_launchers import mint_one
+        mint_one(str(helper), sys.executable, code, {"name": "gh", "module": "fixture", "func": "main"})
+    else:
+        driver = helper / "gh-driver.py"
+        driver.write_text(code, encoding="utf-8")
+        gh = helper / "gh"
+        gh.write_text(f'#!/bin/sh\nexec {shlex.quote(sys.executable)} {shlex.quote(str(driver))} "$@"\n', encoding="utf-8")
+        gh.chmod(0o755)
     needs = {name: {"result": "success"} for name in job["needs"]}
     for name in [*gates.values(), termux]:
         needs[name]["result"] = "failure"
@@ -83,6 +87,10 @@ def test_admitted_failure_publishes_tag_info_without_promoting_channel(tmp_path,
         "CLOUDFLARE_R2_SECRET_ACCESS_KEY": "test-inert", "CLOUDFLARE_R2_BUCKET": "hermes-releases",
     })
     assert (result.returncode == 0) is gh_available, result.stdout + result.stderr
+    if gh_available:
+        assert "Build incomplete" in edited.read_text(encoding="utf-8")
+    else:
+        assert not edited.exists()
     key = f"releases/tag/{tag}/index.html"
     assert key in r2_server.store, result.stdout + result.stderr
     page = r2_server.store[key][0].decode()
