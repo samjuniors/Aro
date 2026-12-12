@@ -18005,13 +18005,6 @@ async function handleHermesApiRequest(request) {
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
 
-  if (nativeProfileMutation && !registryConnectionId && isAroDirectStdioMode(aroRuntimeSupervisor)) {
-    // The renamed or deleted profile's native worker must not keep running
-    // against a home that is about to move or disappear.
-    await aroRuntimeSupervisor.stop(nativeProfileMutation).catch(error => {
-      rememberLog(`Failed to stop native worker for profile "${nativeProfileMutation}": ${String(error)}`)
-    })
-  }
 
   const profileRename = await prepareProfileRenameRequest(request)
   const tornDownProfile = await prepareProfileDeleteRequest(request)
@@ -18092,6 +18085,19 @@ function formatApiRequestFailure(
   return `[hermes:api ${method} ${path}] ${detail}`.slice(0, 6000)
 }
 
+// A renamed or deleted LOCAL profile's native worker must not keep running
+// against a home that is about to move or disappear. Applies to unpinned
+// requests and to ones pinned to the local registry source alike.
+async function stopNativeWorkerForProfileMutation(profile: string): Promise<void> {
+  if (!isAroDirectStdioMode(aroRuntimeSupervisor)) {
+    return
+  }
+
+  await aroRuntimeSupervisor.stop(profile).catch(error => {
+    rememberLog(`Failed to stop native worker for profile "${profile}": ${String(error)}`)
+  })
+}
+
 ipcMain.handle('hermes:api', async (_event, request) => {
   // Hold the deletion gate for BOTH profile deletes and renames: a concurrent
   // renderer reconnect entering ensureBackend() mid-mutation would otherwise
@@ -18101,6 +18107,10 @@ ipcMain.handle('hermes:api', async (_event, request) => {
   const registryConnectionId = apiRequestRegistryConnectionId(request)
 
   try {
+    if (mutatingProfile && (!registryConnectionId || registryConnectionId === 'local')) {
+      await stopNativeWorkerForProfileMutation(mutatingProfile)
+    }
+
     if (deletingProfile && registryConnectionId) {
       return await dispatchConnectionScopedProfileDelete(request, {
         acquire: profile => profileDeletionGate.acquire(profile),
@@ -19345,7 +19355,38 @@ function aroWorkerOwnsCron(profile: string): boolean {
   return profile === aroRemotePrimaryCronOwner
 }
 
+// Local workers that are up, by profile. When the remote-primary cron owner's
+// worker goes away (stopped, deleted, out of restarts), a surviving worker is
+// promoted so local scheduled jobs keep firing.
+const aroReadyWorkerPids = new Map<string, number>()
+
+function reelectRemotePrimaryCronOwner(goneProfile: string): void {
+  if (aroRemotePrimaryCronOwner !== goneProfile) {
+    return
+  }
+
+  aroRemotePrimaryCronOwner = null
+  const next = [...aroReadyWorkerPids.keys()].find(profile => profile !== goneProfile)
+
+  if (!next || !profileBackendIsRemote(primaryProfileKey())) {
+    return
+  }
+
+  aroRemotePrimaryCronOwner = next
+  aroRuntimeSupervisor.request('desktop.services.start', { cron: true }, { profile: next }).catch(error => {
+    aroRemotePrimaryCronOwner = null
+    rememberLog(`[aro-runtime] cron ticker did not move to ${next}: ${error instanceof Error ? error.message : String(error)}`)
+  })
+}
+
 aroRuntimeSupervisor.onStatusChange(diag => {
+  if (diag.state === 'ready' && diag.pid !== null) {
+    aroReadyWorkerPids.set(diag.profile, diag.pid)
+  } else if (diag.state !== 'starting' && diag.state !== 'ready') {
+    aroReadyWorkerPids.delete(diag.profile)
+    reelectRemotePrimaryCronOwner(diag.profile)
+  }
+
   if (
     diag.state !== 'ready' ||
     diag.pid === null ||

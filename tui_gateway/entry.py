@@ -111,6 +111,8 @@ def _hard_exit() -> None:
     with suppress(Exception):
         from tools.environments.base import kill_live_foreground_processes
         kill_live_foreground_processes(now=True)
+    # os._exit skips the atexit hook that stops a managed llama-server: stop it here too.
+    _shutdown_local_runtime()
     os._exit(0)
 
 

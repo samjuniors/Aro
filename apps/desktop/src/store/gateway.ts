@@ -1436,7 +1436,9 @@ export async function requestGatewayForAgent<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive(connectionId, key)) {
+  // A local target goes by its own profile's route (as requestGatewayForProfile
+  // does), so a remote foreground does not start a pooled serve for it.
+  if (isAroDirectStdioActive(connectionId, key) || isLocalProfileNative(connectionId, key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
       return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
