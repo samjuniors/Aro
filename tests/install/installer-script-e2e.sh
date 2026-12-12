@@ -177,6 +177,7 @@ export HERMES_REPO_URL="https://github.com/samjuniors/aro-public.git"
 # HERMES_HOME env override is newer than tags we sample). GIT_CONFIG_GLOBAL
 # above keeps working -- an explicit path wins over $HOME/.gitconfig.
 export HOME="$WORK_ROOT/home"
+export XDG_STATE_HOME="$HOME/.local/state"
 mkdir -p "$HOME/.local/bin"
 export PATH="$HOME/.local/bin:$PATH"
 export HERMES_HOME="$HOME/.hermes"

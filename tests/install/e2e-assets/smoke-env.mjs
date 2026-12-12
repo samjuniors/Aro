@@ -45,6 +45,7 @@ export function smokeEnvironment(inherited, home, userData) {
     ...clean, HOME: path.join(home, '.desktop-smoke-home'), USERPROFILE: path.join(home, '.desktop-smoke-home'),
     XDG_CONFIG_HOME: path.join(home, '.desktop-smoke-home', '.config'),
     XDG_DATA_HOME: path.join(home, '.desktop-smoke-home', '.local', 'share'),
+    XDG_STATE_HOME: path.join(home, '.desktop-smoke-home', '.local', 'state'),
     XDG_CACHE_HOME: path.join(home, '.desktop-smoke-home', '.cache'),
     HERMES_HOME: home, HERMES_DESKTOP_USER_DATA_DIR: userData,
     // Chromium puts ProcessSingleton's Unix socket below TMPDIR. Deep CI

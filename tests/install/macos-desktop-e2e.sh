@@ -116,6 +116,7 @@ arm_redirect() {
   # install.sh releases otherwise clone upstream NousResearch instead of serve.git.
   export HERMES_REPO_URL="https://github.com/samjuniors/aro-public.git"
   export HOME="$HOME_SANDBOX"
+  export XDG_STATE_HOME="$HOME/.local/state"
   export PATH="$HOME/.local/bin:$PATH"
   export HERMES_HOME="$HOME/.hermes"
   export INSTALL_DIR="$HERMES_HOME/hermes-agent"

@@ -284,7 +284,7 @@ export async function runInstalledDesktopSmoke(options: SmokeOptions, launchApp:
     // AppData dirs named by the sandboxed USERPROFILE/APPDATA do not exist. The
     // XDG dirs serve the same role for Linux/Chromium.
     for (const dir of [launch.env.APPDATA, launch.env.LOCALAPPDATA, launch.env.XDG_CONFIG_HOME,
-      launch.env.XDG_DATA_HOME, launch.env.XDG_CACHE_HOME]) {
+      launch.env.XDG_DATA_HOME, launch.env.XDG_STATE_HOME, launch.env.XDG_CACHE_HOME]) {
       fs.mkdirSync(dir, { recursive: true })
     }
     settleSourceDesktopRuntime(options, launch)
