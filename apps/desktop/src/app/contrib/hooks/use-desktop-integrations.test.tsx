@@ -4,7 +4,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { registerTerminalContextMenu } from '@/app/right-sidebar/terminal/terminal-context-menu'
 import { setApiRequestConnection, setApiRequestProfile } from '@/hermes'
 import { createClientSessionState } from '@/lib/chat-runtime'
-import { adoptNewSessionDraft, stashSessionDraft, takeSessionDraft } from '@/store/composer'
+import {
+  adoptNewSessionDraft,
+  noteFreshChatTouched,
+  noteFreshDraftLiveText,
+  resetFreshChatUse,
+  stashSessionDraft,
+  takeSessionDraft
+} from '@/store/composer'
 import { $confirmRequest, runConfirm, settleConfirm } from '@/store/confirm'
 import { $hubInstalledOverride } from '@/store/hub-actions'
 import { requestMcpInstallFromDeepLink } from '@/store/mcp-deeplink-install'
@@ -76,6 +83,7 @@ describe('useDesktopIntegrations', () => {
     vi.mocked(requestPluginCatalogInstallFromDeepLink).mockClear()
     vi.mocked(openPluginInstallRequest).mockClear()
     navigate = vi.fn()
+    resetFreshChatUse()
     // Every test starts as a main window; only the HUD describe flips this.
     hudWindowMock.mockReturnValue(false)
     peerWindowMock.mockReturnValue(false)
@@ -201,7 +209,7 @@ describe('useDesktopIntegrations', () => {
 
     it('announces the restored session so the pre-session draft follows the cold-start navigation', () => {
       window.localStorage.setItem('hermes.desktop.lastRoute.profile.default', '/remembered-session')
-      // Typed on the fresh chat while the backend was still coming up.
+      // A fresh-chat draft left over from an earlier run (nothing typed yet this launch).
       stashSessionDraft(null, 'typed while booting', [])
 
       render({ profileReady: true, sessions: [session({ id: 'remembered-session', profile: 'default' })] })
@@ -210,6 +218,50 @@ describe('useDesktopIntegrations', () => {
       // The composer's scope swap may only carry the draft when the restore announced this key.
       expect(adoptNewSessionDraft('remembered-session')).toBe(true)
       expect(takeSessionDraft('remembered-session').text).toBe('typed while booting')
+    })
+
+    it('stays on the fresh chat the user started typing in before the restore could decide', () => {
+      window.localStorage.setItem('hermes.desktop.lastRoute.profile.default', '/remembered-session')
+      window.localStorage.setItem('hermes.desktop.lastSessionId.profile.default', 'remembered-session')
+
+      // Sessions not listed yet: the restore latch is still open...
+      const result = render({ profileReady: true, sessions: [] })
+      expect(navigate).not.toHaveBeenCalled()
+
+      // ...while the user types a new chat on the first screen.
+      noteFreshDraftLiveText('new question')
+
+      result.rerender({
+        activeProfile: 'default',
+        locationPathname: '/',
+        profileReady: true,
+        resumeExhaustedSessionId: null,
+        resumeLastSession: true,
+        routedSessionId: null,
+        sessions: [session({ id: 'remembered-session', profile: 'default' })]
+      })
+
+      expect(navigate).not.toHaveBeenCalled()
+      // Nothing is forgotten: the next launch still restores it.
+      expect(window.localStorage.getItem('hermes.desktop.lastSessionId.profile.default')).toBe('remembered-session')
+    })
+
+    it('stays on the fresh chat the user pressed into, even before typing', () => {
+      window.localStorage.setItem('hermes.desktop.lastSessionId.profile.default', 'remembered-session')
+      noteFreshChatTouched()
+
+      render({ profileReady: true, sessions: [session({ id: 'remembered-session', profile: 'default' })] })
+
+      expect(navigate).not.toHaveBeenCalled()
+    })
+
+    it('still restores when the fresh-chat text was cleared again before the decision', () => {
+      window.localStorage.setItem('hermes.desktop.lastSessionId.profile.default', 'remembered-session')
+      noteFreshDraftLiveText('   ')
+
+      render({ profileReady: true, sessions: [session({ id: 'remembered-session', profile: 'default' })] })
+
+      expect(navigate).toHaveBeenCalledWith('/remembered-session', { replace: true })
     })
 
     it('waits for sessions before validating a remembered session route', () => {
