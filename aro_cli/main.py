@@ -1047,7 +1047,15 @@ def _termux_should_prefetch_update_check() -> bool:
 
 
 def _dotenv_has_provider_key(env_file: Path, provider_env_vars: set) -> bool:
-    """True if ~/.hermes/.env assigns a non-empty value to any provider key."""
+    """True if ~/.hermes/.env assigns a non-empty value to any provider key (a key stored encrypted
+    beside it counts: the vault never holds an empty value, so its names alone answer this)."""
+    try:
+        from agent.env_vault import vault_names
+
+        if vault_names(env_file.parent) & set(provider_env_vars):
+            return True
+    except Exception:  # noqa: BLE001
+        pass
     if not env_file.exists():
         return False
     try:

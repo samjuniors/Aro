@@ -45,6 +45,7 @@ import { cn } from '@/lib/utils'
 import { interceptsTypedVoiceStop } from '@/lib/voice-stop-word'
 import { openWorktreeDialog, registerRepoStatusCwd, repoStatusForCwd } from '@/store/coding-status'
 import { sessionCompacting } from '@/store/compaction'
+import { isFreshDraftScope, noteFreshChatTouched } from '@/store/composer'
 import { browseBackward, browseForward, deriveUserHistory, isBrowsingHistory } from '@/store/composer-input-history'
 import { POPOUT_WIDTH_REM } from '@/store/composer-popout'
 import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/store/composer-queue'
@@ -1370,6 +1371,13 @@ export function ChatBar({
         onKeyUp={handleEditorKeyUp}
         onMouseUp={refreshTrigger}
         onPaste={handlePaste}
+        onPointerDown={() => {
+          // A press into the fresh chat's editor is the user choosing it; the
+          // cold-start restore must not move them off it (store/composer.ts).
+          if (scope.target === 'main' && (!activeQueueSessionKey || isFreshDraftScope(activeQueueSessionKey))) {
+            noteFreshChatTouched()
+          }
+        }}
         ref={editorRef}
         role="textbox"
         spellCheck={false}

@@ -139,6 +139,18 @@ def redact_mcp_probe_text(text: object) -> str:
     return redact_sensitive_text(redacted, force=True)
 
 
+def redact_mcp_transport_display(text: object) -> str:
+    """CLI display of an MCP url/command line.
+
+    ``redact_sensitive_text`` deliberately passes web-URL query params and userinfo
+    (OAuth callbacks), but an MCP endpoint's ``?api_key=`` / ``user:pass@`` is a
+    pure credential, so this also opts into the CDP-URL redactors.
+    """
+    from agent.redact import redact_cdp_url
+
+    return redact_cdp_url(redact_mcp_probe_text(text))
+
+
 def _header_value_is_only_env_refs(value: str) -> bool:
     """True when every non-scheme span in *value* is a ``${VAR}`` reference."""
     leftover = _ENV_VAR_PATTERN.sub("", value)
@@ -761,6 +773,7 @@ def cmd_mcp_list(args=None):
                 transport = f"{transport} {' '.join(str(a) for a in cmd_args[:2])}"
         else:
             transport = "?"
+        transport = redact_mcp_transport_display(transport)
         if len(transport) > 28:
             transport = transport[:25] + "..."
 
@@ -814,9 +827,9 @@ def cmd_mcp_test(args):
     print()
     print(color(f"  Testing '{name}'...", Colors.CYAN))
     if "url" in cfg:
-        _info(f"Transport: HTTP → {cfg['url']}")
+        _info(f"Transport: HTTP → {redact_mcp_transport_display(cfg['url'])}")
     else:
-        _info(f"Transport: stdio → {cfg.get('command', '?')}")
+        _info(f"Transport: stdio → {redact_mcp_transport_display(cfg.get('command', '?'))}")
 
     headers = cfg.get("headers", {})
     if cfg.get("auth", "") == "oauth":
