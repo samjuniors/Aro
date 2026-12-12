@@ -471,8 +471,10 @@ function Write-LogGroup([string]$Title, [string]$LogPath) {
 }
 
 function Test-GitBlob([string]$Ref, [string]$Path) {
-    & $script:RealGitExe -C $RepoRoot cat-file -e "$Ref`:$Path" 2>$null
-    return ($LASTEXITCODE -eq 0)
+    # ls-tree prints nothing for a missing path; cat-file -e writes to stderr,
+    # which the Stop error preference turns into a terminating error.
+    $hit = & $script:RealGitExe -C $RepoRoot ls-tree --name-only $Ref -- $Path
+    return ($LASTEXITCODE -eq 0 -and [bool]$hit)
 }
 
 function Repair-HistoricalInstaller([string]$Script, [string]$Ref) {
