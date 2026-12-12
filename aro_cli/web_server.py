@@ -3,7 +3,7 @@
 Route handlers live in ``web_routers/``; their helpers live in the sibling
 ``web_server_<concern>`` modules and are re-imported here so ``web_server.<name>``
 stays the single late-binding seam tests monkeypatch (``web_deps.late``).
-Usage: ``python -m hermes_cli.main web [--port 8080]``.
+Usage: ``python -m aro_cli.main dashboard [--port 8080]``.
 """
 
 from contextlib import asynccontextmanager
