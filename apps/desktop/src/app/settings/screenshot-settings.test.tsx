@@ -139,7 +139,7 @@ describe('ScreenshotSettings', () => {
     expect(screen.getByText(copy.ready)).toBeTruthy()
   })
 
-  it('keeps newer native status over stale reads and hides without the native capability', async () => {
+  it('keeps newer native status over stale reads and explains a missing native capability', async () => {
     const { api, emit, unsubscribe } = installBridge()
     const initial = deferred<ScreenshotStatus>()
     api.getSettings.mockReturnValue(initial.promise)
@@ -154,6 +154,7 @@ describe('ScreenshotSettings', () => {
 
     vi.stubGlobal('hermesDesktop', {})
     const unsupported = render(<ScreenshotSettings />)
-    expect(unsupported.container.childElementCount).toBe(0)
+    expect(unsupported.getByText(copy.unsupported)).toBeTruthy()
+    expect(unsupported.queryByRole('switch')).toBeNull()
   })
 })

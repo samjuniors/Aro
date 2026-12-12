@@ -72,7 +72,6 @@ export const githubTheme: DesktopTheme = {
   typography: {
     fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO,
-    fontUrl: 'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap'
   },
   terminal: {
     foreground: '#1f2328',
@@ -135,7 +134,6 @@ export const nousTheme: DesktopTheme = {
   typography: {
     fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO,
-    fontUrl: 'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap'
   },
   terminal: {
     foreground: '#1f2328',
@@ -335,7 +333,6 @@ export const nousAltTheme: DesktopTheme = {
   typography: {
     fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO,
-    fontUrl: 'https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap'
   }
 }
 
@@ -394,8 +391,7 @@ export const midnightTheme: DesktopTheme = {
   description: 'Deep blue-violet with cool accents',
   ...THEME_PRESET_PALETTES.midnight,
   typography: {
-    fontMono: `"JetBrains Mono", ${SYSTEM_MONO}`,
-    fontUrl: 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap'
+    fontMono: SYSTEM_MONO,
   }
 }
 
@@ -405,8 +401,7 @@ export const emberTheme: DesktopTheme = {
   description: 'Warm crimson and bronze — forge vibes',
   ...THEME_PRESET_PALETTES.ember,
   typography: {
-    fontMono: `"IBM Plex Mono", ${SYSTEM_MONO}`,
-    fontUrl: 'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;700&display=swap'
+    fontMono: SYSTEM_MONO,
   }
 }
 
@@ -425,8 +420,8 @@ export const cyberpunkTheme: DesktopTheme = {
   description: 'Neon green on black — matrix terminal',
   ...THEME_PRESET_PALETTES.cyberpunk,
   typography: {
-    fontMono: `"Courier New", Courier, ${SYSTEM_MONO}`,
-    fontSans: `"Courier New", Courier, ${SYSTEM_MONO}`
+    fontMono: SYSTEM_MONO,
+    fontSans: SYSTEM_SANS
   }
 }
 
@@ -437,7 +432,7 @@ export const slateTheme: DesktopTheme = {
   description: 'Cool slate blue — focused developer theme',
   ...THEME_PRESET_PALETTES.slate,
   typography: {
-    fontMono: `"JetBrains Mono", ${SYSTEM_MONO}`
+    fontMono: SYSTEM_MONO
   }
 }
 
@@ -491,7 +486,7 @@ export const obsidianTheme: DesktopTheme = {
     sidebarBackground: '#090b10'
   },
   typography: {
-    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
+    fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -546,7 +541,7 @@ export const daylightTheme: DesktopTheme = {
     sidebarBackground: '#f4f5f8'
   },
   typography: {
-    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
+    fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -601,7 +596,7 @@ export const nordTheme: DesktopTheme = {
     sidebarBackground: '#242933'
   },
   typography: {
-    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
+    fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -656,7 +651,7 @@ export const paperTheme: DesktopTheme = {
     sidebarBackground: '#f1ede3'
   },
   typography: {
-    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
+    fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }
@@ -711,7 +706,7 @@ export const inkTheme: DesktopTheme = {
     sidebarBackground: '#16120e'
   },
   typography: {
-    fontSans: '"Geist Sans", "Geist", ' + SYSTEM_SANS,
+    fontSans: SYSTEM_SANS,
     fontMono: SYSTEM_MONO
   }
 }

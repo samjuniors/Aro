@@ -23,94 +23,20 @@
    utilities. Switching the wrapper's attribute hot-swaps all five themes.
    ============================================================================ */
 
-/* ============================================================================
-   0 · WEBFONTS — the prototype's identity faces, bundled locally
-   ----------------------------------------------------------------------------
-   The prototype loads these via next/font/google (src/app/layout.tsx), which
-   defines `--f-grotesk`, `--f-inter`, `--f-newsreader`, `--f-dmsans`, `--f-jbmono`
-   on <html>. Every `--d-font-*` below is written `var(--f-grotesk, "Space Grotesk")`,
-   so with no local face it silently fell back to the system UI font and the
-   design system lost its identity (Space Grotesk display, Newsreader serif,
-   DM Sans prose). We ship the same SIL-OFL faces as bundled variable woff2 and
-   bind them here so the fallback chain resolves to the real typefaces offline.
-   ============================================================================ */
-@font-face {
-  font-family: 'Space Grotesk';
-  font-style: normal;
-  font-weight: 300 700;   /* variable axis — covers the 500/600 the profiles use */
-  font-display: swap;
-  src: url('../fonts/SpaceGrotesk-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Inter';
-  font-style: normal;
-  font-weight: 100 900;   /* variable axis — covers the 400/500/600 body+meta steps */
-  font-display: swap;
-  src: url('../fonts/Inter-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Newsreader';
-  font-style: normal;
-  font-weight: 200 800;   /* variable axis — the editorial (serif) display face */
-  font-display: swap;
-  src: url('../fonts/Newsreader-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'DM Sans';
-  font-style: normal;
-  font-weight: 100 1000;  /* variable axis — the editorial body/meta face */
-  font-display: swap;
-  src: url('../fonts/DMSans-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'JetBrains Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/JetBrainsMono-Regular.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Geist Sans';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../fonts/Geist-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Geist';
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  src: url('../fonts/Geist-Variable.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Cascadia Code';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url('../fonts/CascadiaCode-Regular.woff2') format('woff2');
-}
-@font-face {
-  font-family: 'Monaspace Neon';
-  font-style: normal;
-  font-weight: 400 700;
-  font-display: swap;
-  src: url('../fonts/MonaspaceNeon-Regular.woff2') format('woff2');
-}
-
-/* The prototype's next/font CSS variables, bound to the bundled families so
-   the `var(--f-…, "Family")` indirection in the design profiles resolves to a
-   real loaded face instead of dropping through to the system font. JetBrains
-   Mono is already bundled in styles.css; we bind its variable here for parity. */
+/* Canonical typography roles. Font faces are declared once in styles.css. */
 :root {
+  --aro-font-ui: 'Geist Sans', 'Geist', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --aro-font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --aro-font-display: 'Space Grotesk', var(--aro-font-ui);
   --f-grotesk: 'Space Grotesk';
-  --f-inter: 'Inter';
-  --f-newsreader: 'Newsreader';
-  --f-dmsans: 'DM Sans';
-  --f-jbmono: 'JetBrains Mono';
   --f-geist: 'Geist Sans';
-  --f-cascadia: 'Cascadia Code';
-  --f-monaspace: 'Monaspace Neon';
+  --f-jbmono: 'JetBrains Mono';
+  /* Retained profile aliases resolve to the canonical roles. */
+  --f-inter: var(--aro-font-ui);
+  --f-newsreader: var(--aro-font-display);
+  --f-dmsans: var(--aro-font-ui);
+  --f-cascadia: var(--aro-font-code);
+  --f-monaspace: var(--aro-font-code);
 }
 
 /* ============================================================================
@@ -178,9 +104,9 @@
   /* ---- type ---------------------------------------------------------------
      The desktop renderer ships JetBrains Mono already; the display/sans faces
      degrade to the host's system stack when the webfonts are absent.       */
-  --font-aro-display: 'Space Grotesk', 'Geist Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-aro-sans: 'Geist Sans', 'Geist', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-aro-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace;
+  --font-aro-display: var(--aro-font-display);
+  --font-aro-sans: var(--aro-font-ui);
+  --font-aro-mono: var(--aro-font-code);
 
   /* ---- radius ladder ------------------------------------------------------ */
   --radius-aro-xs: 3px;   /* kbd, tiny chips           */
@@ -788,8 +714,8 @@ html[data-theme='ink'],
 /* ---- aro · the default profile (also the bare-html fallback) -------------- */
 html,
 html[data-design='codex'] {
-  --d-font-display: 'Space Grotesk', var(--f-geist, "Geist Sans"), ui-sans-serif, system-ui, sans-serif;
-  --d-font-sans: var(--f-geist, "Geist Sans"), "Geist", ui-sans-serif, system-ui, sans-serif;
+  --d-font-display: var(--aro-font-display);
+  --d-font-sans: var(--aro-font-ui);
   --d-radius-card: 8px; --d-radius-panel: 8px; --d-radius-control: 6px;
   --d-sidebar-size: 292px; --d-context-size: 400px; --d-chrome-height: 44px;
   --d-border-opacity: .86; --d-panel-shadow: 0 1px 3px rgba(0,0,0,.28); --d-panel-padding: 10px;

@@ -74,7 +74,7 @@ export function ScreenshotSettings() {
   }, [api, refresh])
 
   if (!api) {
-    return null
+    return <ListRow description={s.unsupported} title={s.enabledTitle} wide />
   }
 
   const permission =

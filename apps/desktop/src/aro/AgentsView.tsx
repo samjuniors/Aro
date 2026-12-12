@@ -124,7 +124,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
       }
 
       toast(
-        `Saved ${id} as workspace adapter preference. Note: Hermes session turns execute through the active profile model; this preference is stored locally.`,
+        `Saved ${id} as workspace adapter preference. Note: Aro session turns execute through the active profile model; this preference is stored locally.`,
         'iris'
       )
     },
@@ -396,11 +396,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
 
             <form className="grid grid-cols-1 gap-3 sm:grid-cols-2" onSubmit={handleRegister}>
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-id">
                   Adapter ID (slug) *
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs"
+                  id="aro-adapter-id"
                   onChange={e => setFormId(e.target.value)}
                   placeholder={t.aroAgents.phId}
                   required
@@ -409,11 +410,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-name">
                   Display Name *
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-name"
                   onChange={e => setFormName(e.target.value)}
                   placeholder={t.aroAgents.phName}
                   required
@@ -422,11 +424,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-vendor">
                   Vendor
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-vendor"
                   onChange={e => setFormVendor(e.target.value)}
                   placeholder={t.aroAgents.phVendor}
                   value={formVendor}
@@ -434,12 +437,13 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-kind">
                   Kind
                 </label>
                 <Select
                   aria-label={t.aroAgents.agentKind}
                   className="w-full"
+                  id="aro-adapter-kind"
                   onChange={v => setFormKind(v as AgentKind)}
                   options={[
                     { value: 'terminal', label: 'Terminal' },
@@ -452,11 +456,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-glyph">
                   Glyph (2 chars)
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs uppercase"
+                  id="aro-adapter-glyph"
                   maxLength={2}
                   onChange={e => setFormGlyph(e.target.value.slice(0, 2))}
                   placeholder="CC" // i18n-allow: initials
@@ -465,11 +470,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-version">
                   Version
                 </label>
                 <Input
                   className="font-aro-mono text-aro-xs"
+                  id="aro-adapter-version"
                   onChange={e => setFormVersion(e.target.value)}
                   placeholder="v1.0.0"
                   value={formVersion}
@@ -477,11 +483,12 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="font-aro-mono text-aro-xs text-aro-ink-3">
+                <label className="text-aro-xs text-aro-ink-3" htmlFor="aro-adapter-strengths">
                   Strengths (comma separated)
                 </label>
                 <Input
                   className="text-aro-xs"
+                  id="aro-adapter-strengths"
                   onChange={e => setFormStrengths(e.target.value)}
                   placeholder={t.aroAgents.phCapabilities}
                   value={formStrengths}
