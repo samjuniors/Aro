@@ -12,7 +12,6 @@
 
 const path = require('node:path')
 const { createRequire } = require('node:module')
-const { execFileSync } = require('node:child_process')
 
 /** @param {string[]} roots */
 function loadFuses(roots) {
@@ -38,16 +37,10 @@ async function allowInspect(executable, roots, log) {
   }
   await fuses.flipFuses(executable, {
     version: fuses.FuseVersion.V1,
+    // Rewriting the fuse wire invalidates a macOS ad-hoc signature.
+    resetAdHocDarwinSignature: process.platform === 'darwin',
     [fuses.FuseV1Options.EnableNodeCliInspectArguments]: true,
   })
-  const app = process.platform === 'darwin' ? executable.match(/^(.*?\.app)\//)?.[1] : null
-  if (app) {
-    // Rewriting the fuse wire breaks the bundle seal. With only the main binary re-signed (keeping
-    // the installer's hardened-runtime signature) Playwright's browser CDP connect hung on macOS CI;
-    // reseal this test copy with a plain deep ad-hoc signature instead. Shipped bundles are untouched.
-    execFileSync('codesign', ['--force', '--deep', '--sign', '-', app], { stdio: 'pipe' })
-    log(`[inspect-fuse] re-signed ${app} ad-hoc (deep, no hardened runtime) for the test launch`)
-  }
   log(`[inspect-fuse] enabled --inspect on ${executable}`)
 }
 
