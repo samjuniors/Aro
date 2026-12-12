@@ -28,7 +28,6 @@ import * as path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 
 import {
-  backendProcesses,
   composer,
   coreAppEnv,
   createCoreSandbox,
@@ -190,14 +189,16 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
   try {
     await waitForInteractive(app, page)
 
-    await test.step('the window runs on the LOCAL primary backend', async () => {
-      await expect
-        .poll(() => backendProcesses(clientBox).length, { message: 'Electron spawned a local backend' })
-        .toBe(1)
-      await expect.poll(() => ws.sockets.length, { message: 'primary socket dialed' }).toBeGreaterThan(0)
-      expect(port(ws.sockets[0]!.url), 'the primary socket is the local backend, not the remote').not.toBe(
-        String(remote.port)
-      )
+    await test.step('the window runs on the LOCAL native runtime', async () => {
+      // Native boot (the default): the local primary is the stdio worker, so
+      // chat dials no primary socket. A local hermes serve may still start on
+      // demand for dashboard HTTP features (plugins, voice), so its process is
+      // not evidence either way. What must hold: nothing has reached the remote
+      // before its profile is used.
+      expect(
+        ws.sockets.filter(s => port(s.url) === String(remote.port)),
+        'the window did not route to the remote backend at boot'
+      ).toEqual([])
     })
 
     const newChat = async () => {

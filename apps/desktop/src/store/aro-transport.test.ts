@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { setConnection } from '@/store/session'
 
-import { $preferredLocalTransport, isAroDirectStdioActive } from './aro-transport'
+import { $preferredLocalTransport, isAroDirectStdioActive, isLocalProfileNative } from './aro-transport'
 
 const withBridge = () => {
   ;(window as any).hermesDesktop = { aroRuntime: {} }
@@ -45,6 +45,24 @@ describe('isAroDirectStdioActive', () => {
     expect(isAroDirectStdioActive('local', 'default')).toBe(true)
     expect(isAroDirectStdioActive('local', 'work')).toBe(false)
     expect(isAroDirectStdioActive(null, 'work')).toBe(false)
+  })
+})
+
+describe('isLocalProfileNative', () => {
+  it("follows the target profile's own route, not a remote foreground descriptor", () => {
+    ;(window as any).hermesDesktop = {
+      aroRuntime: {
+        isProfileRemote: (profile?: string) => profile === 'default'
+      }
+    }
+    setConnection({ mode: 'remote' } as never)
+    $preferredLocalTransport.set('direct-stdio')
+    expect(isAroDirectStdioActive('local', 'work')).toBe(false)
+    expect(isLocalProfileNative('local', 'work')).toBe(true)
+    expect(isLocalProfileNative(null, 'default')).toBe(false)
+    expect(isLocalProfileNative('remote-1', 'work')).toBe(false)
+    $preferredLocalTransport.set('hermes-serve')
+    expect(isLocalProfileNative('local', 'work')).toBe(false)
   })
 })
 

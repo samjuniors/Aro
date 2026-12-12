@@ -15,7 +15,12 @@ import {
   storedStringRecord
 } from '@/lib/storage'
 import { withTimeout } from '@/lib/with-timeout'
-import { $preferredLocalTransport, isAroDirectStdioActive } from '@/store/aro-transport'
+import {
+  $directRuntimeReady,
+  $preferredLocalTransport,
+  isAroDirectStdioActive,
+  setNativeWorkerReady
+} from '@/store/aro-transport'
 import { registryConnectionKind } from '@/store/connection-registry-state'
 import {
   $gateway,
@@ -636,7 +641,11 @@ export async function ensureGatewayProfile(
         throw new Error(diag.lastError || `Aro runtime for profile "${target}" is ${diag.state}`)
       }
 
+      // Its "ready" status event, if any, arrived while another profile was
+      // active and was ignored; publish the new active profile's readiness.
+      setNativeWorkerReady(target, true)
       $activeGatewayProfile.set(target)
+      $directRuntimeReady.set(true)
     }
 
     // Returning from a remote-overridden profile to a local one must clear the

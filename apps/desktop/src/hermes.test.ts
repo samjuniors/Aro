@@ -791,7 +791,7 @@ describe('pluginSocket', () => {
     const dispose = pluginSocket('kanban', '/events', () => {})
 
     await vi.waitFor(() => expect(getConnection).toHaveBeenCalled())
-    expect(getConnection).toHaveBeenCalledWith('work')
+    expect(getConnection).toHaveBeenCalledWith('work', { httpBackend: true })
 
     dispose()
   })
@@ -800,7 +800,7 @@ describe('pluginSocket', () => {
     const dispose = pluginSocket('kanban', '/events', () => {})
 
     await vi.waitFor(() => expect(getConnection).toHaveBeenCalled())
-    expect(getConnection).toHaveBeenCalledWith(null)
+    expect(getConnection).toHaveBeenCalledWith(null, { httpBackend: true })
 
     dispose()
   })

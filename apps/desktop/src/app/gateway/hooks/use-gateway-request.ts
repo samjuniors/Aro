@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from 'react'
 
 import type { HermesGateway } from '@/hermes'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
+import { abortable } from '@/lib/native-gateway-route'
 import { RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
 import { isAroDirectStdioActive } from '@/store/aro-transport'
 import { $gateway, activeGateway, ensureActiveGatewayOpen, isActivePrimary } from '@/store/gateway'
@@ -140,7 +141,7 @@ export function useGatewayRequest() {
         const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
 
         if (runtime) {
-          return runtime.request<T>({ method, params, profile: activeProfile, timeoutMs })
+          return abortable(runtime.request<T>({ method, params, profile: activeProfile, timeoutMs }), signal)
         }
       }
 

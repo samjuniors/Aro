@@ -817,6 +817,24 @@
       }
     },
     {
+      "name": "desktop.services.start",
+      "summary": "Hosts the desktop background loops (maintenance, and cron when asked) in the native worker; each starts at most once per worker process.",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/DesktopServicesStartParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/DesktopServicesStartResult"
+        }
+      }
+    },
+    {
       "name": "desktop.skills.content",
       "summary": "Read an installed skill's SKILL.md for the desktop editor.",
       "params": [
@@ -13439,6 +13457,37 @@
           }
         },
         "title": "DesktopRestUpload",
+        "type": "object"
+      },
+      "DesktopServicesStartParams": {
+        "additionalProperties": false,
+        "properties": {
+          "cron": {
+            "default": false,
+            "title": "Cron",
+            "type": "boolean"
+          }
+        },
+        "title": "DesktopServicesStartParams",
+        "type": "object"
+      },
+      "DesktopServicesStartResult": {
+        "additionalProperties": false,
+        "properties": {
+          "maintenance": {
+            "title": "Maintenance",
+            "type": "boolean"
+          },
+          "cron": {
+            "title": "Cron",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "maintenance",
+          "cron"
+        ],
+        "title": "DesktopServicesStartResult",
         "type": "object"
       },
       "DesktopSkillContentParams": {

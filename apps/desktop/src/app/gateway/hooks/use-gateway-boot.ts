@@ -23,6 +23,7 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
+import { isLocalProfileNative, setNativeWorkerReady } from '@/store/aro-transport'
 import {
   $desktopBoot,
   applyDesktopBootProgress,
@@ -100,6 +101,7 @@ import {
   openTileGatewayScopes,
   reconcileBusyStatesOnReconnect,
   recordSessionEventScope,
+  resetRouteOwnedTileRuntimeBindings,
   resetTileRuntimeBindings
 } from '@/store/session-states'
 import { warnIfTerminalBackendUnavailable } from '@/store/terminal-backend-warning'
@@ -407,6 +409,12 @@ export function useGatewayBoot({
     // genuinely changes between reads).
     const gatewayOpen = () => gateway.connectionState === 'open'
 
+    // Native workers this window has seen, per profile (restart detection). A
+    // switch to another local profile starts that profile's worker without
+    // moving $connection.profile, so tracking only the boot profile would miss
+    // a restart of the profile the user is actually on.
+    const nativeWorkers = new Map<string, { down: boolean; pid: null | number }>()
+
     const clearReconnectTimer = () => {
       if (reconnectTimer !== null) {
         clearTimeout(reconnectTimer)
@@ -438,6 +446,12 @@ export function useGatewayBoot({
 
     const attemptReconnect = async (manual?: { profile: string; activationEpoch: number }) => {
       if (cancelled || primaryReauthError || reconnecting || gatewayOpen() || $gatewaySwitching.get()) {
+        return
+      }
+
+      // Native local transport has no socket to redial; the supervisor owns
+      // stdio worker recovery. Redialing here would spawn hermes serve.
+      if ($connection.get()?.transport === 'aro-direct-stdio') {
         return
       }
 
@@ -692,6 +706,29 @@ export function useGatewayBoot({
     // session id against the wrong backend — the HUD then falls back to the
     // default profile's last session (#82285). The override wins over the
     // stored preference; absent, behavior is unchanged.
+    async function startNativeRuntime(profile: string): Promise<void> {
+      // An already-ready worker emits no new "ready" event, so seed the restart
+      // baseline from the start result; otherwise its first restart is missed.
+      const runtime = desktop.aroRuntime
+
+      if (!runtime) {
+        throw new Error('This Aro build has no native runtime bridge.')
+      }
+
+      const diag = await withTimeout(
+        runtime.start(profile),
+        BACKEND_BOOT_WAIT_TIMEOUT_MS,
+        'Timed out starting the Aro runtime'
+      )
+
+      if (diag.state !== 'ready') {
+        throw new Error(diag.lastError || `The Aro runtime for profile "${profile}" is ${diag.state}`)
+      }
+
+      nativeWorkers.set(profile, { down: false, pid: diag.pid ?? null })
+      setNativeWorkerReady(profile, true)
+    }
+
     async function getWindowBackend(startup = false): Promise<HermesConnection> {
       const profile = windowProfileOverride()
       const peer = isPeerInstanceWindow()
@@ -811,19 +848,24 @@ export function useGatewayBoot({
         publish(conn)
         setPrimaryGatewayConnection(conn)
 
-        // Bounded for the same reason as attemptReconnect() (#93454): a wedged
-        // ticket mint would otherwise hang the gateway switch forever.
-        const wsUrl = await withTimeout(
-          resolveDesktopGatewayWsUrl(desktop, conn),
-          RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out re-minting the gateway WebSocket URL'
-        )
+        if (conn.transport === 'aro-direct-stdio') {
+          // Same as boot(): no socket to dial; minting one would spawn hermes serve.
+          await startNativeRuntime(conn.profile ?? 'default')
+        } else {
+          // Bounded for the same reason as attemptReconnect() (#93454): a wedged
+          // ticket mint would otherwise hang the gateway switch forever.
+          const wsUrl = await withTimeout(
+            resolveDesktopGatewayWsUrl(desktop, conn),
+            RECONNECT_ATTEMPT_TIMEOUT_MS,
+            'Timed out re-minting the gateway WebSocket URL'
+          )
 
-        if (!ownsSwitch()) {
-          return
+          if (!ownsSwitch()) {
+            return
+          }
+
+          await gateway.connect(wsUrl)
         }
-
-        await gateway.connect(wsUrl)
 
         if (!ownsSwitch()) {
           return
@@ -1436,6 +1478,7 @@ export function useGatewayBoot({
       // gateway.connectionState. A socket can close after a successful dial;
       // later initialization errors must not be reclassified as boot dials.
       let stage: 'resolving' | 'minting' | 'dialing' | 'connected' = 'resolving'
+      let nativeStartFailed = false
 
       try {
         // A profile-pinned helper window (the HUD) dials its target profile's
@@ -1478,56 +1521,66 @@ export function useGatewayBoot({
           console.warn('Failed to seed default workspace cwd pre-connect', err)
         }
 
-        // Mint a fresh WS URL right before connecting. For OAuth gateways the
-        // ticket is single-use with a short TTL, so the ticket baked into
-        // conn.wsUrl is stale; resolveGatewayWsUrl() re-mints it rather than
-        // connecting with a dead ticket. Auth rejection asks for sign-in. This
-        // await is bounded like the reconnect path (#93454) so a wedged mint
-        // reaches the recovery affordance instead of hanging "Starting Hermes…".
-        const wsUrl = await withTimeout(
-          resolveDesktopGatewayWsUrl(desktop, conn),
-          RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out minting the gateway WebSocket URL'
-        )
-
-        // Only a valid WebSocket dial against a remote descriptor counts as a
-        // transient renderer-side failure; URL and capability failures stay
-        // terminal at their own boundaries.
-        if (conn.mode === 'remote' && isGatewayWebSocketUrl(wsUrl)) {
-          stage = 'dialing'
-        }
-
-        if (conn.mode === 'remote') {
-          // REMOTE keeps the single dial: a remote dial failure must stay a
-          // retryable boot failure (stage 'dialing') so the bounded boot-retry
-          // loop below re-runs the whole handshake — including a fresh
-          // getConnection() against a possibly-rebuilt tunnel.
-          await gateway.connect(wsUrl)
-        } else {
-          // LOCAL retries the dial across backend cold-start (#49645): main's
-          // readiness probe already passed, but a freshly spawned backend can
-          // still stall its event loop for seconds on the first WS handshake —
-          // a local boot failure is latched non-retryable, so without this
-          // retry the one lost race ended the boot in "Could not connect to
-          // Hermes gateway". The first attempt reuses the URL minted at the
-          // boot boundary above — the mint count stays observable (#93454) —
-          // while later attempts re-mint; local token URLs are long-lived, so
-          // the re-mint is a cheap no-op.
-          await connectInitialGateway({
-            connect: async (attemptWsUrl?: string) => {
-              const url =
-                attemptWsUrl ??
-                (await withTimeout(
-                  resolveDesktopGatewayWsUrl(desktop, conn),
-                  RECONNECT_ATTEMPT_TIMEOUT_MS,
-                  'Timed out minting the gateway WebSocket URL'
-                ))
-
-              await gateway.connect(url)
-            },
-            isCancelled: () => cancelled,
-            initialUrl: wsUrl
+        if (conn.transport === 'aro-direct-stdio') {
+          // Native local transport: no socket to dial. The profile's stdio
+          // worker serves chat and REST; boot succeeds only once it is ready.
+          await startNativeRuntime(conn.profile ?? 'default').catch((error: unknown) => {
+            nativeStartFailed = true
+            throw error
           })
+        } else {
+          // Mint a fresh WS URL right before connecting. For OAuth gateways the
+          // ticket is single-use with a short TTL, so the ticket baked into
+          // conn.wsUrl is stale; resolveGatewayWsUrl() re-mints it rather than
+          // connecting with a dead ticket. Auth rejection asks for sign-in. This
+          // await is bounded like the reconnect path (#93454) so a wedged mint
+          // reaches the recovery affordance instead of hanging "Starting Hermes…".
+          const wsUrl = await withTimeout(
+            resolveDesktopGatewayWsUrl(desktop, conn),
+            RECONNECT_ATTEMPT_TIMEOUT_MS,
+            'Timed out minting the gateway WebSocket URL'
+          )
+
+          // Only a valid WebSocket dial against a remote descriptor counts as a
+          // transient renderer-side failure; URL and capability failures stay
+          // terminal at their own boundaries.
+          if (conn.mode === 'remote' && isGatewayWebSocketUrl(wsUrl)) {
+            stage = 'dialing'
+          }
+
+          if (conn.mode === 'remote') {
+            // REMOTE keeps the single dial: a remote dial failure must stay a
+            // retryable boot failure (stage 'dialing') so the bounded boot-retry
+            // loop below re-runs the whole handshake — including a fresh
+            // getConnection() against a possibly-rebuilt tunnel.
+            await gateway.connect(wsUrl)
+          } else {
+            // LOCAL retries the dial across backend cold-start (#49645): main's
+            // readiness probe already passed, but a freshly spawned backend can
+            // still stall its event loop for seconds on the first WS handshake —
+            // a local boot failure is latched non-retryable, so without this
+            // retry the one lost race ended the boot in "Could not connect to
+            // Hermes gateway". The first attempt reuses the URL minted at the
+            // boot boundary above — the mint count stays observable (#93454) —
+            // while later attempts re-mint; local token URLs are long-lived, so
+            // the re-mint is a cheap no-op.
+            await connectInitialGateway({
+              connect: async (attemptWsUrl?: string) => {
+                const url =
+                  attemptWsUrl ??
+                  (await withTimeout(
+                    resolveDesktopGatewayWsUrl(desktop, conn),
+                    RECONNECT_ATTEMPT_TIMEOUT_MS,
+                    'Timed out minting the gateway WebSocket URL'
+                  ))
+
+                await gateway.connect(url)
+              },
+              isCancelled: () => cancelled,
+              initialUrl: wsUrl
+            })
+          }
+
         }
 
         stage = 'connected'
@@ -1536,7 +1589,9 @@ export function useGatewayBoot({
           return
         }
 
-        void reportStartupLatency(desktop, (method, params) => gateway.request(method, params))
+        if (conn.transport !== 'aro-direct-stdio') {
+          void reportStartupLatency(desktop, (method, params) => gateway.request(method, params))
+        }
 
         // Profile adoption must land first: refreshSessions scopes its fetch by
         // $profileScope ← $activeGatewayProfile. The remaining three fetches
@@ -1590,13 +1645,16 @@ export function useGatewayBoot({
           // that never became usable is retryable on its own. Anything after a
           // successful dial keeps the terminal recovery surface.
           const canRetry = bootRetryAttempt < BOOT_RETRY_MAX_ATTEMPTS
-          const retryable = canRetry && (stage === 'dialing' || (await bootFailureIsRetryable()))
+          const retryable =
+            canRetry && (stage === 'dialing' || nativeStartFailed || (await bootFailureIsRetryable()))
 
           if (retryable && !cancelled) {
             const delay = reconnectBackoffDelayMs(bootRetryAttempt, { baseDelayMs: BOOT_RETRY_BASE_DELAY_MS })
             bootRetryAttempt += 1
             bootFailed = false
-            resumeDesktopBootForRetry(translateNow('boot.steps.retryingRemoteBackend'))
+            resumeDesktopBootForRetry(
+              translateNow(nativeStartFailed ? 'boot.steps.startingHermesDesktop' : 'boot.steps.retryingRemoteBackend')
+            )
             clearBootRetryTimer()
             bootRetryTimer = setTimeout(() => {
               bootRetryTimer = null
@@ -1654,6 +1712,60 @@ export function useGatewayBoot({
       void warnIfTerminalBackendUnavailable()
     }
 
+    // Native local transport: a restarted primary worker (crash, kill) re-mints
+    // runtime ids exactly like a respawned backend, so rebind the same way the
+    // socket reconnect does after its dial — there is no socket to redial.
+    const offNativeStatus = desktop.aroRuntime?.onStatusChange?.(diag => {
+      const profile = diag.profile || 'default'
+
+      // Decided by the reported profile's own route, not the foreground
+      // connection: a local secondary keeps its native worker while a remote
+      // primary is in front (requestGatewayForProfile routes it the same way).
+      if (cancelled || !isLocalProfileNative('local', profile)) {
+        return
+      }
+      const seen = nativeWorkers.get(profile)
+      const pid = diag.pid ?? null
+
+      if (diag.state !== 'ready') {
+        // A known worker going down makes its next "ready" a restart. So does
+        // a crash of one this window never recorded: it was already running
+        // when its profile was activated, and that start emitted nothing. A
+        // plain first start of an unseen worker is not a restart.
+        if (seen || diag.state === 'crashed' || diag.state === 'restarting') {
+          nativeWorkers.set(profile, { down: true, pid: seen?.pid ?? pid })
+        }
+
+        return
+      }
+
+      const restarted = Boolean(seen && (seen.down || (seen.pid !== null && pid !== null && seen.pid !== pid)))
+      nativeWorkers.set(profile, { down: false, pid })
+
+      if (!restarted) {
+        return
+      }
+
+      const foregroundNative = $connection.get()?.transport === 'aro-direct-stdio'
+
+      if (!foregroundNative || normalizeProfileKey(profile) !== normalizeProfileKey($activeGatewayProfile.get())) {
+        // A background profile's worker restarted while another profile is in
+        // the foreground. Only that profile's runtimes are stale: rebind the
+        // tiles that name it as their owner and retire busy claims recorded
+        // for it, leaving the foreground conversations and their ledger alone.
+        resetRouteOwnedTileRuntimeBindings({ connectionId: 'local', profile: normalizeProfileKey(profile) })
+        reconcileBusyStatesOnReconnect(normalizeProfileKey(profile))
+
+        return
+      }
+
+      resetTileRuntimeBindings({ liveConnectionIds: liveSecondaryConnectionIds() })
+      resetBackgroundPollingGuard()
+      reconcileBusyStatesOnReconnect()
+      void callbacksRef.current.refreshHermesConfig().catch(() => undefined)
+      void callbacksRef.current.refreshSessions().catch(() => undefined)
+    })
+
     if (adoptedFromHmr) {
       void adoptBoot()
     } else {
@@ -1662,6 +1774,7 @@ export function useGatewayBoot({
 
     return () => {
       cancelled = true
+      offNativeStatus?.()
       offSwitchLifecycle()
       endGatewaySwitch()
       clearReconnectTimer()

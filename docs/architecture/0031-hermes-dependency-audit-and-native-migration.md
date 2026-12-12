@@ -252,11 +252,40 @@ tracked native plan/commit protocol. Only relative `/api/` paths without `#`,
 **Default flipped:** `ARO_RUNTIME_TRANSPORT` now defaults to `direct-stdio`;
 `hermes-serve` / `serve` / `compat` opt back into the compatibility transport.
 
-**Not covered by `desktop.rest` (still `hermes serve`, started lazily by
-`ensureBackend`):** the embedded terminal PTY WebSocket (`ensureTerminalBackend`),
-the media protocol (`registerMediaProtocol`), `requestJsonForProfile` callers, and
-the dashboard lifespan's background services (cron ticker, auto-archive, PTY
-reaper, hosted rooms), which `desktop.rest` deliberately does not start.
+### Native boot without `hermes serve` (2026-11-26)
+
+**Correction:** the embedded terminal never needed `hermes serve` locally — it
+is `node-pty` in Electron, and `ensureTerminalBackend` only resolves SSH
+remotes. Local media streams from disk in Electron as well.
+
+**Boot:** for a local route under `direct-stdio`, `hermes:connection` returns a
+native descriptor (`transport: 'aro-direct-stdio'`, empty `baseUrl`/`wsUrl`/
+`token`) and `createWindow` no longer starts `hermes serve`. The renderer boot
+(`use-gateway-boot.ts`) starts the profile's worker instead of dialing a socket
+and fails honestly if it is not ready; the socket reconnect loop is a no-op for
+that descriptor. When the primary worker comes back ready with a new pid (crash,
+kill), the hook rebinds exactly as a socket reconnect does after its dial: stale
+tile runtime bindings dropped, poll latch and busy flags reset, config and
+sessions refreshed. Registry-scoped and remote routes are unchanged.
+
+**On-demand HTTP backend:** the three consumers that dial the dashboard server
+themselves — plugin sockets (`api/plugins.ts`), voice playback and sibling-profile
+sockets — call `getConnection(profile, { httpBackend: true })`, which starts
+`hermes serve` lazily. Native-local media scopes answer without spawning it.
+
+**Background services:** whenever a native worker becomes ready, main calls
+`desktop.services.start` (`tui_gateway/methods_desktop_services.py`) once per
+worker process. Every worker runs the auto-archive/skill-maintenance loop, which
+sweeps only its own profile (as each pooled per-profile backend's lifespan did);
+the primary profile's worker also runs the dashboard's desktop cron ticker, which
+ticks every local profile (`cron/.tick.lock` keeps it safe beside any other
+ticker). Hosted group-chat rooms still start only
+with `hermes serve`.
+
+**E2E lanes:** `buildAppEnv` pins `ARO_RUNTIME_TRANSPORT=hermes-serve` for specs
+written against a mock `hermes serve`; native specs opt into `direct-stdio` and
+keep `HERMES_DESKTOP_BOOT_FAKE_ERROR` as a tripwire, so any `hermes serve` start
+fails their boot.
 
 ---
 

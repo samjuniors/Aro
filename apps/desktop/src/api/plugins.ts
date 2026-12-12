@@ -33,7 +33,7 @@ export async function activeConnection(): Promise<HermesConnection> {
   }
 
   return withTimeout(
-    window.hermesDesktop.getConnection(profile),
+    window.hermesDesktop.getConnection(profile, { httpBackend: true }),
     RECONNECT_ATTEMPT_TIMEOUT_MS,
     `Timed out connecting to profile "${profile}"`
   )

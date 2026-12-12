@@ -220,6 +220,9 @@ export function buildAppEnv(sandbox: Sandbox, extra: Record<string, string> = {}
     APPDATA: path.join(sandbox.root, 'AppData', 'Roaming'),
     LOCALAPPDATA: path.join(sandbox.root, 'AppData', 'Local'),
     HERMES_DESKTOP_HERMES_ROOT: REPO_ROOT,
+    // Specs written against a (mock) hermes serve exercise the compatibility
+    // transport; native specs override this with DIRECT_STDIO_APP_ENV.
+    ARO_RUNTIME_TRANSPORT: clean.ARO_RUNTIME_TRANSPORT || 'hermes-serve',
     ...(clean.HERMES_E2E_PYTHON ? { HERMES_DESKTOP_PYTHON: clean.HERMES_E2E_PYTHON } : {}),
     HERMES_DESKTOP_APP_NAME: `HermesE2E-${Date.now()}`,
     // `app.close()` in teardown must exit even when a spec leaves a turn
@@ -418,9 +421,25 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
  * Hermes serve to make this pass.
  */
 /** App env for a direct-stdio launch with the compatibility gateway forced dead (reused by relaunch tests). */
+/**
+ * The sandbox redirects LOCALAPPDATA, which hides a per-user Git for Windows
+ * from the worker's bash resolver, so the terminal tool could never run a real
+ * command in native specs. Hand the host's Git Bash over explicitly through
+ * the resolver's existing override (pm/shell.py HERMES_GIT_BASH_PATH).
+ */
+function hostGitBashEnv(): Record<string, string> {
+  if (process.platform !== 'win32') return {}
+  const execPath = spawnSync('git', ['--exec-path'], { encoding: 'utf8' }).stdout?.trim()
+  if (!execPath) return {}
+  const root = path.resolve(execPath, '..', '..', '..')
+  const bash = [path.join(root, 'bin', 'bash.exe'), path.join(root, 'usr', 'bin', 'bash.exe')].find(fs.existsSync)
+  return bash ? { HERMES_GIT_BASH_PATH: bash } : {}
+}
+
 export const DIRECT_STDIO_APP_ENV = {
   ARO_RUNTIME_TRANSPORT: 'direct-stdio',
   HERMES_DESKTOP_BOOT_FAKE_ERROR: 'Hermes compatibility gateway deliberately unavailable for native chat acceptance',
+  ...hostGitBashEnv()
 }
 
 export async function setupDirectStdioMockProvider(

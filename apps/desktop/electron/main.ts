@@ -1948,10 +1948,13 @@ function registerMediaProtocol(): void {
     // Claim-guarded (#90812): a media stream load can race a renderer's own
     // reconnect dial for the same (connectionId, profile) scope; coalescing
     // here avoids bootstrapping a second SSH tunnel / remote dashboard.
-    resolveRemoteConnection: ({ connectionId, profile }) =>
-      backendDialClaims.run(backendScopeKey(connectionId, profile), () =>
-        connectionId ? ensureRegistryBackend(connectionId, profile) : ensureBackend(profile)
-      )
+    resolveRemoteConnection: async ({ connectionId, profile }) =>
+      // A native local scope has no remote media backend; answer it without spawning hermes serve.
+      !connectionId && (await nativeLocalConnection({ connectionId: null, profile: profile || primaryProfileKey() }))
+        ? { baseUrl: '', mode: 'local' as const }
+        : backendDialClaims.run(backendScopeKey(connectionId, profile), () =>
+            connectionId ? ensureRegistryBackend(connectionId, profile) : ensureBackend(profile)
+          )
   })
 
   protocol.handle(MEDIA_PROTOCOL, handler)
@@ -15867,7 +15870,12 @@ function createWindow() {
   // shared (backendConnectionState), so the renderer's getConnection() joins
   // this in-flight boot instead of duplicating it; early boot-progress events
   // the renderer misses are recovered by its getBootProgress() pull on mount.
-  const startup = defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes()
+  // Native local transport: the profile's stdio worker serves chat and REST,
+  // so nothing is spawned here; hermes serve starts lazily only for a caller
+  // that explicitly needs the HTTP backend (plugin/voice/sibling sockets).
+  const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() }).then(
+    native => (native ? undefined : defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes())
+  )
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -15878,14 +15886,68 @@ function createWindow() {
   })
 }
 
+/**
+ * The descriptor for a LOCAL route under the native direct-stdio transport:
+ * no HTTP backend, no WebSocket, no token. The renderer boots it against the
+ * profile's stdio worker. Null when the route is registry-scoped or remote,
+ * when the compatibility transport (hermes serve) is selected, or when no
+ * runtime is installed yet.
+ */
+async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electron.WebContents) {
+  if (route.connectionId || !isAroDirectStdioMode(aroRuntimeSupervisor)) {
+    return null
+  }
+
+  try {
+    const remote = resolveDesktopRemoteRoute({
+      config: readDesktopConnectionConfig(),
+      env: { token: process.env.HERMES_DESKTOP_REMOTE_TOKEN, url: process.env.HERMES_DESKTOP_REMOTE_URL },
+      profile: route.profile,
+      registry: readDesktopConnectionsRegistry()
+    })
+
+    if (remote) {
+      return null
+    }
+  } catch {
+    // Invalid remote config (URL without token, SSH without host): not native.
+    // The regular dial path surfaces the error on the boot-failure screen.
+    return null
+  }
+
+  // No installed runtime yet (a clean machine): the classic path owns the
+  // first-run setup choice and the runtime install. Native boot takes over on
+  // the next launch, once the worker has something to run. Probed only after
+  // the route is known to be local, so a remote boot never waits on it.
+  if (!(await resolveNativeWorkerRuntime())) {
+    return null
+  }
+
+  return overlayWindowState(
+    {
+      baseUrl: '',
+      logs: [],
+      mode: 'local' as const,
+      profile: route.profile,
+      source: 'local' as const,
+      token: '',
+      transport: 'aro-direct-stdio' as const,
+      wsUrl: ''
+    },
+    liveWindowState(sender, { fromWebContents: BrowserWindow.fromWebContents, getWindowState, fallback: mainWindow })
+  )
+}
+
 ipcMain.handle('hermes:connection', async (event, profile, extra) => {
   const route = resolveDesktopConnectionRequest(
     profile,
     windowConnectionRoutes.get(event.sender.id),
     primaryProfileKey()
   )
+  // httpBackend: the caller dials the dashboard HTTP/WS server itself.
+  const native = extra?.httpBackend ? null : await nativeLocalConnection(route, event.sender)
 
-  return connectDesktopProfileRoute(route, spawnPriorityFrom(extra?.priority), event.sender)
+  return native ?? connectDesktopProfileRoute(route, spawnPriorityFrom(extra?.priority), event.sender)
 })
 
 async function connectDesktopProfileRoute(
@@ -17962,7 +18024,24 @@ async function handleHermesApiRequest(request) {
 
   // The stdio worker is the LOCAL runtime: with a remote primary (app-global remote/cloud/ssh)
   // the data lives on that host, so its REST stays on the remote route below.
-  if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && !profileBackendIsRemote(request?.profile)) {
+  // Native only once a worker runtime is installed: during first-run setup the
+  // classic path owns REST until the install lands (same rule as native boot).
+  //
+  // Two kinds of request stay on the classic path even then: a profile rename
+  // or delete, which needs Electron's lifecycle (saved startup route, pool
+  // teardown, afterProfileRequest), and the all-profiles session sidebar,
+  // which only the dashboard's multi-profile handler can answer (one stdio
+  // worker sees one profile's rows). The dashboard starts on demand for them.
+  const nativeProfileMutation = profileNameFromDeleteRequest(request) || profileRenameFromRequest(request)?.oldName || null
+
+  if (
+    isAroDirectStdioMode(aroRuntimeSupervisor) &&
+    !registryConnectionId &&
+    !profileBackendIsRemote(request?.profile) &&
+    !nativeProfileMutation &&
+    !isAllProfilesSessionListRequest(request?.method, request?.path) &&
+    (await resolveNativeWorkerRuntime())
+  ) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
     const deleting = profileNameFromDeleteRequest(request)
@@ -17981,6 +18060,7 @@ async function handleHermesApiRequest(request) {
 
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
+
 
   const profileRename = await prepareProfileRenameRequest(request)
   const tornDownProfile = await prepareProfileDeleteRequest(request)
@@ -18063,6 +18143,19 @@ function formatApiRequestFailure(
   return `[hermes:api ${method} ${path}] ${detail}`.slice(0, 6000)
 }
 
+// A renamed or deleted LOCAL profile's native worker must not keep running
+// against a home that is about to move or disappear. Applies to unpinned
+// requests and to ones pinned to the local registry source alike.
+async function stopNativeWorkerForProfileMutation(profile: string): Promise<void> {
+  if (!isAroDirectStdioMode(aroRuntimeSupervisor)) {
+    return
+  }
+
+  await aroRuntimeSupervisor.stop(profile).catch(error => {
+    rememberLog(`Failed to stop native worker for profile "${profile}": ${String(error)}`)
+  })
+}
+
 ipcMain.handle('hermes:api', async (_event, request) => {
   // Hold the deletion gate for BOTH profile deletes and renames: a concurrent
   // renderer reconnect entering ensureBackend() mid-mutation would otherwise
@@ -18072,6 +18165,10 @@ ipcMain.handle('hermes:api', async (_event, request) => {
   const registryConnectionId = apiRequestRegistryConnectionId(request)
 
   try {
+    if (mutatingProfile && (!registryConnectionId || registryConnectionId === 'local')) {
+      await stopNativeWorkerForProfileMutation(mutatingProfile)
+    }
+
     if (deletingProfile && registryConnectionId) {
       return await dispatchConnectionScopedProfileDelete(request, {
         acquire: profile => profileDeletionGate.acquire(profile),
@@ -19105,6 +19202,49 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
+let nativeWorkerRuntime: null | { python: string; baseArgs?: string[]; runtimeRoot: string } = null
+
+/**
+ * The installed runtime a native stdio worker runs from, or null when none is
+ * installed yet. A found runtime is remembered: REST routing asks per request.
+ */
+async function resolveNativeWorkerRuntime(): Promise<null | { python: string; baseArgs?: string[]; runtimeRoot: string }> {
+  if (nativeWorkerRuntime) {
+    return nativeWorkerRuntime
+  }
+
+  const rootCandidates = [
+    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
+    !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
+    ACTIVE_HERMES_ROOT
+  ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+  const runtimeRoot =
+    rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
+    rootCandidates[0] ??
+    path.resolve(app.getAppPath(), '..', '..')
+
+  let python = await findPythonForRoot(runtimeRoot)
+  let baseArgs: string[] | undefined
+
+  if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
+    python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+  }
+
+  if (!python) {
+    // PM-managed installs carry no in-tree venv: ask the installation launcher for its
+    // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
+    const managed = await managedWorkerCommand(runtimeRoot)
+
+    if (managed) {
+      ;[python, ...baseArgs] = managed
+    }
+  }
+
+  nativeWorkerRuntime = python ? { python, baseArgs, runtimeRoot } : null
+
+  return nativeWorkerRuntime
+}
+
 // Public client IDs from the committed aro-cloud.config.json (never gateway
 // secrets or provider API keys), so a packaged app needs no environment.
 // An installed app ignores both the environment and any .env.local.
@@ -19186,7 +19326,11 @@ async function resolveLocalAroWorkerEnvironment(
   }
 
   const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+  // spawn() uses this env verbatim: without the (profile-scoped) parent env
+  // the worker had no SystemRoot/LOCALAPPDATA/USERPROFILE/TEMP, so on Windows
+  // it could not find Git Bash and the terminal tool failed for real tasks.
   const workerEnv: NodeJS.ProcessEnv = {
+    ...parentEnv,
     ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
     HERMES_HOME: profileHome
   }
@@ -19245,6 +19389,8 @@ function getTrustedElectronPids(): number[] {
 
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
+  // The native worker is the boot path: give a cold first launch room to import.
+  readyTimeoutMs: 90_000,
   forceKillProcessTree,
   // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
@@ -19407,6 +19553,96 @@ if (!app.isPackaged) {
     rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
+
+// Native mode has no hermes serve lifespan, so each worker hosts what a pooled
+// backend's lifespan ran: its own profile's session maintenance, plus (primary
+// only, or the first local worker when the primary route is remote) the
+// all-profiles cron ticker. desktop.services.start, once per pid.
+const aroServicesWorkerPids = new Set<number>()
+// Profiles whose installed runtime predates desktop.services.start and that
+// therefore run their background loops in a dashboard backend instead.
+const aroLegacyServiceBackends = new Set<string>()
+// The local profile whose worker hosts the all-profiles cron ticker when the
+// primary route is remote (the remote primary has no local worker).
+let aroRemotePrimaryCronOwner: string | null = null
+
+function aroWorkerOwnsCron(profile: string): boolean {
+  const primary = primaryProfileKey()
+
+  if (!profileBackendIsRemote(primary)) {
+    aroRemotePrimaryCronOwner = null
+
+    return profile === primary
+  }
+
+  if (aroRemotePrimaryCronOwner === null) {
+    aroRemotePrimaryCronOwner = profile
+  }
+
+  return profile === aroRemotePrimaryCronOwner
+}
+
+// Local workers that are up, by profile. When the remote-primary cron owner's
+// worker goes away (stopped, deleted, out of restarts), a surviving worker is
+// promoted so local scheduled jobs keep firing.
+const aroReadyWorkerPids = new Map<string, number>()
+
+function reelectRemotePrimaryCronOwner(goneProfile: string): void {
+  if (aroRemotePrimaryCronOwner !== goneProfile) {
+    return
+  }
+
+  aroRemotePrimaryCronOwner = null
+  const next = [...aroReadyWorkerPids.keys()].find(profile => profile !== goneProfile)
+
+  if (!next || !profileBackendIsRemote(primaryProfileKey())) {
+    return
+  }
+
+  aroRemotePrimaryCronOwner = next
+  aroRuntimeSupervisor.request('desktop.services.start', { cron: true }, { profile: next }).catch(error => {
+    aroRemotePrimaryCronOwner = null
+    rememberLog(`[aro-runtime] cron ticker did not move to ${next}: ${error instanceof Error ? error.message : String(error)}`)
+  })
+}
+
+aroRuntimeSupervisor.onStatusChange(diag => {
+  if (diag.state === 'ready' && diag.pid !== null) {
+    aroReadyWorkerPids.set(diag.profile, diag.pid)
+  } else if (diag.state !== 'starting' && diag.state !== 'ready') {
+    aroReadyWorkerPids.delete(diag.profile)
+    reelectRemotePrimaryCronOwner(diag.profile)
+  }
+
+  if (
+    diag.state !== 'ready' ||
+    diag.pid === null ||
+    aroServicesWorkerPids.has(diag.pid) ||
+    !isAroDirectStdioMode(aroRuntimeSupervisor)
+  ) {
+    return
+  }
+
+  const pid = diag.pid
+  aroServicesWorkerPids.add(pid)
+  aroRuntimeSupervisor
+    .request('desktop.services.start', { cron: aroWorkerOwnsCron(diag.profile) }, { profile: diag.profile })
+    .catch(error => {
+      aroServicesWorkerPids.delete(pid)
+      rememberLog(`[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`)
+
+      // An installed runtime older than desktop.services.start answers -32601.
+      // Its workers cannot host maintenance or cron, so start that profile's
+      // dashboard backend once: its lifespan runs the same loops.
+      if ((error as { code?: unknown })?.code === -32601 && !aroLegacyServiceBackends.has(diag.profile)) {
+        aroLegacyServiceBackends.add(diag.profile)
+        ensureBackend(diag.profile, { spawnPriority: 'background' }).catch(backendError => {
+          aroLegacyServiceBackends.delete(diag.profile)
+          rememberLog(`[aro-runtime] fallback backend for services did not start (${diag.profile}): ${String(backendError)}`)
+        })
+      }
+    })
+})
 
 const disposeTerminalSession = terminalIpc.disposeTerminalSession
 

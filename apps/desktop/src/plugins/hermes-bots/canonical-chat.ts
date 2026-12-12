@@ -482,7 +482,11 @@ export function createCanonicalChat(
         // on a stale/dead provider after a profile switch. Older gateways
         // ignore the unknown param; the server's exact-title backfill then
         // covers the legacy path.
-        follow_profile_config: true
+        follow_profile_config: true,
+        // A client-owned session of the desktop surface: without this a native
+        // worker launched outside HERMES_DESKTOP tags it `tui`, and the surface
+        // toolsets (in-app terminal, browser, reactions) drop out of Bot Chat.
+        source: 'desktop'
       },
       { spawnPriority: 'foreground' }
     )

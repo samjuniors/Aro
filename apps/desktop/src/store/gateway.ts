@@ -20,13 +20,19 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { traceIdentityChange } from '@/lib/identity-trace'
+import { abortable, type NativeGatewayRequest, setNativeGatewayRequestResolver } from '@/lib/native-gateway-route'
 import {
   isTimeoutError,
   RECONNECT_ATTEMPT_TIMEOUT_MS,
   SOURCE_SWITCH_DIAL_TIMEOUT_MS,
   withTimeout
 } from '@/lib/with-timeout'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
+import {
+  isAroDirectStdioActive,
+  isLocalProfileNative,
+  isNativeLocalScope,
+  isNativeWorkerReady
+} from '@/store/aro-transport'
 import { notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
 import { markNativeNotifyBaseline } from '@/store/notify-baseline'
 import { setConnection, setGatewayState } from '@/store/session'
@@ -326,6 +332,47 @@ const reactivatingScopes = (): Set<string> => (g.reactivatingScopes ??= new Set<
 // reload of this module hands back the SAME atom subscribers are already wired
 // to. (A fresh `atom()` per reload would orphan existing subscriptions.)
 export const $gateway = g.$gateway
+
+/** The native worker request for a client that serves a local profile booted
+ *  natively, or null when the client is a real socket (remote, hermes-serve,
+ *  registry). The primary follows the window's own transport; a local
+ *  secondary follows its profile's own route (openSecondary never dials it). */
+function nativeRequestFor(gateway: object): NativeGatewayRequest | null {
+  const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+  if (!runtime) {
+    return null
+  }
+
+  let profile: null | string = null
+
+  if (gateway === g.primaryGateway) {
+    if (isNativeLocalScope(g.primaryConnectionId ?? 'local', g.primaryProfile)) {
+      profile = g.primaryProfile
+    }
+  } else {
+    for (const entry of g.secondaries.values()) {
+      if (entry.gateway === gateway) {
+        if (!entry.connectionId && isLocalProfileNative('local', entry.profile)) {
+          profile = entry.profile
+        }
+
+        break
+      }
+    }
+  }
+
+  if (!profile) {
+    return null
+  }
+
+  const target = profile
+
+  return <T>(method: string, params: Record<string, unknown>, timeoutMs?: number) =>
+    runtime.request<T>({ method, params, profile: target, timeoutMs })
+}
+
+setNativeGatewayRequestResolver(nativeRequestFor)
 
 // The profile the ACTIVE gateway is actually routed to. Registry-owned: the
 // only writer is applyActive(), which sets it in the same synchronous step
@@ -652,8 +699,25 @@ function reportGatewayState(profile: string, state: ConnectionState): void {
   }
 
   if (normKey(profile) === g.activeKey) {
-    setGatewayState(state)
+    setGatewayState(activeScopeState(state))
   }
+}
+
+// The connection state the active scope publishes to the composer. A native
+// local scope (direct-stdio boot) has no socket — its idle client would read
+// as "closed" and park every send — so it publishes its stdio worker's
+// readiness instead; adapters/runtime keeps that readiness current.
+function activeScopeState(socketState: ConnectionState): ConnectionState {
+  const primary = g.activeKey === g.primaryProfile
+  const entry = primary ? null : g.secondaries.get(g.activeKey)
+  const connectionId = primary ? g.primaryConnectionId : (entry?.connectionId ?? null)
+  const profile = primary ? g.primaryProfile : (entry?.profile ?? g.activeKey)
+
+  if (isNativeLocalScope(connectionId ?? 'local', profile)) {
+    return isNativeWorkerReady(profile) ? 'open' : 'connecting'
+  }
+
+  return socketState
 }
 
 export function reportPrimaryGatewayState(state: ConnectionState): void {
@@ -679,7 +743,7 @@ function applyActive(profile: string, activationEpoch: number): boolean {
   g.activeKey = normKey(profile)
   const gateway = activeGateway()
   g.$gateway.set(gateway)
-  setGatewayState(gateway?.connectionState ?? 'closed')
+  setGatewayState(activeScopeState(gateway?.connectionState ?? 'closed'))
   // Push the active scope's registry connection into the hermes module (null
   // for the local pool) so connection-building WS calls (pluginSocket) resolve
   // through the same source of truth every activation path maintains here —
@@ -732,6 +796,13 @@ async function openSecondary(entry: Secondary, spawnPriority: SpawnPriority = 'b
   }
 
   if (!desktop) {
+    return
+  }
+
+  // Native local profiles have no socket: dialing one would mint a WS URL and
+  // spawn hermes serve. Their stdio worker serves requests instead; per-profile
+  // remote overrides still dial through their remote route.
+  if (!entry.connectionId && isLocalProfileNative('local', entry.profile)) {
     return
   }
 
@@ -1304,10 +1375,12 @@ export async function requestGatewayForProfile<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive('local', key)) {
+  // Decided by this profile's own route: a remote foreground primary must not
+  // send a local profile's RPCs to a socket its native descriptor cannot dial.
+  if (isLocalProfileNative('local', key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+      return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }
   }
 
@@ -1363,10 +1436,12 @@ export async function requestGatewayForAgent<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive(connectionId, key)) {
+  // A local target goes by its own profile's route (as requestGatewayForProfile
+  // does), so a remote foreground does not start a pooled serve for it.
+  if (isAroDirectStdioActive(connectionId, key) || isLocalProfileNative(connectionId, key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
-      return runtime.request<T>({ method, params, profile: key, timeoutMs })
+      return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }
   }
 
@@ -1603,7 +1678,7 @@ export async function retainGatewayForAgent(
   profile: string,
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId, profile)) {
+  if (isAroDirectStdioActive(connectionId, profile) || isLocalProfileNative(connectionId, profile)) {
     return () => undefined
   }
 
@@ -1727,7 +1802,7 @@ export async function retainGatewayForSessionTurn(
   profile: string,
   sessionId: string
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId, profile)) {
+  if (isAroDirectStdioActive(connectionId, profile) || isLocalProfileNative(connectionId, profile)) {
     return () => undefined
   }
 

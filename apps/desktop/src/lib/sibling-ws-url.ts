@@ -64,7 +64,7 @@ export async function resolveSiblingWsUrl(
           `Timed out connecting to profile "${profile}"`
         )
       : await withTimeout(
-          desktop.getConnection(profile),
+          desktop.getConnection(profile, { httpBackend: true }),
           RESOLVE_TIMEOUT_MS,
           `Timed out connecting to profile "${profile}"`
         )

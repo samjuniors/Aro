@@ -98,9 +98,11 @@ test('onboarding (custom endpoint) then first chat renders exactly once', async 
         { sessionId, expectUserMarkers: [U(1)] },
         'first chat after onboarding'
       )
+      // Native boot runs local chat over the stdio worker: no hermes serve, so
+      // no backend socket at all (and so never a duplicate one).
       await expect
         .poll(() => ws.sockets.filter(s => !s.closed).length, { timeout: 30_000, message: 'live backend sockets' })
-        .toBe(1)
+        .toBe(0)
     })
 
     await test.step('second turn and a reload keep it exactly once', async () => {
