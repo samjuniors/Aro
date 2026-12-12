@@ -101,9 +101,9 @@ function ErrorRow({ step }: { step: Extract<AroBridgeStep, { kind: 'error' }> })
 export function AroBridgeView() {
   const { t } = useI18n()
   const { status, sessionId, activeSessionId, startError, steps, busy, send, toolResult, interrupt, stop, restart } = useAroBridge()
-  const [engine, setEngine] = useState<'demo' | 'openai'>('demo')
+  const [engine, setEngine] = useState<'demo' | 'openai'>(import.meta.env.DEV ? 'demo' : 'openai')
   const [baseUrl, setBaseUrl] = useState('http://localhost:8642/v1')
-  const [model, setModel] = useState('aro-4-70b')
+  const [model, setModel] = useState('')
   const [apiKey, setApiKey] = useState('')
   const [draft, setDraft] = useState('')
 
@@ -122,7 +122,7 @@ export function AroBridgeView() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden" data-theme="obsidian">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft px-5 py-3">
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">aro bridge · aro.jsonl/1</div>
@@ -137,11 +137,13 @@ export function AroBridgeView() {
           ) : (
             <Badge dot mono tone="cyan">openai engine</Badge>
           )}
-          <Segmented
-            items={[{ label: 'Demo', value: 'demo' }, { label: 'OpenAI', value: 'openai' }]}
-            onChange={handleEngineChange}
-            value={engine}
-          />
+          {import.meta.env.DEV && (
+            <Segmented
+              items={[{ label: 'Demo', value: 'demo' }, { label: 'OpenAI', value: 'openai' }]}
+              onChange={handleEngineChange}
+              value={engine}
+            />
+          )}
           <Button
             icon={status === 'idle' ? IconBolt : IconRefresh}
             onClick={() => restart({ engine, ...(engine === 'openai' ? { baseUrl, model, apiKey } : {}) })}
@@ -152,7 +154,7 @@ export function AroBridgeView() {
         </div>
       </header>
 
-      {engine === 'demo' && (
+      {import.meta.env.DEV && engine === 'demo' && (
         <div className="flex items-center gap-2 border-b border-aro-amber/20 bg-aro-amber-tint/40 px-5 py-2 text-aro-xs text-aro-ink-3">
           <IconWarning className="shrink-0 text-aro-amber" size={12} />
           <span>{t.aroUi.bridgeDemoPrefix} <strong>{t.aroUi.bridgeDemoMode}</strong> {t.aroUi.bridgeDemoMiddle} <strong>OpenAI</strong> {t.aroUi.bridgeDemoSuffix}</span>{/* i18n-allow: brand */}

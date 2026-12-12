@@ -168,6 +168,9 @@ ok "serve.git main = $OLD_SHA ($INSTALL_REF), update target $TARGET_SHA ($TARGET
 
 
 arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
+# Historical installers default to the upstream NousResearch URL. Route their
+# repository selection through the same staged Aro origin as the git rewrite.
+export HERMES_REPO_URL="https://github.com/samjuniors/aro-public.git"
 
 # Isolated HOME: the runner's real one may carry a preinstalled hermes or a
 # developer config, and old installer scripts hardcode $HOME/.hermes (the
@@ -222,14 +225,18 @@ assert_desktop_artifact() {
 
 assert_checkout() {
   # $1: expected sha, $2: label
-  local got
+  local got label="$2"
   got="$(git -C "$INSTALL_DIR" rev-parse HEAD)"
   [ "$got" = "$1" ] || fail "installed checkout is $got, expected $2 ($1)"
   ok "checkout is $2 ($1)"
   local hermes
   hermes="$(source_hermes "$INSTALL_DIR")" || fail "no usable installed command at $2"
+  local verify_flags=()
+  if [ "$label" = OLD ] && [ "$INSTALL_REF" = "v1.0.0-beta.1" ]; then
+    verify_flags+=(--legacy-product-receipts)
+  fi
   python3 -B "$REPO_ROOT/tests/install/e2e-assets/source_driver.py" \
-    --root "$INSTALL_DIR" --launcher "$hermes" --desktop "$EXPECT_DESKTOP" \
+    --root "$INSTALL_DIR" --launcher "$hermes" --desktop "$EXPECT_DESKTOP" "${verify_flags[@]}" \
     || fail "read-only verification failed at $2; no repair was attempted"
   HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$hermes" --version 2>&1 | ts_prefix > "$LOG_DIR/version-$2.log" \
     || fail "hermes --version failed after $2; log in $LOG_DIR/version-$2.log"

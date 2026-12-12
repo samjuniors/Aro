@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { useEffect } from 'react'
 
 import { IconPlus, IconSpark, IconTerminal, IconTrash, IconX } from '@/aro/Icons'
@@ -45,46 +46,56 @@ export function TerminalSection() {
   const cwdLabel = folderName(activeCwd)
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-(--ui-terminal-surface-background)">
+    <Tabs
+      className="flex h-full min-h-0 flex-1 flex-col overflow-hidden bg-(--ui-terminal-surface-background)"
+      onValueChange={value => { if (value) { selectTerminal(value) } }}
+      value={activeId}
+    >
       <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
-        <div
+        <TabsList
           aria-label={t.rightSidebar.terminalsAria}
           className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          role="tablist"
         >
           {terminals.length > 0 ? (
-            terminals.map(term => {
+            terminals.map((term, index) => {
               const isActive = term.id === activeId
+              const title = terminals.some(other => other.id !== term.id && other.title === term.title)
+                ? `${term.title} (${index + 1})`
+                : term.title
 
               return (
                 <div
                   className={cn(
-                    'group/term-tab flex h-6 max-w-[148px] shrink-0 items-center gap-1 rounded-control border pl-2 pr-1 text-aro-xs transition-colors',
+                    'group/term-tab flex h-7 max-w-[148px] shrink-0 items-center gap-1 rounded-control border pl-2 pr-1 text-aro-xs transition-colors',
                     isActive
                       ? 'border-aro-line bg-aro-raise font-medium text-aro-ink'
                       : 'border-transparent text-aro-ink-3 hover:bg-aro-hover/70 hover:text-aro-ink-2'
                   )}
                   key={term.id}
                 >
-                  <button
-                    aria-selected={isActive}
-                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-1.5 text-left outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+                  <TabsTab
+                    className="flex min-h-6 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-control text-left outline-none focus-visible:aro-ring-focus"
                     {...middleClickHandlers(() => closeTerminal(term.id))}
-                    onClick={event => (isMetaClose(event) ? closeTerminal(term.id) : selectTerminal(term.id))}
-                    role="tab"
+                    onClick={event => {
+                      if (isMetaClose(event)) {
+                        event.preventDefault()
+                        closeTerminal(term.id)
+                      }
+                    }}
                     type="button"
+                    value={term.id}
                   >
                     {term.kind === 'agent' ? (
                       <IconSpark className="shrink-0 text-aro-iris-soft" size={11} />
                     ) : (
                       <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
                     )}
-                    <span className="truncate">{term.title}</span>
-                  </button>
+                    <span className="truncate">{title}</span>
+                  </TabsTab>
                   <button
-                    aria-label={`Close ${term.title}`}
+                    aria-label={`Close ${title}`}
                     className={cn(
-                      'flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-4 transition-colors hover:bg-aro-hover hover:text-aro-ink',
+                      'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus',
                       !isActive && 'opacity-0 group-hover/term-tab:opacity-100 focus-visible:opacity-100'
                     )}
                     onClick={event => {
@@ -104,7 +115,7 @@ export function TerminalSection() {
               <span>{t.aroPanels.terminal}</span>
             </div>
           )}
-        </div>
+        </TabsList>
 
         <div className="flex shrink-0 items-center gap-1">
           {cwdLabel && (
@@ -139,11 +150,12 @@ export function TerminalSection() {
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background)">
-        {terminals.length > 0 ? (
+      {activeId ? (
+        <TabsPanel className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background) focus-visible:aro-ring-focus" value={activeId}>
           <TerminalSlot activate className="absolute inset-0 h-full w-full" />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2.5 px-6 text-center">
+        </TabsPanel>
+      ) : (
+          <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-2.5 px-6 text-center">
             <div className="flex size-9 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-raise text-aro-ink-3">
               <IconTerminal size={16} />
             </div>
@@ -155,8 +167,7 @@ export function TerminalSection() {
               {t.rightSidebar.terminalNew}
             </Button>
           </div>
-        )}
-      </div>
-    </div>
+      )}
+    </Tabs>
   )
 }
