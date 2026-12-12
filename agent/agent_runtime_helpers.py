@@ -1983,7 +1983,9 @@ def create_openai_client(agent, client_kwargs: dict, *, reason: str, shared: boo
     # before the built-in ladder so a profile registered from ~/.hermes/plugins/ or a pip entry
     # point can ship a transport without editing this function (what makes an out-of-tree ACP
     # provider possible). None (the default) falls through, so existing providers are unaffected.
-    provider_client = _provider_supplied_client(agent, client_kwargs)
+    # ``http_verify``: the TLS verify the core resolved from the provider's ssl_ca_cert / ssl_verify
+    # (popped above), so an HTTP client a provider builds honours the same trust settings.
+    provider_client = _provider_supplied_client(agent, {**client_kwargs, "http_verify": httpx_verify})
     if provider_client is not None:
         _ra().logger.info(
             "%s client created from provider profile (%s, shared=%s) %s",

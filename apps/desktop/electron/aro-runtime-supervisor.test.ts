@@ -6,6 +6,7 @@ import { PassThrough } from 'node:stream'
 import { describe, it } from 'vitest'
 
 import {
+  ARO_CLOUD_ID_TOKEN_METHOD,
   type AroRuntimeEventFrame,
   type AroRuntimeServerRequest,
   AroRuntimeWorkerError,
@@ -189,6 +190,59 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     assert.equal(closed[0].payload.status, 'error')
     assert.equal(closed[0].payload.recoverable, true)
     assert.match(String(closed[0].payload.error), /exited unexpectedly/)
+    await supervisor.stopAll()
+  })
+
+  it('answers the cloud ID-token request in main for the worker profile only, never via the renderer', async () => {
+    const asked: string[] = []
+    const children: FakeChild[] = []
+    const supervisor = createAroRuntimeSupervisor({
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
+      resolveCloudIdToken: async profile => {
+        asked.push(profile)
+        return profile === 'work' ? { idToken: 'id-token-for-work', gatewayOrigin: 'https://gw.example' } : null
+      },
+      spawnChild: () => {
+        const fake = createFakeChild(7000 + children.length)
+        children.push(fake)
+        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        return fake as unknown as ChildProcess
+      }
+    })
+    const forwarded: AroRuntimeServerRequest[] = []
+    supervisor.onServerRequest(req => void forwarded.push(req))
+    await supervisor.start('work')
+    await supervisor.start('default')
+    const [work, other] = children
+    const settle = () => new Promise(resolve => setTimeout(resolve, 20))
+
+    // A request naming another profile still gets the worker's own token.
+    work.emitLine({ jsonrpc: '2.0', id: 'w1', method: ARO_CLOUD_ID_TOKEN_METHOD, params: { profile: 'default' } })
+    other.emitLine({ jsonrpc: '2.0', id: 'd1', method: ARO_CLOUD_ID_TOKEN_METHOD, params: { profile: 'work' } })
+    await settle()
+
+    assert.deepEqual(asked, ['work', 'default'])
+    assert.deepEqual(work.writtenLines.find(line => line.id === 'w1'), { jsonrpc: '2.0', id: 'w1', result: { id_token: 'id-token-for-work', gateway_origin: 'https://gw.example' } })
+    const signedOut = other.writtenLines.find(line => line.id === 'd1') as { error?: { code: number }; result?: unknown }
+    assert.equal(signedOut.error?.code, 4401)
+    assert.equal(signedOut.result, undefined)
+    assert.equal(forwarded.length, 0, 'token requests never reach renderer listeners')
+    await supervisor.stopAll()
+  })
+
+  it('rejects the cloud ID-token request when the app has no Aro Cloud sign-in', async () => {
+    const fake = createFakeChild(7100)
+    const supervisor = createAroRuntimeSupervisor({
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
+      spawnChild: () => {
+        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready', payload: {} } }))
+        return fake as unknown as ChildProcess
+      }
+    })
+    await supervisor.start('default')
+    fake.emitLine({ jsonrpc: '2.0', id: 9, method: ARO_CLOUD_ID_TOKEN_METHOD, params: {} })
+    await new Promise(resolve => setTimeout(resolve, 20))
+    assert.equal((fake.writtenLines.find(line => line.id === 9) as { error?: { code: number } }).error?.code, 4404)
     await supervisor.stopAll()
   })
 

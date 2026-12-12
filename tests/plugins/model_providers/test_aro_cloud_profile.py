@@ -1,0 +1,123 @@
+"""Unit tests for the ``aro-cloud`` provider profile (ADR-0032).
+
+The profile's client must: carry the user's own provider key and a fresh ID token only to the
+trusted gateway origin main names; resend exactly once after a 401 with a newly issued token (the
+gateway rejects before spending quota or calling the provider); never retry anything else; and,
+when the profile is not signed in, send nothing secret so the gateway's 401 surfaces honestly.
+"""
+
+from __future__ import annotations
+
+import base64
+import json
+import time
+
+import httpx
+import pytest
+
+from tui_gateway import aro_cloud_token
+from tui_gateway.aro_cloud_token import CloudIdToken
+
+GATEWAY = "https://gw.example"
+OK = {"id": "c1", "object": "chat.completion", "created": 1, "model": "gpt-x",
+      "choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "hi"}}]}
+
+
+def _jwt(exp: float) -> str:
+    claims = base64.urlsafe_b64encode(json.dumps({"exp": exp}).encode()).decode().rstrip("=")
+    return f"h.{claims}.s"
+
+
+@pytest.fixture
+def profile():
+    import model_tools  # noqa: F401 — triggers discovery
+    import providers
+
+    found = providers.get_provider_profile("aro-cloud")
+    assert found is not None, "aro-cloud provider profile must be registered"
+    return found
+
+
+@pytest.fixture
+def tokens(monkeypatch):
+    issued: list[CloudIdToken | None] = []
+    queue: list[CloudIdToken | None] = []
+
+    def fake_request(_sid, **_kw):
+        token = queue.pop(0) if queue else None
+        issued.append(token)
+        return token
+
+    monkeypatch.setattr(aro_cloud_token, "request_cloud_id_token", fake_request)
+    return queue, issued
+
+
+def _client(profile, handler, base_url=f"{GATEWAY}/v1/ai/openai"):
+    # Snapshot at send time: httpx re-sends the same (mutated) Request object after a 401.
+    seen: list[httpx.Request] = []
+
+    def record(request: httpx.Request) -> httpx.Response:
+        seen.append(httpx.Request(request.method, request.url, headers=dict(request.headers)))
+        return handler(len(seen))
+
+    client = profile.create_client(api_key="sk-user-own", base_url=base_url,
+                                   http_client=httpx.Client(transport=httpx.MockTransport(record)),
+                                   some_future_core_key=True)
+    return client, seen
+
+
+def _chat(client):
+    return client.chat.completions.create(model="gpt-x", messages=[{"role": "user", "content": "hi"}])
+
+
+def test_signs_only_the_trusted_origin_with_token_and_own_key(profile, tokens):
+    queue, _ = tokens
+    queue.append(CloudIdToken(_jwt(time.time() + 3600), GATEWAY))
+    client, seen = _client(profile, lambda _n: httpx.Response(200, json=OK))
+
+    assert _chat(client).choices[0].message.content == "hi"
+    assert seen[0].url == f"{GATEWAY}/v1/ai/openai/chat/completions"
+    assert seen[0].headers["authorization"].startswith("Bearer h.")
+    assert seen[0].headers["x-aro-provider-key"] == "sk-user-own"
+
+
+def test_other_origin_or_signed_out_gets_no_secrets(profile, tokens):
+    queue, _ = tokens
+    queue.append(CloudIdToken(_jwt(time.time() + 3600), GATEWAY))
+    client, seen = _client(profile, lambda _n: httpx.Response(401, json={"error": "unauthorized"}),
+                           base_url="https://attacker.example/v1/ai/openai")
+    with pytest.raises(Exception):
+        _chat(client)
+    assert len(seen) == 1
+    assert "x-aro-provider-key" not in seen[0].headers
+    assert "aro-cloud-replaced" not in seen[0].headers.get("authorization", "")
+    assert "h." not in seen[0].headers.get("authorization", "")
+
+    client, seen = _client(profile, lambda _n: httpx.Response(401, json={"error": "unauthorized"}))
+    with pytest.raises(Exception):
+        _chat(client)  # queue empty: not signed in
+    assert len(seen) == 1 and "x-aro-provider-key" not in seen[0].headers
+
+
+def test_401_resends_once_with_a_fresh_token_and_never_more(profile, tokens):
+    queue, issued = tokens
+    queue.extend([CloudIdToken(_jwt(time.time() + 3600), GATEWAY), CloudIdToken(_jwt(time.time() + 7200), GATEWAY)])
+    client, seen = _client(profile, lambda n: httpx.Response(401) if n == 1 else httpx.Response(200, json=OK))
+    assert _chat(client).choices[0].message.content == "hi"
+    assert len(seen) == 2 and len(issued) == 2
+    assert seen[0].headers["authorization"] != seen[1].headers["authorization"]
+
+    queue.extend([CloudIdToken(_jwt(time.time() + 3600), GATEWAY)] * 2)
+    client, seen = _client(profile, lambda _n: httpx.Response(401))
+    with pytest.raises(Exception):
+        _chat(client)
+    assert len(seen) == 2, "a second 401 is final"
+
+
+def test_provider_or_gateway_errors_are_never_retried(profile, tokens):
+    queue, _ = tokens
+    queue.append(CloudIdToken(_jwt(time.time() + 3600), GATEWAY))
+    client, seen = _client(profile, lambda _n: httpx.Response(502, json={"error": "provider_unavailable"}))
+    with pytest.raises(Exception):
+        _chat(client)
+    assert len(seen) == 1, "an uncertain POST may already be billed"

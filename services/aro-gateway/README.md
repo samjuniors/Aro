@@ -80,6 +80,9 @@ For Windows desktop, the login flow must open the **system browser**, use OAuth 
 | POST | `/v1/ai/openai/chat/completions` | OIDC token **and** `X-Aro-Provider-Key` | OpenAI-compatible chat |
 | POST | `/v1/ai/openai/responses` | Same | OpenAI Responses API |
 | POST | `/v1/ai/anthropic/messages` | Same | Anthropic Messages API |
+| POST | `/v1/ai/anthropic/v1/messages` | Same | Same route, as an Anthropic SDK builds it from `base_url = {gw}/v1/ai/anthropic` |
+
+OpenAI SDKs work with `base_url = {gw}/v1/ai/openai` and the ID token as `api_key`; Anthropic SDKs with `base_url = {gw}/v1/ai/anthropic` and the ID token as `auth_token`. Anthropic `anthropic-beta` flags are forwarded when they are a comma-separated list of lowercase flag names (max 512 chars); anything else is rejected with 400 before reaching the provider.
 
 Requests must be JSON (max 1 MiB), specify a model, and use TLS. Missing/invalid tokens are rejected. AI calls, including malformed attempts after successful authentication, count toward both the global per-user request quota and AI quota. `429` indicates a quota was reached; `503` indicates an unavailable dependency or configuration. POSTs must **not** be retried blindly: an upstream provider may already have processed an uncertain request.
 
