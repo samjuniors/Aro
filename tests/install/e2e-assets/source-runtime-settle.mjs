@@ -35,10 +35,11 @@ export function sourceRuntimeSettleCommand(root, env, platform = process.platfor
   const generated = commandFile.match(/^\s*@?"([^"\r\n]+)"\s+-I(?:\s|$)/m);
   if (!generated) throw new Error(`Unrecognized source command launcher: ${launcher}`);
   const command = generated[1];
-  // aro_cli since the rename; hermes_cli in releases packaged before it.
-  const pkg = ['aro_cli', 'hermes_cli'].find(name => fs.existsSync(path.join(root, name, 'venv_sync.py')));
   if (!fs.existsSync(command)) throw new Error(`Source launcher Python does not exist: ${command}`);
-  if (!pkg) throw new Error(`Source update preparation does not exist: ${path.join(root, 'aro_cli', 'venv_sync.py')}`);
-  const code = `import pathlib, sys; sys.path.insert(0, ${JSON.stringify(root)}); from ${pkg}.venv_sync import prepare_launch; prepare_launch(pathlib.Path(${JSON.stringify(root)}), ['status'])`;
+  // The launcher remains hermes.cmd on disk across the rebrand. Use the
+  // module in the updated checkout, not the name embedded in an old launcher.
+  const cliPackage = ['aro_cli', 'hermes_cli'].find(name => fs.existsSync(path.join(root, name, 'venv_sync.py')));
+  if (!cliPackage) throw new Error(`Source update preparation does not exist in ${root} (aro_cli or hermes_cli)`);
+  const code = `import pathlib, sys; sys.path.insert(0, ${JSON.stringify(root)}); from ${cliPackage}.venv_sync import prepare_launch; prepare_launch(pathlib.Path(${JSON.stringify(root)}), ['status'])`;
   return { launcher, command, args: ['-I', '-B', '-c', code], windowsVerbatimArguments: false };
 }

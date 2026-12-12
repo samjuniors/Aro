@@ -107,7 +107,7 @@ are supplied explicitly. Both generate launchers; neither creates an Electron in
 The launcher stage checks the payload and records its relative launch paths.
 The Electron build bakes these paths into its stamp. Desktop startup does not
 inspect, create, or repair a PM payload. Non-bundled builds carry no placeholder payload.
-See [shared bundle builds](../../docs/shared-bundle-builds.md) for Termux reuse.
+See [shared bundle builds](../../website/docs/developer-guide/shared-bundle-builds.md) for Termux reuse.
 
 ### Prepare once, then build
 
@@ -132,7 +132,7 @@ build/sign. Job-local environments, credentials, products and signature results
 are not dependency snapshot inputs. The signature cache retains its own lifetime.
 Commit jobs request token-enforced read-only cache access; the conditional YAML
 mode still needs GitHub acceptance (see the
-[cache-policy caveat](../../docs/shared-bundle-builds.md#cache-ownership)). A
+[cache-policy caveat](../../website/docs/developer-guide/shared-bundle-builds.md#cache-ownership)). A
 separate key or skipped save alone would not protect release caches. Archival remains an independent
 prerequisite, and R2 upload credentials are not exposed to desktop preparation.
 
@@ -306,7 +306,7 @@ Unsigned local builds do not satisfy these gates.
 
 Both DMG and ZIP artifacts are required by the release pipeline. The ZIP is
 the update artifact, not an optional duplicate of the download DMG.
-See [macOS bundle updates](../../docs/macos-bundle-updates.md) for feed validation
+See [macOS bundle updates](../../website/docs/developer-guide/macos-bundle-updates.md) for feed validation
 and native-event ordering.
 
 ### DMG detach diagnostics
@@ -348,9 +348,9 @@ Hermes runtime Python (`HERMES_PYTHON`, else `python` on PATH); Pillow and
 resvg-py are core dependencies. The generated PNG/ICO/ICNS/SVG outputs are
 committed build inputs and must be regenerated and committed with source changes.
 
-[Stable release admission](../../docs/stable-releases.md) requires the full
+[Stable release admission](../../website/docs/developer-guide/stable-releases.md) requires the full
 pipeline, not just successful packaging. Native signed-package update tests
 live in the [existing install/update family](../../tests/install/BUNDLED_UPDATES.md).
 A helper test or unpacked-app smoke is not proof of native install, update,
 or automatic relaunch. Historical receipts and current unresolved gates are
-separate in [PM audit status](../../docs/pm-audit-status.md).
+separate in [PM audit status](../../website/docs/developer-guide/pm-audit-status.md).

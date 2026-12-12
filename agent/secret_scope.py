@@ -226,6 +226,15 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
     must stay a ``.env`` overlay, not a blindfold (otherwise cron 401s). With no
     scope: multiplex INACTIVE reads ``os.environ``; ACTIVE raises (fail closed).
     """
+    from aro_cli.provider_key_legacy_policy import is_retired_openai_env_name, legacy_slot_revoked
+
+    if is_retired_openai_env_name(name):
+        from hermes_constants import get_hermes_home
+
+        stamped_home = current_secret_scope_home()
+        if (legacy_slot_revoked(get_hermes_home(), name)
+                or (stamped_home and legacy_slot_revoked(Path(stamped_home), name))):
+            return default
     if _is_global_env(name):
         return _environ_or(name, default)
     bound = _SECRET_SCOPE.get()
@@ -349,6 +358,27 @@ def _parse_env_text(text: str) -> Dict[str, str]:
 
 
 def load_env_file(env_path: Path) -> Dict[str, str]:
+    """:func:`load_env_file_raw` plus, for a profile's ``.env``, the provider keys kept encrypted
+    beside it (``agent.env_vault``). The encrypted keys are a layer UNDER the file: a key the file
+    also assigns keeps the file's value, so a hand edit to ``.env`` still wins. Every reader that
+    asks "what does this profile's .env define" therefore sees a migrated key exactly as before."""
+    values = load_env_file_raw(env_path)
+    if Path(env_path).name != ".env":
+        return values
+    try:
+        from agent.env_vault import read_vault
+
+        stored = read_vault(Path(env_path).parent)
+    except Exception:  # noqa: BLE001 — the secret scope fails soft, as for an unreadable .env
+        stored = {}
+    if not stored:
+        return values
+    merged = dict(stored)
+    merged.update(values)
+    return merged
+
+
+def load_env_file_raw(env_path: Path) -> Dict[str, str]:
     """THE ``.env`` tokenizer: every reader (profile scope, ``hermes_cli.config.load_env``, the dashboard
     scrub, skill secret capture, managed .env, setup prompts) parses through here so no two boundaries
     disagree on which keys/values a file defines. Dict only — never touches ``os.environ``. ``export``
@@ -368,7 +398,7 @@ def load_env_file(env_path: Path) -> Dict[str, str]:
                 cached = _ENV_FILE_CACHE.get(key)
                 if cached is not None and cached[0] == fingerprint:
                     _ENV_FILE_CACHE.move_to_end(key)
-                    return dict(cached[1])
+                    return _omit_revoked_dotenv_slot(env_path, dict(cached[1]))
             raw = handle.read()
             # Same descriptor: a rewrite that landed between the fstat and the read is parsed but not
             # stored under the pre-write fingerprint.
@@ -378,13 +408,21 @@ def load_env_file(env_path: Path) -> Dict[str, str]:
         invalidate_env_file_cache(env_path)
         return {}
 
-    secrets = _parse_env_text(_decode_env_bytes(raw))
+    secrets = _omit_revoked_dotenv_slot(env_path, _parse_env_text(_decode_env_bytes(raw)))
     if settled:
         with _ENV_FILE_CACHE_LOCK:
             _ENV_FILE_CACHE[key] = (fingerprint, dict(secrets))
             _ENV_FILE_CACHE.move_to_end(key)
             while len(_ENV_FILE_CACHE) > _ENV_FILE_CACHE_MAX:
                 _ENV_FILE_CACHE.popitem(last=False)
+    return _omit_revoked_dotenv_slot(env_path, secrets)
+
+
+def _omit_revoked_dotenv_slot(env_path: Path, secrets: Dict[str, str]) -> Dict[str, str]:
+    from aro_cli.provider_key_legacy_policy import strip_revoked_openai_env
+
+    if env_path.name == ".env":
+        strip_revoked_openai_env(env_path.parent, secrets)
     return secrets
 
 
@@ -416,6 +454,9 @@ def build_profile_secret_scope(hermes_home: Path) -> Dict[str, str]:
     from aro_cli.managed_scope import load_managed_env  # fail-open: {} when no managed scope
 
     secrets.update((k, v) for k, v in load_managed_env().items() if not _is_global_env(k))
+    from aro_cli.provider_key_legacy_policy import strip_revoked_openai_env
+
+    strip_revoked_openai_env(Path(hermes_home), secrets)
     return secrets
 
 

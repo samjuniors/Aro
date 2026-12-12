@@ -34,6 +34,25 @@ export interface AroBridgeDaemonSpec {
   cwd: string
 }
 
+const SCRUBBED_BRIDGE_PROVIDER_ENV_KEYS = [
+  'OPENAI_API_KEY',
+  'OPENAI_BASE_URL',
+  'OPENROUTER_API_KEY',
+  'ANTHROPIC_API_KEY',
+  'ANTHROPIC_TOKEN',
+  'CUSTOM_API_KEY',
+  'AI_GATEWAY_API_KEY',
+  'NOUS_API_KEY',
+] as const
+
+function scrubBridgeDaemonEnv(baseEnv: NodeJS.ProcessEnv, repoRoot: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...baseEnv, PYTHONPATH: repoRoot }
+  for (const key of SCRUBBED_BRIDGE_PROVIDER_ENV_KEYS) {
+    delete env[key]
+  }
+  return env
+}
+
 /**
  * Resolves the daemon the way the backend ladder resolves a source checkout:
  * the checkout's OWN interpreter (`resolveSourcePython` — never a PATH python)
@@ -73,8 +92,8 @@ export function resolveDefaultAroDaemon(opts: AroBridgeStartOptions = {}): AroBr
   return {
     command: python,
     args,
-    // The daemon imports aro_bridge from the checkout, not the user's env.
-    env: { ...process.env, PYTHONPATH: repoRoot },
+    // The daemon imports aro_bridge from the checkout and must never inherit ambient provider keys.
+    env: scrubBridgeDaemonEnv(process.env, repoRoot),
     cwd: daemonCwd
   }
 }

@@ -120,6 +120,24 @@ function dotenvKeyNames(contents = '') {
     .flatMap(line => line.match(/^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=/)?.slice(1, 2) ?? [])
 }
 
+/**
+ * Names (never values) of the provider keys the Python backend keeps encrypted
+ * beside a profile `.env` (agent/env_vault.py, `.env.encrypted`). They belong to
+ * that profile exactly like `.env` lines, so the cross-profile scrub below must
+ * see them. Unreadable or malformed file: no names.
+ */
+function encryptedEnvKeyNames(contents = '') {
+  try {
+    const entries = JSON.parse(String(contents))?.entries
+
+    return entries && typeof entries === 'object' && !Array.isArray(entries)
+      ? Object.keys(entries).filter(key => /^[A-Za-z_][A-Za-z0-9_]*$/.test(key))
+      : []
+  } catch {
+    return []
+  }
+}
+
 function readTextOrEmpty(fsModule, file) {
   try {
     return String(fsModule.readFileSync(file, 'utf8'))
@@ -171,6 +189,7 @@ function profileBackendParentEnv({
   const launchOwned = new Set(
     ['.env', '.op.env']
       .flatMap(file => dotenvKeyNames(readTextOrEmpty(fsModule, pathModule.join(launchHome, file))))
+      .concat(encryptedEnvKeyNames(readTextOrEmpty(fsModule, pathModule.join(launchHome, '.env.encrypted'))))
       .filter(key => !PROCESS_ENV_NAMES.has(key.toUpperCase()))
       .map(fold)
   )

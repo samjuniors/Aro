@@ -15,8 +15,13 @@ const jwksCache = new Map()
 const AI_ROUTES = new Map([
   ['/v1/ai/openai/chat/completions', { provider: 'openai', upstream: 'chat/completions' }],
   ['/v1/ai/openai/responses', { provider: 'openai', upstream: 'responses' }],
-  ['/v1/ai/anthropic/messages', { provider: 'anthropic', upstream: 'v1/messages' }]
+  ['/v1/ai/anthropic/messages', { provider: 'anthropic', upstream: 'v1/messages' }],
+  // The path an Anthropic SDK produces from base_url {gw}/v1/ai/anthropic (it appends /v1/messages).
+  ['/v1/ai/anthropic/v1/messages', { provider: 'anthropic', upstream: 'v1/messages' }]
 ])
+
+// Comma-separated Anthropic beta flags (e.g. fine-grained-tool-streaming-2025-05-14); nothing else.
+const ANTHROPIC_BETA = /^[a-z0-9][a-z0-9.-]*(,[a-z0-9][a-z0-9.-]*)*$/
 
 function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -30,8 +35,10 @@ function json(body, status = 200, extraHeaders = {}) {
   })
 }
 
+// The header and `source` mark the gateway's OWN errors: an upstream response is relayed with its
+// status and body but never its headers, so clients can tell "gateway said 401" from "provider said 401".
 function fail(code, message, status = 400, headers = {}) {
-  return json({ error: { code, message } }, status, headers)
+  return json({ error: { code, message, source: 'aro-gateway' } }, status, { 'x-aro-gateway-error': code, ...headers })
 }
 
 function requiredConfig(env) {
@@ -181,11 +188,35 @@ function resolveUpstream(env, route) {
   return url
 }
 
-async function proxyByok(request, env, route, fetcher) {
+// The relayed body must never carry the gateway's own `source` marker, in any spelling a JSON
+// decoder turns into it (e.g. `aro-\u0067ateway`): parse JSON bodies and rewrite every string.
+function scrubGatewayMarker(text) {
+  const scrub = value => {
+    if (typeof value === 'string') return value.replaceAll('aro-gateway', 'relayed-upstream')
+    if (Array.isArray(value)) return value.map(scrub)
+    if (value && typeof value === 'object') {
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [scrub(k), scrub(v)]))
+    }
+    return value
+  }
+  try {
+    return JSON.stringify(scrub(JSON.parse(text)))
+  } catch {
+    return text.replaceAll('aro-gateway', 'relayed-upstream')
+  }
+}
+
+// Everything that can reject a BYOK call is checked here, before any quota is taken, so a
+// request the gateway refuses (too large, no key, bad JSON) never uses up the user's daily limit.
+async function readByokRequest(request, env, route) {
   const key = request.headers.get('x-aro-provider-key')
   if (!key || key.length > 4096 || /[\r\n]/.test(key)) return fail('provider_key_required', 'Provide your own provider API key.', 400)
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return fail('json_required', 'Only JSON request bodies are accepted.', 415)
+  }
+  const beta = route.provider === 'anthropic' ? request.headers.get('anthropic-beta') : null
+  if (beta !== null && (beta.length > 512 || !ANTHROPIC_BETA.test(beta))) {
+    return fail('invalid_anthropic_beta', 'Invalid anthropic-beta header.', 400)
   }
   const bytes = await readBoundedBody(request)
   if (!bytes) return fail('body_too_large', 'Request body must be 1 MiB or smaller.', 413)
@@ -197,6 +228,10 @@ async function proxyByok(request, env, route, fetcher) {
   }
   const upstreamUrl = resolveUpstream(env, route)
   if (!upstreamUrl) return fail('upstream_not_configured', 'AI Gateway is not configured.', 503)
+  return { key, beta, bytes, payload, upstreamUrl }
+}
+
+async function proxyByok(request, env, route, fetcher, { key, beta, bytes, payload, upstreamUrl }) {
   const headers = new Headers({
     'content-type': 'application/json',
     'accept': payload.stream === true ? 'text/event-stream' : 'application/json',
@@ -207,6 +242,7 @@ async function proxyByok(request, env, route, fetcher) {
   if (route.provider === 'anthropic') {
     headers.set('x-api-key', key)
     headers.set('anthropic-version', '2023-06-01')
+    if (beta) headers.set('anthropic-beta', beta)
   } else {
     headers.set('authorization', `Bearer ${key}`)
   }
@@ -220,7 +256,10 @@ async function proxyByok(request, env, route, fetcher) {
   }
   const rawType = upstream.headers.get('content-type') || 'application/json'
   const contentType = rawType.startsWith('text/event-stream') ? 'text/event-stream' : 'application/json'
-  return new Response(upstream.body, {
+  // A relayed error body must never carry the gateway's own `source` marker (clients trust it to mean
+  // "the gateway rejected this", e.g. sign-in). Error bodies are small JSON; successes stream untouched.
+  const body = upstream.ok ? upstream.body : scrubGatewayMarker(await upstream.text())
+  return new Response(body, {
     status: upstream.status,
     headers: {
       'content-type': contentType,
@@ -263,6 +302,11 @@ export async function handleRequest(request, env, { fetcher = fetch } = {}) {
   const aiLimit = intLimit(env.DAILY_AI_LIMIT, 30, 10000)
   if (requestLimit === null || aiLimit === null) return fail('service_unconfigured', 'Invalid gateway quotas.', 503)
   const day = new Date().toISOString().slice(0, 10)
+  let byok = null
+  if (aiRoute) {
+    byok = await readByokRequest(request, env, aiRoute)
+    if (byok instanceof Response) return byok
+  }
   let requestsUsed, aiUsed = null
   try {
     requestsUsed = await takeQuota(env, identity.subject, 'requests', requestLimit, day)
@@ -274,7 +318,7 @@ export async function handleRequest(request, env, { fetcher = fetch } = {}) {
   } catch {
     return fail('database_unavailable', 'Gateway quota service unavailable.', 503)
   }
-  if (aiRoute) return proxyByok(request, env, aiRoute, fetcher)
+  if (aiRoute) return proxyByok(request, env, aiRoute, fetcher, byok)
   if (url.pathname === '/v1/me') {
     return json({ subject: identity.subject, mode: 'bring_your_own_key', managed_billing: false })
   }

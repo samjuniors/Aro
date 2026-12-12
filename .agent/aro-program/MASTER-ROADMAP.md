@@ -15,6 +15,92 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 
 ### Interruption / return bookmark
 
+- 2026-11-30 active owner request: **SEC-01 remains open**. Return point: P17.1
+  local continuation, G0 HOLD. Branch feat/aro-ui-audit-vs-claude-code at b8f6d17729;
+  preserve uncommitted work. Sticky DPAPI slot ownership, core dotenv writer locking,
+  shared-reader legacy denial and a real Windows contending-writer fixture are verified.
+  Gate A now filters the retired slot and suffixed aliases after cooperating overlays,
+  refuses tested legacy inference and auxiliary routes, and serializes same-home tar export.
+  Gate A cannot authorize activation: whole-transfer exclusion, alternate credential readers,
+  independent writers and pre-transition workers still block Gate B and installed upgrades.
+  See [handoff](HANDOFF.md#sec-01-gate-a-boundary-check--2026-11-30)
+  for evidence and [upgrade procedure](HANDOFF.md#installed-windows-upgrade--blocked).
+  2026-12-02 continuation: supervisor false-`stopped` reporting is fixed locally;
+  failed exit verification retains the child/PID, marks unavailable, and blocks replacement
+  start. Follow-up audit confirmed the synchronous `stopPromise` barrier already blocks
+  racing starts through exit cleanup; the existing race regression covers this. Corrected
+  the failed-shutdown test fixture so stdin EOF no longer simulates a successful exit.
+  Regression: 12 supervisor tests PASS; full desktop typecheck PASS; scoped ESLint 0 errors
+  (31 existing padding warnings across both touched supervisor files); diff check PASS.
+  Canonical Python runner is BLOCKED because Windows `bash.exe` launches WSL with no distro;
+  no Python tests were run. SEC-01 remains OPEN. Process ownership source audit found no
+  production migration caller, no normal Desktop protected-pipe capability, and no common
+  launch authority for independent/pre-transition workers. A process-list-only scan is
+  racy and unsafe. No process termination or migration performed. Architecture blockers
+  and required lease/handshake/legacy-runtime contract:
+  docs/security/SEC-01-process-ownership-preflight-2026-12-02.md and
+  HANDOFF.md#sec-01-process-ownership-preflight-design--2026-12-02. Follow-up source
+  audit found multiplexed hosts dynamically serve multiple profile homes; lease must be
+  per stable profile identity and acquired before initial credential-consuming startup,
+  hot-add adapter startup, and released only after full unserve teardown. Every Desktop,
+  CLI/TUI, serve/dashboard and compatibility process topology must participate; legacy
+  readers block transition. First-pass credential-consumer inventory added to the SEC-01
+  design doc: shared secret/dotenv hydration surfaces, Desktop/CLI/gateway/embedded/helper
+  process families, and earliest candidate lease seams. Critical finding: `tui_gateway.entry`
+  imports `tui_gateway.server` (which can load dotenv and credential helpers) before `main()`;
+  lease/bootstrap must happen before that import and before Desktop parent spawn. Inventory
+  is explicitly not exhaustive; console wrappers, all hydration callers, cached direct env
+  reads, child inheritance/lifetime, rollback and legacy readers remain to be traced. See
+  HANDOFF.md#sec-01-credential-consumer-entrypoint-inventory--2026-12-02. Follow-up
+  identified console targets `aro`, `hermes`, `aro-agent`, `hermes-agent`, `aro-acp`,
+  `hermes-acp`, plus dotenv/hydration callsites in `aro_cli.main`, import-time
+  `tui_gateway.server`, `gateway.run` and embedded/admin modules. Desktop parent worker
+  spec currently has no lease acquisition/descriptor. Reader lease must span cached client
+  lifetime and credential-bearing children, not only dotenv loading. Full classification
+  and wrapper import-graph proof remains open; see SEC-01 design doc and
+  HANDOFF.md#sec-01-console-entrypoint-and-dotenv-seam-follow-up--2026-12-02. Further
+  import-order audit found common stdlib-only `aro_bootstrap.py` / compatibility facade,
+  but it cannot safely guess resolved profile sets from launch HERMES_HOME. `run_agent.py`
+  hydrates dotenv at module import after legacy CLI parse; `tui_gateway.entry` imports server
+  (dotenv at import) before main; `gateway.run` hydrates launch-home dotenv at module import
+  before multiplex scope activation. `set_multiplex_active` is not an OS lease. Lease
+  bootstrap must have no credential-read gap and support a two-stage exact-profile-set
+  registration; active-profile and gateway enumeration ordering still require proof. See
+  HANDOFF.md#sec-01-canonical-bootstrapimport-order-audit--2026-12-02. Profile-set
+  trace confirms `_servable_profile_homes()` uses `profiles_to_serve` plus servable-identity
+  filtering and cannot be duplicated in stdlib bootstrap. `gateway.run` hydrates launch-home
+  dotenv at module import before `load_gateway_config_for_runner()` resolves multiplex mode;
+  secondary adapters start later. `tui_gateway.server` also hydrates launch-home dotenv at
+  import and only activates multiplex secret scope when a secondary is registered. Full
+  served-profile lease set therefore needs a safe preflight before import-time hydration and
+  atomic validation before credentials; otherwise gateway remains migration blocker. See
+  HANDOFF.md#sec-01-profile-set-resolution-ordering-follow-up--2026-12-02.
+  2026-12-03 continuation: closed all six SEC-01 inventory completeness gaps and documented
+  the testable two-stage bootstrap & per-stable-profile lease contract in
+  docs/security/SEC-01-process-ownership-preflight-2026-12-02.md (Gate A/B remain off).
+  2026-12-03 follow-up: installed & verified Orbit-Core 0.33.1 (`--scope machine --hosts auto`;
+  `orbit_mcp.py` stdio handshake exit 0; host restart needed for live IDE MCP tools). Fixed
+  the two pre-lease foundation gaps: `hermes_cli/main.py` + `hermes_cli/__init__.py` +
+  `hermes_bootstrap.py` bootstrap ordering/compat facade, and `aro_cli/update_cmd_windows.py`
+  canonical entry matchers (`aro_cli.main`/`aro`/`aro.exe` + `hermes_cli.main`/`hermes`/`hermes.exe`).
+  Post-edit verification via Git Bash (`HERMES_PYTHON=.../.cache/stt-test-env/Scripts/python.exe`):
+  6-file suite (`test_hermes_bootstrap.py`, `test_process_identity_canonical_matchers.py`,
+  `test_compute_host_{borrowed_lease,routed_secret_hydration}.py`,
+  `test_{launch_profile_scope_fallback,startup_launch_profile_hooks_scope}.py`) -> 66 passed,
+  0 failed, 5 Linux skips (exit 0); `check_profile_scope_patterns.py` -> 0 findings.
+  2026-12-03 ADR-0031 foundation: documented and registered ADR-0031 (`docs/adr/0031-sec01-two-stage-bootstrap-and-profile-lease.md`), implemented Stage 1 (`SEC01_LEASE_PROTO=1` in `aro_bootstrap.py`), created OS per-stable-profile reader/exclusive lease module (`aro_cli/profile_lease.py`), removed import-time `load_hermes_dotenv()` across all 6 core Python entrypoints plus hidden import-time secret/dotenv readers (`router/__init__.py`, `gateway/run.py` deprecation warning, `commands_completion.py`), wired multiplex/compute_host/auxiliary_client/secret_scope/aro-ipc.ts boundaries, and added `tests/aro_cli/test_sec01_bootstrap_and_leases.py`.
+  2026-12-03 Preflight & Gate A (A1–A3) closure: added Windows PEB `SEC01_LEASE_PROTO` export (`aro_bootstrap.py`), OS-locked `.profile-reader-claims/<pid>.json` (`profile_lease.py`), fail-closed `provider_key_transition_preflight.py` (`21/21` subprocess/adversarial tests), A1 transfer leases across `profiles.py`/`backup.py`/`profile_distribution.py`/`agent_import.py`/`agent_import_sync.py`/`aro-migration.ts`, and A2/A3 fencing across `dump.py`/`doctor_live.py`/`doctor_config.py`/`setup_tts.py`/`status.py`.
+  2026-12-03 Gate B (Milestone 2) implemented & verified after Gate A sign-off: wired Python readiness/catalog (`tui_gateway/protected_openai.py`, `aro_cli/main.py`, `model_switch_providers.py`, `config_env.py`), `aro_cli/provider_key_migrate_entry.py` + `retire_legacy_openai_slot_exclusive`, Electron broker/IPC (`provider-key-broker.ts`, `provider-key-ipc.ts`, `main.ts`, `preload.ts`), and status-only Settings/Onboarding Windows Vault UI (`windows-provider-vault.tsx`, `credential-key-ui.tsx`, `model-settings.tsx`, `onboarding`).
+  Post-edit verification: 15-file SEC-01/Gate B Python suite -> `182 passed, 0 failed, 11 skipped` (`exit 0`); `node --test` (`provider-key-vault`, `provider-key-gate-b`, `provider-key-prompt-build`) -> `14 passed, 0 failed` (`exit 0`); Electron platform Vitest -> `26 passed` (4 files); Settings UI Vitest -> `61 passed` (4 files); `check_profile_scope_patterns.py` -> `0` findings; `ruff` -> clean; ESLint on Gate B files -> `0` errors.
+  Next exact work: Milestone 3 — interactive unlocked desktop run of `provider-key-entry.spec.mjs`, Windows NSIS installer candidate packaging (`dist:win:exe`), and disposable Windows VM upgrade & forensic verification (requires VM).
+  Current checkout HEAD is b4fc5f8e0575287d5c2603663325259b4057917b with the existing
+  dirty tree preserved; the older b8f6d17729 reference below is historical.
+  P0-1/P0-2 and SEC-02–06 remain separate.
+- 2026-12-11 side task (`codex/aro-repository-quality`, base `fe39b1d16c`): local CI, installer rehearsal and beta release guard updates complete in the isolated worktree; the primary checkout is preserved.
+  Evidence: 295 focused Python, 26 Vitest and 17 Node packaging checks passed on Windows. Local Git fixtures exercised historical and current install URLs and mirror preview rejection. The hosted Linux stdio failure (#81) now has diagnostics but is not verified fixed.
+  Hosted draft PR #83 (`6cd4e0948f`): identity and current-source update rehearsals passed on Linux/Windows; the beta.1 POSIX installers failed on Linux/macOS before the update because the fixed tag calls a missing `hermes_cli/source_completion.py`. The follow-up fixes BOM input and BSD scratch-directory handling in the review tooling; it does not change the historical installer.
+  Return point unchanged: founder remote unblock and release staging instructions; G0 stays on HOLD. Owner approved a draft PR for hosted CI only, not a merge or release.
+
 - 2026-12-09 scheduled competitor watch (side task, branch `competitor-watch`): proposed backlog items CW-1..CW-5 added to
   `phases/P17-operate-and-evolve/ROADMAP.md` Backlog — proposed, awaiting founder approval. Evidence:
   `evidence/competitor-watch/2026-12-09.md`, ledger `evidence/competitor-watch/LEDGER.md`. No product code changed.
@@ -25,6 +111,9 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 - 2026-12-11 competitor watch: CW-7 proposed; CW-6 remains a draft implementation (evidence `evidence/competitor-watch/2026-12-11.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-6 https://github.com/samjuniors/Aro/pull/77 (branch `aro/cw-2026-12-11-credential-store-redaction`). Return point unchanged.
+- 2026-12-12 competitor watch: CW-8..CW-10 proposed; CW-6 (#77) merged 2026-12-11 (evidence `evidence/competitor-watch/2026-12-12.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-8 https://github.com/samjuniors/Aro/pull/99 (branch `aro/cw-2026-12-12-mcp-secret-redaction`). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.

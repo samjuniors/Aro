@@ -78,6 +78,8 @@ def _effective_provider_label() -> str:
         effective = requested or "auto"
 
     if effective == "openrouter":
+        from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
         # A custom endpoint may live in config.yaml (model.base_url, the canonical location) or
         # the legacy OPENAI_BASE_URL env var; either way labeling it "OpenRouter" is misleading.
         try:
@@ -85,7 +87,7 @@ def _effective_provider_label() -> str:
         except Exception:
             model_cfg = None
         config_base_url = (model_cfg.get("base_url") or "").strip() if isinstance(model_cfg, dict) else ""
-        if config_base_url or get_env_value("OPENAI_BASE_URL"):
+        if config_base_url or (not managed_openai_profile() and get_env_value("OPENAI_BASE_URL")):
             effective = "custom"
     return provider_label(effective)
 
@@ -147,11 +149,28 @@ def _load_ctx_config(ctx) -> None:
         ctx.config = {}
 
 
+def _api_key_storage_label() -> str:
+    """Where provider API keys live, by name count only (never decrypts)."""
+    try:
+        from agent import env_vault
+
+        info = env_vault.status(get_env_path().parent)
+    except Exception:  # noqa: BLE001 — status must render
+        return "unknown"
+    stored = len(info["stored"])
+    if info["enabled"]:
+        return f"encrypted (Windows DPAPI), {stored} key(s) stored"
+    if info["mode"] == "plaintext":
+        return f"plain .env (ARO_SECRET_STORAGE=plaintext){f', {stored} still encrypted' if stored else ''}"
+    return "plain .env (no encrypted storage on this system yet)"
+
+
 def _render_environment(ctx):
     _section("Environment")
     _kv("Project:", PROJECT_ROOT)
     _kv("Python:", sys.version.split()[0])
     _kv_flag(".env file:", get_env_path().exists(), "exists", "not found")
+    _kv("API key storage:", _api_key_storage_label())
     _load_ctx_config(ctx)
     _kv("Model:", _configured_model_label(ctx.config))
     _kv("Provider:", _effective_provider_label())

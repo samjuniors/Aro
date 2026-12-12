@@ -51,7 +51,23 @@ from tui_gateway.transport import (FanoutTransport, StdioTransport, Transport, b
 logger = logging.getLogger(__name__)
 
 _hermes_home = _HERMES_HOME_AT_IMPORT = get_hermes_home()
-load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(__file__).parent.parent / ".env")
+_LAUNCH_ENV_LOADED_HOMES: set[str] = set()
+
+
+def ensure_launch_env_loaded(hermes_home: Path | None = None, *, force: bool = False) -> list[Path]:
+    """Acquire Stage 2 reader lease for the launch home and hydrate dotenv once (never at import)."""
+    from agent.secret_scope import is_multiplex_active
+    from aro_cli.profile_lease import acquire_profile_reader_lease
+
+    home = Path(hermes_home).expanduser() if hermes_home is not None else _launch_home()
+    acquire_profile_reader_lease(home, ensure_dir=False)
+    if is_multiplex_active():
+        return []
+    key = str(home)
+    if not force and key in _LAUNCH_ENV_LOADED_HOMES:
+        return []
+    _LAUNCH_ENV_LOADED_HOMES.add(key)
+    return load_hermes_dotenv(hermes_home=home, project_env=Path(__file__).parent.parent / ".env")
 
 
 # ── Panic logger: crashes otherwise leave no forensics (stdout is the JSON-RPC pipe, stderr doesn't
@@ -583,6 +599,8 @@ def _profile_home(profile: str | None) -> Path | None:
     if home.resolve() == Path(_hermes_home).resolve():
         return None  # already the launch profile (no override needed)
     if home not in _served_profile_homes:
+        from aro_cli.profile_lease import acquire_profile_reader_lease
+        acquire_profile_reader_lease(home, ensure_dir=False)
         # This process now hosts a second profile home: freeze the launch env as the launch
         # profile's own and flip get_secret() to fail closed, so an unscoped read for a
         # secondary raises instead of returning the launch profile's os.environ value
@@ -2560,6 +2578,9 @@ def _resolve_agent_model_runtime(model_override, provider_override) -> tuple[str
             requested_provider = provider_override
         resolve_kwargs = {"requested": requested_provider, "target_model": model or None}
         overrides = {}
+    from tui_gateway.protected_openai import resolve_protected_openai
+    if protected := resolve_protected_openai(model, requested_provider, overrides):
+        return model, protected
     resolution = _resolve_runtime_with_fallback(resolve_kwargs)
     if resolution.used_fallback:
         if not resolution.selected_model:
@@ -2650,6 +2671,7 @@ def _make_agent(
     synthetic = maybe_build_synthetic_agent(session_id or key, model_override)
     if synthetic is not None:
         return synthetic
+    ensure_launch_env_loaded()
     from run_agent import AIAgent
     # MCP discovery runs in a daemon thread (a dead server can't freeze the shell); the agent snapshots its tool
     # list once, so briefly wait for in-flight discovery. Dashboard /api/ws uses mcp_startup; TUI stdio uses entry.

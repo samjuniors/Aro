@@ -1569,10 +1569,35 @@ from hermes_constants import get_hermes_home, get_hermes_home_override, get_proc
 # settings into the launch process env for every later launch-profile turn.
 _hermes_home = get_process_hermes_home()
 
-# Load ~/.hermes/.env first: user-managed env files must override stale shell exports on restart.
+# Deferred from import time (ADR-0031): Stage 2 reader lease + dotenv load run on startup/turn hooks.
 from aro_cli.env_loader import load_hermes_dotenv
 _env_path = _hermes_home / '.env'
-load_hermes_dotenv(hermes_home=_hermes_home, project_env=Path(__file__).resolve().parents[1] / '.env')
+_GATEWAY_ENV_LOADED_HOMES: set[str] = set()
+
+
+def _ensure_gateway_launch_env_loaded(*, force: bool = False) -> None:
+    """Acquire launch-home reader lease and hydrate dotenv once unless multiplex already active."""
+    from agent.secret_scope import is_multiplex_active
+    from aro_cli.profile_lease import acquire_profile_reader_lease
+
+    target = Path(_hermes_home).expanduser()
+    acquire_profile_reader_lease(target, ensure_dir=False)
+    if is_multiplex_active():
+        return
+    key = str(target)
+    if not force and key in _GATEWAY_ENV_LOADED_HOMES:
+        return
+    _GATEWAY_ENV_LOADED_HOMES.add(key)
+    load_hermes_dotenv(
+        hermes_home=target,
+        project_env=Path(__file__).resolve().parents[1] / '.env',
+    )
+    if not force:
+        try:
+            from aro_cli.config import warn_deprecated_cwd_env_vars
+            warn_deprecated_cwd_env_vars()
+        except Exception as _bootstrap_exc:
+            print(f"  Warning: deprecation check failed: {_bootstrap_exc}", file=sys.stderr)
 
 
 def _reload_runtime_env_preserving_config_authority() -> None:
@@ -1580,10 +1605,7 @@ def _reload_runtime_env_preserving_config_authority() -> None:
     stale HERMES_MAX_ITERATIONS wins). Multiplex never reloads .env globally: secrets come from the
     per-turn ``set_secret_scope`` and mutating ``os.environ`` would leak the default profile's keys to
     every profile; it still honors the max_turns bridge."""
-    from agent.secret_scope import is_multiplex_active
-    if not is_multiplex_active():
-        load_hermes_dotenv(
-            hermes_home=_hermes_home, project_env=Path(__file__).resolve().parents[1] / '.env')
+    _ensure_gateway_launch_env_loaded(force=True)
     _bridge_max_turns_from_config(_hermes_home)
 
 
@@ -1873,11 +1895,23 @@ def load_gateway_config_for_runner() -> "GatewayConfig":
     default root, not ``get_hermes_home()`` — a named launcher's home is not the owner
     of the primary adapter map.
     """
+    _ensure_gateway_launch_env_loaded()
     from aro_cli.gateway_multiplex_mode import log_multiplex_decision, resolve_multiplex_mode
     cfg = load_gateway_config()
     log_multiplex_decision(resolve_multiplex_mode(cfg))
     if not cfg.multiplex_profiles:
         return cfg
+    try:
+        from aro_cli.profile_lease import acquire_profile_reader_leases
+        homes_to_lease = [home for _name, home in _multiplex_profile_homes(cfg)]
+        try:
+            from hermes_constants import get_default_hermes_root
+            homes_to_lease.append(get_default_hermes_root())
+        except Exception:
+            pass
+        acquire_profile_reader_leases(homes_to_lease, ensure_dir=False)
+    except Exception:
+        logger.debug("could not acquire multiplex profile reader leases during config load", exc_info=True)
     try:
         from agent.secret_scope import set_multiplex_active
         set_multiplex_active(True)
@@ -2161,12 +2195,6 @@ try:
     print_config_warnings()
 except Exception as _bootstrap_exc:
     print(f"  Warning: config validation failed: {_bootstrap_exc}", file=sys.stderr)
-
-try:
-    from aro_cli.config import warn_deprecated_cwd_env_vars
-    warn_deprecated_cwd_env_vars()
-except Exception as _bootstrap_exc:
-    print(f"  Warning: deprecation check failed: {_bootstrap_exc}", file=sys.stderr)
 
 os.environ["HERMES_QUIET"] = "1"  # gateway runs quiet: no debug output, cwd used directly
 
@@ -3471,6 +3499,7 @@ class GatewayRunner(
 
     def __init__(self, config: Optional[GatewayConfig] = None):
         global _gateway_runner_ref
+        _ensure_gateway_launch_env_loaded()
         # With multiplex_profiles on, load under the default profile secret scope so bot tokens in its
         # .env resolve as secondary profiles' do; explicit config= injection (tests) is left untouched.
         # See #64674.
@@ -6022,6 +6051,7 @@ def _guard_corrupt_user_config() -> None:
 
 def main():
     """CLI entry point for the gateway."""
+    _ensure_gateway_launch_env_loaded()
     # Before any config-dependent startup (watchdog, DB opens, provider resolution).
     _guard_corrupt_user_config()
 

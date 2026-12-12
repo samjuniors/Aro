@@ -22,6 +22,7 @@ import {
 } from './aro-runtime-adapter'
 import type { AroRuntimeDiagnostics, AroWorkerState } from './aro-runtime-types'
 import { stopBackendChild, waitForBackendExit } from './backend-child'
+import { answerProviderKeyRequest, isProviderKeyPipeId, PROVIDER_KEY_PIPE_ARG, PROVIDER_KEY_PIPE_METHOD } from './provider-key-pipe'
 import { hiddenWindowsChildOptions } from './windows-child-options'
 
 export type { AroRuntimeDiagnostics, AroWorkerState }
@@ -47,7 +48,12 @@ export interface AroRuntimeWorkerSpec {
   cwd: string
   env?: NodeJS.ProcessEnv
   gatewayPolicy?: OptionalGatewayPolicy
+  /** Trusted main-only, profile-bound reader. Never populated from renderer IPC. */
+  readProviderKey?: (slot: string) => string | null
 }
+
+/** Worker → main request for the profile's Aro Cloud ID token (ADR-0032). */
+export const ARO_CLOUD_ID_TOKEN_METHOD = 'aro.cloud.id_token'
 
 export interface AroRuntimeSupervisorOptions {
   /** Resolve the Python executable + environment for a profile. Return null if unavailable. */
@@ -66,6 +72,12 @@ export interface AroRuntimeSupervisorOptions {
   crashWindowMs?: number
   /** Base backoff delay before an automatic restart. */
   restartBackoffMs?: number
+  /**
+   * Fresh Aro Cloud ID token for a profile, or null when it is not signed in.
+   * Answers the worker's `aro.cloud.id_token` request inside main: the token
+   * never passes through the renderer (ADR-0032).
+   */
+  resolveCloudIdToken?: (profile: string) => Promise<{ idToken: string; gatewayOrigin: string } | null>
   /** Graceful wait after closing stdin before sending SIGTERM/kill. */
   shutdownGraceMs?: number
   /** Hard upper bound on unread stdout line buffer bytes (default 16 MiB). */
@@ -113,6 +125,8 @@ interface ManagedWorker {
   restartTimer: NodeJS.Timeout | null
   readyTimer: NodeJS.Timeout | null
   startPromise: Promise<AroRuntimeDiagnostics> | null
+  /** In-flight stop owns the lifecycle until exit is confirmed and cleanup completes. */
+  stopPromise: Promise<void> | null
   resolveReady: ((diag: AroRuntimeDiagnostics) => void) | null
   rejectReady: ((err: Error) => void) | null
   stopping: boolean
@@ -237,6 +251,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         restartTimer: null,
         readyTimer: null,
         startPromise: null,
+        stopPromise: null,
         resolveReady: null,
         rejectReady: null,
         stopping: false,
@@ -373,6 +388,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           ? (frame.params as Record<string, unknown>)
           : {}
 
+      if (method === ARO_CLOUD_ID_TOKEN_METHOD) {
+        answerCloudIdToken(worker, frame.id as number | string)
+
+        return
+      }
+
       emitter.emit('server-request', {
         id: frame.id as number | string,
         method,
@@ -466,6 +487,35 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     worker.openTurns.clear()
   }
 
+  /**
+   * The token is always for the worker's own profile: a request cannot name
+   * another profile. Errors carry no token material.
+   */
+  function answerCloudIdToken(worker: ManagedWorker, id: number | string) {
+    const reply = (response: Record<string, unknown>) => {
+      if (worker.child) {
+        writeFrame(worker, { jsonrpc: '2.0', id, ...response })
+      }
+    }
+
+    if (!options.resolveCloudIdToken) {
+      reply({ error: { code: 4404, message: 'Aro Cloud sign-in is not available in this app.' } })
+
+      return
+    }
+
+    options
+      .resolveCloudIdToken(worker.profile)
+      .then(token =>
+        reply(
+          token
+            ? { result: { id_token: token.idToken, gateway_origin: token.gatewayOrigin } }
+            : { error: { code: 4401, message: `Sign in to Aro Cloud for profile "${worker.profile}" to use this model.` } }
+        )
+      )
+      .catch(() => reply({ error: { code: 5001, message: 'Could not refresh the Aro Cloud sign-in.' } }))
+  }
+
   function handleUnexpectedExit(worker: ManagedWorker, code: number | null, signal: NodeJS.Signals | null) {
     const reason =
       signal
@@ -539,12 +589,27 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
   }
 
   function startWorker(worker: ManagedWorker): Promise<AroRuntimeDiagnostics> {
+    if (worker.stopPromise) {
+      return Promise.reject(new AroRuntimeWorkerError(
+        'Cannot start a worker while its stop operation is still in progress.',
+        'ARO_WORKER_STOP_IN_PROGRESS'
+      ))
+    }
+
     if (worker.state === 'ready' && worker.child && !worker.child.killed) {
       return Promise.resolve(snapshot(worker))
     }
 
     if (worker.startPromise) {
       return worker.startPromise
+    }
+
+    if (worker.stopping && worker.child &&
+        worker.child.exitCode === null && worker.child.signalCode === null) {
+      return Promise.reject(new AroRuntimeWorkerError(
+        'Cannot start a replacement while the previous worker is still running after an unverified shutdown.',
+        'ARO_WORKER_STOP_FAILED'
+      ))
     }
 
     worker.stopping = false
@@ -603,7 +668,10 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           let child: ChildProcess
 
           try {
-            child = spawnChild(plan.command, plan.args, {
+            const args = spec.readProviderKey && process.platform === 'win32'
+              ? [...plan.args, PROVIDER_KEY_PIPE_ARG]
+              : plan.args
+            child = spawnChild(plan.command, args, {
               cwd: spec.cwd,
               env: plan.env,
               stdio: ['pipe', 'pipe', 'pipe'],
@@ -693,7 +761,25 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
                   const parsed = JSON.parse(line) as unknown
 
                   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-                    handleStdoutFrame(worker, parsed as Record<string, unknown>)
+                    const frame = parsed as Record<string, unknown>
+                    if (frame.method === PROVIDER_KEY_PIPE_METHOD || isProviderKeyPipeId(frame.id)) {
+                      const stdin = child.stdin
+                      // This closure belongs to the exact child that emitted the request, not a successor.
+                      if (process.platform === 'win32' && spec.readProviderKey && worker.child === child &&
+                          worker.state === 'ready' && !worker.stopping && stdin?.writable &&
+                          stdin.writableLength < 64 * 1024) {
+                        const reply = answerProviderKeyRequest(frame, spec.readProviderKey)
+                        if (reply) {
+                          try {
+                            stdin.write(`${JSON.stringify(reply)}\n`)
+                          } catch {
+                            // Broken pipe: the bounded worker wait ends without exposing the payload.
+                          }
+                        }
+                      }
+                    } else {
+                      handleStdoutFrame(worker, frame)
+                    }
                   }
                 } catch {
                   // Non-JSON diagnostic line on stdout — record for forensics without crashing parser.
@@ -772,72 +858,104 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     return startPromise
   }
 
-  async function stopWorker(worker: ManagedWorker): Promise<void> {
-    worker.stopping = true
-    clearTimers(worker)
-    rejectAllPending(worker, new AroRuntimeWorkerError('Aro agent worker stopped.', 'ARO_WORKER_STOPPED'))
-
-    if (worker.rejectReady) {
-      const reject = worker.rejectReady
-      worker.resolveReady = null
-      worker.rejectReady = null
-      worker.startPromise = null
-      reject(new AroRuntimeWorkerError('Aro agent worker stopped during startup.', 'ARO_WORKER_STOPPED'))
-    } else {
-      worker.startPromise = null
+  function stopWorker(worker: ManagedWorker): Promise<void> {
+    if (worker.stopPromise) {
+      return worker.stopPromise
     }
 
-    const child = worker.child
+    // Install the barrier synchronously before any asynchronous shutdown work.
+    // A start arriving after this call must not race the exit event or cleanup.
+    const stopPromise = Promise.resolve().then(async () => {
+      worker.stopping = true
+      clearTimers(worker)
+      rejectAllPending(worker, new AroRuntimeWorkerError('Aro agent worker stopped.', 'ARO_WORKER_STOPPED'))
 
-    if (!child) {
-      setState(worker, 'stopped', null)
+      if (worker.rejectReady) {
+        const reject = worker.rejectReady
+        worker.resolveReady = null
+        worker.rejectReady = null
+        worker.startPromise = null
+        reject(new AroRuntimeWorkerError('Aro agent worker stopped during startup.', 'ARO_WORKER_STOPPED'))
+      } else {
+        worker.startPromise = null
+      }
 
-      return
-    }
+      const child = worker.child
 
-    const exited = () => child.exitCode !== null || child.signalCode !== null
+      if (!child) {
+        setState(worker, 'stopped', null)
 
-    const waitGracefully = () =>
-      new Promise<void>(resolve => {
-        if (exited()) {
-          resolve()
+        return
+      }
 
-          return
-        }
+      const exited = () => child.exitCode !== null || child.signalCode !== null
 
-        const finish = () => {
-          clearTimeout(timer)
-          child.removeListener('exit', finish)
-          resolve()
-        }
+      const waitGracefully = () =>
+        new Promise<void>(resolve => {
+          if (exited()) {
+            resolve()
 
-        const timer = setTimeout(finish, shutdownGraceMs)
-        child.once('exit', finish)
+            return
+          }
+
+          const finish = () => {
+            clearTimeout(timer)
+            child.removeListener('exit', finish)
+            resolve()
+          }
+
+          const timer = setTimeout(finish, shutdownGraceMs)
+          child.once('exit', finish)
+
+          try {
+            child.stdin?.end()
+          } catch {
+            // ignore
+          }
+        })
+
+      await waitGracefully()
+
+      if (!exited()) {
+        terminateChildTree(child)
 
         try {
-          child.stdin?.end()
-        } catch {
-          // ignore
+          await waitForBackendExit(child, { forceKillProcessTree: forceKillTree }, 1_000)
+        } catch (err) {
+          const detail = err instanceof Error ? err.message : String(err)
+
+          if (!exited()) {
+            const message = `Worker shutdown could not be verified for profile "${worker.profile}"; retaining process ownership and blocking replacement starts. ${detail}`
+            log(message)
+            setState(worker, 'unavailable', message)
+            throw new AroRuntimeWorkerError(message, 'ARO_WORKER_STOP_FAILED')
+          }
+
+          log(`worker exit wait warning after confirmed exit (profile=${worker.profile}): ${detail}`)
         }
-      })
-
-    await waitGracefully()
-
-    if (!exited()) {
-      terminateChildTree(child)
-
-      try {
-        await waitForBackendExit(child, { forceKillProcessTree: forceKillTree }, 1_000)
-      } catch (err) {
-        log(`worker exit wait warning (profile=${worker.profile}): ${err instanceof Error ? err.message : String(err)}`)
       }
-    }
 
-    if (worker.child === child) {
-      worker.child = null
-    }
+      if (!exited()) {
+        const message = `Worker shutdown could not be verified for profile "${worker.profile}"; retaining process ownership and blocking replacement starts.`
+        setState(worker, 'unavailable', message)
+        throw new AroRuntimeWorkerError(message, 'ARO_WORKER_STOP_FAILED')
+      }
 
-    setState(worker, 'stopped', null)
+      if (worker.child === child) {
+        worker.child = null
+      }
+
+      setState(worker, 'stopped', null)
+    })
+
+    worker.stopPromise = stopPromise
+    void stopPromise.finally(() => {
+      if (worker.stopPromise === stopPromise) {
+        worker.stopPromise = null
+      }
+    }).catch(() => undefined)
+
+    return stopPromise
   }
 
   return {
@@ -871,6 +989,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       params: Record<string, unknown> = {},
       opts?: { profile?: string; timeoutMs?: number }
     ): Promise<T> {
+      if (method === PROVIDER_KEY_PIPE_METHOD) {
+        throw new AroRuntimeWorkerError('This method is private to the owned worker.', 'ARO_INVALID_REQUEST')
+      }
       const worker = getOrCreateWorker(opts?.profile)
 
       if (worker.state !== 'ready' || !worker.child) {
@@ -917,6 +1038,9 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
       })
     },
     respondToServerRequest(id, response, profile?: string) {
+      if (isProviderKeyPipeId(id)) {
+        return false
+      }
       const worker = getOrCreateWorker(profile)
 
       if (!worker.child) {

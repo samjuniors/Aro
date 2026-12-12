@@ -62,6 +62,8 @@ _SECRET_SOURCE_WRITES_BY_HOME: dict[str, dict[str, tuple[str, str, str | None]]]
 # several hot modules, so without this the Bitwarden status line prints 3-5x per startup and the config
 # re-parse + ASCII sweep re-run each time (Bitwarden's own cache only saves the network call).
 _APPLIED_HOMES: set[str] = set()
+# Homes whose plaintext provider keys this process already moved into (or out of) the encrypted vault.
+_VAULT_MIGRATED_HOMES: set[str] = set()
 _SECRET_SOURCE_CACHE_LOCK = threading.RLock()
 
 # What THIS process has published from dotenv files, per variable: (value before our first publish, or
@@ -161,7 +163,11 @@ def managed_dotenv_keys() -> frozenset[str]:
 
 def get_secret_source_values(hermes_home: str | os.PathLike) -> dict[str, str]:
     """Return the external-secret value snapshot for ``hermes_home``."""
-    return dict(_SECRET_SOURCE_VALUES_BY_HOME.get(str(Path(hermes_home).resolve()), {}))
+    from aro_cli.provider_key_legacy_policy import legacy_slot_revoked
+
+    home = Path(hermes_home).resolve()
+    return {name: value for name, value in _SECRET_SOURCE_VALUES_BY_HOME.get(str(home), {}).items()
+            if not legacy_slot_revoked(home, name)}
 
 
 def hydrate_profile_secret_sources(hermes_home: str | os.PathLike) -> dict[str, str]:
@@ -323,6 +329,7 @@ def _sanitize_loaded_credentials() -> None:
 
 def _load_dotenv_with_fallback(
     path: Path, *, override: bool, load_pass: int | None = None, managed: bool = False,
+    profile_home: Path | None = None,
 ) -> None:
     """Load one dotenv file into ``os.environ`` like ``dotenv.load_dotenv`` — same parser, same
     ``${VAR}`` / ``${VAR:-default}`` / precedence rules — except that ``${VAR}`` resolves against the value
@@ -330,8 +337,17 @@ def _load_dotenv_with_fallback(
 
     ``load_pass`` groups the layered files of one ``load_hermes_dotenv`` call: within a pass a later layer
     (project, managed) still sees the earlier layer's output, as it always did; only OTHER passes' output
-    is peeled. A bare call (``hermes send``'s direct reload) is its own pass."""
-    raw = path.read_bytes()
+    is peeled. A bare call (``hermes send``'s direct reload) is its own pass.
+
+    A profile ``.env`` (never the managed one) also carries the provider keys stored encrypted beside
+    it (``agent.env_vault``): they are applied as already-resolved values UNDER the file's own
+    assignments, so the file still wins a collision, ``${VAR}`` lines can still reference a migrated
+    key, and a stored key is never itself interpolated."""
+    vault_values = {} if managed else _vault_values_beside(path)
+    if vault_values and not path.exists():
+        raw = b""  # every key already migrated and the .env deleted by hand: the vault alone still loads
+    else:
+        raw = path.read_bytes()
     try:
         # utf-8-sig strips a leading BOM (PowerShell 5.1 / Notepad); plain utf-8 would keep U+FEFF on the
         # first key name and silently drop it from os.environ under its canonical name.
@@ -347,6 +363,11 @@ def _load_dotenv_with_fallback(
 
     assignments = list(DotEnv(dotenv_path=None, stream=io.StringIO(text), interpolate=False).parse())
 
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, is_retired_openai_env_name, legacy_slot_revoked
+
+    blocked = legacy_slot_revoked(profile_home or path.parent, OPENAI_SLOT)
+    if blocked:
+        assignments = [(name, value) for name, value in assignments if not is_retired_openai_env_name(name)]
     with _DOTENV_LOCK:
         if load_pass is None:
             load_pass = next(_DOTENV_PASSES)
@@ -357,7 +378,12 @@ def _load_dotenv_with_fallback(
                     del lookup_env[name]  # absent, so ``${VAR:-default}`` takes the default again
                 else:
                     lookup_env[name] = baseline
-        resolved: dict[str, str | None] = {}
+        if blocked:
+            lookup_env = {name: value for name, value in lookup_env.items() if not is_retired_openai_env_name(name)}
+        resolved: dict[str, str | None] = {
+            name: value for name, value in vault_values.items()
+            if not (blocked and is_retired_openai_env_name(name))
+        }
         for name, value in assignments:
             if value is not None:  # mirrors dotenv.main.resolve_variables, minus the live os.environ
                 lookup = {**lookup_env, **resolved} if override else {**resolved, **lookup_env}
@@ -379,7 +405,38 @@ def _load_dotenv_with_fallback(
     # removed from the launch .env stays in os.environ and a re-parse of the file no longer names it.
     # Managed keys are recorded separately: they are administrator policy, not launch-profile residue.
     (_MANAGED_DOTENV_KEYS if managed else _LOADED_DOTENV_KEYS).update(name for name, _value in assignments)
+    _LOADED_DOTENV_KEYS.update(vault_values)
     _sanitize_loaded_credentials()  # httpx encodes headers as ASCII
+
+
+def _vault_values_beside(path: Path) -> dict[str, str]:
+    """Decrypted provider keys stored next to a profile ``.env`` (``{}`` for any other file, or when
+    there is no vault). Fails soft: a vault problem must never block startup."""
+    if path.name != ".env":
+        return {}
+    try:
+        from agent.env_vault import read_vault
+
+        return read_vault(path.parent)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def migrate_profile_secrets(home_path: Path) -> None:
+    """Once per home per process: move plaintext provider keys from ``.env`` into the encrypted
+    vault (or, with ``ARO_SECRET_STORAGE=plaintext``, move them back). Never raises."""
+    home_key = str(Path(home_path).resolve())
+    if home_key in _VAULT_MIGRATED_HOMES:
+        return
+    _VAULT_MIGRATED_HOMES.add(home_key)
+    try:
+        from aro_cli.config import sync_env_vault
+    except ImportError:
+        return  # early bootstrap — config module not available yet
+    try:
+        sync_env_vault(Path(home_path))
+    except Exception as exc:  # noqa: BLE001 — keys stay where they are; never block startup
+        logger.warning("Could not update encrypted API key storage for %s: %s", home_path, exc)
 
 
 def _sanitize_env_file_if_needed(path: Path) -> None:
@@ -494,18 +551,36 @@ def load_hermes_dotenv(
         return []
 
     loaded: list[Path] = []
+    user_layer_loaded = False
     user_env = home_path / ".env"
     project_env_path = Path(project_env) if project_env else None
     load_pass = next(_DOTENV_PASSES)  # one pass: later layers below see the earlier layers' output
 
-    if user_env.exists():  # normalize formatting / strip NULs before parsing
-        _sanitize_env_file_if_needed(user_env)
+    from aro_cli.profile_env_transaction import profile_env_transaction
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked, strip_revoked_openai_env
+
+    blocked = legacy_slot_revoked(home_path, OPENAI_SLOT)
+    strip_revoked_openai_env(home_path, os.environ)
+    if user_env.exists() and not blocked:
+        try:
+            with profile_env_transaction(user_env):
+                if not legacy_slot_revoked(home_path, OPENAI_SLOT):
+                    _sanitize_env_file_if_needed(user_env)
+        except OSError:
+            # Startup formatting is best-effort. A busy profile must not be rewritten.
+            pass
     if project_env_path and project_env_path.exists():
         _sanitize_env_file_if_needed(project_env_path)
+    if load_external_secrets:  # the updater only reads keys; it never rewrites where they live
+        migrate_profile_secrets(home_path)
 
-    if user_env.exists():
-        _load_dotenv_with_fallback(user_env, override=True, load_pass=load_pass)
-        loaded.append(user_env)
+    from agent.env_vault import vault_path
+
+    if user_env.exists() or vault_path(home_path).exists():
+        _load_dotenv_with_fallback(user_env, override=True, load_pass=load_pass, profile_home=home_path)
+        user_layer_loaded = True
+        if user_env.exists():
+            loaded.append(user_env)
         _clear_known_keys_missing_from_dotenv(user_env)  # mirrors reload_env(): inherited keys must not leak
 
     # .op.env AFTER .env so .env wins, but the bootstrap OP_SERVICE_ACCOUNT_TOKEN reaches
@@ -513,10 +588,10 @@ def load_hermes_dotenv(
     # the committed .env. override=False lets a systemd `EnvironmentFile=-…/.op.env` token win.
     op_env = home_path / ".op.env"
     if op_env.exists() and not os.environ.get("OP_SERVICE_ACCOUNT_TOKEN"):
-        _load_dotenv_with_fallback(op_env, override=False, load_pass=load_pass)
+        _load_dotenv_with_fallback(op_env, override=False, load_pass=load_pass, profile_home=home_path)
 
     if project_env_path and project_env_path.exists():
-        _load_dotenv_with_fallback(project_env_path, override=not loaded, load_pass=load_pass)
+        _load_dotenv_with_fallback(project_env_path, override=not user_layer_loaded, load_pass=load_pass, profile_home=home_path)
         loaded.append(project_env_path)
 
     # The override=True loads above wrote the raw .env line (``__BITWARDEN_MANAGED__`` placeholder, stale
@@ -525,7 +600,7 @@ def load_hermes_dotenv(
     # source is authoritative for; managed scope, applied last with override=True, still wins on purpose.
     if _SECRET_SOURCE_RESTORE_BY_HOME:
         for name, value in _SECRET_SOURCE_RESTORE_BY_HOME.get(str(home_path.resolve()), {}).items():
-            if os.environ.get(name) != value:
+            if not legacy_slot_revoked(home_path, name) and os.environ.get(name) != value:
                 os.environ[name] = value
 
     # External sources are skipped for the updater (dotenv + managed env still load): ``update`` must not
@@ -543,7 +618,8 @@ def load_hermes_dotenv(
     # managed env still load in both cases; only external source resolution is unnecessary for the updater.
     if load_external_secrets and not _early_recovery._should_skip_external_secret_sources():
         _apply_external_secret_sources(home_path)
-    _apply_managed_env(load_pass=load_pass)
+    _apply_managed_env(load_pass=load_pass, profile_home=home_path)
+    strip_revoked_openai_env(home_path, os.environ)
 
     # config.yaml owns terminal.*, but the override=True loads above let a stale TERMINAL_ENV=docker in
     # ~/.hermes/.env win on every reload and flip the backend mid-session in long-lived processes.
@@ -573,7 +649,7 @@ def _reapply_terminal_config_bridge(home_path: Path) -> None:
         pass
 
 
-def _apply_managed_env(*, load_pass: int | None = None) -> None:
+def _apply_managed_env(*, load_pass: int | None = None, profile_home: Path | None = None) -> None:
     """Apply the managed-scope .env last, with override, so it beats user/shell. Does NOT stop the agent
     from later mutating os.environ (v1 relies on filesystem permissions). Fail-open: never blocks startup."""
     try:
@@ -588,7 +664,7 @@ def _apply_managed_env(*, load_pass: int | None = None) -> None:
     if not managed_env.exists():
         return
     _sanitize_env_file_if_needed(managed_env)
-    _load_dotenv_with_fallback(managed_env, override=True, load_pass=load_pass, managed=True)
+    _load_dotenv_with_fallback(managed_env, override=True, load_pass=load_pass, managed=True, profile_home=profile_home)
 
 
 def _revoke_secret_source_writes(home_path: Path, *, keep) -> None:

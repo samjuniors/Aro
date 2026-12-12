@@ -122,7 +122,7 @@ on:
   pull_request:
     # The install/update surface: derived from 60 days of commits whose subject
     # names update/install/pm/bootstrap/relaunch. Keep it to code a real
-    # install or `hermes update` executes; hermes_cli/main.py and friends are
+    # install or `aro update` executes; aro_cli/main.py and friends are
     # deliberately absent (they change daily and are covered by e2e-upgrade).
     paths:
       - 'scripts/install*'
@@ -130,16 +130,19 @@ on:
       - 'setup-hermes.*'
       - 'hermes_bootstrap.py'
       - 'pm/**'
-      - 'hermes_cli/update*'
-      - 'hermes_cli/*update*'
-      - 'hermes_cli/pm*'
-      - 'hermes_cli/*install*'
-      - 'hermes_cli/_early_recovery.py'
+      - 'aro_cli/update*'
+      - 'aro_cli/*update*'
+      - 'aro_cli/pm*'
+      - 'aro_cli/*install*'
+      - 'aro_cli/_early_recovery.py'
+      - 'aro_cli/_launchers.py'
+      - 'aro_cli/managed_uv.py'
+      - 'aro_cli/venv_sync.py'
+      - 'aro_cli/relaunch.py'
+      - 'aro_cli/gateway.py'
+      # Legacy file-path entry points that beta.1 installers still execute.
       - 'hermes_cli/_launchers.py'
-      - 'hermes_cli/managed_uv.py'
-      - 'hermes_cli/venv_sync.py'
-      - 'hermes_cli/relaunch.py'
-      - 'hermes_cli/gateway.py'
+      - 'hermes_cli/source_completion.py'
       - 'gateway/status.py'
       - 'apps/bootstrap-installer/**'
       - 'apps/desktop/electron/*update*'

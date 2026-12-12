@@ -1,9 +1,9 @@
 """PTY bridge for `aro dashboard` chat tab.
 
 Wraps a child process behind a pseudo-terminal so its ANSI output can be streamed to xterm.js and
-keystrokes fed back in; the only caller is the ``/api/pty`` WebSocket endpoint in
-``hermes_cli.web_server``. POSIX-only: depends on ``fcntl``, ``termios`` and ``ptyprocess`` (native
-Windows would need a separate ConPTY/``pywinpty`` implementation).
+keystrokes fed back in; selected by ``aro_cli.web_server_chat`` for the ``/api/pty`` route in
+``aro_cli.web_routers.chat_ws``. POSIX-only: depends on ``fcntl``, ``termios`` and ``ptyprocess``;
+native Windows uses the separate ``aro_cli.win_pty_bridge`` ConPTY implementation.
 """
 
 from __future__ import annotations

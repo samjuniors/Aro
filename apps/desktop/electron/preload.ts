@@ -540,6 +540,12 @@ const desktopBridge = {
       return () => ipcRenderer.removeListener('aro:runtime:status-changed', listener)
     }
   },
+  // Windows DPAPI provider-key vault broker (status + native prompt + remove only).
+  providerKeys: {
+    status: scope => ipcRenderer.invoke('aro:provider-key:status', scope),
+    promptSet: scope => ipcRenderer.invoke('aro:provider-key:prompt-set', scope),
+    remove: scope => ipcRenderer.invoke('aro:provider-key:remove', scope)
+  },
   // The aro bridge daemon (aro.jsonl/1): Electron main owns the python child;
   // the renderer only ever sees these invokes + per-session event channels.
   aroBridge: {

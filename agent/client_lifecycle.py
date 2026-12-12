@@ -754,6 +754,11 @@ class ClientLifecycleMixin:
         """
         if self.api_mode != "chat_completions" or getattr(self, "_fallback_activated", False):
             return False
+        from agent.protected_openai_http import ProtectedOpenAIKey
+
+        if isinstance(getattr(self, "api_key", None), ProtectedOpenAIKey):
+            # A legacy .env edit must not replace protected authentication.
+            return False
         resolved = self._resolve_env_credentials()
         if resolved is None:
             return False

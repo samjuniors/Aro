@@ -6240,6 +6240,10 @@ export const esOverrides = {
         free_tier_refused: {
           title: 'Aro no pudo enviarlo sin iniciar sesión',
           body: 'Iniciar sesión con una cuenta de Nous es gratis.'
+        },
+        aro_cloud_sign_in: {
+          title: 'Inicia sesión en Aro Cloud para usar este modelo',
+          body: 'Este perfil envía sus llamadas al modelo a través de Aro Cloud y no ha iniciado sesión o la sesión caducó. Inicia sesión y vuelve a intentarlo.'
         }
       },
       errorAuthKinds: {
@@ -6270,6 +6274,7 @@ export const esOverrides = {
       errorUpdateApiKey: 'Actualizar clave API',
       errorSignInAgain: (provider: string) => `Volver a iniciar sesión en ${provider}`,
       errorSignInFreeTier: 'Iniciar sesión con una cuenta de Nous',
+      errorSignInAroCloud: 'Iniciar sesión en Aro Cloud',
       errorOauthExpired: (provider: string) =>
         `Tu sesión de ${provider} caducó o se revocó. Vuelve a iniciar sesión para seguir chateando.`,
       errorOpenLogs: 'Abrir registros',

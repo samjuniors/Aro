@@ -6250,6 +6250,10 @@ export const deOverrides = {
         free_tier_refused: {
           title: 'Aro konnte das ohne Anmeldung nicht senden',
           body: 'Eine Anmeldung mit einem Nous-Konto ist kostenlos.'
+        },
+        aro_cloud_sign_in: {
+          title: 'Bei Aro Cloud anmelden, um dieses Modell zu nutzen',
+          body: 'Dieses Profil sendet seine Modellaufrufe über Aro Cloud und ist nicht angemeldet oder die Anmeldung ist abgelaufen. Melde dich an und versuche es erneut.'
         }
       },
       errorAuthKinds: {
@@ -6280,6 +6284,7 @@ export const deOverrides = {
       errorUpdateApiKey: 'API-Key aktualisieren',
       errorSignInAgain: provider => `Erneut bei ${provider} anmelden`,
       errorSignInFreeTier: 'Mit einem Nous-Konto anmelden',
+      errorSignInAroCloud: 'Bei Aro Cloud anmelden',
       errorOauthExpired: provider =>
         `Ihre Anmeldung bei ${provider} ist abgelaufen oder wurde widerrufen. Melden Sie sich erneut an, um weiterzuchatten.`,
       errorOpenLogs: 'Logs öffnen',

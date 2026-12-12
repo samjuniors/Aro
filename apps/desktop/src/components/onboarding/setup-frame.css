@@ -30,7 +30,7 @@
   display: flex;
   gap: 7px;
   align-items: center;
-  font-size: 32px;
+  font-size: 32px; /* design-allow: onboarding brand display size, above the --aro-text-3xl ladder */
   line-height: 1;
   font-weight: 650;
   letter-spacing: -0.06em;
@@ -49,7 +49,7 @@
 .aro-setup-heading h1,
 .aro-setup-copy h1,
 .aro-setup-introduction h1 {
-  font-size: 23px;
+  font-size: var(--aro-text-2xl);
   line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.025em;
@@ -59,7 +59,7 @@
 .aro-setup-introduction header p {
   margin-block-start: 8px;
   color: var(--muted-foreground);
-  font-size: 14px;
+  font-size: var(--aro-text-md);
   line-height: 1.5;
 }
 .aro-setup-close {
@@ -68,7 +68,7 @@
   inset-inline-end: 12px;
 }
 .aro-setup-welcome h1 {
-  font-size: 29px;
+  font-size: var(--aro-text-3xl);
 }
 .aro-setup-actions {
   display: grid;
@@ -82,7 +82,7 @@
   width: min(100%, 252px);
   border: 1px solid transparent;
   border-radius: var(--aro-radius-control, 8px);
-  font-size: 14px;
+  font-size: var(--aro-text-md);
   font-weight: 600;
   box-shadow: none;
   justify-content: center;
@@ -110,7 +110,7 @@
 }
 .aro-setup-back {
   min-height: 28px;
-  font-size: 13px;
+  font-size: var(--aro-text-sm);
   color: var(--muted-foreground);
 }
 .aro-setup-back:hover,
@@ -138,7 +138,7 @@
   min-height: 40px;
   border-radius: var(--aro-radius-control, 8px);
   padding-inline: 12px;
-  font-size: 14px;
+  font-size: var(--aro-text-md);
   box-shadow: none;
 }
 :root[data-aro-ui='true'] .aro-setup-surface .aro-setup-key-entry input[data-slot='input']:focus {
@@ -194,18 +194,18 @@
 .aro-setup-tile {
   min-height: 164px;
   padding: 22px;
-  border-radius: 16px;
+  border-radius: var(--aro-radius-overlay);
   text-align: start;
 }
 .aro-setup-tile h2 {
   margin-block-start: 12px;
-  font-size: 17px;
+  font-size: var(--aro-text-xl);
   line-height: 1.3;
   font-weight: 600;
 }
 .aro-setup-tile p {
   margin-block-start: 6px;
-  font-size: 14px;
+  font-size: var(--aro-text-md);
   line-height: 1.45;
   color: var(--muted-foreground);
 }

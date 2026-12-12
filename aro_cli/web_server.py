@@ -3,7 +3,7 @@
 Route handlers live in ``web_routers/``; their helpers live in the sibling
 ``web_server_<concern>`` modules and are re-imported here so ``web_server.<name>``
 stays the single late-binding seam tests monkeypatch (``web_deps.late``).
-Usage: ``python -m hermes_cli.main web [--port 8080]``.
+Usage: ``python -m aro_cli.main dashboard [--port 8080]``.
 """
 
 from contextlib import asynccontextmanager
@@ -233,6 +233,10 @@ async def _lifespan(app: "FastAPI"):
         _log.debug("Optional tui_gateway hosted-group modules unavailable", exc_info=True)
 
     if _tui_gateway_server is not None:
+        try:
+            _tui_gateway_server.ensure_launch_env_loaded()
+        except Exception:
+            _log.debug("Deferred TUI gateway launch env hydration skipped", exc_info=True)
         try:
             _tui_gateway_server.install_tui_message_injector()
         except Exception:
@@ -1626,8 +1630,13 @@ def start_server(
     # rotated by a later boot step would otherwise be invisible for the process lifetime. No-op on a
     # single-profile host; `gateway.multiplex_profiles: false` is retired and no longer skips it.
     try:
-        from tui_gateway.launch_profile_policy import activate_multi_profile_hosting_eagerly
+        from aro_cli.profile_lease import acquire_profile_reader_leases
+        from tui_gateway.launch_profile_policy import (
+            _servable_profile_homes,
+            activate_multi_profile_hosting_eagerly,
+        )
 
+        acquire_profile_reader_leases(_servable_profile_homes(), ensure_dir=False)
         activate_multi_profile_hosting_eagerly()
     except Exception:
         _log.warning("eager multi-profile activation failed", exc_info=True)

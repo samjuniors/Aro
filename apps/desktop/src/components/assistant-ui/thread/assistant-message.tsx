@@ -580,7 +580,7 @@ const StreamingMarker: FC = () => {
   return (
     <span
       aria-hidden="true"
-      className="hidden"
+      className={isRunning ? 'inline-block size-px opacity-0 pointer-events-none' : 'hidden'}
       data-message-streaming={isRunning ? 'true' : undefined}
       data-slot="aui_message-streaming-marker"
     />
@@ -972,6 +972,13 @@ const ErrorRecoveryActions: FC = () => {
           <KeyRound className="size-3" />
           {copy.errorSignInFreeTier}
         </button>
+      )}
+      {plan.signInAroCloud && inRouter && (
+        <SettingsLinkAction
+          icon={<KeyRound className="size-3" />}
+          label={copy.errorSignInAroCloud}
+          to={`${SETTINGS_ROUTE}?tab=gateway`}
+        />
       )}
       {plan.updateApiKey && inRouter && (
         <SettingsLinkAction

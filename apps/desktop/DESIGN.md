@@ -178,6 +178,11 @@ opportunistically, add new tokens as `--aro-*` and point legacy ones at them.
 | `--aro-radius-control` | 7px | Control |
 | `--aro-radius-panel` | 10px | Surface, Pane, Menu |
 | `--aro-radius-overlay` | 14px | Overlay |
+| `--aro-radius-detail` | 4px | Inline marks inside text or rows: kbd, code chips, tags, scroll thumbs |
+| `--aro-radius-pill` | 9999px | Dots, counts, switch thumbs, avatars (`50%` for true circles) |
+
+Every CSS `border-*radius` must be a `var(--aro-radius-*)` (or `0`, `%`,
+`inherit`); `no-raw-visuals.test.ts` fails on a bare length outside `tokens.css`.
 
 Tailwind classes after the theme reset: `rounded-control`, `rounded-panel`,
 `rounded-overlay`. Never `rounded-sm|md|lg|xl|2xl` or `rounded-[Npx]`
@@ -245,24 +250,25 @@ sizes only. Page gutters from `PAGE_INSET_X` / `PAGE_INSET_NEG_X`.
 ### 3.6 Typography
 
 Use the existing scale; no `text-[Npx]`. Weights: regular, medium, semibold
-only. These tokens already exist in `src/aro/tokens.css`; treat their values
-as the current contract rather than re-adding or redefining them:
+only. The ladder lives in `src/aro/tokens.css` (values below mirror it; the
+CSS is authoritative). Every CSS `font-size` must be `var(--aro-text-*)`;
+`no-raw-visuals.test.ts` fails on a raw px/rem/em literal anywhere except
+`tokens.css` (escape hatch: `design-allow: <reason>` on the line).
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `--aro-text-2xs` | 10 / 14 | Dense metadata and compact labels |
-| `--aro-text-xs` | 12 / 16 | Badges, kbd, micro metadata |
-| `--aro-text-sm` | 13 / 18 | Secondary text, tips, table cells |
-| `--aro-text-md` | 14 / 20 | Default UI text |
+| `--aro-text-2xs` | 10 / 14 | Uppercase mono labels, tiny badges only |
+| `--aro-text-xs` | 12 / 16 | Secondary text, metadata, tips, kbd |
+| `--aro-text-sm` | 13 / 18 | Default UI text, rows, menus |
+| `--aro-text-md` | 14 / 20 | Emphasised UI text, chat base |
 | `--aro-text-lg` | 16 / 22 | Section headings, dialog titles |
 | `--aro-text-xl` | 18 / 24 | Page headings |
-| `--aro-text-2xl` | 24 / 32 | Large page and section headings |
-| `--aro-text-3xl` | 28 / 36 | Display headings |
+| `--aro-text-2xl` / `-3xl` | 24 / 32, 28 / 36 | Hero and onboarding headings |
 | `--aro-text-mono` | 12.5 / 18 | Logs, code, paths |
 
-Tailwind utilities: `text-aro-2xs|xs|sm|md|lg|xl|2xl|3xl|mono` (font-size
-only, so existing leading is inherited; set `leading-*` explicitly where a
-row needs the corresponding `--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
+Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` (font-size only, so existing
+leading is inherited; set `leading-*` explicitly where a row needs the
+`--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
 be added to the `extendTailwindMerge` theme in `src/lib/utils.ts`, otherwise
 `cn()` mis-merges it (a size class next to a color class silently disappears).
 

@@ -100,7 +100,11 @@ test('a healthy local install opens straight to chat on every launch: no setup c
 
           provider.script(U(launch), [{ text: [`${A(launch)} `, 'healthy ', 'install'] }])
           await send(page, `${U(launch)} hello`, 'Enter', ws)
-          await expect(page.getByText(`${A(launch)} healthy install`)).toBeVisible({ timeout: 120_000 })
+          await expect(page.getByText(`${A(launch)} healthy install`))
+            .toBeVisible({ timeout: 120_000 })
+            .catch(error => {
+              throw new Error(`${(error as Error).message}\n${diagnostics(facts, logTail())}`)
+            })
 
           expect(
             installer.stop(),

@@ -2,6 +2,7 @@ import type { ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { useWindowsProviderVault, WindowsVaultKeyControl } from '@/app/settings/windows-provider-vault'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -652,6 +653,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
           saveOnboardingApiKey(envKey, value, name, ctx, apiKey, modelName)
         }
         options={apiKeyOptions}
+        profile={ctx.scope?.profile || ctx.profile || undefined}
         secondaryAction={manual ? undefined : <ChooseLaterLink />}
       />
     )
@@ -740,6 +742,7 @@ export function ApiKeyForm({
   onClear,
   onSave,
   options = API_KEY_OPTIONS,
+  profile,
   redactedValue
 }: {
   canGoBack: boolean
@@ -759,6 +762,7 @@ export function ApiKeyForm({
     modelName?: string
   ) => Promise<{ message?: string; needsModelInput?: boolean; ok: boolean }>
   options?: ApiKeyOption[]
+  profile?: string
   redactedValue?: (envKey: string) => null | string | undefined
 }) {
   const { t } = useI18n()
@@ -812,25 +816,73 @@ export function ApiKeyForm({
   }
 
   const isLocal = option.envKey === 'OPENAI_BASE_URL'
-  const alreadySet = isSet?.(option.envKey) ?? false
+  const openAiVault = useWindowsProviderVault({
+    varKey: option.envKey,
+    profile,
+    enabled: option.envKey === 'OPENAI_API_KEY'
+  })
+  const isWindowsVault = option.envKey === 'OPENAI_API_KEY' && openAiVault.supported
+  const alreadySet = isWindowsVault ? openAiVault.configured : (isSet?.(option.envKey) ?? false)
   // When set, surface the backend's redacted value (e.g. "sk-12…wxyz") as the
   // placeholder so users can eyeball that the right key is in place.
-  const currentRedacted = alreadySet ? (redactedValue?.(option.envKey) ?? null) : null
+  const currentRedacted = !isWindowsVault && alreadySet ? (redactedValue?.(option.envKey) ?? null) : null
   // Only require a non-empty value — no length/format validation, so a short
   // or unusual key can't block the user from continuing. When the manual model
   // input is showing, also require it to be filled (a saved endpoint without a
   // model is still broken from the runtime's POV).
-  const canSave = value.trim().length >= 1 && (!isLocal || !showModelInput || modelName.trim().length >= 1)
+  const canSave = isWindowsVault
+    ? true
+    : !openAiVault.checking &&
+      value.trim().length >= 1 &&
+      (!isLocal || !showModelInput || modelName.trim().length >= 1)
   const optionCopy = t.onboarding.apiKeyOptions[option.id]
   const optionDescription = optionCopy?.description ?? option.description
 
   const submit = async () => {
-    if (!canSave || saving) {
+    if (!canSave || saving || openAiVault.busy) {
       return
     }
 
     setSaving(true)
     setError(null)
+
+    if (isWindowsVault) {
+      if (!openAiVault.configured) {
+        const outcome = await openAiVault.promptSet()
+
+        if (outcome !== 'saved') {
+          setSaving(false)
+
+          return
+        }
+      }
+
+      const result = await onSave(option.envKey, '__WIN_VAULT__', option.name)
+
+      if (!result.ok) {
+        setError(result.message ?? t.onboarding.couldNotSave)
+      }
+
+      setSaving(false)
+
+      return
+    }
+
+    // The vault status may not have been known when the field showed: ask again before a
+    // plaintext OpenAI key is written, so it cannot bypass the Windows vault.
+    if (option.envKey === 'OPENAI_API_KEY') {
+      const vaultSupported = await openAiVault.checkSupport()
+
+      if (vaultSupported !== false) {
+        if (vaultSupported === null) {
+          setError(t.onboarding.couldNotSave)
+        }
+
+        setSaving(false)
+
+        return
+      }
+    }
 
     const result = await onSave(
       option.envKey,
@@ -888,16 +940,20 @@ export function ApiKeyForm({
           </div>
         </div>
         <div className="aro-setup-key-entry" data-local={isLocal || undefined} ref={entryRef}>
-          <Input
-            aria-label={isLocal ? option.name : t.onboarding.pasteApiKey}
-            autoComplete="off"
-            autoFocus
-            onChange={e => setValue(e.target.value)}
-            onKeyDown={e => isSubmitEnter(e) && void submit()}
-            placeholder={option.placeholder || t.onboarding.pasteApiKey}
-            type={isLocal ? 'text' : 'password'}
-            value={value}
-          />
+          {isWindowsVault ? (
+            <WindowsVaultKeyControl showRemove={false} vault={openAiVault} />
+          ) : (
+            <Input
+              aria-label={isLocal ? option.name : t.onboarding.pasteApiKey}
+              autoComplete="off"
+              autoFocus
+              onChange={e => setValue(e.target.value)}
+              onKeyDown={e => isSubmitEnter(e) && void submit()}
+              placeholder={option.placeholder || t.onboarding.pasteApiKey}
+              type={isLocal ? 'text' : 'password'}
+              value={value}
+            />
+          )}
           {isLocal ? (
             <Input
               aria-label={t.onboarding.localApiKeyPlaceholder}
@@ -978,19 +1034,23 @@ export function ApiKeyForm({
           <p className="text-sm leading-6 text-muted-foreground">{optionDescription}</p>
           {option.docsUrl ? <DocsLink href={option.docsUrl}>{t.onboarding.getKey}</DocsLink> : null}
         </div>
-        <Input
-          autoComplete="off"
-          autoFocus
-          className="font-mono"
-          onChange={e => setValue(e.target.value)}
-          onKeyDown={e => isSubmitEnter(e) && void submit()}
-          placeholder={
-            currentRedacted ??
-            (alreadySet ? t.onboarding.replaceCurrent : option.placeholder || t.onboarding.pasteApiKey)
-          }
-          type={isLocal ? 'text' : 'password'}
-          value={value}
-        />
+        {isWindowsVault ? (
+          <WindowsVaultKeyControl showRemove={false} vault={openAiVault} />
+        ) : (
+          <Input
+            autoComplete="off"
+            autoFocus
+            className="font-mono"
+            onChange={e => setValue(e.target.value)}
+            onKeyDown={e => isSubmitEnter(e) && void submit()}
+            placeholder={
+              currentRedacted ??
+              (alreadySet ? t.onboarding.replaceCurrent : option.placeholder || t.onboarding.pasteApiKey)
+            }
+            type={isLocal ? 'text' : 'password'}
+            value={value}
+          />
+        )}
         {isLocal ? (
           <Input
             autoComplete="off"

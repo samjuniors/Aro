@@ -69,6 +69,9 @@ UNREDIRECTABLE_AUTH = {
 }
 KEYLESS_PROVIDERS = {
     "custom": "user-defined endpoint keyed by config api_key; covered by test_chat_custom_endpoint.py",
+    # Credentials ride X-Aro-Provider-Key + a desktop-issued ID token, attached only for the
+    # gateway origin main names; this lane has no token broker, so nothing is attached by design.
+    "aro-cloud": "per-request desktop ID token auth; covered by tests/plugins/model_providers/test_aro_cloud_profile.py",
 }
 # Hosts a hermetic run may reach without carrying any vendor credential.
 CREDENTIAL_FREE_HOSTS = frozenset({"models.dev:443"})

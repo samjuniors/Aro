@@ -94,7 +94,7 @@ export function useEnvCredentials(profile?: string): UseEnvCredentials {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- reload per target profile; copy is stable
   }, [profile])
 
-  function patchVar(key: string, patch: Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value'>>) {
+  function patchVar(key: string, patch: Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value' | 'vault_managed'>>) {
     setVars(c => (c ? { ...c, [key]: { ...c[key], ...patch } } : c))
   }
 
@@ -189,17 +189,23 @@ export function useEnvCredentials(profile?: string): UseEnvCredentials {
     }
   }
 
+  function handleVaultStatus(key: string, configured: boolean) {
+    patchVar(key, { is_set: configured, redacted_value: null, vault_managed: true })
+  }
+
   return {
     saveValue,
     vars,
     rowProps: {
       edits,
+      profile,
       revealed,
       saving,
       setEdits,
       onSave: handleSave,
       onClear: handleClear,
-      onReveal: handleReveal
+      onReveal: handleReveal,
+      onVaultStatus: handleVaultStatus
     }
   }
 }

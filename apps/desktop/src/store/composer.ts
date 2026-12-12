@@ -671,6 +671,35 @@ export function undoRestoredDraft(liveText: string): boolean {
   return true
 }
 
+/**
+ * Whether the user has started using the fresh chat on screen: its live text
+ * (mirrored on every keystroke; the per-session stash is debounced and lags
+ * typing) or a press inside its editor.
+ *
+ * Cold-start resume-last-session reads it: a user who has started a new chat
+ * on the first screen has chosen that chat, so the restore must not navigate
+ * them away from it. Navigating mid-typing dropped the text and swallowed the
+ * Enter that followed (the first message never sent).
+ */
+let freshDraftLiveText = ''
+let freshChatTouched = false
+
+export function noteFreshDraftLiveText(text: string): void {
+  freshDraftLiveText = text
+}
+
+export function noteFreshChatTouched(): void {
+  freshChatTouched = true
+}
+
+/** The composer left the fresh chat: what was noted no longer describes the screen. */
+export function resetFreshChatUse(): void {
+  freshDraftLiveText = ''
+  freshChatTouched = false
+}
+
+export const freshChatInUse = (): boolean => freshChatTouched || freshDraftLiveText.trim().length > 0
+
 export function setComposerDraft(value: string) {
   $composerDraft.set(value)
 }

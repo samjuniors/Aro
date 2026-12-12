@@ -1,11 +1,14 @@
 """The release workflow's dependency graph enforces publication ordering."""
 import os
+import shlex
 import subprocess
+import sys
 from pathlib import Path
 
 from ruamel.yaml import YAML
 
 from tests.ci.desktop_release_roles import gate
+from tests.ci.test_desktop_release_tag_admission import _BASH, _child_env
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -305,9 +308,8 @@ def test_docker_recovery_refuses_to_replace_a_divergent_version_tag(tmp_path):
     marker = tmp_path / "create-called"
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    docker = bindir / "docker"
-    docker.write_text(
-        "#!/usr/bin/env python3\n"
+    driver = bindir / "docker-driver.py"
+    driver.write_text(
         "import json, os, pathlib, sys\n"
         "if 'create' in sys.argv:\n"
         "    pathlib.Path(os.environ['CREATE_MARKER']).write_text('called')\n"
@@ -315,14 +317,17 @@ def test_docker_recovery_refuses_to_replace_a_divergent_version_tag(tmp_path):
         "print(json.dumps({'manifests': [{'digest': 'sha256:' + 'c' * 64}]}))\n",
         encoding="utf-8",
     )
-    docker.chmod(0o755)
+    python = shlex.quote(Path(sys.executable).as_posix())
+    for name, executable in (("docker", f"{python} {shlex.quote(driver.as_posix())}"), ("python3", python)):
+        command = bindir / name
+        command.write_text(f'#!/bin/sh\nexec {executable} "$@"\n', encoding="utf-8", newline="\n")
+        command.chmod(0o755)
+    env = _child_env(IMAGE_NAME="owner/repo", RELEASE_TAG="0.21.5", CREATE_MARKER=str(marker))
+    env["PATH"] = str(bindir) + os.pathsep + env["PATH"]
     result = subprocess.run(
-        ["bash", "-e", "-o", "pipefail", "-c",
-         step["run"].replace("/tmp/digests", str(digest_dir))], cwd=tmp_path,
-        env={**os.environ, "PATH": f"{bindir}:{os.environ['PATH']}",
-             "IMAGE_NAME": "owner/repo", "RELEASE_TAG": "0.21.5",
-             "CREATE_MARKER": str(marker)},
-        capture_output=True, text=True, encoding="utf-8",
+        [_BASH, "-e", "-o", "pipefail", "-c",
+         step["run"].replace("/tmp/digests", shlex.quote(digest_dir.as_posix()))],
+        cwd=tmp_path, env=env, capture_output=True, text=True, encoding="utf-8", timeout=60,
     )
     assert result.returncode != 0
     assert "versioned Docker manifest differs" in result.stderr

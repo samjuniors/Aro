@@ -358,6 +358,10 @@ jobs:
           args=()
           if [ "$RELEASE" = true ]; then args+=(--release); fi
           printf '%s' "$NEEDS" | python3 scripts/ci/required_results.py "${args[@]}"
+      # The standalone packaging audit is path-filtered and cannot enforce this
+      # invariant via the required check on all PRs or on stable release runs.
+      - name: Verify Aro repository identity
+        run: python3 scripts/ci/aro_release_readiness.py repo
 
   # ─────────────────────────────────────────────────────────────────────
   # CI timing report: collect per-job/step durations from the GitHub API,

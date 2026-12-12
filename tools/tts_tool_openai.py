@@ -53,6 +53,9 @@ def _resolve_openai_audio_client_config() -> tuple[str, str, bool]:
                 "tts", NOUS_MANAGED_PROVIDER,
                 "the Nous Tool Gateway is not available (not entitled or unreachable)"))
         return route
+    from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+    refuse_legacy_openai_route("Direct OpenAI text-to-speech")
     direct_api_key = openai_cfg.get("api_key") or resolve_openai_audio_api_key()
     if direct_api_key:
         return direct_api_key, openai_cfg.get("base_url") or DEFAULT_OPENAI_BASE_URL, False
@@ -112,6 +115,10 @@ def _generate_openai_tts(
     if voice is None:
         voice = oai_config.get("voice", DEFAULT_OPENAI_VOICE)
     config_base_url = oai_config.get("base_url")
+    if is_managed and (base_url or config_base_url):
+        from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+        refuse_legacy_openai_route("Endpoint overrides for OpenAI text-to-speech")
     if base_url is None:  # config override beats the auth-chain fallback; explicit arg wins
         base_url = config_base_url or fallback_base or DEFAULT_OPENAI_BASE_URL
     if speed is None:

@@ -74,6 +74,11 @@ class ProviderProfile:
     auth_handler: Callable[[str, Any], Any] | None = None
     refresh_credential: Callable[[Any], Any] | None = None
     classify_api_error: Callable[..., Any] | None = None
+    # ``auth_error_code(error_text) -> str | None``: for a provider whose credential rejections have
+    # more than one cause (a relay's own sign-in vs the upstream key it carries), the specific
+    # error-surface code for this rejection, so the client offers the right fix. None = the default
+    # key-or-sign-in wording.
+    auth_error_code: Callable[[str], str | None] | None = None
 
     # ── Vision support ────────────────────────────────────────
     # True when the provider's API accepts image content inside
@@ -316,7 +321,9 @@ class ProviderProfile:
 
         ``client_kwargs`` is the same mapping the core would have passed to
         ``openai.OpenAI`` (``api_key``, ``base_url``, ``command``, ``args``,
-        timeouts, headers…). Unknown keys must be tolerated: the core adds to
+        timeouts, headers…) plus ``http_verify`` (the TLS ``verify`` resolved from the
+        provider's ``ssl_ca_cert`` / ``ssl_verify``; use it for any httpx client you build).
+        Unknown keys must be tolerated: the core adds to
         this mapping over time, so an override should accept ``**kwargs`` and
         pick what it needs rather than enumerate.
 

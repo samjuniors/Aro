@@ -31,8 +31,8 @@
 #
 # HOW THE STAGING WORKS (no MITM proxy, no network fakery):
 #   We bare-clone the checkout into <workroot>\serve.git and point every git
-#   process at it with url.<file-url>.insteadOf rewrites for the two
-#   canonical repo URLs, via a driver-owned gitconfig selected with
+#   process at it with url.<file-url>.insteadOf rewrites for current and
+#   historical installer URLs, via a driver-owned gitconfig selected with
 #   GIT_CONFIG_GLOBAL. (NOT GIT_CONFIG_COUNT/KEY_n/VALUE_n env config --
 #   install.ps1 sets those itself and silently clobbers them.) The
 #   installer's `git clone` and `hermes update`'s `git fetch origin`
@@ -192,6 +192,8 @@ function Confirm-OldChat([string]$Out) {
 
 $RepoUrlHttps = "https://github.com/samjuniors/aro-public.git"
 $RepoUrlSsh   = "git@github.com:samjuniors/aro-public.git"
+# beta.1 shipped this clone URL; never let the rehearsal follow upstream main.
+$Beta1RepoUrl = "https://github.com/NousResearch/hermes-agent.git"
 
 function Write-Step([string]$Message) {
     Write-Host ""
@@ -252,6 +254,7 @@ function Set-GitRedirect {
 	insteadOf = $actualGitUrl
     insteadOf = $RepoUrlHttps
     insteadOf = $RepoUrlSsh
+    insteadOf = $Beta1RepoUrl
 "@ | Set-Content -LiteralPath $gitCfg -Encoding ASCII
     $env:GIT_CONFIG_GLOBAL = $gitCfg
     # Historical install.ps1 releases default to NousResearch/hermes-agent.
@@ -1527,13 +1530,13 @@ function Assert-RedirectIsTransportOnly {
     # `git config --get remote.origin.url`. If the configured URL ever looked
     # like the rehearsal source, channel resolution would fail and this leg
     # would be testing a fork install rather than the real user path.
-    $official = @('https://github.com/samjuniors/aro-public.git',
-                  'git@github.com:samjuniors/aro-public.git')
+    $installerOrigins = @($RepoUrlHttps, $RepoUrlSsh, $Beta1RepoUrl)
     $configured = (Invoke-Git @('-C', $InstallDir, 'config', '--get', 'remote.origin.url') | Out-String).Trim()
-    Assert-True ($official -contains $configured) "origin stays configured as an official URL (got '$configured')"
+    Assert-True ($installerOrigins -ccontains $configured) "origin stays configured as a known installer URL (got '$configured')"
     $real = if ($env:HERMES_E2E_REAL_GIT) { $env:HERMES_E2E_REAL_GIT } else { 'git' }
     $observed = (& $real -C $InstallDir remote get-url origin 2>$null | Out-String).Trim()
-    Assert-True ($observed -match 'serve\.git|^file://') "git transport is redirected to the staged repo (got '$observed')"
+    $expected = "file:///" + ($ServeRepo -replace "\\", "/")
+    Assert-True ($observed -ceq $expected) "git transport is redirected to the staged repo (got '$observed')"
 }
 
 function Assert-UserShims {

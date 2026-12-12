@@ -25,6 +25,9 @@ from aro_cli.archive_safe import normalize_archive_parts
 from aro_cli.profiles import (
     DEFAULT_EXPORT_EXCLUDE_ROOT, profile_path_contains_private_store, profile_path_is_private,
 )
+from aro_cli.provider_key_legacy_policy import (
+    OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, is_provider_key_runtime_path, legacy_slot_revoked,
+)
 from utils import rmtree_readonly
 
 
@@ -378,7 +381,9 @@ def _replace_entry(src: Path, dest: Path) -> None:
     file<->directory transitions cannot raise or leave stale content behind."""
     _remove_existing(dest)
     if src.is_dir():
-        shutil.copytree(src, dest)
+        shutil.copytree(src, dest, ignore=lambda _, names: [
+            name for name in names if is_provider_key_runtime_path((name,))
+        ])
     else:
         shutil.copy2(src, dest)
 
@@ -538,6 +543,8 @@ def _copy_dist_payload(staged: Path, target: Path, manifest: DistributionManifes
     A top-level owned directory, and an owned container (``_is_container``), is merged per
     authored root. ``cron/jobs.json`` is special: it is one multi-record runtime store, so
     shipped definitions merge by job id instead of replacing the file."""
+    if legacy_slot_revoked(target, OPENAI_SLOT):
+        raise DistributionError(PROFILE_TRANSFER_REFUSAL)
     target.mkdir(parents=True, exist_ok=True)
     entries = list(_owned_entries(staged, manifest))
     _refuse_symlinked_targets(target, entries)
@@ -589,6 +596,7 @@ def install_distribution(
 ) -> InstallPlan:
     """Install a distribution from *source* into a new profile; returns the resolved plan.
     Use :func:`plan_install` first to preview + prompt."""
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
     from aro_cli.profiles import check_alias_collision, create_wrapper_script
     with tempfile.TemporaryDirectory(prefix="hermes_dist_install_") as tmp:
         plan = plan_install(source, Path(tmp), override_name=name)
@@ -600,8 +608,14 @@ def install_distribution(
 
         # Fresh install (or --force): config.yaml comes from the distribution. Roots the
         # payload does not ship are left alone either way, so --force keeps user skills.
-        _bootstrap_user_dirs(plan.target_dir)
-        _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=False)
+        try:
+            with profile_reader_lease_scope(plan.target_dir, ensure_dir=True):
+                if legacy_slot_revoked(plan.target_dir, OPENAI_SLOT):
+                    raise DistributionError(PROFILE_TRANSFER_REFUSAL)
+                _bootstrap_user_dirs(plan.target_dir)
+                _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=False)
+        except ProfileLeaseError as exc:
+            raise DistributionError(str(exc)) from exc
         if create_alias and check_alias_collision(plan.manifest.name) is None:
             create_wrapper_script(plan.manifest.name)
         return plan
@@ -620,23 +634,31 @@ def _existing_profile(profile_name: str) -> Tuple[str, Path]:
 def update_distribution(profile_name: str, force_config: bool = False) -> InstallPlan:
     """Re-pull from the installed manifest's ``source:`` and apply: dist-owned files
     overwritten, user data never touched, ``config.yaml`` preserved unless ``force_config``."""
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
+
     canon, target = _existing_profile(profile_name)
-    existing_manifest = read_manifest(target)
-    if existing_manifest is None:
-        raise DistributionError(
-            f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME}). "
-            "Only profiles installed via `aro profile install` can be updated."
-        )
-    if not existing_manifest.source:
-        raise DistributionError(
-            f"Profile '{canon}' has no recorded source.  Re-install with "
-            "`aro profile install <source> --name {canon} --force`."
-        )
-    with tempfile.TemporaryDirectory(prefix="hermes_dist_update_") as tmp:
-        plan = plan_install(existing_manifest.source, Path(tmp), override_name=canon)
-        plan.preserves_config = not force_config
-        _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=plan.preserves_config)
-        return plan
+    try:
+        with profile_reader_lease_scope(target, ensure_dir=False):
+            if legacy_slot_revoked(target, OPENAI_SLOT):
+                raise DistributionError(PROFILE_TRANSFER_REFUSAL)
+            existing_manifest = read_manifest(target)
+            if existing_manifest is None:
+                raise DistributionError(
+                    f"Profile '{canon}' is not a distribution (no {MANIFEST_FILENAME}). "
+                    "Only profiles installed via `aro profile install` can be updated."
+                )
+            if not existing_manifest.source:
+                raise DistributionError(
+                    f"Profile '{canon}' has no recorded source.  Re-install with "
+                    "`aro profile install <source> --name {canon} --force`."
+                )
+            with tempfile.TemporaryDirectory(prefix="hermes_dist_update_") as tmp:
+                plan = plan_install(existing_manifest.source, Path(tmp), override_name=canon)
+                plan.preserves_config = not force_config
+                _copy_dist_payload(plan.staged_dir, plan.target_dir, plan.manifest, preserve_config=plan.preserves_config)
+                return plan
+    except ProfileLeaseError as exc:
+        raise DistributionError(str(exc)) from exc
 
 
 def describe_distribution(profile_name: str) -> Dict[str, Any]:

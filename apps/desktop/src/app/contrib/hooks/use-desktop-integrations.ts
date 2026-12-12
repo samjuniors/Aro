@@ -12,7 +12,7 @@ import { getSession } from '@/hermes'
 import { resolveDeepLinkAction } from '@/lib/deeplink-routes'
 import { pathFromHermesDeepLink, resolveHermesOpenPath } from '@/lib/hermes-open-target'
 import { storedSessionIdForNotification } from '@/lib/session-ids'
-import { announceNewSessionDraftKey } from '@/store/composer'
+import { announceNewSessionDraftKey, freshChatInUse } from '@/store/composer'
 import { recordAction } from '@/store/desktop-metrics'
 import { requestMcpInstallFromDeepLink } from '@/store/mcp-deeplink-install'
 import { startMcpHealthChecker, stopMcpHealthChecker } from '@/store/mcp-health'
@@ -144,6 +144,19 @@ export function useDesktopIntegrations({
         }
 
         if (!resumeLastSession) {
+          restoredRef.current = true
+
+          return
+        }
+
+        // The user has already started a new chat on the first screen (typed
+        // or pressed into its composer) while the backend, config or session
+        // list was still loading. That is their choice of chat: navigating to
+        // the remembered session now drops what they typed and swallows the
+        // Enter that follows, so the first message never sends. Stay, exactly
+        // as with the setting off; remembered ids keep being written, so the
+        // next launch restores.
+        if (freshChatInUse()) {
           restoredRef.current = true
 
           return

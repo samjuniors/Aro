@@ -61,7 +61,8 @@ export const ERROR_CODE_KEYS = [
   'free_tier_model_not_free',
   'free_tier_route',
   'free_tier_outage',
-  'free_tier_refused'
+  'free_tier_refused',
+  'aro_cloud_sign_in'
 ] as const
 
 export type ErrorCodeKey = (typeof ERROR_CODE_KEYS)[number]
@@ -252,6 +253,8 @@ export interface ErrorRecoveryPlan {
   signInAgain: boolean
   /** Open the free-tier sign-in dialog (free_tier_* codes): signing in is free and lifts the refusal. */
   signInFreeTier: boolean
+  /** Settings → Gateways, where the Aro Cloud sign-in lives (aro_cloud_sign_in). */
+  signInAroCloud: boolean
   /** Open the live session model menu (switches THIS session via
    *  model.switch); Settings → Models deep link fallback when no chat surface
    *  is on screen. */
@@ -272,7 +275,9 @@ const CODE_PLANS: Partial<Record<ErrorCodeKey, Partial<ErrorRecoveryPlan>>> = {
   disk_full: { openHermesFolder: true, retry: true },
   loop_error: { startNewSession: true },
   model_not_found: { chooseModel: true, retry: false },
-  payload_too_large: { compress: true, retry: false, startNewSession: true }
+  payload_too_large: { compress: true, retry: false, startNewSession: true },
+  // Signing in changes the outcome, so Retry stays the natural second click.
+  aro_cloud_sign_in: { retry: true, signInAroCloud: true }
 }
 
 export function errorRecoveryPlan(surface: ErrorSurface | null | undefined): ErrorRecoveryPlan {
@@ -291,6 +296,7 @@ export function errorRecoveryPlan(surface: ErrorSurface | null | undefined): Err
     retry: !surface || surface.retryable || oauthReauth || apiKeyRejected,
     signInAgain: oauthReauth,
     signInFreeTier: isFreeTierSurface(surface),
+    signInAroCloud: false,
     startNewSession: false,
     switchProvider: surface != null && SWITCH_PROVIDER_LAYERS.includes(surface.layer),
     updateApiKey: apiKeyRejected
