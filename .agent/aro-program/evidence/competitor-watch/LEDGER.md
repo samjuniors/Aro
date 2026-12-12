@@ -24,16 +24,24 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 | 2026-12-11 | Google | Gemini agent GA + minis (preview) | 2026-12-09..10 | https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-10-2026/ |
 | 2026-12-11 | Proton | Lumo Code + Lumo API | 2026-12-10 | https://thenewstack.io/proton-lumo-code-privacy/ |
 | 2026-12-11 | Anthropic | Claude Explore page (beta) | 2026-12-09 | https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-10-2026/ |
+| 2026-12-12 | Anthropic | Claude Code 2.1.346 | 2026-12-11 | https://code.claude.com/docs/en/changelog.md |
+| 2026-12-12 | OpenAI | Codex CLI 0.176.1–0.177.1 | 2026-12-11 | https://learn.chatgpt.com/codex/changelog |
+| 2026-12-12 | OpenAI | Codex app 26.1209 | 2026-12-10 | https://learn.chatgpt.com/codex/changelog |
+| 2026-12-12 | xAI | Grok Build 1.0.93–2.0.13, Desktop 3.33 | 2026-11-20..12-09 | https://releases.sh/xai/grok-build-releases.md |
+| 2026-12-12 | Perplexity | Teammates multiplayer mode | 2026-12-09 | https://cryptobriefing.com/perplexity-teammates-multiplayer-mode/ |
+| 2026-12-12 | MiniMax | M4 open-weight model + Forge V2.0 | 2026-12-03..04 | https://releasebot.io/updates/minimax |
 
 ## Unverified leads (re-check next run; not analysed)
-- xAI Grok Bot 1.3 / Grok Build API retirement (secondary only: https://www.bighatgroup.com/blog/xai-weekly-2026-11-23/)
-- Moonshot Kimi K3.1 Pro, Zhipu GLM-5.3, MiniMax M3.1 (no official dated agent release found)
-- Anthropic Claude Duet out of research preview / waitlist dropped (only llm-stats.com citing SiliconAngle, 2026-12-10)
-- Google Workspace/Cloud official posts for Gemini agent + minis (not reachable this run; press only)
-- Antigravity changelog and Qwen Code blog not fetchable 2026-12-11 (re-check for releases after 12-08 / 12-03)
+- xAI Grok Bot 1.3 / Grok Build API retirement (secondary only: https://www.bighatgroup.com/blog/xai-weekly-2026-11-23/); releases.sh shows no retirement 2026-12-12
+- Grok Build releases seen only via aggregator (releases.sh) — confirm on official x.ai changelog
+- Perplexity Teammates multiplayer — press only; find official Perplexity post
+- Moonshot Kimi K3.1 Pro, Zhipu GLM-5.3 (no official dated agent release found 2026-12-12 either)
+- Anthropic Claude Duet out of research preview / waitlist dropped (only llm-stats.com citing SiliconAngle, 2026-12-10; not re-checked 12-12)
+- Google Workspace/Cloud official posts for Gemini agent + minis (press only)
 - OpenAI Composer predictions GA (https://www.neowin.net/news/openai-finally-brings-a-useful-claude-code-feature-to-chatgpt-and-codex/, no date)
 
 ## Run log
 - 2026-12-09: first run; 10 updates analysed; report 2026-12-09.md.
 - 2026-12-10: 5 updates analysed; report 2026-12-10.md; implemented CW-5 → draft PR #65. Anthropic platform release notes not fetchable this run (re-check).
 - 2026-12-11: 4 updates analysed; report [2026-12-11.md](2026-12-11.md); CW-7 proposed; CW-6 remains in draft [PR #77](https://github.com/samjuniors/Aro/pull/77).
+- 2026-12-12: 6 updates analysed; report [2026-12-12.md](2026-12-12.md); CW-8..CW-10 proposed; CW-8 implemented → draft [PR #99](https://github.com/samjuniors/Aro/pull/99). Antigravity (newest 12-08), Qwen Code (12-03), Cursor (12-07) re-checked: nothing new.
