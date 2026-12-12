@@ -19,6 +19,7 @@ import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, MESSAGING_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import { prepareDefaultNewSession } from '@/app/session/new-session-route'
 import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
 import { useI18n } from '@/i18n'
 import { showFirstSessionTour } from '@/lib/first-session-tour'
@@ -73,7 +74,7 @@ export function CodexNavigation() {
             aria-label={t.aroNav[item.id]}
             key={item.path}
             onClick={() => {
-              if (item.path === NEW_CHAT_ROUTE) { requestFreshSession() }
+              if (item.path === NEW_CHAT_ROUTE) { prepareDefaultNewSession(); requestFreshSession() }
               navigateToWorkspacePage(navigate, item.path)
             }}
             type="button"
@@ -82,7 +83,7 @@ export function CodexNavigation() {
           </button>
         )
       })}
-      <button aria-label={t.aroNav.searchCommands} onClick={() => openCommandPalette()} type="button">
+      <button aria-label={t.aroNav.searchCommands} onClick={event => openCommandPalette(event.currentTarget)} type="button">
         <IconDots size={18} stroke={1.6} />
       </button>
       <WorkspaceModeMenu variant="rail" />
@@ -100,7 +101,7 @@ export function CodexWindowToolbar() {
 
   const menus = [
     { label: t.aroNav.menuFile, actions: [
-      { label: t.aroNav.newChat, run: () => { requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
+      { label: t.aroNav.newChat, run: () => { prepareDefaultNewSession(); requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
       { label: t.aroNav.manageProfiles, run: () => navigate(PROFILES_ROUTE) }
     ] },
     { label: t.aroNav.menuEdit, actions: [

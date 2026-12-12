@@ -150,16 +150,48 @@ jobs:
           cat "$LIST"
 
           # Desktop-update hand-off integration tests spawn the real
-          # windows.ps1; deselect them unless the PR touched that surface
-          # (see the workflow_call input). ``--ignore-glob`` keeps the file
-          # list above intact, so a renamed test file still trips the
-          # zero-tests guard rather than silently vanishing.
-          # (bash 3.2 on the macOS runner: an empty array under ``set -u`` is
-          # an unbound-variable error, hence the ``${arr[@]+...}`` idiom.)
-          EXTRA_ARGS=()
+          # windows.ps1 and assert wall-clock budgets (pipe throughput, stall
+          # detection), so they are split out of the main list. They are filtered
+          # out of the list itself: the runner names every file on pytest's
+          # command line, and pytest never applies --ignore/--ignore-glob to a path
+          # it was given explicitly (an --ignore-glob here was a no-op).
+          # With the desktop_updater lane off (see the workflow_call input) they
+          # are dropped. With it on they run after the main batch, at low
+          # parallelism: sharing a 4-core runner with 16 PowerShell-heavy workers,
+          # the pipe-drain self-test pushed 8 MB in 50s against a 25s budget, while
+          # the same file passes alone in about 80s end to end.
+          DESKTOP_RE='tests/scripts/desktop_update/test_desktop_update_windows_[^/]*\.py'
+          DESKTOP_LIST="$LIST.desktop"
+          grep -E "$DESKTOP_RE" "$LIST" > "$DESKTOP_LIST" || true
+          grep -vE "$DESKTOP_RE" "$LIST" > "$LIST.kept" || true
+          mv "$LIST.kept" "$LIST"
+          if [ ! -s "$LIST" ]; then
+            echo "::error::empty ${{ matrix.marker }} file list after splitting out desktop-update files"
+            exit 1
+          fi
           if [ "${{ inputs.desktop_updater }}" != "true" ]; then
             echo "desktop_updater lane off: skipping tests/scripts/desktop_update/test_desktop_update_windows_*.py"
-            EXTRA_ARGS+=(--ignore-glob='*test_desktop_update_windows_*.py')
+            : > "$DESKTOP_LIST"
+          fi
+
+          # Installer files that spawn a cold PowerShell tree per test (and dot-
+          # source the 68 KB install.ps1 each time) run in their own batch at
+          # core-count parallelism. Sharing the 4-core runner with 16 workers,
+          # single PowerShell calls in them blew their 120 s / 300 s budgets
+          # (7 files failed once and passed on retry in run 48706017512; the
+          # same files take about 30 s alone). Every file still runs.
+          PS_RE='tests/scripts/(install/)?test_install_ps1_[^/]*\.py|tests/scripts/test_bootstrap_mirror\.py|tests/scripts/test_desktop_update_target\.py|tests/pm/test_windows_build_deps\.py|tests/scripts/test_source_build_env\.py'
+          PS_LIST="$LIST.powershell"
+          if [ "${{ matrix.marker }}" = "windows" ]; then
+            grep -E "$PS_RE" "$LIST" > "$PS_LIST" || true
+            grep -vE "$PS_RE" "$LIST" > "$LIST.kept" || true
+            mv "$LIST.kept" "$LIST"
+          else
+            : > "$PS_LIST"
+          fi
+          if [ ! -s "$LIST" ]; then
+            echo "::error::empty ${{ matrix.marker }} file list after splitting out PowerShell-heavy files"
+            exit 1
           fi
 
           # ``tr -d '\r'``: on Windows the helper's redirected stdout gains
@@ -169,17 +201,40 @@ jobs:
           # Any non-zero exit propagates red: real test failures, or the
           # runner's own zero-run guard (every file filtered to empty by
           # ``-m`` — "must never pass without running its OS's tests").
+          # Both batches always run; the step fails if either does.
           SEPARATOR="$(python -c 'import os, sys; sys.stdout.write(os.pathsep)')"
           FILES="$(tr -d '\r' < "$LIST" | paste -sd "$SEPARATOR" -)"
+          rc=0
           scripts/run_tests.sh --files "$FILES" -- \
-            ${EXTRA_ARGS[@]+"${EXTRA_ARGS[@]}"} \
             -m "platforms and not integration" \
-            -v --tb=short
+            -v --tb=short || rc=$?
+          if [ -s "$PS_LIST" ]; then
+            echo "PowerShell-heavy installer files, run after the main batch:"
+            cat "$PS_LIST"
+            PS_FILES="$(tr -d '\r' < "$PS_LIST" | paste -sd "$SEPARATOR" -)"
+            HERMES_TEST_WORKERS=4 scripts/run_tests.sh --files "$PS_FILES" -- \
+              -m "platforms and not integration" \
+              -v --tb=short || rc=$?
+          fi
+          if [ -s "$DESKTOP_LIST" ]; then
+            echo "desktop-update hand-off files, run after the main batch:"
+            cat "$DESKTOP_LIST"
+            DESKTOP_FILES="$(tr -d '\r' < "$DESKTOP_LIST" | paste -sd "$SEPARATOR" -)"
+            HERMES_TEST_WORKERS=3 scripts/run_tests.sh --files "$DESKTOP_FILES" -- \
+              -m "platforms and not integration" \
+              -v --tb=short || rc=$?
+          fi
+          exit "$rc"
         env:
           # These files spawn nested PowerShell trees. CPU-count parallelism
           # starves cold child startup before the fixture's idle deadline.
           HERMES_TEST_WORKERS: ${{ matrix.marker == 'windows' && (runner.arch == 'ARM64' && '16' || '16') || '' }}
           HERMES_TEST_SLICE: ${{ matrix.slice || '' }}
+          # Same per-file cap as the Linux lane (tests.yml). Several Windows files
+          # spawn a cold PowerShell per test; at 16 workers on a 4-core runner
+          # tests/pm/test_windows_build_deps.py alone ran 254s and 298s on AroMain
+          # and was killed at the default 300s (a kill is not retried).
+          HERMES_TEST_FILE_TIMEOUT: '600'
           # Belt-and-suspenders with tests/conftest.py's env blanking: no
           # test may reach a real provider API.
           OPENROUTER_API_KEY: ''
@@ -248,7 +303,7 @@ jobs:
         if: always()
         shell: pwsh
         run: |
-          $names = 'python.exe', 'pythonw.exe', 'hermes.exe'
+          $names = 'python.exe', 'pythonw.exe', 'hermes.exe', 'aro.exe'
           $deadline = (Get-Date).AddSeconds(20)
           do {
             $left = @(Get-CimInstance Win32_Process | Where-Object { $names -contains $_.Name.ToLower() })

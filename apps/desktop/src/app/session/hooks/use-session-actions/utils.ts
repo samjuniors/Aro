@@ -1628,6 +1628,33 @@ export function removeRepresentedLocalLiveProjection(
 }
 
 /**
+ * The row live deltas should extend after a resume swapped the transcript.
+ * Reconcile can keep the backend's projected row (`assistant-stream-<sid>`)
+ * over the local stream row when the projection is further along; deltas
+ * still aimed at the dropped row would seed a second copy of the reply. With
+ * no stream id yet (the resume landed before the first delta), the turn's
+ * deltas must extend the projected row rather than seed a new one.
+ */
+export function retargetLiveStreamId(messages: ChatMessage[], streamId: null | string): null | string {
+  // A queued next prompt sits after this turn's reply; it does not open a turn.
+  const lastUser = messages.findLastIndex(message => message.role === 'user' && !message.id.startsWith('user-queued-'))
+
+  if (streamId && messages.findIndex(message => message.id === streamId) > lastUser) {
+    return streamId
+  }
+
+  const live = messages.findLast(
+    (message, index) =>
+      index > lastUser &&
+      message.role === 'assistant' &&
+      message.pending === true &&
+      message.id.startsWith('assistant-stream-')
+  )
+
+  return live?.id ?? streamId
+}
+
+/**
  * Overlay messages that changed while activation waited on REST. Existing ids
  * replace the older activation row; only rows added or changed since the warm
  * cache baseline are appended. This is identity-based, never text-based.
@@ -1705,6 +1732,17 @@ export function overlayConcurrentMessageChanges(
     }
 
     const nextIndex = nextIndexById.get(current.id)
+
+    // The submit ack bound this optimistic prompt to its stored row; a page
+    // read after the commit already carries that row under its durable id.
+    if (
+      nextIndex === undefined &&
+      current.role === 'user' &&
+      current.rowId !== undefined &&
+      nextMessages.some(message => message.role === 'user' && message.rowId === current.rowId)
+    ) {
+      continue
+    }
 
     // The page can still carry the row's older streaming copy by id when it
     // was composed from the baseline; the committed row replaces both.

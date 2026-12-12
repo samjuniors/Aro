@@ -41,7 +41,7 @@ import { useStoreSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { activeGateway } from '@/store/gateway'
 import { $approvalRequests, answerApproval, type ApprovalRequest } from '@/store/prompts'
-import { $reviewFiles, $reviewIsRepo, refreshReview, reviewRepoCwd, stageReviewFile, unstageReviewFile } from '@/store/review'
+import { $reviewFiles, $reviewIsRepo, $reviewScope, refreshReview, reviewRepoCwd, stageReviewFile, unstageReviewFile } from '@/store/review'
 import { $activeSessionId, $busy, $messages, $sessions } from '@/store/session'
 import { $sessionStates } from '@/store/session-states'
 import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
@@ -412,7 +412,7 @@ export function SourceBadge({
       title={t.aroLive.offlineTitle}
     >
       <i className="size-1.5 rounded-full bg-aro-ink-4 shrink-0" />
-      {demoLabel ?? 'offline'}
+      {demoLabel ?? 'no activity'}
     </span>
   )
 }
@@ -532,7 +532,7 @@ export interface AroReviewData {
   error: string | null
   loading: boolean
   stagedSet: ReadonlySet<string>
-  toggleStaged: (path: string) => void
+  toggleStaged: (path: string) => Promise<void>
   refresh: () => void
 }
 
@@ -615,11 +615,16 @@ export function useAroReview(): AroReviewData {
   const stagedSet = useMemo(() => new Set(available ? liveFiles.filter(f => f.staged).map(f => f.path) : []), [available, liveFiles])
 
   const toggleStaged = useCallback(
-    (path: string) => {
-      const staged = liveFiles.find(f => f.path === path)?.staged
-      void (staged ? unstageReviewFile(path) : stageReviewFile(path))
+    async (path: string) => {
+      const file = liveFiles.find(f => f.path === path)
+
+      if (!available || !file || $reviewScope.get() !== 'uncommitted') {
+        throw new Error('Staging is only available for current working tree changes.')
+      }
+
+      await (file.staged ? unstageReviewFile(path) : stageReviewFile(path))
     },
-    [liveFiles],
+    [available, liveFiles],
   )
 
   const refresh = useCallback(() => {
