@@ -26,7 +26,12 @@ import {
   SOURCE_SWITCH_DIAL_TIMEOUT_MS,
   withTimeout
 } from '@/lib/with-timeout'
-import { isAroDirectStdioActive, isNativeLocalScope, isNativeWorkerReady } from '@/store/aro-transport'
+import {
+  isAroDirectStdioActive,
+  isLocalProfileNative,
+  isNativeLocalScope,
+  isNativeWorkerReady
+} from '@/store/aro-transport'
 import { notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
 import { markNativeNotifyBaseline } from '@/store/notify-baseline'
 import { setConnection, setGatewayState } from '@/store/session'
@@ -755,7 +760,7 @@ async function openSecondary(entry: Secondary, spawnPriority: SpawnPriority = 'b
   // Native local profiles have no socket: dialing one would mint a WS URL and
   // spawn hermes serve. Their stdio worker serves requests instead; per-profile
   // remote overrides still dial through their remote route.
-  if (!entry.connectionId && isAroDirectStdioActive('local', entry.profile)) {
+  if (!entry.connectionId && isLocalProfileNative('local', entry.profile)) {
     return
   }
 
@@ -1328,7 +1333,9 @@ export async function requestGatewayForProfile<T>(
 ): Promise<T> {
   const key = normKey(profile)
 
-  if (isAroDirectStdioActive('local', key)) {
+  // Decided by this profile's own route: a remote foreground primary must not
+  // send a local profile's RPCs to a socket its native descriptor cannot dial.
+  if (isLocalProfileNative('local', key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
     if (runtime) {
       return runtime.request<T>({ method, params, profile: key, timeoutMs })
@@ -1627,7 +1634,7 @@ export async function retainGatewayForAgent(
   profile: string,
   { spawnPriority = 'background' }: { spawnPriority?: SpawnPriority } = {}
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId, profile)) {
+  if (isAroDirectStdioActive(connectionId, profile) || isLocalProfileNative(connectionId, profile)) {
     return () => undefined
   }
 
@@ -1751,7 +1758,7 @@ export async function retainGatewayForSessionTurn(
   profile: string,
   sessionId: string
 ): Promise<() => void> {
-  if (isAroDirectStdioActive(connectionId, profile)) {
+  if (isAroDirectStdioActive(connectionId, profile) || isLocalProfileNative(connectionId, profile)) {
     return () => undefined
   }
 

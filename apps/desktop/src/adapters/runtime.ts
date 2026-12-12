@@ -1,6 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import {
+  $directRuntimeReady,
   $preferredLocalTransport,
   type AroLocalTransportMode,
   connectionIsLocal,
@@ -96,7 +97,7 @@ export const $directStdioActive = computed(
     transport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
 )
 
-export const $directRuntimeReady = atom<boolean>(false)
+export { $directRuntimeReady }
 export const $directRuntimeError = atom<string | null>(null)
 
 export const $aroRuntimeStatus = computed(

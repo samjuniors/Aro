@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { $preferredLocalTransport } from '@/store/aro-transport'
+import { $directRuntimeReady, $preferredLocalTransport } from '@/store/aro-transport'
 import { $connection, setConnection } from '@/store/session'
 
 import { $activeGatewayProfile, $gatewaySwapTarget, ensureGatewayProfile } from './profile'
@@ -30,6 +30,7 @@ afterEach(() => {
   delete (window as any).hermesDesktop
   $preferredLocalTransport.set('hermes-serve')
   $activeGatewayProfile.set('default')
+  $directRuntimeReady.set(false)
   setConnection(null)
 })
 
@@ -41,6 +42,15 @@ describe('ensureGatewayProfile on the native direct-stdio transport', () => {
 
     expect(start).toHaveBeenCalledWith('work')
     expect($activeGatewayProfile.get()).toBe('work')
+  })
+
+  it('publishes the switched-to worker as ready (its status event arrived while another profile was active)', async () => {
+    withRuntime('ready')
+    $directRuntimeReady.set(false)
+
+    await ensureGatewayProfile('work')
+
+    expect($directRuntimeReady.get()).toBe(true)
   })
 
   it('treats an ensure for the already-active profile as a no-op (no swap, no worker call)', async () => {

@@ -10,6 +10,9 @@ export type AroLocalTransportMode = 'direct-stdio' | 'hermes-serve'
 // Matches main's default until runtime.getTransportMode() answers.
 export const $preferredLocalTransport = atom<AroLocalTransportMode>('direct-stdio')
 
+// The active profile's stdio worker is ready (re-exported by adapters/runtime).
+export const $directRuntimeReady = atom<boolean>(false)
+
 /** True when a local request should go over the Aro direct-stdio worker instead of the Hermes WebSocket. */
 export function isAroDirectStdioActive(connectionId?: string | null, profile?: string | null): boolean {
   if (typeof window === 'undefined' || !window.hermesDesktop?.aroRuntime) {
@@ -33,6 +36,28 @@ export function isAroDirectStdioActive(connectionId?: string | null, profile?: s
   }
 
   return connectionIsLocal($connection.get())
+}
+
+/**
+ * A plain local-pool profile (no registry connection) served by its own stdio
+ * worker. Decided by that profile's own route, not the window's foreground
+ * descriptor: a primary with a remote override does not make a local
+ * secondary remote, and main answers a global remote for every profile.
+ */
+export function isLocalProfileNative(connectionId?: string | null, profile?: string | null): boolean {
+  const id = String(connectionId ?? '').trim()
+  const runtime = typeof window === 'undefined' ? undefined : window.hermesDesktop?.aroRuntime
+  const target = String(profile ?? '').trim()
+
+  if ((id && id !== 'local') || !runtime || $preferredLocalTransport.get() !== 'direct-stdio') {
+    return false
+  }
+
+  if (!target || typeof runtime.isProfileRemote !== 'function') {
+    return isAroDirectStdioActive(connectionId, profile)
+  }
+
+  return !runtime.isProfileRemote(target)
 }
 
 let lastKnownLocal: boolean | null = null
