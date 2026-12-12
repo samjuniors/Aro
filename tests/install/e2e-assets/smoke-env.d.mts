@@ -17,4 +17,5 @@ export function isolateUpdateWindowEnvironment<T extends Record<string, string>>
   env: T & { HERMES_DESKTOP_USER_DATA_DIR: string },
 ): T & { HERMES_DESKTOP_USER_DATA_DIR: string }
 export function isolatedElectronArgs(args: string[], userData: string, platform?: NodeJS.Platform): string[]
+export function mockKeychainArgs(args: string[], platform?: NodeJS.Platform): string[]
 export function updateWindowEnvironment(inherited: NodeJS.ProcessEnv, root: string, origin: 'source' | 'bundled'): SmokeEnvironment

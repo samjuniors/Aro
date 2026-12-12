@@ -86,10 +86,6 @@ export function isolateUpdateWindowEnvironment(env) {
  * Route Electron's native ProcessSingleton before app JavaScript requests the lock.
  * Older packaged apps honor the environment override after Electron has initialized,
  * which can still leave Playwright attached to a lock-losing secondary instance.
- *
- * On macOS also use Chromium's mock keychain: allow-inspect re-signs the binary, so a
- * "Safe Storage" item an earlier launch created now raises a keychain prompt that blocks
- * the main thread, and Playwright's DevTools connect never completes.
  * @param {string[]} args
  * @param {string} userData
  * @param {NodeJS.Platform} [platform]
@@ -97,9 +93,19 @@ export function isolateUpdateWindowEnvironment(env) {
  */
 export function isolatedElectronArgs(args, userData, platform = process.platform) {
   const prefix = '--user-data-dir=';
-  const rest = args.filter((arg) => !arg.startsWith(prefix));
-  if (platform === 'darwin' && !rest.includes('--use-mock-keychain')) rest.push('--use-mock-keychain');
-  return [`${prefix}${userData}`, ...rest];
+  return [`${prefix}${userData}`, ...mockKeychainArgs(args.filter((arg) => !arg.startsWith(prefix)), platform)];
+}
+
+/**
+ * On macOS use Chromium's mock keychain: allow-inspect re-signs the binary, so a
+ * "Safe Storage" item an earlier launch created now raises a keychain prompt that blocks
+ * the main thread, and Playwright's DevTools connect never completes.
+ * @param {string[]} args
+ * @param {NodeJS.Platform} [platform]
+ * @returns {string[]}
+ */
+export function mockKeychainArgs(args, platform = process.platform) {
+  return platform === 'darwin' && !args.includes('--use-mock-keychain') ? [...args, '--use-mock-keychain'] : args;
 }
 
 // Source updater processes still need the git redirect; smokeEnvironment keeps
