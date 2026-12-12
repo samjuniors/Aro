@@ -36,6 +36,7 @@ import { observeSourceUpdate } from './source-update-observer.mjs';
 import { runUpdateWindowChat } from './update-window-chat.mjs';
 import { isolateUpdateWindowEnvironment, isolatedElectronArgs, updateWindowEnvironment } from './smoke-env.mjs';
 import { sourceRuntimeSettleCommand } from './source-runtime-settle.mjs';
+import { allowInspect } from './allow-inspect.cjs';
 
 /**
  * @typedef {{argv: string[], cwd: string, env: Record<string, string>,
@@ -154,6 +155,7 @@ async function main() {
   log(`launching ${launch.executablePath} (shape: ${spec.matchedShape}, isolated userData: ${launchEnv.HERMES_DESKTOP_USER_DATA_DIR})`);
 
   phase('launch');
+  if (spec.matchedShape === 'packaged') await allowInspect(launch.executablePath, [values['repo-dir']], log);
   const app = await _electron.launch({
     executablePath: launch.executablePath,
     args: isolatedElectronArgs(launch.args, launchEnv.HERMES_DESKTOP_USER_DATA_DIR),

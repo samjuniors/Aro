@@ -28,8 +28,8 @@ if (values.desktop === 'absent') {
   fs.rmSync(path.join(values.out, `desktop-chat-${values.phase}.json`), { force: true });
   const release = path.join(values.root, 'apps', 'desktop', 'release');
   const candidates = {
-    linux: ['linux-unpacked/Hermes', 'linux-unpacked/hermes'],
-    darwin: [process.arch === 'arm64' ? 'mac-arm64/Hermes.app/Contents/MacOS/Hermes' : 'mac/Hermes.app/Contents/MacOS/Hermes'],
+    linux: ['linux-unpacked/Aro', 'linux-unpacked/Hermes', 'linux-unpacked/hermes'],
+    darwin: ['Aro', 'Hermes'].map(n => `${process.arch === 'arm64' ? 'mac-arm64' : 'mac'}/${n}.app/Contents/MacOS/${n}`),
     win32: [process.arch === 'arm64' ? 'win-arm64-unpacked/Aro.exe' : 'win-unpacked/Aro.exe'],
   }[process.platform];
   if (!candidates) throw new Error(`unsupported source smoke host: ${process.platform}`);

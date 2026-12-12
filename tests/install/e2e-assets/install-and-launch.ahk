@@ -112,7 +112,7 @@ BootstrapLogContains(needle) {
 }
 
 installerWin := "ahk_exe " setupExe
-appWin := "ahk_exe Hermes.exe"
+appWin := "ahk_exe Aro.exe"  ; the desktop app built from this repo (Hermes.exe before the rename)
 
 ; Button center as a fraction of the window rect (installer is ~full-screen
 ; on the runner). Measured from a live CI frame where the template match

@@ -210,8 +210,11 @@ assert_desktop_artifact() {
   local found=""
   local cand
   for cand in \
+    "$release_dir/linux-unpacked/Aro" \
     "$release_dir/linux-unpacked/Hermes" \
     "$release_dir/linux-unpacked/hermes" \
+    "$release_dir/mac-arm64/Aro.app" \
+    "$release_dir/mac/Aro.app" \
     "$release_dir/mac-arm64/Hermes.app" \
     "$release_dir/mac/Hermes.app"; do
     if [ -x "$cand" ] || [ -d "$cand" ]; then
@@ -236,7 +239,7 @@ assert_checkout() {
     verify_flags+=(--legacy-product-receipts)
   fi
   python3 -B "$REPO_ROOT/tests/install/e2e-assets/source_driver.py" \
-    --root "$INSTALL_DIR" --launcher "$hermes" --desktop "$EXPECT_DESKTOP" "${verify_flags[@]}" \
+    --root "$INSTALL_DIR" --launcher "$hermes" --desktop "$EXPECT_DESKTOP" ${verify_flags[@]+"${verify_flags[@]}"} \
     || fail "read-only verification failed at $2; no repair was attempted"
   HERMES_DISABLE_LAZY_INSTALLS=1 PYTHONDONTWRITEBYTECODE=1 source_build_env "$hermes" --version 2>&1 | ts_prefix > "$LOG_DIR/version-$2.log" \
     || fail "hermes --version failed after $2; log in $LOG_DIR/version-$2.log"

@@ -138,6 +138,21 @@ def test_observer_preserves_no_desktop_and_refuses_incomplete_app(tmp_path):
 
 
 @pytest.mark.platforms("posix")
+@pytest.mark.parametrize("exe", ["linux-unpacked/Aro", "win-unpacked/Aro.exe", "mac-arm64/Aro.app/Contents/MacOS/Aro"])
+def test_observer_finds_the_renamed_aro_desktop_app(tmp_path, exe):
+    verify = runpy.run_path(str(ASSETS / "source_driver.py"))["verify_products"]
+    release = tmp_path / "apps/desktop/release"
+    renderer = release / "linux-unpacked/resources/app.asar.unpacked/dist"
+    renderer.mkdir(parents=True)
+    (renderer / "index.html").write_text("<html></html>")
+    with pytest.raises(RuntimeError, match="desktop executable"):
+        verify(tmp_path, "present")
+    (release / exe).parent.mkdir(parents=True, exist_ok=True)
+    (release / exe).write_bytes(b"app")
+    verify(tmp_path, "present")
+
+
+@pytest.mark.platforms("posix")
 @pytest.mark.parametrize("fault,error", [
     ("uv-lock", "dependency generation is not current"),
     ("no-desktop", "dependency generation is not current"),
