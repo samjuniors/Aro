@@ -6,7 +6,12 @@
     "composite": true,
     "noEmit": false
   },
-  "files": ["electron/source-python.ts"],
+  "files": [
+    "electron/source-python.ts",
+    "src/app/settings/config-subpages.ts",
+    "src/app/settings/appearance-subpages.ts",
+    "src/app/settings/other-subpages.ts"
+  ],
   "include": ["e2e", "playwright.config.ts", "../../tests-js/scripts", "../../tests/install/e2e-assets/desktop-smoke.ts"],
   "exclude": ["src", "electron"]
 }

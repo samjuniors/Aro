@@ -59,7 +59,7 @@ function shellSections(
         icon: 'search',
         key: 'shell-palette',
         label: t.commandCenter.paletteTitle,
-        onSelect: openCommandPalette
+        onSelect: () => openCommandPalette()
       })
     ].filter(Boolean),
     [
