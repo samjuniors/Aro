@@ -25,6 +25,9 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 - 2026-12-11 competitor watch: CW-7 proposed; CW-6 remains a draft implementation (evidence `evidence/competitor-watch/2026-12-11.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-6 https://github.com/samjuniors/Aro/pull/77 (branch `aro/cw-2026-12-11-credential-store-redaction`). Return point unchanged.
+- 2026-12-12 competitor watch: CW-8..CW-10 proposed; CW-6 (#77) merged 2026-12-11 (evidence `evidence/competitor-watch/2026-12-12.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-8 https://github.com/samjuniors/Aro/pull/99 (branch `aro/cw-2026-12-12-mcp-secret-redaction`). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
