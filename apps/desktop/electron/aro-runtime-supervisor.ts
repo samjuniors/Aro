@@ -49,6 +49,9 @@ export interface AroRuntimeWorkerSpec {
   gatewayPolicy?: OptionalGatewayPolicy
 }
 
+/** Worker → main request for the profile's Aro Cloud ID token (ADR-0032). */
+export const ARO_CLOUD_ID_TOKEN_METHOD = 'aro.cloud.id_token'
+
 export interface AroRuntimeSupervisorOptions {
   /** Resolve the Python executable + environment for a profile. Return null if unavailable. */
   resolveWorkerSpec: (profile: string) => AroRuntimeWorkerSpec | null | Promise<AroRuntimeWorkerSpec | null>
@@ -66,6 +69,12 @@ export interface AroRuntimeSupervisorOptions {
   crashWindowMs?: number
   /** Base backoff delay before an automatic restart. */
   restartBackoffMs?: number
+  /**
+   * Fresh Aro Cloud ID token for a profile, or null when it is not signed in.
+   * Answers the worker's `aro.cloud.id_token` request inside main: the token
+   * never passes through the renderer (ADR-0032).
+   */
+  resolveCloudIdToken?: (profile: string) => Promise<{ idToken: string; gatewayOrigin: string } | null>
   /** Graceful wait after closing stdin before sending SIGTERM/kill. */
   shutdownGraceMs?: number
   /** Hard upper bound on unread stdout line buffer bytes (default 16 MiB). */
@@ -373,6 +382,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           ? (frame.params as Record<string, unknown>)
           : {}
 
+      if (method === ARO_CLOUD_ID_TOKEN_METHOD) {
+        answerCloudIdToken(worker, frame.id as number | string)
+
+        return
+      }
+
       emitter.emit('server-request', {
         id: frame.id as number | string,
         method,
@@ -464,6 +479,35 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     }
 
     worker.openTurns.clear()
+  }
+
+  /**
+   * The token is always for the worker's own profile: a request cannot name
+   * another profile. Errors carry no token material.
+   */
+  function answerCloudIdToken(worker: ManagedWorker, id: number | string) {
+    const reply = (response: Record<string, unknown>) => {
+      if (worker.child) {
+        writeFrame(worker, { jsonrpc: '2.0', id, ...response })
+      }
+    }
+
+    if (!options.resolveCloudIdToken) {
+      reply({ error: { code: 4404, message: 'Aro Cloud sign-in is not available in this app.' } })
+
+      return
+    }
+
+    options
+      .resolveCloudIdToken(worker.profile)
+      .then(token =>
+        reply(
+          token
+            ? { result: { id_token: token.idToken, gateway_origin: token.gatewayOrigin } }
+            : { error: { code: 4401, message: `Sign in to Aro Cloud for profile "${worker.profile}" to use this model.` } }
+        )
+      )
+      .catch(() => reply({ error: { code: 5001, message: 'Could not refresh the Aro Cloud sign-in.' } }))
   }
 
   function handleUnexpectedExit(worker: ManagedWorker, code: number | null, signal: NodeJS.Signals | null) {

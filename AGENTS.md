@@ -263,8 +263,8 @@ profile-aware via `get_hermes_home()`. Browse logs with `hermes logs [--follow] 
 Every former god file is a **facade** (public entry points + the names other packages import)
 plus **siblings** `<stem>_<topic>.py` in the same directory, each owning one topic. Largest
 families: `hermes_state.py` (21), `gateway/run.py` (15), `tools/mcp_tool.py` (15),
-`hermes_cli/kanban.py` (14), `hermes_cli/web_server.py` (13 + 24 routers), `hermes_cli/auth.py`
-(12), `tools/browser_tool.py` (11), `cli.py` (12 `hermes_cli/cli_*_mixin.py`), `run_agent.py`
+`aro_cli/kanban.py` (14), `aro_cli/web_server.py` (13 + 24 routers), `aro_cli/auth.py`
+(12), `tools/browser_tool.py` (11), `cli.py` (12 `aro_cli/cli_*_mixin.py`), `run_agent.py`
 (`agent/turn_*.py`, `agent_init.py`, `conversation_loop.py`).
 
 - **Find code by topic, not by facade:** `grep -rn "def name" <dir>/<stem>_*.py`. Reading the
@@ -295,9 +295,9 @@ families: `hermes_state.py` (21), `gateway/run.py` (15), `tools/mcp_tool.py` (15
 - **Never infer process identity from argv substrings** (`"serve" in cmdline`) — the bug class
   behind ~10 fleet-update issues (#90778, #87594, #78089, #76129, #91964). Use the canonical
   matchers `gateway.status.looks_like_gateway_command_line` and
-  `hermes_cli.update_cmd._hermes_holder_subcommand`; flag sets are DERIVED from the parser
+  `aro_cli.update_cmd._hermes_holder_subcommand`; flag sets are DERIVED from the parser
   (`_holder_value_flags()`), never hand-written; match FULL cmdlines and truncate only for
-  display. Details: `hermes_cli/AGENTS.md`.
+  display. Details: `aro_cli/AGENTS.md`.
 - **Never hardcode `~/.hermes`.** `get_hermes_home()` for code paths, `display_hermes_home()`
   for user-facing text (both from `hermes_constants`). Hardcoding breaks profiles (5 bugs in
   PR #3575). Profile operations themselves are HOME-anchored

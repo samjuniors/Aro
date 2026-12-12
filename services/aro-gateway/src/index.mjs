@@ -15,8 +15,13 @@ const jwksCache = new Map()
 const AI_ROUTES = new Map([
   ['/v1/ai/openai/chat/completions', { provider: 'openai', upstream: 'chat/completions' }],
   ['/v1/ai/openai/responses', { provider: 'openai', upstream: 'responses' }],
-  ['/v1/ai/anthropic/messages', { provider: 'anthropic', upstream: 'v1/messages' }]
+  ['/v1/ai/anthropic/messages', { provider: 'anthropic', upstream: 'v1/messages' }],
+  // The path an Anthropic SDK produces from base_url {gw}/v1/ai/anthropic (it appends /v1/messages).
+  ['/v1/ai/anthropic/v1/messages', { provider: 'anthropic', upstream: 'v1/messages' }]
 ])
+
+// Comma-separated Anthropic beta flags (e.g. fine-grained-tool-streaming-2025-05-14); nothing else.
+const ANTHROPIC_BETA = /^[a-z0-9][a-z0-9.-]*(,[a-z0-9][a-z0-9.-]*)*$/
 
 function json(body, status = 200, extraHeaders = {}) {
   return new Response(JSON.stringify(body), {
@@ -187,6 +192,10 @@ async function proxyByok(request, env, route, fetcher) {
   if (!request.headers.get('content-type')?.toLowerCase().startsWith('application/json')) {
     return fail('json_required', 'Only JSON request bodies are accepted.', 415)
   }
+  const beta = route.provider === 'anthropic' ? request.headers.get('anthropic-beta') : null
+  if (beta !== null && (beta.length > 512 || !ANTHROPIC_BETA.test(beta))) {
+    return fail('invalid_anthropic_beta', 'Invalid anthropic-beta header.', 400)
+  }
   const bytes = await readBoundedBody(request)
   if (!bytes) return fail('body_too_large', 'Request body must be 1 MiB or smaller.', 413)
   let payload
@@ -207,6 +216,7 @@ async function proxyByok(request, env, route, fetcher) {
   if (route.provider === 'anthropic') {
     headers.set('x-api-key', key)
     headers.set('anthropic-version', '2023-06-01')
+    if (beta) headers.set('anthropic-beta', beta)
   } else {
     headers.set('authorization', `Bearer ${key}`)
   }

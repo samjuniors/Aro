@@ -294,3 +294,32 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
   assert.deepEqual(scoped('default'), currentEnv)
   assert.deepEqual(scoped('urbot'), { HERMES_HOME: currentEnv.HERMES_HOME, Path: 'C:\\Windows' })
 })
+
+test('keys the launch profile keeps encrypted (.env.encrypted) are scrubbed like .env lines', () => {
+  withHermesRoot(
+    {
+      '.env': '# Aro keeps provider API keys encrypted in .env.encrypted.\nTERMINAL_ENV=local\n',
+      '.env.encrypted': JSON.stringify({ version: 1, backend: 'dpapi', entries: { OPENAI_API_KEY: 'AQAAAA==' } }),
+      'profiles/work/.env': 'ANTHROPIC_API_KEY=work-key\n'
+    },
+    root => {
+      const currentEnv = { PATH: '/usr/bin', TERMINAL_ENV: 'local', OPENAI_API_KEY: 'root-key' }
+
+      assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv, platform: 'linux' }), {
+        PATH: '/usr/bin'
+      })
+      assert.deepEqual(
+        profileBackendParentEnv({ hermesHome: root, profile: 'default', currentEnv, platform: 'linux' }),
+        currentEnv
+      )
+    }
+  )
+})
+
+test('a malformed .env.encrypted adds no names and never throws', () => {
+  withHermesRoot({ '.env': 'TERMINAL_ENV=local\n', '.env.encrypted': '{not json', 'profiles/work/.env': '' }, root => {
+    const currentEnv = { PATH: '/usr/bin', OPENAI_API_KEY: 'shell-key' }
+
+    assert.deepEqual(profileBackendParentEnv({ hermesHome: root, profile: 'work', currentEnv, platform: 'linux' }), currentEnv)
+  })
+})

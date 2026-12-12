@@ -76,8 +76,8 @@ function fixture({ requestLimit = 100, aiLimit = 30 } = {}) {
     seen.push({ url, init })
     return new Response(init.body, { status: 201, headers: { 'content-type': 'application/json', 'set-cookie': 'secret-cookie=1' } })
   }
-  function req(path, { token, method = 'GET', key, body, contentType = 'application/json' } = {}) {
-    const headers = {}
+  function req(path, { token, method = 'GET', key, body, contentType = 'application/json', extraHeaders = {} } = {}) {
+    const headers = { ...extraHeaders }
     if (token) headers.authorization = `Bearer ${token}`
     if (key) headers['x-aro-provider-key'] = key
     if (body) headers['content-type'] = contentType
@@ -167,6 +167,42 @@ test('Anthropic BYOK route uses x-api-key and supports streaming', async () => {
   assert.equal(f.seen[0].init.headers.get('authorization'), null)
   assert.equal(f.seen[0].init.headers.get('x-api-key'), 'anthropic-user-key')
   assert.equal(f.seen[0].init.headers.get('accept'), 'text/event-stream')
+})
+
+test('SDK-shaped paths reach the same upstreams as the documented routes', async () => {
+  // OpenAI SDKs append /chat/completions and /responses to base_url {gw}/v1/ai/openai;
+  // Anthropic SDKs append /v1/messages to base_url {gw}/v1/ai/anthropic.
+  const f = fixture()
+  const token = await f.sign()
+  const cases = [
+    ['/v1/ai/anthropic/v1/messages', /\/anthropic\/v1\/messages$/, { model: 'claude-example', max_tokens: 10, messages: [] }],
+    ['/v1/ai/openai/chat/completions', /\/openai\/chat\/completions$/, { model: 'gpt-x', messages: [] }],
+    ['/v1/ai/openai/responses', /\/openai\/responses$/, { model: 'gpt-x', input: 'hi' }]
+  ]
+  for (const [path, upstream, body] of cases) {
+    const res = await f.get(path, { method: 'POST', token, key: 'user-key', body })
+    assert.equal(res.status, 201, path)
+    assert.match(f.seen.at(-1).url, upstream)
+  }
+  const usage = await (await f.get('/v1/usage', { token })).json()
+  assert.equal(usage.ai.used, cases.length, 'aliases count toward the AI quota like any AI call')
+})
+
+test('Anthropic beta flags pass through only when well-formed', async () => {
+  const f = fixture()
+  const token = await f.sign()
+  const body = { model: 'claude-example', max_tokens: 10, messages: [] }
+  const send = beta => f.get('/v1/ai/anthropic/v1/messages', { method: 'POST', token, key: 'k', body, extraHeaders: { 'anthropic-beta': beta } })
+  assert.equal((await send('fine-grained-tool-streaming-2025-05-14,interleaved-thinking-2025-05-14')).status, 201)
+  assert.equal(f.seen.at(-1).init.headers.get('anthropic-beta'), 'fine-grained-tool-streaming-2025-05-14,interleaved-thinking-2025-05-14')
+  assert.equal(f.seen.at(-1).init.headers.get('anthropic-version'), '2023-06-01')
+  const seenBefore = f.seen.length
+  assert.equal((await send('x'.repeat(600))).status, 400)
+  assert.equal((await send('bad value; injected')).status, 400)
+  assert.equal(f.seen.length, seenBefore, 'a malformed beta header never reaches the provider')
+  // OpenAI routes never forward Anthropic headers.
+  await f.get('/v1/ai/openai/chat/completions', { method: 'POST', token, key: 'k', body: { model: 'gpt-x', messages: [] }, extraHeaders: { 'anthropic-beta': 'x-1' } })
+  assert.equal(f.seen.at(-1).init.headers.get('anthropic-beta'), null)
 })
 
 test('rejects oversized bodies, invalid content-types, and unconfigured provider routing', async () => {

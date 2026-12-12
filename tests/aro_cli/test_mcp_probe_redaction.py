@@ -474,3 +474,34 @@ class TestSiblingProbeConsumersRedact:
         _assert_fully_redacted(out)
         assert "Authentication failed" in out
         assert "Bearer ***" in out
+
+
+class TestCliTransportDisplayRedaction:
+    """CW-8: URL query/userinfo credentials in an MCP server's transport never reach CLI output,
+    while the host stays visible and config.yaml keeps the real value."""
+
+    URL = f"https://user:{OPAQUE_API_KEY}@mcp.example/mcp?api_key={SYNTHETIC}&region=eu"
+
+    def test_mcp_test_masks_url_credentials(self, tmp_path, capsys, monkeypatch):
+        _seed_config(tmp_path, {"ink": {"url": self.URL}})
+        monkeypatch.setattr(
+            "hermes_cli.mcp_config._probe_single_server",
+            lambda *a, **k: [("ping", "Ping")],
+        )
+        from hermes_cli.mcp_config import cmd_mcp_test
+
+        assert cmd_mcp_test(argparse.Namespace(name="ink")) == 0
+        out = capsys.readouterr().out
+        _assert_fully_redacted(out)
+        assert "mcp.example/mcp" in out and "region=eu" in out
+        assert SYNTHETIC in (tmp_path / "config.yaml").read_text(encoding="utf-8")
+
+    def test_mcp_list_masks_url_credentials(self, tmp_path, capsys):
+        # Short URL: fits the list column untruncated, so truncation can't hide a leak.
+        _seed_config(tmp_path, {"ink": {"url": f"https://m.io/?key={OPAQUE_API_KEY[:10]}"}})  # 28 chars
+        from hermes_cli.mcp_config import cmd_mcp_list
+
+        cmd_mcp_list()
+        out = capsys.readouterr().out
+        assert OPAQUE_PREFIX not in out
+        assert "m.io" in out

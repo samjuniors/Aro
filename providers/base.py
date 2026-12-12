@@ -316,7 +316,9 @@ class ProviderProfile:
 
         ``client_kwargs`` is the same mapping the core would have passed to
         ``openai.OpenAI`` (``api_key``, ``base_url``, ``command``, ``args``,
-        timeouts, headers…). Unknown keys must be tolerated: the core adds to
+        timeouts, headers…) plus ``http_verify`` (the TLS ``verify`` resolved from the
+        provider's ``ssl_ca_cert`` / ``ssl_verify``; use it for any httpx client you build).
+        Unknown keys must be tolerated: the core adds to
         this mapping over time, so an override should accept ``**kwargs`` and
         pick what it needs rather than enumerate.
 

@@ -76,6 +76,18 @@ def test_an_out_of_tree_profile_supplies_the_client_through_create_openai_client
     assert isinstance(_build("openai-api", "https://api.example/v1"), OpenAI)
 
 
+def test_a_provider_built_client_gets_the_tls_verify_resolved_from_its_config(registered):
+    """ssl_ca_cert / ssl_verify are popped before the hook runs; the resolved verify must reach it,
+    or a provider that builds its own httpx client silently ignores the user's TLS settings."""
+    from agent.agent_runtime_helpers import create_openai_client
+
+    registered(_SeamProfile(name="seam-test", aliases=("seam",), base_url="acp://seam-test"))
+    client = create_openai_client(_agent("seam-test"), {"api_key": "k", "base_url": "acp://seam-test", "ssl_verify": False},
+                                  reason="t", shared=False)
+    assert client.kwargs["http_verify"] is False
+    assert "ssl_verify" not in client.kwargs
+
+
 def test_a_broken_plugin_falls_through_instead_of_taking_the_turn_down(registered):
     from agent.agent_runtime_helpers import _provider_supplied_client
 

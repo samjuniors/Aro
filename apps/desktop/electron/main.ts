@@ -57,7 +57,8 @@ import {
 import { runAppInstallerChecker } from './appinstaller-checker'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import type { AroAccountStoreIo } from './aro-account-store'
-import { registerAroAuthIpc } from './aro-auth-ipc'
+import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
+import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
 import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
 import { registerAroRuntimeIpc } from './aro-runtime-ipc'
@@ -19158,11 +19159,44 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
   return nativeWorkerRuntime
 }
 
+// Public client IDs are configured for a controlled preview. They are never
+// Cloudflare gateway secrets or provider API keys.
+function aroCloudFirebaseConfig() {
+  return {
+    projectId: 'aro1-e35ac',
+    authDomain: 'aro1-e35ac.firebaseapp.com',
+    apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
+    googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
+  }
+}
+
+const loadAroCloudSession = createAroSessionLoader({
+  storeIo: _aroAccountStoreIo(),
+  defaultConfig: aroCloudFirebaseConfig(),
+  rememberLog
+})
+
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
   // The native worker is the boot path: give a cold first launch room to import.
   readyTimeoutMs: 90_000,
   forceKillProcessTree,
+  // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
+  // for its profile's fresh Firebase ID token; the token never reaches the renderer.
+  // Main also names the one trusted gateway origin, so the worker never sends the
+  // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
+  // packaged builds (Aro Cloud sign-in is not part of the beta.2 release).
+  ...(process.env.ARO_CLOUD_GATEWAY_URL && !app.isPackaged
+    ? {
+        resolveCloudIdToken: async (profile: string) => {
+          const configured = process.env.ARO_CLOUD_GATEWAY_URL as string
+          const gatewayOrigin = new URL(assertTrustedAroGatewayOrigin(configured, configured)).origin
+          const idToken = (await loadAroCloudSession(profile))?.idToken
+
+          return idToken ? { idToken, gatewayOrigin } : null
+        }
+      }
+    : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
     const profileName = String(profile || 'default').trim() || 'default'
 
@@ -19260,14 +19294,7 @@ if (!app.isPackaged) {
       },
       storeIo: _aroAccountStoreIo(),
       trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-      // Public client IDs are configured for a controlled preview. They are
-      // never Cloudflare gateway secrets or provider API keys.
-      defaultConfig: {
-        projectId: 'aro1-e35ac',
-        authDomain: 'aro1-e35ac.firebaseapp.com',
-        apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
-        googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
-      },
+      defaultConfig: aroCloudFirebaseConfig(),
       rememberLog
     })
   } catch (error) {

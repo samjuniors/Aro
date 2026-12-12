@@ -2769,9 +2769,142 @@ def _managed_source(filename: str):
     return (managed_dir / filename) if managed_dir else "the managed scope"
 
 
+# First line of a .env whose provider keys were moved into the encrypted vault (agent/env_vault.py).
+_ENV_VAULT_NOTE = (
+    "# Aro keeps provider API keys encrypted in .env.encrypted. "
+    "A key you add here is moved there on the next start."
+)
+
+
+def _save_env_value_to_vault(env_path: Path, key: str, value: str) -> bool:
+    """Store a provider key encrypted and drop any plaintext ``.env`` line for it. False (nothing
+    changed that a plain ``.env`` write would not repair) when the vault is off, the key does not
+    belong there, or the encrypted write fails."""
+    from agent import env_vault
+
+    if not (env_vault.vault_enabled() and env_vault.is_vault_eligible(key, value)):
+        return False
+    home = env_path.parent
+    try:
+        with env_vault.locked(home):
+            env_vault.put_values(home, {key: value}, _locked=True)
+            if env_path.exists():
+                lines = _read_env_lines(env_path)
+                kept = [line for line in lines if not _env_line_defines_key(line, key)]
+                if len(kept) != len(lines):
+                    _write_env_lines(env_path, kept, preserve_mode=True)
+    except Exception as exc:  # noqa: BLE001 — fall back to the plaintext .env write
+        logger.warning("Could not store %s encrypted (%s); saving it to .env instead", key, exc)
+        return False
+    return True
+
+
+def _drop_env_value_from_vault(home: Path, key: str) -> bool:
+    """Remove *key* from the encrypted vault, if it is there. Never raises."""
+    try:
+        from agent import env_vault
+
+        return bool(env_vault.remove_names(home, [key]))
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Could not remove %s from encrypted storage: %s", key, exc)
+        return False
+
+
+def migrate_env_secrets_to_vault(home: Path) -> Dict[str, Any]:
+    """Move plaintext provider keys from ``<home>/.env`` into the encrypted vault.
+
+    Order makes it lossless: every key is encrypted, written and read back first
+    (``env_vault.put_values`` verifies the round trip); only then are their ``.env`` lines removed,
+    and only for keys whose ``.env`` value is still the one that was stored (a concurrent edit keeps
+    its line). A crash in between leaves the key in both places with the same value, and the next
+    start finishes the move. Keys that cannot move unchanged (empty, ``${VAR}`` references,
+    placeholders, administrator-managed names) stay in ``.env``."""
+    from agent import env_vault
+    from agent.secret_scope import load_env_file_raw
+
+    home = Path(home)
+    env_path = home / ".env"
+    result: Dict[str, Any] = {"migrated": []}
+    if not env_path.is_file():
+        return result
+    with env_vault.locked(home):
+        current = load_env_file_raw(env_path)
+        candidates = {
+            name: value for name, value in current.items()
+            if env_vault.is_vault_eligible(name, value) and not managed_scope.is_env_managed(name)
+        }
+        if not candidates:
+            return result
+        env_vault.put_values(home, candidates, _locked=True)
+        lines = _read_env_lines(env_path)
+        now = load_env_file_raw(env_path)
+        moved = sorted(name for name, value in candidates.items() if now.get(name) == value)
+        new_lines = [line for line in lines if not any(_env_line_defines_key(line, name) for name in moved)]
+        if moved and not any(line.strip() == _ENV_VAULT_NOTE for line in new_lines):
+            new_lines.insert(0, _ENV_VAULT_NOTE + "\n")
+        if new_lines != lines:
+            _write_env_lines(env_path, new_lines, preserve_mode=True)
+        invalidate_env_cache()
+    if moved:
+        logger.info("Moved %d provider key(s) into encrypted storage: %s", len(moved), ", ".join(moved))
+    result["migrated"] = moved
+    return result
+
+
+def restore_vault_secrets_to_env(home: Path) -> Dict[str, Any]:
+    """Opt-out path (``ARO_SECRET_STORAGE=plaintext``): write every key the vault can decrypt back
+    into ``<home>/.env``, check each one reads back, then remove it from the vault. A key ``.env``
+    already assigns keeps its ``.env`` value (it was already winning). Keys this system cannot
+    decrypt stay in the vault and are reported by name."""
+    from agent import env_vault
+    from agent.secret_scope import load_env_file_raw
+
+    home = Path(home)
+    result: Dict[str, Any] = {"restored": [], "unreadable": []}
+    if not env_vault.vault_path(home).exists():
+        return result
+    with env_vault.locked(home):
+        stored = env_vault.read_vault(home)
+        result["unreadable"] = sorted(env_vault.vault_names(home) - set(stored))
+        if not stored:
+            return result
+        env_path = home / ".env"
+        lines = [line for line in (_read_env_lines(env_path) if env_path.exists() else [])
+                 if line.strip() != _ENV_VAULT_NOTE]
+        current = load_env_file_raw(env_path)
+        if lines and not lines[-1].endswith("\n"):
+            lines[-1] += "\n"
+        for name in sorted(n for n in stored if n not in current):
+            lines.append(f"{name}={_quote_env_value(stored[name])}\n")
+        _write_env_lines(env_path, lines, preserve_mode=env_path.exists())
+        invalidate_env_cache()
+        now = load_env_file_raw(env_path)
+        safe = [name for name, value in stored.items() if now.get(name) == value or (name in current and name in now)]
+        env_vault.remove_names(home, safe, _locked=True)
+    result["restored"] = sorted(safe)
+    if safe:
+        logger.info("Moved %d provider key(s) from encrypted storage back to .env: %s", len(safe), ", ".join(sorted(safe)))
+    return result
+
+
+def sync_env_vault(home: Path) -> Dict[str, Any]:
+    """Startup pass for one profile home: encrypt plaintext provider keys, or move them back to
+    ``.env`` when the user opted out. A package-manager-managed install never rewrites ``.env``."""
+    from agent import env_vault
+
+    if is_managed():
+        return {"skipped": "managed install"}
+    if env_vault.storage_mode() == "plaintext":
+        return restore_vault_secrets_to_env(home)
+    if not env_vault.vault_enabled():
+        return {"skipped": "no encrypted storage on this system"}
+    return migrate_env_secrets_to_vault(home)
+
+
 def save_env_value(key: str, value: str):
     """Save or update a value in ~/.hermes/.env (also matching ``export KEY=`` lines, so a save
-    never appends a second line that a later delete would resurrect)."""
+    never appends a second line that a later delete would resurrect). Provider API keys go to the
+    encrypted vault instead when it is available (``agent.env_vault``)."""
     if _env_write_blocked(key, "set"):
         return
     validate_env_var_name_for_write(key)
@@ -2779,6 +2912,10 @@ def save_env_value(key: str, value: str):
     value = _check_non_ascii_credential(key, value)
     ensure_hermes_home()
     env_path = get_env_path()
+    if _save_env_value_to_vault(env_path, key, value):
+        _publish_env_value(key, value)
+        invalidate_env_cache()
+        return
 
     lines = _read_env_lines(env_path) if env_path.exists() else []
     serialized_value = _quote_env_value(value)
@@ -2792,6 +2929,9 @@ def save_env_value(key: str, value: str):
         lines.append(f"{key}={serialized_value}\n")
 
     _write_env_lines(env_path, lines, preserve_mode=env_path.exists())
+    # A plaintext write of a key the vault also holds (opt-out, a slot cleared with ``KEY=``, a value
+    # with ``${VAR}``): .env already wins, so drop the stale encrypted copy too.
+    _drop_env_value_from_vault(env_path.parent, key)
     _publish_env_value(key, value)
     invalidate_env_cache()
 
@@ -2812,14 +2952,16 @@ def remove_env_value(key: str) -> bool:
     if not _ENV_VAR_NAME_RE.match(key):
         raise ValueError(f"Invalid environment variable name: {key!r}")
     env_path = get_env_path()
+    found = _drop_env_value_from_vault(env_path.parent, key)
     if not env_path.exists():
         _publish_env_value(key, None)
-        return False
+        invalidate_env_cache()
+        return found
 
     lines = _read_env_lines(env_path)
     new_lines = [line for line in lines if not _env_line_defines_key(line, key)]
-    found = len(new_lines) < len(lines)
-    if found:
+    if len(new_lines) < len(lines):
+        found = True
         _write_env_lines(env_path, new_lines, preserve_mode=True)
     _publish_env_value(key, None)
     invalidate_env_cache()

@@ -8177,6 +8177,25 @@
         "title": "ClipboardPasteParams",
         "type": "object"
       },
+      "CloudIdTokenResult": {
+        "additionalProperties": false,
+        "properties": {
+          "id_token": {
+            "title": "Id Token",
+            "type": "string"
+          },
+          "gateway_origin": {
+            "title": "Gateway Origin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id_token",
+          "gateway_origin"
+        ],
+        "title": "CloudIdTokenResult",
+        "type": "object"
+      },
       "CommandCatalogMeta": {
         "additionalProperties": false,
         "properties": {
@@ -29631,6 +29650,21 @@
         "title": "SeedMessage",
         "type": "object"
       },
+      "ServerRequestParams": {
+        "additionalProperties": false,
+        "description": "Every request frame's params start with the session the question belongs to.",
+        "properties": {
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id"
+        ],
+        "title": "ServerRequestParams",
+        "type": "object"
+      },
       "SessionActivateParams": {
         "additionalProperties": false,
         "properties": {
@@ -40590,6 +40624,24 @@
         "name": "result",
         "schema": {
           "$ref": "#/components/schemas/ApprovalResult"
+        }
+      }
+    },
+    {
+      "name": "aro.cloud.id_token",
+      "summary": "Fresh Aro Cloud (Firebase) ID token for the worker's own profile. Answered inside the desktop main process from its encrypted session store, never by the renderer (ADR-0032).",
+      "params": [
+        {
+          "name": "params",
+          "schema": {
+            "$ref": "#/components/schemas/ServerRequestParams"
+          }
+        }
+      ],
+      "result": {
+        "name": "result",
+        "schema": {
+          "$ref": "#/components/schemas/CloudIdTokenResult"
         }
       }
     },

@@ -113,6 +113,10 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
                 line.strip().startswith(f"{env_var}=")
                 for line in env_path.read_text(encoding="utf-8-sig", errors="replace").splitlines()
             )
+        if not env_in_dotenv:
+            from agent.env_vault import vault_names
+
+            env_in_dotenv = env_var in vault_names(env_path.parent)
     except OSError:
         pass
 

@@ -146,3 +146,36 @@ Changes should be recorded here with commit/PR links, affected paths, checks run
 
 - `AGENTS.md`: changed the contributor guidance's three "current main" references to `AroMain`; removed the destructive branch-sync recipe. The replacement uses the actual PR target and distinguishes unpublished commits from a shared branch. No product code changed.
 - `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified with local `git check-ignore --no-index` against the base and proposed rule sets.
+
+## Continuation (2026-12-12)
+
+### Current baseline and completed housekeeping
+
+- Updated the canonical local clone from `AroMain` at `caa4c6d` to the fetched `AroMain` head `05bfe8a`; the clone was clean before the fast-forward.
+- Created a dedicated worktree and branch `codex/repository-housekeeping-2026-12-12` from that head. No runtime logic or dependency manifests were changed; two stale Python module docstrings were corrected.
+- PRs [#79](https://github.com/samjuniors/Aro/pull/79), [#93](https://github.com/samjuniors/Aro/pull/93), and [#95](https://github.com/samjuniors/Aro/pull/95) are merged. Issues #84 and #86 are closed. Issue #5 and issue #80 remain open.
+- The previously recorded PR #79 follow-up worktree was absent on the connected machine. Its Git worktree metadata remains; it was not pruned. The uncommitted files from that missing directory could not be recovered, so this continuation was reconstructed from the current checkout and verified repository state.
+
+### Documentation registry and link audit
+
+- The repository contains 1,120 tracked Markdown files in the scanner's scope; the registry contains 1,119 rows because it excludes itself.
+- Updated `.agent/aro-program/tools/reconcile-docs.mjs` to preserve curated status, superseded-by, owner-phase, and verified-date metadata. New documents default to `UNVERIFIED`; a missing verification date no longer becomes today's date. Existing `ACTIVE` rows without a valid verification date are downgraded to `UNVERIFIED`.
+- New documents under the frozen design-system and UX-assembly directories also default to `UNVERIFIED`; existing curated rows retain their established status.
+- The scanner removes fenced and inline code before checking inline Markdown links/images, resolves repository-root and relative paths, checks case mismatches, excludes out-of-repository paths, and ignores external URLs and explicit placeholders. It intentionally skips upstream-root references in the Unsloth documentation mirror and source-tree references in the generated DeepSeek third-party notice.
+- Reference-style Markdown links and raw HTML links are not scanned; these remain documented limitations.
+- Latest scan (2026-12-12): **0 unresolved supported inline-link targets**, **164 unverified documents**, and **955 dated documents within the 90-day threshold**. A second consecutive generation produced an identical registry SHA-256, confirming idempotence.
+- Repaired stale local links in `apps/desktop/BUILDING.md`, `scripts/build/README.md`, and the research-writing skill references. The code-wiki getting-started template now describes its generated diagrams directory without asserting that the generated directory exists in this source tree.
+- Removed the obsolete `.gitattributes` rule for `web/package-lock.json` after confirming that the file is neither present nor tracked.
+- Updated CLI/dashboard guidance to use the canonical `aro_cli/` implementation paths and root npm workspace commands. Legacy `hermes_cli/` test references remain where they are still the compatibility test location; web-router and PTY tests are under `tests/aro_cli/`.
+
+### Verification and remaining blockers
+
+- Passed on the connected Windows machine (Node 26.12.1 / npm 11.20.0): `node --check .agent/aro-program/tools/reconcile-docs.mjs`, `node .agent/aro-program/tools/reconcile-docs.mjs --check-stale`, a second-generation SHA-256 idempotence check, `git diff --check`, and Python compile validation for the two updated modules. `aro_cli.main dashboard --help` was verified using the canonical project virtual environment.
+- The second registry generation was byte-identical to the first stable generation. The first hash comparison captured a one-time metadata normalization; a subsequent run confirmed idempotence.
+- `npm ci --no-audit --no-fund` passed (1,331 packages installed). `npm run check --workspace web` passed: TypeScript check, 51 Vitest files / 369 tests, and ESLint with 0 errors and 26 existing warnings. `npm run build --workspace web` passed and emitted `aro_cli/web_dist/index.html`; the generated bundle is ignored by Git.
+- Targeted PTY and CLI regression tests passed on the connected Windows machine: **31 passed, 3 skipped** across `test_pty_bridge.py`, `test_win_pty_bridge.py`, `test_web_server_pty_import.py`, `test_skills_hub.py`, and `test_legacy_module_entrypoint.py`. The missing `pytest-asyncio` plugin was loaded from a temporary directory; no project or global Python environment was changed.
+- Skill tooling and CLI regression tests passed: **114 passed, 4 skipped** across `test_skill_linter.py`, `test_skill_manager_tool.py`, `test_skill_manage_batch.py`, `test_legacy_module_entrypoint.py`, and `test_skills_hub.py`. The same temporary pytest plugin was used; no project dependency or environment was changed.
+- `uv` is not installed on this PC, so `uv lock --check --offline` was not run. The desktop build and full Python/product test suites remain unrun. No runtime behavior or dependency lockfile changed; the two Python changes are docstring-only.
+- The current install/update issue #5 reports 68 failing matrix legs. It remains a production-readiness blocker; targeted PR checks are not a substitute for the complete supported matrix.
+- Issue #80 remains open. Repository branch protection and required-check enforcement are not established by this work.
+- The remote branch `claude/windows-only-tests` was not deleted. Current comparison against `AroMain`: 97 commits behind and 17 ahead. `git cherry` identifies six commits whose patches are not present on `AroMain`, including a desktop runtime fix and desktop E2E changes; deleting the branch would discard unreconciled work. The merged PR #76 does not establish that the branch's full current content is redundant. Preserve it until those commits are reviewed and either ported or explicitly abandoned.

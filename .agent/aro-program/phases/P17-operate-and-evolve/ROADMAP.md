@@ -57,10 +57,11 @@ Source: `evidence/competitor-watch/2026-12-10.md`. Not scope; same draft-PR rule
   one-shot session keyed by (profile, route, delivery id) and is closed (`gateway/platforms/webhook.py:76-96,694-740`) — events never reach
   the session that opened the PR. Step 2 now needs a design ADR choosing the PR→session mapping (branch convention vs templated
   `deliver_extra` target) before any build; no role-alternation or cache break allowed. Size: S (ADR) then M.
-- [ ] CW-6. **Credential-safety proof** (DIFFERENTIATE). Verify the existing read paths and trust model,
+- [x] CW-6. **Credential-safety proof** (DIFFERENTIATE). Verify the existing read paths and trust model,
   then validate the scoped output-redaction proposal against synthetic credentials in an isolated HOME and
   `HERMES_HOME`. Acceptance: supported direct reads mask the tested fields, ordinary content stays readable,
   and docs state the tested scope without treating masking as isolation. Follow-up: [draft PR #77](https://github.com/samjuniors/Aro/pull/77).
+  Status: merged 2026-12-11 (PR #77, merged 16:24 UTC; recorded by the 2026-12-12 watch).
 - Folded into CW-4: OpenTelemetry export and per-model presets are now commoditised (Antigravity 12-08, Qwen 12-03) — keep, don't headline.
 - Not pursued: move-session-to-workspace, Swarm panel, personal-key routing, enterprise MCP allowlists.
 
@@ -76,3 +77,26 @@ Source: `evidence/competitor-watch/2026-12-11.md`. Not scope; same draft-PR rule
   `gateway/platforms/access_policy_mixin.py`, toolset resolver in `toolsets.py`, `tests/gateway/`. Size: S verify / M fix.
 - Folded into CW-4: OTel cost events and enterprise SSO options (Claude Code 2.1.345) are table stakes — keep, don't headline.
 - Not pursued: persona catalogue à la Gemini minis (skills + profiles cover it), team artifact Explore page, VS Code terminal tools.
+
+### 2026-12-12 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule as above.
+
+- [ ] CW-8. **MCP endpoint credential display** (DIFFERENTIATE, top pick; extends CW-6). Verified 2026-12-12: `aro mcp test` printed an MCP
+  URL's `?api_key=` / `user:pass@` in full and `aro mcp list` partially (headers were already masked). Mask the transport line by reusing
+  `agent.redact.redact_cdp_url`. Accept: credential absent from both outputs, host/path/public params kept, config.yaml unchanged; 2 tests red on
+  base. Follow-up (not in this item): dashboard `GET /api/mcp` still returns the raw URL because the editor round-trips it — needs a write-only
+  field design. Files: `aro_cli/mcp_config.py`, `tests/aro_cli/test_mcp_probe_redaction.py`. Size: S.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/99 (branch `aro/cw-2026-12-12-mcp-secret-redaction`) — awaiting founder review.
+- [ ] CW-9. **Steer-through-compression proof** (ADD, verify first). Step 1: E2E against a temp `HERMES_HOME` — send a steer message
+  (`busy_input_mode=steer`) while context compression runs; assert it reaches the next model request exactly once with strict role alternation
+  and no cache break beyond the compression itself. Step 2 only if lost or duplicated: fix at the queue/compression boundary (Codex 0.177 fixed
+  the same class 12-11). Files likely: `agent/context_compressor.py`, `agent/turn_context.py`, `agent/turn_api_call.py`, `tests/agent/`.
+  Size: S verify / M fix.
+- [ ] CW-10. **Loaded-instructions transparency** (DIFFERENTIATE, verify first). Step 1: check whether the desktop context breakdown already
+  lists loaded AGENTS.md / context files and lazily added subdirectory hints. Step 2 only if not: expose which files loaded, when (session start
+  vs mid-session hint) and whether truncated, read-only, without rebuilding the system prompt. Files likely: `agent/context_file_sources.py`,
+  `agent/subdirectory_hints.py`, desktop context breakdown. Size: S verify / M build (may touch an RPC payload — check before picking).
+- Folded into CW-4: OTel span enrichment / OTel export gateways (Claude Code 2.1.346, Codex 0.177) — keep, don't headline.
+- Folded into CW-1: multiplayer agent rooms now ship in Cursor (12-07), Perplexity Teammates (12-09) and Grok Build 2.0.5 — position only on
+  what CW-1 proves (self-hosted, profile-isolated rooms, room grants), not on "multiplayer".
+- Not pursued: vim bindings, macOS sandbox `allowNewRepositories`, 5-level nested subagents, MiniMax M4 (D-25 intake), single-owner sign-off.
