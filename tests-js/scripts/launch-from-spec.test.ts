@@ -10,7 +10,15 @@ test('the update window pins its isolated route before Electron requests the sin
   expect(isolatedElectronArgs(
     ['--no-sandbox', '--user-data-dir=/stale/route', '--inspect=0'],
     '/isolated/route',
+    'linux',
   )).toEqual(['--user-data-dir=/isolated/route', '--no-sandbox', '--inspect=0'])
+})
+
+test('a macOS launch never waits on a keychain prompt from the re-signed binary', (): void => {
+  const args = isolatedElectronArgs(['--no-sandbox'], '/isolated/route', 'darwin')
+  expect(args).toContain('--use-mock-keychain')
+  expect(isolatedElectronArgs(args, '/isolated/route', 'darwin').filter(a => a === '--use-mock-keychain')).toHaveLength(1)
+  expect(isolatedElectronArgs(['--no-sandbox'], '/isolated/route', 'win32')).not.toContain('--use-mock-keychain')
 })
 
 test.runIf(process.platform !== 'win32')('the launch environment keeps Chromium singleton sockets below the Unix path limit', (): void => {

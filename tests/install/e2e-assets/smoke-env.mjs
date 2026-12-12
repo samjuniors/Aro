@@ -45,6 +45,7 @@ export function smokeEnvironment(inherited, home, userData) {
     ...clean, HOME: path.join(home, '.desktop-smoke-home'), USERPROFILE: path.join(home, '.desktop-smoke-home'),
     XDG_CONFIG_HOME: path.join(home, '.desktop-smoke-home', '.config'),
     XDG_DATA_HOME: path.join(home, '.desktop-smoke-home', '.local', 'share'),
+    XDG_STATE_HOME: path.join(home, '.desktop-smoke-home', '.local', 'state'),
     XDG_CACHE_HOME: path.join(home, '.desktop-smoke-home', '.cache'),
     HERMES_HOME: home, HERMES_DESKTOP_USER_DATA_DIR: userData,
     // Chromium puts ProcessSingleton's Unix socket below TMPDIR. Deep CI
@@ -87,11 +88,24 @@ export function isolateUpdateWindowEnvironment(env) {
  * which can still leave Playwright attached to a lock-losing secondary instance.
  * @param {string[]} args
  * @param {string} userData
+ * @param {NodeJS.Platform} [platform]
  * @returns {string[]}
  */
-export function isolatedElectronArgs(args, userData) {
+export function isolatedElectronArgs(args, userData, platform = process.platform) {
   const prefix = '--user-data-dir=';
-  return [`${prefix}${userData}`, ...args.filter((arg) => !arg.startsWith(prefix))];
+  return [`${prefix}${userData}`, ...mockKeychainArgs(args.filter((arg) => !arg.startsWith(prefix)), platform)];
+}
+
+/**
+ * On macOS use Chromium's mock keychain: allow-inspect re-signs the binary, so a
+ * "Safe Storage" item an earlier launch created now raises a keychain prompt that blocks
+ * the main thread, and Playwright's DevTools connect never completes.
+ * @param {string[]} args
+ * @param {NodeJS.Platform} [platform]
+ * @returns {string[]}
+ */
+export function mockKeychainArgs(args, platform = process.platform) {
+  return platform === 'darwin' && !args.includes('--use-mock-keychain') ? [...args, '--use-mock-keychain'] : args;
 }
 
 // Source updater processes still need the git redirect; smokeEnvironment keeps

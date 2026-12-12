@@ -16,7 +16,7 @@ import { assertBackendOrigin, localBackendProcess, readBundledBundleEnv, readIns
 import { validateMockUrl, writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config.ts'
 import { type MockServer, startMockServer } from '../../../tests-js/scripts/mock-server.ts'
 
-import { type SmokeEnvironment, smokeEnvironment, within } from './smoke-env.mjs'
+import { mockKeychainArgs, type SmokeEnvironment, smokeEnvironment, within } from './smoke-env.mjs'
 import { sourceRuntimeSettleCommand } from './source-runtime-settle.mjs'
 
 const require = createRequire(import.meta.url)
@@ -140,7 +140,7 @@ export function resolveSmokeLaunch(options: SmokeOptions): Launch {
       }
     }
   }
-  return { executablePath: options.exe, args, cwd, env }
+  return { executablePath: options.exe, args: mockKeychainArgs(args), cwd, env }
 }
 
 /** Select local through the persisted connection contract before any baked remote default can dial. */
@@ -284,7 +284,7 @@ export async function runInstalledDesktopSmoke(options: SmokeOptions, launchApp:
     // AppData dirs named by the sandboxed USERPROFILE/APPDATA do not exist. The
     // XDG dirs serve the same role for Linux/Chromium.
     for (const dir of [launch.env.APPDATA, launch.env.LOCALAPPDATA, launch.env.XDG_CONFIG_HOME,
-      launch.env.XDG_DATA_HOME, launch.env.XDG_CACHE_HOME]) {
+      launch.env.XDG_DATA_HOME, launch.env.XDG_STATE_HOME, launch.env.XDG_CACHE_HOME]) {
       fs.mkdirSync(dir, { recursive: true })
     }
     settleSourceDesktopRuntime(options, launch)

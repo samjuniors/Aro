@@ -21,6 +21,7 @@ const fs = require('node:fs')
 const { _electron } = require('@playwright/test')
 const { prepareWindowForInput } = require('./window-input.cjs')
 const { observeProcessClose } = require('./process-close.cjs')
+const { allowInspect } = require('./allow-inspect.cjs')
 const { pickAppWindow, openAbout, readManualUpdateCommand, waitForUpdate } = require('./update-ui.cjs')
 
 const exePath = process.argv[2]
@@ -66,6 +67,7 @@ async function main() {
   const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : path.join(process.env.HERMES_HOME, 'hermes-agent')
   const launchEnv = isolateUpdateWindowEnvironment(updateWindowEnvironment(process.env, root, origin))
   const userData = launchEnv.HERMES_DESKTOP_USER_DATA_DIR
+  await allowInspect(exePath, [root, path.join(process.env.HERMES_HOME, 'hermes-agent')], log)
   log(`launching ${exePath}`)
 
   const app = await _electron.launch({

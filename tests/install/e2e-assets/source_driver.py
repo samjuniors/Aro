@@ -18,6 +18,7 @@ def desktop_outputs(root: Path) -> list[Path]:
     desktop = root / "apps/desktop"
     return [path for pattern in (
         "release/*/resources/app.asar.unpacked/dist",
+        "release/mac*/Aro.app/Contents/Resources/app.asar.unpacked/dist",
         "release/mac*/Hermes.app/Contents/Resources/app.asar.unpacked/dist",
     ) for path in desktop.glob(pattern)]
 
@@ -38,7 +39,9 @@ def verify_products(
         if not outputs or not any((out / "index.html").is_file() for out in outputs):
             raise RuntimeError("desktop packaged renderer is missing or incomplete")
         executables = [path for pattern in (
+            "release/*/Aro.exe", "release/*/Aro",
             "release/*/Hermes.exe", "release/*/Hermes", "release/*/hermes",
+            "release/mac*/Aro.app/Contents/MacOS/Aro",
             "release/mac*/Hermes.app/Contents/MacOS/Hermes",
         ) for path in app.glob(pattern) if path.is_file() and path.stat().st_size]
         if not executables:
@@ -80,7 +83,10 @@ def probe_pm(
     # Use the launcher's Python ABI, but deliberately do NOT execute its
     # bootstrap: that would complete dependencies or recover markers for it.
     sys.path.insert(0, str(root))
-    from hermes_cli._launchers import runtime_command
+    try:
+        from aro_cli._launchers import runtime_command
+    except ImportError:  # releases packaged before the Aro rename
+        from hermes_cli._launchers import runtime_command
     from pm.environments import selected_venv, site_packages
 
     if command != runtime_command(root):

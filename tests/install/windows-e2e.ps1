@@ -361,8 +361,13 @@ function Get-InstalledHead {
     return Invoke-Git @("-C", $InstallDir, "rev-parse", "HEAD")
 }
 
+# The packaged desktop app's process names: Aro.exe today, Hermes.exe before the rename.
+$DesktopProcessNames = @("Aro", "Hermes")
+
 function Get-DesktopExe {
     foreach ($c in @(
+        (Join-Path $InstallDir "apps\desktop\release\win-unpacked\Aro.exe"),
+        (Join-Path $InstallDir "apps\desktop\release\win-arm64-unpacked\Aro.exe"),
         (Join-Path $InstallDir "apps\desktop\release\win-unpacked\Hermes.exe"),
         (Join-Path $InstallDir "apps\desktop\release\win-arm64-unpacked\Hermes.exe")
     )) {
@@ -433,7 +438,10 @@ function Test-HermesRuns([string]$Label) {
         Write-Host "  first startup after the update ran (exit $startupExit); the checks below assert the launcher it must have published"
         $hermesExe = Get-SourceHermes $InstallDir
     }
-    & $DriverPython -B (Join-Path $AssetsDir 'source_driver.py') --root $InstallDir --launcher $hermesExe --desktop $script:ExpectedDesktop
+    # beta.1 predates the freshness receipts; same carve-out the Linux script makes for its OLD install.
+    $verifyFlags = @()
+    if ($Label -like 'post-install-script*' -and $InstallRef -eq 'v1.0.0-beta.1') { $verifyFlags += '--legacy-product-receipts' }
+    & $DriverPython -B (Join-Path $AssetsDir 'source_driver.py') --root $InstallDir --launcher $hermesExe --desktop $script:ExpectedDesktop @verifyFlags
     Assert-True ($LASTEXITCODE -eq 0) "$Label -- read-only install verification (no repair)"
     $prevLazy = $env:HERMES_DISABLE_LAZY_INSTALLS
     $prevBytecode = $env:PYTHONDONTWRITEBYTECODE
@@ -468,11 +476,54 @@ function Write-LogGroup([string]$Title, [string]$LogPath) {
     Write-Host "::endgroup::"
 }
 
+function Test-GitBlob([string]$Ref, [string]$Path) {
+    # ls-tree prints nothing for a missing path; cat-file -e writes to stderr,
+    # which the Stop error preference turns into a terminating error.
+    $hit = & $script:RealGitExe -C $RepoRoot ls-tree --name-only $Ref -- $Path
+    return ($LASTEXITCODE -eq 0 -and [bool]$hit)
+}
+
+function Repair-HistoricalInstaller([string]$Script, [string]$Ref) {
+    # Mirror of installer-common.sh's beta.1 seed compat. v1.0.0-beta.1's
+    # install.ps1 runs hermes_cli/source_completion.py, which that tag had
+    # already moved to aro_cli/, and its frontend build still only allows
+    # hermes_cli/web_dist. Adapt this temporary copy of the script only; the
+    # installed tree and its SHA stay the tag's, and the update path is real.
+    $legacy = 'hermes_cli/source_completion.py'
+    $text = [IO.File]::ReadAllText($Script)
+    if (-not $text.Contains($legacy) -or (Test-GitBlob $Ref $legacy) -or -not (Test-GitBlob $Ref 'aro_cli/source_completion.py')) { return }
+    $old = 'Invoke-Logged "Building the hermes command and apps" { & $bootPy @completionArgs }'
+    if (-not $text.Contains($old)) { throw "E2E ASSERTION FAILED: $Ref install.ps1 has no historical source-completion call to adapt" }
+    $new = @'
+$compatFrontend = Join-Path $InstallDir 'scripts\build\frontend-common.mjs'
+        $compatBackup = "$compatFrontend.e2e-backup"
+        if ((Test-Path -LiteralPath $compatFrontend) -and (Select-String -LiteralPath $compatFrontend -SimpleMatch 'hermes_cli/web_dist' -Quiet) -and -not (Select-String -LiteralPath $compatFrontend -SimpleMatch 'aro_cli/web_dist' -Quiet)) {
+            Copy-Item -LiteralPath $compatFrontend -Destination $compatBackup -Force
+            $compatText = [IO.File]::ReadAllText($compatFrontend)
+            [IO.File]::WriteAllText($compatFrontend, $compatText.Replace("'ui-tui/dist', 'hermes_cli/web_dist'", "'ui-tui/dist', 'aro_cli/web_dist', 'hermes_cli/web_dist'"))
+            Write-Host '  [compat] historical seed: temporarily allowed aro_cli/web_dist in the beta.1 build helper'
+        }
+        try {
+            Invoke-Logged "Building the hermes command and apps" { & $bootPy @completionArgs }
+        } finally {
+            if (Test-Path -LiteralPath $compatBackup) { Move-Item -LiteralPath $compatBackup -Destination $compatFrontend -Force }
+        }
+'@
+    $text = $text.Replace($old, $new).Replace($legacy, 'aro_cli/source_completion.py')
+    # Same move for the launcher publisher the tag's install.ps1 still runs from hermes_cli/.
+    if (-not (Test-GitBlob $Ref 'hermes_cli/_launchers.py') -and (Test-GitBlob $Ref 'aro_cli/_launchers.py')) {
+        $text = $text.Replace('hermes_cli/_launchers.py', 'aro_cli/_launchers.py')
+    }
+    Set-Content -LiteralPath $Script -Value $text -Encoding UTF8
+    Write-Host "  [compat] $Ref install.ps1: adapted the moved source-completion and launcher entrypoints in the temporary script only"
+}
+
 function Invoke-RefInstaller {
     param([string]$Ref, [string]$Label, [switch]$IncludeDesktop)
     $script = Join-Path $WorkRoot "install-$Label.ps1"
     (Invoke-Git @("-C", $RepoRoot, "show", "$Ref`:scripts/install.ps1")) -join "`n" |
         Set-Content -LiteralPath $script -Encoding UTF8
+    Repair-HistoricalInstaller $script $Ref
     $flags = @("-HermesHome", $HermesHome, "-InstallDir", $InstallDir)
     $text = Get-Content -LiteralPath $script -Raw
     if ($text -match '\$NonInteractive') { $flags += "-NonInteractive" }
@@ -852,7 +903,7 @@ function Stop-DesktopRecorder($proc, [string]$OutDir) {
 function Stop-HermesAppProcesses([string]$Label) {
     # Close the desktop app the blunt way between phases (a user quitting).
     # Only Hermes.exe (Electron) -- never hermes.exe (the venv CLI shim).
-    $procs = @(Get-Process -Name "Hermes" -ErrorAction SilentlyContinue)
+    $procs = @(Get-Process -Name $DesktopProcessNames -ErrorAction SilentlyContinue)
     foreach ($p in $procs) {
         try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}
     }
@@ -1061,7 +1112,7 @@ function Invoke-PhaseInstallGui {
 
         # The Launch hand-off under test: the app the installer spawned must
         # actually be running.
-        Assert-True ($null -ne (Get-Process -Name "Hermes" -ErrorAction SilentlyContinue)) "Hermes.exe process is running (installer Launch hand-off worked)"
+        Assert-True ($null -ne (Get-Process -Name $DesktopProcessNames -ErrorAction SilentlyContinue)) "Hermes.exe process is running (installer Launch hand-off worked)"
 
         # Installer should have exited after Launch.
         if (-not $installer.HasExited) {
@@ -1225,7 +1276,7 @@ function Invoke-GuiUpdateDesktopRoute([string]$TargetSha) {
         $rDeadline = (Get-Date).AddMinutes(5)
         $relaunched = $null
         while ((Get-Date) -lt $rDeadline) {
-            $relaunched = Get-Process -Name "Hermes" -ErrorAction SilentlyContinue
+            $relaunched = Get-Process -Name $DesktopProcessNames -ErrorAction SilentlyContinue
             if ($relaunched) { break }
             Start-Sleep -Seconds 5
         }
@@ -1236,7 +1287,7 @@ function Invoke-GuiUpdateDesktopRoute([string]$TargetSha) {
         # otherwise at the mercy of z-order -- an earlier run caught VS Code).
         $mainProc = $null
         try {
-            $mainProc = Get-Process -Name "Hermes" -ErrorAction SilentlyContinue |
+            $mainProc = Get-Process -Name $DesktopProcessNames -ErrorAction SilentlyContinue |
                 Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
             if ($mainProc) {
                 Add-Type -Namespace HdE2E -Name Win -MemberDefinition @'

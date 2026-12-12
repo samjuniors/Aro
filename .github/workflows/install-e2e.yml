@@ -260,8 +260,20 @@ jobs:
           # Annotate each tag with what its own tree supports, so run
           # workflows can natively skip surfaces the starting version does
           # not have.
+          # A tag also needs a desktop build that can find what it packages:
+          # v1.0.0-beta.1 packages "Aro" but its launcher only looks for
+          # "Hermes", so every desktop install from it fails on its own code.
           enriched="$(for t in $(echo "$tags" | jq -r '.[]'); do
-            if git ls-tree -d "$t" apps/desktop 2>/dev/null | grep -q .; then d=true; else d=false; fi
+            d=false
+            if git ls-tree -d "$t" apps/desktop 2>/dev/null | grep -q .; then
+              d=true
+              product="$(git show "$t:apps/desktop/package.json" 2>/dev/null | jq -r '.productName // empty')"
+              launcher="$(git show "$t:aro_cli/main_desktop.py" 2>/dev/null || git show "$t:hermes_cli/main_desktop.py" 2>/dev/null || true)"
+              if [ -n "$product" ] && [ -n "$launcher" ] && ! grep -qF "\"$product\"" <<< "$launcher"; then
+                echo "::notice::$t packages \"$product\" but its desktop launcher never looks for it; skipping its desktop legs" >&2
+                d=false
+              fi
+            fi
             echo "{\"ref\":\"$t\",\"desktop\":$d}"
           done | jq -sc .)"
           echo "Annotated: $enriched"

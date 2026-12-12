@@ -5,6 +5,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { allowInspect } from './allow-inspect.cjs';
 
 const { values } = parseArgs({ options: {
   root: { type: 'string' }, home: { type: 'string' },
@@ -28,13 +29,15 @@ if (values.desktop === 'absent') {
   fs.rmSync(path.join(values.out, `desktop-chat-${values.phase}.json`), { force: true });
   const release = path.join(values.root, 'apps', 'desktop', 'release');
   const candidates = {
-    linux: ['linux-unpacked/Hermes', 'linux-unpacked/hermes'],
-    darwin: [process.arch === 'arm64' ? 'mac-arm64/Hermes.app/Contents/MacOS/Hermes' : 'mac/Hermes.app/Contents/MacOS/Hermes'],
+    linux: ['linux-unpacked/Aro', 'linux-unpacked/Hermes', 'linux-unpacked/hermes'],
+    darwin: ['Aro', 'Hermes'].map(n => `${process.arch === 'arm64' ? 'mac-arm64' : 'mac'}/${n}.app/Contents/MacOS/${n}`),
     win32: [process.arch === 'arm64' ? 'win-arm64-unpacked/Aro.exe' : 'win-unpacked/Aro.exe'],
   }[process.platform];
   if (!candidates) throw new Error(`unsupported source smoke host: ${process.platform}`);
   const executables = candidates.map(p => path.join(release, p)).filter(p => fs.existsSync(p));
   if (executables.length !== 1) throw new Error(`expected exactly one installed desktop executable, found ${executables.length} under ${release}`);
+  // Release builds turn the --inspect fuse off; Playwright's Electron launch needs it.
+  await allowInspect(executables[0], [values.root], console.log);
   const driver = fileURLToPath(new URL('./desktop-smoke.ts', import.meta.url));
   const args = [driver, '--exe', executables[0], '--origin', 'source'];
   for (const key of ['root', 'home', 'user-data', 'out', 'phase', 'expect-commit']) args.push(`--${key}`, values[key]);
