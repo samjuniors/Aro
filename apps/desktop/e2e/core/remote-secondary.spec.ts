@@ -28,7 +28,6 @@ import * as path from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 
 import {
-  backendProcesses,
   composer,
   coreAppEnv,
   createCoreSandbox,
@@ -192,14 +191,13 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
 
     await test.step('the window runs on the LOCAL native runtime', async () => {
       // Native boot (the default): the local primary is the stdio worker, so
-      // Electron spawns no hermes serve and the window dials no socket of its
-      // own. The only socket this test may see is the remote profile's.
-      await expect
-        .poll(() => backendProcesses(clientBox).length, { message: 'no local hermes serve on native boot' })
-        .toBe(0)
+      // chat dials no primary socket. A local hermes serve may still start on
+      // demand for dashboard HTTP features (plugins, voice), so its process is
+      // not evidence either way. What must hold: nothing has reached the remote
+      // before its profile is used.
       expect(
-        ws.sockets.filter(s => port(s.url) !== String(remote.port)),
-        'no local backend socket on native boot'
+        ws.sockets.filter(s => port(s.url) === String(remote.port)),
+        'the window did not route to the remote backend at boot'
       ).toEqual([])
     })
 

@@ -71,5 +71,7 @@ export function isNativeWorkerReady(profile: string | null | undefined): boolean
  * state to mirror: its readiness is the worker's.
  */
 export function isNativeLocalScope(connectionId?: string | null, profile?: string | null): boolean {
-  return $connection.get()?.transport === 'aro-direct-stdio' && isAroDirectStdioActive(connectionId, profile)
+  // isAroDirectStdioActive first: it bails before reading $connection when no
+  // native bridge exists (unit tests mock the session store without it).
+  return isAroDirectStdioActive(connectionId, profile) && $connection.get()?.transport === 'aro-direct-stdio'
 }
