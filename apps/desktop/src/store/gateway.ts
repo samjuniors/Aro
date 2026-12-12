@@ -20,6 +20,7 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { isMissingRpcMethod } from '@/lib/gateway-rpc'
 import { traceIdentityChange } from '@/lib/identity-trace'
+import { type NativeGatewayRequest, setNativeGatewayRequestResolver } from '@/lib/native-gateway-route'
 import {
   isTimeoutError,
   RECONNECT_ATTEMPT_TIMEOUT_MS,
@@ -331,6 +332,47 @@ const reactivatingScopes = (): Set<string> => (g.reactivatingScopes ??= new Set<
 // reload of this module hands back the SAME atom subscribers are already wired
 // to. (A fresh `atom()` per reload would orphan existing subscriptions.)
 export const $gateway = g.$gateway
+
+/** The native worker request for a client that serves a local profile booted
+ *  natively, or null when the client is a real socket (remote, hermes-serve,
+ *  registry). The primary follows the window's own transport; a local
+ *  secondary follows its profile's own route (openSecondary never dials it). */
+function nativeRequestFor(gateway: object): NativeGatewayRequest | null {
+  const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
+  if (!runtime) {
+    return null
+  }
+
+  let profile: null | string = null
+
+  if (gateway === g.primaryGateway) {
+    if (isNativeLocalScope(g.primaryConnectionId ?? 'local', g.primaryProfile)) {
+      profile = g.primaryProfile
+    }
+  } else {
+    for (const entry of g.secondaries.values()) {
+      if (entry.gateway === gateway) {
+        if (!entry.connectionId && isLocalProfileNative('local', entry.profile)) {
+          profile = entry.profile
+        }
+
+        break
+      }
+    }
+  }
+
+  if (!profile) {
+    return null
+  }
+
+  const target = profile
+
+  return <T>(method: string, params: Record<string, unknown>, timeoutMs?: number) =>
+    runtime.request<T>({ method, params, profile: target, timeoutMs })
+}
+
+setNativeGatewayRequestResolver(nativeRequestFor)
 
 // The profile the ACTIVE gateway is actually routed to. Registry-owned: the
 // only writer is applyActive(), which sets it in the same synchronous step

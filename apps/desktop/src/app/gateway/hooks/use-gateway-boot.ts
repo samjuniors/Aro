@@ -101,6 +101,7 @@ import {
   openTileGatewayScopes,
   reconcileBusyStatesOnReconnect,
   recordSessionEventScope,
+  resetRouteOwnedTileRuntimeBindings,
   resetTileRuntimeBindings
 } from '@/store/session-states'
 import { warnIfTerminalBackendUnavailable } from '@/store/terminal-backend-warning'
@@ -1738,13 +1739,26 @@ export function useGatewayBoot({
       const restarted = Boolean(seen && (seen.down || (seen.pid !== null && pid !== null && seen.pid !== pid)))
       nativeWorkers.set(profile, { down: false, pid })
 
-      if (restarted) {
-        resetTileRuntimeBindings({ liveConnectionIds: liveSecondaryConnectionIds() })
-        resetBackgroundPollingGuard()
-        reconcileBusyStatesOnReconnect()
-        void callbacksRef.current.refreshHermesConfig().catch(() => undefined)
-        void callbacksRef.current.refreshSessions().catch(() => undefined)
+      if (!restarted) {
+        return
       }
+
+      if (normalizeProfileKey(profile) !== normalizeProfileKey($activeGatewayProfile.get())) {
+        // A background profile's worker restarted while another profile is in
+        // the foreground. Only that profile's runtimes are stale: rebind the
+        // tiles that name it as their owner and retire busy claims recorded
+        // for it, leaving the foreground conversations and their ledger alone.
+        resetRouteOwnedTileRuntimeBindings({ connectionId: 'local', profile: normalizeProfileKey(profile) })
+        reconcileBusyStatesOnReconnect(normalizeProfileKey(profile))
+
+        return
+      }
+
+      resetTileRuntimeBindings({ liveConnectionIds: liveSecondaryConnectionIds() })
+      resetBackgroundPollingGuard()
+      reconcileBusyStatesOnReconnect()
+      void callbacksRef.current.refreshHermesConfig().catch(() => undefined)
+      void callbacksRef.current.refreshSessions().catch(() => undefined)
     })
 
     if (adoptedFromHmr) {

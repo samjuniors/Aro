@@ -2,6 +2,7 @@ import { JsonRpcGatewayClient } from '@hermes/shared'
 import { map, type MapStore } from 'nanostores'
 
 import type { HermesApiRequest } from '@/global'
+import { nativeGatewayRequestFor } from '@/lib/native-gateway-route'
 
 // Desktop startup fires a burst of read-only data calls (config, profiles,
 // model info/options, cron) the moment the backend passes readiness. On a
@@ -43,6 +44,28 @@ export class HermesGateway extends JsonRpcGatewayClient {
         console.warn(`[gateway] Aro Desktop has no server-request registry for ${request.method} (${request.id})`),
       requestTimeoutMs: DEFAULT_GATEWAY_REQUEST_TIMEOUT_MS
     })
+  }
+
+  /** On a native local boot this client never dials: the profile's stdio
+   *  worker serves its RPCs. Callers that hold the client directly (MCP
+   *  reload, locale packs, rollback, approval mode) reach that worker through
+   *  here instead of failing against a socket that will never open. A client
+   *  with a live socket always keeps using it. */
+  override request<T>(
+    method: string,
+    params: Record<string, unknown> = {},
+    timeoutMs?: number,
+    signal?: AbortSignal
+  ): Promise<T> {
+    if (this.connectionState !== 'open') {
+      const native = nativeGatewayRequestFor(this)
+
+      if (native) {
+        return native<T>(method, params, timeoutMs)
+      }
+    }
+
+    return super.request<T>(method, params, timeoutMs, signal)
   }
 }
 
