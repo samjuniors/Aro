@@ -349,6 +349,27 @@ def _parse_env_text(text: str) -> Dict[str, str]:
 
 
 def load_env_file(env_path: Path) -> Dict[str, str]:
+    """:func:`load_env_file_raw` plus, for a profile's ``.env``, the provider keys kept encrypted
+    beside it (``agent.env_vault``). The encrypted keys are a layer UNDER the file: a key the file
+    also assigns keeps the file's value, so a hand edit to ``.env`` still wins. Every reader that
+    asks "what does this profile's .env define" therefore sees a migrated key exactly as before."""
+    values = load_env_file_raw(env_path)
+    if Path(env_path).name != ".env":
+        return values
+    try:
+        from agent.env_vault import read_vault
+
+        stored = read_vault(Path(env_path).parent)
+    except Exception:  # noqa: BLE001 — the secret scope fails soft, as for an unreadable .env
+        stored = {}
+    if not stored:
+        return values
+    merged = dict(stored)
+    merged.update(values)
+    return merged
+
+
+def load_env_file_raw(env_path: Path) -> Dict[str, str]:
     """THE ``.env`` tokenizer: every reader (profile scope, ``hermes_cli.config.load_env``, the dashboard
     scrub, skill secret capture, managed .env, setup prompts) parses through here so no two boundaries
     disagree on which keys/values a file defines. Dict only — never touches ``os.environ``. ``export``

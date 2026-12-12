@@ -33,7 +33,7 @@ _PROFILE_ID_RE = PROFILE_ID_RE  # legacy alias; hermes_constants.PROFILE_ID_RE i
 _PROFILE_DIRS = ["memories", "sessions", "skills", "skins", "logs", "plans", "workspace", "cron", "home"]
 
 # Files copied during --clone (if they exist in the source).
-_CLONE_CONFIG_FILES = ["config.yaml", ".env", "SOUL.md"]
+_CLONE_CONFIG_FILES = ["config.yaml", ".env", ".env.encrypted", "SOUL.md"]  # .env.encrypted: agent/env_vault.py
 # Subdirectory files copied during --clone: memory files are part of the agent's curated
 # identity, as important as SOUL.md for continuity.
 _CLONE_SUBDIR_FILES = ["memories/MEMORY.md", "memories/USER.md"]
@@ -153,6 +153,7 @@ def _clone_all_copytree_ignore(source_dir: Path):
 # overwritten) on a distribution install. Add a store here when a writer or loader starts using one.
 PROFILE_CREDENTIAL_PATHS = frozenset({
     "auth.json", ".env", "auth/google_oauth.json",
+    ".env.encrypted",               # provider API keys, encrypted per Windows user (agent/env_vault)
     ".op.env",                      # 1Password service-account token (env_loader)
     "npmrc",                        # npm registry auth (source_build)
     ".anthropic_oauth.json",        # Anthropic OAuth tokens (credential_sources)
@@ -235,6 +236,7 @@ _DEFAULT_EXPORT_EXCLUDE_ROOT = DEFAULT_EXPORT_EXCLUDE_ROOT = frozenset({
     "gateway.pid", "gateway_state.json", "processes.json",
     "auth.json",            # API keys, OAuth tokens, credential pools
     ".env",                 # API keys (dotenv)
+    ".env.encrypted",       # API keys, encrypted (agent/env_vault)
     "auth.lock", "active_profile", ".update_check", "source-checks",
     "errors.log",
     ".hermes_history",
@@ -1227,7 +1229,7 @@ def _clone_file(source_dir: Path, profile_dir: Path, relpath: str) -> None:
     dst = profile_dir / relpath
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
-    if relpath == ".env":
+    if relpath in (".env", ".env.encrypted"):
         with contextlib.suppress(OSError):
             os.chmod(str(dst), 0o600)
 
@@ -1235,7 +1237,7 @@ def _clone_file(source_dir: Path, profile_dir: Path, relpath: str) -> None:
 # Files a clone edits in place after copying. A ``--clone-all`` copy preserves symlinks
 # (``symlinks=True``), so a symlinked source ``.env`` would otherwise be edited THROUGH the link and
 # the channel stripping would mutate the SOURCE profile. These are materialized as real files first.
-_CLONE_MATERIALIZE = (".env", "config.yaml", "auth.json", "SOUL.md")
+_CLONE_MATERIALIZE = (".env", ".env.encrypted", "config.yaml", "auth.json", "SOUL.md")
 
 
 def _materialize_symlinked_files(profile_dir: Path) -> List[str]:
@@ -1598,6 +1600,11 @@ def backfill_profile_envs(quiet: bool = False) -> List[str]:
         if env_path.exists():
             continue
         try:
+            default_vault = default_env.with_name(".env.encrypted")
+            if default_vault.is_file() and not (entry / ".env.encrypted").exists():
+                # The default profile's provider keys may live encrypted beside its .env.
+                shutil.copy2(default_vault, entry / ".env.encrypted")
+                os.chmod(str(entry / ".env.encrypted"), 0o600)
             if default_env.is_file():
                 shutil.copy2(default_env, env_path)
             else:
@@ -2242,7 +2249,7 @@ def _default_export_ignore(root_dir: Path):
 # Credential names dropped at ANY depth of a named-profile export, on top of the root-relative
 # PROFILE_CREDENTIAL_PATHS. ``bot-desktop`` is the screen's runtime state:
 # its persistent Chromium profile (Cookies, Login Data — the bot's live web sessions), Xauthority, sockets.
-_EXPORT_CREDENTIAL_FILES = frozenset({"auth.json", ".env", "bot-desktop"})
+_EXPORT_CREDENTIAL_FILES = frozenset({"auth.json", ".env", ".env.encrypted", "bot-desktop"})
 
 # Text/config suffixes secret-scrubbed on export; binary DBs, images etc. are left alone.
 _EXPORT_REDACT_SUFFIXES = frozenset({
