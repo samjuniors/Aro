@@ -19335,6 +19335,9 @@ if (!app.isPackaged) {
 // only, or the first local worker when the primary route is remote) the
 // all-profiles cron ticker. desktop.services.start, once per pid.
 const aroServicesWorkerPids = new Set<number>()
+// Profiles whose installed runtime predates desktop.services.start and that
+// therefore run their background loops in a dashboard backend instead.
+const aroLegacyServiceBackends = new Set<string>()
 // The local profile whose worker hosts the all-profiles cron ticker when the
 // primary route is remote (the remote primary has no local worker).
 let aroRemotePrimaryCronOwner: string | null = null
@@ -19403,6 +19406,17 @@ aroRuntimeSupervisor.onStatusChange(diag => {
     .catch(error => {
       aroServicesWorkerPids.delete(pid)
       rememberLog(`[aro-runtime] background services did not start (${diag.profile}): ${error instanceof Error ? error.message : String(error)}`)
+
+      // An installed runtime older than desktop.services.start answers -32601.
+      // Its workers cannot host maintenance or cron, so start that profile's
+      // dashboard backend once: its lifespan runs the same loops.
+      if ((error as { code?: unknown })?.code === -32601 && !aroLegacyServiceBackends.has(diag.profile)) {
+        aroLegacyServiceBackends.add(diag.profile)
+        ensureBackend(diag.profile, { spawnPriority: 'background' }).catch(backendError => {
+          aroLegacyServiceBackends.delete(diag.profile)
+          rememberLog(`[aro-runtime] fallback backend for services did not start (${diag.profile}): ${String(backendError)}`)
+        })
+      }
     })
 })
 
