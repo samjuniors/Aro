@@ -32,6 +32,12 @@ async function openAbout(page, { prepare, log, shot, confirmSettings = false, hi
   let opened = false
   for (let attempt = 1; !opened; attempt++) {
     await prepare()
+    // The first-session tour's scrim swallows clicks outside its target; Esc ends it as a user would.
+    if (await page.locator('.driver-popover').first().isVisible().catch(() => false)) {
+      await page.keyboard.press('Escape')
+      await page.locator('.driver-popover').first().waitFor({ state: 'hidden', timeout: 5_000 }).catch(() => {})
+      log('dismissed first-session tour')
+    }
     for (const locator of later) {
       try {
         await locator.first().click({ timeout: 1_500 })
@@ -49,6 +55,18 @@ async function openAbout(page, { prepare, log, shot, confirmSettings = false, hi
         opened = true
         break
       } catch (error) { log(`[overlay] settings click failed: ${String(error).split('\n')[0]}`) }
+    }
+    if (!opened) {
+      // Aro's codex shell hides the rail gear; Settings lives in the profile menu.
+      try {
+        await page.getByRole('button', { name: /^open profile menu/i }).first().click({ timeout: 2_500 })
+        await page.getByRole('menuitem', { name: /^settings$/i }).first().click({ timeout: 2_500 })
+        if (confirmSettings) await page.waitForURL(/[#/]settings(?:[/?]|$)/, { timeout: 4_000 })
+        opened = true
+      } catch (error) {
+        log(`[overlay] profile-menu settings failed: ${String(error).split('\n')[0]}`)
+        await page.keyboard.press('Escape').catch(() => {})
+      }
     }
     if (!opened && hitDump && (attempt === 1 || attempt % 5 === 0)) log(`[overlay] hit-test: ${await hitDump()}`)
     if (!opened && Date.now() > deadline) {
