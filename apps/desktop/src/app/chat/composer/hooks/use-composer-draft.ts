@@ -20,8 +20,10 @@ import {
   type ComposerDraftSyncMode,
   freshDraftScope,
   isFreshDraftScope,
+  noteFreshDraftLiveText,
   onComposerDraftSyncRequest,
   reloadPersistedDrafts,
+  resetFreshChatUse,
   stashSessionDraft,
   takeSessionDraft
 } from '@/store/composer'
@@ -408,6 +410,12 @@ export function useComposerDraft({
       // change-gated in the bus — this is just a timer reset).
       sampleComposerDraft(sessionIdRef.current ?? null, text)
 
+      // The cold-start restore must see typing before the debounced stash
+      // lands (see noteFreshDraftLiveText).
+      if (target === 'main' && (isFreshDraftScope(draftScopeRef.current) || !draftScopeRef.current)) {
+        noteFreshDraftLiveText(text)
+      }
+
       const editor = editorRef.current
 
       if (editor && document.activeElement !== editor && composerPlainText(editor) !== text) {
@@ -443,7 +451,7 @@ export function useComposerDraft({
       unsubscribe()
       window.clearTimeout(draftPersistTimerRef.current)
     }
-  }, [composerRuntime, queueEditRef])
+  }, [composerRuntime, queueEditRef, target])
 
   const insertText = (text: string) => {
     const base = draftRef.current
@@ -532,6 +540,11 @@ export function useComposerDraft({
     }
 
     draftScopeRef.current = activeQueueSessionKey
+
+    if (target === 'main' && !isFreshDraftScope(activeQueueSessionKey) && activeQueueSessionKey) {
+      // Left the fresh chat: its live text no longer describes what is on screen.
+      resetFreshChatUse()
+    }
 
     const { attachments, text } = takeSessionDraft(activeQueueSessionKey)
     loadIntoComposer(text, attachments)
