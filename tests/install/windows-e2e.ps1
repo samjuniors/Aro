@@ -504,8 +504,12 @@ $compatFrontend = Join-Path $InstallDir 'scripts\build\frontend-common.mjs'
         }
 '@
     $text = $text.Replace($old, $new).Replace($legacy, 'aro_cli/source_completion.py')
+    # Same move for the launcher publisher the tag's install.ps1 still runs from hermes_cli/.
+    if (-not (Test-GitBlob $Ref 'hermes_cli/_launchers.py') -and (Test-GitBlob $Ref 'aro_cli/_launchers.py')) {
+        $text = $text.Replace('hermes_cli/_launchers.py', 'aro_cli/_launchers.py')
+    }
     Set-Content -LiteralPath $Script -Value $text -Encoding UTF8
-    Write-Host "  [compat] $Ref install.ps1: adapted the moved source-completion entrypoint in the temporary script only"
+    Write-Host "  [compat] $Ref install.ps1: adapted the moved source-completion and launcher entrypoints in the temporary script only"
 }
 
 function Invoke-RefInstaller {
