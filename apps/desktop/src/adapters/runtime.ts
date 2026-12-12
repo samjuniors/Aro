@@ -1,6 +1,11 @@
 import { atom, computed } from 'nanostores'
 
-import { $preferredLocalTransport, type AroLocalTransportMode, connectionIsLocal } from '@/store/aro-transport'
+import {
+  $preferredLocalTransport,
+  type AroLocalTransportMode,
+  connectionIsLocal,
+  setNativeWorkerReady
+} from '@/store/aro-transport'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
 import { activeGateway, dispatchPrimaryServerRequest, emitLocalGatewayEvent } from '@/store/gateway'
 import { $activeGatewayProfile } from '@/store/profile'
@@ -160,6 +165,7 @@ export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
 
       const profile = $activeGatewayProfile.get() || 'default'
       const diag = await runtime.restart(profile)
+      setNativeWorkerReady(profile, diag.state === 'ready')
       $directRuntimeReady.set(diag.state === 'ready')
       $directRuntimeError.set(diag.lastError)
     },
@@ -262,6 +268,10 @@ export function syncAroRuntimeWithDesktopBridge(): () => void {
     if (diag.preferredLocalTransport) {
       $preferredLocalTransport.set(diag.preferredLocalTransport)
     }
+
+    // Every profile's worker, not only the active one: store/gateway reads this
+    // when a native profile becomes the active scope.
+    setNativeWorkerReady(diag.profile || activeProfile, diag.state === 'ready')
 
     if (!diag.profile || diag.profile === activeProfile) {
       const isReady = diag.state === 'ready'

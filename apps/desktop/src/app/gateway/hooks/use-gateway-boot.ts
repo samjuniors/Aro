@@ -23,6 +23,7 @@ import {
 } from '@/lib/gateway-liveness-policy'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
 import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
+import { setNativeWorkerReady } from '@/store/aro-transport'
 import {
   $desktopBoot,
   applyDesktopBootProgress,
@@ -407,8 +408,11 @@ export function useGatewayBoot({
     // genuinely changes between reads).
     const gatewayOpen = () => gateway.connectionState === 'open'
 
-    // Pid of the native primary worker this window is bound to (restart detection).
-    let nativeWorkerPid: null | number = null
+    // Native workers this window has seen, per profile (restart detection). A
+    // switch to another local profile starts that profile's worker without
+    // moving $connection.profile, so tracking only the boot profile would miss
+    // a restart of the profile the user is actually on.
+    const nativeWorkers = new Map<string, { down: boolean; pid: null | number }>()
 
     const clearReconnectTimer = () => {
       if (reconnectTimer !== null) {
@@ -720,7 +724,8 @@ export function useGatewayBoot({
         throw new Error(diag.lastError || `The Aro runtime for profile "${profile}" is ${diag.state}`)
       }
 
-      nativeWorkerPid = diag.pid
+      nativeWorkers.set(profile, { down: false, pid: diag.pid ?? null })
+      setNativeWorkerReady(profile, true)
     }
 
     async function getWindowBackend(startup = false): Promise<HermesConnection> {
@@ -1710,19 +1715,28 @@ export function useGatewayBoot({
     // runtime ids exactly like a respawned backend, so rebind the same way the
     // socket reconnect does after its dial — there is no socket to redial.
     const offNativeStatus = desktop.aroRuntime?.onStatusChange?.(diag => {
-      const conn = $connection.get()
-
-      if (
-        cancelled ||
-        conn?.transport !== 'aro-direct-stdio' ||
-        diag.state !== 'ready' ||
-        diag.profile !== (conn.profile ?? 'default')
-      ) {
+      if (cancelled || $connection.get()?.transport !== 'aro-direct-stdio') {
         return
       }
 
-      const restarted = nativeWorkerPid !== null && diag.pid !== nativeWorkerPid
-      nativeWorkerPid = diag.pid
+      const profile = diag.profile || 'default'
+      const seen = nativeWorkers.get(profile)
+      const pid = diag.pid ?? null
+
+      if (diag.state !== 'ready') {
+        // A known worker going down makes its next "ready" a restart. So does
+        // a crash of one this window never recorded: it was already running
+        // when its profile was activated, and that start emitted nothing. A
+        // plain first start of an unseen worker is not a restart.
+        if (seen || diag.state === 'crashed' || diag.state === 'restarting') {
+          nativeWorkers.set(profile, { down: true, pid: seen?.pid ?? pid })
+        }
+
+        return
+      }
+
+      const restarted = Boolean(seen && (seen.down || (seen.pid !== null && pid !== null && seen.pid !== pid)))
+      nativeWorkers.set(profile, { down: false, pid })
 
       if (restarted) {
         resetTileRuntimeBindings({ liveConnectionIds: liveSecondaryConnectionIds() })

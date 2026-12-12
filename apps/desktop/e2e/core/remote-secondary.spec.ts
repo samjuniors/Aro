@@ -190,14 +190,17 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
   try {
     await waitForInteractive(app, page)
 
-    await test.step('the window runs on the LOCAL primary backend', async () => {
+    await test.step('the window runs on the LOCAL native runtime', async () => {
+      // Native boot (the default): the local primary is the stdio worker, so
+      // Electron spawns no hermes serve and the window dials no socket of its
+      // own. The only socket this test may see is the remote profile's.
       await expect
-        .poll(() => backendProcesses(clientBox).length, { message: 'Electron spawned a local backend' })
-        .toBe(1)
-      await expect.poll(() => ws.sockets.length, { message: 'primary socket dialed' }).toBeGreaterThan(0)
-      expect(port(ws.sockets[0]!.url), 'the primary socket is the local backend, not the remote').not.toBe(
-        String(remote.port)
-      )
+        .poll(() => backendProcesses(clientBox).length, { message: 'no local hermes serve on native boot' })
+        .toBe(0)
+      expect(
+        ws.sockets.filter(s => port(s.url) !== String(remote.port)),
+        'no local backend socket on native boot'
+      ).toEqual([])
     })
 
     const newChat = async () => {

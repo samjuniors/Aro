@@ -15,7 +15,7 @@ import {
   storedStringRecord
 } from '@/lib/storage'
 import { withTimeout } from '@/lib/with-timeout'
-import { $preferredLocalTransport, isAroDirectStdioActive } from '@/store/aro-transport'
+import { $preferredLocalTransport, isAroDirectStdioActive, setNativeWorkerReady } from '@/store/aro-transport'
 import { registryConnectionKind } from '@/store/connection-registry-state'
 import {
   $gateway,
@@ -636,6 +636,8 @@ export async function ensureGatewayProfile(
         throw new Error(diag.lastError || `Aro runtime for profile "${target}" is ${diag.state}`)
       }
 
+      // An already-ready worker emits no status event; record its readiness.
+      setNativeWorkerReady(target, true)
       $activeGatewayProfile.set(target)
     }
 

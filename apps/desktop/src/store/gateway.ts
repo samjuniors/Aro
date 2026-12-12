@@ -26,7 +26,7 @@ import {
   SOURCE_SWITCH_DIAL_TIMEOUT_MS,
   withTimeout
 } from '@/lib/with-timeout'
-import { isAroDirectStdioActive } from '@/store/aro-transport'
+import { isAroDirectStdioActive, isNativeLocalScope, isNativeWorkerReady } from '@/store/aro-transport'
 import { notifyError, RECOVERY_ACTIONS } from '@/store/notifications'
 import { markNativeNotifyBaseline } from '@/store/notify-baseline'
 import { setConnection, setGatewayState } from '@/store/session'
@@ -652,8 +652,25 @@ function reportGatewayState(profile: string, state: ConnectionState): void {
   }
 
   if (normKey(profile) === g.activeKey) {
-    setGatewayState(state)
+    setGatewayState(activeScopeState(state))
   }
+}
+
+// The connection state the active scope publishes to the composer. A native
+// local scope (direct-stdio boot) has no socket — its idle client would read
+// as "closed" and park every send — so it publishes its stdio worker's
+// readiness instead; adapters/runtime keeps that readiness current.
+function activeScopeState(socketState: ConnectionState): ConnectionState {
+  const primary = g.activeKey === g.primaryProfile
+  const entry = primary ? null : g.secondaries.get(g.activeKey)
+  const connectionId = primary ? g.primaryConnectionId : (entry?.connectionId ?? null)
+  const profile = primary ? g.primaryProfile : (entry?.profile ?? g.activeKey)
+
+  if (isNativeLocalScope(connectionId ?? 'local', profile)) {
+    return isNativeWorkerReady(profile) ? 'open' : 'connecting'
+  }
+
+  return socketState
 }
 
 export function reportPrimaryGatewayState(state: ConnectionState): void {
@@ -679,7 +696,7 @@ function applyActive(profile: string, activationEpoch: number): boolean {
   g.activeKey = normKey(profile)
   const gateway = activeGateway()
   g.$gateway.set(gateway)
-  setGatewayState(gateway?.connectionState ?? 'closed')
+  setGatewayState(activeScopeState(gateway?.connectionState ?? 'closed'))
   // Push the active scope's registry connection into the hermes module (null
   // for the local pool) so connection-building WS calls (pluginSocket) resolve
   // through the same source of truth every activation path maintains here —

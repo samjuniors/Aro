@@ -51,3 +51,25 @@ export function connectionIsLocal(connection: { mode?: string } | null): boolean
 
   return lastKnownLocal ?? !(typeof window !== 'undefined' && window.hermesDesktop?.aroRuntime?.remoteActiveAtBoot)
 }
+
+// Readiness of each local native (direct-stdio) profile worker, keyed by bare
+// profile name. Lives here, not in adapters/runtime, so store/gateway.ts can
+// read it without the adapter's load-time side effects.
+const nativeWorkerReady = new Map<string, boolean>()
+
+export function setNativeWorkerReady(profile: string | null | undefined, ready: boolean): void {
+  nativeWorkerReady.set(String(profile ?? '').trim() || 'default', ready)
+}
+
+export function isNativeWorkerReady(profile: string | null | undefined): boolean {
+  return nativeWorkerReady.get(String(profile ?? '').trim() || 'default') === true
+}
+
+/**
+ * This window booted on the native transport (no hermes serve, no socket) and
+ * `profile` is served by its local stdio worker. Such a scope has no socket
+ * state to mirror: its readiness is the worker's.
+ */
+export function isNativeLocalScope(connectionId?: string | null, profile?: string | null): boolean {
+  return $connection.get()?.transport === 'aro-direct-stdio' && isAroDirectStdioActive(connectionId, profile)
+}
