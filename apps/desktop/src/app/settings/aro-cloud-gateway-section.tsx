@@ -1,8 +1,10 @@
+import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useI18n } from '@/i18n'
 import { AlertCircle, Check, Cloud, Loader2, LogIn, Power, RefreshCw } from '@/lib/icons'
+import { $settingsScopeProfile } from '@/store/settings-scope'
 
 import { ListRow, Pill, SettingsSection } from './primitives'
 
@@ -12,6 +14,9 @@ export interface AroCloudGatewaySectionProps {
 
 export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionProps) {
   const { t } = useI18n()
+  // The worker asks main for the token of ITS profile, so sign-in, session and usage must use the
+  // profile these settings edit; the IPC default ('default') would leave a named profile signed out.
+  const profileKey = useStore($settingsScopeProfile)
   const [account, setAccount] = useState<{
     uid: string
     email: string
@@ -44,7 +49,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     try {
       setLoading(true)
       setError(null)
-      const sessionRes = await aroAuth.getSession()
+      const sessionRes = await aroAuth.getSession(profileKey)
       if (sessionRes.ok && sessionRes.account) {
         setAccount(sessionRes.account)
 
@@ -70,7 +75,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
             const readyRes = await aroGateway.ready(effectiveUrl)
             setGatewayStatus(readyRes.ok ? 'ready' : readyRes.status || 'offline')
 
-            const usageRes = await aroGateway.usage(effectiveUrl)
+            const usageRes = await aroGateway.usage(effectiveUrl, profileKey)
             if (usageRes.ok && usageRes.usage) {
               setUsage(usageRes.usage)
             }
@@ -87,7 +92,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     } finally {
       setLoading(false)
     }
-  }, [aroAuth, aroGateway, gatewayUrl])
+  }, [aroAuth, aroGateway, gatewayUrl, profileKey])
 
   useEffect(() => {
     void refreshState()
@@ -98,7 +103,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     try {
       setLoggingIn(true)
       setError(null)
-      const res = await aroAuth.login()
+      const res = await aroAuth.login(undefined, profileKey)
       if (res.ok && res.account) {
         setAccount(res.account)
         void refreshState()
@@ -117,7 +122,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     try {
       setLoading(true)
       setError(null)
-      const res = await aroAuth.logout()
+      const res = await aroAuth.logout(profileKey)
       if (res.ok) {
         setAccount(null)
         setUsage(null)

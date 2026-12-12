@@ -23,7 +23,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def _probe_startup_modules(
-    tmp_path: Path, argv: list[str], *, run_main: bool = False
+    tmp_path: Path, argv: list[str], *, run_main: bool = False, bootstrap: bool = False
 ) -> set[str]:
     home = tmp_path / "hermes-home"
     home.mkdir()
@@ -42,7 +42,10 @@ secrets:
         "update_cmd._cmd_update_check = lambda **kwargs: 0\n"
         "hermes_main.main()\n"
         if run_main
-        else ""
+        else (
+            # Stage 2 (lease, dotenv, external secrets) runs from main(), not on import.
+            "hermes_main._ensure_cli_runtime_bootstrapped()\n" if bootstrap else ""
+        )
     )
     probe = (
         "import json, sys\n"
@@ -83,7 +86,7 @@ def test_complete_update_dispatch_does_not_import_cryptography(tmp_path):
 
 
 def test_normal_startup_still_loads_enabled_external_secret_source(tmp_path):
-    loaded = _probe_startup_modules(tmp_path, ["hermes", "chat"])
+    loaded = _probe_startup_modules(tmp_path, ["hermes", "chat"], bootstrap=True)
 
     assert "agent.secret_sources.bitwarden" in loaded
 

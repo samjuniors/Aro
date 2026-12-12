@@ -290,19 +290,34 @@ async def get_env_vars(profile: Optional[str] = None):
 
 
 def _get_env_vars_sync(profile: Optional[str] = None):
+    from hermes_constants import get_hermes_home
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked
+
     with _profile_scope(profile):
+        home = get_hermes_home()
         env_on_disk = load_env()
+        openai_managed = legacy_slot_revoked(home, OPENAI_SLOT)
+        openai_vault_set = False
+        if openai_managed:
+            try:
+                from tui_gateway.protected_openai import has_protected_openai_key
+                openai_vault_set = has_protected_openai_key()
+            except Exception:
+                openai_vault_set = False
     channel_keys = _channel_managed_env_keys()
     catalog_meta = _catalog_provider_env_metadata()
 
     def _row(var_name: str, info: dict, *, custom: bool = False) -> dict:
         value = env_on_disk.get(var_name)
+        vault_managed = var_name == OPENAI_SLOT and openai_managed
+        vault_configured = var_name == OPENAI_SLOT and openai_vault_set
         cat_meta = catalog_meta.get(var_name) or {}
         # Hand OPTIONAL_ENV_VARS prose wins where present; the catalog fills any
         # gaps (description/url) and always supplies provider grouping hints.
         return {
-            "is_set": bool(value),
-            "redacted_value": redacted_credential_preview(value),
+            "is_set": bool(value) or vault_configured,
+            "redacted_value": None if vault_managed else redacted_credential_preview(value),
+            "vault_managed": vault_managed,
             "description": info.get("description") or cat_meta.get("description", ""),
             "url": info.get("url") if info.get("url") is not None else cat_meta.get("url"),
             "category": info.get("category") or cat_meta.get("category", ""),

@@ -528,6 +528,25 @@ def import_agent_command(args) -> None:
     from aro_cli.setup import (Colors, color, print_header, print_info, print_success,
                                   print_error, prompt_yes_no)
 
+    from aro_cli.profile_lease import ProfileLeaseError, profile_reader_lease_scope
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, PROFILE_TRANSFER_REFUSAL, legacy_slot_revoked
+
+    hermes_home = get_hermes_home()
+    try:
+        with profile_reader_lease_scope(hermes_home, ensure_dir=False):
+            if legacy_slot_revoked(hermes_home, OPENAI_SLOT):
+                print_error(PROFILE_TRANSFER_REFUSAL)
+                return
+            _run_import_agent_command(args, hermes_home)
+    except ProfileLeaseError as exc:
+        print_error(str(exc))
+
+
+def _run_import_agent_command(args, hermes_home: Path) -> None:
+    from aro_cli.config import get_config_path, load_config, save_config
+    from aro_cli.setup import (Colors, color, print_header, print_info, print_success,
+                                  print_error, prompt_yes_no)
+
     if getattr(args, "sync", False):
         from aro_cli.agent_import_sync import sync_imported_agents
         sync_imported_agents(args)
@@ -559,7 +578,6 @@ def import_agent_command(args) -> None:
         print_error(f"Agent directory not found: {source_dir}")
         print_info(f"Specify a custom path: hermes import-agent {agent} --source /path/to/{_AGENT_DEFAULT_DIRS[agent]}")
         return
-    hermes_home = get_hermes_home()
     print()
     print_header("Import Settings")
     print_info(f"Agent:       {agent}")

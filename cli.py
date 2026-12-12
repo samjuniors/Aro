@@ -335,13 +335,35 @@ from agent.i18n import t as _t  # noqa: E402
 
 _hermes_home = get_hermes_home()
 _project_env = Path(__file__).parent / '.env'
-load_hermes_dotenv(hermes_home=_hermes_home, project_env=_project_env)
+
+# Pure in-memory defaults at import time: deferred Stage 2 lease acquisition + dotenv +
+# user config hydration happen in _ensure_cli_runtime_initialized() (never on import).
+_IMPORT_TIME_CLI_CONFIG = _cli_config_defaults()
+CLI_CONFIG = _IMPORT_TIME_CLI_CONFIG
+_CLI_RUNTIME_INITIALIZED = False
 
 
-CLI_CONFIG = load_cli_config()
+def _ensure_cli_runtime_initialized(*, force: bool = False) -> None:
+    """Acquire Stage 2 profile lease, load dotenv, refresh CLI_CONFIG, and init logging/display."""
+    global CLI_CONFIG, _CLI_RUNTIME_INITIALIZED
+    if _CLI_RUNTIME_INITIALIZED and not force:
+        return
+    _CLI_RUNTIME_INITIALIZED = True
+    from aro_cli.profile_lease import ensure_profile_lease_and_dotenv
 
-
-_init_logging_and_display_from_config()
+    ensure_profile_lease_and_dotenv(
+        hermes_home=_hermes_home,
+        project_env=_project_env,
+        loader=load_hermes_dotenv,
+    )
+    if force or CLI_CONFIG is _IMPORT_TIME_CLI_CONFIG:
+        loaded_cfg = load_cli_config()
+        if CLI_CONFIG is _IMPORT_TIME_CLI_CONFIG:
+            CLI_CONFIG.clear()
+            CLI_CONFIG.update(loaded_cfg)
+        else:
+            CLI_CONFIG = loaded_cfg
+    _init_logging_and_display_from_config()
 
 # Neuter AsyncHttpxClientWrapper.__del__ before any AsyncOpenAI client exists: it
 # schedules aclose() on the running loop (prompt_toolkit's, during idle), closing
@@ -1740,6 +1762,7 @@ def main(
     with suppress(Exception):
         from aro_cli.stdio import configure_windows_stdio
         configure_windows_stdio()
+    _ensure_cli_runtime_initialized()
 
     os.environ["HERMES_INTERACTIVE"] = "1"  # terminal_tool: interactive sudo prompts with timeout
 

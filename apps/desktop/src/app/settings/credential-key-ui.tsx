@@ -12,6 +12,7 @@ import { CONTROL_TEXT } from './constants'
 import { credentialPreview, prettyName, withoutKey } from './helpers'
 import { LIST_ROW_COLUMNS, ListRow } from './primitives'
 import type { EnvRowProps } from './types'
+import { useWindowsProviderVault, WindowsVaultKeyControl } from './windows-provider-vault'
 
 export type KeyRowProps = Omit<EnvRowProps, 'info' | 'varKey'>
 
@@ -60,8 +61,20 @@ export function KeyField({
   varKey: string
 }) {
   const { t } = useI18n()
-  const { edits, onClear, onSave, saving, setEdits } = rowProps
+  const { edits, onClear, onSave, onVaultStatus, profile, saving, setEdits } = rowProps
+
+  const vault = useWindowsProviderVault({
+    varKey,
+    profile,
+    onChanged: configured => onVaultStatus?.(varKey, configured)
+  })
+
   const editing = edits[editKey] !== undefined
+
+  if (vault.supported) {
+    return <WindowsVaultKeyControl vault={vault} />
+  }
+
   // Bare (plain subtext) only while the group is collapsed and idle. Expanding
   // the card counts as "focused in", so it gets full input chrome too.
   const bare = !editing && !expanded
@@ -71,6 +84,7 @@ export function KeyField({
   const masked = credentialPreview(info.redacted_value) ?? '••••••••'
   const startEdit = () => setEdits(c => ({ ...c, [editKey]: '' }))
   const cancel = () => setEdits(c => withoutKey(c, editKey))
+
   const update = (e: ChangeEvent<HTMLInputElement>) => setEdits(c => ({ ...c, [editKey]: e.target.value }))
 
   const keydown = (e: KeyboardEvent<HTMLInputElement>) => {

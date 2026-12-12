@@ -135,6 +135,11 @@ test.describe('Aro Cloud Gateway routing (ADR-0032)', () => {
     expect(gateway.received.every(r => r.providerKey === null), 'no provider key without a sign-in').toBe(true)
     expect(gateway.upstream).toHaveLength(0)
     expect((await readMockPrompts(fixture.mockUrl)).length).toBe(before)
+    // The card names the real cause and fix: the Aro Cloud sign-in, not the provider key.
+    await expect(fixture.page.getByText('Sign in to Aro Cloud to use this model')).toBeVisible({ timeout: 30_000 })
+    await expect(fixture.page.getByRole('link', { name: 'Sign in to Aro Cloud' })
+      .or(fixture.page.getByRole('button', { name: 'Sign in to Aro Cloud' }))).toBeVisible()
+    await expect(fixture.page.getByText(/rejected your API key/i)).toHaveCount(0)
     await fixture.page.screenshot({ path: test.info().outputPath('signed-out.png') })
   })
 })

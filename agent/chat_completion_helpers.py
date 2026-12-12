@@ -2075,6 +2075,11 @@ def try_activate_fallback(agent, reason: "FailoverReason | None" = None, reset_a
     """Switch to the next fallback model/provider in the chain; False when exhausted. Swaps client,
     model slug and provider in place so the retry loop continues on the new backend; client
     construction goes through resolve_provider_client (no duplicated provider→key mappings)."""
+    from agent.protected_openai_http import ProtectedOpenAIKey
+
+    if isinstance(getattr(agent, "api_key", None), ProtectedOpenAIKey):
+        # Fallback resolution can reload legacy credentials or route to a different host.
+        return False
     from agent.fallback_cooldown import _arm_rate_limit_cooldown, switch_deferred_by_reset
     if switch_deferred_by_reset(agent, reason, reset_at):
         return False

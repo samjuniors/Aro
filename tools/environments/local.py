@@ -273,6 +273,17 @@ def _filter_secret_env(
             out[key] = value
 
 
+def _strip_child_retired_openai_env(env: dict, target_home: str | Path | None = None) -> None:
+    from aro_cli.provider_key_legacy_policy import strip_revoked_openai_env
+    from hermes_constants import get_hermes_home
+
+    active = get_hermes_home()
+    strip_revoked_openai_env(active, env)
+    target = target_home or env.get("HERMES_HOME")
+    if target and Path(target) != active:
+        strip_revoked_openai_env(Path(target), env)
+
+
 def _finalize_child_env(env: dict) -> dict:
     """Guards shared by every spawn surface: profile-home propagation, session-context
     bridging, Hermes-owned PYTHONPATH + venv-marker strip, MSYS defaults, delegate_task
@@ -282,6 +293,7 @@ def _finalize_child_env(env: dict) -> dict:
     _strip_hermes_owned_pythonpath_and_runtime_markers(env)
     _apply_windows_msys_bash_env_defaults(env)
     from agent.delegation_context import delegated_child_subprocess_env
+    _strip_child_retired_openai_env(env)
     return delegated_child_subprocess_env(env)
 
 
@@ -380,6 +392,7 @@ def build_subprocess_env(
     if extra:
         env.update(extra)
     from agent.delegation_context import delegated_child_subprocess_env
+    _strip_child_retired_openai_env(env)
     return delegated_child_subprocess_env(env)
 
 
@@ -424,6 +437,7 @@ def served_profile_child_env(
                     "no profile secret scope bound while multiplexing is on; the child would inherit the "
                     "launch profile's credentials. Bind the profile scope (or pass target_home) at the spawn site.")
         env.update((k, v) for k, v in (secrets or {}).items() if v is not None)
+    _strip_child_retired_openai_env(env, target)
     return env
 
 

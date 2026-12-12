@@ -166,7 +166,7 @@
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] {
-  --conversation-text-font-size: 14px;
+  --conversation-text-font-size: var(--aro-text-md);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-session-header] button, .sidebar-navigation-row, .session-list-row) > svg {
@@ -203,7 +203,7 @@
   background: var(--aro-raise, #222222);
   border: 1px solid var(--aro-line, rgba(255, 255, 255, 0.08));
   color: var(--aro-ink);
-  font-size: 13px;
+  font-size: var(--aro-text-sm);
   line-height: 1.5;
   box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
   z-index: 35;
@@ -261,8 +261,8 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tab {
-  border-radius: 8px;
-  font-size: 12px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-xs);
   font-weight: 500;
   padding: 4px 10px;
 }
@@ -290,7 +290,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input {
-  font-size: 12px;
+  font-size: var(--aro-text-xs);
   color: #ffffff;
 }
 
@@ -301,7 +301,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 /* Hide thread-timeline tick rail in Codex theme so it never displays the hardcoded-looking ≡ ticks */
 :root[data-aro-shell='codex'] [data-slot='thread-timeline'],
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='thread-timeline'] {
-  display: none !important;
+  display: none;
 }
 
 /* Dynamic chat panel scroller: appears ONLY when content overflows, disappears when not needed,
@@ -332,7 +332,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thread-viewport']::-webkit-scrollbar-thumb,
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript]::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.16);
-  border-radius: 9999px;
+  border-radius: var(--aro-radius-pill);
   transition: background 150ms ease;
 }
 
@@ -350,7 +350,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 
 /* Hide extra workspace button grid in pinned summary when in Codex theme */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-workspace {
-  display: none !important;
+  display: none;
 }
 
 /* Pinned summary card dimensions and typography matching OpenAI Codex Desktop */
@@ -379,7 +379,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 /* Restore the toggle button for pinned summary so users can explicitly open and close it */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-pinned-summary-trigger],
 :root[data-aro-shell='codex'] [data-aro-pinned-summary-trigger] {
-  display: inline-flex !important;
+  display: inline-flex;
   color: var(--aro-ink-3);
   transition: color 150ms ease, background-color 150ms ease;
 }

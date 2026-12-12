@@ -249,9 +249,13 @@ def _setup_tts_provider(config: dict):
         return
     selected = options[idx][0]
     if selected == "nous-openai":
+        from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
         selected = "openai"
         _setup.print_info("OpenAI TTS will use the managed Nous gateway and bill to your subscription.")
-        if _setup.get_env_value("VOICE_TOOLS_OPENAI_KEY") or _setup.get_env_value("OPENAI_API_KEY"):
+        if _setup.get_env_value("VOICE_TOOLS_OPENAI_KEY") or (
+            not managed_openai_profile() and _setup.get_env_value("OPENAI_API_KEY")
+        ):
             _setup.print_warning("Direct OpenAI credentials are still configured and may take precedence "
                                  "until removed from ~/.hermes/.env.")
     elif selected in _TTS_LOCAL_PROVIDERS:

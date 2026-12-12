@@ -172,14 +172,14 @@ def _detect_venv_python_processes(*, exclude_pids: set[int] | None = None) -> li
         in_venv = exe_norm.startswith(venv_prefix)
         name = str(info.get("name") or Path(exe).name)
         name_low = name.lower()
-        if not (in_venv or name_low.startswith(("python", "pypy")) or name_low in {"uv.exe", "uvx.exe", "hermes.exe", "aro.exe"}):
+        if not (in_venv or name_low.startswith(("python", "pypy")) or name_low in {"uv.exe", "uvx.exe", "aro.exe", "hermes.exe"}):
             continue
         cmdline_raw = _cmdline_or_empty(proc)
         cmdline_low = cmdline_raw.lower()
         # Fallback: uv/base-interpreter trampolines have an exe OUTSIDE the venv yet hold
         # its .pyd files — match cmdline (venv path, or `-m hermes_cli.main` + root/cwd).
         if in_venv or venv_prefix in cmdline_low or (
-            ("aro_cli.main" in cmdline_low or "hermes_cli.main" in cmdline_low) and (root_prefix in cmdline_low or _cwd_prefix(proc).startswith(root_prefix))
+            _has_module_entry_token(cmdline_low) and (root_prefix in cmdline_low or _cwd_prefix(proc).startswith(root_prefix))
         ):
             matches.append((int(pid), name, cmdline_raw))
     return matches
@@ -227,6 +227,15 @@ def _holder_value_flags() -> frozenset:
     return _holder_value_flags_cache
 
 
+_ENTRY_MODULE_SUFFIXES = ("aro_cli.main", "hermes_cli.main")
+_ENTRY_SCRIPT_SUFFIXES = ("aro_cli/main.py", "hermes_cli/main.py")
+_ENTRY_BIN_NAMES = frozenset({"aro", "aro.exe", "hermes", "hermes.exe"})
+
+
+def _has_module_entry_token(cmdline_low: str) -> bool:
+    return any(suffix in cmdline_low for suffix in _ENTRY_MODULE_SUFFIXES)
+
+
 def _hermes_holder_subcommand(cmdline: str) -> str | None:
     """The actual Aro SUBCOMMAND a venv-holder argv runs, or None (callers must NOT guess a label).
 
@@ -252,10 +261,8 @@ def _hermes_holder_subcommand(cmdline: str) -> str | None:
 
     def _is_entry(i: int, token: str) -> bool:
         low = token.lower().strip("\"'").replace("\\", "/")
-        # The Desktop still spawns ``-m hermes_cli.main`` (the import facade), so accept both names.
-        return (low.endswith(("aro_cli.main", "hermes_cli.main")) and i > 0 and tokens[i - 1] == "-m") or (
-            low.rsplit("/", 1)[-1] in ("hermes", "hermes.exe", "aro", "aro.exe")) or low.endswith(
-            ("aro_cli/main.py", "hermes_cli/main.py"))
+        return (low.endswith(_ENTRY_MODULE_SUFFIXES) and i > 0 and tokens[i - 1] == "-m") or (
+            low.rsplit("/", 1)[-1] in _ENTRY_BIN_NAMES) or low.endswith(_ENTRY_SCRIPT_SUFFIXES)
 
     entry_idx = next((i for i, token in enumerate(tokens) if _is_entry(i, token)), None)
     if entry_idx is None:
@@ -623,8 +630,7 @@ def _looks_like_desktop_control_plane(cmdline: str) -> bool:
     A cmdline whose subcommand cannot be determined is NOT a control plane — callers must not guess
     ownership. See #90778, #91869.
     """
-    low = (cmdline or "").lower()
-    return ("aro_cli.main" in low or "hermes_cli.main" in low) and _hermes_holder_subcommand(cmdline) in _BACKEND_PURPOSES
+    return _has_module_entry_token((cmdline or "").lower()) and _hermes_holder_subcommand(cmdline) in _BACKEND_PURPOSES
 
 
 def _desktop_owns_gateway_lifecycle() -> bool:

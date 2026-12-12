@@ -58,6 +58,7 @@ import { runAppInstallerChecker } from './appinstaller-checker'
 import { installApplicationMenuAfterFirstWindow } from './application-menu-startup'
 import type { AroAccountStoreIo } from './aro-account-store'
 import { createAroSessionLoader, registerAroAuthIpc } from './aro-auth-ipc'
+import { devEnvironment, resolveAroCloudConfig } from './aro-cloud-config'
 import { assertTrustedAroGatewayOrigin } from './aro-gateway-client'
 import { registerAroIpc, resolveDefaultAroDaemon } from './aro-ipc'
 import { createHermesServeDesktopAdapter } from './aro-runtime-adapter'
@@ -501,6 +502,14 @@ import {
   tagRegistrySessionResponse,
   tagRemoteSessionRows
 } from './profile-session-routing'
+import {
+  isLegacyOpenAISlotRetired,
+  prepareWindowsWorkerProviderVault,
+  resolveCanonicalLocalProfileHome,
+  resolveProviderKeyHelperPath
+} from './provider-key-broker'
+import { registerProviderKeyIpc } from './provider-key-ipc'
+import { prepareProviderKeyProfilePurge } from './provider-key-vault-files.mjs'
 import {
   createQuickEntryShortcut,
   createQuickEntrySubmitRelay,
@@ -12841,6 +12850,35 @@ async function exitAfterBackendShutdown(code) {
 // returned) lives in the pure decideProfileDeleteAction() in
 // profile-delete-routing.ts; this function only performs the side effects
 // that decision calls for.
+function prepareLocalProviderKeyPurge(profile: string | null) {
+  if (process.platform !== 'win32' || !profile || profile === 'default' || !PROFILE_NAME_RE.test(profile)) {
+    return undefined
+  }
+
+  try {
+    const home = path.join(fs.realpathSync.native(HERMES_HOME), 'profiles', profile)
+
+    if (!fs.lstatSync(home, { throwIfNoEntry: false })) {
+      return undefined
+    }
+
+    const purge = prepareProviderKeyProfilePurge(fs.realpathSync.native(app.getPath('userData')), home)
+
+    return response => {
+      try {
+        purge(response)
+      } catch {
+        // Profile DELETE already succeeded. Don't replay it or log file/crypto details.
+        rememberLog('[provider-keys] Could not purge the deleted profile’s encrypted records.')
+      }
+    }
+  } catch {
+    rememberLog('[provider-keys] Could not identify the local profile for encrypted record cleanup.')
+
+    return undefined
+  }
+}
+
 async function prepareProfileDeleteRequest(request) {
   const profile = profileNameFromDeleteRequest(request)
 
@@ -12853,6 +12891,8 @@ async function prepareProfileDeleteRequest(request) {
   if (decision.action === 'noop') {
     return null
   }
+
+  await aroRuntimeSupervisor.stop(decision.profile)
 
   if (decision.action === 'teardown-primary') {
     writeActiveDesktopProfile('default')
@@ -17844,6 +17884,7 @@ async function dispatchRegistryApiRequest(
     )
 
   const requestPath = pathForRegistryBackendRequest(request.path, requestProfile, connection)
+  const purge = connection.mode === 'local' ? prepareLocalProviderKeyPurge(profileNameFromDeleteRequest(request)) : undefined
 
   const response = await fetchJsonForBackend(connection, requestPath, {
     method: request?.method,
@@ -17852,6 +17893,7 @@ async function dispatchRegistryApiRequest(
     timeoutMs: resolveTimeoutMs(request?.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
   })
 
+  purge?.(response)
   desktopProfilePreferences.afterProfileRequest(registryConnectionId, request, response, connection.mode)
 
   return (request?.method || 'GET').toUpperCase() === 'GET'
@@ -17923,6 +17965,20 @@ async function handleHermesApiRequest(request) {
   if (isAroDirectStdioMode(aroRuntimeSupervisor) && !registryConnectionId && !profileBackendIsRemote(request?.profile)) {
     // Never silently fall through to ensureBackend()/hermes serve after an
     // unsupported or failed stdio RPC. A local mutation must not be replayed.
+    const deleting = profileNameFromDeleteRequest(request)
+    const renaming = profileRenameFromRequest(request)?.oldName
+    const target = deleting || renaming
+
+    if (target && target !== 'default' && PROFILE_NAME_RE.test(target)) {
+      const purge = prepareLocalProviderKeyPurge(deleting)
+      await aroRuntimeSupervisor.stop(target)
+      // Run mutation from a different profile so it cannot reopen the old home.
+      const result = await handleAroStdioApiRequest({ ...request, profile: 'default' }, aroRuntimeSupervisor)
+      purge?.(result)
+
+      return result
+    }
+
     return handleAroStdioApiRequest(request, aroRuntimeSupervisor)
   }
 
@@ -17962,12 +18018,14 @@ async function handleHermesApiRequest(request) {
     })
     const timeoutMs = resolveTimeoutMs(request?.timeoutMs, DEFAULT_FETCH_TIMEOUT_MS)
 
+    const purge = connection.mode === 'local' ? prepareLocalProviderKeyPurge(tornDownProfile) : undefined
     response = await fetchJsonForBackend(connection, apiRoute.requestPath, {
       method: request?.method,
       body: request?.body,
       upload: request?.upload,
       timeoutMs
     })
+    purge?.(response)
   } catch (error) {
     // A failed rename PATCH must not strand the app on the temporary primary:
     // restore the original active profile and restart its backend.
@@ -19047,22 +19105,143 @@ try {
 }
 
 // Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
-// Public client IDs are configured for a controlled preview. They are never
-// Cloudflare gateway secrets or provider API keys.
-function aroCloudFirebaseConfig() {
-  return {
-    projectId: 'aro1-e35ac',
-    authDomain: 'aro1-e35ac.firebaseapp.com',
-    apiKey: process.env.ARO_FIREBASE_API_KEY || undefined,
-    googleClientId: process.env.ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID || undefined
-  }
-}
+// Public client IDs from the committed aro-cloud.config.json (never gateway
+// secrets or provider API keys), so a packaged app needs no environment.
+// An installed app ignores both the environment and any .env.local.
+const aroCloud = app.isPackaged
+  ? resolveAroCloudConfig(undefined, {}, { allowEnvOverrides: false })
+  : resolveAroCloudConfig(undefined, devEnvironment(APP_ROOT))
 
 const loadAroCloudSession = createAroSessionLoader({
   storeIo: _aroAccountStoreIo(),
-  defaultConfig: aroCloudFirebaseConfig(),
+  defaultConfig: aroCloud.firebase,
   rememberLog
 })
+
+async function resolveLocalAroWorkerEnvironment(
+  profile: string,
+  { ensureExists = true }: { ensureExists?: boolean } = {}
+): Promise<{
+  profileName: string
+  profileHome: string
+  canonicalHome: string | null
+  python: string
+  baseArgs?: string[]
+  runtimeRoot: string
+  workerEnv: NodeJS.ProcessEnv
+  assertStart: () => void
+} | null> {
+  const profileName = String(profile || 'default').trim() || 'default'
+
+  if (!isValidAroProfileName(profileName)) {
+    throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
+  }
+
+  const assertStart = () => assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+    directoryExists(path.join(HERMES_HOME, 'profiles', key))
+  )
+
+  if (ensureExists) {
+    assertStart()
+  }
+
+  const rootCandidates = [
+    process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
+    !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
+    ACTIVE_HERMES_ROOT
+  ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+  const runtimeRoot =
+    rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
+    rootCandidates[0] ??
+    path.resolve(app.getAppPath(), '..', '..')
+
+  let python = await findPythonForRoot(runtimeRoot)
+  let baseArgs: string[] | undefined
+
+  if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
+    python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
+  }
+
+  if (!python) {
+    // PM-managed installs carry no in-tree venv: ask the installation launcher for its
+    // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
+    const managed = await managedWorkerCommand(runtimeRoot)
+
+    if (!managed) {
+      return null
+    }
+
+    ;[python, ...baseArgs] = managed
+  }
+
+  const profilesDir = path.resolve(HERMES_HOME, 'profiles')
+  const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
+
+  if (profileName !== 'default') {
+    const rel = path.relative(profilesDir, profileHome)
+
+    if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+      throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
+    }
+  }
+
+  const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+  const workerEnv: NodeJS.ProcessEnv = {
+    ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
+    HERMES_HOME: profileHome
+  }
+  delete workerEnv.HERMES_PROFILE
+  delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
+
+  if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
+    workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
+      ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
+      : runtimeRoot
+  }
+
+  const canonicalHome = resolveCanonicalLocalProfileHome({
+    hermesHome: HERMES_HOME,
+    profile: profileName,
+    ensureExists
+  })
+
+  if (process.platform === 'win32' && canonicalHome && isLegacyOpenAISlotRetired(canonicalHome)) {
+    for (const key of Object.keys(workerEnv)) {
+      const upper = key.toUpperCase()
+
+      if (upper === 'OPENAI_API_KEY' || upper.startsWith('OPENAI_API_KEY_')) {
+        delete workerEnv[key]
+      }
+    }
+  }
+
+  return {
+    profileName,
+    profileHome,
+    canonicalHome,
+    python,
+    baseArgs,
+    runtimeRoot,
+    workerEnv,
+    assertStart
+  }
+}
+
+function getTrustedElectronPids(): number[] {
+  const pids = new Set<number>([process.pid])
+
+  try {
+    for (const metric of app.getAppMetrics()) {
+      if (Number.isInteger(metric.pid) && metric.pid > 0) {
+        pids.add(metric.pid)
+      }
+    }
+  } catch {
+    // app.getAppMetrics() unavailable outside ready window; main process.pid remains trusted.
+  }
+
+  return [...pids]
+}
 
 const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   rememberLog,
@@ -19072,10 +19251,10 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // Main also names the one trusted gateway origin, so the worker never sends the
   // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
   // packaged builds (Aro Cloud sign-in is not part of the beta.2 release).
-  ...(process.env.ARO_CLOUD_GATEWAY_URL && !app.isPackaged
+  ...(aroCloud.gatewayUrl && !app.isPackaged
     ? {
         resolveCloudIdToken: async (profile: string) => {
-          const configured = process.env.ARO_CLOUD_GATEWAY_URL as string
+          const configured = aroCloud.gatewayUrl
           const gatewayOrigin = new URL(assertTrustedAroGatewayOrigin(configured, configured)).origin
           const idToken = (await loadAroCloudSession(profile))?.idToken
 
@@ -19084,74 +19263,33 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       }
     : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
-    const profileName = String(profile || 'default').trim() || 'default'
+    const resolved = await resolveLocalAroWorkerEnvironment(profile, { ensureExists: true })
 
-    if (!isValidAroProfileName(profileName)) {
-      throw new AroRuntimeWorkerError(`Invalid profile name "${profileName}".`, 'ARO_INVALID_PROFILE')
+    if (!resolved) {
+      return null
     }
 
-    const rootCandidates = [
-      process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
-      !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
-      ACTIVE_HERMES_ROOT
-    ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
-    const runtimeRoot =
-      rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
-      rootCandidates[0] ??
-      path.resolve(app.getAppPath(), '..', '..')
+    const cwd = fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home')
+    const vaultBroker = resolved.canonicalHome
+      ? await prepareWindowsWorkerProviderVault({
+          userData: app.getPath('userData'),
+          canonicalHome: resolved.canonicalHome,
+          python: resolved.python,
+          cwd,
+          env: resolved.workerEnv,
+          storage: safeStorage,
+          trustedPids: getTrustedElectronPids()
+        })
+      : null
 
-    let python = await findPythonForRoot(runtimeRoot)
-    let baseArgs: string[] | undefined
-
-    if (!python && ACTIVE_HERMES_ROOT && runtimeRoot !== ACTIVE_HERMES_ROOT) {
-      python = await findPythonForRoot(ACTIVE_HERMES_ROOT)
-    }
-
-    if (!python) {
-      // PM-managed installs carry no in-tree venv: ask the installation launcher for its
-      // interpreter plus dependency bootstrap, the same machine boundary SSH runtimes use.
-      const managed = await managedWorkerCommand(runtimeRoot)
-
-      if (!managed) {
-        return null
-      }
-
-      ;[python, ...baseArgs] = managed
-    }
-
-    const profilesDir = path.resolve(HERMES_HOME, 'profiles')
-    const profileHome = profileName === 'default' ? path.resolve(HERMES_HOME) : path.resolve(profilesDir, profileName)
-
-    if (profileName !== 'default') {
-      const rel = path.relative(profilesDir, profileHome)
-
-      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
-        throw new AroRuntimeWorkerError(`Profile path escapes profiles directory: "${profileName}".`, 'ARO_INVALID_PROFILE')
-      }
-    }
-
-    // Build a profile-isolated environment matching the main backend spawn so
-    // launch-profile secrets (API keys, bot tokens, OP tokens) never leak into
-    // another profile, and Windows UTF-8 / Python runtime settings are applied.
-    const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
-    const workerEnv: NodeJS.ProcessEnv = {
-      ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
-      HERMES_HOME: profileHome
-    }
-    delete workerEnv.HERMES_PROFILE
-    delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
-
-    if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
-      workerEnv.PYTHONPATH = workerEnv.PYTHONPATH
-        ? `${runtimeRoot}${path.delimiter}${workerEnv.PYTHONPATH}`
-        : runtimeRoot
-    }
+    resolved.assertStart()
 
     return {
-      command: python,
-      baseArgs,
-      cwd: fs.existsSync(runtimeRoot) ? runtimeRoot : app.getPath('home'),
-      env: workerEnv
+      command: resolved.python,
+      baseArgs: resolved.baseArgs,
+      cwd,
+      env: resolved.workerEnv,
+      ...(vaultBroker ? { readProviderKey: vaultBroker.readProviderKey } : {})
     }
   }
 })
@@ -19169,6 +19307,71 @@ try {
   })
 } catch (error) {
   rememberLog?.(`[aro-runtime] failed to register aro runtime IPC: ${error instanceof Error ? error.message : String(error)}`)
+}
+
+try {
+  registerProviderKeyIpc({
+    ipcMain,
+    supervisor: aroRuntimeSupervisor,
+    getUserDataPath: () => app.getPath('userData'),
+    getHelperPath: () =>
+      resolveProviderKeyHelperPath({
+        appRoot: APP_ROOT,
+        resourcesPath: process.resourcesPath,
+        isPackaged: IS_PACKAGED
+      }),
+    getTrustedPids: getTrustedElectronPids,
+    resolveTarget: async (scope, opts) => {
+      const rawCid = String(scope.connectionId ?? '').trim()
+      const registry = readDesktopConnectionsRegistry()
+      const effectiveCid = rawCid || String(registry?.primary ?? '').trim()
+      const isLocal = effectiveCid
+        ? effectiveCid === 'local'
+        : readDesktopConnectionConfig().mode !== 'remote'
+      const profileName = String(scope.profile || primaryProfileKey() || 'default').trim() || 'default'
+
+      if (!isLocal) {
+        return { local: false, profile: profileName, canonicalHome: null, pythonSpec: null }
+      }
+
+      if (opts?.withPython) {
+        const resolved = await resolveLocalAroWorkerEnvironment(profileName, {
+          ensureExists: Boolean(opts.ensureExists)
+        })
+
+        return {
+          local: true,
+          profile: profileName,
+          canonicalHome: resolved?.canonicalHome ?? null,
+          pythonSpec: resolved
+            ? {
+                command: resolved.python,
+                cwd: fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home'),
+                env: resolved.workerEnv
+              }
+            : null
+        }
+      }
+
+      if (opts?.ensureExists) {
+        assertLocalProfileCanStart(profileName, profileDeletionGate, key =>
+          directoryExists(path.join(HERMES_HOME, 'profiles', key))
+        )
+      }
+
+      return {
+        local: true,
+        profile: profileName,
+        canonicalHome: resolveCanonicalLocalProfileHome({
+          hermesHome: HERMES_HOME,
+          profile: profileName,
+          ensureExists: Boolean(opts?.ensureExists)
+        })
+      }
+    }
+  })
+} catch (error) {
+  rememberLog?.(`[provider-keys] failed to register provider key IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
 // Read synchronously by preload so the renderer knows before its connection
@@ -19196,8 +19399,8 @@ if (!app.isPackaged) {
         }
       },
       storeIo: _aroAccountStoreIo(),
-      trustedGatewayUrl: process.env.ARO_CLOUD_GATEWAY_URL,
-      defaultConfig: aroCloudFirebaseConfig(),
+      trustedGatewayUrl: app.isPackaged ? undefined : aroCloud.gatewayUrl,
+      defaultConfig: aroCloud.firebase,
       rememberLog
     })
   } catch (error) {

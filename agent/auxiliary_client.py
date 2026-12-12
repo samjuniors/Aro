@@ -2323,6 +2323,12 @@ def _warn_paid_lane_once(model: str) -> None:
 
 def _try_openrouter(explicit_api_key: Optional[Union[str, Callable[[], str]]] = None, model: str = None,
                     explicit_base_url: Optional[str] = None) -> Tuple[Optional[OpenAI], Optional[str]]:
+    from aro_cli.auth import looks_like_openrouter_key
+    from aro_cli.provider_key_legacy_policy import managed_openai_profile, require_independent_inference_provider
+
+    protected = managed_openai_profile()
+    if protected:
+        require_independent_inference_provider("openrouter", has_override=bool(explicit_api_key or explicit_base_url))
     free_only, cfg_model = _aux_openrouter_settings()
     or_model = model or cfg_model
     if free_only and not _is_free_model(or_model):
@@ -2350,6 +2356,8 @@ def _try_openrouter(explicit_api_key: Optional[Union[str, Callable[[], str]]] = 
         # Exhausted pool: fall through to OPENROUTER_API_KEY rather than fail.
         logger.debug("Auxiliary client: OpenRouter pool exhausted, trying OPENROUTER_API_KEY")
     or_key = explicit_api_key or _scoped_key_env("OPENROUTER_API_KEY")
+    if protected and not looks_like_openrouter_key(or_key):
+        return None, None
     if not or_key:
         _mark_provider_unhealthy(
             "openrouter", ttl=60, reason=_describe_openrouter_unavailable(or_model), level=logging.DEBUG)
@@ -5440,6 +5448,19 @@ _EXPLICIT_PROVIDER_BRANCHES: Dict[str, Callable[[_ResolveRequest], _ResolveResul
 }
 
 
+def _guard_vault_auxiliary_route(raw_provider, provider, base_url, api_key) -> None:
+    from aro_cli.provider_key_legacy_policy import (
+        managed_openai_profile, refuse_legacy_openai_route, require_independent_inference_provider,
+    )
+
+    require_independent_inference_provider(provider, has_override=bool(base_url or api_key))
+    if managed_openai_profile():
+        from aro_cli.runtime_provider_custom import _get_named_custom_provider
+
+        if raw_provider.startswith("custom:") or _get_named_custom_provider(raw_provider) is not None:
+            refuse_legacy_openai_route("Named custom auxiliary inference")
+
+
 def resolve_provider_client(
     provider: str, model: str = None, async_mode: bool = False, raw_codex: bool = False,
     explicit_base_url: str = None, explicit_api_key: Optional[Union[str, Callable[[], str]]] = None,
@@ -5457,6 +5478,7 @@ def resolve_provider_client(
     # (e.g. "kimi" → "kimi-coding") is still reachable via the named-custom branch.
     original_provider = (provider or "").strip().lower()
     provider = _normalize_aux_provider(provider)
+    _guard_vault_auxiliary_route(original_provider, provider, explicit_base_url, explicit_api_key)
     api_mode = _canonical_api_mode(str(api_mode or "")).lower() or None
     # MoA chokepoint: "moa" is not an HTTP provider; resolve to the aggregator so direct callers don't
     # dead-end in unknown-provider. Unresolvable preset → leave untouched for the normal diagnostic.
@@ -5721,6 +5743,7 @@ def resolve_vision_provider_client(
     )
     # The raw name keeps a llama.cpp alias distinguishable from bare ``custom`` for the last resolve.
     raw_requested, requested = requested, _normalize_vision_provider(requested)
+    _guard_vault_auxiliary_route(raw_requested or "", requested, resolved_base_url, resolved_api_key)
     if resolved_base_url:
         provider_for_base_override = requested if requested and requested not in {"", "auto"} else "custom"
         client, final_model = resolve_provider_client(
@@ -5825,8 +5848,10 @@ def _client_cache_key(
     api_key_key = _runtime_cache_discriminator("api_key", api_key or "")
     # Profile home leads the key: callers that omit api_key (pool / Nous auth.json paths) would
     # otherwise share one client across multiplex profiles holding different credentials.
+    from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
     return (hermes_home_key(), provider, async_mode, base_url or "", api_key_key, api_mode or "", runtime_key, is_vision, task_key, pool_hint, model_key,
-            _borrowed_main_credential_key(provider, base_url, api_key, runtime))
+            _borrowed_main_credential_key(provider, base_url, api_key, runtime), managed_openai_profile())
 
 
 def _borrowed_main_credential_key(provider: str, base_url: Optional[str], api_key: Any, runtime: Dict[str, Any]) -> tuple:
@@ -6008,6 +6033,30 @@ def shutdown_cached_clients() -> None:
         _close_cached_client(client, close_async=close_async)
 
 
+def evict_cached_clients_for_home(home: str | Path) -> int:
+    """Close and evict cached auxiliary clients owned by *home* (unserve/teardown boundary)."""
+    target_key = os.path.normcase(os.path.realpath(os.path.expanduser(str(home))))
+    with _client_cache_lock:
+        evicted = [
+            (key, entry[0], entry[2])
+            for key, entry in _client_cache.items()
+            if key and os.path.normcase(str(key[0])) == target_key
+        ]
+        for key, _client, _loop in evicted:
+            _client_cache.pop(key, None)
+    try:
+        import asyncio as _aio
+        running_loop = _aio.get_running_loop()
+    except RuntimeError:
+        running_loop = None
+    for _key, client, owner_loop in evicted:
+        if client is None:
+            continue
+        close_async = owner_loop is not None and (owner_loop.is_closed() or owner_loop is running_loop)
+        _close_cached_client(client, close_async=close_async)
+    return len(evicted)
+
+
 def cleanup_stale_async_clients() -> None:
     """Force-close cached async clients whose loop is closed; call after each agent turn
     (defense-in-depth behind ``neuter_async_httpx_del``)."""
@@ -6046,6 +6095,7 @@ def _get_cached_client(
     previously occurred in long-running gateways where recycled worker threads created unbounded entries
     (#10200).
     """
+    _guard_vault_auxiliary_route(provider or "", _normalize_aux_provider(provider), base_url, api_key)
     # A bare llama.cpp alias keys on the live local endpoint: a restarted server (new port/key)
     # must not be served the old client, and a stopped one resolves to nothing, not a cloud client.
     from agent.auxiliary_local_runtime import bare_llamacpp_endpoint

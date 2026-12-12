@@ -66,6 +66,12 @@ def start(url: str, *, out_dir: Optional[Path] = None, headed: bool = False,
           realtime_voice: Optional[str] = None, realtime_instructions: Optional[str] = None,
           realtime_api_key: Optional[str] = None) -> Dict[str, Any]:
     """Spawn the meet_bot subprocess for *url*, stopping any running bot first (one active meeting)."""
+    from aro_cli.provider_key_legacy_policy import ManagedOpenAIRouteUnavailable, refuse_legacy_openai_route
+
+    try:
+        refuse_legacy_openai_route("The Google Meet subprocess")
+    except ManagedOpenAIRouteUnavailable as exc:
+        return {"ok": False, "error": str(exc)}
     from plugins.google_meet.meet_bot import _is_safe_meet_url, _meeting_id_from_url
     if not _is_safe_meet_url(url):
         return {"ok": False, "error": "refusing: only https://meet.google.com/ URLs are allowed. got: " + repr(url)}

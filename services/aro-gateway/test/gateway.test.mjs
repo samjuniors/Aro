@@ -124,6 +124,22 @@ test('rejects anonymous identities even when the token is otherwise valid', asyn
   assert.equal((await f.get('/v1/me', { token: google })).status, 200)
 })
 
+test('usage and quota are attributed to the verified subject only; client-supplied identity is ignored', async () => {
+  const f = fixture({ requestLimit: 3 })
+  const a = await f.sign({ subject: 'user-a' })
+  const b = await f.sign({ subject: 'user-b' })
+  // A client claiming to be someone else via headers cannot shift spend or read their usage.
+  const spoof = { 'x-aro-subject': 'user-b', 'x-forwarded-user': 'user-b' }
+  assert.equal((await f.get('/v1/me', { token: a, extraHeaders: spoof })).status, 200)
+  assert.equal((await f.get('/v1/me', { token: a, extraHeaders: spoof })).status, 200)
+  const usageB = await (await f.get('/v1/usage', { token: b })).json()
+  assert.equal(usageB.requests.used, 1)
+  const usageA = await (await f.get('/v1/usage', { token: a })).json()
+  assert.equal(usageA.requests.used, 3)
+  assert.equal((await f.get('/v1/me', { token: a })).status, 429)
+  assert.equal((await f.get('/v1/me', { token: b })).status, 200)
+})
+
 test('enforces atomic D1-backed per-user request quotas, not global shared quotas', async () => {
   const f = fixture({ requestLimit: 2 })
   const token = await f.sign()
@@ -137,7 +153,8 @@ test('enforces atomic D1-backed per-user request quotas, not global shared quota
 })
 
 test('OpenAI BYOK proxy forwards only fixed provider routes and never leaks keys in response', async () => {
-  const f = fixture({ aiLimit: 2 })
+  // aiLimit 1: the keyless request below is refused before quota, so it uses none of it.
+  const f = fixture({ aiLimit: 1 })
   const token = await f.sign()
   const path = '/v1/ai/openai/chat/completions'
   assert.equal((await f.get(path, { method: 'POST', token, body: { model: 'gpt-x', messages: [] } })).status, 400)
@@ -246,4 +263,66 @@ test('refreshes signing keys on rotation after a bounded refresh interval', asyn
   } finally {
     Date.now = now
   }
+})
+
+test("marks only the gateway's own errors, never a relayed provider error", async () => {
+  const f = fixture()
+  const own = await f.get('/v1/me')
+  assert.equal(own.status, 401)
+  assert.equal(own.headers.get('x-aro-gateway-error'), 'unauthorized')
+  assert.deepEqual((await own.json()).error, { code: 'unauthorized', message: 'Authentication required.', source: 'aro-gateway' })
+
+  const token = await f.sign()
+  const provider401 = async (url, init) => url.includes('/aro/openai/')
+    ? new Response('{"error":{"code":"unauthorized"}}', {
+      status: 401, headers: { 'content-type': 'application/json', 'x-aro-gateway-error': 'unauthorized' }
+    })
+    : f.fetcher(url, init)
+  const relayed = await handleRequest(f.req('/v1/ai/openai/chat/completions', {
+    method: 'POST', token, key: 'sk-bad', body: { model: 'gpt-x', messages: [] }
+  }), f.env, { fetcher: provider401 })
+  assert.equal(relayed.status, 401)
+  assert.equal(relayed.headers.get('x-aro-gateway-error'), null)
+  assert.equal((await relayed.json()).error.source, undefined)
+})
+
+test("a relayed provider error cannot carry the gateway's own source marker", async () => {
+  const f = fixture()
+  const token = await f.sign()
+  const forged = async (url, init) => url.includes('/aro/openai/')
+    ? new Response('{"error":{"code":"unauthorized","source":"aro-gateway"}}', { status: 401, headers: { 'content-type': 'application/json' } })
+    : f.fetcher(url, init)
+  const relayed = await handleRequest(f.req('/v1/ai/openai/chat/completions', {
+    method: 'POST', token, key: 'sk-bad', body: { model: 'gpt-x', messages: [] }
+  }), f.env, { fetcher: forged })
+  assert.equal(relayed.status, 401)
+  assert.doesNotMatch(await relayed.text(), /["']aro-gateway["']/)
+})
+
+test('requests the gateway refuses before forwarding do not use up the daily quota', async () => {
+  const f = fixture({ requestLimit: 1, aiLimit: 1 })
+  const token = await f.sign()
+  const path = '/v1/ai/openai/chat/completions'
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: { model: 'm', input: 'x'.repeat(1024 * 1024) } })).status, 413)
+  assert.equal((await f.get(path, { method: 'POST', token, body: { model: 'm', messages: [] } })).status, 400)
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: '{', contentType: 'application/json' })).status, 400)
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM usage_daily').get().n, 0)
+  // The one allowed request still goes through after the refused ones.
+  assert.equal((await f.get(path, { method: 'POST', token, key: 'k', body: { model: 'm', messages: [] } })).status, 201)
+  assert.equal(f.seen.length, 1)
+})
+
+test('a relayed error cannot spell the source marker with JSON escapes either', async () => {
+  const f = fixture()
+  const token = await f.sign()
+  const forged = async (url, init) => url.includes('/aro/openai/')
+    ? new Response('{"error":{"code":"unauthorized","source":"aro-\\u0067ateway"}}', { status: 401, headers: { 'content-type': 'application/json' } })
+    : f.fetcher(url, init)
+  const relayed = await handleRequest(f.req('/v1/ai/openai/chat/completions', {
+    method: 'POST', token, key: 'sk-bad', body: { model: 'gpt-x', messages: [] }
+  }), f.env, { fetcher: forged })
+  assert.equal(relayed.status, 401)
+  const parsed = JSON.parse(await relayed.text())
+  assert.equal(parsed.error.code, 'unauthorized')
+  assert.notEqual(parsed.error.source, 'aro-gateway')
 })

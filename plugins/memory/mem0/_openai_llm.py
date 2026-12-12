@@ -19,6 +19,9 @@ class DirectOpenAILLM(OpenAILLM):
     """Use OpenAI credentials and requests regardless of router environment."""
 
     def __init__(self, config: Optional[Union[BaseLlmConfig, OpenAIConfig, Dict]] = None):
+        from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+        refuse_legacy_openai_route("OpenAI-backed mem0 language models")
         if config is None:
             config = OpenAIConfig()
         elif isinstance(config, dict):
