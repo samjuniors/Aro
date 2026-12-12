@@ -44,4 +44,4 @@ Key config files and settings:
 
 - Architecture overview: [architecture.md](architecture.md)
 - Module reference: [README.md#module-map](README.md#module-map)
-- Diagrams: [diagrams/](diagrams/)
+- Diagrams: generated in the `diagrams/` directory.

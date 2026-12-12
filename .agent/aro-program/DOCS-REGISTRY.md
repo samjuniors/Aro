@@ -1,7 +1,7 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1077
-Last full audit: 2026-11-04
+Total registered documents: 1119
+Last registry/link scan: 2026-12-12
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
 | --- | --- | --- | --- | --- | --- |
@@ -30,9 +30,11 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/evidence/auxiliary-audit-2026-11-03.md` | Auxiliary provider/reasoning audit - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/auxiliary-readback-2026-11-03.md` | Auxiliary reasoning readback fix - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/capability-gap-audit-2026-11-03.md` | Capability gap audit & five-candidate revalidat... | ACTIVE | - | P10 | 2026-11-04 |
-| `.agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md` | Consolidation & Aro identity sweep audit - 2026... | ACTIVE | - | P10 | 2026-11-04 |
-| `.agent/aro-program/evidence/competitor-watch/2026-12-11.md` | Competitor watch: 2026-12-11 evidence | ACTIVE | - | P17 | 2026-12-11 |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-09.md` | Competitor watch — 2026-12-09 (first run; windo... | UNVERIFIED | - | P10 | - |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-10.md` | Competitor watch — 2026-12-10 (window: after 20... | UNVERIFIED | - | P10 | - |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-11.md` | Competitor watch — 2026-12-11 (window: after 20... | ACTIVE | - | P17 | 2026-12-11 |
 | `.agent/aro-program/evidence/competitor-watch/LEDGER.md` | Competitor watch ledger | ACTIVE | - | P17 | 2026-12-11 |
+| `.agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md` | Consolidation & Aro identity sweep audit - 2026... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md` | Evidence: Cross-Interface Agent Profiles Sync A... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/cross-surface-acceptance-2026-11-03.md` | Cross-surface interactive reconnect & approval ... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/desktop-packaging-smoke-2026-11-04.md` | Evidence: Desktop Packaging Smoke & Windows Bin... | ACTIVE | - | P10 | 2026-11-04 |
@@ -43,6 +45,7 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/evidence/model-relevance-2026-11-03.md` | Model/provider-relevance audit - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/model-speed-labels-2026-11-03.md` | Model bounded-speed labels - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/model-speed-proposal-2026-11-03.md` | Model speed presentation reproduction and propo... | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/native-chat-transport-2026-11-23.md` | Native chat transport (Issue #48) — handoff 202... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/onboarding-codex-cleanup-2026-11-03.md` | Onboarding Codex UI and OpenAI SDK cleanup - 20... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/pr-c-pr-d-audit-2026-11-03.md` | PR-C progressive disclosure and PR-D provider s... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/pr-d-pr-e-audit-2026-11-03.md` | PR-D provider separation & PR-E backend depreca... | ACTIVE | - | P10 | 2026-11-04 |
@@ -50,6 +53,7 @@ Last full audit: 2026-11-04
 | `.agent/aro-program/evidence/rebrand-protection-and-billing-decoupling-2026-11-04.md` | Evidence: Rebrand Execution & Billing Decouplin... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/recovery-2026-11-03.md` | Recovery and reconciliation - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/roadmap-sync-2026-11-02.md` | Roadmap sync and current-head contract validati... | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/settings-companion-windows-2026-11-11.md` | Settings and Companion Windows validation, 2026... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/settings-runtime-smoke-2026-11-03.md` | Settings runtime screenshot capture & visual sm... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/stt-automatic-2026-11-03.md` | Automatic STT Settings - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/ui-ux-polish-2026-11-04.md` | Evidence: P19 UI/UX, Animation & Layout Polish ... | ACTIVE | - | P10 | 2026-11-04 |
@@ -91,19 +95,27 @@ Last full audit: 2026-11-04
 | `.agent/hermes-ui-port/references/fleet-plan.md` | Fleet plan: running the port with several agents | ARCHIVED | - | P0-P7 | 2026-10-21 |
 | `.agent/hermes-ui-port/references/phase0-discovery.md` | Phase 0: Discovery procedure | ARCHIVED | - | P0-P7 | 2026-10-21 |
 | `.agent/hermes-ui-port/references/runtime-decision.md` | Runtime decision: how the prototype runs inside... | ARCHIVED | - | P0-P7 | 2026-10-21 |
+| `.agents/skills/ui-sdk/SKILL.md` | Build with ui-sdk | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/agent-ready.md` | Make it agent-ready | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/build-interface.md` | Build an interface from ui-sdk components | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/create-component.md` | Build a component from @ui-sdk/core | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/patterns.md` | Patterns the blocks leave to you | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/styles.md` | Style it | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/testing.md` | Test it | UNVERIFIED | - | P10 | - |
+| `.agents/skills/ui-sdk/references/web-components.md` | Web components | UNVERIFIED | - | P10 | - |
 | `.github/PULL_REQUEST_TEMPLATE.md` | PULL_REQUEST_TEMPLATE | ACTIVE | - | P10 | 2026-10-21 |
 | `.github/actions/save-pm-cache/README.md` | Bundle dependency caches | ACTIVE | - | P10 | 2026-10-21 |
 | `.github/actions/setup-pm/README.md` | Locked CI toolchains | ACTIVE | - | P10 | 2026-10-21 |
 | `AGENTS.md` | Hermes Agent - Development Guide | ACTIVE | - | P10/P17 | 2026-10-21 |
-| `CONTRIBUTING.es.md` | Contribuir a Hermes Agent | ACTIVE | - | P10 | 2026-10-21 |
-| `CONTRIBUTING.md` | Contributing to Hermes Agent | ACTIVE | - | P10 | 2026-10-21 |
-| `INSTALL.md` | Install (2 minutes) | ACTIVE | - | P10 | 2026-10-21 |
-| `README.es.md` | Hermes Agent ☤ | ACTIVE | - | P10 | 2026-10-21 |
-| `README.md` | Aro Agent | ACTIVE | - | P10 | 2026-10-21 |
-| `README.ur-pk.md` | ہرمیس ایجنٹ ☤ (Hermes Agent) | ACTIVE | - | P10 | 2026-10-21 |
-| `README.zh-CN.md` | Hermes Agent ☤ | ACTIVE | - | P10 | 2026-10-21 |
-| `SECURITY.es.md` | Política de Seguridad de Hermes Agent | ACTIVE | - | P10 | 2026-10-21 |
-| `SECURITY.md` | Hermes Agent Security Policy | ACTIVE | - | P15 | 2026-10-21 |
+| `CONTRIBUTING.es.md` | Contribuir a Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `CONTRIBUTING.md` | Contributing to Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `INSTALL.md` | Install Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `README.es.md` | Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `README.md` | README | ACTIVE | - | P10 | 2026-10-21 |
+| `README.ur-pk.md` | Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `README.zh-CN.md` | Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `SECURITY.es.md` | Seguridad de Aro | ACTIVE | - | P10 | 2026-10-21 |
+| `SECURITY.md` | Aro Agent Security Policy | ACTIVE | - | P15 | 2026-10-21 |
 | `SOUL.md` | SOUL | ACTIVE | - | P10 | 2026-10-21 |
 | `agent/AGENTS.md` | agent/ — AIAgent, turn loop, prompt, compression | ACTIVE | - | P10 | 2026-10-21 |
 | `apps/desktop/AGENTS.md` | Desktop Engineering Guide | ACTIVE | - | P11 | 2026-10-21 |
@@ -122,9 +134,11 @@ Last full audit: 2026-11-04
 | `apps/desktop/src/plugins/README.md` | Bundled plugins | ACTIVE | - | P11 | 2026-10-21 |
 | `apps/desktop/src/plugins/radio/README.md` | Radio | ACTIVE | - | P11 | 2026-10-21 |
 | `aro_bridge/protocol.md` | aro_bridge — aro.jsonl/1 | ACTIVE | - | P10 | 2026-10-21 |
+| `aro_cli/AGENTS.md` | aro_cli/ + cli.py — CLI, slash commands, config... | UNVERIFIED | - | P10 | - |
 | `contributors/README.md` | Contributor email → GitHub login mappings | ACTIVE | - | P10 | 2026-10-21 |
 | `cron/AGENTS.md` | cron/ (+ kanban) — scheduled jobs and the multi... | ACTIVE | - | P10 | 2026-10-21 |
 | `docker/SOUL.md` | SOUL | ACTIVE | - | P10 | 2026-10-21 |
+| `docs/RELEASING.md` | Aro release policy | UNVERIFIED | - | P10 | - |
 | `docs/adr/0000-template.md` | ADR NNNN: <title> | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/adr/0001-integration-branch-strategy.md` | ADR 0001: Integration branch strategy for Aro | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/adr/0002-tracked-leftovers-cleanup.md` | ADR 0002: Tracked leftovers cleanup and documen... | ACTIVE | - | P10 | 2026-10-21 |
@@ -150,8 +164,20 @@ Last full audit: 2026-11-04
 | `docs/adr/0022-aro-curated-upstream-evolution.md` | ADR 0022 — Aro-owned curated upstream evolution | ACTIVE | - | P10 | 2026-11-04 |
 | `docs/adr/0023-stt-automatic-settings-display.md` | ADR 0023: Automatic STT selection in Settings | ACTIVE | - | P10 | 2026-11-04 |
 | `docs/adr/0024-auxiliary-reasoning-readback.md` | ADR 0024: Preserve auxiliary reasoning semantic... | ACTIVE | - | P10 | 2026-11-04 |
+| `docs/adr/0025-aro-onboarding-entry.md` | ADR0025: Aro setup orientation and returning-us... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0026-reference-exact-install-onboarding.md` | ADR0026 · Reference-led installation and onboar... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0027-browser-panel-adaptation.md` | ADR0027: Browser panel adaptation | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `docs/adr/0028-aro-independent-runtime-and-billing.md` | ADR-0028: Aro Independent Agent Runtime & Billi... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0030-aro-cloud-gateway-hermes-retirement.md` | ADR-0030: Aro Cloud Gateway and safe retirement... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0033-skill-name-portability-lint.md` | ADR 0033: Advisory lint for portable Agent Skil... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0034-credential-store-output-redaction.md` | ADR 0034: Credential-store reads are redacted, ... | UNVERIFIED | - | P10 | - |
+| `docs/architecture/0031-hermes-dependency-audit-and-native-migration.md` | ADR-0031: Hermes Dependency Audit and Native Ar... | UNVERIFIED | - | P10 | - |
 | `docs/brand/BRAND.md` | Aro Brand Guidelines | ACTIVE | - | P16 | 2026-11-02 |
+| `docs/brand/RIBBON-LOGO-ASSETS.md` | Aro folded-ribbon logo — asset contract | UNVERIFIED | - | P16 | - |
+| `docs/design/ARO-SETTINGS-FINAL-UX-CANDIDATE.md` | Aro Settings — Final UX candidate (source imple... | UNVERIFIED | - | P10 | - |
+| `docs/engineering/REPOSITORY-HOUSEKEEPING.md` | Repository Housekeeping | ACTIVE | - | P17 | 2026-12-12 |
 | `docs/operations.md` | Aro Operating Handbook | ACTIVE | - | P17 | 2026-11-04 |
+| `docs/releases/v1.0.0-beta.2.md` | Aro Desktop v1.0.0-beta.2 (draft release notes) | UNVERIFIED | - | P10 | - |
 | `docs/research/01-competitive-analysis.md` | 01 — Competitive Analysis: Aro vs the Agent Lan... | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/02-gap-analysis.md` | 02 — Gap Analysis: Aro vs the Leaders | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/03-redesign-plan.md` | 03 — Aro Desktop Redesign Plan (P0–P7) | ACTIVE | - | P10/P12 | 2026-10-21 |
@@ -194,7 +220,22 @@ Last full audit: 2026-11-04
 | `docs/research/41-cross-interface-agent-profiles.md` | Research 41: Cross-interface agent profiles aud... | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/42-openai-apps-sdk-ui-and-desktop-polish.md` | Research Note 42: OpenAI Apps SDK UI & Codex Vi... | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/43-deep-rebrand-and-billing-ledger.md` | 43 — Aro Deep Rebrand Migration Register & Bill... | ACTIVE | - | P10/P12 | 2026-11-04 |
+| `docs/research/44-aro-onboarding-redesign-spec.md` | Aro onboarding redesign - implementation brief | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/45-deepseek-harness-onboarding-study.md` | DeepSeek Harness onboarding study - 2026-11-05 | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/46-reference-exact-install-onboarding.md` | Aro installation and onboarding - reference-exa... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/47-teardown-browser-panel.md` | Browser panel comparison — November 12, 2026 | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `docs/research/48-aro-billing-unit-economics-and-dead-code-audit.md` | Research 41: Aro Billing Separation, Dependency... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/49-aro-independent-runtime-verification-and-review.md` | Aro Independent Runtime & Billing — Verificatio... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/50-desktop-frontend-audit-and-improvement-plan.md` | Aro Desktop front-end audit and production impr... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/51-odysseus-self-hosted-workspace-study.md` | Odysseus self-hosted AI workspace — Aro researc... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/README.md` | Research — Aro / SamAgent | ACTIVE | - | P10/P12 | 2026-10-21 |
+| `docs/research/aro-companion-character-study-2026-11-10.md` | Aro Companion character research and implementa... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/aro-settings-backend-guarded-write-contract.md` | Aro Settings — real backend conditional writes ... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/aro-settings-integration-preview.md` | Aro Settings integration preview — S0 through S4 | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/aro-settings-s0-s1-checkpoint.md` | Aro Settings S0–S1 — Inventory and Dynamic Form... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/desktop-ui-modernization/README.md` | Aro desktop visual modernization evidence | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/desktop-ui-modernization/components.md` | Aro desktop components and SDK adoption | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/desktop-ui-modernization/integration.md` | Integration and rollback | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/intake/2026-10-29/report.md` | Aro three-source intake — review only | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/intake/2026-10-30/delta/report.md` | Aro three-source intake — review only | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/intake/2026-10-30/licenses/deepseek-harness/THIRD_PARTY_NOTICES.md` | Third-Party Notices | ACTIVE | - | P10/P12 | 2026-11-04 |
@@ -230,11 +271,18 @@ Last full audit: 2026-11-04
 | `evals/session_search_schema/README.md` | session_search Schema A/B Eval | ACTIVE | - | P10 | 2026-10-21 |
 | `evals/tool_search/README.md` | Tool Search live test harness | ACTIVE | - | P10 | 2026-10-21 |
 | `evals/toolperf_abeval/README.md` | Core-Toolset A/B Eval Harness | ACTIVE | - | P10 | 2026-10-21 |
+| `evidence/aro-startup-and-frontend-audit-2026-11-18.md` | Aro Desktop Startup Refactor & Duplicate Fronte... | UNVERIFIED | - | P10 | - |
+| `evidence/codex-parity-audit-2026-11-14.md` | Aro / installed Codex parity audit — 2026-11-14 | UNVERIFIED | - | P10 | - |
+| `evidence/teardown/browser-panel-2026-11-12/checkpoint.md` | Browser panel evidence — 2026-11-12 | ACTIVE | - | Owner browser request | 2026-11-12 |
 | `gateway/AGENTS.md` | gateway/ — messaging gateway, adapters, delivery | ACTIVE | - | P10 | 2026-10-21 |
 | `gateway/platforms/ADDING_A_PLATFORM.md` | Adding a New Messaging Platform | ACTIVE | - | P10 | 2026-10-21 |
-| `hermes_cli/AGENTS.md` | hermes_cli/ + cli.py — CLI, slash commands, con... | ACTIVE | - | P10 | 2026-10-21 |
 | `native/fts5_cjk/README.md` | fts5_cjk — cjk_unicode61 FTS5 tokenizer | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/DESCRIPTION.md` | Optional Skills | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/apple/DESCRIPTION.md` | DESCRIPTION | UNVERIFIED | - | P10 | - |
+| `optional-skills/apple/apple-notes/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/apple/apple-reminders/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/apple/findmy/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/apple/imessage/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/autonomous-ai-agents/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/autonomous-ai-agents/agent-merge-conflict-arbiter/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/autonomous-ai-agents/antigravity-cli/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
@@ -255,6 +303,16 @@ Last full audit: 2026-11-04
 | `optional-skills/creative/ai-presenter-video/references/qa-recovery.md` | QA and recovery | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/archify/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/ascii-art/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/ascii-video/README.md` | ☤ ASCII Video | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/architecture.md` | Architecture Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/composition.md` | Composition & Brightness Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/effects.md` | Effect Catalog | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/inputs.md` | Input Sources | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/optimization.md` | Optimization Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/scenes.md` | Scene System & Creative Composition | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/shaders.md` | Shader Pipeline & Composable Effects | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/ascii-video/references/troubleshooting.md` | Troubleshooting Reference | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/audiocraft-audio-generation/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/audiocraft-audio-generation/references/advanced-usage.md` | AudioCraft Advanced Usage Guide | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/audiocraft-audio-generation/references/troubleshooting.md` | AudioCraft Troubleshooting Guide | ACTIVE | - | P10 | 2026-10-21 |
@@ -345,6 +403,53 @@ Last full audit: 2026-11-04
 | `optional-skills/creative/baoyu-comic/references/tones/vintage.md` | vintage | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/baoyu-comic/references/tones/warm.md` | warm | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/baoyu-comic/references/workflow.md` | Complete Workflow | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/baoyu-infographic/PORT_NOTES.md` | Port Notes — baoyu-infographic | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/analysis-framework.md` | Infographic Content Analysis Framework | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/base-prompt.md` | base-prompt | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/bento-grid.md` | bento-grid | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/binary-comparison.md` | binary-comparison | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/bridge.md` | bridge | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/circular-flow.md` | circular-flow | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/comic-strip.md` | comic-strip | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/comparison-matrix.md` | comparison-matrix | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/dashboard.md` | dashboard | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/dense-modules.md` | dense-modules | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/funnel.md` | funnel | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/hierarchical-layers.md` | hierarchical-layers | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/hub-spoke.md` | hub-spoke | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/iceberg.md` | iceberg | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/isometric-map.md` | isometric-map | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/jigsaw.md` | jigsaw | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/linear-progression.md` | linear-progression | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/periodic-table.md` | periodic-table | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/story-mountain.md` | story-mountain | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/structural-breakdown.md` | structural-breakdown | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/tree-branching.md` | tree-branching | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/venn-diagram.md` | venn-diagram | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/layouts/winding-roadmap.md` | winding-roadmap | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/structured-content-template.md` | Structured Content Template | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/aged-academia.md` | aged-academia | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/bold-graphic.md` | bold-graphic | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/chalkboard.md` | chalkboard | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/claymation.md` | claymation | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/corporate-memphis.md` | corporate-memphis | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/craft-handmade.md` | craft-handmade (DEFAULT) | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/cyberpunk-neon.md` | cyberpunk-neon | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/hand-drawn-edu.md` | hand-drawn-edu | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/ikea-manual.md` | ikea-manual | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/kawaii.md` | kawaii | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/knolling.md` | knolling | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/lego-brick.md` | lego-brick | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/morandi-journal.md` | morandi-journal | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/origami.md` | origami | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/pixel-art.md` | pixel-art | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/pop-laboratory.md` | pop-laboratory | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/retro-pop-grid.md` | retro-pop-grid | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/storybook-watercolor.md` | storybook-watercolor | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/subway-map.md` | subway-map | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/technical-schematic.md` | technical-schematic | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/baoyu-infographic/references/styles/ui-wireframe.md` | ui-wireframe | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/brag-slim/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/brag/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/comfyui/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
@@ -409,6 +514,7 @@ Last full audit: 2026-11-04
 | `optional-skills/creative/excalidraw/references/dark-mode.md` | Excalidraw Dark Mode Diagrams | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/excalidraw/references/examples.md` | Excalidraw Diagram Examples | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/heartmula/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/humanizer/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/hyperframes/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/hyperframes/references/cli.md` | HyperFrames CLI | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/hyperframes/references/composition.md` | Composition Authoring | ACTIVE | - | P10 | 2026-10-21 |
@@ -425,12 +531,40 @@ Last full audit: 2026-11-04
 | `optional-skills/creative/kanban-video-orchestrator/references/monitoring.md` | Monitoring — Watch the Pipeline + Intervene | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/kanban-video-orchestrator/references/role-archetypes.md` | Role Archetypes | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/kanban-video-orchestrator/references/tool-matrix.md` | Tool Matrix — Skills + Toolsets per Role | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/manim-video/README.md` | Manim Video Skill | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/animation-design-thinking.md` | Animation Design Thinking | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/animations.md` | Animations Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/camera-and-3d.md` | Camera and 3D Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/decorations.md` | Decorations and Visual Polish | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/equations.md` | Equations and LaTeX Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/graphs-and-data.md` | Graphs, Plots, and Data Visualization | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/mobjects.md` | Mobjects Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/paper-explainer.md` | Paper Explainer Workflow | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/production-quality.md` | Production Quality Checklist | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/rendering.md` | Rendering Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/scene-planning.md` | Scene Planning Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/troubleshooting.md` | Troubleshooting | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/updaters-and-trackers.md` | Updaters and Value Trackers | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/manim-video/references/visual-design.md` | Visual Design Principles | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/meme-generation/EXAMPLES.md` | Meme Generation Examples | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/meme-generation/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/mono-color/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/mono-color/references/composition.md` | Composition: Decision Flow, Layout Families, Gr... | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/mono-color/references/quality-gate.md` | Quality Gate: Originality Firewall, Hard Avoids... | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/mono-color/references/visual-language.md` | Visual Language: Color, Image Treatment, Typogr... | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/p5js/README.md` | p5.js Skill | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/animation.md` | Animation | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/color-systems.md` | Color Systems | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/core-api.md` | Core API Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/export-pipeline.md` | Export Pipeline | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/interaction.md` | Interaction | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/shapes-and-geometry.md` | Shapes and Geometry | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/troubleshooting.md` | Troubleshooting | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/typography.md` | Typography | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/visual-effects.md` | Visual Effects | UNVERIFIED | - | P10 | - |
+| `optional-skills/creative/p5js/references/webgl-and-3d.md` | WebGL and 3D | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/pixel-art/ATTRIBUTION.md` | Attribution | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/pixel-art/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/pixel-art/references/palettes.md` | Named Palettes | ACTIVE | - | P10 | 2026-10-21 |
@@ -441,6 +575,7 @@ Last full audit: 2026-11-04
 | `optional-skills/creative/simple-english/references/use-cases.md` | Use cases beyond documentation | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/sketch/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/social-media-content-calendar/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/creative/songwriting-and-ai-music/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/creative/system-atlas/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/system-atlas/references/design-language.md` | Atlas design language | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/creative/system-atlas/references/process-and-lessons.md` | Process and lessons | ACTIVE | - | P10 | 2026-10-21 |
@@ -467,12 +602,16 @@ Last full audit: 2026-11-04
 | `optional-skills/devops/watchers/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/dogfood/DESCRIPTION.md` | Dogfood — Advanced QA & Testing Skills | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/dogfood/adversarial-ux-test/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/email/DESCRIPTION.md` | DESCRIPTION | UNVERIFIED | - | P10 | - |
 | `optional-skills/email/agentmail/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/email/agentmail/references/core.md` | AgentMail Core | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/email/agentmail/references/mcp.md` | AgentMail MCP | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/email/agentmail/references/signup.md` | AgentMail Self-Signup | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/email/agentmail/references/webhooks.md` | AgentMail Webhooks | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/email/agentmail/references/websockets.md` | AgentMail WebSockets | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/email/himalaya/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/email/himalaya/references/configuration.md` | Himalaya Configuration Reference | UNVERIFIED | - | P10 | - |
+| `optional-skills/email/himalaya/references/message-composition.md` | Message Composition with MML (MIME Meta Language) | UNVERIFIED | - | P10 | - |
 | `optional-skills/finance/3-statement-model/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/finance/3-statement-model/references/formatting.md` | Formatting Standards Reference | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/finance/3-statement-model/references/formulas.md` | Formula Reference | ACTIVE | - | P10 | 2026-10-21 |
@@ -503,6 +642,11 @@ Last full audit: 2026-11-04
 | `optional-skills/mcp/mcp-oauth-remote-gateway/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/mcp/mcp-oauth-remote-gateway/references/stripe-mcp-oauth-revocation.md` | Stripe MCP (mcp.stripe.com) — recurring OAuth s... | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/mcp/mcporter/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/media/DESCRIPTION.md` | DESCRIPTION | UNVERIFIED | - | P10 | - |
+| `optional-skills/media/gif-search/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/media/songsee/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/media/youtube-content/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/media/youtube-content/references/output-formats.md` | Output Format Examples | UNVERIFIED | - | P10 | - |
 | `optional-skills/migration/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/migration/openclaw-migration/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/mlops/accelerate/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
@@ -639,14 +783,33 @@ Last full audit: 2026-11-04
 | `optional-skills/mlops/training/unsloth/references/llms.md` | Unsloth Documentation | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/mlops/whisper/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/mlops/whisper/references/languages.md` | Whisper Language Support Guide | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/note-taking/DESCRIPTION.md` | DESCRIPTION | UNVERIFIED | - | P10 | - |
+| `optional-skills/note-taking/obsidian/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/payments/mpp-agent/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/payments/stripe-link-cli/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/payments/stripe-projects/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/productivity/airtable/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/bulk-operations.md` | Bulk operations | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/cli-guide.md` | Box CLI guide | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/content-workflows.md` | Content workflows | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/hubs.md` | Box Hubs | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/oauth-setup.md` | OAuth setup | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/rest-api.md` | REST API fallback | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/sdk-development.md` | SDK development | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/search-and-ai.md` | Search, metadata, and Box AI | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/troubleshooting.md` | Troubleshooting | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/box/references/webhooks-and-events.md` | Webhooks and events | UNVERIFIED | - | P10 | - |
 | `optional-skills/productivity/canvas/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/decision-questionnaire/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/productivity/document-to-action-items/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/productivity/here-now/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/live-dashboard/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/productivity/maps/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/meeting-action-items/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/productivity/memento-flashcards/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/productivity/notion/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
+| `optional-skills/productivity/notion/references/block-types.md` | Notion Block Types | UNVERIFIED | - | P10 | - |
 | `optional-skills/productivity/property-listings/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/shop/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/shop/references/catalog-mcp.md` | Direct Global Catalog MCP | ACTIVE | - | P10 | 2026-10-21 |
@@ -655,6 +818,7 @@ Last full audit: 2026-11-04
 | `optional-skills/productivity/shop/references/safety.md` | Safety, Security, And Legal | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/shopify/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/productivity/siyuan/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/productivity/teams-meeting-pipeline/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/productivity/telephony/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/research/bioinformatics/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/research/blogwatcher/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
@@ -732,7 +896,9 @@ Last full audit: 2026-11-04
 | `optional-skills/security/web-pentest/templates/pentest-report.md` | Penetration Test Report | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/smart-home/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/smart-home/openhue/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/social-media/DESCRIPTION.md` | DESCRIPTION | UNVERIFIED | - | P10 | - |
 | `optional-skills/social-media/reddit-reading/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
+| `optional-skills/social-media/xurl/SKILL.md` | SKILL | UNVERIFIED | - | P10 | - |
 | `optional-skills/software-development/ast-grep/SKILL.md` | SKILL | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/software-development/ast-grep/references/cli.md` | CLI reference — sg / ast-grep | ACTIVE | - | P10 | 2026-10-21 |
 | `optional-skills/software-development/ast-grep/references/install.md` | Install ast-grep | ACTIVE | - | P10 | 2026-10-21 |
@@ -806,12 +972,8 @@ Last full audit: 2026-11-04
 | `providers/README.md` | providers/ | ACTIVE | - | P10 | 2026-10-21 |
 | `scripts/build/README.md` | Shared product builders | ACTIVE | - | P10 | 2026-10-21 |
 | `scripts/update-test/HANDOFF.md` | testing the bundles branch against your normal ... | ACTIVE | - | P10 | 2026-10-21 |
+| `services/aro-gateway/README.md` | Aro Cloud Gateway — Cloudflare Worker (BYOK) | UNVERIFIED | - | P10 | - |
 | `skills/AGENTS.md` | skills/ + optional-skills/ — bundled skills, au... | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/apple/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/apple/apple-notes/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/apple/apple-reminders/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/apple/findmy/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/apple/imessage/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/autonomous-ai-agents/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/autonomous-ai-agents/claude-code/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/autonomous-ai-agents/codex/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
@@ -838,95 +1000,9 @@ Last full audit: 2026-11-04
 | `skills/autonomous-ai-agents/opencode/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/architecture-diagram/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/README.md` | ☤ ASCII Video | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/architecture.md` | Architecture Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/composition.md` | Composition & Brightness Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/effects.md` | Effect Catalog | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/inputs.md` | Input Sources | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/optimization.md` | Optimization Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/scenes.md` | Scene System & Creative Composition | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/shaders.md` | Shader Pipeline & Composable Effects | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/ascii-video/references/troubleshooting.md` | Troubleshooting Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/PORT_NOTES.md` | Port Notes — baoyu-infographic | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/analysis-framework.md` | Infographic Content Analysis Framework | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/base-prompt.md` | base-prompt | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/bento-grid.md` | bento-grid | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/binary-comparison.md` | binary-comparison | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/bridge.md` | bridge | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/circular-flow.md` | circular-flow | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/comic-strip.md` | comic-strip | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/comparison-matrix.md` | comparison-matrix | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/dashboard.md` | dashboard | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/dense-modules.md` | dense-modules | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/funnel.md` | funnel | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/hierarchical-layers.md` | hierarchical-layers | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/hub-spoke.md` | hub-spoke | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/iceberg.md` | iceberg | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/isometric-map.md` | isometric-map | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/jigsaw.md` | jigsaw | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/linear-progression.md` | linear-progression | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/periodic-table.md` | periodic-table | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/story-mountain.md` | story-mountain | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/structural-breakdown.md` | structural-breakdown | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/tree-branching.md` | tree-branching | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/venn-diagram.md` | venn-diagram | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/layouts/winding-roadmap.md` | winding-roadmap | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/structured-content-template.md` | Structured Content Template | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/aged-academia.md` | aged-academia | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/bold-graphic.md` | bold-graphic | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/chalkboard.md` | chalkboard | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/claymation.md` | claymation | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/corporate-memphis.md` | corporate-memphis | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/craft-handmade.md` | craft-handmade (DEFAULT) | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/cyberpunk-neon.md` | cyberpunk-neon | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/hand-drawn-edu.md` | hand-drawn-edu | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/ikea-manual.md` | ikea-manual | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/kawaii.md` | kawaii | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/knolling.md` | knolling | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/lego-brick.md` | lego-brick | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/morandi-journal.md` | morandi-journal | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/origami.md` | origami | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/pixel-art.md` | pixel-art | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/pop-laboratory.md` | pop-laboratory | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/retro-pop-grid.md` | retro-pop-grid | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/storybook-watercolor.md` | storybook-watercolor | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/subway-map.md` | subway-map | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/technical-schematic.md` | technical-schematic | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/baoyu-infographic/references/styles/ui-wireframe.md` | ui-wireframe | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/claude-design/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/design-md/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/design-md/templates/starter.md` | starter | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/humanizer/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/README.md` | Manim Video Skill | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/animation-design-thinking.md` | Animation Design Thinking | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/animations.md` | Animations Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/camera-and-3d.md` | Camera and 3D Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/decorations.md` | Decorations and Visual Polish | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/equations.md` | Equations and LaTeX Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/graphs-and-data.md` | Graphs, Plots, and Data Visualization | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/mobjects.md` | Mobjects Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/paper-explainer.md` | Paper Explainer Workflow | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/production-quality.md` | Production Quality Checklist | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/rendering.md` | Rendering Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/scene-planning.md` | Scene Planning Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/troubleshooting.md` | Troubleshooting | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/updaters-and-trackers.md` | Updaters and Value Trackers | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/manim-video/references/visual-design.md` | Visual Design Principles | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/README.md` | p5.js Skill | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/animation.md` | Animation | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/color-systems.md` | Color Systems | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/core-api.md` | Core API Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/export-pipeline.md` | Export Pipeline | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/interaction.md` | Interaction | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/shapes-and-geometry.md` | Shapes and Geometry | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/troubleshooting.md` | Troubleshooting | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/typography.md` | Typography | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/visual-effects.md` | Visual Effects | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/p5js/references/webgl-and-3d.md` | WebGL and 3D | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/popular-web-designs/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/popular-web-designs/templates/airbnb.md` | Design System: Airbnb | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/popular-web-designs/templates/airtable.md` | Design System: Airtable | ACTIVE | - | P13 | 2026-10-21 |
@@ -982,50 +1058,21 @@ Last full audit: 2026-11-04
 | `skills/creative/popular-web-designs/templates/wise.md` | Design System: Wise | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/popular-web-designs/templates/x.ai.md` | Design System: xAI | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/creative/popular-web-designs/templates/zapier.md` | Design System: Zapier | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/creative/songwriting-and-ai-music/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/devops/sdlc-review/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/email/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/email/email-inbox-triage/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/email/himalaya/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/email/himalaya/references/configuration.md` | Himalaya Configuration Reference | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/email/himalaya/references/message-composition.md` | Message Composition with MML (MIME Meta Language) | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/media/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/media/gif-search/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/media/songsee/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/media/youtube-content/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/media/youtube-content/references/output-formats.md` | Output Format Examples | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/note-taking/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/note-taking/obsidian/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/airtable/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/bulk-operations.md` | Bulk operations | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/cli-guide.md` | Box CLI guide | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/content-workflows.md` | Content workflows | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/hubs.md` | Box Hubs | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/oauth-setup.md` | OAuth setup | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/rest-api.md` | REST API fallback | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/sdk-development.md` | SDK development | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/search-and-ai.md` | Search, metadata, and Box AI | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/troubleshooting.md` | Troubleshooting | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/box/references/webhooks-and-events.md` | Webhooks and events | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/document-to-action-items/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/docx/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/docx/references/revisions-and-comments.md` | Revisions and Comments — XML details | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/google-workspace/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/google-workspace/references/daily-brief.md` | Daily Brief (Gmail + Calendar) | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/google-workspace/references/gmail-search-syntax.md` | Gmail Search Syntax | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/maps/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/meeting-action-items/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/notion/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/notion/references/block-types.md` | Notion Block Types | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/pdf/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/pdf/references/forms.md` | Building Fillable Forms: spec format and workflow | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/pdf/references/nano-pdf-editing.md` | Natural-language PDF text editing with nano-pdf... | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/pdf/references/ocr-extraction.md` | OCR & Document Text Extraction (merged from the... | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/powerpoint/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/product-price-monitor/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/productivity/teams-meeting-pipeline/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/weekly-review-planning/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/xlsx/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/productivity/xlsx/references/restructuring.md` | Reference-aware restructuring (xlsx_restructure... | ACTIVE | - | P13 | 2026-10-21 |
@@ -1036,8 +1083,6 @@ Last full audit: 2026-11-04
 | `skills/research/grounded-citations/references/citation-formats.md` | Citation formats per output target | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/research/grounded-citations/references/grounding-rationale.md` | Why numbered ledger ids (grounding research basis) | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/research/llm-wiki/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/social-media/DESCRIPTION.md` | DESCRIPTION | ACTIVE | - | P13 | 2026-10-21 |
-| `skills/social-media/xurl/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/software-development/codebase-inspection/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/software-development/dogfood/SKILL.md` | SKILL | ACTIVE | - | P13 | 2026-10-21 |
 | `skills/software-development/dogfood/references/issue-taxonomy.md` | Issue Taxonomy | ACTIVE | - | P13 | 2026-10-21 |
@@ -1077,8 +1122,5 @@ Last full audit: 2026-11-04
 | `tools/wakewords/README.md` | Bundled wake-word models | ACTIVE | - | P10 | 2026-10-21 |
 | `tui_gateway/AGENTS.md` | tui_gateway/ + ui-tui/ — the TUI and its JSON-R... | ACTIVE | - | P10 | 2026-10-21 |
 | `ui-tui/README.md` | Hermes TUI | ACTIVE | - | P10 | 2026-10-21 |
-| `web/AGENTS.md` | web/ + hermes_cli/web_routers/ — the dashboard ... | ACTIVE | - | P10 | 2026-10-21 |
-| `web/README.md` | Hermes Agent — Web UI | ACTIVE | - | P10 | 2026-10-21 |
-| `docs/research/47-teardown-browser-panel.md` | Browser panel comparison and blocked acceptance | ACTIVE | - | Owner browser request | 2026-11-12 |
-| `docs/adr/0027-browser-panel-adaptation.md` | Browser panel adaptation decision | ACTIVE | - | Owner browser request | 2026-11-12 |
-| `evidence/teardown/browser-panel-2026-11-12/checkpoint.md` | Browser comparison and startup evidence | ACTIVE | - | Owner browser request | 2026-11-12 |
+| `web/AGENTS.md` | web/ + aro_cli/web_routers/ — the dashboard (ar... | ACTIVE | - | P10 | 2026-10-21 |
+| `web/README.md` | Aro Agent — Dashboard | ACTIVE | - | P10 | 2026-10-21 |
