@@ -103,6 +103,18 @@ def _surface(layer: str, code: str, retryable: bool, provider: str = "", model: 
     return surface
 
 
+def _provider_auth_error_code(provider: str, error_text: str) -> str:
+    """``ProviderProfile.auth_error_code`` for this rejection, or ``""``."""
+    try:
+        from providers import get_provider_profile
+
+        hook = getattr(get_provider_profile(provider) if provider else None, "auth_error_code", None)
+        code = hook(error_text) if callable(hook) else None
+        return code if isinstance(code, str) else ""
+    except Exception:  # pragma: no cover — advisory only, never break the error path
+        return ""
+
+
 def _api_key_env(provider: str) -> str:
     """The env var holding ``provider``'s API key, so the client can open that row."""
     try:
@@ -189,6 +201,12 @@ def build_error_surface_from_result(result: Any, provider: str = "", model: str 
         if not isinstance(retryable, bool):
             retryable = reason not in _NON_RETRYABLE_REASONS
         surface = _surface(_result_layer(reason, error_text, provider), reason, retryable, provider, model)
+        if surface["layer"] == LAYER_AUTH and (code := _provider_auth_error_code(provider, error_text)):
+            # The provider named the cause (e.g. a relay's own sign-in, not the key it carries):
+            # its code replaces the generic key/sign-in wording and recovery.
+            surface["code"] = code
+            surface.pop("auth_kind", None)
+            surface.pop("api_key_env", None)
         # When the provider named the moment its limit lifts (Retry-After / ``resets_at``,
         # ``agent/turn_recovery.py::_stamp_limit_reset``) the card can say "Limit resets at HH:mm"
         # next to Retry instead of leaving the user to guess (#98852). Epoch seconds.

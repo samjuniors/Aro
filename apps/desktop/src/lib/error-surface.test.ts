@@ -215,3 +215,22 @@ describe('limit reset (#98852)', () => {
     ).toBeUndefined()
   })
 })
+
+describe('Aro Cloud sign-in rejection (aro_cloud_sign_in)', () => {
+  const surface = parseErrorSurface({ code: 'aro_cloud_sign_in', layer: 'auth', provider: 'aro-cloud', retryable: false })
+
+  it('says to sign in to Aro Cloud, not to replace an API key', () => {
+    const text = errorCardText(en.assistant.thread, surface)
+
+    expect(text.title).toBe(en.assistant.thread.errorCodes.aro_cloud_sign_in.title)
+    expect(text.title).not.toMatch(/API key/i)
+  })
+
+  it('offers the Aro Cloud sign-in and Retry, never the update-key link', () => {
+    const plan = errorRecoveryPlan(surface)
+
+    expect(plan.signInAroCloud).toBe(true)
+    expect(plan.retry).toBe(true)
+    expect(plan.updateApiKey).toBe(false)
+  })
+})

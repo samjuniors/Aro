@@ -78,6 +78,8 @@ def _effective_provider_label() -> str:
         effective = requested or "auto"
 
     if effective == "openrouter":
+        from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
         # A custom endpoint may live in config.yaml (model.base_url, the canonical location) or
         # the legacy OPENAI_BASE_URL env var; either way labeling it "OpenRouter" is misleading.
         try:
@@ -85,7 +87,7 @@ def _effective_provider_label() -> str:
         except Exception:
             model_cfg = None
         config_base_url = (model_cfg.get("base_url") or "").strip() if isinstance(model_cfg, dict) else ""
-        if config_base_url or get_env_value("OPENAI_BASE_URL"):
+        if config_base_url or (not managed_openai_profile() and get_env_value("OPENAI_BASE_URL")):
             effective = "custom"
     return provider_label(effective)
 

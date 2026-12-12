@@ -218,6 +218,7 @@ export interface EnvVarInfo {
   redacted_value: null | string
   tools: string[]
   url: null | string
+  vault_managed?: boolean
 }
 
 export interface EnvProviderProfile {

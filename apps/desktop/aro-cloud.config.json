@@ -1,0 +1,8 @@
+{
+  "$comment": "Public Aro Cloud client identifiers bundled into every desktop build. Not secrets: a Firebase web API key and an OAuth desktop client ID ship inside every client. An empty value turns that feature off honestly (sign-in or gateway routing shows as not configured). ARO_FIREBASE_API_KEY, ARO_GOOGLE_OAUTH_DESKTOP_CLIENT_ID and ARO_CLOUD_GATEWAY_URL override these for dev and e2e runs only.",
+  "projectId": "aro1-e35ac",
+  "authDomain": "aro1-e35ac.firebaseapp.com",
+  "apiKey": "",
+  "googleClientId": "",
+  "gatewayUrl": ""
+}

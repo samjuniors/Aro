@@ -18,6 +18,11 @@ def _inject_fake_hermes_cli(monkeypatch):
     """Inject fake hermes_cli modules so yaml/curses aren't required."""
     fake_config_mod = types.ModuleType("hermes_cli.config")
     fake_config_mod.save_config = lambda c: None
+    # _write_env goes through profile_env_transaction, which needs the real .env helpers.
+    import aro_cli.config as real_config
+    for name in ("_env_line_defines_key", "_quote_env_value", "_read_env_lines", "_write_env_lines",
+                 "validate_env_var_name_for_write"):
+        setattr(fake_config_mod, name, getattr(real_config, name))
 
     fake_setup_mod = types.ModuleType("hermes_cli.memory_setup")
     fake_setup_mod._curses_select = lambda *a, **kw: 0

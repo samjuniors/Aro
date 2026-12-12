@@ -16,6 +16,8 @@ import {
 interface FakeChild extends EventEmitter {
   pid: number
   killed: boolean
+  exitCode: number | null
+  signalCode: NodeJS.Signals | null
   stdin: PassThrough
   stdout: PassThrough
   stderr: PassThrough
@@ -52,12 +54,15 @@ function createFakeChild(pid = 4242): FakeChild {
 
   child.pid = pid
   child.killed = false
+  child.exitCode = null
+  child.signalCode = null
   child.stdin = stdin
   child.stdout = stdout
   child.stderr = stderr
   child.writtenLines = writtenLines
   child.kill = () => {
     child.killed = true
+    child.signalCode = 'SIGTERM'
     child.emit('exit', null, 'SIGTERM')
 
     return true
@@ -66,8 +71,16 @@ function createFakeChild(pid = 4242): FakeChild {
     stdout.write(`${JSON.stringify(obj)}\n`)
   }
   child.crash = (code = 1, signal: NodeJS.Signals | null = null) => {
+    child.exitCode = code
+    child.signalCode = signal
     child.emit('exit', code, signal)
   }
+  stdin.on('finish', () => {
+    if (child.exitCode === null && child.signalCode === null) {
+      child.exitCode = 0
+      child.emit('exit', 0, null)
+    }
+  })
 
   return child
 }
@@ -441,5 +454,121 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     assert.match(supervisor.getDiagnostics().lastError ?? '', /stdout buffer limit/i)
 
     await supervisor.stopAll()
+  })
+
+  it('blocks a racing start until the in-flight stop has completed cleanup', async () => {
+    const spawned: FakeChild[] = []
+    let racedStart: Promise<unknown> | null = null
+    let observedStoppedDuringStop = false
+
+    const supervisor = createAroRuntimeSupervisor({
+      shutdownGraceMs: 0,
+      forceKillProcessTree: pid => {
+        const child = spawned.find(candidate => candidate.pid === pid)
+
+        if (child) {
+          setTimeout(() => {
+            Reflect.set(child, 'exitCode', 0)
+            Reflect.set(child, 'signalCode', null)
+            child.emit('exit', 0, null)
+          }, 10)
+        }
+      },
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
+      spawnChild: (_command, _args, _options) => {
+        const child = createFakeChild(8200 + spawned.length)
+        child.stdin.end = () => child.stdin
+        spawned.push(child)
+        queueMicrotask(() => {
+          child.emitLine({
+            jsonrpc: '2.0',
+            method: 'event',
+            params: { type: 'gateway.ready', payload: {} }
+          })
+        })
+
+        return child as unknown as ChildProcess
+      }
+    })
+
+    supervisor.onStatusChange(diagnostics => {
+      if (diagnostics.state === 'stopped' && !observedStoppedDuringStop) {
+        observedStoppedDuringStop = true
+        racedStart = supervisor.start('default')
+      }
+    })
+
+    await supervisor.start('default')
+    await supervisor.stop('default')
+
+    assert.equal(observedStoppedDuringStop, true)
+    assert.ok(racedStart)
+    await assert.rejects(
+      () => racedStart!,
+      (err: unknown) => err instanceof AroRuntimeWorkerError && err.code === 'ARO_WORKER_STOP_IN_PROGRESS'
+    )
+    assert.equal(spawned.length, 1)
+    assert.equal(supervisor.getDiagnostics().state, 'stopped')
+
+    // The barrier is released only after stop() settles.
+    await supervisor.start('default')
+    assert.equal(spawned.length, 2)
+    await supervisor.stopAll()
+  })
+
+  it('retains child ownership and blocks replacement when shutdown cannot be verified', async () => {
+    const spawned: FakeChild[] = []
+
+    const supervisor = createAroRuntimeSupervisor({
+      shutdownGraceMs: 0,
+      forceKillProcessTree: () => {
+        // Simulate taskkill failing to prove that the process exited.
+      },
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),
+      spawnChild: () => {
+        const fake = createFakeChild(8101)
+        fake.stdin.end = () => fake.stdin
+        spawned.push(fake)
+        queueMicrotask(() => {
+          fake.emitLine({
+            jsonrpc: '2.0',
+            method: 'event',
+            params: { type: 'gateway.ready', payload: {} }
+          })
+        })
+
+        return fake as unknown as ChildProcess
+      }
+    })
+
+    await supervisor.start('default')
+    const child = spawned[0]
+    const processChild = child as unknown as ChildProcess
+    Object.defineProperty(processChild, 'exitCode', { value: null, writable: true, configurable: true })
+    Object.defineProperty(processChild, 'signalCode', { value: null, writable: true, configurable: true })
+
+    // Simulate a worker that ignores stdin EOF; the normal fake-child fixture
+    // exits gracefully on EOF, which would bypass the failed tree-kill path.
+    child.stdin.removeAllListeners('finish')
+    // POSIX stops with SIGTERM rather than the tree kill, so the worker must ignore that too.
+    child.kill = () => true
+
+    await assert.rejects(
+      () => supervisor.stop('default'),
+      (err: unknown) => err instanceof AroRuntimeWorkerError && err.code === 'ARO_WORKER_STOP_FAILED'
+    )
+    assert.equal(supervisor.getDiagnostics().state, 'unavailable')
+    assert.equal(supervisor.getDiagnostics().pid, child.pid)
+
+    await assert.rejects(
+      () => supervisor.start('default'),
+      (err: unknown) => err instanceof AroRuntimeWorkerError && err.code === 'ARO_WORKER_STOP_FAILED'
+    )
+    assert.equal(spawned.length, 1)
+
+    Reflect.set(processChild, 'signalCode', 'SIGKILL')
+    child.emit('exit', null, 'SIGKILL')
+    assert.equal(supervisor.getDiagnostics().state, 'stopped')
+    assert.equal(supervisor.getDiagnostics().pid, null)
   })
 })

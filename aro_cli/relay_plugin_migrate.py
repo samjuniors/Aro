@@ -149,6 +149,19 @@ def _comment_out_legacy_lines(lines: list[str], names: set[str]) -> list[str]:
 def migrate_profile_relay_env(home: Path, *, validate: bool = True) -> RelayMigrationResult:
     """Migrate ONE profile home's ``.env``. Never raises for a no-op; a Relay import/validation failure
     leaves ``.env`` untouched and is reported in ``validation_error``."""
+    from aro_cli.profile_env_transaction import profile_env_transaction
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked
+
+    env_path = home / ".env"
+    if not env_path.is_file():
+        return RelayMigrationResult(home=home, skipped_reason="no .env")
+    with profile_env_transaction(env_path):
+        if legacy_slot_revoked(home, OPENAI_SLOT):
+            return RelayMigrationResult(home=home, skipped_reason="profile uses protected credentials")
+        return _migrate_relay_env_locked(home, validate=validate)
+
+
+def _migrate_relay_env_locked(home: Path, *, validate: bool) -> RelayMigrationResult:
     from aro_cli.config import _env_line_defines_key, _quote_env_value, _read_env_lines, _write_env_lines
     result = RelayMigrationResult(home=home)
     env_path = home / ".env"

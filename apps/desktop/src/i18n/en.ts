@@ -5821,6 +5821,10 @@ export const en: Translations = {
         free_tier_refused: {
           title: "Aro couldn't send that without signing in",
           body: 'Signing in with a Nous account is free.'
+        },
+        aro_cloud_sign_in: {
+          title: 'Sign in to Aro Cloud to use this model',
+          body: "This profile sends its model calls through Aro Cloud, and it isn't signed in or the sign-in expired. Sign in, then retry."
         }
       },
       errorAuthKinds: {
@@ -5850,6 +5854,7 @@ export const en: Translations = {
       errorUpdateApiKey: 'Update API key',
       errorSignInAgain: provider => `Sign in to ${provider} again`,
       errorSignInFreeTier: 'Sign in with a Nous account',
+      errorSignInAroCloud: 'Sign in to Aro Cloud',
       errorOauthExpired: provider =>
         `Your ${provider} sign-in has expired or was revoked. Sign in again to keep chatting.`,
       errorOpenLogs: 'Open logs',

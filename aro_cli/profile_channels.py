@@ -296,22 +296,32 @@ def _env_key_of_line(line: str) -> Optional[str]:
 def strip_channel_env_file(env_path: Path, index: Optional[ChannelKeyIndex] = None) -> Dict[str, List[str]]:
     """Drop every messaging-channel assignment from ``env_path`` in place; comments, blank lines and
     every other key survive verbatim. Returns ``{platform: [keys removed]}``."""
-    if not env_path.is_file():
+    from aro_cli.config import _env_line_defines_key, _read_env_lines, _write_env_lines
+    from aro_cli.profile_env_transaction import profile_env_transaction
+    from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, legacy_slot_revoked
+
+    if not env_path.parent.is_dir():
         return {}
     index = index or ChannelKeyIndex()
-    removed: Dict[str, List[str]] = {}
-    kept: List[str] = []
-    text = env_path.read_text(encoding="utf-8-sig", errors="replace")
-    for line in text.splitlines():
-        key = _env_key_of_line(line)
-        platform = index.platform_for(key) if key else None
-        if key is None or platform is None:
-            kept.append(line)
-        else:
-            removed.setdefault(platform, []).append(key)
-    if removed:
-        env_path.write_text("\n".join(kept) + ("\n" if text.endswith("\n") or kept else ""), encoding="utf-8")
-    return removed
+    with profile_env_transaction(env_path):
+        if not env_path.is_file():
+            return {}
+        lines = _read_env_lines(env_path)
+        protected = legacy_slot_revoked(env_path.parent, OPENAI_SLOT)
+        if protected and any(_env_line_defines_key(line, OPENAI_SLOT, is_windows=True) for line in lines):
+            raise ValueError("Protected OpenAI key cleanup is pending. Retry the vault migration before editing .env.")
+        removed: Dict[str, List[str]] = {}
+        kept: List[str] = []
+        for line in lines:
+            key = _env_key_of_line(line)
+            platform = index.platform_for(key) if key else None
+            if key is None or platform is None or (protected and key.upper() == OPENAI_SLOT):
+                kept.append(line)
+            else:
+                removed.setdefault(platform, []).append(key)
+        if removed:
+            _write_env_lines(env_path, kept, preserve_mode=True)
+        return removed
 
 
 def _channel_config_paths(raw: dict, platforms: Iterable[str]) -> List[Tuple[str, ...]]:

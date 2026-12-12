@@ -115,6 +115,11 @@ class OSSBackend(Mem0Backend):
     """Wraps mem0.Memory for self-hosted (OSS) mode."""
 
     def __init__(self, oss_config: dict):
+        from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+        if any(str((oss_config.get(name) or {}).get("provider") or "").strip().lower() in {"", "openai", "azure_openai"}
+               for name in ("llm", "embedder")):
+            refuse_legacy_openai_route("OpenAI-backed mem0 memory")
         import os
         from mem0 import Memory
         from ._oss_providers import EMBEDDER_PROVIDERS, KNOWN_DIMS, LLM_PROVIDERS

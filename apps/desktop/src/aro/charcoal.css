@@ -43,7 +43,7 @@
 :root[data-aro-ui='true'][data-theme='charcoal'] .app-titlebar + div {
   margin-inline-end: 2px;
   margin-block-end: 2px;
-  border-radius: 14px;
+  border-radius: var(--aro-radius-overlay);
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-rail {
@@ -52,7 +52,7 @@
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-rail [aria-current='page'] {
-  border-radius: 10px;
+  border-radius: var(--aro-radius-panel);
   background: var(--aro-hover);
   box-shadow: none;
 }
@@ -105,7 +105,7 @@
 
 :root[data-aro-ui='true'][data-theme='charcoal'] [data-aro-fresh-chat] [data-slot='composer-surface'] {
   border-color: var(--aro-line-strong);
-  border-radius: 21px;
+  border-radius: var(--aro-radius-overlay);
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] [data-aro-fresh-chat] [data-slot='composer-fade'] {
@@ -133,12 +133,12 @@
   min-height: 36px;
   padding: 4px 6px;
   margin-block-end: 4px;
-  border-radius: 12px;
+  border-radius: var(--aro-radius-panel);
   background: transparent;
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] .aro-codex-project-context [data-aro-project-control] {
-  border-radius: 9999px !important;
+  border-radius: var(--aro-radius-pill) !important;
   border: 1px solid var(--aro-line);
   background: var(--aro-raise);
   color: var(--aro-ink-2);
@@ -154,12 +154,12 @@
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) {
-  border-radius: 9999px !important;
+  border-radius: var(--aro-radius-pill) !important;
   overflow: hidden;
 }
 
 :root[data-aro-ui='true'][data-theme='charcoal'] :is([data-slot='progress'], [role='progressbar'], .progress-slide, .progress-track) > * {
-  border-radius: 9999px !important;
+  border-radius: var(--aro-radius-pill) !important;
 }
 
 .charcoal-local-context {
@@ -197,7 +197,7 @@
   height: 32px;
   width: clamp(96px, 18vw, 238px);
   margin-inline: 0 4px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
 }
 
 :root[data-theme='charcoal'] [data-zone-tabstrip] [data-preview-browser-tab] {
@@ -206,7 +206,7 @@
 
 :root[data-aro-ui='true'][data-aro-shell='codex'][data-theme='charcoal'] .aro-workspace-sidebar .workspace-tab {
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   transition:
     background-color var(--aro-dur-fast) var(--aro-ease-standard),
     color var(--aro-dur-fast) var(--aro-ease-standard);
@@ -220,14 +220,14 @@
 :root[data-theme='charcoal'] [data-zone-tabstrip]:has([data-preview-browser-tab]) [data-tree-tab='files'] {
   align-self: center;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   box-shadow: none;
   text-transform: none;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'][data-theme='charcoal'] .aro-browser-settings .settings-group {
   background: var(--aro-code);
-  border-radius: 16px;
+  border-radius: var(--aro-radius-overlay);
 }
 
 @container (min-width: 42rem) {
@@ -238,7 +238,7 @@
 
 :root[data-theme='charcoal'] .aro-browser-options {
   min-width: 15rem;
-  border-radius: 16px;
+  border-radius: var(--aro-radius-overlay);
 }
 
 :root[data-theme='charcoal'] .aro-browser-options :is([role='menuitem'], [role='menuitemradio']) {
@@ -279,7 +279,7 @@
 :root[data-theme='charcoal'] .aro-browser-navigation {
   gap: 0;
   padding-inline: 3px;
-  border-radius: 999px;
+  border-radius: var(--aro-radius-pill);
   background: var(--aro-well);
 }
 
@@ -291,7 +291,7 @@
 
 :root[data-theme='charcoal'] .aro-browser-toolbar .aro-browser-address-input {
   background: var(--aro-well);
-  border-radius: 999px;
+  border-radius: var(--aro-radius-pill);
 }
 
 :root[data-theme='charcoal'] .aro-browser-toolbar .aro-browser-address-input:hover,
@@ -330,7 +330,7 @@
 
 :root[data-theme='charcoal'] .aro-workspace-launchpad .workspace-launch-address {
   min-height: var(--aro-browser-control-height);
-  border-radius: 999px;
+  border-radius: var(--aro-radius-pill);
   background: var(--aro-well);
 }
 
@@ -353,7 +353,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'][data-theme='charcoal'] .aro-workspace-launchpad [data-slot='workspace-launch-action'] {
   margin: 0;
   min-height: 40px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   background: var(--aro-code);
 }
 
@@ -368,7 +368,7 @@
   gap: 10px;
   min-width: 0;
   padding: 10px;
-  border-radius: 8px;
+  border-radius: var(--aro-radius-control);
   color: var(--aro-ink);
   cursor: pointer;
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard);
@@ -376,7 +376,7 @@
 
 .workspace-browser-suggestion {
   flex-direction: column;
-  font-size: 12px;
+  font-size: var(--aro-text-xs);
 }
 
 .workspace-browser-suggestion span {

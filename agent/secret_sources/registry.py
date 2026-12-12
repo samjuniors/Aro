@@ -24,6 +24,7 @@ from agent.secret_sources.base import (
     SECRET_SOURCE_API_VERSION, ErrorKind, FetchResult, SecretSource, is_valid_env_name,
     reset_source_environment, set_source_environment,
 )
+from aro_cli.provider_key_legacy_policy import legacy_slot_revoked
 from hermes_constants import hermes_home_key, normalize_scope
 
 logger = logging.getLogger(__name__)
@@ -326,8 +327,9 @@ class _Applier:
     """Apply phase state for one orchestrated pass: sequential, first-wins, attributed."""
 
     def __init__(self, env: MutableMapping[str, str], report: ApplyReport,
-                 protected: Dict[str, str], preserve: frozenset) -> None:
+                 protected: Dict[str, str], preserve: frozenset, home: Path) -> None:
         self.env, self.report, self.protected, self.preserve = env, report, protected, preserve
+        self.home = home
         self.claimed: Dict[str, str] = {}  # var → source name that won it
 
     def apply_source(self, source: SecretSource, cfg: dict, result: FetchResult,
@@ -357,7 +359,7 @@ class _Applier:
         if not is_valid_env_name(var):
             sr.skipped_invalid.append(var)
             return False
-        if var in self.protected:
+        if var in self.protected or legacy_slot_revoked(self.home, var):
             sr.skipped_protected.append(var)
             return False
         if var in self.claimed:
@@ -428,7 +430,7 @@ def apply_all(secrets_cfg: dict, home_path: Path,
     # An alias never shadows a var some source supplies by its real name.
     supplied_directly = {v for _, _, r in fetches if r.ok for v in r.secrets if isinstance(v, str)}
 
-    applier = _Applier(env, report, protected, preserve)
+    applier = _Applier(env, report, protected, preserve, home_path)
     for source, cfg, result in fetches:
         applier.apply_source(source, cfg, result, profile, supplied_directly)
     return report

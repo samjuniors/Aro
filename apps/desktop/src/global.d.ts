@@ -606,6 +606,25 @@ declare global {
         ) => () => void
         onStatusChange: (callback: (payload: AroRuntimeDiagnosticsWire) => void) => () => void
       }
+      providerKeys?: {
+        status: (scope?: { connectionId?: string | null; profile?: string | null }) => Promise<{
+          supported: boolean
+          managed: boolean
+          configured: boolean
+        }>
+        promptSet: (scope?: { connectionId?: string | null; profile?: string | null }) => Promise<{
+          status: 'saved' | 'cancelled' | 'busy' | 'unavailable' | 'blocked'
+          managed: boolean
+          configured: boolean
+          message?: string
+        }>
+        remove: (scope?: { connectionId?: string | null; profile?: string | null }) => Promise<{
+          removed: boolean
+          managed: boolean
+          configured: boolean
+          message?: string
+        }>
+      }
       // The aro bridge daemon (aro.jsonl/1): Electron main owns the python
       // child; the renderer only sees these invokes plus the per-session
       // event/exit channels. Tools are delegated BACK through toolResult.

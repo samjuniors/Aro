@@ -90,7 +90,7 @@ const METRICS = Object.keys(COUNTERS) as Metric[]
 
 type FileCounts = Partial<Record<Metric, number>>
 
-function collectSourceFiles(dir: string): string[] {
+function collectSourceFiles(dir: string, excluded: Set<string> = EXCLUDED_RELATIVE_PATHS): string[] {
   const results: string[] = []
 
   for (const entry of readdirSync(dir)) {
@@ -101,11 +101,11 @@ function collectSourceFiles(dir: string): string[] {
     const fullPath = join(dir, entry)
 
     if (statSync(fullPath).isDirectory()) {
-      results.push(...collectSourceFiles(fullPath))
+      results.push(...collectSourceFiles(fullPath, excluded))
     } else if (/\.(ts|tsx|css)$/.test(entry) && !/\.test\.tsx?$/.test(entry) && !entry.endsWith('.d.ts')) {
       const rel = fullPath.slice(SRC_ROOT.length + 1).replace(/\\/g, '/')
 
-      if (!EXCLUDED_RELATIVE_PATHS.has(rel)) {
+      if (!excluded.has(rel)) {
         results.push(fullPath)
       }
     }
@@ -232,5 +232,45 @@ describe('no-raw-visuals ratchet', () => {
       shrank,
       `Counts dropped. Lower the baseline in this change: UPDATE_RATCHET=1 npx vitest run no-raw-visuals\n${shrank.join('\n')}`
     ).toEqual([])
+  }, 30_000)
+
+  // Zero-tolerance (not ratcheted) CSS checks. They cover host-theme.css and
+  // styles.css, which the ratchet above excludes; only tokens.css defines raw values.
+  function cssOffenders(isRaw: (line: string) => boolean): string[] {
+    const offenders: string[] = []
+
+    for (const file of collectSourceFiles(SRC_ROOT, new Set(['aro/tokens.css']))) {
+      if (!file.endsWith('.css')) {
+        continue
+      }
+
+      readFileSync(file, 'utf8')
+        .split(/\r?\n/)
+        .forEach((line, i) => {
+          if (!line.includes('design-allow:') && isRaw(line)) {
+            offenders.push(`${file.slice(SRC_ROOT.length + 1)}:${i + 1}: ${line.trim()}`)
+          }
+        })
+    }
+
+    return offenders
+  }
+
+  // em stays legal: it sizes relative to the parent (inline code inside prose).
+  it('CSS font-size values come from the type tokens (DESIGN.md 3.6)', () => {
+    const offenders = cssOffenders(line => /font-size:\s*\d*\.?\d+(?:px|rem)\b/.test(line))
+
+    expect(offenders, `Use var(--aro-text-*) instead:\n${offenders.join('\n')}`).toEqual([])
+  }, 30_000)
+
+  it('CSS border radii come from the role tokens (DESIGN.md 3.1)', () => {
+    // 0, %, inherit and var(...) (fallbacks included) are fine; a bare length is not.
+    const offenders = cssOffenders(line =>
+      [...line.matchAll(/(?<![\w-])border(?:-[a-z]+)*-radius\s*:([^;}]*)/g)].some(m =>
+        /\d(?:px|rem|em)\b/.test(m[1]!.replace(/var\((?:[^()]|\([^()]*\))*\)/g, ''))
+      )
+    )
+
+    expect(offenders, `Use var(--aro-radius-*) instead:\n${offenders.join('\n')}`).toEqual([])
   }, 30_000)
 })

@@ -43,3 +43,6 @@ Sep 30, 2026 · commit `2ed24927` — *"rebrand: Aro family surface pass (samjun
 | 12 | `ARO_AGENT_LOGO` as *skin default* parity | Some banner-skin paths still reference the legacy logo variable — verify all skins resolve the Aro logo |
 
 Order of attack: **5+6+7 first** (shipping pipeline — an unsigned/unupdatable fork is dead on arrival) → **1+2** (user-facing identity) → **3+4** (code-wide, one mechanical PR each) → **8–12** cleanup sweeps with a CI lint (`ban-hermes-strings` on user-facing surfaces).
+
+## Deep-rebrand TODO addition (2026-11-28): internal `codex` shell/theme ids
+Rename together, with one migration: theme id `codex` → `aro` (`themes/presets.ts`, `ARO_THEME_NAMES`, `main.tsx`, `themes/context.tsx`; migrate `localStorage['aro.theme']`, `['conductor.theme']` and per-profile `skinPref` values, or alias `codex` in `resolveTheme`), `data-aro-shell` / `data-design` value `codex`, `.aro-codex-*` classes, `--codex-*` vars, `src/aro/codex-*.css`, `data-aro-composer-layout="codex"`. User-visible label is already "Aro Signature". See docs/research/51 section 9.

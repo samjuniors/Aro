@@ -239,7 +239,10 @@ def _provider_has_credentials(runtime_provider: str) -> bool:
     checks elsewhere, and get_auth_status() returns a bare {logged_in: False} for anything it doesn't dispatch."""
     if runtime_provider == "openrouter":
         from aro_cli.config import get_env_value
-        return any(str(get_env_value(k) or "").strip() for k in ("OPENROUTER_API_KEY", "OPENAI_API_KEY"))
+        from aro_cli.provider_key_legacy_policy import OPENAI_SLOT, managed_openai_profile
+
+        keys = ("OPENROUTER_API_KEY",) if managed_openai_profile() else ("OPENROUTER_API_KEY", OPENAI_SLOT)
+        return any(str(get_env_value(k) or "").strip() for k in keys)
     from aro_cli.auth import PROVIDER_REGISTRY, get_auth_status
     pconfig = PROVIDER_REGISTRY.get(runtime_provider)
     if pconfig and getattr(pconfig, "auth_type", "") == "api_key":

@@ -1,12 +1,15 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $activeGatewayProfile } from '@/store/profile'
+
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
 
 describe('AroCloudGatewaySection', () => {
   afterEach(() => {
     cleanup()
     delete (window as any).aroDesktop
+    $activeGatewayProfile.set('default')
   })
 
   it('renders Google sign-in button when signed out and signs in successfully', async () => {
@@ -98,5 +101,37 @@ describe('AroCloudGatewaySection', () => {
       expect(mockLogout).toHaveBeenCalled()
       expect(screen.getByRole('button', { name: 'Sign in with Google' })).toBeTruthy()
     })
+  })
+
+  it('signs in, reads the session and signs out for the profile the settings edit', async () => {
+    $activeGatewayProfile.set('work')
+    let currentAccount: any = null
+    const mockLogin = vi.fn().mockImplementation(async (_config: unknown, profileKey: string) => {
+      currentAccount = {
+        uid: 'uid_work',
+        email: 'work@aro.test',
+        displayName: 'Work User',
+        profileKey,
+        expiresAt: Date.now() + 3600000
+      }
+      return { ok: true, account: currentAccount }
+    })
+    const mockGetSession = vi.fn().mockImplementation(async () => ({ ok: true, account: currentAccount }))
+    const mockLogout = vi.fn().mockResolvedValue({ ok: true })
+
+    ;(window as any).aroDesktop = {
+      aroAuth: { getSession: mockGetSession, login: mockLogin, logout: mockLogout, listAccounts: vi.fn() }
+    }
+
+    render(<AroCloudGatewaySection />)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in with Google' }))
+    expect(await screen.findByText('Work User')).toBeTruthy()
+    fireEvent.click(screen.getByText('Sign out'))
+
+    await waitFor(() => expect(mockLogout).toHaveBeenCalledWith('work'))
+    expect(mockLogin).toHaveBeenCalledWith(undefined, 'work')
+    expect(mockGetSession).toHaveBeenCalledWith('work')
+    expect(mockGetSession).not.toHaveBeenCalledWith('default')
   })
 })

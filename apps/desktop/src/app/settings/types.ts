@@ -17,7 +17,7 @@ export type SettingsView =
   | 'sessions'
   | 'vault'
   | `config:${string}`
-export type EnvPatch = Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value'>>
+export type EnvPatch = Partial<Pick<EnvVarInfo, 'is_set' | 'redacted_value' | 'vault_managed'>>
 
 export interface SettingsPageProps {
   gateway?: HermesGateway | null
@@ -50,5 +50,7 @@ export interface EnvRowProps {
   onSave: (key: string, editKey?: string) => void
   onClear: (key: string, editKey?: string) => void
   onReveal: (key: string) => void
+  onVaultStatus?: (key: string, configured: boolean) => void
+  profile?: string
   compact?: boolean
 }

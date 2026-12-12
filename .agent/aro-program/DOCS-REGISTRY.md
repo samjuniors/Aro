@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1119
+Total registered documents: 1130
 Last registry/link scan: 2026-12-12
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -14,6 +14,8 @@ Last registry/link scan: 2026-12-12
 | `.agent/aro-program/DOCS-GOVERNANCE.md` | Docs governance: reconcile, supersede, archive | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/FEATURE-TEARDOWN.md` | Feature teardown: learn from another app, build... | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/HANDOFF.md` | Aro agent handoff | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
+| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/PROGRAM.md` | PROGRAM: rules for every phase | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/PROJECT-DESCRIPTION.md` | Text for the Claude Project description (paste ... | ACTIVE | - | P10 | 2026-10-21 |
@@ -33,6 +35,7 @@ Last registry/link scan: 2026-12-12
 | `.agent/aro-program/evidence/competitor-watch/2026-12-09.md` | Competitor watch — 2026-12-09 (first run; windo... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/2026-12-10.md` | Competitor watch — 2026-12-10 (window: after 20... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/2026-12-11.md` | Competitor watch — 2026-12-11 (window: after 20... | ACTIVE | - | P17 | 2026-12-11 |
+| `.agent/aro-program/evidence/competitor-watch/2026-12-12.md` | Competitor watch — 2026-12-12 | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/competitor-watch/LEDGER.md` | Competitor watch ledger | ACTIVE | - | P17 | 2026-12-11 |
 | `.agent/aro-program/evidence/consolidation-identity-audit-2026-11-03.md` | Consolidation & Aro identity sweep audit - 2026... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/cross-interface-profiles-2026-11-04.md` | Evidence: Cross-Interface Agent Profiles Sync A... | ACTIVE | - | P10 | 2026-11-04 |
@@ -169,9 +172,12 @@ Last registry/link scan: 2026-12-12
 | `docs/adr/0027-browser-panel-adaptation.md` | ADR0027: Browser panel adaptation | ACTIVE | - | Owner browser request | 2026-11-12 |
 | `docs/adr/0028-aro-independent-runtime-and-billing.md` | ADR-0028: Aro Independent Agent Runtime & Billi... | UNVERIFIED | - | P10 | - |
 | `docs/adr/0030-aro-cloud-gateway-hermes-retirement.md` | ADR-0030: Aro Cloud Gateway and safe retirement... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0031-sec01-two-stage-bootstrap-and-profile-lease.md` | ADR-0031: SEC-01 Two-Stage Bootstrap, Deferred ... | ACTIVE | - | SEC-01 | 2026-12-03 |
 | `docs/adr/0033-skill-name-portability-lint.md` | ADR 0033: Advisory lint for portable Agent Skil... | UNVERIFIED | - | P10 | - |
 | `docs/adr/0034-credential-store-output-redaction.md` | ADR 0034: Credential-store reads are redacted, ... | UNVERIFIED | - | P10 | - |
 | `docs/architecture/0031-hermes-dependency-audit-and-native-migration.md` | ADR-0031: Hermes Dependency Audit and Native Ar... | UNVERIFIED | - | P10 | - |
+| `docs/architecture/0032-cloud-gateway-agent-routing-plan.md` | ADR-0032 (proposed): routing agent model calls ... | UNVERIFIED | - | P10 | - |
+| `docs/architecture/0033-windows-provider-key-vault.md` | Windows provider-key vault (SEC-01) | ACTIVE | - | SEC-01 | 2026-11-30 |
 | `docs/brand/BRAND.md` | Aro Brand Guidelines | ACTIVE | - | P16 | 2026-11-02 |
 | `docs/brand/RIBBON-LOGO-ASSETS.md` | Aro folded-ribbon logo — asset contract | UNVERIFIED | - | P16 | - |
 | `docs/design/ARO-SETTINGS-FINAL-UX-CANDIDATE.md` | Aro Settings — Final UX candidate (source imple... | UNVERIFIED | - | P10 | - |
@@ -227,6 +233,7 @@ Last registry/link scan: 2026-12-12
 | `docs/research/48-aro-billing-unit-economics-and-dead-code-audit.md` | Research 41: Aro Billing Separation, Dependency... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/49-aro-independent-runtime-verification-and-review.md` | Aro Independent Runtime & Billing — Verificatio... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/50-desktop-frontend-audit-and-improvement-plan.md` | Aro Desktop front-end audit and production impr... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/51-aro-vs-claude-code-ux-audit-and-production-plan.md` | Aro Desktop vs Claude Code: UI/UX + backend aud... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/51-odysseus-self-hosted-workspace-study.md` | Odysseus self-hosted AI workspace — Aro researc... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/README.md` | Research — Aro / SamAgent | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/aro-companion-character-study-2026-11-10.md` | Aro Companion character research and implementa... | UNVERIFIED | - | P10/P12 | - |
@@ -240,6 +247,10 @@ Last registry/link scan: 2026-12-12
 | `docs/research/intake/2026-10-30/delta/report.md` | Aro three-source intake — review only | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/intake/2026-10-30/licenses/deepseek-harness/THIRD_PARTY_NOTICES.md` | Third-Party Notices | ACTIVE | - | P10/P12 | 2026-11-04 |
 | `docs/research/intake/2026-10-30/report.md` | Aro three-source intake — review only | ACTIVE | - | P10/P12 | 2026-11-04 |
+| `docs/security/SEC-01-process-ownership-preflight-2026-12-02.md` | SEC-01 process-ownership preflight — 2026-12-02 | ACTIVE | - | SEC-01 | 2026-12-03 |
+| `docs/security/SECRETS_AND_CONFIGURATION.md` | Secrets and configuration | ACTIVE | - | SEC-01 | 2026-11-30 |
+| `docs/security/THREAT_MODEL.md` | Aro threat model (public distribution) | UNVERIFIED | - | P10 | - |
+| `docs/security/public_release_security_audit.md` | Aro public-release security audit | ACTIVE | - | SEC-01 | 2026-11-30 |
 | `docs/user/FIRST-RUN.md` | Aro First-Run & Onboarding Guide | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/user/INSTALL.md` | Aro Installation Guide | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/user/KNOWN-ISSUES.md` | Known Issues & Workarounds (v1 Beta) | ACTIVE | - | P10 | 2026-10-21 |

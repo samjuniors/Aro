@@ -26,6 +26,7 @@ import time
 
 _IS_WINDOWS = sys.platform == "win32"
 _bootstrap_applied = False
+SEC01_LEASE_PROTOCOL_VERSION = "1"
 _HAPPY_EYEBALLS_DELAY_SECONDS = 0.25
 _URLLIB3_CONNECTION_MODULE = "urllib3.util.connection"
 
@@ -468,6 +469,19 @@ def export_scratch_tmp_env() -> None:
         pass  # a missing/unwritable home just leaves the system temp dir in place
 
 
+def register_sec01_bootstrap_protocol() -> None:
+    """Publish Stage 1 lease-protocol capability version without reading profile secrets."""
+    os.environ.setdefault("SEC01_LEASE_PROTO", SEC01_LEASE_PROTOCOL_VERSION)
+    if _IS_WINDOWS:
+        try:
+            import ctypes
+
+            val = os.environ.get("SEC01_LEASE_PROTO", SEC01_LEASE_PROTOCOL_VERSION)
+            ctypes.windll.kernel32.SetEnvironmentVariableW("SEC01_LEASE_PROTO", val)
+        except Exception:
+            pass
+
+
 # Apply on import — entry points just need ``import aro_bootstrap``
 # (or ``from aro_bootstrap import apply_windows_utf8_bootstrap``) at
 # the very top of their module, before importing anything else.  The
@@ -569,4 +583,5 @@ if not _pm_repair:
             print(f"hermes: {exc}; run `aro pm repair`", file=sys.stderr)
             raise SystemExit(1) from None
 install_happy_eyeballs_socket_connect()
+register_sec01_bootstrap_protocol()
 export_scratch_tmp_env()

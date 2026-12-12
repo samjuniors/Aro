@@ -879,7 +879,7 @@
     background: var(--ui-chat-surface-background);
     color: var(--dt-foreground);
     font-family: var(--dt-font-sans);
-    font-size: 0.8125rem;
+    font-size: var(--aro-text-sm);
     line-height: var(--dt-line-height, 1.55);
     letter-spacing: var(--dt-letter-spacing, 0);
     -webkit-user-select: none;
@@ -1150,7 +1150,7 @@
 
   [class*='rounded-full'],
   [class*=':rounded-full'] {
-    border-radius: calc(var(--radius-scalar) * 9999rem);
+    border-radius: calc(var(--radius-scalar) * 9999rem); /* design-allow: legacy scalar pill */
   }
 }
 
@@ -1570,7 +1570,7 @@ body.guest-pointer-lock :is(webview, iframe) {
 
   *::-webkit-scrollbar-thumb {
     background: transparent;
-    border-radius: 9999rem;
+    border-radius: var(--aro-radius-pill);
     background-clip: padding-box;
     transition: none;
   }
@@ -1650,7 +1650,7 @@ body.guest-pointer-lock :is(webview, iframe) {
 
   .dt-portal-scrollbar::-webkit-scrollbar-thumb {
     background: transparent;
-    border-radius: 9999rem;
+    border-radius: var(--aro-radius-pill);
     background-clip: padding-box;
   }
 
@@ -1946,7 +1946,7 @@ body.guest-pointer-lock :is(webview, iframe) {
   max-width: 34rem;
   margin-inline: auto;
   color: var(--ui-text-tertiary);
-  font-size: 0.875rem;
+  font-size: var(--aro-text-md);
   line-height: 1.45;
 }
 
@@ -2072,7 +2072,7 @@ body.guest-pointer-lock :is(webview, iframe) {
    composer is draggable. Inherits the root radius so it clips to the corners. */
 [data-slot='composer-drag-region'] {
   /* Hatch frame radius (tuned by hand). */
-  border-radius: 0.4rem;
+  border-radius: var(--aro-radius-control);
   opacity: 0;
   transition: opacity 150ms ease;
   background-image: repeating-linear-gradient(
@@ -2485,10 +2485,10 @@ button[data-slot='aui_msg-reactions']:not([data-reacted])[data-state='open'] {
   align-items: center;
   gap: 0.3rem;
   border: 1px solid color-mix(in srgb, var(--dt-destructive) 30%, transparent);
-  border-radius: 9999px;
+  border-radius: var(--aro-radius-pill);
   background: transparent;
   padding: 0.1rem 0.55rem;
-  font-size: 0.72rem;
+  font-size: var(--aro-text-xs);
   line-height: 1.1rem;
   color: color-mix(in srgb, var(--dt-destructive) 80%, var(--ui-text-secondary));
   cursor: pointer;
@@ -2913,7 +2913,7 @@ button[data-slot='aui_msg-reactions'] svg {
   /* left is pinned; travel is compositor-only (see arc-border note). */
   left: 0;
   will-change: transform;
-  border-radius: 9999px;
+  border-radius: var(--aro-radius-pill);
   animation: progress-slide 1.15s ease-in-out infinite;
 }
 
@@ -3009,7 +3009,7 @@ button[data-slot='aui_msg-reactions'] svg {
   flex: none !important;
   border: 0 !important;
   /* Rounded away from the bar, square where it meets it. */
-  border-radius: 0.75rem 0.75rem 0 0;
+  border-radius: var(--aro-radius-panel) var(--aro-radius-panel) 0 0;
   background: transparent !important;
   /* Three opacity states: gone at rest, half strength when a turn is recent or
      you've just let go of the composer (there to glance at, not to demand
@@ -3070,7 +3070,7 @@ button[data-slot='aui_msg-reactions'] svg {
   left: var(--hud-band-inset);
   z-index: 0;
   pointer-events: none;
-  border-radius: 0.75rem 0.75rem 0 0;
+  border-radius: var(--aro-radius-panel) var(--aro-radius-panel) 0 0;
   background: rgb(12 14 18 / 0.62);
   /* Slides down behind the bar as it fades. A TRANSFORM, not height: it is
      composited, so it stays smooth where animating height re-lays-out the panel
@@ -3142,11 +3142,11 @@ button[data-slot='aui_msg-reactions'] svg {
    radius set here unqualified wins everywhere and rounds the corners that meet
    the bar while squaring the free ones. */
 :root[data-hermes-glass-on] [data-hud-shell] [data-hud-glass] {
-  border-radius: 0.75rem 0.75rem 0 0;
+  border-radius: var(--aro-radius-panel) var(--aro-radius-panel) 0 0;
 }
 
 :root[data-hermes-glass-on] [data-hud-shell][data-hud-edge='top'] [data-hud-glass] {
-  border-radius: 0 0 0.75rem 0.75rem;
+  border-radius: 0 0 var(--aro-radius-panel) var(--aro-radius-panel);
 }
 
 /* Engaged, the field steps up the same way the docked thread's does — but
@@ -3171,7 +3171,7 @@ button[data-slot='aui_msg-reactions'] svg {
   top: var(--hud-bar-height, var(--composer-fallback-height));
   bottom: auto;
   --hud-exit-shift: -2.5rem;
-  border-radius: 0 0 0.75rem 0.75rem;
+  border-radius: 0 0 var(--aro-radius-panel) var(--aro-radius-panel);
 }
 
 /* WHAT ANSWERS THE CURSOR — and, because `useHudClickThrough` hands the window
@@ -3468,7 +3468,7 @@ button[data-slot='aui_msg-reactions'] svg {
 [data-hud-shell][data-hud-edge='top'] [data-slot='composer-bounds'] {
   top: var(--hud-bar-height, var(--composer-fallback-height)) !important;
   bottom: auto !important;
-  border-radius: 0 0 0.75rem 0.75rem;
+  border-radius: 0 0 var(--aro-radius-panel) var(--aro-radius-panel);
 }
 
 /* …so the edge it falls back from is the bar's, which is now above it. */
@@ -3570,7 +3570,7 @@ button[data-slot='aui_msg-reactions'] svg {
   transform: translateX(-50%);
   width: 40px;
   height: 4px;
-  border-radius: 9999px;
+  border-radius: var(--aro-radius-pill);
   background: color-mix(in srgb, var(--ui-text-tertiary) 55%, transparent);
   pointer-events: none;
 }
@@ -3677,7 +3677,7 @@ button[data-slot='aui_msg-reactions'] svg {
      reads as one object however the band is behaving. Its top corners let a
      sliver of band through, which is the point — the glass wraps the bar's
      shoulders instead of stopping in a straight line above it. */
-  border-radius: 0.75rem !important;
+  border-radius: var(--aro-radius-panel) !important;
   background: var(--dt-card) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;

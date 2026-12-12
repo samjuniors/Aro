@@ -18,11 +18,18 @@ from contextlib import suppress
 
 from tui_gateway._env import env_float
 from tui_gateway._stdin_recovery import handle_spurious_eof
+from tui_gateway.provider_key_pipe import (
+    PIPE_ARG, ProviderKeyPipe, bind_provider_key_pipe, detach_windows_worker_stdin,
+)
 
-from tui_gateway import server
-from tui_gateway.event_replay import replay_epoch
-from tui_gateway.server import _CRASH_LOG, _err, dispatch, resolve_skin, write_json
-from tui_gateway.transport import TeeTransport
+# Capture the owned inbound stream before importing the server (which loads
+# dotenv and may run credential helpers). No secret is sent before ready.
+_private_stdin = detach_windows_worker_stdin() if __name__ == "__main__" and PIPE_ARG in sys.argv[1:] else None
+
+from tui_gateway import server  # noqa: E402 — isolate stdin before loading the server
+from tui_gateway.event_replay import replay_epoch  # noqa: E402
+from tui_gateway.server import _CRASH_LOG, _err, dispatch, resolve_skin, write_json  # noqa: E402
+from tui_gateway.transport import StdioTransport, TeeTransport  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -295,6 +302,7 @@ def _shutdown_local_runtime() -> None:
 
 def main():
     atexit.register(_shutdown_local_runtime)
+    server.ensure_launch_env_loaded()
     # stdout is this process's JSON-RPC client channel: peer-less global broadcasts belong on it.
     server._stdio_is_rpc_channel = True
     try:
@@ -348,8 +356,23 @@ def main():
     except Exception:
         logger.debug("picker cache prewarm (tui) failed to start", exc_info=True)
 
+    if _private_stdin is None:
+        _read_requests(sys.stdin)
+        return
+
+    from hermes_constants import get_process_hermes_home
+
+    # Do not use the sidecar/event bridge for this request. It belongs only on
+    # the child-owned pipe, independent of any renderer or session transport.
+    wire = StdioTransport(lambda: server._real_stdout, server._stdout_lock)
+    pipe = ProviderKeyPipe(get_process_hermes_home(), wire.write)
+    with _private_stdin, bind_provider_key_pipe(pipe):
+        _read_requests(_private_stdin, pipe)
+
+
+def _read_requests(input_stream, provider_key_pipe: ProviderKeyPipe | None = None):
     while True:
-        raw = sys.stdin.readline()
+        raw = input_stream.readline()
         if not raw:
             # Spurious (child flipped O_NONBLOCK on the shared description) or genuine EOF?
             if not handle_spurious_eof(_recovery_times, _log_exit):
@@ -366,6 +389,10 @@ def main():
                 "parse-error-response write failed (broken stdout pipe)")
             continue
 
+        if provider_key_pipe is not None and provider_key_pipe.consume(req):
+            # Drop the parsed key and the line immediately, not on the next readline.
+            del req, raw, line
+            continue
         method = req.get("method") if isinstance(req, dict) else None
         try:
             resp = dispatch(req)

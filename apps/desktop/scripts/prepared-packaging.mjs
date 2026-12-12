@@ -62,11 +62,24 @@ export function packagingIdentity(source, formats = []) {
   ])).digest('hex')
 }
 
+/** @param {string} value @returns {string} */
+function comparisonPath(value) {
+  const resolved = path.resolve(value)
+  return process.platform === 'win32' ? resolved.toLowerCase() : resolved
+}
+
+/** @param {string} left @param {string} right @returns {boolean} */
+function sameCanonicalPath(left, right) {
+  return comparisonPath(left) === comparisonPath(right)
+}
+
 /** @param {string} root @param {string} file @returns {void} */
 function assertOwned(root, file) {
   const canonicalRoot = fs.realpathSync(root)
   const canonicalFile = fs.realpathSync(file)
-  if (!path.isAbsolute(file) || !canonicalFile.startsWith(canonicalRoot + path.sep)) {
+  const relative = path.relative(comparisonPath(canonicalRoot), comparisonPath(canonicalFile))
+  if (!path.isAbsolute(file) || !relative || relative === '..' ||
+      relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) {
     throw preparationRequired(`Prepared input is outside its work directory: ${file}`)
   }
 }
@@ -110,7 +123,8 @@ export function readPackagingInputs(manifest, source, target = `${process.platfo
   try {
     /** @type {PreparedPackaging} */
     const result = JSON.parse(fs.readFileSync(manifest, 'utf8'))
-    if (result.schema !== 1 || result.source !== fs.realpathSync(source) || result.out !== fs.realpathSync(path.dirname(manifest)) ||
+    if (result.schema !== 1 || !sameCanonicalPath(result.source, fs.realpathSync(source)) ||
+        !sameCanonicalPath(result.out, fs.realpathSync(path.dirname(manifest))) ||
         result.target !== target || result.identity !== packagingIdentity(source, result.formats)) {
       throw preparationRequired('Stale or foreign packaging inputs')
     }

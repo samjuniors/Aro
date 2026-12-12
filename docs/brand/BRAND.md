@@ -56,7 +56,7 @@ Aro's product direction is **grayscale-first**: Codex-inspired layout structure,
 
 ## 5. Typography
 
-- UI + wordmark: **Geist / Inter** (Workbench uses Inter + Space Grotesk for display).
+- UI + wordmark: **Geist Sans** (single UI sans, decision D2 2026-11-28); Space Grotesk for display headings only; JetBrains Mono for code.
 - Code, terminal, identifiers: **JetBrains Mono**.
 - Monospace is a first-class voice — paths, commands, statuses are mono by default.
 

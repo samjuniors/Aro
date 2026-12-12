@@ -17,11 +17,15 @@ LOOPBACK = "--host 127.0.0.1 --port 0"
 # a user-launched `hermes serve` / `hermes dashboard` is refused on, never tree-killed.
 CMDLINES = [
     ("python -m hermes_cli.main serve " + LOOPBACK, "serve", True, True),
+    ("python -m aro_cli.main serve " + LOOPBACK, "serve", True, True),
     ("python -m hermes_cli.main dashboard", "dashboard", False, True),
     ("/venv/bin/hermes serve --isolated --host=127.0.0.1 --port=0 --ssh-owner-nonce abc", "serve", True, False),
+    ("/venv/bin/aro serve --isolated --host=127.0.0.1 --port=0 --ssh-owner-nonce abc", "serve", True, False),
     (r"C:\hermes\.venv\Scripts\hermes.exe serve --host 100.106.105.2 --port 9119", "serve", False, False),
     ("hermes.exe dashboard", "dashboard", False, False),
+    ("aro.exe dashboard", "dashboard", False, False),
     ("hermes --profile ops serve " + LOOPBACK, "serve", True, False),
+    ("aro --profile ops serve " + LOOPBACK, "serve", True, False),
     ("hermes -m serve kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("python -m hermes_cli.main kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("hermes --reasoning high dashboard " + LOOPBACK, "dashboard", False, False),

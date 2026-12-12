@@ -262,14 +262,21 @@ class OpenAIStreamer(StreamingTTSProvider):
 
     @staticmethod
     def available() -> bool:
+        from aro_cli.provider_key_legacy_policy import managed_openai_profile
+
+        if managed_openai_profile():
+            return False
         return bool(_openai_config_api_key() or resolve_openai_audio_api_key())
 
     def stream(self, text: str) -> Iterator[bytes]:
         from openai import OpenAI
-        from aro_cli.config import get_env_value
+        from agent.secret_scope import get_secret
+        from aro_cli.provider_key_legacy_policy import refuse_legacy_openai_route
+
+        refuse_legacy_openai_route("Direct OpenAI streaming TTS")
         client = OpenAI(
             api_key=(self.section.get("api_key") or resolve_openai_audio_api_key()),
-            base_url=(self.section.get("base_url") or get_env_value("OPENAI_BASE_URL") or None))
+            base_url=(self.section.get("base_url") or get_secret("OPENAI_BASE_URL") or None))
         from tools.tts_tool_openai import _openai_extra_body
         extra = {"extra_body": body} if (body := _openai_extra_body(self.section)) else {}
         with client.audio.speech.with_streaming_response.create(

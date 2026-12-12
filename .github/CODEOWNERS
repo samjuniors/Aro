@@ -18,7 +18,7 @@ eslint.config.*                 @samjuniors
 # MCP catalog entries define local commands users later install into
 # ``mcp_servers``; the installer decides how they are fetched and run.
 /optional-mcps/                 @samjuniors
-/hermes_cli/mcp_catalog.py      @samjuniors
+/aro_cli/mcp_catalog.py         @samjuniors
 
 # Files that execute at pip-install or interpreter startup.
 /setup.py                       @samjuniors
@@ -32,6 +32,8 @@ eslint.config.*                 @samjuniors
 pyproject.toml                  @samjuniors
 package.json                    @samjuniors
 uv.lock                         @samjuniors
+Cargo.toml                      @samjuniors
+Cargo.lock                      @samjuniors
 *package-lock.json              @samjuniors
 /flake.lock                     @samjuniors
 /pm/lock.json                   @samjuniors
@@ -48,6 +50,14 @@ uv.lock                         @samjuniors
 /scripts/install.ps1            @samjuniors
 /scripts/install.cmd            @samjuniors
 /scripts/gen-bootstrap-pins.py  @samjuniors
+
+# Native release packaging, signing, and updater inputs.
+/scripts/build/                 @samjuniors
+/scripts/desktop-update/        @samjuniors
+/scripts/release/               @samjuniors
+/apps/bootstrap-installer/src-tauri/ @samjuniors
+/apps/desktop/electron-builder.config.cjs @samjuniors
+/apps/desktop/scripts/          @samjuniors
 
 # The trust model and the scope authority for security reports.
 /SECURITY.md                    @samjuniors

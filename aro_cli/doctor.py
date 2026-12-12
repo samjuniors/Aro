@@ -15,10 +15,6 @@ PROJECT_ROOT = get_project_root()
 HERMES_HOME = get_hermes_home()
 _DHH = display_hermes_home()  # user-facing display path (e.g. ~/.hermes or ~/.hermes/profiles/coder)
 
-# Load environment variables from ~/.hermes/.env so API key checks work
-_env_path = get_env_path()
-load_hermes_dotenv(hermes_home=_env_path.parent, project_env=PROJECT_ROOT / ".env")
-
 from aro_cli.colors import Colors, color
 from aro_cli.doctor_report import Finding, _section, check_bool, check_info, doctor_check, warn_on_error
 from aro_cli.doctor_connectivity import _has_healthy_oauth_fallback_for_apikey_provider, build_probes, run_probes
@@ -170,6 +166,14 @@ def _print_summary(should_fix: bool, total: Finding) -> None:
 def run_doctor(args):
     """Run diagnostic checks."""
     should_fix = getattr(args, 'fix', False)
+    from aro_cli.profile_lease import ensure_profile_lease_and_dotenv
+
+    _env_path = get_env_path()
+    ensure_profile_lease_and_dotenv(
+        hermes_home=_env_path.parent,
+        project_env=PROJECT_ROOT / ".env",
+        loader=load_hermes_dotenv,
+    )
     # Doctor runs from the interactive CLI, so CLI-gated tool checks (e.g. cronjob) see the same context.
     os.environ.setdefault("HERMES_INTERACTIVE", "1")
     if getattr(args, 'ack', None):
