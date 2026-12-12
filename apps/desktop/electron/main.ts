@@ -19272,6 +19272,12 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
 // Public client IDs from the committed aro-cloud.config.json (never gateway
 // secrets or provider API keys), so a packaged app needs no environment.
 // An installed app ignores both the environment and any .env.local.
+// Aro Cloud is not part of the beta.2 release: an installed build registers no
+// aro:auth/aro:gateway IPC and offers workers no cloud ID token unless it was
+// launched with --aro-cloud (feature-flags.ts). Development builds always have it.
+const ARO_CLOUD_ENABLED: boolean =
+  !app.isPackaged || resolveFeatureFlags({ argv: process.argv, canary: false }).aroCloud
+
 const aroCloud = app.isPackaged
   ? resolveAroCloudConfig(undefined, {}, { allowEnvOverrides: false })
   : resolveAroCloudConfig(undefined, devEnvironment(APP_ROOT))
@@ -19420,8 +19426,8 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
   // Main also names the one trusted gateway origin, so the worker never sends the
   // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
-  // packaged builds (Aro Cloud sign-in is not part of the beta.2 release).
-  ...(aroCloud.gatewayUrl && !app.isPackaged
+  // packaged builds unless launched with --aro-cloud (Aro Cloud is not part of beta.2).
+  ...(aroCloud.gatewayUrl && ARO_CLOUD_ENABLED
     ? {
         resolveCloudIdToken: async (profile: string) => {
           const configured = aroCloud.gatewayUrl
@@ -19561,8 +19567,9 @@ ipcMain.on('aro:runtime:remoteActiveSync', (event, profile?: string) => {
   }
 })
 
-// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC.
-if (!app.isPackaged) {
+// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC
+// unless launched with --aro-cloud.
+if (ARO_CLOUD_ENABLED) {
   try {
     registerAroAuthIpc({
       ipcMain,
@@ -19573,7 +19580,7 @@ if (!app.isPackaged) {
         }
       },
       storeIo: _aroAccountStoreIo(),
-      trustedGatewayUrl: app.isPackaged ? undefined : aroCloud.gatewayUrl,
+      trustedGatewayUrl: aroCloud.gatewayUrl,
       defaultConfig: aroCloud.firebase,
       rememberLog
     })
