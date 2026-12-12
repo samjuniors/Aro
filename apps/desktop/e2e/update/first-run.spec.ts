@@ -30,6 +30,7 @@ import {
   installFirstRunSampler,
   installProcesses,
   launchInstalledApp,
+  nativeWorkerProcesses,
   startInstallSession
 } from './harness'
 
@@ -89,14 +90,23 @@ test('a healthy local install opens straight to chat on every launch: no setup c
             `launch ${launch} of a healthy install showed the first-run setup chooser\n${diagnostics(facts, logTail())}`
           ).toEqual([])
 
-          // The backend the app started is the user's install, not something it provisioned.
+          // The backend the app started is the user's install, not something it provisioned. A
+          // native boot runs a direct-stdio worker and no `hermes serve`; the dashboard server may
+          // still start on demand for the few requests a stdio worker cannot answer. Either way
+          // there is never a second backend of one kind, and every one runs from the install.
           const serve = backendServeProcesses(facts)
-          expect(serve.length, `one backend for the install\n${diagnostics(facts)}`).toBe(1)
-          const cwd = fs.realpathSync(`/proc/${serve[0].pid}/cwd`)
-          expect(
-            [serve[0].cmdline, cwd].some(s => s.includes(facts.hermesHome)),
-            `backend runs from the install under ${facts.hermesHome}: ${serve[0].cmdline} (cwd ${cwd})`
-          ).toBe(true)
+          const workers = nativeWorkerProcesses(facts)
+          expect(serve.length + workers.length, `a backend for the install\n${diagnostics(facts)}`).toBeGreaterThan(0)
+          expect(serve.length, `at most one hermes serve\n${diagnostics(facts)}`).toBeLessThanOrEqual(1)
+          expect(workers.length, `at most one native worker\n${diagnostics(facts)}`).toBeLessThanOrEqual(1)
+
+          for (const backend of [...serve, ...workers]) {
+            const cwd = fs.realpathSync(`/proc/${backend.pid}/cwd`)
+            expect(
+              [backend.cmdline, cwd].some(s => s.includes(facts.hermesHome)),
+              `backend runs from the install under ${facts.hermesHome}: ${backend.cmdline} (cwd ${cwd})`
+            ).toBe(true)
+          }
 
           provider.script(U(launch), [{ text: [`${A(launch)} `, 'healthy ', 'install'] }])
           await send(page, `${U(launch)} hello`, 'Enter', ws)

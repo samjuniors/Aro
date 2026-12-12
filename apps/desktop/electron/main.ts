@@ -3121,6 +3121,25 @@ function relaunchIntoSwappedBundle() {
   return true
 }
 
+// Native (direct stdio) boot never reaches connectDesktopProfileRoute, so it
+// never passed waitForLocalStart: a relaunch after an update started workers
+// on a runtime the hand-off script might still be replacing, and a failed
+// detached update was never reported (#51). Both the boot descriptor and every
+// stdio worker start pass this gate. Memoized so the hand-off result is read
+// once and later worker starts do not re-poll; a rejected wait (app quitting)
+// is forgotten so a later start tries again.
+let nativeUpdateGate: Promise<boolean> | null = null
+
+function waitForNativeUpdateGate(): Promise<boolean> {
+  nativeUpdateGate ??= waitForUpdateToFinish().catch((error: unknown) => {
+    nativeUpdateGate = null
+
+    throw error
+  })
+
+  return nativeUpdateGate
+}
+
 // Block until no live update is in progress (or we hit the wait timeout).
 // Emits a boot-progress phase so the renderer shows "Update in progress…"
 // rather than a frozen splash. Returns true if it parked at all.
@@ -15915,6 +15934,11 @@ async function nativeLocalConnection(route: DesktopProfileRoute, sender?: Electr
     return null
   }
 
+  // Wait out a running update before probing the runtime: mid-update the venv
+  // may be half replaced, and this is where a native boot reports how the last
+  // detached update ended.
+  await waitForNativeUpdateGate()
+
   // No installed runtime yet (a clean machine): the classic path owns the
   // first-run setup choice and the runtime install. Native boot takes over on
   // the next launch, once the worker has something to run. Probed only after
@@ -19409,6 +19433,10 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
       }
     : {}),
   resolveWorkerSpec: async (profile: string): Promise<AroRuntimeWorkerSpec | null> => {
+    // Same update mutual exclusion as hermes serve: no worker starts on a
+    // runtime an update is replacing.
+    await waitForNativeUpdateGate()
+
     const resolved = await resolveLocalAroWorkerEnvironment(profile, { ensureExists: true })
 
     if (!resolved) {

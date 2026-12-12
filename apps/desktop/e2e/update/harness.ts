@@ -303,6 +303,20 @@ export function backendServeProcesses(facts: InstallFacts): ProcInfo[] {
   return serve.filter(proc => !pids.has(proc.ppid))
 }
 
+/**
+ * The native direct-stdio agent workers of this install (`python -u -m tui_gateway.entry`), the
+ * backend of a native boot, which starts no `hermes serve` (children of a worker excluded).
+ */
+export function nativeWorkerProcesses(facts: InstallFacts): ProcInfo[] {
+  const workers = installProcesses(facts).filter(
+    proc => / -m tui_gateway\.entry( |$)/.test(proc.cmdline) && !/--type=/.test(proc.cmdline)
+  )
+
+  const pids = new Set(workers.map(proc => proc.pid))
+
+  return workers.filter(proc => !pids.has(proc.ppid))
+}
+
 export function readText(file: string): string {
   try {
     return fs.readFileSync(file, 'utf8')
