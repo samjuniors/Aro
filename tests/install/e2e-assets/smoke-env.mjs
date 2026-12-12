@@ -86,13 +86,20 @@ export function isolateUpdateWindowEnvironment(env) {
  * Route Electron's native ProcessSingleton before app JavaScript requests the lock.
  * Older packaged apps honor the environment override after Electron has initialized,
  * which can still leave Playwright attached to a lock-losing secondary instance.
+ *
+ * On macOS also use Chromium's mock keychain: allow-inspect re-signs the binary, so a
+ * "Safe Storage" item an earlier launch created now raises a keychain prompt that blocks
+ * the main thread, and Playwright's DevTools connect never completes.
  * @param {string[]} args
  * @param {string} userData
+ * @param {NodeJS.Platform} [platform]
  * @returns {string[]}
  */
-export function isolatedElectronArgs(args, userData) {
+export function isolatedElectronArgs(args, userData, platform = process.platform) {
   const prefix = '--user-data-dir=';
-  return [`${prefix}${userData}`, ...args.filter((arg) => !arg.startsWith(prefix))];
+  const rest = args.filter((arg) => !arg.startsWith(prefix));
+  if (platform === 'darwin' && !rest.includes('--use-mock-keychain')) rest.push('--use-mock-keychain');
+  return [`${prefix}${userData}`, ...rest];
 }
 
 // Source updater processes still need the git redirect; smokeEnvironment keeps
