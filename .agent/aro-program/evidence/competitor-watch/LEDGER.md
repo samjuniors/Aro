@@ -48,4 +48,4 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 - 2026-12-10: 5 updates analysed; report 2026-12-10.md; implemented CW-5 → draft PR #65. Anthropic platform release notes not fetchable this run (re-check).
 - 2026-12-11: 4 updates analysed; report [2026-12-11.md](2026-12-11.md); CW-7 proposed; CW-6 remains in draft [PR #77](https://github.com/samjuniors/Aro/pull/77).
 - 2026-12-12: 6 updates analysed; report [2026-12-12.md](2026-12-12.md); CW-8..CW-10 proposed; CW-8 implemented → draft [PR #99](https://github.com/samjuniors/Aro/pull/99). Antigravity (newest 12-08), Qwen Code (12-03), Cursor (12-07) re-checked: nothing new.
-- 2026-12-13: 4 updates analysed; report [2026-12-13.md](2026-12-13.md); CW-2a, CW-11 proposed; CW-8 (#99) merged 2026-12-12; Gemini minis lead resolved (official Workspace post 12-09).
+- 2026-12-13: 4 updates analysed; report [2026-12-13.md](2026-12-13.md); CW-2a, CW-11 proposed; CW-2a → draft [PR #109](https://github.com/samjuniors/Aro/pull/109); CW-8 (#99) merged 2026-12-12; Gemini minis lead resolved (official Workspace post 12-09).

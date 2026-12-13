@@ -111,7 +111,7 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   untrusted event text into that session via `gateway/mirror.py::mirror_to_session(session_id=…, role="user")`, unbound events keep
   today's one-shot run. Accept: ADR in `docs/adr/` with alternatives, invariants (alternation, cache, profile scope, signature), test plan.
   Size: S (doc only).
-  Status: proposed.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`) — awaiting founder review.
 - [ ] CW-11. **Resume with an unavailable model** (ADD, verify first; Antigravity 2.40 fixed the same class 12-11). Step 1: E2E against a
   temp `HERMES_HOME` — resume a session whose stored model/provider is no longer configured; record whether it hard-fails, silently
   swaps, or tells the user. Step 2 only if it fails or swaps silently: fall back to the profile default and say so in one visible notice,

@@ -117,7 +117,8 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 - 2026-12-13 competitor watch: CW-2a (PR → session binding ADR) and CW-11 proposed; CW-8 (#99) merged 2026-12-12
   (evidence `evidence/competitor-watch/2026-12-13.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
-  CW-2a (pending, see P17 Backlog). Return point unchanged.
+  CW-2a https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`, ADR 0035, doc-only).
+  Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
