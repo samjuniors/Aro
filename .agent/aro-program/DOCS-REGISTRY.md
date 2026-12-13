@@ -1,7 +1,7 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
 Total registered documents: 1130
-Last registry/link scan: 2026-12-12
+Last registry/link scan: 2026-12-13
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
 | --- | --- | --- | --- | --- | --- |
@@ -14,8 +14,6 @@ Last registry/link scan: 2026-12-12
 | `.agent/aro-program/DOCS-GOVERNANCE.md` | Docs governance: reconcile, supersede, archive | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/FEATURE-TEARDOWN.md` | Feature teardown: learn from another app, build... | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/HANDOFF.md` | Aro agent handoff | ACTIVE | - | P10 | 2026-11-04 |
-| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
-| `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/MASTER-ROADMAP.md` | MASTER ROADMAP: Aro to public release | ACTIVE | - | P10 | 2026-12-11 |
 | `.agent/aro-program/PROGRAM.md` | PROGRAM: rules for every phase | ACTIVE | - | P10 | 2026-10-21 |
 | `.agent/aro-program/PROJECT-DESCRIPTION.md` | Text for the Claude Project description (paste ... | ACTIVE | - | P10 | 2026-10-21 |
@@ -175,6 +173,7 @@ Last registry/link scan: 2026-12-12
 | `docs/adr/0031-sec01-two-stage-bootstrap-and-profile-lease.md` | ADR-0031: SEC-01 Two-Stage Bootstrap, Deferred ... | ACTIVE | - | SEC-01 | 2026-12-03 |
 | `docs/adr/0033-skill-name-portability-lint.md` | ADR 0033: Advisory lint for portable Agent Skil... | UNVERIFIED | - | P10 | - |
 | `docs/adr/0034-credential-store-output-redaction.md` | ADR 0034: Credential-store reads are redacted, ... | UNVERIFIED | - | P10 | - |
+| `docs/adr/0035-pr-session-binding.md` | ADR 0035: GitHub PR events reach the session th... | UNVERIFIED | - | P10 | - |
 | `docs/architecture/0031-hermes-dependency-audit-and-native-migration.md` | ADR-0031: Hermes Dependency Audit and Native Ar... | UNVERIFIED | - | P10 | - |
 | `docs/architecture/0032-cloud-gateway-agent-routing-plan.md` | ADR-0032 (proposed): routing agent model calls ... | UNVERIFIED | - | P10 | - |
 | `docs/architecture/0033-windows-provider-key-vault.md` | Windows provider-key vault (SEC-01) | ACTIVE | - | SEC-01 | 2026-11-30 |
@@ -235,6 +234,7 @@ Last registry/link scan: 2026-12-12
 | `docs/research/50-desktop-frontend-audit-and-improvement-plan.md` | Aro Desktop front-end audit and production impr... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/51-aro-vs-claude-code-ux-audit-and-production-plan.md` | Aro Desktop vs Claude Code: UI/UX + backend aud... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/51-odysseus-self-hosted-workspace-study.md` | Odysseus self-hosted AI workspace — Aro researc... | UNVERIFIED | - | P10/P12 | - |
+| `docs/research/51-release-notes-v1.0.0-beta.2.md` | Research 51: Release Notes & Rollback — Aro Des... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/README.md` | Research — Aro / SamAgent | ACTIVE | - | P10/P12 | 2026-10-21 |
 | `docs/research/aro-companion-character-study-2026-11-10.md` | Aro Companion character research and implementa... | UNVERIFIED | - | P10/P12 | - |
 | `docs/research/aro-settings-backend-guarded-write-contract.md` | Aro Settings — real backend conditional writes ... | UNVERIFIED | - | P10/P12 | - |
