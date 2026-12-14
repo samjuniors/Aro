@@ -3366,6 +3366,12 @@ export interface Translations {
     grabKeyFrom: string
     removeReference: string
     contextWindow: string
+    instructionFiles: {
+      title: string
+      loadedCount: (loaded: number, total: number) => string
+      empty: string
+      status: Record<'truncated' | 'shadowed' | 'blocked' | 'flagged' | 'empty' | 'unreadable' | 'suppressed', string>
+    }
     noSources: string
     savedSecurity: string
     billedByPrefix: string
