@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 import logging
 
 
@@ -10,7 +9,6 @@ def build_journey_parser(subparsers) -> None:
     """Attach the ``journey`` subcommand to ``subparsers``."""
     journey_parser = subparsers.add_parser(
         "journey", aliases=["learning", "memory-graph"],
-        help=argparse.SUPPRESS,
         description="A terminal rendition of the desktop Star Map / Memory Graph: a "
             "timeline bar chart of learned skills and memories over time "
             "(oldest at top, newest at bottom) plus a playable constellation "

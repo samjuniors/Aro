@@ -423,7 +423,7 @@ def cmd_peer(args) -> int:
 def build_peer_parser(subparsers) -> None:
     """Attach the ``peer`` subcommand to ``subparsers``."""
     parser = subparsers.add_parser(
-        "peer", help=argparse.SUPPRESS,
+        "peer",
         description="Register other Aro gateways as peers and message their agents. "
             "'aro peer dm <peer>[/<agent>] \"...\"' delivers into the remote "
             "agent's canonical Bot Chat over the peer's API server and prints "

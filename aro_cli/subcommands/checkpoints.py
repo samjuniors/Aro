@@ -6,7 +6,7 @@ from __future__ import annotations
 def build_checkpoints_parser(subparsers) -> None:
     """Attach the ``checkpoints`` subcommand to ``subparsers``."""
     checkpoints_parser = subparsers.add_parser(
-        "checkpoints", help="Inspect / prune / clear ~/.hermes/checkpoints/",
+        "checkpoints", help="Inspect / prune / clear saved file checkpoints",
         description="Manage the filesystem checkpoint store — the shadow git "
         "repo hermes uses to snapshot working directories before "
         "write_file/patch/terminal calls. Lets you see how much "
