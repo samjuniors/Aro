@@ -3973,6 +3973,9 @@ export const esOverrides = {
     offLabel: 'Acceso completo (Autónomo)',
     offShort: 'Acceso completo',
     offDesc: 'Ediciones y shell autónomos. Protegido por reglas de denegación estrictas.',
+    planLabel: 'Planificar primero (Plan)',
+    planShort: 'Planificar primero',
+    planDesc: 'Solo lee y planifica. Las ediciones y los comandos se rechazan hasta que cambies de modo.',
     yoloBypass: 'Omisión YOLO',
     nextSession: ' (próxima sesión)',
     yoloDesc: 'Omitir las solicitudes de aprobación en esta sesión',
@@ -5688,7 +5691,9 @@ export const esOverrides = {
       smart: 'Inteligente',
       smartDescription: 'Evaluar automáticamente las acciones y preguntar cuando sea necesario',
       off: 'Desactivado',
-      offDescription: 'Ejecutar sin solicitudes de aprobación'
+      offDescription: 'Ejecutar sin solicitudes de aprobación',
+      plan: 'Plan',
+      planDescription: 'Solo leer y planificar; rechazar ediciones y comandos'
     },
     statusbar: {
       unknown: 'desconocido',

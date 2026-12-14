@@ -3981,6 +3981,9 @@ export const deOverrides = {
     offLabel: 'Vollzugriff (Autonom)',
     offShort: 'Vollzugriff',
     offDesc: 'Autonome Änderungen und Shell. Durch strikte Sperrregeln geschützt.',
+    planLabel: 'Erst planen (Plan)',
+    planShort: 'Erst planen',
+    planDesc: 'Nur lesen und planen. Änderungen und Befehle werden abgelehnt, bis Sie den Modus wechseln.',
     yoloBypass: 'YOLO-Umgehung',
     nextSession: ' (nächste Sitzung)',
     yoloDesc: 'Genehmigungsabfragen für diese Sitzung überspringen',
@@ -5696,7 +5699,9 @@ export const deOverrides = {
       smart: 'Smart',
       smartDescription: 'Aktionen automatisch beurteilen und bei Bedarf nachfragen',
       off: 'Aus',
-      offDescription: 'Ohne Genehmigungs-Abfragen ausführen'
+      offDescription: 'Ohne Genehmigungs-Abfragen ausführen',
+      plan: 'Plan',
+      planDescription: 'Nur lesen und planen; Änderungen und Befehle ablehnen'
     },
     statusbar: {
       unknown: 'unbekannt',

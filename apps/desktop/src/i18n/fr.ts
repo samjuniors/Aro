@@ -3993,6 +3993,9 @@ export const frOverrides = {
     offLabel: 'Accès complet (Autonome)',
     offShort: 'Accès complet',
     offDesc: 'Modifications et shell autonomes. Protégé par des règles de refus strictes.',
+    planLabel: "Planifier d'abord (Plan)",
+    planShort: "Planifier d'abord",
+    planDesc: 'Lecture et planification uniquement. Modifications et commandes refusées tant que vous ne changez pas de mode.',
     yoloBypass: 'Contournement YOLO',
     nextSession: ' (prochaine session)',
     yoloDesc: 'Ignorer les demandes d’approbation pour cette session',
@@ -5710,7 +5713,9 @@ export const frOverrides = {
       smart: 'Intelligent',
       smartDescription: 'Évaluer automatiquement les actions et demander quand nécessaire',
       off: 'Désactivé',
-      offDescription: "Exécuter sans invites d'approbation"
+      offDescription: "Exécuter sans invites d'approbation",
+      plan: 'Plan',
+      planDescription: 'Lire et planifier uniquement ; refuser modifications et commandes'
     },
     statusbar: {
       unknown: 'inconnu',

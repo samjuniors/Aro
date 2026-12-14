@@ -2999,6 +2999,9 @@ export interface Translations {
     offLabel: string
     offShort: string
     offDesc: string
+    planLabel: string
+    planShort: string
+    planDesc: string
     yoloBypass: string
     nextSession: string
     yoloDesc: string
@@ -4528,6 +4531,8 @@ export interface Translations {
       smartDescription: string
       off: string
       offDescription: string
+      plan: string
+      planDescription: string
     }
     statusbar: {
       unknown: string
