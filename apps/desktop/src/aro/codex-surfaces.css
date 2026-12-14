@@ -25,7 +25,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand { font-size: var(--aro-text-xl); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.sidebar-section-label, .sidebar-navigation-row, .session-list-row) { font-family: var(--font-sans); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:focus-within { outline: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:has(:focus-visible) { outline: 1px solid var(--aro-focus-ring); outline-offset: -1px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-audit-section { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] { --conversation-text-font-size: var(--aro-text-sm); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] { font-family: var(--font-sans); font-size: var(--aro-text-md); line-height: 1.6; font-weight: 400; letter-spacing: -0.005em; }
@@ -102,7 +101,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-profile-menu, .aro-codex-toolbar-menu) [role='menuitem'] { min-height: 30px; padding-inline: 8px; font-size: var(--aro-text-sm); border-radius: var(--aro-radius-control); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-profile-identity { display: flex; align-items: center; gap: 8px; padding: 8px; color: var(--aro-ink); text-transform: none; letter-spacing: normal; font-weight: 400; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-profile-identity small { display: block; color: var(--codex-muted); font-size: var(--aro-text-xs); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-profile-avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--aro-ink-4); color: var(--aro-ink); font-size: var(--aro-text-2xs); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-profile-avatar { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--aro-hover); box-shadow: inset 0 0 0 1px var(--aro-line-strong); color: var(--aro-ink-2); font-size: var(--aro-text-2xs); }
 
 /* Settings occupies the same work surface as chat, with independent scrolling. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-overlay-surface] {
@@ -164,8 +163,8 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page [data-slot='settings-content'] > div { padding-inline: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-settings-page .settings-group { background: var(--aro-raise); border-radius: var(--aro-radius-panel); border-color: var(--aro-line); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='switch'] { width: 32px; height: 20px; padding: 2px; border: none; border-radius: var(--aro-radius-panel); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='switch-thumb'] { width: 16px; height: 16px; border-radius: 50%; background: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='switch-thumb'][data-state='checked'] { translate: 12px 0; background: var(--aro-on-iris); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='switch-thumb'] { width: 16px; height: 16px; border-radius: 50%; background: var(--aro-switch-thumb); box-shadow: var(--aro-shadow-thumb); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='switch-thumb'][data-state='checked'] { translate: 12px 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'][dir='rtl'] [data-slot='switch-thumb'][data-state='checked'] { translate: -12px 0; }
 
 /* Native material is already owned by the translucency setting. Let it show. */

@@ -2094,16 +2094,7 @@
   background: transparent;
 }
 
-/* Approval required card */
-:root[data-aro-ui='true'] [data-slot='tool-approval-card'] {
-  border: 1px solid color-mix(in srgb, var(--aro-amber) 35%, var(--aro-line-soft)) !important;
-  border-radius: var(--aro-radius-panel) !important;
-  background: var(--aro-well) !important;
-  overflow: hidden !important;
-  margin-top: 8px;
-  margin-bottom: 8px;
-}
-
+/* Approval required card: the card stack's surface owns its border. */
 :root[data-aro-ui='true'] [data-slot='tool-approval-card']>div:first-child {
   border-bottom: 1px solid var(--aro-line-soft);
   padding: 8px 12px;
@@ -2999,6 +2990,25 @@
    focus, disabled, hover, and scroll states feel like one product. */
 :root[data-aro-ui='true'] {
   --aro-control-border: color-mix(in srgb, var(--aro-line) 82%, transparent);
+  /* Status colour comes from the theme, not Tailwind's palette: the mid shades
+     that components use for success / warning / danger text and dots resolve
+     to the theme's readable status inks, so both modes keep one hue per state. */
+  --color-emerald-300: var(--aro-mint-fg, var(--aro-mint));
+  --color-emerald-400: var(--aro-mint-fg, var(--aro-mint));
+  --color-emerald-500: var(--aro-mint-fg, var(--aro-mint));
+  --color-emerald-600: var(--aro-mint-fg, var(--aro-mint));
+  --color-emerald-700: var(--aro-mint-fg, var(--aro-mint));
+  --color-green-400: var(--aro-mint-fg, var(--aro-mint));
+  --color-green-500: var(--aro-mint-fg, var(--aro-mint));
+  --color-green-600: var(--aro-mint-fg, var(--aro-mint));
+  --color-amber-300: var(--aro-amber-fg, var(--aro-amber));
+  --color-amber-400: var(--aro-amber-fg, var(--aro-amber));
+  --color-amber-500: var(--aro-amber-fg, var(--aro-amber));
+  --color-amber-600: var(--aro-amber-fg, var(--aro-amber));
+  --color-amber-700: var(--aro-amber-fg, var(--aro-amber));
+  --color-red-400: var(--aro-rose-fg, var(--aro-rose));
+  --color-red-500: var(--aro-rose-fg, var(--aro-rose));
+  --color-red-600: var(--aro-rose-fg, var(--aro-rose));
 }
 
 :root[data-aro-ui='true'] body,
@@ -3025,6 +3035,22 @@
 :root[data-aro-ui='true'] [role='menuitem']:focus-visible {
   outline: none;
   box-shadow: var(--aro-focus-ring);
+}
+
+/* A borderless field inside a surface that already shows focus (composer, menu
+   search) must not draw its own square ring inside the rounded chrome. */
+:root[data-aro-ui='true'] :is([data-slot='composer-surface'], [data-slot='dropdown-menu-search']) :is(input, textarea):focus-visible {
+  box-shadow: none;
+}
+
+/* One stroke for every line icon (Tabler ships 2, call sites vary it). */
+:root[data-aro-ui='true'] svg.tabler-icon:not([class*='-filled']) {
+  stroke-width: 1.5;
+}
+
+/* The ring is a box-shadow, so it only follows the corner the element has. */
+:root[data-aro-ui='true'] .driver-popover-close-btn {
+  border-radius: var(--aro-radius-control);
 }
 
 :root[data-aro-ui='true'] :is(input, textarea, select)::selection {
@@ -3482,7 +3508,7 @@
 :root[data-aro-ui='true'] .cm-line,
 :root[data-aro-ui='true'] .cm-gutters {
   font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
-  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-size: var(--code-font-size, var(--aro-text-mono, 12.5px));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.5;
@@ -3493,7 +3519,7 @@
 :root[data-aro-ui='true'] [data-slot='terminal-output'],
 :root[data-aro-ui='true'] [data-slot='terminal-view'] {
   font-family: var(--terminal-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
-  font-size: var(--terminal-font-size, var(--aro-text-mono, 13px));
+  font-size: var(--terminal-font-size, var(--aro-text-mono, 12.5px));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.25;
@@ -3600,7 +3626,7 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] pre,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki pre {
   font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
-  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-size: var(--code-font-size, var(--aro-text-mono, 12.5px));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.55;
@@ -3611,7 +3637,7 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md [data-streamdown='code-block'] code,
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md .aui-shiki code {
   font-family: var(--code-font-family, var(--font-aro-mono, var(--font-mono))), monospace;
-  font-size: var(--code-font-size, var(--aro-text-mono, 13px));
+  font-size: var(--code-font-size, var(--aro-text-mono, 12.5px));
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1.55;

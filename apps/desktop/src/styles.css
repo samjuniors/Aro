@@ -220,7 +220,7 @@
   --text-aro-xl: var(--aro-text-xl, 1.125rem);
   --text-aro-2xl: var(--aro-text-2xl, 1.5rem);
   --text-aro-3xl: var(--aro-text-3xl, 1.75rem);
-  --text-aro-mono: var(--aro-text-mono, 0.78125rem);
+  --text-aro-mono: var(--aro-text-mono, 12.5px);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);

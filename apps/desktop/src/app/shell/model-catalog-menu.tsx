@@ -1363,13 +1363,13 @@ function ModelFamilyRow({
           </span>
         ) : null}
         {isFree ? (
-          <span className="shrink-0 rounded-control px-1.5 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-aro-mint-fg bg-aro-mint-tint border border-aro-mint/30">
+          <span className="shrink-0 rounded-control bg-aro-hover px-1.5 py-0.5 text-aro-xs font-medium text-aro-ink-2">
             Free
           </span>
         ) : pricing ? (
           <ModelPrice pricing={pricing} />
         ) : (
-          <span className="shrink-0 font-aro-mono text-aro-xs text-(--ui-text-tertiary)">{provider.name}</span>
+          <span className="shrink-0 text-aro-xs text-(--ui-text-tertiary)">{provider.name}</span>
         )}
         {fastControl.kind !== 'none' && fastControl.on ? <ModelChip setting>{copy.fast}</ModelChip> : null}
         {isCurrent ? <Codicon className="text-foreground" name="check" size="0.75rem" /> : null}

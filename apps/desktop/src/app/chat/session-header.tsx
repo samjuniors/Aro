@@ -278,7 +278,7 @@ export function SessionHeader({
           )}
 
           {branch && (
-            <span className="aro-session-branch hidden items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 lg:flex">
+            <span className="aro-session-branch hidden items-center gap-1 font-aro-mono text-aro-xs text-aro-ink-4 lg:flex">
               <IconBranch size={10} />
               <span className="truncate max-w-[120px]">{branch}</span>
             </span>

@@ -449,7 +449,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       <p className="text-destructive">{errorText(previewQuery.error)}</p>
                     ) : (
                       <>
-                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-(--ui-bg-quinary) p-2 font-mono text-[var(--aro-text-mono,12px)] text-(--ui-text-secondary)">
+                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-(--ui-bg-quinary) p-2 font-mono text-[var(--aro-text-mono,12.5px)] text-(--ui-text-secondary)">
                           {previewQuery.data?.skill_md || selected.description || 'No SKILL.md content returned.'}
                         </pre>
                         {previewQuery.data?.files.length ? (

@@ -213,9 +213,10 @@ export function ApprovalQueue({
             notifyError(error, t.assistant.approval.sendFailed)
           })
       }}
+      // One border; the amber left edge alone marks "needs you".
       surfaceClassName={cn(
-        'rounded-panel border border-aro-amber/40 bg-aro-well shadow-aro-e2 overflow-hidden',
-        floating ? 'border-aro-iris/40 shadow-aro-e3' : 'border-aro-amber/40'
+        'rounded-panel border border-aro-line border-l-2 border-l-aro-amber bg-aro-raise overflow-hidden',
+        floating ? 'shadow-aro-e3' : 'shadow-aro-e2'
       )}
       swipeDirections={['left']}
     >
@@ -340,11 +341,11 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
       <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2 text-xs">
         <IconShield className="text-aro-amber shrink-0" size={13} />
         <span className="font-semibold text-aro-ink">{showsDescription ? copy.commandDetails : copy.command}</span>
-        <span className="rounded-control bg-aro-amber-tint px-1.5 py-0.5 font-aro-mono text-aro-xs font-medium text-aro-amber-fg capitalize">
-          {request.smartDenied ? 'smart-denied' : 'approval required'}
+        <span className="text-aro-xs font-medium text-aro-amber-fg">
+          {request.smartDenied ? 'Smart-denied' : 'Approval required'}
         </span>
         {total > 1 && (
-          <span className="ml-auto font-aro-mono text-[var(--aro-text-2xs,10px)] tabular-nums text-aro-ink-4">
+          <span className="ml-auto text-aro-xs tabular-nums text-aro-ink-4">
             {position} / {total}
           </span>
         )}
@@ -364,7 +365,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
           disabled={busy}
           onClick={() => void respond('deny')}
           size="sm"
-          variant="danger"
+          variant="ghost"
         >
           {submitting === 'deny' ? <Loader2 className="size-3 animate-spin" /> : copy.reject}
         </AroButton>
@@ -397,7 +398,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <AroButton data-approval-run="" disabled={busy} icon={IconCheck} onClick={() => void respond('once')} size="sm" variant="success">
+        <AroButton data-approval-run="" disabled={busy} icon={IconCheck} onClick={() => void respond('once')} size="sm" variant="primary">
           {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : copy.run}
           <span className="opacity-60">↵</span>
         </AroButton>
