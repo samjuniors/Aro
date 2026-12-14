@@ -491,3 +491,38 @@ def test_a_retired_var_removed_outright_still_fails(tmp_path):
 
     assert report["ok"] is False
     assert report["modified"][".env"]["key_diff"]["keys_removed"] == ["LLM_MODEL"]
+
+
+def test_keys_the_env_vault_moved_out_of_dotenv_are_tolerated_and_named(tmp_path):
+    """Windows start moves provider keys into .env.encrypted (agent/env_vault.py)."""
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / ".env").write_text("OPENAI_BASE_URL=http://x/v1\nMOCK_API_KEY=secret-value\n", encoding="utf-8")
+    snap = vus.snapshot_home(str(home))
+    (home / ".env").write_text("OPENAI_BASE_URL=http://x/v1\n", encoding="utf-8")
+    (home / ".env.encrypted").write_text(
+        json.dumps({"version": 1, "backend": "dpapi", "entries": {"MOCK_API_KEY": "Y2lwaGVy"}}),
+        encoding="utf-8")
+
+    report = vus.verify_home(str(home), snap)
+
+    assert report["ok"] is True, vus._render(report)
+    assert report["vaulted_env_moved"] == {".env": ["MOCK_API_KEY"]}
+    rendered = vus._render(report)
+    assert "tolerated (moved to .env.encrypted: MOCK_API_KEY) .env" in rendered
+    assert "secret-value" not in rendered
+
+
+def test_a_removed_key_the_vault_does_not_hold_still_fails(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / ".env").write_text("MOCK_API_KEY=a\nOTHER_API_KEY=b\n", encoding="utf-8")
+    snap = vus.snapshot_home(str(home))
+    (home / ".env").write_text("", encoding="utf-8")
+    (home / ".env.encrypted").write_text(
+        json.dumps({"version": 1, "entries": {"MOCK_API_KEY": "Y2lwaGVy"}}), encoding="utf-8")
+
+    report = vus.verify_home(str(home), snap)
+
+    assert report["ok"] is False
+    assert report["modified"][".env"]["key_diff"]["keys_removed"] == ["MOCK_API_KEY", "OTHER_API_KEY"]

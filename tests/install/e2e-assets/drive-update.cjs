@@ -22,15 +22,18 @@ const { _electron } = require('@playwright/test')
 const { prepareWindowForInput } = require('./window-input.cjs')
 const { observeProcessClose } = require('./process-close.cjs')
 const { allowInspect } = require('./allow-inspect.cjs')
+const { installSourceBranchProbe, prepareSourceBranchEnvironment } = require('./source-branch-probe.cjs')
 const { pickAppWindow, openAbout, readManualUpdateCommand, waitForUpdate } = require('./update-ui.cjs')
 
 const exePath = process.argv[2]
 const proofDir = process.argv[3]
 const oldSha = process.argv[4]
-const nativeHandoff = process.argv[5] === '--native-handoff'
+const nativeHandoff = process.argv.includes('--native-handoff')
+const expectIdx = process.argv.indexOf('--expect-sha')
+const expectSha = expectIdx > 0 ? process.argv[expectIdx + 1] : null
 
 if (!exePath || !proofDir || !oldSha || !process.env.HERMES_E2E_MOCK_URL) {
-  console.error('usage: node drive-update.cjs <Hermes.exe> <proof-dir> <old-sha> [--native-handoff]; HERMES_E2E_MOCK_URL required')
+  console.error('usage: node drive-update.cjs <Hermes.exe> <proof-dir> <old-sha> [--native-handoff] [--expect-sha <sha>]; HERMES_E2E_MOCK_URL required')
   process.exit(1)
 }
 
@@ -65,7 +68,11 @@ async function main() {
   const { isolateUpdateWindowEnvironment, isolatedElectronArgs, updateWindowEnvironment } = await import('./smoke-env.mjs')
   const origin = nativeHandoff ? 'bundled' : 'source'
   const root = nativeHandoff ? path.join(path.dirname(exePath), 'resources', 'agent-payload') : path.join(process.env.HERMES_HOME, 'hermes-agent')
-  const launchEnv = isolateUpdateWindowEnvironment(updateWindowEnvironment(process.env, root, origin))
+  const capturedEnv = updateWindowEnvironment(process.env, root, origin)
+  const launchEnv = isolateUpdateWindowEnvironment(capturedEnv)
+  // The staged NEXT main is unpublished, and api.github.com 404s for the
+  // private repo: check it through the staged Git origin, as launch-from-spec does.
+  if (expectSha) prepareSourceBranchEnvironment(root, expectSha, process.env.HERMES_E2E_REAL_GIT, capturedEnv, launchEnv)
   const userData = launchEnv.HERMES_DESKTOP_USER_DATA_DIR
   await allowInspect(exePath, [root, path.join(process.env.HERMES_HOME, 'hermes-agent')], log)
   log(`launching ${exePath}`)
@@ -80,6 +87,7 @@ async function main() {
     env: launchEnv,
     timeout: 120_000
   })
+  if (expectSha) await installSourceBranchProbe(app)
   const child = app.process()
 
   const waitForProcessClose = observeProcessClose(child)
