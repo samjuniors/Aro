@@ -72,7 +72,7 @@ export function OfficialSkillDetail({
         <CountSkeleton />
       ) : parsed ? (
         <pre
-          className="overflow-auto whitespace-pre-wrap wrap-break-word rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3 font-mono text-[var(--aro-text-mono,12.5px)] leading-relaxed"
+          className="overflow-auto whitespace-pre-wrap wrap-break-word rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3 font-mono text-[var(--aro-text-mono, 12.5px)] leading-relaxed"
           data-selectable-text="true"
         >
           {parsed.body.trim() || t.skills.noDescription}

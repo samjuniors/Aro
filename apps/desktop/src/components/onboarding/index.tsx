@@ -682,9 +682,16 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
           >
             {t.freeTier.signIn}
           </Button>
-          <Button className="aro-setup-secondary" onClick={openKey}>
-            {t.onboarding.haveApiKey}
-          </Button>
+          {/* With local first and sign-in second, the API key is a quiet third path. */}
+          {localFirst ? (
+            <button className="aro-setup-back" onClick={openKey} type="button">
+              {t.onboarding.haveApiKey}
+            </button>
+          ) : (
+            <Button className="aro-setup-secondary" onClick={openKey}>
+              {t.onboarding.haveApiKey}
+            </Button>
+          )}
         </div>
       </>
     )

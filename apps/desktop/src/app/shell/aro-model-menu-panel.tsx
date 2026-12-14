@@ -388,7 +388,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
         onClick={() => setExpanded(value => !value)}
         type="button"
       >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise font-aro-mono text-aro-xs font-semibold text-aro-ink-3">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise text-aro-xs font-semibold text-aro-ink-3">
           {monogram}
         </span>
         <span className="min-w-0 flex-1 text-left">
@@ -400,7 +400,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
               </span>
             )}
           </span>
-          <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">
+          <span className="block truncate text-aro-xs text-aro-ink-4">
             {providerDisplayName(provider || '')} · {isLocalProvider ? 'on-device' : 'cloud'}
           </span>
         </span>
