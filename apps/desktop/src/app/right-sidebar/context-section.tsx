@@ -12,6 +12,8 @@ import { activeGateway } from '@/store/gateway'
 import { $activeSessionId, $busy, $selectedStoredSessionId } from '@/store/session'
 import type { McpServerSummary } from '@/types/hermes'
 
+import { ContextFilesPanel } from './context-files-panel'
+
 export function ContextSection() {
   const { t } = useI18n()
 
@@ -111,6 +113,9 @@ export function ContextSection() {
           </div>
         </div>
       </Panel>
+
+      {/* Instruction files the backend loaded (or skipped, and why) */}
+      {breakdown && <ContextFilesPanel files={breakdown.context_files ?? []} />}
 
       {/* MCP Connectors */}
       <Panel>

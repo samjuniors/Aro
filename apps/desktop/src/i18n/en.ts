@@ -3933,6 +3933,20 @@ export const en: Translations = {
     grabKeyFrom: 'Grab a key from',
     removeReference: 'Remove reference',
     contextWindow: 'Context window',
+    instructionFiles: {
+      title: 'Instruction files',
+      loadedCount: (loaded, total) => `${loaded}/${total} loaded`,
+      empty: 'No AGENTS.md, CLAUDE.md or SOUL.md found for this session.',
+      status: {
+        truncated: 'Truncated: over the context file size limit',
+        shadowed: 'Not loaded: a higher-priority instruction file wins',
+        blocked: 'Not loaded: blocked by the prompt-injection scan',
+        flagged: 'Loaded, but matched a prompt-injection pattern; review the file',
+        empty: 'Not loaded: empty file',
+        unreadable: 'Not loaded: could not be read',
+        suppressed: 'Not loaded: the working folder fell back to the Aro install'
+      }
+    },
     noSources: 'No sources attached to this chat.',
     savedSecurity: 'Saved security preferences',
     billedByPrefix: 'Subscriptions, balances, and charges below are billed by',
