@@ -11,7 +11,7 @@ import { sourceRuntimeSettleCommand } from '../../tests/install/e2e-assets/sourc
 import { assertUpdateWindowBackendOrigin, assertUpdateWindowProcess } from '../../tests/install/e2e-assets/update-window-chat.mjs'
 
 import { assertChatCommit, newCompletedPair, readMockPrompts, type TranscriptMessage } from './desktop-chat-smoke.ts'
-import { assertBackendOrigin, localBackendProcess, readBundledBundleEnv, readInstallationCommit } from './desktop-smoke-process.ts'
+import { assertBackendOrigin, localBackendProcess, localConnectionBackend, readBundledBundleEnv, readInstallationCommit } from './desktop-smoke-process.ts'
 import { writeEnvFile, writeMockProviderConfig } from './mock-provider-config.ts'
 import { MOCK_REPLY, startMockServer } from './mock-server.ts'
 
@@ -146,6 +146,23 @@ test.runIf(process.platform === 'linux')('origin proof finds the live child list
     expect((): void => assertBackendOrigin(backend, os.tmpdir(), 'source')).toThrow('source tree')
     expect((): void => { localBackendProcess(port, child.pid!) }).toThrow('found 0')
   } finally { child.kill(); await new Promise<void>((resolve): void => { child.once('exit', (): void => resolve()) }) }
+})
+
+test.runIf(process.platform === 'linux')('a native boot (no URL) resolves to the outermost Electron-owned stdio worker', async (): Promise<void> => {
+  // Stand-in worker whose argv ends in `-m tui_gateway.entry` and that re-execs one nested worker, like the Windows venv shim.
+  const nested = `require("node:child_process").spawn(process.execPath,["-e","setInterval(()=>{},1e3)","--","-m","tui_gateway.entry"],{stdio:"ignore"});setInterval(()=>{},1e3)`
+  const worker = spawn(process.execPath, ['-e', nested, '--', '-u', '-m', 'tui_gateway.entry'], { stdio: 'ignore' })
+
+  try {
+    await new Promise<void>((resolve): void => { setTimeout(resolve, 500) })
+    const backend = localConnectionBackend('', process.pid)
+    expect(backend.pid).toBe(worker.pid)
+    expect(backend.command).toContain('tui_gateway.entry')
+    const inner = localConnectionBackend('', worker.pid!)
+    expect(inner.pid).not.toBe(worker.pid)
+    expect((): void => { localConnectionBackend('', inner.pid) }).toThrow('found 0')
+    expect((): void => { localConnectionBackend('http://example.com:80', process.pid) }).toThrow('loopback')
+  } finally { worker.kill(); await new Promise<void>((resolve): void => { worker.once('exit', (): void => resolve()) }) }
 })
 
 test.each(['aro_cli', 'hermes_cli'])('a %s backend bound to the tree by environment needs no root in argv', (cliPackage): void => {

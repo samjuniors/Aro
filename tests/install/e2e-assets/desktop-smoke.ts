@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { resolveDesktopHermesHome } from '../../../apps/desktop/electron/data-paths.mjs'
 import { applyBundleEnvironment } from '../../../apps/desktop/scripts/bundle-env.mjs'
 import { readChatIdentity, runDesktopChatSmoke, waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke.ts'
-import { assertBackendOrigin, localBackendProcess, readBundledBundleEnv, readInstallationCommit } from '../../../tests-js/scripts/desktop-smoke-process.ts'
+import { assertBackendOrigin, localConnectionBackend, readBundledBundleEnv, readInstallationCommit } from '../../../tests-js/scripts/desktop-smoke-process.ts'
 import { validateMockUrl, writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config.ts'
 import { type MockServer, startMockServer } from '../../../tests-js/scripts/mock-server.ts'
 
@@ -313,8 +313,7 @@ export async function runInstalledDesktopSmoke(options: SmokeOptions, launchApp:
     await waitForChatReady(page)
     const running = await verifyRunningDesktop(app, options, launch, predictedHome)
     const connection = await backendConnection(page)
-    const base = new URL(connection.baseUrl)
-    if (connection.mode !== 'local' || !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
+    if (connection.mode !== 'local') {
       throw new Error('Required local backend was replaced by a remote connection')
     }
     const identity = await readChatIdentity(page)
@@ -329,7 +328,7 @@ export async function runInstalledDesktopSmoke(options: SmokeOptions, launchApp:
         throw new Error(`Desktop resolved Hermes home ${identity.hermesHome ?? '(unreported)'} instead of the predicted ${predictedHome}`)
       }
     }
-    const backend = localBackendProcess(Number(base.port), running.pid)
+    const backend = localConnectionBackend(connection.baseUrl, running.pid)
     // Evidence before assertions: the backend's identity must be on disk when
     // assertBackendOrigin fails, or the leg reports a mismatch with nothing to
     // inspect.
