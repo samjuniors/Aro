@@ -33,8 +33,8 @@ name: Install & Update E2E
 # after it ships, and would pin an "oldest" that nobody still runs.
 #
 # Triggers:
-#   * every 12 hours, so upstream drift (a new uv, a Node bump, a PyPI change)
-#     surfaces on a schedule rather than in someone's review cycle;
+#   * no schedule: the full matrix (~73 legs) cost two runs a day of Actions minutes;
+#     run it manually before each release;
 #   * manually, where you can pick the route (a preset or specific legs) and how many
 #     releases to sample;
 #   * pull_request, path-filtered to the install/update surface, runs ONLY the
@@ -42,8 +42,7 @@ name: Install & Update E2E
 #     hermes-update on linux (newest release -> PR, and PR -> NEXT), windows
 #     (PR -> NEXT) and macos (newest release -> PR), sampling just the newest tag.
 #     Four legs in parallel keep a PR's wall clock near one leg (~15 min);
-#     the full matrix multiplies that, so it stays on the clock and releases.
-#     A red scheduled run is reported by install-e2e-red.yml.
+#     the full matrix multiplies that, so it stays on manual and release runs.
 
 on:
   workflow_dispatch:
@@ -116,9 +115,6 @@ on:
         required: false
         type: string
         default: ''
-  schedule:
-    # Every 12 hours, off the hour to avoid the top-of-hour runner crunch.
-    - cron: '20 7,19 * * *'
   pull_request:
     # The install/update surface: derived from 60 days of commits whose subject
     # names update/install/pm/bootstrap/relaunch. Keep it to code a real
