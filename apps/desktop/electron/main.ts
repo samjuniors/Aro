@@ -19458,7 +19458,8 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
           cwd,
           env: resolved.workerEnv,
           storage: safeStorage,
-          trustedPids: getTrustedElectronPids()
+          trustedPids: getTrustedElectronPids(),
+          log: rememberLog
         })
       : null
 
