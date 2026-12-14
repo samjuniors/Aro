@@ -5,7 +5,8 @@ secret (REQUIRED; "INSECURE_NO_AUTH" skips validation, loopback only), prompt te
 deliver/deliver_extra, deliver_only (rendered prompt IS the message), cron_job (fire an existing cron
 job per event; the rendered prompt is transient per-run context; exclusive with deliver_only), mirror_to_session
 (opt-in: a delivered response is also written into the target chat's transcript so follow-ups there have
-context). Per-route rate limiting,
+context), deliver: session (append a GitHub PR event to the session bound with `aro webhook bind-pr`; no agent
+run, ADR 0035). Per-route rate limiting,
 idempotency cache, body-size caps checked before reading. Generic HMAC V2 binds a timestamp for
 replay protection; body-only V1 is deprecated but accepted with a warning."""
 
@@ -178,6 +179,10 @@ def _validate_svix_signature(body: bytes, secret: str, msg_id: str, timestamp: s
     return False
 
 
+_SESSION_EVENT_RETRIES = 60  # x 30s: wait out a turn of up to ~30 minutes
+_SESSION_EVENT_RETRY_SECONDS = 30.0
+
+
 class WebhookAdapter(BasePlatformAdapter):
     """Generic webhook receiver that triggers agent runs from HTTP POSTs."""
 
@@ -232,6 +237,9 @@ class WebhookAdapter(BasePlatformAdapter):
             raise ValueError(f"[webhook] Route '{name}' uses INSECURE_NO_AUTH secret but is bound to non-loopback "
                              f"host '{self._host}'. INSECURE_NO_AUTH is for local testing only. "
                              f"Refusing to start to prevent accidental exposure.")
+        if route.get("deliver") == "session" and secret == _INSECURE_NO_AUTH:
+            raise ValueError(f"[webhook] Route '{name}' uses deliver: session, which writes into a working "
+                             f"session; it needs a real HMAC secret, not INSECURE_NO_AUTH.")
         if route.get("deliver_only"):
             deliver = route.get("deliver", "log")
             if not deliver or deliver == "log":
@@ -547,6 +555,65 @@ class WebhookAdapter(BasePlatformAdapter):
                        delivery["deliver"], result.error)
         return web.json_response(failed, status=502)
 
+    def _handle_session_delivery(self, payload: Any, route_name: str, event_type: str,
+                                 delivery_id: str) -> "web.Response":
+        """``deliver: session`` (ADR 0035): append a GitHub PR event to the session bound to that PR with
+        ``aro webhook bind-pr``. No agent turn runs; the event is context for the user's next turn. Unbound
+        PRs are ignored. Called inside the routed profile's scope, so bindings and state.db are that
+        profile's, and the write task inherits the scope through its copied context."""
+        from aro_cli import pr_bindings
+        repo = str(((payload.get("repository") or {}) if isinstance(payload, dict) else {}).get("full_name") or "")
+        bound = []
+        for number in pr_bindings.pr_numbers(event_type, payload):
+            entry = pr_bindings.lookup(repo, number) if repo else None
+            if entry:
+                text = pr_bindings.format_event(event_type, payload, repo.lower(), number, entry.get("trusted") or [])
+                bound.append(number)
+                task = asyncio.create_task(self._append_session_event(
+                    str(entry["session_id"]), text, f"github:{delivery_id}:{number}"))
+                self._background_tasks.add(task)
+                task.add_done_callback(self._background_tasks.discard)
+        if not bound:
+            logger.info("[webhook] session route=%s event=%s: no bound PR, ignored", route_name, event_type)
+            return web.json_response({"status": "ignored", "reason": "unbound", "route": route_name})
+        logger.info("[webhook] session route=%s event=%s prs=%s delivery=%s", route_name, event_type, bound,
+                    delivery_id)
+        return web.json_response({"status": "accepted", "route": route_name, "event": event_type, "prs": bound,
+                                  "delivery_id": delivery_id}, status=202)
+
+    async def _append_session_event(self, session_id: str, text: str, event_id: str) -> bool:
+        """Write the event between turns: retry while a turn holds the session. A deleted session is
+        dropped, never re-created."""
+        from aro_state_errors import CompressionSessionClosedError, SessionTurnLeaseLostError
+        from aro_state_registry import acquire, release_or_close
+
+        def _write() -> bool:
+            db = acquire()
+            try:
+                if not db.get_session(session_id):
+                    logger.warning("[webhook] bound session %s no longer exists; event %s dropped",
+                                   session_id, event_id)
+                    return True
+                tip = db.resolve_resume_session_id(session_id) or session_id
+                db.append_external_event(tip, text, event_id, "github")
+                return True
+            except (SessionTurnLeaseLostError, CompressionSessionClosedError):
+                return False  # busy, or compressed under us: retry re-resolves the tip
+            finally:
+                release_or_close(db)
+
+        # shortcut: in-memory retry, lost on gateway restart; persist a pending queue if that matters.
+        for _ in range(_SESSION_EVENT_RETRIES):
+            try:
+                if await asyncio.to_thread(_write):
+                    return True
+            except Exception:
+                logger.exception("[webhook] session event %s write failed", event_id)
+                return False
+            await asyncio.sleep(_SESSION_EVENT_RETRY_SECONDS)
+        logger.warning("[webhook] session %s stayed busy; event %s dropped", session_id, event_id)
+        return False
+
     def _handle_cron_trigger(self, prompt: str, route_config: dict, route_name: str, event_type: str,
                              delivery_id: str, profile: Optional[str] = None) -> "web.Response":
         """cron_job: fire an EXISTING cron job on this event instead of starting a webhook agent session.
@@ -667,6 +734,11 @@ class WebhookAdapter(BasePlatformAdapter):
         if not self._record_delivery_id(delivery_identity, now):
             logger.info("[webhook] Skipping duplicate delivery %s on route %s", delivery_id, route_name)
             return web.json_response({"status": "duplicate", "delivery_id": delivery_id}, status=200)
+        if route_config.get("deliver") == "session":
+            if route_config.get("secret", self._global_secret) == _INSECURE_NO_AUTH:
+                return _json_error("deliver: session requires a signed route", 403)
+            with self._profile_scope(profile):
+                return self._handle_session_delivery(payload, route_name, event_type, delivery_id)
         if route_config.get("cron_job"):
             return self._handle_cron_trigger(prompt, route_config, route_name, event_type, delivery_id, profile)
         if route_config.get("deliver_only"):

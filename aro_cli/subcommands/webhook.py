@@ -22,7 +22,7 @@ def build_webhook_parser(subparsers, *, cmd_webhook: Callable) -> None:
     wh_sub.add_argument("--description", default="", help="What this subscription does")
     wh_sub.add_argument("--skills", default="", help="Comma-separated skill names to load")
     wh_sub.add_argument(
-        "--deliver", default="log", help="Delivery target: log, telegram, discord, slack, etc.")
+        "--deliver", default="log", help="Delivery target: log, session (into the session bound to the PR, see bind-pr), telegram, discord, slack, etc.")
     wh_sub.add_argument(
         "--deliver-chat-id", default="", help="Target chat ID for cross-platform delivery")
     wh_sub.add_argument("--secret", default="", help="HMAC secret (auto-generated if omitted)")
@@ -63,5 +63,17 @@ def build_webhook_parser(subparsers, *, cmd_webhook: Callable) -> None:
     wh_test.add_argument("name", help="Subscription name to test")
     wh_test.add_argument(
         "--payload", default="", help="JSON payload to send (default: test payload)")
+
+    wh_bind = webhook_subparsers.add_parser(
+        "bind-pr", help="Send GitHub events for a PR into a session (routes with --deliver session)")
+    wh_bind.add_argument("pr", help="owner/repo#number")
+    wh_bind.add_argument("--session", default="", help="Session ID (default: $HERMES_SESSION_ID)")
+    wh_bind.add_argument(
+        "--trust", action="append", default=[], metavar="LOGIN",
+        help="GitHub login whose comment text is passed into the session (repeatable; default: repo owner). "
+        "Other senders' text is withheld.")
+    wh_unbind = webhook_subparsers.add_parser("unbind-pr", help="Stop sending a PR's events to its session")
+    wh_unbind.add_argument("pr", help="owner/repo#number")
+    webhook_subparsers.add_parser("bindings", help="List PR -> session bindings")
 
     webhook_parser.set_defaults(func=cmd_webhook)
