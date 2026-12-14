@@ -102,9 +102,15 @@ def pr_numbers(event_type: str, payload: Any) -> List[int]:
     return []
 
 
-def _safe(value: Any, limit: int = 80) -> str:
-    """Single-line, printable-ASCII-only metadata (names, enums): no room to smuggle instructions."""
-    return re.sub(r"[^A-Za-z0-9 _./:#()\[\]-]", "", str(value or ""))[:limit]
+def _safe(value: Any, limit: int = 40) -> str:
+    """A short single-line name (check/app name, which a repo writer controls): no punctuation to frame text."""
+    return re.sub(r"[^A-Za-z0-9 _.-]", "", str(value or ""))[:limit]
+
+
+def _enum(value: Any) -> str:
+    """GitHub enum values (action, status, conclusion, review state) are snake_case words."""
+    value = str(value or "").lower()
+    return value if re.fullmatch(r"[a-z_]{1,30}", value) else ""
 
 
 def _github_url(*candidates: Any) -> str:
@@ -116,23 +122,32 @@ def _github_url(*candidates: Any) -> str:
 
 def format_event(event_type: str, payload: dict, repo: str, number: int, trusted: List[str]) -> str:
     """The text written into the bound session. Only a trusted sender's comment body is included."""
-    sender = (payload.get("sender") or {}).get("login") or ""
-    sender = sender if _LOGIN_RE.match(sender) else "unknown"
-    is_trusted = sender.lower() in {t.lower() for t in trusted}
-    action = _safe(payload.get("action"), 40)
+    trusted_set = {t.lower() for t in trusted}
+
+    def _login(obj: Any) -> str:
+        login = (obj.get("login") if isinstance(obj, dict) else "") or ""
+        return login if _LOGIN_RE.match(login) else "unknown"
+
+    sender = _login(payload.get("sender"))
+    action = _enum(payload.get("action"))
     comment = payload.get("comment") if isinstance(payload.get("comment"), dict) else {}
     review = payload.get("review") if isinstance(payload.get("review"), dict) else {}
+    # Trust the text's AUTHOR, not whoever triggered the event: an owner deleting or editing a stranger's
+    # comment sends sender=owner with the stranger's body. Deleted text is never passed through.
+    text_obj = comment or review
+    author = _login(text_obj.get("user")) if text_obj else sender
+    is_trusted = sender.lower() in trusted_set and author.lower() in trusted_set and action != "deleted"
     check = payload.get("check_run") or payload.get("check_suite") or {}
     check = check if isinstance(check, dict) else {}
     pr = payload.get("pull_request") if isinstance(payload.get("pull_request"), dict) else {}
     url = _github_url(comment.get("html_url"), review.get("html_url"), check.get("html_url"), pr.get("html_url"))
-    what = f"{_safe(event_type, 40)}{' ' + action if action else ''} on {repo}#{number} by {sender}"
+    what = f"{_enum(event_type)}{' ' + action if action else ''} on {repo}#{number} by {sender}"
     lines = []
     if check:
         lines.append(f"Check: {_safe(check.get('name') or (check.get('app') or {}).get('name'))} "
-                     f"status={_safe(check.get('status'), 20)} conclusion={_safe(check.get('conclusion'), 20)}")
+                     f"status={_enum(check.get('status'))} conclusion={_enum(check.get('conclusion'))}")
     if review.get("state"):
-        lines.append(f"Review state: {_safe(review.get('state'), 30)}")
+        lines.append(f"Review state: {_enum(review.get('state'))}")
     if url:
         lines.append(url)
     body = comment.get("body") or review.get("body") or ""

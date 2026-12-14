@@ -422,7 +422,7 @@ class SessionMessagesMixin:
         def _do(conn):
             existing = conn.execute(
                 "SELECT id FROM messages WHERE session_id = ? "
-                "AND json_extract(display_metadata, '$.external_event_id') = ? LIMIT 1",
+                f"AND {_sql_json_extract('display_metadata', '$.external_event_id')} = ? LIMIT 1",
                 (session_id, event_id)).fetchone()
             if existing is not None:
                 return existing[0]

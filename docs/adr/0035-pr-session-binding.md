@@ -62,8 +62,9 @@ strict role alternation.
 As built (2026-12-14), where it differs from the decision above:
 - **Untrusted text is withheld, not only labelled.** A label does not stop prompt injection in a session that
   has tools. Each binding has a `trusted` login list (`bind-pr --trust LOGIN`, default: the repo owner from
-  `owner/repo`; an org name matches no user, so nobody). A trusted sender's comment/review body is included,
-  fenced in `<github-comment>`. Any other sender gets metadata only: event, action, sender login, a
+  `owner/repo`; an org name matches no user, so nobody). A comment/review body is included, fenced in
+  `<github-comment>`, only when both the event's sender and the text's author are trusted and the action is not
+  `deleted` (an owner deleting or editing a stranger's comment carries the stranger's text). Any other sender gets metadata only: event, action, sender login, a
   `https://github.com/` link, check name/status/conclusion and review state, all reduced to a safe character
   set. The agent can read a withheld comment with `gh`; the skill doc tells it to treat that as data.
 - **Store:** `webhook_pr_bindings.json` in the profile's HERMES_HOME (0600, file lock, atomic write), not a

@@ -584,7 +584,7 @@ class WebhookAdapter(BasePlatformAdapter):
     async def _append_session_event(self, session_id: str, text: str, event_id: str) -> bool:
         """Write the event between turns: retry while a turn holds the session. A deleted session is
         dropped, never re-created."""
-        from aro_state_errors import SessionTurnLeaseLostError
+        from aro_state_errors import CompressionSessionClosedError, SessionTurnLeaseLostError
         from aro_state_registry import acquire, release_or_close
 
         def _write() -> bool:
@@ -597,8 +597,8 @@ class WebhookAdapter(BasePlatformAdapter):
                 tip = db.resolve_resume_session_id(session_id) or session_id
                 db.append_external_event(tip, text, event_id, "github")
                 return True
-            except SessionTurnLeaseLostError:
-                return False
+            except (SessionTurnLeaseLostError, CompressionSessionClosedError):
+                return False  # busy, or compressed under us: retry re-resolves the tip
             finally:
                 release_or_close(db)
 
