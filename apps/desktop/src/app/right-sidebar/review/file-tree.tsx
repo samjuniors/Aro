@@ -19,6 +19,7 @@ import { useI18n } from '@/i18n'
 import { isDesktopFsRemoteMode } from '@/lib/desktop-fs'
 import { displayPath } from '@/lib/display-path'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
+import { useMotionReduced } from '@/lib/use-motion-reduced'
 import { cn } from '@/lib/utils'
 import {
   $renamingPath,
@@ -110,7 +111,9 @@ const OVERSCAN_ROWS = 12
 export function ReviewFileTree({ filterQuery = '' }: { filterQuery?: string } = {}) {
   const allFiles = useStore($reviewFiles)
   const files = useMemo(() => {
-    if (!filterQuery.trim()) {return allFiles}
+    if (!filterQuery.trim()) {
+      return allFiles
+    }
     const q = filterQuery.toLowerCase()
     return allFiles.filter(f => f.path.toLowerCase().includes(q))
   }, [allFiles, filterQuery])
@@ -146,6 +149,7 @@ export function ReviewFileTree({ filterQuery = '' }: { filterQuery?: string } = 
   // Suppress row enter/exit until that first post-open refresh settles; real
   // edits made while the pane stays open then animate normally.
   const [animate, setAnimate] = useState(false)
+  const reduced = useMotionReduced()
   const armed = useRef(false)
 
   // eslint-disable-next-line no-restricted-syntax -- legitimate non-atom ref write (see eslint rule comment)
@@ -175,7 +179,7 @@ export function ReviewFileTree({ filterQuery = '' }: { filterQuery?: string } = 
       {heavy ? (
         <VirtualizedReviewList rows={rows} scrollRef={scrollerRef} />
       ) : (
-        <ReviewNodeList animate={animate} depth={0} nodes={tree} />
+        <ReviewNodeList animate={animate && !reduced} depth={0} nodes={tree} />
       )}
     </div>
   )

@@ -1,6 +1,6 @@
 import type { ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useWindowsProviderVault, WindowsVaultKeyControl } from '@/app/settings/windows-provider-vault'
 import { Badge } from '@/components/ui/badge'
@@ -40,6 +40,7 @@ import {
 import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding-presence'
 
 import { DocsLink, FlowPanel, Status } from './flow'
+import { OnboardingLocalSetup } from './local-setup'
 import { PresentationSteps } from './presentation-steps'
 import { LocalModelsProviderRow, ProviderRow, sortProviders } from './providers'
 import { SetupFrame } from './setup-frame'
@@ -616,7 +617,9 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
-  const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key'>(manual || requested ? 'accounts' : 'welcome')
+  const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
+    manual || requested ? 'accounts' : 'welcome'
+  )
 
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
 
@@ -632,14 +635,24 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     setScreen('key')
   }
 
-  const openLocalModels = () => {
+  const leaveOnboarding = useCallback(() => {
     if (manual) {
       closeManualOnboarding()
     } else {
       dismissFirstRunOnboarding()
     }
+  }, [manual])
 
+  const openLocalSettings = useCallback(() => {
+    leaveOnboarding()
     window.location.hash = '#/settings?tab=providers&pview=local'
+  }, [leaveOnboarding])
+
+  // Local-first: the one-click local setup runs here and ends in a new chat.
+  const openLocalModels = () => setScreen('local')
+
+  if (screen === 'local') {
+    return <OnboardingLocalSetup onBack={back} onFinish={leaveOnboarding} onOpenSettings={openLocalSettings} />
   }
 
   if (localEndpoint || screen === 'key' || (manual && mode === 'apikey')) {
@@ -673,17 +686,17 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         <div className="aro-setup-actions">
           {localFirst ? (
             <Button className="aro-setup-primary" onClick={openLocalModels}>
-              {t.onboarding.localModelsTitle}
+              {t.onboarding.welcomeLocal}
             </Button>
           ) : null}
           <Button
             className={localFirst ? 'aro-setup-secondary' : 'aro-setup-primary'}
             onClick={() => setScreen('accounts')}
           >
-            {t.freeTier.signIn}
+            {t.onboarding.welcomeCloud}
           </Button>
           <Button className="aro-setup-secondary" onClick={openKey}>
-            {t.onboarding.haveApiKey}
+            {t.onboarding.welcomeApiKey}
           </Button>
         </div>
       </>
@@ -844,9 +857,7 @@ export function ApiKeyForm({
   // model is still broken from the runtime's POV).
   const canSave = isWindowsVault
     ? true
-    : !openAiVault.checking &&
-      value.trim().length >= 1 &&
-      (!isLocal || !showModelInput || modelName.trim().length >= 1)
+    : !openAiVault.checking && value.trim().length >= 1 && (!isLocal || !showModelInput || modelName.trim().length >= 1)
   const optionCopy = t.onboarding.apiKeyOptions[option.id]
   const optionDescription = optionCopy?.description ?? option.description
 
