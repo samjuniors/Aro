@@ -4423,7 +4423,7 @@ export const en: Translations = {
       '/refine': 'Review this conversation now and save lessons to memory/skills',
       '/review': 'Spawn an independent subagent to review the work just discussed (PR, code, docs)',
       '/loop': 'Re-run a prompt on a recurring interval in this session',
-      '/plan': 'Write a markdown implementation plan to .hermes/plans/ without executing anything',
+      '/plan': 'Write a markdown implementation plan to .aro/plans/ without executing anything',
       '/moa': 'Run one prompt through the default Mixture of Agents preset, then restore your model',
       '/subgoal': 'Add or manage extra criteria on the active goal',
       '/status': 'Show current session status',

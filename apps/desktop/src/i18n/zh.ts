@@ -3609,7 +3609,7 @@ export const zh = defineLocale({
       '/refine': '立即检查此对话，并将心得保存到记忆或技能',
       '/review': '生成独立子代理，审查刚才讨论的工作（PR、代码、文档）',
       '/loop': '在此会话中以固定间隔重新运行提示词',
-      '/plan': '将 Markdown 实施计划写入 .hermes/plans/，不执行任何操作',
+      '/plan': '将 Markdown 实施计划写入 .aro/plans/，不执行任何操作',
       '/moa': '使用默认的 Mixture of Agents 组合运行提示词，完成后还原模型',
       '/subgoal': '添加或管理活跃目标的额外条件',
       '/status': '显示当前会话状态',

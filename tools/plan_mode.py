@@ -4,7 +4,8 @@
 not by the prompt: a tool that is not on the read-only list below is refused with a message the
 model can act on. The list is an allowlist, so a new or plugin tool is refused until someone
 decides it only reads. The one write allowed is the plan itself, a markdown file under
-``.hermes/plans/`` (the path ``/plan`` already tells the agent to use).
+``.aro/plans/`` (the path ``/plan`` tells the agent to use); ``.hermes/plans/`` is still
+accepted so workspaces with plans from before the rename keep working.
 
 The refusal is a tool result, so the system prompt and tool schema stay byte-stable and the
 prompt cache survives switching modes mid-conversation.
@@ -35,13 +36,13 @@ _PLAN_WRITE_TOOLS = frozenset({"write_file", "patch"})
 
 
 def is_plan_file(path: Any) -> bool:
-    """True for a markdown file directly under a ``.hermes/plans`` directory (no ``..``)."""
+    """True for a markdown file directly under ``.aro/plans`` or legacy ``.hermes/plans`` (no ``..``)."""
     if not isinstance(path, str) or not path.strip():
         return False
     parts = PurePath(path.strip().replace("\\", "/")).parts
     if ".." in parts or len(parts) < 3 or not parts[-1].lower().endswith(".md"):
         return False
-    return parts[-3] == ".hermes" and parts[-2] == "plans"
+    return parts[-3] in (".aro", ".hermes") and parts[-2] == "plans"
 
 
 def plan_mode_block(function_name: str, function_args: Mapping[str, Any], mode: str) -> Optional[str]:
@@ -52,7 +53,7 @@ def plan_mode_block(function_name: str, function_args: Mapping[str, Any], mode: 
         return None
     return (
         f"Plan mode is on, so `{function_name}` was not run: only reading and searching are allowed. "
-        "Finish the plan instead: save it as markdown under `.hermes/plans/` and reply with a short "
+        "Finish the plan instead: save it as markdown under `.aro/plans/` and reply with a short "
         "summary. The user switches out of plan mode to approve it; do not retry this tool until then."
     )
 

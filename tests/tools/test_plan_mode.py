@@ -9,7 +9,9 @@ from tools.plan_mode import is_plan_file, plan_mode_block, plan_mode_turn_note
 
 
 @pytest.mark.parametrize("path,ok", [
-    (".hermes/plans/2026-12-14_120000-x.md", True),
+    (".aro/plans/2026-12-14_120000-x.md", True),
+    (".hermes/plans/legacy.md", True),
+    (".other/plans/a.md", False),
     ("/repo/.hermes/plans/a.MD", True),
     ("C:\\repo\\.hermes\\plans\\a.md", True),
     (".hermes/plans/a.py", False),
@@ -29,7 +31,7 @@ def test_block_only_in_plan_mode():
     assert plan_mode_block("write_file", {"path": "src/a.py"}, "plan")
     assert plan_mode_block("some_plugin_tool", {}, "plan")  # allowlist: unknown tools are refused
     assert plan_mode_block("read_file", {"path": "src/a.py"}, "plan") is None
-    assert plan_mode_block("write_file", {"path": ".hermes/plans/p.md"}, "plan") is None
+    assert plan_mode_block("write_file", {"path": ".aro/plans/p.md"}, "plan") is None
     assert plan_mode_block("patch", {"path": ".hermes/plans/p.md"}, "plan") is None
 
 
