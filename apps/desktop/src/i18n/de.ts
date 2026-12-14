@@ -3981,6 +3981,9 @@ export const deOverrides = {
     offLabel: 'Vollzugriff (Autonom)',
     offShort: 'Vollzugriff',
     offDesc: 'Autonome Änderungen und Shell. Durch strikte Sperrregeln geschützt.',
+    planLabel: 'Erst planen (Plan)',
+    planShort: 'Erst planen',
+    planDesc: 'Nur lesen und planen. Änderungen und Befehle werden abgelehnt, bis Sie den Modus wechseln.',
     yoloBypass: 'YOLO-Umgehung',
     nextSession: ' (nächste Sitzung)',
     yoloDesc: 'Genehmigungsabfragen für diese Sitzung überspringen',
@@ -4838,7 +4841,7 @@ export const deOverrides = {
       '/refine': 'Diese Unterhaltung jetzt prüfen und Erkenntnisse in Gedächtnis/Skills speichern',
       '/review': 'Einen unabhängigen Subagent starten, der die gerade besprochene Arbeit prüft (PR, Code, Doku)',
       '/loop': 'Einen Prompt in dieser Session in regelmäßigen Abständen erneut ausführen',
-      '/plan': 'Einen Markdown-Umsetzungsplan in .hermes/plans/ schreiben, ohne etwas auszuführen',
+      '/plan': 'Einen Markdown-Umsetzungsplan in .aro/plans/ schreiben, ohne etwas auszuführen',
       '/moa': 'Einen Prompt mit der Standard-Mixture-of-Agents-Vorlage ausführen und dann Ihr Modell wiederherstellen',
       '/subgoal': 'Zusätzliche Kriterien zum aktiven Ziel hinzufügen oder verwalten',
       '/status': 'Status der aktuellen Session anzeigen',
@@ -5714,7 +5717,9 @@ export const deOverrides = {
       smart: 'Smart',
       smartDescription: 'Aktionen automatisch beurteilen und bei Bedarf nachfragen',
       off: 'Aus',
-      offDescription: 'Ohne Genehmigungs-Abfragen ausführen'
+      offDescription: 'Ohne Genehmigungs-Abfragen ausführen',
+      plan: 'Plan',
+      planDescription: 'Nur lesen und planen; Änderungen und Befehle ablehnen'
     },
     statusbar: {
       unknown: 'unbekannt',

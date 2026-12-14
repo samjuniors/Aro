@@ -3566,6 +3566,9 @@ export const en: Translations = {
     offLabel: 'Full access (Autonomous)',
     offShort: 'Full access',
     offDesc: 'Autonomous edits and shell. Guarded by hardline deny rules.',
+    planLabel: 'Plan first (Plan)',
+    planShort: 'Plan first',
+    planDesc: 'Reads and plans only. Edits and commands are refused until you switch mode.',
     yoloBypass: 'YOLO bypass',
     nextSession: ' (next session)',
     yoloDesc: 'Skip approval prompts for this session',
@@ -4435,7 +4438,7 @@ export const en: Translations = {
       '/refine': 'Review this conversation now and save lessons to memory/skills',
       '/review': 'Spawn an independent subagent to review the work just discussed (PR, code, docs)',
       '/loop': 'Re-run a prompt on a recurring interval in this session',
-      '/plan': 'Write a markdown implementation plan to .hermes/plans/ without executing anything',
+      '/plan': 'Write a markdown implementation plan to .aro/plans/ without executing anything',
       '/moa': 'Run one prompt through the default Mixture of Agents preset, then restore your model',
       '/subgoal': 'Add or manage extra criteria on the active goal',
       '/status': 'Show current session status',
@@ -5298,7 +5301,9 @@ export const en: Translations = {
       smart: 'Smart',
       smartDescription: 'Automatically assess actions and ask when needed',
       off: 'Off',
-      offDescription: 'Run without approval prompts'
+      offDescription: 'Run without approval prompts',
+      plan: 'Plan',
+      planDescription: 'Read and plan only; refuse edits and commands'
     },
     statusbar: {
       unknown: 'unknown',

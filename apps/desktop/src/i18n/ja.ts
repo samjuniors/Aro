@@ -2740,7 +2740,7 @@ export const ja = defineLocale({
       '/refine': 'この会話を見直し、学びをメモリやスキルに保存',
       '/review': '独立したサブエージェントに作業のレビューを依頼',
       '/loop': 'このセッションで一定間隔でプロンプトを繰り返す',
-      '/plan': '実行せずに .hermes/plans/ に Markdown の実装計画を作成',
+      '/plan': '実行せずに .aro/plans/ に Markdown の実装計画を作成',
       '/moa': 'Mixture of Agents のプリセットで実行し、元のモデルに戻す',
       '/subgoal': '進行中の目標の追加条件を管理',
       '/status': '現在のセッション状態を表示',

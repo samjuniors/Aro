@@ -728,6 +728,9 @@ def _prepare_turn_input(sid: str, session: dict, st: _TurnRun, text: Any, images
     if take_speech_interrupted():
         run_message = _prepend_note(run_message, SPEECH_INTERRUPTED_NOTE)
     run_message = _prepend_note(run_message, _pending_reaction_notes(session))
+    from tools.approval_context import _get_approval_mode
+    from tools.plan_mode import plan_mode_turn_note
+    run_message = _prepend_note(run_message, plan_mode_turn_note(_get_approval_mode()))
     return prompt, _prepend_note(run_message, _hud_surface_note(session)), cols, streamer
 
 

@@ -3993,6 +3993,9 @@ export const frOverrides = {
     offLabel: 'Accès complet (Autonome)',
     offShort: 'Accès complet',
     offDesc: 'Modifications et shell autonomes. Protégé par des règles de refus strictes.',
+    planLabel: "Planifier d'abord (Plan)",
+    planShort: "Planifier d'abord",
+    planDesc: 'Lecture et planification uniquement. Modifications et commandes refusées tant que vous ne changez pas de mode.',
     yoloBypass: 'Contournement YOLO',
     nextSession: ' (prochaine session)',
     yoloDesc: 'Ignorer les demandes d’approbation pour cette session',
@@ -4850,7 +4853,7 @@ export const frOverrides = {
       '/refine': 'Passer en revue cette conversation maintenant et enregistrer les leçons en mémoire/skills',
       '/review': 'Lancer un sous-agent indépendant pour relire le travail qui vient d’être discuté (PR, code, docs)',
       '/loop': 'Relancer un prompt à intervalle régulier dans cette session',
-      '/plan': 'Écrire un plan d’implémentation markdown dans .hermes/plans/ sans rien exécuter',
+      '/plan': 'Écrire un plan d’implémentation markdown dans .aro/plans/ sans rien exécuter',
       '/moa': 'Exécuter un prompt avec le préréglage Mixture of Agents par défaut, puis restaurer votre modèle',
       '/subgoal': 'Ajouter ou gérer des critères supplémentaires sur l’objectif actif',
       '/status': 'Afficher l’état de la session actuelle',
@@ -5728,7 +5731,9 @@ export const frOverrides = {
       smart: 'Intelligent',
       smartDescription: 'Évaluer automatiquement les actions et demander quand nécessaire',
       off: 'Désactivé',
-      offDescription: "Exécuter sans invites d'approbation"
+      offDescription: "Exécuter sans invites d'approbation",
+      plan: 'Plan',
+      planDescription: 'Lire et planifier uniquement ; refuser modifications et commandes'
     },
     statusbar: {
       unknown: 'inconnu',

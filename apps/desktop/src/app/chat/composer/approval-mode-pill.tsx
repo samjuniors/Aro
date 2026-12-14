@@ -1,9 +1,15 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
-import { IconBolt, IconCheck, IconEye, IconShield, IconZap } from '@/aro/Icons'
+import { IconBolt, IconCheck, IconEye, IconList, IconShield, IconZap } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import type { HermesGateway } from '@/hermes'
 import { useI18n } from '@/i18n'
@@ -18,20 +24,25 @@ import { $sessionStates } from '@/store/session-states'
 
 const APPROVAL_MODES = [
   {
+    icon: IconList,
+    id: 'plan' as ApprovalMode,
+    tone: 'text-aro-ink-2'
+  },
+  {
     icon: IconShield,
     id: 'smart' as ApprovalMode,
-    tone: 'text-aro-cyan',
+    tone: 'text-aro-cyan'
   },
   {
     icon: IconEye,
     id: 'manual' as ApprovalMode,
-    tone: 'text-aro-amber',
+    tone: 'text-aro-amber'
   },
   {
     icon: IconBolt,
     id: 'off' as ApprovalMode,
-    tone: 'text-aro-rose',
-  },
+    tone: 'text-aro-rose'
+  }
 ] as const
 
 /**
@@ -39,8 +50,8 @@ const APPROVAL_MODES = [
  * YOLO bypass surfaced as a fourth, session-scoped row (D-0015 / D-0033 / D-0039).
  *
  * The three radio rows write the profile-scoped `approvals.mode` config key
- * (domain on the backend is exactly manual|smart|off — `hermes_cli/approval_mode.py`
- * VALID_APPROVAL_MODES; the gateway rejects a fourth value with error 4002).
+ * (domain on the backend is exactly manual|smart|off|plan — `aro_cli/approval_mode.py`
+ * VALID_APPROVAL_MODES; the gateway rejects any other value with error 4002).
  * YOLO is a DIFFERENT backend switch: the `yolo` config key with session scope
  * (the TUI's Shift+Tab equivalent — `config.set {key:"yolo", session_id, value:"1"}`),
  * so it lives below the modes as its own toggle, never as a fake fourth mode.
@@ -59,7 +70,9 @@ function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
     ? { desc: c.smartDesc, label: c.smartLabel, short: c.smartShort }
     : id === 'manual'
       ? { desc: c.manualDesc, label: c.manualLabel, short: c.manualShort }
-      : { desc: c.offDesc, label: c.offLabel, short: c.offShort }
+      : id === 'plan'
+        ? { desc: c.planDesc, label: c.planLabel, short: c.planShort }
+        : { desc: c.offDesc, label: c.offLabel, short: c.offShort }
 }
 
 export function ApprovalModePill({
@@ -97,7 +110,9 @@ export function ApprovalModePill({
   const activeCopy = modeCopy(t, activeMeta.id)
 
   const handleSelect = async (mode: ApprovalMode) => {
-    if (mode === currentMode || !gateway) {return}
+    if (mode === currentMode || !gateway) {
+      return
+    }
     setPending(true)
 
     try {
@@ -111,11 +126,15 @@ export function ApprovalModePill({
   }
 
   const toggleYolo = async () => {
-    if (yoloPending) {return}
+    if (yoloPending) {
+      return
+    }
 
     // A sessionless surface cannot honestly toggle while another session is
     // active — the armed flag is global and would arm someone else's next chat.
-    if (!sessionId && activeSessionId != null) {return}
+    if (!sessionId && activeSessionId != null) {
+      return
+    }
 
     const next = !yoloActive
     setYoloPending(true)
@@ -123,7 +142,9 @@ export function ApprovalModePill({
     try {
       if (sessionId) {
         // Session-scoped write — the same wire `/yolo` and the palette use.
-        if (!gateway) {return}
+        if (!gateway) {
+          return
+        }
         await setSessionYolo((method, params) => gateway.request(method, params), sessionId, next)
       } else {
         // Fresh draft (nothing else active): arm locally; use-session-actions
@@ -155,7 +176,9 @@ export function ApprovalModePill({
           >
             <Icon className="shrink-0" size={14} />
             <span>{activeCopy.short}</span>
-            {yoloActive && activeMeta.id !== 'off' ? <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} /> : null}
+            {yoloActive && activeMeta.id !== 'off' ? (
+              <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} />
+            ) : null}
           </button>
         </DropdownMenuTrigger>
       </Tip>
@@ -215,7 +238,9 @@ export function ApprovalModePill({
           <Toggle
             aria-label={t.aroApproval.toggleYolo}
             checked={yoloActive}
-            disabled={disabled || yoloPending || (sessionId != null && !gateway) || (!sessionId && activeSessionId != null)}
+            disabled={
+              disabled || yoloPending || (sessionId != null && !gateway) || (!sessionId && activeSessionId != null)
+            }
             onChange={() => void toggleYolo()}
             size="sm"
           />
