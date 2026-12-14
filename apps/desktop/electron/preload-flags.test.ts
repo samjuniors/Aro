@@ -4,7 +4,7 @@ const host = vi.hoisted(() => ({
   exposeInMainWorld: vi.fn(),
   send: vi.fn<(channel: string, line: string) => void>(),
   sendSync: vi.fn((channel: string): unknown =>
-    channel === 'hermes:feature-flags' ? { localModels: true, guestOnboarding: true } : {}
+    channel === 'hermes:feature-flags' ? { localModels: true, aroCloud: true, guestOnboarding: true } : {}
   )
 }))
 
@@ -22,8 +22,16 @@ it('publishes the feature flags answered by main before the renderer starts', as
 
   expect(registration).toBeDefined()
   expect(aroRegistration).toBeDefined()
-  expect(registration![1]).toMatchObject({ localModelsEnabled: true, guestOnboardingEnabled: true })
-  expect(aroRegistration![1]).toMatchObject({ localModelsEnabled: true, guestOnboardingEnabled: true })
+  expect(registration![1]).toMatchObject({
+    localModelsEnabled: true,
+    aroCloudEnabled: true,
+    guestOnboardingEnabled: true
+  })
+  expect(aroRegistration![1]).toMatchObject({
+    localModelsEnabled: true,
+    aroCloudEnabled: true,
+    guestOnboardingEnabled: true
+  })
   expect(host.sendSync).toHaveBeenCalledWith('hermes:feature-flags')
 })
 

@@ -395,6 +395,8 @@ declare global {
       translucencySupported?: boolean
       /** Feature flag: the local-models UI is enabled. */
       localModelsEnabled?: boolean
+      /** Launch flag (--aro-cloud): Aro Cloud settings in an installed build. */
+      aroCloudEnabled?: boolean
       /** Launch flag shared with every backend the app starts. */
       guestOnboardingEnabled?: boolean
       /** Sanitized local `display.skin`, available before any gateway connects. */

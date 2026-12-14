@@ -1,6 +1,15 @@
+/**
+ * Launch flag that turns on Aro Cloud (sign-in and the gateway route) in an
+ * installed build. Off by default: Aro is local-first and Aro Cloud is not part
+ * of the beta.2 release. Development builds always have it.
+ */
+export const ARO_CLOUD_FLAG = '--aro-cloud'
+
 const featureFlags = {
   /** Local-models GUI surfaces (settings pane, pickers, statusbar, tips). */
-  localModels: ({ argv }) => process.platform === 'win32' || process.platform === 'darwin' || argv.includes('--local')
+  localModels: ({ argv }) => process.platform === 'win32' || process.platform === 'darwin' || argv.includes('--local'),
+  /** Aro Cloud sign-in and gateway settings in a packaged build (hidden, opt-in). */
+  aroCloud: ({ argv }) => argv.includes(ARO_CLOUD_FLAG)
 } satisfies Record<string, (args: FeatureFlagInput) => boolean>
 
 export type FeatureFlags = { [K in keyof typeof featureFlags]: boolean }

@@ -433,6 +433,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           worker.readyTimer = null
         }
 
+        if (worker.state !== 'ready') {
+          // The native boot's counterpart of the classic "backend is ready" line:
+          // support logs and the install/update E2E read it from desktop.log.
+          log(`worker ready (profile=${worker.profile}, pid=${worker.child?.pid ?? 'unknown'})`)
+        }
+
         setState(worker, 'ready', null)
 
         if (worker.resolveReady) {

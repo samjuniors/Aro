@@ -33,6 +33,7 @@ import {
   handoffLog,
   installProcesses,
   launchInstalledApp,
+  nativeWorkerProcesses,
   openAbout,
   publishUpstream,
   startInstallSession,
@@ -109,11 +110,16 @@ test('clicking Update now moves the backend to the new commit, relaunches the ap
       )
       await waitFor(
         'the relaunched app backend to become ready before shutdown',
-        () =>
-          backendServeProcesses(facts).length > 0 &&
-          /Aro backend is ready\. Finalizing desktop startup/.test(
-            desktopLog(facts).slice(desktopLogBeforeRelaunch.length)
-          ),
+        () => {
+          const relaunchLog = desktopLog(facts).slice(desktopLogBeforeRelaunch.length)
+
+          // Classic boot: a hermes serve backend. Native boot: a direct-stdio worker, no serve.
+          return (
+            (backendServeProcesses(facts).length > 0 &&
+              /Aro backend is ready\. Finalizing desktop startup/.test(relaunchLog)) ||
+            (nativeWorkerProcesses(facts).length > 0 && /\[aro-runtime\] worker ready /.test(relaunchLog))
+          )
+        },
         {
           timeout: 3 * 60_000,
           interval: 1_000,

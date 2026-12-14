@@ -659,6 +659,10 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     )
   }
 
+  // Local-first: where the local-models surfaces exist, running a model on this
+  // machine is the first choice; cloud sign-in and API keys come after it.
+  const localFirst = $localModelsEnabled.get()
+
   if (screen === 'welcome' && !manual && !requested) {
     return (
       <>
@@ -667,7 +671,15 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
           <p>{t.onboarding.welcomeDesc}</p>
         </div>
         <div className="aro-setup-actions">
-          <Button className="aro-setup-primary" onClick={() => setScreen('accounts')}>
+          {localFirst ? (
+            <Button className="aro-setup-primary" onClick={openLocalModels}>
+              {t.onboarding.localModelsTitle}
+            </Button>
+          ) : null}
+          <Button
+            className={localFirst ? 'aro-setup-secondary' : 'aro-setup-primary'}
+            onClick={() => setScreen('accounts')}
+          >
             {t.freeTier.signIn}
           </Button>
           <Button className="aro-setup-secondary" onClick={openKey}>
@@ -689,10 +701,10 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         <Status>{t.onboarding.lookingUpProviders}</Status>
       ) : (
         <div className="mt-4 max-h-56 overflow-auto">
+          {localFirst ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
           {ordered.map(provider => (
             <ProviderRow key={provider.id} onSelect={p => void startProviderOAuth(p, ctx)} provider={provider} />
           ))}
-          {$localModelsEnabled.get() ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
         </div>
       )}
       <div className="aro-setup-actions">
