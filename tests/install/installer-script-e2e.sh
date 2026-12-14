@@ -170,7 +170,7 @@ ok "serve.git main = $OLD_SHA ($INSTALL_REF), update target $TARGET_SHA ($TARGET
 arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
 # Historical installers default to the upstream NousResearch URL. Route their
 # repository selection through the same staged Aro origin as the git rewrite.
-export HERMES_REPO_URL="https://github.com/samjuniors/aro-public.git"
+export HERMES_REPO_URL="https://github.com/samjuniors/Aro.git"
 
 # Isolated HOME: the runner's real one may carry a preinstalled hermes or a
 # developer config, and old installer scripts hardcode $HOME/.hermes (the

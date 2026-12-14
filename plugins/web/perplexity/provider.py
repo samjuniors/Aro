@@ -53,7 +53,7 @@ _KEY_URL = "https://www.perplexity.ai/account/api"
 # OpenCode, plus Perplexity's integration header. No per-user identifier and no separate
 # request; the call already carries the user's own API key.
 _HEADERS = {
-    "HTTP-Referer": "https://github.com/samjuniors/aro-public",
+    "HTTP-Referer": "https://github.com/samjuniors/Aro",
     "X-Title": "Aro",
     "User-Agent": f"HermesAgent/{get_version_info().base_version}",
     "X-Pplx-Integration": "hermes-agent",
