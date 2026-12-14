@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import argparse
+
 from typing import Callable
 
 from aro_cli.subcommands._shared import add_yes_flag
@@ -10,7 +12,7 @@ from aro_cli.subcommands._shared import add_yes_flag
 def build_claw_parser(subparsers, *, cmd_claw: Callable) -> None:
     """Attach the ``claw`` subcommand to ``subparsers``."""
     claw_parser = subparsers.add_parser(
-        "claw", help="OpenClaw migration tools",
+        "claw", help=argparse.SUPPRESS,
         description="Migrate settings, memories, skills, and API keys from OpenClaw to Aro")
     claw_subparsers = claw_parser.add_subparsers(dest="claw_action")
 

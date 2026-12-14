@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
+import argparse
+
 from typing import Callable
 
 
 def build_pairing_parser(subparsers, *, cmd_pairing: Callable) -> None:
     """Attach the ``pairing`` subcommand to ``subparsers``."""
     pairing_parser = subparsers.add_parser(
-        "pairing", help="Manage DM pairing codes for user authorization",
+        "pairing", help=argparse.SUPPRESS,
         description="Approve or revoke user access via pairing codes")
     pairing_sub = pairing_parser.add_subparsers(dest="pairing_action")
 

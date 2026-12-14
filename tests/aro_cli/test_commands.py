@@ -1100,3 +1100,14 @@ class TestPluginCommandEnumeration:
         slack_names = set(slack_subcommand_map())
         assert "status" in tg_names
         assert "status" in slack_names
+
+
+def test_hidden_commands_resolve_but_stay_out_of_help():
+    """Non-coding commands (pet, voice, Nous billing...) still run when typed but are not listed."""
+    from aro_cli.commands import build_commands, resolve_command
+
+    listed = build_commands()
+    for name in ("pet", "wake", "voice", "kanban", "subscription", "upgrade", "topup", "login", "platforms", "handoff"):
+        assert resolve_command(name) is not None, name
+        assert f"/{name}" not in listed, name
+    assert "/help" in listed

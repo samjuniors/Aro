@@ -450,7 +450,7 @@ def _catalog_registry(cat: _Catalog) -> None:
     for cmd in commands.COMMAND_REGISTRY:
         meta = commands.command_desktop_meta(cmd)
         cat.commands.update({f"/{key}": dict(meta) for key in (cmd.name, *cmd.aliases)})
-        if cmd.name in _TUI_HIDDEN or cmd.gateway_only:
+        if cmd.name in _TUI_HIDDEN or cmd.gateway_only or cmd.hidden:
             continue
         cat.add(f"/{cmd.name}", commands._build_description(cmd), cmd.category)
         for a in cmd.aliases:
