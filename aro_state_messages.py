@@ -411,6 +411,28 @@ class SessionMessagesMixin:
         # holding the lock for seconds (VACUUM, checkpoint) can't kill it.
         return self._execute_write(_do, patience_s=self._TRANSCRIPT_WRITE_PATIENCE_S)
 
+    def append_external_event(self, session_id: str, content: str, event_id: str, source: str) -> int:
+        """Append an outside event (e.g. a GitHub PR comment, ADR 0035) as a user row BETWEEN turns: raises
+        ``SessionTurnLeaseLostError`` while a turn holds the session, so the caller retries later instead of
+        splicing a row into a running turn's tool-call sequence. Idempotent per ``event_id``."""
+        msg = {"content": content, "display_metadata": {"external_event": source, "external_event_id": event_id}}
+        stamp_message_uid(msg)
+        params = self._message_row_params(session_id, "user", msg, None, time.time(), keep_reasoning=True)
+
+        def _do(conn):
+            existing = conn.execute(
+                "SELECT id FROM messages WHERE session_id = ? "
+                "AND json_extract(display_metadata, '$.external_event_id') = ? LIMIT 1",
+                (session_id, event_id)).fetchone()
+            if existing is not None:
+                return existing[0]
+            self._check_transcript_write_guards(conn, session_id, None, reject_active_turn_lease=True)
+            msg_id = conn.execute(_INSERT_MESSAGE_SQL, params).lastrowid
+            self._bump_session_counters(conn, session_id, 1, 0, unit=True)
+            return msg_id
+
+        return self._execute_write(_do, patience_s=self._TRANSCRIPT_WRITE_PATIENCE_S)
+
     def append_delegation_delivery(self, session_id: str, content: str, metadata: Dict[str, Any]) -> int:
         """Record a detached API result once, between client turns, including replay after rotation.
 

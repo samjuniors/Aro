@@ -164,7 +164,7 @@ def webhook_command(args):
     """Entry point for 'aro webhook' subcommand."""
     sub = getattr(args, "webhook_action", None)
     if not sub:
-        print("Usage: aro webhook {subscribe|list|remove|test}")
+        print("Usage: aro webhook {subscribe|list|remove|test|bind-pr|unbind-pr|bindings}")
         print("Run 'aro webhook --help' for details.")
         return
     if not _is_webhook_enabled():
@@ -354,7 +354,61 @@ def _cmd_test(args):
         print("  Is the gateway running? (aro gateway run)")
 
 
+def _cmd_bind_pr(args):
+    import os
+    from aro_cli import pr_bindings
+    try:
+        repo, number = pr_bindings.parse_pr_ref(args.pr)
+    except ValueError as e:
+        print(f"Error: {e}")
+        return
+    session_id = (args.session or os.environ.get("HERMES_SESSION_ID") or "").strip()
+    if not session_id:
+        print("Error: no session. Pass --session ID (inside an Aro session HERMES_SESSION_ID is used).")
+        return
+    from aro_state_registry import acquire, release_or_close
+    db = acquire()
+    try:
+        exists = bool(db.get_session(session_id))
+    finally:
+        release_or_close(db)
+    if not exists:
+        print(f"Error: session {session_id} not found in this profile.")
+        return
+    # Default trust: the repo owner (a personal repo's owner; an org name matches no user, so nobody).
+    trusted = args.trust or [repo.split("/", 1)[0]]
+    try:
+        entry = pr_bindings.bind(repo, number, session_id, trusted)
+    except ValueError as e:
+        print(f"Error: {e}")
+        return
+    print(f"Bound {repo}#{number} -> session {session_id}")
+    print(f"  Trusted senders (comment text passed through): {', '.join(entry['trusted'])}")
+    print("  Other senders: event, sender and link only. Needs a route with --deliver session.")
+
+
+def _cmd_unbind_pr(args):
+    from aro_cli import pr_bindings
+    try:
+        repo, number = pr_bindings.parse_pr_ref(args.pr)
+    except ValueError as e:
+        print(f"Error: {e}")
+        return
+    print(f"Unbound {repo}#{number}" if pr_bindings.unbind(repo, number) else f"{repo}#{number} was not bound")
+
+
+def _cmd_bindings(args):
+    from aro_cli import pr_bindings
+    data = pr_bindings.load_bindings()
+    if not data:
+        print("No PR bindings.")
+        return
+    for key, entry in sorted(data.items()):
+        print(f"  {key} -> {entry.get('session_id')}  trusted: {', '.join(entry.get('trusted') or []) or '-'}")
+
+
 _ACTIONS = {
+    "bind-pr": _cmd_bind_pr, "unbind-pr": _cmd_unbind_pr, "bindings": _cmd_bindings,
     "subscribe": _cmd_subscribe, "add": _cmd_subscribe,
     "list": _cmd_list, "ls": _cmd_list,
     "remove": _cmd_remove, "rm": _cmd_remove,

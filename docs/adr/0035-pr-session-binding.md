@@ -1,6 +1,6 @@
 # ADR 0035: GitHub PR events reach the session that opened the PR through an explicit binding
-Status: proposed
-Date / Author: 2026-12-13 / scheduled competitor watch (CW-2a, step 2 of CW-2), awaiting founder review
+Status: accepted, phase 1 built (2026-12-14, founder asked to implement it; see "As built" below)
+Date / Author: 2026-12-13 / scheduled competitor watch (CW-2a, step 2 of CW-2)
 Context: CW-2 asks that review comments and failed checks on a PR Aro opened land in the session that
 opened it. Qwen Code shows live PR state on a PR-bound session (weekly 2026-12-10) and lets GitHub events
 advance the conversation (2026-11-05); Codex 0.175 watches PRs. Verified on AroMain e3732cd0:
@@ -58,3 +58,27 @@ Acceptance (for the build): E2E against a temp `HERMES_HOME` — a signed sample
 payload for a bound PR lands once in the bound session (A→B→A profiles: never in the other profile's
 session), an unsigned one is rejected, an unbound one keeps the one-shot run, and the stored history keeps
 strict role alternation.
+
+As built (2026-12-14), where it differs from the decision above:
+- **Untrusted text is withheld, not only labelled.** A label does not stop prompt injection in a session that
+  has tools. Each binding has a `trusted` login list (`bind-pr --trust LOGIN`, default: the repo owner from
+  `owner/repo`; an org name matches no user, so nobody). A trusted sender's comment/review body is included,
+  fenced in `<github-comment>`. Any other sender gets metadata only: event, action, sender login, a
+  `https://github.com/` link, check name/status/conclusion and review state, all reduced to a safe character
+  set. The agent can read a withheld comment with `gh`; the skill doc tells it to treat that as data.
+- **Store:** `webhook_pr_bindings.json` in the profile's HERMES_HOME (0600, file lock, atomic write), not a
+  state.db table: no migration, and still profile-scoped because the webhook reads it inside the routed
+  profile's scope. Code: `aro_cli/pr_bindings.py`.
+- **Write path:** `SessionDB.append_external_event` (user row, `display_metadata.external_event_id`), not
+  `mirror_to_session`. It refuses while a turn lease is held (so it never splices a row into a running turn,
+  which answers the Open question) and is idempotent per `github:<delivery>:<pr>`. The webhook retries every
+  30 s for up to 30 min; the retry is in memory and lost on gateway restart. A deleted bound session is
+  dropped and logged, never re-created. The target is `resolve_resume_session_id` (compression tip).
+- **Unbound events on a `deliver: session` route are ignored**, not run one-shot: the route exists only to feed
+  bound sessions. Other routes are unchanged.
+- **`deliver: session` refuses `INSECURE_NO_AUTH`** at startup and per request.
+- Not verified: the classic CLI (in-memory history) picking the row up mid-session; TUI/desktop replay from
+  SQLite on submit. A desktop label for these rows (today they render as a user message starting with
+  `[GitHub event ...]`) and the A→B→A multi-profile E2E are follow-ups.
+Tests: `tests/gateway/test_webhook_session_delivery.py`.
+
