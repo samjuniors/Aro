@@ -674,7 +674,7 @@ export async function waitForOnboarding(page: Page, timeoutMs = 60_000): Promise
   // The heading paints before readiness resolves and can sit behind a boot
   // failure. Require a usable picker, including hit-testing against overlays.
   const setup = page.getByRole('region', { name: 'Aro setup' })
-  await setup.getByRole('button', { name: 'Add API Key', exact: true }).click({ trial: true, timeout: timeoutMs })
+  await setup.getByRole('button', { name: 'Paste an API key', exact: true }).click({ trial: true, timeout: timeoutMs })
 }
 
 /**

@@ -51,8 +51,8 @@ test.describe('first-run welcome (provider not configured)', () => {
     expect(await serious(page)).toEqual([])
   })
 
-  test('Add API Key opens the key form', async ({ page }) => {
-    await page.getByRole('button', { name: /add api key/i }).click()
+  test('Paste an API key opens the key form', async ({ page }) => {
+    await page.getByRole('button', { name: /paste an api key/i }).click()
     await expect(page.getByRole('textbox').first()).toBeVisible()
     await expect(page).toHaveScreenshot('api-key-form.png')
     expect(await serious(page)).toEqual([])

@@ -119,8 +119,10 @@ def main(argv: list[str] | None = None) -> int:
                 trusted_pids=trusted,
             )
     except TransitionPreflightBlocked as exc:
+        # 3 = another process holds the profile; Electron may start on the existing
+        # dotenv key and retry later. Every other failure stays 2 (fail closed).
         print(f"{exc.reason_code}: {exc}", file=sys.stderr)
-        return 2
+        return 3
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2

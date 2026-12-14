@@ -307,7 +307,7 @@ const ThinkingDisclosure: FC<{
         <span className={cn('min-w-0 flex-1 truncate font-aro-sans text-aro-sm text-aro-ink-3 italic', pending && 'animate-pulse')}>
           {thoughtLabel}
         </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+        <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs tabular-nums text-aro-ink-4">
           <TimelineTimestamp className={SCAFFOLD_META_CLASS} completedAt={completedAt} timestamp={timestamp} />
           {pending && <ActivityTimerText className={SCAFFOLD_META_CLASS} seconds={elapsed} />}
         </span>

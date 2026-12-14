@@ -311,7 +311,8 @@ export async function runProviderKeyMigrationCoordinator({
 
       done(new AroRuntimeWorkerError(
         detail || 'Windows provider-key migration could not obtain exclusive profile ownership.',
-        'ARO_PROVIDER_KEY_MIGRATION_FAILED'
+        // Exit 3: the preflight found another process holding the profile; nothing was changed.
+        code === 3 ? 'ARO_PROVIDER_KEY_MIGRATION_BLOCKED' : 'ARO_PROVIDER_KEY_MIGRATION_FAILED'
       ))
     })
   })
@@ -324,7 +325,8 @@ export async function prepareWindowsWorkerProviderVault({
   cwd,
   env,
   storage,
-  trustedPids
+  trustedPids,
+  log
 }: {
   userData: string
   canonicalHome: string
@@ -333,6 +335,7 @@ export async function prepareWindowsWorkerProviderVault({
   env: NodeJS.ProcessEnv
   storage: Pick<typeof safeStorage, 'isEncryptionAvailable' | 'encryptString' | 'decryptString'>
   trustedPids?: number[]
+  log?: (line: string) => void
 }): Promise<{ readProviderKey: (slot: string) => string | null } | null> {
   if (process.platform !== 'win32') {
     return null
@@ -365,15 +368,32 @@ export async function prepareWindowsWorkerProviderVault({
   )
 
   if (hasLegacyOpenAIDotenvAssignment(canonicalHome)) {
-    await runProviderKeyMigrationCoordinator({
-      python,
-      cwd,
-      env,
-      profileHome: canonicalHome,
-      mode: 'migrate',
-      verifyPersisted: vault.importLegacy,
-      trustedPids
-    })
+    try {
+      await runProviderKeyMigrationCoordinator({
+        python,
+        cwd,
+        env,
+        profileHome: canonicalHome,
+        mode: 'migrate',
+        verifyPersisted: vault.importLegacy,
+        trustedPids
+      })
+    } catch (error) {
+      // Another Aro process (a TUI, a script) holds the profile, so the one-time move into
+      // secure storage cannot run now. Start on the existing .env key, as before the vault
+      // existed, and retry on the next worker start. A retired slot has no .env fallback.
+      if (
+        error instanceof AroRuntimeWorkerError &&
+        error.code === 'ARO_PROVIDER_KEY_MIGRATION_BLOCKED' &&
+        !isLegacyOpenAISlotRetired(canonicalHome)
+      ) {
+        log?.(`[provider-key] secure key storage postponed, using the key in .env until the next start: ${error.message}`)
+
+        return null
+      }
+
+      throw error
+    }
   }
 
   return { readProviderKey: slot => vault.read(slot) }

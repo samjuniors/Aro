@@ -257,6 +257,31 @@ def retired_env_clear(rel: str, pair: dict, retired: frozenset[str] | None = Non
     return diff["keys_changed"]
 
 
+def vaulted_env_removal(home: str, rel: str, pair: dict) -> list[str]:
+    """Keys a .env lost only because the Windows env vault now holds them.
+
+    agent/env_vault.py moves provider keys out of ``.env`` into the sibling
+    ``.env.encrypted`` on start; key NAMES stay readable there, values are
+    DPAPI-encrypted, so a name match is all this verifier can (and may) check.
+    Anything else -- an added or changed key, a removed key the vault does not
+    name -- stays fatal.
+    """
+    if os.path.basename(rel) != ".env":
+        return []
+    diff = _env_key_diff(pair["before"], pair["after"])
+    if diff["keys_added"] or diff["keys_changed"] or not diff["keys_removed"]:
+        return []
+    vault = os.path.join(home, os.path.dirname(rel), ".env.encrypted")
+    try:
+        with open(vault, "r", encoding="utf-8") as fh:
+            entries = json.load(fh).get("entries")
+    except (OSError, ValueError, AttributeError):
+        return []
+    if not isinstance(entries, dict) or any(key not in entries for key in diff["keys_removed"]):
+        return []
+    return diff["keys_removed"]
+
+
 def _env_line_summary(path: str) -> dict:
     """Line-level shape of a .env without any content: totals, blanks, key order.
 
@@ -453,12 +478,18 @@ def verify_home(home: str, snap: dict) -> dict:
     # A rewritten .env is fatal by design -- except when the tree's own migration
     # is what rewrote it, clearing a key that tree no longer reads.
     retired_env: dict[str, list[str]] = {}
+    vaulted_env: dict[str, list[str]] = {}
     for rel, pair in list(failing_modified.items()):
         cleared = retired_env_clear(rel, pair)
+        vaulted = [] if cleared else vaulted_env_removal(home, rel, pair)
         if cleared:
             retired_env[rel] = cleared
-            del failing_modified[rel]
-            tolerated_modified = sorted(set(tolerated_modified) | {rel})
+        elif vaulted:
+            vaulted_env[rel] = vaulted
+        else:
+            continue
+        del failing_modified[rel]
+        tolerated_modified = sorted(set(tolerated_modified) | {rel})
     # The rest still names the variables that moved, or the caller is left
     # holding two hashes of a secrets file and no lead.
     for rel, pair in failing_modified.items():
@@ -485,6 +516,7 @@ def verify_home(home: str, snap: dict) -> dict:
         "added": judged["added"],
         "tolerated_modified": tolerated_modified,
         "retired_env_cleared": retired_env,
+        "vaulted_env_moved": vaulted_env,
         "rows_shrank": shrank,
         "advisory": advisory,
         "ok": not failing_deleted and not failing_modified and not shrank,
@@ -521,8 +553,10 @@ def _render(report: dict) -> str:
         lines.append(f"  ROWS SHRANK {rel}")
     for rel, names in report.get("retired_env_cleared", {}).items():
         lines.append(f"  tolerated (retired var cleared: {','.join(names)}) {rel}")
+    for rel, names in report.get("vaulted_env_moved", {}).items():
+        lines.append(f"  tolerated (moved to .env.encrypted: {','.join(names)}) {rel}")
     for rel in report["tolerated_modified"]:
-        if rel in report.get("retired_env_cleared", {}):
+        if rel in report.get("retired_env_cleared", {}) or rel in report.get("vaulted_env_moved", {}):
             continue
         lines.append(f"  tolerated (config rewrite) {rel}")
     for rel in report.get("tolerated_deleted", []):

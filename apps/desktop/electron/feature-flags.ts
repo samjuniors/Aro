@@ -6,8 +6,9 @@
 export const ARO_CLOUD_FLAG = '--aro-cloud'
 
 const featureFlags = {
-  /** Local-models GUI surfaces (settings pane, pickers, statusbar, tips). */
-  localModels: ({ argv }) => process.platform === 'win32' || process.platform === 'darwin' || argv.includes('--local'),
+  /** Local-models GUI surfaces (settings pane, pickers, statusbar, tips). Aro is
+   *  local-first, so they are on everywhere; the local runtime supports Linux too. */
+  localModels: () => true,
   /** Aro Cloud sign-in and gateway settings in a packaged build (hidden, opt-in). */
   aroCloud: ({ argv }) => argv.includes(ARO_CLOUD_FLAG)
 } satisfies Record<string, (args: FeatureFlagInput) => boolean>

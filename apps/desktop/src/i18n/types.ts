@@ -3245,6 +3245,21 @@ export interface Translations {
   }
   aroReviewPane: {
     uncommitted: string
+    scopeUncommittedDesc: string
+    scopeBranch: (branch: string) => string
+    scopeBranchDesc: string
+    scopeAgentEdits: string
+    scopeAgentEditsDesc: string
+    commit: string
+    amend: string
+    pushFailed: string
+    unifiedDiff: string
+    sideBySideDiff: string
+    enableWrap: string
+    disableWrap: string
+    diffCopied: string
+    showFiles: string
+    hideFiles: string
     branch: string
     lastTurn: string
     options: string
@@ -4314,6 +4329,9 @@ export interface Translations {
     featuredPitch: string
     fireworksPitch: string
     localModelsTitle: string
+    welcomeLocal: string
+    welcomeCloud: string
+    welcomeApiKey: string
     localModelsPitch: string
     openRouterPitch: string
     apiKeyOptions: Record<string, { short: string; description: string }>

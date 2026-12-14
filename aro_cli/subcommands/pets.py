@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+import argparse
 import logging
 
 
 def build_pets_parser(subparsers) -> None:
     """Attach the ``pets`` subcommand to ``subparsers``."""
     pets_parser = subparsers.add_parser(
-        "pets", help="Browse, install, and select petdex animated pets",
+        "pets", help=argparse.SUPPRESS,
         description="Petdex (https://github.com/crafter-station/petdex) is a public "
             "gallery of animated sprite pets for coding agents. Install one "
             "and Aro shows it reacting to agent activity across the CLI, "

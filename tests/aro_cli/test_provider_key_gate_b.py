@@ -94,7 +94,7 @@ def test_migrate_entry_fails_closed_on_preflight_block(tmp_path: Path, monkeypat
     monkeypatch.setattr(provider_key_migrate_entry, "_expand_trusted_electron_pids", lambda t, **k: [])
 
     rc = provider_key_migrate_entry.main(["--profile-home", str(home), "--mode", "migrate"])
-    assert rc == 2
+    assert rc == 3
     err = capsys.readouterr().err
     assert "legacy_unleased_worker" in err
     assert "sk-stay" not in err

@@ -190,7 +190,7 @@ export function ApprovalModePill({
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="start" className="w-[280px] p-1.5">
-        <div className="px-2 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] font-semibold tracking-wide uppercase text-aro-ink-4">
+        <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
           {t.aroApproval.heading}
         </div>
         {APPROVAL_MODES.map(m => {
@@ -238,7 +238,7 @@ export function ApprovalModePill({
               {t.aroApproval.yoloBypass}
               {sessionId ? '' : t.aroApproval.nextSession}
             </span>
-            <span className="block text-[var(--aro-text-2xs,10px)] leading-tight text-aro-ink-4">
+            <span className="block text-aro-xs leading-tight text-aro-ink-4">
               {t.aroApproval.yoloDesc}
             </span>
           </span>
@@ -257,7 +257,7 @@ export function ApprovalModePill({
             (tools/approval.py `_floor_block` runs BEFORE the yolo bypass:
             catastrophic commands, interpreter self-delete, sudo-stdin, and the
             user's approvals.deny rules are never bypassable). */}
-        <p className="mt-1 border-t border-aro-line-soft px-2 pt-2 pb-1 text-[var(--aro-text-2xs,10px)] leading-relaxed text-aro-ink-4">
+        <p className="mt-1 border-t border-aro-line-soft px-2 pt-2 pb-1 text-aro-xs leading-relaxed text-aro-ink-4">
           {t.aroApproval.hardline}
         </p>
       </DropdownMenuContent>

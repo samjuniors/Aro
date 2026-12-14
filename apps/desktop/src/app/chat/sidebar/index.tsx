@@ -2110,7 +2110,7 @@ export function ChatSidebar({
         >
           <Codicon className="size-3.5 text-(--ui-text-tertiary) shrink-0" name="settings-gear" />
           <span className="flex-1 text-left font-medium">{t.aroUi.settings}</span>
-          <kbd className="font-mono text-[var(--aro-text-2xs,9px)] text-(--ui-text-quaternary)">⌘,</kbd>
+          <kbd className="font-mono text-[var(--aro-text-2xs,10px)] text-(--ui-text-quaternary)">⌘,</kbd>
         </button>
         <p className="px-2 pt-0.5 text-aro-xs text-(--ui-text-quaternary) select-none">
           Code workspace · saved on this device

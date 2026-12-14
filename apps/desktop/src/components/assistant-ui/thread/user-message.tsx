@@ -437,7 +437,7 @@ export const UserMessage: FC<{
             <div className="mb-1.5 flex flex-wrap items-center gap-2 px-0.5" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{copy.you}</span>
               {createdAt !== undefined && (
-                <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4">
+                <span className="text-aro-xs tabular-nums text-aro-ink-4">
                   {new Date(createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               )}
@@ -578,7 +578,7 @@ export const UserMessage: FC<{
             <MessageTimelineTimestamp className="self-end pr-1.5" />
             <BranchPickerPrimitive.Root
               className={cn(
-                'checkpoint-container mt-1.5 flex w-full items-center gap-2 font-aro-mono text-[var(--aro-text-2xs,10px)] leading-none text-aro-ink-4',
+                'checkpoint-container mt-1.5 flex w-full items-center gap-2 text-aro-xs leading-none text-aro-ink-4',
                 readOnly && 'hidden'
               )}
               hideWhenSingleBranch

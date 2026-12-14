@@ -19,20 +19,17 @@ export function SettingsSubpageHeader({
 
   return (
     <header className={cn('mb-4 shrink-0', PAGE_INSET_X)} data-slot="settings-heading">
-      {showBreadcrumb && (
+      {/* The settings sidebar already says "Settings"; only a subpage gets a
+          way back to its group, so the page shows one heading, not three. */}
+      {showBreadcrumb && child && (
         <nav
           aria-label={t.commandCenter.settings}
           className="mb-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-aro-sm text-(--ui-text-secondary)"
         >
-          <span>{t.commandCenter.settings}</span>
-          {child && (
-            <>
-              <ChevronRight aria-hidden className="size-3 shrink-0" />
-              <Button onClick={group.onSelect} size="inline" variant="text">
-                {group.label}
-              </Button>
-            </>
-          )}
+          <Button onClick={group.onSelect} size="inline" variant="text">
+            {group.label}
+          </Button>
+          <ChevronRight aria-hidden className="size-3 shrink-0" />
         </nav>
       )}
       <h2 className="text-2xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere text-foreground">

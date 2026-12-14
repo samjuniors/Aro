@@ -136,6 +136,35 @@ describe('provider-key-broker & status-only IPC', () => {
     expect(capturedEnv?.OPENAI_API_KEY_ALT).toBeUndefined()
   })
 
+  it('reports a preflight block (exit 3) apart from other migration failures', async () => {
+    const run = async (code: number) => {
+      const child = Object.assign(new EventEmitter(), {
+        stdin: Object.assign(new EventEmitter(), { end: vi.fn() }),
+        stdout: Object.assign(new EventEmitter(), { setEncoding: vi.fn() }),
+        stderr: Object.assign(new EventEmitter(), { setEncoding: vi.fn() }),
+        kill: vi.fn()
+      })
+
+      const promise = runProviderKeyMigrationCoordinator({
+        python: 'python',
+        cwd: '.',
+        env: {},
+        profileHome: 'C:\\temp\\prof',
+        mode: 'migrate',
+        verifyPersisted: vi.fn(),
+        spawnChild: () => child as never
+      })
+
+      child.stderr.emit('data', 'desktop_or_bridge_holder: Desktop/Node process PID 7 must stop before transition.')
+      child.emit('close', code)
+
+      return promise.catch((error: { code?: string }) => error.code)
+    }
+
+    expect(await run(3)).toBe('ARO_PROVIDER_KEY_MIGRATION_BLOCKED')
+    expect(await run(2)).toBe('ARO_PROVIDER_KEY_MIGRATION_FAILED')
+  })
+
   it('registers status-only IPC for local Windows profiles and isolates remote connections', async () => {
     if (process.platform !== 'win32') {
       return
