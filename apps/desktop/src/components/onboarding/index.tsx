@@ -40,8 +40,8 @@ import {
 import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding-presence'
 
 import { DocsLink, FlowPanel, Status } from './flow'
-import { PresentationSteps } from './presentation-steps'
 import { OnboardingLocalSetup } from './local-setup'
+import { PresentationSteps } from './presentation-steps'
 import { LocalModelsProviderRow, ProviderRow, sortProviders } from './providers'
 import { SetupFrame } from './setup-frame'
 

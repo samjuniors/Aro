@@ -53,7 +53,7 @@ export interface NotificationInput {
 }
 
 let notificationCounter = 0
-const timers = new Map<string, number>()
+const timers = new Map<string, ReturnType<typeof setTimeout>>()
 
 export const $notifications = atom<AppNotification[]>([])
 
@@ -275,7 +275,7 @@ function showNotification(input: NotificationInput, errorCategory: ErrorToastCat
     placement: input.placement ?? defaultPlacement(kind, input.action)
   }
 
-  window.clearTimeout(timers.get(id))
+  clearTimeout(timers.get(id))
   timers.delete(id)
   // Visual depth is capped by CardStack, not by discarding queued notifications.
   $notifications.set([notification, ...$notifications.get().filter(item => item.id !== id)])
@@ -285,7 +285,7 @@ function showNotification(input: NotificationInput, errorCategory: ErrorToastCat
   if (duration > 0) {
     timers.set(
       id,
-      window.setTimeout(() => dismissNotification(id), duration)
+      setTimeout(() => dismissNotification(id), duration)
     )
   }
 
@@ -341,7 +341,7 @@ export function notifyError(
 }
 
 export function dismissNotification(id: string) {
-  window.clearTimeout(timers.get(id))
+  clearTimeout(timers.get(id)) // global, not window: an auto-dismiss can fire after a test tears jsdom down
   timers.delete(id)
   const dismissed = $notifications.get().find(item => item.id === id)
   $notifications.set($notifications.get().filter(item => item.id !== id))
@@ -350,7 +350,7 @@ export function dismissNotification(id: string) {
 
 export function clearNotifications() {
   for (const timer of timers.values()) {
-    window.clearTimeout(timer)
+    clearTimeout(timer)
   }
 
   timers.clear()

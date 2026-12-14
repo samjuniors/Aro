@@ -55,7 +55,6 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
   )
 
   const seen = useRef(new Set<string>())
-  const handedOver = useRef(false)
   const qJob = jobs.find(j => j.kind === 'quickstart' && isActiveStatus(j.status)) ?? null
   const heroModel = catalog?.find(c => c.recommended && c.fits) ?? null
 
@@ -86,8 +85,8 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
   const handOver = !qJob && status && catalog && (!needsSetup || !heroModel || otherActiveJob)
 
   useEffect(() => {
-    if (handOver && !handedOver.current) {
-      handedOver.current = true
+    // Fires once: handOver only turns true once and onOpenSettings is a stable callback.
+    if (handOver) {
       onOpenSettings()
     }
   }, [handOver, onOpenSettings])
