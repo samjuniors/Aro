@@ -119,6 +119,11 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-2a https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`, ADR 0035, doc-only).
   Return point unchanged.
+- 2026-12-14 competitor watch: CW-12 (goal spend cap) proposed; CW-10 verified and implemented
+  (evidence `evidence/competitor-watch/2026-12-14.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-2a https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`, doc-only);
+  CW-10 https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`, desktop renderer only). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.

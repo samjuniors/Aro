@@ -96,6 +96,10 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
   lists loaded AGENTS.md / context files and lazily added subdirectory hints. Step 2 only if not: expose which files loaded, when (session start
   vs mid-session hint) and whether truncated, read-only, without rebuilding the system prompt. Files likely: `agent/context_file_sources.py`,
   `agent/subdirectory_hints.py`, desktop context breakdown. Size: S verify / M build (may touch an RPC payload — check before picking).
+  Step 1 verified 2026-12-14: the backend already sends the per-file manifest in `session.context_breakdown.context_files`
+  (`agent/context_file_sources.py`, `tui_gateway/methods_session.py`); the desktop type has it but nothing rendered it. Step 2 is
+  renderer-only (no RPC change). Not covered: mid-session subdirectory hints (not in the manifest) — follow-up if wanted.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`) — awaiting founder review.
 - Folded into CW-4: OTel span enrichment / OTel export gateways (Claude Code 2.1.346, Codex 0.177) — keep, don't headline.
 - Folded into CW-1: multiplayer agent rooms now ship in Cursor (12-07), Perplexity Teammates (12-09) and Grok Build 2.0.5 — position only on
   what CW-1 proves (self-hosted, profile-isolated rooms, room grants), not on "multiplayer".
@@ -121,3 +125,18 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
   Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
 - Not pursued: JS REPL core tool (terminal covers it), per-workspace extension versions, enterprise admin policies, jump-to-first-prompt.
+
+### 2026-12-14 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule as above.
+
+- [ ] CW-12. **Goal spend cap** (ADD, verify first; answers GPT-6.3 Astra Persistent mode, 12-11). Step 1: E2E against a temp
+  `HERMES_HOME` — check that per-session token totals stay correct across compression and resume (no reset, no double count).
+  Step 2 only if they do: `/goal` takes an optional token cap (cost cap only where the model is priced), shows spend so far in
+  `/goal status`, and auto-pauses between turns when the cap is crossed, like the turn budget. Config in `config.yaml` `goals`,
+  no env var; no system-prompt change. Accept: a goal with a small cap pauses after the turn that crosses it, status shows spend,
+  resume needs an explicit `/goal resume`. Files likely: `aro_cli/goals.py`, `aro_cli/goal_command.py`, `gateway/run_goals.py`,
+  `aro_cli/config_defaults.py`, `tests/aro_cli/`. Size: S verify / M build.
+- CW-10 picked today (verify done, renderer-only build) — see its entry above.
+- Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
+  headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
+- Not pursued: a restricted JS runtime for PTC (duplicates `execute_code`), persistent-reasoning model switch (D-25 intake owns models).

@@ -34,12 +34,15 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 | 2026-12-13 | Google | Antigravity v2.40.0 | 2026-12-11 | https://antigravity.google/docs/changelog.md |
 | 2026-12-13 | Anthropic | Claude Duet out of research preview | 2026-12-10 | https://9to5mac.com/2026/12/10/claude-duet-drops-waitlist-expands-to-more-than-150-countries |
 | 2026-12-13 | OpenAI | Codex CLI 0.177.4 (no feature notes) | 2026-12-12 | https://learn.chatgpt.com/codex/changelog |
+| 2026-12-14 | OpenAI | GPT-6.3 Astra + Persistent mode (Codex, ChatGPT desktop) | 2026-12-11 | https://learn.chatgpt.com/docs/whats-new/gpt-63-astra |
+| 2026-12-14 | GitHub | Copilot programmatic tool calling (public preview) | 2026-12-10 | https://docs.github.com/en/copilot/concepts/prompting-and-context/programmatic-tool-calling |
 
 ## Unverified leads (re-check next run; not analysed)
 - xAI Grok Bot 1.3 / Grok Build API retirement (secondary only: https://www.bighatgroup.com/blog/xai-weekly-2026-11-23/); releases.sh shows no retirement 2026-12-12
 - Grok Build releases seen only via aggregator (releases.sh) — confirm on official x.ai changelog
-- Perplexity Teammates multiplayer — press only; find official Perplexity post
-- Moonshot Kimi K3.1 Pro, Zhipu GLM-5.3 (no official dated agent release found 2026-12-12 either)
+- Google Gemini Enterprise Agent Platform: OpenAI models "in preview next week" (Axios 12-09 via https://cryptobriefing.com/google-gemini-agent-openai-anthropic-models/) — no official Google post yet
+- GitHub Copilot programmatic tool calling: official changelog https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/ not fetched (date via press)
+- Charm Crush 1.0 (12-10, https://github.com/charmbracelet/crush/releases/tag/v1.0.0) — seen in a digest only; low priority
 - Claude Duet GA: official Anthropic page not fetched (verified via 9to5mac 2026-12-13, which links it)
 - OpenAI Composer predictions GA (https://www.neowin.net/news/openai-finally-brings-a-useful-claude-code-feature-to-chatgpt-and-codex/, no date)
 
@@ -49,3 +52,4 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 - 2026-12-11: 4 updates analysed; report [2026-12-11.md](2026-12-11.md); CW-7 proposed; CW-6 remains in draft [PR #77](https://github.com/samjuniors/Aro/pull/77).
 - 2026-12-12: 6 updates analysed; report [2026-12-12.md](2026-12-12.md); CW-8..CW-10 proposed; CW-8 implemented → draft [PR #99](https://github.com/samjuniors/Aro/pull/99). Antigravity (newest 12-08), Qwen Code (12-03), Cursor (12-07) re-checked: nothing new.
 - 2026-12-13: 4 updates analysed; report [2026-12-13.md](2026-12-13.md); CW-2a, CW-11 proposed; CW-2a → draft [PR #109](https://github.com/samjuniors/Aro/pull/109); CW-8 (#99) merged 2026-12-12; Gemini minis lead resolved (official Workspace post 12-09).
+- 2026-12-14: 2 updates analysed (OpenAI GPT-6.3 Astra Persistent mode, GitHub Copilot programmatic tool calling); report [2026-12-14.md](2026-12-14.md); CW-12 proposed; CW-10 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/110. Leads resolved: Perplexity Teammates official post (12-09), Kimi K3.1 Pro (~late Oct) and GLM-5.3 (08-18) are old. Claude Code, Codex, Antigravity, Cursor, Grok Build: nothing new.
