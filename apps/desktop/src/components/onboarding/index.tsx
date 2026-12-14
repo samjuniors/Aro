@@ -25,6 +25,7 @@ import {
   clearFreeTierIntro,
   clearPendingProviderOAuth,
   closeManualOnboarding,
+  completeDesktopOnboarding,
   confirmOnboardingModel,
   DEFAULT_MANUAL_ONBOARDING_REASON,
   DEFAULT_ONBOARDING_REASON,
@@ -40,6 +41,7 @@ import {
 import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding-presence'
 
 import { DocsLink, FlowPanel, Status } from './flow'
+import { OnboardingLocalSetup } from './local-setup'
 import { PresentationSteps } from './presentation-steps'
 import { LocalModelsProviderRow, ProviderRow, sortProviders } from './providers'
 import { SetupFrame } from './setup-frame'
@@ -234,6 +236,10 @@ export function DesktopOnboardingOverlay({
   const [leaving, setLeaving] = useState(false)
   const lifecycle = useRef(0)
   const exitPending = useRef(false)
+  // Set when a model finished downloading on the welcome's local setup: the
+  // intro steps then end onboarding directly, since there is no
+  // confirming_model flow for confirmOnboardingModel to finish.
+  const localReady = useRef(false)
   const exitTimer = useRef<number | null>(null)
 
   // Lifecycle invalidation owns pending exits; this is not a mirrored store value.
@@ -273,13 +279,43 @@ export function DesktopOnboardingOverlay({
     }, ONBOARDING_EXIT_MS)
   }
 
+  const finishLocalOnboarding = () => {
+    if (exitPending.current) {
+      return
+    }
+
+    exitPending.current = true
+    exit(() => {
+      completeDesktopOnboarding(true)
+      ctx.onCompleted?.()
+      // Same landing as Settings' quickstart: a new chat on the new model.
+      window.location.hash = '#/'
+    })
+  }
+
   const finalizeOnboarding = () => {
+    if (localReady.current) {
+      finishLocalOnboarding()
+
+      return
+    }
+
     if (exitPending.current) {
       return
     }
 
     exitPending.current = true
     exit(() => confirmOnboardingModel(ctx))
+  }
+
+  const onLocalReady = () => {
+    localReady.current = true
+
+    if (!onboarding.manual && !onboarding.requested) {
+      setPresentation(true)
+    } else {
+      finishLocalOnboarding()
+    }
   }
 
   const dismissFreeTierIntro = async (after?: () => void) => {
@@ -494,7 +530,7 @@ export function DesktopOnboardingOverlay({
             freeTierIntro ? (
               <FreeTierReadyPanel leaving={leaving} onDismiss={dismissFreeTierIntro} />
             ) : showPicker ? (
-              <Picker ctx={ctx} />
+              <Picker ctx={ctx} onLocalReady={onLocalReady} />
             ) : (
               <FlowPanel
                 ctx={ctx}
@@ -613,10 +649,14 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
   )
 }
 
-export function Picker({ ctx }: { ctx: OnboardingContext }) {
+export function Picker({ ctx, onLocalReady }: { ctx: OnboardingContext; onLocalReady?: () => void }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
-  const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key'>(manual || requested ? 'accounts' : 'welcome')
+  // A remount mid-setup (mode still 'local') returns to the local setup rather
+  // than a welcome that the readiness tick would no longer refresh.
+  const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
+    manual || requested ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
+  )
 
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
 
@@ -630,6 +670,13 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const openKey = () => {
     setOnboardingMode('apikey')
     setScreen('key')
+  }
+
+  const openLocalSetup = () => {
+    // 'local' keeps the background readiness tick from ending onboarding
+    // while the runtime and model are still downloading.
+    setOnboardingMode('local')
+    setScreen('local')
   }
 
   const openLocalModels = () => {
@@ -662,8 +709,13 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   // Local-first: where the local-models surfaces exist, running a model on this
   // machine is the first choice; cloud sign-in and API keys come after it.
   const localFirst = $localModelsEnabled.get()
+  const firstRun = !manual && !requested
 
-  if (screen === 'welcome' && !manual && !requested) {
+  if (screen === 'local' && localFirst && firstRun) {
+    return <OnboardingLocalSetup onBack={back} onChooseInSettings={openLocalModels} onReady={() => onLocalReady?.()} />
+  }
+
+  if (screen === 'welcome' && firstRun) {
     return (
       <>
         <div className="aro-setup-copy aro-setup-welcome">
@@ -672,36 +724,40 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
         </div>
         <div className="aro-setup-actions">
           {localFirst ? (
-            <Button className="aro-setup-primary" onClick={openLocalModels}>
-              {t.onboarding.localModelsTitle}
+            <Button className="aro-setup-primary" onClick={openLocalSetup}>
+              {t.onboarding.welcomeRunLocal}
             </Button>
           ) : null}
           <Button
             className={localFirst ? 'aro-setup-secondary' : 'aro-setup-primary'}
             onClick={() => setScreen('accounts')}
           >
-            {t.freeTier.signIn}
+            {t.onboarding.welcomeCloudAccount}
           </Button>
           <Button className="aro-setup-secondary" onClick={openKey}>
-            {t.onboarding.haveApiKey}
+            {t.onboarding.welcomePasteApiKey}
           </Button>
         </div>
+        {localFirst ? (
+          <p className="text-center text-xs text-muted-foreground">{t.onboarding.localModelsPitch}</p>
+        ) : null}
       </>
     )
   }
 
   return (
     <div className="aro-setup-accounts">
-      {!manual && !requested ? (
+      {firstRun ? (
         <div className="aro-setup-copy">
-          <h1>{t.freeTier.signIn}</h1>
+          <h1>{t.onboarding.welcomeCloudAccount}</h1>
         </div>
       ) : null}
       {providers === null ? (
         <Status>{t.onboarding.lookingUpProviders}</Status>
       ) : (
         <div className="mt-4 max-h-56 overflow-auto">
-          {localFirst ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
+          {/* On first run this screen is the cloud choice; this computer has its own button on welcome. */}
+          {localFirst && !firstRun ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
           {ordered.map(provider => (
             <ProviderRow key={provider.id} onSelect={p => void startProviderOAuth(p, ctx)} provider={provider} />
           ))}

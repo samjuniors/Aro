@@ -5448,6 +5448,16 @@ export const deOverrides = {
     fireworksPitch: 'Direkte Model-API – Fireworks-gehostete Frontier-Modelle',
     localModelsTitle: 'Modelle lokal ausführen',
     localModelsPitch: 'Kein Konto nötig – laden Sie ein Modell herunter und führen Sie es auf diesem Rechner aus',
+    welcomeRunLocal: 'Auf diesem Computer ausführen',
+    welcomeCloudAccount: 'Cloud-Konto verwenden',
+    welcomePasteApiKey: 'API-Schlüssel einfügen',
+    localSetupChecking: 'Prüfe, was dieser Computer ausführen kann…',
+    localSetupBusy: 'Ein lokales Modell wird bereits heruntergeladen. Verfolgen Sie es in den Einstellungen.',
+    localSetupNoPick:
+      'Kein empfohlenes Modell passt zu diesem Computer. Sie können in den Einstellungen selbst eines wählen.',
+    localSetupFailed:
+      'Es ließ sich nicht prüfen, was dieser Computer ausführen kann. Sie können ein lokales Modell in den Einstellungen einrichten.',
+    localSetupOpenSettings: 'Lokale Modelle öffnen',
     openRouterPitch: 'Ein Key, hunderte Modelle – ein solider Standard',
     apiKeyOptions: {
       fireworks: {

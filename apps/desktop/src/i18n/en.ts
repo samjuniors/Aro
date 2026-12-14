@@ -5041,6 +5041,14 @@ export const en: Translations = {
     fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',
     localModelsTitle: 'Run models locally',
     localModelsPitch: 'No account needed — download a model and run it on this machine',
+    welcomeRunLocal: 'Run on this computer',
+    welcomeCloudAccount: 'Use a cloud account',
+    welcomePasteApiKey: 'Paste an API key',
+    localSetupChecking: 'Checking what this computer can run…',
+    localSetupBusy: 'A local model download is already under way. Follow it in Settings.',
+    localSetupNoPick: 'No recommended model fits this computer. You can choose one yourself in Settings.',
+    localSetupFailed: "Couldn't check what this computer can run. You can set up a local model in Settings.",
+    localSetupOpenSettings: 'Open local models',
     openRouterPitch: 'One key, hundreds of models — a solid default',
     apiKeyOptions: {
       fireworks: {

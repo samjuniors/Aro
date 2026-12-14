@@ -14,6 +14,8 @@ export interface LocalModelsQuickstartProps {
   heroModel: LocalCatalogModel | null
   lastError: LocalRuntimeJob | undefined
   onConfigure: () => void
+  /** Rendered inside the welcome window: no settings page chrome, no full-height centering. */
+  embedded?: boolean
 }
 
 // ── Quickstart: the dummy-proof front door ──
@@ -24,7 +26,8 @@ export function LocalModelsQuickstart({
   job: qJob,
   heroModel,
   lastError,
-  onConfigure
+  onConfigure,
+  embedded = false
 }: LocalModelsQuickstartProps): ReactElement {
   const scope: LocalModelsActionScope = useLocalModelsActionScope()
   const { copy, owner } = scope
@@ -35,97 +38,103 @@ export function LocalModelsQuickstart({
 
   const stages = [copy.quickstartStageEngine, copy.quickstartStageModel, copy.quickstartStageFinish]
 
-  return (
-    <SettingsContent>
-      <div className="flex min-h-[60dvh] items-center justify-center">
-        <div className="w-full max-w-md text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-overlay bg-primary/10">
-            {qJob ? (
-              qJob.status === 'paused' ? (
-                <Pause className="size-7 text-muted-foreground" />
-              ) : (
-                <Loader2 className="size-7 animate-spin text-primary" />
-              )
-            ) : (
-              <Cpu className="size-7 text-primary" />
-            )}
+  const body = (
+    <div className="w-full max-w-md text-center">
+      <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-overlay bg-primary/10">
+        {qJob ? (
+          qJob.status === 'paused' ? (
+            <Pause className="size-7 text-muted-foreground" />
+          ) : (
+            <Loader2 className="size-7 animate-spin text-primary" />
+          )
+        ) : (
+          <Cpu className="size-7 text-primary" />
+        )}
+      </div>
+
+      <h2 className="text-lg font-semibold text-foreground">
+        {qJob ? qJob.target : (heroModel?.display_name ?? '')}
+      </h2>
+
+      {qJob ? (
+        <>
+          {/* The shared status line: state · bytes · speed · ETA. Each
+              stage recomputes percent against ITS OWN download plan, so
+              the composer drops speed/ETA when bytes aren't moving —
+              showing a stale rate across a stage hand-off would read as
+              progress loss. A paused job keeps its frozen counter. */}
+          <p className="mt-2 min-h-10 text-aro-md leading-5 text-muted-foreground">
+            {downloadStatusText(qJob, copy)}
+          </p>
+
+          <div className="mt-5">
+            <ProgressBar paused={qJob.status === 'paused'} percent={qJob.percent} />
           </div>
 
-          <h2 className="text-lg font-semibold text-foreground">
-            {qJob ? qJob.target : (heroModel?.display_name ?? '')}
-          </h2>
+          {/* Pause / Resume — the backend's can_pause/can_resume gate
+              when controls exist (engine legs, server start report
+              false); the paused state always offers Resume. */}
+          <div className="mt-5 flex items-center justify-center gap-3">
+            <LocalModelDownloadActions job={qJob} owner={owner} />
+          </div>
 
-          {qJob ? (
-            <>
-              {/* The shared status line: state · bytes · speed · ETA. Each
-                  stage recomputes percent against ITS OWN download plan, so
-                  the composer drops speed/ETA when bytes aren't moving —
-                  showing a stale rate across a stage hand-off would read as
-                  progress loss. A paused job keeps its frozen counter. */}
-              <p className="mt-2 min-h-10 text-aro-md leading-5 text-muted-foreground">
-                {downloadStatusText(qJob, copy)}
-              </p>
+          {/* Stage rail: engine -> model -> finish. */}
+          <div className="mt-5 flex items-center justify-center gap-5">
+            {stages.map((label, i) => (
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 text-aro-sm',
+                  i < stageIndex && 'text-(--ui-text-tertiary)',
+                  i === stageIndex && 'font-medium text-foreground',
+                  i > stageIndex && 'text-(--ui-text-tertiary) opacity-60'
+                )}
+                key={label}
+              >
+                {i < stageIndex ? (
+                  <CheckCircle2 className="size-3.5 text-primary" />
+                ) : i === stageIndex ? (
+                  <Loader2 className="size-3.5 animate-spin" />
+                ) : (
+                  <span className="size-1.5 rounded-full bg-current" />
+                )}
+                {label}
+              </span>
+            ))}
+          </div>
+        </>
+      ) : heroModel ? (
+        <>
+          <p className="mt-2 text-aro-md leading-5 text-muted-foreground">
+            {heroModel.downloaded
+              ? copy.quickstartDetailReady(heroModel.display_name)
+              : copy.quickstartDetail(heroModel.display_name, heroModel.size_label)}
+          </p>
 
-              <div className="mt-5">
-                <ProgressBar paused={qJob.status === 'paused'} percent={qJob.percent} />
-              </div>
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <Button onClick={onConfigure} size="sm" variant="outline">
+              {copy.quickstartConfigure}
+            </Button>
+            <Button onClick={() => void runQuickstart(scope)} size="default">
+              <Zap />
+              {copy.quickstartAction}
+            </Button>
+          </div>
+        </>
+      ) : null}
 
-              {/* Pause / Resume — the backend's can_pause/can_resume gate
-                  when controls exist (engine legs, server start report
-                  false); the paused state always offers Resume. */}
-              <div className="mt-5 flex items-center justify-center gap-3">
-                <LocalModelDownloadActions job={qJob} owner={owner} />
-              </div>
+      {lastError?.kind === 'quickstart' && !qJob && (
+        <p className="mt-4 text-aro-sm text-destructive">{lastError.error}</p>
+      )}
+    </div>
+  )
 
-              {/* Stage rail: engine -> model -> finish. */}
-              <div className="mt-5 flex items-center justify-center gap-5">
-                {stages.map((label, i) => (
-                  <span
-                    className={cn(
-                      'inline-flex items-center gap-1.5 text-aro-sm',
-                      i < stageIndex && 'text-(--ui-text-tertiary)',
-                      i === stageIndex && 'font-medium text-foreground',
-                      i > stageIndex && 'text-(--ui-text-tertiary) opacity-60'
-                    )}
-                    key={label}
-                  >
-                    {i < stageIndex ? (
-                      <CheckCircle2 className="size-3.5 text-primary" />
-                    ) : i === stageIndex ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <span className="size-1.5 rounded-full bg-current" />
-                    )}
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </>
-          ) : heroModel ? (
-            <>
-              <p className="mt-2 text-aro-md leading-5 text-muted-foreground">
-                {heroModel.downloaded
-                  ? copy.quickstartDetailReady(heroModel.display_name)
-                  : copy.quickstartDetail(heroModel.display_name, heroModel.size_label)}
-              </p>
+  if (embedded) {
+    return <div className="flex justify-center py-2">{body}</div>
+  }
 
-              <div className="mt-6 flex items-center justify-center gap-3">
-                <Button onClick={onConfigure} size="sm" variant="outline">
-                  {copy.quickstartConfigure}
-                </Button>
-                <Button onClick={() => void runQuickstart(scope)} size="default">
-                  <Zap />
-                  {copy.quickstartAction}
-                </Button>
-              </div>
-            </>
-          ) : null}
-
-          {lastError?.kind === 'quickstart' && !qJob && (
-            <p className="mt-4 text-aro-sm text-destructive">{lastError.error}</p>
-          )}
-        </div>
-      </div>
+  return (
+    <SettingsContent>
+      <div className="flex min-h-[60dvh] items-center justify-center">{body}</div>
     </SettingsContent>
   )
 }

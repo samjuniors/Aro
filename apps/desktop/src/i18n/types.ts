@@ -4309,6 +4309,14 @@ export interface Translations {
     fireworksPitch: string
     localModelsTitle: string
     localModelsPitch: string
+    welcomeRunLocal: string
+    welcomeCloudAccount: string
+    welcomePasteApiKey: string
+    localSetupChecking: string
+    localSetupBusy: string
+    localSetupNoPick: string
+    localSetupFailed: string
+    localSetupOpenSettings: string
     openRouterPitch: string
     apiKeyOptions: Record<string, { short: string; description: string }>
     backToSignIn: string

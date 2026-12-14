@@ -5438,6 +5438,15 @@ export const esOverrides = {
     fireworksPitch: 'API directa de modelos: modelos frontier alojados en Fireworks',
     localModelsTitle: 'Ejecutar modelos localmente',
     localModelsPitch: 'Sin cuenta: descarga un modelo y ejecútalo en este equipo',
+    welcomeRunLocal: 'Ejecutar en este equipo',
+    welcomeCloudAccount: 'Usar una cuenta en la nube',
+    welcomePasteApiKey: 'Pegar una clave de API',
+    localSetupChecking: 'Comprobando qué puede ejecutar este equipo…',
+    localSetupBusy: 'Ya se está descargando un modelo local. Síguelo en Ajustes.',
+    localSetupNoPick: 'Ningún modelo recomendado cabe en este equipo. Puedes elegir uno tú mismo en Ajustes.',
+    localSetupFailed:
+      'No se pudo comprobar qué puede ejecutar este equipo. Puedes configurar un modelo local en Ajustes.',
+    localSetupOpenSettings: 'Abrir modelos locales',
     openRouterPitch: 'Una clave, cientos de modelos: un buen valor predeterminado',
     apiKeyOptions: {
       fireworks: {

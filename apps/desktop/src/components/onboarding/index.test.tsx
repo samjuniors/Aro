@@ -8,6 +8,21 @@ import type { OAuthProvider } from '@/types/hermes'
 
 import { ApiKeyForm, Picker } from '.'
 
+// The real local setup talks to the local-models backend; these tests only
+// cover how the welcome reaches it and comes back.
+vi.mock('./local-setup', () => ({
+  OnboardingLocalSetup: ({ onBack, onReady }: { onBack: () => void; onReady: () => void }) => (
+    <div data-testid="local-setup">
+      <button onClick={onReady} type="button">
+        Finish local setup
+      </button>
+      <button onClick={onBack} type="button">
+        Back
+      </button>
+    </div>
+  )
+}))
+
 function setProviders(providers: OAuthProvider[]) {
   $desktopOnboarding.set({
     configured: false,
@@ -50,25 +65,57 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
-  it('waits for provider lookup only after Sign in is chosen', () => {
+  it('waits for provider lookup only after the cloud account choice', () => {
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: null })
     render(<Picker ctx={ctx} />)
-    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Sign in', 'Add API Key'])
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+      'Use a cloud account',
+      'Paste an API key'
+    ])
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('status', { name: '' }).textContent).toContain('Looking up providers')
   })
 
-  it('puts running a model locally first when local models are available', () => {
+  it('puts running on this computer first when local models are available', () => {
     $localModelsEnabled.set(true)
     setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
-      'Run models locally',
-      'Sign in',
-      'Add API Key'
+      'Run on this computer',
+      'Use a cloud account',
+      'Paste an API key'
     ])
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
+    const rows = screen.getAllByRole('button').map(button => button.textContent ?? '')
+    expect(rows.some(text => text.includes('ChatGPT or Codex Subscription'))).toBe(true)
+    // The cloud choice lists accounts only; this computer has its own welcome button.
+    expect(rows.some(text => text.includes('Run models locally'))).toBe(false)
+  })
+
+  it('sets up a local model inside the welcome and can go back', () => {
+    $localModelsEnabled.set(true)
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
+    const onLocalReady = vi.fn()
+    render(<Picker ctx={ctx} onLocalReady={onLocalReady} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Run on this computer' }))
+    expect(screen.getByTestId('local-setup')).toBeTruthy()
+    expect($desktopOnboarding.get().mode).toBe('local')
+    expect(window.location.hash).not.toContain('settings')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Finish local setup' }))
+    expect(onLocalReady).toHaveBeenCalledTimes(1)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect($desktopOnboarding.get().mode).toBe('oauth')
+    expect(screen.getByRole('button', { name: 'Run on this computer' })).toBeTruthy()
+  })
+
+  it('keeps the local models row in the add-provider picker', () => {
+    $localModelsEnabled.set(true)
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), manual: true })
+    render(<Picker ctx={ctx} />)
     const rows = screen.getAllByRole('button').map(button => button.textContent ?? '')
     const local = rows.findIndex(text => text.includes('Run models locally'))
     const cloud = rows.findIndex(text => text.includes('ChatGPT or Codex Subscription'))
@@ -76,11 +123,11 @@ describe('onboarding Picker', () => {
     expect(cloud).toBeGreaterThan(local)
   })
 
-  it('shows Nous as an ordinary account option after Sign in', () => {
+  it('shows Nous as an ordinary account option after the cloud account choice', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal'), makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByText('Nous Portal')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('button', { name: /ChatGPT or Codex Subscription/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Nous Portal/ })).toBeTruthy()
     expect(screen.queryByText('Recommended')).toBeNull()
@@ -90,7 +137,7 @@ describe('onboarding Picker', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByRole('button', { name: 'Set up later' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Add API Key' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Paste an API key' }))
     expect(screen.getByRole('combobox')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Set up later' }))
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
