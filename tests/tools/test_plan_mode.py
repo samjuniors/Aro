@@ -49,3 +49,14 @@ def test_dispatch_refuses_writes_in_plan_mode(monkeypatch):
     )
     result = json.loads(handle_function_call("write_file", {"path": "src/a.py", "content": "x"}, task_id="t1"))
     assert "Plan mode is on" in result["error"]
+
+
+@pytest.mark.parametrize("tool", ["delegate_task", "memory", "setup_mcp"])
+def test_inline_tools_refused_in_plan_mode(monkeypatch, tool):
+    # Inline executors skip handle_function_call; every agent path runs the pre-tool-call hooks.
+    from aro_cli.plugins import _dispatch_pre_tool_call_hooks
+
+    monkeypatch.setattr("tools.approval_context._get_approval_mode", lambda: "plan")
+    block, args = _dispatch_pre_tool_call_hooks(tool, {"goal": "x"})
+    assert block and "Plan mode is on" in block
+    assert args is None

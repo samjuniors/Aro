@@ -1,6 +1,6 @@
 """Plan mode: an approval mode that lets the agent read and plan but not change anything.
 
-``approvals.mode: plan`` is enforced at tool dispatch (``model_tools._pre_dispatch_guards``),
+``approvals.mode: plan`` is enforced at tool dispatch (``aro_cli.plugins._dispatch_pre_tool_call_hooks``, which every dispatch path calls),
 not by the prompt: a tool that is not on the read-only list below is refused with a message the
 model can act on. The list is an allowlist, so a new or plugin tool is refused until someone
 decides it only reads. The one write allowed is the plan itself, a markdown file under

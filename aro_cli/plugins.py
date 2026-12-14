@@ -2143,7 +2143,14 @@ def _dispatch_pre_tool_call_hooks(
     tool_name: str, args: Optional[Dict[str, Any]], **hook_kwargs: Any
 ) -> Tuple[Optional[str], Optional[Dict[str, Any]]]:
     """Invoke ``pre_tool_call`` hooks once; return ``(block_message, modified_args)`` — the resolved
-    block/approve message (``None`` to proceed) and merged ``modify`` args (``None`` if none)."""
+    block/approve message (``None`` to proceed) and merged ``modify`` args (``None`` if none).
+    Plan mode is checked first: every dispatch path (registry, inline executors such as
+    ``delegate_task`` and ``memory``, standalone MCP) passes through here."""
+    from tools.approval_context import _get_approval_mode
+    from tools.plan_mode import plan_mode_block
+    plan_block = plan_mode_block(tool_name, args or {}, _get_approval_mode())
+    if plan_block is not None:
+        return (plan_block, None)
     details = _get_pre_tool_call_directive_details(tool_name, args, **hook_kwargs)
     block_msg = _resolve_block_from_details(
         details, tool_name, **{k: hook_kwargs.get(k, "") for k in ("turn_id", "tool_call_id", "session_id")})
