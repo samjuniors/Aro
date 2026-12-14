@@ -164,8 +164,59 @@ export function localBackendProcess(port: number, electronPid: number): NativePr
     throw new Error(`Expected one Electron-owned backend listener on port ${port}; found ${matches.length}`)
   }
 
-  const backend = matches[0]
+  return describeProcess(matches[0])
+}
 
+const NATIVE_WORKER = /(?:^|\s)"?-m"?\s+"?tui_gateway\.entry"?(?:\s|$)/
+
+function processCommand(proc: NativeProcess): string {
+  if (proc.command !== '' || process.platform === 'win32') {
+    return proc.command
+  }
+
+  // A process can exit between the table read and this one; it is then simply not a worker.
+  try {
+    return process.platform === 'linux'
+      ? fs.readFileSync(`/proc/${proc.pid}/cmdline`, 'utf8').split('\0').filter(Boolean).join(' ')
+      : nativeText('ps', ['-p', String(proc.pid), '-o', 'args='])
+  } catch { return '' }
+}
+
+/**
+ * The native boot's backend (#51): the Electron-owned direct-stdio agent worker
+ * (`python -u -m tui_gateway.entry`), which listens on no port. A launcher that
+ * re-execs the interpreter (the Windows venv shim) leaves a worker child under
+ * the worker; the outermost one is the backend.
+ */
+export function nativeWorkerProcess(electronPid: number): NativeProcess {
+  const workers = descendants(readNativeProcesses(), electronPid)
+    .filter((child: NativeProcess): boolean => NATIVE_WORKER.test(processCommand(child)))
+  const pids = new Set(workers.map((worker: NativeProcess): number => worker.pid))
+  const outermost = workers.filter((worker: NativeProcess): boolean => !pids.has(worker.parentPid))
+
+  if (outermost.length !== 1) {
+    throw new Error(`Expected one Electron-owned native agent worker; found ${outermost.length}`)
+  }
+
+  return describeProcess(outermost[0])
+}
+
+/** The backend of a local desktop connection: its loopback HTTP listener, or the native worker when the app reports no URL. */
+export function localConnectionBackend(baseUrl: string, electronPid: number): NativeProcess {
+  if (baseUrl === '') {
+    return nativeWorkerProcess(electronPid)
+  }
+
+  const base = new URL(baseUrl)
+
+  if (!['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
+    throw new Error('Local backend connection is not on loopback')
+  }
+
+  return localBackendProcess(Number(base.port), electronPid)
+}
+
+function describeProcess(backend: NativeProcess): NativeProcess {
   if (process.platform === 'linux') {
     backend.executable = fs.readlinkSync(`/proc/${backend.pid}/exe`)
     backend.cwd = fs.readlinkSync(`/proc/${backend.pid}/cwd`)
@@ -219,7 +270,7 @@ export function assertBackendOrigin(backend: NativeProcess, root: string, origin
 
   // A Python -m entry has no source path in argv. Its live import root is
   // either the captured editable root (Nix) or the process's working directory.
-  const moduleLaunch = /(?:^|\s)"?-m"?\s+"?(?:aro|hermes)_cli\.main"?(?:\s|$)/.test(command)
+  const moduleLaunch = /(?:^|\s)"?-m"?\s+"?(?:(?:aro|hermes)_cli\.main|tui_gateway\.entry)"?(?:\s|$)/.test(command)
     && /^python(?:w|\d+(?:\.\d+)*)?(?:\.exe)?$/i.test(path.basename(backend.executable))
 
   if (moduleLaunch) {

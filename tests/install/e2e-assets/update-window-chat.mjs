@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { readChatIdentity, runDesktopChatSmoke, waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke.ts';
-import { assertBackendOrigin, localBackendProcess, readInstallationCommit } from '../../../tests-js/scripts/desktop-smoke-process.ts';
+import { assertBackendOrigin, localConnectionBackend, readInstallationCommit } from '../../../tests-js/scripts/desktop-smoke-process.ts';
 
 /**
  * Bind an OLD listener to the source tree through the identity from that same
@@ -52,11 +52,10 @@ export async function runUpdateWindowChat(app, page, options) {
     await waitForChatReady(page);
     const identity = await readChatIdentity(page);
     const connection = await page.evaluate(() => window.hermesDesktop.getConnection());
-    const base = new URL(connection.baseUrl);
-    if (connection.mode !== 'local' || !['127.0.0.1', 'localhost', '[::1]'].includes(base.hostname)) {
+    if (connection.mode !== 'local') {
       throw new Error('OLD update-window chat did not use the local installed backend');
     }
-    const backend = localBackendProcess(Number(base.port), running.pid);
+    const backend = localConnectionBackend(connection.baseUrl, running.pid);
     assertUpdateWindowBackendOrigin(backend, identity, options.root, options.origin);
     const provenanceCommit = readInstallationCommit(options.root, options.origin);
     if (provenanceCommit !== options.expectCommit) throw new Error('Installed OLD commit differs from the expected commit');
