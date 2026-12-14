@@ -1,23 +1,23 @@
-# Hermes Agent - Development Guide
+# Aro - Development Guide
 
 > **Fork note (samjuniors):** user-facing surfaces of this fork are branded
 > **Aro** (Aro Agent / Aro CLI / Aro Desktop / Aro Harness — see `NOTICE`,
-> `docs/brand/BRAND.md`). Internal identifiers (`hermes_cli`, `~/.hermes`,
-> `HERMES_*` env vars) are intentionally unchanged in this phase — see the
+> `docs/brand/BRAND.md`). Internal identifiers (`hermes_*` module shims,
+> `HERMES_*` env vars) are intentionally unchanged in this phase; user data lives in `~/.aro` — see the
 > deep-rebrand TODO in `docs/research/04-rebrand-log.md`. For focused session
 > reading per task, consult `.agent/aro-program/CONTEXT-MAP.md`.
 
-Instructions for AI coding assistants and developers working on the hermes-agent codebase.
+Instructions for AI coding assistants and developers working on the Aro codebase.
 This root file holds only what applies everywhere. Each area has its own `AGENTS.md` (aim for
 ~8k chars; `agent/subdirectory_hints.py` delivers up to 32k and truncates head/tail with a warning
 past that); see the **routing table** at the end and read the area file before editing in that area.
 
 **Never give up on the right solution.**
 
-## What Hermes Is
+## What Aro Is
 
-Hermes is a personal AI agent that runs the same agent core across a CLI, a messaging
-gateway (Telegram, Discord, Slack, ~20 platforms), a TUI, and an Electron desktop app. It
+Aro is a local-first software-development agent. The same agent core runs in the CLI, the TUI,
+an Electron desktop app, and an optional messaging gateway (Telegram, Discord, Slack and more). It
 learns across sessions (memory + skills), delegates to subagents, runs scheduled jobs, and
 drives a real terminal and browser. It is extended primarily through **plugins and skills**,
 not by growing the core.
@@ -145,8 +145,7 @@ scope authority; these are the rules that matter at submission time:
 - **Undisclosed vulnerabilities go private, never public.** If a finding is in scope under
   `SECURITY.md` §3.1 (isolation escape, unauthorized external-surface access, credential
   exfiltration, trust-model documentation violation), report it via
-  [GitHub Security Advisories](https://github.com/NousResearch/hermes-agent/security/advisories/new)
-  or security@nousresearch.com. Do not open a public issue or PR for it, and keep
+  [GitHub Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new). Do not open a public issue or PR for it, and keep
   reproduction or exploit details out of commit messages, PR bodies, and comments.
 - **Out-of-scope hardening is ordinary public work.** §3.2 items — approval-gate, redaction,
   or Skills Guard bypasses; prompt injection without a chained §3.1 outcome; consequences of
