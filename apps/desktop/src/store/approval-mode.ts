@@ -1,9 +1,9 @@
 import { atom } from 'nanostores'
 
-export type ApprovalMode = 'manual' | 'off' | 'plan' | 'smart'
+export type ApprovalMode = 'accept_edits' | 'manual' | 'off' | 'plan' | 'smart'
 export type ApprovalModeRequester = (method: string, params?: Record<string, unknown>) => Promise<unknown>
 
-const APPROVAL_MODES = new Set<ApprovalMode>(['manual', 'smart', 'off', 'plan'])
+const APPROVAL_MODES = new Set<ApprovalMode>(['manual', 'smart', 'off', 'plan', 'accept_edits'])
 const revisions = new Map<string, number>()
 const confirmedModes = new Map<string, ApprovalMode>()
 

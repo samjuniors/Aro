@@ -296,6 +296,8 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
   const showsDescription = !hasCommand || SYNTHETIC_COMMAND_RE.test(request.command.trim())
 
   const details = showsDescription ? request.description.trim() : request.command.trim()
+  // A file-edit approval (approvals.mode: manual) carries a unified diff or a V4A patch.
+  const isDiff = /^(--- a\/|\*\*\* Begin Patch)/.test(details)
 
   const respond = useCallback(
     async (choice: ApprovalChoice) => {
@@ -350,8 +352,20 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
         )}
       </div>
       {details.length > 0 && (
-        <pre className="aro-scroll-thin m-2.5 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-aro-sm leading-relaxed text-aro-ink-2">
-          {details}
+        <pre
+          className={cn(
+            'aro-scroll-thin m-2.5 overflow-auto whitespace-pre-wrap break-words rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-aro-sm leading-relaxed text-aro-ink-2',
+            isDiff ? 'max-h-80' : 'max-h-40'
+          )}
+          data-slot={isDiff ? 'tool-approval-diff' : undefined}
+        >
+          {isDiff
+            ? details.split('\n').map((line, i) => (
+                <span className={cn('block', diffLineTone(line))} key={i}>
+                  {line || ' '}
+                </span>
+              ))
+            : details}
         </pre>
       )}
       <div className="flex items-center justify-end gap-1.5 px-2 pb-2 pt-1" data-slot="tool-approval-actions">
@@ -371,7 +385,13 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
         {hasMoreOptions && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <AroButton aria-label={copy.moreOptions} disabled={busy} iconRight={AroChevronDown} size="sm" variant="outline">
+              <AroButton
+                aria-label={copy.moreOptions}
+                disabled={busy}
+                iconRight={AroChevronDown}
+                size="sm"
+                variant="outline"
+              >
                 {copy.alwaysAllowMenu}
               </AroButton>
             </DropdownMenuTrigger>
@@ -397,7 +417,14 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
             </DropdownMenuContent>
           </DropdownMenu>
         )}
-        <AroButton data-approval-run="" disabled={busy} icon={IconCheck} onClick={() => void respond('once')} size="sm" variant="success">
+        <AroButton
+          data-approval-run=""
+          disabled={busy}
+          icon={IconCheck}
+          onClick={() => void respond('once')}
+          size="sm"
+          variant="success"
+        >
           {submitting === 'once' ? <Loader2 className="size-3 animate-spin" /> : copy.run}
           <span className="opacity-60">↵</span>
         </AroButton>
@@ -435,4 +462,20 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
       </Dialog>
     </article>
   )
+}
+
+function diffLineTone(line: string): string | undefined {
+  if (line.startsWith('+++') || line.startsWith('---') || line.startsWith('***')) {
+    return 'text-aro-ink-3'
+  }
+
+  if (line.startsWith('+')) {
+    return 'bg-aro-mint-tint text-aro-mint-fg'
+  }
+
+  if (line.startsWith('-')) {
+    return 'bg-aro-rose-tint text-aro-rose-fg'
+  }
+
+  return line.startsWith('@@') ? 'text-aro-cyan-fg' : undefined
 }

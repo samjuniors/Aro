@@ -3989,13 +3989,16 @@ export const frOverrides = {
     smartDesc: 'Modifie et exécute des commandes. Demande avant les actions risquées.',
     manualLabel: 'Demander d’abord (Manuel)',
     manualShort: 'Demander d’abord',
-    manualDesc: 'Demande confirmation avant chaque outil ou commande.',
+    manualDesc: 'Demande avant chaque modification de fichier (avec un diff) et avant les commandes risquées.',
     offLabel: 'Accès complet (Autonome)',
     offShort: 'Accès complet',
     offDesc: 'Modifications et shell autonomes. Protégé par des règles de refus strictes.',
     planLabel: "Planifier d'abord (Plan)",
     planShort: "Planifier d'abord",
     planDesc: 'Lecture et planification uniquement. Modifications et commandes refusées tant que vous ne changez pas de mode.',
+    acceptEditsLabel: 'Accepter les modifications',
+    acceptEditsShort: 'Accepter les modifications',
+    acceptEditsDesc: 'Applique les modifications de fichiers sans demander. Demande toujours avant les commandes risquées.',
     yoloBypass: 'Contournement YOLO',
     nextSession: ' (prochaine session)',
     yoloDesc: 'Ignorer les demandes d’approbation pour cette session',
@@ -5715,7 +5718,9 @@ export const frOverrides = {
       off: 'Désactivé',
       offDescription: "Exécuter sans invites d'approbation",
       plan: 'Plan',
-      planDescription: 'Lire et planifier uniquement ; refuser modifications et commandes'
+      planDescription: 'Lire et planifier uniquement ; refuser modifications et commandes',
+      acceptEdits: 'Accepter les modifications',
+      acceptEditsDescription: 'Appliquer les modifications ; demander avant les commandes risquées'
     },
     statusbar: {
       unknown: 'inconnu',

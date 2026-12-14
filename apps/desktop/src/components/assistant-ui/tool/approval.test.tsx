@@ -108,6 +108,15 @@ describe('PendingApprovalStack', () => {
     expect(screen.queryByText(/plugin approval rule/)).toBeNull()
   })
 
+  it('colours a file-edit diff line by line', () => {
+    setRequest('--- a/src/a.py\n+++ b/src/a.py\n@@ -1 +1 @@\n-x = 1\n+x = 2', undefined, { requestId: 'apr-diff' })
+    const { container } = render(<PendingApprovalStack />)
+
+    expect(container.querySelector('[data-slot="tool-approval-diff"]')).toBeTruthy()
+    expect(screen.getByText('+x = 2').className).toContain('text-aro-mint-fg')
+    expect(screen.getByText('-x = 1').className).toContain('text-aro-rose-fg')
+  })
+
   it('keeps showing the real command for ordinary dangerous-command approvals', () => {
     setRequest('chmod -R 777 /tmp/x')
     render(<PendingApprovalStack />)
