@@ -81,12 +81,12 @@ Source: `evidence/competitor-watch/2026-12-11.md`. Not scope; same draft-PR rule
 ### 2026-12-12 Competitor watch — PROPOSED, awaiting founder approval
 Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule as above.
 
-- [ ] CW-8. **MCP endpoint credential display** (DIFFERENTIATE, top pick; extends CW-6). Verified 2026-12-12: `aro mcp test` printed an MCP
+- [x] CW-8. **MCP endpoint credential display** (DIFFERENTIATE, top pick; extends CW-6). Verified 2026-12-12: `aro mcp test` printed an MCP
   URL's `?api_key=` / `user:pass@` in full and `aro mcp list` partially (headers were already masked). Mask the transport line by reusing
   `agent.redact.redact_cdp_url`. Accept: credential absent from both outputs, host/path/public params kept, config.yaml unchanged; 2 tests red on
   base. Follow-up (not in this item): dashboard `GET /api/mcp` still returns the raw URL because the editor round-trips it — needs a write-only
   field design. Files: `aro_cli/mcp_config.py`, `tests/aro_cli/test_mcp_probe_redaction.py`. Size: S.
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/99 (branch `aro/cw-2026-12-12-mcp-secret-redaction`) — awaiting founder review.
+  Status: merged 2026-12-12 (PR https://github.com/samjuniors/Aro/pull/99, merged 07:38 UTC; recorded by the 2026-12-13 watch).
 - [ ] CW-9. **Steer-through-compression proof** (ADD, verify first). Step 1: E2E against a temp `HERMES_HOME` — send a steer message
   (`busy_input_mode=steer`) while context compression runs; assert it reaches the next model request exactly once with strict role alternation
   and no cache break beyond the compression itself. Step 2 only if lost or duplicated: fix at the queue/compression boundary (Codex 0.177 fixed
@@ -96,7 +96,47 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
   lists loaded AGENTS.md / context files and lazily added subdirectory hints. Step 2 only if not: expose which files loaded, when (session start
   vs mid-session hint) and whether truncated, read-only, without rebuilding the system prompt. Files likely: `agent/context_file_sources.py`,
   `agent/subdirectory_hints.py`, desktop context breakdown. Size: S verify / M build (may touch an RPC payload — check before picking).
+  Step 1 verified 2026-12-14: the backend already sends the per-file manifest in `session.context_breakdown.context_files`
+  (`agent/context_file_sources.py`, `tui_gateway/methods_session.py`); the desktop type has it but nothing rendered it. Step 2 is
+  renderer-only (no RPC change). Not covered: mid-session subdirectory hints (not in the manifest) — follow-up if wanted.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`) — awaiting founder review.
 - Folded into CW-4: OTel span enrichment / OTel export gateways (Claude Code 2.1.346, Codex 0.177) — keep, don't headline.
 - Folded into CW-1: multiplayer agent rooms now ship in Cursor (12-07), Perplexity Teammates (12-09) and Grok Build 2.0.5 — position only on
   what CW-1 proves (self-hosted, profile-isolated rooms, room grants), not on "multiplayer".
 - Not pursued: vim bindings, macOS sandbox `allowNewRepositories`, 5-level nested subagents, MiniMax M4 (D-25 intake), single-owner sign-off.
+
+### 2026-12-13 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule as above.
+
+- Re-rank: CW-2 is the top ADD again — Qwen Code (12-10) shows live PR status on a PR-bound session. Its next step (design ADR) is
+  CW-2a below; the build stays blocked on the founder choosing that ADR.
+- [ ] CW-2a. **PR → session binding ADR** (part of CW-2). Proposed ADR choosing the mapping: explicit opt-in binding
+  `(profile, repo, PR) → session_id` (CLI + skill, defaulting to the running session), a webhook route target that mirrors labelled,
+  untrusted event text into that session via `gateway/mirror.py::mirror_to_session(session_id=…, role="user")`, unbound events keep
+  today's one-shot run. Accept: ADR in `docs/adr/` with alternatives, invariants (alternation, cache, profile scope, signature), test plan.
+  Size: S (doc only).
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`) — awaiting founder review.
+- [ ] CW-11. **Resume with an unavailable model** (ADD, verify first; Antigravity 2.40 fixed the same class 12-11). Step 1: E2E against a
+  temp `HERMES_HOME` — resume a session whose stored model/provider is no longer configured; record whether it hard-fails, silently
+  swaps, or tells the user. Step 2 only if it fails or swaps silently: fall back to the profile default and say so in one visible notice,
+  without rewriting past turns or the system prompt mid-conversation. Files likely: session resume paths in `tui_gateway/`, `cli.py`
+  mixins, `agent/agent_init.py`. Size: S verify / M fix.
+- Folded into CW-4: multi-channel scheduled delivery (Aro `cron/scheduler_delivery.py`), fail-closed hooks (`agent/shell_hooks.py`),
+  plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
+  Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
+- Not pursued: JS REPL core tool (terminal covers it), per-workspace extension versions, enterprise admin policies, jump-to-first-prompt.
+
+### 2026-12-14 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule as above.
+
+- [ ] CW-12. **Goal spend cap** (ADD, verify first; answers GPT-6.3 Astra Persistent mode, 12-11). Step 1: E2E against a temp
+  `HERMES_HOME` — check that per-session token totals stay correct across compression and resume (no reset, no double count).
+  Step 2 only if they do: `/goal` takes an optional token cap (cost cap only where the model is priced), shows spend so far in
+  `/goal status`, and auto-pauses between turns when the cap is crossed, like the turn budget. Config in `config.yaml` `goals`,
+  no env var; no system-prompt change. Accept: a goal with a small cap pauses after the turn that crosses it, status shows spend,
+  resume needs an explicit `/goal resume`. Files likely: `aro_cli/goals.py`, `aro_cli/goal_command.py`, `gateway/run_goals.py`,
+  `aro_cli/config_defaults.py`, `tests/aro_cli/`. Size: S verify / M build.
+- CW-10 picked today (verify done, renderer-only build) — see its entry above.
+- Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
+  headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
+- Not pursued: a restricted JS runtime for PTC (duplicates `execute_code`), persistent-reasoning model switch (D-25 intake owns models).
