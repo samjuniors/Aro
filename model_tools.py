@@ -790,13 +790,6 @@ def _pre_dispatch_guards(function_name: str, function_args: Dict[str, Any], skip
         if block_message is not None:
             return function_args, (tool_error(block_message), "plugin_block", block_message)
 
-    # Plan mode (approvals.mode: plan) refuses every tool that is not read-only.
-    from tools.approval_context import _get_approval_mode
-    from tools.plan_mode import plan_mode_block
-    plan_block = plan_mode_block(function_name, function_args, _get_approval_mode())
-    if plan_block is not None:
-        return function_args, (tool_error(plan_block), "plan_mode", plan_block)
-
     # ACP/Zed edit approval before any file mutation. The requester is bound
     # via ContextVar only for ACP sessions, so CLI/gateway paths are unaffected.
     try:
