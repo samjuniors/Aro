@@ -1,16 +1,15 @@
 // feature-flags.ts is the single resolver for which gated surfaces are on in
-// this artifact. These tests pin the flag table: local models ship on the
-// packaged desktop platforms (Windows, macOS) on every channel; elsewhere the
-// launch argv opts in with --local. Aro Cloud is off unless --aro-cloud is passed.
+// this artifact. These tests pin the flag table: local models are on for every
+// platform and channel (Aro is local-first). Aro Cloud is off unless --aro-cloud is passed.
 import assert from 'node:assert/strict'
 
 import { test } from 'vitest'
 
 import { isCanaryTag, resolveFeatureFlags } from './feature-flags'
 
-const shipsLocalModels: boolean = process.platform === 'win32' || process.platform === 'darwin'
+const shipsLocalModels = true
 
-test('without --local, local models follow the platform on every channel', () => {
+test('without --local, local models are on on every channel', () => {
   for (const canary of [false, true]) {
     assert.deepEqual(resolveFeatureFlags({ argv: [], canary }), { localModels: shipsLocalModels, aroCloud: false })
     assert.deepEqual(resolveFeatureFlags({ argv: ['Hermes.exe'], canary }), {

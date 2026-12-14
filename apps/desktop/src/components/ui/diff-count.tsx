@@ -1,6 +1,7 @@
 import { motion, useSpring, useTransform } from 'motion/react'
 import { useEffect } from 'react'
 
+import { useMotionReduced } from '@/lib/use-motion-reduced'
 import { cn } from '@/lib/utils'
 
 // Snappy spring — fast transitions per the design.
@@ -12,12 +13,18 @@ const SPRING = { stiffness: 320, damping: 30, mass: 0.5 } as const
 // the number (a live edit) springs it up/down. Switching threads in the same
 // worktree (same numbers) therefore doesn't animate.
 export function AnimatedInt({ value }: { value: number }) {
+  const reduced = useMotionReduced()
   const spring = useSpring(value, SPRING)
   const text = useTransform(spring, latest => Math.round(latest).toString())
 
   useEffect(() => {
-    spring.set(value)
-  }, [value, spring])
+    // Reduce motion: jump to the number instead of counting to it.
+    if (reduced) {
+      spring.jump(value)
+    } else {
+      spring.set(value)
+    }
+  }, [value, spring, reduced])
 
   return <motion.span>{text}</motion.span>
 }

@@ -103,6 +103,7 @@ export function ReviewPane() {
   const { items, toast } = useToasts()
   const { t } = useI18n()
   const c = t.statusStack.coding
+  const rp = t.aroReviewPane
   const panesFlipped = useStore($panesFlipped)
   const files = useStore($reviewFiles)
   const loading = useStore($reviewLoading)
@@ -133,18 +134,9 @@ export function ReviewPane() {
   const showDiffSkeleton = useDelayedTrue(diffLoading)
 
   const scopeLabels: Record<HermesReviewScope, { title: string; desc: string }> = {
-    uncommitted: {
-      title: 'Uncommitted',
-      desc: 'Staged index changes and working tree changes'
-    },
-    branch: {
-      title: `Branch ${currentBranch}`,
-      desc: 'All changes since origin/main'
-    },
-    lastTurn: {
-      title: 'Agent Edits',
-      desc: 'Files modified by the agent in this conversation'
-    }
+    uncommitted: { title: rp.uncommitted, desc: rp.scopeUncommittedDesc },
+    branch: { title: rp.scopeBranch(currentBranch), desc: rp.scopeBranchDesc },
+    lastTurn: { title: rp.scopeAgentEdits, desc: rp.scopeAgentEditsDesc }
   }
 
   const handleCommitPrimary = () => {
@@ -152,7 +144,7 @@ export function ReviewPane() {
   }
 
   const handlePush = () => {
-    void commitChanges('Push branch updates', { push: true }).catch(err => notifyError(err, 'Push failed'))
+    void commitChanges('Push branch updates', { push: true }).catch(err => notifyError(err, rp.pushFailed))
   }
 
   const handleAmend = () => {
@@ -164,9 +156,7 @@ export function ReviewPane() {
       aria-label={c.review}
       className={cn(
         'codex-changes-container before:pointer-events-none relative flex h-full w-full min-w-0 flex-col overflow-hidden border-(--ui-stroke-secondary) bg-aro-base text-(--ui-text-tertiary)',
-        panesFlipped
-          ? 'border-r shadow-pane-edge-r'
-          : 'border-l shadow-pane-edge-l'
+        panesFlipped ? 'border-r shadow-pane-edge-r' : 'border-l shadow-pane-edge-l'
       )}
     >
       {/* 1. Subheader: Review scope dropdown, churn summary, options menu, and 1-click file toggle */}
@@ -178,17 +168,14 @@ export function ReviewPane() {
                 className="flex items-center gap-1.5 px-2 py-1 rounded-control text-aro-sm font-semibold text-aro-ink hover:bg-aro-hover transition-colors"
                 type="button"
               >
-                <span>
-                  {scope === 'uncommitted'
-                    ? 'Uncommitted'
-                    : scope === 'branch'
-                      ? `Branch ${currentBranch}`
-                      : 'Agent Edits'}
-                </span>
+                <span>{scopeLabels[scope].title}</span>
                 <IconChevronDown className="text-aro-ink-3 shrink-0" size={11} />
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-64 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50">
+            <DropdownMenuContent
+              align="start"
+              className="w-64 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50"
+            >
               {(['uncommitted', 'branch', 'lastTurn'] as HermesReviewScope[]).map(sc => (
                 <DropdownMenuItem
                   className="flex flex-col items-start gap-0.5 py-1.5 px-2.5 cursor-pointer rounded-control focus:bg-aro-hover"
@@ -218,13 +205,34 @@ export function ReviewPane() {
           {/* Accessible screen-reader/test buttons for direct text matches in test suite */}
           <div aria-hidden="true" className="sr-only">
             {scope !== 'uncommitted' && (
-              <button onClick={() => { $reviewScope.set('uncommitted'); void refreshReview() }}>{t.aroReviewPane.uncommitted}</button>
+              <button
+                onClick={() => {
+                  $reviewScope.set('uncommitted')
+                  void refreshReview()
+                }}
+              >
+                {t.aroReviewPane.uncommitted}
+              </button>
             )}
             {scope !== 'branch' && (
-              <button onClick={() => { $reviewScope.set('branch'); void refreshReview() }}>{t.aroReviewPane.branch}</button>
+              <button
+                onClick={() => {
+                  $reviewScope.set('branch')
+                  void refreshReview()
+                }}
+              >
+                {t.aroReviewPane.branch}
+              </button>
             )}
             {scope !== 'lastTurn' && (
-              <button onClick={() => { $reviewScope.set('lastTurn'); void refreshReview() }}>{t.aroReviewPane.lastTurn}</button>
+              <button
+                onClick={() => {
+                  $reviewScope.set('lastTurn')
+                  void refreshReview()
+                }}
+              >
+                {t.aroReviewPane.lastTurn}
+              </button>
             )}
           </div>
         </div>
@@ -255,28 +263,27 @@ export function ReviewPane() {
           <DropdownMenu>
             <Tip label={t.aroReviewPane.options} side="bottom">
               <DropdownMenuTrigger asChild>
-                <button
-                  aria-label={t.aroReviewPane.options}
-                  className="codex-changes-action-icon"
-                  type="button"
-                >
+                <button aria-label={t.aroReviewPane.options} className="codex-changes-action-icon" type="button">
                   <IconMore size={13} />
                 </button>
               </DropdownMenuTrigger>
             </Tip>
-            <DropdownMenuContent align="end" className="w-48 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50">
+            <DropdownMenuContent
+              align="end"
+              className="w-48 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50"
+            >
               <DropdownMenuItem
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                 onClick={() => setDiffMode(m => (m === 'unified' ? 'split' : 'unified'))}
               >
-                <span>{diffMode === 'split' ? 'Unified diff' : 'Side-by-side diff'}</span>
+                <span>{diffMode === 'split' ? rp.unifiedDiff : rp.sideBySideDiff}</span>
                 <IconSplitVertical className="text-aro-ink-3" size={13} />
               </DropdownMenuItem>
               <DropdownMenuItem
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                 onClick={() => setWrapText(w => !w)}
               >
-                <span>{wrapText ? 'Disable word wrap' : 'Enable word wrap'}</span>
+                <span>{wrapText ? rp.disableWrap : rp.enableWrap}</span>
                 <IconWrapText className="text-aro-ink-3" size={13} />
               </DropdownMenuItem>
               <DropdownMenuSeparator className="my-1 bg-aro-line" />
@@ -304,14 +311,14 @@ export function ReviewPane() {
                     disabled={!hasFiles}
                     onClick={handleCommitPrimary}
                   >
-                    Commit...
+                    {rp.commit}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
                     disabled={!hasFiles}
                     onClick={handleAmend}
                   >
-                    Amend
+                    {rp.amend}
                   </DropdownMenuItem>
                   <DropdownMenuItem
                     className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
@@ -334,9 +341,12 @@ export function ReviewPane() {
                 <DropdownMenuItem
                   className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                   onClick={() => {
-                    navigator.clipboard.writeText(diff).then(() => {
-                      toast('Diff copied to clipboard', 'mint')
-                    }).catch(() => { })
+                    navigator.clipboard
+                      .writeText(diff)
+                      .then(() => {
+                        toast(rp.diffCopied, 'mint')
+                      })
+                      .catch(() => {})
                   }}
                 >
                   <span>{t.aroReviewPane.copyDiff}</span>
@@ -347,7 +357,7 @@ export function ReviewPane() {
           </DropdownMenu>
 
           {/* 1-Click Toggle for File Sidebar */}
-          <Tip label={showRightFiles ? 'Hide files' : 'Show files'} side="bottom">
+          <Tip label={showRightFiles ? rp.hideFiles : rp.showFiles} side="bottom">
             <button
               aria-label={t.aroReviewPane.toggleFileList}
               aria-pressed={showRightFiles}
@@ -382,9 +392,10 @@ export function ReviewPane() {
               {files.map(file => {
                 const isSelected = file.path === activePath
                 const fileName = file.path.split(/[\\/]+/).pop() || file.path
-                const parentDir = file.path.includes('/') || file.path.includes('\\')
-                  ? file.path.slice(0, file.path.lastIndexOf(file.path.includes('/') ? '/' : '\\'))
-                  : ''
+                const parentDir =
+                  file.path.includes('/') || file.path.includes('\\')
+                    ? file.path.slice(0, file.path.lastIndexOf(file.path.includes('/') ? '/' : '\\'))
+                    : ''
 
                 if (!isSelected) {
                   return (
@@ -416,7 +427,10 @@ export function ReviewPane() {
                       <div className="flex items-center gap-2 font-aro-mono text-aro-sm text-aro-ink font-medium min-w-0">
                         {getFileIcon(file.path)}
                         <span className="font-semibold text-aro-ink shrink-0">{fileName}</span>
-                        <span className="text-aro-xs text-aro-ink-4 truncate font-normal" title={displayPath(file.path)}>
+                        <span
+                          className="text-aro-xs text-aro-ink-4 truncate font-normal"
+                          title={displayPath(file.path)}
+                        >
                           {parentDir}
                         </span>
                       </div>
@@ -428,11 +442,9 @@ export function ReviewPane() {
                             <button
                               className="codex-changes-action-icon"
                               onClick={() =>
-                                void (
-                                  file.staged
-                                    ? unstageReviewFile(file.path)
-                                    : stageReviewFile(file.path)
-                                ).catch(err => notifyError(err, c.stage))
+                                void (file.staged ? unstageReviewFile(file.path) : stageReviewFile(file.path)).catch(
+                                  err => notifyError(err, c.stage)
+                                )
                               }
                               type="button"
                             >
@@ -457,7 +469,9 @@ export function ReviewPane() {
                     {/* Diff viewer */}
                     <div className="min-h-0 flex-1 overflow-auto p-2">
                       {diffLoading ? (
-                        showDiffSkeleton ? <DiffSkeleton /> : null
+                        showDiffSkeleton ? (
+                          <DiffSkeleton />
+                        ) : null
                       ) : diff ? (
                         <FileDiffPanel
                           className="mx-0 mb-0 h-full max-h-none"
@@ -477,12 +491,7 @@ export function ReviewPane() {
         </div>
 
         {/* Right column: Partitioned files drawer */}
-        <div
-          className={cn(
-            'codex-changes-files-sidebar',
-            !showRightFiles && 'is-hidden'
-          )}
-        >
+        <div className={cn('codex-changes-files-sidebar', !showRightFiles && 'is-hidden')}>
           <div className="codex-changes-filter-box">
             <IconSearch className="text-aro-ink-4 shrink-0" size={12} />
             <input

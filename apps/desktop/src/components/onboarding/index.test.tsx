@@ -54,8 +54,8 @@ describe('onboarding Picker', () => {
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: null })
     render(<Picker ctx={ctx} />)
-    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Sign in', 'Add API Key'])
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Use a cloud account', 'Paste an API key'])
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('status', { name: '' }).textContent).toContain('Looking up providers')
   })
 
@@ -64,11 +64,11 @@ describe('onboarding Picker', () => {
     setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
-      'Run models locally',
-      'Sign in',
-      'Add API Key'
+      'Run on this computer',
+      'Use a cloud account',
+      'Paste an API key'
     ])
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     const rows = screen.getAllByRole('button').map(button => button.textContent ?? '')
     const local = rows.findIndex(text => text.includes('Run models locally'))
     const cloud = rows.findIndex(text => text.includes('ChatGPT or Codex Subscription'))
@@ -80,7 +80,7 @@ describe('onboarding Picker', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal'), makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByText('Nous Portal')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('button', { name: /ChatGPT or Codex Subscription/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Nous Portal/ })).toBeTruthy()
     expect(screen.queryByText('Recommended')).toBeNull()
@@ -90,7 +90,7 @@ describe('onboarding Picker', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByRole('button', { name: 'Set up later' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Add API Key' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Paste an API key' }))
     expect(screen.getByRole('combobox')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Set up later' }))
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)
