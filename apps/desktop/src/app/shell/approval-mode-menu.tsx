@@ -25,8 +25,14 @@ export function useApprovalModeStatusbarItem(profile: string, requestGateway: Ap
   const mode = modes[profile.trim() || 'default'] ?? 'manual'
 
   const labels = useMemo<Record<ApprovalMode, string>>(
-    () => ({ manual: copy.manual, smart: copy.smart, off: copy.off, plan: copy.plan }),
-    [copy.manual, copy.off, copy.plan, copy.smart]
+    () => ({
+      accept_edits: copy.acceptEdits,
+      manual: copy.manual,
+      smart: copy.smart,
+      off: copy.off,
+      plan: copy.plan
+    }),
+    [copy.acceptEdits, copy.manual, copy.off, copy.plan, copy.smart]
   )
 
   const descriptions = useMemo<Record<ApprovalMode, string>>(
@@ -34,9 +40,16 @@ export function useApprovalModeStatusbarItem(profile: string, requestGateway: Ap
       manual: copy.manualDescription,
       smart: copy.smartDescription,
       off: copy.offDescription,
-      plan: copy.planDescription
+      plan: copy.planDescription,
+      accept_edits: copy.acceptEditsDescription
     }),
-    [copy.manualDescription, copy.offDescription, copy.planDescription, copy.smartDescription]
+    [
+      copy.acceptEditsDescription,
+      copy.manualDescription,
+      copy.offDescription,
+      copy.planDescription,
+      copy.smartDescription
+    ]
   )
 
   useEffect(() => {
@@ -60,7 +73,7 @@ export function useApprovalModeStatusbarItem(profile: string, requestGateway: Ap
           }}
           value={mode}
         >
-          {(['plan', 'manual', 'smart', 'off'] as const).map(value => (
+          {(['plan', 'manual', 'accept_edits', 'smart', 'off'] as const).map(value => (
             <DropdownMenuRadioItem className="items-start gap-2" key={value} value={value}>
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-aro-sm text-foreground">{labels[value]}</span>

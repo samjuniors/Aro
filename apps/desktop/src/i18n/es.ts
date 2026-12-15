@@ -3969,13 +3969,16 @@ export const esOverrides = {
     smartDesc: 'Edita y ejecuta comandos. Pregunta antes de acciones riesgosas.',
     manualLabel: 'Preguntar primero (Manual)',
     manualShort: 'Preguntar primero',
-    manualDesc: 'Pide confirmación antes de cada herramienta o comando.',
+    manualDesc: 'Pregunta antes de cada edición de archivo (con un diff) y antes de comandos arriesgados.',
     offLabel: 'Acceso completo (Autónomo)',
     offShort: 'Acceso completo',
     offDesc: 'Ediciones y shell autónomos. Protegido por reglas de denegación estrictas.',
     planLabel: 'Planificar primero (Plan)',
     planShort: 'Planificar primero',
     planDesc: 'Solo lee y planifica. Las ediciones y los comandos se rechazan hasta que cambies de modo.',
+    acceptEditsLabel: 'Aceptar ediciones',
+    acceptEditsShort: 'Aceptar ediciones',
+    acceptEditsDesc: 'Aplica las ediciones de archivos sin preguntar. Sigue preguntando antes de comandos arriesgados.',
     yoloBypass: 'Omisión YOLO',
     nextSession: ' (próxima sesión)',
     yoloDesc: 'Omitir las solicitudes de aprobación en esta sesión',
@@ -5711,7 +5714,9 @@ export const esOverrides = {
       off: 'Desactivado',
       offDescription: 'Ejecutar sin solicitudes de aprobación',
       plan: 'Plan',
-      planDescription: 'Solo leer y planificar; rechazar ediciones y comandos'
+      planDescription: 'Solo leer y planificar; rechazar ediciones y comandos',
+      acceptEdits: 'Aceptar ediciones',
+      acceptEditsDescription: 'Aplicar ediciones; preguntar antes de comandos arriesgados'
     },
     statusbar: {
       unknown: 'desconocido',

@@ -32,7 +32,8 @@ from tools.file_tools_paths import (
     _resolve_path_for_task)
 from tools.file_tools_write_guards import (
     _READ_DEDUP_STATUS_MESSAGE, _check_approval_required_write, _check_binary_document_write,
-    _check_cross_profile_path, _check_protected_instruction_write, _check_sensitive_path,
+    _check_cross_profile_path, _check_manual_edit_approval, _check_protected_instruction_write,
+    _check_sensitive_path, edit_preview,
     _is_internal_file_tool_content, _stale_overwrite_blocker, _stale_write_refusal)
 from tools.file_tools_read_tracking import (
     _bump_consecutive, _cap_read_tracker_data, _check_file_staleness, _check_not_found_cache,
@@ -858,6 +859,16 @@ def _whole_file_rewrite_hint(task_id: str, resolved: str | None, new_content: st
     )
 
 
+def _write_preview(path: str, content: str, task_id: str) -> str:
+    """Diff of the file as it is now against *content* (a missing or unreadable file diffs against empty)."""
+    try:
+        current = _get_file_ops(task_id).read_file_raw(_resolve_or_none(path, task_id) or path)
+        old = "" if current.error or current.is_binary else current.content
+    except Exception:
+        old = ""
+    return edit_preview(path, old, content)
+
+
 def write_file_tool(path: str, content: str, task_id: str = "default",
                     cross_profile: bool = False,
                     session_id: str | None = None) -> str:
@@ -877,6 +888,8 @@ def write_file_tool(path: str, content: str, task_id: str = "default",
         err = ("Refusing to write internal read_file display text as file content. "
                "Strip read_file line-number prefixes or reconstruct the intended "
                "file contents before writing.")
+    if not err:
+        err = _check_manual_edit_approval([path], lambda: _write_preview(path, content, task_id))
     if err:
         return tool_error(err)
     try:
@@ -974,6 +987,10 @@ def patch_tool(mode: str = "replace", path: str = None, old_string: str = None,
         _content_write_paths += collected[1]
         _entry_paths = collected[2]
     precheck_err = _write_precheck_error(_paths_to_check, _content_write_paths, task_id, cross_profile)
+    if not precheck_err:
+        # Asked before any lock is taken: a person may take minutes to answer.
+        precheck_err = _check_manual_edit_approval(_paths_to_check, lambda: (
+            edit_preview(path or "", old_string or "", new_string or "") if mode == "replace" else (patch or "")))
     if precheck_err:
         return tool_error(precheck_err)
     try:

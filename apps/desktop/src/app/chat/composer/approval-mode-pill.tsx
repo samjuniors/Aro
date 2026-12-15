@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
-import { IconBolt, IconCheck, IconEye, IconList, IconShield, IconZap } from '@/aro/Icons'
+import { IconBolt, IconCheck, IconEye, IconList, IconPencil, IconShield, IconZap } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
 import {
   DropdownMenu,
@@ -29,6 +29,11 @@ const APPROVAL_MODES = [
     tone: 'text-aro-ink-2'
   },
   {
+    icon: IconPencil,
+    id: 'accept_edits' as ApprovalMode,
+    tone: 'text-aro-mint-fg'
+  },
+  {
     icon: IconShield,
     id: 'smart' as ApprovalMode,
     tone: 'text-aro-cyan'
@@ -50,7 +55,7 @@ const APPROVAL_MODES = [
  * YOLO bypass surfaced as a fourth, session-scoped row (D-0015 / D-0033 / D-0039).
  *
  * The three radio rows write the profile-scoped `approvals.mode` config key
- * (domain on the backend is exactly manual|smart|off|plan — `aro_cli/approval_mode.py`
+ * (domain on the backend is exactly manual|smart|off|plan|accept_edits — `aro_cli/approval_mode.py`
  * VALID_APPROVAL_MODES; the gateway rejects any other value with error 4002).
  * YOLO is a DIFFERENT backend switch: the `yolo` config key with session scope
  * (the TUI's Shift+Tab equivalent — `config.set {key:"yolo", session_id, value:"1"}`),
@@ -70,9 +75,11 @@ function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
     ? { desc: c.smartDesc, label: c.smartLabel, short: c.smartShort }
     : id === 'manual'
       ? { desc: c.manualDesc, label: c.manualLabel, short: c.manualShort }
-      : id === 'plan'
-        ? { desc: c.planDesc, label: c.planLabel, short: c.planShort }
-        : { desc: c.offDesc, label: c.offLabel, short: c.offShort }
+      : id === 'accept_edits'
+        ? { desc: c.acceptEditsDesc, label: c.acceptEditsLabel, short: c.acceptEditsShort }
+        : id === 'plan'
+          ? { desc: c.planDesc, label: c.planLabel, short: c.planShort }
+          : { desc: c.offDesc, label: c.offLabel, short: c.offShort }
 }
 
 export function ApprovalModePill({

@@ -3562,13 +3562,16 @@ export const en: Translations = {
     smartDesc: 'Edits and runs commands. Prompts before risky actions.',
     manualLabel: 'Ask first (Manual)',
     manualShort: 'Ask first',
-    manualDesc: 'Prompts for confirmation before every tool or command.',
+    manualDesc: 'Asks before every file edit (with a diff) and before risky commands.',
     offLabel: 'Full access (Autonomous)',
     offShort: 'Full access',
     offDesc: 'Autonomous edits and shell. Guarded by hardline deny rules.',
     planLabel: 'Plan first (Plan)',
     planShort: 'Plan first',
     planDesc: 'Reads and plans only. Edits and commands are refused until you switch mode.',
+    acceptEditsLabel: 'Accept edits',
+    acceptEditsShort: 'Accept edits',
+    acceptEditsDesc: 'Applies file edits without asking. Still asks before risky commands.',
     yoloBypass: 'YOLO bypass',
     nextSession: ' (next session)',
     yoloDesc: 'Skip approval prompts for this session',
@@ -5303,7 +5306,9 @@ export const en: Translations = {
       off: 'Off',
       offDescription: 'Run without approval prompts',
       plan: 'Plan',
-      planDescription: 'Read and plan only; refuse edits and commands'
+      planDescription: 'Read and plan only; refuse edits and commands',
+      acceptEdits: 'Accept edits',
+      acceptEditsDescription: 'Apply file edits; ask before risky commands'
     },
     statusbar: {
       unknown: 'unknown',
