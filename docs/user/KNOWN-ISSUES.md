@@ -15,4 +15,5 @@ Known limitations of the current Aro beta, with workarounds. Report anything els
 
 ## Desktop app
 
-- The Windows desktop app is not part of this beta. Building it from source works, but it isn't supported yet.
+- **The Windows installer for the desktop app (from beta.3) is not code-signed yet.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
+- **Aro Cloud sign-in is not included.**
