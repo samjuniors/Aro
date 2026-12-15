@@ -161,7 +161,8 @@ For a local model, run `aro model`, choose a custom endpoint, and enter its addr
 
 Switch with `/approvals <mode>` in a session, or set `approvals.mode` in `config.yaml`:
 
-- `manual` (default for new installs): Aro asks before every flagged command.
+- `manual` (default for new installs): Aro asks before every flagged command and before each file edit, showing the diff.
+- `accept_edits`: file edits go through without asking; flagged commands still ask.
 - `smart`: a fast model approves commands it judges low-risk and asks you about the rest.
 - `plan`: read-only. Aro can explore the code and write a plan to `.aro/plans/`, but it can't change anything else.
 - `off`: no prompts, the same as `--yolo`. Use it only in a sandbox.
