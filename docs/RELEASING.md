@@ -62,6 +62,10 @@ node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --build
 
 The controlled builder sets `HERMES_PAYLOAD_TAG` to the beta tag and passes an explicit `extraMetadata.version` override, without changing the source manifest's `0.0.0` development placeholder. It writes an isolated candidate directory under `apps/desktop/build/`. The beta identity uses a dedicated application ID, `AroBeta` data folder and `beta` feed, not the stable `latest` feed.
 
+Add `--allow-unsigned` only when the owner has chosen to ship an unsigned beta. It skips the
+Authenticode check and nothing else; say in the release notes that the Windows installer is
+unsigned and that SmartScreen will warn on install.
+
 `--dry-run` prints the commands without contacting GitHub. `--build`
 requires `samjuniors/Aro` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
