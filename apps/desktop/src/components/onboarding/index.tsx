@@ -617,8 +617,9 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+  // A remount mid-setup (mode still 'local') returns to the local setup.
   const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
-    manual || requested ? 'accounts' : 'welcome'
+    manual || requested ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
   )
 
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
@@ -636,6 +637,8 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   }
 
   const leaveOnboarding = useCallback(() => {
+    setOnboardingMode('oauth')
+
     if (manual) {
       closeManualOnboarding()
     } else {
@@ -649,7 +652,11 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   }, [leaveOnboarding])
 
   // Local-first: the one-click local setup runs here and ends in a new chat.
-  const openLocalModels = () => setScreen('local')
+  // 'local' keeps the setup.ready tick from ending onboarding mid-download.
+  const openLocalModels = () => {
+    setOnboardingMode('local')
+    setScreen('local')
+  }
 
   if (screen === 'local') {
     return <OnboardingLocalSetup onBack={back} onFinish={leaveOnboarding} onOpenSettings={openLocalSettings} />
