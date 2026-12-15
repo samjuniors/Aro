@@ -57,9 +57,9 @@ const channelRequest = channelBuildRequest()
 
 /** @typedef {import("app-builder-lib").Configuration} Configuration */
 
-// Releases and the update feed live in the public mirror: the development repo is private, so its
-// release assets 404 for users. Not GITHUB_REPOSITORY, which CI sets to the private repo.
-const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/aro-public').split('/')
+// Releases and the update feed live in the public samjuniors/Aro repository. Set
+// ARO_RELEASE_REPOSITORY to publish a test build elsewhere.
+const [owner, repo] = (process.env.ARO_RELEASE_REPOSITORY || 'samjuniors/Aro').split('/')
 if (!owner || !repo) {
   throw new Error(`invalid ARO_RELEASE_REPOSITORY ${process.env.ARO_RELEASE_REPOSITORY}`)
 }

@@ -51,6 +51,6 @@ def build_pause_parser(subparsers) -> None:
     pause_parser.set_defaults(func=cmd_pause)
 
     resume_parser = subparsers.add_parser(
-        "resume", help="Lift the emergency stop set by `hermes pause`",
+        "resume", help="Lift the emergency stop set by `aro pause`",
         description="Remove the ESTOP sentinel; dispatch resumes on the next tick.")
     resume_parser.set_defaults(func=cmd_resume)

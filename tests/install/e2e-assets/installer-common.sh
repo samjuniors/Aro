@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Driver-only setup; these helpers never install into the caller's real HOME.
-ARO_E2E_PUBLIC_HTTPS='https://github.com/samjuniors/aro-public.git'
-ARO_E2E_PUBLIC_SSH='git@github.com:samjuniors/aro-public.git'
+ARO_E2E_PUBLIC_HTTPS='https://github.com/samjuniors/Aro.git'
+ARO_E2E_PUBLIC_SSH='git@github.com:samjuniors/Aro.git'
 # beta.1 shipped the upstream clone URL. Rehearse those immutable installer
 # bytes against the staged Aro commit, not upstream's moving main.
 ARO_E2E_BETA1_HTTPS='https://github.com/NousResearch/hermes-agent.git'

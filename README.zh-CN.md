@@ -1,8 +1,8 @@
 # Aro
 
-Aro 是由 [samjuniors](https://github.com/samjuniors) 维护的 AI 智能体和桌面工作空间。
+Aro 是由 [samjuniors](https://github.com/samjuniors) 维护的本地优先 AI 编程智能体，可搭配任意模型使用。
 
-**当前状态：测试版。** 已发布的 `v1.0.0-beta.1` 安装包存在版本号不一致的问题，尚未通过正式稳定版发布验收。
+**当前状态：测试版。** 当前版本提供命令行和终端界面（`aro`、`aro --tui`），桌面应用将在之后的测试版中推出。
 
 - [主要说明与发布状态](README.md)
 - [安装说明](INSTALL.md)

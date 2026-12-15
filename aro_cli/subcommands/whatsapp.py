@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 
 from typing import Callable
 
@@ -10,7 +9,7 @@ from typing import Callable
 def build_whatsapp_parser(subparsers, *, cmd_whatsapp: Callable) -> None:
     """Attach the ``whatsapp`` subcommand to ``subparsers``."""
     whatsapp_parser = subparsers.add_parser(
-        "whatsapp", help=argparse.SUPPRESS,
+        "whatsapp",
         description="Configure WhatsApp and pair via QR code")
     whatsapp_parser.set_defaults(func=cmd_whatsapp)
 
@@ -18,7 +17,7 @@ def build_whatsapp_parser(subparsers, *, cmd_whatsapp: Callable) -> None:
 def build_whatsapp_cloud_parser(subparsers, *, cmd_whatsapp_cloud: Callable) -> None:
     """Attach the ``whatsapp-cloud`` subcommand (official Meta Cloud API)."""
     whatsapp_cloud_parser = subparsers.add_parser(
-        "whatsapp-cloud", help=argparse.SUPPRESS,
+        "whatsapp-cloud",
         description="Configure the official Meta WhatsApp Business Cloud API "
             "adapter (Business account required, public webhook URL "
             "required). Distinct from `aro whatsapp` which sets up "

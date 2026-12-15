@@ -56,10 +56,10 @@ def releases(tmp_path, monkeypatch, request):
         responses[f"/releases/{channel}/index.html"] = (
             f'<meta name="hermes-build" content="{tag}">'
         )
-        responses[f"/repos/samjuniors/aro-public/releases/tags/{tag}"] = {
+        responses[f"/repos/samjuniors/Aro/releases/tags/{tag}"] = {
             "tag_name": tag, "draft": False, "prerelease": channel == "canary",
         }
-        responses[f"/repos/samjuniors/aro-public/commits/{tag}"] = {
+        responses[f"/repos/samjuniors/Aro/commits/{tag}"] = {
             "sha": commits[1 if channel == "stable" else 2],
         }
     responses["/releases/stable/release-candidates.json"] = {
@@ -209,7 +209,7 @@ def test_zip_fallback_keeps_selected_repository_and_commit(releases, monkeypatch
 
 @pytest.mark.parametrize("git_cmd", [["git"], None], ids=["git", "no-git"])
 def test_selected_draft_never_falls_back_to_other_tags(releases, git_cmd):
-    releases.responses[f"/repos/samjuniors/aro-public/releases/tags/{releases.tags['stable']}"]["draft"] = True
+    releases.responses[f"/repos/samjuniors/Aro/releases/tags/{releases.tags['stable']}"]["draft"] = True
     assert resolve_source_release("stable", git_cmd, releases.root) == (None, None)
     assert not any("/tags?" in path for path in releases.requests)
 
@@ -235,9 +235,9 @@ def test_origin_tag_cannot_substitute_a_fork_commit(releases, channel):
 def test_missing_pointers_fall_back_only_to_published_releases(releases, channel):
     releases.responses.pop("/releases/stable/release-candidates.json")
     releases.responses.pop(f"/releases/{channel}/index.html")
-    published = releases.responses[f"/repos/samjuniors/aro-public/releases/tags/{releases.tags[channel]}"]
-    releases.responses["/repos/samjuniors/aro-public/releases/latest"] = published
-    releases.responses["/repos/samjuniors/aro-public/releases?per_page=100&page=1"] = [
+    published = releases.responses[f"/repos/samjuniors/Aro/releases/tags/{releases.tags[channel]}"]
+    releases.responses["/repos/samjuniors/Aro/releases/latest"] = published
+    releases.responses["/repos/samjuniors/Aro/releases?per_page=100&page=1"] = [
         {"tag_name": "v99.0.1+canary.20260912T125822Z", "draft": True, "prerelease": True},
         published,
     ]
@@ -245,7 +245,7 @@ def test_missing_pointers_fall_back_only_to_published_releases(releases, channel
         releases.tags[channel], releases.commits[1 if channel == "stable" else 2],
     )
     assert not any("/tags?" in path for path in releases.requests)
-    assert f"/repos/samjuniors/aro-public/releases/tags/{releases.tags[channel]}" not in releases.requests
+    assert f"/repos/samjuniors/Aro/releases/tags/{releases.tags[channel]}" not in releases.requests
 
 
 def test_default_update_sources_never_contact_nous(monkeypatch):
@@ -253,5 +253,5 @@ def test_default_update_sources_never_contact_nous(monkeypatch):
 
     # conftest stubs _resolve_channel; an empty base is what makes the real one refuse offline.
     assert source_releases._PUBLIC_BASE == ""
-    assert source_releases.OFFICIAL_REPOSITORY == "samjuniors/aro-public"
+    assert source_releases.OFFICIAL_REPOSITORY == "samjuniors/Aro"
     assert source_releases._release_pointer("stable") == (None, None)

@@ -14,7 +14,7 @@ from providers.base import ProviderProfile
 # Attribution headers (same values as OpenRouter / Vercel / Fireworks); via
 # default_headers so they survive model switches and credential rotation.
 _ATTRIBUTION_HEADERS = {
-    "HTTP-Referer": "https://github.com/samjuniors/aro-public",
+    "HTTP-Referer": "https://github.com/samjuniors/Aro",
     "X-Title": "Aro",
     "User-Agent": f"HermesAgent/{get_version_info().base_version}",
 }

@@ -2036,7 +2036,7 @@ DEFAULT_CONFIG = {
     # release. Default URL is Aro's public mirror.
     "model_catalog": {
         "enabled": True,
-        "url": "https://raw.githubusercontent.com/samjuniors/aro-public/main/website/static/api/model-catalog.json",
+        "url": "https://raw.githubusercontent.com/samjuniors/Aro/main/website/static/api/model-catalog.json",
         # Disk cache TTL in minutes. The gateway refreshes in the background on this cadence; the
         # CLI refetches on the next /model or `aro model` once the cache is older. Network
         # failures silently use the stale cache. Legacy `ttl_hours` is honoured if set.

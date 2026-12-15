@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const appDir = path.join(root, 'apps/desktop')
-const publicRepo = 'samjuniors/aro-public'
+const publicRepo = 'samjuniors/Aro'
 const [publicOwner, publicName] = publicRepo.split('/')
 
 export function betaVersion(tag) {

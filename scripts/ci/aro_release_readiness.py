@@ -49,8 +49,8 @@ def audit_repository(root: Path = ROOT) -> list[str]:
     except (ValueError, OSError) as exc:
         errors.append(f"invalid package.json: {exc}")
     builder = (root / "apps/desktop/electron-builder.config.cjs").read_text(encoding="utf-8-sig")
-    if "'samjuniors/aro-public'" not in builder:
-        errors.append("builder fallback must point to samjuniors/aro-public")
+    if "'samjuniors/Aro'" not in builder:
+        errors.append("builder fallback must point to samjuniors/Aro")
     smoke = (root / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig")
     if "product=AroBundled" not in smoke:
         errors.append("desktop smoke must select AroBundled artifacts")
