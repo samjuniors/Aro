@@ -28,7 +28,8 @@ import type { OAuthProvider, OAuthStartResponse } from '@/types/hermes'
 type PkceStart = Extract<OAuthStartResponse, { flow: 'pkce' }>
 type DeviceStart = Extract<OAuthStartResponse, { flow: 'device_code' }>
 
-export type OnboardingMode = 'apikey' | 'oauth'
+// 'local': the welcome's run-on-this-computer setup is under way.
+export type OnboardingMode = 'apikey' | 'local' | 'oauth'
 
 export type OnboardingFlow =
   | { status: 'idle' }
