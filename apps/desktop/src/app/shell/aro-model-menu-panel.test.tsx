@@ -109,32 +109,24 @@ describe('AroModelMenuPanel component', () => {
     )
   }
 
-  it('keeps reasoning controls collapsed until asked for', async () => {
+  it('shows the effort notches right away, capped at the model ceiling', async () => {
     renderPanel()
 
-    // Top head button displays model monogram and name
-    const headButton = screen.getByTestId('aro-model-head-button')
-    expect(headButton).not.toBeNull()
-
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
-
-    // Expanding the compact row reveals the five-step range.
-    const slider = screen.getByRole('slider', { name: /Reasoning effort/i })
-    expect(slider.getAttribute('max')).toBe('4')
-    expect(slider.getAttribute('min')).toBe('0')
-    expect(slider.getAttribute('value')).toBe('2')
-    expect(slider.hasAttribute('disabled')).toBe(false)
+    expect(screen.getByTestId('aro-model-head')).not.toBeNull()
+    const group = screen.getByRole('radiogroup', { name: 'Effort' })
+    const notches = Array.from(group.querySelectorAll('[role="radio"]'))
+    expect(notches).toHaveLength(5)
+    expect(screen.getByRole('radio', { name: 'Medium' }).getAttribute('aria-checked')).toBe('true')
+    // claude-3-7-sonnet tops out at High, so Ultra is locked.
+    expect(screen.getByRole('radio', { name: 'Ultra' }).hasAttribute('disabled')).toBe(true)
+    expect(screen.getByRole('radio', { name: 'High' }).hasAttribute('disabled')).toBe(false)
   })
 
   it('renders the prototype Toggle component for Thinking and toggles effort', async () => {
     renderPanel()
 
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
     const toggle = screen.getByRole('switch', { name: /Toggle thinking/i })
     expect(toggle).not.toBeNull()
-
-    // Click toggle to turn thinking on/off
     fireEvent.click(toggle)
   })
 
@@ -143,42 +135,38 @@ describe('AroModelMenuPanel component', () => {
     $currentProvider.set('openai')
     renderPanel({ model: 'gpt-4o', provider: 'openai' })
 
-    // Non-reasoning model does NOT render a broken reasoning slider
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
+    expect(screen.queryByRole('radiogroup', { name: 'Effort' })).toBeNull()
     expect(screen.getByText(/Direct response model/i)).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Browse models/i })).not.toBeNull()
-  })
-
-  it('allows selecting a reasoning level from the expanded slider', async () => {
-    renderPanel()
-
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
-    const slider = screen.getByRole('slider', { name: /Reasoning effort/i })
-    fireEvent.change(slider, { target: { value: '3' } })
-
-    expect(screen.getByRole('slider', { name: /Reasoning effort — High/i }).getAttribute('value')).toBe('3')
-  })
-
-  it('expands catalog and collapses back when child model is selected', async () => {
-    renderPanel()
-
-    // Initially collapsed
-    expect(screen.queryByTestId('catalog-children')).toBeNull()
-
-    // Click head to expand
-    const head = screen.getByTestId('aro-model-head-button')
-    fireEvent.click(head)
-
-    // Now catalog is visible
+    // The catalog is always open, so there is nothing to "browse" into.
     expect(screen.getByTestId('catalog-children')).not.toBeNull()
+  })
 
-    // Selecting a model inside catalog calls closeMenu and collapses catalog
-    const selectChild = screen.getByTestId('select-child-model')
-    fireEvent.click(selectChild)
+  it('picking an effort notch does not throw and keeps the menu open', async () => {
+    renderPanel()
 
-    // Now catalog is collapsed again
-    expect(screen.queryByTestId('catalog-children')).toBeNull()
-    // Reasoning controls stay collapsed after returning from the catalog.
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
+    fireEvent.click(screen.getByRole('radio', { name: 'High' }))
+    expect(screen.getByRole('radiogroup', { name: 'Effort' })).not.toBeNull()
+  })
+
+  it('keeps the catalog open and closes the parent menu when a model is picked', async () => {
+    const close = vi.fn()
+    render(
+      <QueryClientProvider client={queryClient}>
+        <ModelMenuCloseContext.Provider value={close}>
+          <AroModelMenuPanel onSelectModel={selectModelMock} profile="default" requestGateway={requestGatewayMock}>
+            <ModelMenuCloseContext.Consumer>
+              {closeMenu => (
+                <button data-testid="select-child-model" onClick={() => closeMenu?.()} type="button">
+                  Select Child Model
+                </button>
+              )}
+            </ModelMenuCloseContext.Consumer>
+          </AroModelMenuPanel>
+        </ModelMenuCloseContext.Provider>
+      </QueryClientProvider>
+    )
+
+    fireEvent.click(screen.getByTestId('select-child-model'))
+    expect(close).toHaveBeenCalledTimes(1)
   })
 })

@@ -50,6 +50,9 @@ const APPROVAL_MODES = [
   }
 ] as const
 
+/** Modes from least to most autonomous; drives the trigger's meter and the composer's edge color. */
+export const AUTONOMY_ORDER: readonly ApprovalMode[] = ['plan', 'manual', 'accept_edits', 'smart', 'off']
+
 /**
  * Approval-mode pill — the prototype's `permission-control`, plus the Hermes
  * YOLO bypass surfaced as a fourth, session-scoped row (D-0015 / D-0033 / D-0039).
@@ -120,6 +123,7 @@ export function ApprovalModePill({
     if (mode === currentMode || !gateway) {
       return
     }
+
     setPending(true)
 
     try {
@@ -152,6 +156,7 @@ export function ApprovalModePill({
         if (!gateway) {
           return
         }
+
         await setSessionYolo((method, params) => gateway.request(method, params), sessionId, next)
       } else {
         // Fresh draft (nothing else active): arm locally; use-session-actions
@@ -178,11 +183,18 @@ export function ApprovalModePill({
             )}
             data-aro-approval-mode=""
             data-aro-yolo={yoloActive ? 'on' : undefined}
+            data-mode={activeMeta.id}
             disabled={disabled || pending}
             type="button"
           >
             <Icon className="shrink-0" size={14} />
             <span>{activeCopy.short}</span>
+            {/* Autonomy meter: how freely the agent acts, plan (1) to off (5). */}
+            <span aria-hidden className="aro-autonomy-meter">
+              {AUTONOMY_ORDER.map((id, i) => (
+                <i data-on={i <= (yoloActive ? 4 : AUTONOMY_ORDER.indexOf(activeMeta.id)) ? '' : undefined} key={id} />
+              ))}
+            </span>
             {yoloActive && activeMeta.id !== 'off' ? (
               <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} />
             ) : null}

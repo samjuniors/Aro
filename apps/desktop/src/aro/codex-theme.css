@@ -176,7 +176,7 @@
   flex-shrink: 0;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key) {
   background: var(--codex-action);
   color: var(--codex-on-action);
   border-radius: 50%;

@@ -108,8 +108,19 @@ The Aro app uses one Codex shell in `src/aro/codex-shell.css` for its desktop ge
 a 44px titlebar, 52px app rail, and a 736px composer. The session sidebar
 remains resizable; the reference layout uses 238px.
 `CodexNavigation` owns the rail and window toolbar; every item opens a real
-Aro destination. The fresh-chat project picker sits above the editor. Other
+Aro destination. Other
 themes change colors while retaining this shell, navigation and typography.
+
+The Aro composer is the **brief card** (`src/aro/composer-brief.css`,
+`data-aro-composer-layout="brief"`): a rail on top (project, branch, and the
+approval mode with its five-step autonomy meter), the editor, then a footer with
+`+ / @` on the left and the engine chip (provider monogram, model, five-tick
+effort meter) and a labelled Send key on the right. A 3px edge on the card's
+left carries the approval mode's heat, cool to hot: plan, ask first, accept
+edits, smart, off. In a fresh chat the card sits under the greeting and docks to
+the bottom once the first message starts the session. The engine chip opens the
+engine card (`AroModelMenuPanel`): the running model, effort notches with the
+thinking and fast switches, and the model catalog, always open.
 `data-aro-shell="codex"` selects structure; `data-theme` selects the palette.
 Native caption contrast follows the
 rendered Aro palette even when the underlying host skin has another mode.

@@ -1,0 +1,336 @@
+/* Aro "brief card" composer (Aro UI only).
+   One card, three bands: the rail (where the agent works and how freely), the
+   editor, and the footer (tokens on the left, engine chip and Send key on the
+   right). The left edge carries the approval mode's heat: plan is cool, off is
+   hot. Markup: app/chat/composer/index.tsx (data-aro-composer-layout='brief'). */
+
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy] {
+  --brief-heat: var(--aro-mint);
+}
+
+/* The heat edge: a short bar on the card's left edge, above the input backing. */
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy]::after {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 var(--aro-radius-detail) var(--aro-radius-detail) 0;
+  background: var(--brief-heat);
+  pointer-events: none;
+  transition: background-color var(--aro-dur-base) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy='plan'] { --brief-heat: var(--aro-ink-4); }
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy='manual'] { --brief-heat: var(--aro-mint); }
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy='accept_edits'] { --brief-heat: var(--aro-iris); }
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy='smart'] { --brief-heat: var(--aro-amber); }
+:root[data-aro-ui='true'] [data-slot='composer-surface'][data-aro-composer-layout='brief'][data-aro-autonomy='off'] { --brief-heat: var(--aro-rose); }
+
+/* ── New chat: the card sits under the greeting instead of at the bottom,
+   then docks to the bottom once the first message starts the session. ── */
+
+:root[data-aro-ui='true'] [data-aro-fresh-chat] [data-slot='composer-dock']:not([data-popped-out]) {
+  bottom: 30%;
+  transition: bottom var(--aro-dur-panel) var(--aro-ease-out-expo);
+}
+
+:root[data-aro-ui='true'] [data-aro-fresh-chat] [data-slot='aui_intro'] {
+  transform: translateY(-120px);
+}
+
+/* ── Rail ─────────────────────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin: -4px -4px 2px;
+  padding: 0 0 6px 2px;
+  border-bottom: 1px dashed var(--aro-line-strong);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-brief-rail-where {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+  overflow: hidden;
+}
+
+/* Rail chips are flat mono labels, not pills: the rail reads as a status line. */
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-project-control],
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-env-pill],
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-approval-mode] {
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: var(--aro-radius-control);
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-project-control] {
+  padding-inline: 6px 4px;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-project-control] button {
+  font-family: inherit;
+  font-size: inherit;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-project-control]:hover,
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-env-pill]:hover,
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-approval-mode]:hover {
+  border-color: var(--aro-line);
+  background: var(--aro-raise);
+  color: var(--aro-ink);
+}
+
+/* A slash between project and branch: path grammar, not two buttons. */
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-env-pill]::before {
+  content: '/';
+  margin-inline-end: 2px;
+  color: var(--aro-ink-4);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] [data-slot='composer-rail'] [data-aro-approval-mode] {
+  flex-shrink: 0;
+  gap: 6px;
+  padding-inline: 8px;
+  color: var(--aro-ink-2);
+}
+
+/* ── Autonomy meter (approval-mode-pill.tsx) ─────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-autonomy-meter {
+  display: none;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i {
+  width: 3px;
+  border-radius: var(--aro-radius-detail);
+  background: var(--aro-line-strong);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i:nth-child(1) { height: 40%; }
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i:nth-child(2) { height: 55%; }
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i:nth-child(3) { height: 70%; }
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i:nth-child(4) { height: 85%; }
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i:nth-child(5) { height: 100%; }
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='brief'] .aro-autonomy-meter i[data-on] {
+  background: var(--brief-heat);
+}
+
+/* ── Footer: engine chip ─────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-engine-chip {
+  display: inline-flex;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 7px;
+  padding: 0 8px 0 3px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-control);
+  background: var(--aro-well);
+  font-size: var(--aro-text-sm);
+  font-weight: 450;
+  white-space: nowrap;
+  color: var(--aro-ink-2);
+  transition: border-color var(--aro-dur-fast) var(--aro-ease-standard), background-color var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] .aro-engine-chip:hover {
+  border-color: var(--aro-line-strong);
+  background: var(--aro-raise);
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-engine-monogram,
+:root[data-aro-ui='true'] [data-aro-engine] .engine-monogram {
+  display: inline-flex;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--aro-radius-control);
+  background: var(--aro-ink);
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  font-weight: 600;
+  color: var(--aro-bg);
+}
+
+:root[data-aro-ui='true'] .aro-engine-chip .model-effort {
+  display: inline-flex;
+  align-items: center;
+}
+
+:root[data-aro-ui='true'] .aro-effort-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+:root[data-aro-ui='true'] .aro-effort-meter i {
+  width: 4px;
+  height: 10px;
+  border-radius: var(--aro-radius-detail);
+  background: var(--aro-line-strong);
+}
+
+:root[data-aro-ui='true'] .aro-effort-meter i[data-on] {
+  background: var(--aro-ink-2);
+}
+
+/* ── Footer: Send key ────────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-run-key {
+  display: inline-flex;
+  height: 30px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px 0 12px;
+  border: 0;
+  border-radius: var(--aro-radius-control);
+  background: var(--aro-iris);
+  font-size: var(--aro-text-sm);
+  font-weight: 600;
+  color: var(--aro-on-iris);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] .aro-run-key:hover:not(:disabled) {
+  background: var(--aro-iris-soft);
+}
+
+:root[data-aro-ui='true'] .aro-run-key:disabled {
+  background: var(--aro-raise);
+  color: var(--aro-ink-4);
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'] .aro-run-key[data-stop] {
+  background: var(--aro-ink);
+  color: var(--aro-bg);
+}
+
+/* ── Engine card (shell/aro-model-menu-panel.tsx) ────────────────────── */
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-monogram {
+  width: 28px;
+  height: 28px;
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-tuning {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 8px 6px;
+  padding: 8px 8px 10px;
+  border: 1px solid var(--aro-line-soft);
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-well);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-effort-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-label {
+  font-size: var(--aro-text-xs);
+  font-weight: 500;
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-effort-value {
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: var(--effort-color);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notch {
+  display: flex;
+  height: 26px;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+  border-radius: var(--aro-radius-control);
+  background: var(--aro-raise);
+  box-shadow: inset 0 -3px 0 var(--aro-line-strong);
+  font-size: var(--aro-text-2xs);
+  color: var(--aro-ink-4);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), box-shadow var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notch:hover:not(:disabled) {
+  background: var(--aro-hover);
+  color: var(--aro-ink-2);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notch[data-filled] {
+  box-shadow: inset 0 -3px 0 var(--effort-color);
+  color: var(--aro-ink-2);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notch[aria-checked='true'] {
+  background: var(--aro-hover);
+  font-weight: 600;
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-notch[data-locked] {
+  cursor: not-allowed;
+  background: transparent;
+  box-shadow: inset 0 -3px 0 var(--aro-line-soft);
+  opacity: 0.5;
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-direct {
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+:root[data-aro-ui='true'] [data-aro-engine] .engine-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 8px;
+  border: 1px solid var(--aro-line-soft);
+  border-radius: var(--aro-radius-control);
+  background: var(--aro-raise);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-2);
+}

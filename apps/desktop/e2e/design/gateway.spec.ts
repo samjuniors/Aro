@@ -105,8 +105,8 @@ test.describe('configured: model picker', () => {
   test.beforeEach(async ({ page }, info) => {
     await open(page, info.project.name, true)
     await expect(page.getByText(/what should we build/i).first()).toBeVisible({ timeout: 60_000 })
+    // The engine card opens with the catalog already listed.
     await page.locator('[data-aro-model-control]').first().click()
-    await page.getByRole('button', { name: 'Browse models' }).click()
     await expect(page.getByText('Design Model Mini').first()).toBeVisible()
     await page.waitForTimeout(500)
   })

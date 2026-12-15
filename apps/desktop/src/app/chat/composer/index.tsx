@@ -43,6 +43,7 @@ import { isMacPlatform } from '@/lib/platform'
 import { useStoreSelector, useStoresSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { interceptsTypedVoiceStop } from '@/lib/voice-stop-word'
+import { $approvalModes } from '@/store/approval-mode'
 import { openWorktreeDialog, registerRepoStatusCwd, repoStatusForCwd } from '@/store/coding-status'
 import { sessionCompacting } from '@/store/compaction'
 import { isFreshDraftScope, noteFreshChatTouched } from '@/store/composer'
@@ -52,6 +53,7 @@ import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/st
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { notifyError } from '@/store/notifications'
+import { $activeGatewayProfile } from '@/store/profile'
 import { $projectScope } from '@/store/project-scope'
 import {
   $projectOwnerBySessionId,
@@ -188,6 +190,10 @@ export function ChatBar({
   onTranscribeAudio
 }: ChatBarProps) {
   const hudMode = useStore($hudMode)
+  const approvalModes = useStore($approvalModes)
+  const gatewayProfile = useStore($activeGatewayProfile) || 'default'
+  // Drives the brief card's left edge color (see aro/composer-brief.css).
+  const approvalMode = approvalModes[gatewayProfile] ?? 'manual'
   const hudWindowing = window.hermesDesktop?.hud?.windowing
   const hudNativeDrag = hudMode && hudWindowing?.nativeDrag === true
 
@@ -1216,36 +1222,32 @@ export function ChatBar({
           sessionId={sessionId}
         />
       )}
-      {!isAro && (
-        <>
-          <Button
-            aria-label={t.aroComposer.slashCommands}
-            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-            disabled={inputDisabled}
-            onClick={() => insertText('/')}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <span aria-hidden className="font-mono text-xs font-semibold">
-              /
-            </span>
-          </Button>
-          <Button
-            aria-label={t.aroComposer.pathRefs}
-            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-            disabled={inputDisabled}
-            onClick={() => insertText('@')}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <span aria-hidden className="font-mono text-xs font-semibold">
-              @
-            </span>
-          </Button>
-        </>
-      )}
+      <Button
+        aria-label={t.aroComposer.slashCommands}
+        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+        disabled={inputDisabled}
+        onClick={() => insertText('/')}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <span aria-hidden className="font-mono text-xs font-semibold">
+          /
+        </span>
+      </Button>
+      <Button
+        aria-label={t.aroComposer.pathRefs}
+        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+        disabled={inputDisabled}
+        onClick={() => insertText('@')}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <span aria-hidden className="font-mono text-xs font-semibold">
+          @
+        </span>
+      </Button>
     </div>
   )
 
@@ -1289,7 +1291,7 @@ export function ChatBar({
       hideModelPill={guidedChat}
       leadingCluster={leadingCluster}
       minimal={minimal}
-      modeControl={modeControl}
+      modeControl={isAro ? undefined : modeControl}
       onDictate={dictate}
       onQueue={queueDraft}
       onToggleAutoSpeak={handleToggleAutoSpeak}
@@ -1551,17 +1553,6 @@ export function ChatBar({
             ref={composerRef}
           >
             {isHelpHint && <HelpHint />}
-            {isAro && !sessionId && (
-              <div className="aro-codex-project-context">
-                <ProjectPickerControl cwd={cwd} disabled={inputDisabled} placement="header" profile={profile} sessionId={sessionId} />
-                {themeName === 'charcoal' && connection?.mode === 'local' && (
-                  <span className="charcoal-local-context">
-                    <IconDeviceLaptop aria-hidden="true" size={15} stroke={1.7} />
-                    {t.skillDeepLink.thisComputer}
-                  </span>
-                )}
-              </div>
-            )}
             {trigger && !argStageEmpty && (
               <ComposerTriggerPopover
                 activeIndex={triggerActive}
@@ -1614,7 +1605,8 @@ export function ChatBar({
                   COMPOSER_DROP_FADE_CLASS,
                   dragActive && COMPOSER_DROP_ACTIVE_CLASS
                 )}
-                data-aro-composer-layout="codex"
+                data-aro-autonomy={isAro ? approvalMode : undefined}
+                data-aro-composer-layout={isAro ? 'brief' : 'codex'}
                 data-aro-composer-surface=""
                 data-aro-listening={voiceStatus !== 'idle' ? '' : undefined}
                 data-aro-streaming={busy ? '' : undefined}
@@ -1670,6 +1662,28 @@ export function ChatBar({
                     additions beside the "+" menu and before the controls.
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
+                  {isAro && (
+                    // Brief rail: where the agent will work and how freely, read before sending.
+                    <div className="aro-brief-rail" data-slot="composer-rail">
+                      <div className="aro-brief-rail-where">
+                        <ProjectPickerControl
+                          cwd={cwd}
+                          disabled={inputDisabled}
+                          placement="header"
+                          profile={profile}
+                          sessionId={sessionId}
+                        />
+                        {cwd ? envControl : null}
+                        {themeName === 'charcoal' && connection?.mode === 'local' && (
+                          <span className="charcoal-local-context">
+                            <IconDeviceLaptop aria-hidden="true" size={15} stroke={1.7} />
+                            {t.skillDeepLink.thisComputer}
+                          </span>
+                        )}
+                      </div>
+                      {modeControl}
+                    </div>
+                  )}
                   {isAro && !isAro && (
                     <ProjectPickerControl
                       cwd={cwd}

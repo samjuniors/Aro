@@ -195,7 +195,8 @@ export function ComposerControls({
           >
             <Button
               aria-label={showStop ? c.stop : c.send}
-              className={PRIMARY_ICON_BTN}
+              className={isAro ? 'aro-run-key' : PRIMARY_ICON_BTN}
+              data-stop={showStop ? '' : undefined}
               disabled={disabled || (!showStop && (!canSubmit || (isAro && !hasComposerPayload)))}
               onClick={() => recordAction(showStop ? 'composer.cancel' : 'composer.send', 'click')}
               type="submit"
@@ -204,14 +205,21 @@ export function ComposerControls({
                 // Aro: the prototype's stop glyph (IconStop 12) instead of the
                 // host's CSS square.
                 isAro ? (
-                  <IconStop size={12} />
+                  <>
+                    <IconStop size={11} />
+                    <span>{c.stopShort}</span>
+                  </>
                 ) : (
                   <span className="block size-2.5 rounded-control bg-current" />
                 )
               ) : // Aro: the prototype's send glyph (IconArrowUp 16) instead of
               // the host codicon.
               isAro ? (
-                <IconArrowUp size={16} />
+                // Brief card: a labelled key, so the primary action reads as a verb.
+                <>
+                  <span>{c.send}</span>
+                  <IconArrowUp size={14} />
+                </>
               ) : (
                 <Codicon name="arrow-up" size="0.875rem" />
               )}

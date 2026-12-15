@@ -1,13 +1,12 @@
 import type { ModelCapabilities } from '@hermes/shared'
-import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useContext, useMemo } from 'react'
 
-import { IconBrain, IconChevronDown } from '@/aro/Icons'
+import { IconBolt, IconBrain } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
 import { useI18n } from '@/i18n'
 import { catalogProviderMatches, currentModelCapabilities } from '@/lib/model-options'
 import { providerDisplayName } from '@/lib/model-status-label'
 import { isThinkingEnabled, resolveReasoningEffort } from '@/lib/reasoning-effort'
-import { cn } from '@/lib/utils'
 
 import { resolveFastControl } from './model-edit-submenu'
 import { ModelMenuCloseContext } from './model-menu-panel'
@@ -176,154 +175,71 @@ export function resolveMaxReasoningEffortIndex(
 }
 
 /**
- * High-performance, silky-smooth reasoning effort slider and notch picker.
- * Supports direct notch clicking, drag sliding with local optimistic state,
- * and visual locking for steps beyond supported max effort.
+ * Effort notches: five segments, one per level, filled up to the active one in
+ * that level's color. Segments past the model's ceiling are locked. With
+ * thinking paused nothing is filled; picking a segment turns it back on.
  */
-function EffortSliderRow({
+function EffortNotches({
+  label,
   effort,
   maxEffortIdx,
   onSetEffort,
-  supportsReasoning,
   thinkingOn
 }: {
+  label: string
   effort: string
   maxEffortIdx: number
   onSetEffort: (value: string) => void
-  supportsReasoning: boolean
   thinkingOn: boolean
 }) {
-  const { t } = useI18n()
-
-  const targetIdx =
-    effort === 'minimal'
-      ? 0
-      : effort === 'low'
-        ? 1
-        : effort === 'high' || effort === 'xhigh'
-          ? 3
-          : effort === 'max' || effort === 'ultra'
-            ? 4
-            : 2
-
-  const effectiveMaxIdx = supportsReasoning ? maxEffortIdx : 0
-  const clampedActiveIdx = supportsReasoning ? Math.min(targetIdx, effectiveMaxIdx) : 0
-
-  // Local optimistic index for drag smoothness without jump/freeze
-  const [localIdx, setLocalIdx] = useState<number>(clampedActiveIdx)
-  const isDraggingRef = useRef<boolean>(false)
-
-  useEffect(() => {
-    if (!isDraggingRef.current) {
-      setLocalIdx(clampedActiveIdx)
-    }
-  }, [clampedActiveIdx])
-
-  const currentDisplayIdx = isDraggingRef.current ? localIdx : clampedActiveIdx
-
-  const effortLevel =
-    supportsReasoning && thinkingOn
-      ? (EFFORTS[currentDisplayIdx] ?? EFFORTS[2])
-      : !thinkingOn && supportsReasoning
-        ? {
-            id: 'off',
-            label: 'Thinking Off',
-            short: 'Off',
-            color: 'var(--aro-ink-4)',
-            desc: 'Reasoning is turned off. Click any level below or toggle thinking to enable.'
-          }
-        : {
-            id: 'none',
-            label: 'Disabled',
-            short: 'Off',
-            color: 'var(--aro-ink-4)',
-            desc: 'Reasoning is not supported by this model.'
-          }
-
-  const lastEffortIndex = EFFORTS.length - 1
-  const fillPct = supportsReasoning && thinkingOn ? (currentDisplayIdx / lastEffortIndex) * 100 : 0
-  const maxPct = supportsReasoning ? (effectiveMaxIdx / lastEffortIndex) * 100 : 0
-
-  const handleSelectIdx = useCallback(
-    (idx: number) => {
-      if (!supportsReasoning) {
-        return
-      }
-      const clamped = Math.min(Math.max(0, idx), effectiveMaxIdx)
-      setLocalIdx(clamped)
-      const next = EFFORTS[clamped]
-
-      if (next) {
-        onSetEffort(next.id)
-      }
-    },
-    [supportsReasoning, effectiveMaxIdx, onSetEffort]
-  )
+  const activeIdx = thinkingOn ? Math.min(effortIndex(effort), maxEffortIdx) : -1
+  const active = activeIdx >= 0 ? EFFORTS[activeIdx] : null
 
   return (
-    <div
-      className={cn('effort-slider', !thinkingOn && 'is-thinking-off')}
-      style={{
-        ['--effort-color' as string]: effortLevel.color,
-        ['--effort-fill' as string]: `${fillPct}%`,
-        ['--effort-max-pct' as string]: `${maxPct}%`
-      }}
-    >
-      <div className="effort-slider-head">
-        <span className="effort-level-name">
-          <i aria-hidden className="effort-level-dot" />
-          <span>{effortLevel.label}</span>
-          {!thinkingOn && supportsReasoning && (
-            <span className="ml-1 text-aro-xs font-normal text-aro-ink-4 italic">(Paused)</span>
-          )}
-        </span>
+    <div className="engine-effort" style={{ ['--effort-color' as string]: active?.color ?? 'var(--aro-ink-4)' }}>
+      <div className="engine-effort-head">
+        <span className="engine-label">{label}</span>
+        <span className="engine-effort-value">{active ? active.label : '—'}</span>
       </div>
-
-      <div className="relative mt-1.5 mb-0.5 px-0.5">
-        <input
-          aria-label={`Reasoning effort — ${effortLevel.label}`}
-          aria-valuetext={effortLevel.label}
-          className="effort-range"
-          disabled={!supportsReasoning}
-          max={lastEffortIndex}
-          min={0}
-          onBlur={() => {
-            isDraggingRef.current = false
-          }}
-          onChange={event => handleSelectIdx(Number(event.target.value))}
-          onPointerCancel={() => {
-            isDraggingRef.current = false
-          }}
-          onPointerDown={() => {
-            isDraggingRef.current = true
-          }}
-          onPointerUp={() => {
-            isDraggingRef.current = false
-          }}
-          step={1}
-          type="range"
-          value={currentDisplayIdx}
-        />
-      </div>
-
-      <div className="effort-slider-scale">
-        <span>{t.shell.modelOptions.minimal}</span>
-        <span>
-          {supportsReasoning && effectiveMaxIdx < EFFORTS.length - 1
-            ? `Max: ${EFFORTS[effectiveMaxIdx].label}`
-            : 'Ultra'}
-        </span>
+      <div aria-label={label} className="engine-notches" role="radiogroup">
+        {EFFORTS.map((level, idx) => (
+          <button
+            aria-checked={idx === activeIdx}
+            aria-label={level.label}
+            className="engine-notch"
+            data-filled={idx <= activeIdx ? '' : undefined}
+            data-locked={idx > maxEffortIdx ? '' : undefined}
+            disabled={idx > maxEffortIdx}
+            key={level.id}
+            onClick={() => onSetEffort(level.id)}
+            role="radio"
+            type="button"
+          >
+            <span className="engine-notch-label">{level.short}</span>
+          </button>
+        ))}
       </div>
     </div>
   )
 }
 
+/** Index (0..4) of an effort level in EFFORTS; unknown values read as Medium. */
+export function effortIndex(effort: string): number {
+  return effort === 'minimal'
+    ? 0
+    : effort === 'low'
+      ? 1
+      : effort === 'high' || effort === 'xhigh'
+        ? 3
+        : effort === 'max' || effort === 'ultra'
+          ? 4
+          : 2
+}
+
 /**
- * The Aro model menu — comprehensive, dynamic model selector inspired by
- * Codex, Claude Code, and Google Antigravity.
- * Collapsed: Shows model summary, reasoning effort slider, thinking toggle,
- * fast mode, and configure link.
- * Expanded: Renders live searchable model catalog with dynamic pricing from real sources.
+ * The Aro model menu ("engine card"): the running model on top, its tuning
+ * (effort notches, thinking, fast) right below, and the live catalog always
+ * open underneath, so a model switch is one click.
  */
 export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & { children?: ReactNode }) {
   const { t } = useI18n()
@@ -331,8 +247,6 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
   const { controller, defaultEffort, modelOptions } = useModelMenuController(props)
   const closeParentMenu = useContext(ModelMenuCloseContext)
   const { effort, effortWire, fast, model, provider } = controller.current
-  const [expanded, setExpanded] = useState(false)
-  const [controlsOpen, setControlsOpen] = useState(false)
 
   const caps = currentModelCapabilities(modelOptions.data, provider, model)
   const supportsReasoning = checkModelSupportsReasoning(model, caps)
@@ -355,6 +269,7 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
         : null,
     [model, modelOptions.data, provider, caps?.fast, fast]
   )
+
   const effectiveFastControl = fastControl ?? { kind: 'none' as const }
 
   const row = { isActive: true, model, provider }
@@ -377,119 +292,65 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
       .trim()
       .charAt(0)
       .toUpperCase() || 'A'
+
   const isLocalProvider = provider?.toLowerCase().includes('local') || provider?.toLowerCase().includes('ollama')
 
   return (
-    <div data-aro-model-menu="" data-expanded={expanded ? '' : undefined}>
-      {/* Head: the selected model is the primary control; click to browse. */}
-      <button
-        className="model-menu-head"
-        data-testid="aro-model-head-button"
-        onClick={() => setExpanded(value => !value)}
-        type="button"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise text-aro-xs font-semibold text-aro-ink-3">
-          {monogram}
-        </span>
+    <div data-aro-engine="" data-aro-model-menu="">
+      {/* Head: what is running now. The catalog below is always open, so
+          switching model is one click and tuning stays in view. */}
+      <div className="model-menu-head" data-testid="aro-model-head">
+        <span className="engine-monogram">{monogram}</span>
         <span className="min-w-0 flex-1 text-left">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-aro-sm font-medium text-aro-ink">{model}</span>
-            {supportsReasoning && thinkingOn && (
-              <span className="shrink-0 rounded-control px-1 text-aro-xs font-semibold uppercase tracking-wider text-aro-iris-fg bg-aro-iris/10 border border-aro-iris/20">
-                {EFFORTS.find(e => e.id === effortValue)?.short ?? 'Think'}
-              </span>
-            )}
-          </span>
+          <span className="block truncate text-aro-sm font-medium text-aro-ink">{model}</span>
           <span className="block truncate text-aro-xs text-aro-ink-4">
             {providerDisplayName(provider || '')} · {isLocalProvider ? 'on-device' : 'cloud'}
           </span>
         </span>
-        <IconChevronDown
-          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', expanded && 'rotate-180')}
-          size={12}
-        />
-      </button>
+      </div>
 
-      {expanded ? (
-        <div className="model-menu-list max-h-[380px] overflow-y-auto overflow-x-visible px-0.5 pb-1 pt-0.5">
-          <ModelMenuCloseContext.Provider
-            value={() => {
-              setExpanded(false)
-              closeParentMenu()
-            }}
-          >
-            {children}
-          </ModelMenuCloseContext.Provider>
-        </div>
-      ) : (
-        <div className="model-menu-compact px-0.5 pb-1 pt-0.5">
-          {supportsReasoning ? (
-            <>
-              <button
-                aria-expanded={controlsOpen}
-                aria-label={`Reasoning controls: ${thinkingOn ? (EFFORTS.find(item => item.id === effortValue)?.label ?? 'Medium') : 'Off'}`}
-                className="flex h-7 w-full items-center gap-2 rounded-control px-1.5 text-aro-sm text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-                onClick={() => setControlsOpen(value => !value)}
-                type="button"
-              >
-                <IconBrain className="size-[13px] shrink-0 text-aro-plum" size={13} />
-                <span className="min-w-0 flex-1 text-left">{copy.thinking}</span>
-                <span className="text-aro-xs text-aro-ink-4">
-                  {thinkingOn ? (EFFORTS.find(item => item.id === effortValue)?.label ?? 'Medium') : 'Off'}
-                </span>
-                <IconChevronDown
-                  className={cn('size-3 text-aro-ink-4 transition-transform', controlsOpen && 'rotate-180')}
-                  size={12}
+      <div className="engine-tuning">
+        {supportsReasoning ? (
+          <EffortNotches
+            effort={effortValue}
+            label={copy.effort}
+            maxEffortIdx={maxEffortIdx}
+            onSetEffort={value => controller.setOptions({ effort: value }, row)}
+            thinkingOn={thinkingOn}
+          />
+        ) : (
+          <div className="engine-direct">{t.aroUi.directResponseModel}</div>
+        )}
+        {(showThinkingToggle || effectiveFastControl.kind !== 'none') && (
+          <div className="engine-switches">
+            {showThinkingToggle ? (
+              <span className="engine-switch">
+                <IconBrain className="text-aro-plum" size={12} />
+                <span>{copy.thinking}</span>
+                <Toggle
+                  aria-label={t.aroUi.toggleThinking}
+                  checked={thinkingOn}
+                  onChange={() =>
+                    controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
+                  }
+                  size="sm"
                 />
-              </button>
+              </span>
+            ) : null}
+            {effectiveFastControl.kind !== 'none' && (
+              <span className="engine-switch">
+                <IconBolt className="text-aro-amber" size={12} />
+                <span>{copy.fast}</span>
+                <Toggle aria-label={copy.fast} checked={effectiveFastControl.on} onChange={setFast} size="sm" />
+              </span>
+            )}
+          </div>
+        )}
+      </div>
 
-              {controlsOpen && (
-                <div className="mt-1 border-t border-aro-line-soft px-1 pt-1">
-                  <EffortSliderRow
-                    effort={effortValue}
-                    maxEffortIdx={maxEffortIdx}
-                    onSetEffort={value => controller.setOptions({ effort: value }, row)}
-                    supportsReasoning={supportsReasoning}
-                    thinkingOn={thinkingOn}
-                  />
-
-                  {showThinkingToggle ? (
-                    <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
-                      <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.thinking}</span>
-                      <Toggle
-                        aria-label={t.aroUi.toggleThinking}
-                        checked={thinkingOn}
-                        onChange={() =>
-                          controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
-                        }
-                        size="sm"
-                      />
-                    </div>
-                  ) : null}
-
-                  {effectiveFastControl.kind !== 'none' && (
-                    <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
-                      <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.fast}</span>
-                      <Toggle aria-label={copy.fast} checked={effectiveFastControl.on} onChange={setFast} size="sm" />
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="flex items-center justify-between gap-2 px-1 py-1 text-aro-xs text-aro-ink-4">
-              <span>{t.aroUi.directResponseModel}</span>
-              <button
-                className="shrink-0 text-aro-iris hover:text-aro-iris-soft"
-                onClick={() => setExpanded(true)}
-                type="button"
-              >
-                Browse models
-              </button>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="model-menu-list max-h-[340px] overflow-y-auto overflow-x-visible px-0.5 pb-1 pt-0.5">
+        <ModelMenuCloseContext.Provider value={closeParentMenu}>{children}</ModelMenuCloseContext.Provider>
+      </div>
     </div>
   )
 }

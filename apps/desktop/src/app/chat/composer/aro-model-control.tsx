@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
+import { effortIndex } from '@/app/shell/aro-model-menu-panel'
 import { ModelPickerContent } from '@/app/shell/model-catalog-menu'
 import { ModelMenuCloseContext } from '@/app/shell/model-menu-panel'
 import { IconChevronDown } from '@/aro/Icons'
@@ -9,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { releaseTypingFocus } from '@/components/ui/keyboard-first'
+import { providerDisplayName } from '@/lib/model-status-label'
 import { reasoningEffortLabel } from '@/lib/reasoning-effort'
 import { cn } from '@/lib/utils'
 
@@ -34,6 +36,13 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
   const [open, setOpen] = useState(false)
 
   const effortLabel = reasoningEffortLabel(reasoningEffort || '', reasoningEffortWire)
+  const provider = useStore(view.$provider) || model.provider
+
+  const monogram = (
+    providerDisplayName(provider || '')
+      .trim()
+      .charAt(0) || 'A'
+  ).toUpperCase()
 
   // Closing the menu ends its claim on the keyboard (same contract as the
   // model/reasoning pills): Radix would otherwise restore focus to this
@@ -51,24 +60,28 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
       <DropdownMenuTrigger asChild>
         <Button
           aria-label={currentModel || 'Model'}
-          className="h-[28px] shrink-0 gap-[6px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal whitespace-nowrap text-aro-ink-2 shadow-(--aro-shadow-e1) transition-colors hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink"
+          className="aro-engine-chip"
           data-aro-model-control=""
           data-aro-model-pill=""
           disabled={disabled}
           type="button"
           variant="ghost"
         >
+          <span aria-hidden className="aro-engine-monogram">
+            {monogram}
+          </span>
           <span className="max-w-[130px] truncate">{currentModel || '…'}</span>
           {pending ? (
             <GlyphSpinner className="opacity-50" spinner="braille" />
           ) : effortLabel ? (
-            <span
-              className="model-effort inline-flex items-center gap-[5px] font-[550]"
-              data-aro-reasoning-pill=""
-              data-level={reasoningEffort}
-            >
-              <span className="model-effort-dot" />
-              {effortLabel}
+            // Effort as a five-tick meter; the level name stays for screen readers.
+            <span className="model-effort" data-aro-reasoning-pill="" data-level={reasoningEffort} title={effortLabel}>
+              <span aria-hidden className="aro-effort-meter">
+                {[0, 1, 2, 3, 4].map(i => (
+                  <i data-on={i <= effortIndex(reasoningEffort || '') ? '' : undefined} key={i} />
+                ))}
+              </span>
+              <span className="sr-only">{effortLabel}</span>
             </span>
           ) : null}
           <IconChevronDown
@@ -93,3 +106,4 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
     </DropdownMenu>
   )
 }
+
