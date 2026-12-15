@@ -231,6 +231,15 @@ def test_hardline_detection_blocks(command):
     assert desc, "hardline match must provide a description"
 
 
+def test_timeout_wrapper_options_do_not_backtrack_exponentially():
+    # `-s -s ...` used to match both option alternatives, doubling the work per pair (2^n).
+    import time
+
+    start = time.monotonic()
+    detect_hardline_command("timeout " + "-s " * 60 + "x")
+    assert time.monotonic() - start < 1.0
+
+
 @pytest.mark.parametrize("command", _HARDLINE_ALLOW)
 def test_hardline_detection_allows(command):
     is_hl, desc = detect_hardline_command(command)

@@ -73,7 +73,7 @@ _CMDPOS = (
     r'(?:sudo\s+(?:-[^\s]+\s+)*)?' r'(?:env\s+(?:\w+=\S*\s+)*)?'  # optional sudo with flags, env VAR=VAL pairs
     # optional wrapper commands; `nice [-n N]` and `timeout [opts] DURATION` take an operand before the real command
     r'(?:(?:exec|nohup|setsid|time|command)\s+|nice\s+(?:-n\s*-?\d+\s+|-\d+\s+)?'
-    r'|timeout\s+(?:-[sk]\s+\S+\s+|-\S+\s+)*\d+(?:\.\d+)?[smhd]?\s+)*' r'\s*'
+    r'|timeout\s+(?:-[sk]\s+[^-\s]\S*\s+|-\S+\s+)*\d+(?:\.\d+)?[smhd]?\s+)*' r'\s*'
 )
 
 
