@@ -151,7 +151,8 @@ Source: `evidence/competitor-watch/2026-12-15.md`. Not scope; same draft-PR rule
   roots, macOS `/Users` and `/System`. `find … -delete` stays an approval prompt (blocking it would break `find ~ -name '*.pyc' -delete`).
   Accept: every listed spelling hardline-blocked; the existing `_HARDLINE_ALLOW` list still passes; new cases red on base.
   Files: `tools/approval_detection.py`, `tests/tools/test_hardline_blocklist.py`. Size: S.
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/121 (branch `aro/cw-2026-12-15-hardline-rm-gaps`) — awaiting founder review.
+  Status: merged 2026-12-15 via PR #129 (merge 459173a8), which superseded draft #121 and fixed an exponential regex backtrack in the
+  `timeout` wrapper pattern (`timeout -s -s …`). Lesson for future floor edits: fuzz new wrapper alternations for catastrophic backtracking.
 - Folded into CW-4: OTel export retry, runner healthz/secret rotation (Claude Code 2.1.347) — keep, don't headline.
 - Not pursued: auto-mode "allow what I blocked" prompt (approval prompt already offers once/session/always), plan-mode clarifying
   questions (Plan approval mode just landed in #118), user-facing agent eval (`/eval-builder`, Gemini environment-based eval) — revisit
