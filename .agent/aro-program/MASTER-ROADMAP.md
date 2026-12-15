@@ -127,7 +127,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
 - 2026-12-15 competitor watch: CW-13 (catastrophic-delete floor spelling gaps) proposed; CW-10 (#110) merged 2026-12-14; CW-2a (#109)
   superseded by #113 (evidence `evidence/competitor-watch/2026-12-15.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
-  CW-13 — PR pending (branch `aro/cw-2026-12-15-hardline-rm-gaps`). Return point unchanged.
+  CW-13 https://github.com/samjuniors/Aro/pull/121 (branch `aro/cw-2026-12-15-hardline-rm-gaps`, `tools/approval_detection.py` + test). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
