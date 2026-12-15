@@ -99,7 +99,7 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
   Step 1 verified 2026-12-14: the backend already sends the per-file manifest in `session.context_breakdown.context_files`
   (`agent/context_file_sources.py`, `tui_gateway/methods_session.py`); the desktop type has it but nothing rendered it. Step 2 is
   renderer-only (no RPC change). Not covered: mid-session subdirectory hints (not in the manifest) — follow-up if wanted.
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`) — awaiting founder review.
+  Status: merged 2026-12-14 (PR https://github.com/samjuniors/Aro/pull/110, merge 435a8ad0; recorded by the 2026-12-15 watch).
 - Folded into CW-4: OTel span enrichment / OTel export gateways (Claude Code 2.1.346, Codex 0.177) — keep, don't headline.
 - Folded into CW-1: multiplayer agent rooms now ship in Cursor (12-07), Perplexity Teammates (12-09) and Grok Build 2.0.5 — position only on
   what CW-1 proves (self-hosted, profile-isolated rooms, room grants), not on "multiplayer".
@@ -115,7 +115,7 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   untrusted event text into that session via `gateway/mirror.py::mirror_to_session(session_id=…, role="user")`, unbound events keep
   today's one-shot run. Accept: ADR in `docs/adr/` with alternatives, invariants (alternation, cache, profile scope, signature), test plan.
   Size: S (doc only).
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`) — awaiting founder review.
+  Status: superseded — PR #109 closed 2026-12-14; the ADR (accepted, with "As built") and phase 1 landed via PR #113 (merge d22b04ec).
 - [ ] CW-11. **Resume with an unavailable model** (ADD, verify first; Antigravity 2.40 fixed the same class 12-11). Step 1: E2E against a
   temp `HERMES_HOME` — resume a session whose stored model/provider is no longer configured; record whether it hard-fails, silently
   swaps, or tells the user. Step 2 only if it fails or swaps silently: fall back to the profile default and say so in one visible notice,
@@ -140,3 +140,18 @@ Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule
 - Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
   headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
 - Not pursued: a restricted JS runtime for PTC (duplicates `execute_code`), persistent-reasoning model switch (D-25 intake owns models).
+
+### 2026-12-15 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-15.md`. Not scope; same draft-PR rule as above.
+
+- [ ] CW-13. **Catastrophic-delete floor: close spelling gaps** (ADD, top pick; Claude Code 2.1.347 refuses `rm` of home/disk/system
+  roots, 12-14). Verified 2026-12-15 by probe: `/bin/rm -rf /`, `command rm -rf /`, `nice rm -rf ~`, `timeout 5 rm -rf ~`,
+  `rm -rf /usr/`, `rm -rf /Users` are only "dangerous", so yolo / `approvals.mode=off` / cron approve mode run them. Extend the existing
+  `HARDLINE_PATTERNS` (no new tool/config): rm by absolute path, `command`/`nice`/`timeout` wrappers, trailing slash on protected
+  roots, macOS `/Users` and `/System`. `find … -delete` stays an approval prompt (blocking it would break `find ~ -name '*.pyc' -delete`).
+  Accept: every listed spelling hardline-blocked; the existing `_HARDLINE_ALLOW` list still passes; new cases red on base.
+  Files: `tools/approval_detection.py`, `tests/tools/test_hardline_blocklist.py`. Size: S.
+- Folded into CW-4: OTel export retry, runner healthz/secret rotation (Claude Code 2.1.347) — keep, don't headline.
+- Not pursued: auto-mode "allow what I blocked" prompt (approval prompt already offers once/session/always), plan-mode clarifying
+  questions (Plan approval mode just landed in #118), user-facing agent eval (`/eval-builder`, Gemini environment-based eval) — revisit
+  after CW-12/CW-9. New lead: MCP "tasks" (long-running calls) support in Aro's MCP client — unchecked.
