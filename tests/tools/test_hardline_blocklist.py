@@ -131,6 +131,21 @@ _HARDLINE_BLOCK = [
     "{ poweroff; }",
     "true && (reboot)",
     "echo hi; { reboot; }",
+    # Spellings models and generated scripts actually emit (CW-13): rm by absolute path,
+    # command/nice/timeout wrappers, tab-completed trailing slash, macOS roots.
+    "/bin/rm -rf /",
+    "/usr/bin/rm -rf ~",
+    "sudo /bin/rm -rf /usr",
+    "command rm -rf /",
+    "nice rm -rf ~",
+    "nice -n 10 rm -rf $HOME",
+    "timeout 5 rm -rf ~",
+    "timeout -s KILL 30s rm -rf /etc",
+    "rm -rf /usr/",
+    "rm -rf /var/",
+    "rm -rf /Users",
+    "rm -rf /System",
+    "timeout 5 reboot",
 ]
 
 
@@ -142,6 +157,13 @@ _HARDLINE_ALLOW = [
     "rm -rf ./build",
     "rm -rf node_modules",
     "rm -rf /home/user/scratch",  # subpath of /home, not /home itself
+    "rm -rf /usr/local/lib/foo",
+    "rm -rf /Users/me/old-project",
+    "/bin/rm -rf ./build",
+    "timeout 5 rm -rf ./build",
+    "command -v rm",
+    # find -delete stays a recoverable approval prompt, never the floor (filtered deletes are everyday use).
+    "find ~ -name '*.pyc' -delete",
     "rm -rf ~/Downloads/old",
     "rm -rf $HOME/tmp",
     "rm foo.txt",
@@ -207,6 +229,15 @@ def test_hardline_detection_blocks(command):
     is_hl, desc = detect_hardline_command(command)
     assert is_hl, f"expected hardline to match {command!r}"
     assert desc, "hardline match must provide a description"
+
+
+def test_timeout_wrapper_options_do_not_backtrack_exponentially():
+    # `-s -s ...` used to match both option alternatives, doubling the work per pair (2^n).
+    import time
+
+    start = time.monotonic()
+    detect_hardline_command("timeout " + "-s " * 60 + "x")
+    assert time.monotonic() - start < 1.0
 
 
 @pytest.mark.parametrize("command", _HARDLINE_ALLOW)
