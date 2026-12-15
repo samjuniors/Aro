@@ -945,6 +945,7 @@
     "boot.causes.installMissing",
     "boot.causes.permission",
     "boot.causes.portInUse",
+    "boot.causes.setupBusy",
     "boot.causes.timedOut",
     "boot.desktopBootFailedWithMessage",
     "boot.errors.backendStopped",
