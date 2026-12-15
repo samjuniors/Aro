@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { betaVersion, expectedBetaArtifact, inspectBetaArtifacts, inspectPackagedApp, requireMirrorTag } from './aro_beta_release_pack.mjs'
+import { betaVersion, expectedBetaArtifact, inspectBetaArtifacts, inspectPackagedApp, requireMirrorTag, signatureGate } from './aro_beta_release_pack.mjs'
 
 test('beta version must be strictly named', () => {
   assert.equal(betaVersion('v1.0.0-beta.2'), '1.0.0-beta.2')
@@ -114,4 +114,14 @@ test('candidate source must match the commit advertised by the mirror tag and re
   assert.notEqual(stampErrors().length, 0)
   fs.writeFileSync(stamp, JSON.stringify({ commit, dirty: false }))
   assert.deepEqual(stampErrors(), [])
+})
+
+test('signature check runs unless --allow-unsigned is passed explicitly', () => {
+  const calls = []
+  const verify = artifact => { calls.push(artifact) }
+  assert.equal(signatureGate('a.exe', false, verify), 'signed')
+  assert.deepEqual(calls, ['a.exe'])
+  const failing = () => { throw new Error('Installer signature is not valid') }
+  assert.throws(() => signatureGate('a.exe', false, failing), /not valid/)
+  assert.equal(signatureGate('a.exe', true, failing), 'unsigned')
 })
