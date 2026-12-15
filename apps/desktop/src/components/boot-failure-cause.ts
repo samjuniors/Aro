@@ -21,6 +21,7 @@ export type LocalBootCause =
   | 'installMissing'
   | 'permission'
   | 'portInUse'
+  | 'setupBusy'
   | 'timedOut'
   | 'windowsStoreAlias'
 
@@ -71,9 +72,14 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
     headline: 'Aro runtime files or environment are missing or damaged.',
     nextAction: 'Choose "Repair install" to recreate the runtime environment.'
   },
+  setupBusy: {
+    headline: 'Aro was still finishing its setup in the background.',
+    nextAction: 'Wait a minute, then click Retry. Nothing needs to be reinstalled.'
+  },
   timedOut: {
-    headline: 'Local backend timed out connecting to the gateway.',
-    nextAction: 'Check system load and click Retry to give the backend another opportunity to boot.'
+    headline: "Aro's local runtime took too long to start.",
+    nextAction:
+      'The first start after setup can take a few minutes while Aro finishes installing. Click Retry; if it keeps timing out, choose Repair install.'
   },
   exitedEarly: {
     headline: 'Local backend process exited unexpectedly during startup.',
@@ -100,7 +106,10 @@ const CAUSE_PATTERNS: readonly [LocalBootCause, RegExp][] = [
     'installMissing',
     /installation is missing|is missing or incomplete|missing or damaged|venv missing|no module named|modulenotfounderror/i
   ],
-  ['timedOut', /timed out|timeout/i],
+  // Setup's own lock ("an update is still running"): transient, so it must win over
+  // the timeout shapes and the generic exit text that accompany it.
+  ['setupBusy', /another aro update is already running|an update is still running/i],
+  ['timedOut', /timed out|timeout|did not emit gateway\.ready/i],
   ['exitedEarly', /exited before|exited \(|process exited|exited with|traceback \(most recent call last\)/i]
 ]
 

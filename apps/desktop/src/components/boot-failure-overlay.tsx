@@ -499,7 +499,9 @@ export function BootFailureOverlay() {
             busy: 'repair'
           }
 
-    actions = [retryAction, ...(fixAction ? [fixAction] : []), { ...settingsAction, variant: 'ghost' }]
+    // Local-first: Retry/Repair lead, but connecting to a remote gateway stays a
+    // visible choice rather than a ghost button users miss.
+    actions = [retryAction, ...(fixAction ? [fixAction] : []), { ...settingsAction, variant: 'secondary' }]
     hint = damagedPayload ? copy.bundledReinstallHint : bundled ? '' : copy.repairHint
   }
 

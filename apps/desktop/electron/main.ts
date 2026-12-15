@@ -2835,6 +2835,11 @@ function getBootstrapState() {
   return bootstrapSnapshot(bootstrapState)
 }
 
+/** The first-launch installer is running (or about to): no runtime worker may start yet. */
+function firstRunSetupInProgress(): boolean {
+  return bootstrapAbortController !== null
+}
+
 function resetBootstrapSnapshot(): void {
   bootstrapState = {
     active: false,
@@ -5734,38 +5739,44 @@ async function ensureRuntime(
     bootstrapRepairRequested = false
     bootstrapRepairAttempt = 0
 
-    const bootstrapResult = await runBootstrap({
-      installStamp: backend.installStamp,
-      activeRoot: backend.activeRoot,
-      sourceRepoRoot: SOURCE_REPO_ROOT,
-      hermesHome: HERMES_HOME,
-      logRoot: path.join(HERMES_HOME, 'logs'),
-      abortSignal: bootstrapAbortController.signal,
-      onEvent: ev => {
-        // Tee every bootstrap event to (a) the desktop log for forensics
-        // and (b) the renderer for live progress UI. Either may be absent;
-        // tolerate both gracefully so a renderer crash doesn't stall the
-        // bootstrap and a log-write failure doesn't suppress the UI signal.
-        try {
-          rememberLog(`[bootstrap] ${JSON.stringify(ev)}`)
-        } catch {
-          void 0
-        }
+    // try/finally: a throwing runner must not leave setup looking active forever,
+    // which would keep every runtime worker from starting (firstRunSetupInProgress).
+    let bootstrapResult: Awaited<ReturnType<typeof runBootstrap>>
 
-        try {
-          broadcastBootstrapEvent(ev)
-        } catch {
-          void 0
-        }
-      },
-      writeMarker: writeBootstrapMarker,
-      gitBinary: resolveGitBinary()
-    })
+    try {
+      bootstrapResult = await runBootstrap({
+        installStamp: backend.installStamp,
+        activeRoot: backend.activeRoot,
+        sourceRepoRoot: SOURCE_REPO_ROOT,
+        hermesHome: HERMES_HOME,
+        logRoot: path.join(HERMES_HOME, 'logs'),
+        abortSignal: bootstrapAbortController.signal,
+        onEvent: ev => {
+          // Tee every bootstrap event to (a) the desktop log for forensics
+          // and (b) the renderer for live progress UI. Either may be absent;
+          // tolerate both gracefully so a renderer crash doesn't stall the
+          // bootstrap and a log-write failure doesn't suppress the UI signal.
+          try {
+            rememberLog(`[bootstrap] ${JSON.stringify(ev)}`)
+          } catch {
+            void 0
+          }
 
-    bootstrapAbortController = null
+          try {
+            broadcastBootstrapEvent(ev)
+          } catch {
+            void 0
+          }
+        },
+        writeMarker: writeBootstrapMarker,
+        gitBinary: resolveGitBinary()
+      })
+    } finally {
+      bootstrapAbortController = null
+    }
 
     if (bootstrapResult.cancelled) {
-      const cancelledError = new Error('Hermes install was cancelled.') as any
+      const cancelledError = new Error('Aro setup was cancelled.') as any
       cancelledError.isBootstrapFailure = true
       cancelledError.bootstrapCancelled = true
       bootstrapFailure = cancelledError
@@ -19237,6 +19248,13 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
     return nativeWorkerRuntime
   }
 
+  // First-run setup owns the tree until it finishes. A worker started once PM's
+  // Python lands (mid python-deps) claims the update lock and runs the install tail
+  // itself, so the installer's Products step fails and boot stalls on "retry".
+  if (firstRunSetupInProgress()) {
+    return null
+  }
+
   const rootCandidates = [
     process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT),
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
@@ -19442,6 +19460,11 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
     // Same update mutual exclusion as hermes serve: no worker starts on a
     // runtime an update is replacing.
     await waitForNativeUpdateGate()
+
+    // Nor on a runtime first-run setup is still installing (see resolveNativeWorkerRuntime).
+    if (firstRunSetupInProgress()) {
+      return null
+    }
 
     const resolved = await resolveLocalAroWorkerEnvironment(profile, { ensureExists: true })
 

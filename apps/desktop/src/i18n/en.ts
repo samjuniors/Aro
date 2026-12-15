@@ -463,6 +463,7 @@ export const en: Translations = {
     causes: {
       exitedEarly: "Aro's background service stopped right after starting.",
       timedOut: "Aro's background service didn't answer in time.",
+      setupBusy: 'Aro was still finishing its setup in the background.',
       permission: "Aro couldn't write to its data folder (permission problem).",
       diskFull: 'The disk is full, so Aro could not start.',
       portInUse: 'Another program is using the network port Aro needs.',
@@ -482,7 +483,8 @@ export const en: Translations = {
       gatewaySettings: 'Gateway settings',
       back: 'Back',
       openLogs: 'Open logs',
-      repairHint: 'Repair re-runs the installer and can take a few minutes on a fresh machine.',
+      repairHint:
+        'Aro runs on this computer by default. Repair re-runs the installer and can take a few minutes on a fresh machine. Gateway settings is only for connecting to Aro running on another machine.',
       bundledReinstallHint:
         'This bundled install can’t repair itself from inside the app — reinstall the app to restore its backend.',
       reinstallApp: 'Reinstall the app',
