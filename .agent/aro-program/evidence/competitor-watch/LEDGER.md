@@ -39,6 +39,25 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 | 2026-12-15 | Anthropic | Claude Code 2.1.347 | 2026-12-14 | https://code.claude.com/docs/en/changelog.md |
 | 2026-12-15 | Google | Antigravity v2.40.1 (maintenance) | 2026-12-14 | https://antigravity.google/docs/changelog.md |
 | 2026-12-15 | Google | Gemini Enterprise Agent Platform: environment-based agent evaluation (preview), semantic governance GA | 2026-12-11..15 (12-15 date unconfirmed) | https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes?hl=en |
+| 2026-12-15 | DeepSeek | V4.1-Flash-1214 (parallel tool calls, Computer Use via harness) | 2026-12-14 | https://api-docs.deepseek.com/updates.md |
+| 2026-12-15 | Moonshot | Kimi Code CLI 2.6.3–2.10.0 | 2026-11-17..12-10 | https://www.kimi.com/code/docs/en/kimi-code-cli/changelog.html |
+| 2026-12-15 | Zhipu / Z.ai | ZCode 3.19.1–4.2.0, GLM-5.4 on Coding Plan | 2026-11-22..12-08 | https://zcode.z.ai/en/changelog |
+
+## Watched sources (check every run; one status line per company in the report)
+Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at their own changelogs, not only by general search.
+
+| Company | Products | Primary source (fetch this) | Fallback |
+|---|---|---|---|
+| Anthropic | Claude Code, Agent SDK, Managed Agents | https://code.claude.com/docs/en/changelog.md ; https://platform.claude.com/docs/en/release-notes/overview.md | WebSearch |
+| OpenAI | Codex CLI/app, ChatGPT agent, Agents SDK | https://learn.chatgpt.com/codex/changelog | https://developers.openai.com/codex/changelog |
+| Google | Antigravity, Gemini agent, Agent Platform | https://antigravity.google/docs/changelog.md ; https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes?hl=en | releasebot.io/updates/google/antigravity |
+| xAI | Grok Build, Grok agent | https://x.ai/build/changelog (redirects to grok.com) | https://releases.sh/xai/grok-build-releases.md |
+| DeepSeek | API, V4.x, DeepSeek Harness | https://api-docs.deepseek.com/updates.md | https://releasebot.io/updates/deepseek |
+| Alibaba Qwen | Qwen Code, Qwen app agents | https://qwenlm.github.io/qwen-code-docs/en/blog/updates/ (weekly, Thursdays) | Alibaba Group press (alibabagroup.com) |
+| Moonshot Kimi | Kimi Code CLI, Kimi agent | https://www.kimi.com/code/docs/en/kimi-code-cli/changelog.html | https://releasebot.io/updates/kimi |
+| Zhipu / Z.ai | ZCode, GLM models | https://zcode.z.ai/en/changelog ; https://docs.z.ai/release-notes.md | https://releasebot.io/updates/zai |
+| MiniMax | MiniMax Agent, M-series, Forge | https://minimax.io/blog | https://releasebot.io/updates/minimax |
+| Cursor | agents | https://cursor.com/en/changelog | havoptic.com/releases/cursor |
 
 ## Unverified leads (re-check next run; not analysed)
 - xAI Grok Bot 1.3 / Grok Build API retirement (secondary only: https://www.bighatgroup.com/blog/xai-weekly-2026-11-23/); releases.sh shows no retirement 2026-12-12
@@ -59,3 +78,4 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 - 2026-12-13: 4 updates analysed; report [2026-12-13.md](2026-12-13.md); CW-2a, CW-11 proposed; CW-2a → draft [PR #109](https://github.com/samjuniors/Aro/pull/109); CW-8 (#99) merged 2026-12-12; Gemini minis lead resolved (official Workspace post 12-09).
 - 2026-12-14: 2 updates analysed (OpenAI GPT-6.3 Astra Persistent mode, GitHub Copilot programmatic tool calling); report [2026-12-14.md](2026-12-14.md); CW-12 proposed; CW-10 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/110. Leads resolved: Perplexity Teammates official post (12-09), Kimi K3.1 Pro (~late Oct) and GLM-5.3 (08-18) are old. Claude Code, Codex, Antigravity, Cursor, Grok Build: nothing new.
 - 2026-12-15: 3 updates analysed (Claude Code 2.1.347, Antigravity 2.40.1, Gemini Enterprise agent eval); report [2026-12-15.md](2026-12-15.md); CW-13 proposed and implemented → draft PR https://github.com/samjuniors/Aro/pull/121. CW-10 (#110) merged 12-14; CW-2a (#109) superseded by #113. Codex, Cursor, Grok Build, Qwen: nothing new.
+- 2026-12-15 (addendum, Sam's request): China-lab sweep at each company's own changelog — DeepSeek V4.1-Flash-1214, Kimi Code CLI 2.6.3–2.10.0, ZCode 3.19.1–4.2.0 analysed; Qwen Code and MiniMax nothing new. No new CW item; CW-11 re-ranked to next pick. Watched-sources table added.

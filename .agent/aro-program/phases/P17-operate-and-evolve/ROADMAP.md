@@ -156,3 +156,6 @@ Source: `evidence/competitor-watch/2026-12-15.md`. Not scope; same draft-PR rule
 - Not pursued: auto-mode "allow what I blocked" prompt (approval prompt already offers once/session/always), plan-mode clarifying
   questions (Plan approval mode just landed in #118), user-facing agent eval (`/eval-builder`, Gemini environment-based eval) — revisit
   after CW-12/CW-9. New lead: MCP "tasks" (long-running calls) support in Aro's MCP client — unchecked.
+- Addendum 2026-12-15 (China-lab sweep: DeepSeek, Kimi, Z.ai ZCode, Qwen, MiniMax): no new item — Aro already has computer use,
+  on-demand tool loading, invalid-argument recovery and per-child delegation models. **Re-rank: CW-11 is the next pick after CW-13**;
+  Kimi Code 2.7.3 (11-24) fixed the same "session won't open after its model became unavailable" class as Antigravity 2.40.
