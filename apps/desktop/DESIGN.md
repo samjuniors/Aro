@@ -9,9 +9,10 @@ visual and interaction contract only.
 boxed, motion follows state.** If you reach for a raw color, a one-off shadow,
 a bespoke button, or a hardcoded `px-*` on a control, stop: a primitive exists.
 
-The current desktop typography contract uses **Geist Sans** for interface,
-chat, forms, menus and tabs, **JetBrains Mono** for editors, terminals, diffs
-and code blocks, and **Space Grotesk** for selective display headings. The
+The current desktop typography contract uses **Instrument Sans** for interface,
+chat, forms, menus, tabs and display headings (Geist Sans backs it for glyphs
+outside its Latin subset), and **JetBrains Mono** for editors, terminals, diffs
+and code blocks. The
 three role stacks are `--aro-font-ui`, `--aro-font-code` and
 `--aro-font-display` in `src/aro/tokens.css`. Bundled font faces are declared
 once in `src/styles.css`; built-in themes do not download alternate fonts.

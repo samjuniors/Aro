@@ -25,9 +25,9 @@
 
 /* Canonical typography roles. Font faces are declared once in styles.css. */
 :root {
-  --aro-font-ui: 'Geist Sans', 'Geist', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --aro-font-ui: 'Instrument Sans', 'Geist Sans', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
   --aro-font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --aro-font-display: 'Space Grotesk', var(--aro-font-ui);
+  --aro-font-display: var(--aro-font-ui);
   --f-grotesk: 'Space Grotesk';
   --f-geist: 'Geist Sans';
   --f-jbmono: 'JetBrains Mono';

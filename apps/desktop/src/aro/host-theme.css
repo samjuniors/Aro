@@ -17,7 +17,7 @@
 :root[data-aro-ui='true'] {
   color-scheme: dark;
 
-  /* Canonical typography: Geist interface, JetBrains code, Space Grotesk display. */
+  /* Canonical typography: Instrument Sans interface and display, JetBrains code. */
   --font-display: var(--aro-font-display);
   --font-sans: var(--aro-font-ui);
   --font-mono: var(--aro-font-code);
