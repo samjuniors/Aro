@@ -22,6 +22,8 @@ aro setup
 aro doctor
 ```
 
+Setup publishes the `aro` command in `%LOCALAPPDATA%\aro\bin` and adds that folder to your user `PATH`.
+
 If PowerShell refuses to run the script, allow local scripts for your user first:
 
 ```powershell

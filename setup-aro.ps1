@@ -104,6 +104,30 @@ if (-not (Test-Path $envFile)) {
 }
 
 # ---------------------------------------------------------------------------
+# Publish user-facing launchers (as setup-aro.sh and scripts/install.ps1 do)
+# ---------------------------------------------------------------------------
+$aroHome = if ($env:ARO_HOME) { $env:ARO_HOME } elseif ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $env:LOCALAPPDATA 'aro' }
+$binDir = Join-Path $aroHome 'bin'
+Push-Location $repo
+try {
+    & $bootPy.Trim() -I -X utf8 aro_cli/_launchers.py $binDir
+    if ($LASTEXITCODE -ne 0) { throw 'launcher publication failed - see output above.' }
+} finally {
+    Pop-Location
+}
+# The user PATH reaches new terminals; $env:Path reaches this one.
+$userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
+$userEntries = @(($userPath -split ';') | Where-Object { $_ })
+if (@($userEntries | ForEach-Object { $_.TrimEnd('\') }) -notcontains $binDir.TrimEnd('\')) {
+    [Environment]::SetEnvironmentVariable('Path', ((@($binDir) + $userEntries) -join ';'), 'User')
+    Write-Host "Added $binDir to your user PATH (new terminals pick it up)" -ForegroundColor Green
+}
+if (@($env:Path -split ';' | ForEach-Object { $_.TrimEnd('\') }) -notcontains $binDir.TrimEnd('\')) {
+    $env:Path = "$binDir;$env:Path"
+}
+Write-Host "Published Aro commands in $binDir" -ForegroundColor Green
+
+# ---------------------------------------------------------------------------
 # Seed bundled skills into ~/.aro/skills/ (with ~/.hermes fallback)
 # ---------------------------------------------------------------------------
 $skillsDir = if ($env:ARO_HOME) {
