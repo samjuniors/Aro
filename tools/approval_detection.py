@@ -71,7 +71,9 @@ _WRITE_TARGET_BOUNDARY = r'(?=[\s;&|<>"\']|$)'
 _CMDPOS = (
     r'(?:^|[\n`]|\$\()' r'\s*'  # start position, optional whitespace
     r'(?:sudo\s+(?:-[^\s]+\s+)*)?' r'(?:env\s+(?:\w+=\S*\s+)*)?'  # optional sudo with flags, env VAR=VAL pairs
-    r'(?:(?:exec|nohup|setsid|time)\s+)*' r'\s*'  # optional wrapper commands
+    # optional wrapper commands; `nice [-n N]` and `timeout [opts] DURATION` take an operand before the real command
+    r'(?:(?:exec|nohup|setsid|time|command)\s+|nice\s+(?:-n\s*-?\d+\s+|-\d+\s+)?'
+    r'|timeout\s+(?:-[sk]\s+\S+\s+|-\S+\s+)*\d+(?:\.\d+)?[smhd]?\s+)*' r'\s*'
 )
 
 
@@ -82,14 +84,15 @@ def _hardline_rm_path(path_alt: str, tail: str = r'(?:\s|$|[)`;|&])') -> str:
     return rf'(?:["\'](?:{path_alt})["\']|(?:{path_alt}){tail})'
 
 
-# Protected system roots whose recursive deletion has no recovery path.
-_HARDLINE_SYSTEM_DIRS = (r'/home|/home/\*|/root|/root/\*|/etc|/etc/\*|/usr|/usr/\*|'
-                         r'/var|/var/\*|/bin|/bin/\*|/sbin|/sbin/\*|/boot|/boot/\*|/lib|/lib/\*')
+# Protected system roots (Linux + macOS /Users, /System) whose recursive deletion has no recovery path;
+# bare, trailing-slash (`/usr/`, tab completion's form) or trailing-glob spelling.
+_HARDLINE_SYSTEM_DIRS = r'/(?:home|root|etc|usr|var|bin|sbin|boot|lib|Users|System)(?:/\*?)?'
 
 # `rm` plus flag group, shared by the rm hardline rules (plain concatenation, not f-string:
 # backslashes in replacement fields are unsupported on the 3.11 floor). _CMDPOS-anchored so `rm`
 # must be an actual command word — "rm -rf /" as DATA in `git commit -m "…rm -rf /…"` must not trip the floor.
-_RM_FLAG_PREFIX = _CMDPOS + r'rm\s+(-[^\s]*\s+)*'
+# `rm` may be invoked by absolute path (`/bin/rm`, `/usr/bin/rm`), the form generated scripts use.
+_RM_FLAG_PREFIX = _CMDPOS + r'(?:(?:/[\w.-]+)*/)?rm\s+(-[^\s]*\s+)*'
 # Package-manager global options, each optionally taking ONE non-dash operand.
 _PKG_OPTS = r'(?:-[^\s]+(?:\s+[^-\s][^\s]*)?\s+)*'
 
