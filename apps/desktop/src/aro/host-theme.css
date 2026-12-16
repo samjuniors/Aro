@@ -948,7 +948,7 @@
 }
 
 /* Voice / Queue / Icon buttons: 30×30 prototype sizing */
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking] button) {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking]) {
   width: 30px;
   height: 30px;
   min-width: 30px;
@@ -957,7 +957,7 @@
   color: var(--aro-ink-2);
 }
 
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking] button):hover {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking]):hover {
   background: var(--aro-hover);
   color: var(--aro-ink);
 }

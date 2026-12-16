@@ -85,11 +85,8 @@ function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
 export function ApprovalModePill({
   disabled,
   gateway,
-  sentence,
   sessionId
 }: {
-  /** Aro composer: the trigger reads as the end of "Aro will work in … and <phrase>". */
-  sentence?: boolean
   disabled?: boolean
   gateway?: HermesGateway | null
   sessionId?: null | string
@@ -123,7 +120,6 @@ export function ApprovalModePill({
     if (mode === currentMode || !gateway) {
       return
     }
-
     setPending(true)
 
     try {
@@ -156,7 +152,6 @@ export function ApprovalModePill({
         if (!gateway) {
           return
         }
-
         await setSessionYolo((method, params) => gateway.request(method, params), sessionId, next)
       } else {
         // Fresh draft (nothing else active): arm locally; use-session-actions
@@ -177,27 +172,18 @@ export function ApprovalModePill({
           <button
             aria-label={t.aroApproval.triggerLabel(activeCopy.label, yoloActive)}
             className={cn(
-              sentence && 'aro-sentence-link',
-              !sentence &&
-                'permission-control inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal shadow-(--aro-shadow-e1) transition-colors text-aro-ink-3 hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink-2',
-              !sentence && activeMeta.id === 'off' && 'text-aro-amber font-medium',
+              'permission-control inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal shadow-(--aro-shadow-e1) transition-colors text-aro-ink-3 hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink-2',
+              activeMeta.id === 'off' && 'text-aro-amber font-medium',
               disabled && 'pointer-events-none opacity-50'
             )}
             data-aro-approval-mode=""
             data-aro-yolo={yoloActive ? 'on' : undefined}
-            data-mode={activeMeta.id}
             disabled={disabled || pending}
             type="button"
           >
-            {sentence ? (
-              <span>{t.aroCompose.sentence[yoloActive ? 'yolo' : activeMeta.id]}</span>
-            ) : (
-              <>
-                <Icon className="shrink-0" size={14} />
-                <span>{activeCopy.short}</span>
-              </>
-            )}
-            {!sentence && yoloActive && activeMeta.id !== 'off' ? (
+            <Icon className="shrink-0" size={14} />
+            <span>{activeCopy.short}</span>
+            {yoloActive && activeMeta.id !== 'off' ? (
               <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} />
             ) : null}
           </button>

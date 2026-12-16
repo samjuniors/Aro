@@ -4,18 +4,18 @@ import { type ReactNode, useContext, useMemo, useState } from 'react'
 
 import { Toggle } from '@/aro/ui'
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSearch,
-  DropdownMenuTrigger
+  DropdownMenuSearch
 } from '@/components/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Slider } from '@/components/ui/slider'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { catalogProviderMatches, currentModelCapabilities } from '@/lib/model-options'
 import { modelDisplayParts, providerDisplayName } from '@/lib/model-status-label'
 import { isThinkingEnabled, resolveReasoningEffort } from '@/lib/reasoning-effort'
 import { foldIncludes } from '@/lib/text'
+import { ladderIndex, thinkingLadder } from '@/lib/thinking-ladder'
 import { $favoriteModels } from '@/store/favorite-models'
 import { collapseModelFamilies, modelVisibilityKey } from '@/store/model-visibility'
 import { $recentModels } from '@/store/recent-models'
@@ -187,20 +187,6 @@ export function resolveMaxReasoningEffortIndex(
   return 4
 }
 
-/** Index (0..4) of an effort level in EFFORTS; unknown values read as Medium. */
-export function effortIndex(effort: string): number {
-  return effort === 'minimal'
-    ? 0
-    : effort === 'low'
-      ? 1
-      : effort === 'high' || effort === 'xhigh'
-        ? 3
-        : effort === 'max' || effort === 'ultra'
-          ? 4
-          : 2
-}
-
-
 /** Live engine state for one surface: the model's reasoning range and the writes that tune it. */
 function useAroEngine(props: ModelMenuHostProps) {
   const hook = useModelMenuController(props)
@@ -245,17 +231,10 @@ function useAroEngine(props: ModelMenuHostProps) {
   }
 }
 
-/** The three everyday thinking levels and the effort each one sends. */
-const THINKING_MODES = [
-  { effort: 'low', id: 'quick', idx: 1 },
-  { effort: 'medium', id: 'balanced', idx: 2 },
-  { effort: 'high', id: 'deep', idx: 3 }
-] as const
-
 function BarsGlyph({ level }: { level: number }) {
   return (
     <svg aria-hidden="true" className="aro-think-bars" height="12" viewBox="0 0 14 12" width="14">
-      <rect fill="currentColor" height="4" rx="1" width="3" x="1" y="8" />
+      <rect fill="currentColor" height="4" opacity={level >= 1 ? 1 : 0.3} rx="1" width="3" x="1" y="8" />
       <rect fill="currentColor" height="8" opacity={level >= 2 ? 1 : 0.3} rx="1" width="3" x="5.5" y="4" />
       <rect fill="currentColor" height="12" opacity={level >= 3 ? 1 : 0.3} rx="1" width="3" x="10" y="0" />
     </svg>
@@ -263,85 +242,84 @@ function BarsGlyph({ level }: { level: number }) {
 }
 
 /**
- * Thinking on the composer itself: Quick, Balanced and Deep as one segmented
- * control, one click each. Rarer settings (thinking off, Max, fast mode) sit
- * behind the small "more" button so the row stays three words long.
+ * Thinking on the composer: one small pill naming the level, opening a slider
+ * whose stops are the levels this model really has (Claude Low to Max, OpenAI
+ * Minimal to XHigh). Hidden for models that don't reason.
  */
 export function AroThinkingSwitch(props: ModelMenuHostProps) {
   const { t } = useI18n()
   const c = t.aroCompose
   const engine = useAroEngine(props)
-  const [moreOpen, setMoreOpen] = useState(false)
+  const { model, provider } = engine.controller.current
 
-  if (!engine.controller.current.model || !engine.supportsReasoning) {
+  const ladder = thinkingLadder({
+    canDisable: engine.canDisableReasoning,
+    maxIdx: engine.maxEffortIdx,
+    model,
+    provider,
+    supportsReasoning: engine.supportsReasoning
+  })
+
+  if (!model || ladder.length === 0) {
     return null
   }
 
-  const activeIdx = engine.thinkingOn ? Math.min(effortIndex(engine.effortValue), engine.maxEffortIdx) : -1
-  const extra = activeIdx === -1 ? c.thinkingOff : activeIdx === 0 ? EFFORTS[0].label : activeIdx === 4 ? c.max : ''
-  const hints = { balanced: c.balancedHint, deep: c.deepHint, quick: c.quickHint }
+  const idx = ladderIndex(ladder, engine.thinkingOn ? engine.effortValue : 'none')
+  const stop = ladder[idx]
+  const firstOn = ladder[0] === 'none' ? 1 : 0
+  const strength = stop === 'none' ? 0 : Math.ceil(((idx - firstOn + 1) / (ladder.length - firstOn)) * 3)
 
   return (
-    <div className="aro-think" data-aro-thinking="">
-      <div aria-label={c.thinking} className="aro-think-track" role="radiogroup">
-        {THINKING_MODES.map(mode => (
-          <Tip key={mode.id} label={hints[mode.id]}>
+    <Popover>
+      <Tip label={c.thinking}>
+        <PopoverTrigger asChild>
+          <button aria-label={c.thinkingLabel(c.levels[stop])} className="aro-think-pill" data-aro-thinking="" type="button">
+            <BarsGlyph level={strength} />
+            <span>{c.levels[stop]}</span>
+          </button>
+        </PopoverTrigger>
+      </Tip>
+      <PopoverContent align="end" className="aro-think-pop w-[320px] p-3.5" side="top" sideOffset={8}>
+        <div className="aro-think-head">
+          <span className="aro-think-title">{c.thinking}</span>
+          <span className="aro-think-model">{modelDisplayParts(model).name}</span>
+          <span className="aro-think-value">{c.levels[stop]}</span>
+        </div>
+        <Slider
+          aria-label={c.thinking}
+          aria-valuetext={c.levels[stop]}
+          className="aro-think-range w-full"
+          max={ladder.length - 1}
+          min={0}
+          onChange={event => engine.setEffort(ladder[Number(event.currentTarget.value)])}
+          step={1}
+          value={idx}
+        />
+        <div className="aro-think-ticks">
+          {ladder.map((s, i) => (
             <button
-              aria-checked={activeIdx === mode.idx}
-              className="aro-think-seg"
-              disabled={mode.idx > engine.maxEffortIdx}
-              onClick={() => engine.setEffort(mode.effort)}
-              role="radio"
+              aria-pressed={i === idx}
+              className="aro-think-tick"
+              key={s}
+              onClick={() => engine.setEffort(s)}
               type="button"
             >
-              <BarsGlyph level={mode.idx} />
-              <span>{c[mode.id]}</span>
+              {c.levels[s]}
             </button>
-          </Tip>
-        ))}
-      </div>
-      <DropdownMenu onOpenChange={setMoreOpen} open={moreOpen}>
-        <DropdownMenuTrigger asChild>
-          <button
-            aria-label={c.moreThinking}
-            className="aro-think-more"
-            data-active={extra ? '' : undefined}
-            type="button"
-          >
-            {extra || (
-              <svg aria-hidden="true" height="12" viewBox="0 0 14 12" width="14">
-                <circle cx="2.5" cy="6" fill="currentColor" r="1.3" />
-                <circle cx="7" cy="6" fill="currentColor" r="1.3" />
-                <circle cx="11.5" cy="6" fill="currentColor" r="1.3" />
-              </svg>
-            )}
-          </button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="aro-think-menu w-[260px] p-1.5" side="top" sideOffset={8}>
-          {engine.canDisableReasoning ? (
-            <DropdownMenuItem className="aro-think-item" onSelect={() => engine.setEffort('none')}>
-              <span className="aro-think-item-title">{c.thinkingOff}</span>
-              <span className="aro-think-item-hint">{c.thinkingOffHint}</span>
-            </DropdownMenuItem>
-          ) : null}
-          {engine.maxEffortIdx >= 4 ? (
-            <DropdownMenuItem className="aro-think-item" onSelect={() => engine.setEffort('ultra')}>
-              <span className="aro-think-item-title">{c.max}</span>
-              <span className="aro-think-item-hint">{c.maxHint}</span>
-            </DropdownMenuItem>
-          ) : null}
-          {engine.fastControl.kind !== 'none' ? (
-            <div className="aro-think-item" data-row="switch">
-              <span className="min-w-0 flex-1">
-                <span className="aro-think-item-title">{c.fast}</span>
-                <span className="aro-think-item-hint">{c.fastHint}</span>
-              </span>
-              <Toggle aria-label={c.fast} checked={engine.fastControl.on} onChange={engine.setFast} size="sm" />
-            </div>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+          ))}
+        </div>
+        <p className="aro-think-hint">{c.levelHints[stop]}</p>
+        {engine.fastControl.kind !== 'none' ? (
+          <div className="aro-think-fast">
+            <span className="min-w-0 flex-1">
+              <span className="aro-think-item-title">{c.fast}</span>
+              <span className="aro-think-item-hint">{c.fastHint}</span>
+            </span>
+            <Toggle aria-label={c.fast} checked={engine.fastControl.on} onChange={engine.setFast} size="sm" />
+          </div>
+        ) : null}
+      </PopoverContent>
+    </Popover>
   )
 }
 

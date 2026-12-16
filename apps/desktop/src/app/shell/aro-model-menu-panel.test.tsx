@@ -196,29 +196,29 @@ describe('AroThinkingSwitch', () => {
     )
   }
 
-  it('shows Quick, Balanced and Deep with the current level checked', () => {
-    renderSwitch()
-
-    expect(screen.getByRole('radiogroup', { name: 'Thinking' })).not.toBeNull()
-    expect(screen.getByRole('radio', { name: 'Balanced' }).getAttribute('aria-checked')).toBe('true')
-  })
-
-  it('sets the effort in one click', () => {
+  it('shows the level on a pill and this model\'s levels on the slider', () => {
     renderSwitch()
 
     act(() => {
-      fireEvent.click(screen.getByRole('radio', { name: 'Deep' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Thinking: Medium' }))
+    })
+
+    const ticks = screen.getAllByRole('button', { pressed: false }).map(b => b.textContent)
+    expect(ticks).toEqual(['Off', 'Low', 'High', 'XHigh'])
+    expect(screen.getByRole('button', { pressed: true }).textContent).toBe('Medium')
+  })
+
+  it('sets the effort from a tick', () => {
+    renderSwitch()
+
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Thinking: Medium' }))
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'High' }))
     })
 
     expect($currentReasoningEffort.get()).toBe('high')
-    expect(screen.getByRole('radio', { name: 'Deep' }).getAttribute('aria-checked')).toBe('true')
-  })
-
-  it('names a rarer level on the more button', () => {
-    $currentReasoningEffort.set('none')
-    renderSwitch()
-
-    expect(screen.getByRole('button', { name: 'More thinking options' }).textContent).toBe('Thinking off')
   })
 
   it('renders nothing for a model without reasoning', () => {
@@ -226,6 +226,6 @@ describe('AroThinkingSwitch', () => {
     $currentProvider.set('openai')
     renderSwitch()
 
-    expect(screen.queryByRole('radiogroup', { name: 'Thinking' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull()
   })
 })

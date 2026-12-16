@@ -3016,22 +3016,10 @@ export interface Translations {
     triggerTip: (mode: string, yolo: boolean) => string
   }
   aroCompose: {
-    willWorkIn: string
-    on: string
-    and: string
-    sentence: { plan: string; manual: string; accept_edits: string; smart: string; off: string; yolo: string }
     thinking: string
-    quick: string
-    balanced: string
-    deep: string
-    quickHint: string
-    balancedHint: string
-    deepHint: string
-    moreThinking: string
-    thinkingOff: string
-    thinkingOffHint: string
-    max: string
-    maxHint: string
+    thinkingLabel: (level: string) => string
+    levels: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>
+    levelHints: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>
     fast: string
     fastHint: string
     recent: string

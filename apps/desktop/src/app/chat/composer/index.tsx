@@ -1655,9 +1655,8 @@ export function ChatBar({
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
                   {isAro && (
-                    // One sentence says where Aro works and how freely: every underlined part is a menu.
-                    <div className="aro-sentence" data-slot="composer-rail">
-                      <span className="aro-sentence-word">{t.aroCompose.willWorkIn}</span>
+                    // Where Aro works and how freely, as one row of chips: project and branch on the left, permissions on the right.
+                    <div className="aro-chiprow" data-slot="composer-rail">
                       <ProjectPickerControl
                         cwd={cwd}
                         disabled={inputDisabled}
@@ -1671,11 +1670,10 @@ export function ChatBar({
                           disabled={disabled}
                           onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}
                           onOpenWorktree={path => requestStartWorkSession(path)}
-                          sentence
                         />
                       ) : null}
-                      <span className="aro-sentence-word">{t.aroCompose.and}</span>
-                      <ApprovalModePill disabled={disabled} gateway={gateway} sentence sessionId={sessionId} />
+                      <span className="flex-1" />
+                      {modeControl}
                     </div>
                   )}
                   <RestoredDraftNotice
