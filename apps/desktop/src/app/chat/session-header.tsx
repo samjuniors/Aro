@@ -290,6 +290,7 @@ export function SessionHeader({
         {!isEmptyDraft && hasChat && (
           <PinnedSummary
             added={repoStatus?.added ?? 0}
+            busy={Boolean(busy)}
             completed={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'completed').length}
             removed={repoStatus?.removed ?? 0}
             running={((activeSessionId && subagents[activeSessionId]) || (sessionId && subagents[sessionId]) || []).filter(agent => agent.status === 'running' || agent.status === 'queued').length}

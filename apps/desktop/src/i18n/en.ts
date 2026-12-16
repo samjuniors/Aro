@@ -3765,7 +3765,10 @@ export const en: Translations = {
     changes: 'Changes',
     fleet: 'Fleet',
     viewSources: 'View sources',
-    noActivity: 'No activity in this session yet'
+    noActivity: 'No activity in this session yet',
+    openChanges: 'Open changes',
+    openPlan: 'Open plan',
+    planProgress: (done: number, total: number) => `Plan ${done}/${total}`
   },
   aroHub: {
     hubAria: 'Aro Skills Hub',

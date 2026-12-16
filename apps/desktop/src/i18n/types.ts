@@ -3175,6 +3175,9 @@ export interface Translations {
     fleet: string
     viewSources: string
     noActivity: string
+    openChanges: string
+    openPlan: string
+    planProgress: (done: number, total: number) => string
   }
   aroHub: {
     hubAria: string

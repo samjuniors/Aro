@@ -43,6 +43,25 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     expect(screen.queryByText(/Sources · \d/)).toBeNull()
   })
 
+  it('keeps the card shut while the session is idle until the user opens it', () => {
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Aro" />)
+
+    expect(screen.queryByRole('complementary')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open changes' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show pinned summary' }))
+    expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
+  })
+
+  it('offers the changes chip only when there are changes, and it opens the changes section', () => {
+    render(<PinnedSummary added={5} completed={0} removed={2} running={0} sessionKey={sessionKey} title="Aro" />)
+
+    const chip = screen.getByRole('button', { name: 'Open changes' })
+    expect(chip.textContent).toContain('+5')
+    expect(chip.textContent).toContain('−2')
+    fireEvent.click(chip)
+    expect($rightSidebarSection.get()).toBe('changes')
+  })
+
   it('pure helper isOverviewPanelVisible respects all dynamic size and toggle rules', () => {
     // 1. Workspace closed (0%): visible by default
     expect(isOverviewPanelVisible(sessionKey, false, 0, false, false, false)).toBe(true)

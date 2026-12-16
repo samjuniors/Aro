@@ -22,6 +22,29 @@ interface SummaryContentProps {
   openSection: (section: ContextSectionId) => void
 }
 
+type SummaryData = ReturnType<typeof usePinnedSummaryData>
+
+export function summaryActiveTodo(data: SummaryData) {
+  return data.todos.find(todo => todo.status === 'in_progress') ?? data.todos.find(todo => todo.status === 'pending')
+}
+
+export function summaryHasWork(
+  data: SummaryData,
+  counts: Pick<SummaryContentProps, 'added' | 'completed' | 'removed' | 'running'>
+): boolean {
+  return Boolean(
+    counts.added > 0 ||
+      counts.removed > 0 ||
+      data.pullRequest ||
+      data.processes.length ||
+      summaryActiveTodo(data) ||
+      data.goal ||
+      counts.running ||
+      counts.completed ||
+      data.sources.length
+  )
+}
+
 export function PinnedSummaryContent({
   sessionKey,
   prefs,
@@ -35,22 +58,10 @@ export function PinnedSummaryContent({
   const data = usePinnedSummaryData(sessionKey)
   const [sourcesExpanded, setSourcesExpanded] = useState(true)
 
-  const activeTodo =
-    data.todos.find(todo => todo.status === 'in_progress') ?? data.todos.find(todo => todo.status === 'pending')
-
+  const activeTodo = summaryActiveTodo(data)
   const counted = data.todos.filter(todo => todo.status !== 'cancelled')
   const done = counted.filter(todo => todo.status === 'completed').length
-
-  const hasWork =
-    added > 0 ||
-    removed > 0 ||
-    data.pullRequest ||
-    data.processes.length ||
-    activeTodo ||
-    data.goal ||
-    running ||
-    completed ||
-    data.sources.length
+  const hasWork = summaryHasWork(data, { added, completed, removed, running })
 
   return (
     <div className="aro-summary-content">
