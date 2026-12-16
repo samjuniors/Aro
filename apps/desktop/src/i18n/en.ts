@@ -3585,6 +3585,7 @@ export const en: Translations = {
     triggerTip: (mode: string, yolo: boolean) => `Approval mode: ${mode}${yolo ? ' · YOLO bypass on' : ''} · click to change`
   },
   aroCompose: {
+    tabKey: 'Tab',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {

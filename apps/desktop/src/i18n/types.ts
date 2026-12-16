@@ -3018,6 +3018,7 @@ export interface Translations {
     triggerTip: (mode: string, yolo: boolean) => string
   }
   aroCompose: {
+    tabKey: string
     thinking: string
     thinkingLabel: (level: string) => string
     levels: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>

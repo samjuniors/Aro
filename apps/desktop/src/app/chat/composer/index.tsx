@@ -50,6 +50,7 @@ import { POPOUT_WIDTH_REM } from '@/store/composer-popout'
 import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/store/composer-queue'
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
+import { clearNextStep } from '@/store/next-step'
 import { notifyError } from '@/store/notifications'
 import { $projectScope } from '@/store/project-scope'
 import {
@@ -122,6 +123,7 @@ import { useComposerUrlDialog } from './hooks/use-composer-url-dialog'
 import { useComposerVoice } from './hooks/use-composer-voice'
 import { useEmojiCompletions } from './hooks/use-emoji-completions'
 import { useComposerMicroActions } from './hooks/use-micro-actions'
+import { useNextStep } from './hooks/use-next-step'
 import { useSlashCompletions } from './hooks/use-slash-completions'
 import { useStatusDrawer } from './hooks/use-status-drawer'
 import { useSessionStatusPresence } from './hooks/use-status-presence'
@@ -282,6 +284,8 @@ export function ChatBar({
   // Publishes contributed micro actions for this session; the status stack
   // renders them as the pill strip at the top of the overlay lane.
   useComposerMicroActions(statusSessionId, busy)
+
+  const suggestedNextStep = useNextStep(statusSessionId, busy, scope.$messages)
 
   const composerRef = useRef<HTMLFormElement | null>(null)
   // The dock wraps the strips + status stack + composer; the thread's bottom
@@ -462,6 +466,8 @@ export function ChatBar({
   })
 
   const hasComposerPayload = hasText || attachments.length > 0
+  // Shown as ghost text only while the box can take input.
+  const nextStep = disabled || reconnecting ? '' : suggestedNextStep
   const canSubmit = busy || hasComposerPayload
 
   // Steer only makes sense mid-turn, text-only (the gateway can't carry images
@@ -743,6 +749,15 @@ export function ChatBar({
     // this guard, pressing Enter to finalise a Korean/Japanese/Chinese IME
     // preedit fires submitDraft() and splits the message mid-word.
     if (composingRef.current || event.nativeEvent.isComposing) {
+      return
+    }
+
+    // Tab on an empty box takes the suggested next step (the ghost text).
+    if (event.key === 'Tab' && !event.shiftKey && nextStep && !liveComposerDraft(editorRef.current, draftRef.current).trim()) {
+      event.preventDefault()
+      insertText(nextStep)
+      clearNextStep(statusSessionId ?? '')
+
       return
     }
 
@@ -1316,7 +1331,13 @@ export function ChatBar({
           hudNativeDrag && '[-webkit-app-region:no-drag]'
         )}
         contentEditable={!inputDisabled}
-        data-placeholder={isAro && !sessionId && !disabled && !reconnecting ? 'Do anything' : placeholder}
+        data-placeholder={
+          nextStep
+            ? nextStep
+            : isAro && !sessionId && !disabled && !reconnecting
+              ? 'Do anything'
+              : placeholder
+        }
         data-slot={RICH_INPUT_SLOT}
         dir={textDirection}
         onBeforeInput={handleEditorBeforeInput}
@@ -1379,6 +1400,15 @@ export function ChatBar({
         suppressContentEditableWarning
       />
       <ComposerDirectiveActions editorRef={editorRef} />
+      {nextStep && !hasComposerPayload ? (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 font-aro-mono text-aro-xs text-aro-ink-4"
+          data-aro-next-step=""
+        >
+          {t.aroCompose.tabKey}
+        </kbd>
+      ) : null}
       {/* assistant-ui requires ComposerPrimitive.Input somewhere in the tree
         so the composer-state binding (text + IME + paste + form-submit hookup)
         wires up. We render the real input UI ourselves above via the

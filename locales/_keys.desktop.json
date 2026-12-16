@@ -182,6 +182,7 @@
     "aroCompose.roles.local",
     "aroCompose.roles.reasoning",
     "aroCompose.searchModels",
+    "aroCompose.tabKey",
     "aroCompose.thinking",
     "aroCompose.thinkingLabel",
     "aroComposer.clean",
