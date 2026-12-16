@@ -8,7 +8,7 @@ calling `_stored_session_runtime_overrides` + `_resolve_agent_model_runtime` aga
 (a) a known provider with no credentials (`anthropic`) hard-fails with `AuthError` unless a fallback
 chain is configured, so the chat cannot send again until the user switches model by hand;
 (b) a removed/renamed provider that `canonical_custom_identity` cannot heal was blanked, so the stored
-model (and, for custom providers, the stored endpoint snapshot) silently went to the profile's provider,
+model silently went to the profile's provider,
 with no notice; the docstring said "falls back to the configured default" but only the provider did.
 Decision: (1) when healing fails, keep the stale provider name and drop the stored `base_url`/`api_mode`,
 so resolution fails instead of recombining; (2) in `_resolve_agent_model_runtime`, when a dict model
