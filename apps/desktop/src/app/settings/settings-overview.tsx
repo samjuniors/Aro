@@ -1,5 +1,7 @@
 import { useStore } from '@nanostores/react'
+import { useEffect } from 'react'
 
+import { approvalModeCopy } from '@/app/chat/composer/approval-mode-pill'
 import { useI18n } from '@/i18n'
 import {
   BarChart3,
@@ -16,8 +18,12 @@ import {
   ShieldLock,
   Wrench
 } from '@/lib/icons'
+import { $approvalModes, syncApprovalModeForProfile } from '@/store/approval-mode'
+import { $gateway } from '@/store/gateway'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $petInfo } from '@/store/pet'
+import { $activeGatewayProfile } from '@/store/profile'
+import { $currentModel, $currentProvider } from '@/store/session'
 
 import { MinimalThemeModeToggle } from './minimal-theme-mode-toggle'
 import { ListRow, SettingsContent, SettingsGroup } from './primitives'
@@ -79,15 +85,37 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   const { t } = useI18n()
   const localModelsAvailable = useStore($localModelsEnabled)
   const pet = useStore($petInfo)
+  const model = useStore($currentModel)
+  const provider = useStore($currentProvider)
+  const profile = useStore($activeGatewayProfile) || 'default'
+  // Only what the app has actually read: no mode until the profile's approvals.mode has synced.
+  const approvalMode = useStore($approvalModes)[profile]
+  const gateway = useStore($gateway)
 
-  const daily: OverviewDestination[] = [
+  useEffect(() => {
+    if (gateway) {
+      void syncApprovalModeForProfile((method, params) => gateway.request(method, params), profile).catch(() => undefined)
+    }
+  }, [gateway, profile])
+
+  const setup: OverviewDestination[] = [
     {
       label: t.settings.sections.model,
-      description: 'Choose your main coding model and fallback.',
+      description: model ? (provider ? `${model} · ${provider}` : model) : t.aroSettingsGroups.modelNotChosen,
       icon: Cpu,
       view: 'config:model',
       page: 'main'
     },
+    {
+      label: t.settings.sections.safety,
+      description: approvalMode ? approvalModeCopy(t, approvalMode).label : t.aroSettingsGroups.notLoaded,
+      icon: ShieldLock,
+      view: 'config:safety',
+      page: 'approvals'
+    }
+  ]
+
+  const daily: OverviewDestination[] = [
     {
       label: t.settings.nav.accountsAndProviders,
       description: 'Connect BYOK model providers (OpenAI, Anthropic, Gemini, OpenRouter, local) and API keys.',
@@ -106,13 +134,6 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
       icon: FolderOpen,
       view: 'config:workspace',
       page: 'projects'
-    },
-    {
-      label: t.settings.sections.safety,
-      description: 'Inspect approval preferences and agent boundaries.',
-      icon: ShieldLock,
-      view: 'config:safety',
-      page: 'approvals'
     }
   ]
 
@@ -185,6 +206,10 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
         </p>
         <MinimalThemeModeToggle />
       </div>
+
+      <SettingsGroup title={t.aroSettingsGroups.yourSetup}>
+        <OverviewRows items={setup} onOpen={onOpen} />
+      </SettingsGroup>
 
       <SettingsGroup title={t.aroSettingsGroups.startHere}>
         <OverviewRows items={daily} onOpen={onOpen} />

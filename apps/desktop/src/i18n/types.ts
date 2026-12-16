@@ -732,6 +732,8 @@ export interface Translations {
     resetFailed: string
     nav: {
       accountsAndProviders: string
+      models: string
+      defaultModel: string
       overview: string
       moreSettings: string
       fewerSettings: string
@@ -3483,6 +3485,9 @@ export interface Translations {
     startHere: string
     makeAroYours: string
     exploreWhenNeeded: string
+    yourSetup: string
+    modelNotChosen: string
+    notLoaded: string
   }
   aroWindow: {
     controls: string

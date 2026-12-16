@@ -877,7 +877,9 @@ export const en: Translations = {
       overview: 'Overview',
       moreSettings: 'More settings',
       fewerSettings: 'Fewer settings',
-      accountsAndProviders: 'Models & Providers',
+      accountsAndProviders: 'Providers & keys',
+      models: 'Models',
+      defaultModel: 'Default model',
       credentials: 'Credentials',
       providers: 'Providers',
       providerAccounts: 'Accounts',
@@ -1096,7 +1098,7 @@ export const en: Translations = {
       chat: 'Chat',
       appearance: 'Appearance',
       workspace: 'Workspace',
-      safety: 'Safety',
+      safety: 'Permissions',
       memory: 'Memory & Context',
       voice: 'Voice',
       advanced: 'Advanced'
@@ -4081,7 +4083,10 @@ export const en: Translations = {
   aroSettingsGroups: {
     startHere: 'Start here',
     makeAroYours: 'Make Aro yours',
-    exploreWhenNeeded: 'Explore when needed'
+    exploreWhenNeeded: 'Explore when needed',
+    yourSetup: 'Your setup',
+    modelNotChosen: 'No model chosen yet',
+    notLoaded: 'Not loaded yet'
   },
   aroWindow: {
     controls: 'Window controls',

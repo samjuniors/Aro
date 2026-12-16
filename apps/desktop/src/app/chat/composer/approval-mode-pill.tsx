@@ -68,7 +68,7 @@ const APPROVAL_MODES = [
  * session is active (the flag is global, not per-draft).
  */
 /** Resolve a mode's translated copy; ids stay the wire values. */
-function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
+export function approvalModeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
   const c = t.aroApproval
 
   return id === 'smart'
@@ -114,7 +114,7 @@ export function ApprovalModePill({
 
   const activeMeta = APPROVAL_MODES.find(m => m.id === currentMode) ?? APPROVAL_MODES[0]
   const Icon = activeMeta.icon
-  const activeCopy = modeCopy(t, activeMeta.id)
+  const activeCopy = approvalModeCopy(t, activeMeta.id)
 
   const handleSelect = async (mode: ApprovalMode) => {
     if (mode === currentMode || !gateway) {
@@ -195,7 +195,7 @@ export function ApprovalModePill({
         </div>
         {APPROVAL_MODES.map(m => {
           const ItemIcon = m.icon
-          const copy = modeCopy(t, m.id)
+          const copy = approvalModeCopy(t, m.id)
           const isSelected = m.id === currentMode
 
           return (
