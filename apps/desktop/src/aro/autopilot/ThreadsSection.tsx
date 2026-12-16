@@ -8,8 +8,9 @@ import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { notifyError } from '@/store/notifications'
 
-import { $autopilotEnabled, AUTOPILOT_PLUGIN, enableAutopilot } from './autopilot'
+import { $autopilotEnabled, $openThreadId, AUTOPILOT_PLUGIN, enableAutopilot, openThread } from './autopilot'
 import { groupThreads, type ThreadBoard, type ThreadGroupId } from './threads'
+import { ThreadView } from './ThreadView'
 
 const DOT: Record<ThreadGroupId, string> = {
   review: 'text-aro-mint',
@@ -22,8 +23,13 @@ const DOT: Record<ThreadGroupId, string> = {
  *  what it needs from you. Data is the Kanban board; it polls while open. */
 export function ThreadsSection() {
   const enabled = useStore($autopilotEnabled)
+  const openId = useStore($openThreadId)
 
-  return enabled ? <ThreadList /> : <ThreadsSetup />
+  if (!enabled) {
+    return <ThreadsSetup />
+  }
+
+  return openId ? <ThreadView id={openId} /> : <ThreadList />
 }
 
 function ThreadsSetup() {
@@ -102,7 +108,12 @@ function ThreadList() {
           </h4>
           <ul>
             {group.threads.map(thread => (
-              <li className="flex items-start gap-2 rounded-control px-1 py-1.5 hover:bg-aro-hover" key={thread.id}>
+              <li key={thread.id}>
+                <button
+                  className="flex w-full items-start gap-2 rounded-control px-1 py-1.5 text-left hover:bg-aro-hover"
+                  onClick={() => openThread(thread.id)}
+                  type="button"
+                >
                 <svg aria-hidden="true" className={cn('mt-[7px] size-1.5 shrink-0', DOT[group.id])} viewBox="0 0 6 6">
                   <circle cx="3" cy="3" fill="currentColor" r="3" />
                 </svg>
@@ -117,6 +128,7 @@ function ThreadList() {
                     {a.progress(thread.progress.done, thread.progress.total)}
                   </span>
                 ) : null}
+                </button>
               </li>
             ))}
           </ul>

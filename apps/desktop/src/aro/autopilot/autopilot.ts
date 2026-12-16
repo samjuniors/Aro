@@ -24,6 +24,11 @@ export async function enableAutopilot(): Promise<void> {
   await setPluginEnabled(AUTOPILOT_PLUGIN, true)
 }
 
+/** The thread open in the Threads pane, or null for the list. */
+export const $openThreadId = atom<null | string>(null)
+export const openThread = (id: string) => $openThreadId.set(id)
+export const closeThread = () => $openThreadId.set(null)
+
 export const leadSessionId = (): null | string => readKey(LEAD_KEY) || null
 
 let stopWatchingNewLead: (() => void) | null = null

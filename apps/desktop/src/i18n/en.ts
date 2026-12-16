@@ -4126,7 +4126,31 @@ export const en: Translations = {
     emptyTitle: 'No threads yet',
     emptyText: 'Ask the lead chat for something bigger than one change. It will start a thread for each piece and list them here.',
     groups: { review: 'Ready for review', waiting: 'Waiting on you', working: 'Working', resolved: 'Resolved' },
-    progress: (done: number, total: number) => `${done}/${total}`
+    progress: (done: number, total: number) => `${done}/${total}`,
+    thread: {
+      back: 'Back to threads',
+      stop: 'Stop',
+      resolve: 'Resolve',
+      actionFailed: 'That did not go through',
+      checklist: (done: number, total: number) => `${done} of ${total} done`,
+      files: (count: number) => (count === 1 ? '1 file' : `${count} files`),
+      prs: (count: number) => (count === 1 ? '1 PR' : `${count} PRs`),
+      messageLabel: 'Message this thread',
+      messagePlaceholder: 'Message this thread',
+      answerPlaceholder: 'Answer to let it continue',
+      send: 'Send',
+      sendAndContinue: 'Send and continue',
+      events: {
+        started: 'Started',
+        note: 'Update',
+        blocked: 'Waiting on you',
+        unblocked: 'Continuing',
+        review: 'Ready for review',
+        done: 'Resolved',
+        stopped: 'Stopped',
+        failed: 'Failed'
+      }
+    }
   },
   aroSidebar: {
     autopilot: 'Routines',

@@ -3528,6 +3528,30 @@ export interface Translations {
     emptyText: string
     groups: { review: string; waiting: string; working: string; resolved: string }
     progress: (done: number, total: number) => string
+    thread: {
+      back: string
+      stop: string
+      resolve: string
+      actionFailed: string
+      checklist: (done: number, total: number) => string
+      files: (count: number) => string
+      prs: (count: number) => string
+      messageLabel: string
+      messagePlaceholder: string
+      answerPlaceholder: string
+      send: string
+      sendAndContinue: string
+      events: {
+        started: string
+        note: string
+        blocked: string
+        unblocked: string
+        review: string
+        done: string
+        stopped: string
+        failed: string
+      }
+    }
   }
   aroSidebar: {
     autopilot: string
