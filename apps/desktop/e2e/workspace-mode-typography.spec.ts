@@ -56,7 +56,7 @@ test('audit the built desktop routes, settings alignment, and workspace switchin
 
     for (const [button, heading] of [
       ['Chats', 'Sessions'],
-      ['Autopilot', 'Autopilot'],
+      ['Routines', 'Routines'],
       ['Skills and connectors', 'Capabilities'],
       ['Artifacts', 'Artifacts']
     ]) {

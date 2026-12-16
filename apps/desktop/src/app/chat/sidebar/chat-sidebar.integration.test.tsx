@@ -152,7 +152,7 @@ describe('ChatSidebar navigation activity', () => {
       ['/capabilities', 'capabilities', 'Capabilities'],
       ['/messaging', 'messaging', 'Messaging'],
       ['/artifacts', 'artifacts', 'Artifacts'],
-      ['/cron', 'cron', 'Autopilot']
+      ['/cron', 'cron', 'Routines']
     ] as const) {
       cleanup()
       focus('workspace-group')

@@ -97,7 +97,7 @@ describe('the pane follows the roster hydrating after mount', () => {
 
     await waitFor(() => expect(screen.queryByText('This bot has to appear in the roster first.')).toBeNull())
     expect(await screen.findByText('Report')).toBeTruthy()
-    expect(screen.getByText('Autopilot')).toBeTruthy()
+    expect(screen.getByText('Routines')).toBeTruthy()
   })
 
   it('offers a create affordance once the owner resolves', async () => {
@@ -108,7 +108,7 @@ describe('the pane follows the roster hydrating after mount', () => {
 
     // The reported "create silently no-ops" symptom starts here: while the
     // owner is stuck unresolved the pane never offers any create control.
-    expect(await screen.findByText('Nothing on Autopilot yet')).toBeTruthy()
+    expect(await screen.findByText('No routines yet')).toBeTruthy()
 
     // Both doors: the header action and the empty state's own call to action.
     const create = screen.getAllByRole('button', { name: 'New routine' })

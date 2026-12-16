@@ -45,7 +45,7 @@ it('renders the navigation rail with Tabler icons and accessible labels', () => 
   expect(chats).toBeTruthy()
   expect(chats.querySelector('svg')).toBeTruthy()
 
-  const tasks = screen.getByRole('button', { name: 'Autopilot' })
+  const tasks = screen.getByRole('button', { name: 'Routines' })
   expect(tasks).toBeTruthy()
 
   const skills = screen.getByRole('button', { name: 'Skills and connectors' })

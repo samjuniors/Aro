@@ -3334,8 +3334,8 @@ export const en: Translations = {
   },
 
   cron: {
-    close: 'Close Autopilot',
-    title: 'Autopilot',
+    close: 'Close Routines',
+    title: 'Routines',
     count: count => `${count} ${count === 1 ? 'routine' : 'routines'}`,
     search: 'Search routines...',
     loading: 'Loading routines...',
@@ -3395,9 +3395,9 @@ export const en: Translations = {
     everyHourAt: minute => `Every hour at :${minute}`,
     newCron: 'New routine',
     emptyDescNew:
-      'Autopilot runs a prompt for you on a schedule, like a morning check of a repo or a weekly dependency review, and sends the result where you choose.',
+      'A routine runs a prompt for you on a schedule, like a morning check of a repo or a weekly dependency review, and sends the result where you choose.',
     emptyDescSearch: 'Try a broader search query.',
-    emptyTitleNew: 'Nothing on Autopilot yet',
+    emptyTitleNew: 'No routines yet',
     emptyTitleSearch: 'No matches',
     last: 'Last:',
     next: 'Next:',
@@ -3534,7 +3534,7 @@ export const en: Translations = {
     appNavigation: 'App navigation',
     home: 'Home',
     chats: 'Chats',
-    scheduledTasks: 'Autopilot',
+    scheduledTasks: 'Routines',
     chatBots: 'Chat bots',
     skillsAndConnectors: 'Skills and connectors',
     artifacts: 'Artifacts',
@@ -4105,7 +4105,7 @@ export const en: Translations = {
     replay: 'Replay tour'
   },
   aroSidebar: {
-    autopilot: 'Autopilot',
+    autopilot: 'Routines',
     autopilotOn: (count: number) => `${count} on`,
     tasks: 'Tasks',
     showMore: (count: number) => `Show ${count} more`,
@@ -4204,7 +4204,7 @@ export const en: Translations = {
       capabilities: 'Capabilities',
       messaging: 'Messaging',
       artifacts: 'Artifacts',
-      cron: 'Autopilot'
+      cron: 'Routines'
     },
     searchAria: 'Search sessions',
     searchPlaceholder: 'Search sessions…',
