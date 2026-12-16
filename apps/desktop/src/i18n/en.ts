@@ -4127,6 +4127,7 @@ export const en: Translations = {
     emptyText: 'Ask the lead chat for something bigger than one change. It will start a thread for each piece and list them here.',
     groups: { review: 'Ready for review', waiting: 'Waiting on you', working: 'Working', resolved: 'Resolved' },
     progress: (done: number, total: number) => `${done}/${total}`,
+    link: { starting: (title: string) => `↳ Starting a thread: ${title}` },
     thread: {
       back: 'Back to threads',
       stop: 'Stop',

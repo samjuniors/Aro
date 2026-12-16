@@ -3528,6 +3528,7 @@ export interface Translations {
     emptyText: string
     groups: { review: string; waiting: string; working: string; resolved: string }
     progress: (done: number, total: number) => string
+    link: { starting: (title: string) => string }
     thread: {
       back: string
       stop: string

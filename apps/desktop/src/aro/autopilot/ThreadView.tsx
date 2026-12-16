@@ -44,11 +44,12 @@ export function ThreadView({ id }: { id: string }) {
     }
   }
 
-  if (!data) {
+  // A malformed reply (old backend, proxy page) reads as a load failure, not a crash.
+  if (!data?.task) {
     return (
       <div className="p-3">
         <BackButton label={a.thread.back} />
-        {error ? <span className="mt-3 block text-aro-sm text-aro-ink-3">{a.loadFailed}</span> : null}
+        {error || data ? <span className="mt-3 block text-aro-sm text-aro-ink-3">{a.loadFailed}</span> : null}
       </div>
     )
   }
