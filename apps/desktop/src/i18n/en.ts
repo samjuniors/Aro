@@ -3334,11 +3334,11 @@ export const en: Translations = {
   },
 
   cron: {
-    close: 'Close cron',
-    title: 'Scheduled jobs',
-    count: count => `${count} ${count === 1 ? 'job' : 'jobs'}`,
-    search: 'Search cron jobs...',
-    loading: 'Loading cron jobs...',
+    close: 'Close Autopilot',
+    title: 'Autopilot',
+    count: count => `${count} ${count === 1 ? 'routine' : 'routines'}`,
+    search: 'Search routines...',
+    loading: 'Loading routines...',
     states: {
       enabled: 'enabled',
       scheduled: 'scheduled',
@@ -3349,7 +3349,7 @@ export const en: Translations = {
       completed: 'completed'
     },
     lastRunFailed: 'Last run failed:',
-    editJob: 'Edit job',
+    editJob: 'Edit routine',
     runAgain: 'Run again',
     deliveryLabels: {
       local: 'This desktop',
@@ -3393,11 +3393,11 @@ export const en: Translations = {
     monthlyOnDayAt: (dayOfMonth, time) => `Monthly on day ${dayOfMonth} at ${time}`,
     topOfHour: 'At the top of every hour',
     everyHourAt: minute => `Every hour at :${minute}`,
-    newCron: 'New cron',
+    newCron: 'New routine',
     emptyDescNew:
-      'Schedule a prompt to run on a cron expression. Aro will run it and deliver results to the destination you pick.',
+      'Autopilot runs a prompt for you on a schedule, like a morning check of a repo or a weekly dependency review, and sends the result where you choose.',
     emptyDescSearch: 'Try a broader search query.',
-    emptyTitleNew: 'No scheduled jobs yet',
+    emptyTitleNew: 'Nothing on Autopilot yet',
     emptyTitleSearch: 'No matches',
     last: 'Last:',
     next: 'Next:',
@@ -3534,7 +3534,7 @@ export const en: Translations = {
     appNavigation: 'App navigation',
     home: 'Home',
     chats: 'Chats',
-    scheduledTasks: 'Scheduled tasks',
+    scheduledTasks: 'Autopilot',
     chatBots: 'Chat bots',
     skillsAndConnectors: 'Skills and connectors',
     artifacts: 'Artifacts',
@@ -4204,7 +4204,7 @@ export const en: Translations = {
       capabilities: 'Capabilities',
       messaging: 'Messaging',
       artifacts: 'Artifacts',
-      cron: 'Scheduled jobs'
+      cron: 'Autopilot'
     },
     searchAria: 'Search sessions',
     searchPlaceholder: 'Search sessions…',
