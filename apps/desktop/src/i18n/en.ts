@@ -4102,6 +4102,11 @@ export const en: Translations = {
     replay: 'Replay tour'
   },
   aroSidebar: {
+    autopilot: 'Autopilot',
+    autopilotOn: (count: number) => `${count} on`,
+    tasks: 'Tasks',
+    showMore: (count: number) => `Show ${count} more`,
+    showLess: 'Show less',
     runningTurn: 'Running turn',
     sessionError: 'Session error',
     archiveChat: 'Archive chat',

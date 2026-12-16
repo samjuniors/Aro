@@ -3503,6 +3503,11 @@ export interface Translations {
     replay: string
   }
   aroSidebar: {
+    autopilot: string
+    autopilotOn: (count: number) => string
+    tasks: string
+    showMore: (count: number) => string
+    showLess: string
     runningTurn: string
     sessionError: string
     archiveChat: string
