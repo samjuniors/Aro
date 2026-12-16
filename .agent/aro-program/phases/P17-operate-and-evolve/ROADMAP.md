@@ -121,6 +121,10 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   swaps, or tells the user. Step 2 only if it fails or swaps silently: fall back to the profile default and say so in one visible notice,
   without rewriting past turns or the system prompt mid-conversation. Files likely: session resume paths in `tui_gateway/`, `cli.py`
   mixins, `agent/agent_init.py`. Size: S verify / M fix.
+  Step 1 verified 2026-12-16 (temp `HERMES_HOME`): signed-out saved provider hard-fails with `AuthError`; a removed, unhealable provider
+  silently sent the saved model to the profile's provider. Step 2 built in `tui_gateway/server.py` only (profile default + existing one-shot
+  notice; ADR 0036 proposed). CLI `--resume` not changed.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/132 (branch aro/cw-2026-12-16-resume-unavailable-model) — awaiting founder review.
 - Folded into CW-4: multi-channel scheduled delivery (Aro `cron/scheduler_delivery.py`), fail-closed hooks (`agent/shell_hooks.py`),
   plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
   Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
@@ -160,3 +164,20 @@ Source: `evidence/competitor-watch/2026-12-15.md`. Not scope; same draft-PR rule
 - Addendum 2026-12-15 (China-lab sweep: DeepSeek, Kimi, Z.ai ZCode, Qwen, MiniMax): no new item — Aro already has computer use,
   on-demand tool loading, invalid-argument recovery and per-child delegation models. **Re-rank: CW-11 is the next pick after CW-13**;
   Kimi Code 2.7.3 (11-24) fixed the same "session won't open after its model became unavailable" class as Antigravity 2.40.
+
+### 2026-12-16 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-16.md`. Not scope; same draft-PR rule as above.
+
+- CW-11 picked today (verify done, built) — see its entry above; draft PR #132.
+- [ ] CW-14. **Billing-class guard on model fallback** (ADD, verify first; Claude Code 2.1.348 stops before continuing a chat on another
+  account, 12-15). Step 1: from data Aro already has (credential source: OAuth/pool vs API key vs local endpoint), check whether resume
+  (CW-11) or the fallback chain can move a chat from subscription/local to a metered key, and whether the user learns before the turn.
+  Step 2 only if it can: show the switch before the turn in attended sessions; in unattended runs (cron, gateway rooms) stop with a clear
+  error unless `config.yaml` allows it. No env var, no system-prompt change. Accept: E2E against a temp `HERMES_HOME` for both outcomes.
+  Files likely: `tui_gateway/server.py` (`_resolve_agent_model_runtime`), `aro_cli/fallback_config.py`, `aro_cli/runtime_provider.py`,
+  `cron/`, `tests/tui_gateway/`. Size: S verify / M build.
+- Re-rank: **CW-12 (goal spend cap) is the next pick** — ZCode 4.2.1 (12-15) pauses workflows at usage limits with an auto-continue toggle.
+- Folded into CW-4: MCP client / compaction tracing (Claude Platform 12-15..16), partner-plugin counts and browser URL allowlists
+  (Antigravity 2.41.1) — keep, don't headline.
+- Not pursued: Decisions API / auto reasoning escalation (D-25 intake owns models), CodeMender dashboards, Skydive parity (Aro has computer
+  use), git-dir restriction (SECURITY.md §3.2), MiniMax MFlashKV / Finance Last Exam (infra/benchmark).
