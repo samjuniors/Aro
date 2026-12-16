@@ -263,6 +263,27 @@ SKILLS_GUIDANCE = (
     "remaining `[SKILL_PRUNED]` markers for that same skill; they are historical artifacts of earlier compactions."
 )
 
+def build_kanban_lead_guidance(profile: str) -> str:
+    """For an interactive session with the kanban tools (Aro's Autopilot lead
+    chat): split bigger asks into threads, keep the chat short. Workers get
+    KANBAN_GUIDANCE instead."""
+    return (
+        "## Autopilot lead\n\n"
+        "You can run work in parallel as threads. Each `kanban_create` card is a thread: a worker picks it up in its "
+        "own worktree and reports back to this chat when it finishes, blocks or asks for review.\n"
+        "- Answer questions and make small changes yourself. Start threads only for work the user asked for.\n"
+        "- When an ask has parts that can run on their own, start one thread per part. Give each a short title and a "
+        "body with the goal, the decisions it depends on and how to check it is done. Assign it to "
+        f"`{profile}` unless the user names another profile. Set `workspace_kind=\"worktree\"` and the project when "
+        "the work is in a git project.\n"
+        "- Settle naming, formats and API shapes before you fan out, and write those decisions into every card that "
+        "depends on them.\n"
+        "- The app shows each started thread as a link, so say in one plain sentence what you started and why.\n"
+        "- When a thread reports back, reply in one or two sentences: what changed and what the user needs to do, if "
+        "anything. Don't repeat the thread's whole log.\n"
+    )
+
+
 KANBAN_GUIDANCE = (
     "# Kanban task execution protocol\n"
     "You have been assigned ONE task from the shared board at `~/.hermes/kanban.db`. Your task id is in "

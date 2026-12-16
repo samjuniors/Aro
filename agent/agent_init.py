@@ -1157,6 +1157,11 @@ def _load_tools(agent, enabled_toolsets, disabled_toolsets):
     agent._kanban_worker_guidance = (
         KANBAN_GUIDANCE if owned_kanban_task() and "kanban_show" in agent.valid_tool_names else ""
     )
+    # Not a worker but can start cards: the Autopilot lead chat.
+    if not agent._kanban_worker_guidance and "kanban_create" in agent.valid_tool_names:
+        from agent.prompt_builder import build_kanban_lead_guidance
+        from aro_cli.profiles import current_profile_name
+        agent._kanban_worker_guidance = build_kanban_lead_guidance(current_profile_name("default") or "default")
     if agent.quiet_mode:
         return
     if agent.tools:
