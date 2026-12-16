@@ -450,7 +450,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   margin-inline-end: 4px;
   padding: 0 8px;
   border: 1px solid var(--aro-line-soft);
-  border-radius: 999px;
+  border-radius: var(--aro-radius-pill);
   font-family: var(--aro-font-code);
   font-size: var(--aro-text-xs);
   color: var(--aro-ink-3);
