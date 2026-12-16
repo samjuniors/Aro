@@ -1701,7 +1701,7 @@ def _stored_session_runtime_overrides(row: dict | None) -> dict:
         # The endpoint and its wire belong to the provider this chat left; resolve the stored one's own.
         base_url = api_mode = ""
     # Heal a stale provider persisted by an older build (renamed/removed custom provider → "Unknown provider"):
-    # recover ``custom:<name>`` from the stored base_url, then from the entry serving the model; else drop it.
+    # recover ``custom:<name>`` from the stored base_url, then from the entry serving the model; else drop its endpoint.
     if provider and not _is_routable_provider(provider):
         healed = None
         try:
