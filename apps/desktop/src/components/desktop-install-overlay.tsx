@@ -488,12 +488,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
             </div>
           ) : null}
 
-          {localPres.showInstallTo ? (
-            <div className="mt-6 text-center text-aro-xs text-muted-foreground">
-              {copy.installTo}{' '}
-              <code className="font-mono text-(--ui-text-secondary)">{state.setupChoice.activeRoot}</code>
-            </div>
-          ) : null}
         </SetupFrame>
       </div>
     )

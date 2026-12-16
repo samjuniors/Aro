@@ -108,13 +108,13 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     expect(await screen.findByText('Set up Aro')).toBeTruthy()
     expect(screen.getByText('Connect to Aro on another machine')).toBeTruthy()
-    expect(screen.getByText('Install Aro locally')).toBeTruthy()
-    expect(screen.getByText(/Will install to/i)).toBeTruthy()
+    expect(screen.getByText('Install Aro')).toBeTruthy()
+    expect(screen.queryByText(/Will install to/i)).toBeNull()
     expect(screen.queryByText(/steps complete/i)).toBeNull()
     expect(screen.queryByText(/Fetching installer manifest/i)).toBeNull()
   })
 
-  it('continues local bootstrap only when Install Aro locally is selected', async () => {
+  it('continues local bootstrap only when Install Aro is selected', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
         setupChoice: {
@@ -128,7 +128,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Install Aro locally'))
+    fireEvent.click(await screen.findByText('Install Aro'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
     expect(screen.getByText('Set up Aro')).toBeTruthy()
@@ -156,7 +156,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    const install = (await screen.findByText('Install Aro locally')).closest('button') as HTMLButtonElement
+    const install = (await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     expect(
@@ -183,7 +183,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     // Click the instant the choice paints, before React drains the passive
     // effect that reacts to the first snapshot. A loaded runner hits this
     // window by accident; observing the DOM directly hits it every time.
-    const install = (await whenPresent('Install Aro locally')).closest('button') as HTMLButtonElement
+    const install = (await whenPresent('Install Aro')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     await act(async () => {
@@ -208,7 +208,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click((await screen.findByText('Install Aro locally')).closest('button') as HTMLButtonElement)
+    fireEvent.click((await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement)
     expect(
       await screen.findByText('Local installation could not start. Restart Aro Desktop and try again.')
     ).toBeTruthy()
@@ -256,7 +256,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     fireEvent.click(screen.getByText('Back'))
 
     expect(await screen.findByText('Set up Aro')).toBeTruthy()
-    expect(screen.getByText('Install Aro locally')).toBeTruthy()
+    expect(screen.getByText('Install Aro')).toBeTruthy()
   })
 
   it('requires a successful token connection test before applying remote config', async () => {
@@ -484,7 +484,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     expect(saveConnectionConfig).not.toHaveBeenCalled()
     expect(desktop.applyConnectionConfig).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Back'))
-    fireEvent.click(await screen.findByText('Install Aro locally'))
+    fireEvent.click(await screen.findByText('Install Aro'))
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
     expect(saveConnectionConfig).not.toHaveBeenCalled()
   })
@@ -574,9 +574,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 })
 
 it.each([
-  ['installed', false, 'Use Aro on this computer', /already on this computer/i, false],
-  ['bundled', true, 'Use Aro on this computer', /already on this computer/i, false],
-  [undefined, false, 'Install Aro locally', /only happens once/i, true]
+  ['installed', false, 'Start Aro', /already on this computer/i, false],
+  ['bundled', true, 'Start Aro', /already on this computer/i, false],
+  [undefined, false, 'Install Aro', /only happens once/i, false]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (
@@ -600,8 +600,8 @@ it.each([
     expect(screen.getByText(description)).toBeTruthy()
     expect(screen.queryByText(/Will install to/i) !== null).toBe(footer)
 
-    if (!footer) {
-      expect(screen.queryByText('Install Aro locally')).toBeNull()
+    if (local !== undefined) {
+      expect(screen.queryByText('Install Aro')).toBeNull()
     }
   }
 )
