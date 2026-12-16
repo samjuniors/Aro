@@ -12,8 +12,11 @@ export function EnvPill({
   cwd,
   disabled,
   onBranchOff,
-  onOpenWorktree
+  onOpenWorktree,
+  sentence
 }: {
+  /** Aro composer: render as "on <branch>" inside the context sentence; nothing without git. */
+  sentence?: boolean
   cwd?: string | null
   disabled?: boolean
   onBranchOff?: () => void
@@ -29,6 +32,7 @@ export function EnvPill({
   useEffect(() => {
     if (!cwd) {return}
     const unregister = registerRepoStatusCwd(cwd)
+
     return () => {
       unregister?.()
     }
@@ -41,7 +45,11 @@ export function EnvPill({
   const label = isWorktree ? `Worktree: ${currentBranch}` : hasGit ? `Local (${currentBranch})` : 'Local'
   const Icon = isWorktree ? IconGit : IconLaptop
 
-  return (
+  if (sentence && !hasGit) {
+    return null
+  }
+
+  const menu = (
     <DropdownMenu onOpenChange={setOpen} open={open}>
       <Tip label={hasGit ? (isWorktree ? `Active worktree (${currentBranch})` : `Local repo (${currentBranch})`) : 'Environment: Local'}>
         <DropdownMenuTrigger asChild>
@@ -53,17 +61,18 @@ export function EnvPill({
               disabled && 'pointer-events-none opacity-50'
             )}
             data-aro-env-pill=""
+            data-sentence={sentence ? '' : undefined}
             disabled={disabled}
             type="button"
           >
-            <Icon className="shrink-0" size={12} />
-            <span className="max-w-[110px] truncate">{label}</span>
+            {sentence ? null : <Icon className="shrink-0" size={12} />}
+            <span className="max-w-[110px] truncate">{sentence ? currentBranch : label}</span>
             {repoStatus?.changed && repoStatus.changed > 0 ? (
               <span className="shrink-0 rounded-control px-1 text-aro-xs font-mono font-medium text-amber-500 bg-amber-500/10">
                 +{repoStatus.changed}
               </span>
             ) : null}
-            <IconChevronDown className="shrink-0 text-aro-ink-4 opacity-60" size={10} />
+            {sentence ? null : <IconChevronDown className="shrink-0 text-aro-ink-4 opacity-60" size={10} />}
           </button>
         </DropdownMenuTrigger>
       </Tip>
@@ -94,6 +103,7 @@ export function EnvPill({
             <div className="px-2 py-0.5 font-aro-mono text-aro-xs text-aro-ink-4">{t.aroShell.worktrees}</div>
             {worktrees.map(wt => {
               const active = wt.branch === currentBranch
+
               return (
                 <DropdownMenuItem
                   className={cn(
@@ -130,5 +140,14 @@ export function EnvPill({
         )}
       </DropdownMenuContent>
     </DropdownMenu>
+  )
+
+  return sentence ? (
+    <>
+      <span className="aro-sentence-word">{t.aroCompose.on}</span>
+      {menu}
+    </>
+  ) : (
+    menu
   )
 }

@@ -948,7 +948,7 @@
 }
 
 /* Voice / Queue / Icon buttons: 30×30 prototype sizing */
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]) {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking] button) {
   width: 30px;
   height: 30px;
   min-width: 30px;
@@ -957,7 +957,7 @@
   color: var(--aro-ink-2);
 }
 
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):hover {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking] button):hover {
   background: var(--aro-hover);
   color: var(--aro-ink);
 }
@@ -1171,18 +1171,7 @@
   color: var(--aro-iris-soft);
 }
 
-/* ── Aro model menu head and list (tuning and chip: composer-brief.css) ── */
-:root[data-aro-ui='true'] .model-menu-head {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 9px;
-  margin: 1px 0 3px;
-  border-radius: var(--aro-radius-panel);
-  padding: 7px 8px;
-  text-align: left;
-}
-
+/* ── Aro model menu list (picker and thinking: composer.css) ── */
 :root[data-aro-ui='true'] .model-menu-list {
   animation: aroModelListIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   padding-top: 2px;

@@ -112,16 +112,18 @@ remains resizable; the reference layout uses 238px.
 Aro destination. Other
 themes change colors while retaining this shell, navigation and typography.
 
-The Aro composer is the **brief card** (`src/aro/composer-brief.css`,
-`data-aro-composer-layout="brief"`): a rail on top (project, branch, and the
-approval mode with its five-step autonomy meter), the editor, then a footer with
-`+ / @` on the left and the engine chip (provider monogram, model, five-tick
-effort meter) and a labelled Send key on the right. A 3px edge on the card's
-left carries the approval mode's heat, cool to hot: plan, ask first, accept
-edits, smart, off. In a fresh chat the card sits under the greeting and docks to
-the bottom once the first message starts the session. The engine chip opens the
-engine card (`AroModelMenuPanel`): the running model, effort notches with the
-thinking and fast switches, and the model catalog, always open.
+The Aro composer (`src/aro/composer.css`, `data-aro-composer-layout="compose"`)
+opens with one sentence: "Aro will work in <project> on <branch> and <approval
+phrase>". Each underlined part is that control's menu, and the phrase takes the
+approval mode's color. Below it are the editor, then `+ / @` on the left, and on
+the right Thinking (Quick / Balanced / Deep, sending low / medium / high effort),
+the model chip and an icon-only Send key. Thinking off, Max and Fast sit behind
+the "…" next to Thinking. The model chip opens a short list (current, recent and
+starred models, each with a plain job label) with search over every connected
+model. The full catalog is one step away under "All providers and models". In a
+fresh chat the card sits under the greeting and docks to the bottom once the
+first message starts the session. Composer icons are drawn inline for Aro, not
+taken from the shared icon set.
 `data-aro-shell="codex"` selects structure; `data-theme` selects the palette.
 Native caption contrast follows the
 rendered Aro palette even when the underlying host skin has another mode.

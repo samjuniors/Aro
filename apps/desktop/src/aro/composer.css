@@ -1,0 +1,386 @@
+/* Aro composer (Aro UI only; markup: app/chat/composer/index.tsx, layout 'compose').
+   One soft card: a context sentence on top ("Aro will work in <project> on
+   <branch> and <approval phrase>"), the editor, then a footer with tokens on
+   the left and Thinking, the model and Send on the right. */
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] {
+  border-radius: var(--aro-radius-composer);
+}
+
+/* ── New chat: the card sits under the greeting, then docks to the bottom
+   once the first message starts the session. ── */
+
+:root[data-aro-ui='true'] [data-aro-fresh-chat] [data-slot='composer-dock']:not([data-popped-out]) {
+  bottom: 30%;
+  transition: bottom var(--aro-dur-panel) var(--aro-ease-out-expo);
+}
+
+:root[data-aro-ui='true'] [data-aro-fresh-chat] [data-slot='aui_intro'] {
+  transform: translateY(-120px);
+}
+
+/* ── Context sentence ───────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 5px;
+  row-gap: 2px;
+  margin: -2px 0 4px 2px;
+  font-size: var(--aro-text-sm);
+  line-height: 1.6;
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence-word {
+  white-space: nowrap;
+}
+
+/* Every menu in the sentence is a dashed-underlined word, not a button. */
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence [data-aro-project-control],
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence [data-aro-env-pill],
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence .aro-sentence-link {
+  display: inline-flex;
+  height: auto;
+  min-height: 0;
+  align-items: baseline;
+  gap: 4px;
+  padding: 0 1px;
+  border: 0;
+  border-bottom: 1px dashed currentColor;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--aro-text-sm);
+  line-height: 1.4;
+  color: var(--aro-ink);
+  cursor: pointer;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence [data-aro-project-control] button {
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: inherit;
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence [data-aro-env-pill] {
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+}
+
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence :is([data-aro-project-control], [data-aro-env-pill], .aro-sentence-link):hover {
+  border-bottom-style: solid;
+  background: transparent;
+}
+
+/* The approval phrase carries the mode's color: calm for plan, hot for off. */
+:root[data-aro-ui='true'] .aro-sentence-link[data-mode='plan'] { color: var(--aro-ink-2); }
+:root[data-aro-ui='true'] .aro-sentence-link[data-mode='manual'] { color: var(--aro-cyan); }
+:root[data-aro-ui='true'] .aro-sentence-link[data-mode='accept_edits'] { color: var(--aro-iris); }
+:root[data-aro-ui='true'] .aro-sentence-link[data-mode='smart'] { color: var(--aro-amber); }
+:root[data-aro-ui='true'] .aro-sentence-link:is([data-mode='off'], [data-aro-yolo='on']) { color: var(--aro-rose); }
+
+/* ── Thinking: Quick / Balanced / Deep ──────────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-think {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+}
+
+:root[data-aro-ui='true'] .aro-think-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-well);
+}
+
+:root[data-aro-ui='true'] .aro-think-seg {
+  display: inline-flex;
+  height: 26px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-sm);
+  font-weight: 500;
+  color: var(--aro-ink-3);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] .aro-think-seg:hover:not(:disabled) {
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-think-seg[aria-checked='true'] {
+  background: var(--aro-raise);
+  box-shadow: var(--aro-shadow-e1);
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-think-seg:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+:root[data-aro-ui='true'] .aro-think-more {
+  display: inline-flex;
+  height: 32px;
+  min-width: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-xs);
+  font-weight: 500;
+  color: var(--aro-ink-4);
+}
+
+:root[data-aro-ui='true'] .aro-think-more:hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-think-more[data-active] {
+  color: var(--aro-ink);
+  background: var(--aro-well);
+}
+
+:root[data-aro-ui='true'] .aro-think-menu .aro-think-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 7px 9px;
+  border-radius: var(--aro-radius-control);
+}
+
+:root[data-aro-ui='true'] .aro-think-menu .aro-think-item[data-row='switch'] {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+:root[data-aro-ui='true'] .aro-think-item-title {
+  display: block;
+  font-size: var(--aro-text-sm);
+  font-weight: 500;
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-think-item-hint {
+  display: block;
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+/* ── Model chip ─────────────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-model-chip {
+  display: inline-flex;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 9px;
+  border-radius: var(--aro-radius-panel);
+  background: transparent;
+  font-size: var(--aro-text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-model-chip:hover {
+  background: var(--aro-hover);
+}
+
+:root[data-aro-ui='true'] .aro-model-dot,
+:root[data-aro-ui='true'] .aro-pick-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: var(--aro-radius-pill);
+  background: var(--aro-amber);
+}
+
+:root[data-aro-ui='true'] .aro-model-dot[data-local],
+:root[data-aro-ui='true'] .aro-pick-row[data-local] .aro-pick-dot {
+  background: var(--aro-iris);
+}
+
+:root[data-aro-ui='true'] .aro-model-caret {
+  flex-shrink: 0;
+  color: var(--aro-ink-4);
+  transition: transform var(--aro-dur-base) var(--aro-ease-standard);
+}
+
+/* ── Send key ───────────────────────────────────────────────────────── */
+
+:root[data-aro-ui='true'] .aro-run-key {
+  display: inline-flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--aro-radius-overlay);
+  background: var(--aro-iris);
+  color: var(--aro-on-iris);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-fast) var(--aro-ease-standard);
+}
+
+:root[data-aro-ui='true'] .aro-run-key:hover:not(:disabled) {
+  background: var(--aro-iris-soft);
+}
+
+:root[data-aro-ui='true'] .aro-run-key:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+:root[data-aro-ui='true'] .aro-run-key:disabled {
+  background: var(--aro-raise);
+  color: var(--aro-ink-4);
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'] .aro-run-key[data-stop] {
+  background: var(--aro-ink);
+  color: var(--aro-bg);
+}
+
+/* ── Model picker (shell/aro-model-menu-panel.tsx) ──────────────────── */
+
+:root[data-aro-ui='true'] [data-aro-model-menu] {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px;
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] [data-slot='dropdown-menu-search'] {
+  margin-bottom: 2px;
+  padding: 9px 11px;
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-well);
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-search {
+  height: auto;
+  font-size: var(--aro-text-sm);
+}
+
+:root[data-aro-ui='true'] .aro-pick-label {
+  padding: 9px 10px 3px;
+  font-size: var(--aro-text-xs);
+  font-weight: 500;
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--aro-radius-panel);
+  cursor: pointer;
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-row[data-current] {
+  background: var(--aro-well);
+}
+
+:root[data-aro-ui='true'] .aro-pick-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+}
+
+:root[data-aro-ui='true'] .aro-pick-name {
+  overflow: hidden;
+  font-size: var(--aro-text-sm);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'] .aro-pick-tag {
+  margin-inline-start: 5px;
+  font-weight: 400;
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-role {
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-price {
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-empty {
+  padding: 10px;
+  font-size: var(--aro-text-sm);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-rule {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--aro-line-soft);
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-all {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: var(--aro-radius-panel);
+  font-size: var(--aro-text-sm);
+  color: var(--aro-ink-2);
+}
+
+:root[data-aro-ui='true'] .aro-pick-back {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+  padding: 5px 8px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'] .aro-pick-back:hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+/* Icons would break the sentence's reading line. */
+:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-sentence [data-aro-project-control] svg {
+  display: none;
+}
+
+:root[data-aro-ui='true'] .aro-pick-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}

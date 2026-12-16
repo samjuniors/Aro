@@ -1,6 +1,5 @@
 import { ComposerPrimitive } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
-import { IconDeviceLaptop } from '@tabler/icons-react'
 import {
   type ClipboardEvent,
   type FormEvent,
@@ -43,7 +42,6 @@ import { isMacPlatform } from '@/lib/platform'
 import { useStoreSelector, useStoresSelector } from '@/lib/use-session-slice'
 import { cn } from '@/lib/utils'
 import { interceptsTypedVoiceStop } from '@/lib/voice-stop-word'
-import { $approvalModes } from '@/store/approval-mode'
 import { openWorktreeDialog, registerRepoStatusCwd, repoStatusForCwd } from '@/store/coding-status'
 import { sessionCompacting } from '@/store/compaction'
 import { isFreshDraftScope, noteFreshChatTouched } from '@/store/composer'
@@ -53,7 +51,6 @@ import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/st
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
 import { notifyError } from '@/store/notifications'
-import { $activeGatewayProfile } from '@/store/profile'
 import { $projectScope } from '@/store/project-scope'
 import {
   $projectOwnerBySessionId,
@@ -190,10 +187,6 @@ export function ChatBar({
   onTranscribeAudio
 }: ChatBarProps) {
   const hudMode = useStore($hudMode)
-  const approvalModes = useStore($approvalModes)
-  const gatewayProfile = useStore($activeGatewayProfile) || 'default'
-  // Drives the brief card's left edge color (see aro/composer-brief.css).
-  const approvalMode = approvalModes[gatewayProfile] ?? 'manual'
   const hudWindowing = window.hermesDesktop?.hud?.windowing
   const hudNativeDrag = hudMode && hudWindowing?.nativeDrag === true
 
@@ -1605,8 +1598,7 @@ export function ChatBar({
                   COMPOSER_DROP_FADE_CLASS,
                   dragActive && COMPOSER_DROP_ACTIVE_CLASS
                 )}
-                data-aro-autonomy={isAro ? approvalMode : undefined}
-                data-aro-composer-layout={isAro ? 'brief' : 'codex'}
+                data-aro-composer-layout={isAro ? 'compose' : 'codex'}
                 data-aro-composer-surface=""
                 data-aro-listening={voiceStatus !== 'idle' ? '' : undefined}
                 data-aro-streaming={busy ? '' : undefined}
@@ -1663,35 +1655,28 @@ export function ChatBar({
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
                   {isAro && (
-                    // Brief rail: where the agent will work and how freely, read before sending.
-                    <div className="aro-brief-rail" data-slot="composer-rail">
-                      <div className="aro-brief-rail-where">
-                        <ProjectPickerControl
+                    // One sentence says where Aro works and how freely: every underlined part is a menu.
+                    <div className="aro-sentence" data-slot="composer-rail">
+                      <span className="aro-sentence-word">{t.aroCompose.willWorkIn}</span>
+                      <ProjectPickerControl
+                        cwd={cwd}
+                        disabled={inputDisabled}
+                        placement="header"
+                        profile={profile}
+                        sessionId={sessionId}
+                      />
+                      {cwd ? (
+                        <EnvPill
                           cwd={cwd}
-                          disabled={inputDisabled}
-                          placement="header"
-                          profile={profile}
-                          sessionId={sessionId}
+                          disabled={disabled}
+                          onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}
+                          onOpenWorktree={path => requestStartWorkSession(path)}
+                          sentence
                         />
-                        {cwd ? envControl : null}
-                        {themeName === 'charcoal' && connection?.mode === 'local' && (
-                          <span className="charcoal-local-context">
-                            <IconDeviceLaptop aria-hidden="true" size={15} stroke={1.7} />
-                            {t.skillDeepLink.thisComputer}
-                          </span>
-                        )}
-                      </div>
-                      {modeControl}
+                      ) : null}
+                      <span className="aro-sentence-word">{t.aroCompose.and}</span>
+                      <ApprovalModePill disabled={disabled} gateway={gateway} sentence sessionId={sessionId} />
                     </div>
-                  )}
-                  {isAro && !isAro && (
-                    <ProjectPickerControl
-                      cwd={cwd}
-                      disabled={inputDisabled}
-                      placement="header"
-                      profile={profile}
-                      sessionId={sessionId}
-                    />
                   )}
                   <RestoredDraftNotice
                     freshDraft={activeQueueSessionKey === null}

@@ -50,9 +50,6 @@ const APPROVAL_MODES = [
   }
 ] as const
 
-/** Modes from least to most autonomous; drives the trigger's meter and the composer's edge color. */
-export const AUTONOMY_ORDER: readonly ApprovalMode[] = ['plan', 'manual', 'accept_edits', 'smart', 'off']
-
 /**
  * Approval-mode pill — the prototype's `permission-control`, plus the Hermes
  * YOLO bypass surfaced as a fourth, session-scoped row (D-0015 / D-0033 / D-0039).
@@ -88,8 +85,11 @@ function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
 export function ApprovalModePill({
   disabled,
   gateway,
+  sentence,
   sessionId
 }: {
+  /** Aro composer: the trigger reads as the end of "Aro will work in … and <phrase>". */
+  sentence?: boolean
   disabled?: boolean
   gateway?: HermesGateway | null
   sessionId?: null | string
@@ -177,8 +177,10 @@ export function ApprovalModePill({
           <button
             aria-label={t.aroApproval.triggerLabel(activeCopy.label, yoloActive)}
             className={cn(
-              'permission-control inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal shadow-(--aro-shadow-e1) transition-colors text-aro-ink-3 hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink-2',
-              activeMeta.id === 'off' && 'text-aro-amber font-medium',
+              sentence && 'aro-sentence-link',
+              !sentence &&
+                'permission-control inline-flex h-[28px] cursor-pointer items-center gap-[5px] rounded-full border border-aro-line-soft bg-aro-well/60 px-3 text-aro-sm font-normal shadow-(--aro-shadow-e1) transition-colors text-aro-ink-3 hover:border-aro-line hover:bg-aro-hover hover:text-aro-ink-2',
+              !sentence && activeMeta.id === 'off' && 'text-aro-amber font-medium',
               disabled && 'pointer-events-none opacity-50'
             )}
             data-aro-approval-mode=""
@@ -187,15 +189,15 @@ export function ApprovalModePill({
             disabled={disabled || pending}
             type="button"
           >
-            <Icon className="shrink-0" size={14} />
-            <span>{activeCopy.short}</span>
-            {/* Autonomy meter: how freely the agent acts, plan (1) to off (5). */}
-            <span aria-hidden className="aro-autonomy-meter">
-              {AUTONOMY_ORDER.map((id, i) => (
-                <i data-on={i <= (yoloActive ? 4 : AUTONOMY_ORDER.indexOf(activeMeta.id)) ? '' : undefined} key={id} />
-              ))}
-            </span>
-            {yoloActive && activeMeta.id !== 'off' ? (
+            {sentence ? (
+              <span>{t.aroCompose.sentence[yoloActive ? 'yolo' : activeMeta.id]}</span>
+            ) : (
+              <>
+                <Icon className="shrink-0" size={14} />
+                <span>{activeCopy.short}</span>
+              </>
+            )}
+            {!sentence && yoloActive && activeMeta.id !== 'off' ? (
               <IconZap aria-hidden className="shrink-0 text-aro-rose" size={11} />
             ) : null}
           </button>

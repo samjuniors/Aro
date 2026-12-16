@@ -1,13 +1,26 @@
-import type { ModelCapabilities } from '@hermes/shared'
-import { type ReactNode, useContext, useMemo } from 'react'
+import type { ModelCapabilities, ModelOptionProvider } from '@hermes/shared'
+import { useStore } from '@nanostores/react'
+import { type ReactNode, useContext, useMemo, useState } from 'react'
 
-import { IconBolt, IconBrain } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSearch,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { catalogProviderMatches, currentModelCapabilities } from '@/lib/model-options'
-import { providerDisplayName } from '@/lib/model-status-label'
+import { modelDisplayParts, providerDisplayName } from '@/lib/model-status-label'
 import { isThinkingEnabled, resolveReasoningEffort } from '@/lib/reasoning-effort'
+import { foldIncludes } from '@/lib/text'
+import { $favoriteModels } from '@/store/favorite-models'
+import { collapseModelFamilies, modelVisibilityKey } from '@/store/model-visibility'
+import { $recentModels } from '@/store/recent-models'
 
+import { isModelFree, LOCAL_PROVIDER_SLUG } from './model-catalog-menu'
 import { resolveFastControl } from './model-edit-submenu'
 import { ModelMenuCloseContext } from './model-menu-panel'
 import { type ModelMenuHostProps, useModelMenuController } from './use-model-menu-controller'
@@ -174,55 +187,6 @@ export function resolveMaxReasoningEffortIndex(
   return 4
 }
 
-/**
- * Effort notches: five segments, one per level, filled up to the active one in
- * that level's color. Segments past the model's ceiling are locked. With
- * thinking paused nothing is filled; picking a segment turns it back on.
- */
-function EffortNotches({
-  label,
-  effort,
-  maxEffortIdx,
-  onSetEffort,
-  thinkingOn
-}: {
-  label: string
-  effort: string
-  maxEffortIdx: number
-  onSetEffort: (value: string) => void
-  thinkingOn: boolean
-}) {
-  const activeIdx = thinkingOn ? Math.min(effortIndex(effort), maxEffortIdx) : -1
-  const active = activeIdx >= 0 ? EFFORTS[activeIdx] : null
-
-  return (
-    <div className="engine-effort" style={{ ['--effort-color' as string]: active?.color ?? 'var(--aro-ink-4)' }}>
-      <div className="engine-effort-head">
-        <span className="engine-label">{label}</span>
-        <span className="engine-effort-value">{active ? active.label : '—'}</span>
-      </div>
-      <div aria-label={label} className="engine-notches" role="radiogroup">
-        {EFFORTS.map((level, idx) => (
-          <button
-            aria-checked={idx === activeIdx}
-            aria-label={level.label}
-            className="engine-notch"
-            data-filled={idx <= activeIdx ? '' : undefined}
-            data-locked={idx > maxEffortIdx ? '' : undefined}
-            disabled={idx > maxEffortIdx}
-            key={level.id}
-            onClick={() => onSetEffort(level.id)}
-            role="radio"
-            type="button"
-          >
-            <span className="engine-notch-label">{level.short}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /** Index (0..4) of an effort level in EFFORTS; unknown values read as Medium. */
 export function effortIndex(effort: string): number {
   return effort === 'minimal'
@@ -236,26 +200,16 @@ export function effortIndex(effort: string): number {
           : 2
 }
 
-/**
- * The Aro model menu ("engine card"): the running model on top, its tuning
- * (effort notches, thinking, fast) right below, and the live catalog always
- * open underneath, so a model switch is one click.
- */
-export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & { children?: ReactNode }) {
-  const { t } = useI18n()
-  const copy = t.shell.modelOptions
-  const { controller, defaultEffort, modelOptions } = useModelMenuController(props)
-  const closeParentMenu = useContext(ModelMenuCloseContext)
-  const { effort, effortWire, fast, model, provider } = controller.current
 
+/** Live engine state for one surface: the model's reasoning range and the writes that tune it. */
+function useAroEngine(props: ModelMenuHostProps) {
+  const hook = useModelMenuController(props)
+  const { controller, defaultEffort, modelOptions } = hook
+  const { effort, effortWire, fast, model, provider } = controller.current
   const caps = currentModelCapabilities(modelOptions.data, provider, model)
   const supportsReasoning = checkModelSupportsReasoning(model, caps)
-  const canDisableReasoning = caps?.can_disable_reasoning ?? undefined
-
-  const effortValue = resolveReasoningEffort(effort, defaultEffort)
-  const thinkingOn = isThinkingEnabled(effort, defaultEffort)
-  const showThinkingToggle = supportsReasoning && canDisableReasoning !== false
   const maxEffortIdx = resolveMaxReasoningEffortIndex(provider, model, supportsReasoning, effortWire, caps)
+  const row = { isActive: true, model, provider }
 
   const fastControl = useMemo(
     () =>
@@ -266,90 +220,323 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
             caps?.fast ?? false,
             fast
           )
-        : null,
+        : ({ kind: 'none' } as const),
     [model, modelOptions.data, provider, caps?.fast, fast]
   )
 
-  const effectiveFastControl = fastControl ?? { kind: 'none' as const }
-
-  const row = { isActive: true, model, provider }
-
   const setFast = (enabled: boolean) => {
-    if (effectiveFastControl.kind === 'variant') {
-      controller.setOptions({ fast: enabled }, row)
-      void controller.select(enabled ? effectiveFastControl.fastId : effectiveFastControl.baseId, provider)
-    } else if (effectiveFastControl.kind === 'param') {
-      controller.setOptions({ fast: enabled }, row)
+    controller.setOptions({ fast: enabled }, row)
+
+    if (fastControl.kind === 'variant') {
+      void controller.select(enabled ? fastControl.fastId : fastControl.baseId, provider)
     }
   }
 
-  if (!model) {
-    return <div className="px-3 py-3 text-aro-sm text-aro-ink-3">{copy.noOptions}</div>
+  return {
+    ...hook,
+    canDisableReasoning: caps?.can_disable_reasoning !== false,
+    effortValue: resolveReasoningEffort(effort, defaultEffort),
+    fastControl,
+    maxEffortIdx,
+    setEffort: (value: string) => controller.setOptions({ effort: value }, row),
+    setFast,
+    supportsReasoning,
+    thinkingOn: isThinkingEnabled(effort, defaultEffort)
+  }
+}
+
+/** The three everyday thinking levels and the effort each one sends. */
+const THINKING_MODES = [
+  { effort: 'low', id: 'quick', idx: 1 },
+  { effort: 'medium', id: 'balanced', idx: 2 },
+  { effort: 'high', id: 'deep', idx: 3 }
+] as const
+
+function BarsGlyph({ level }: { level: number }) {
+  return (
+    <svg aria-hidden="true" className="aro-think-bars" height="12" viewBox="0 0 14 12" width="14">
+      <rect fill="currentColor" height="4" rx="1" width="3" x="1" y="8" />
+      <rect fill="currentColor" height="8" opacity={level >= 2 ? 1 : 0.3} rx="1" width="3" x="5.5" y="4" />
+      <rect fill="currentColor" height="12" opacity={level >= 3 ? 1 : 0.3} rx="1" width="3" x="10" y="0" />
+    </svg>
+  )
+}
+
+/**
+ * Thinking on the composer itself: Quick, Balanced and Deep as one segmented
+ * control, one click each. Rarer settings (thinking off, Max, fast mode) sit
+ * behind the small "more" button so the row stays three words long.
+ */
+export function AroThinkingSwitch(props: ModelMenuHostProps) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const engine = useAroEngine(props)
+  const [moreOpen, setMoreOpen] = useState(false)
+
+  if (!engine.controller.current.model || !engine.supportsReasoning) {
+    return null
   }
 
-  const monogram =
-    providerDisplayName(provider || '')
-      .trim()
-      .charAt(0)
-      .toUpperCase() || 'A'
-
-  const isLocalProvider = provider?.toLowerCase().includes('local') || provider?.toLowerCase().includes('ollama')
+  const activeIdx = engine.thinkingOn ? Math.min(effortIndex(engine.effortValue), engine.maxEffortIdx) : -1
+  const extra = activeIdx === -1 ? c.thinkingOff : activeIdx === 0 ? EFFORTS[0].label : activeIdx === 4 ? c.max : ''
+  const hints = { balanced: c.balancedHint, deep: c.deepHint, quick: c.quickHint }
 
   return (
-    <div data-aro-engine="" data-aro-model-menu="">
-      {/* Head: what is running now. The catalog below is always open, so
-          switching model is one click and tuning stays in view. */}
-      <div className="model-menu-head" data-testid="aro-model-head">
-        <span className="engine-monogram">{monogram}</span>
-        <span className="min-w-0 flex-1 text-left">
-          <span className="block truncate text-aro-sm font-medium text-aro-ink">{model}</span>
-          <span className="block truncate text-aro-xs text-aro-ink-4">
-            {providerDisplayName(provider || '')} · {isLocalProvider ? 'on-device' : 'cloud'}
-          </span>
-        </span>
+    <div className="aro-think" data-aro-thinking="">
+      <div aria-label={c.thinking} className="aro-think-track" role="radiogroup">
+        {THINKING_MODES.map(mode => (
+          <Tip key={mode.id} label={hints[mode.id]}>
+            <button
+              aria-checked={activeIdx === mode.idx}
+              className="aro-think-seg"
+              disabled={mode.idx > engine.maxEffortIdx}
+              onClick={() => engine.setEffort(mode.effort)}
+              role="radio"
+              type="button"
+            >
+              <BarsGlyph level={mode.idx} />
+              <span>{c[mode.id]}</span>
+            </button>
+          </Tip>
+        ))}
       </div>
-
-      <div className="engine-tuning">
-        {supportsReasoning ? (
-          <EffortNotches
-            effort={effortValue}
-            label={copy.effort}
-            maxEffortIdx={maxEffortIdx}
-            onSetEffort={value => controller.setOptions({ effort: value }, row)}
-            thinkingOn={thinkingOn}
-          />
-        ) : (
-          <div className="engine-direct">{t.aroUi.directResponseModel}</div>
-        )}
-        {(showThinkingToggle || effectiveFastControl.kind !== 'none') && (
-          <div className="engine-switches">
-            {showThinkingToggle ? (
-              <span className="engine-switch">
-                <IconBrain className="text-aro-plum" size={12} />
-                <span>{copy.thinking}</span>
-                <Toggle
-                  aria-label={t.aroUi.toggleThinking}
-                  checked={thinkingOn}
-                  onChange={() =>
-                    controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
-                  }
-                  size="sm"
-                />
-              </span>
-            ) : null}
-            {effectiveFastControl.kind !== 'none' && (
-              <span className="engine-switch">
-                <IconBolt className="text-aro-amber" size={12} />
-                <span>{copy.fast}</span>
-                <Toggle aria-label={copy.fast} checked={effectiveFastControl.on} onChange={setFast} size="sm" />
-              </span>
+      <DropdownMenu onOpenChange={setMoreOpen} open={moreOpen}>
+        <DropdownMenuTrigger asChild>
+          <button
+            aria-label={c.moreThinking}
+            className="aro-think-more"
+            data-active={extra ? '' : undefined}
+            type="button"
+          >
+            {extra || (
+              <svg aria-hidden="true" height="12" viewBox="0 0 14 12" width="14">
+                <circle cx="2.5" cy="6" fill="currentColor" r="1.3" />
+                <circle cx="7" cy="6" fill="currentColor" r="1.3" />
+                <circle cx="11.5" cy="6" fill="currentColor" r="1.3" />
+              </svg>
             )}
-          </div>
-        )}
-      </div>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="aro-think-menu w-[260px] p-1.5" side="top" sideOffset={8}>
+          {engine.canDisableReasoning ? (
+            <DropdownMenuItem className="aro-think-item" onSelect={() => engine.setEffort('none')}>
+              <span className="aro-think-item-title">{c.thinkingOff}</span>
+              <span className="aro-think-item-hint">{c.thinkingOffHint}</span>
+            </DropdownMenuItem>
+          ) : null}
+          {engine.maxEffortIdx >= 4 ? (
+            <DropdownMenuItem className="aro-think-item" onSelect={() => engine.setEffort('ultra')}>
+              <span className="aro-think-item-title">{c.max}</span>
+              <span className="aro-think-item-hint">{c.maxHint}</span>
+            </DropdownMenuItem>
+          ) : null}
+          {engine.fastControl.kind !== 'none' ? (
+            <div className="aro-think-item" data-row="switch">
+              <span className="min-w-0 flex-1">
+                <span className="aro-think-item-title">{c.fast}</span>
+                <span className="aro-think-item-hint">{c.fastHint}</span>
+              </span>
+              <Toggle aria-label={c.fast} checked={engine.fastControl.on} onChange={engine.setFast} size="sm" />
+            </div>
+          ) : null}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  )
+}
 
-      <div className="model-menu-list max-h-[340px] overflow-y-auto overflow-x-visible px-0.5 pb-1 pt-0.5">
-        <ModelMenuCloseContext.Provider value={closeParentMenu}>{children}</ModelMenuCloseContext.Provider>
+type ModelRole = keyof ReturnType<typeof useI18n>['t']['aroCompose']['roles']
+
+function isLocalProvider(provider: ModelOptionProvider): boolean {
+  const slug = provider.slug.toLowerCase()
+
+  return slug === LOCAL_PROVIDER_SLUG || slug === 'ollama' || slug.includes('local') || provider.auth_type === 'local'
+}
+
+/** A one-line job for a model, read from its id. */
+export function modelRole(model: string, local: boolean): ModelRole | null {
+  const id = model.toLowerCase()
+
+  if (local) {
+    return 'local'
+  }
+
+  if (/opus|ultra|large|-max\b|\bpro\b|-pro/.test(id)) {
+    return 'hardest'
+  }
+
+  if (/haiku|mini|nano|flash|lite|small|instant|-fast\b/.test(id)) {
+    return 'fastest'
+  }
+
+  if (/reason|thinking|\br1\b|-r1|\bo[134]\b|qwq/.test(id)) {
+    return 'reasoning'
+  }
+
+  if (/sonnet|medium|coder|codex|chat/.test(id)) {
+    return 'everyday'
+  }
+
+  return null
+}
+
+interface PickRow {
+  key: string
+  model: string
+  provider: ModelOptionProvider
+}
+
+function ModelRowButton({ current, onPick, row }: { current: boolean; onPick: (row: PickRow) => void; row: PickRow }) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const local = isLocalProvider(row.provider)
+  const role = modelRole(row.model, local)
+  const family = { fastId: null, id: row.model }
+  const { name, tag } = modelDisplayParts(row.model)
+
+  return (
+    <DropdownMenuItem
+      className="aro-pick-row"
+      data-current={current ? '' : undefined}
+      data-local={local ? '' : undefined}
+      onSelect={() => onPick(row)}
+    >
+      <span aria-hidden className="aro-pick-dot" />
+      <span className="aro-pick-text">
+        <span className="aro-pick-name">
+          {name}
+          {tag ? <span className="aro-pick-tag">{tag}</span> : null}
+        </span>
+        <span className="aro-pick-role">{role ? c.roles[role] : providerDisplayName(row.provider.name)}</span>
+      </span>
+      {isModelFree(family, row.provider) ? <span className="aro-pick-price">{c.free}</span> : null}
+    </DropdownMenuItem>
+  )
+}
+
+/**
+ * The Aro model picker: a short list of the models you actually use (current,
+ * recent, starred), each with a plain job label, and a search over every
+ * connected model. The full catalog (downloads, custom ids, editing the list)
+ * is one step away under "All providers and models".
+ */
+export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & { children?: ReactNode }) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const { controller, defaultEffort, modelOptions } = useModelMenuController(props)
+  const closeParentMenu = useContext(ModelMenuCloseContext)
+  const recents = useStore($recentModels)
+  const favorites = useStore($favoriteModels)
+  const [view, setView] = useState<'all' | 'quick'>('quick')
+  const [query, setQuery] = useState('')
+  const { model, provider } = controller.current
+  const providers = useMemo(() => modelOptions.data?.providers ?? [], [modelOptions.data])
+
+  const allRows = useMemo(
+    () =>
+      providers.flatMap(p =>
+        collapseModelFamilies(p.models ?? []).map(f => ({ key: modelVisibilityKey(p.slug, f.id), model: f.id, provider: p }))
+      ),
+    [providers]
+  )
+
+  const shortList = useMemo(() => {
+    const byKey = new Map(allRows.map(r => [r.key, r]))
+    const currentProvider = providers.find(p => catalogProviderMatches(p, provider))
+
+    const keys = [
+      currentProvider && model ? modelVisibilityKey(currentProvider.slug, model) : '',
+      ...recents,
+      ...favorites,
+      ...(currentProvider?.featured_models ?? currentProvider?.models ?? []).map(m =>
+        modelVisibilityKey(currentProvider!.slug, m)
+      )
+    ]
+
+    return [...new Set(keys)]
+      .map(k => byKey.get(k))
+      .filter((r): r is PickRow => !!r)
+      .slice(0, 5)
+  }, [allRows, favorites, model, provider, providers, recents])
+
+  const results = useMemo(
+    () =>
+      query.trim()
+        ? allRows
+            .filter(r => foldIncludes(`${r.model} ${modelDisplayParts(r.model).name} ${r.provider.name}`, query))
+            .slice(0, 8)
+        : [],
+    [allRows, query]
+  )
+
+  const pick = (row: PickRow) => {
+    const caps = row.provider.capabilities?.[row.model]
+    const preset = controller.presetFor(row.provider.slug, row.model)
+
+    void Promise.resolve(controller.select(row.model, row.provider.slug)).then(ok => {
+      if (ok === false) {
+        return
+      }
+
+      controller.applyPreset(
+        {
+          effort: (caps?.reasoning ?? true) ? (preset.effort ?? defaultEffort) : undefined,
+          fast: (caps?.fast ?? false) ? (preset.fast ?? false) : undefined
+        },
+        { model: row.model, provider: row.provider.slug }
+      )
+    })
+    closeParentMenu()
+  }
+
+  const isCurrent = (row: PickRow) => row.model === model && catalogProviderMatches(row.provider, provider)
+
+  if (view === 'all') {
+    return (
+      <div data-aro-model-menu="" data-view="all">
+        <button className="aro-pick-back" onClick={() => setView('quick')} type="button">
+          <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+            <path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+          </svg>
+          {c.back}
+        </button>
+        <div className="model-menu-list max-h-[380px] overflow-y-auto overflow-x-visible px-0.5 pb-1">
+          <ModelMenuCloseContext.Provider value={closeParentMenu}>{children}</ModelMenuCloseContext.Provider>
+        </div>
+      </div>
+    )
+  }
+
+  const rows = query.trim() ? results : shortList
+
+  return (
+    <div data-aro-model-menu="" data-view="quick">
+      <DropdownMenuSearch
+        aria-label={c.searchModels}
+        className="aro-pick-search"
+        onValueChange={setQuery}
+        placeholder={c.searchModels}
+        value={query}
+      />
+      {query.trim() ? null : <div className="aro-pick-label">{c.recent}</div>}
+      {rows.length === 0 && query.trim() ? <div className="aro-pick-empty">{c.noMatches}</div> : null}
+      <div aria-label={c.recent} className="aro-pick-list" role="menu">
+        {rows.map(row => (
+          <ModelRowButton current={isCurrent(row)} key={row.key} onPick={pick} row={row} />
+        ))}
+        <div aria-hidden className="aro-pick-rule" />
+      <DropdownMenuItem
+        className="aro-pick-all"
+        onSelect={event => {
+          event.preventDefault()
+          setView('all')
+        }}
+      >
+        <span>{c.allModels}</span>
+        <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+          <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+          </svg>
+        </DropdownMenuItem>
       </div>
     </div>
   )

@@ -3582,6 +3582,46 @@ export const en: Translations = {
     triggerLabel: (mode: string, yolo: boolean) => `Approval mode: ${mode}${yolo ? ' (YOLO bypass on)' : ''}`,
     triggerTip: (mode: string, yolo: boolean) => `Approval mode: ${mode}${yolo ? ' · YOLO bypass on' : ''} · click to change`
   },
+  aroCompose: {
+    willWorkIn: 'Aro will work in',
+    on: 'on',
+    and: 'and',
+    sentence: {
+      plan: 'only read and plan',
+      manual: 'ask before every edit',
+      accept_edits: 'apply edits, ask before risky commands',
+      smart: 'ask only before risky steps',
+      off: 'act without asking',
+      yolo: 'skip every approval'
+    },
+    thinking: 'Thinking',
+    quick: 'Quick',
+    balanced: 'Balanced',
+    deep: 'Deep',
+    quickHint: 'Answers right away. Best for small edits and questions.',
+    balancedHint: 'Thinks a little before acting. Good for most coding work.',
+    deepHint: 'Thinks longest before acting. Uses more of your plan.',
+    moreThinking: 'More thinking options',
+    thinkingOff: 'Thinking off',
+    thinkingOffHint: 'No hidden reasoning. Fastest and cheapest.',
+    max: 'Max',
+    maxHint: 'The most reasoning this model allows.',
+    fast: 'Fast mode',
+    fastHint: 'Faster output where the model offers it.',
+    recent: 'Recent',
+    searchModels: 'Search all models',
+    allModels: 'All providers and models',
+    back: 'Back',
+    noMatches: 'No models match',
+    free: 'free',
+    roles: {
+      hardest: 'Hardest problems, slower',
+      fastest: 'Fastest replies',
+      everyday: 'Everyday coding',
+      local: 'Runs on this computer',
+      reasoning: 'Reasons step by step'
+    }
+  },
   aroLaunchpad: {
     changesLabel: 'Changes',
     changesDetail: 'Inspect uncommitted changes and git diffs',

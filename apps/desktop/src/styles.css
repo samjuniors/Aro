@@ -16,7 +16,7 @@
 @import './aro/codex-surfaces.css';
 @import './aro/codex-task-chrome.css';
 @import './aro/charcoal.css';
-@import './aro/composer-brief.css';
+@import './aro/composer.css';
 
 /* Titlebar clusters: 24×24 hit targets, 13.9px glyphs. codicon.css is
    unlayered (`font: 16px/1`); Tailwind utilities in @layer lose that fight. */

@@ -1,6 +1,5 @@
 import { useStore } from '@nanostores/react'
 
-import { IconArrowUp, IconStop } from '@/aro/Icons'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -135,7 +134,10 @@ export function ComposerControls({
       {hideModelPill ? null : isAro && state.model.aroMenu ? (
         // Aro: one control — monogram + model + effort chip — opening the
         // Aro model menu (effort slider + thinking + live catalog).
-        <AroModelControl disabled={disabled} model={state.model} />
+        <>
+          {state.model.aroThinking}
+          <AroModelControl disabled={disabled} model={state.model} />
+        </>
       ) : (
         <>
           <ModelPill compact={compactModelPill} disabled={disabled} model={state.model} />
@@ -202,24 +204,28 @@ export function ComposerControls({
               type="submit"
             >
               {showStop ? (
-                // Aro: the prototype's stop glyph (IconStop 12) instead of the
+                // Aro: its own drawn stop square instead of the
                 // host's CSS square.
                 isAro ? (
-                  <>
-                    <IconStop size={11} />
-                    <span>{c.stopShort}</span>
-                  </>
+                  <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+                    <rect fill="currentColor" height="10" rx="2.5" width="10" x="1" y="1" />
+                  </svg>
                 ) : (
                   <span className="block size-2.5 rounded-control bg-current" />
                 )
-              ) : // Aro: the prototype's send glyph (IconArrowUp 16) instead of
+              ) : // Aro: its own drawn send arrow instead of
               // the host codicon.
               isAro ? (
-                // Brief card: a labelled key, so the primary action reads as a verb.
-                <>
-                  <span>{c.send}</span>
-                  <IconArrowUp size={14} />
-                </>
+                <svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18">
+                  <path
+                    d="M12 19V5M6 11l6-6 6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.2"
+                  />
+                </svg>
               ) : (
                 <Codicon name="arrow-up" size="0.875rem" />
               )}

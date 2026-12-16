@@ -3015,6 +3015,33 @@ export interface Translations {
     triggerLabel: (mode: string, yolo: boolean) => string
     triggerTip: (mode: string, yolo: boolean) => string
   }
+  aroCompose: {
+    willWorkIn: string
+    on: string
+    and: string
+    sentence: { plan: string; manual: string; accept_edits: string; smart: string; off: string; yolo: string }
+    thinking: string
+    quick: string
+    balanced: string
+    deep: string
+    quickHint: string
+    balancedHint: string
+    deepHint: string
+    moreThinking: string
+    thinkingOff: string
+    thinkingOffHint: string
+    max: string
+    maxHint: string
+    fast: string
+    fastHint: string
+    recent: string
+    searchModels: string
+    allModels: string
+    back: string
+    noMatches: string
+    free: string
+    roles: { hardest: string; fastest: string; everyday: string; local: string; reasoning: string }
+  }
   aroLaunchpad: {
     changesLabel: string
     changesDetail: string
