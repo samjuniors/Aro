@@ -106,8 +106,8 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Set up Aro Desktop')).toBeTruthy()
-    expect(screen.getByText('Connect to existing Aro')).toBeTruthy()
+    expect(await screen.findByText('Set up Aro')).toBeTruthy()
+    expect(screen.getByText('Connect to Aro on another machine')).toBeTruthy()
     expect(screen.getByText('Install Aro locally')).toBeTruthy()
     expect(screen.getByText(/Will install to/i)).toBeTruthy()
     expect(screen.queryByText(/steps complete/i)).toBeNull()
@@ -131,13 +131,13 @@ describe('DesktopInstallOverlay first-run setup', () => {
     fireEvent.click(await screen.findByText('Install Aro locally'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Set up Aro Desktop')).toBeTruthy()
+    expect(screen.getByText('Set up Aro')).toBeTruthy()
 
     act(() => {
       desktop.emitBootstrapEvent({ type: 'manifest', protocolVersion: 1, stages: [] })
     })
 
-    await waitFor(() => expect(screen.queryByText('Set up Aro Desktop')).toBeNull())
+    await waitFor(() => expect(screen.queryByText('Set up Aro')).toBeNull())
     expect(screen.getByText(/Fetching installer manifest/i)).toBeTruthy()
   })
 
@@ -234,7 +234,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
 
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
     expect(screen.getByText('Test connection')).toBeTruthy()
@@ -250,12 +250,12 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
 
     fireEvent.click(screen.getByText('Back'))
 
-    expect(await screen.findByText('Set up Aro Desktop')).toBeTruthy()
+    expect(await screen.findByText('Set up Aro')).toBeTruthy()
     expect(screen.getByText('Install Aro locally')).toBeTruthy()
   })
 
@@ -287,7 +287,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
       target: { value: 'https://gateway.example.com/hermes' }
     })
@@ -353,7 +353,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
       target: { value: 'https://gateway.example.com/hermes' }
     })
@@ -405,7 +405,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
       target: { value: 'https://gateway.example.com/hermes' }
     })
@@ -471,7 +471,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       })
     )
     render(<DesktopInstallOverlay />)
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     const url = screen.getByPlaceholderText('https://gateway.example.com/hermes')
     fireEvent.change(url, { target: { value: 'https://a.example' } })
     fireEvent.click(await screen.findByRole('button', { name: /Sign in with/ }))
@@ -574,9 +574,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 })
 
 it.each([
-  ['installed', false, 'Use Aro on this computer', /already installed here/i, false],
-  ['bundled', true, 'Use Aro on this computer', /included with this app/i, false],
-  [undefined, false, 'Install Aro locally', /Will install to/i, true]
+  ['installed', false, 'Use Aro on this computer', /already on this computer/i, false],
+  ['bundled', true, 'Use Aro on this computer', /already on this computer/i, false],
+  [undefined, false, 'Install Aro locally', /only happens once/i, true]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (

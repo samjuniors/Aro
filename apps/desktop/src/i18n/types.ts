@@ -4220,6 +4220,7 @@ export interface Translations {
     setupChoiceTitle: string
     setupChoiceDesc: string
     setupChoiceDescLocal: string
+    connectElsewhere: string
     connectExistingTitle: string
     connectExistingShort: string
     connectExistingDesc: string
@@ -4332,6 +4333,18 @@ export interface Translations {
     welcomeLocal: string
     welcomeCloud: string
     welcomeApiKey: string
+    signInDesc: string
+    planRows: Record<string, { title: string; description: string }>
+    moreProviders: string
+    moreProvidersDesc: string
+    projectTitle: string
+    projectDesc: string
+    projectOpenFolder: string
+    projectOpenFolderDesc: string
+    projectCloneLabel: string
+    projectClonePlaceholder: string
+    projectClone: string
+    projectSkip: string
     localModelsPitch: string
     openRouterPitch: string
     apiKeyOptions: Record<string, { short: string; description: string }>

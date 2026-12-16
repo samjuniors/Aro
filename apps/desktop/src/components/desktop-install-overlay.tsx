@@ -445,15 +445,16 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const localPres = localCardPresentation(localState)
 
     return (
-      <div className="aro-setup-surface z-(--z-setup)" data-glass-opaque="">
+      <div className="aro-setup-surface z-(--z-setup)">
         <SetupFrame
-          description={localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
+          description={localPres.showInstallTo ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
           stage="runtime"
           title={copy.setupChoiceTitle}
         >
-          <div className="aro-setup-choices">
-            <button
-              className="aro-runtime-choice"
+          <div className="aro-setup-actions">
+            <Button
+              autoFocus
+              className="aro-setup-primary"
               disabled={localStarting}
               onClick={async () => {
                 setLocalStart({ root: activeRoot, starting: true, error: null })
@@ -472,22 +473,11 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               }}
               type="button"
             >
-              <div className="flex items-center gap-2 text-aro-sm font-medium">
-                {localStarting ? (
-                  <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                ) : (
-                  <Monitor className="size-4 text-muted-foreground" />
-                )}
-                <span>{copy[localPres.title]}</span>
-              </div>
-              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy[localPres.desc]}</p>
-            </button>
-            <button className="aro-runtime-choice" onClick={() => setRemoteOpen(true)} type="button">
-              <div className="flex items-center gap-2 text-aro-sm font-medium">
-                <Globe className="size-4 text-muted-foreground" />
-                <span>{copy.connectExistingTitle}</span>
-              </div>
-              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
+              {localStarting ? <Loader2 className="size-4 animate-spin" /> : <Monitor className="size-4" />}
+              {copy[localPres.title]}
+            </Button>
+            <button className="aro-setup-back" onClick={() => setRemoteOpen(true)} type="button">
+              {copy.connectElsewhere}
             </button>
           </div>
 
@@ -499,7 +489,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
           ) : null}
 
           {localPres.showInstallTo ? (
-            <div className="mt-6 text-aro-xs text-muted-foreground">
+            <div className="mt-6 text-center text-aro-xs text-muted-foreground">
               {copy.installTo}{' '}
               <code className="font-mono text-(--ui-text-secondary)">{state.setupChoice.activeRoot}</code>
             </div>

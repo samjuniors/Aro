@@ -69,7 +69,7 @@ export function registerSetupWindow(
       win.unmaximize()
     }
 
-    resize(win, 600, 530)
+    resize(win, 960, 640)
     win.setResizable(false)
     win.setMaximizable(false)
 

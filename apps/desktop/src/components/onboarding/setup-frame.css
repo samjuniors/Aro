@@ -270,3 +270,129 @@ html[data-motion='reduced'] .aro-setup-surface { transition: none; }
 html[data-motion='reduced'] :is(.aro-setup-copy, .aro-setup-accounts, .aro-setup-key-entry, .aro-setup-actions) {
   animation: none;
 }
+
+/* First-run choice rows: one column of full-width buttons, revealed in a short stagger. */
+.aro-setup-rows {
+  display: grid;
+  gap: 8px;
+  margin-block-start: 22px;
+}
+.aro-setup-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border: 1px solid var(--aro-line, var(--border));
+  border-radius: var(--aro-radius-control, 10px);
+  background: var(--codex-panel, var(--aro-raise, var(--background)));
+  color: inherit;
+  text-align: start;
+  animation: aro-setup-rise 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    transform 140ms ease;
+}
+.aro-setup-row:nth-child(2) { animation-delay: 40ms; }
+.aro-setup-row:nth-child(3) { animation-delay: 80ms; }
+.aro-setup-row:nth-child(4) { animation-delay: 120ms; }
+.aro-setup-row:nth-child(n + 5) { animation-delay: 160ms; }
+.aro-setup-row:hover {
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+  background: var(--aro-hover, var(--accent));
+}
+.aro-setup-row:active {
+  transform: scale(0.99);
+}
+/* Keyboard focus stays visible but neutral: a green ring on every focused control reads as an error state. */
+.aro-setup-row:focus-visible,
+:root .aro-setup-surface .aro-setup-primary:focus-visible,
+.aro-setup-back:focus-visible {
+  border-color: transparent;
+  outline: 2px solid color-mix(in srgb, var(--foreground, currentColor) 35%, transparent);
+  outline-offset: 2px;
+  --tw-ring-shadow: 0 0 #0000;
+  box-shadow: none;
+}
+.aro-setup-row > svg {
+  flex: none;
+  color: var(--muted-foreground);
+  transition: transform 140ms ease;
+}
+.aro-setup-row:hover > svg {
+  transform: translateX(2px);
+  color: inherit;
+}
+.aro-setup-row-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.aro-setup-row-text strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--aro-text-md);
+  font-weight: 600;
+}
+.aro-setup-row-text small {
+  overflow: hidden;
+  color: var(--muted-foreground);
+  font-size: var(--aro-text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aro-setup-row-badge {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: var(--aro-text-xs);
+  font-weight: 600;
+}
+.aro-setup-clone {
+  display: flex;
+  gap: 8px;
+  margin-block-start: 8px;
+}
+.aro-setup-clone input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--aro-line, var(--border));
+  border-radius: var(--aro-radius-control, 10px);
+  background: var(--codex-panel, var(--aro-raise, var(--background)));
+  color: inherit;
+  font-size: var(--aro-text-md);
+}
+.aro-setup-clone input:focus {
+  border-color: color-mix(in srgb, var(--foreground, currentColor) 35%, transparent);
+  outline: none;
+}
+.aro-setup-primary {
+  gap: 8px;
+}
+@keyframes aro-setup-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aro-setup-row { animation: none; }
+}
+:root[data-motion='reduced'] .aro-setup-row { animation: none; }
+
+/* Windows 11 setup window: the main process puts acrylic under the page, so the
+   page goes see-through and the surface keeps a tint dense enough for text. */
+:root[data-aro-setup-native] {
+  background-color: transparent !important;
+}
+:root[data-aro-setup-native] body {
+  background: transparent;
+}
+:root[data-aro-setup-native] .aro-setup-surface {
+  background: color-mix(in srgb, var(--codex-canvas, var(--aro-bg, var(--background))) 80%, transparent);
+}

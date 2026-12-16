@@ -14440,7 +14440,10 @@ registerSetupWindow(
     if (!IS_WINDOWS || !GLASS_SUPPORTED) { return false }
     win.setBackgroundColor('#00000000')
     win.setBackgroundMaterial('acrylic')
-    win.setTitleBarOverlay({ color: '#00000000', symbolColor: '#171717', height: 40 })
+    // Follow the app theme like the normal title bar does: dark glyphs vanish on a dark setup window.
+    const overlay = getTitleBarOverlayOptions(win)
+    const symbolColor = overlay && typeof overlay === 'object' && overlay.symbolColor ? overlay.symbolColor : '#171717'
+    win.setTitleBarOverlay({ color: '#00000000', symbolColor, height: 40 })
 
     return true
   },
