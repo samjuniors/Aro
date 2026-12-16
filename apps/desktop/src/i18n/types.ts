@@ -3385,6 +3385,11 @@ export interface Translations {
     accentColor: string
     chooseLocal: string
     chooseToAdd: string
+    cloneLabel: string
+    clonePlaceholder: string
+    clone: string
+    cloning: string
+    cloneHint: string
   }
   aroZoom: {
     zoomOut: string

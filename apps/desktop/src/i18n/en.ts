@@ -3975,7 +3975,12 @@ export const en: Translations = {
   aroProject: {
     accentColor: 'Project accent color',
     chooseLocal: 'Choose a local folder',
-    chooseToAdd: 'Choose Folder to Add'
+    chooseToAdd: 'Choose Folder to Add',
+    cloneLabel: 'Or clone a Git repository',
+    clonePlaceholder: 'https://github.com/owner/repo.git',
+    clone: 'Clone',
+    cloning: 'Cloning…',
+    cloneHint: 'You choose where it goes. Git signs in with your saved credentials.'
   },
   aroZoom: {
     zoomOut: 'Zoom out',
