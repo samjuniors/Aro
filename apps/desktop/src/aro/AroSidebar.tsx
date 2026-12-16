@@ -41,6 +41,7 @@ import {
   SETTINGS_ROUTE
 } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
+import { openAutopilot } from '@/aro/autopilot/autopilot'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -1251,6 +1252,18 @@ export function AroSidebar({
               {themeName === 'charcoal' ? <IconEdit size={14} stroke={1.7} /> : <IconPlus size={16} />}
               <span className="rail-label"><span className="aro-default-recents-label">{t.aroSidebar.newSession}</span><span className="aro-codex-recents-label">{t.aroSidebar.newChat}</span></span>
               <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">⌘N</span>
+            </button>
+            <button
+              className="sidebar-navigation-row aro-lead-row"
+              data-aro-lead=""
+              onClick={() => openAutopilot(navigate, t.aroAutopilot.leadTitle)}
+              type="button"
+            >
+              <svg aria-hidden="true" fill="none" height="15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" viewBox="0 0 16 16" width="15">
+                <path d="M3 3.5h10M3 8h6M3 12.5h4" />
+                <circle cx="12" cy="11" r="2.2" />
+              </svg>
+              <span className="rail-label">{t.aroAutopilot.nav}</span>
             </button>
             <button
               aria-current={location.pathname === CRON_ROUTE ? 'page' : undefined}

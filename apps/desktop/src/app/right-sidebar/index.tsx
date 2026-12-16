@@ -11,6 +11,7 @@ import {
   useState
 } from 'react'
 
+import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
   IconBrain,
   IconBranch,
@@ -96,6 +97,7 @@ const SECTION_CONFIG: Record<
   sources: { id: 'sources', label: 'Sources', icon: IconFolder },
   git: { id: 'git', label: 'Git', icon: IconBranch },
   fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
+  threads: { id: 'threads', label: 'Threads', icon: IconList },
   launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
 }
 
@@ -522,6 +524,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         {section === 'sources' && <SourcesSection onActivateFile={previewFile} />}
         {section === 'git' && <GitSection />}
         {section === 'fleet' && <FleetSection />}
+        {section === 'threads' && <ThreadsSection />}
         {section === 'launchpad' && <WorkspaceLaunchpad />}
       </div>
     </aside>

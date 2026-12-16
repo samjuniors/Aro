@@ -3515,6 +3515,20 @@ export interface Translations {
     workspaceText: string
     replay: string
   }
+  aroAutopilot: {
+    nav: string
+    leadTitle: string
+    setupTitle: string
+    setupText: string
+    enable: string
+    enabling: string
+    enableFailed: string
+    loadFailed: string
+    emptyTitle: string
+    emptyText: string
+    groups: { review: string; waiting: string; working: string; resolved: string }
+    progress: (done: number, total: number) => string
+  }
   aroSidebar: {
     autopilot: string
     autopilotOn: (count: number) => string

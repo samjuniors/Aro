@@ -4114,6 +4114,20 @@ export const en: Translations = {
     workspaceText: 'Open files, changes, a terminal and the browser beside the chat.',
     replay: 'Replay tour'
   },
+  aroAutopilot: {
+    nav: 'Autopilot',
+    leadTitle: 'Autopilot',
+    setupTitle: 'Set up Autopilot',
+    setupText: 'Autopilot lets this chat split work into threads. Each thread runs on its own branch and checks back here when it needs you.',
+    enable: 'Turn on Autopilot',
+    enabling: 'Turning on…',
+    enableFailed: 'Could not turn on Autopilot',
+    loadFailed: 'Could not load threads. Is the gateway running?',
+    emptyTitle: 'No threads yet',
+    emptyText: 'Ask the lead chat for something bigger than one change. It will start a thread for each piece and list them here.',
+    groups: { review: 'Ready for review', waiting: 'Waiting on you', working: 'Working', resolved: 'Resolved' },
+    progress: (done: number, total: number) => `${done}/${total}`
+  },
   aroSidebar: {
     autopilot: 'Routines',
     autopilotOn: (count: number) => `${count} on`,
