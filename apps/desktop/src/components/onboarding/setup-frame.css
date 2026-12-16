@@ -347,7 +347,7 @@ html[data-motion='reduced'] :is(.aro-setup-copy, .aro-setup-accounts, .aro-setup
 }
 .aro-setup-row-badge {
   padding: 1px 7px;
-  border-radius: 999px;
+  border-radius: var(--aro-radius-pill);
   background: var(--primary);
   color: var(--primary-foreground);
   font-size: var(--aro-text-xs);
@@ -387,8 +387,8 @@ html[data-motion='reduced'] :is(.aro-setup-copy, .aro-setup-accounts, .aro-setup
 
 /* Windows 11 setup window: the main process puts acrylic under the page, so the
    page goes see-through and the surface keeps a tint dense enough for text. */
-:root[data-aro-setup-native] {
-  background-color: transparent !important;
+:root[data-aro-setup-native][data-aro-setup-native] {
+  background-color: transparent;
 }
 :root[data-aro-setup-native] body {
   background: transparent;
@@ -410,7 +410,7 @@ html[data-motion='reduced'] :is(.aro-setup-copy, .aro-setup-accounts, .aro-setup
   margin: auto;
   padding: 32px 32px 24px;
   border: 1px solid var(--aro-line, var(--border));
-  border-radius: 20px;
+  border-radius: var(--aro-radius-overlay);
   background: var(--codex-panel, var(--aro-raise, var(--background)));
   box-shadow: 0 24px 64px -24px rgb(0 0 0 / 0.35);
   animation: aro-setup-rise 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
