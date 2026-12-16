@@ -1714,7 +1714,9 @@ def _stored_session_runtime_overrides(row: dict | None) -> dict:
             provider = healed
             base_url = ""  # the healed identity owns a registered endpoint; the snapshot URL must not override it
         else:
-            provider = ""
+            # Keep the stale name so the build fails resolution and _resolve_agent_model_runtime falls back to the
+            # profile default visibly; blanking it sent the stored model to the default provider silently.
+            base_url = api_mode = ""
     if model:
         # Same dict-shaped override live /model switches use, so a DB-restored session keeps custom endpoint
         # metadata across resume and rebuilds (/new). Raw api_key is never persisted/restored.
@@ -2581,13 +2583,29 @@ def _resolve_agent_model_runtime(model_override, provider_override) -> tuple[str
     from tui_gateway.protected_openai import resolve_protected_openai
     if protected := resolve_protected_openai(model, requested_provider, overrides):
         return model, protected
-    resolution = _resolve_runtime_with_fallback(resolve_kwargs)
+    from hermes_cli.auth import AuthError
+    from hermes_cli.fallback_config import pre_agent_fallback_notice
+    try:
+        resolution = _resolve_runtime_with_fallback(resolve_kwargs)
+    except AuthError as exc:
+        if not (isinstance(model_override, dict) and model_override.get("model")):
+            raise
+        # A chat's saved model whose provider is gone or signed out (resume, rebuild) uses the profile default
+        # with one visible notice instead of a chat that can never send again; past turns stay untouched.
+        try:
+            default_model, runtime = _resolve_agent_model_runtime(None, None)
+        except AuthError:
+            raise exc from None
+        logger.warning("saved model %s/%s unavailable (%s); using profile default %s",
+                       requested_provider, model, exc, default_model)
+        runtime["_fallback_notice"] = pre_agent_fallback_notice(
+            requested_provider, model, runtime.get("provider"), default_model)
+        return default_model, runtime
     if resolution.used_fallback:
         if not resolution.selected_model:
             raise RuntimeError("Auth fallback resolved without a model")
         # Same pre-agent switch the messaging gateway surfaces (#74349); _make_agent pops it onto the
         # agent's one-shot notice so the TUI/Desktop user sees which provider actually answered.
-        from hermes_cli.fallback_config import pre_agent_fallback_notice
         # requested_provider=None means resolve_runtime_provider read the persisted config provider;
         # ``model: <id>`` (string shorthand) names no provider.
         cfg_model = _load_cfg().get("model")
