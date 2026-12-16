@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ConfirmHost } from '@/components/confirm-host'
 import { $confirmRequest } from '@/store/confirm'
+import type * as ProfileStore from '@/store/profile'
 import type { EnvVarInfo, OAuthProvider } from '@/types/hermes'
 
 const listOAuthProviders = vi.fn()
@@ -18,7 +19,7 @@ const onboarding = atom({ manual: false })
 
 // Spread the real module: settings now reaches @/store/projects through onboarding.
 vi.mock('@/store/profile', async importOriginal => ({
-  ...(await importOriginal<typeof import('@/store/profile')>()),
+  ...(await importOriginal<typeof ProfileStore>()),
   $activeGatewayProfile: atom('alpha'),
   $profiles: atom([]),
   refreshProfiles: async () => {},
