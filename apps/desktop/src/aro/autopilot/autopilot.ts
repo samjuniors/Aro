@@ -31,7 +31,13 @@ export const closeThread = () => $openThreadId.set(null)
 
 export const leadSessionId = (): null | string => readKey(LEAD_KEY) || null
 
+/** Leaving the draft lead for New task drops the Autopilot greeting. */
+export const leaveAutopilotDraft = () => $autopilotDraft.set(false)
+
 let stopWatchingNewLead: (() => void) | null = null
+
+/** True while the new-chat screen is the not-yet-started Autopilot lead, so home can greet it as Autopilot. */
+export const $autopilotDraft = atom(false)
 
 /** Opens the lead chat with the Threads pane beside it. The first time, it
  *  opens a new chat and adopts the session the first message creates. */
@@ -54,6 +60,7 @@ export function openAutopilot(navigate: (to: string) => void, leadTitle: string)
 
   navigate(NEW_CHAT_ROUTE)
   stopWatchingNewLead?.()
+  $autopilotDraft.set(true)
   // shortcut: adopts the next session that gets selected; leaving for another chat first would adopt that one.
   stopWatchingNewLead = $selectedStoredSessionId.listen(id => {
     if (!id) {
@@ -62,6 +69,7 @@ export function openAutopilot(navigate: (to: string) => void, leadTitle: string)
 
     stopWatchingNewLead?.()
     stopWatchingNewLead = null
+    $autopilotDraft.set(false)
     writeKey(LEAD_KEY, id)
     void renameSession(id, leadTitle).catch(() => undefined)
   })

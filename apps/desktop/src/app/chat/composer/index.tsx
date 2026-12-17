@@ -16,6 +16,7 @@ import { useTourMarker } from '@/app/chat/tour-marker'
 import { VoiceAgentOrb } from '@/app/chat/voice-agent-orb'
 import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
+import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { IconBranch, IconCheck, IconChevronDown, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
 import {
   $aroDraftProjectId,
@@ -1200,6 +1201,7 @@ export function ChatBar({
   )
 
   const isAro = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
+  const autopilotDraft = useStore($autopilotDraft)
 
   const projects = useStore($projectTree)
   const explicitProjects = useStore($projects)
@@ -1336,7 +1338,7 @@ export function ChatBar({
           nextStep
             ? nextStep
             : isAro && !sessionId && !disabled && !reconnecting
-              ? 'Describe a change, a bug or a feature…'
+              ? autopilotDraft ? t.aroAutopilot.leadPlaceholder : 'Describe a change, a bug or a feature…'
               : placeholder
         }
         data-slot={RICH_INPUT_SLOT}

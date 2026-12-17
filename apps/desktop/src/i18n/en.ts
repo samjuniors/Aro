@@ -3778,6 +3778,9 @@ export const en: Translations = {
     noActivity: 'No activity in this session yet',
     openChanges: 'Open changes',
     openPlan: 'Open plan',
+    workPane: 'Work pane',
+    terminal: 'Terminal',
+    plan: 'Plan',
     planProgress: (done: number, total: number) => `Plan ${done}/${total}`
   },
   aroHub: {
@@ -4137,6 +4140,8 @@ export const en: Translations = {
   aroAutopilot: {
     nav: 'Autopilot',
     leadTitle: 'Autopilot',
+    leadIntro: 'You talk to one lead here. It answers questions itself and opens a thread for each piece of work, each in its own worktree.',
+    leadPlaceholder: 'Ask for something bigger than one change…',
     setupTitle: 'Set up Autopilot',
     setupText: 'Autopilot lets this chat split work into threads. Each thread runs on its own branch and checks back here when it needs you.',
     enable: 'Turn on Autopilot',

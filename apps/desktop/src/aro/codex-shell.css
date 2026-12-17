@@ -424,3 +424,18 @@
 /* Routines is reached from the sidebar; its own New routine button takes the corner the close button used. */
 [data-overlay-surface]:has(.aro-routines) [data-slot='overlay-page'] > div:first-child > div:last-child { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-navigation-row .font-aro-mono { font-family: var(--font-sans); }
+
+/* ── rev3 work pane tabs: compact segments (Threads, Changes, Terminal, Plan…), close only on hover ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tabstrip { height: 52px; min-height: 52px; gap: 2px; padding: 10px 12px; background: var(--aro-sunken); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab { min-width: 0; height: 32px; padding-inline: 4px; border: 1px solid transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active { border-color: transparent; background: var(--aro-hover); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main { gap: 7px; padding-inline: 8px 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main > svg { width: 14px; height: 14px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-close { width: 0; opacity: 0; overflow: hidden; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab:is(:hover, :focus-within) .workspace-tab-close { width: 18px; opacity: 0.7; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--aro-sunken); }
+
+/* ── rev3 task header: Changes · Terminal · Plan as one segmented control ── */
+.aro-work-segments { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 6px; padding: 3px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-panel); background: var(--aro-sunken); }
+.aro-work-segments .aro-work-chip { height: 28px; gap: 7px; padding-inline: 10px; border: none; border-radius: var(--aro-radius-control); background: transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); animation: none; }
+.aro-work-segments .aro-work-chip:hover { background: var(--aro-hover); color: var(--aro-ink); }

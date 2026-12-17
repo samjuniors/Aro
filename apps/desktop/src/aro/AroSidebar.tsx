@@ -41,7 +41,7 @@ import {
   SETTINGS_ROUTE
 } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
-import { openAutopilot } from '@/aro/autopilot/autopilot'
+import { $autopilotDraft, leadSessionId, leaveAutopilotDraft, openAutopilot } from '@/aro/autopilot/autopilot'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -107,6 +107,7 @@ import { useTheme } from '@/themes'
 import type { SessionInfo } from '@/types/hermes'
 
 import { AroProjectDialog } from './AroProjectDialog'
+import { CodexProfileMenu } from './CodexProfileMenu'
 import {
   IconArchive,
   IconCheck,
@@ -300,6 +301,7 @@ export function AroSidebar({
 
   const onSettings = location.pathname === SETTINGS_ROUTE
 
+  const autopilotDraft = useStore($autopilotDraft)
   const currentModel = useStore($currentModel)
   const currentProvider = useStore($currentProvider)
   const [machineUser, setMachineUser] = useState('')
@@ -576,6 +578,7 @@ export function AroSidebar({
   // bypasses the controller's composer reset.
   const handleNewSession = useCallback(
     (projectId?: string) => {
+      leaveAutopilotDraft()
       setWorkspaceScope('sessions')
       setFileBrowserOpen(false)
       setAroDraftProject(projectId ?? null)
@@ -1302,7 +1305,7 @@ export function AroSidebar({
           <div className="sidebar-primary-actions">
             <button
               className="new-session-action"
-              data-home={location.pathname === NEW_CHAT_ROUTE && !selectedSessionId ? '' : undefined}
+              data-home={location.pathname === NEW_CHAT_ROUTE && !selectedSessionId && !autopilotDraft ? '' : undefined}
               onClick={() => handleNewSession()}
               type="button"
             >
@@ -1311,6 +1314,7 @@ export function AroSidebar({
               <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">{IS_MAC ? '⌘N' : 'Ctrl N'}</span>
             </button>
             <button
+              aria-current={autopilotDraft || (selectedSessionId && selectedSessionId === leadSessionId()) ? 'page' : undefined}
               className="sidebar-navigation-row aro-lead-row"
               data-aro-lead=""
               onClick={() => openAutopilot(navigate, t.aroAutopilot.leadTitle)}
@@ -1843,7 +1847,7 @@ export function AroSidebar({
 
       {/* ── Codex footer: who is signed in, which model, and Settings (rev3 prototype) ── */}
       <div className="aro-user-card">
-        <span aria-hidden="true" className="aro-user-avatar">{(machineUser || 'A').slice(0, 1).toUpperCase()}</span>
+        <CodexProfileMenu variant="card" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-aro-sm font-medium text-aro-ink">{machineUser || profileDisplayName || 'Aro'}</span>
           <span className="block truncate text-aro-xs text-aro-ink-3">

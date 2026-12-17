@@ -3188,6 +3188,9 @@ export interface Translations {
     noActivity: string
     openChanges: string
     openPlan: string
+    workPane: string
+    terminal: string
+    plan: string
     planProgress: (done: number, total: number) => string
   }
   aroHub: {
@@ -3539,6 +3542,8 @@ export interface Translations {
   aroAutopilot: {
     nav: string
     leadTitle: string
+    leadIntro: string
+    leadPlaceholder: string
     setupTitle: string
     setupText: string
     enable: string

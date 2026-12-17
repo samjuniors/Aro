@@ -385,7 +385,8 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
   return (
     <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
-      {(added > 0 || removed > 0) && (
+      {/* Work segments (rev3 prototype): always there, so the work pane is one click away. */}
+      <div aria-label={t.aroSummary.workPane} className="aro-work-segments" role="group">
         <button
           aria-label={t.aroSummary.openChanges}
           className="aro-work-chip"
@@ -393,12 +394,21 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
           onClick={() => openSection('changes')}
           type="button"
         >
-          <IconGit size={12} />
+          <IconGit size={14} />
+          <span>{t.aroSummary.changes}</span>
           {added > 0 && <span className="aro-work-chip-add">+{added}</span>}
           {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
         </button>
-      )}
-      {planTodos.length > 0 && (
+        <button
+          aria-label={t.aroSummary.openTerminal}
+          className="aro-work-chip"
+          data-aro-work-chip="terminal"
+          onClick={() => openSection('terminal')}
+          type="button"
+        >
+          <IconTerminal size={14} />
+          <span>{t.aroSummary.terminal}</span>
+        </button>
         <button
           aria-label={t.aroSummary.openPlan}
           className="aro-work-chip"
@@ -406,10 +416,10 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
           onClick={() => openSection('plan')}
           type="button"
         >
-          <IconList size={12} />
-          <span>{t.aroSummary.planProgress(planDone, planTodos.length)}</span>
+          <IconList size={14} />
+          <span>{planTodos.length > 0 ? t.aroSummary.planProgress(planDone, planTodos.length) : t.aroSummary.plan}</span>
         </button>
-      )}
+      </div>
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}

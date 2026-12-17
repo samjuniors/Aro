@@ -13,7 +13,7 @@ import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/co
 import { useI18n } from '@/i18n'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 
-export function CodexProfileMenu() {
+export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'card' }) {
   const { t } = useI18n()
 
   const navigate = useNavigate()
@@ -61,14 +61,14 @@ export function CodexProfileMenu() {
           <DropdownMenuSeparator />
         </>
       }
-      menuSide="right"
+      menuSide={variant === 'card' ? 'top' : 'right'}
       trigger={
         <button
           aria-label={`Open profile menu: ${label}`}
-          className="aro-codex-rail-profile"
+          className={variant === 'card' ? 'aro-user-avatar' : 'aro-codex-rail-profile'}
           type="button"
         >
-          {label.slice(0, 2).toUpperCase()}
+          {variant === 'card' ? label.slice(0, 1).toUpperCase() : label.slice(0, 2).toUpperCase()}
         </button>
       }
     />

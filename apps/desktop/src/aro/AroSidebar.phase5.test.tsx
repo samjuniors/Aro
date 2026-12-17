@@ -11,6 +11,8 @@ import { AroSidebar, groupSessionsByDate } from './AroSidebar'
 
 // Mock openSession
 const mockOpenSession = vi.fn()
+vi.mock('./CodexProfileMenu', () => ({ CodexProfileMenu: () => null }))
+
 vi.mock('@/app/open-session', () => ({
   openSession: (...args: unknown[]) => mockOpenSession(...args)
 }))
@@ -78,6 +80,7 @@ vi.mock('@/components/codicon', () => ({
 
 function makeSession(overrides: Partial<SessionInfo> & { id: string }): SessionInfo {
   const ts = overrides.last_active ?? overrides.started_at ?? Date.now()
+
   return {
     ended_at: null,
     input_tokens: 0,
@@ -98,6 +101,7 @@ function makeSession(overrides: Partial<SessionInfo> & { id: string }): SessionI
 beforeEach(() => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
     cb(0)
+
     return 0
   })
 })
@@ -132,6 +136,7 @@ describe('Phase 5: Session Sidebar Chronological Grouping', () => {
 
   it('suppresses redundant date headers when all sessions fall into one bucket or count is small', () => {
     const now = Date.now()
+
     const mockSessions: SessionInfo[] = [
       makeSession({ id: 's1', title: 'Only Today A', last_active: now }),
       makeSession({ id: 's2', title: 'Only Today B', last_active: now })
@@ -172,6 +177,7 @@ describe('Phase 5: Keyboard Navigation & Selection', () => {
       makeSession({ id: 'sess-3', title: 'Third Session' }),
       makeSession({ id: 'sess-4', title: 'Fourth Session' })
     ]
+
     $sessions.set(mockSessions)
 
     render(
@@ -231,6 +237,7 @@ describe('Phase 5: Context Menu Actions & Right Click', () => {
     const mockSessions: SessionInfo[] = [
       makeSession({ id: 'row-1', title: 'Alpha Chat' })
     ]
+
     $sessions.set(mockSessions)
 
     render(
