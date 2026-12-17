@@ -1314,7 +1314,7 @@ export function AroSidebar({
               <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">{IS_MAC ? '⌘N' : 'Ctrl N'}</span>
             </button>
             <button
-              aria-current={autopilotDraft || (selectedSessionId && selectedSessionId === leadSessionId()) ? 'page' : undefined}
+              aria-current={(autopilotDraft && location.pathname === NEW_CHAT_ROUTE) || (selectedSessionId && selectedSessionId === leadSessionId()) ? 'page' : undefined}
               className="sidebar-navigation-row aro-lead-row"
               data-aro-lead=""
               onClick={() => openAutopilot(navigate, t.aroAutopilot.leadTitle)}
