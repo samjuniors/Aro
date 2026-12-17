@@ -7,7 +7,7 @@ import { $pinnedSessionIds } from '@/store/layout'
 import { $selectedStoredSessionId, $sessions } from '@/store/session'
 import type { SessionInfo } from '@/types/hermes'
 
-import { AroSidebar, groupSessionsByDate } from './AroSidebar'
+import { AroSidebar } from './AroSidebar'
 
 // Mock openSession
 const mockOpenSession = vi.fn()
@@ -112,40 +112,6 @@ afterEach(() => {
   $sessions.set([])
   $pinnedSessionIds.set([])
   $selectedStoredSessionId.set(null)
-})
-
-describe('Phase 5: Session Sidebar Chronological Grouping', () => {
-  it('groups sessions into Today, Yesterday, Previous 7 Days, and Older', () => {
-    const now = Date.now()
-    const oneDay = 86_400_000
-
-    const mockSessions: SessionInfo[] = [
-      makeSession({ id: 's1', title: 'Session Today', last_active: now, started_at: now }),
-      makeSession({ id: 's2', title: 'Session Yesterday', last_active: now - oneDay, started_at: now - oneDay }),
-      makeSession({ id: 's3', title: 'Session 3 Days Ago', last_active: now - 3 * oneDay, started_at: now - 3 * oneDay }),
-      makeSession({ id: 's4', title: 'Session 20 Days Ago', last_active: now - 20 * oneDay, started_at: now - 20 * oneDay })
-    ]
-
-    const groups = groupSessionsByDate(mockSessions)
-    expect(groups.map(g => g.label)).toEqual(['Today', 'Yesterday', 'Previous 7 Days', 'Older'])
-    expect(groups[0].sessions[0].title).toBe('Session Today')
-    expect(groups[1].sessions[0].title).toBe('Session Yesterday')
-    expect(groups[2].sessions[0].title).toBe('Session 3 Days Ago')
-    expect(groups[3].sessions[0].title).toBe('Session 20 Days Ago')
-  })
-
-  it('suppresses redundant date headers when all sessions fall into one bucket or count is small', () => {
-    const now = Date.now()
-
-    const mockSessions: SessionInfo[] = [
-      makeSession({ id: 's1', title: 'Only Today A', last_active: now }),
-      makeSession({ id: 's2', title: 'Only Today B', last_active: now })
-    ]
-
-    const groups = groupSessionsByDate(mockSessions)
-    expect(groups).toHaveLength(1)
-    expect(groups[0].label).toBe('')
-  })
 })
 
 describe('Phase 5: Search Input Polish & Clear Button', () => {

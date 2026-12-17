@@ -216,7 +216,7 @@ export const zhHantBoot = {
     remoteSetupDesc: '輸入閘道 URL。Aro Desktop 會偵測需要權杖還是瀏覽器登入。',
     remoteUrlTitle: '閘道 URL',
     remoteUrlDesc: '使用 Hermes 閘道的基礎 URL；遠端位址請包含 https://。',
-    remoteUrlPlaceholder: 'https://gateway.example.com/hermes',
+    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: '正在偵測閘道驗證方式...',
     probeError: '無法連線到該 Aro 閘道。',
     identityProvider: '您的身分提供者',

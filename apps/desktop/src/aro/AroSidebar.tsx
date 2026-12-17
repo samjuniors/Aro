@@ -169,6 +169,7 @@ function shortAge(seconds: number): string {
   if (!seconds) {
     return ''
   }
+
   const mins = Math.max(0, Math.round((Date.now() / 1000 - seconds) / 60))
 
   return mins < 60 ? `${mins}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 1440)}d`
@@ -183,65 +184,6 @@ function getInitials(name: string): string {
   }
 
   return (clean.slice(0, 2) || 'AR').toUpperCase()
-}
-
-export interface DateGroup {
-  label: string
-  sessions: SessionInfo[]
-}
-
-export function groupSessionsByDate(sessions: SessionInfo[]): DateGroup[] {
-  if (sessions.length <= 3) {
-    return [{ label: '', sessions }]
-  }
-
-  const now = new Date()
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  const startOfYesterday = startOfToday - 86_400_000
-  const startOf7DaysAgo = startOfToday - 7 * 86_400_000
-
-  const today: SessionInfo[] = []
-  const yesterday: SessionInfo[] = []
-  const past7Days: SessionInfo[] = []
-  const older: SessionInfo[] = []
-
-  for (const s of sessions) {
-    const timestamp = Math.max(s.last_active || 0, s.started_at || 0)
-
-    if (timestamp >= startOfToday) {
-      today.push(s)
-    } else if (timestamp >= startOfYesterday) {
-      yesterday.push(s)
-    } else if (timestamp >= startOf7DaysAgo) {
-      past7Days.push(s)
-    } else {
-      older.push(s)
-    }
-  }
-
-  const groups: DateGroup[] = []
-
-  if (today.length > 0) {
-    groups.push({ label: 'Today', sessions: today })
-  }
-
-  if (yesterday.length > 0) {
-    groups.push({ label: 'Yesterday', sessions: yesterday })
-  }
-
-  if (past7Days.length > 0) {
-    groups.push({ label: 'Previous 7 Days', sessions: past7Days })
-  }
-
-  if (older.length > 0) {
-    groups.push({ label: 'Older', sessions: older })
-  }
-
-  if (groups.length === 1) {
-    groups[0].label = ''
-  }
-
-  return groups
 }
 
 export interface AroSidebarProps {
@@ -396,6 +338,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const botScope = selectedSessionId ? botChatScopes[selectedSessionId] : undefined
   const currentProfileName = activeSession?.profile || activeGatewayProfile || 'default'
   const matchedProfile = profiles.find(p => p.name === currentProfileName)
+
   const profileDisplayName = matchedProfile
     ? profileLabel(matchedProfile)
     : currentProfileName !== 'default'
@@ -459,6 +402,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       if (p.id && !p.archived && !seen.has(p.id)) {
         seen.add(p.id)
         const pPath = p.primary_path || p.folders?.[0]?.path
+
         const pName =
           p.name ||
           (pPath
@@ -468,6 +412,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 .pop()
             : '') ||
           p.id
+
         const treeNode = projectTree.find(n => n.id === p.id)
         const mergedFolders: Array<{ path: string }> = [...(p.folders || [])]
 
@@ -541,6 +486,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       if (pinnedIds.includes(sessionPinId(s)) && !archiveMode) {
         return false
       }
+
       const pId = resolveAroSessionProjectId(s, effectiveProjects, projectOwners, aroSessionProjectMap)
 
       return !pId
@@ -558,8 +504,10 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   // One flat task list: running first, then finished-but-unread, then most recent.
   const taskSessions = useMemo(() => {
     const waiting = new Set(attentionIds)
+
     const rank = (id: string) =>
       dotStates[id] === 'working' || dotStates[id] === 'stalled' ? 0 : dotStates[id] === 'unread' ? 1 : 2
+
     const recent = (x: SessionInfo) => Math.max(x.last_active || 0, x.started_at || 0)
 
     return visibleSessions
@@ -582,6 +530,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       if (!matches) {
         return false
       }
+
       const title = (s.title || sessionTitle(s) || '').toLowerCase()
 
       return !q || title.includes(q)
@@ -706,6 +655,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         if (!visibleSessions.length) {
           return
         }
+
         e.preventDefault()
 
         const currentIndex = visibleSessions.findIndex(s => s.id === (cursorId || selectedSessionId))
@@ -792,6 +742,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     if (!deletingSession) {
       return
     }
+
     const id = deletingSession.id
 
     if (id.startsWith('draft_')) {
@@ -1513,7 +1464,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 {visibleSessions.length > 0 ? (
                   visibleSessions.map(renderSessionRow)
                 ) : (
-                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">Nothing archived yet.</p>
+                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">{t.aroSidebar.nothingArchived}</p>
                 )}
               </div>
             ) : (
@@ -1573,7 +1524,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                       {pinnedSessions.map(renderSessionRow)}
 
                       {totalPinnedCount === 0 && (
-                        <p className="py-1 px-3 text-aro-xs text-aro-ink-4 italic">No pinned items yet.</p>
+                        <p className="py-1 px-3 text-aro-xs text-aro-ink-4 italic">{t.aroSidebar.noPinned}</p>
                       )}
                     </div>
                   )}
@@ -1752,7 +1703,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 </div>
 
                 {search && !visibleSessions.length && (
-                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">No matching sessions.</p>
+                  <p className="py-6 text-center text-aro-xs text-aro-ink-4">{t.aroSidebar.noMatchingSessions}</p>
                 )}
 
                 {/* Frozen & Segregated Audit Drawer */}
@@ -1846,7 +1797,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 )
               })}
               {profiles.length === 0 && (
-                <p className="py-3 text-center text-aro-xs text-aro-ink-4">No bot profiles configured.</p>
+                <p className="py-3 text-center text-aro-xs text-aro-ink-4">{t.aroSidebar.noBotProfiles}</p>
               )}
             </div>
 

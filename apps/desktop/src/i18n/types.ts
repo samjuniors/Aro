@@ -3598,6 +3598,10 @@ export interface Translations {
     addProject: string
     projectFolder: string
     noModelYet: string
+    nothingArchived: string
+    noPinned: string
+    noMatchingSessions: string
+    noBotProfiles: string
     tasks: string
     showMore: (count: number) => string
     showLess: string

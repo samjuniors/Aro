@@ -122,7 +122,7 @@ type MarkProps = { size?: number; className?: string }
 export function LogoMark({ size = 22, className }: MarkProps) {
   return (
     <img
-      alt="Aro mark"
+      alt="Aro mark" // i18n-allow: brand logo
       className={className}
       height={size}
       src={`${import.meta.env.BASE_URL}aro-icon.svg`}
