@@ -15,6 +15,7 @@ import { isSubmitEnter } from '@/lib/ime'
 import { isProviderSetupErrorMessage } from '@/lib/provider-setup-errors'
 import { cn } from '@/lib/utils'
 import { $desktopBoot, type DesktopBootState } from '@/store/boot'
+import { $firstRunSetupVisible } from '@/store/first-run'
 import { $freeTierStatus, FREE_TIER_MODEL, freeTierSetupFailure } from '@/store/free-tier'
 import { openFreeTierSignIn } from '@/store/free-tier-sign-in'
 import { $setupReadyTick } from '@/store/live-sync'
@@ -358,6 +359,7 @@ export function DesktopOnboardingOverlay({
     [ctx]
   )
   const freeTierStatus = useStore($freeTierStatus)
+  const firstRunSetup = useStore($firstRunSetupVisible)
   const setupFailure = !onboarding.manual ? freeTierSetupFailure(freeTierStatus) : null
 
   // When the Providers settings page asked to connect a specific provider, the
@@ -389,6 +391,11 @@ export function DesktopOnboardingOverlay({
       clearPendingProviderOAuth()
     }
   }, [ctx, onboarding.flow.status, onboarding.manual, onboarding.providers])
+
+  // First-run install owns the window; on Windows 11 glass this layer would show through it.
+  if (firstRunSetup && !onboarding.manual) {
+    return null
+  }
 
   if (boot.offlineMode && !onboarding.manual) {
     return null
