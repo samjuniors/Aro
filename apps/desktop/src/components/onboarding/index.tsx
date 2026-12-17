@@ -713,7 +713,6 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
 
             return (
               <SetupRow
-                autoFocus={index === 0}
                 badge={index === 0 ? t.onboarding.recommended : undefined}
                 description={row.description}
                 key={provider.id}

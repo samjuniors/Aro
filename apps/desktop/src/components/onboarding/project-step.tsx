@@ -77,7 +77,7 @@ export function ProjectStep({ onDone }: { onDone: (dir?: string) => void }) {
             <ChevronRight aria-hidden="true" className="size-4" />
           </button>
         ))}
-        <button autoFocus className="aro-setup-row" onClick={() => void openFolder()} type="button">
+        <button className="aro-setup-row" onClick={() => void openFolder()} type="button">
           <span className="aro-setup-row-text">
             <strong>{copy.projectOpenFolder}</strong>
             <small>{copy.projectOpenFolderDesc}</small>
