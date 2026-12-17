@@ -340,7 +340,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         >
           <div className="aro-setup-actions">
             <Button
-              autoFocus
               className="aro-setup-primary"
               disabled={localStarting}
               onClick={() => void startLocal()}
@@ -467,7 +466,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
         {failed ? (
           <div className="aro-setup-actions">
             <Button
-              autoFocus
               className="aro-setup-primary"
               onClick={async () => {
                 // Clear main's latched failure, then reload straight back into

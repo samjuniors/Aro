@@ -411,7 +411,7 @@ details[open] > .aro-setup-disclosure::after {
 }
 :root .aro-setup-surface :is(button, select, input, summary, a):focus-visible {
   box-shadow: none;
-  outline: 2px solid color-mix(in srgb, currentColor 45%, transparent);
+  outline: 2px solid color-mix(in srgb, var(--ui-text-primary) 40%, transparent);
   outline-offset: 2px;
 }
 
