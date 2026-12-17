@@ -14,6 +14,18 @@ const text = (id: string, role: ChatMessage['role'], body: string): ChatMessage 
   parts: [{ type: 'text', text: body }]
 })
 
+const tool = (id: string, toolName: string, args: Record<string, unknown>, result: unknown) =>
+  ({
+    type: 'tool-call',
+    toolCallId: id,
+    toolName,
+    args,
+    argsText: JSON.stringify(args),
+    result,
+    timestamp: now,
+    completedAt: now
+  }) as never
+
 /**
  * Design mode only (`?seed=1` on the port-3000 browser build): one fake session
  * with a short transcript and, with `&approval=1`, a pending approval, so layout
@@ -43,7 +55,19 @@ export function seedDesignModeSession(withApproval: boolean): string {
 
   $messages.set([
     text('u1', 'user', 'Can you split the settings page into smaller components?'),
-    text('a1', 'assistant', 'Yes. I will extract the appearance and billing sections first, then wire them back in.'),
+    {
+      id: 'a1',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'text',
+          text: 'Yes. I will extract the appearance and billing sections first, then wire them back in.'
+        },
+        tool('t1', 'read_file', { path: 'src/app/settings/index.tsx' }, { content: '…' }),
+        tool('t2', 'search_files', { pattern: 'SettingsSection', path: 'src/app/settings' }, { matches: 6 }),
+        tool('t3', 'patch', { path: 'src/app/settings/appearance.tsx' }, { success: true, diff: '+42 -0' })
+      ]
+    } as ChatMessage,
     text('u2', 'user', 'Sounds good. Keep the existing tests passing.'),
     text('a2', 'assistant', 'Done with the first pass. Two files changed; the tests still pass.')
   ])
@@ -81,7 +105,13 @@ export function seedDesignModeOnboarding(): void {
   $desktopOnboarding.set({
     ...$desktopOnboarding.get(),
     configured: false,
-    flow: { currentModel: 'design-model', label: 'Design Provider', providerSlug: 'design', saving: false, status: 'confirming_model' },
+    flow: {
+      currentModel: 'design-model',
+      label: 'Design Provider',
+      providerSlug: 'design',
+      saving: false,
+      status: 'confirming_model'
+    },
     manual: false,
     requested: false
   })

@@ -5051,6 +5051,7 @@ export interface Translations {
   assistant: {
     thread: {
       you: string
+      youAsked: string
       loadingSession: string
       showEarlier: string
       loadingResponse: string
@@ -5172,6 +5173,9 @@ export interface Translations {
       run: string
       command: string
       commandDetails: string
+      wantsToRun: string
+      wantsApproval: string
+      smartDenied: string
       moreOptions: string
       allowSession: string
       alwaysAllowMenu: string

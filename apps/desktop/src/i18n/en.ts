@@ -5843,6 +5843,7 @@ export const en: Translations = {
   assistant: {
     thread: {
       you: 'You',
+      youAsked: 'You asked',
       loadingSession: 'Loading session',
       showEarlier: 'Show earlier messages',
       loadingResponse: 'Aro is loading a response',
@@ -6097,14 +6098,17 @@ export const en: Translations = {
       timedOutSystemLine:
         'Approval timed out — the command was not run. Ask Aro to try again, or raise the limit in Settings → Safety → Approval timeout.',
       openSafetySettings: 'Open Safety settings',
-      run: 'Run',
+      run: 'Allow once',
       command: 'Command',
       commandDetails: 'Command details',
+      wantsToRun: 'Aro wants to run a command',
+      wantsApproval: 'Aro wants your approval',
+      smartDenied: 'Smart-denied',
       moreOptions: 'More approval options',
       allowSession: 'Allow this session',
       alwaysAllowMenu: 'Always allow…',
       jumpToApproval: 'Approval needed',
-      reject: 'Reject',
+      reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
         `This adds the “${pattern}” pattern to your permanent allowlist (~/.hermes/config.yaml). Aro won’t ask again for commands like this — in this session or any future one.`,

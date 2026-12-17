@@ -1841,15 +1841,6 @@
   background: transparent;
 }
 
-/* Approval required card: the card stack's surface owns its border. */
-:root[data-aro-ui='true'] [data-slot='tool-approval-card']>div:first-child {
-  border-bottom: 1px solid var(--aro-line-soft);
-  padding: 8px 12px;
-  font-size: var(--aro-text-sm);
-  font-weight: 600;
-  color: var(--aro-ink);
-}
-
 :root[data-aro-ui='true'] [data-slot='tool-approval-card'] pre {
   margin: 10px;
   border: 1px solid var(--aro-line-soft);

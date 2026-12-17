@@ -46,13 +46,13 @@
 
 /* Workbench bubbles have an !important skin; override that skin only here. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message {
-  width: fit-content;
+  width: var(--aro-ask-width, fit-content);
   min-width: 40px;
-  margin-inline-start: auto;
-  padding: 10px 16px !important;
-  border: none !important;
-  border-radius: var(--aro-radius-overlay) !important;
-  background: var(--codex-user-bubble) !important;
+  margin-inline-start: var(--aro-ask-start, auto);
+  padding: var(--aro-ask-pad, 10px 16px) !important;
+  border: var(--aro-ask-border, none) !important;
+  border-radius: var(--aro-ask-radius, var(--aro-radius-overlay)) !important;
+  background: var(--aro-ask-bg, var(--codex-user-bubble)) !important;
   color: var(--codex-on-user-bubble);
   box-shadow: none;
   font-family: var(--font-sans);
@@ -238,4 +238,25 @@
 :root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='assistant-footer'] * {
   animation: none !important;
   transition: none !important;
+}
+
+/* rev3 prototype: the task's opening ask is a full-width "You asked" card,
+   left-aligned; follow-ups stay as bubbles. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-brief] > div:last-child { max-width: 100%; flex: 1 1 auto; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-brief] {
+  --aro-ask-width: 100%;
+  --aro-ask-start: 0;
+  --aro-ask-pad: 12px 16px;
+  --aro-ask-border: 1px solid var(--aro-line-soft);
+  --aro-ask-radius: var(--aro-radius-panel);
+  --aro-ask-bg: var(--codex-panel);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-brief] [data-slot='message-brief-label'] {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--aro-text-xs);
+  font-weight: 500;
+  color: var(--aro-ink-3);
 }
