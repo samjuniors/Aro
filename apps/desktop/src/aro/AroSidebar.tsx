@@ -1311,7 +1311,7 @@ export function AroSidebar({
             >
               {themeName === 'charcoal' ? <IconEdit size={14} stroke={1.7} /> : <IconPlus size={16} />}
               <span className="rail-label"><span className="aro-default-recents-label">{t.aroSidebar.newSession}</span><span className="aro-codex-recents-label">{t.aroSidebar.newTask}</span></span>
-              <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">{IS_MAC ? '⌘N' : 'Ctrl N'}</span>
+              <span aria-hidden="true" className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">{IS_MAC ? '⌘N' : 'Ctrl N'}</span>
             </button>
             <button
               aria-current={(autopilotDraft && location.pathname === NEW_CHAT_ROUTE) || (selectedSessionId && selectedSessionId === leadSessionId()) ? 'page' : undefined}

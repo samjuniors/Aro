@@ -1,6 +1,6 @@
 import type { ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 
 import { useWindowsProviderVault, WindowsVaultKeyControl } from '@/app/settings/windows-provider-vault'
 import { Badge } from '@/components/ui/badge'
@@ -814,14 +814,24 @@ export function SetupRow({
   onClick: () => void
   title: string
 }) {
+  const descriptionId = useId()
+
+  // Named by its title alone (tests and screen readers); the description is read as its description.
   return (
-    <button autoFocus={autoFocus} className="aro-setup-row" onClick={onClick} type="button">
+    <button
+      aria-describedby={descriptionId}
+      aria-label={title}
+      autoFocus={autoFocus}
+      className="aro-setup-row"
+      onClick={onClick}
+      type="button"
+    >
       <span className="aro-setup-row-text">
         <strong>
           {title}
           {badge ? <span className="aro-setup-row-badge">{badge}</span> : null}
         </strong>
-        <small>{description}</small>
+        <small id={descriptionId}>{description}</small>
       </span>
       <ChevronRight aria-hidden="true" className="size-4" />
     </button>
