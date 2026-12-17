@@ -2,7 +2,6 @@ import './setup-frame.css'
 
 import { type ReactNode, useEffect } from 'react'
 
-import { LogoMark } from '@/aro/Icons'
 import { useI18n } from '@/i18n'
 
 interface SetupFrameProps {
@@ -73,25 +72,21 @@ export function SetupFrame({
       data-expanded={expanded || undefined}
       data-stage={stage}
     >
-      <header className="aro-setup-top">
-        <span aria-hidden="true" className="aro-setup-wordmark">
-          <LogoMark size={20} />
-          <span>Aro</span> {/* i18n-allow: brand */}
-        </span>
-        <ol aria-label={t.onboarding.setupLabel} className="aro-setup-steps">
-          {steps.map((label, index) => (
-            <li
-              aria-current={index === current ? 'step' : undefined}
-              data-state={index < current ? 'done' : index === current ? 'current' : 'next'}
-              key={label}
-            >
-              {label}
-            </li>
-          ))}
-        </ol>
-        {action ? <div className="aro-setup-close">{action}</div> : null}
-      </header>
       <div className="aro-setup-task" key={stage}>
+        <div className="aro-setup-top">
+          <ol aria-label={t.onboarding.setupLabel} className="aro-setup-steps">
+            {steps.map((label, index) => (
+              <li
+                aria-current={index === current ? 'step' : undefined}
+                data-state={index < current ? 'done' : index === current ? 'current' : 'next'}
+                key={label}
+              >
+                {label}
+              </li>
+            ))}
+          </ol>
+          {action ? <div className="aro-setup-close">{action}</div> : null}
+        </div>
         {hero}
         {title ? (
           <header className="aro-setup-heading">

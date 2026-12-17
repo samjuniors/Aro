@@ -34,28 +34,21 @@
 
 .aro-setup-frame {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: 1fr;
   min-height: 100%;
+  padding-block-start: 40px;
+  box-sizing: border-box;
   font-family: var(--aro-brand-font);
 }
 
-/* Header: wordmark left, step track right. */
+/* Step track at the top of the column. Nothing sits in the 40px title-bar band, so the
+   window buttons (Windows/Linux right, macOS left) never overlap the setup UI. */
 .aro-setup-top {
-  position: relative;
-  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 28px 0;
-}
-.aro-setup-wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--aro-text-md);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+  margin-block-end: 40px;
 }
 .aro-setup-steps {
   display: flex;
@@ -69,7 +62,7 @@
 .aro-setup-steps li {
   display: grid;
   gap: 6px;
-  min-width: 64px;
+  min-width: 72px;
 }
 .aro-setup-steps li::after {
   content: '';
