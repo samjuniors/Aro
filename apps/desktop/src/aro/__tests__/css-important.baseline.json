@@ -12,7 +12,6 @@
     "aro/titlebar.css": 1,
     "aro/tokens.css": 12,
     "components/chat/status-stack.css": 2,
-    "components/onboarding/setup-frame.css": 1,
     "components/pet/aro-wisp.css": 9,
     "lib/tour/app-tour.css": 3,
     "styles.css": 92

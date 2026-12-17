@@ -10,11 +10,12 @@ import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
-import { Check, ChevronLeft, KeyRound, Loader2 } from '@/lib/icons'
+import { Check, ChevronLeft, ChevronRight, KeyRound, Loader2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
 import { isProviderSetupErrorMessage } from '@/lib/provider-setup-errors'
 import { cn } from '@/lib/utils'
 import { $desktopBoot, type DesktopBootState } from '@/store/boot'
+import { $firstRunSetupVisible } from '@/store/first-run'
 import { $freeTierStatus, FREE_TIER_MODEL, freeTierSetupFailure } from '@/store/free-tier'
 import { openFreeTierSignIn } from '@/store/free-tier-sign-in'
 import { $setupReadyTick } from '@/store/live-sync'
@@ -38,10 +39,11 @@ import {
   startProviderOAuth
 } from '@/store/onboarding'
 import { $onboardingSurfaces, onboardingSurfaceActive } from '@/store/onboarding-presence'
+import { openFolderAsProject } from '@/store/projects'
 
 import { DocsLink, FlowPanel, Status } from './flow'
 import { OnboardingLocalSetup } from './local-setup'
-import { PresentationSteps } from './presentation-steps'
+import { ProjectStep } from './project-step'
 import { LocalModelsProviderRow, ProviderRow, sortProviders } from './providers'
 import { SetupFrame } from './setup-frame'
 
@@ -231,7 +233,7 @@ export function DesktopOnboardingOverlay({
     [onboarding.targetScope, scope, requestGateway]
   )
 
-  const [presentation, setPresentation] = useState(false)
+  const [projectStep, setProjectStep] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const lifecycle = useRef(0)
   const exitPending = useRef(false)
@@ -274,13 +276,19 @@ export function DesktopOnboardingOverlay({
     }, ONBOARDING_EXIT_MS)
   }
 
-  const finalizeOnboarding = () => {
+  const finalizeOnboarding = (dir?: string) => {
     if (exitPending.current) {
       return
     }
 
     exitPending.current = true
-    exit(() => confirmOnboardingModel(ctx))
+    exit(() => {
+      confirmOnboardingModel(ctx)
+
+      if (dir) {
+        void openFolderAsProject(dir)
+      }
+    })
   }
 
   const dismissFreeTierIntro = async (after?: () => void) => {
@@ -351,6 +359,7 @@ export function DesktopOnboardingOverlay({
     [ctx]
   )
   const freeTierStatus = useStore($freeTierStatus)
+  const firstRunSetup = useStore($firstRunSetupVisible)
   const setupFailure = !onboarding.manual ? freeTierSetupFailure(freeTierStatus) : null
 
   // When the Providers settings page asked to connect a specific provider, the
@@ -382,6 +391,11 @@ export function DesktopOnboardingOverlay({
       clearPendingProviderOAuth()
     }
   }, [ctx, onboarding.flow.status, onboarding.manual, onboarding.providers])
+
+  // First-run install owns the window; on Windows 11 glass this layer would show through it.
+  if (firstRunSetup && !onboarding.manual) {
+    return null
+  }
 
   if (boot.offlineMode && !onboarding.manual) {
     return null
@@ -475,11 +489,10 @@ export function DesktopOnboardingOverlay({
           ) : undefined
         }
         description={showPicker && ready && !recovery && !onboarding.manual ? undefined : description}
-        expanded={presentation}
         resizeWindow={ready && !onboarding.manual && !recovery}
-        stage={confirming ? 'workspace' : 'provider'}
+        stage={confirming || projectStep ? 'workspace' : 'provider'}
         title={
-          presentation ||
+          projectStep ||
           flowOwnsHeading ||
           onboarding.mode === 'apikey' ||
           (showPicker && ready && !recovery && !onboarding.manual)
@@ -489,8 +502,8 @@ export function DesktopOnboardingOverlay({
       >
         <div className="grid gap-4">
           {reason ? <ReasonNotice reason={reason} /> : null}
-          {presentation ? (
-            <PresentationSteps onComplete={finalizeOnboarding} />
+          {projectStep ? (
+            <ProjectStep onDone={finalizeOnboarding} />
           ) : ready ? (
             freeTierIntro ? (
               <FreeTierReadyPanel leaving={leaving} onDismiss={dismissFreeTierIntro} />
@@ -503,7 +516,7 @@ export function DesktopOnboardingOverlay({
                 leaving={leaving}
                 nextLabel={!onboarding.manual && !onboarding.requested ? t.common.continue : undefined}
                 onBegin={() =>
-                  !onboarding.manual && !onboarding.requested ? setPresentation(true) : finalizeOnboarding()
+                  !onboarding.manual && !onboarding.requested ? setProjectStep(true) : finalizeOnboarding()
                 }
               />
             )
@@ -617,8 +630,10 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+
+  // A remount mid-setup (mode still 'local') returns to the local setup.
   const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
-    manual || requested ? 'accounts' : 'welcome'
+    manual || requested ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
   )
 
   const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
@@ -636,6 +651,8 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   }
 
   const leaveOnboarding = useCallback(() => {
+    setOnboardingMode('oauth')
+
     if (manual) {
       closeManualOnboarding()
     } else {
@@ -649,7 +666,11 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   }, [leaveOnboarding])
 
   // Local-first: the one-click local setup runs here and ends in a new chat.
-  const openLocalModels = () => setScreen('local')
+  // 'local' keeps the setup.ready tick from ending onboarding mid-download.
+  const openLocalModels = () => {
+    setOnboardingMode('local')
+    setScreen('local')
+  }
 
   if (screen === 'local') {
     return <OnboardingLocalSetup onBack={back} onFinish={leaveOnboarding} onOpenSettings={openLocalSettings} />
@@ -677,34 +698,61 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const localFirst = $localModelsEnabled.get()
 
   if (screen === 'welcome' && !manual && !requested) {
+    const plans = ordered.filter(p => p.id in t.onboarding.planRows)
+
     return (
-      <>
+      <div className="aro-setup-accounts">
         <div className="aro-setup-copy aro-setup-welcome">
           <h1>{t.onboarding.welcomeTitle}</h1>
-          <p>{t.onboarding.welcomeDesc}</p>
+          <p>{t.onboarding.signInDesc}</p>
+        </div>
+        <div className="aro-setup-rows">
+          {providers === null ? <Status>{t.onboarding.lookingUpProviders}</Status> : null}
+          {plans.map((provider, index) => {
+            const row = t.onboarding.planRows[provider.id]
+
+            return (
+              <SetupRow
+                badge={index === 0 ? t.onboarding.recommended : undefined}
+                description={row.description}
+                key={provider.id}
+                onClick={() => void startProviderOAuth(provider, ctx)}
+                title={row.title}
+              />
+            )
+          })}
+          <SetupRow description={t.onboarding.apiKeyPitch} onClick={openKey} title={t.onboarding.welcomeApiKey} />
+          {localFirst ? (
+            <SetupRow
+              description={t.onboarding.localModelsPitch}
+              onClick={openLocalModels}
+              title={t.onboarding.welcomeLocal}
+            />
+          ) : null}
+          <SetupRow
+            description={t.onboarding.moreProvidersDesc}
+            onClick={() => setScreen('accounts')}
+            title={t.onboarding.moreProviders}
+          />
         </div>
         <div className="aro-setup-actions">
-          {localFirst ? (
-            <Button className="aro-setup-primary" onClick={openLocalModels}>
-              {t.onboarding.welcomeLocal}
-            </Button>
-          ) : null}
-          <Button
-            className={localFirst ? 'aro-setup-secondary' : 'aro-setup-primary'}
-            onClick={() => setScreen('accounts')}
-          >
-            {t.onboarding.welcomeCloud}
-          </Button>
-          <Button className="aro-setup-secondary" onClick={openKey}>
-            {t.onboarding.welcomeApiKey}
-          </Button>
+          <button className="aro-setup-back" onClick={() => dismissFirstRunOnboarding()} type="button">
+            {t.onboarding.chooseLater}
+          </button>
         </div>
-      </>
+      </div>
     )
   }
 
   return (
-    <div className="aro-setup-accounts">
+    <div
+      className="aro-setup-accounts"
+      onKeyDown={event => {
+        if (event.key === 'Escape' && !manual) {
+          back()
+        }
+      }}
+    >
       {!manual && !requested ? (
         <div className="aro-setup-copy">
           <h1>{t.freeTier.signIn}</h1>
@@ -749,6 +797,34 @@ function ChooseLaterLink() {
     >
       {t.onboarding.chooseLater}
     </Button>
+  )
+}
+
+/** One full-width choice on the first-run screens: title, one line of help, optional badge. */
+export function SetupRow({
+  autoFocus,
+  badge,
+  description,
+  onClick,
+  title
+}: {
+  autoFocus?: boolean
+  badge?: string
+  description: string
+  onClick: () => void
+  title: string
+}) {
+  return (
+    <button autoFocus={autoFocus} className="aro-setup-row" onClick={onClick} type="button">
+      <span className="aro-setup-row-text">
+        <strong>
+          {title}
+          {badge ? <span className="aro-setup-row-badge">{badge}</span> : null}
+        </strong>
+        <small>{description}</small>
+      </span>
+      <ChevronRight aria-hidden="true" className="size-4" />
+    </button>
   )
 }
 
@@ -841,16 +917,19 @@ export function ApiKeyForm({
   }
 
   const isLocal = option.envKey === 'OPENAI_BASE_URL'
+
   const openAiVault = useWindowsProviderVault({
     varKey: option.envKey,
     profile,
     enabled: option.envKey === 'OPENAI_API_KEY'
   })
+
   const isWindowsVault = option.envKey === 'OPENAI_API_KEY' && openAiVault.supported
   const alreadySet = isWindowsVault ? openAiVault.configured : (isSet?.(option.envKey) ?? false)
   // When set, surface the backend's redacted value (e.g. "sk-12…wxyz") as the
   // placeholder so users can eyeball that the right key is in place.
   const currentRedacted = !isWindowsVault && alreadySet ? (redactedValue?.(option.envKey) ?? null) : null
+
   // Only require a non-empty value — no length/format validation, so a short
   // or unusual key can't block the user from continuing. When the manual model
   // input is showing, also require it to be filled (a saved endpoint without a
@@ -858,6 +937,7 @@ export function ApiKeyForm({
   const canSave = isWindowsVault
     ? true
     : !openAiVault.checking && value.trim().length >= 1 && (!isLocal || !showModelInput || modelName.trim().length >= 1)
+
   const optionCopy = t.onboarding.apiKeyOptions[option.id]
   const optionDescription = optionCopy?.description ?? option.description
 

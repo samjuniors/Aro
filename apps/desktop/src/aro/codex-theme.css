@@ -26,23 +26,23 @@
 :root[data-theme='codex'] {
   color-scheme: dark;
   accent-color: var(--aro-iris);
-  --aro-void: #090A0C;
-  --aro-sunken: #111316;
-  --aro-bg: #0D0E10;
-  --aro-raise: #1A1D20;
-  --aro-hover: #25282B;
-  --aro-active: #32363A;
-  --aro-overlay: #1A1D20;
-  --aro-well: #15171A;
-  --aro-code: #15171A;
-  --aro-track: #2B3034;
-  --aro-line: #2A2E33;
-  --aro-line-soft: #22262B;
-  --aro-line-strong: #3F454C;
-  --aro-ink: #E9ECEF;
-  --aro-ink-2: #C4CAD0;
-  --aro-ink-3: #A5ADB5;
-  --aro-ink-4: #828B94;
+  --aro-void: #141414;
+  --aro-sunken: #1F1F1F;
+  --aro-bg: #191919;
+  --aro-raise: #202020;
+  --aro-hover: #2A2A2A;
+  --aro-active: #404040;
+  --aro-overlay: #262626;
+  --aro-well: #1D1D1D;
+  --aro-code: #1D1D1D;
+  --aro-track: #333333;
+  --aro-line: #303030;
+  --aro-line-soft: #262626;
+  --aro-line-strong: #404040;
+  --aro-ink: #EFEFEF;
+  --aro-ink-2: #C8C8C8;
+  --aro-ink-3: #9C9C9C;
+  --aro-ink-4: #858585;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
@@ -70,16 +70,16 @@
 :root[data-aro-ui='true'][data-theme='codex'] {
   --codex-action: #B8E35B;
   --codex-on-action: #14180E;
-  --codex-canvas: #0D0E10;
-  --codex-chrome: #111316;
-  --codex-composer: #25282B;
-  --codex-context: #15171A;
-  --codex-muted: #A5ADB5;
-  --codex-user-bubble: #1A1D20;
-  --codex-panel: #1A1D20;
-  --codex-on-user-bubble: #E9ECEF;
-  --codex-scroll-thumb: #3F454C;
-  --ui-row-active-background: #25282B;
+  --codex-canvas: #191919;
+  --codex-chrome: #1F1F1F;
+  --codex-composer: #303030;
+  --codex-context: #1D1D1D;
+  --codex-muted: #9C9C9C;
+  --codex-user-bubble: #252525;
+  --codex-panel: #202020;
+  --codex-on-user-bubble: #EFEFEF;
+  --codex-scroll-thumb: #404040;
+  --ui-row-active-background: #404040;
   --dt-ring: #B8E35B;
 }
 
@@ -474,4 +474,14 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .aro-work-chip { animation: none; }
+}
+
+/* Dark tooltips sit one step above the surface instead of inverting to white. */
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble {
+  border: 1px solid var(--aro-line-strong);
+  background: var(--codex-composer);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble [data-slot='tooltip-arrow'] {
+  display: none;
 }

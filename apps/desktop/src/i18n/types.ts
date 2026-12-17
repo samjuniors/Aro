@@ -504,6 +504,9 @@ export interface Translations {
       title: string
       description: string
       details: string
+      continueOffline: string
+      moreOptions: string
+      copyDiagnostics: string
       remoteTitle: string
       remoteDescription: string
       retry: string
@@ -4293,6 +4296,7 @@ export interface Translations {
     setupChoiceTitle: string
     setupChoiceDesc: string
     setupChoiceDescLocal: string
+    connectElsewhere: string
     connectExistingTitle: string
     connectExistingShort: string
     connectExistingDesc: string
@@ -4347,6 +4351,19 @@ export interface Translations {
     copiedOutput: string
     copyOutput: string
     reloadRetry: string
+    tryAgain: string
+    phases: {
+      default: string
+      prerequisites: string
+      repository: string
+      venv: string
+      'python-deps': string
+      config: string
+      products: string
+      setup: string
+      gateway: string
+      complete: string
+    }
     openLogs: string
   }
 
@@ -4405,6 +4422,18 @@ export interface Translations {
     welcomeLocal: string
     welcomeCloud: string
     welcomeApiKey: string
+    signInDesc: string
+    planRows: Record<string, { title: string; description: string }>
+    moreProviders: string
+    moreProvidersDesc: string
+    projectTitle: string
+    projectDesc: string
+    projectOpenFolder: string
+    projectOpenFolderDesc: string
+    projectCloneLabel: string
+    projectClonePlaceholder: string
+    projectClone: string
+    projectSkip: string
     localModelsPitch: string
     openRouterPitch: string
     apiKeyOptions: Record<string, { short: string; description: string }>

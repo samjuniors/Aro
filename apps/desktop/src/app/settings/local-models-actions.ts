@@ -48,14 +48,19 @@ export function isActiveStatus(status: LocalRuntimeJob['status']): boolean {
 // The actions below never reject: a failure toasts only while its owner is
 // still the one on screen, so a late error cannot land on the next connection.
 
-export async function runQuickstart({ owner, client, copy }: LocalModelsActionScope): Promise<void> {
+/** Resolves to the started quickstart's job id, or null when it could not start. */
+export async function runQuickstart({ owner, client, copy }: LocalModelsActionScope): Promise<string | null> {
   try {
-    await quickstartLocalModels(undefined, localModelsRequestScope(owner))
+    const { job_id } = await quickstartLocalModels(undefined, localModelsRequestScope(owner))
     watchLocalRuntimeJobs(owner, client)
+
+    return job_id || null
   } catch (err) {
     if (isCurrentLocalModelsOwner(owner)) {
       notifyError(err, copy.quickstartFailed)
     }
+
+    return null
   }
 }
 

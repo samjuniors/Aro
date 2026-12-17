@@ -14,7 +14,7 @@ vi.mock('@/store/session', async (): Promise<object> => {
 })
 
 import { QueryClientProvider } from '@tanstack/react-query'
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { I18nProvider } from '@/i18n'
@@ -168,5 +168,45 @@ describe('onboarding local setup', () => {
 
     await waitFor(() => expect(props.onOpenSettings).toHaveBeenCalledTimes(1))
     expect(props.onFinish).not.toHaveBeenCalled()
+  })
+
+  it('hands over to settings when the catalog check fails', async () => {
+    mocked.getLocalCatalog.mockRejectedValue(new Error('offline'))
+    const props = renderSetup()
+
+    await waitFor(() => expect(props.onOpenSettings).toHaveBeenCalledTimes(1))
+    expect(props.onFinish).not.toHaveBeenCalled()
+  })
+
+  it('finishes a quickstart that is done before any poll sees it running', async () => {
+    const done: LocalRuntimeJob = { ...JOB, job_id: 'instant' }
+    mocked.quickstartLocalModels.mockImplementation(async () => {
+      // Runtime and model already on disk: the job is done by the first poll,
+      // and status now reports the model (which alone would hand over).
+      setJobs([done])
+      mocked.getLocalModelsStatus.mockResolvedValue({
+        ...BASE_STATUS,
+        runtime_installed: true,
+        models: [{ id: MODEL.id } as LocalModelsStatus['models'][number]]
+      })
+
+      return {
+        display_name: MODEL.display_name,
+        download_bytes: 0,
+        job_id: 'instant',
+        model_id: MODEL.id,
+        needs_download: false,
+        needs_runtime: false
+      }
+    })
+    const props = renderSetup()
+
+    await screen.findByText(MODEL.display_name)
+    window.location.hash = ''
+    fireEvent.click(screen.getByRole('button', { name: /set up|start|download|get/i }))
+
+    await waitFor(() => expect(props.onFinish).toHaveBeenCalledTimes(1))
+    expect(window.location.hash).toBe('#/')
+    expect(props.onOpenSettings).not.toHaveBeenCalled()
   })
 })
