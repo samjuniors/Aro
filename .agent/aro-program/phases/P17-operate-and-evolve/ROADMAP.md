@@ -140,6 +140,11 @@ Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule
   no env var; no system-prompt change. Accept: a goal with a small cap pauses after the turn that crosses it, status shows spend,
   resume needs an explicit `/goal resume`. Files likely: `aro_cli/goals.py`, `aro_cli/goal_command.py`, `gateway/run_goals.py`,
   `aro_cli/config_defaults.py`, `tests/aro_cli/`. Size: S verify / M build.
+  Step 1 verified 2026-12-17 (code trace + real SessionDB test): agent in-memory counters reset when the agent is rebuilt (resume,
+  gateway eviction); SessionDB keeps per-session delta rows (no absolute writer left) and compression rotates the session id. Built
+  on the DB rows: baseline at set/resume, parent banked in `migrate_goal_to_session`, `/goal cap <tokens|off>`, `goals.max_tokens`
+  (default off), pause after the crossing turn, spend in `/goal status`; ADR 0037 proposed. Not built: USD cap, 70/85% warnings.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/145 (branch aro/cw-2026-12-17-goal-token-cap) — awaiting founder review.
 - CW-10 picked today (verify done, renderer-only build) — see its entry above.
 - Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
   headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
@@ -181,3 +186,23 @@ Source: `evidence/competitor-watch/2026-12-16.md`. Not scope; same draft-PR rule
   (Antigravity 2.41.1) — keep, don't headline.
 - Not pursued: Decisions API / auto reasoning escalation (D-25 intake owns models), CodeMender dashboards, Skydive parity (Aro has computer
   use), git-dir restriction (SECURITY.md §3.2), MiniMax MFlashKV / Finance Last Exam (infra/benchmark).
+
+### 2026-12-17 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule as above.
+
+- CW-12 picked today (verify done, built) — see its entry above; draft PR #145. Codex CLI 0.178 (12-15) warns at 70%/85% of a
+  monthly spend limit: a follow-up on CW-12's numbers if the founder wants it, not a new item.
+- [ ] CW-15. **MCP server events into the running session** (ADD, verify first; Claude Code 2.1.349 subscribes to MCP server events,
+  12-16). Step 1: list which MCP servers in Aro's catalog advertise `resources.subscribe`; confirm Aro's MCP client has no
+  subscription handling (grep found none under `tools/` 12-17); check whether the ADR 0035 mirror path (`gateway/mirror.py`) can
+  carry a non-webhook event source unchanged. Step 2 only if a catalog server emits events users want: subscribe per session (opt-in),
+  deliver updates between turns as labelled untrusted text through that path — never a mid-loop user message, no cache break, no new
+  core tool, profile-scoped. Accept: E2E against a temp `HERMES_HOME` with a stub MCP server emitting `notifications/resources/updated`.
+  Files likely: `tools/mcp_tool_*.py`, `gateway/mirror.py`, `tests/tools/`. Size: S verify / M build.
+- Re-rank: **CW-14 (billing-class guard, S verify) is the next pick**, then CW-9, then CW-15.
+- Folded into CW-4: OTel export GA (Claude Platform 12-16), subagent concurrency limits, voice coding (Claude Code beta, press 12-16),
+  free computer use (Gemini, press 12-15) — keep, don't headline.
+- DIFFERENTIATE (no build): Aro already strips host credentials from stdio MCP children (`tools/mcp_tool_config.py::_build_safe_env`;
+  Grok Build 3.34 fixed this 12-10) and refuses same-name skill shadowing (`tools/skills_tool.py`; Claude Code 2.1.349 12-16).
+- Not pursued: queued `/compress` during a reply (Kimi 2.10.1; me-too), auto-applied MCP config (conflicts with the cache invariant),
+  Sign in with Claude, Rust SDK, usage-by-tag analytics, NVIDIA Nemotron 3.5 Decision (D-25 intake owns models).

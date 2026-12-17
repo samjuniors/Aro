@@ -132,6 +132,12 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   implemented (evidence `evidence/competitor-watch/2026-12-16.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036). Return point unchanged.
+- 2026-12-17 competitor watch: CW-15 (MCP server events into the running session, verify first) proposed; CW-14 re-ranked to next
+  pick; CW-12 verified and implemented (evidence `evidence/competitor-watch/2026-12-17.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036);
+  CW-12 https://github.com/samjuniors/Aro/pull/145 (branch `aro/cw-2026-12-17-goal-token-cap`, `aro_cli/goals.py` + `/goal cap` + ADR 0037;
+  ADR number 0037 chosen to avoid #132's 0036). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
