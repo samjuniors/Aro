@@ -55,11 +55,23 @@
   font-size: var(--aro-text-xs);
 }
 
-/* Permissions carry the mode's colour: calm for plan, hot for full auto. */
-:root[data-aro-ui='true'] .aro-chiprow [data-aro-approval-mode][data-mode='manual'] { color: var(--aro-cyan); }
-:root[data-aro-ui='true'] .aro-chiprow [data-aro-approval-mode][data-mode='accept_edits'] { color: var(--aro-iris); }
-:root[data-aro-ui='true'] .aro-chiprow [data-aro-approval-mode][data-mode='smart'] { color: var(--aro-amber); }
-:root[data-aro-ui='true'] .aro-chiprow [data-aro-approval-mode]:is([data-mode='off'], [data-aro-yolo='on']) { color: var(--aro-rose); }
+/* Permissions carry the mode's colour on a faint tint of it (rev3 prototype):
+   blue shield for ask-first, lime for auto-edit, rose for full auto; plan stays quiet. */
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='manual'] { color: var(--aro-sky-fg); }
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='accept_edits'] { color: var(--aro-iris); }
+
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']),
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']):hover {
+  border-color: color-mix(in srgb, currentColor 24%, transparent);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  font-weight: 500;
+}
+
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']):hover {
+  background: color-mix(in srgb, currentColor 15%, transparent);
+}
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='smart'] { color: var(--aro-amber); }
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:is([data-mode='off'], [data-aro-yolo='on']) { color: var(--aro-rose); }
 
 /* ── Thinking: a pill that opens a slider of the model's levels ─────── */
 

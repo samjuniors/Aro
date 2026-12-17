@@ -2141,11 +2141,11 @@ function ProjectPickerControl({
               <IconBranch className="text-aro-iris-soft shrink-0" size={12} />
               <span className="min-w-0 flex-1 truncate font-mono">{effectiveStatus.branch || 'Detached HEAD'}</span>
               {effectiveStatus.changed > 0 ? (
-                <span className="shrink-0 text-amber-500 font-medium font-mono">
-                  +{effectiveStatus.changed} changed
+                <span className="shrink-0 font-mono font-medium text-aro-amber-fg">
+                  +{effectiveStatus.changed} {t.aroComposer.changed}
                 </span>
               ) : (
-                <span className="shrink-0 text-emerald-500 font-medium font-mono">{t.aroComposer.clean}</span>
+                <span className="shrink-0 font-mono font-medium text-aro-mint-fg">{t.aroComposer.clean}</span>
               )}
             </div>
           ) : null}
@@ -2171,7 +2171,7 @@ function ProjectPickerControl({
                     <span>{t.aroComposer.defaultLabel}</span>
                   </span>
                   <span className="repo-chooser-sub">
-                    {configuredDefault ? `Default: ${configuredDefault}` : 'No project (standalone chat)'}
+                    {configuredDefault ? t.aroComposer.defaultFolderSub(configuredDefault) : t.aroComposer.noProjectSub}
                   </span>
                 </span>
                 {!currentProjectId ? <IconCheck className="repo-chooser-check" size={13} /> : null}
@@ -2198,7 +2198,7 @@ function ProjectPickerControl({
                       <span className="repo-chooser-name flex items-center gap-1.5">
                         <span
                           className="size-2 rounded-full shrink-0"
-                          style={{ backgroundColor: (project as { color?: string }).color || '#818cf8' }}
+                          style={{ backgroundColor: (project as { color?: string }).color || 'var(--aro-iris)' }}
                         />
                         <span>{project.label}</span>
                       </span>
@@ -2211,7 +2211,7 @@ function ProjectPickerControl({
               })
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-aro-line-soft/60 px-2.5 py-1.5">
+          <div className="flex items-center justify-between gap-2 whitespace-nowrap border-t border-aro-line-soft/60 px-2.5 py-1.5">
             <button
               className="repo-chooser-add"
               onClick={() => {
@@ -2220,7 +2220,7 @@ function ProjectPickerControl({
               }}
               type="button"
             >
-              <IconPlus size={12} /> New project…
+              <IconPlus size={12} /> {t.aroComposer.newProject}
             </button>
             <button
               aria-label={t.aroComposer.setDefaultDir}
@@ -2231,7 +2231,7 @@ function ProjectPickerControl({
               }}
               type="button"
             >
-              <IconFolder size={12} /> Default workspace…
+              <IconFolder size={12} /> {t.aroComposer.defaultFolder}
             </button>
           </div>
         </div>

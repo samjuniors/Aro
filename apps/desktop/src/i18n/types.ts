@@ -3215,6 +3215,11 @@ export interface Translations {
     dropToAttach: string
     clearProject: string
     clean: string
+    changed: string
+    noProjectSub: string
+    defaultFolderSub: (dir: string) => string
+    newProject: string
+    defaultFolder: string
     searchRepos: string
     searchReposPh: string
     defaultLabel: string

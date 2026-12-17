@@ -363,9 +363,11 @@
 .aro-waiting-name { max-width: 100%; overflow: hidden; font-size: var(--aro-text-md); color: var(--aro-ink); text-overflow: ellipsis; white-space: nowrap; }
 .aro-waiting-sub { max-width: 100%; overflow: hidden; font-size: var(--aro-text-xs); color: var(--aro-ink-3); text-overflow: ellipsis; white-space: nowrap; }
 .aro-start-body { color: var(--aro-ink-2); }
-/* With no project yet, the two start cards sit between the heading and a lower composer. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='aui_intro'] { transform: translateY(-110px); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='composer-dock']:not([data-popped-out]) { bottom: 22%; }
+/* With no project yet, the two start cards sit between the heading and the composer,
+   which follows 24px under them (rev3). Both are bottom-anchored, so fixed offsets keep
+   the gap and keep the heading clear of the title bar on short windows. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='aui_intro'] { transform: translateY(-60px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='composer-dock']:not([data-popped-out]) { bottom: 235px; }
 /* Rev3 heading weight and a top-weighted home: heading, composer, then what waits on you. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-weight: 500; }
 
