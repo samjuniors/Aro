@@ -1033,7 +1033,7 @@ export function ApiKeyForm({
           <p>{t.onboarding.keyDescription}</p>
           <div className="aro-setup-provider-control">
             <select
-              aria-label={t.onboarding.providerStep}
+              aria-label={t.onboarding.providerSelect}
               className="aro-setup-provider-select"
               onChange={e => {
                 const next = options.find(o => o.envKey === e.target.value)

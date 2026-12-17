@@ -4425,6 +4425,7 @@ export interface Translations {
     setupLabel: string
     runtimeStep: string
     providerStep: string
+    providerSelect: string
     workspaceStep: string
     setupHint: string
     welcomeTitle: string

@@ -5180,6 +5180,7 @@ export const en: Translations = {
     setupLabel: 'Aro setup',
     runtimeStep: 'Install',
     providerStep: 'Sign in',
+    providerSelect: 'Provider',
     workspaceStep: 'Project',
     setupHint: 'Connect your runtime and a model provider, then make yourself at home.',
     welcomeTitle: 'Welcome to Aro',
