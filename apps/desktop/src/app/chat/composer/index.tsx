@@ -26,6 +26,7 @@ import {
   resolveAroSessionProjectId,
   setAroDraftProject
 } from '@/aro/project-session-map'
+import { WaitingOnYou } from '@/aro/WaitingOnYou'
 import { composerFloatingStrip, composerInputBacking } from '@/components/chat/composer-dock'
 import { $chatOnboardingSolo, $chatOnboardingThreadIds } from '@/components/onboarding-chat/assembly'
 import { OnboardingSkip } from '@/components/onboarding-chat/skip'
@@ -1335,7 +1336,7 @@ export function ChatBar({
           nextStep
             ? nextStep
             : isAro && !sessionId && !disabled && !reconnecting
-              ? 'Do anything'
+              ? 'Describe a change, a bug or a feature…'
               : placeholder
         }
         data-slot={RICH_INPUT_SLOT}
@@ -1777,6 +1778,7 @@ export function ChatBar({
               Blank canvas — nothing is connected until you choose a project and model.
             </p>
           )}
+          {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && !poppedOut && <WaitingOnYou />}
           {/* The floating voice orb, driven by THIS composer's real voice
               engine (dictation pipeline + VAD conversation). Fixed-position,
               so the dock column is just its React home. */}

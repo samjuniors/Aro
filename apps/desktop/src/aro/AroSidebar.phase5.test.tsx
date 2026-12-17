@@ -54,6 +54,7 @@ vi.mock('./Icons', () => ({
   IconChevronDown: () => <span data-testid="icon-chevron" />,
   IconCopy: () => <span data-testid="icon-copy" />,
   IconFolder: () => <span data-testid="icon-folder" />,
+  IconMoon: () => <span data-testid="icon-moon" />,
   IconMore: () => <span data-testid="icon-more" />,
   IconPanelLeft: () => <span data-testid="icon-panel" />,
   IconPencil: () => <span data-testid="icon-pencil" />,
@@ -62,7 +63,9 @@ vi.mock('./Icons', () => ({
   IconPlus: () => <span data-testid="icon-plus" />,
   IconSearch: () => <span data-testid="icon-search" />,
   IconSettings: () => <span data-testid="icon-settings" />,
+  IconSliders: () => <span data-testid="icon-sliders" />,
   IconSpark: () => <span data-testid="icon-spark" />,
+  IconSun: () => <span data-testid="icon-sun" />,
   IconTrash: () => <span data-testid="icon-trash" />,
   IconUnpin: () => <span data-testid="icon-unpin" />,
   IconX: () => <span data-testid="icon-x" />

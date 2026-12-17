@@ -46,6 +46,8 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { IS_MAC } from '@/lib/keybinds/combo'
+import { providerDisplayName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $cronJobs } from '@/store/cron'
@@ -85,6 +87,8 @@ import {
 } from '@/store/projects'
 import {
   $activeSessionId,
+  $currentModel,
+  $currentProvider,
   $gatewayState,
   $selectedStoredSessionId,
   $sessions,
@@ -109,6 +113,7 @@ import {
   IconChevronDown,
   IconCopy,
   IconFolder,
+  IconMoon,
   IconMore,
   IconPanelLeft,
   IconPencil,
@@ -117,7 +122,9 @@ import {
   IconPlus,
   IconSearch,
   IconSettings,
+  IconSliders,
   IconSpark,
+  IconSun,
   IconTrash,
   IconUnpin,
   IconX
@@ -166,6 +173,14 @@ function getAvatarColor(name: string): string {
   }
 
   return colors[Math.abs(hash) % colors.length]
+}
+
+/** "5m", "3h", "2d": a sidebar-sized age for a unix-seconds timestamp. */
+function shortAge(seconds: number): string {
+  if (!seconds) { return '' }
+  const mins = Math.max(0, Math.round((Date.now() / 1000 - seconds) / 60))
+
+  return mins < 60 ? `${mins}m` : mins < 1440 ? `${Math.round(mins / 60)}h` : `${Math.round(mins / 1440)}d`
 }
 
 function getInitials(name: string): string {
@@ -244,7 +259,7 @@ export function AroSidebar({
 }: AroSidebarProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
-  const { themeName } = useTheme()
+  const { resolvedMode, setMode, themeName } = useTheme()
 
   // Real Hermes stores
   const sessions = useStore($sessions)
@@ -284,6 +299,16 @@ export function AroSidebar({
   })()
 
   const onSettings = location.pathname === SETTINGS_ROUTE
+
+  const currentModel = useStore($currentModel)
+  const currentProvider = useStore($currentProvider)
+  const [machineUser, setMachineUser] = useState('')
+
+  useEffect(() => {
+    void window.hermesDesktop?.getMachineProfile?.()
+      .then(profile => setMachineUser(profile?.username ?? ''))
+      .catch(() => undefined)
+  }, [])
 
   const [activeNav, setActiveNav] = useState<ViewId | null>(null)
   const [search, setSearch] = useState('')
@@ -472,8 +497,8 @@ export function AroSidebar({
   }, [effectiveProjects, pinnedProjectIds, archiveMode])
 
   const isPinnedFolded = Boolean(folds['__section_pinned__'])
-  // An empty Projects list stays folded to its one-line header until the user opens it.
-  const isProjectsFolded = folds['__section_projects__'] ?? effectiveProjects.length === 0
+  // Projects stay folded to their one-line header until the user opens them.
+  const isProjectsFolded = folds['__section_projects__'] ?? true
   const [showAllTasks, setShowAllTasks] = useState(false)
   const autopilotOn = cronJobs.filter(job => job.enabled).length
   const totalPinnedCount = pinnedSessions.length + pinnedProjectsList.length
@@ -515,6 +540,17 @@ export function AroSidebar({
 
     return archiveMode || !ids.size ? [] : sessions.filter(s => ids.has(s.id))
   }, [attentionIds, sessions, archiveMode])
+
+  // One flat task list: running first, then finished-but-unread, then most recent.
+  const taskSessions = useMemo(() => {
+    const waiting = new Set(attentionIds)
+    const rank = (id: string) => (dotStates[id] === 'working' || dotStates[id] === 'stalled' ? 0 : dotStates[id] === 'unread' ? 1 : 2)
+    const recent = (x: SessionInfo) => Math.max(x.last_active || 0, x.started_at || 0)
+
+    return visibleSessions
+      .filter(x => !waiting.has(x.id) && !pinnedIds.includes(sessionPinId(x)))
+      .sort((a, b) => rank(a.id) - rank(b.id) || recent(b) - recent(a))
+  }, [visibleSessions, attentionIds, dotStates, pinnedIds])
 
   // Bot conversations (Bots / Agents mode)
   const botSessions = useMemo(() => {
@@ -781,6 +817,17 @@ export function AroSidebar({
     const isRunning = dot ? showsRunningArc(dot) : false
     const title = sessionTitle(session) || 'Untitled Session'
 
+    const tone = attentionIds.includes(session.id)
+      ? 'needs'
+      : isRunning ? 'running' : dot === 'unread' ? 'review' : 'idle'
+
+    const meta = {
+      needs: t.aroSidebar.taskWaiting,
+      running: t.aroSidebar.taskRunning,
+      review: t.aroSidebar.taskReview,
+      idle: shortAge(Math.max(session.last_active || 0, session.started_at || 0))
+    }[tone]
+
     return (
       <div
         className={cn(
@@ -806,6 +853,7 @@ export function AroSidebar({
           e.dataTransfer.effectAllowed = 'move'
         }}
       >
+        <i aria-hidden="true" className="aro-task-dot" data-tone={tone} />
         <button
           aria-label={title}
           className="min-w-0 flex-1 truncate text-left text-aro-sm text-aro-ink-2"
@@ -815,8 +863,9 @@ export function AroSidebar({
           {title}
         </button>
 
-        {/* Live Status Dots */}
+        {/* Live state: a word for live tasks, a short age for the rest */}
         {isRunning && <span aria-label={t.aroSidebar.runningTurn} className="aro-session-running" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
+        {meta ? <span className="aro-task-meta" data-tone={tone}>{meta}</span> : null}
         {session.ended_at && session.ended_at < 0 && (
           <i
             className="size-[5.5px] shrink-0 rounded-full bg-aro-rose"
@@ -1229,6 +1278,13 @@ export function AroSidebar({
           size={26}
         />
         <IconButton
+          className="aro-codex-theme-toggle"
+          icon={resolvedMode === 'dark' ? IconSun : IconMoon}
+          label={resolvedMode === 'dark' ? t.aroSidebar.switchToLight : t.aroSidebar.switchToDark}
+          onClick={() => setMode(resolvedMode === 'dark' ? 'light' : 'dark')}
+          size={26}
+        />
+        <IconButton
           className="ml-auto"
           icon={IconPanelLeft}
           label={t.aroSidebar.collapseSidebar}
@@ -1246,12 +1302,13 @@ export function AroSidebar({
           <div className="sidebar-primary-actions">
             <button
               className="new-session-action"
+              data-home={location.pathname === NEW_CHAT_ROUTE && !selectedSessionId ? '' : undefined}
               onClick={() => handleNewSession()}
               type="button"
             >
               {themeName === 'charcoal' ? <IconEdit size={14} stroke={1.7} /> : <IconPlus size={16} />}
-              <span className="rail-label"><span className="aro-default-recents-label">{t.aroSidebar.newSession}</span><span className="aro-codex-recents-label">{t.aroSidebar.newChat}</span></span>
-              <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">⌘N</span>
+              <span className="rail-label"><span className="aro-default-recents-label">{t.aroSidebar.newSession}</span><span className="aro-codex-recents-label">{t.aroSidebar.newTask}</span></span>
+              <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">{IS_MAC ? '⌘N' : 'Ctrl N'}</span>
             </button>
             <button
               className="sidebar-navigation-row aro-lead-row"
@@ -1259,9 +1316,8 @@ export function AroSidebar({
               onClick={() => openAutopilot(navigate, t.aroAutopilot.leadTitle)}
               type="button"
             >
-              <svg aria-hidden="true" fill="none" height="15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" viewBox="0 0 16 16" width="15">
-                <path d="M3 3.5h10M3 8h6M3 12.5h4" />
-                <circle cx="12" cy="11" r="2.2" />
+              <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="16">
+                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l2 2M16.4 16.4l2 2" />
               </svg>
               <span className="rail-label">{t.aroAutopilot.nav}</span>
             </button>
@@ -1272,9 +1328,8 @@ export function AroSidebar({
               onClick={() => navigate(CRON_ROUTE)}
               type="button"
             >
-              <svg aria-hidden="true" fill="none" height="15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" viewBox="0 0 16 16" width="15">
-                <circle cx="8" cy="8" r="2.2" />
-                <path d="M8 1.8v2M8 12.2v2M1.8 8h2M12.2 8h2M3.6 3.6 5 5M11 11l1.4 1.4M3.6 12.4 5 11M11 5l1.4-1.4" />
+              <svg aria-hidden="true" fill="none" height="16" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" viewBox="0 0 24 24" width="16">
+                <path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2" />
               </svg>
               <span className="rail-label">{t.aroSidebar.autopilot}</span>
               {autopilotOn > 0 ? (
@@ -1476,8 +1531,30 @@ export function AroSidebar({
                   )}
                 </div>
 
+                {/* Tasks: one flat list of every task, live ones first (rev3 prototype) */}
+                {taskSessions.length > 0 && (
+                  <div className="mt-2" data-sidebar-tasks>
+                    <p className="sidebar-section-label">
+                      <span className="aro-default-recents-label">{t.aroSidebar.unassignedSessions}</span>
+                      <span className="aro-codex-recents-label">{t.aroSidebar.tasks}</span>
+                    </p>
+                    <div className="space-y-0.5">
+                      {(search.trim() || showAllTasks ? taskSessions : taskSessions.slice(0, TASKS_SHOWN)).map(renderSessionRow)}
+                    </div>
+                    {!search.trim() && taskSessions.length > TASKS_SHOWN ? (
+                      <button
+                        className="aro-show-more-row"
+                        onClick={() => setShowAllTasks(open => !open)}
+                        type="button"
+                      >
+                        {showAllTasks ? t.aroSidebar.showLess : t.aroSidebar.showMore(taskSessions.length - TASKS_SHOWN)}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+
                 {/* ── 2. PROJECTS SECTION (Collapsible with Down Arrow) ── */}
-                <div className="aro-projects-section mb-2">
+                <div className="aro-projects-section mt-2 mb-2">
                   <div className="flex items-center justify-between">
                     <button
                       aria-label={`${isProjectsFolded ? 'Expand' : 'Collapse'} Projects`}
@@ -1550,8 +1627,23 @@ export function AroSidebar({
 
                   {!isProjectsFolded && (
                     <div className="mt-0.5 space-y-0.5">
-                      {/* All Project Folders */}
-                      {effectiveProjects.map(renderProjectGroup)}
+                      {/* Project names only; a click starts a new task there. Its tasks live in the list above. */}
+                      {effectiveProjects.map(project => (
+                        <button
+                          className="aro-project-link"
+                          key={project.id}
+                          onClick={() => handleNewSession(project.id)}
+                          type="button"
+                        >
+                          <IconFolder size={15} />
+                          <span className="min-w-0 flex-1 truncate text-left">{project.name}</span>
+                          <span className="aro-project-where">{project.path ? t.aroSidebar.projectFolder : ''}</span>
+                        </button>
+                      ))}
+                      <button className="aro-project-link aro-project-add" onClick={() => openProjectCreate()} type="button">
+                        <IconPlus size={15} />
+                        <span>{t.aroSidebar.addProject}</span>
+                      </button>
 
 
                       {discoveredRepositories.length > 0 && !search && (
@@ -1600,39 +1692,6 @@ export function AroSidebar({
                     </div>
                   )}
                 </div>
-
-                {/* Unassigned sessions */}
-                {unassignedSessions.length > 0 && (
-                  <div className="mt-2">
-                    <p className="sidebar-section-label">
-                      <span className="aro-default-recents-label">{t.aroSidebar.unassignedSessions}</span>
-                      <span className="aro-codex-recents-label">{t.aroSidebar.tasks}</span>
-                    </p>
-                    {search.trim() ? (
-                      unassignedSessions.map(renderSessionRow)
-                    ) : (
-                      groupSessionsByDate(showAllTasks ? unassignedSessions : unassignedSessions.slice(0, TASKS_SHOWN)).map((g, idx) => (
-                        <div className="space-y-0.5" key={g.label || `group-${idx}`}>
-                          {g.label ? (
-                            <p className="aro-recents-date-header text-aro-xs font-medium tracking-wider uppercase text-aro-ink-4 px-2 pt-2 pb-0.5 select-none">
-                              {g.label}
-                            </p>
-                          ) : null}
-                          {g.sessions.map(renderSessionRow)}
-                        </div>
-                      ))
-                    )}
-                    {!search.trim() && unassignedSessions.length > TASKS_SHOWN ? (
-                      <button
-                        className="aro-show-more-row"
-                        onClick={() => setShowAllTasks(open => !open)}
-                        type="button"
-                      >
-                        {showAllTasks ? t.aroSidebar.showLess : t.aroSidebar.showMore(unassignedSessions.length - TASKS_SHOWN)}
-                      </button>
-                    ) : null}
-                  </div>
-                )}
 
                 {search && !visibleSessions.length && (
                   <p className="py-6 text-center text-aro-xs text-aro-ink-4">
@@ -1781,6 +1840,28 @@ export function AroSidebar({
           </div>
         </>
       )}
+
+      {/* ── Codex footer: who is signed in, which model, and Settings (rev3 prototype) ── */}
+      <div className="aro-user-card">
+        <span aria-hidden="true" className="aro-user-avatar">{(machineUser || 'A').slice(0, 1).toUpperCase()}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-aro-sm font-medium text-aro-ink">{machineUser || profileDisplayName || 'Aro'}</span>
+          <span className="block truncate text-aro-xs text-aro-ink-3">
+            {[currentProvider ? providerDisplayName(currentProvider) : '', currentModel.split('/').pop()].filter(Boolean).join(' · ') || t.aroSidebar.noModelYet}
+          </span>
+        </span>
+        <Tip label={t.aroSidebar.openSettings}>
+          <button
+            aria-current={onSettings ? 'page' : undefined}
+            aria-label={t.aroSidebar.openSettings}
+            className="aro-user-settings"
+            onClick={() => navigate(SETTINGS_ROUTE)}
+            type="button"
+          >
+            <IconSliders size={16} />
+          </button>
+        </Tip>
+      </div>
 
       {/* ── Footer: Profile Control + Settings ── */}
       <div className="sidebar-footer">

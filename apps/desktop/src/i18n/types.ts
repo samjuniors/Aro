@@ -2813,6 +2813,11 @@ export interface Translations {
   }
 
   cron: {
+    aroIntro: string
+    runNowShort: string
+    latestReports: string
+    pausedShort: string
+    lastRanOk: string
     close: string
     title: string
     count: (count: number) => string
@@ -3519,6 +3524,18 @@ export interface Translations {
     workspaceText: string
     replay: string
   }
+  aroHome: {
+    title: string
+    startTitle: string
+    startBody: string
+    openFolder: string
+    openFolderBody: string
+    cloneRepo: string
+    cloneRepoBody: string
+    waitingOnYou: string
+    needsAnswer: string
+    readyToReview: string
+  }
   aroAutopilot: {
     nav: string
     leadTitle: string
@@ -3561,6 +3578,16 @@ export interface Translations {
   aroSidebar: {
     autopilot: string
     autopilotOn: (count: number) => string
+    openSettings: string
+    newTask: string
+    switchToLight: string
+    switchToDark: string
+    taskWaiting: string
+    taskRunning: string
+    taskReview: string
+    addProject: string
+    projectFolder: string
+    noModelYet: string
     tasks: string
     showMore: (count: number) => string
     showLess: string
