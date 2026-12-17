@@ -49,9 +49,9 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row:focus-visible { outline: 2px solid var(--aro-focus-ring); outline-offset: -2px; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row { gap: 4px; border-radius: var(--aro-radius-control); padding-inline: 8px 4px; box-shadow: none; min-height: 31px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected { background: var(--codex-composer); box-shadow: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions { display: flex; position: absolute; inset-inline-end: 28px; align-items: center; opacity: 0; pointer-events: none; background: var(--codex-chrome); border-radius: var(--aro-radius-control); transition: opacity 120ms ease-out; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected .aro-session-quick-actions { background: var(--codex-composer); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected { background: var(--ui-row-active-background, var(--aro-active)); box-shadow: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions { display: flex; position: absolute; inset-inline-end: 28px; align-items: center; opacity: 0; pointer-events: none; --aro-row-fill: var(--aro-hover); padding-inline-start: 20px; background: linear-gradient(to right, transparent, var(--aro-row-fill) 18px); border-radius: var(--aro-radius-control); transition: opacity 120ms ease-out; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected .aro-session-quick-actions { --aro-row-fill: var(--ui-row-active-background, var(--aro-active)); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:is(:hover, :focus-within) .aro-session-quick-actions,
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions[data-pinned='true'] { opacity: 1; pointer-events: auto; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:not(:hover, :focus-within) .aro-session-quick-actions[data-pinned='true'] button[aria-label^='Archive'] { display: none; }
@@ -127,3 +127,4 @@
   height: calc(52px + var(--aro-summary-dock-h, 0px));
   padding-block-end: var(--aro-summary-dock-h, 0px);
 }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:not(:hover, :focus-within, .selected) .aro-session-quick-actions { --aro-row-fill: var(--codex-chrome); }
