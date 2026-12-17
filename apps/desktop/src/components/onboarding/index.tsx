@@ -483,7 +483,7 @@ export function DesktopOnboardingOverlay({
         }
         description={showPicker && ready && !recovery && !onboarding.manual ? undefined : description}
         resizeWindow={ready && !onboarding.manual && !recovery}
-        stage={confirming ? 'workspace' : 'provider'}
+        stage={confirming || projectStep ? 'workspace' : 'provider'}
         title={
           projectStep ||
           flowOwnsHeading ||
@@ -623,6 +623,7 @@ function Preparing({ boot }: { boot: DesktopBootState }) {
 export function Picker({ ctx }: { ctx: OnboardingContext }) {
   const { t } = useI18n()
   const { localEndpoint, manual, mode, providers, requested } = useStore($desktopOnboarding)
+
   // A remount mid-setup (mode still 'local') returns to the local setup.
   const [screen, setScreen] = useState<'welcome' | 'accounts' | 'key' | 'local'>(
     manual || requested ? 'accounts' : mode === 'local' ? 'local' : 'welcome'
@@ -910,16 +911,19 @@ export function ApiKeyForm({
   }
 
   const isLocal = option.envKey === 'OPENAI_BASE_URL'
+
   const openAiVault = useWindowsProviderVault({
     varKey: option.envKey,
     profile,
     enabled: option.envKey === 'OPENAI_API_KEY'
   })
+
   const isWindowsVault = option.envKey === 'OPENAI_API_KEY' && openAiVault.supported
   const alreadySet = isWindowsVault ? openAiVault.configured : (isSet?.(option.envKey) ?? false)
   // When set, surface the backend's redacted value (e.g. "sk-12…wxyz") as the
   // placeholder so users can eyeball that the right key is in place.
   const currentRedacted = !isWindowsVault && alreadySet ? (redactedValue?.(option.envKey) ?? null) : null
+
   // Only require a non-empty value — no length/format validation, so a short
   // or unusual key can't block the user from continuing. When the manual model
   // input is showing, also require it to be filled (a saved endpoint without a
@@ -927,6 +931,7 @@ export function ApiKeyForm({
   const canSave = isWindowsVault
     ? true
     : !openAiVault.checking && value.trim().length >= 1 && (!isLocal || !showModelInput || modelName.trim().length >= 1)
+
   const optionCopy = t.onboarding.apiKeyOptions[option.id]
   const optionDescription = optionCopy?.description ?? option.description
 

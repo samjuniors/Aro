@@ -106,7 +106,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Set up Aro')).toBeTruthy()
+    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
     expect(screen.getByText('Connect to Aro on another machine')).toBeTruthy()
     expect(screen.getByText('Install Aro')).toBeTruthy()
     expect(screen.queryByText(/Will install to/i)).toBeNull()
@@ -131,14 +131,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
     fireEvent.click(await screen.findByText('Install Aro'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Set up Aro')).toBeTruthy()
+    expect(screen.getByText('Set up Aro on this computer')).toBeTruthy()
 
     act(() => {
       desktop.emitBootstrapEvent({ type: 'manifest', protocolVersion: 1, stages: [] })
     })
 
-    await waitFor(() => expect(screen.queryByText('Set up Aro')).toBeNull())
-    expect(screen.getByText(/Fetching installer manifest/i)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Set up Aro on this computer')).toBeNull())
+    expect(screen.getByText('Installing Aro')).toBeTruthy()
   })
 
   it('surfaces a recoverable error when the local-bootstrap bridge is unavailable', async () => {
@@ -255,7 +255,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     fireEvent.click(screen.getByText('Back'))
 
-    expect(await screen.findByText('Set up Aro')).toBeTruthy()
+    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
     expect(screen.getByText('Install Aro')).toBeTruthy()
   })
 
@@ -415,7 +415,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     })
 
     expect(screen.queryByText('Sign in with Username & Password')).toBeNull()
-    fireEvent.click(await screen.findByText('Sign in'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => {
       expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://gateway.example.com/hermes')
@@ -547,36 +547,57 @@ describe('DesktopInstallOverlay first-run setup', () => {
     expect(screen.queryByText('Aro needs a one-time install')).toBeNull()
   })
 
-  it('dismisses a cancelled/failed install via the footer Close button, without reloading or resetting bootstrap', async () => {
-    const desktop = installDesktopMock(bootstrapState({ error: 'cancelled by user' }))
+  it('shows one plain error with Try again, which resets setup and reloads into the install', async () => {
+    const desktop = installDesktopMock(
+      bootstrapState({ error: "Aro couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed" })
+    )
+
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Installation failed')).toBeTruthy()
+    expect(await screen.findByText('Setup didn’t finish')).toBeTruthy()
+    expect(screen.getByText(/couldn't download its files/)).toBeTruthy()
+    expect(screen.queryByText('Close')).toBeNull()
 
-    fireEvent.click(screen.getByText('Close'))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    await waitFor(() => expect(screen.queryByText('Installation failed')).toBeNull())
-    expect(desktop.resetBootstrap).not.toHaveBeenCalled()
+    await waitFor(() => expect(reload).toHaveBeenCalled())
+    expect(desktop.resetBootstrap).toHaveBeenCalled()
+    expect(sessionStorage.getItem('aro.firstRun.autoInstall')).toBe('1')
+    vi.unstubAllGlobals()
+    sessionStorage.clear()
   })
 
-  it('dismisses a failed install on Escape', async () => {
+  it('keeps a failed install on screen when Escape is pressed', async () => {
     installDesktopMock(bootstrapState({ error: 'cancelled by user' }))
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Installation failed')).toBeTruthy()
-
+    expect(await screen.findByText('Setup didn’t finish')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByText('Setup didn’t finish')).toBeTruthy()
+  })
 
-    await waitFor(() => expect(screen.queryByText('Installation failed')).toBeNull())
+  it('starts the install by itself after Try again reloads the welcome screen', async () => {
+    sessionStorage.setItem('aro.firstRun.autoInstall', '1')
+
+    const desktop = installDesktopMock(
+      bootstrapState({ setupChoice: { platform: 'win32', activeRoot: 'C:\\Aro', local: 'none', bundled: false } })
+    )
+
+    render(<DesktopInstallOverlay />)
+
+    await waitFor(() => expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1))
+    expect(sessionStorage.getItem('aro.firstRun.autoInstall')).toBeNull()
   })
 })
 
 it.each([
   ['installed', false, 'Start Aro', /already on this computer/i, false],
   ['bundled', true, 'Start Aro', /already on this computer/i, false],
-  [undefined, false, 'Install Aro', /only happens once/i, false]
+  [undefined, false, 'Install Aro', /downloads what it needs once/i, false]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (

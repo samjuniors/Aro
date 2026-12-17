@@ -504,6 +504,9 @@ export interface Translations {
       title: string
       description: string
       details: string
+      continueOffline: string
+      moreOptions: string
+      copyDiagnostics: string
       remoteTitle: string
       remoteDescription: string
       retry: string
@@ -4275,6 +4278,19 @@ export interface Translations {
     copiedOutput: string
     copyOutput: string
     reloadRetry: string
+    tryAgain: string
+    phases: {
+      default: string
+      prerequisites: string
+      repository: string
+      venv: string
+      'python-deps': string
+      config: string
+      products: string
+      setup: string
+      gateway: string
+      complete: string
+    }
     openLogs: string
   }
 

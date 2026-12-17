@@ -11,6 +11,8 @@ interface SetupFrameProps {
   title: string
   description?: string
   action?: ReactNode
+  /** Shown above the heading: the first-run mark. */
+  hero?: ReactNode
   resizeWindow?: boolean
   expanded?: boolean
 }
@@ -24,6 +26,7 @@ export function SetupFrame({
   title,
   description,
   action,
+  hero,
   resizeWindow = true,
   expanded = false
 }: SetupFrameProps) {
@@ -60,6 +63,9 @@ export function SetupFrame({
     if (resizeWindow && expanded) {window.hermesDesktop?.setupWindow?.grow()}
   }, [expanded, resizeWindow])
 
+  const steps = [t.onboarding.runtimeStep, t.onboarding.providerStep, t.onboarding.workspaceStep]
+  const current = STAGE_INDEX[stage]
+
   return (
     <section
       aria-label={t.onboarding.setupLabel}
@@ -67,12 +73,26 @@ export function SetupFrame({
       data-expanded={expanded || undefined}
       data-stage={stage}
     >
-      <div aria-hidden="true" className="aro-setup-wordmark">
-        <LogoMark size={28} />
-        <span>Aro</span> {/* i18n-allow: brand */}
-      </div>
-      {action ? <div className="aro-setup-close">{action}</div> : null}
-      <div className="aro-setup-task">
+      <header className="aro-setup-top">
+        <span aria-hidden="true" className="aro-setup-wordmark">
+          <LogoMark size={20} />
+          <span>Aro</span> {/* i18n-allow: brand */}
+        </span>
+        <ol aria-label={t.onboarding.setupLabel} className="aro-setup-steps">
+          {steps.map((label, index) => (
+            <li
+              aria-current={index === current ? 'step' : undefined}
+              data-state={index < current ? 'done' : index === current ? 'current' : 'next'}
+              key={label}
+            >
+              {label}
+            </li>
+          ))}
+        </ol>
+        {action ? <div className="aro-setup-close">{action}</div> : null}
+      </header>
+      <div className="aro-setup-task" key={stage}>
+        {hero}
         {title ? (
           <header className="aro-setup-heading">
             <h1>{title}</h1>
@@ -84,3 +104,5 @@ export function SetupFrame({
     </section>
   )
 }
+
+const STAGE_INDEX: Record<SetupFrameProps['stage'], number> = { runtime: 0, provider: 1, workspace: 2 }
