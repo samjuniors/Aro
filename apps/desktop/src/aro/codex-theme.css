@@ -440,3 +440,13 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   border-color: var(--aro-line);
   box-shadow: 0 12px 32px rgba(37, 39, 43, 0.12);
 }
+
+/* Dark tooltips sit one step above the surface instead of inverting to white. */
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble {
+  border: 1px solid var(--aro-line-strong);
+  background: var(--codex-composer);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble [data-slot='tooltip-arrow'] {
+  display: none;
+}
