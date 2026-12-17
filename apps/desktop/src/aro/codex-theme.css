@@ -26,7 +26,7 @@
 :root[data-theme='codex'] {
   color-scheme: dark;
   accent-color: var(--aro-iris);
-  --aro-void: #141414;
+  --aro-void: #1F1F1F;
   --aro-sunken: #1F1F1F;
   --aro-bg: #191919;
   --aro-raise: #202020;
@@ -484,4 +484,18 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 }
 :root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble [data-slot='tooltip-arrow'] {
   display: none;
+}
+
+/* Sidebar primary rows read like one list: same size, weight and ink, 16px icons
+   (Sam's reference: Claude desktop). Section labels stay quiet. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action),
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) .rail-label {
+  font-size: var(--aro-text-md);
+  font-weight: 400;
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--aro-ink-2);
 }
