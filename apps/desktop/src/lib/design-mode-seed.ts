@@ -69,7 +69,43 @@ export function seedDesignModeSession(withApproval: boolean): string {
       ]
     } as ChatMessage,
     text('u2', 'user', 'Sounds good. Keep the existing tests passing.'),
-    text('a2', 'assistant', 'Done with the first pass. Two files changed; the tests still pass.')
+    {
+      id: 'a2',
+      role: 'assistant',
+      parts: [
+        tool('t4', 'terminal', { command: 'npm test -- settings' }, { output: '15 passed, 0 failed', exit_code: 0 }),
+        {
+          ...(tool(
+            't5',
+            'write_file',
+            { path: 'src/app/settings/billing.tsx' },
+            { success: true }
+          ) as object),
+          toolResultMetadata: {
+            inline_diff: '--- a/src/app/settings/billing.tsx\n+++ b/src/app/settings/billing.tsx\n@@ -0,0 +1,3 @@\n+export function Billing() {\n+  return null\n+}',
+            diff_stats: { added: 64, removed: 0 }
+          }
+        } as never,
+        {
+          type: 'text',
+          text: [
+            'Done with the first pass. The settings page is now three small components:',
+            '',
+            '- `appearance.tsx` holds the theme and font controls',
+            '- `billing.tsx` holds the plan card and invoices',
+            '- `index.tsx` only lays the sections out',
+            '',
+            'Ran `npm test -- settings`: **15 passed, 0 failed**. One thing to check by hand:',
+            '',
+            '```tsx',
+            'export function SettingsPage() {',
+            '  return <Appearance /> // billing moved to its own route',
+            '}',
+            '```'
+          ].join('\n')
+        }
+      ]
+    } as ChatMessage
   ])
 
   if (withApproval) {

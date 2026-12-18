@@ -601,7 +601,7 @@ describe('tool lifecycle timestamps', () => {
   it('shows the precise call and completion times on a settled tool row', async () => {
     const { container } = render(<GroupHarness message={completedOnlyMessage()} />)
 
-    await screen.findByText(/Read/)
+    await screen.findByText(/Read hosts/)
 
     const timestamps = Array.from(container.querySelectorAll('[data-slot="timeline-timestamp"]')).map(node =>
       node.textContent?.trim()

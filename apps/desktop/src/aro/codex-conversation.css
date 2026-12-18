@@ -260,3 +260,57 @@
   font-weight: 500;
   color: var(--aro-ink-3);
 }
+
+/* Chat polish (Claude Code / Codex reading): body text first, chrome recedes. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aui-md, .markdown-text, .aui-prose) :not(pre) > code {
+  border: none;
+  border-radius: 4px;
+  background: var(--aro-hover);
+  padding: 0.1em 0.35em;
+  font-size: 0.86em;
+  color: var(--aro-ink);
+}
+
+/* One code surface, not a box inside a box. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] pre {
+  border: none;
+  background: transparent;
+}
+
+/* The card header already names the file and its +/-: retire the host row's own header. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row] > div:first-child {
+  display: none;
+}
+
+/* Time and message actions appear on hover or keyboard focus, like Claude and Codex. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-slot='assistant-footer'] {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant']:is(:hover, :focus-within) [data-slot='assistant-footer'] {
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
+  margin-block: 2px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-tool-group] {
+  margin-inline-start: 0;
+}
+
+/* Code header: a quiet language label, not mono caps. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] > div:first-child {
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--aro-ink-3);
+}
+
+/* A closed card shows only its own header; the host row underneath has nothing to add. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row]:not([data-tool-open]) {
+  display: none;
+}

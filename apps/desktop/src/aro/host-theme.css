@@ -1237,7 +1237,7 @@
 /* ── Aro tool cards (prototype .tool-card) ────────────────────────────
    The real DisclosureRow keeps its behavior; these give it the prototype's
    card grammar: bordered well, icon tile, mono uppercase label, live status. */
-:root[data-aro-ui='true'] [data-slot='tool-block'] {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]) {
   border: 1px solid var(--aro-line-soft);
   border-radius: var(--aro-radius-panel);
   background: var(--aro-well);
@@ -1663,8 +1663,8 @@
    PROTOTYPE CARD SURFACES (Tool cards, Reasoning, Code blocks, Approvals, Diffs)
    ========================================================================= */
 
-/* Tool execution card */
-:root[data-aro-ui='true'] [data-slot='tool-block'],
+/* Tool execution card. A run group ("Explored 2 files") stays a plain line, not a box. */
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]),
 :root[data-aro-ui='true'] .tool-card {
   border: 1px solid var(--aro-line-soft) !important;
   border-radius: var(--aro-radius-panel) !important;
@@ -1675,12 +1675,12 @@
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-:root[data-aro-ui='true'] [data-slot='tool-block']:hover,
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]):hover,
 :root[data-aro-ui='true'] .tool-card:hover {
   border-color: color-mix(in srgb, var(--aro-line) 85%, transparent) !important;
 }
 
-:root[data-aro-ui='true'] [data-slot='tool-block']>div:first-child {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group])>div:first-child {
   min-height: 34px;
   padding: 6px 10px !important;
   background: transparent;
@@ -1740,7 +1740,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='tool-body'],
-:root[data-aro-ui='true'] [data-slot='tool-block']>div:nth-child(2) {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group])>div:nth-child(2) {
   border-top: 1px solid var(--aro-line-soft) !important;
   background: var(--aro-code) !important;
   padding: 0 !important;
