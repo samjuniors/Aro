@@ -343,7 +343,13 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
       <div className="flex items-center gap-2 px-3.5 pt-3 text-aro-sm" data-slot="tool-approval-title">
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-aro-amber" />
         <span className="font-semibold text-aro-amber-fg">
-          {request.smartDenied ? copy.smartDenied : showsDescription ? copy.wantsApproval : copy.wantsToRun}
+          {request.smartDenied
+            ? copy.smartDenied
+            : isDiff
+              ? copy.wantsToEdit
+              : showsDescription
+                ? copy.wantsApproval
+                : copy.wantsToRun}
         </span>
         {total > 1 && (
           <span className="ml-auto text-aro-xs tabular-nums text-aro-ink-4">

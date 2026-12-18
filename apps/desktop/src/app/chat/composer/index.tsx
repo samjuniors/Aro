@@ -18,6 +18,7 @@ import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { IconBranch, IconCheck, IconChevronDown, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
+import { ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
   $aroDraftProjectId,
   $aroSessionProjectMap,
@@ -231,9 +232,16 @@ export function ChatBar({
         return false
       }
 
+      // A new task runs in a real project folder: ask for one first (cancel keeps the draft).
+      const freshTask = !sessionId || sessionId.startsWith('draft_')
+
+      if (freshTask && !hudMode && $connection.get()?.mode !== 'remote' && !(await ensureNewTaskFolder())) {
+        return false
+      }
+
       return onSubmitProp(draft.text, { ...options, attachments: draft.attachments })
     },
-    [onSubmitProp]
+    [hudMode, onSubmitProp, sessionId]
   )
 
   // Which live composer this instance IS (main | tile) — its attachment set,

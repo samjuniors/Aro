@@ -19391,6 +19391,9 @@ async function resolveLocalAroWorkerEnvironment(
   }
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
+  // The worker's process cwd is the runtime root (the install dir); without this
+  // a task started with no project ran inside Aro's own install folder.
+  workerEnv.TERMINAL_CWD = resolveHermesCwd()
 
   if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
     workerEnv.PYTHONPATH = workerEnv.PYTHONPATH

@@ -726,6 +726,7 @@
     "assistant.approval.smartDenied",
     "assistant.approval.timedOutSystemLine",
     "assistant.approval.wantsApproval",
+    "assistant.approval.wantsToEdit",
     "assistant.approval.wantsToRun",
     "assistant.catalogInstall.advanced",
     "assistant.catalogInstall.commitLabel",

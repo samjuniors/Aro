@@ -1846,7 +1846,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               {(modelReady &&
                 [
                   currentModel ? displayModelName(currentModel) : '',
-                  currentProvider && currentProvider !== 'auto' ? providerDisplayName(currentProvider) : ''
+                  currentProvider && !['auto', 'unknown'].includes(currentProvider) ? providerDisplayName(currentProvider) : ''
                 ]
                   .filter(Boolean)
                   .join(' · ')) ||

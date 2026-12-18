@@ -314,6 +314,7 @@ function toolResultMetadata(
   return {
     ...previous,
     ...(payload?.inline_diff !== undefined ? { inline_diff: payload.inline_diff } : {}),
+    ...(payload?.diff_stats ? { diff_stats: payload.diff_stats } : {}),
     ...(payload?.summary !== undefined ? { summary: payload.summary } : {}),
     ...(payload?.message !== undefined ? { message: payload.message } : {}),
     ...(payload?.preview !== undefined ? { preview: payload.preview } : {}),
@@ -819,7 +820,16 @@ function storedToolResultMetadata(toolMessage: SessionMessage): ToolResultMetada
   const display = parseMaybeJsonObject(toolMessage.display_metadata)
   const metadata = parseMaybeJsonObject(display.tool_result_metadata)
 
-  return typeof metadata.inline_diff === 'string' ? { inline_diff: metadata.inline_diff } : undefined
+  if (typeof metadata.inline_diff !== 'string') {
+    return undefined
+  }
+
+  const stats = metadata.diff_stats as ToolResultMetadata['diff_stats'] | undefined
+
+  return {
+    inline_diff: metadata.inline_diff,
+    ...(typeof stats?.added === 'number' && typeof stats.removed === 'number' ? { diff_stats: stats } : {})
+  }
 }
 
 export function applyStoredToolResult(messages: ChatMessage[], toolMessage: SessionMessage): boolean {

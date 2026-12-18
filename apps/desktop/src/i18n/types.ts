@@ -5185,6 +5185,7 @@ export interface Translations {
       command: string
       commandDetails: string
       wantsToRun: string
+      wantsToEdit: string
       wantsApproval: string
       smartDenied: string
       moreOptions: string

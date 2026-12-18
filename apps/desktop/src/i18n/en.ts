@@ -6113,6 +6113,7 @@ export const en: Translations = {
       command: 'Command',
       commandDetails: 'Command details',
       wantsToRun: 'Aro wants to run a command',
+      wantsToEdit: 'Aro wants to edit a file',
       wantsApproval: 'Aro wants your approval',
       smartDenied: 'Smart-denied',
       moreOptions: 'More approval options',
