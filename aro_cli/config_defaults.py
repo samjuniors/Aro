@@ -1406,6 +1406,9 @@ DEFAULT_CONFIG = {
         # Max continuation turns before auto-pause (/goal resume) — guards against judge false
         # negatives and unbounded spend.
         "max_turns": 20,
+        # Token cap per goal (0 = none): auto-pause after the turn whose spend crosses it. Counts the
+        # same session total /status shows; change one goal with /goal cap <tokens|off>.
+        "max_tokens": 0,
     },
     # Loops — /loop re-runs a prompt or slash command on a cadence in-session. Fixed interval fires
     # on the user's clock; self-paced (no interval) starts at the floor and backs off exponentially
