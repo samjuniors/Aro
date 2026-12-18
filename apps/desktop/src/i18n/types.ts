@@ -3026,6 +3026,7 @@ export interface Translations {
     triggerTip: (mode: string, yolo: boolean) => string
   }
   aroCompose: {
+    chooseModel: string
     tabKey: string
     thinking: string
     thinkingLabel: (level: string) => string

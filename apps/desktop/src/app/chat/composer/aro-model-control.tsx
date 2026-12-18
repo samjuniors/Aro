@@ -8,8 +8,10 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { GlyphSpinner } from '@/components/ui/glyph-spinner'
 import { releaseTypingFocus } from '@/components/ui/keyboard-first'
+import { useI18n } from '@/i18n'
 import { modelDisplayParts } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
+import { $desktopOnboarding } from '@/store/onboarding'
 
 import type { ChatBarState } from './types'
 
@@ -28,6 +30,9 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
   const viewModel = useStore(view.$model)
   const currentModel = model.model || viewModel
   const [open, setOpen] = useState(false)
+  const { t } = useI18n()
+  // Before sign-in the gateway still reports its default model; don't show it as chosen.
+  const modelReady = useStore($desktopOnboarding).configured !== false
 
   const pending = useStore(view.$reasoningEffortPending)
   const provider = (useStore(view.$provider) || model.provider || '').toLowerCase()
@@ -57,7 +62,7 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
           variant="ghost"
         >
           <span aria-hidden className="aro-model-dot" data-local={isLocal ? '' : undefined} />
-          <span className="max-w-[160px] truncate">{currentModel ? modelDisplayParts(currentModel).name : '…'}</span>
+          <span className="max-w-[160px] truncate">{!modelReady ? t.aroCompose.chooseModel : currentModel ? modelDisplayParts(currentModel).name : '…'}</span>
           {pending ? <GlyphSpinner className="opacity-50" spinner="braille" /> : null}
           <svg
             aria-hidden="true"
