@@ -1854,7 +1854,6 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             </span>
           ) : (
             <span className="block truncate text-aro-xs text-aro-ink-3">
-              {t.aroSidebar.noModelYet} ·{' '}
               <button
                 className="cursor-pointer font-medium text-aro-mint hover:underline"
                 onClick={() => startManualOnboarding(null)}

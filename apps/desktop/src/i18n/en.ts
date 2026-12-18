@@ -4197,7 +4197,7 @@ export const en: Translations = {
     addProject: 'Add a project',
     projectFolder: 'Folder',
     noModelYet: 'No model chosen yet',
-    signIn: 'Sign in',
+    signIn: 'Sign in to start',
     nothingArchived: 'Nothing archived yet.',
     noPinned: 'No pinned items yet.',
     noMatchingSessions: 'No matching sessions.',
