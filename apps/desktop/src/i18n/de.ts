@@ -4089,24 +4089,6 @@ export const deOverrides = {
     editRule: 'Regel bearbeiten',
     removeRule: 'Regel entfernen'
   },
-  aroDoctor: {
-    getAroRunning: 'Aro starten',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modell',
-    stepWorkspace: 'Arbeitsbereich',
-    stepChannels: 'Kanäle',
-    dismissOnboarding: 'Einführung schließen',
-    doctorTitle: 'System-Bereitschaftsprüfung',
-    activeChecklist: 'Aktive Einführungs-Checkliste',
-    doctorStatistics: 'Prüfungsstatistik',
-    verifiedChecks: 'Bestandene Prüfungen',
-    warnings: 'Warnungen',
-    backendDependent: 'Backend-abhängig',
-    gatewayState: 'Gateway-Status',
-    readinessChecks: 'Bereitschaftsprüfungen',
-    deepDiagnostics: 'Tiefe Backend-Diagnose',
-    persistenceSettings: 'Einstellungen zur Einführungs-Persistenz'
-  },
   aroBrowser: {
     browserPreview: 'Browser-Vorschau',
     browserTabs: 'Browser-Tabs',

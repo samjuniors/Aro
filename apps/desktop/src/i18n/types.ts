@@ -3137,22 +3137,31 @@ export interface Translations {
     removeRule: string
   }
   aroDoctor: {
-    getAroRunning: string
-    stepRuntime: string
-    stepModel: string
-    stepWorkspace: string
-    stepChannels: string
-    dismissOnboarding: string
-    doctorTitle: string
-    activeChecklist: string
-    doctorStatistics: string
-    verifiedChecks: string
-    warnings: string
-    backendDependent: string
-    gatewayState: string
-    readinessChecks: string
-    deepDiagnostics: string
-    persistenceSettings: string
+    title: string
+    description: string
+    checkAgain: string
+    checking: string
+    quickChecks: string
+    runtime: string
+    runtimeOk: string
+    runtimeConnecting: string
+    runtimeDown: string
+    provider: string
+    providerUnknown: string
+    workspace: string
+    workspaceNone: string
+    statusOk: string
+    statusWarn: string
+    statusUnknown: string
+    fullCheck: string
+    fullCheckBody: string
+    needsConnection: string
+    runFullCheck: string
+    running: string
+    failed: (message: string) => string
+    output: string
+    finished: string
+    exitCode: (code: number) => string
   }
   aroBrowser: {
     browserPreview: string

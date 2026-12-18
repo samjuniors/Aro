@@ -11,10 +11,9 @@ const alertVariants = cva(
         default: 'border-border',
         destructive:
           'border-destructive/35 bg-[color-mix(in_srgb,var(--dt-card)_96%,var(--dt-destructive)_4%)] [&>svg]:text-destructive',
-        warning:
-          'border-primary/30 bg-[color-mix(in_srgb,var(--dt-card)_96%,var(--dt-primary)_4%)] [&>svg]:text-primary',
-        success:
-          'border-primary/25 bg-[color-mix(in_srgb,var(--dt-card)_97%,var(--dt-primary)_3%)] [&>svg]:text-primary'
+        // Notices stay neutral (Claude-style); colour is kept for real errors.
+        warning: 'border-border [&>svg]:text-muted-foreground',
+        success: 'border-border [&>svg]:text-muted-foreground'
       }
     },
     defaultVariants: {

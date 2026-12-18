@@ -4101,24 +4101,6 @@ export const frOverrides = {
     editRule: 'Modifier la règle',
     removeRule: 'Supprimer la règle'
   },
-  aroDoctor: {
-    getAroRunning: 'Faire démarrer Aro',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modèle',
-    stepWorkspace: 'Espace de travail',
-    stepChannels: 'Canaux',
-    dismissOnboarding: 'Ignorer l’intégration',
-    doctorTitle: 'Diagnostic de préparation du système',
-    activeChecklist: 'Liste de contrôle d’intégration active',
-    doctorStatistics: 'Statistiques du diagnostic',
-    verifiedChecks: 'Vérifications réussies',
-    warnings: 'Avertissements',
-    backendDependent: 'Dépend du backend',
-    gatewayState: 'État de la passerelle',
-    readinessChecks: 'Vérifications de préparation',
-    deepDiagnostics: 'Diagnostics approfondis du backend',
-    persistenceSettings: 'Paramètres de persistance de l’intégration'
-  },
   aroBrowser: {
     browserPreview: 'Aperçu du navigateur',
     browserTabs: 'Onglets du navigateur',

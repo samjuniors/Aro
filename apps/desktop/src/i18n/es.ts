@@ -4081,24 +4081,6 @@ export const esOverrides = {
     editRule: 'Editar regla',
     removeRule: 'Quitar regla'
   },
-  aroDoctor: {
-    getAroRunning: 'Poner Aro en marcha',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modelo',
-    stepWorkspace: 'Espacio de trabajo',
-    stepChannels: 'Canales',
-    dismissOnboarding: 'Descartar la introducción',
-    doctorTitle: 'Diagnóstico de preparación del sistema',
-    activeChecklist: 'Lista de verificación de introducción activa',
-    doctorStatistics: 'Estadísticas del diagnóstico',
-    verifiedChecks: 'Comprobaciones verificadas',
-    warnings: 'Advertencias',
-    backendDependent: 'Depende del backend',
-    gatewayState: 'Estado de la pasarela',
-    readinessChecks: 'Comprobaciones de preparación',
-    deepDiagnostics: 'Diagnóstico profundo del backend',
-    persistenceSettings: 'Ajustes de persistencia de la introducción'
-  },
   aroBrowser: {
     browserPreview: 'Vista previa del navegador',
     browserTabs: 'Pestañas del navegador',
