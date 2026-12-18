@@ -157,6 +157,7 @@
     "aroCompanion.voiceHeading",
     "aroCompose.allModels",
     "aroCompose.back",
+    "aroCompose.chooseModel",
     "aroCompose.fast",
     "aroCompose.fastHint",
     "aroCompose.free",
