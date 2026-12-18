@@ -160,7 +160,7 @@ export function ComposerControls({
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         {isAro && modelPillCluster}
         {!isAro && envControl}
-        {!isAro && contextControl}
+        {contextControl}
         {minimal ? null : voiceControls}
         {showQueueButton ? (
           <Tip label={<TipKeybindLabel actionId="composer.queue" text={c.queueMessage} />} placement="control">

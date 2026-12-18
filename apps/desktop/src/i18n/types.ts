@@ -2990,6 +2990,8 @@ export interface Translations {
     menuFile: string
     menuEdit: string
     menuView: string
+    showToolDetails: string
+    hideToolDetails: string
     menuHelp: string
     newChat: string
     manageProfiles: string
@@ -3210,6 +3212,7 @@ export interface Translations {
     terminal: string
     plan: string
     planProgress: (done: number, total: number) => string
+    contextUsed: (used: number, max: number, percent: number) => string
   }
   aroHub: {
     hubAria: string

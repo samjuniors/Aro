@@ -3556,6 +3556,8 @@ export const en: Translations = {
     menuFile: 'File',
     menuEdit: 'Edit',
     menuView: 'View',
+    showToolDetails: 'Show tool details',
+    hideToolDetails: 'Hide tool details',
     menuHelp: 'Help',
     newChat: 'New chat',
     manageProfiles: 'Manage profiles',
@@ -3799,7 +3801,9 @@ export const en: Translations = {
     togglePanel: 'Toggle side panel',
     terminal: 'Terminal',
     plan: 'Plan',
-    planProgress: (done: number, total: number) => `Plan ${done}/${total}`
+    planProgress: (done: number, total: number) => `Plan ${done}/${total}`,
+    contextUsed: (used: number, max: number, percent: number) =>
+      `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroHub: {
     hubAria: 'Aro Skills Hub',

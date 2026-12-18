@@ -336,7 +336,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             '[&_[data-slot=tool-block]]:ml-0'
           )}
         >
-          <FoldToolBodiesContext.Provider value>
+          <FoldToolBodiesContext.Provider value={toolViewMode !== 'technical'}>
             <ToolFallback {...props} />
           </FoldToolBodiesContext.Provider>
         </div>
