@@ -1760,6 +1760,7 @@ export function ChatBar({
               <AroRunsOn disabled={inputDisabled} />
               {cwd ? (
                 <EnvPill
+                  branchOnly
                   cwd={cwd}
                   disabled={disabled}
                   onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}

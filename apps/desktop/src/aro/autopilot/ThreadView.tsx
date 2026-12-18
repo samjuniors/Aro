@@ -7,12 +7,12 @@ import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { notifyError } from '@/store/notifications'
 
-import { AUTOPILOT_PLUGIN, closeThread } from './autopilot'
+import { AUTOPILOT_PLUGIN, boardPath, closeThread } from './autopilot'
 import { activeRunId, activity, type ActivityItem, latestSteps, prLinks, type ThreadDetail, type ThreadStep } from './thread-detail'
 import { threadGroupFor } from './threads'
 
 const kanban = <T,>(path: string, method?: string, body?: unknown) =>
-  pluginRest<T>(AUTOPILOT_PLUGIN, path, method ? { method, body } : {})
+  pluginRest<T>(AUTOPILOT_PLUGIN, boardPath(path), method ? { method, body } : {})
 
 /** One thread: its checklist, what happened, what it made, and a box to talk
  *  to it. Talking is a comment on the task; on a waiting thread it also lets

@@ -12,10 +12,13 @@ export function EnvPill({
   cwd,
   disabled,
   onBranchOff,
-  onOpenWorktree
+  onOpenWorktree,
+  branchOnly = false
 }: {
   cwd?: string | null
   disabled?: boolean
+  /** Aro chip row: the Runs-on chip already says Local, so show only the branch, and nothing outside a repo. */
+  branchOnly?: boolean
   onBranchOff?: () => void
   onOpenWorktree?: (path: string) => void
 }) {
@@ -29,6 +32,7 @@ export function EnvPill({
   useEffect(() => {
     if (!cwd) {return}
     const unregister = registerRepoStatusCwd(cwd)
+
     return () => {
       unregister?.()
     }
@@ -38,8 +42,19 @@ export function EnvPill({
   const currentBranch = repoStatus?.branch || ''
   const isWorktree = Boolean(currentBranch && worktrees.length > 1 && worktrees.some(w => w.branch === currentBranch && w.path === cwd))
 
-  const label = isWorktree ? `Worktree: ${currentBranch}` : hasGit ? `Local (${currentBranch})` : 'Local'
-  const Icon = isWorktree ? IconGit : IconLaptop
+  if (branchOnly && !hasGit) {
+    return null
+  }
+
+  const label = branchOnly
+    ? currentBranch
+    : isWorktree
+      ? `Worktree: ${currentBranch}`
+      : hasGit
+        ? `Local (${currentBranch})`
+        : 'Local'
+
+  const Icon = isWorktree || branchOnly ? IconGit : IconLaptop
 
   return (
     <DropdownMenu onOpenChange={setOpen} open={open}>
@@ -94,6 +109,7 @@ export function EnvPill({
             <div className="px-2 py-0.5 font-aro-mono text-aro-xs text-aro-ink-4">{t.aroShell.worktrees}</div>
             {worktrees.map(wt => {
               const active = wt.branch === currentBranch
+
               return (
                 <DropdownMenuItem
                   className={cn(

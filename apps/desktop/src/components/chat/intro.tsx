@@ -5,7 +5,8 @@ import { IconPrompt, IconRosette } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
-import { $autopilotDraft } from '@/aro/autopilot/autopilot'
+import { $autopilotDraft, $autopilotProject } from '@/aro/autopilot/autopilot'
+import { AutopilotHome } from '@/aro/autopilot/AutopilotHome'
 import { IconCloudDown, IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
 import { startTaskInFolder } from '@/aro/new-task-folder'
 import { Codicon } from '@/components/ui/codicon'
@@ -234,7 +235,12 @@ export function Intro({ personality, seed }: IntroProps) {
   const projects = useStore($projectTree)
 
   const autopilot = useStore($autopilotDraft)
+  const autopilotProject = useStore($autopilotProject)
   const noProjects = isAro && !autopilot && !projects.some(p => !p.isNoProject)
+
+  if (isAro && autopilot && !autopilotProject) {
+    return <AutopilotHome />
+  }
 
   return (
     <div
@@ -253,7 +259,7 @@ export function Intro({ personality, seed }: IntroProps) {
               ) : <LogoMark size={44} />}
             </div> : null}
             <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink">
-              {autopilot ? t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
+              {autopilot ? autopilotProject?.name || t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
             </h1>
             {autopilot ? (
               <p className="aro-start-body mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-2">

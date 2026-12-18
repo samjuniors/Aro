@@ -35,7 +35,7 @@ import { WorktreeDialog } from '@/app/chat/sidebar/projects/worktree-dialog'
 import { openSession } from '@/app/open-session'
 import { CAPABILITIES_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
-import { $autopilotDraft, leadSessionId, leaveAutopilotDraft, openAutopilot } from '@/aro/autopilot/autopilot'
+import { $autopilotDraft, isLeadSession, leaveAutopilotDraft, openAutopilot } from '@/aro/autopilot/autopilot'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -1318,13 +1318,13 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             <button
               aria-current={
                 (autopilotDraft && location.pathname === NEW_CHAT_ROUTE) ||
-                (selectedSessionId && selectedSessionId === leadSessionId())
+                isLeadSession(selectedSessionId)
                   ? 'page'
                   : undefined
               }
               className="sidebar-navigation-row aro-lead-row"
               data-aro-lead=""
-              onClick={() => openAutopilot(navigate, t.aroAutopilot.leadTitle)}
+              onClick={() => openAutopilot(navigate)}
               type="button"
             >
               <svg

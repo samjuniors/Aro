@@ -286,7 +286,7 @@ function EnvironmentSection({
           <span className="aro-summary-label">{remote ? active?.label : t.settings.connections.kindLocal}</span>
         </button>
         {folder ? (
-          <button className="aro-summary-row" onClick={() => openSection('files')} title={cwd ?? undefined} type="button">
+          <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
             <Codicon name="repo" />
             <span className="aro-summary-label">{folder}</span>
           </button>

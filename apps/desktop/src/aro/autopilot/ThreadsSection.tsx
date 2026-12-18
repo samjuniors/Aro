@@ -8,7 +8,7 @@ import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { notifyError } from '@/store/notifications'
 
-import { $autopilotEnabled, $openThreadId, AUTOPILOT_PLUGIN, enableAutopilot, openThread } from './autopilot'
+import { $autopilotEnabled, $autopilotProject, $openThreadId, AUTOPILOT_PLUGIN, boardPath, enableAutopilot, openThread } from './autopilot'
 import { groupThreads, type ThreadBoard, type ThreadGroupId } from './threads'
 import { ThreadView } from './ThreadView'
 
@@ -32,7 +32,7 @@ export function ThreadsSection() {
   return openId ? <ThreadView id={openId} /> : <ThreadList />
 }
 
-function ThreadsSetup() {
+export function ThreadsSetup() {
   const { t } = useI18n()
   const a = t.aroAutopilot
   const [busy, setBusy] = useState(false)
@@ -72,9 +72,11 @@ function ThreadList() {
   const { t } = useI18n()
   const a = t.aroAutopilot
 
+  const slug = useStore($autopilotProject)?.slug ?? 'default'
+
   const { data, error, isPending } = useQuery({
-    queryKey: ['autopilot', 'board'],
-    queryFn: () => pluginRest<ThreadBoard>(AUTOPILOT_PLUGIN, '/board'),
+    queryKey: ['autopilot', 'board', slug],
+    queryFn: () => pluginRest<ThreadBoard>(AUTOPILOT_PLUGIN, boardPath('/board')),
     // shortcut: polls instead of the kanban events socket; switch to it if 5s feels slow.
     refetchInterval: 5000
   })

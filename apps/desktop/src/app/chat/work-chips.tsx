@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 
-import { $rightSidebarSection, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
+import { $rightSidebarSection, $workspaceOpenTabs, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconPanelRight, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
 import { useI18n } from '@/i18n'
@@ -132,7 +132,14 @@ export function HeaderWorkButtons() {
         aria-pressed={open}
         className="aro-header-icon"
         data-aro-panel-toggle=""
-        onClick={toggleRightSide}
+        onClick={() => {
+          // Opening with no tabs lands on Changes rather than an empty "new tab" page.
+          if (!open && !$workspaceOpenTabs.get().length) {
+            openWorkspaceTab('changes')
+          }
+
+          toggleRightSide()
+        }}
         type="button"
       >
         <IconPanelRight size={16} />

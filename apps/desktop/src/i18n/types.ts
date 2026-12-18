@@ -3573,6 +3573,35 @@ export interface Translations {
     leadTitle: string
     leadIntro: string
     leadPlaceholder: string
+    projects: {
+      title: string
+      all: string
+      search: string
+      sortName: string
+      sortRecent: string
+      subtitle: string
+      newProject: string
+      empty: string
+      threads: (n: number) => string
+      name: string
+      namePlaceholder: string
+      goal: string
+      goalPlaceholder: string
+      optional: string
+      context: string
+      addContext: string
+      dropHint: string
+      workFolder: string
+      contextLead: string
+      remove: string
+      folder: string
+      chooseFolder: string
+      create: string
+      creating: string
+      cancel: string
+      createFailed: string
+      openFailed: string
+    }
     setupTitle: string
     setupText: string
     enable: string
