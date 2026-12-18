@@ -31,7 +31,9 @@ import { cn } from '@/lib/utils'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
 import { $paneStates } from '@/store/panes'
 
-import { PinnedSummaryContent } from './pinned-summary-content'
+import { PinnedSummaryContent, summaryHasWork } from './pinned-summary-content'
+import { usePinnedSummaryData } from './pinned-summary-data'
+import { $workChipData, WorkChips } from './work-chips'
 
 const workspaceIsOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
 
@@ -76,6 +78,8 @@ export const $summaryCollapsed = map<Record<string, boolean>>({})
 export const $userToggledHiddenWhileWorkspaceOpen = map<Record<string, boolean>>({})
 export const $userForcedOpen = map<Record<string, boolean>>({})
 export const $manualClosedWhenWorkspaceClosed = map<Record<string, boolean>>({})
+// Sessions whose card was asked for (a turn ran, or the user opened it) before any work showed up.
+export const $summaryWanted = map<Record<string, boolean>>({})
 
 // Automatically reset overrides and percentage whenever workspace panel closes
 $fileBrowserOpen.listen(isOpen => {
@@ -100,12 +104,14 @@ export function resetPinnedSummaryState(sessionKey?: string) {
     $manualClosedWhenWorkspaceClosed.setKey(sessionKey, false)
     $summaryVisibility.setKey(sessionKey, true)
     $summaryCollapsed.setKey(sessionKey, false)
+    $summaryWanted.setKey(sessionKey, false)
   } else {
     $userToggledHiddenWhileWorkspaceOpen.set({})
     $userForcedOpen.set({})
     $manualClosedWhenWorkspaceClosed.set({})
     $summaryVisibility.set({})
     $summaryCollapsed.set({})
+    $summaryWanted.set({})
   }
 }
 
@@ -196,6 +202,7 @@ export function isOverviewPanelVisible(
 export const SUMMARY_DOCK_BELOW_PX = 1352
 
 export interface PinnedSummaryProps {
+  busy?: boolean
   sessionKey: string
   title: string
   running: number
@@ -204,7 +211,7 @@ export interface PinnedSummaryProps {
   removed: number
 }
 
-export function PinnedSummary({ sessionKey, title, running, completed, added, removed }: PinnedSummaryProps) {
+export function PinnedSummary({ busy = false, sessionKey, title, running, completed, added, removed }: PinnedSummaryProps) {
   const { t } = useI18n()
   const legacyWorkspaceOpen = useStore($fileBrowserOpen)
   const treeWorkspaceOpen = useStore($paneVisible('files'))
@@ -217,8 +224,24 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
   const isCollapsed = collapsedMap[sessionKey] ?? false
 
   const visPrefs = useStore($pinnedSummaryVisibilityPrefs)
+  const data = usePinnedSummaryData(sessionKey)
+  const hasWork = summaryHasWork(data, { added, completed, removed, running })
+  const planTodos = data.todos.filter(todo => todo.status !== 'cancelled')
+  const planDone = planTodos.filter(todo => todo.status === 'completed').length
+  // A session that has never run a turn keeps the card shut until the user asks for it.
+  const wanted = useStore($summaryWanted)[sessionKey] ?? false
 
-  const open = isOverviewPanelVisible(
+  useEffect(() => {
+    $workChipData.set({ added, planDone, planTotal: planTodos.length, removed })
+  }, [added, planDone, planTodos.length, removed])
+
+  useEffect(() => {
+    if (busy) {
+      $summaryWanted.setKey(sessionKey, true)
+    }
+  }, [busy, sessionKey])
+
+  const open = (hasWork || busy || wanted) && isOverviewPanelVisible(
     sessionKey,
     fileBrowserOpen,
     workspacePct,
@@ -307,6 +330,7 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
   }, [])
 
   const handleToggle = () => {
+    $summaryWanted.setKey(sessionKey, true)
     const isWsOpen = fileBrowserOpen && workspacePct > 0
 
     if (open) {
@@ -352,10 +376,6 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
     }
   }, [docked, open])
 
-  const toggleCollapse = () => {
-    $summaryCollapsed.setKey(sessionKey, !isCollapsed)
-  }
-
   const openSection = (section: ContextSectionId) => {
     openWorkspaceTab(section)
 
@@ -364,8 +384,15 @@ export function PinnedSummary({ sessionKey, title, running, completed, added, re
     }
   }
 
+  const toggleCollapse = () => {
+    $summaryCollapsed.setKey(sessionKey, !isCollapsed)
+  }
+
+
   return (
     <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
+      {/* With the work pane closed the chips live here; once it opens they move into the pane. */}
+      {!fileBrowserOpen && <WorkChips />}
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}

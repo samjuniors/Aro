@@ -11,6 +11,8 @@ import {
   useState
 } from 'react'
 
+import { WorkChips } from '@/app/chat/work-chips'
+import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
   IconBrain,
   IconBranch,
@@ -96,6 +98,7 @@ const SECTION_CONFIG: Record<
   sources: { id: 'sources', label: 'Sources', icon: IconFolder },
   git: { id: 'git', label: 'Git', icon: IconBranch },
   fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
+  threads: { id: 'threads', label: 'Threads', icon: IconList },
   launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
 }
 
@@ -327,6 +330,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         onKeyDown={handleWorkspaceToolKeyDown}
         role="group"
       >
+        {/* The work chips are the pane's tabs; the strip below only names a section they don't cover. */}
+        <WorkChips />
         <div className="workspace-tabs-scroll">
           {openTabs.map(tabId => {
             const config = SECTION_CONFIG[tabId]
@@ -522,6 +527,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         {section === 'sources' && <SourcesSection onActivateFile={previewFile} />}
         {section === 'git' && <GitSection />}
         {section === 'fleet' && <FleetSection />}
+        {section === 'threads' && <ThreadsSection />}
         {section === 'launchpad' && <WorkspaceLaunchpad />}
       </div>
     </aside>

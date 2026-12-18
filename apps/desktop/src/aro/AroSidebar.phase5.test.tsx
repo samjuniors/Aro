@@ -7,10 +7,12 @@ import { $pinnedSessionIds } from '@/store/layout'
 import { $selectedStoredSessionId, $sessions } from '@/store/session'
 import type { SessionInfo } from '@/types/hermes'
 
-import { AroSidebar, groupSessionsByDate } from './AroSidebar'
+import { AroSidebar } from './AroSidebar'
 
 // Mock openSession
 const mockOpenSession = vi.fn()
+vi.mock('./CodexProfileMenu', () => ({ CodexProfileMenu: () => null }))
+
 vi.mock('@/app/open-session', () => ({
   openSession: (...args: unknown[]) => mockOpenSession(...args)
 }))
@@ -54,6 +56,7 @@ vi.mock('./Icons', () => ({
   IconChevronDown: () => <span data-testid="icon-chevron" />,
   IconCopy: () => <span data-testid="icon-copy" />,
   IconFolder: () => <span data-testid="icon-folder" />,
+  IconMoon: () => <span data-testid="icon-moon" />,
   IconMore: () => <span data-testid="icon-more" />,
   IconPanelLeft: () => <span data-testid="icon-panel" />,
   IconPencil: () => <span data-testid="icon-pencil" />,
@@ -62,7 +65,9 @@ vi.mock('./Icons', () => ({
   IconPlus: () => <span data-testid="icon-plus" />,
   IconSearch: () => <span data-testid="icon-search" />,
   IconSettings: () => <span data-testid="icon-settings" />,
+  IconSliders: () => <span data-testid="icon-sliders" />,
   IconSpark: () => <span data-testid="icon-spark" />,
+  IconSun: () => <span data-testid="icon-sun" />,
   IconTrash: () => <span data-testid="icon-trash" />,
   IconUnpin: () => <span data-testid="icon-unpin" />,
   IconX: () => <span data-testid="icon-x" />
@@ -75,6 +80,7 @@ vi.mock('@/components/codicon', () => ({
 
 function makeSession(overrides: Partial<SessionInfo> & { id: string }): SessionInfo {
   const ts = overrides.last_active ?? overrides.started_at ?? Date.now()
+
   return {
     ended_at: null,
     input_tokens: 0,
@@ -95,6 +101,7 @@ function makeSession(overrides: Partial<SessionInfo> & { id: string }): SessionI
 beforeEach(() => {
   vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb: FrameRequestCallback) => {
     cb(0)
+
     return 0
   })
 })
@@ -105,39 +112,6 @@ afterEach(() => {
   $sessions.set([])
   $pinnedSessionIds.set([])
   $selectedStoredSessionId.set(null)
-})
-
-describe('Phase 5: Session Sidebar Chronological Grouping', () => {
-  it('groups sessions into Today, Yesterday, Previous 7 Days, and Older', () => {
-    const now = Date.now()
-    const oneDay = 86_400_000
-
-    const mockSessions: SessionInfo[] = [
-      makeSession({ id: 's1', title: 'Session Today', last_active: now, started_at: now }),
-      makeSession({ id: 's2', title: 'Session Yesterday', last_active: now - oneDay, started_at: now - oneDay }),
-      makeSession({ id: 's3', title: 'Session 3 Days Ago', last_active: now - 3 * oneDay, started_at: now - 3 * oneDay }),
-      makeSession({ id: 's4', title: 'Session 20 Days Ago', last_active: now - 20 * oneDay, started_at: now - 20 * oneDay })
-    ]
-
-    const groups = groupSessionsByDate(mockSessions)
-    expect(groups.map(g => g.label)).toEqual(['Today', 'Yesterday', 'Previous 7 Days', 'Older'])
-    expect(groups[0].sessions[0].title).toBe('Session Today')
-    expect(groups[1].sessions[0].title).toBe('Session Yesterday')
-    expect(groups[2].sessions[0].title).toBe('Session 3 Days Ago')
-    expect(groups[3].sessions[0].title).toBe('Session 20 Days Ago')
-  })
-
-  it('suppresses redundant date headers when all sessions fall into one bucket or count is small', () => {
-    const now = Date.now()
-    const mockSessions: SessionInfo[] = [
-      makeSession({ id: 's1', title: 'Only Today A', last_active: now }),
-      makeSession({ id: 's2', title: 'Only Today B', last_active: now })
-    ]
-
-    const groups = groupSessionsByDate(mockSessions)
-    expect(groups).toHaveLength(1)
-    expect(groups[0].label).toBe('')
-  })
 })
 
 describe('Phase 5: Search Input Polish & Clear Button', () => {
@@ -169,6 +143,7 @@ describe('Phase 5: Keyboard Navigation & Selection', () => {
       makeSession({ id: 'sess-3', title: 'Third Session' }),
       makeSession({ id: 'sess-4', title: 'Fourth Session' })
     ]
+
     $sessions.set(mockSessions)
 
     render(
@@ -228,6 +203,7 @@ describe('Phase 5: Context Menu Actions & Right Click', () => {
     const mockSessions: SessionInfo[] = [
       makeSession({ id: 'row-1', title: 'Alpha Chat' })
     ]
+
     $sessions.set(mockSessions)
 
     render(

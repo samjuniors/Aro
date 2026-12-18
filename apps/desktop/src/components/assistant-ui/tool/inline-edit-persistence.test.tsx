@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 
-import { cleanup, render, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 
 import { parseAnsi } from '@/lib/ansi'
@@ -97,6 +97,10 @@ beforeEach(() => {
 })
 afterEach(cleanup)
 
+function openFoldedRows(container: HTMLElement) {
+  container.querySelectorAll<HTMLButtonElement>('[data-aro-tool-card] > div > button[aria-expanded="false"]').forEach(b => fireEvent.click(b))
+}
+
 it.each(Object.entries(receipts))(
   '%s: cold tool hydration preserves raw results and edit visibility',
   async (_name, receipt) => {
@@ -114,6 +118,8 @@ it.each(Object.entries(receipts))(
     )
 
     if (receipt.changed) {
+      await waitFor(() => expect(liveUi.container.querySelector('[data-aro-tool-card] button[aria-expanded]')).not.toBeNull())
+      openFoldedRows(liveUi.container)
       await waitFor(() => expect(liveUi.container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
     }
 
@@ -144,7 +150,9 @@ it.each(Object.entries(receipts))(
           </ThreadRuntime>
         )
 
+        // Edits start folded; open them as a user reviewing the change would.
         await waitFor(() => {
+          openFoldedRows(ui.container)
           expect(Boolean(ui.container.querySelector('[data-tool-row][data-file-edit]'))).toBe(receipt.changed)
         })
 

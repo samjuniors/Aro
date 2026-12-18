@@ -9,9 +9,6 @@
     "app/capabilities/plugins/plugins-tab.tsx": {
       "hexLiterals": 3
     },
-    "app/chat/composer/index.tsx": {
-      "hexLiterals": 1
-    },
     "app/chat/orb.tsx": {
       "hexLiterals": 12
     },

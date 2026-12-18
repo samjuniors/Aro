@@ -93,8 +93,9 @@ class TestProfileBuildMode:
     def test_non_mapping_config_safe(self):
         from agent.onboarding import profile_build_mode
 
-        assert profile_build_mode("not a dict") == "ask"  # type: ignore[arg-type]
-        assert profile_build_mode({"onboarding": "nope"}) == "ask"
+        assert profile_build_mode("not a dict") == "off"  # type: ignore[arg-type]
+        assert profile_build_mode({"onboarding": "nope"}) == "off"
+        assert profile_build_mode({}) == "off"
 
 
 class TestFirstContactTurnNote:

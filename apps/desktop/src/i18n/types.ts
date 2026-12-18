@@ -505,6 +505,9 @@ export interface Translations {
       title: string
       description: string
       details: string
+      continueOffline: string
+      moreOptions: string
+      copyDiagnostics: string
       remoteTitle: string
       remoteDescription: string
       retry: string
@@ -733,6 +736,8 @@ export interface Translations {
     resetFailed: string
     nav: {
       accountsAndProviders: string
+      models: string
+      defaultModel: string
       overview: string
       moreSettings: string
       fewerSettings: string
@@ -2809,6 +2814,11 @@ export interface Translations {
   }
 
   cron: {
+    aroIntro: string
+    runNowShort: string
+    latestReports: string
+    pausedShort: string
+    lastRanOk: string
     close: string
     title: string
     count: (count: number) => string
@@ -3016,6 +3026,25 @@ export interface Translations {
     triggerLabel: (mode: string, yolo: boolean) => string
     triggerTip: (mode: string, yolo: boolean) => string
   }
+  aroCompose: {
+    chooseModel: string
+    tabKey: string
+    thinking: string
+    thinkingLabel: (level: string) => string
+    levels: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>
+    levelHints: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>
+    fast: string
+    fastHint: string
+    recent: string
+    modelHeading: string
+    effort: string
+    searchModels: string
+    allModels: string
+    back: string
+    noMatches: string
+    free: string
+    roles: { hardest: string; fastest: string; everyday: string; local: string; reasoning: string }
+  }
   aroLaunchpad: {
     changesLabel: string
     changesDetail: string
@@ -3161,6 +3190,12 @@ export interface Translations {
     fleet: string
     viewSources: string
     noActivity: string
+    openChanges: string
+    openPlan: string
+    workPane: string
+    terminal: string
+    plan: string
+    planProgress: (done: number, total: number) => string
   }
   aroHub: {
     hubAria: string
@@ -3184,6 +3219,11 @@ export interface Translations {
     dropToAttach: string
     clearProject: string
     clean: string
+    changed: string
+    noProjectSub: string
+    defaultFolderSub: (dir: string) => string
+    newProject: string
+    defaultFolder: string
     searchRepos: string
     searchReposPh: string
     defaultLabel: string
@@ -3368,6 +3408,11 @@ export interface Translations {
     accentColor: string
     chooseLocal: string
     chooseToAdd: string
+    cloneLabel: string
+    clonePlaceholder: string
+    clone: string
+    cloning: string
+    cloneHint: string
   }
   aroZoom: {
     zoomOut: string
@@ -3418,6 +3463,9 @@ export interface Translations {
     prBranchFilters: string
     gitMergeStrategy: string
     aroProfile: string
+    accountHelp: string
+    accountSignOut: string
+    accountSignedIn: (provider: string) => string
     requestChanges: string
     noRejectedHunks: string
     blockedByDependency: string
@@ -3461,6 +3509,9 @@ export interface Translations {
     startHere: string
     makeAroYours: string
     exploreWhenNeeded: string
+    yourSetup: string
+    modelNotChosen: string
+    notLoaded: string
   }
   aroWindow: {
     controls: string
@@ -3488,7 +3539,81 @@ export interface Translations {
     workspaceText: string
     replay: string
   }
+  aroHome: {
+    greeting: (name: string) => string
+    title: string
+    startTitle: string
+    startBody: string
+    openFolder: string
+    openFolderBody: string
+    cloneRepo: string
+    cloneRepoBody: string
+    waitingOnYou: string
+    needsAnswer: string
+    readyToReview: string
+  }
+  aroAutopilot: {
+    nav: string
+    leadTitle: string
+    leadIntro: string
+    leadPlaceholder: string
+    setupTitle: string
+    setupText: string
+    enable: string
+    enabling: string
+    enableFailed: string
+    loadFailed: string
+    emptyTitle: string
+    emptyText: string
+    groups: { review: string; waiting: string; working: string; resolved: string }
+    progress: (done: number, total: number) => string
+    link: { starting: (title: string) => string }
+    thread: {
+      back: string
+      stop: string
+      resolve: string
+      actionFailed: string
+      checklist: (done: number, total: number) => string
+      files: (count: number) => string
+      prs: (count: number) => string
+      messageLabel: string
+      messagePlaceholder: string
+      answerPlaceholder: string
+      send: string
+      sendAndContinue: string
+      events: {
+        started: string
+        note: string
+        blocked: string
+        unblocked: string
+        review: string
+        done: string
+        stopped: string
+        failed: string
+      }
+    }
+  }
   aroSidebar: {
+    autopilot: string
+    autopilotOn: (count: number) => string
+    openSettings: string
+    newTask: string
+    switchToLight: string
+    switchToDark: string
+    taskWaiting: string
+    taskRunning: string
+    taskReview: string
+    addProject: string
+    projectFolder: string
+    noModelYet: string
+    signIn: string
+    nothingArchived: string
+    noPinned: string
+    noMatchingSessions: string
+    noBotProfiles: string
+    tasks: string
+    showMore: (count: number) => string
+    showLess: string
     runningTurn: string
     sessionError: string
     archiveChat: string
@@ -4221,6 +4346,7 @@ export interface Translations {
     setupChoiceTitle: string
     setupChoiceDesc: string
     setupChoiceDescLocal: string
+    connectElsewhere: string
     connectExistingTitle: string
     connectExistingShort: string
     connectExistingDesc: string
@@ -4275,6 +4401,19 @@ export interface Translations {
     copiedOutput: string
     copyOutput: string
     reloadRetry: string
+    tryAgain: string
+    phases: {
+      default: string
+      prerequisites: string
+      repository: string
+      venv: string
+      'python-deps': string
+      config: string
+      products: string
+      setup: string
+      gateway: string
+      complete: string
+    }
     openLogs: string
   }
 
@@ -4304,6 +4443,7 @@ export interface Translations {
     setupLabel: string
     runtimeStep: string
     providerStep: string
+    providerSelect: string
     workspaceStep: string
     setupHint: string
     welcomeTitle: string
@@ -4333,6 +4473,18 @@ export interface Translations {
     welcomeLocal: string
     welcomeCloud: string
     welcomeApiKey: string
+    signInDesc: string
+    planRows: Record<string, { title: string; description: string }>
+    moreProviders: string
+    moreProvidersDesc: string
+    projectTitle: string
+    projectDesc: string
+    projectOpenFolder: string
+    projectOpenFolderDesc: string
+    projectCloneLabel: string
+    projectClonePlaceholder: string
+    projectClone: string
+    projectSkip: string
     localModelsPitch: string
     openRouterPitch: string
     apiKeyOptions: Record<string, { short: string; description: string }>
@@ -4917,6 +5069,7 @@ export interface Translations {
   assistant: {
     thread: {
       you: string
+      youAsked: string
       loadingSession: string
       showEarlier: string
       loadingResponse: string
@@ -5038,6 +5191,10 @@ export interface Translations {
       run: string
       command: string
       commandDetails: string
+      wantsToRun: string
+      wantsToEdit: string
+      wantsApproval: string
+      smartDenied: string
       moreOptions: string
       allowSession: string
       alwaysAllowMenu: string

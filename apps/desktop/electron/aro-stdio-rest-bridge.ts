@@ -498,9 +498,14 @@ export async function handleAroStdioApiRequest(
     throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub changes use the native plan/commit protocol.')
   }
 
-  // 8. cron.manage(action=list) exists; cron.list does not.
+  // 8. cron.manage(action=list) exists; cron.list does not. It answers with the
+  // tool's {success, count, jobs}; REST callers expect the bare list (paused included).
   if (pathname === '/api/cron/jobs' && method === 'GET') {
-    return supervisor.request('cron.manage', { action: 'list' }, { profile })
+    const result = (await supervisor.request('cron.manage', { action: 'list', include_disabled: true }, { profile })) as
+      | { jobs?: unknown }
+      | unknown[]
+
+    return Array.isArray(result) ? result : Array.isArray(result?.jobs) ? result.jobs : []
   }
 
   return viaDashboardRest(request, method, rawPath, profile, supervisor)

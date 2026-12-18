@@ -28,6 +28,7 @@ import {
   toolEntryDisclosureId
 } from '@/components/assistant-ui/tool/fallback-model'
 import type { ToolPart, ToolStatus, ToolTone, ToolView } from '@/components/assistant-ui/tool/fallback-model/types'
+import { FoldToolBodiesContext } from '@/components/assistant-ui/tool/fold-context'
 import { useI18n } from '@/i18n'
 import { firstStringField } from '@/lib/text'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
@@ -61,39 +62,39 @@ type AroToolCardProps = ToolCallMessagePartProps & {
 type AroToolIcon = FC<{ size?: number; className?: string }>
 
 const ARO_TOOL_META: Record<string, { icon: AroToolIcon; label: string; tone: string }> = {
-  browser_click: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  browser_fill: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  browser_navigate: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  browser_snapshot: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  browser_take_screenshot: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  browser_type: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  cronjob: { icon: IconList, label: 'cron', tone: 'text-aro-amber' },
-  edit_file: { icon: IconSpark, label: 'edit', tone: 'text-aro-iris-soft' },
-  execute_code: { icon: IconTerminal, label: 'code', tone: 'text-aro-cyan' },
-  list_files: { icon: IconFile, label: 'read', tone: 'text-aro-sky' },
-  memory: { icon: IconMcp, label: 'memory', tone: 'text-aro-mint' },
-  patch: { icon: IconSpark, label: 'edit', tone: 'text-aro-iris-soft' },
-  read_file: { icon: IconFile, label: 'read', tone: 'text-aro-sky' },
-  search_files: { icon: IconSearch, label: 'search', tone: 'text-aro-plum' },
-  session_search_recall: { icon: IconSearch, label: 'recall', tone: 'text-aro-plum' },
-  terminal: { icon: IconTerminal, label: 'shell', tone: 'text-aro-cyan' },
-  todo: { icon: IconList, label: 'plan', tone: 'text-aro-amber' },
-  vision_analyze: { icon: IconEye, label: 'vision', tone: 'text-aro-sky' },
-  web_extract: { icon: IconEye, label: 'extract', tone: 'text-aro-sky' },
-  web_search: { icon: IconSearch, label: 'search', tone: 'text-aro-plum' },
-  write_file: { icon: IconSpark, label: 'write', tone: 'text-aro-iris-soft' }
+  browser_click: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_fill: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_navigate: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_snapshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_take_screenshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_type: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  cronjob: { icon: IconList, label: 'Routine', tone: 'text-aro-amber' },
+  edit_file: { icon: IconSpark, label: 'Edited', tone: 'text-aro-iris-soft' },
+  execute_code: { icon: IconTerminal, label: 'Ran code', tone: 'text-aro-cyan' },
+  list_files: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
+  memory: { icon: IconMcp, label: 'Memory', tone: 'text-aro-mint' },
+  patch: { icon: IconSpark, label: 'Edited', tone: 'text-aro-iris-soft' },
+  read_file: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
+  search_files: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
+  session_search_recall: { icon: IconSearch, label: 'Recalled', tone: 'text-aro-plum' },
+  terminal: { icon: IconTerminal, label: 'Ran', tone: 'text-aro-cyan' },
+  todo: { icon: IconList, label: 'Plan', tone: 'text-aro-amber' },
+  vision_analyze: { icon: IconEye, label: 'Looked at', tone: 'text-aro-sky' },
+  web_extract: { icon: IconEye, label: 'Read page', tone: 'text-aro-sky' },
+  web_search: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
+  write_file: { icon: IconSpark, label: 'Wrote', tone: 'text-aro-iris-soft' }
 }
 
 // Unknown tools fall back on the host view model's tone classification so
 // every real tool name (incl. new backend tools) still gets a tile.
 const TONE_FALLBACK: Record<ToolTone, { icon: AroToolIcon; label: string; tone: string }> = {
-  agent: { icon: IconMcp, label: 'tool', tone: 'text-aro-mint' },
-  browser: { icon: IconEye, label: 'browser', tone: 'text-aro-sky' },
-  default: { icon: IconMcp, label: 'tool', tone: 'text-aro-mint' },
-  file: { icon: IconFile, label: 'file', tone: 'text-aro-sky' },
-  image: { icon: IconEye, label: 'image', tone: 'text-aro-sky' },
-  terminal: { icon: IconTerminal, label: 'shell', tone: 'text-aro-cyan' },
-  web: { icon: IconSearch, label: 'search', tone: 'text-aro-plum' }
+  agent: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
+  browser: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  default: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
+  file: { icon: IconFile, label: 'File', tone: 'text-aro-sky' },
+  image: { icon: IconEye, label: 'Image', tone: 'text-aro-sky' },
+  terminal: { icon: IconTerminal, label: 'Ran', tone: 'text-aro-cyan' },
+  web: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' }
 }
 
 /** Mirror of the host ToolEntry's expandable-content gate (fallback.tsx),
@@ -203,9 +204,8 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   }
 
   const summaryOnly = hideCodeDiffs && isFileEdit && view.status !== 'error'
-  // Prototype parity: error cards and inline-diff rows open by default
-  // (Transcript.tsx ToolCard seeds open for status 'running' | 'error' | diff).
-  const defaultOpen = view.status === 'error' || (Boolean(inlineDiff) && !hideCodeDiffs)
+  // Work stays folded while the agent runs; the row header shows the file and +/- so the user opens it to review.
+  const defaultOpen = view.status === 'error'
   const open = (persistedOpen ?? defaultOpen) && !summaryOnly
   const expandable = hasCardBody(view, { hideCodeDiffs, isFileEdit, toolViewMode })
   const canDismiss = !isPending
@@ -225,15 +225,19 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   const target =
     view.status === 'error'
       ? (isFileEdit ? fileEditPath(parseMaybeObject(args), toolResultRecord(stablePart)) : view.terminalCommand) || ''
-      : view.subtitle.trim() ||
+      : (toolName === 'terminal' && view.terminalCommand) ||
+        view.subtitle.trim() ||
         (toolName === 'read_file' ? firstStringField(parseMaybeObject(args), ['path', 'file', 'filepath']) : '')
 
+  // Full-diff counts from the gateway when present; the inline preview is capped at 80 lines.
   const diffStats =
-    isFileEdit && view.inlineDiff && !hideCodeDiffs ? countDiffLineStats(view.inlineDiff) : null
+    isFileEdit && view.inlineDiff && !hideCodeDiffs
+      ? (toolResultMetadata?.diff_stats ?? countDiffLineStats(view.inlineDiff))
+      : null
 
   const badge = statusBadge(view.status)
 
-  const headerClass = 'flex w-full items-center gap-2 px-2.5 py-2 text-left'
+  const headerClass = 'flex w-full items-center gap-2 py-1.5 pl-2 pr-7 text-left'
 
   return (
     <div
@@ -241,42 +245,40 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
       data-aro-tool-card=""
       data-tool-name={toolName}
     >
-      <div className="overflow-hidden rounded-panel border border-aro-line-soft bg-aro-well">
+      {/* Closed: a quiet one-line step. Open: the body sits in a panel. */}
+      <div
+        className={cn(
+          'overflow-hidden rounded-panel border',
+          open && expandable ? 'border-aro-line-soft bg-aro-well' : 'border-transparent'
+        )}
+      >
         {expandable ? (
           <button
             aria-expanded={open}
             className={cn(
               headerClass,
-              'cursor-pointer transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-aro-iris focus-visible:ring-inset'
+              'cursor-pointer rounded-panel transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) hover:bg-aro-hover/60 focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-aro-iris focus-visible:ring-inset'
             )}
             onClick={() => setToolDisclosureOpen(disclosureId, !open)}
             type="button"
           >
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise',
-                meta.tone
-              )}
-            >
-              <Icon size={11} />
+            <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-aro-ink-4">
+              <Icon size={13} />
             </span>
-            <span className="shrink-0 font-aro-mono text-aro-xs font-semibold tracking-[0.12em] text-aro-ink-4 uppercase">
-              {meta.label}
-            </span>
+            <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
             {target && (
-              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-sm text-aro-ink-2" title={target}>
+              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
             {isPending && (
-              <span className="flex shrink-0 items-center gap-1.5 font-aro-mono text-aro-xs text-aro-cyan">
+              <span className="flex shrink-0 items-center gap-1.5 text-aro-xs text-aro-ink-3">
                 <i aria-hidden="true" className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />
                 running
               </span>
             )}
             {!isPending && diffStats && (
-              <span className="flex shrink-0 items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)] tabular-nums">
+              <span className="flex shrink-0 items-center gap-1 font-aro-mono text-aro-xs tabular-nums">
                 {diffStats.added > 0 && <span className="text-aro-mint">+{diffStats.added}</span>}
                 {diffStats.removed > 0 && <span className="text-aro-rose">−{diffStats.removed}</span>}
               </span>
@@ -288,31 +290,26 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             )}
             {badge}
             <IconChevronDown
-              className={cn('shrink-0 text-aro-ink-4 transition-transform duration-(--aro-dur-fast) ease-(--aro-ease-standard)', open && 'rotate-180')}
+              className={cn(
+                'shrink-0 text-aro-ink-4 opacity-0 transition-[opacity,transform] duration-(--aro-dur-fast) ease-(--aro-ease-standard) group-hover/aro-tool:opacity-100',
+                open && 'rotate-180 opacity-100'
+              )}
               size={12}
             />
           </button>
         ) : (
           <div className={headerClass}>
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex size-5 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise',
-                meta.tone
-              )}
-            >
-              <Icon size={11} />
+            <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-aro-ink-4">
+              <Icon size={13} />
             </span>
-            <span className="shrink-0 font-aro-mono text-aro-xs font-semibold tracking-[0.12em] text-aro-ink-4 uppercase">
-              {meta.label}
-            </span>
+            <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
             {target && (
-              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-sm text-aro-ink-2" title={target}>
+              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
             {isPending && (
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 font-aro-mono text-aro-xs text-aro-cyan">
+              <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs text-aro-ink-3">
                 <i aria-hidden="true" className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />
                 running
               </span>
@@ -339,7 +336,9 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             '[&_[data-slot=tool-block]]:ml-0'
           )}
         >
-          <ToolFallback {...props} />
+          <FoldToolBodiesContext.Provider value>
+            <ToolFallback {...props} />
+          </FoldToolBodiesContext.Provider>
         </div>
         {canDismiss && (
           <button

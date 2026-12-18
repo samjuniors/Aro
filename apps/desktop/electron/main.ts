@@ -228,7 +228,7 @@ import {
   resolveServedDashboardToken
 } from './dashboard-token'
 import { resolveDashboardWebDist } from './dashboard-web-dist'
-import { resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import { isForeignHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
 import { loadOrCreateInstallationId, sshOwnershipId } from './desktop-installation'
 import { formatDesktopLogLine, formatLogStamp } from './desktop-log-line'
 import {
@@ -1282,11 +1282,33 @@ if (process.env.HERMES_DESKTOP_TMPDIR) {
   delete process.env.HERMES_DESKTOP_TMPDIR
 }
 
+// An upstream Hermes Agent install on Windows sets a user-level HERMES_HOME.
+// Aro keeps its own home then, so children inherit Aro's, never the foreign one.
+// A HERMES_HOME set for this launch only (differs from the user-level value) is
+// an explicit choice and is kept.
+const windowsUserHermesHome: string | null = IS_WINDOWS ? readWindowsUserEnvVar('HERMES_HOME') : null
+
+const foreignHermesHome: string | null =
+  windowsUserHermesHome &&
+  (process.env.HERMES_HOME === undefined || process.env.HERMES_HOME === windowsUserHermesHome) &&
+  isForeignHermesHome(windowsUserHermesHome, fs.existsSync)
+    ? windowsUserHermesHome
+    : null
+
+if (foreignHermesHome) {
+  delete process.env.HERMES_HOME
+}
+
 const HERMES_HOME: string = resolveDesktopHermesHome({
   home: app.getPath('home'),
   directoryExists,
-  readWindowsHome: (): string | null => readWindowsUserEnvVar('HERMES_HOME')
+  readWindowsHome: (): string | null => (foreignHermesHome ? null : windowsUserHermesHome)
 })
+
+if (foreignHermesHome) {
+  process.env.HERMES_HOME = HERMES_HOME
+  console.warn(`[startup] Ignoring HERMES_HOME=${foreignHermesHome}: it holds an upstream Hermes Agent install. Using ${HERMES_HOME}.`)
+}
 
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
 // (`desktop.renderer_max_old_space_mb`) used to reach Chromium only through
@@ -14451,7 +14473,10 @@ registerSetupWindow(
     if (!IS_WINDOWS || !GLASS_SUPPORTED) { return false }
     win.setBackgroundColor('#00000000')
     win.setBackgroundMaterial('acrylic')
-    win.setTitleBarOverlay({ color: '#00000000', symbolColor: '#171717', height: 40 })
+    // Follow the app theme like the normal title bar does: dark glyphs vanish on a dark setup window.
+    const overlay = getTitleBarOverlayOptions(win)
+    const symbolColor = overlay && typeof overlay === 'object' && overlay.symbolColor ? overlay.symbolColor : '#171717'
+    win.setTitleBarOverlay({ color: '#00000000', symbolColor, height: 40 })
 
     return true
   },
@@ -19384,6 +19409,9 @@ async function resolveLocalAroWorkerEnvironment(
   }
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
+  // The worker's process cwd is the runtime root (the install dir); without this
+  // a task started with no project ran inside Aro's own install folder.
+  workerEnv.TERMINAL_CWD = resolveHermesCwd()
 
   if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
     workerEnv.PYTHONPATH = workerEnv.PYTHONPATH

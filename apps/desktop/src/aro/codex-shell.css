@@ -2,11 +2,12 @@
 .aro-codex-rail,
 .aro-codex-window-toolbar,
 .aro-codex-sidebar-search,
+.aro-codex-theme-toggle,
 .aro-codex-recents-label { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-display: 'Space Grotesk', 'Geist Sans', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Geist Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', Roboto, Helvetica, Arial, sans-serif;
   --d-font-display: var(--font-display);
   --d-font-sans: var(--font-sans);
   --d-size-body: 13px;
@@ -66,7 +67,7 @@
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-window-toolbar, .aro-codex-rail) button:focus-visible {
-  outline: 2px solid var(--aro-iris-soft);
+  outline: 1.5px solid color-mix(in srgb, var(--aro-ink) 45%, transparent);
   outline-offset: 2px;
 }
 
@@ -131,11 +132,10 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand .rail-label + span { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-brand { font-size: var(--aro-text-xl); line-height: var(--aro-text-xl-lh); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand > button:last-child { display: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-sidebar-search { display: inline-flex; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-sidebar-search, .aro-codex-theme-toggle) { display: inline-flex; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-primary-actions { padding: 4px 8px 12px; }
 /* The inherited workbench action uses !important; match it only in this preset. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 32px !important; border: none !important; background: transparent !important; box-shadow: none !important; padding-inline: 8px !important; font-weight: 400 !important; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action .rail-kbd { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 36px !important; border: none !important; background: var(--aro-new-task-bg) !important; box-shadow: none !important; padding-inline: 12px !important; font-weight: 600 !important; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-search-wrap { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar[data-search-open] .sidebar-search-wrap { display: block; margin-block-start: 8px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-main-nav { display: none; }
@@ -162,9 +162,9 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-root'] { --composer-fill: var(--codex-composer); --composer-shell-pad-block-end: 12px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
   background: var(--codex-composer);
-  border-color: var(--aro-line-strong);
+  border-color: var(--aro-line);
   border-radius: var(--aro-radius-overlay);
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 14px rgb(0 0 0 / 4%);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-fade'] { padding: 10px 12px 8px; gap: 4px; }
@@ -191,9 +191,251 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-family: var(--font-display, 'Space Grotesk', var(--font-sans)); font-size: var(--aro-text-3xl); font-weight: 400; line-height: 1.3; letter-spacing: -0.02em; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] { transform: translateY(-40px); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] .aro-fresh-mark { color: var(--aro-ink-4); margin-block-end: 28px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] :is(p, [data-slot='fresh-suggestions']) { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] :is(p:not(.aro-start-body), [data-slot='fresh-suggestions']) { display: none; }
 
 @container aro-workspace (max-width: 32rem) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] { --composer-width: calc(100% - 24px); }
   :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-size: var(--aro-text-2xl); }
 }
+
+/* ── rev3 prototype shell: no icon rail, sidebar runs the full height under the title strip ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar + div {
+  margin: 0;
+  border: none;
+  border-block-start: 1px solid var(--aro-line-soft);
+  border-radius: 0;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar { border-inline-end: 1px solid var(--aro-line-soft); }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand { gap: 2px; padding-inline: 8px 6px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-brand { gap: 8px; font-size: var(--aro-text-lg); font-weight: 600; letter-spacing: -0.01em; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand .aro-codex-sidebar-search { margin-inline-start: auto; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar {
+  --aro-new-task-bg: var(--aro-raise);
+  --aro-task-needs: #F2B33D;
+  --aro-task-running: #5BC8FF;
+  --aro-task-review: var(--aro-iris);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'][data-hermes-mode='light'] .codex-sidebar {
+  --aro-task-needs: #8A5A00;
+  --aro-task-running: #0B6694;
+  --aro-task-review: #4A7310;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { gap: 9px; margin-block-end: 4px; border-radius: var(--aro-radius-panel); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action .rail-label { font-weight: 600; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action .rail-kbd { font-family: var(--font-mono); color: currentColor; opacity: 0.7; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .sidebar-navigation-row { height: 34px; gap: 10px; padding-inline: 10px; border-radius: var(--aro-radius-panel); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-navigation-row[aria-current='page'] { background: var(--aro-hover); }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-section-label,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-needs-you] .sidebar-projects-heading .rail-label {
+  padding: 14px 10px 4px;
+  font-size: var(--aro-text-xs);
+  font-weight: 600;
+  color: var(--aro-ink-3);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-needs-you] .sidebar-projects-heading { color: var(--aro-task-needs); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-needs-you] .sidebar-projects-heading .rail-label { padding-inline: 0; color: var(--aro-task-needs); }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row { min-height: 32px; gap: 10px; padding-inline: 10px; border-radius: var(--aro-radius-panel); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row > button:first-of-type { color: var(--aro-ink); }
+.aro-task-dot { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot { display: block; flex: none; width: 7px; height: 7px; border-radius: var(--aro-radius-pill); background: var(--aro-ink-4); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='needs'] { background: var(--aro-task-needs); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aro-task-needs) 22%, transparent); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='running'] { background: var(--aro-task-running); animation: aro-task-pulse 1.6s ease-in-out infinite; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='review'] { background: var(--aro-task-review); }
+@keyframes aro-task-pulse { 50% { opacity: 0.35; } }
+.aro-task-meta { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta { display: inline; flex: none; font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='needs'] { color: var(--aro-task-needs); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='running'] { color: var(--aro-task-running); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='review'] { color: var(--aro-task-review); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row .aro-session-running { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:is(:hover, :focus-within) .aro-task-meta { display: none; }
+
+/* Projects: a one-line toggle "Projects 3 ›" that opens a plain list of names. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading='projects'] { gap: 7px; height: 30px; padding-inline: 10px; border-radius: var(--aro-radius-panel); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading='projects'] > svg { order: 3; margin-inline-start: auto; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading='projects'] span { font-size: var(--aro-text-xs); font-weight: 600; text-transform: none; letter-spacing: 0.02em; color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading='projects'] span:last-of-type { margin-inline-start: 0; font-family: var(--font-mono); font-weight: 500; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section > div:first-child > div:last-child { display: none; }
+.aro-project-link { display: flex; width: 100%; align-items: center; gap: 10px; height: 32px; padding-inline: 10px; border-radius: var(--aro-radius-panel); font-size: var(--aro-text-sm); color: var(--aro-ink); cursor: pointer; }
+.aro-project-link:hover { background: var(--aro-hover); }
+.aro-project-link > svg { flex: none; color: var(--aro-ink-2); }
+.aro-project-where { font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
+.aro-project-add { color: var(--aro-ink-2); }
+
+/* Footer card: who is signed in, which model, and the way into Settings. */
+.aro-user-card { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-user-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 10px 12px;
+  padding: 8px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-overlay);
+}
+.aro-user-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-iris);
+  color: var(--aro-on-iris);
+  font-size: var(--aro-text-sm);
+  font-weight: 600;
+}
+.aro-user-settings { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--aro-radius-panel); color: var(--aro-ink-2); cursor: pointer; }
+.aro-user-settings:is(:hover, [aria-current='page']) { background: var(--aro-hover); color: var(--aro-ink); }
+
+/* Wider sidebar, as in the prototype. Sam asked for no lime focus ring: keyboard focus is a quiet neutral ring. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] {
+  --aro-chat-sidebar-width: 272px;
+  --aro-focus-ring: 0 0 0 1.5px color-mix(in srgb, var(--aro-ink) 45%, transparent);
+}
+
+/* ── rev3 home: plain heading, "Start with a project" cards, "Waiting on you" under the composer ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] .aro-fresh-mark { display: none; }
+.aro-start-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  width: min(760px, 100%);
+  margin: 24px auto 0;
+  text-align: left;
+}
+.aro-start-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-overlay);
+  background: var(--aro-raise);
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+.aro-start-card:hover { border-color: var(--aro-line-strong); background: var(--aro-hover); }
+.aro-start-card > svg { color: var(--aro-iris); }
+.aro-start-card[data-kind='git'] > svg { color: #5BC8FF; }
+.aro-start-card-title { font-size: var(--aro-text-md); font-weight: 600; color: var(--aro-ink); }
+.aro-start-card-body { font-size: var(--aro-text-sm); line-height: 1.5; color: var(--aro-ink-3); }
+
+.aro-waiting { display: none; }
+:root[data-aro-ui='true'] [data-aro-fresh-chat] .aro-waiting {
+  position: absolute;
+  inset-inline: 5px;
+  top: 100%;
+  display: block;
+  margin-block-start: 24px;
+}
+.aro-waiting-title { margin: 0 0 10px; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-3); }
+.aro-waiting-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.aro-waiting-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-overlay);
+  background: var(--aro-raise);
+  text-align: left;
+  cursor: pointer;
+}
+.aro-waiting-card:hover { border-color: var(--aro-line-strong); background: var(--aro-hover); }
+.aro-waiting-state { display: inline-flex; align-items: center; gap: 7px; font-size: var(--aro-text-xs); font-weight: 600; color: #F2B33D; }
+.aro-waiting-state > i { width: 7px; height: 7px; border-radius: var(--aro-radius-pill); background: currentColor; }
+.aro-waiting-card[data-tone='review'] .aro-waiting-state { color: var(--aro-iris); }
+.aro-waiting-name { max-width: 100%; overflow: hidden; font-size: var(--aro-text-md); color: var(--aro-ink); text-overflow: ellipsis; white-space: nowrap; }
+.aro-waiting-sub { max-width: 100%; overflow: hidden; font-size: var(--aro-text-xs); color: var(--aro-ink-3); text-overflow: ellipsis; white-space: nowrap; }
+.aro-start-body { color: var(--aro-ink-2); }
+/* With no project yet, the two start cards sit between the heading and the composer,
+   which follows 24px under them (rev3). Both are bottom-anchored, so fixed offsets keep
+   the gap and keep the heading clear of the title bar on short windows. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='aui_intro'] { transform: translateY(-60px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='composer-dock']:not([data-popped-out]) { bottom: 235px; }
+/* Rev3 heading weight and a top-weighted home: heading, composer, then what waits on you. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-weight: 500; }
+
+/* Routines, Settings and other pages open in the work area beside the sidebar, not over it. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-overlay-surface], [data-slot='workspace-page']) { inset: 45px 0 0 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) {
+  inset-inline-start: calc(var(--aro-chat-sidebar-width) + 1px);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], .aro-settings-page) { border: none; border-radius: 0; }
+
+/* ── rev3 Routines: intro + New routine, a card per routine, then the latest reports ── */
+.aro-routines { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 20px; overflow-y: auto; padding: 4px 8px 24px; }
+.aro-routines-head { display: flex; align-items: flex-start; gap: 24px; }
+.aro-routines-head h1 { margin: 0 0 6px; font-size: var(--aro-text-xl); font-weight: 600; color: var(--aro-ink); }
+.aro-routines-head p { max-width: 780px; margin: 0; font-size: var(--aro-text-md); line-height: 1.5; color: var(--aro-ink-2); }
+.aro-routines-new {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  margin-inline-start: auto;
+  padding-inline: 14px;
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-iris);
+  color: var(--aro-on-iris);
+  font-size: var(--aro-text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.aro-routine-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.aro-routine-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-overlay); background: var(--aro-raise); }
+.aro-routine-card[data-paused] .aro-routine-when { color: var(--aro-ink-3); }
+.aro-routine-top { display: flex; align-items: center; gap: 10px; color: var(--aro-ink-3); }
+.aro-routine-title { min-width: 0; flex: 1; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-md); font-weight: 600; color: var(--aro-ink); cursor: pointer; }
+.aro-routine-when { margin: 0; font-size: var(--aro-text-sm); color: var(--aro-ink-2); }
+.aro-routine-last { display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border-radius: var(--aro-radius-panel); background: var(--aro-well); font-size: var(--aro-text-sm); color: var(--aro-ink-2); }
+.aro-routine-last > i, .aro-routine-report > i { flex: none; width: 7px; height: 7px; border-radius: var(--aro-radius-pill); background: var(--aro-iris); }
+.aro-routine-last[data-tone='error'] { color: #F2B33D; }
+:is(.aro-routine-last, .aro-routine-report)[data-tone='error'] > i { background: #F2B33D; }
+.aro-routine-foot { display: flex; align-items: center; gap: 8px; margin-block-start: auto; padding-block-start: 4px; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+.aro-routine-foot button { margin-inline-start: auto; height: 30px; padding-inline: 12px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-panel); font-size: var(--aro-text-sm); color: var(--aro-ink); cursor: pointer; }
+.aro-routine-foot button:hover { background: var(--aro-hover); }
+.aro-switch { position: relative; flex: none; width: 34px; height: 20px; border-radius: var(--aro-radius-pill); background: var(--aro-track); cursor: pointer; transition: background-color 160ms ease; }
+.aro-switch > i { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: var(--aro-radius-pill); background: var(--aro-ink); transition: transform 160ms ease; }
+.aro-switch[aria-checked='true'] { background: var(--aro-mint); }
+.aro-switch[aria-checked='true'] > i { transform: translateX(14px); }
+.aro-routine-reports { display: flex; flex-direction: column; gap: 8px; }
+.aro-routine-reports h2 { margin: 0; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-3); }
+.aro-routine-report { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-panel); text-align: left; cursor: pointer; }
+.aro-routine-report:hover { background: var(--aro-hover); }
+.aro-routine-report > i { margin-block-start: 6px; }
+.aro-routine-report strong { display: block; font-size: var(--aro-text-sm); font-weight: 600; color: var(--aro-ink); }
+.aro-routine-report span span { display: block; font-size: var(--aro-text-sm); color: var(--aro-ink-2); }
+.aro-routine-report time { flex: none; font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
+/* Routines is reached from the sidebar; its own New routine button takes the corner the close button used. */
+[data-overlay-surface]:has(.aro-routines) [data-slot='overlay-page'] > div:first-child > div:last-child { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-navigation-row .font-aro-mono { font-family: var(--font-sans); }
+
+/* ── rev3 work pane tabs: compact segments (Threads, Changes, Terminal, Plan…), close only on hover ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tabstrip { height: 52px; min-height: 52px; gap: 2px; padding: 10px 12px; background: var(--aro-sunken); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab { min-width: 0; height: 32px; padding-inline: 4px; border: 1px solid transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active { border-color: transparent; background: var(--aro-hover); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main { gap: 7px; padding-inline: 8px 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main > svg { width: 14px; height: 14px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-close { width: 0; opacity: 0; overflow: hidden; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab:is(:hover, :focus-within) .workspace-tab-close { width: 18px; opacity: 0.7; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--aro-sunken); }
+
+/* ── rev3 task header: Changes · Terminal · Plan as one segmented control ── */
+.aro-work-segments { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 6px; padding: 3px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-panel); background: var(--aro-sunken); }
+.aro-work-segments .aro-work-chip { height: 28px; gap: 7px; padding-inline: 10px; border: none; border-radius: var(--aro-radius-control); background: transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); animation: none; }
+.aro-work-segments .aro-work-chip:hover { background: var(--aro-hover); color: var(--aro-ink); }
+.aro-work-segments .aro-work-chip[aria-pressed='true'] { background: var(--aro-active); color: var(--aro-ink); }

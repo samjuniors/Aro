@@ -14,7 +14,7 @@ import { $onboardingGate, type OnboardingPhase } from '@/store/onboarding-gate'
 const OAUTH_PENDING = new Set(['awaiting_user', 'error', 'external_pending', 'polling', 'starting', 'submitting'])
 
 function providerStepFor(state: DesktopOnboardingState): 'provider_api_key' | 'provider_local' | null {
-  return state.localEndpoint ? 'provider_local' : state.mode === 'apikey' ? 'provider_api_key' : null
+  return state.localEndpoint || state.mode === 'local' ? 'provider_local' : state.mode === 'apikey' ? 'provider_api_key' : null
 }
 
 export function onboardingTransition(prev: DesktopOnboardingState, next: DesktopOnboardingState): void {

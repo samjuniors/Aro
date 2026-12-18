@@ -981,3 +981,33 @@ class TestConversationStartedTwoLine:
         vol = self._volatile(agent)
         assert "Conversation started:" not in vol
         assert "as of the last context rebuild" not in vol
+
+
+@pytest.mark.parametrize("task_id, lead", [(None, True), ("t_worker", False)])
+def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, task_id, lead):
+    """A session that can start cards but is not a worker (Aro's Autopilot lead
+    chat) gets the lead guidance, naming its own profile; a worker keeps KANBAN_GUIDANCE."""
+    from agent.agent_init import _load_tools
+    from agent.prompt_builder import KANBAN_GUIDANCE
+    import model_tools
+
+    if task_id is None:
+        monkeypatch.delenv("HERMES_KANBAN_TASK", raising=False)
+    else:
+        monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
+    monkeypatch.setenv("HERMES_PROFILE_NAME", "coder")
+    monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
+    monkeypatch.setattr(
+        model_tools,
+        "get_tool_definitions",
+        lambda **_kwargs: [{"function": {"name": "kanban_show"}}, {"function": {"name": "kanban_create"}}],
+    )
+    agent = SimpleNamespace(quiet_mode=True)
+
+    _load_tools(agent, enabled_toolsets=["kanban"], disabled_toolsets=None)
+
+    if lead:
+        assert agent._kanban_worker_guidance.startswith("## Autopilot lead")
+        assert "`coder`" in agent._kanban_worker_guidance
+    else:
+        assert agent._kanban_worker_guidance == KANBAN_GUIDANCE

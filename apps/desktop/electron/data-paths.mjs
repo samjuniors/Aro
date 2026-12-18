@@ -32,6 +32,17 @@ export function platformDefaultHermesHome(home, env = process.env, platform = pr
   return path.posix.join(home, '.aro') + suffix
 }
 
+/** Upstream Hermes Agent sets a user-level HERMES_HOME. A home whose runtime is
+ * an upstream checkout (hermes_cli without aro_cli) is not Aro's: adopting it
+ * starts an incompatible backend and setup never gets past "Starting Aro…". */
+export function isForeignHermesHome(hermesHome, pathExists, pathModule = path) {
+  if (!hermesHome) {
+    return false
+  }
+  const runtime = pathModule.join(normalizeHermesHomeRoot(hermesHome, pathModule), 'hermes-agent')
+  return pathExists(pathModule.join(runtime, 'hermes_cli')) && !pathExists(pathModule.join(runtime, 'aro_cli'))
+}
+
 export function resolveDesktopUserData(defaultPath, env = process.env) {
   return env.HERMES_DESKTOP_USER_DATA_DIR
     ? path.resolve(env.HERMES_DESKTOP_USER_DATA_DIR)

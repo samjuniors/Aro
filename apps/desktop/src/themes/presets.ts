@@ -30,7 +30,7 @@ import type { DesktopTheme, DesktopThemeTypography } from './types'
 export const EMOJI_FALLBACK = '"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji", emoji'
 
 const SYSTEM_SANS =
-  '"Geist Sans", "Geist", "Segoe WPC", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", system-ui, sans-serif, ' +
+  '"Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Geist Sans", system-ui, sans-serif, ' +
   EMOJI_FALLBACK
 
 // Keep the bundled JetBrains Mono first in every mono fallback chain. Several
@@ -775,26 +775,26 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
       midgroundForeground: '#FFFFFF'
     },
     darkColors: {
-      background: '#0D0E10',
-      foreground: '#E9ECEF',
-      card: '#1A1D20',
-      cardForeground: '#E9ECEF',
-      popover: '#1A1D20',
-      popoverForeground: '#E9ECEF',
+      background: '#191919',
+      foreground: '#EFEFEF',
+      card: '#202020',
+      cardForeground: '#EFEFEF',
+      popover: '#262626',
+      popoverForeground: '#EFEFEF',
       primary: '#B8E35B',
       primaryForeground: '#14180E',
-      secondary: '#292C31',
-      secondaryForeground: '#C4CAD0',
-      muted: '#24272B',
-      mutedForeground: '#A5ADB5',
-      accent: '#30392B',
-      accentForeground: '#E2EFCC',
+      secondary: '#2A2A2A',
+      secondaryForeground: '#C8C8C8',
+      muted: '#262626',
+      mutedForeground: '#9C9C9C',
+      accent: '#404040',
+      accentForeground: '#EFEFEF',
       destructive: '#E46464',
       destructiveForeground: '#14180E',
-      border: '#343940',
-      input: '#454B51',
+      border: '#303030',
+      input: '#404040',
       ring: '#B8E35B',
-      sidebarBackground: '#121417',
+      sidebarBackground: '#1F1F1F',
       midground: '#B8E35B',
       midgroundForeground: '#14180E'
     }

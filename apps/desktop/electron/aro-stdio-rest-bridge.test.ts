@@ -470,10 +470,18 @@ describe('Aro Stdio REST Bridge', () => {
   })
 
   it('maps the registered cron.manage list RPC', async () => {
-    const supervisor = createMockSupervisor({ request: vi.fn().mockResolvedValue({ jobs: [] }) })
+    const job = { id: 'j1', name: 'Nightly' }
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockResolvedValue({ success: true, count: 1, jobs: [job] })
+    })
+    // The desktop's cron view expects the bare list, like the dashboard REST route returns.
     await expect(handleAroStdioApiRequest({ path: '/api/cron/jobs', method: 'GET' }, supervisor))
-      .resolves.toEqual({ jobs: [] })
-    expect(supervisor.request).toHaveBeenCalledWith('cron.manage', { action: 'list' }, { profile: 'default' })
+      .resolves.toEqual([job])
+    expect(supervisor.request).toHaveBeenCalledWith(
+      'cron.manage',
+      { action: 'list', include_disabled: true },
+      { profile: 'default' }
+    )
   })
 
   it('rejects non-API and mutable status routes with actionable errors', async () => {

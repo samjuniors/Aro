@@ -5,11 +5,11 @@ import { IconPrompt, IconRosette } from '@tabler/icons-react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
-import { IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
+import { $autopilotDraft } from '@/aro/autopilot/autopilot'
+import { IconCloudDown, IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { capitalize, normalize } from '@/lib/text'
-import { $projectScope, ALL_PROJECTS } from '@/store/project-scope'
 import { $projectTree, openProjectCreate } from '@/store/projects'
 import { useTheme } from '@/themes'
 
@@ -230,13 +230,10 @@ export function Intro({ personality, seed }: IntroProps) {
   const body = bodies?.[Math.abs(rotationSeed) % bodies.length] ?? copy.body
 
   const isAro = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
-  const projectScope = useStore($projectScope)
   const projects = useStore($projectTree)
 
-  const activeProject =
-    isAro && projectScope && projectScope !== ALL_PROJECTS
-      ? (projects.find(p => p.id === projectScope && !p.isNoProject) ?? null)
-      : null
+  const autopilot = useStore($autopilotDraft)
+  const noProjects = isAro && !autopilot && !projects.some(p => !p.isNoProject)
 
   return (
     <div
@@ -246,22 +243,41 @@ export function Intro({ personality, seed }: IntroProps) {
       <div className="w-full min-w-0">
         {isAro ? (
           <>
-            <div aria-hidden="true" className="aro-fresh-mark">
+            {noProjects || autopilot ? <div aria-hidden="true" className="aro-fresh-mark">
               {charcoal ? (
                 <span className="charcoal-welcome-mark">
                   <IconRosette size={56} stroke={1.25} />
                   <IconPrompt size={27} stroke={2} />
                 </span>
               ) : <LogoMark size={44} />}
-            </div>
-            <h1 className="m-0 font-display text-2xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-3xl">
-              {charcoal ? 'What should we build?' : 'What should we build in Aro?'}
+            </div> : null}
+            <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink">
+              {autopilot ? t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
             </h1>
-            {!activeProject && (
-              <p className="mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-3">
-                {t.composer.projectAttachHint}
+            {autopilot ? (
+              <p className="aro-start-body mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-2">
+                {t.aroAutopilot.leadIntro}
               </p>
-            )}
+            ) : null}
+            {noProjects ? (
+              <>
+                <p className="aro-start-body mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-2">
+                  {t.aroHome.startBody}
+                </p>
+                <div className="aro-start-cards pointer-events-auto">
+                  <button className="aro-start-card" onClick={() => openProjectCreate()} type="button">
+                    <IconFolder size={22} />
+                    <span className="aro-start-card-title">{t.aroHome.openFolder}</span>
+                    <span className="aro-start-card-body">{t.aroHome.openFolderBody}</span>
+                  </button>
+                  <button className="aro-start-card" data-kind="git" onClick={() => openProjectCreate()} type="button">
+                    <IconCloudDown size={22} />
+                    <span className="aro-start-card-title">{t.aroHome.cloneRepo}</span>
+                    <span className="aro-start-card-body">{t.aroHome.cloneRepoBody}</span>
+                  </button>
+                </div>
+              </>
+            ) : null}
           </>
         ) : (
           <>

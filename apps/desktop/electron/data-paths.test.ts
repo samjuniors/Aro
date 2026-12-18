@@ -4,7 +4,7 @@ import path from 'node:path'
 
 import { afterEach, test, vi } from 'vitest'
 
-import { platformDefaultHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import { isForeignHermesHome, platformDefaultHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
 import { controlSocketPath } from './ssh-connection'
 
 afterEach((): void => {
@@ -85,4 +85,17 @@ test('a separate Hermes Agent install in ~/.hermes is never adopted as the Aro h
     resolveDesktopHermesHome({ home: windowsHome, env, platform: 'win32', directoryExists: (dir: string): boolean => dir.endsWith('.hermes') }),
     'C:\\Users\\test\\AppData\\Local\\aro'
   )
+})
+
+test('a home whose runtime is an upstream Hermes checkout is foreign; an Aro one is not', (): void => {
+  const home = path.resolve('/h')
+  const runtime = path.join(home, 'hermes-agent')
+  const upstream = new Set([path.join(runtime, 'hermes_cli')])
+  const aro = new Set([path.join(runtime, 'hermes_cli'), path.join(runtime, 'aro_cli')])
+
+  assert.equal(isForeignHermesHome(home, target => upstream.has(target)), true)
+  assert.equal(isForeignHermesHome(path.join(home, 'profiles', 'work'), target => upstream.has(target)), true)
+  assert.equal(isForeignHermesHome(home, target => aro.has(target)), false)
+  assert.equal(isForeignHermesHome(home, () => false), false)
+  assert.equal(isForeignHermesHome(undefined, () => true), false)
 })

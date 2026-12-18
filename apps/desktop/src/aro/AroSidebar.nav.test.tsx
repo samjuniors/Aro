@@ -26,6 +26,8 @@ import { $attentionSessionIds } from '@/store/session-states'
 
 import { AroSidebar } from './AroSidebar'
 
+vi.mock('./CodexProfileMenu', () => ({ CodexProfileMenu: () => null }))
+
 vi.mock('@/contrib/react/use-contributions', () => ({ useContributions: vi.fn() }))
 vi.mock('@/store/connections', () => ({ $activeConnectionId: atom('local') }))
 // projects.ts runs $gateway.subscribe(syncReposScanning) at module scope,

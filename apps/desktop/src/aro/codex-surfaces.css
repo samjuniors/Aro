@@ -2,7 +2,7 @@
 .aro-codex-settings-heading { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-sans: 'Geist Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', Roboto, Helvetica, Arial, sans-serif;
   --font-aro-sans: var(--font-sans);
   --dt-font-sans: var(--font-sans);
   --conversation-text-font-size: var(--aro-text-sm);
@@ -226,4 +226,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-profile-menu, .aro-codex-toolbar-menu) { animation: none; }
+}
+
+/* The header work chips (Changes / Terminal / Plan) are the pane's tabs, so the pane's own strip
+   only names a section the chips don't cover (Files, Overview, a new tab), never a second copy. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabs-scroll .workspace-tab:not(.is-active),
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabs-scroll .workspace-tab:has(:is([data-workspace-tab='changes'], [data-workspace-tab='terminal'], [data-workspace-tab='plan'])) {
+  display: none;
 }

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -50,25 +51,32 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
-  it('waits for provider lookup only after Sign in is chosen', () => {
+  it('shows the sign-in choices at once and the plan rows once providers load', () => {
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: null })
     render(<Picker ctx={ctx} />)
-    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Use a cloud account', 'Paste an API key'])
-    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('status', { name: '' }).textContent).toContain('Looking up providers')
+    const labels = screen.getAllByRole('button').map(button => button.textContent ?? '')
+    expect(labels.some(text => text.startsWith('Paste an API key'))).toBe(true)
+    expect(labels.some(text => text.startsWith('More providers'))).toBe(true)
+    expect(labels.at(-1)).toBe('Set up later')
   })
 
-  it('puts running a model locally first when local models are available', () => {
+  it('leads with Claude and ChatGPT plan sign-in, Claude recommended', () => {
+    setProviders([makeOAuthProvider('openai-codex', 'OpenAI'), makeOAuthProvider('anthropic', 'Anthropic')])
+    render(<Picker ctx={ctx} />)
+    const labels = screen.getAllByRole('button').map(button => button.textContent ?? '')
+    expect(labels[0]).toContain('Continue with Claude')
+    expect(labels[0]).toContain('Recommended')
+    expect(labels[1]).toContain('Continue with ChatGPT')
+  })
+
+  it('offers running a model locally when local models are available', () => {
     $localModelsEnabled.set(true)
     setProviders([makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
-    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
-      'Run on this computer',
-      'Use a cloud account',
-      'Paste an API key'
-    ])
-    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
+    expect(screen.getByRole('button', { name: /Run on this computer/ })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: /More providers/ }))
     const rows = screen.getAllByRole('button').map(button => button.textContent ?? '')
     const local = rows.findIndex(text => text.includes('Run models locally'))
     const cloud = rows.findIndex(text => text.includes('ChatGPT or Codex Subscription'))
@@ -76,11 +84,23 @@ describe('onboarding Picker', () => {
     expect(cloud).toBeGreaterThan(local)
   })
 
-  it('shows Nous as an ordinary account option after Sign in', () => {
+  it('returns to the local setup, not the welcome, when remounted mid-setup', () => {
+    $localModelsEnabled.set(true)
+    setProviders([])
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), mode: 'local' })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Picker ctx={ctx} />
+      </QueryClientProvider>
+    )
+    expect(screen.queryByRole('button', { name: /More providers/ })).toBeNull()
+  })
+
+  it('shows Nous as an ordinary account option under More providers', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal'), makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByText('Nous Portal')).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
+    fireEvent.click(screen.getByRole('button', { name: /More providers/ }))
     expect(screen.getByRole('button', { name: /ChatGPT or Codex Subscription/ })).toBeTruthy()
     expect(screen.getByRole('button', { name: /Nous Portal/ })).toBeTruthy()
     expect(screen.queryByText('Recommended')).toBeNull()
@@ -89,8 +109,7 @@ describe('onboarding Picker', () => {
   it('offers deferral on key setup and persists the skip', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
-    expect(screen.queryByRole('button', { name: 'Set up later' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: 'Paste an API key' }))
+    fireEvent.click(screen.getByRole('button', { name: /Paste an API key/ }))
     expect(screen.getByRole('combobox')).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: 'Set up later' }))
     expect($desktopOnboarding.get().firstRunSkipped).toBe(true)

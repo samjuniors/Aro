@@ -375,6 +375,25 @@ def _coerce_str_list(value: Any, name: str, what: str, *, strip: bool = False):
     return value
 
 
+_STEP_STATES = frozenset({"todo", "doing", "done", "blocked"})
+
+
+def _coerce_steps(value: Any) -> Optional[list[dict[str, str]]]:
+    """Heartbeat checklist: up to 30 ``{text, status}`` rows, text cut to 200
+    chars, unknown statuses read as ``todo``, empty rows dropped."""
+    if value is None:
+        return None
+    if not isinstance(value, (list, tuple)):
+        raise _Reject(f"steps must be a list of {{text, status}} objects, got {type(value).__name__}")
+    steps = []
+    for row in value[:30]:
+        text = str(row.get("text", "")).strip()[:200] if isinstance(row, dict) else ""
+        if text:
+            status = row.get("status")
+            steps.append({"text": _redact(text), "status": status if status in _STEP_STATES else "todo"})
+    return steps
+
+
 def _require_dict_metadata(metadata: Any) -> None:
     _check(metadata is None or isinstance(metadata, dict),
            f"metadata must be an object/dict, got {type(metadata).__name__}")
@@ -941,7 +960,8 @@ def _handle_heartbeat(args: dict, **kw) -> str:
         # claimer covers locally-driven workers that bypassed the dispatcher.
         kb.heartbeat_claim(conn, tid, claimer=os.environ.get("HERMES_KANBAN_CLAIM_LOCK"))
         ok = kbd.heartbeat_worker(
-            conn, tid, note=args.get("note"), expected_run_id=_worker_run_id(tid))
+            conn, tid, note=args.get("note"), steps=_coerce_steps(args.get("steps")),
+            expected_run_id=_worker_run_id(tid))
         _check(ok, f"could not heartbeat {tid} (unknown id or not running)")
         return _ok(task_id=tid)
 

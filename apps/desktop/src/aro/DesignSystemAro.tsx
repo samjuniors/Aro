@@ -116,7 +116,7 @@ const DS_COLORS: { group: string; swatches: { name: string; cssVar: string; usag
 ]
 
 const DS_TYPE: { token: string; cls: string; spec: string }[] = [
-  { token: 'display', cls: 'font-aro-display text-aro-xl leading-[1.15] font-semibold tracking-[-.024em]', spec: 'Space Grotesk · 18/26 · 600' },
+  { token: 'display', cls: 'font-aro-display text-aro-xl leading-[1.15] font-semibold tracking-[-.024em]', spec: 'Instrument Sans · 18/26 · 600' },
   { token: 'title', cls: 'font-aro-display text-aro-lg leading-[1.3] font-semibold tracking-[-.01em]', spec: '15 / 22 · 600 · -1%' },
   { token: 'body', cls: 'text-aro-md leading-[1.6] font-normal', spec: '13 / 20 · 400' },
   { token: 'label', cls: 'text-aro-sm leading-[1.4] font-medium', spec: '12 / 16 · 500' },
@@ -470,7 +470,7 @@ export function AroDesignSystemPage() {
 
         {/* ---------------- TYPE ---------------- */}
         <DS
-          body="Three faces, one job each. Space Grotesk carries identity — the wordmark, page titles, empty-state headlines. Inter does all reading. JetBrains Mono is reserved for machine-authored text: paths, commands, hashes, diffs, counts. A path in a proportional face is the fastest way to lose a developer."
+          body="Two faces, one job each. Instrument Sans carries identity and all reading — the wordmark, page titles, chat and controls. JetBrains Mono is reserved for machine-authored text: paths, commands, hashes, diffs, counts. A path in a proportional face is the fastest way to lose a developer."
           eyebrow="foundation 02"
           id="type"
           title="Typography & spacing"
