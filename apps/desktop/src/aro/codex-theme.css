@@ -60,16 +60,16 @@
   --aro-mint: #8CB94D;
   --aro-rose: #E46464;
   --aro-cyan: #B8E35B;
-  --codex-action: #B8E35B;
-  --codex-on-action: #14180E;
+  --codex-action: #EFEFEF;
+  --codex-on-action: #1A1A1A;
   --ui-stroke-secondary: var(--aro-line);
   --ui-stroke-primary: var(--aro-line-strong);
   --ui-stroke-tertiary: var(--aro-line-soft);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --codex-action: #B8E35B;
-  --codex-on-action: #14180E;
+  --codex-action: #EFEFEF;
+  --codex-on-action: #1A1A1A;
   --codex-canvas: #191919;
   --codex-chrome: #1F1F1F;
   --codex-composer: #303030;
@@ -83,38 +83,38 @@
   --dt-ring: #B8E35B;
 }
 
-/* LIGHT is not a washed-out dark mode: porcelain / graphite / olive lime.
-   The third colour remains visible in focus, active navigation and actions. */
+/* LIGHT follows Claude's neutral greys; olive is a small accent only
+   (focus, checks, links), never a surface or primary-button fill. */
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
   color-scheme: light;
-  --codex-canvas: #F7F7F3;
-  --codex-chrome: #F0F2EC;
+  --codex-canvas: #FFFFFF;
+  --codex-chrome: #F8F8F7;
   --codex-composer: #FFFFFF;
-  --codex-context: #E9ECE6;
-  --codex-muted: #565C58;
+  --codex-context: #F4F4F3;
+  --codex-muted: #6B6B6B;
   --codex-panel: #FFFFFF;
-  --codex-action: #57751D;
+  --codex-action: #1F1F1F;
   --codex-on-action: #FFFFFF;
-  --codex-user-bubble: #E8EDD9;
-  --codex-on-user-bubble: #25272B;
-  --codex-scroll-thumb: #AFB6AC;
+  --codex-user-bubble: #F0F0EE;
+  --codex-on-user-bubble: #1F1F1F;
+  --codex-scroll-thumb: #C4C4C1;
   --aro-void: var(--codex-canvas);
-  --aro-sunken: #F0F2EC;
+  --aro-sunken: #F8F8F7;
   --aro-bg: var(--codex-canvas);
   --aro-raise: #FFFFFF;
-  --aro-hover: #E8ECDD;
-  --aro-active: #DCE2CF;
+  --aro-hover: #F0F0EF;
+  --aro-active: #E8E8E6;
   --aro-overlay: #FFFFFF;
-  --aro-well: #EFF0EC;
-  --aro-code: #EFF0EC;
-  --aro-track: #DCE2D5;
-  --aro-line: #D8DDD3;
-  --aro-line-soft: #E4E7DF;
-  --aro-line-strong: #BDC5B7;
-  --aro-ink: #25272B;
-  --aro-ink-2: #383D40;
-  --aro-ink-3: #565C58;
-  --aro-ink-4: #626862;
+  --aro-well: #F4F4F3;
+  --aro-code: #F4F4F3;
+  --aro-track: #E5E5E3;
+  --aro-line: #E5E5E3;
+  --aro-line-soft: #EEEEEC;
+  --aro-line-strong: #D4D4D1;
+  --aro-ink: #1F1F1F;
+  --aro-ink-2: #3D3D3D;
+  --aro-ink-3: #6B6B6B;
+  --aro-ink-4: #73736F;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
@@ -132,7 +132,7 @@
   --aro-mint: #57751D;
   --aro-rose: #B42318;
   --aro-cyan: #57751D;
-  --ui-row-active-background: #E8EDD9;
+  --ui-row-active-background: #ECECEA;
   --dt-ring: #57751D;
 }
 

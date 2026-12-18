@@ -6,8 +6,8 @@
 .aro-codex-recents-label { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-display: 'Instrument Sans', 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Instrument Sans', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', Roboto, Helvetica, Arial, sans-serif;
   --d-font-display: var(--font-display);
   --d-font-sans: var(--font-sans);
   --d-size-body: 13px;
@@ -224,10 +224,7 @@
   --aro-task-review: #4A7310;
 }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { gap: 9px; margin-block-end: 4px; border-radius: var(--aro-radius-panel); color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action[data-home] { --aro-new-task-bg: var(--aro-iris); color: var(--aro-on-iris); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action .rail-label { font-weight: 600; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action[data-home] .rail-label,
-:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action[data-home] > svg { color: var(--aro-on-iris); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action .rail-kbd { font-family: var(--font-mono); color: currentColor; opacity: 0.7; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .sidebar-navigation-row { height: 34px; gap: 10px; padding-inline: 10px; border-radius: var(--aro-radius-panel); }

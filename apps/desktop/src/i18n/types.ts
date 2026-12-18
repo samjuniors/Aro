@@ -3462,6 +3462,9 @@ export interface Translations {
     prBranchFilters: string
     gitMergeStrategy: string
     aroProfile: string
+    accountHelp: string
+    accountSignOut: string
+    accountSignedIn: (provider: string) => string
     requestChanges: string
     noRejectedHunks: string
     blockedByDependency: string

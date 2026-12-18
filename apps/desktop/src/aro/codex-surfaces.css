@@ -2,7 +2,7 @@
 .aro-codex-settings-heading { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-sans: 'Instrument Sans', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', Roboto, Helvetica, Arial, sans-serif;
   --font-aro-sans: var(--font-sans);
   --dt-font-sans: var(--font-sans);
   --conversation-text-font-size: var(--aro-text-sm);

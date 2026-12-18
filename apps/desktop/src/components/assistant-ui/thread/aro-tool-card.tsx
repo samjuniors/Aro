@@ -28,6 +28,7 @@ import {
   toolEntryDisclosureId
 } from '@/components/assistant-ui/tool/fallback-model'
 import type { ToolPart, ToolStatus, ToolTone, ToolView } from '@/components/assistant-ui/tool/fallback-model/types'
+import { FoldToolBodiesContext } from '@/components/assistant-ui/tool/fold-context'
 import { useI18n } from '@/i18n'
 import { firstStringField } from '@/lib/text'
 import { toolResultRecord } from '@/lib/tool-result-metadata'
@@ -203,10 +204,8 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   }
 
   const summaryOnly = hideCodeDiffs && isFileEdit && view.status !== 'error'
-  // Prototype parity: error cards and inline-diff rows open by default
-  // (Transcript.tsx ToolCard seeds open for status 'running' | 'error' | diff).
-  // A brand-new file's whole body is a wall of green: keep writes closed, show edit diffs.
-  const defaultOpen = view.status === 'error' || (Boolean(inlineDiff) && !hideCodeDiffs && toolName !== 'write_file')
+  // Work stays folded while the agent runs; the row header shows the file and +/- so the user opens it to review.
+  const defaultOpen = view.status === 'error'
   const open = (persistedOpen ?? defaultOpen) && !summaryOnly
   const expandable = hasCardBody(view, { hideCodeDiffs, isFileEdit, toolViewMode })
   const canDismiss = !isPending
@@ -337,7 +336,9 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             '[&_[data-slot=tool-block]]:ml-0'
           )}
         >
-          <ToolFallback {...props} />
+          <FoldToolBodiesContext.Provider value>
+            <ToolFallback {...props} />
+          </FoldToolBodiesContext.Provider>
         </div>
         {canDismiss && (
           <button
