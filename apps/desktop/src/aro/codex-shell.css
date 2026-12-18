@@ -531,3 +531,12 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .uppercase:not(kbd, kbd *) {
   text-transform: none; letter-spacing: normal; font-family: var(--font-sans);
 }
+
+/* Pages ease in the same way everywhere (Settings, Routines, Plugins, Autopilot). */
+@keyframes aro-page-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], [data-aro-autopilot-home], .aro-routines) {
+  animation: aro-page-in var(--aro-dur-base) var(--aro-ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], [data-aro-autopilot-home], .aro-routines) { animation: none; }
+}
