@@ -3760,6 +3760,11 @@ export const en: Translations = {
     closeTab: (title: string) => `Close ${title || 'tab'}`
   },
   aroSummary: {
+    environment: 'Environment',
+    connectors: 'Connectors',
+    browser: 'Browser',
+    files: 'Files',
+    changedCount: (n: number) => `${n} changed`,
     hide: 'Hide pinned summary',
     show: 'Show pinned summary',
     taskSummary: 'Pinned task summary',
@@ -3803,6 +3808,17 @@ export const en: Translations = {
     bulkUnavailable: 'Bulk update is unavailable in direct mode; review individual skills below'
   },
   aroComposer: {
+    whereChoose: 'Choose folder',
+    whereSearch: 'Search',
+    whereRecent: 'Recent',
+    whereFolders: 'Folders',
+    whereRepos: 'Repositories',
+    whereClone: 'Clone a repository…',
+    whereOpen: 'Open a folder',
+    whereNone: 'Nothing yet',
+    runsOn: 'Runs on',
+    runsAddSsh: 'Add SSH connection',
+    runsOther: 'Other machines',
     slashCommands: 'Slash commands',
     pathRefs: 'Path and context references',
     dropToAttach: 'Drop to attach to this session',

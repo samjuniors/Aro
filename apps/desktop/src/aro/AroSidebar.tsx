@@ -54,11 +54,11 @@ import {
   toggleLeftSide,
   unpinSession
 } from '@/store/layout'
-import { $dismissedAutoProjectIds, dismissAutoProject, filterVisibleProjects } from '@/store/layout'
+import { $dismissedAutoProjectIds, filterVisibleProjects } from '@/store/layout'
 import { notify } from '@/store/notifications'
 import { $desktopOnboarding, startManualOnboarding } from '@/store/onboarding'
 import { $activeGatewayProfile, $profiles, profileLabel, requestFreshSession, selectProfile } from '@/store/profile'
-import { $projectScope, exitProjectScope } from '@/store/project-scope'
+import { exitProjectScope } from '@/store/project-scope'
 import {
   $activeProjectId,
   $projectOwnerBySessionId,
@@ -458,7 +458,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
   const isPinnedFolded = Boolean(folds['__section_pinned__'])
   // Projects stay folded to their one-line header until the user opens them.
-  const isProjectsFolded = folds['__section_projects__'] ?? true
+  const isProjectsFolded = folds['__section_projects__'] ?? false
   const [showAllTasks, setShowAllTasks] = useState(false)
   const autopilotOn = cronJobs.filter(job => job.enabled).length
   const totalPinnedCount = pinnedSessions.length + pinnedProjectsList.length
@@ -513,10 +513,20 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
     const recent = (x: SessionInfo) => Math.max(x.last_active || 0, x.started_at || 0)
 
+    const unassigned = new Set(unassignedSessions.map(x => x.id))
+
     return visibleSessions
-      .filter(x => !waiting.has(x.id) && !pinnedIds.includes(sessionPinId(x)))
+      .filter(x => unassigned.has(x.id) && !waiting.has(x.id) && !pinnedIds.includes(sessionPinId(x)))
       .sort((a, b) => rank(a.id) - rank(b.id) || recent(b) - recent(a))
-  }, [visibleSessions, attentionIds, dotStates, pinnedIds])
+  }, [visibleSessions, unassignedSessions, attentionIds, dotStates, pinnedIds])
+
+  // Project groups, most recently used first (Claude's sidebar).
+  const projectGroups = useMemo(() => {
+    const recent = (id: string) =>
+      Math.max(0, ...(projectSessionsMap[id] || []).map(x => Math.max(x.last_active || 0, x.started_at || 0)))
+
+    return effectiveProjects.filter(p => !pinnedProjectIds.includes(p.id)).sort((a, b) => recent(b.id) - recent(a.id))
+  }, [effectiveProjects, projectSessionsMap, pinnedProjectIds])
 
   // Bot conversations (Bots / Agents mode)
   const botSessions = useMemo(() => {
@@ -1022,7 +1032,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const renderProjectGroup = (project: (typeof effectiveProjects)[0]) => {
     const items = projectSessionsMap[project.id] || []
     const color = projectColors[project.id] || project.color || '#818cf8'
-    const isFolded = Boolean(folds[project.id])
+    // Like Claude: a project with tasks starts open, an empty one folded.
+    const isFolded = folds[project.id] ?? !items.length
     const isPinned = pinnedProjectIds.includes(project.id)
 
     return (
@@ -1067,7 +1078,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           <button
             aria-label={`${isFolded ? 'Expand' : 'Collapse'} ${project.name}`}
             className="aro-project-toggle flex min-w-0 flex-1 items-center gap-1.5 rounded-control px-1 py-0.5 text-left transition-colors hover:bg-aro-hover/60"
-            onClick={() => setFolds(prev => ({ ...prev, [project.id]: !prev[project.id] }))}
+            onClick={() => setFolds(prev => ({ ...prev, [project.id]: !isFolded }))}
             type="button"
           >
             <IconChevronDown
@@ -1290,6 +1301,19 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               <span aria-hidden="true" className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">
                 {IS_MAC ? '⌘N' : 'Ctrl N'}
               </span>
+            </button>
+            <button
+              aria-expanded={searchOpen || Boolean(search)}
+              className="sidebar-navigation-row"
+              data-aro-search-row=""
+              onClick={() => {
+                setSearchOpen(open => !open)
+                requestAnimationFrame(() => searchInputRef.current?.focus())
+              }}
+              type="button"
+            >
+              <IconSearch size={16} />
+              <span className="rail-label">{t.aroComposer.whereSearch}</span>
             </button>
             <button
               aria-current={
@@ -1533,34 +1557,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   )}
                 </div>
 
-                {/* Tasks: one flat list of every task, live ones first (rev3 prototype) */}
-                {taskSessions.length > 0 && (
-                  <div className="mt-2" data-sidebar-tasks>
-                    <p className="sidebar-section-label">
-                      <span className="aro-default-recents-label">{t.aroSidebar.unassignedSessions}</span>
-                      <span className="aro-codex-recents-label">{t.aroSidebar.tasks}</span>
-                    </p>
-                    <div className="space-y-0.5">
-                      {(search.trim() || showAllTasks ? taskSessions : taskSessions.slice(0, TASKS_SHOWN)).map(
-                        renderSessionRow
-                      )}
-                    </div>
-                    {!search.trim() && taskSessions.length > TASKS_SHOWN ? (
-                      <button
-                        className="aro-show-more-row"
-                        onClick={() => setShowAllTasks(open => !open)}
-                        type="button"
-                      >
-                        {showAllTasks
-                          ? t.aroSidebar.showLess
-                          : t.aroSidebar.showMore(taskSessions.length - TASKS_SHOWN)}
-                      </button>
-                    ) : null}
-                  </div>
-                )}
-
                 {/* ── 2. PROJECTS SECTION (Collapsible with Down Arrow) ── */}
-                <div className="aro-projects-section mt-2 mb-2">
+                <div className="aro-projects-section mt-2 mb-2" hidden={!projectGroups.length && !search}>
                   <div className="flex items-center justify-between">
                     <button
                       aria-label={`${isProjectsFolded ? 'Expand' : 'Collapse'} Projects`}
@@ -1632,78 +1630,36 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   </div>
 
                   {!isProjectsFolded && (
-                    <div className="mt-0.5 space-y-0.5">
-                      {/* Project names only; a click starts a new task there. Its tasks live in the list above. */}
-                      {effectiveProjects.map(project => (
-                        <button
-                          className="aro-project-link"
-                          key={project.id}
-                          onClick={() => handleNewSession(project.id)}
-                          type="button"
-                        >
-                          <IconFolder size={15} />
-                          <span className="min-w-0 flex-1 truncate text-left">{project.name}</span>
-                          <span className="aro-project-where">{project.path ? t.aroSidebar.projectFolder : ''}</span>
-                        </button>
-                      ))}
-                      <button
-                        className="aro-project-link aro-project-add"
-                        onClick={() => openProjectCreate()}
-                        type="button"
-                      >
-                        <IconPlus size={15} />
-                        <span>{t.aroSidebar.addProject}</span>
-                      </button>
-
-                      {discoveredRepositories.length > 0 && !search && (
-                        <section className="mt-3 border-t border-aro-line-soft pt-2">
-                          <p className="sidebar-section-label">{t.sidebar.projects.autoDiscovered}</p>
-                          {discoveredRepositories.map(project => (
-                            <div
-                              className="group flex min-w-0 items-center gap-1 rounded-control px-1 py-1"
-                              key={project.id}
-                            >
-                              <IconFolder className="shrink-0 text-aro-ink-4" size={13} />
-                              <div className="min-w-0 flex-1">
-                                <span className="block truncate text-aro-sm text-aro-ink-2">{project.label}</span>
-                                <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">
-                                  {project.path}
-                                </span>
-                              </div>
-                              <Tip label={`${t.sidebar.projects.newButton}: ${project.label}`}>
-                                <button
-                                  aria-label={`${t.sidebar.projects.newButton}: ${project.label}`}
-                                  className="flex size-[22px] shrink-0 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink"
-                                  onClick={() => openProjectCreate({ folder: project.path!, name: project.label })}
-                                  type="button"
-                                >
-                                  <IconPlus size={12} />
-                                  <span className="text-aro-xs font-medium">{t.sidebar.projects.newButton}</span>
-                                </button>
-                              </Tip>
-                              <Tip label={`${t.sidebar.projects.removeFromSidebar}: ${project.label}`}>
-                                <button
-                                  aria-label={`${t.sidebar.projects.removeFromSidebar}: ${project.label}`}
-                                  className="flex size-[22px] shrink-0 items-center justify-center rounded-control text-aro-ink-4 opacity-60 hover:bg-aro-hover hover:text-aro-rose hover:opacity-100 focus:opacity-100"
-                                  onClick={() => {
-                                    dismissAutoProject(project.id)
-
-                                    if ($projectScope.get() === project.id) {
-                                      exitProjectScope()
-                                    }
-                                  }}
-                                  type="button"
-                                >
-                                  <IconX size={12} />
-                                </button>
-                              </Tip>
-                            </div>
-                          ))}
-                        </section>
-                      )}
-                    </div>
+                    <div className="mt-0.5 space-y-0.5">{projectGroups.map(renderProjectGroup)}</div>
                   )}
                 </div>
+
+                {/* Tasks outside any project, live ones first */}
+                {taskSessions.length > 0 && (
+                  <div className="mt-2" data-sidebar-tasks>
+                    <p className="sidebar-section-label">
+                      <span className="aro-default-recents-label">{t.aroSidebar.unassignedSessions}</span>
+                      <span className="aro-codex-recents-label">{t.aroSidebar.tasks}</span>
+                    </p>
+                    <div className="space-y-0.5">
+                      {(search.trim() || showAllTasks ? taskSessions : taskSessions.slice(0, TASKS_SHOWN)).map(
+                        renderSessionRow
+                      )}
+                    </div>
+                    {!search.trim() && taskSessions.length > TASKS_SHOWN ? (
+                      <button
+                        className="aro-show-more-row"
+                        onClick={() => setShowAllTasks(open => !open)}
+                        type="button"
+                      >
+                        {showAllTasks
+                          ? t.aroSidebar.showLess
+                          : t.aroSidebar.showMore(taskSessions.length - TASKS_SHOWN)}
+                      </button>
+                    ) : null}
+                  </div>
+                )}
+
 
                 {search && !visibleSessions.length && (
                   <p className="py-6 text-center text-aro-xs text-aro-ink-4">{t.aroSidebar.noMatchingSessions}</p>

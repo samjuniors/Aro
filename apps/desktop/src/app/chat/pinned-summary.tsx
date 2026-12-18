@@ -199,7 +199,8 @@ export function isOverviewPanelVisible(
  * the 736px reading column (736 + 2 * 300 + 16). Under it the card docks to the
  * header as a full-width sheet instead of floating over the messages.
  */
-export const SUMMARY_DOCK_BELOW_PX = 1352
+// 0: like Claude, the summary always floats as a popover under its button and never pushes the transcript down.
+export const SUMMARY_DOCK_BELOW_PX = 0
 
 export interface PinnedSummaryProps {
   busy?: boolean

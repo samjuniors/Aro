@@ -435,7 +435,17 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--aro-sunken); }
 
 /* ── rev3 task header: Changes · Terminal · Plan as one segmented control ── */
-.aro-work-segments { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 6px; padding: 3px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-panel); background: var(--aro-sunken); }
+.aro-work-segments { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 6px; padding: 0; border: 0; background: transparent; }
 .aro-work-segments .aro-work-chip { height: 28px; gap: 7px; padding-inline: 10px; border: none; border-radius: var(--aro-radius-control); background: transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); animation: none; }
 .aro-work-segments .aro-work-chip:hover { background: var(--aro-hover); color: var(--aro-ink); }
 .aro-work-segments .aro-work-chip[aria-pressed='true'] { background: var(--aro-active); color: var(--aro-ink); }
+
+/* Pane tabs read like Claude's: icon + label, the open one filled. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .aro-work-segments { gap: 2px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .aro-work-chip { height: 30px; gap: 7px; padding-inline: 10px; font-size: var(--aro-text-md); color: var(--aro-ink-2); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .aro-work-chip svg { width: 16px; height: 16px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .aro-work-chip[aria-pressed='true'] { color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-branch-bar {
+  display: flex; min-width: 0; align-items: center; gap: 8px; height: 38px; padding-inline: 14px;
+  border-bottom: 1px solid var(--aro-line-soft); font-size: var(--aro-text-md); color: var(--aro-ink-2);
+}

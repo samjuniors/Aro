@@ -7,10 +7,11 @@ import { useState } from 'react'
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { IconCloudDown, IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
+import { startTaskInFolder } from '@/aro/new-task-folder'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { capitalize, normalize } from '@/lib/text'
-import { $projectTree, openProjectCreate } from '@/store/projects'
+import { $projectTree, openProjectCreate, pickProjectFolder } from '@/store/projects'
 import { useTheme } from '@/themes'
 
 import introCopyJsonl from './intro-copy.jsonl?raw'
@@ -265,7 +266,11 @@ export function Intro({ personality, seed }: IntroProps) {
                   {t.aroHome.startBody}
                 </p>
                 <div className="aro-start-cards pointer-events-auto">
-                  <button className="aro-start-card" onClick={() => openProjectCreate()} type="button">
+                  <button
+                    className="aro-start-card"
+                    onClick={() => void pickProjectFolder().then(dir => (dir?.trim() ? startTaskInFolder(dir.trim()) : undefined))}
+                    type="button"
+                  >
                     <IconFolder size={22} />
                     <span className="aro-start-card-title">{t.aroHome.openFolder}</span>
                     <span className="aro-start-card-body">{t.aroHome.openFolderBody}</span>

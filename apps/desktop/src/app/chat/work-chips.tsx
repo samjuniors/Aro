@@ -2,11 +2,13 @@ import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 
 import { $rightSidebarSection, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
-import { IconGit, IconList, IconTerminal } from '@/aro/Icons'
+import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
 import { useI18n } from '@/i18n'
+import { repoStatusForCwd } from '@/store/coding-status'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
 import { $reviewFiles } from '@/store/review'
+import { $currentCwd } from '@/store/session'
 
 /** The active task's work counts, published by the pinned summary so the chips read the same numbers anywhere. */
 export const $workChipData = atom({ added: 0, planDone: 0, planTotal: 0, removed: 0 })
@@ -14,7 +16,7 @@ export const $workChipData = atom({ added: 0, planDone: 0, planTotal: 0, removed
 const paneOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
 
 /** Changes / Terminal / Plan: the work pane's tabs. Terminal is always offered; Changes and Plan appear once the task has them. */
-export function WorkChips() {
+export function WorkChips({ inPane = false }: { inPane?: boolean }) {
   const { t } = useI18n()
   const { added, planDone, planTotal, removed } = useStore($workChipData)
   const treeOpen = useStore($paneVisible('files'))
@@ -40,7 +42,7 @@ export function WorkChips() {
 
   return (
     <div aria-label={t.aroSummary.workPane} className="aro-work-segments" role="group">
-      {(added > 0 || removed > 0 || reviewCount > 0 || active === 'changes') && (
+      {(inPane || added > 0 || removed > 0 || reviewCount > 0 || active === 'changes') && (
         <button
           aria-label={t.aroSummary.openChanges}
           aria-pressed={active === 'changes'}
@@ -55,6 +57,20 @@ export function WorkChips() {
           {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
         </button>
       )}
+      {inPane &&
+        (['browser', 'files'] as const).map(id => (
+          <button
+            aria-pressed={active === id}
+            className="aro-work-chip"
+            data-aro-work-chip={id}
+            key={id}
+            onClick={() => select(id)}
+            type="button"
+          >
+            {id === 'browser' ? <IconGlobe size={14} /> : <IconFolder size={14} />}
+            <span>{id === 'browser' ? t.aroSummary.browser : t.aroSummary.files}</span>
+          </button>
+        ))}
       <button
         aria-label={t.aroSummary.openTerminal}
         aria-pressed={active === 'terminal'}
@@ -79,6 +95,31 @@ export function WorkChips() {
           <span>{planTotal > 0 ? t.aroSummary.planProgress(planDone, planTotal) : t.aroSummary.plan}</span>
         </button>
       )}
+    </div>
+  )
+}
+
+/** Under the pane tabs, like Claude: trunk → this task's branch, with its uncommitted count. */
+export function BranchBar() {
+  const { t } = useI18n()
+  const cwd = useStore($currentCwd)
+  const status = useStore(repoStatusForCwd(cwd))
+
+  if (!status?.branch) {
+    return null
+  }
+
+  return (
+    <div className="aro-branch-bar" data-aro-branch-bar="">
+      {status.defaultBranch && status.defaultBranch !== status.branch ? (
+        <>
+          <span className="truncate">{status.defaultBranch}</span>
+          <span aria-hidden="true" className="text-aro-ink-4">→</span>
+        </>
+      ) : null}
+      <IconBranch className="shrink-0 text-aro-ink-3" size={14} />
+      <span className="min-w-0 truncate text-aro-ink">{status.branch}</span>
+      {status.changed > 0 ? <span className="ms-auto shrink-0 text-aro-ink-3">{t.aroSummary.changedCount(status.changed)}</span> : null}
     </div>
   )
 }

@@ -17,6 +17,7 @@ import { VoiceAgentOrb } from '@/app/chat/voice-agent-orb'
 import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
+import { AroProjectPicker, AroRunsOn } from '@/aro/composer-where'
 import { IconBranch, IconCheck, IconChevronDown, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
 import { ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
@@ -1755,13 +1756,8 @@ export function ChatBar({
           {isAro && !hudMode && (
             // Under the card, like Claude: where Aro works on the left, model and effort on the right.
             <div className="aro-chiprow" data-slot="composer-rail">
-              <ProjectPickerControl
-                cwd={cwd}
-                disabled={inputDisabled}
-                placement="header"
-                profile={profile}
-                sessionId={sessionId}
-              />
+              <AroProjectPicker disabled={inputDisabled} sessionId={sessionId} />
+              <AroRunsOn disabled={inputDisabled} />
               {cwd ? (
                 <EnvPill
                   cwd={cwd}

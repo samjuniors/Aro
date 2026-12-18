@@ -40,6 +40,7 @@ import {
   File as PhFile,
   FilePlus as PhFilePlus,
   Folder as PhFolder,
+  FolderOpen as PhFolderOpen,
   GearSix as PhGearSix,
   GitBranch as PhGitBranch,
   Globe as PhGlobe,
@@ -286,6 +287,7 @@ export const IconCheck = ph(PhCheck)
 export const IconX = ph(PhX)
 export const IconFile = ph(PhFile)
 export const IconFolder = ph(PhFolder)
+export const IconFolderOpen = ph(PhFolderOpen)
 export const IconSpark = ph(PhSparkle)
 export const IconBrain = ph(PhBrain)
 export const IconShield = ph(PhShield)

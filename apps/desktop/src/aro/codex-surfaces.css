@@ -231,6 +231,6 @@
 /* The header work chips (Changes / Terminal / Plan) are the pane's tabs, so the pane's own strip
    only names a section the chips don't cover (Files, Overview, a new tab), never a second copy. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabs-scroll .workspace-tab:not(.is-active),
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabs-scroll .workspace-tab:has(:is([data-workspace-tab='changes'], [data-workspace-tab='terminal'], [data-workspace-tab='plan'])) {
+:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabs-scroll .workspace-tab:has(:is([data-workspace-tab='changes'], [data-workspace-tab='terminal'], [data-workspace-tab='plan'], [data-workspace-tab='browser'], [data-workspace-tab='files'])) {
   display: none;
 }

@@ -3170,6 +3170,11 @@ export interface Translations {
     closeTab: (title: string) => string
   }
   aroSummary: {
+    environment: string
+    connectors: string
+    browser: string
+    files: string
+    changedCount: (n: number) => string
     hide: string
     show: string
     taskSummary: string
@@ -3213,6 +3218,17 @@ export interface Translations {
     bulkUnavailable: string
   }
   aroComposer: {
+    whereChoose: string
+    whereSearch: string
+    whereRecent: string
+    whereFolders: string
+    whereRepos: string
+    whereClone: string
+    whereOpen: string
+    whereNone: string
+    runsOn: string
+    runsAddSsh: string
+    runsOther: string
     slashCommands: string
     pathRefs: string
     dropToAttach: string

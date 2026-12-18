@@ -431,3 +431,51 @@
 :root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-all:is([data-state='open'], [data-highlighted]) {
   background: var(--aro-hover);
 }
+
+/* ── Where the task runs: folder and machine chips (Claude's "Start from scratch" / "Local") ── */
+
+:root[data-aro-ui='true'] .aro-chiprow .aro-where-chip {
+  display: inline-flex;
+  height: 28px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--aro-radius-control);
+  background: transparent;
+  font-size: var(--aro-text-md);
+  color: var(--aro-ink-2);
+}
+:root[data-aro-ui='true'] .aro-chiprow button.aro-where-chip:hover,
+:root[data-aro-ui='true'] .aro-chiprow button.aro-where-chip[data-state='open'] {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'] .aro-where-label { display: inline-flex; min-width: 0; align-items: center; gap: 7px; }
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-model-control],
+:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode] { height: 28px; font-size: var(--aro-text-md); }
+
+:root[data-aro-ui='true'] .aro-where-menu {
+  min-width: 288px;
+  max-height: min(70vh, 460px);
+  padding: 4px;
+  border-radius: var(--aro-radius-panel);
+}
+:root[data-aro-ui='true'] .aro-where-menu .aro-where-row {
+  min-height: 30px;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-md);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'] .aro-where-menu .aro-where-row > svg { flex-shrink: 0; color: var(--aro-ink-2); }
+:root[data-aro-ui='true'] .aro-where-menu .aro-where-head {
+  padding: 8px 10px 4px;
+  font-size: var(--aro-text-sm);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  color: var(--aro-ink-3);
+}
+:root[data-aro-ui='true'] .aro-where-menu .aro-where-check { margin-inline-start: auto; color: var(--aro-sky-fg); }

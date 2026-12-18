@@ -49,6 +49,13 @@ export async function ensureNewTaskFolder(): Promise<boolean> {
     return false
   }
 
+  await startTaskInFolder(dir)
+
+  return true
+}
+
+/** Point the next new task at `dir`: find (or make) its project and enter it. */
+export async function startTaskInFolder(dir: string): Promise<void> {
   await refreshProjectTree().catch(() => undefined)
   let projectId = projectIdForCwd(dir)
 
@@ -66,6 +73,4 @@ export async function ensureNewTaskFolder(): Promise<boolean> {
   setCurrentCwd(dir)
   setNewChatWorkspaceTarget(dir)
   followEnteredProjectCwd(dir)
-
-  return true
 }

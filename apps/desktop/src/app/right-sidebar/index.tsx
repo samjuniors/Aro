@@ -11,7 +11,7 @@ import {
   useState
 } from 'react'
 
-import { WorkChips } from '@/app/chat/work-chips'
+import { BranchBar, WorkChips } from '@/app/chat/work-chips'
 import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
   IconBrain,
@@ -331,7 +331,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         role="group"
       >
         {/* The work chips are the pane's tabs; the strip below only names a section they don't cover. */}
-        <WorkChips />
+        <WorkChips inPane />
         <div className="workspace-tabs-scroll">
           {openTabs.map(tabId => {
             const config = SECTION_CONFIG[tabId]
@@ -486,6 +486,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
           </Tip>
         </div>
       </div>
+
+      <BranchBar />
 
       {/* Workspace Body */}
       <div
