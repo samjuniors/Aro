@@ -264,7 +264,7 @@
 /* Chat polish (Claude Code / Codex reading): body text first, chrome recedes. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aui-md, .markdown-text, .aui-prose) :not(pre) > code {
   border: none;
-  border-radius: 4px;
+  border-radius: var(--aro-radius-detail);
   background: var(--aro-hover);
   padding: 0.1em 0.35em;
   font-size: 0.86em;

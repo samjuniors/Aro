@@ -251,7 +251,7 @@ export function Intro({ personality, seed }: IntroProps) {
                 </span>
               ) : <LogoMark size={44} />}
             </div> : null}
-            <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-[2.125rem]">
+            <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink">
               {autopilot ? t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
             </h1>
             {autopilot ? (
