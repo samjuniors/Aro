@@ -499,6 +499,7 @@ export interface Translations {
       diskFull: string
       portInUse: string
       installMissing: string
+      setupBusy?: string
     }
     failure: {
       title: string
