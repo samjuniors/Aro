@@ -1282,13 +1282,18 @@ if (process.env.HERMES_DESKTOP_TMPDIR) {
   delete process.env.HERMES_DESKTOP_TMPDIR
 }
 
-// An upstream Hermes Agent install sets a user-level HERMES_HOME. Aro keeps its
-// own home then, so children inherit Aro's, never the foreign one.
+// An upstream Hermes Agent install on Windows sets a user-level HERMES_HOME.
+// Aro keeps its own home then, so children inherit Aro's, never the foreign one.
+// A HERMES_HOME set for this launch only (differs from the user-level value) is
+// an explicit choice and is kept.
+const windowsUserHermesHome: string | null = IS_WINDOWS ? readWindowsUserEnvVar('HERMES_HOME') : null
+
 const foreignHermesHome: string | null =
-  [
-    process.env.HERMES_HOME,
-    process.env.HERMES_HOME === undefined && IS_WINDOWS ? readWindowsUserEnvVar('HERMES_HOME') : null
-  ].find(value => isForeignHermesHome(value, fs.existsSync)) ?? null
+  windowsUserHermesHome &&
+  (process.env.HERMES_HOME === undefined || process.env.HERMES_HOME === windowsUserHermesHome) &&
+  isForeignHermesHome(windowsUserHermesHome, fs.existsSync)
+    ? windowsUserHermesHome
+    : null
 
 if (foreignHermesHome) {
   delete process.env.HERMES_HOME
@@ -1297,7 +1302,7 @@ if (foreignHermesHome) {
 const HERMES_HOME: string = resolveDesktopHermesHome({
   home: app.getPath('home'),
   directoryExists,
-  readWindowsHome: (): string | null => (foreignHermesHome ? null : readWindowsUserEnvVar('HERMES_HOME'))
+  readWindowsHome: (): string | null => (foreignHermesHome ? null : windowsUserHermesHome)
 })
 
 if (foreignHermesHome) {
