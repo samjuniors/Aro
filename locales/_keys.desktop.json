@@ -553,6 +553,7 @@
     "aroSummary.sourcesContext",
     "aroSummary.taskSummary",
     "aroSummary.terminal",
+    "aroSummary.togglePanel",
     "aroSummary.viewContext",
     "aroSummary.viewSources",
     "aroSummary.visibleInSummary",

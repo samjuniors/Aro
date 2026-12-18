@@ -449,3 +449,11 @@
   display: flex; min-width: 0; align-items: center; gap: 8px; height: 38px; padding-inline: 14px;
   border-bottom: 1px solid var(--aro-line-soft); font-size: var(--aro-text-md); color: var(--aro-ink-2);
 }
+/* Task header, like Claude: summary icon, diff stat, one panel toggle (tabs live in the pane). */
+.aro-header-icon { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: var(--aro-radius-control); color: var(--aro-ink-3); background: transparent; cursor: pointer; }
+.aro-header-icon:hover, .aro-header-icon[aria-pressed='true'] { background: var(--aro-hover); color: var(--aro-ink); }
+.aro-header-diff { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding-inline: 8px; border-radius: var(--aro-radius-control); font-family: var(--aro-font-code); font-size: var(--aro-text-sm); background: transparent; cursor: pointer; }
+.aro-header-diff:hover { background: var(--aro-hover); }
+/* Offline status: one slim line inside the chat column, above the composer. */
+.aro-offline-banner { display: flex; align-items: center; gap: 8px; width: min(720px, calc(100% - 32px)); bottom: calc(var(--composer-measured-height, 120px) + 8px); padding: 6px 6px 6px 12px; border: 1px solid var(--aro-line-soft); border-radius: var(--aro-radius-panel); background: var(--ui-chat-bubble-background); box-shadow: var(--shadow-aro-e2); }
+.aro-offline-banner.fixed { bottom: 160px; }

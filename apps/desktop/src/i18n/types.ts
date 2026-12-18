@@ -3197,6 +3197,7 @@ export interface Translations {
     openChanges: string
     openPlan: string
     workPane: string
+    togglePanel: string
     terminal: string
     plan: string
     planProgress: (done: number, total: number) => string

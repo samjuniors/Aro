@@ -169,3 +169,8 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row .codicon { font-size: var(--aro-text-lg); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-connectors { margin-block: 4px; border-block: 1px solid var(--aro-line-soft); border-radius: 0; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-2); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-empty { padding: 4px 8px 6px; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+/* Chat scroller like Claude: always visible when content overflows, theme colour (light + dark). Standard props win over ::-webkit-scrollbar in Chromium 121+. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']),
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']):is(:hover, :focus-within) {
+  scrollbar-width: thin; scrollbar-color: var(--codex-scroll-thumb) transparent; scrollbar-gutter: stable;
+}

@@ -47,8 +47,9 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Aro" />)
 
     expect(screen.queryByRole('complementary')).toBeNull()
-    // Terminal is always offered; Changes waits until the task has changes. The card itself stays shut.
-    expect(screen.getByRole('button', { name: 'Open terminal' })).toBeDefined()
+    // The header has the panel toggle only; Terminal lives in the side panel. Changes waits until the task has changes.
+    expect(screen.getByRole('button', { name: 'Toggle side panel' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Open terminal' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Open changes' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Show pinned summary' }))
     expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()

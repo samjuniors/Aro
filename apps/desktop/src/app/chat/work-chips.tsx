@@ -2,7 +2,7 @@ import { useStore } from '@nanostores/react'
 import { atom } from 'nanostores'
 
 import { $rightSidebarSection, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
-import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconTerminal } from '@/aro/Icons'
+import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconPanelRight, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
 import { useI18n } from '@/i18n'
 import { repoStatusForCwd } from '@/store/coding-status'
@@ -96,6 +96,48 @@ export function WorkChips({ inPane = false }: { inPane?: boolean }) {
         </button>
       )}
     </div>
+  )
+}
+
+/** Header side of the work pane, like Claude: a diff stat when the task has edits, and one panel toggle. The tabs live only in the pane. */
+export function HeaderWorkButtons() {
+  const { t } = useI18n()
+  const { added, removed } = useStore($workChipData)
+  const treeOpen = useStore($paneVisible('files'))
+  const legacyOpen = useStore($fileBrowserOpen)
+  const open = treeOpen || legacyOpen
+
+  return (
+    <>
+      {(added > 0 || removed > 0) && (
+        <button
+          aria-label={t.aroSummary.openChanges}
+          className="aro-header-diff"
+          data-aro-header-diff=""
+          onClick={() => {
+            openWorkspaceTab('changes')
+
+            if (!paneOpen()) {
+              toggleRightSide()
+            }
+          }}
+          type="button"
+        >
+          {added > 0 && <span className="aro-work-chip-add">+{added}</span>}
+          {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
+        </button>
+      )}
+      <button
+        aria-label={t.aroSummary.togglePanel}
+        aria-pressed={open}
+        className="aro-header-icon"
+        data-aro-panel-toggle=""
+        onClick={toggleRightSide}
+        type="button"
+      >
+        <IconPanelRight size={16} />
+      </button>
+    </>
   )
 }
 

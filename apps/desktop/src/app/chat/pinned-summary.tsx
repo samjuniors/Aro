@@ -33,7 +33,7 @@ import { $paneStates } from '@/store/panes'
 
 import { PinnedSummaryContent, summaryHasWork } from './pinned-summary-content'
 import { usePinnedSummaryData } from './pinned-summary-data'
-import { $workChipData, WorkChips } from './work-chips'
+import { $workChipData, HeaderWorkButtons } from './work-chips'
 
 const workspaceIsOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
 
@@ -392,14 +392,12 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
   return (
     <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
-      {/* With the work pane closed the chips live here; once it opens they move into the pane. */}
-      {!fileBrowserOpen && <WorkChips />}
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}
           aria-expanded={open}
           aria-label={open ? t.aroSummary.hide : t.aroSummary.show}
-          className={cn(open && 'bg-aro-hover text-aro-iris-soft')}
+          className={cn(open && 'bg-aro-hover text-aro-ink')}
           data-aro-pinned-summary-trigger=""
           onClick={handleToggle}
           size="icon-sm"
@@ -408,6 +406,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
           <IconSummary size={16} />
         </Button>
       </Tip>
+      <HeaderWorkButtons />
       <aside
         aria-hidden={!open}
         aria-label={t.aroSummary.taskSummary}

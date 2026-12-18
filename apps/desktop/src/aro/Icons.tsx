@@ -50,6 +50,7 @@ import {
   Layout as PhLayout,
   Lightning as PhLightning,
   ListBullets as PhListBullets,
+  ListChecks as PhListChecks,
   MagnifyingGlass as PhMagnifyingGlass,
   Microphone as PhMicrophone,
   Monitor as PhMonitor,
@@ -78,7 +79,6 @@ import {
   Stop as PhStop,
   Sun as PhSun,
   TerminalWindow as PhTerminalWindow,
-  TextAlignLeft as PhTextAlignLeft,
   Trash as PhTrash,
   Tray as PhTray,
   User as PhUser,
@@ -328,7 +328,7 @@ export const IconInbox = ph(PhTray)
 export const IconArchive = ph(PhArchive)
 export const IconPin = ph(PhPushPin)
 export const IconUnpin = ph(PhPushPinSlash)
-export const IconSummary = ph(PhTextAlignLeft)
+export const IconSummary = ph(PhListChecks)
 export const IconSettings = ph(PhGearSix)
 export const IconPanelBottom = ph(PhSquareSplitVertical)
 export const IconPanelRight = ph(PhSidebarSimple, true)

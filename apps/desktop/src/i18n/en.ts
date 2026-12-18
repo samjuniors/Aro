@@ -3787,6 +3787,7 @@ export const en: Translations = {
     openChanges: 'Open changes',
     openPlan: 'Open plan',
     workPane: 'Work pane',
+    togglePanel: 'Toggle side panel',
     terminal: 'Terminal',
     plan: 'Plan',
     planProgress: (done: number, total: number) => `Plan ${done}/${total}`
