@@ -228,7 +228,7 @@ import {
   resolveServedDashboardToken
 } from './dashboard-token'
 import { resolveDashboardWebDist } from './dashboard-web-dist'
-import { resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
+import { isForeignHermesHome, resolveDesktopHermesHome, resolveDesktopUserData } from './data-paths'
 import { loadOrCreateInstallationId, sshOwnershipId } from './desktop-installation'
 import { formatDesktopLogLine, formatLogStamp } from './desktop-log-line'
 import {
@@ -1282,11 +1282,28 @@ if (process.env.HERMES_DESKTOP_TMPDIR) {
   delete process.env.HERMES_DESKTOP_TMPDIR
 }
 
+// An upstream Hermes Agent install sets a user-level HERMES_HOME. Aro keeps its
+// own home then, so children inherit Aro's, never the foreign one.
+const foreignHermesHome: string | null =
+  [
+    process.env.HERMES_HOME,
+    process.env.HERMES_HOME === undefined && IS_WINDOWS ? readWindowsUserEnvVar('HERMES_HOME') : null
+  ].find(value => isForeignHermesHome(value, fs.existsSync)) ?? null
+
+if (foreignHermesHome) {
+  delete process.env.HERMES_HOME
+}
+
 const HERMES_HOME: string = resolveDesktopHermesHome({
   home: app.getPath('home'),
   directoryExists,
-  readWindowsHome: (): string | null => readWindowsUserEnvVar('HERMES_HOME')
+  readWindowsHome: (): string | null => (foreignHermesHome ? null : readWindowsUserEnvVar('HERMES_HOME'))
 })
+
+if (foreignHermesHome) {
+  process.env.HERMES_HOME = HERMES_HOME
+  console.warn(`[startup] Ignoring HERMES_HOME=${foreignHermesHome}: it holds an upstream Hermes Agent install. Using ${HERMES_HOME}.`)
+}
 
 // #77311: `desktop.electron_flags` and the renderer heap ceiling
 // (`desktop.renderer_max_old_space_mb`) used to reach Chromium only through

@@ -56,6 +56,7 @@ import {
 } from '@/store/layout'
 import { $dismissedAutoProjectIds, dismissAutoProject, filterVisibleProjects } from '@/store/layout'
 import { notify } from '@/store/notifications'
+import { $desktopOnboarding } from '@/store/onboarding'
 import { $activeGatewayProfile, $profiles, profileLabel, requestFreshSession, selectProfile } from '@/store/profile'
 import { $projectScope, exitProjectScope } from '@/store/project-scope'
 import {
@@ -242,6 +243,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const autopilotDraft = useStore($autopilotDraft)
   const currentModel = useStore($currentModel)
   const currentProvider = useStore($currentProvider)
+  // Before sign-in the config's default model is not one Aro can run.
+  const modelReady = useStore($desktopOnboarding).configured !== false
   const [machineUser, setMachineUser] = useState('')
 
   useEffect(() => {
@@ -1839,12 +1842,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             {machineUser || profileDisplayName || 'Aro'}
           </span>
           <span className="block truncate text-aro-xs text-aro-ink-3">
-            {[
-              currentModel ? displayModelName(currentModel) : '',
-              currentProvider ? providerDisplayName(currentProvider) : ''
-            ]
-              .filter(Boolean)
-              .join(' · ') || t.aroSidebar.noModelYet}
+            {(modelReady &&
+              [
+                currentModel ? displayModelName(currentModel) : '',
+                currentProvider && currentProvider !== 'auto' ? providerDisplayName(currentProvider) : ''
+              ]
+                .filter(Boolean)
+                .join(' · ')) ||
+              t.aroSidebar.noModelYet}
           </span>
         </span>
         <Tip label={t.aroSidebar.openSettings}>
