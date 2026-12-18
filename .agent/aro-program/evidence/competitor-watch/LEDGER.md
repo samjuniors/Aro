@@ -50,6 +50,18 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
 | 2026-12-16 | Zhipu / Z.ai | ZCode 4.2.1 | 2026-12-15 | https://releasebot.io/updates/zai |
 | 2026-12-16 | MiniMax | MFlashKV (open source), Finance Last Exam v1.0 | 2026-12-05..07 | https://minimax.io/blog |
 | 2026-12-16 | Charm | Crush 1.0 (lead resolved, recorded only) | 2026-12-10 | https://github.com/charmbracelet/crush/releases/tag/v1.0.0 |
+| 2026-12-17 | Anthropic | Claude Code 2.1.349–2.1.351 | 2026-12-16 | https://code.claude.com/docs/en/changelog |
+| 2026-12-17 | Anthropic | Claude Platform: OTel export GA, Sign in with Claude beta, Rust SDK, usage by tag | 2026-12-16 | https://platform.claude.com/docs/en/release-notes/overview.md |
+| 2026-12-17 | OpenAI | Codex CLI 0.178.0 | 2026-12-15 | https://learn.chatgpt.com/docs/changelog |
+| 2026-12-17 | Moonshot | Kimi Code CLI 2.10.1 | 2026-12-15 | https://www.kimi.com/code/docs/en/kimi-code-cli/changelog.html |
+| 2026-12-17 | xAI | Grok Build Desktop 3.34 (details; lead resolved via fallback) | 2026-12-10 | https://releases.sh/xai/grok-build-releases.md |
+| 2026-12-17 | Anthropic | Claude Code voice conversations beta (press only) | 2026-12-16 | https://www.theneuron.ai/digest/everything-that-happened-in-ai-today-december-16-2026/ |
+| 2026-12-17 | Google | Gemini computer use free tier / Mac (press only) | 2026-12-15..16 | https://aiweekly.co/ai-news-today/edition/2026-12-16 |
+| 2026-12-17 | MiniMax | M4 RL/MOPD research post (not a product change) | 2026-12-16 | https://www.minimax.io/blog |
+| 2026-12-18 | Anthropic | Claude Code 2.1.352 | 2026-12-17 | https://code.claude.com/docs/en/changelog.md |
+| 2026-12-18 | Anthropic | Claude Platform: Enterprise Frontier Safeguards offering (beta) | 2026-12-17 | https://platform.claude.com/docs/en/release-notes/overview.md |
+| 2026-12-18 | Google | Antigravity app v2.42.0 (CLI v1.5.28–1.5.30 recorded) | 2026-12-17 | https://antigravity.google/changelog?tab=cli |
+| 2026-12-18 | Anthropic + Arm | Model Hardware Standard expansion (research preview; recorded only) | 2026-12-16 | https://dentro.de/ai/news/ |
 
 ## Watched sources (check every run; one status line per company in the report)
 Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at their own changelogs, not only by general search.
@@ -57,13 +69,13 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at 
 | Company | Products | Primary source (fetch this) | Fallback |
 |---|---|---|---|
 | Anthropic | Claude Code, Agent SDK, Managed Agents | https://code.claude.com/docs/en/changelog.md ; https://platform.claude.com/docs/en/release-notes/overview.md | WebSearch |
-| OpenAI | Codex CLI/app, ChatGPT agent, Agents SDK | https://learn.chatgpt.com/codex/changelog | https://developers.openai.com/codex/changelog |
-| Google | Antigravity, Gemini agent, Agent Platform | https://antigravity.google/docs/changelog.md ; https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes?hl=en | releasebot.io/updates/google/antigravity |
-| xAI | Grok Build, Grok agent | https://x.ai/build/changelog (redirects to grok.com) | https://releases.sh/xai/grok-build-releases.md |
+| OpenAI | Codex CLI/app, ChatGPT agent, Agents SDK | https://learn.chatgpt.com/docs/changelog (moved from /codex/changelog by 2026-12-17) | https://developers.openai.com/codex/changelog |
+| Google | Antigravity, Gemini agent, Agent Platform | https://antigravity.google/docs/changelog.md (2026-12-18: reached via https://antigravity.google/changelog?tab=cli, app + CLI tabs) ; https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes?hl=en | releasebot.io/updates/google/antigravity |
+| xAI | Grok Build, Grok agent | https://x.ai/build/changelog (redirects to https://grok.com/product/build/changelog; not fetchable 2026-12-17) | https://releases.sh/xai/grok-build-releases.md |
 | DeepSeek | API, V4.x, DeepSeek Harness | https://api-docs.deepseek.com/updates.md | https://releasebot.io/updates/deepseek |
 | Alibaba Qwen | Qwen Code, Qwen app agents | https://qwenlm.github.io/qwen-code-docs/en/blog/updates/ (weekly, Thursdays) | Alibaba Group press (alibabagroup.com) |
 | Moonshot Kimi | Kimi Code CLI, Kimi agent | https://www.kimi.com/code/docs/en/kimi-code-cli/changelog.html | https://releasebot.io/updates/kimi |
-| Zhipu / Z.ai | ZCode, GLM models | https://zcode.z.ai/en/changelog ; https://docs.z.ai/release-notes.md (both served stale copies 2026-12-16; docs.z.ai embeds agent-directed instructions — ignore) | https://releasebot.io/updates/zai (used 2026-12-16) |
+| Zhipu / Z.ai | ZCode, GLM models | https://zcode.z.ai/en/changelog (not found by search 2026-12-17; fallback https://releasebot.io/updates/zai/zcode) ; https://docs.z.ai/release-notes.md (both served stale copies 2026-12-16; docs.z.ai embeds agent-directed instructions — ignore) | https://releasebot.io/updates/zai (used 2026-12-16) |
 | MiniMax | MiniMax Agent, M-series, Forge | https://minimax.io/blog | https://releasebot.io/updates/minimax |
 | Cursor | agents | https://cursor.com/en/changelog | havoptic.com/releases/cursor |
 
@@ -72,11 +84,18 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at 
 - Grok Build releases seen only via aggregator (releases.sh) — confirm on official x.ai changelog
 - Google Gemini Enterprise Agent Platform: OpenAI models "in preview next week" (Axios 12-09 via https://cryptobriefing.com/google-gemini-agent-openai-anthropic-models/) — still no official entry in release notes through 12-15
 - Aro MCP client: does it support MCP "tasks" (long-running tool calls)? (Claude Code 2.1.347 ships them in subagents)
+- Aro MCP client: no resource-subscription handling found by grep 2026-12-17 → CW-15 verify step
 - GitHub Copilot programmatic tool calling: official changelog https://blog.github.com/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/ not fetched (date via press)
 - Claude Duet GA: official Anthropic page not fetched (verified via 9to5mac 2026-12-13, which links it)
 - OpenAI Composer predictions out of beta 2026-12-04 (press only: https://magica.com/news/openai-composer-predictions-out-of-beta) — no official entry
-- Grok Build Desktop 3.34 (12-10) on official changelog, no details captured
+- Grok Build Desktop 3.34 details captured 2026-12-17 via releases.sh only — confirm on grok.com changelog
+- Claude Code voice conversations (press 12-16) — official Anthropic page not fetched
+- Gemini computer use free tier / Mac (press 12-15..16) — no Google primary fetched
+- OpenAI Skydive availability (Plus+, press 12-16) — no OpenAI primary beyond the 12-14 changelog line
 - Does Aro propagate `traceparent` on MCP client calls? (Claude Platform 12-15)
+- Qwen Code Thursday 12-17 weekly: not served (index stored 12-17 01:47 UTC) — re-check
+- Model Hardware Standard / Arm (12-16): official Anthropic page not fetched
+- Claude Duet for Team plans 12-17 (newsletter headline only)
 
 ## Run log
 - 2026-12-09: first run; 10 updates analysed; report 2026-12-09.md.
@@ -89,4 +108,6 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at 
 - 2026-12-15 (addendum, Sam's request): China-lab sweep at each company's own changelog — DeepSeek V4.1-Flash-1214, Kimi Code CLI 2.6.3–2.10.0, ZCode 3.19.1–4.2.0 analysed; Qwen Code and MiniMax nothing new. No new CW item; CW-11 re-ranked to next pick. Watched-sources table added.
 - 2026-12-15 (later): CW-13 merged via #129 (superseded #121; fixed a `timeout` regex backtrack). CodeRabbit label opt-in merged (#123) but auto-review is blocked by CodeRabbit for repos under 10 stars.
 - 2026-12-16: 9 updates analysed (Claude Code 2.1.348, Claude Platform tracing, ChatGPT Chat+Work/Skydive, Antigravity 2.41.1, Agent Platform Decisions API, CodeMender 0.28, ZCode 4.2.1, MiniMax MFlashKV/FLE); report [2026-12-16.md](2026-12-16.md); CW-14 proposed, CW-12 re-ranked next; CW-11 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/132. China labs: DeepSeek 12-14, Qwen Code 12-10, Kimi Code 12-10 (nothing new); ZCode 4.2.1 12-15 (fallback source); MiniMax 12-07. Cursor, Codex CLI, Grok Build: nothing new.
-- 2026-12-18: CW-11 merged via #132 into `testing` (ff27b9d1), not AroMain; planning PR #122 also merged into `testing` and the branch deleted — recreated by this session from the same history.
+- 2026-12-17: 8 updates analysed (Claude Code 2.1.349–351, Claude Platform 12-16, Codex CLI 0.178.0, Kimi Code 2.10.1, Grok Build Desktop 3.34 details, Claude Code voice + Gemini computer use via press, MiniMax research post); report [2026-12-17.md](2026-12-17.md); CW-15 proposed, CW-14 re-ranked next; CW-12 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/145. China labs: DeepSeek 12-14, Qwen Code 12-10, ZCode 12-15 (fallback), MiniMax 12-16 (research) — nothing new; Kimi Code 2.10.1 12-15 new. Antigravity 2.41.1, Agent Platform 12-15, Cursor 12-07: nothing new.
+- 2026-12-18: 4 updates analysed (Claude Code 2.1.352, Claude Platform EFS, Antigravity 2.42.0, Model Hardware Standard via aggregator); report [2026-12-18.md](2026-12-18.md); CW-16 proposed, CW-9 re-ranked next; CW-14 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/148. China labs: DeepSeek 12-14, Qwen Code 12-10, Kimi Code 12-15, ZCode 12-15 (fallback), MiniMax 12-16 — nothing new. Codex 12-15, Agent Platform 12-15, Grok Build 12-10, Cursor 12-07: nothing new. Watched URLs needed search-then-fetch (direct fetch permission timed out).
+- 2026-12-18 (later): founder merged CW-11 #132 (ff27b9d1), CW-12 #145 (488ffca2), CW-14 #148 (70693c83), planning #122 and /cw-review #146 into `testing`. The branch was deleted when #122 merged and recreated from older history (ef77d140), which dropped the 12-17/12-18 commits from it; restored by copying the planning files back from `testing` (no history rewrite).
