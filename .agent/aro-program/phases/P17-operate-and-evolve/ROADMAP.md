@@ -124,7 +124,7 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   Step 1 verified 2026-12-16 (temp `HERMES_HOME`): signed-out saved provider hard-fails with `AuthError`; a removed, unhealable provider
   silently sent the saved model to the profile's provider. Step 2 built in `tui_gateway/server.py` only (profile default + existing one-shot
   notice; ADR 0036 proposed). CLI `--resume` not changed.
-  Status: merged 2026-12-18 (PR https://github.com/samjuniors/Aro/pull/132, merge ff27b9d1).
+  Status: merged 2026-12-18 into `testing` (not yet AroMain) — PR https://github.com/samjuniors/Aro/pull/132, merge ff27b9d1.
 - Folded into CW-4: multi-channel scheduled delivery (Aro `cron/scheduler_delivery.py`), fail-closed hooks (`agent/shell_hooks.py`),
   plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
   Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
