@@ -64,6 +64,14 @@ def _unwait(mgr, arg, render):
                              else "No wait barrier set.")
 
 
+def _cap(mgr, cap):
+    state = mgr.set_token_cap(cap)
+    if not cap:
+        return GoalCommandResult(f"Token cap removed ({goals.format_tokens(state.tokens_used)} tokens used so far).")
+    return GoalCommandResult(f"Token cap set: {goals.format_tokens(state.tokens_used)}/"
+                             f"{goals.format_tokens(cap)} tokens. The goal pauses after the turn that crosses it.")
+
+
 def _wait(mgr, arg):
     if not arg:
         return GoalCommandResult("Usage: /goal wait <pid> [reason]", error=True)
@@ -138,6 +146,8 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
     state = mgr.set(headline or arg, contract=contract)
     output = render("gateway.goal.set", "⊙ Goal set ({budget}-turn budget): {goal}",
                     budget=state.max_turns, goal=state.goal)
+    if state.max_tokens:
+        output += f"\nToken cap: {goals.format_tokens(state.max_tokens)} (change with /goal cap <tokens|off>)."
     if state.has_contract():
         label = "Drafted completion contract:" if drafting else "Completion contract:"
         output += f"\n{label}\n{state.contract.render_block()}"
@@ -158,7 +168,13 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
 def is_goal_control(arg: str) -> bool:
     """Whether this command controls an existing goal rather than replacing it."""
     normalized = arg.strip().lower()
-    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"}
+    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"} or _cap_value(normalized) is not None
+
+
+def _cap_value(arg: str) -> int | None:
+    """Cap for ``cap <tokens|off>``; None when ``arg`` is goal text that merely starts with "cap"."""
+    verb, _, rest = arg.strip().partition(" ")
+    return goals.parse_token_cap(rest) if verb.lower() == "cap" else None
 
 
 def dispatch_goal_command(
@@ -185,6 +201,9 @@ def dispatch_goal_command(
         if verb == "gate":
             prefix = "/goal gate"
             return _gate(mgr, rest, authorize_gate)
+        if (cap := _cap_value(arg)) is not None:
+            prefix = "/goal cap"
+            return _cap(mgr, cap)
         return _set(mgr, rest if verb == "draft" else arg,
                     drafting=verb == "draft", last_user_message=last_user_message,
                     render=render, progress=progress)
