@@ -205,7 +205,8 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   const summaryOnly = hideCodeDiffs && isFileEdit && view.status !== 'error'
   // Prototype parity: error cards and inline-diff rows open by default
   // (Transcript.tsx ToolCard seeds open for status 'running' | 'error' | diff).
-  const defaultOpen = view.status === 'error' || (Boolean(inlineDiff) && !hideCodeDiffs)
+  // A brand-new file's whole body is a wall of green: keep writes closed, show edit diffs.
+  const defaultOpen = view.status === 'error' || (Boolean(inlineDiff) && !hideCodeDiffs && toolName !== 'write_file')
   const open = (persistedOpen ?? defaultOpen) && !summaryOnly
   const expandable = hasCardBody(view, { hideCodeDiffs, isFileEdit, toolViewMode })
   const canDismiss = !isPending
