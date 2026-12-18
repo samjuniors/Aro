@@ -3599,6 +3599,7 @@ export interface Translations {
     addProject: string
     projectFolder: string
     noModelYet: string
+    signIn: string
     nothingArchived: string
     noPinned: string
     noMatchingSessions: string

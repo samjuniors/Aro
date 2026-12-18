@@ -56,7 +56,7 @@ import {
 } from '@/store/layout'
 import { $dismissedAutoProjectIds, dismissAutoProject, filterVisibleProjects } from '@/store/layout'
 import { notify } from '@/store/notifications'
-import { $desktopOnboarding } from '@/store/onboarding'
+import { $desktopOnboarding, startManualOnboarding } from '@/store/onboarding'
 import { $activeGatewayProfile, $profiles, profileLabel, requestFreshSession, selectProfile } from '@/store/profile'
 import { $projectScope, exitProjectScope } from '@/store/project-scope'
 import {
@@ -1841,16 +1841,29 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           <span className="block truncate text-aro-sm font-medium text-aro-ink">
             {machineUser || profileDisplayName || 'Aro'}
           </span>
-          <span className="block truncate text-aro-xs text-aro-ink-3">
-            {(modelReady &&
-              [
-                currentModel ? displayModelName(currentModel) : '',
-                currentProvider && currentProvider !== 'auto' ? providerDisplayName(currentProvider) : ''
-              ]
-                .filter(Boolean)
-                .join(' · ')) ||
-              t.aroSidebar.noModelYet}
-          </span>
+          {modelReady ? (
+            <span className="block truncate text-aro-xs text-aro-ink-3">
+              {(modelReady &&
+                [
+                  currentModel ? displayModelName(currentModel) : '',
+                  currentProvider && currentProvider !== 'auto' ? providerDisplayName(currentProvider) : ''
+                ]
+                  .filter(Boolean)
+                  .join(' · ')) ||
+                t.aroSidebar.noModelYet}
+            </span>
+          ) : (
+            <span className="block truncate text-aro-xs text-aro-ink-3">
+              {t.aroSidebar.noModelYet} ·{' '}
+              <button
+                className="cursor-pointer font-medium text-aro-mint hover:underline"
+                onClick={() => startManualOnboarding(null)}
+                type="button"
+              >
+                {t.aroSidebar.signIn}
+              </button>
+            </span>
+          )}
         </span>
         <Tip label={t.aroSidebar.openSettings}>
           <button

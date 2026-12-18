@@ -11,7 +11,7 @@ import { releaseTypingFocus } from '@/components/ui/keyboard-first'
 import { useI18n } from '@/i18n'
 import { modelDisplayParts } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
-import { $desktopOnboarding } from '@/store/onboarding'
+import { $desktopOnboarding, startManualOnboarding } from '@/store/onboarding'
 
 import type { ChatBarState } from './types'
 
@@ -42,6 +42,13 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
   // model/reasoning pills): Radix would otherwise restore focus to this
   // trigger and swallow the next keystroke.
   const setMenuOpen = (next: boolean) => {
+    // Nothing to pick before sign-in: open the sign-in flow instead.
+    if (next && !modelReady) {
+      startManualOnboarding(null)
+
+      return
+    }
+
     setOpen(next)
 
     if (!next) {
@@ -62,7 +69,9 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
           variant="ghost"
         >
           <span aria-hidden className="aro-model-dot" data-local={isLocal ? '' : undefined} />
-          <span className="max-w-[160px] truncate">{!modelReady ? t.aroCompose.chooseModel : currentModel ? modelDisplayParts(currentModel).name : '…'}</span>
+          <span className="max-w-[160px] truncate">
+            {!modelReady ? t.aroCompose.chooseModel : currentModel ? modelDisplayParts(currentModel).name : '…'}
+          </span>
           {pending ? <GlyphSpinner className="opacity-50" spinner="braille" /> : null}
           <svg
             aria-hidden="true"
@@ -88,4 +97,3 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
     </DropdownMenu>
   )
 }
-
