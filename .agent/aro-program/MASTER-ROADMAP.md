@@ -132,6 +132,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   implemented (evidence `evidence/competitor-watch/2026-12-16.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036). Return point unchanged.
+  Update 2026-12-18: CW-11 (#132) merged (ff27b9d1); no competitor-watch implementation PRs open.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
