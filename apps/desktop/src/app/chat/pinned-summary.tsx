@@ -33,6 +33,7 @@ import { $paneStates } from '@/store/panes'
 
 import { PinnedSummaryContent, summaryHasWork } from './pinned-summary-content'
 import { usePinnedSummaryData } from './pinned-summary-data'
+import { $workChipData, WorkChips } from './work-chips'
 
 const workspaceIsOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
 
@@ -231,6 +232,10 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
   const wanted = useStore($summaryWanted)[sessionKey] ?? false
 
   useEffect(() => {
+    $workChipData.set({ added, planDone, planTotal: planTodos.length, removed })
+  }, [added, planDone, planTodos.length, removed])
+
+  useEffect(() => {
     if (busy) {
       $summaryWanted.setKey(sessionKey, true)
     }
@@ -371,10 +376,6 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     }
   }, [docked, open])
 
-  const toggleCollapse = () => {
-    $summaryCollapsed.setKey(sessionKey, !isCollapsed)
-  }
-
   const openSection = (section: ContextSectionId) => {
     openWorkspaceTab(section)
 
@@ -383,43 +384,15 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     }
   }
 
+  const toggleCollapse = () => {
+    $summaryCollapsed.setKey(sessionKey, !isCollapsed)
+  }
+
+
   return (
     <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
-      {/* Work segments (rev3 prototype): always there, so the work pane is one click away. */}
-      <div aria-label={t.aroSummary.workPane} className="aro-work-segments" role="group">
-        <button
-          aria-label={t.aroSummary.openChanges}
-          className="aro-work-chip"
-          data-aro-work-chip="changes"
-          onClick={() => openSection('changes')}
-          type="button"
-        >
-          <IconGit size={14} />
-          <span>{t.aroSummary.changes}</span>
-          {added > 0 && <span className="aro-work-chip-add">+{added}</span>}
-          {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
-        </button>
-        <button
-          aria-label={t.aroSummary.openTerminal}
-          className="aro-work-chip"
-          data-aro-work-chip="terminal"
-          onClick={() => openSection('terminal')}
-          type="button"
-        >
-          <IconTerminal size={14} />
-          <span>{t.aroSummary.terminal}</span>
-        </button>
-        <button
-          aria-label={t.aroSummary.openPlan}
-          className="aro-work-chip"
-          data-aro-work-chip="plan"
-          onClick={() => openSection('plan')}
-          type="button"
-        >
-          <IconList size={14} />
-          <span>{planTodos.length > 0 ? t.aroSummary.planProgress(planDone, planTodos.length) : t.aroSummary.plan}</span>
-        </button>
-      </div>
+      {/* With the work pane closed the chips live here; once it opens they move into the pane. */}
+      {!fileBrowserOpen && <WorkChips />}
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}

@@ -11,6 +11,7 @@ import {
   useState
 } from 'react'
 
+import { WorkChips } from '@/app/chat/work-chips'
 import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
   IconBrain,
@@ -329,6 +330,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         onKeyDown={handleWorkspaceToolKeyDown}
         role="group"
       >
+        {/* The work chips are the pane's tabs; the strip below only names a section they don't cover. */}
+        <WorkChips />
         <div className="workspace-tabs-scroll">
           {openTabs.map(tabId => {
             const config = SECTION_CONFIG[tabId]

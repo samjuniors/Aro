@@ -2,27 +2,15 @@ import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 
-import { openSession } from '@/app/open-session'
 import { openWorkspaceTab } from '@/app/right-sidebar/store'
 import { NEW_CHAT_ROUTE } from '@/app/routes'
 import {
   IconBranch,
-  IconChevronDown,
   IconMore,
-  IconPlus,
-  IconSearch
+  IconPlus
 } from '@/aro/Icons'
-import { formatMessageTimestamp } from '@/components/assistant-ui/thread/timestamp'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { Codicon } from '@/components/ui/codicon'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { NEW_SESSION_TITLE, sessionTitle } from '@/lib/chat-runtime'
@@ -172,109 +160,13 @@ export function SessionHeader({
         <div className="flex min-w-0 items-center gap-1.5">
           {showProfileTag && <ProfileTag className="mr-1 shrink-0" profile={activeStoredSession?.profile} />}
 
-          {/* Keep the blank draft header clear; stored chats can switch history here. */}
+          {/* Codex-style title: the task, then its project. Switching tasks lives in the sidebar. */}
           {showSessionSwitcher && (
-            <DropdownMenu onOpenChange={setDropdownOpen} open={dropdownOpen}>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={cn(
-                    'aro-session-title group flex max-w-[420px] min-w-0 cursor-pointer items-center gap-2 rounded-control px-1.5 py-1 transition-colors hover:bg-aro-hover',
-                    dropdownOpen && 'bg-aro-hover'
-                  )}
-                  type="button"
-                >
-                  <Codicon className="aro-session-project-icon" name="folder" />
-                  <span
-                    className={cn(
-                      'aro-session-status-dot size-[7px] shrink-0 rounded-full',
-                      busy
-                        ? 'animate-aro-breathe bg-aro-cyan'
-                        : activeStoredSession
-                          ? 'bg-aro-mint'
-                          : 'bg-aro-line-strong'
-                    )}
-                  />
-                  <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>{title}</span>
-                  {busy && <span aria-label={t.aroShell.working} className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
-                  <IconChevronDown
-                    className="aro-session-switcher-chevron shrink-0 text-aro-ink-4 opacity-70 transition-transform group-hover:translate-y-px"
-                    size={11}
-                  />
-                </button>
-              </DropdownMenuTrigger>
-
-              <DropdownMenuContent align="start" className="w-[320px] p-1.5 sm:w-[360px]">
-                <div className="relative mb-1 px-1 pt-1">
-                  <IconSearch className="pointer-events-none absolute top-1/2 left-3 size-3 -translate-y-1/2 text-aro-ink-4" />
-                  <input
-                    aria-label={t.aroShell.searchHistory}
-                    autoFocus
-                    className="h-7 w-full rounded-control border border-aro-line-soft bg-aro-sunken pr-2 pl-7 text-aro-md text-aro-ink placeholder:text-aro-ink-3 focus:border-aro-iris/50 focus:outline-none"
-                    onChange={e => setSearch(e.target.value)}
-                    placeholder={t.aroShell.searchHistoryPh}
-                    value={search}
-                  />
-                </div>
-
-                <DropdownMenuLabel>{t.aroShell.recentChats}</DropdownMenuLabel>
-
-                <div className="aro-scroll-thin max-h-[280px] overflow-y-auto">
-                  {filteredSessions.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-aro-sm text-aro-ink-3">
-                      No sessions found
-                    </div>
-                  ) : (
-                    filteredSessions.map(s => {
-                      const sTitle = sessionTitle(s)
-                      const isActive = activeStoredSession && sessionMatchesStoredId(s, activeStoredSession.id)
-
-                      const time = s.last_active
-                        ? formatMessageTimestamp(new Date(s.last_active * 1000), t.assistant.thread)
-                        : ''
-
-                      return (
-                        <DropdownMenuItem
-                          className={cn(
-                            'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-md transition-colors',
-                            isActive
-                              ? 'bg-aro-raise text-aro-ink font-medium'
-                              : 'text-aro-ink-2 hover:bg-aro-hover hover:text-aro-ink'
-                          )}
-                          key={s.id}
-                          onClick={() => {
-                            setDropdownOpen(false)
-                            openSession(s.id, navigate)
-                          }}
-                        >
-                          <span
-                            className={cn(
-                              'size-1.5 shrink-0 rounded-full',
-                              isActive ? 'bg-aro-cyan' : 'bg-aro-line-strong'
-                            )}
-                          />
-                          <span className="min-w-0 flex-1 truncate">{sTitle}</span>
-                          {time && <span className="shrink-0 text-aro-sm tabular-nums text-aro-ink-3">{time}</span>}
-                        </DropdownMenuItem>
-                      )
-                    })
-                  )}
-                </div>
-
-                <DropdownMenuSeparator className="my-1 bg-aro-line-soft" />
-
-                <DropdownMenuItem
-                  className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-xs text-aro-iris-soft transition-colors hover:bg-aro-hover hover:text-aro-iris"
-                  onClick={() => {
-                    setDropdownOpen(false)
-                    navigate(NEW_CHAT_ROUTE)
-                  }}
-                >
-                  <IconPlus className="shrink-0" size={12} />
-                  <span className="flex-1 font-medium">{t.aroShell.newSession}</span>
-                  <span className="font-aro-mono text-[var(--aro-text-2xs,10px)] text-aro-ink-4 opacity-70">⌘N</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            <div className="aro-session-title flex max-w-[460px] min-w-0 items-center gap-2 px-1.5 py-1">
+              <span className="min-w-0 truncate text-aro-md font-medium text-aro-ink" title={title}>{title}</span>
+              {busy && <span aria-label={t.aroShell.working} className="aro-session-working" role="status"><Codicon className="aro-summary-spin" name="loading" /></span>}
+              {cwd && <span className="shrink-0 truncate text-aro-md text-aro-ink-3">{resolveProjectDisplayName(cwd)}</span>}
+            </div>
           )}
 
           {branch && (
