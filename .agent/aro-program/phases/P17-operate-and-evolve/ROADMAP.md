@@ -181,6 +181,12 @@ Source: `evidence/competitor-watch/2026-12-16.md`. Not scope; same draft-PR rule
   error unless `config.yaml` allows it. No env var, no system-prompt change. Accept: E2E against a temp `HERMES_HOME` for both outcomes.
   Files likely: `tui_gateway/server.py` (`_resolve_agent_model_runtime`), `aro_cli/fallback_config.py`, `aro_cli/runtime_provider.py`,
   `cron/`, `tests/tui_gateway/`. Size: S verify / M build.
+  Step 1 verified 2026-12-18: the model fallback chain is opt-in and already posts a notice; the gap is the credential pool — an
+  OAuth (subscription) entry and an API-key entry for one provider rotated a limited session onto the key with only a log line, and new
+  sessions selected the key while the subscription was benched. Built: "Billing switch" notice on OAuth→key rotation +
+  `credential_pool_allow_metered_rotation` (config.yaml, default true; false keeps such pools off the key). ADR 0038 proposed.
+  Not built: block-by-default for unattended runs, same flag for the model fallback chain, attended ask-before-switch.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/148 (branch aro/cw-2026-12-18-billing-class-guard) — awaiting founder review.
 - Re-rank: **CW-12 (goal spend cap) is the next pick** — ZCode 4.2.1 (12-15) pauses workflows at usage limits with an auto-continue toggle.
 - Folded into CW-4: MCP client / compaction tracing (Claude Platform 12-15..16), partner-plugin counts and browser URL allowlists
   (Antigravity 2.41.1) — keep, don't headline.
@@ -206,3 +212,22 @@ Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule
   Grok Build 3.34 fixed this 12-10) and refuses same-name skill shadowing (`tools/skills_tool.py`; Claude Code 2.1.349 12-16).
 - Not pursued: queued `/compress` during a reply (Kimi 2.10.1; me-too), auto-applied MCP config (conflicts with the cache invariant),
   Sign in with Claude, Rust SDK, usage-by-tag analytics, NVIDIA Nemotron 3.5 Decision (D-25 intake owns models).
+
+### 2026-12-18 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule as above.
+
+- CW-14 picked today (verify done, built) — see its entry above; draft PR #148.
+- [ ] CW-16. **MCP argument-scoped deny/ask rules** (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
+  12-17). Step 1: check whether the existing user deny rules / permanent allowlist (`tools/approval_floors.py`) and their config shape
+  can take an MCP form (`mcp_<server>_<tool>(arg:glob)`) without a new rule language; list which catalog MCP write tools users would
+  scope (repo, path, channel). Step 2 only if reusable: deny and always-ask rules first (fail-closed, never a broadening allow),
+  matched on the call's top-level arguments before the RPC fires; no new core tool, no env var, profile-scoped config.
+  Accept: E2E against a temp `HERMES_HOME` with a stub MCP server — a denied argument is blocked before transport, a non-matching
+  call follows today's trust/readOnlyHint path. Files likely: `tools/approval_floors.py`, `tools/mcp_tool_handlers.py`,
+  `aro_cli/config_defaults.py`, `tests/tools/`. Size: S verify / M build.
+- Re-rank: **CW-9 (steer-through-compression, S verify) is the next pick**, then CW-15, then CW-16.
+- DIFFERENTIATE (no build): Aro's hardline delete floor already runs before allow rules, yolo and `approvals.mode=off` (CW-13);
+  Claude Code 2.1.352 made the same change for auto mode 12-17.
+- Folded into CW-4: partner-plugin counts and sectioned settings (Antigravity 2.42.0), OTel tool-name enrichment (Claude Code 2.1.352).
+- Not pursued: `/code-review --stack` (niche stacked-branch workflow), `pluginRedirects` managed setting, Enterprise Frontier
+  Safeguards, Model Hardware Standard (physical devices; outside Aro's scope).

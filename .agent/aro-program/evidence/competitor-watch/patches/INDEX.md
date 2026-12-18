@@ -1,6 +1,6 @@
 # Competitor-watch implementation index
 
-State checked against GitHub on 2026-12-17. Pending = not `merged` and not `closed-superseded`.
+State checked against GitHub on 2026-12-18. Pending = not `merged` and not `closed-superseded`.
 
 | Item | PR | Branch | State | Patches |
 |---|---|---|---|---|
@@ -12,3 +12,4 @@ State checked against GitHub on 2026-12-17. Pending = not `merged` and not `clos
 | CW-13 Catastrophic-delete floor | #121 | aro/cw-2026-12-15-hardline-rm-gaps | closed-superseded by #129 (merged 2026-12-15) | not kept |
 | CW-11 Resume with an unavailable model | #132 | aro/cw-2026-12-16-resume-unavailable-model | **draft PR — pending founder review** | [2026-12-16/](2026-12-16/) 0001–0003 (made from the PR branch on 2026-12-17) |
 | CW-12 Goal spend cap | #145 | aro/cw-2026-12-17-goal-token-cap | **draft PR — pending founder review** (CI green) | [2026-12-17/](2026-12-17/) 0001–0002 |
+| CW-14 Billing-class guard on credential-pool rotation | #148 | aro/cw-2026-12-18-billing-class-guard | **draft PR — pending founder review** | [2026-12-18/](2026-12-18/) 0001–0002 |
