@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router'
 import { Pill } from '@/app/settings/primitives'
 import { SETTING_IDS, settingElementId } from '@/app/settings/settings-manifest'
 import { triggerHaptic } from '@/lib/haptics'
-import { Book, ChevronRight, Users } from '@/lib/icons'
+import { ChevronRight } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
 import { $aroFeatures, ARO_FEATURE_METADATA, type AroFeatureFlags, setAroFeature } from './flags'
-import { ARO_AGENTS_ROUTE, ARO_DOCTOR_ROUTE, ARO_RULES_ROUTE } from './register'
+import { ARO_DOCTOR_ROUTE } from './register'
 
 /**
  * Aro-specific local developer controls, grouped under Advanced → Desktop.
@@ -31,6 +31,7 @@ export function AroDeveloperSettings() {
           {(Object.keys(ARO_FEATURE_METADATA) as (keyof AroFeatureFlags)[]).map(key => {
             const meta = ARO_FEATURE_METADATA[key]
             const enabled = features[key]
+
             return (
               <div className="flex flex-wrap items-center justify-between gap-4 py-3" key={key}>
                 <div className="max-w-lg space-y-1">
@@ -67,10 +68,8 @@ export function AroDeveloperSettings() {
         <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
           Aro tools and diagnostics
         </summary>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+        <div className="mt-3 grid gap-2">
           {([
-            { label: 'Global Rules', description: 'Workspace instructions', route: ARO_RULES_ROUTE, icon: Book },
-            { label: 'Agent Adapters', description: 'Agents and subagents', route: ARO_AGENTS_ROUTE, icon: Users },
             { label: 'Aro Doctor', description: 'Readiness and diagnostics', route: ARO_DOCTOR_ROUTE, icon: ChevronRight }
           ] as const).map(item => (
             <button

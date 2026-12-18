@@ -42,9 +42,6 @@
     "app/starmap/color.ts": {
       "hexLiterals": 1
     },
-    "aro/AgentsView.tsx": {
-      "hexLiterals": 2
-    },
     "aro/AroProjectDialog.tsx": {
       "hexLiterals": 6
     },

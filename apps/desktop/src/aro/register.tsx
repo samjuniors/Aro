@@ -26,12 +26,10 @@ import { type RouteContribution, ROUTES_AREA, SIDEBAR_NAV_AREA, type SidebarNavC
 import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
 import { registry } from '@/contrib/registry'
 
-import { AroAgentsPage } from './AgentsView'
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { AroBridgeView } from './AroBridgeView'
 import { AroDoctorPage } from './OnboardingDoctorView'
 import { AroReviewPage } from './ReviewHunks'
-import { AroRulesPage } from './RulesView'
 import { AroTasksPage } from './TasksBoard'
 import { AroTranscriptPage } from './ToolTimeline'
 
@@ -40,8 +38,6 @@ export const ARO_TRANSCRIPT_ROUTE = '/aro-transcript'
 export const ARO_REVIEW_ROUTE = '/aro-review'
 export const ARO_TASKS_ROUTE = '/aro-tasks'
 export const ARO_AGENT_ROUTE = '/aro-agent'
-export const ARO_RULES_ROUTE = '/aro-rules'
-export const ARO_AGENTS_ROUTE = '/aro-agents'
 export const ARO_DOCTOR_ROUTE = '/aro-doctor'
 
 registry.registerMany([
@@ -75,20 +71,6 @@ registry.registerMany([
     render: () => <AroBridgeView />,
   },
   {
-    id: 'aro-rules',
-    area: ROUTES_AREA,
-    title: 'Aro Rules',
-    data: { path: ARO_RULES_ROUTE } satisfies RouteContribution,
-    render: () => <AroRulesPage />,
-  },
-  {
-    id: 'aro-agents',
-    area: ROUTES_AREA,
-    title: 'Aro Agents',
-    data: { path: ARO_AGENTS_ROUTE } satisfies RouteContribution,
-    render: () => <AroAgentsPage />,
-  },
-  {
     id: 'aro-doctor',
     area: ROUTES_AREA,
     title: 'Aro Doctor',
@@ -120,18 +102,6 @@ registry.registerMany([
     area: SIDEBAR_NAV_AREA,
     order: 52,
     data: { codicon: 'checklist', label: 'Aro Tasks', path: ARO_TASKS_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
-    id: 'aro-rules',
-    area: SIDEBAR_NAV_AREA,
-    order: 54,
-    data: { codicon: 'book', label: 'Aro Rules', path: ARO_RULES_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
-    id: 'aro-agents',
-    area: SIDEBAR_NAV_AREA,
-    order: 55,
-    data: { codicon: 'hubot', label: 'Aro Agents', path: ARO_AGENTS_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-doctor',

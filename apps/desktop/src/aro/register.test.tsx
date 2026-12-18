@@ -5,10 +5,8 @@ import { registry } from '@/contrib/registry'
 
 import {
   ARO_AGENT_ROUTE,
-  ARO_AGENTS_ROUTE,
   ARO_DOCTOR_ROUTE,
   ARO_REVIEW_ROUTE,
-  ARO_RULES_ROUTE,
   ARO_TASKS_ROUTE,
   ARO_TRANSCRIPT_ROUTE
 } from './register'
@@ -22,8 +20,6 @@ describe('Aro Registration (register.tsx)', () => {
     expect(paths).toContain(ARO_REVIEW_ROUTE)
     expect(paths).toContain(ARO_TASKS_ROUTE)
     expect(paths).toContain(ARO_AGENT_ROUTE)
-    expect(paths).toContain(ARO_RULES_ROUTE)
-    expect(paths).toContain(ARO_AGENTS_ROUTE)
     expect(paths).toContain(ARO_DOCTOR_ROUTE)
   })
 
@@ -38,13 +34,11 @@ describe('Aro Registration (register.tsx)', () => {
         ARO_AGENT_ROUTE,
         ARO_REVIEW_ROUTE,
         ARO_TASKS_ROUTE,
-              ARO_RULES_ROUTE,
-        ARO_AGENTS_ROUTE,
         ARO_DOCTOR_ROUTE
       ].includes(path) : false
     })
 
-    expect(aroNavs.length).toBe(7)
+    expect(aroNavs.length).toBe(5)
 
     const transcriptNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_TRANSCRIPT_ROUTE)
     expect(transcriptNav?.order).toBe(50)
@@ -62,14 +56,6 @@ describe('Aro Registration (register.tsx)', () => {
     expect(tasksNav?.order).toBe(52)
     expect((tasksNav?.data as { label?: string })?.label).toBe('Aro Tasks')
 
-    const rulesNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_RULES_ROUTE)
-    expect(rulesNav?.order).toBe(54)
-    expect((rulesNav?.data as { label?: string })?.label).toBe('Aro Rules')
-
-    const agentsNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_AGENTS_ROUTE)
-    expect(agentsNav?.order).toBe(55)
-    expect((agentsNav?.data as { label?: string })?.label).toBe('Aro Agents')
-
     const doctorNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_DOCTOR_ROUTE)
     expect(doctorNav?.order).toBe(56)
     expect((doctorNav?.data as { label?: string })?.label).toBe('Aro Doctor')
@@ -86,8 +72,6 @@ describe('Aro Registration (register.tsx)', () => {
         ARO_REVIEW_ROUTE,
         ARO_TASKS_ROUTE,
               ARO_AGENT_ROUTE,
-        ARO_RULES_ROUTE,
-        ARO_AGENTS_ROUTE,
         ARO_DOCTOR_ROUTE
       ].includes(path) : false
     })

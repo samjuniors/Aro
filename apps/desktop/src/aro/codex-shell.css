@@ -388,8 +388,8 @@
   margin-inline-start: auto;
   padding-inline: 14px;
   border-radius: var(--aro-radius-panel);
-  background: var(--aro-iris);
-  color: var(--aro-on-iris);
+  background: var(--aro-ink);
+  color: var(--aro-bg);
   font-size: var(--aro-text-sm);
   font-weight: 600;
   cursor: pointer;
@@ -517,3 +517,17 @@
 }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-add:hover { color: var(--aro-ink); background: var(--aro-active); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap:hover .aro-nav-row-add { color: var(--aro-ink-2); }
+
+/* App-wide Claude-style chrome: primary actions are neutral (ink on canvas), the olive accent stays for small marks only. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(button, a)[data-variant='default'],
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(button, a).bg-aro-iris {
+  background: var(--aro-ink); color: var(--aro-bg); box-shadow: none;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(button, a)[data-variant='default']:hover:not(:disabled),
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(button, a).bg-aro-iris:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--aro-ink) 88%, var(--aro-bg)); filter: none;
+}
+/* Old workbench labels (ALL CAPS, wide tracking, mono) read as sentence-case UI text. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .uppercase:not(kbd, kbd *) {
+  text-transform: none; letter-spacing: normal; font-family: var(--font-sans);
+}
