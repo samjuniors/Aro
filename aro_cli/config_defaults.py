@@ -39,6 +39,9 @@ DEFAULT_CONFIG = {
     # of switching the turn to a fallback model.
     "fallback": {"min_switch_reset_seconds": 0},
     "credential_pool_strategies": {},
+    # false: a pool that holds a subscription (OAuth) credential never rotates onto an API key (metered
+    # billing); the turn fails on the subscription limit instead. true keeps rotating, with a visible notice.
+    "credential_pool_allow_metered_rotation": True,
     "toolsets": ["hermes-cli"],
     # journal_mode: SQLite journal mode for every Hermes DB. "wal" default; use "delete" on
     # weak-fsync/shared filesystems where WAL is not crash-safe (macOS virtiofs, NFS, SMB).
