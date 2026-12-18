@@ -31,6 +31,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { modelOptionsQueryKey } from '@/lib/model-options'
+import { modelDisplayParts } from '@/lib/model-status-label'
 import { queryClient } from '@/lib/query-client'
 import { $currentModel, $currentProvider, $currentReasoningEffort } from '@/store/session'
 
@@ -125,33 +126,26 @@ describe('AroModelMenuPanel', () => {
     queryClient.clear()
   })
 
-  it('opens on a short list of models with plain job labels', async () => {
+  it('opens on the models you use, then Effort and More models', async () => {
     inOpenMenu(
       <AroModelMenuPanel {...hostProps}>
         <div data-testid="catalog-children" />
       </AroModelMenuPanel>
     )
 
-    expect(await screen.findByText('Recent')).not.toBeNull()
-    expect(screen.getByText('Everyday coding')).not.toBeNull()
-    expect(screen.getByText('Hardest problems, slower')).not.toBeNull()
+    expect(await screen.findByText('Model')).not.toBeNull()
+    expect(screen.getByText(modelDisplayParts('claude-opus-4-8').name)).not.toBeNull()
+    expect(screen.getByText('Effort')).not.toBeNull()
+    expect(screen.getByText('Medium')).not.toBeNull()
+    expect(screen.getByText('More models')).not.toBeNull()
     expect(screen.queryByTestId('catalog-children')).toBeNull()
-  })
-
-  it('searches every connected model', async () => {
-    inOpenMenu(<AroModelMenuPanel {...hostProps} />)
-
-    fireEvent.change(await screen.findByRole('textbox', { name: 'Search all models' }), { target: { value: 'qwen' } })
-
-    expect(await screen.findByText('Runs on this computer')).not.toBeNull()
-    expect(screen.queryByText('Everyday coding')).toBeNull()
   })
 
   it('switches model and closes when a row is picked', async () => {
     const close = vi.fn()
     inOpenMenu(<AroModelMenuPanel {...hostProps} />, close)
 
-    fireEvent.click(await screen.findByText('Hardest problems, slower'))
+    fireEvent.click(await screen.findByText(modelDisplayParts('claude-opus-4-8').name))
 
     await waitFor(() =>
       expect(selectModelMock).toHaveBeenCalledWith(expect.objectContaining({ model: 'claude-opus-4-8', provider: 'anthropic' }))
@@ -166,7 +160,7 @@ describe('AroModelMenuPanel', () => {
       </AroModelMenuPanel>
     )
 
-    fireEvent.click(await screen.findByText('All providers and models'))
+    fireEvent.click(await screen.findByText('More models'))
     expect(screen.getByTestId('catalog-children')).not.toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: 'Back' }))

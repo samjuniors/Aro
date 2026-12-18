@@ -162,9 +162,9 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-root'] { --composer-fill: var(--codex-composer); --composer-shell-pad-block-end: 12px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
   background: var(--codex-composer);
-  border-color: var(--aro-line-strong);
+  border-color: var(--aro-line);
   border-radius: var(--aro-radius-overlay);
-  box-shadow: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 4%), 0 4px 14px rgb(0 0 0 / 4%);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-fade'] { padding: 10px 12px 8px; gap: 4px; }

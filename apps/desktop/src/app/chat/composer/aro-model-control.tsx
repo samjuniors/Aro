@@ -35,8 +35,9 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
   const modelReady = useStore($desktopOnboarding).configured !== false
 
   const pending = useStore(view.$reasoningEffortPending)
-  const provider = (useStore(view.$provider) || model.provider || '').toLowerCase()
-  const isLocal = provider.includes('local') || provider === 'ollama' || provider === 'llamacpp'
+  const effort = useStore(view.$reasoningEffort)
+  const levels = t.aroCompose.levels as Record<string, string>
+  const effortLabel = modelReady && currentModel && model.supportsReasoning !== false ? levels[effort] : undefined
 
   // Closing the menu ends its claim on the keyboard (same contract as the
   // model/reasoning pills): Radix would otherwise restore focus to this
@@ -68,10 +69,10 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
           type="button"
           variant="ghost"
         >
-          <span aria-hidden className="aro-model-dot" data-local={isLocal ? '' : undefined} />
           <span className="max-w-[160px] truncate">
             {!modelReady ? t.aroCompose.chooseModel : currentModel ? modelDisplayParts(currentModel).name : '…'}
           </span>
+          {effortLabel ? <span className="aro-model-effort">{effortLabel}</span> : null}
           {pending ? <GlyphSpinner className="opacity-50" spinner="braille" /> : null}
           <svg
             aria-hidden="true"
@@ -87,8 +88,8 @@ export function AroModelControl({ disabled, model }: { disabled: boolean; model:
       <ModelPickerContent
         align="end"
         className="aro-pick-pop w-[min(340px,calc(100vw-16px))] max-w-[calc(100vw-16px)] p-0"
-        side="top"
-        sideOffset={8}
+        side="bottom"
+        sideOffset={6}
       >
         <ModelMenuCloseContext.Provider value={() => setMenuOpen(false)}>
           {model.aroMenu}

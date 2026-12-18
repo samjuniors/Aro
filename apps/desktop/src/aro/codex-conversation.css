@@ -314,3 +314,38 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row]:not([data-tool-open]) {
   display: none;
 }
+
+/* ── Tool runs, Claude-style: a quiet grey line ("Ran 3 commands ›") that
+   opens into one light bordered list, one row per call. ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] :is(span, p) {
+  font-size: var(--aro-text-sm);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary]:hover :is(span, p) {
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] > * {
+  background: transparent;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div {
+  gap: 0;
+  margin-block-start: 4px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-raise);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div [data-aro-tool-card] {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-color: var(--aro-line-soft);
+  border-radius: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > :last-child [data-aro-tool-card],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > [data-aro-tool-card]:last-child {
+  border-bottom-width: 0;
+}

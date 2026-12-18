@@ -89,6 +89,7 @@ import { $autoSpeakReplies } from '@/store/voice-prefs'
 import { useTheme } from '@/themes'
 
 import { ApprovalModePill } from './approval-mode-pill'
+import { AroModelControl } from './aro-model-control'
 import { AttachmentList } from './attachments'
 import {
   acceptsTriggerCompletion,
@@ -1241,6 +1242,8 @@ export function ChatBar({
           sessionId={sessionId}
         />
       )}
+      {!isAro && (
+      <>
       <Button
         aria-label={t.aroComposer.slashCommands}
         className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
@@ -1267,6 +1270,8 @@ export function ChatBar({
           @
         </span>
       </Button>
+      </>
+      )}
     </div>
   )
 
@@ -1307,7 +1312,7 @@ export function ChatBar({
       envControl={envControl}
       foldVoice={foldVoice}
       hasComposerPayload={hasComposerPayload}
-      hideModelPill={guidedChat}
+      hideModelPill={guidedChat || isAro}
       leadingCluster={leadingCluster}
       minimal={minimal}
       modeControl={isAro ? undefined : modeControl}
@@ -1561,6 +1566,7 @@ export function ChatBar({
               hudNativeDrag && 'hud-native-drag pt-4 [-webkit-app-region:drag]'
             )}
             data-aro-composer=""
+            data-aro-in-task={sessionId && !sessionId.startsWith('draft_') ? '' : undefined}
             data-drag-active={dragActive ? '' : undefined}
             data-hud-grabbing={hudGrabbing ? '' : undefined}
             data-popped-out={poppedOut ? '' : undefined}
@@ -1695,28 +1701,6 @@ export function ChatBar({
                     additions beside the "+" menu and before the controls.
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
-                  {isAro && (
-                    // Where Aro works and how freely, as one row of chips: project and branch on the left, permissions on the right.
-                    <div className="aro-chiprow" data-slot="composer-rail">
-                      <ProjectPickerControl
-                        cwd={cwd}
-                        disabled={inputDisabled}
-                        placement="header"
-                        profile={profile}
-                        sessionId={sessionId}
-                      />
-                      {cwd ? (
-                        <EnvPill
-                          cwd={cwd}
-                          disabled={disabled}
-                          onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}
-                          onOpenWorktree={path => requestStartWorkSession(path)}
-                        />
-                      ) : null}
-                      <span className="flex-1" />
-                      {modeControl}
-                    </div>
-                  )}
                   <RestoredDraftNotice
                     freshDraft={activeQueueSessionKey === null}
                     onUndone={clearDraft}
@@ -1768,6 +1752,29 @@ export function ChatBar({
               </div>
             </div>
           </ComposerPrimitive.Root>
+          {isAro && !hudMode && (
+            // Under the card, like Claude: where Aro works on the left, model and effort on the right.
+            <div className="aro-chiprow" data-slot="composer-rail">
+              <ProjectPickerControl
+                cwd={cwd}
+                disabled={inputDisabled}
+                placement="header"
+                profile={profile}
+                sessionId={sessionId}
+              />
+              {cwd ? (
+                <EnvPill
+                  cwd={cwd}
+                  disabled={disabled}
+                  onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}
+                  onOpenWorktree={path => requestStartWorkSession(path)}
+                />
+              ) : null}
+              {modeControl}
+              <span className="flex-1" />
+              {state.model.aroMenu && !guidedChat ? <AroModelControl disabled={disabled} model={state.model} /> : null}
+            </div>
+          )}
           {isAro && !isAro && Boolean(chatBarCurrentProject && chatBarCurrentRoot) && (
             <AroRepoBar
               cwd={chatBarCurrentRoot}
@@ -1783,11 +1790,6 @@ export function ChatBar({
           <div className={cn(composerFloatingStrip, 'px-[5px] pt-1.5 empty:hidden')}>
             <ContribSlot area={COMPOSER_AREAS.underside} />
           </div>
-          {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && (
-            <p className="mt-2 text-center text-aro-xs text-(--ui-text-quaternary) select-none pointer-events-none" data-slot="composer-empty-hint">
-              Blank canvas — nothing is connected until you choose a project and model.
-            </p>
-          )}
           {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && !poppedOut && <WaitingOnYou />}
           {/* The floating voice orb, driven by THIS composer's real voice
               engine (dictation pipeline + VAD conversation). Fixed-position,
@@ -2142,7 +2144,7 @@ function ProjectPickerControl({
           </Button>
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="top" sideOffset={8}>
+      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="bottom" sideOffset={6}>
         <div className="repo-chooser">
           {currentRoot && effectiveStatus ? (
             <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">

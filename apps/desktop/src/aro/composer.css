@@ -1,7 +1,7 @@
 /* Aro composer (Aro UI only; markup: app/chat/composer/index.tsx, layout 'compose').
-   One soft card: a row of chips on top (project, branch or worktree, and
-   permissions on the right), the editor, then a footer with tokens on the
-   left and Thinking, the model and Send on the right. */
+   One soft card (editor, then + on the left and voice and Send on the right),
+   with a quiet row of chips under it: project, branch, permissions, and the
+   model with its effort on the right. */
 
 :root[data-aro-ui='true'] [data-aro-composer-layout='compose'] {
   border-radius: var(--aro-radius-composer);
@@ -19,59 +19,54 @@
   transform: translateY(-120px);
 }
 
-/* ── Context chips ──────────────────────────────────────────────────── */
+/* ── Context chips: a quiet row under the card (Claude-style) ───────── */
 
-:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-chiprow {
+:root[data-aro-ui='true'] .aro-chiprow {
   display: flex;
   min-width: 0;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin: -2px 0 2px;
+  gap: 2px;
+  margin-top: 6px;
+  padding: 0 6px;
 }
 
-/* Project, branch and permission read as one family of quiet chips. */
-:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-chiprow :is([data-aro-project-control] button, [data-aro-env-pill], [data-aro-approval-mode]) {
-  height: 28px;
+/* Project, branch, permission and model are plain text buttons: no border, no fill until hover. */
+:root[data-aro-ui='true'] .aro-chiprow :is([data-aro-project-control], [data-aro-project-control] button, [data-aro-env-pill], button[data-aro-approval-mode], button[data-aro-model-control]) {
+  height: 26px;
   gap: 6px;
-  padding: 0 10px;
-  border: 1px solid var(--aro-line-soft);
+  padding: 0 8px;
+  border: 0;
   border-radius: var(--aro-radius-control);
-  background: var(--aro-well);
+  background: transparent;
   box-shadow: none;
+  font-family: var(--aro-font-ui);
   font-size: var(--aro-text-sm);
+  font-weight: 400;
   color: var(--aro-ink-2);
-  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard);
+  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard);
 }
 
-:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-chiprow :is([data-aro-project-control] button, [data-aro-env-pill], [data-aro-approval-mode]):hover {
-  border-color: var(--aro-line);
+:root[data-aro-ui='true'] .aro-chiprow [data-aro-project-control] button {
+  padding: 0;
+}
+
+:root[data-aro-ui='true'] .aro-chiprow :is([data-aro-project-control], [data-aro-env-pill], button[data-aro-approval-mode], button[data-aro-model-control]):hover,
+:root[data-aro-ui='true'] .aro-chiprow :is([data-aro-env-pill], button[data-aro-approval-mode], button[data-aro-model-control])[data-state='open'] {
   background: var(--aro-hover);
   color: var(--aro-ink);
 }
 
-:root[data-aro-ui='true'] [data-aro-composer-layout='compose'] .aro-chiprow [data-aro-env-pill] {
-  font-family: var(--aro-font-code);
-  font-size: var(--aro-text-xs);
-}
-
-/* Permissions carry the mode's colour on a faint tint of it (rev3 prototype):
-   blue shield for ask-first, lime for auto-edit, rose for full auto; plan stays quiet. */
+/* Permissions keep the mode's colour as text only: blue ask-first, lime auto-edit, amber smart, rose full auto. */
 :root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='manual'] { color: var(--aro-sky-fg); }
 :root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='accept_edits'] { color: var(--aro-iris); }
-
-:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']),
-:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']):hover {
-  border-color: color-mix(in srgb, currentColor 24%, transparent);
-  background: color-mix(in srgb, currentColor 9%, transparent);
-  font-weight: 500;
-}
-
-:root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:not([data-mode='plan']):hover {
-  background: color-mix(in srgb, currentColor 15%, transparent);
-}
 :root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode][data-mode='smart'] { color: var(--aro-amber); }
 :root[data-aro-ui='true'] .aro-chiprow button[data-aro-approval-mode]:is([data-mode='off'], [data-aro-yolo='on']) { color: var(--aro-rose); }
+
+/* Model chip: name, then the effort level in a lighter ink. */
+:root[data-aro-ui='true'] .aro-chiprow .aro-model-effort {
+  color: var(--aro-ink-3);
+}
 
 /* ── Thinking: a pill that opens a slider of the model's levels ─────── */
 
@@ -288,17 +283,23 @@
   color: var(--aro-ink-3);
 }
 
-:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-row {
+:root[data-aro-ui='true'] .aro-pick-row {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: var(--aro-radius-panel);
   cursor: pointer;
 }
 
-:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-row[data-current] {
-  background: var(--aro-well);
+:root[data-aro-ui='true'] .aro-pick-check {
+  flex-shrink: 0;
+  color: var(--aro-iris);
+}
+
+:root[data-aro-ui='true'] .aro-pick-value {
+  margin-inline-end: 4px;
+  color: var(--aro-ink-3);
 }
 
 :root[data-aro-ui='true'] .aro-pick-text {
@@ -312,7 +313,7 @@
 :root[data-aro-ui='true'] .aro-pick-name {
   overflow: hidden;
   font-size: var(--aro-text-sm);
-  font-weight: 500;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--aro-ink);
@@ -349,8 +350,9 @@
 
 :root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-all {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: var(--aro-radius-panel);
   font-size: var(--aro-text-sm);
   color: var(--aro-ink-2);
@@ -377,4 +379,55 @@
   display: flex;
   flex-direction: column;
   gap: 1px;
+}
+
+/* ── In a task: one line, like Claude (+, the field, then voice and Send) ── */
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-slot='composer-surface'] {
+  min-height: 0;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] [data-slot='composer-fade'] {
+  flex-flow: row wrap;
+  align-items: center;
+  column-gap: 2px;
+  padding-block: 6px;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] [data-slot='composer-fade'] > * {
+  flex-basis: 100%;
+  order: -2;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] :is([data-slot='footer'], [data-aro-composer-controls]) {
+  display: contents;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] [data-aro-composer-controls] > :first-child {
+  order: -1;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] [data-slot='composer-fade'] > [data-slot='input'] {
+  min-height: 0;
+  flex: 1 1 0;
+  order: 0;
+  align-items: center;
+}
+
+:root[data-aro-ui='true'] [data-aro-in-task] [data-aro-composer-layout='compose'] [data-aro-composer-controls] > :last-child {
+  order: 1;
+}
+
+/* The voice fan's tiny chevron hint reads as a stray caret beside the mic. */
+:root[data-aro-ui='true'] [data-aro-composer] [data-slot='fan-menu-anchor'] > .codicon {
+  display: none;
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-all {
+  border: 0;
+  box-shadow: none;
+}
+
+:root[data-aro-ui='true'] [data-aro-model-menu] .aro-pick-all:is([data-state='open'], [data-highlighted]) {
+  background: var(--aro-hover);
 }

@@ -69,7 +69,7 @@ const AXE_BASELINE: Record<string, string[]> = {
 }
 
 const CONFIGURED_SCREENS = [
-  { name: 'home', hash: '', ready: /what should we build/i },
+  { name: 'home', hash: '', ready: /what.s up next|start with a project/i },
   { name: 'settings-overview', hash: '#/settings', ready: /manage your workspace/i },
   { name: 'settings-appearance', hash: '#/settings?tab=config:appearance', ready: /appearance/i },
   { name: 'settings-keys', hash: '#/settings?tab=keys', ready: /credentials/i },
@@ -104,7 +104,7 @@ for (const screen of CONFIGURED_SCREENS) {
 test.describe('configured: model picker', () => {
   test.beforeEach(async ({ page }, info) => {
     await open(page, info.project.name, true)
-    await expect(page.getByText(/what should we build/i).first()).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByText(/what.s up next|start with a project/i).first()).toBeVisible({ timeout: 60_000 })
     // The picker opens on the short list: current, recent and starred models.
     await page.locator('[data-aro-model-control]').first().click()
     await expect(page.getByText('Design Model Mini').first()).toBeVisible()
@@ -121,18 +121,10 @@ test.describe('configured: model picker', () => {
     expect(fresh, `new axe violations: ${JSON.stringify(fresh)}`).toEqual([])
   })
 
-  test('searching the short list finds any connected model', async ({ page }) => {
-    const dialog = page.getByRole('dialog', { name: 'Choose a model' })
-
-    await dialog.getByRole('textbox', { name: 'Search all models' }).fill('reasoner')
-    await expect(dialog.getByText('Design Reasoner')).toBeVisible()
-    await expect(dialog.getByText('Design Model Mini')).toHaveCount(0)
-  })
-
   test('a dialog holds the search box beside the model menu, and the keyboard drives both', async ({ page }) => {
     const dialog = page.getByRole('dialog', { name: 'Choose a model' })
     // The full catalog sits one step past the short list.
-    await dialog.getByText('All providers and models').click()
+    await dialog.getByText('More models').click()
     const search = dialog.getByRole('textbox', { name: 'Search models' })
     const list = dialog.getByRole('menu', { name: 'Models' })
 

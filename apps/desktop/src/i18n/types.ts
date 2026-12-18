@@ -3035,6 +3035,8 @@ export interface Translations {
     fast: string
     fastHint: string
     recent: string
+    modelHeading: string
+    effort: string
     searchModels: string
     allModels: string
     back: string
@@ -3534,6 +3536,7 @@ export interface Translations {
     replay: string
   }
   aroHome: {
+    greeting: (name: string) => string
     title: string
     startTitle: string
     startBody: string

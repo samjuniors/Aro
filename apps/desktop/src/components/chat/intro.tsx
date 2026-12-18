@@ -243,16 +243,16 @@ export function Intro({ personality, seed }: IntroProps) {
       <div className="w-full min-w-0">
         {isAro ? (
           <>
-            <div aria-hidden="true" className="aro-fresh-mark">
+            {noProjects || autopilot ? <div aria-hidden="true" className="aro-fresh-mark">
               {charcoal ? (
                 <span className="charcoal-welcome-mark">
                   <IconRosette size={56} stroke={1.25} />
                   <IconPrompt size={27} stroke={2} />
                 </span>
               ) : <LogoMark size={44} />}
-            </div>
-            <h1 className="m-0 font-display text-2xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-3xl">
-              {autopilot ? t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.title}
+            </div> : null}
+            <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-[2.125rem]">
+              {autopilot ? t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
             </h1>
             {autopilot ? (
               <p className="aro-start-body mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-2">
