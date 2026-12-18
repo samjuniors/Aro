@@ -124,6 +124,27 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-2a https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`, doc-only);
   CW-10 https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`, desktop renderer only). Return point unchanged.
+- 2026-12-15 competitor watch: CW-13 (catastrophic-delete floor spelling gaps) proposed; CW-10 (#110) merged 2026-12-14; CW-2a (#109)
+  superseded by #113 (evidence `evidence/competitor-watch/2026-12-15.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  none open (CW-13 merged via #129 on 2026-12-15, superseding #121). Return point unchanged.
+- 2026-12-16 competitor watch: CW-14 (billing-class guard on model fallback) proposed; CW-12 re-ranked to next pick; CW-11 verified and
+  implemented (evidence `evidence/competitor-watch/2026-12-16.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036). Return point unchanged.
+- 2026-12-17 competitor watch: CW-15 (MCP server events into the running session, verify first) proposed; CW-14 re-ranked to next
+  pick; CW-12 verified and implemented (evidence `evidence/competitor-watch/2026-12-17.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036);
+  CW-12 https://github.com/samjuniors/Aro/pull/145 (branch `aro/cw-2026-12-17-goal-token-cap`, `aro_cli/goals.py` + `/goal cap` + ADR 0037;
+  ADR number 0037 chosen to avoid #132's 0036). Return point unchanged.
+- 2026-12-18 competitor watch: CW-16 (MCP argument-scoped deny/ask rules, verify first) proposed; CW-9 re-ranked to next pick;
+  CW-14 verified and implemented (evidence `evidence/competitor-watch/2026-12-18.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-11 https://github.com/samjuniors/Aro/pull/132 (branch `aro/cw-2026-12-16-resume-unavailable-model`, `tui_gateway/server.py` + ADR 0036);
+  CW-12 https://github.com/samjuniors/Aro/pull/145 (branch `aro/cw-2026-12-17-goal-token-cap`, `aro_cli/goals.py` + `/goal cap` + ADR 0037);
+  CW-14 https://github.com/samjuniors/Aro/pull/148 (branch `aro/cw-2026-12-18-billing-class-guard`, `agent/agent_runtime_helpers.py` +
+  `agent/credential_pool.py` + ADR 0038). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
