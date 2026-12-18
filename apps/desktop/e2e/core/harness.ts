@@ -16,6 +16,8 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
+import { answerFolderDialog } from '../folder-dialog'
+
 import { resolveElectronBinary } from '../electron-binary'
 
 export const DESKTOP_ROOT = path.resolve(import.meta.dirname, '..', '..')
@@ -193,11 +195,7 @@ export async function launchCoreApp(env: Record<string, string>): Promise<{ app:
   app.process().stderr?.on('data', collect)
   APP_LOGS.set(app, lines)
 
-  // A new task asks for its project folder with the native dialog; answer with the sandbox home.
-  // Specs that pick files install their own stub over this one.
-  await app.evaluate(({ dialog }, dir) => {
-    ;(dialog as any).showOpenDialog = async () => ({ canceled: false, filePaths: [dir] })
-  }, env.HOME)
+  await answerFolderDialog(app, env.HOME)
 
   const page = await app.firstWindow()
   // The first-session tour's driver.js scrim intercepts every click outside its target; specs
