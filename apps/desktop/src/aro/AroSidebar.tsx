@@ -35,7 +35,13 @@ import { WorktreeDialog } from '@/app/chat/sidebar/projects/worktree-dialog'
 import { openSession } from '@/app/open-session'
 import { CAPABILITIES_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
-import { $autopilotDraft, isLeadSession, leaveAutopilotDraft, openAutopilot } from '@/aro/autopilot/autopilot'
+import {
+  $autopilotCreating,
+  $autopilotDraft,
+  isLeadSession,
+  leaveAutopilotDraft,
+  openAutopilot
+} from '@/aro/autopilot/autopilot'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -457,8 +463,12 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   }, [effectiveProjects, pinnedProjectIds, archiveMode])
 
   const isPinnedFolded = Boolean(folds['__section_pinned__'])
+
   // Projects stay folded to their one-line header until the user opens them.
-  const isProjectsFolded = folds['__section_projects__'] ?? false
+  // The codex shell hides the Projects heading, so its fold can't hide the groups there.
+  const isProjectsFolded =
+    document.documentElement.dataset.aroShell === 'codex' ? false : (folds['__section_projects__'] ?? false)
+
   const [showAllTasks, setShowAllTasks] = useState(false)
   const autopilotOn = cronJobs.filter(job => job.enabled).length
   const totalPinnedCount = pinnedSessions.length + pinnedProjectsList.length
@@ -1315,33 +1325,48 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               <IconSearch size={16} />
               <span className="rail-label">{t.aroComposer.whereSearch}</span>
             </button>
-            <button
-              aria-current={
-                (autopilotDraft && location.pathname === NEW_CHAT_ROUTE) ||
-                isLeadSession(selectedSessionId)
-                  ? 'page'
-                  : undefined
-              }
-              className="sidebar-navigation-row aro-lead-row"
-              data-aro-lead=""
-              onClick={() => openAutopilot(navigate)}
-              type="button"
-            >
-              <svg
-                aria-hidden="true"
-                fill="none"
-                height="16"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.8"
-                viewBox="0 0 24 24"
-                width="16"
+            <div className="aro-nav-row-wrap">
+              <button
+                aria-current={
+                  (autopilotDraft && location.pathname === NEW_CHAT_ROUTE) || isLeadSession(selectedSessionId)
+                    ? 'page'
+                    : undefined
+                }
+                className="sidebar-navigation-row aro-lead-row"
+                data-aro-lead=""
+                onClick={() => openAutopilot(navigate)}
+                type="button"
               >
-                <path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l2 2M16.4 16.4l2 2" />
-              </svg>
-              <span className="rail-label">{t.aroAutopilot.nav}</span>
-            </button>
+                <svg
+                  aria-hidden="true"
+                  fill="none"
+                  height="16"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.8"
+                  viewBox="0 0 24 24"
+                  width="16"
+                >
+                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l2 2M16.4 16.4l2 2" />
+                </svg>
+                <span className="rail-label">{t.aroAutopilot.nav}</span>
+              </button>
+              <Tip label={t.aroAutopilot.projects.newFromSidebar}>
+                <button
+                  aria-label={t.aroAutopilot.projects.newFromSidebar}
+                  className="aro-nav-row-add"
+                  data-aro-lead-add=""
+                  onClick={() => {
+                    openAutopilot(navigate)
+                    $autopilotCreating.set(true)
+                  }}
+                  type="button"
+                >
+                  <IconPlus size={14} />
+                </button>
+              </Tip>
+            </div>
             <button
               aria-current={location.pathname === CRON_ROUTE ? 'page' : undefined}
               className="sidebar-navigation-row aro-autopilot-row"
@@ -1368,6 +1393,16 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   {t.aroSidebar.autopilotOn(autopilotOn)}
                 </span>
               ) : null}
+            </button>
+            <button
+              aria-current={location.pathname === CAPABILITIES_ROUTE ? 'page' : undefined}
+              className="sidebar-navigation-row"
+              data-aro-plugins=""
+              onClick={() => navigate(`${CAPABILITIES_ROUTE}?tab=plugins`)}
+              type="button"
+            >
+              <IconPlug size={16} />
+              <span className="rail-label">{t.aroSidebar.plugins}</span>
             </button>
 
             <div className="sidebar-search-wrap">
@@ -1660,7 +1695,6 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   </div>
                 )}
 
-
                 {search && !visibleSessions.length && (
                   <p className="py-6 text-center text-aro-xs text-aro-ink-4">{t.aroSidebar.noMatchingSessions}</p>
                 )}
@@ -1802,7 +1836,9 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               {(modelReady &&
                 [
                   currentModel ? displayModelName(currentModel) : '',
-                  currentProvider && !['auto', 'unknown'].includes(currentProvider) ? providerDisplayName(currentProvider) : ''
+                  currentProvider && !['auto', 'unknown'].includes(currentProvider)
+                    ? providerDisplayName(currentProvider)
+                    : ''
                 ]
                   .filter(Boolean)
                   .join(' · ')) ||

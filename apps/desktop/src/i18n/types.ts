@@ -3581,6 +3581,7 @@ export interface Translations {
       sortRecent: string
       subtitle: string
       newProject: string
+      newFromSidebar: string
       empty: string
       threads: (n: number) => string
       name: string
@@ -3640,6 +3641,7 @@ export interface Translations {
   }
   aroSidebar: {
     autopilot: string
+    plugins: string
     autopilotOn: (count: number) => string
     openSettings: string
     newTask: string

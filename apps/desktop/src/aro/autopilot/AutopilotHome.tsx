@@ -13,6 +13,7 @@ import { notifyError } from '@/store/notifications'
 import { pickProjectFolder } from '@/store/projects'
 
 import {
+  $autopilotCreating,
   $autopilotEnabled,
   AUTOPILOT_PLUGIN,
   type AutopilotProject,
@@ -40,7 +41,8 @@ function ProjectList() {
   const a = t.aroAutopilot
   const navigate = useNavigate()
   const queryClient = useQueryClient()
-  const [creating, setCreating] = useState(false)
+  const creating = useStore($autopilotCreating)
+  const setCreating = (open: boolean) => $autopilotCreating.set(open)
   const [query, setQuery] = useState<null | string>(null)
   const [byName, setByName] = useState(false)
 

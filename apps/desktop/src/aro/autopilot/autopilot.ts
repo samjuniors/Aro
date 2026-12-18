@@ -88,6 +88,9 @@ let stopWatchingNewLead: (() => void) | null = null
 /** True while the new-chat screen is the not-yet-started Autopilot lead, so home can greet it as Autopilot. */
 export const $autopilotDraft = atom(false)
 
+/** True while the New project dialog is open (the sidebar's Autopilot "+" opens it). */
+export const $autopilotCreating = atom(false)
+
 /** Autopilot home: the projects list, full width, like Claude Projects. */
 export function openAutopilot(navigate: (to: string) => void): void {
   stopWatchingNewLead?.()

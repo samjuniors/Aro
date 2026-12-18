@@ -139,7 +139,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-search-wrap { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar[data-search-open] .sidebar-search-wrap { display: block; margin-block-start: 8px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-main-nav { display: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-pinned='empty'] { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-footer { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-section-label { text-transform: none; letter-spacing: normal; font-size: var(--aro-text-sm); font-weight: 500; padding-block: 16px 8px; color: var(--codex-muted); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-default-recents-label { display: none; }
@@ -481,8 +480,8 @@
 .aro-ap-label { display: grid; gap: 8px; font-size: var(--aro-text-md); font-weight: 500; color: var(--aro-ink); }
 .aro-ap-optional { font-weight: 400; color: var(--aro-ink-3); }
 .aro-ap-input-wrap { display: flex; align-items: center; gap: 8px; height: 38px; padding-inline: 10px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-control); }
-.aro-ap-input-wrap:focus-within { border-color: var(--aro-sky); }
-.aro-ap-input-wrap .aro-ap-input, .aro-ap-input-wrap .aro-ap-input:focus, .aro-ap-input-wrap .aro-ap-input:focus-visible { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; font-size: var(--aro-text-md); color: var(--aro-ink); }
+.aro-ap-input-wrap:focus-within { border-color: var(--aro-ink-4); }
+:root[data-aro-ui='true'] .aro-ap-input-wrap input.aro-ap-input, :root[data-aro-ui='true'] .aro-ap-input-wrap input.aro-ap-input:is(:focus, :focus-visible) { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: none; box-shadow: none; background: transparent; font-size: var(--aro-text-md); color: var(--aro-ink); }
 .aro-ap-textarea { min-height: 76px; padding: 8px 10px; border: 1px solid var(--aro-line); border-radius: var(--aro-radius-control); background: transparent; font-size: var(--aro-text-md); font-weight: 400; color: var(--aro-ink); resize: vertical; outline: none; }
 .aro-ap-textarea:focus { border-color: var(--aro-sky); }
 .aro-ap-context { display: grid; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--aro-line-soft); border-radius: var(--aro-radius-panel); }
@@ -504,3 +503,17 @@
 .aro-add-tab-menu { min-width: 200px; }
 .aro-add-tab-menu [role='menuitem'] { gap: 10px; height: 30px; font-size: var(--aro-text-md); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-close { width: 18px; opacity: 0.7; }
+
+/* Autopilot row: "+" opens New project (Claude's sidebar row action) */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap { position: relative; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap > span { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+/* Claude's sidebar has no "Projects" heading: project groups sit directly under Pinned. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section > .flex:first-child { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-pinned] p { font-style: normal; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-add {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
+  border-radius: var(--aro-radius-control); color: var(--aro-ink-4); background: transparent;
+  transition: color 120ms, background-color 120ms;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-add:hover { color: var(--aro-ink); background: var(--aro-active); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap:hover .aro-nav-row-add { color: var(--aro-ink-2); }
