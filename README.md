@@ -1,48 +1,67 @@
 <p align="center">
-  <img src="assets/icon-master.svg" width="92" alt="Aro logo">
+  <img src="assets/icon-master.svg" width="88" alt="Aro logo">
 </p>
 
 <h1 align="center">Aro</h1>
-<p align="center"><strong>Your AI agent workspace. Built for focused work, flexible models, and useful tools.</strong></p>
-<p align="center">An independent project by <a href="https://github.com/samjuniors">samjuniors</a>.</p>
 
 <p align="center">
-  <a href="LICENSE">MIT License</a> ·
-  <a href="INSTALL.md">Installation</a> ·
-  <a href="docs/RELEASING.md">Releases</a> ·
+  <strong>A local-first AI coding agent for your terminal. Bring any model.</strong>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="https://github.com/samjuniors/Aro/releases"><img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange.svg"></a>
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
+  <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
+</p>
+
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#quickstart">Quickstart</a> ·
+  <a href="#why-aro">Why Aro</a> ·
+  <a href="#power-users">Power users</a> ·
+  <a href="#safety">Safety</a> ·
   <a href="https://github.com/samjuniors/Aro/issues">Support</a>
 </p>
 
-## Overview
+---
 
-Aro combines an AI agent runtime with a native desktop workspace. It brings conversations, projects, tools, providers, skills, and agent execution into one environment while keeping model and integration choices configurable.
+Aro is a software-development agent that works in your repository. You describe a task in plain language, and Aro reads the code, edits files, runs commands and tests, and shows you what it changed. It runs on your machine, keeps its data on your machine, and works with the model provider you choose.
 
-**Primary product:** Aro Desktop for Windows, with a Python agent runtime underneath. The repository also includes CLI, web, gateway, and platform-compatibility code. These auxiliary surfaces are maintained selectively and are not all independently supported products.
+```text
+$ cd my-project
+$ aro
+> The signup form accepts empty emails. Find the bug, fix it, and add a test.
+```
 
-Aro owns its visual design, product decisions, releases, and support. Its desktop direction is a clean, keyboard-friendly experience influenced by modern development tools, with deliberate spacing, accessible interactions, and restrained branding.
+> **Status: beta.** The CLI and terminal UI (`aro`, `aro --tui`) are the current release target. The Windows desktop app follows in a later beta. Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
 
-## Current release status
+## Why Aro
 
-**Public prerelease, not a production-stable build.** [Aro Desktop v1.0.0-beta.1](https://github.com/samjuniors/Aro/releases/tag/v1.0.0-beta.1) was published on November 17, 2026. Its Windows installer asset is incorrectly labeled `Aro-0.0.0-x64-setup.exe`; that version discrepancy must be resolved and the package retested before it is promoted or advertised as production-ready.
+- **Use any model, with your own account.** Aro has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
+- **Local-first and private by default.** Sessions, memory and settings stay in `~/.aro` on your computer. Aro sends no telemetry by default, and it talks only to the model and services you configure.
+- **You stay in control.** Aro asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`aro -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
+- **Fits the setup you already have.** Aro reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`aro acp`) for editors that support it. If you already use Claude Code or Codex, `aro import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
+- **Built for scripts and CI.** `aro -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
+- **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
+- **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
-See [Releases](https://github.com/samjuniors/Aro/releases) for published artifacts and [release policy](docs/RELEASING.md) for the acceptance gates. A release appearing on GitHub is **not** proof of code-signing, updater compatibility, or end-user acceptance.
+### How Aro compares
 
-## Capabilities
+Claude Code and Codex are mature, well-supported agents, and Aro is in beta. Choose Aro if you want one agent that works across many model vendors and local models, keeps everything on your machine, and is MIT-licensed so you can change anything.
 
-| Area | What it provides |
-| --- | --- |
-| Desktop workspace | Native Electron interface for conversations, navigation, and project work |
-| Agent runtime | Tool-capable model sessions with configurable providers |
-| Browser and computer tools | Integrated execution surfaces subject to their own permissions and test coverage |
-| Skills and plugins | Extensible tasks, tools, and integrations |
-| Sessions and context | Persistent workspace data, search, and related runtime services |
-| Automation and delegation | Agent handoffs, scheduling, and gateways where configured |
+| | Aro | Claude Code | Codex CLI |
+| --- | --- | --- | --- |
+| License | MIT | Proprietary | Apache-2.0 |
+| Models | Any supported provider, including local models | Anthropic's Claude models | OpenAI models first, others through configuration |
+| Interfaces | CLI, terminal UI, desktop app (coming) | CLI, IDE extensions, desktop and web apps | CLI, IDE extension, cloud |
+| Maturity | Beta | Generally available | Generally available |
 
-Individual features may be experimental, provider-dependent, or restricted by the host. Consult the current application and its tests rather than assuming every source module is release-ready.
+*Based on public information as of December 2026. Check each project's documentation for current details.*
 
-## Get started from source
+## Install
 
-The current reproducible path for development is a source checkout. These commands use Aro's own scripts.
+**You need:** Windows 10 or 11, macOS, or Linux; [Git](https://git-scm.com/downloads); and an API key for a model provider, or a local model server. The setup script downloads its own pinned Python and Node, so you don't need to install them first.
 
 ### Windows (PowerShell)
 
@@ -51,51 +70,163 @@ git clone https://github.com/samjuniors/Aro.git
 cd Aro
 .\setup-aro.ps1
 .\activate.ps1
+```
+
+### macOS and Linux
+
+```bash
+git clone https://github.com/samjuniors/Aro.git
+cd Aro
+bash ./setup-aro.sh
+source ./activate
+```
+
+Setup puts the `aro` command on your PATH. To check that everything is ready, run `aro doctor`. If something goes wrong, see [INSTALL.md](INSTALL.md).
+
+## Quickstart
+
+**1. Connect a model.** Run the setup wizard and pick a provider:
+
+```bash
 aro setup
-aro
 ```
 
-For the Windows desktop development app:
+It asks for your API key, or for the address of your local model server. To change models later, run `aro model`.
 
-```powershell
-npm ci
-npm run dev:desktop
+**2. Start working in a project.**
+
+```bash
+cd path/to/your/project
+aro            # interactive prompt
+aro --tui      # full-screen terminal UI
 ```
 
-Use a compatible Node.js version as specified by [package.json](package.json). Some setup steps download pinned dependencies. Do not put API keys in Git commits.
+Then ask for what you need. For example:
 
-### Other development platforms
+- `Explain how authentication works in this repo.`
+- `Add input validation to the /signup endpoint and write tests for it.`
+- `Run the test suite and fix whatever fails.`
+- `Review my uncommitted changes for bugs.`
 
-The agent can also be bootstrapped with `bash ./setup-aro.sh` followed by `source ./activate`. Native desktop build and acceptance coverage varies by platform; Windows is the current Aro product priority.
+**3. Pick up where you left off.**
 
-See [INSTALL.md](INSTALL.md) for prerequisites, safe setup, and troubleshooting and [Desktop build notes](apps/desktop/BUILDING.md) for packaging details.
+```bash
+aro -c                 # resume your most recent session
+aro sessions browse    # find and open an earlier session
+```
 
-## Project structure
+Inside a session, type `/help` to list slash commands.
 
-| Location | Purpose |
+### Everyday commands
+
+| Command | What it does |
 | --- | --- |
-| [apps/desktop/](apps/desktop/) | Electron desktop and application UI |
-| [agent/](agent/), [providers/](providers/) | Agent execution and model providers |
-| [tools/](tools/), [skills/](skills/), [plugins/](plugins/) | Extensible capabilities |
-| [aro_cli/](aro_cli/), [aro_bridge/](aro_bridge/) | CLI and host integration |
-| [gateway/](gateway/), [cron/](cron/) | Optional messaging and scheduled tasks |
-| [docs/](docs/) | Product, engineering, and operational guidance |
+| `aro` | Start an interactive session in the current folder |
+| `aro --tui` | Start the full-screen terminal UI |
+| `aro -z "task"` | Run one task and print only the final answer |
+| `aro -c` | Resume your last session |
+| `aro -w` | Work in an isolated git worktree |
+| `aro model` | Choose your default model and provider |
+| `aro doctor` | Check your setup |
+| `aro update` | Update Aro |
+| `aro --help` | List every command |
 
-Some internal names and package identifiers are inherited compatibility contracts. They are **not** alternative product branding; changing them requires dependency and data-migration verification.
+## Power users
 
-## Safety and privacy
+### Configuration
 
-Aro can execute tools with access to local files, shell commands, browsers, and external services. Grant only the access needed; review destructive actions; isolate untrusted code; keep secrets out of reports and logs. See [SECURITY.md](SECURITY.md) to report a vulnerability privately.
+Settings live in `~/.aro/config.yaml`, and secrets in `~/.aro/.env`. On Windows the folder is `%LOCALAPPDATA%\aro`. Set `ARO_HOME` to use another folder.
 
-## Development and support
+```bash
+aro config                  # show the current configuration
+aro config edit             # open it in $EDITOR
+aro config set <key> <value>
+```
 
-- [Contributing](CONTRIBUTING.md) — Aro-specific development and pull request process
-- [Issues](https://github.com/samjuniors/Aro/issues) — bugs, setup problems, and feature proposals
-- [Release process](docs/RELEASING.md) — versioning, build validation, publication, and rollback
-- [Product roadmap](.agent/aro-program/MASTER-ROADMAP.md) — development gates and acceptance status
+[cli-config.yaml.example](cli-config.yaml.example) documents every option.
 
-Development targets `AroMain`, the repository's default branch. New work belongs on focused branches and goes through CI and review before merging.
+### Models and providers
+
+```bash
+aro model                         # choose a default model and provider
+aro -m <model> --provider <name>  # override both for one run
+aro --reasoning high              # set reasoning effort for one run
+aro fallback add                  # add a provider to try when the main one fails
+aro auth add <provider>           # pool another key or sign-in for a provider
+```
+
+For a local model, run `aro model`, choose a custom endpoint, and enter its address, for example `http://localhost:11434/v1` for Ollama.
+
+### Approvals
+
+Switch with `/approvals <mode>` in a session, or set `approvals.mode` in `config.yaml`:
+
+- `manual` (default for new installs): Aro asks before every flagged command and before each file edit, showing the diff.
+- `accept_edits`: file edits go through without asking; flagged commands still ask.
+- `smart`: a fast model approves commands it judges low-risk and asks you about the rest.
+- `plan`: read-only. Aro can explore the code and write a plan to `.aro/plans/`, but it can't change anything else.
+- `off`: no prompts, the same as `--yolo`. Use it only in a sandbox.
+
+### Project instructions, skills and hooks
+
+- **Project instructions:** Aro loads `AGENTS.md` files from the git root down to the current folder, plus `CLAUDE.md` and `.cursorrules`. `--ignore-rules` skips them for one run.
+- **Skills:** `aro skills` searches, installs and manages skills. `aro -s <skill>` preloads one.
+- **Hooks:** run shell scripts on agent events. See `aro hooks --help`.
+- **Scheduled jobs:** `aro cron` runs prompts on a schedule.
+
+### MCP and editors
+
+```bash
+aro mcp add       # connect an MCP server
+aro mcp list      # list configured servers
+aro mcp serve     # run Aro as an MCP server
+aro acp           # run Aro as an Agent Client Protocol server for your editor
+```
+
+### Automation and CI
+
+```bash
+aro -z "Update the changelog for the last release" --usage-file usage.json
+```
+
+`-z` loads tools, rules and `AGENTS.md` as usual. One-shot mode skips approval prompts, so run it only where the agent is allowed to act, such as a CI container.
+
+### Profiles and troubleshooting
+
+- `aro -p <profile> <command>` runs any command against a separate, isolated Aro home.
+- `aro --safe-mode` starts with every customization off: user config, rules, plugins and MCP servers.
+- `aro logs -f` follows the agent log. `aro dump` prints a setup summary you can paste into a bug report.
+
+## Safety
+
+Aro can read and write files, run shell commands and use a browser, with the same permissions as your user account. To stay safe:
+
+- Keep approvals on `manual` until you trust a workflow. The command guard is a safety net, not a sandbox.
+- Run untrusted code in a container or VM.
+- Use provider keys with spending limits.
+- Review changes before you commit them.
+
+On Windows, Aro stores provider keys encrypted for your Windows account. To report a vulnerability, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+
+## Desktop app
+
+A native Windows desktop app is in development in [apps/desktop](apps/desktop/) and is planned for a later beta. To build it from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Development happens on the `AroMain` branch, and every change goes through review and CI.
+
+| Folder | Contents |
+| --- | --- |
+| [agent/](agent/) | Agent loop, prompts and model adapters |
+| [tools/](tools/) | Built-in tools: files, terminal, browser, search, delegation |
+| [aro_cli/](aro_cli/) | The `aro` command |
+| [ui-tui/](ui-tui/) | Terminal UI |
+| [plugins/](plugins/) | Model providers and optional integrations |
+| [skills/](skills/) | Bundled skills |
+| [apps/desktop/](apps/desktop/) | Desktop app (in development) |
+| [docs/](docs/) | Design records and the [release process](docs/RELEASING.md) |
 
 ## License and acknowledgments
 
-Aro is maintained by samjuniors and derives part of its agent-runtime foundation from [Hermes Agent by Nous Research](https://github.com/NousResearch/hermes-agent). MIT license obligations and source attribution are preserved in [LICENSE](LICENSE) and [NOTICE](NOTICE). Aro's branding, roadmap, and releases are independent.
+Aro is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). Aro is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.

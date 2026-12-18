@@ -1,17 +1,17 @@
 # Install Aro
 
-Aro Desktop is under active beta validation. Check [GitHub Releases](https://github.com/samjuniors/Aro/releases) and [release status](README.md#current-release-status) before installing a binary. The first published beta has a package-version discrepancy and must not be treated as a stable, verified installer.
+This guide installs the Aro command-line agent and terminal UI (`aro`, `aro --tui`). For a short overview, see the [README](README.md#install).
 
-## Requirements for source development
+## Requirements
 
-- Windows 11 (primary desktop target), Git, and network access for initial downloads
-- PowerShell for the Windows bootstrap script
-- A Node.js version compatible with the [root package](package.json) for desktop development
-- A model provider or locally configured model for live agent use
+- Windows 10 or 11, macOS, or Linux (x86_64 or arm64)
+- [Git](https://git-scm.com/downloads)
+- About 3 GB of free disk space for the runtime and its tools
+- An API key for a model provider, or a local model server such as Ollama or LM Studio
 
-Do not run an upstream install script for another product. Do not check API keys, credentials, or personal `.env` files into the repository.
+You don't need to install Python or Node yourself. The setup script downloads pinned, checksum-verified copies into Aro's own environment.
 
-## Windows PowerShell
+## Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
@@ -20,23 +20,17 @@ cd Aro
 .\activate.ps1
 aro setup
 aro doctor
-aro
 ```
 
-The setup script manages the repository's development environment. Activation applies only to the current terminal.
+Setup publishes the `aro` command in `%LOCALAPPDATA%\aro\bin` and adds that folder to your user `PATH`.
 
-## Desktop development
-
-From the repository root after environment setup:
+If PowerShell refuses to run the script, allow local scripts for your user first:
 
 ```powershell
-npm ci
-npm run dev:desktop
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-For a local package smoke check, consult [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md). A development package is not a signed, release-approved installer.
-
-## macOS and Linux agent development
+## macOS and Linux
 
 ```bash
 git clone https://github.com/samjuniors/Aro.git
@@ -44,13 +38,38 @@ cd Aro
 bash ./setup-aro.sh
 source ./activate
 aro setup
-aro
+aro doctor
 ```
 
-Do not assume desktop installer support on these platforms without native acceptance testing.
+Setup publishes the `aro` command in `~/.local/bin`. If your shell can't find `aro` in a new terminal, add that folder to your `PATH`.
+
+## First run
+
+1. `aro setup` asks for a model provider and its API key, or for the address of a local model server.
+2. `aro doctor` checks the install and lists anything left to fix. `aro doctor --fix` fixes what it can.
+3. `cd` into a project and run `aro` (or `aro --tui`).
+
+## Update
+
+```bash
+aro update
+```
+
+## Uninstall
+
+```bash
+aro uninstall
+```
+
+Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete that folder. It holds your settings, sessions and keys.
 
 ## Troubleshooting
 
-Run `aro doctor` and `aro --help` in an activated source environment. For desktop errors, capture the OS version, Aro commit or release, reproduction steps, and redacted logs; then [open an Aro issue](https://github.com/samjuniors/Aro/issues/new/choose). Never post provider tokens or private files.
+| Problem | What to try |
+| --- | --- |
+| `aro: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the Aro folder. |
+| Setup fails while downloading | Check your network or proxy, then run the setup script again. |
+| The model doesn't answer | Run `aro doctor`, then `aro model` to check the provider, model name and key. |
+| Something else | Run `aro logs errors` and `aro dump`, then [open an issue](https://github.com/samjuniors/Aro/issues/new/choose) with the output. Remove any keys or private paths first. |
 
-Aro's current release prerequisites, checks, and rollback policy are documented in [docs/RELEASING.md](docs/RELEASING.md).
+Known problems and workarounds are listed in [docs/user/KNOWN-ISSUES.md](docs/user/KNOWN-ISSUES.md).

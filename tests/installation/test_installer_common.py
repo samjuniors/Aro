@@ -47,8 +47,8 @@ arm_source_redirect "$2" "$3" "$4"
         return subprocess.run(["bash", "-c", setup + body, "bash", str(HELPER), str(repo), str(work), str(serve), old, new],
                               env=env, text=True, capture_output=True, timeout=30)
 
-    result = run('''[ "$(git -C "$2" remote get-url origin)" = 'https://github.com/samjuniors/aro-public.git' ]
-for origin in https://github.com/samjuniors/aro-public.git https://github.com/NousResearch/hermes-agent.git; do
+    result = run('''[ "$(git -C "$2" remote get-url origin)" = 'https://github.com/samjuniors/Aro.git' ]
+for origin in https://github.com/samjuniors/Aro.git https://github.com/NousResearch/hermes-agent.git; do
   git clone -q "$origin" "$3/${origin##*/}"
   [ "$(git -C "$3/${origin##*/}" rev-parse HEAD)" = "$6" ]
   [ "$(git -C "$3/${origin##*/}" config --get remote.origin.url)" = "$origin" ]

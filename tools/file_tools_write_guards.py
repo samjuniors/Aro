@@ -625,3 +625,50 @@ def _looks_like_read_file_line_numbered_content(content: str) -> bool:
 def _is_internal_file_tool_content(content: str) -> bool:
     """Return True when content is file-tool display text, not intended file bytes."""
     return _is_internal_file_status_text(content) or _looks_like_read_file_line_numbered_content(content)
+
+
+# Edit previews longer than this are cut: the card is for judging the change, the full diff is in the transcript.
+_EDIT_PREVIEW_MAX_LINES = 400
+
+
+def edit_preview(path: str, old: str, new: str) -> str:
+    """Unified diff of *old* → *new* for an edit-approval card (no diff → empty string)."""
+    import difflib
+    lines = list(difflib.unified_diff(
+        old.splitlines(), new.splitlines(), fromfile=f"a/{path}", tofile=f"b/{path}", lineterm=""))
+    if len(lines) > _EDIT_PREVIEW_MAX_LINES:
+        cut = len(lines) - _EDIT_PREVIEW_MAX_LINES
+        lines = lines[:_EDIT_PREVIEW_MAX_LINES] + [f"… {cut} more diff lines"]
+    return "\n".join(lines)
+
+
+def _check_manual_edit_approval(paths: list[str], preview) -> str | None:
+    """``approvals.mode: manual`` asks before every file edit, showing ``preview()`` (a diff;
+    a callable so nothing is read unless the gate actually asks).
+
+    Only when a person can answer right now: cron, ``-q`` and unattended platforms keep
+    editing unasked (their own ``*_mode`` settings govern commands, not routine edits).
+    Approving "for this session" covers every later edit in the session, which is what
+    the desktop's Accept edits mode does permanently.
+    """
+    try:
+        import tools.approval as _approval
+        from tools.approval_context import _get_approval_mode
+    except Exception:
+        return None
+    if _get_approval_mode() != "manual":
+        return None
+    _, is_cli, is_gateway, is_ask = _approval._presence()
+    if not (is_cli or is_gateway or is_ask) or _approval._unattended_contexts():
+        return None
+    targets = ", ".join(dict.fromkeys(paths))
+    result = _approval._run_approval_gate(
+        pattern_key="file_edit",
+        description=f"Edit {targets}",
+        display_target=preview() or f"<edit {targets}>",
+        subject=f"Edit to {targets} requires approval",
+        advice="Ask the user what to change instead.",
+        autoapprove_log_prefix="file_edit")
+    if result.get("approved"):
+        return None
+    return result.get("message") or f"BLOCKED: the user did not approve the edit to {targets}."

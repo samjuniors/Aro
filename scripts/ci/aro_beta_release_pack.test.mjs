@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { betaVersion, expectedBetaArtifact, inspectBetaArtifacts, inspectPackagedApp, requireMirrorTag } from './aro_beta_release_pack.mjs'
+import { betaVersion, expectedBetaArtifact, inspectBetaArtifacts, inspectPackagedApp, requireMirrorTag, signatureGate } from './aro_beta_release_pack.mjs'
 
 test('beta version must be strictly named', () => {
   assert.equal(betaVersion('v1.0.0-beta.2'), '1.0.0-beta.2')
@@ -70,12 +70,12 @@ test('packaged updater must point at the public mirror, not the private repo', (
   const write = repo => fs.writeFileSync(path.join(resources, 'app-update.yml'), `provider: github\nowner: samjuniors\nrepo: ${repo}\nchannel: beta\n`)
   const feedErrors = () => inspectPackagedApp(dir, '1.0.0-beta.2').filter(message => message.includes('updater'))
   try {
-    write('Aro')
-    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/aro-public'])
     write('aro-public')
+    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/Aro'])
+    write('Aro')
     assert.deepEqual(feedErrors(), [])
-    for (const override of ['host: elsewhere.example', 'protocol: http', 'private: true', 'repo: Aro']) {
-      write('aro-public')
+    for (const override of ['host: elsewhere.example', 'protocol: http', 'private: true', 'repo: aro-public']) {
+      write('Aro')
       fs.appendFileSync(path.join(resources, 'app-update.yml'), `${override}\n`)
       assert.notEqual(feedErrors().length, 0, `accepted updater override: ${override}`)
     }
@@ -114,4 +114,14 @@ test('candidate source must match the commit advertised by the mirror tag and re
   assert.notEqual(stampErrors().length, 0)
   fs.writeFileSync(stamp, JSON.stringify({ commit, dirty: false }))
   assert.deepEqual(stampErrors(), [])
+})
+
+test('signature check runs unless --allow-unsigned is passed explicitly', () => {
+  const calls = []
+  const verify = artifact => { calls.push(artifact) }
+  assert.equal(signatureGate('a.exe', false, verify), 'signed')
+  assert.deepEqual(calls, ['a.exe'])
+  const failing = () => { throw new Error('Installer signature is not valid') }
+  assert.throws(() => signatureGate('a.exe', false, failing), /not valid/)
+  assert.equal(signatureGate('a.exe', true, failing), 'unsigned')
 })

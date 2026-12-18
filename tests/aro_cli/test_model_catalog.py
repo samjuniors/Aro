@@ -133,7 +133,7 @@ class TestFetchFailure:
 class TestFallbackChain:
     """``_fetch_manifest_with_fallback`` walks its fallback URLs when the primary URL fails."""
 
-    PRIMARY = "https://raw.githubusercontent.com/samjuniors/aro-public/main/website/static/api/model-catalog.json"
+    PRIMARY = "https://raw.githubusercontent.com/samjuniors/Aro/main/website/static/api/model-catalog.json"
     FALLBACK = "https://example.com/self-hosted/model-catalog.json"
 
     def test_uses_primary_when_it_succeeds(self, isolated_home):
@@ -172,7 +172,7 @@ class TestFallbackChain:
 
         urls = [model_catalog.DEFAULT_CATALOG_URL, DEFAULT_CONFIG["model_catalog"]["url"],
                 *model_catalog.DEFAULT_CATALOG_FALLBACK_URLS]
-        assert all("samjuniors/aro-public" in url for url in urls)
+        assert all("samjuniors/Aro" in url for url in urls)
         assert not any("nousresearch" in url.lower() for url in urls)
 
 

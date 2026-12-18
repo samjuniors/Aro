@@ -343,7 +343,7 @@ def _beta_header(betas: list) -> Dict[str, str]:
 def _attribution_headers() -> Dict[str, str]:
     """Same client-attribution set sent to OpenRouter / Vercel AI Gateway / Fireworks."""
     return {
-        "HTTP-Referer": "https://github.com/samjuniors/aro-public", "X-Title": "Aro",
+        "HTTP-Referer": "https://github.com/samjuniors/Aro", "X-Title": "Aro",
         "User-Agent": f"HermesAgent/{get_version_info().base_version}",
     }
 

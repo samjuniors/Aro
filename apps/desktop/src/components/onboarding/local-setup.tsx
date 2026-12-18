@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { type ReactElement, useEffect, useRef } from 'react'
+import { type ReactElement, useCallback, useEffect, useRef, useState } from 'react'
 
 import { NEW_CHAT_ROUTE } from '@/app/routes'
 import { isActiveStatus } from '@/app/settings/local-models-actions'
@@ -46,8 +46,8 @@ export function OnboardingLocalSetup(props: OnboardingLocalSetupProps): ReactEle
 function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: OnboardingLocalSetupProps): ReactElement {
   const { t } = useI18n()
   const owner: LocalModelsOwner = useScopedLocalModelsOwner()
-  const { data: status } = useLocalModelsStatus(owner)
-  const { data: catalog } = useQuery(localModelsCatalogOptions(owner))
+  const { data: status, isError: statusFailed } = useLocalModelsStatus(owner)
+  const { data: catalog, isError: catalogFailed } = useQuery(localModelsCatalogOptions(owner))
 
   const jobs: readonly LocalRuntimeJob[] = useLocalRuntimeJobs(
     owner,
@@ -55,6 +55,11 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
   )
 
   const seen = useRef(new Set<string>())
+  // Set once the user starts the quickstart here: from then on this screen ends
+  // in a new chat, never a hand-over, even when status reports the model first.
+  const [started, setStarted] = useState(false)
+  const latestJobs = useRef(jobs)
+  latestJobs.current = jobs
   const qJob = jobs.find(j => j.kind === 'quickstart' && isActiveStatus(j.status)) ?? null
   const heroModel = catalog?.find(c => c.recommended && c.fits) ?? null
 
@@ -66,6 +71,11 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
 
   // Only a quickstart this window saw running may end onboarding: a 'done'
   // already in the job list on mount is history, not this user's action.
+  const finish = useCallback(() => {
+    onFinish()
+    window.location.hash = `#${NEW_CHAT_ROUTE}`
+  }, [onFinish])
+
   useEffect(() => {
     for (const j of jobs) {
       if (j.kind !== 'quickstart') {
@@ -76,13 +86,30 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
         seen.current.add(j.job_id)
       } else if (j.status === 'done' && seen.current.has(j.job_id)) {
         seen.current.delete(j.job_id)
-        onFinish()
-        window.location.hash = `#${NEW_CHAT_ROUTE}`
+        finish()
       }
     }
-  }, [jobs, onFinish])
+  }, [jobs, finish])
 
-  const handOver = !qJob && status && catalog && (!needsSetup || !heroModel || otherActiveJob)
+  // The quickstart response names its job, so one that is done before any poll
+  // sees it running (runtime and model already on disk) still finishes here.
+  const noteStarted = useCallback(
+    (jobId: string) => {
+      if (latestJobs.current.some(j => j.job_id === jobId && j.status === 'done')) {
+        finish()
+      } else {
+        seen.current.add(jobId)
+      }
+    },
+    [finish]
+  )
+
+  // The catalog query doesn't retry, so a failed check hands over to Settings
+  // instead of leaving the welcome on its loading line.
+  const checkFailed = statusFailed || catalogFailed
+
+  const handOver =
+    !started && !qJob && (checkFailed || (status && catalog && (!needsSetup || !heroModel || otherActiveJob)))
 
   useEffect(() => {
     // Fires once: handOver only turns true once and onOpenSettings is a stable callback.
@@ -103,6 +130,10 @@ function ScopedOnboardingLocalSetup({ onBack, onFinish, onOpenSettings }: Onboar
         job={qJob}
         lastError={jobs.find(j => j.status === 'error')}
         onConfigure={onOpenSettings}
+        onStarted={jobId => {
+          setStarted(true)
+          noteStarted(jobId)
+        }}
       />
       {!qJob ? (
         <div className="aro-setup-actions">

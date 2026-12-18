@@ -278,14 +278,14 @@ private-disclosure channel and don't receive advisories.
   that explicitly disable protections: `--insecure` and equivalent
   flags on the dashboard or other components, disabled approvals,
   local backend in production, development profiles that bypass
-  hermes-home security, and similar. Reports against those
+  Aro home-folder security, and similar. Reports against those
   configurations are not vulnerabilities — that's the flag's job.
 - **Community-contributed skills and plugins.** Third-party skills
   (including the community skills repository) and third-party
   plugins are in the operator's review surface, not Aro Agent's
   trust surface (§2.4, §2.5). A skill or plugin doing something
   malicious is the expected failure mode of one that wasn't
-  reviewed, not a vulnerability in Aro Agent. Bugs in Hermes
+  reviewed, not a vulnerability in Aro Agent. Bugs in Aro
   Agent's skill-install or plugin-install path that prevent the
   operator from seeing what they're installing are in scope under
   §3.1.
@@ -329,7 +329,7 @@ that:
 
 - **Coordinated disclosure window:** 90 days from report, or until a
   fix is released, whichever comes first.
-- **Channel:** the GHSA thread or email correspondence with
-  security@nousresearch.com.
+- **Channel:** the private GitHub Security Advisory thread for the
+  report.
 - **Credit:** reporters are credited in release notes unless
   anonymity is requested.

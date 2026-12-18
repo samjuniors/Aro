@@ -36,7 +36,7 @@ def build_gateway_parser(
     subparsers, *, cmd_gateway: Callable, cmd_proxy: Callable, cmd_gateway_enroll: Callable
 ) -> None:
     """Attach the ``gateway`` and ``proxy`` subcommands to ``subparsers``."""
-    gateway_parser = subparsers.add_parser("gateway", help=argparse.SUPPRESS,
+    gateway_parser = subparsers.add_parser("gateway",
         description="Manage the messaging gateway (Telegram, Discord, WhatsApp, Weixin, and more)")
     gateway_subparsers = gateway_parser.add_subparsers(dest="gateway_command")
 

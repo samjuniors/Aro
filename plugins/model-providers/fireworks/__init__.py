@@ -34,7 +34,7 @@ fireworks = FireworksProfile(
     # Attribution headers (canonical Hermes set); via default_headers so they
     # survive switch_model and credential rotation.
     default_headers={
-        "HTTP-Referer": "https://github.com/samjuniors/aro-public",
+        "HTTP-Referer": "https://github.com/samjuniors/Aro",
         "X-Title": "Aro",
         "User-Agent": f"HermesAgent/{get_version_info().base_version}",
     },

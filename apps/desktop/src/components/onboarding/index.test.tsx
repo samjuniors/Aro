@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -54,7 +55,10 @@ describe('onboarding Picker', () => {
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), providers: null })
     render(<Picker ctx={ctx} />)
-    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual(['Use a cloud account', 'Paste an API key'])
+    expect(screen.getAllByRole('button').map(button => button.textContent)).toEqual([
+      'Use a cloud account',
+      'Paste an API key'
+    ])
     fireEvent.click(screen.getByRole('button', { name: 'Use a cloud account' }))
     expect(screen.getByRole('status', { name: '' }).textContent).toContain('Looking up providers')
   })
@@ -74,6 +78,18 @@ describe('onboarding Picker', () => {
     const cloud = rows.findIndex(text => text.includes('ChatGPT or Codex Subscription'))
     expect(local).toBeGreaterThanOrEqual(0)
     expect(cloud).toBeGreaterThan(local)
+  })
+
+  it('returns to the local setup, not the welcome, when remounted mid-setup', () => {
+    $localModelsEnabled.set(true)
+    setProviders([])
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), mode: 'local' })
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Picker ctx={ctx} />
+      </QueryClientProvider>
+    )
+    expect(screen.queryByRole('button', { name: 'Use a cloud account' })).toBeNull()
   })
 
   it('shows Nous as an ordinary account option after Sign in', () => {

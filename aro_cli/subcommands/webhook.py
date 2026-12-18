@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import argparse
 
 from typing import Callable
 
@@ -10,7 +9,7 @@ from typing import Callable
 def build_webhook_parser(subparsers, *, cmd_webhook: Callable) -> None:
     """Attach the ``webhook`` subcommand to ``subparsers``."""
     webhook_parser = subparsers.add_parser(
-        "webhook", help=argparse.SUPPRESS,
+        "webhook",
         description="Create, list, and remove webhook subscriptions for event-driven agent activation",
     )
     webhook_subparsers = webhook_parser.add_subparsers(dest="webhook_action")

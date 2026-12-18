@@ -1,8 +1,8 @@
 # Aro
 
-Aro es un espacio de trabajo de escritorio y un agente de IA extensible, mantenido por [samjuniors](https://github.com/samjuniors).
+Aro es un agente de IA para desarrollo de software, local y compatible con cualquier modelo, mantenido por [samjuniors](https://github.com/samjuniors).
 
-**Estado:** versión beta en evaluación. La versión `v1.0.0-beta.1` se publicó con una discrepancia en el número de versión del instalador; no se considera estable.
+**Estado:** beta. La versión actual es la CLI y la interfaz de terminal (`aro`, `aro --tui`). La aplicación de escritorio llegará en una beta posterior.
 
 - [Documentación principal y estado de la versión](README.md)
 - [Instalación](INSTALL.md)

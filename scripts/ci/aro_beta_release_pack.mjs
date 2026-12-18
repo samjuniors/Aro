@@ -11,7 +11,7 @@ const require = createRequire(import.meta.url)
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const appDir = path.join(root, 'apps/desktop')
-const publicRepo = 'samjuniors/aro-public'
+const publicRepo = 'samjuniors/Aro'
 const [publicOwner, publicName] = publicRepo.split('/')
 
 export function betaVersion(tag) {
@@ -170,6 +170,18 @@ function verifyWindowsSignature(artifact) {
   console.log('Authenticode:', result.stdout.trim())
 }
 
+// The owner can choose to ship an unsigned beta (Windows SmartScreen then warns
+// on install). Every other packaging check still runs; only the Authenticode
+// check is skipped, and only when --allow-unsigned is passed explicitly.
+export function signatureGate(artifact, allowUnsigned, verify = verifyWindowsSignature) {
+  if (!allowUnsigned) {
+    verify(artifact)
+    return 'signed'
+  }
+  console.warn('WARNING: --allow-unsigned: skipping the Authenticode check. Release notes must say the installer is unsigned.')
+  return 'unsigned'
+}
+
 export function main(argv = process.argv.slice(2)) {
   const index = argv.indexOf('--tag')
   const tag = index < 0 ? '' : argv[index + 1]
@@ -177,6 +189,7 @@ export function main(argv = process.argv.slice(2)) {
   const dryRun = argv.includes('--dry-run')
   const build = argv.includes('--build')
   const verify = argv.includes('--verify')
+  const allowUnsigned = argv.includes('--allow-unsigned')
   if ([dryRun, build, verify].filter(Boolean).length !== 1) {
     throw new Error('Choose exactly one: --dry-run, --build, or --verify')
   }
@@ -217,8 +230,10 @@ export function main(argv = process.argv.slice(2)) {
   }
   const errors = [...inspectBetaArtifacts(directory, tag), ...inspectPackagedApp(directory, version, commit)]
   if (errors.length) throw new Error(errors.join('; '))
-  verifyWindowsSignature(path.join(directory, expectedBetaArtifact(version)))
-  console.log('PASS: beta version, feed, digest, and Authenticode signature')
+  const signature = signatureGate(path.join(directory, expectedBetaArtifact(version)), allowUnsigned)
+  console.log(signature === 'signed'
+    ? 'PASS: beta version, feed, digest, and Authenticode signature'
+    : 'PASS (UNSIGNED): beta version, feed and digest; Authenticode check skipped by --allow-unsigned')
   return 0
 }
 

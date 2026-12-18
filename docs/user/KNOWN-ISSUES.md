@@ -1,36 +1,19 @@
-# Known Issues & Workarounds (v1 Beta)
+# Known issues
 
-This document tracks known limitations and practical workarounds for Aro Desktop v1 Beta.
+Known limitations of the current Aro beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/Aro/issues).
 
----
+## Install and data
 
-## 1. Windows: SmartScreen Prompt on Initial MSIX Install
-- **Symptom**: Windows SmartScreen may display an "Unrecognized app" banner when double-clicking the installer on clean installations.
-- **Cause**: Windows SmartScreen requires reputation accumulation over time for newly issued certificates.
-- **Workaround**: Click **More info**, then click **Run anyway**. Once the application reaches sufficient community install volume, the prompt disappears automatically.
+- **Aro uses `~/.aro`, not `~/.hermes`.** Aro never reads an existing Hermes Agent install. To use data from the first Aro beta, set `ARO_HOME` to the old folder or copy its contents into `~/.aro`.
+- **Some internal names still say Hermes,** for example the `hermes-gateway` service name and some environment variables (`HERMES_*`). They work as expected and will be renamed over time.
 
----
+## Keys and safety
 
-## 2. Linux: AppImage Sandboxing & FUSE
-- **Symptom**: On Ubuntu 24.04+, running the AppImage produces an error: `dlopen(): error loading libfuse.so.2`.
-- **Cause**: Modern Ubuntu releases omit legacy libfuse2 by default in favor of libfuse3.
-- **Workaround**:
-  Install `libfuse2`:
-  ```bash
-  sudo apt install libfuse2
-  ```
-  Or run the AppImage with `--appimage-extract-and-run`.
+- **Encrypted API keys on Windows only open on the same Windows account and PC.** After restoring a backup on another PC, enter your keys again. Programs running under your own account can still read them, so use keys with spending limits. To keep keys in plain `.env` instead, set `ARO_SECRET_STORAGE=plaintext`.
+- **The command guard is a safety net, not a sandbox.** Review what you approve, and run untrusted code in a container or VM.
+- **One-shot mode (`aro -z`) skips approval prompts.** Run it only where the agent is allowed to act.
 
----
+## Desktop app
 
-## 3. High CPU Usage during Massive First Repository Indexing
-- **Symptom**: Fans spin up briefly when opening a repository containing >50,000 files.
-- **Cause**: Initial indexing runs AST parsing on untracked source trees.
-- **Workaround**: Ensure that standard ignore directories (`node_modules`, `dist`, `target`, `.git`, `build`) are listed in your project `.gitignore`. Aro respects `.gitignore` rules automatically.
-
----
-
-## 4. Voice Input (PTT) on macOS
-- **Symptom**: Voice orb indicates "microphone unavailable".
-- **Cause**: macOS requires explicit permission in System Settings.
-- **Workaround**: Open **System Settings → Privacy & Security → Microphone** and toggle **Aro** to enabled.
+- **The Windows installer for the desktop app (from beta.3) is not code-signed yet.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
+- **Aro Cloud sign-in is not included.**

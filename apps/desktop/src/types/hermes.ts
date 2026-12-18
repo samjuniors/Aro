@@ -835,7 +835,7 @@ export interface SessionResumeResult {
 }
 
 export interface SessionRuntimeInfo {
-  approval_mode?: 'manual' | 'off' | 'plan' | 'smart'
+  approval_mode?: 'accept_edits' | 'manual' | 'off' | 'plan' | 'smart'
   branch?: string
   config_warning?: string
   credential_warning?: string

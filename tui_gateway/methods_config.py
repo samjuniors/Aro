@@ -499,7 +499,7 @@ def _(rid, params: dict) -> dict:
 
 _ARO_NO_DIAGNOSTICS_UPLOAD = (
     "Aro does not upload diagnostics. Run `aro debug share --local` and attach the output to an issue at "
-    "https://github.com/samjuniors/aro-public/issues."
+    "https://github.com/samjuniors/Aro/issues."
 )
 
 

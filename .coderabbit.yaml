@@ -1,18 +1,24 @@
 # CodeRabbit configuration.
 #
-# Auto-review is DISABLED repo-wide: the app was enabled at the org level on
+# Auto-review on every PR stays OFF: the app was enabled at the org level on
 # 2026-08-14 and immediately began reviewing every opened PR. This repo's
 # merge gate is CI ("All required checks pass") plus maintainer review —
 # CodeRabbit reviews carry no merge weight (protect-main ruleset requires
 # 0 approving reviews), so auto-firing on the full PR firehose adds comment
 # noise without gating value.
 #
-# The bot stays installed and summonable on demand: comment
-# `@coderabbitai review` on any PR to request a one-off review, or
+# Opt-in instead (2026-12-15): a PR labelled `review-ready` is reviewed
+# automatically, drafts included (the scheduled competitor watch opens drafts
+# and labels its implementation PRs). Every other PR stays quiet.
+#
+# On demand on any PR: comment `@coderabbitai review` for a one-off review, or
 # `@coderabbitai ignore` to mute it on a PR it has already joined.
 #
-# To re-enable auto-review, flip `enabled: true` below (or delete this file —
-# the app default is on).
+# To review every PR again, set `enabled: true` (or delete this file — the app
+# default is on).
 reviews:
   auto_review:
     enabled: false
+    drafts: true
+    labels:
+      - "review-ready"

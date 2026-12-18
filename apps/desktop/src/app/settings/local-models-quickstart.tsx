@@ -16,6 +16,8 @@ export interface LocalModelsQuickstartProps {
   onConfigure: () => void
   /** Inside the welcome window instead of a Settings page. */
   embedded?: boolean
+  /** The quickstart this button started, by job id (it can finish before any poll sees it running). */
+  onStarted?: (jobId: string) => void
 }
 
 // ── Quickstart: the dummy-proof front door ──
@@ -27,7 +29,8 @@ export function LocalModelsQuickstart({
   heroModel,
   lastError,
   onConfigure,
-  embedded = false
+  embedded = false,
+  onStarted
 }: LocalModelsQuickstartProps): ReactElement {
   const scope: LocalModelsActionScope = useLocalModelsActionScope()
   const { copy, owner } = scope
@@ -110,7 +113,7 @@ export function LocalModelsQuickstart({
             <Button onClick={onConfigure} size="sm" variant="outline">
               {copy.quickstartConfigure}
             </Button>
-            <Button onClick={() => void runQuickstart(scope)} size="default">
+            <Button onClick={() => void runQuickstart(scope).then(jobId => jobId && onStarted?.(jobId))} size="default">
               <Zap />
               {copy.quickstartAction}
             </Button>

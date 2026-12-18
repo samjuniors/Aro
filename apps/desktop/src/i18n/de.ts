@@ -3977,13 +3977,16 @@ export const deOverrides = {
     smartDesc: 'Bearbeitet und führt Befehle aus. Fragt vor riskanten Aktionen nach.',
     manualLabel: 'Zuerst fragen (Manuell)',
     manualShort: 'Zuerst fragen',
-    manualDesc: 'Fragt vor jedem Tool oder Befehl nach Bestätigung.',
+    manualDesc: 'Fragt vor jeder Dateiänderung (mit Diff) und vor riskanten Befehlen.',
     offLabel: 'Vollzugriff (Autonom)',
     offShort: 'Vollzugriff',
     offDesc: 'Autonome Änderungen und Shell. Durch strikte Sperrregeln geschützt.',
     planLabel: 'Erst planen (Plan)',
     planShort: 'Erst planen',
     planDesc: 'Nur lesen und planen. Änderungen und Befehle werden abgelehnt, bis Sie den Modus wechseln.',
+    acceptEditsLabel: 'Änderungen annehmen',
+    acceptEditsShort: 'Änderungen annehmen',
+    acceptEditsDesc: 'Übernimmt Dateiänderungen ohne Nachfrage. Fragt weiterhin vor riskanten Befehlen.',
     yoloBypass: 'YOLO-Umgehung',
     nextSession: ' (nächste Sitzung)',
     yoloDesc: 'Genehmigungsabfragen für diese Sitzung überspringen',
@@ -5719,7 +5722,9 @@ export const deOverrides = {
       off: 'Aus',
       offDescription: 'Ohne Genehmigungs-Abfragen ausführen',
       plan: 'Plan',
-      planDescription: 'Nur lesen und planen; Änderungen und Befehle ablehnen'
+      planDescription: 'Nur lesen und planen; Änderungen und Befehle ablehnen',
+      acceptEdits: 'Änderungen annehmen',
+      acceptEditsDescription: 'Dateiänderungen übernehmen; vor riskanten Befehlen fragen'
     },
     statusbar: {
       unknown: 'unbekannt',

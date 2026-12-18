@@ -35,7 +35,7 @@ pytestmark = [
     pytest.mark.skipif(I.real_uv() is None, reason="uv required"),
 ]
 
-GIT_PATH = "/samjuniors/aro-public.git/"
+GIT_PATH = "/samjuniors/Aro.git/"
 
 
 @pytest.fixture(scope="module")

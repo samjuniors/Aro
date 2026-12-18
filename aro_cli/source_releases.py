@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 # Aro publishes no channel records yet: empty means updates follow the source branch and
 # GitHub releases, and no update check ever contacts the upstream (Nous) asset host.
 _PUBLIC_BASE = ""
-OFFICIAL_REPOSITORY = "samjuniors/aro-public"
+OFFICIAL_REPOSITORY = "samjuniors/Aro"
 _GITHUB_ORIGIN = re.compile(
     r"^(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)"
     r"([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?$", re.IGNORECASE,
