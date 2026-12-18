@@ -3,24 +3,16 @@ import { describe, expect, it } from 'vitest'
 import { ROUTES_AREA, SIDEBAR_NAV_AREA } from '@/app/routes'
 import { registry } from '@/contrib/registry'
 
-import {
-  ARO_AGENT_ROUTE,
-  ARO_DOCTOR_ROUTE,
-  ARO_REVIEW_ROUTE,
-  ARO_TASKS_ROUTE,
-  ARO_TRANSCRIPT_ROUTE
-} from './register'
+import { ARO_DOCTOR_ROUTE } from './register'
 
 describe('Aro Registration (register.tsx)', () => {
   it('registers all functional contributed routes in ROUTES_AREA', () => {
     const routeItems = registry.getArea(ROUTES_AREA)
     const paths = routeItems.map(item => (item.data as { path?: string })?.path)
 
-    expect(paths).toContain(ARO_TRANSCRIPT_ROUTE)
-    expect(paths).toContain(ARO_REVIEW_ROUTE)
-    expect(paths).toContain(ARO_TASKS_ROUTE)
-    expect(paths).toContain(ARO_AGENT_ROUTE)
     expect(paths).toContain(ARO_DOCTOR_ROUTE)
+    // Prototype pages with demo data were removed.
+    expect(paths).not.toContain('/aro-tasks')
   })
 
   it('registers all functional sidebar navigation rows in SIDEBAR_NAV_AREA with correct order', () => {
@@ -29,32 +21,10 @@ describe('Aro Registration (register.tsx)', () => {
     const aroNavs = navItems.filter(item => {
       const path = (item.data as { path?: string })?.path
 
-      return path ? [
-        ARO_TRANSCRIPT_ROUTE,
-        ARO_AGENT_ROUTE,
-        ARO_REVIEW_ROUTE,
-        ARO_TASKS_ROUTE,
-        ARO_DOCTOR_ROUTE
-      ].includes(path) : false
+      return path === ARO_DOCTOR_ROUTE
     })
 
-    expect(aroNavs.length).toBe(5)
-
-    const transcriptNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_TRANSCRIPT_ROUTE)
-    expect(transcriptNav?.order).toBe(50)
-    expect((transcriptNav?.data as { label?: string })?.label).toBe('Aro Transcript')
-
-    const bridgeNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_AGENT_ROUTE)
-    expect(bridgeNav?.order).toBe(50.5)
-    expect((bridgeNav?.data as { label?: string })?.label).toBe('Aro Bridge')
-
-    const reviewNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_REVIEW_ROUTE)
-    expect(reviewNav?.order).toBe(51)
-    expect((reviewNav?.data as { label?: string })?.label).toBe('Aro Review')
-
-    const tasksNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_TASKS_ROUTE)
-    expect(tasksNav?.order).toBe(52)
-    expect((tasksNav?.data as { label?: string })?.label).toBe('Aro Tasks')
+    expect(aroNavs.length).toBe(1)
 
     const doctorNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_DOCTOR_ROUTE)
     expect(doctorNav?.order).toBe(56)
@@ -67,13 +37,7 @@ describe('Aro Registration (register.tsx)', () => {
     const aroRoutes = routeItems.filter(item => {
       const path = (item.data as { path?: string })?.path
 
-      return path ? [
-        ARO_TRANSCRIPT_ROUTE,
-        ARO_REVIEW_ROUTE,
-        ARO_TASKS_ROUTE,
-              ARO_AGENT_ROUTE,
-        ARO_DOCTOR_ROUTE
-      ].includes(path) : false
+      return path === ARO_DOCTOR_ROUTE
     })
 
     for (const route of aroRoutes) {

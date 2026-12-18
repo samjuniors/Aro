@@ -13,13 +13,8 @@
  * changes: the router reserves the path, the sidebar renders + highlights
  * the row, and nothing about existing screens is touched.
  *
- * Pages (prototype pattern ports, P2–P3):
- *   /aro-transcript — tool timeline: tool cards, approvals, inline diffs
- *   /aro-review     — hunk-level accept/reject/comment review (the gap-closer)
- *   /aro-tasks      — work-graph board (agents + humans, costs, deps)
- *
- * Plus the live bridge session (R4):
- *   /aro-agent      — the aro_bridge daemon's own event stream (useAroBridge)
+ * Pages:
+ *   /aro-doctor     — Diagnostics (quick checks + backend doctor)
  */
 
 import { type RouteContribution, ROUTES_AREA, SIDEBAR_NAV_AREA, type SidebarNavContribution } from '@/app/routes'
@@ -27,49 +22,13 @@ import { APPEARANCE_AREAS } from '@/app/settings/appearance-contrib'
 import { registry } from '@/contrib/registry'
 
 import { AroAppearanceSettings } from './AroAppearanceSettings'
-import { AroBridgeView } from './AroBridgeView'
 import { AroDoctorPage } from './OnboardingDoctorView'
-import { AroReviewPage } from './ReviewHunks'
-import { AroTasksPage } from './TasksBoard'
-import { AroTranscriptPage } from './ToolTimeline'
 
 /** Contributed routes (one segment each, reserved by the host router). */
-export const ARO_TRANSCRIPT_ROUTE = '/aro-transcript'
-export const ARO_REVIEW_ROUTE = '/aro-review'
-export const ARO_TASKS_ROUTE = '/aro-tasks'
-export const ARO_AGENT_ROUTE = '/aro-agent'
 export const ARO_DOCTOR_ROUTE = '/aro-doctor'
 
 registry.registerMany([
   /* ── pages ─────────────────────────────────────────────────────── */
-  {
-    id: 'aro-transcript',
-    area: ROUTES_AREA,
-    title: 'Aro Transcript',
-    data: { path: ARO_TRANSCRIPT_ROUTE } satisfies RouteContribution,
-    render: () => <AroTranscriptPage />,
-  },
-  {
-    id: 'aro-review',
-    area: ROUTES_AREA,
-    title: 'Aro Review',
-    data: { path: ARO_REVIEW_ROUTE } satisfies RouteContribution,
-    render: () => <AroReviewPage />,
-  },
-  {
-    id: 'aro-tasks',
-    area: ROUTES_AREA,
-    title: 'Aro Tasks',
-    data: { path: ARO_TASKS_ROUTE } satisfies RouteContribution,
-    render: () => <AroTasksPage />,
-  },
-  {
-    id: 'aro-agent',
-    area: ROUTES_AREA,
-    title: 'Aro Bridge',
-    data: { path: ARO_AGENT_ROUTE } satisfies RouteContribution,
-    render: () => <AroBridgeView />,
-  },
   {
     id: 'aro-doctor',
     area: ROUTES_AREA,
@@ -79,30 +38,6 @@ registry.registerMany([
   },
 
   /* ── sidebar nav rows ──────────────────────────────────────────── */
-  {
-    id: 'aro-transcript',
-    area: SIDEBAR_NAV_AREA,
-    order: 50,
-    data: { codicon: 'comment-discussion', label: 'Aro Transcript', path: ARO_TRANSCRIPT_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
-    id: 'aro-agent',
-    area: SIDEBAR_NAV_AREA,
-    order: 50.5,
-    data: { codicon: 'rocket', label: 'Aro Bridge', path: ARO_AGENT_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
-    id: 'aro-review',
-    area: SIDEBAR_NAV_AREA,
-    order: 51,
-    data: { codicon: 'diff', label: 'Aro Review', path: ARO_REVIEW_ROUTE } satisfies SidebarNavContribution,
-  },
-  {
-    id: 'aro-tasks',
-    area: SIDEBAR_NAV_AREA,
-    order: 52,
-    data: { codicon: 'checklist', label: 'Aro Tasks', path: ARO_TASKS_ROUTE } satisfies SidebarNavContribution,
-  },
   {
     id: 'aro-doctor',
     area: SIDEBAR_NAV_AREA,

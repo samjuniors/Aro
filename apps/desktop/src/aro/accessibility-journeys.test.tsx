@@ -29,7 +29,6 @@ import { CompanionPresentationSettings } from '@/app/settings/companion-presenta
 
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { DiffView } from './DiffCard'
-import { AroTasksPage } from './TasksBoard'
 import {
   Button,
   IconButton,
@@ -252,19 +251,6 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     expect(screen.getByText('src/components/Button.tsx')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Unified' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Split' })).toBeTruthy()
-  })
-
-  it('Journey 10 (Tasks Board): Accessible column regions, task add button, and status', () => {
-    render(<AroTasksPage />)
-
-    // Main tasks heading
-    expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeTruthy()
-
-    // Labeled view toggle and action buttons
-    const boardBtn = screen.getByRole('button', { name: 'Board' })
-    const listBtn = screen.getByRole('button', { name: 'List' })
-    expect(boardBtn).toBeTruthy()
-    expect(listBtn).toBeTruthy()
   })
 })
 

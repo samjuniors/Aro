@@ -22,7 +22,7 @@ const SRC_ROOT = resolve(__dirname, '../..')
 const BASELINE_PATH = resolve(__dirname, 'no-literal-ui-strings.baseline.json')
 
 const SKIP_DIRS = new Set(['node_modules', 'dist', '__tests__', 'build', 'fonts', 'i18n', 'test', 'debug'])
-const SKIP_FILES = new Set(['aro/DesignSystemAro.tsx', 'aro/HeroMoments.tsx'])
+const SKIP_FILES = new Set<string>()
 
 type Metric = 'attrs' | 'text'
 
