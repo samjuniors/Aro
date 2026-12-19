@@ -68,7 +68,7 @@ Claude Code and Codex are mature, well-supported agents, and OLYQA is in beta. C
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
-cd OLYQA
+cd Aro
 .\setup-aro.ps1
 .\activate.ps1
 ```
@@ -77,7 +77,7 @@ cd OLYQA
 
 ```bash
 git clone https://github.com/samjuniors/Aro.git
-cd OLYQA
+cd Aro
 bash ./setup-aro.sh
 source ./activate
 ```

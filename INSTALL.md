@@ -15,7 +15,7 @@ You don't need to install Python or Node yourself. The setup script downloads pi
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
-cd OLYQA
+cd Aro
 .\setup-aro.ps1
 .\activate.ps1
 aro setup
@@ -34,7 +34,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ```bash
 git clone https://github.com/samjuniors/Aro.git
-cd OLYQA
+cd Aro
 bash ./setup-aro.sh
 source ./activate
 aro setup

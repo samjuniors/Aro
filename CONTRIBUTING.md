@@ -12,7 +12,7 @@ Priorities are correctness, security, accessibility, Windows desktop experience,
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
-cd OLYQA
+cd Aro
 .\setup-aro.ps1
 .\activate.ps1
 npm ci
