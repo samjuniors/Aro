@@ -58,7 +58,8 @@ def _linux_x11_active_window_id() -> Optional[int]:
 def _is_cua_driver_self_window(w: Dict[str, Any]) -> bool:
     """True for the authorization daemon's own native window (normalized app name)."""
     app_name = str(w.get("app_name", "")).strip().lower()
-    return re.sub(r"[\s_-]+", "", app_name) == "cuadriver"
+    # Windows reports the executable name ("cua-driver.exe", its AgentCursorOverlay window sits frontmost).
+    return re.sub(r"[\s_-]+", "", app_name).removesuffix(".exe") == "cuadriver"
 
 
 def _select_capture_target(windows: List[Dict[str, Any]], *, app_requested: bool,
