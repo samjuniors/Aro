@@ -303,7 +303,12 @@ export function UpdateStatusCard({
         )}
         <div className="min-w-0">
           <p className="font-medium text-aro-ink">{view.line}</p>
-          {view.error && <p className="mt-1 font-sans text-aro-xs text-destructive">{view.error}</p>}
+          {view.error && (
+            <details className="mt-1 font-sans text-aro-xs text-aro-ink-3">
+              <summary className="cursor-pointer select-none">{t.notifications.details}</summary>
+              <p className="mt-1 whitespace-pre-wrap break-words">{view.error}</p>
+            </details>
+          )}
           {view.tone !== 'unsupported' && (
             <p className="mt-1 font-sans text-aro-xs text-aro-ink-3">
               {u.lastChecked(relativeTime(status?.fetchedAt, u))}

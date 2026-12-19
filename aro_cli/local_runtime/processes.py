@@ -45,7 +45,7 @@ class _ExtendedLimits(ctypes.Structure):
 
 
 class _WindowsJob:
-    def __init__(self):
+    def __init__(self, kill_on_close: bool = True):
         self._lock = threading.Lock()
         self._api = ctypes.WinDLL("kernel32", use_last_error=True)
         for name, args, result in (
@@ -54,6 +54,7 @@ class _WindowsJob:
                                          ctypes.c_void_p, wintypes.DWORD], wintypes.BOOL),
             ("AssignProcessToJobObject", [wintypes.HANDLE, wintypes.HANDLE], wintypes.BOOL),
             ("CloseHandle", [wintypes.HANDLE], wintypes.BOOL),
+            ("TerminateJobObject", [wintypes.HANDLE, wintypes.UINT], wintypes.BOOL),
         ):
             fn = getattr(self._api, name)
             fn.argtypes = args
@@ -65,7 +66,7 @@ class _WindowsJob:
         try:
             limits = _ExtendedLimits()
             # Neither BREAKAWAY_OK nor SILENT_BREAKAWAY_OK: descendants stay contained.
-            limits.BasicLimitInformation.LimitFlags = 0x2000  # KILL_ON_JOB_CLOSE
+            limits.BasicLimitInformation.LimitFlags = 0x2000 if kill_on_close else 0  # KILL_ON_JOB_CLOSE
             if not self._api.SetInformationJobObject(
                     self._handle, 9, ctypes.byref(limits), ctypes.sizeof(limits)):
                 raise ctypes.WinError(ctypes.get_last_error())
@@ -77,6 +78,12 @@ class _WindowsJob:
         # Popen retains the original process handle, avoiding a PID-reuse race.
         if not self._api.AssignProcessToJobObject(self._handle, int(proc._handle)):
             raise ctypes.WinError(ctypes.get_last_error())
+
+    def terminate(self, exit_code: int = 1) -> None:
+        """Kill every process in the job, whatever its (possibly broken) parent chain."""
+        with self._lock:
+            if self._handle is not None and not self._api.TerminateJobObject(self._handle, exit_code):
+                raise ctypes.WinError(ctypes.get_last_error())
 
     def close(self) -> None:
         """Terminate the contained tree; repeated closes are harmless."""
@@ -107,7 +114,7 @@ def server_child_env(base_env: Mapping[str, str]) -> dict[str, str]:
     }
 
 
-def spawn_server(cmd, **kwargs) -> tuple[subprocess.Popen, _WindowsJob | None]:
+def spawn_server(cmd, *, kill_on_close: bool = True, **kwargs) -> tuple[subprocess.Popen, _WindowsJob | None]:
     """Start a router, returning its process and an owner-held containment handle.
 
     Keep the job until shutdown and call close() to terminate the entire tree.
@@ -116,7 +123,7 @@ def spawn_server(cmd, **kwargs) -> tuple[subprocess.Popen, _WindowsJob | None]:
     """
     if sys.platform != "win32":
         return subprocess.Popen(cmd, **kwargs), None
-    job = _WindowsJob()
+    job = _WindowsJob(kill_on_close=kill_on_close)
     proc = None
     try:
         kwargs["creationflags"] = kwargs.get("creationflags", 0) | 0x00000004  # CREATE_SUSPENDED

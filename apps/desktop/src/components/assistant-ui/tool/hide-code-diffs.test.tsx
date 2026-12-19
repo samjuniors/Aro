@@ -51,12 +51,12 @@ it('keeps edit counts without code in either display mode and restores disclosur
       </ThreadRuntime>
     )
 
-    await waitFor(() => expect(container.querySelector('[data-tool-row][data-file-edit]')).not.toBeNull())
+    // Edits start folded; the user opens one to review it.
+    await waitFor(() => expect(container.querySelector('[data-tool-row] button[aria-expanded]')).not.toBeNull())
     const row = container.querySelector('[data-tool-row]')!
     // An explicitly open historical row must not override the preference.
-    const toggle = row.querySelector('button[aria-expanded]')!
-    fireEvent.click(toggle)
-    fireEvent.click(toggle)
+    fireEvent.click(container.querySelector('[data-aro-tool-card] button[aria-expanded]')!)
+    await waitFor(() => expect(row.hasAttribute('data-file-edit')).toBe(true))
 
     for (const mode of ['product', 'technical'] as const) {
       act(() => {

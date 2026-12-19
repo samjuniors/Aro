@@ -16,6 +16,7 @@
 @import './aro/codex-surfaces.css';
 @import './aro/codex-task-chrome.css';
 @import './aro/charcoal.css';
+@import './aro/composer.css';
 
 /* Titlebar clusters: 24×24 hit targets, 13.9px glyphs. codicon.css is
    unlayered (`font: 16px/1`); Tailwind utilities in @layer lose that fight. */
@@ -131,7 +132,23 @@
   src: url('./fonts/JetBrainsMono-Italic.woff2') format('woff2');
 }
 
-/* Geist Sans — primary UI, tabs, chat, and buttons */
+/* Instrument Sans — primary UI, chat, titles (Latin subset; Geist covers the rest) */
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/InstrumentSans-Variable.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Instrument Sans';
+  font-style: italic;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url('./fonts/InstrumentSans-Italic-Variable.woff2') format('woff2');
+}
+
+/* Geist Sans — fallback for glyphs outside Instrument Sans' Latin subset */
 @font-face {
   font-family: 'Geist Sans';
   font-style: normal;
@@ -548,10 +565,10 @@
     --dt-user-bubble-border: var(--ui-stroke-tertiary);
 
     --dt-font-sans:
-      'Geist Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif,
+      'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', system-ui, sans-serif,
       'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji', emoji;
     --dt-font-display:
-      'Space Grotesk', 'Geist Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', system-ui, sans-serif;
     /* Key caps always use the native UI face — never theme typography overrides. */
     --dt-font-kbd: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, sans-serif;
     /* JetBrains Mono first — the face we bundle (@font-face above) and the

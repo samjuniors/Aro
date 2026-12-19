@@ -612,9 +612,11 @@ def heartbeat_worker(
     task_id: str,
     *,
     note: Optional[str] = None,
+    steps: Optional[list] = None,
     expected_run_id: Optional[int] = None,
 ) -> bool:
     """Record a ``heartbeat`` event + touch ``last_heartbeat_at``.
+    ``steps`` (the worker's checklist) rides in the event payload.
 
     Liveness signal orthogonal to the PID check: a worker whose forked child
     (train loop, crawl) is stuck can still have a live Python process.
@@ -637,11 +639,8 @@ def heartbeat_worker(
         )
         if run_id is not None:
             conn.execute("UPDATE task_runs SET last_heartbeat_at = ? WHERE id = ?", (now, run_id))
-        _kb._append_event(
-            conn, task_id, "heartbeat",
-            {"note": note} if note else None,
-            run_id=run_id,
-        )
+        payload = {k: v for k, v in (("note", note), ("steps", steps)) if v}
+        _kb._append_event(conn, task_id, "heartbeat", payload or None, run_id=run_id)
     return True
 
 

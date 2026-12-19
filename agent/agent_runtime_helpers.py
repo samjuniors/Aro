@@ -927,6 +927,20 @@ def _recover_rate_limit(pool, *, has_retried_429, error_context, api_key_hint, c
     return (True, False) if rotate_and_swap(429, "rate limit") else (False, True)
 
 
+def _note_metered_rotation(agent, benched, next_entry) -> None:
+    """CW-14: a pool rotation from a subscription (OAuth) entry to an API-key entry moves the chat onto
+    metered billing; say so in the turn's notice. ``credential_pool_allow_metered_rotation: false`` keeps
+    API keys out of such pools entirely (``CredentialPool._select_unlocked``), so this only ever notifies."""
+    from agent.credential_pool import AUTH_TYPE_API_KEY, AUTH_TYPE_OAUTH
+    if getattr(benched, "auth_type", None) != AUTH_TYPE_OAUTH or getattr(next_entry, "auth_type", None) != AUTH_TYPE_API_KEY:
+        return
+    from agent.chat_completion_helpers import _buffer_fallback_notice
+    _buffer_fallback_notice(agent, (
+        f"⚠️ Billing switch: {getattr(agent, 'provider', '') or 'provider'} subscription credential "
+        f"'{benched.label}' is limited; continuing on API key '{next_entry.label}' (metered). "
+        "Set credential_pool_allow_metered_rotation: false to stop instead."))
+
+
 def recover_with_credential_pool(
     agent, *, status_code: Optional[int], has_retried_429: bool,
     classified_reason: Optional[FailoverReason] = None,
@@ -997,12 +1011,14 @@ def recover_with_credential_pool(
                 rotate_status, label, getattr(next_entry, "id", "?"),
             )
             return False
+        benched = next((e for e in pool.entries() if e.id == credential_id), None) if credential_id else None
         _ra().logger.info(
             "Credential %s (%s) — rotated to pool entry %s",
             rotate_status, label, getattr(next_entry, "id", "?"),
         )
         swapped = agent._swap_credential(next_entry) is not False
-        benched = next((e for e in pool.entries() if e.id == credential_id), None) if credential_id else None
+        if swapped:
+            _note_metered_rotation(agent, benched, next_entry)
         if (
             swapped
             and benched is not None

@@ -15,6 +15,7 @@ import { DESKTOP_DOCS_URL } from '@/lib/docs'
 import { openExternalLink } from '@/lib/external-link'
 import { ChevronLeft, Copy, ExternalLink, FileText, Loader2, LogIn, RefreshCw, SlidersHorizontal, Wrench } from '@/lib/icons'
 import { $desktopBoot, enterOfflineWorkspaceMode, exitOfflineWorkspaceMode } from '@/store/boot'
+import { $firstRunSetupVisible } from '@/store/first-run'
 import { notify, notifyError } from '@/store/notifications'
 import { $desktopOnboarding } from '@/store/onboarding'
 
@@ -91,6 +92,7 @@ function BootFailureModal({
 export function BootFailureOverlay() {
   const boot = useStore($desktopBoot)
   const onboarding = useStore($desktopOnboarding)
+  const firstRunSetup = useStore($firstRunSetupVisible)
   const { t } = useI18n()
   const [busy, setBusy] = useState<BusyAction>(null)
   const [logs, setLogs] = useState<string[]>([])
@@ -119,7 +121,7 @@ export function BootFailureOverlay() {
   // While first-run onboarding owns the picker/flow we let it surface its own
   // progress; the recovery overlay is for hard failures, which it covers via a
   // higher z-index regardless of onboarding state.
-  const suppressed = onboarding.flow.status !== 'idle' && onboarding.flow.status !== 'error'
+  const suppressed = firstRunSetup || (onboarding.flow.status !== 'idle' && onboarding.flow.status !== 'error')
 
   useEffect(() => {
     if (
@@ -499,9 +501,13 @@ export function BootFailureOverlay() {
             busy: 'repair'
           }
 
-    actions = [retryAction, ...(fixAction ? [fixAction] : []), { ...settingsAction, variant: 'ghost' }]
+    // Local-first: Retry/Repair lead, but connecting to a remote gateway stays a
+    // visible choice rather than a ghost button users miss.
+    actions = [retryAction, ...(fixAction ? [fixAction] : []), { ...settingsAction, variant: 'secondary' }]
     hint = damagedPayload ? copy.bundledReinstallHint : bundled ? '' : copy.repairHint
   }
+
+  const [primaryAction, ...otherActions] = actions
 
   if (view === 'connect') {
     return (
@@ -565,32 +571,46 @@ export function BootFailureOverlay() {
             ) : null}
           </div>
 
-          <div className="grid gap-2">
-            <div className="flex flex-wrap gap-2">
-              {actions.map(action => (
-                <Button disabled={Boolean(busy)} key={action.key} onClick={action.onClick} variant={action.variant}>
-                  {action.busy && busy === action.busy ? <Loader2 className="animate-spin" /> : action.icon}
-                  {action.label}
+          <div className="grid gap-3">
+            {/* One obvious fix; everything else waits behind "More options". */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              {primaryAction ? (
+                <Button disabled={Boolean(busy)} onClick={primaryAction.onClick}>
+                  {primaryAction.busy && busy === primaryAction.busy ? <Loader2 className="animate-spin" /> : primaryAction.icon}
+                  {primaryAction.label}
                 </Button>
-              ))}
+              ) : null}
               <Button
                 data-testid="boot-continue-offline"
                 disabled={Boolean(busy)}
                 onClick={continueOffline}
-                variant="secondary"
+                variant="text"
               >
-                Continue offline
-              </Button>
-              <Button onClick={openLogs} variant="ghost">
-                <FileText />
-                {copy.openLogs}
-              </Button>
-              <Button onClick={() => void copyDiagnostics()} variant="ghost">
-                <Copy />
-                Copy diagnostics
+                {copy.continueOffline}
               </Button>
             </div>
             {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+            <details className="text-aro-sm">
+              <summary className="cursor-pointer select-none text-muted-foreground hover:text-foreground">
+                {copy.moreOptions}
+              </summary>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {otherActions.map(action => (
+                  <Button disabled={Boolean(busy)} key={action.key} onClick={action.onClick} size="sm" variant="ghost">
+                    {action.busy && busy === action.busy ? <Loader2 className="animate-spin" /> : action.icon}
+                    {action.label}
+                  </Button>
+                ))}
+                <Button onClick={openLogs} size="sm" variant="ghost">
+                  <FileText />
+                  {copy.openLogs}
+                </Button>
+                <Button onClick={() => void copyDiagnostics()} size="sm" variant="ghost">
+                  <Copy />
+                  {copy.copyDiagnostics}
+                </Button>
+              </div>
+            </details>
           </div>
 
           {logs.length > 0 ? (

@@ -1,13 +1,19 @@
+import { useStore } from '@nanostores/react'
 import { useState } from 'react'
+import { useInRouterContext, useNavigate } from 'react-router'
 
 import { type ContextSectionId } from '@/app/right-sidebar/store'
 import { openAgentTerminal } from '@/app/right-sidebar/terminal/terminals'
+import { CAPABILITIES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
+import { repoStatusForCwd } from '@/store/coding-status'
+import { $activeConnectionId, $connectionsRegistry } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
+import { projectNameForCwd } from '@/store/projects'
 
 import type { PinnedSummaryVisibilityPreferences } from './pinned-summary'
 import { usePinnedSummaryData } from './pinned-summary-data'
@@ -22,6 +28,29 @@ interface SummaryContentProps {
   openSection: (section: ContextSectionId) => void
 }
 
+type SummaryData = ReturnType<typeof usePinnedSummaryData>
+
+export function summaryActiveTodo(data: SummaryData) {
+  return data.todos.find(todo => todo.status === 'in_progress') ?? data.todos.find(todo => todo.status === 'pending')
+}
+
+export function summaryHasWork(
+  data: SummaryData,
+  counts: Pick<SummaryContentProps, 'added' | 'completed' | 'removed' | 'running'>
+): boolean {
+  return Boolean(
+    counts.added > 0 ||
+      counts.removed > 0 ||
+      data.pullRequest ||
+      data.processes.length ||
+      summaryActiveTodo(data) ||
+      data.goal ||
+      counts.running ||
+      counts.completed ||
+      data.sources.length
+  )
+}
+
 export function PinnedSummaryContent({
   sessionKey,
   prefs,
@@ -33,27 +62,17 @@ export function PinnedSummaryContent({
 }: SummaryContentProps) {
   const { t } = useI18n()
   const data = usePinnedSummaryData(sessionKey)
+  const inRouter = useInRouterContext()
   const [sourcesExpanded, setSourcesExpanded] = useState(true)
 
-  const activeTodo =
-    data.todos.find(todo => todo.status === 'in_progress') ?? data.todos.find(todo => todo.status === 'pending')
-
+  const activeTodo = summaryActiveTodo(data)
   const counted = data.todos.filter(todo => todo.status !== 'cancelled')
   const done = counted.filter(todo => todo.status === 'completed').length
-
-  const hasWork =
-    added > 0 ||
-    removed > 0 ||
-    data.pullRequest ||
-    data.processes.length ||
-    activeTodo ||
-    data.goal ||
-    running ||
-    completed ||
-    data.sources.length
+  const hasWork = summaryHasWork(data, { added, completed, removed, running })
 
   return (
     <div className="aro-summary-content">
+      {inRouter && <EnvironmentSection cwd={data.cwd} openSection={openSection} />}
       {prefs.changes && (added > 0 || removed > 0) && (
         <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
           <Codicon name="diff-added" />
@@ -238,5 +257,55 @@ export function PinnedSummaryContent({
         </button>
       </div>
     </div>
+  )
+}
+
+/** Claude's "Environment" block: where the task runs, its folder and branch, then Connectors. */
+function EnvironmentSection({
+  cwd,
+  openSection
+}: {
+  cwd?: null | string
+  openSection: (section: ContextSectionId) => void
+}) {
+  const { t } = useI18n()
+  const navigate = useNavigate()
+  const registry = useStore($connectionsRegistry)
+  const activeId = useStore($activeConnectionId)
+  const status = useStore(repoStatusForCwd(cwd))
+  const active = registry?.connections?.find(c => c.id === activeId)
+  const remote = Boolean(active && active.kind !== 'local')
+  const folder = cwd ? projectNameForCwd(cwd) || cwd.replace(/[/\\]+$/, '').split(/[/\\]/).pop() : null
+
+  return (
+    <>
+      <div className="aro-summary-section">
+        <div className="aro-summary-section-title">{t.aroSummary.environment}</div>
+        <button className="aro-summary-row" onClick={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)} type="button">
+          <Codicon name={remote ? 'cloud' : 'vm'} />
+          <span className="aro-summary-label">{remote ? active?.label : t.settings.connections.kindLocal}</span>
+        </button>
+        {folder ? (
+          <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
+            <Codicon name="repo" />
+            <span className="aro-summary-label">{folder}</span>
+          </button>
+        ) : null}
+        {status?.branch ? (
+          <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
+            <Codicon name="git-branch" />
+            <span className="aro-summary-label">{status.branch}</span>
+          </button>
+        ) : null}
+      </div>
+      <button
+        className="aro-summary-row aro-summary-connectors"
+        onClick={() => navigate(`${CAPABILITIES_ROUTE}?tab=connectors`)}
+        type="button"
+      >
+        <span className="aro-summary-label">{t.aroSummary.connectors}</span>
+        <Codicon name="chevron-right" />
+      </button>
+    </>
   )
 }

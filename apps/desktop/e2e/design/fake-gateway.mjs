@@ -14,19 +14,23 @@ const PORT = Number(process.argv[2] ?? process.env.FAKE_GATEWAY_PORT ?? 3101)
 const NOW = Math.floor(Date.now() / 1000)
 
 /** state the specs can flip through POST /__state (e.g. { configured: false }) */
-const state = { configured: false, approved: false, sessions: false }
+const state = { configured: false, approved: false, sessions: false, projects: false }
+
+/** With `projects` on, two sessions belong to one folder project (sidebar project groups). */
+const PROJECT_PATH = '/home/design/aro-web'
+const projectCwd = () => (state.projects ? PROJECT_PATH : null)
 
 /** Sidebar rows when `sessions` is on; fixed offsets from NOW keep the relative-time labels stable. */
-const sessionRow = (id, title, preview, minutesAgo, messages) => ({
+const sessionRow = (id, title, preview, minutesAgo, messages, cwd = null) => ({
   id, title, preview, source: 'desktop', model: 'design-model', profile: 'default',
   started_at: NOW - minutesAgo * 60 - 600, last_active: NOW - minutesAgo * 60, ended_at: null, is_active: false,
-  message_count: messages, tool_call_count: 2, input_tokens: 1200, output_tokens: 800, cwd: null
+  message_count: messages, tool_call_count: 2, input_tokens: 1200, output_tokens: 800, cwd
 })
 const sessions = () =>
   state.sessions
     ? [
-        sessionRow('design-s1', 'Refactor the settings page', 'Split the settings router into one file per tab', 5, 12),
-        sessionRow('design-s2', 'Fix flaky upload test', 'The retry loop never awaited the second attempt', 90, 8),
+        sessionRow('design-s1', 'Refactor the settings page', 'Split the settings router into one file per tab', 5, 12, projectCwd()),
+        sessionRow('design-s2', 'Fix flaky upload test', 'The retry loop never awaited the second attempt', 90, 8, projectCwd()),
         sessionRow('design-s3', 'Draft release notes', 'Summarise the November changes for the changelog', 60 * 26, 4)
       ]
     : []
@@ -74,7 +78,11 @@ const RPC = {
   'pet.info': () => ({ enabled: false }),
   'wake.status': () => ({ enabled: false, running: false }),
   'session.active_list': () => ({ sessions: [] }),
-  'projects.list': () => ({ projects: [] }),
+  'projects.list': () => ({
+    projects: state.projects
+      ? [{ id: 'design-p1', name: 'aro-web', primary_path: PROJECT_PATH, folders: [{ path: PROJECT_PATH }] }]
+      : []
+  }),
   'projects.tree': () => ({ tree: [] }),
   'client.capabilities': () => ({}),
   'commands.catalog': () => ({ commands: [], categories: [] }),
@@ -98,7 +106,7 @@ const REST = {
   '/api/profiles/sessions/sidebar': () => ({ recents: slice(), cron: { sessions: [], total: 0 }, messaging: { sessions: [], total: 0 } }),
   '/api/model/info': () => ({ model: 'design-model', provider: 'design-provider' }),
   '/api/config/defaults': () => ({}),
-  '/api/cron/jobs': () => ({ jobs: [] }),
+  '/api/cron/jobs': () => [],
   '/api/audio/voice-live/status': () => ({ available: false }),
   '/api/model/auxiliary': () => ({ main: { model: 'design-model', provider: 'design-provider' }, tasks: [] }),
   '/api/model/moa': () => {

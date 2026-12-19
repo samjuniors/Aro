@@ -19,6 +19,8 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
+import { answerFolderDialog } from '../folder-dialog'
+
 import { allowInspect } from '../allow-inspect'
 import { type CoreSandbox, type ProcInfo, providerConfigYaml, sandboxProcesses } from '../core/harness'
 import { type ScriptedProvider, startScriptedProvider } from '../core/provider'
@@ -231,6 +233,7 @@ export async function launchInstalledApp(facts: InstallFacts, env: Record<string
     env,
     cwd: facts.home
   })
+  await answerFolderDialog(app, facts.home)
 
   const collect = (chunk: Buffer) => {
     logs.push(...chunk.toString('utf8').split('\n').filter(Boolean))

@@ -57,6 +57,9 @@ export function invalidateCronJobsRequests(): void {
   cronJobsScopeGeneration += 1
 }
 
+// The jobs endpoint is typed as a list, but a gateway can answer with another shape; keep the atom a list so every reader can filter it.
+const asJobList = (jobs: unknown): CronJob[] => (Array.isArray(jobs) ? jobs : [])
+
 export function commitCronJobsRequest(request: CronJobsRequest, jobs: CronJob[]): boolean {
   if (!isCronJobsRequestCurrent(request)) {
     return false
@@ -65,14 +68,14 @@ export function commitCronJobsRequest(request: CronJobsRequest, jobs: CronJob[])
   // Consume the token so neither a duplicate completion nor any older request
   // can publish after this authoritative snapshot.
   cronJobsRequestGeneration += 1
-  $cronJobs.set(jobs)
+  $cronJobs.set(asJobList(jobs))
 
   return true
 }
 
 export const setCronJobs = (jobs: CronJob[]) => {
   cronJobsRequestGeneration += 1
-  $cronJobs.set(jobs)
+  $cronJobs.set(asJobList(jobs))
 }
 
 // In-place edit so the cron overlay's mutations (create/edit/delete/pause/…)

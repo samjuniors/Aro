@@ -176,6 +176,20 @@ credential_pool_strategies:
 | `least_used` | Always pick the key with the lowest request count |
 | `random` | Random selection among healthy keys |
 
+### Subscription and API key in one pool {#subscription-and-api-key-in-one-pool}
+
+A pool can hold a subscription sign-in (OAuth) and an API key for the same provider — for example a Claude
+subscription plus an `ANTHROPIC_API_KEY` from your environment. When the subscription hits its limit, the session
+moves to the key, which is billed per token, and the reply carries a "Billing switch" notice naming both.
+To never fall onto the key (useful for scheduled jobs and gateway rooms nobody watches), set:
+
+```yaml
+credential_pool_allow_metered_rotation: false
+```
+
+The turn then stops on the subscription limit, and new sessions do not start on the key while the subscription is
+benched. The key still works in pools that hold no subscription credential.
+
 ### Demoting a healthy credential {#demoting-a-healthy-credential}
 
 The pool only benches a credential *after* the provider rejects it (429/402/401). To keep a

@@ -51,6 +51,9 @@ class _LiveAgent:
     def _is_entitlement_failure(self, error_context, status_code):
         return False
 
+    def _buffer_diagnostic_status(self, text):  # AIAgent API; the subscription → key rotation posts a notice
+        pass
+
 
 def _expire_cooldowns(monkeypatch, real=None, windows=1):
     real = real or time.time
