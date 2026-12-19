@@ -1,4 +1,4 @@
-"""``aro uninstall`` subcommand parser."""
+"""``olyqa uninstall`` subcommand parser."""
 
 from __future__ import annotations
 

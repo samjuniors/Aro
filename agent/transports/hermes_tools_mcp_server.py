@@ -14,7 +14,7 @@ if __name__ == "__main__":
     try:
         import hermes_bootstrap  # noqa: F401
     except ModuleNotFoundError:
-        pass  # a partial ``aro update`` can leave the bootstrap unregistered
+        pass  # a partial ``olyqa update`` can leave the bootstrap unregistered
 
 import inspect
 import json

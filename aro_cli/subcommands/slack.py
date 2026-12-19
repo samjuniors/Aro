@@ -1,4 +1,4 @@
-"""``aro slack`` subcommand parser."""
+"""``olyqa slack`` subcommand parser."""
 
 from __future__ import annotations
 

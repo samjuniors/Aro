@@ -1,4 +1,4 @@
-"""MCP picker — interactive `aro mcp picker` (also the default `aro mcp`)."""
+"""MCP picker — interactive `olyqa mcp picker` (also the default `olyqa mcp`)."""
 
 from __future__ import annotations
 
@@ -159,7 +159,7 @@ def _handle_row(row: _Row) -> None:
 
 
 def _print_rows_text(rows: List[_Row]) -> None:
-    """Plain-text catalog dump: `aro mcp catalog` output and the non-curses fallback."""
+    """Plain-text catalog dump: `olyqa mcp catalog` output and the non-curses fallback."""
     print()
     if not rows:
         _say("  No MCPs in the catalog or configured.", Colors.DIM)
@@ -173,24 +173,24 @@ def _print_rows_text(rows: List[_Row]) -> None:
     for row in rows:
         print(f"  {_format_row(row)}")
     print()
-    _say("  Install: aro mcp install <name>    Picker: aro mcp", Colors.DIM)
+    _say("  Install: olyqa mcp install <name>    Picker: olyqa mcp", Colors.DIM)
     # Manifest-version warnings: the user's Hermes is too old to install everything listed.
     future = [d for d in catalog_diagnostics() if d[1] == "future_manifest"]
     if future:
         print()
         for name, _, _msg in future:
-            _say(f"  ⚠ '{name}' requires a newer OLYQA — run `aro update` to install this entry.", Colors.YELLOW)
+            _say(f"  ⚠ '{name}' requires a newer OLYQA — run `olyqa update` to install this entry.", Colors.YELLOW)
         print()
     print()
 
 
 def show_catalog() -> None:
-    """`aro mcp catalog` — print the curated list + custom servers, no interaction."""
+    """`olyqa mcp catalog` — print the curated list + custom servers, no interaction."""
     _print_rows_text(_build_rows())
 
 
 def run_picker() -> None:
-    """`aro mcp picker` (and default `aro mcp`) — interactive selector; re-renders after each
+    """`olyqa mcp picker` (and default `olyqa mcp`) — interactive selector; re-renders after each
     action until ESC/q."""
     while True:
         rows = _build_rows()
@@ -207,13 +207,13 @@ def run_picker() -> None:
 
 
 def install_by_name(identifier: str) -> int:
-    """`aro mcp install <name>` — non-interactive entry-point."""
+    """`olyqa mcp install <name>` — non-interactive entry-point."""
     from aro_cli.mcp_catalog import get_entry
 
     entry = get_entry(identifier)
     if entry is None:
         _say(
-            f"  ✗ '{identifier}' is not in the catalog. Run `aro mcp catalog` to see available entries.",
+            f"  ✗ '{identifier}' is not in the catalog. Run `olyqa mcp catalog` to see available entries.",
             Colors.RED,
         )
         return 1

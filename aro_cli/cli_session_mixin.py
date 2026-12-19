@@ -840,7 +840,7 @@ class CLISessionMixin:
         return ""
 
     def _write_terminal_breadcrumb(self) -> None:
-        """Record this terminal's live session for bare ``aro -c``. Called whenever
+        """Record this terminal's live session for bare ``olyqa -c``. Called whenever
         ``self.session_id`` is (re)assigned so a later bare ``-c`` in THIS terminal resumes
         this conversation's live tip. Best-effort; no-op without a terminal identity."""
         with contextlib.suppress(Exception):
@@ -1179,9 +1179,9 @@ class CLISessionMixin:
         except Exception:
             _active_profile = "default"
         profile_flag = "" if _active_profile in ("default", "custom") else f" -p {_active_profile}"
-        print(f"  aro --resume {self.session_id}{profile_flag}")
+        print(f"  olyqa --resume {self.session_id}{profile_flag}")
         if session_title:
-            print(f"  aro -c \"{session_title}\"{profile_flag}")
+            print(f"  olyqa -c \"{session_title}\"{profile_flag}")
         print()
         print(t("cli.session.exit_label_session", session_id=self.session_id))
         if session_title:

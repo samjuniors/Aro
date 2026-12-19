@@ -42,9 +42,9 @@ test('beta identity isolates app data and update feed from stable', () => {
   assert.equal(beta.feed[0].channel, 'beta')
 })
 
-test('beta installer filenames keep the Aro artifact prefix, independent of productName label', () => {
+test('beta installer filenames carry the OLYQA product name', () => {
   const beta = inspect('v1.0.0-beta.2')
-  assert.equal(beta.nsis.artifactName, 'Aro-${version}-${arch}-setup.${ext}')
+  assert.equal(beta.nsis.artifactName, 'OLYQA-${version}-${arch}-setup.${ext}')
 })
 
 test('canary and stable remain on their separate channels', () => {
@@ -69,7 +69,7 @@ test('stable identity keeps the shipped app id, data folder and latest feed', ()
   assert.equal(stable.identity.appNamePascal, 'Aro')
   assert.equal(stable.identity.cliName, 'aro')
   assert.equal(stable.appId, 'com.samjuniors.aro')
-  assert.equal(stable.nsis.artifactName, 'Aro-${version}-${arch}-setup.${ext}')
+  assert.equal(stable.nsis.artifactName, 'OLYQA-${version}-${arch}-setup.${ext}')
   assert.equal(stable.feed[0].provider, 'github')
   assert.equal(stable.feed[0].owner, 'samjuniors')
   assert.equal(stable.feed[0].repo, 'Aro')

@@ -1,4 +1,4 @@
-"""HERMES_HOME state checks for aro doctor: directories, memory files, state.db health, skills hub, memory provider, profiles.
+"""HERMES_HOME state checks for olyqa doctor: directories, memory files, state.db health, skills hub, memory provider, profiles.
 Split out of ``hermes_cli/doctor.py``, which re-exports every name so ``hermes_cli.doctor.<name>`` keeps resolving (and monkeypatching)."""
 
 from __future__ import annotations
@@ -92,7 +92,7 @@ def _render_state_db_stats(stats: dict, holders=None, host_note: str = "") -> li
             lines.append(("warn", f"state.db FTS repair is blocked after {deferral.get('attempts') or '?'} deferral(s) "
                           f"by PID(s) {pids}",
                           "(stop the listed processes; the host gateway's own retry then rebuilds, or run "
-                          "'aro sessions optimize-storage' with every holder stopped)"))
+                          "'olyqa sessions optimize-storage' with every holder stopped)"))
     # Oversized DB: suggest auto_prune, plus the offline optimize-storage pass when the FTS rebuild is
     # pending OR the DB predates the current trigram layout (fts_storage_version < FTS_STORAGE_VERSION).
     if logical is not None and logical > STATE_DB_SIZE_WARN_BYTES:
@@ -100,7 +100,7 @@ def _render_state_db_stats(stats: dict, holders=None, host_note: str = "") -> li
         stale_trigram = (fts is not None and fts.get("messages_fts_trigram")
                          and (stats.get("fts_storage_version") or 0) < FTS_STORAGE_VERSION)
         if stats.get("fts_rebuild_pending") or stale_trigram:
-            detail += "; run 'aro sessions optimize-storage' offline (with the host gateway stopped) to compact FTS storage"
+            detail += "; run 'olyqa sessions optimize-storage' offline (with the host gateway stopped) to compact FTS storage"
         lines.append(("warn", f"state.db is large ({_human_bytes(logical)})", f"({detail})"))
     # WAL runaway is deliberately NOT warned here: _state_db_wal already warns above 50 MB and offers --fix.
     return lines
@@ -296,7 +296,7 @@ def _write_health_reason(state_db_path: Path, *, should_fix: bool):
         return _db_opens_cleanly(state_db_path)
     if not should_fix and state_db_path.stat().st_size > _WRITE_PROBE_SNAPSHOT_MAX_BYTES:
         check_info("state.db write-health probe skipped: store is held by a live writer and larger than 1 GB "
-                   "(run 'aro doctor --fix' to probe it)")
+                   "(run 'olyqa doctor --fix' to probe it)")
         return None
     import sqlite3
     import tempfile
@@ -321,16 +321,16 @@ _STATE_DB_REPAIRS = {
     "fts": ("Repaired state.db FTS write health",
             "state.db FTS write-health repair did not recover automatically",
             "state.db FTS write corruption and auto-repair failed — restore from the backup copy beside state.db",
-            "state.db FTS write corruption — run 'aro doctor --fix' (or 'aro sessions repair') to rebuild the FTS index"),
+            "state.db FTS write corruption — run 'olyqa doctor --fix' (or 'olyqa sessions repair') to rebuild the FTS index"),
     "schema": ("Repaired state.db schema ({count} sessions recovered)",
                "state.db schema repair did not recover automatically",
                "state.db schema malformed and auto-repair failed — restore from the backup copy beside state.db",
-               "state.db schema malformed — run 'aro doctor --fix' (or 'aro sessions repair') to recover hidden sessions"),
+               "state.db schema malformed — run 'olyqa doctor --fix' (or 'olyqa sessions repair') to recover hidden sessions"),
 }
 _STATE_DB_STRUCTURAL_ISSUE = (
     "state.db structural corruption (canonical tables/indexes damaged, not the FTS index) — an FTS rebuild "
-    "cannot repair it. Stop the gateway, then run 'aro {profile_arg}sessions recover --source {db_path} "
-    "--inspect-only' and, if it reports recoverable, 'aro {profile_arg}sessions recover --source {db_path} "
+    "cannot repair it. Stop the gateway, then run 'olyqa {profile_arg}sessions recover --source {db_path} "
+    "--inspect-only' and, if it reports recoverable, 'olyqa {profile_arg}sessions recover --source {db_path} "
     "--output recovered-state.db'. Do NOT restore a .malformed-backup copy beside state.db: it is a snapshot "
     "of the same corrupt file."
 )
@@ -413,7 +413,7 @@ def _state_db_stats(issues: list, state_db_path: Path) -> None:
             check_warn(_text, _detail)
             if "auto_prune" in _detail:
                 issues.append("state.db is large — enable sessions.auto_prune in config.yaml"
-                              + (" and run 'aro sessions optimize-storage' offline (gateway stopped)" if "optimize-storage" in _detail else ""))
+                              + (" and run 'olyqa sessions optimize-storage' offline (gateway stopped)" if "optimize-storage" in _detail else ""))
 
 
 def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
@@ -430,7 +430,7 @@ def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
             from aro_state_repair import _exclusive_repair_db_guard, _live_writer_holds_db
             title = f"WAL file is large ({size // (1024*1024)} MB)"
             _SKIP = ("Large WAL file — cannot prove state.db is quiet (stop the profile's gateway first, then "
-                     "run 'aro doctor --fix' to checkpoint)")
+                     "run 'olyqa doctor --fix' to checkpoint)")
             # Honest disjunction (gate C1): a True here means "held OR unprovable" — never assert a live
             # writer as fact.
             if _live_writer_holds_db(state_db_path):
@@ -442,11 +442,11 @@ def _state_db_wal(f: Finding, should_fix: bool, state_db_path: Path) -> None:
             check_warn(title, "(may indicate missed checkpoints)")
             if not should_fix:
                 return f.issues.append(
-                    "Large WAL file — stop the profile's gateway, then run 'aro doctor --fix' to checkpoint")
+                    "Large WAL file — stop the profile's gateway, then run 'olyqa doctor --fix' to checkpoint")
             with _exclusive_repair_db_guard(state_db_path) as (guard, guard_error):
                 if guard is None:
                     check_warn("WAL checkpoint skipped: could not take exclusive ownership of state.db",
-                               f"({guard_error}; stop the profile's gateway and re-run 'aro doctor --fix')")
+                               f"({guard_error}; stop the profile's gateway and re-run 'olyqa doctor --fix')")
                     return f.issues.append(_SKIP)
                 guard.execute("PRAGMA wal_checkpoint(PASSIVE)")
             check_ok(f"WAL checkpoint performed ({size // 1024}K → {wal_size() // 1024}K)")
@@ -469,9 +469,9 @@ def _retired_wal_holders(f: Finding, state_db_path: Path, _DHH: str) -> bool:
     check_warn(f"{_DHH}/state.db: {len(pids)} process(es) still hold a retired WAL generation ({rendered})",
                "(every new session refuses to open until they exit; health/stats probes skipped)")
     f.issues.append(f"state.db retired WAL generation held by {rendered}{host_gateway_note()} — stop the host "
-                    f"gateway, dashboard and cron writers among them ('aro {profile_cli_selector()}gateway "
+                    f"gateway, dashboard and cron writers among them ('olyqa {profile_cli_selector()}gateway "
                     "stop' stops the ONE host process serving every profile, quit the Desktop app), do not "
-                    "delete the WAL yourself, then rerun 'aro doctor'")
+                    "delete the WAL yourself, then rerun 'olyqa doctor'")
     return True
 
 
@@ -560,7 +560,7 @@ def _gh_authenticated() -> bool:
 def _check_skills_hub(should_fix: bool, f: Finding) -> None:
     from aro_cli.doctor import HERMES_HOME, _DHH
     hub_dir = HERMES_HOME / "skills" / ".hub"
-    if check_bool(hub_dir.exists(), "Skills Hub directory exists", ("Skills Hub directory not initialized", "(run: aro skills list)")):
+    if check_bool(hub_dir.exists(), "Skills Hub directory exists", ("Skills Hub directory not initialized", "(run: olyqa skills list)")):
         lock_file = hub_dir / "lock.json"
         if lock_file.exists():
             with warn_on_error("Lock file", "(corrupted or unreadable)"):
@@ -586,14 +586,14 @@ def _memory_provider_mem0(issues: list) -> None:
         check_ok("Mem0 API key configured")
         check_info(f"user_id={mem0_cfg.get('user_id', '?')}  agent_id={mem0_cfg.get('agent_id', '?')}")
     else:
-        _fail_and_issue("Mem0 API key not set", "(set MEM0_API_KEY in .env or run aro memory setup)",
+        _fail_and_issue("Mem0 API key not set", "(set MEM0_API_KEY in .env or run olyqa memory setup)",
                         "Mem0 is set as memory provider but API key is missing", issues)
 
 
 # provider -> (checker, ImportError row, ImportError issue, label for "check failed")
 _MEMORY_PROVIDER_CHECKS = {
-    "mem0": (_memory_provider_mem0, ("Mem0 plugin not loadable", "run aro memory setup"),
-             "Mem0 dependencies missing — run aro memory setup, then restart OLYQA", "Mem0"),
+    "mem0": (_memory_provider_mem0, ("Mem0 plugin not loadable", "run olyqa memory setup"),
+             "Mem0 dependencies missing — run olyqa memory setup, then restart OLYQA", "Mem0"),
 }
 
 
@@ -604,12 +604,12 @@ def _memory_provider_generic(name: str) -> None:
     if _provider and _provider.is_available():
         check_ok(f"{name} provider active")
     elif _provider:
-        check_warn(f"{name} configured but not available", "run: aro memory status")
+        check_warn(f"{name} configured but not available", "run: olyqa memory status")
     else:
         from plugins.memory import find_provider_dir
         from aro_cli.memory_provider_migration import catalog_install_hint
         hint = catalog_install_hint(name, category="memory") if find_provider_dir(name) is None else None
-        check_warn(f"{name} plugin not found", f"run: {hint or 'aro memory setup'}")
+        check_warn(f"{name} plugin not found", f"run: {hint or 'olyqa memory setup'}")
 
 
 @doctor_check()
@@ -654,11 +654,11 @@ def _check_profiles(should_fix: bool, f: Finding) -> None:
             if not wrapper.is_file():
                 continue
             with warn_on_error(""):
-                _m = _re.search(r"(?:aro|hermes) -p (\S+)", wrapper.read_text(encoding="utf-8-sig"))
+                _m = _re.search(r"(?:olyqa|aro|hermes) -p (\S+)", wrapper.read_text(encoding="utf-8-sig"))
                 if _m and not profile_exists(_m.group(1)):
                     check_warn(f"Orphan alias: {wrapper.name} → profile '{_m.group(1)}' no longer exists")
     # Same helper as the multiplex migration preflight, so doctor names the duplicates that make
-    # `aro gateway migrate --multiplex` refuse (and made pre-multiplex standalone gateways race).
+    # `olyqa gateway migrate --multiplex` refuse (and made pre-multiplex standalone gateways race).
     from aro_cli.gateway_migrate import duplicate_credential_findings
     for line in duplicate_credential_findings():
         check_warn("Duplicate platform credential across profiles", f"({line})")

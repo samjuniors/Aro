@@ -1,4 +1,4 @@
-"""``aro approvals suggest`` — mine approval history into allowlist proposals.
+"""``olyqa approvals suggest`` — mine approval history into allowlist proposals.
 
 OLYQA has no dedicated approval-decision ledger: ``always`` answers land in ``command_allowlist``
 (config.yaml) via :func:`tools.approval.save_permanent_allowlist`, while ``once``/``session``
@@ -308,13 +308,13 @@ def _render_text(proposals: list[Proposal], days: int) -> None:
             print(f"       e.g. {ex}")
     print(
         "\nNothing has been changed. Apply selected entries with:\n"
-        "  aro approvals suggest --apply 1,3\n"
+        "  olyqa approvals suggest --apply 1,3\n"
         "Entries are merged into command_allowlist in ~/.hermes/config.yaml."
     )
 
 
 def suggest_command(args) -> int:
-    """Entry point for ``aro approvals suggest``."""
+    """Entry point for ``olyqa approvals suggest``."""
     db_path = Path(args.db) if getattr(args, "db", None) else default_db_path()
     days = getattr(args, "days", 90)
     if not db_path.exists():
@@ -367,7 +367,7 @@ def suggest_command(args) -> int:
 
 
 def approvals_command(args) -> int:
-    """Dispatch ``aro approvals <subcommand>``."""
+    """Dispatch ``olyqa approvals <subcommand>``."""
     sub = getattr(args, "approvals_command", None)
     if sub == "suggest":
         return suggest_command(args)
@@ -375,7 +375,7 @@ def approvals_command(args) -> int:
         from aro_cli.approvals_test import approvals_test_command
         return approvals_test_command(args)
     print(
-        "usage: aro approvals <subcommand>\n"
+        "usage: olyqa approvals <subcommand>\n"
         "\n"
         "subcommands:\n"
         "  suggest    Mine past approval decisions into a proposed\n"
@@ -383,6 +383,6 @@ def approvals_command(args) -> int:
         "  test       Dry-run the approval verdict for a command without\n"
         "             executing it (exit 0 allow / 2 ask / 3 deny)\n"
         "\n"
-        "Run `aro approvals <subcommand> -h` for details."
+        "Run `olyqa approvals <subcommand> -h` for details."
     )
     return 1

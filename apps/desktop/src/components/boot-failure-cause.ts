@@ -108,7 +108,7 @@ const CAUSE_PATTERNS: readonly [LocalBootCause, RegExp][] = [
   ],
   // Setup's own lock ("an update is still running"): transient, so it must win over
   // the timeout shapes and the generic exit text that accompany it.
-  ['setupBusy', /another aro update is already running|an update is still running/i],
+  ['setupBusy', /another olyqa update is already running|an update is still running/i],
   ['timedOut', /timed out|timeout|did not emit gateway\.ready/i],
   ['exitedEarly', /exited before|exited \(|process exited|exited with|traceback \(most recent call last\)/i]
 ]

@@ -4,8 +4,8 @@ Every surface reads and writes the same two keys in the profile's config.yaml:
 ``telemetry.shared_metrics.enabled`` (collect locally) and ``.send`` (upload daily). The question
 counts as answered once either key is written explicitly; the shipped defaults are not an answer.
 Desktop paints the offer as a composer strip (``consent-strip.tsx`` over the ``shared_metrics.*``
-RPCs). The terminal asks at the end of every ``aro setup`` flow and, for a profile that never
-answered, once before an interactive ``aro`` / ``aro --tui`` chat (which also covers the
+RPCs). The terminal asks at the end of every ``olyqa setup`` flow and, for a profile that never
+answered, once before an interactive ``olyqa`` / ``olyqa --tui`` chat (which also covers the
 dashboard's Chat tab, a PTY-hosted TUI). The messaging gateway never asks: a chat participant is
 not the install owner.
 """
@@ -33,7 +33,7 @@ _OFFER_DESCRIPTION = "\n".join((
     "setting values or error text. Collection stays on this machine; sending to Nous is",
     "a separate choice, and data from before you opt in is never sent.",
     f"Details: {DOCS_URL}",
-    "Change it any time: aro setup telemetry",
+    "Change it any time: olyqa setup telemetry",
 ))
 
 
@@ -105,17 +105,17 @@ def offer_consent(config: dict | None = None) -> bool:
         description=_OFFER_DESCRIPTION,
     )
     if idx < 0:
-        print_info("Not answered; OLYQA will ask again. Decide any time with `aro setup telemetry`.")
+        print_info("Not answered; OLYQA will ask again. Decide any time with `olyqa setup telemetry`.")
         return False
     _, enabled, send = OFFER_CHOICES[idx]
     save_consent(enabled, send, config)
     outcome = "collected and sent to Nous" if send else "collected on this machine only" if enabled else "off"
-    print_success(f"Shared metrics {outcome}. Change it any time with `aro setup telemetry`.")
+    print_success(f"Shared metrics {outcome}. Change it any time with `olyqa setup telemetry`.")
     return True
 
 
 def offer_consent_if_undecided(config: dict | None = None) -> None:
-    """The end-of-setup offer: every ``aro setup`` flow funnels through the setup-completed
+    """The end-of-setup offer: every ``olyqa setup`` flow funnels through the setup-completed
     record, so this one call covers Quick, Full, Blank Slate, Portal and ``--quick``."""
     from aro_cli.config import is_managed
     from aro_cli.setup import is_noninteractive

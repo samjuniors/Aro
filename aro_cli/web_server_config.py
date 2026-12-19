@@ -94,8 +94,8 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "proxy.enabled": {
         "type": "boolean",
         "description": (
-            "Docker-only egress credential firewall. Requires `aro egress setup` "
-            "and `aro egress start`; Modal/SSH/Daytona are not wired yet."
+            "Docker-only egress credential firewall. Requires `olyqa egress setup` "
+            "and `olyqa egress start`; Modal/SSH/Daytona are not wired yet."
         ),
         "category": "security",
     },
@@ -111,7 +111,7 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
         "type": "boolean",
         "description": (
             "Borrow and refresh the Codex CLI / Claude Code logins when OLYQA has no usable login of its own. "
-            "Off: OLYQA uses only its own logins (`aro auth add <provider>`)."
+            "Off: OLYQA uses only its own logins (`olyqa auth add <provider>`)."
         ),
         "category": "security",
     },
@@ -162,7 +162,7 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "updates.refresh_cua_driver": {
         "type": "boolean",
         "description": (
-            "Refresh an already-installed cua-driver during aro update. "
+            "Refresh an already-installed cua-driver during olyqa update. "
             "Disable this on non-admin macOS accounts where /Applications is "
             "not writable."
         ),
@@ -557,8 +557,8 @@ _AUX_TASK_SLOTS: Tuple[str, ...] = (
 def _dashboard_code_skew_guard() -> Optional[str]:
     """Return a "restart required" message when this process runs stale code, else None.
 
-    Long-lived dashboard / Desktop-owned ``aro serve`` processes freeze ``sys.modules``
-    at boot; after ``aro update`` replaces the checkout, a first-time lazy import can
+    Long-lived dashboard / Desktop-owned ``olyqa serve`` processes freeze ``sys.modules``
+    at boot; after ``olyqa update`` replaces the checkout, a first-time lazy import can
     resolve a fresh consumer module against a stale cached dependency -> ImportError.
     Mirrors the gateway's ``_model_switch_skew_guard``: refuse the risky call with an
     actionable message. Never a false positive (non-git installs return None).
@@ -581,7 +581,7 @@ def _dashboard_code_skew_guard() -> Optional[str]:
 
 def _dashboard_skew_restart_hint() -> str:
     """Restart advice matching how this process is owned — the same app backs the browser
-    dashboard and Desktop-owned ``aro serve``; naming a systemd unit would mislead
+    dashboard and Desktop-owned ``olyqa serve``; naming a systemd unit would mislead
     macOS/launchd hosts and Desktop SSH backends.
 
     See #97046.
@@ -593,7 +593,7 @@ def _dashboard_skew_restart_hint() -> str:
         )
     return (
         "restart this OLYQA process to load the new code "
-        "(aro dashboard --port <port>, or the equivalent service restart for this install)"
+        "(olyqa dashboard --port <port>, or the equivalent service restart for this install)"
     )
 
 
@@ -638,7 +638,7 @@ def _apply_nous_gateway_defaults(cfg: dict) -> list:
 
 def _register_custom_endpoint(base_url: str, api_key: str, model: str) -> None:
     """Register a named ``custom_providers`` entry for a custom/local endpoint (mirrors the
-    ``aro model`` custom flow) so the picker gets a proper ready row instead of a "needs
+    ``olyqa model`` custom flow) so the picker gets a proper ready row instead of a "needs
     setup" dead-end. Dedups by base_url; never blocks the already-persisted assignment."""
     try:
         from aro_cli.main_provider_setup import _auto_provider_name, _save_custom_provider

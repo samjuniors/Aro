@@ -446,7 +446,7 @@ class TestHasAzureIdentityCredentials:
 
 
 # ---------------------------------------------------------------------------
-# describe_active_credential — used by aro doctor + aro auth
+# describe_active_credential — used by olyqa doctor + olyqa auth
 # ---------------------------------------------------------------------------
 
 
@@ -467,7 +467,7 @@ class TestDescribeActiveCredential:
         )
         assert info["ok"] is False
         assert "lazy installs disabled" in info["error"]
-        assert "aro pm install --extra azure-identity" in info["hint"]
+        assert "olyqa pm install --extra azure-identity" in info["hint"]
 
     def test_reports_env_sources_for_managed_identity(self, fake_azure_identity, monkeypatch):
         from agent.azure_identity_adapter import describe_active_credential

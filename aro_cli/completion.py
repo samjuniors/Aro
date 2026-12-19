@@ -69,7 +69,7 @@ def generate_bash(parser: argparse.ArgumentParser) -> str:
     cases_str = "\n".join(cases)
     return f"""# OLYQA bash completion
 # Add to ~/.bashrc:
-#   eval "$(aro completion bash)"
+#   eval "$(olyqa completion bash)"
 
 _hermes_profiles() {{
     local profiles_dir="$HOME/.hermes/profiles"
@@ -155,7 +155,7 @@ def generate_zsh(parser: argparse.ArgumentParser) -> str:
     return f"""#compdef hermes
 # Hermes Agent zsh completion
 # Add to ~/.zshrc:
-#   eval "$(aro completion zsh)"
+#   eval "$(olyqa completion zsh)"
 
 _hermes_profiles() {{
     local -a profiles
@@ -203,7 +203,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
     lines: list[str] = [
         "# OLYQA fish completion",
         "# Add to your config:",
-        "#   aro completion fish | source",
+        "#   olyqa completion fish | source",
         "",
         "# Helper: list available profiles",
         "function __hermes_profiles",

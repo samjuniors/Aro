@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   keywords: ["OLYQA", "OLYQA Agent", "OLYQA Desktop", "samjuniors", "AI agent", "Hermes Agent"],
   authors: [{ name: "samjuniors" }],
   icons: {
-    icon: "/aro-icon.svg",
+    icon: "/olyqa-icon.svg",
   },
   openGraph: {
     title: "OLYQA — Agent Workbench",

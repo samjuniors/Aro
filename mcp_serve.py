@@ -1,5 +1,5 @@
 """
-OLYQA MCP Server — expose messaging conversations as MCP tools (`aro mcp serve`).
+OLYQA MCP Server — expose messaging conversations as MCP tools (`olyqa mcp serve`).
 
 A stdio MCP server letting any MCP client (Claude Code, Cursor, Codex, ...) list
 conversations, read history, send messages, poll live events, and manage approvals.

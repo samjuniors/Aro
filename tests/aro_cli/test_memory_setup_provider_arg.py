@@ -1,8 +1,8 @@
-"""Tests for `aro memory setup [provider]` routing.
+"""Tests for `olyqa memory setup [provider]` routing.
 
 The `memory setup` subcommand accepts an optional positional ``provider`` so a
 fresh install can configure a specific provider directly (e.g.
-``aro memory setup honcho``) without the interactive picker — which matters
+``olyqa memory setup honcho``) without the interactive picker — which matters
 because the per-provider ``hermes <provider>`` subcommand is only registered
 once that provider is active.
 """
@@ -30,4 +30,4 @@ class TestMemorySetupProviderRouting:
         memory_setup.cmd_setup_provider("notaprovider")
         out = capsys.readouterr().out
         assert "not found" in out
-        assert "aro memory setup" in out
+        assert "olyqa memory setup" in out

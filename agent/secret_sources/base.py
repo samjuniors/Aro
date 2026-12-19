@@ -124,10 +124,10 @@ class FetchResult:
 
 
 _GENERIC_REMEDIATION = {
-    ErrorKind.NOT_CONFIGURED: "Run `aro secrets {name} setup` to finish configuration.",
-    ErrorKind.BINARY_MISSING: "Run `aro secrets {name} setup` to install the helper CLI.",
-    ErrorKind.AUTH_FAILED: "Credentials rejected — run `aro secrets {name} setup` to re-authenticate.",
-    ErrorKind.AUTH_EXPIRED: "Credentials expired — run `aro secrets {name} setup` to re-authenticate.",
+    ErrorKind.NOT_CONFIGURED: "Run `olyqa secrets {name} setup` to finish configuration.",
+    ErrorKind.BINARY_MISSING: "Run `olyqa secrets {name} setup` to install the helper CLI.",
+    ErrorKind.AUTH_FAILED: "Credentials rejected — run `olyqa secrets {name} setup` to re-authenticate.",
+    ErrorKind.AUTH_EXPIRED: "Credentials expired — run `olyqa secrets {name} setup` to re-authenticate.",
     ErrorKind.NETWORK: "Network problem reaching the secrets backend — check connectivity and retry.",
     ErrorKind.TIMEOUT: "Backend was slow — raise secrets.{name}.timeout_seconds if this recurs.",
 }

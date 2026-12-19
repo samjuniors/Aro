@@ -146,7 +146,7 @@ _CHECKPOINT_SCHEMA_VERSION = 2
 
 def _data_dir() -> Path:
     """Durable data root (``<hermes home>/plugin-data/hermes-achievements/``). State used to
-    live in the install tree and died on ``aro plugins remove``/``update``; legacy files
+    live in the install tree and died on ``olyqa plugins remove``/``update``; legacy files
     migrate on first read (see ``_data_file``)."""
     try:
         from plugins.plugin_storage import plugin_data_dir

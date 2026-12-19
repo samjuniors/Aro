@@ -116,8 +116,8 @@ class SessionResumeTooLargeError(ValueError):
         super().__init__(
             f"This session is too long to reload safely ({message_count} messages; limit {limit}). "
             "Start a fresh chat and keep a copy with the dashboard Sessions page's Export action or "
-            "`aro sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
-            "with `aro config set sessions.max_resume_messages 0`."
+            "`olyqa sessions export --format md --session-id <id>` (neither is capped), or raise the limit "
+            "with `olyqa config set sessions.max_resume_messages 0`."
         )
 
 
@@ -184,7 +184,7 @@ _READ_ONLY_IOERR_RETRY_ATTEMPTS, _READ_ONLY_IOERR_RETRY_BACKOFF_S = 3, 0.05
 # SQLite busy handler budget for reads. Under DELETE (rollback-journal) mode a reader needs a SHARED
 # lock, which every commit from another process blocks across its journal+db fsyncs; the writer
 # connection's 1 s timeout exists for writes (they retry at application level) and starved readers
-# into "database is locked" (dashboard 503s, `aro sessions list` crashes) under a busy gateway.
+# into "database is locked" (dashboard 503s, `olyqa sessions list` crashes) under a busy gateway.
 _READ_BUSY_TIMEOUT_S = 5.0
 
 
@@ -247,7 +247,7 @@ def _secure_state_db_files(db_path: Path, *, create_main: bool = False) -> None:
     connection to the same database. A lock-losing close in one process lets a
     sibling's connection take the shared-memory DMS exclusively at its own
     close, checkpoint, and unlink the sidecars while long-lived holders
-    (gateway, desktop ``aro serve``) keep using the deleted inodes.
+    (gateway, desktop ``olyqa serve``) keep using the deleted inodes.
     """
     if os.name == "nt":
         return
@@ -379,7 +379,7 @@ def format_session_db_unavailable(
     surfaces (gateway, TUI) get the one-liner; ``details=True`` (the CLI banner) appends a
     ``Details: <raw cause>`` line for the raw SQLite text. Network filesystems (NFS/SMB/FUSE/ZFS)
     cannot host SQLite's write-ahead log: when the raw cause carries one of those markers the
-    message names the network-drive suspicion, because ``aro doctor --fix`` cannot repair a
+    message names the network-drive suspicion, because ``olyqa doctor --fix`` cannot repair a
     mount — only moving the file can."""
     from aro_constants import profile_cli_selector
 
@@ -461,7 +461,7 @@ class SessionDB(
 
     # Only these state-owned producers join automatic stale-open reconciliation; messaging/UI
     # sources have their own lifecycle owners; unknown sources fail closed.
-    # See #60609.  `recovered` = placeholders `aro sessions recover` synthesizes for
+    # See #60609.  `recovered` = placeholders `olyqa sessions recover` synthesizes for
     # orphaned messages (no live owner, never stamped ended_at); without it they are immortal.
     _AUTO_PRUNE_STALE_OPEN_SOURCES: Tuple[str, ...] = (
         "cli", "cron", "kanban", "acp", "api_server", "subagent", "tool", "recovered",
@@ -740,7 +740,7 @@ class SessionDB(
                 # needs). Closes in milliseconds: retry a bounded number of times before
                 # classifying the store as failed (#100436; see _READ_ONLY_IOERR_RETRY_ATTEMPTS).
                 # A lock is NOT retried here: the connection already waited _READ_BUSY_TIMEOUT_S,
-                # and a retry would multiply that wait on blocking callers (TUI, `aro status`).
+                # and a retry would multiply that wait on blocking callers (TUI, `olyqa status`).
                 transient = _DISK_IO_ERROR_MARKER in str(ioerr).lower()
                 if attempt >= _READ_ONLY_IOERR_RETRY_ATTEMPTS or not transient:
                     raise
@@ -770,8 +770,8 @@ class SessionDB(
         msg = (
             f"state.db was empty or damaged ({zsize} bytes) and has been {where}; OLYQA started with a "
             "fresh, empty session database. To bring old sessions back, run "
-            f"`aro sessions recover --source {qpath or self.db_path} --inspect-only`, or restore a "
-            "snapshot with `/snapshot list` then `/snapshot restore <id>` (terminal `aro` chat only)."
+            f"`olyqa sessions recover --source {qpath or self.db_path} --inspect-only`, or restore a "
+            "snapshot with `/snapshot list` then `/snapshot restore <id>` (terminal `olyqa` chat only)."
         )
         logger.error(msg)
         _set_last_init_error(msg)
@@ -1334,7 +1334,7 @@ class SessionDB(
             "state.db %s reported structural corruption outside the FTS "
             "indexes (%s); quarantining this handle: no further writes, no "
             "automatic reopen, no explicit WAL checkpoint at close. Stop the "
-            "gateway and run `aro sessions recover --source %s --inspect-only`.", self.db_path, exc,
+            "gateway and run `olyqa sessions recover --source %s --inspect-only`.", self.db_path, exc,
             self.db_path,
         )
         err = self._corrupt_error()
@@ -1538,7 +1538,7 @@ class SessionDB(
                     logger.warning(
                         "Skipping the close-time WAL checkpoint for %s: this "
                         "handle observed %s. Take a snapshot of state.db, -wal and -shm "
-                        "before restarting, then run `aro sessions recover --source %s --inspect-only`.",
+                        "before restarting, then run `olyqa sessions recover --source %s --inspect-only`.",
                         self.db_path, quarantine_reason, self.db_path,
                     )
                 elif not self.read_only and not generation_lost:  # PASSIVE, not TRUNCATE (see docstring)

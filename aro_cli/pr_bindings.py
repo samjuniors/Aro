@@ -1,6 +1,6 @@
 """PR -> session bindings for webhook routes with ``deliver: session`` (ADR 0035).
 
-A binding says "GitHub events for owner/repo#n go to session S". It is explicit (``aro webhook
+A binding says "GitHub events for owner/repo#n go to session S". It is explicit (``olyqa webhook
 bind-pr``), never inferred, and scoped to the profile whose HERMES_HOME holds the file.
 
 PR comments are written by anyone who can comment on the repo, so the event text that reaches a

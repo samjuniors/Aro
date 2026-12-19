@@ -1,4 +1,4 @@
-"""``aro verify`` subcommand parser.
+"""``olyqa verify`` subcommand parser.
 
 Follows the pattern of ``hermes_cli/subcommands/doctor.py``: parser built
 here, handler injected to avoid importing ``main``.
@@ -11,7 +11,7 @@ from typing import Callable
 from aro_cli.subcommands._shared import add_json_flag
 
 # Keep in sync with agent/verify/runner.py defaults; not imported here to
-# avoid paying an extra module import on every `aro` invocation.
+# avoid paying an extra module import on every `olyqa` invocation.
 DEFAULT_PHASE_TIMEOUT = 600.0
 DEFAULT_READY_TIMEOUT = 60.0
 

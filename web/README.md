@@ -28,7 +28,7 @@ npm run dev --workspace web
 
 Open the **Vite URL** printed in the terminal (usually `http://localhost:5173`). That is the live-reload UI.
 
-`aro dashboard` on port 9119 serves the **built** bundle from `aro_cli/web_dist/`, not the Vite dev server. Changes in `web/src/` will not appear there until you build the web workspace and restart the backend.
+`olyqa dashboard` on port 9119 serves the **built** bundle from `aro_cli/web_dist/`, not the Vite dev server. Changes in `web/src/` will not appear there until you build the web workspace and restart the backend.
 
 The Vite dev server proxies `/api` requests to `http://127.0.0.1:9119` (the FastAPI backend).
 

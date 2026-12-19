@@ -1,5 +1,5 @@
 """Cron job scheduling for OLYQA: scheduled tasks (cron expressions, intervals, one-shot),
-self-scheduled reminders, isolated sessions. The gateway daemon (``aro gateway [install]``) ticks
+self-scheduled reminders, isolated sessions. The gateway daemon (``olyqa gateway [install]``) ticks
 the scheduler every 60 seconds; a file lock prevents duplicate execution across processes.
 """
 

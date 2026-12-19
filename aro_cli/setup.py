@@ -19,7 +19,7 @@ from typing import Callable
 
 from aro_cli.curses_ui import MenuNavigationEvent, MenuNavigationStart
 # Config helpers are re-exported (tests patch them on this module). display_hermes_home is
-# imported lazily at call sites (stale-module safety during aro update).
+# imported lazily at call sites (stale-module safety during olyqa update).
 from aro_cli.config import (
     cfg_get, DEFAULT_CONFIG, get_hermes_home, get_config_path, get_env_path, load_config, save_config,
     save_env_value, remove_env_value, get_env_value, ensure_hermes_home,
@@ -91,11 +91,11 @@ def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
         print_info(reason)
     _info("The interactive wizard cannot be used here.", None,
           "Configure OLYQA using environment variables or config commands:",
-          "  aro config set model.provider custom",
-          "  aro config set model.base_url http://localhost:8080/v1",
-          "  aro config set model.default your-model-name", None,
+          "  olyqa config set model.provider custom",
+          "  olyqa config set model.base_url http://localhost:8080/v1",
+          "  olyqa config set model.default your-model-name", None,
           "Or set OPENROUTER_API_KEY (OpenRouter) / OPENAI_API_KEY (OpenAI) in your environment.",
-          "Run 'aro setup' in an interactive terminal to use the full wizard.", None)
+          "Run 'olyqa setup' in an interactive terminal to use the full wizard.", None)
 
 
 def _sanitize_pasted_input(value: str) -> str:
@@ -246,7 +246,7 @@ def run_setup_action_with_navigation(
     label: str, action: Callable[[], None], *, cancelled_message: str = "Setup cancelled."
 ) -> None:
     """Run a setup-style menu flow with Escape and nested Left navigation — for commands such as
-    ``aro model`` that use the wizard's pickers outside ``run_setup_wizard``."""
+    ``olyqa model`` that use the wizard's pickers outside ``run_setup_wizard``."""
     with _setup_navigation_scope():
         try:
             _run_setup_steps([(label, action)])
@@ -338,7 +338,7 @@ def _prompt_api_key(var: dict):
     if var.get("url"):
         print_info(f"  Get your key at: {var['url']}")
     print()
-    _prompt_and_save_env_var(var, "  ✓ Saved", "  Skipped (configure later with 'aro setup')")
+    _prompt_and_save_env_var(var, "  ✓ Saved", "  Skipped (configure later with 'olyqa setup')")
 
 
 def _prompt_and_save_env_var(var: dict, saved_msg: str, skipped_msg: str) -> None:
@@ -373,7 +373,7 @@ def _print_banner(*lines: str) -> None:
 
 
 def setup_model_provider(config: dict, *, quick: bool = False):
-    """Configure the inference provider and default model via the ``aro model`` flow (one code
+    """Configure the inference provider and default model via the ``olyqa model`` flow (one code
     path — any provider added there is available here). *quick* is accepted for the first-time
     quick setup caller; rotation, vision and TTS keep safe defaults either way."""
     from aro_cli.config import load_config, save_config
@@ -390,14 +390,14 @@ def setup_model_provider(config: dict, *, quick: bool = False):
     except Exception as exc:
         logger.debug("select_provider_and_model error during setup: %s", exc)
         from aro_cli.auth_error_copy import provider_setup_failure_lines
-        lead, *rest = provider_setup_failure_lines(exc, retry_command="aro model")
+        lead, *rest = provider_setup_failure_lines(exc, retry_command="olyqa model")
         print_warning(lead)
         for line in rest:
             print_info(line)
 
     # Re-sync from disk in place: cmd_model saved via its own load/save cycle and the wizard's
     # final save_config(config) must not clobber it with stale values. Rotation, vision and TTS
-    # keep safe defaults (configure via `aro auth add` / `aro setup tts`).
+    # keep safe defaults (configure via `olyqa auth add` / `olyqa setup tts`).
     config.clear()
     config.update(load_config())
     save_config(config)
@@ -419,7 +419,7 @@ def _apply_default_agent_settings(config: dict):
     save_config(config)
     print_success("Applied recommended defaults:")
     _info("  Max iterations: 150", "  Compression threshold: 0.50",
-          "  Run `aro setup agent` later to customize.")
+          "  Run `olyqa setup agent` later to customize.")
 
 
 def _prompt_number(label: str, current, cast=int):
@@ -501,7 +501,7 @@ def setup_agent_settings(config: dict):
 
 
 def setup_tools(config: dict, first_install: bool = False):
-    """`aro setup tools` == `aro tools`: platform selection → toolset toggles → provider keys.
+    """`olyqa setup tools` == `olyqa tools`: platform selection → toolset toggles → provider keys.
     ``first_install`` selects the simplified flow (no platform menu, prompts for all missing keys)."""
     from aro_cli.tools_config import tools_command
     tools_command(first_install=first_install, config=config)
@@ -605,7 +605,7 @@ def run_setup_wizard(args):
 
 
 def _run_setup_section(config: dict, section: str) -> None:
-    """``aro setup <section>``: run one SETUP_SECTIONS entry under the banner."""
+    """``olyqa setup <section>``: run one SETUP_SECTIONS entry under the banner."""
     entry = next(((label, func) for key, label, func in SETUP_SECTIONS if key == section), None)
     if entry is None:
         print_error(f"Unknown setup section: {section}")
@@ -624,7 +624,7 @@ def _run_full_setup(config: dict, hermes_home, *, is_existing: bool, migration_r
     print_header("Configuration Location")
     _info(f"Config file:  {get_config_path()}", f"Secrets file: {get_env_path()}",
           f"Data folder:  {hermes_home}", f"Install dir:  {PROJECT_ROOT}", None,
-          "You can edit these files directly or use 'aro config edit'")
+          "You can edit these files directly or use 'olyqa config edit'")
     if migration_ran:
         _info(None, "Settings were imported from OpenClaw.",
               "Each section below will show what was imported — press Enter to keep,",
@@ -638,7 +638,7 @@ def _run_full_setup(config: dict, hermes_home, *, is_existing: bool, migration_r
         return migration_ran and _skip_configured_section(config, key, label)
 
     def _gateway_step() -> None:
-        # Messaging is opt-in (`aro setup gateway`); only an OpenClaw import that brought platforms
+        # Messaging is opt-in (`olyqa setup gateway`); only an OpenClaw import that brought platforms
         # with it gets its service here, so those imported platforms and cron jobs stay active.
         from aro_cli.setup_migration import _get_section_config_summary
         if not (migration_ran and _get_section_config_summary(config, "gateway")):
@@ -669,7 +669,7 @@ _FIRST_TIME_MODES = (
 
 def _run_setup_wizard_impl(args):
     """Run the interactive setup wizard: full/quick (auto-detected), ``--portal``, or one
-    ``aro setup <section>`` from SETUP_SECTIONS."""
+    ``olyqa setup <section>`` from SETUP_SECTIONS."""
     from aro_cli.config import is_managed, managed_error
     if is_managed():
         managed_error("run setup wizard")
@@ -722,7 +722,7 @@ def _run_setup_wizard_impl(args):
         print_success("You already have OLYQA configured.")
         _info("Running the full wizard — each prompt shows your current value.",
               "Press Enter to keep it, or type a new value to change it.", "",
-              "Tip: jump straight to a section with 'aro setup model|terminal|",
+              "Tip: jump straight to a section with 'olyqa setup model|terminal|",
               "     gateway|tools|agent', or fill only missing items with --quick.")
     else:
         # First-time setup (--reconfigure / --quick are meaningless here; fall through)

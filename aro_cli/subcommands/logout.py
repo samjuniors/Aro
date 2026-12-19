@@ -1,4 +1,4 @@
-"""``aro logout`` subcommand parser."""
+"""``olyqa logout`` subcommand parser."""
 
 from __future__ import annotations
 

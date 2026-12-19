@@ -101,7 +101,7 @@ class Install:
 
     @property
     def hermes(self) -> str:
-        """The command on the user's PATH: ``aro`` from the installer, ``hermes`` for a seeded N-1."""
+        """The command on the user's PATH: ``olyqa`` from the installer, ``hermes`` for a seeded N-1."""
         local_bin = self.home / ".local" / "bin"
         return str(local_bin / "aro" if (local_bin / "aro").exists() else local_bin / "hermes")
 

@@ -1,4 +1,4 @@
-"""Steps of ``aro update --check``: debris cleanup, channel target, scoped fetch, verdict.
+"""Steps of ``olyqa update --check``: debris cleanup, channel target, scoped fetch, verdict.
 
 ``update_cmd._cmd_update_check`` (a frozen updater surface, see ``tests/compat``) orchestrates
 these. Facade helpers are read through ``_uc()`` at call time and origin helpers are imported
@@ -85,7 +85,7 @@ def channel_compare_branch(selected_channel: str, git_cmd: list[str], root: Path
         print(f"✓ Up to date with the latest release ({target.label}).")
     else:
         print(f"→ Selected release available: {target.label}")
-        print("  Run `aro update` to install it.")
+        print("  Run `olyqa update` to install it.")
     return None
 
 

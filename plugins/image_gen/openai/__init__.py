@@ -174,7 +174,7 @@ class OpenAIImageGenProvider(StaticImageGenProvider):
         if not api_key:
             return error_factory("openai", aspect)(
                 "OPENAI_API_KEY not set (or the variable named by image_gen.openai.key_env is empty). "
-                "Run `aro tools` → Image Generation → OpenAI to configure, or `aro setup` "
+                "Run `olyqa tools` → Image Generation → OpenAI to configure, or `olyqa setup` "
                 "to add the key.",
                 "auth_required")
 

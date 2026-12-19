@@ -4,8 +4,8 @@
 def missing_optional_deps_message(surface: str, what: str, extra: str) -> str:
     return (
         f"The {surface} can't start: {what} are missing from this install.\n"
-        "Run `aro pm install` to prepare the declared dependencies.\n"
-        "If an installed dependency is damaged, run `aro pm repair`, then restart OLYQA."
+        "Run `olyqa pm install` to prepare the declared dependencies.\n"
+        "If an installed dependency is damaged, run `olyqa pm repair`, then restart OLYQA."
     )
 
 

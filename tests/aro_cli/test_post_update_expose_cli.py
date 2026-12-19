@@ -125,8 +125,8 @@ class TestExposeCli:
         home, root = fake_install
         result = _launchers.expose_cli()
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent"]
-        for name in ("aro", "aro-agent", "aro-acp"):
+        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent", "olyqa", "olyqa-acp", "olyqa-agent"]
+        for name in ("olyqa", "olyqa-agent", "olyqa-acp", "aro", "aro-agent", "aro-acp"):
             wrapper = home / ".local" / "bin" / name
             body = wrapper.read_text(encoding="utf-8-sig")
             assert str(root) in body
@@ -149,8 +149,8 @@ class TestExposeCli:
         assert (wrapper_dir / "aro").read_text(encoding="utf-8-sig") == foreign
         assert (wrapper_dir / "hermes").read_text(encoding="utf-8-sig") == foreign
         assert "aro" not in result["written"]
-        # The other two had no file at all — those ARE written.
-        assert sorted(result["written"]) == ["aro-acp", "aro-agent"]
+        # The others had no file at all — those ARE written.
+        assert sorted(result["written"]) == ["aro-acp", "aro-agent", "olyqa", "olyqa-acp", "olyqa-agent"]
 
     @posix_only
     def test_config_gate_disables(self, fake_install, monkeypatch):
@@ -257,7 +257,8 @@ def test_direct_packaged_cli_exposes_shims_before_electron(tmp_path):
     result = subprocess.run([str(bin_dir / "hermes"), "--help"], env=env,
                             capture_output=True, text=True, timeout=30, encoding="utf-8")
     assert result.returncode == 0, result.stderr
-    for name, shim in (("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
+    for name, shim in (("olyqa", "hermes"), ("olyqa-agent", "hermes-agent"), ("olyqa-acp", "hermes-acp"),
+                       ("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
         assert (home / ".local/bin" / name).is_symlink()
         assert (home / ".local/bin" / name).resolve() == bin_dir / shim
 
@@ -283,8 +284,9 @@ class TestSymlinkSealedLaunchers:
         home, payload_bin = payload
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert result["ok"] is True
-        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent"]
-        for name, shim in (("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
+        assert sorted(result["written"]) == ["aro", "aro-acp", "aro-agent", "olyqa", "olyqa-acp", "olyqa-agent"]
+        for name, shim in (("olyqa", "hermes"), ("olyqa-agent", "hermes-agent"), ("olyqa-acp", "hermes-acp"),
+                           ("aro", "hermes"), ("aro-agent", "hermes-agent"), ("aro-acp", "hermes-acp")):
             link = home / ".local" / "bin" / name
             assert link.is_symlink()
             assert os.readlink(link) == str(payload_bin / shim)
@@ -320,7 +322,7 @@ class TestSymlinkSealedLaunchers:
         result = _launchers._symlink_sealed_launchers(payload_bin)
         assert (link_dir / "aro").read_text(encoding="utf-8-sig") == "#!/bin/sh\n# pipx launcher\n"
         assert os.readlink(link_dir / "aro-agent") == str(other)
-        assert sorted(result["written"]) == ["aro-acp"]
+        assert sorted(result["written"]) == ["aro-acp", "olyqa", "olyqa-acp", "olyqa-agent"]
 
 
 def test_checkout_venv_without_committed_env_never_binds_store_python(monkeypatch, tmp_path):

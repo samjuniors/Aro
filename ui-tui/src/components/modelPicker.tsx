@@ -467,7 +467,7 @@ export function ModelPicker({
             setFilter('')
           }
 
-          // Other auth types: no-op (warning shown tells them to run aro model)
+          // Other auth types: no-op (warning shown tells them to run olyqa model)
           return
         }
 

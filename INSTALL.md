@@ -1,6 +1,6 @@
 # Install OLYQA
 
-This guide installs the OLYQA command-line agent and terminal UI (`aro`, `aro --tui`). For a short overview, see the [README](README.md#install).
+This guide installs the OLYQA command-line agent and terminal UI (`olyqa`, `olyqa --tui`). For a short overview, see the [README](README.md#install).
 
 ## Requirements
 
@@ -16,13 +16,13 @@ You don't need to install Python or Node yourself. The setup script downloads pi
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
 cd Aro
-.\setup-aro.ps1
+.\setup-olyqa.ps1
 .\activate.ps1
-aro setup
-aro doctor
+olyqa setup
+olyqa doctor
 ```
 
-Setup publishes the `aro` command in `%LOCALAPPDATA%\aro\bin` and adds that folder to your user `PATH`.
+Setup publishes the `olyqa` command in `%LOCALAPPDATA%\aro\bin` and adds that folder to your user `PATH`.
 
 If PowerShell refuses to run the script, allow local scripts for your user first:
 
@@ -35,30 +35,30 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```bash
 git clone https://github.com/samjuniors/Aro.git
 cd Aro
-bash ./setup-aro.sh
+bash ./setup-olyqa.sh
 source ./activate
-aro setup
-aro doctor
+olyqa setup
+olyqa doctor
 ```
 
-Setup publishes the `aro` command in `~/.local/bin`. If your shell can't find `aro` in a new terminal, add that folder to your `PATH`.
+Setup publishes the `olyqa` command in `~/.local/bin`. If your shell can't find `olyqa` in a new terminal, add that folder to your `PATH`.
 
 ## First run
 
-1. `aro setup` asks for a model provider and its API key, or for the address of a local model server.
-2. `aro doctor` checks the install and lists anything left to fix. `aro doctor --fix` fixes what it can.
-3. `cd` into a project and run `aro` (or `aro --tui`).
+1. `olyqa setup` asks for a model provider and its API key, or for the address of a local model server.
+2. `olyqa doctor` checks the install and lists anything left to fix. `olyqa doctor --fix` fixes what it can.
+3. `cd` into a project and run `olyqa` (or `olyqa --tui`).
 
 ## Update
 
 ```bash
-aro update
+olyqa update
 ```
 
 ## Uninstall
 
 ```bash
-aro uninstall
+olyqa uninstall
 ```
 
 Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete that folder. It holds your settings, sessions and keys.
@@ -69,7 +69,7 @@ Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete tha
 | --- | --- |
 | `aro: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the OLYQA folder. |
 | Setup fails while downloading | Check your network or proxy, then run the setup script again. |
-| The model doesn't answer | Run `aro doctor`, then `aro model` to check the provider, model name and key. |
-| Something else | Run `aro logs errors` and `aro dump`, then [open an issue](https://github.com/samjuniors/Aro/issues/new/choose) with the output. Remove any keys or private paths first. |
+| The model doesn't answer | Run `olyqa doctor`, then `olyqa model` to check the provider, model name and key. |
+| Something else | Run `olyqa logs errors` and `olyqa dump`, then [open an issue](https://github.com/samjuniors/Aro/issues/new/choose) with the output. Remove any keys or private paths first. |
 
 Known problems and workarounds are listed in [docs/user/KNOWN-ISSUES.md](docs/user/KNOWN-ISSUES.md).

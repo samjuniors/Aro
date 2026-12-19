@@ -1,4 +1,4 @@
-"""``aro plugins install``: dependency/env consent, the atomic clone-scan-publish installer core, and
+"""``olyqa plugins install``: dependency/env consent, the atomic clone-scan-publish installer core, and
 the dashboard/TUI non-interactive install.
 
 Sibling of :mod:`hermes_cli.plugins_cmd` (the facade re-exports the names other modules use and is
@@ -21,7 +21,7 @@ from aro_cli.cli_output import line_input
 logger = logging.getLogger(__name__)
 
 # Answers to the dependency questions, reused while one plugin is installed into several profile
-# homes that share one environment (memory-provider migration on ``aro update``, #125794).
+# homes that share one environment (memory-provider migration on ``olyqa update``, #125794).
 _shared_answers: ContextVar[Optional[dict]] = ContextVar("plugin_dependency_answers", default=None)
 
 
@@ -99,7 +99,7 @@ def _install_plugin_python_deps(
             if node_reason:
                 console.print(f"[yellow]⚠[/yellow] Node deps: {node_reason}")
         else:
-            console.print("[dim]Skipped Node deps — run `aro plugins install` again to retry.[/dim]\n")
+            console.print("[dim]Skipped Node deps — run `olyqa plugins install` again to retry.[/dim]\n")
 
     if not has_python:
         return True, None
@@ -134,12 +134,12 @@ def _consent_python_deps(
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         console.print(
             "[dim]Non-interactive install — skipping dependency install. "
-            "Run `aro plugins enable` when ready to prepare them.[/dim]\n"
+            "Run `olyqa plugins enable` when ready to prepare them.[/dim]\n"
         )
         return False, "dependency install skipped (non-interactive)"
     if not _ask_yes_no(("python", plugin_name, deps), "  Prepare these with OLYQA through PM now? [y/N]: ", console):
         console.print(
-            "[dim]Skipped — run `aro plugins enable` when ready "
+            "[dim]Skipped — run `olyqa plugins enable` when ready "
             "to prepare them.[/dim]\n"
         )
         return False, "dependency install declined"
@@ -387,7 +387,7 @@ def _install_plugin_core(
         if target.exists() and not force:
             raise _pc().PluginOperationError(
                 f"Plugin '{plugin_name}' already exists. Use force reinstall "
-                f"or run `aro plugins update {plugin_name}`.")
+                f"or run `olyqa plugins update {plugin_name}`.")
         prior = old_metadata.get(plugin_name)
         if target.exists() and requested_revision is None and isinstance(prior, dict) and prior.get("pinned") is True:
             raise _pc().PluginOperationError(
@@ -402,7 +402,7 @@ def _install_plugin_core(
         # Saved update_url tag (settled: claims vs provenance): the
         # manifest's update_url is COPIED into the row at install. Check
         # time compares manifest vs tag; a mismatch is needs-fixing and
-        # only `aro plugins trust-update-url` moves the tag.
+        # only `olyqa plugins trust-update-url` moves the tag.
         if manifest.get("update_url"):
             from aro_cli.plugins_updates import https_update_url
             try:
@@ -585,7 +585,7 @@ def cmd_install(
     else:
         console.print(
             f"[dim]Plugin installed but not enabled. "
-            f"Run `aro plugins enable {installed_name}` to activate.[/dim]")
+            f"Run `olyqa plugins enable {installed_name}` to activate.[/dim]")
 
     # Non-interactive installs and declines leave declared capabilities ungranted (fail closed).
     declared_caps = _pc()._declared_capabilities_from_manifest(installed_manifest, installed_name)

@@ -31,19 +31,19 @@ OLYQA is a software-development agent that works in your repository. You describ
 
 ```text
 $ cd my-project
-$ aro
+$ olyqa
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> **Status: beta, heading for 1.0.** The CLI and terminal UI (`aro`, `aro --tui`) are the current release target. The OLYQA desktop app for Windows ships with the 1.0 release (see [Desktop app](#desktop-app)). Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
+> **Status: beta, heading for 1.0.** The CLI and terminal UI (`olyqa`, `olyqa --tui`) are the current release target. The OLYQA desktop app for Windows ships with the 1.0 release (see [Desktop app](#desktop-app)). Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
 
 ## Why OLYQA
 
 - **Use any model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
-- **Local-first and private by default.** Sessions, memory and settings stay in `~/.aro` on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
-- **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`aro -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
-- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`aro acp`) for editors that support it. If you already use Claude Code or Codex, `aro import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
-- **Built for scripts and CI.** `aro -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
+- **Local-first and private by default.** Sessions, memory and settings stay on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
+- **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`olyqa -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
+- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use Claude Code or Codex, `olyqa import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
+- **Built for scripts and CI.** `olyqa -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
@@ -69,7 +69,7 @@ Claude Code and Codex are mature, well-supported agents, and OLYQA is in beta. C
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
 cd Aro
-.\setup-aro.ps1
+.\setup-olyqa.ps1
 .\activate.ps1
 ```
 
@@ -78,28 +78,28 @@ cd Aro
 ```bash
 git clone https://github.com/samjuniors/Aro.git
 cd Aro
-bash ./setup-aro.sh
+bash ./setup-olyqa.sh
 source ./activate
 ```
 
-Setup puts the `aro` command on your PATH. To check that everything is ready, run `aro doctor`. If something goes wrong, see [INSTALL.md](INSTALL.md).
+Setup puts the `olyqa` command on your PATH. To check that everything is ready, run `olyqa doctor`. If something goes wrong, see [INSTALL.md](INSTALL.md).
 
 ## Quickstart
 
 **1. Connect a model.** Run the setup wizard and pick a provider:
 
 ```bash
-aro setup
+olyqa setup
 ```
 
-It asks for your API key, or for the address of your local model server. To change models later, run `aro model`.
+It asks for your API key, or for the address of your local model server. To change models later, run `olyqa model`.
 
 **2. Start working in a project.**
 
 ```bash
 cd path/to/your/project
-aro            # interactive prompt
-aro --tui      # full-screen terminal UI
+olyqa          # interactive prompt
+olyqa --tui      # full-screen terminal UI
 ```
 
 Then ask for what you need. For example:
@@ -112,8 +112,8 @@ Then ask for what you need. For example:
 **3. Pick up where you left off.**
 
 ```bash
-aro -c                 # resume your most recent session
-aro sessions browse    # find and open an earlier session
+olyqa -c                 # resume your most recent session
+olyqa sessions browse    # find and open an earlier session
 ```
 
 Inside a session, type `/help` to list slash commands.
@@ -122,15 +122,15 @@ Inside a session, type `/help` to list slash commands.
 
 | Command | What it does |
 | --- | --- |
-| `aro` | Start an interactive session in the current folder |
-| `aro --tui` | Start the full-screen terminal UI |
-| `aro -z "task"` | Run one task and print only the final answer |
-| `aro -c` | Resume your last session |
-| `aro -w` | Work in an isolated git worktree |
-| `aro model` | Choose your default model and provider |
-| `aro doctor` | Check your setup |
-| `aro update` | Update OLYQA |
-| `aro --help` | List every command |
+| `olyqa` | Start an interactive session in the current folder |
+| `olyqa --tui` | Start the full-screen terminal UI |
+| `olyqa -z "task"` | Run one task and print only the final answer |
+| `olyqa -c` | Resume your last session |
+| `olyqa -w` | Work in an isolated git worktree |
+| `olyqa model` | Choose your default model and provider |
+| `olyqa doctor` | Check your setup |
+| `olyqa update` | Update OLYQA |
+| `olyqa --help` | List every command |
 
 ## Power users
 
@@ -139,9 +139,9 @@ Inside a session, type `/help` to list slash commands.
 Settings live in `~/.aro/config.yaml`, and secrets in `~/.aro/.env`. On Windows the folder is `%LOCALAPPDATA%\aro`. Set `ARO_HOME` to use another folder.
 
 ```bash
-aro config                  # show the current configuration
-aro config edit             # open it in $EDITOR
-aro config set <key> <value>
+olyqa config                  # show the current configuration
+olyqa config edit             # open it in $EDITOR
+olyqa config set <key> <value>
 ```
 
 [cli-config.yaml.example](cli-config.yaml.example) documents every option.
@@ -149,14 +149,14 @@ aro config set <key> <value>
 ### Models and providers
 
 ```bash
-aro model                         # choose a default model and provider
-aro -m <model> --provider <name>  # override both for one run
-aro --reasoning high              # set reasoning effort for one run
-aro fallback add                  # add a provider to try when the main one fails
-aro auth add <provider>           # pool another key or sign-in for a provider
+olyqa model                         # choose a default model and provider
+olyqa -m <model> --provider <name>  # override both for one run
+olyqa --reasoning high              # set reasoning effort for one run
+olyqa fallback add                  # add a provider to try when the main one fails
+olyqa auth add <provider>           # pool another key or sign-in for a provider
 ```
 
-For a local model, run `aro model`, choose a custom endpoint, and enter its address, for example `http://localhost:11434/v1` for Ollama.
+For a local model, run `olyqa model`, choose a custom endpoint, and enter its address, for example `http://localhost:11434/v1` for Ollama.
 
 ### Approvals
 
@@ -171,32 +171,32 @@ Switch with `/approvals <mode>` in a session, or set `approvals.mode` in `config
 ### Project instructions, skills and hooks
 
 - **Project instructions:** OLYQA loads `AGENTS.md` files from the git root down to the current folder, plus `CLAUDE.md` and `.cursorrules`. `--ignore-rules` skips them for one run.
-- **Skills:** `aro skills` searches, installs and manages skills. `aro -s <skill>` preloads one.
-- **Hooks:** run shell scripts on agent events. See `aro hooks --help`.
-- **Scheduled jobs:** `aro cron` runs prompts on a schedule.
+- **Skills:** `olyqa skills` searches, installs and manages skills. `olyqa -s <skill>` preloads one.
+- **Hooks:** run shell scripts on agent events. See `olyqa hooks --help`.
+- **Scheduled jobs:** `olyqa cron` runs prompts on a schedule.
 
 ### MCP and editors
 
 ```bash
-aro mcp add       # connect an MCP server
-aro mcp list      # list configured servers
-aro mcp serve     # run OLYQA as an MCP server
-aro acp           # run OLYQA as an Agent Client Protocol server for your editor
+olyqa mcp add       # connect an MCP server
+olyqa mcp list      # list configured servers
+olyqa mcp serve     # run OLYQA as an MCP server
+olyqa acp           # run OLYQA as an Agent Client Protocol server for your editor
 ```
 
 ### Automation and CI
 
 ```bash
-aro -z "Update the changelog for the last release" --usage-file usage.json
+olyqa -z "Update the changelog for the last release" --usage-file usage.json
 ```
 
 `-z` loads tools, rules and `AGENTS.md` as usual. One-shot mode skips approval prompts, so run it only where the agent is allowed to act, such as a CI container.
 
 ### Profiles and troubleshooting
 
-- `aro -p <profile> <command>` runs any command against a separate, isolated OLYQA home.
-- `aro --safe-mode` starts with every customization off: user config, rules, plugins and MCP servers.
-- `aro logs -f` follows the agent log. `aro dump` prints a setup summary you can paste into a bug report.
+- `olyqa -p <profile> <command>` runs any command against a separate, isolated OLYQA home.
+- `olyqa --safe-mode` starts with every customization off: user config, rules, plugins and MCP servers.
+- `olyqa logs -f` follows the agent log. `olyqa dump` prints a setup summary you can paste into a bug report.
 
 ## Safety
 
@@ -213,7 +213,7 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Its installer is published on the [Releases page](https://github.com/samjuniors/Aro/releases) starting with 1.0.
 
-The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `aro` command uses, and are kept when you update.
+The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `olyqa` command uses, and are kept when you update.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
@@ -225,7 +225,7 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 | --- | --- |
 | [agent/](agent/) | Agent loop, prompts and model adapters |
 | [tools/](tools/) | Built-in tools: files, terminal, browser, search, delegation |
-| [aro_cli/](aro_cli/) | The `aro` command |
+| [aro_cli/](aro_cli/) | The `olyqa` command |
 | [ui-tui/](ui-tui/) | Terminal UI |
 | [plugins/](plugins/) | Model providers and optional integrations |
 | [skills/](skills/) | Bundled skills |
@@ -234,4 +234,6 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 
 ## License and acknowledgments
 
-OLYQA is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). The OLYQA name and logo, and how to use them, are described in [docs/brand/BRAND.md](docs/brand/BRAND.md). OLYQA is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.
+OLYQA is released under the [MIT License](LICENSE). The OLYQA name and logo are described in [docs/brand/BRAND.md](docs/brand/BRAND.md). OLYQA is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.
+
+Credits: OLYQA builds on the open-source [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research (MIT); see [NOTICE](NOTICE).

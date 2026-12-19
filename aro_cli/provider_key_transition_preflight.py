@@ -29,12 +29,12 @@ from aro_cli.profile_lease import (
 )
 
 _PYTHON_STEM_RE = re.compile(r"^(?:pythonw?|pypy)(?:\d+(?:\.\d+)*)?$")
-_ARO_BIN_STEMS = frozenset({"aro", "hermes", "aro-agent", "hermes-agent", "aro-acp", "hermes-acp"})
+_ARO_BIN_STEMS = frozenset({"aro", "hermes", "aro-agent", "hermes-agent", "aro-acp", "hermes-acp", "olyqa", "olyqa-agent", "olyqa-acp"})
 _UV_STEMS = frozenset({"uv", "uvx"})
 _NODE_STEMS = frozenset({"electron", "node", "nodejs"})
 _SHELL_STEMS = frozenset({"sh", "bash", "dash", "zsh", "pwsh", "powershell", "cmd"})
 _KERNEL_VIRTUAL_NAMES = frozenset({"", "System Idle Process", "System", "Registry", "Secure System", "MemCompression"})
-_ARO_NODE_TOKENS = frozenset({"aro", "aro.exe", "aro_bridge", "aro_bridge.daemon", "electron", "electron.exe"})
+_ARO_NODE_TOKENS = frozenset({"olyqa", "olyqa.exe", "aro", "aro.exe", "aro_bridge", "aro_bridge.daemon", "electron", "electron.exe"})
 _ARO_MODULE_TOKENS = frozenset({
     "aro_cli",
     "aro_cli.main",
@@ -61,7 +61,7 @@ _ARO_MODULE_TOKENS = frozenset({
     "provider_key_migrate_entry",
     "aro_cli.provider_key_migrate_entry",
 })
-_INSTALLER_TOKENS = frozenset({"install.sh", "setup-aro.sh", "stage2-hook.sh", "install.ps1"})
+_INSTALLER_TOKENS = frozenset({"install.sh", "setup-olyqa.sh", "setup-aro.sh", "stage2-hook.sh", "install.ps1"})
 _ARO_ENV_KEYS = ("HERMES_HOME", "SEC01_LEASE_PROTO", "HERMES_SPAWN", "HERMES_DESKTOP", "HERMES_PROFILE")
 
 

@@ -1,4 +1,4 @@
-"""`aro curator archive` refuses pinned skills (with an `unpin` hint) and never archives them."""
+"""`olyqa curator archive` refuses pinned skills (with an `unpin` hint) and never archives them."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def test_archive_refuses_pinned(monkeypatch, capsys):
     assert called == []
     out = capsys.readouterr().out
     assert "pinned" in out.lower()
-    assert "aro curator unpin" in out
+    assert "olyqa curator unpin" in out
 
 
 # ─── purge ──────────────────────────────────────────────────────────────────

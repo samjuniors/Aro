@@ -86,8 +86,9 @@ All three brand faces are free Google Fonts.
   on a 100-unit square with authored clear space) and `assets/olyqa-mark-mono.svg`
   (bands only). `scripts/generate_icons.py` composes every platform icon from
   them on the Charcoal tile; commit its outputs (the freshness check fails on
-  drift). Older output filenames (`aro-icon.svg`, `aro-mark-flat-*.svg`,
-  `nous-girl*.png`) are kept because consumers still reference them.
+  drift). Web and app outputs are named `olyqa-icon.svg` and
+  `olyqa-mark-flat-*.svg`; `nous-girl*.png` keeps its upstream name because
+  consumers still reference it.
 - **Provenance:** the kit's SVGs are traced from a raster (1 px stair-step
   edges). The files in this repo straighten those edges with a corner-keeping
   simplification (no corner moves by more than 1.6 kit units). Replace them with
@@ -109,7 +110,7 @@ their pre-rebrand spelling so beta installs update in place and keep their data:
 | App IDs | `com.samjuniors.aro*` | OS identity, Windows upgrade GUID, update channel |
 | Desktop userData | `Aro`, `AroBeta`, … | Window state, local settings and credentials of existing installs |
 | Release artifacts | `Aro-<version>-…` | The update feed and install scripts expect these names |
-| CLI | `aro` (plus internal `hermes*` aliases) | Scripts and docs on users' machines |
+| CLI | `olyqa` (plus internal `hermes*` aliases) | Scripts and docs on users' machines |
 | Home dir | `~/.aro` | Sessions, memory, skills and config |
 | Env vars | `ARO_*` (with legacy `HERMES_*` fallbacks) | Existing configs |
 | MSIX org | `Samjuniors.Aro*` | Package family of existing installs |

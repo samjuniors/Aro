@@ -5,7 +5,7 @@ Pre-reexec updaters (OLYQA ≤ v2026.9.14) purged only package prefixes
 root modules like ``utils`` cached in the updater process. The post-pull
 gateway-restart phase then imports new ``hermes_cli.gateway`` /
 ``hermes_cli.config`` into that process; those need symbols the stale
-``utils`` lacks (``file_signature``), and ``aro update`` exits 1 with
+``utils`` lacks (``file_signature``), and ``olyqa update`` exits 1 with
 ``gateway auto-restart failed: cannot import name 'file_signature' from
 'utils'``.
 

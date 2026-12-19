@@ -1,4 +1,4 @@
-"""Gateway platform setup wizard (aro gateway setup): platform registry/status table, per-platform setup prompts, service offer.
+"""Gateway platform setup wizard (olyqa gateway setup): platform registry/status table, per-platform setup prompts, service offer.
 
 Extracted from ``hermes_cli/gateway.py``. Bodies read facade helpers through ``_gw()`` (late
 binding on ``hermes_cli.gateway``) so the seams tests and callers patch on the facade keep
@@ -62,7 +62,7 @@ _PLATFORMS = [
             "4. The server URL is typically http://<your-mac-ip>:1234",
             "5. OLYQA connects via the BlueBubbles REST API and receives",
             "   incoming messages via a local webhook",
-            "6. To authorize users, use DM pairing: aro pairing generate bluebubbles",
+            "6. To authorize users, use DM pairing: olyqa pairing generate bluebubbles",
             "   Share the code — the user sends it via iMessage to get approved",
         ],
         "vars": [
@@ -224,7 +224,7 @@ _UNAUTHORIZED_ACCESS_CHOICES = {
         "Keep unknown senders silent"),
     False: (1,
         "Enable open access (anyone can message the bot)",
-        "Use DM pairing (unknown users request access, you approve with 'aro pairing approve')",
+        "Use DM pairing (unknown users request access, you approve with 'olyqa pairing approve')",
         "Politely decline unknown senders (one-time message, then silence)",
         "Skip for now (bot will deny all users until configured)"),
 }
@@ -243,14 +243,14 @@ def _prompt_unauthorized_access(platform_key: str) -> None:
         if is_email:
             _set_platform_unauthorized_dm_behavior("email", "pair")
         _gw().print_success("  DM pairing mode — users will receive a code to request access.")
-        _gw().print_info("  Approve with: aro pairing approve <platform> <code>")
+        _gw().print_info("  Approve with: olyqa pairing approve <platform> <code>")
     elif access_idx == 2:
         _set_platform_unauthorized_dm_behavior(platform_key, "decline")
         _gw().print_success("  Unknown senders get one polite decline, then silence (unauthorized_dm_behavior: decline).")
     elif is_email:
         _gw().print_success("  Unknown email senders will be ignored.")
     else:
-        _gw().print_info("  Skipped — configure later with 'aro gateway setup'")
+        _gw().print_info("  Skipped — configure later with 'olyqa gateway setup'")
 
 
 def _telegram_auto_setup(token_var: str) -> tuple[bool, object]:
@@ -434,7 +434,7 @@ def _setup_weixin():
 
     if not check_weixin_requirements():
         _gw().print_error("  Missing dependencies: Weixin needs aiohttp and cryptography.")
-        _gw().print_info("  Install them, then rerun `aro gateway setup`.")
+        _gw().print_info("  Install them, then rerun `olyqa gateway setup`.")
         return
 
     print()
@@ -484,7 +484,7 @@ def _setup_weixin():
         emit(message)
         if access_idx == 0:
             _gw().print_info(
-                "  Unknown DM users can request access and you approve them with `aro pairing approve`."
+                "  Unknown DM users can request access and you approve them with `olyqa pairing approve`."
             )
 
     print()
@@ -571,7 +571,7 @@ def _setup_qqbot():
                 _gw().print_success(f"  Allow list set to {user_openid}")
         _gw().save_env_value("QQ_ALLOWED_USERS", allowed)
         _gw().print_success("  DM pairing enabled.")
-        _gw().print_info("  Unknown users can request access; approve with `aro pairing approve`.")
+        _gw().print_info("  Unknown users can request access; approve with `olyqa pairing approve`.")
     elif access_idx == 1:
         _save_env_values(QQ_ALLOW_ALL_USERS="true", QQ_ALLOWED_USERS="")
         _gw().print_warning("  Open DM access enabled for QQ Bot.")
@@ -754,7 +754,7 @@ def _setup_service_action(
             _gw()._service_call(backend, action, None if action == "restart" else system)
         elif action == "restart" and windows:
             _gw().stop_profile_gateway()
-            _gw().print_info("Start manually: aro gateway")
+            _gw().print_info("Start manually: olyqa gateway")
     except _gw().UserSystemdUnavailableError as e:
         _gw().print_error(f"  {failed_label} — user systemd not reachable:")
         _gw()._print_indented(str(e))
@@ -782,16 +782,16 @@ _WIZARD_BACKEND_LABELS = {"systemd": "systemd", "launchd": "launchd", "windows":
 # Post-setup guidance when no service backend applies, keyed by the fallthrough reason.
 _WIZARD_NO_SERVICE_LINES = {
     "wsl": (
-        "  WSL detected but systemd is not running.", "  Run in foreground: aro gateway run",
-        "  For persistence:   tmux new -s hermes 'aro gateway run'",
+        "  WSL detected but systemd is not running.", "  Run in foreground: olyqa gateway run",
+        "  For persistence:   tmux new -s hermes 'olyqa gateway run'",
         "  To enable systemd: add systemd=true to /etc/wsl.conf, then 'wsl --shutdown'",
     ),
     "termux": (
-        "  Termux does not use systemd/launchd services.", "  Run in foreground: aro gateway run",
-        "  Or start it manually in the background (best effort): nohup aro gateway run >{home}/logs/gateway.log 2>&1 &",
+        "  Termux does not use systemd/launchd services.", "  Run in foreground: olyqa gateway run",
+        "  Or start it manually in the background (best effort): nohup olyqa gateway run >{home}/logs/gateway.log 2>&1 &",
     ),
     "unsupported": (
-        "  Service install not supported on this platform.", "  Run in foreground: aro gateway run",
+        "  Service install not supported on this platform.", "  Run in foreground: olyqa gateway run",
     ),
 }
 
@@ -850,10 +850,10 @@ def _wizard_install_service(backend: str) -> None:
     )
     if not (start_now or start_on_login):
         _gw().print_info("  Skipped start and auto-start setup.")
-        _gw().print_info("  You can install later: aro gateway install")
+        _gw().print_info("  You can install later: olyqa gateway install")
         if _gw().supports_systemd_services():
-            _gw().print_info("  Or as a boot-time service: sudo aro gateway install --system")
-        _gw().print_info("  Or run in foreground:  aro gateway run")
+            _gw().print_info("  Or as a boot-time service: sudo olyqa gateway install --system")
+        _gw().print_info("  Or run in foreground:  olyqa gateway run")
         return
     try:
         installed_scope, did_install = None, True
@@ -871,7 +871,7 @@ def _wizard_install_service(backend: str) -> None:
             _gw()._setup_service_action("start", failed_label="Start failed", system=installed_scope == "system")
     except subprocess.CalledProcessError as e:
         _gw().print_error(f"  Install failed: {e}")
-        _gw().print_info("  You can try manually: aro gateway install")
+        _gw().print_info("  You can try manually: olyqa gateway install")
 
 
 def _wizard_post_setup() -> None:
@@ -925,6 +925,6 @@ def gateway_setup():
         _gw()._wizard_post_setup()
     else:
         print()
-        _gw().print_info("No platforms configured. Run 'aro gateway setup' when ready.")
+        _gw().print_info("No platforms configured. Run 'olyqa gateway setup' when ready.")
 
     print()

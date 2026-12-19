@@ -132,7 +132,7 @@ test('capture the active desktop surface inventory in actual Electron', async ()
           }
           await page.evaluate(() => document.fonts.ready)
           if (surface.id === 'settings-about-updates' && phase === 'after') {
-            const mark = page.locator('img[src$="aro-icon.svg"]').first()
+            const mark = page.locator('img[src$="olyqa-icon.svg"]').first()
             try {
               await expect.poll(() => mark.evaluate(img => (img as HTMLImageElement).naturalWidth), { timeout: 5_000 }).toBeGreaterThan(0)
             } catch {

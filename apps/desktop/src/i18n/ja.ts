@@ -50,7 +50,7 @@ export const ja = defineLocale({
   intro: introJa,
   sessionImport: {
     title: '別のアプリから続ける',
-    subtitle: '会話をAroに取り込み、続きを始めましょう。',
+    subtitle: '会話をOLYQAに取り込み、続きを始めましょう。',
     action: 'セッションを取り込む',
     readingFrom: '読み込み元',
     connectedComputer: '接続先のコンピューター',
@@ -77,8 +77,8 @@ export const ja = defineLocale({
     snapshot: 'この会話は取り込み済みです。既存のコピーを開いて続けられます。',
     copyNotice: '会話のテキストをコピーします。元のファイルは変更されません。ツール出力と推論は含まれません。',
     importing: '取り込み中…',
-    open: 'Aroで開く',
-    continue: 'Aroで続ける',
+    open: 'OLYQAで開く',
+    continue: 'OLYQAで続ける',
     importError: '会話を取り込めませんでした。'
   },
   common: {
@@ -713,7 +713,7 @@ export const ja = defineLocale({
       modelPricingDesc: 'モデル選択で、100万トークンあたりの入力・出力・キャッシュ読み取り料金を表示します。',
       reactionsTitle: 'メッセージリアクション',
       reactionsDesc:
-        'iMessage風の絵文字タップバック — メッセージにリアクションでき、Aroもあなたのメッセージにリアクションします。',
+        'iMessage風の絵文字タップバック — メッセージにリアクションでき、OLYQAもあなたのメッセージにリアクションします。',
       tipsTitle: 'アプリ内ヒント',
       tipsDesc:
         'アプリや OLYQA からのヒントをときどき表示します。各ヒントは一度だけ表示されます。利用開始から30日後に自動でオフになりますが、再びオンにできます。',
@@ -3023,9 +3023,9 @@ export const ja = defineLocale({
   },
 
   updates: {
-    discontinuedTitle: 'このAroビルドはサポートされていません',
+    discontinuedTitle: 'このOLYQAビルドはサポートされていません',
     discontinuedBody:
-      'このAroビルドはサポートが終了し、動作しなくなる可能性があります。アンインストールしてください。データはディスクに残ります。',
+      'このOLYQAビルドはサポートが終了し、動作しなくなる可能性があります。アンインストールしてください。データはディスクに残ります。',
     channels: { stable: '安定版', canary: '先行版' },
     bundleSwapPending: '再起動して更新を完了',
     bundleSwapPendingDesc:

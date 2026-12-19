@@ -7,7 +7,7 @@ import type { SlashCommand } from '../types.js'
 
 export const setupCommands: SlashCommand[] = [
   {
-    help: 'run full setup wizard (launches `aro setup`)',
+    help: 'run full setup wizard (launches `olyqa setup`)',
     name: 'setup',
     run: (arg, ctx) =>
       void runExternalSetup({

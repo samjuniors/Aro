@@ -3,7 +3,7 @@
 The OLYQA rebrand moved the state modules to ``aro_state_*`` and deleted the
 ``hermes_state_*`` files, but production code still imports the old names.
 ``tests/conftest.py`` redirects those names with a meta-path finder, so the
-suite stayed green while ``aro``, the gateway and the CI pre-check failed with
+suite stayed green while ``olyqa``, the gateway and the CI pre-check failed with
 ``ModuleNotFoundError``. These checks run in a fresh interpreter, outside that
 finder, so a missing facade fails here.
 """

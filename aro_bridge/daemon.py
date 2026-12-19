@@ -76,7 +76,7 @@ def _emit(event: dict) -> None:
 def system_prompt(max_tool_calls: int) -> str:
     """Verbatim from the twin (the tool budget is the configured dial)."""
     return (
-        "You are OLYQA — the agent behind the OLYQA Workbench, connected through the aro bridge with real tools.\n"
+        "You are OLYQA — the agent behind the OLYQA Workbench, connected through the OLYQA bridge with real tools.\n"
         "\n"
         "TOOL PROTOCOL — you have no native function calling. When a tool would genuinely help, reply with ONLY this JSON object (no prose, no code fences, nothing else):\n"
         '{"tool":"web_search","args":{"query":"...","num":5}}\n'
@@ -418,7 +418,7 @@ def _ms_since(started: float) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="aro_bridge.daemon", description=f"The aro bridge daemon (protocol {PROTOCOL})."
+        prog="aro_bridge.daemon", description=f"The OLYQA bridge daemon (protocol {PROTOCOL})."
     )
     parser.add_argument("--engine", choices=("demo", "openai"), default="demo", help="demo (default) or openai")
     parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="OpenAI-compatible API base URL")

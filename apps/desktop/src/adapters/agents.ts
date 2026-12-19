@@ -81,7 +81,7 @@ const withDefaults = (
  * corpus, not any real runtime connection.
  */
 export const SEED_AGENTS: AgentAdapterEntry[] = [
-  withDefaults({ id: 'aro', name: 'OLYQA Agent', vendor: 'samjuniors', glyph: 'AR', from: '#6EE7B7', to: '#10B981', kind: 'hybrid', status: 'connected', version: 'v1.5.0',
+  withDefaults({ id: 'aro', name: 'OLYQA Agent', vendor: 'samjuniors', glyph: 'OQ', from: '#6EE7B7', to: '#10B981', kind: 'hybrid', status: 'connected', version: 'v1.5.0',
     models: [{ id: 'aro-4-405b', label: 'OLYQA 4 405B', ctx: '131k', price: 'free' }, { id: 'aro-4-70b', label: 'OLYQA 4 70B', ctx: '131k', price: 'free' }],
     strengths: ['Autonomous agent loop', 'Multi-provider execution', 'Terminal and browser'], weakSpots: [], invocations: 0, successRate: 100, p50: '—' }),
   withDefaults({ id: 'claude-code', name: 'Claude Code', vendor: 'Anthropic', glyph: 'CC', from: '#d4aa91', to: '#c9845b', kind: 'hybrid', status: 'connected', version: '2.1.4', models: [{ id: 'claude-sonnet-4-6', label: 'Sonnet 4.6', ctx: '200k', price: 'provider pricing' }] }),

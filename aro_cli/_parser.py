@@ -31,7 +31,7 @@ def _cfg_path() -> str:
 
     ``main._apply_profile_override`` builds this parser (via ``top_level_value_flag_sets``) BEFORE
     it re-homes the process to the sticky ``active_profile``; ``get_hermes_home()`` would emit the
-    "[HERMES_HOME fallback] ... wrong profile" warning on every ``aro`` command for that
+    "[HERMES_HOME fallback] ... wrong profile" warning on every ``olyqa`` command for that
     throwaway help string. Read the process home directly: after the override it IS the profile home.
     """
     from hermes_constants import display_hermes_home, get_process_hermes_home
@@ -90,51 +90,51 @@ def _inherited_flag(parser, *args, **kwargs):
 _EPILOGUE = """
 Examples:
     aro                            Start interactive chat in the current folder
-    aro --tui                      Launch the full-screen TUI (or set display.interface: tui)
-    aro --cli                      Force the classic REPL (overrides display.interface: tui)
-    aro -z "Fix the failing test"  One-shot: run a task and print only the final answer
-    aro chat -q "Hello"            Single query mode
-    aro -c                         Resume the most recent session
-    aro -c "my project"            Resume a session by name (latest in lineage)
-    aro --resume <session_id>      Resume a specific session by ID
-    aro --tui --resume latest --in ./dir
+    olyqa --tui                      Launch the full-screen TUI (or set display.interface: tui)
+    olyqa --cli                      Force the classic REPL (overrides display.interface: tui)
+    olyqa -z "Fix the failing test"  One-shot: run a task and print only the final answer
+    olyqa chat -q "Hello"            Single query mode
+    olyqa -c                         Resume the most recent session
+    olyqa -c "my project"            Resume a session by name (latest in lineage)
+    olyqa --resume <session_id>      Resume a specific session by ID
+    olyqa --tui --resume latest --in ./dir
                                    Resume ./dir's latest session in the TUI
-    aro -w                         Start in an isolated git worktree
-    aro -s github-auth             Preload a skill for the session
-    aro setup                      Run the setup wizard
-    aro model                      Select default model and provider
-    aro auth add <provider>        Add a pooled credential
-    aro auth list                  List pooled credentials
-    aro auth remove <p> <t>        Remove a pooled credential by index, id, or label
-    aro auth reset <p> [t]         Clear exhaustion status for a provider, or one credential
-    aro auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
-    aro auth refresh <p> [t]       Refresh a pooled OAuth credential and clear its cooldown
-    aro logout                     Clear stored authentication
-    aro fallback [list]            Show fallback provider chain
-    aro fallback add               Add a fallback provider (same picker as `aro model`)
-    aro fallback remove            Remove a fallback provider from the chain
-    aro config                     View configuration
-    aro config edit                Edit config in $EDITOR
-    aro config set model gpt-4     Set a config value
-    aro mcp list                   List configured MCP servers
-    aro -p <profile> <cmd>         Run any command against a named profile's home (also --profile)
-    aro sessions list              List past sessions
-    aro sessions browse            Interactive session picker
-    aro sessions rename ID T       Rename/title a session
-    aro logs                       View agent.log (last 50 lines)
-    aro logs -f                    Follow agent.log in real time
-    aro logs errors                View errors.log
-    aro logs --since 1h            Lines from the last hour
-    aro doctor                     Check configuration and dependencies
-    aro debug share                Upload debug report for support
-    aro console                    Open the safe OLYQA command console
-    aro update                     Update to latest version
-    aro dashboard                  Start web UI dashboard (port 9119)
-    aro dashboard --stop           Stop running dashboard processes
-    aro dashboard --status         List running dashboard processes
+    olyqa -w                         Start in an isolated git worktree
+    olyqa -s github-auth             Preload a skill for the session
+    olyqa setup                      Run the setup wizard
+    olyqa model                      Select default model and provider
+    olyqa auth add <provider>        Add a pooled credential
+    olyqa auth list                  List pooled credentials
+    olyqa auth remove <p> <t>        Remove a pooled credential by index, id, or label
+    olyqa auth reset <p> [t]         Clear exhaustion status for a provider, or one credential
+    olyqa auth priority <p> <t> <n>  Move a pooled credential to priority n (0 = tried first)
+    olyqa auth refresh <p> [t]       Refresh a pooled OAuth credential and clear its cooldown
+    olyqa logout                     Clear stored authentication
+    olyqa fallback [list]            Show fallback provider chain
+    olyqa fallback add               Add a fallback provider (same picker as `olyqa model`)
+    olyqa fallback remove            Remove a fallback provider from the chain
+    olyqa config                     View configuration
+    olyqa config edit                Edit config in $EDITOR
+    olyqa config set model gpt-4     Set a config value
+    olyqa mcp list                   List configured MCP servers
+    olyqa -p <profile> <cmd>         Run any command against a named profile's home (also --profile)
+    olyqa sessions list              List past sessions
+    olyqa sessions browse            Interactive session picker
+    olyqa sessions rename ID T       Rename/title a session
+    olyqa logs                       View agent.log (last 50 lines)
+    olyqa logs -f                    Follow agent.log in real time
+    olyqa logs errors                View errors.log
+    olyqa logs --since 1h            Lines from the last hour
+    olyqa doctor                     Check configuration and dependencies
+    olyqa debug share                Upload debug report for support
+    olyqa console                    Open the safe OLYQA command console
+    olyqa update                     Update to latest version
+    olyqa dashboard                  Start web UI dashboard (port 9119)
+    olyqa dashboard --stop           Stop running dashboard processes
+    olyqa dashboard --status         List running dashboard processes
 
 For more help on a command:
-    aro <command> --help
+    olyqa <command> --help
 """
 
 
@@ -161,7 +161,7 @@ def _add_top_level_flags(parser: argparse.ArgumentParser) -> None:
     inherited(parser, "--provider", default=None, help=(
         "Provider override for this invocation (e.g. openrouter, anthropic). "
         "Applies to -z/--oneshot and --tui. The persistent provider lives in config.yaml "
-        "under model.provider — use `aro setup` or edit the file to change it."))
+        "under model.provider — use `olyqa setup` or edit the file to change it."))
     inherited(parser, "--reasoning", default=None, metavar="LEVEL", help=(
         "Reasoning effort for this invocation: none, minimal, low, medium, "
         "high, xhigh, max, or ultra. Overrides agent.reasoning_effort in "
@@ -319,7 +319,7 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
 def _plugin_command_install_hint(prog: str, value: str):
     """Install command when *value* names a catalog memory plugin that resolves nowhere: its
     ``hermes <name>`` command exists only once the plugin is installed. Top level only; never raises."""
-    if prog != "aro" or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
+    if prog not in ("olyqa", "aro") or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
         return None
     try:
         from plugins.memory import find_provider_dir
@@ -342,7 +342,7 @@ class HermesArgumentParser(argparse.ArgumentParser):
 
     def _check_value(self, action, value):
         if isinstance(action, argparse._SubParsersAction) and value not in action.choices:
-            # ``self.prog`` is "aro" at the top level and "aro gateway" for a nested group
+            # ``self.prog`` is "aro" at the top level and "olyqa gateway" for a nested group
             # (argparse hands add_parser() the parent's class), so the copy stays correct for both.
             lines = [f"{self.prog}: '{value}' is not a `{self.prog}` command."]
             close = difflib.get_close_matches(str(value), list(action.choices), n=3, cutoff=0.6)
@@ -365,10 +365,10 @@ def build_top_level_parser():
     ``subparsers.add_parser(...)``.
     """
     parser = HermesArgumentParser(
-        prog="aro", description="OLYQA - a local-first AI coding agent for your terminal",
+        prog="olyqa", description="OLYQA - a local-first AI coding agent for your terminal",
         formatter_class=argparse.RawDescriptionHelpFormatter, epilog=_EPILOGUE)
     _add_top_level_flags(parser)
     # metavar keeps the usage line to ``hermes [...] <command>`` instead of the brace list of
-    # every subcommand name; ``aro --help`` still lists each command with its help row.
+    # every subcommand name; ``olyqa --help`` still lists each command with its help row.
     subparsers = parser.add_subparsers(dest="command", help="Command to run", metavar="<command>")
     return parser, subparsers, _build_chat_parser(subparsers)

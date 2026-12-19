@@ -693,7 +693,7 @@ def interactive_setup() -> None:
         save_env_value("MATTERMOST_HOME_CHANNEL", home_channel)
     elif remove_env_value("MATTERMOST_HOME_CHANNEL"):
         print_info("Home channel cleared.")
-    print_info("   Open config in your editor:  aro config edit")
+    print_info("   Open config in your editor:  olyqa config edit")
 
 
 # --- YAML → env config bridge (apply_yaml_config_fn) ---

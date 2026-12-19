@@ -11,7 +11,7 @@ Known limitations of the current OLYQA beta, with workarounds. Report anything e
 
 - **Encrypted API keys on Windows only open on the same Windows account and PC.** After restoring a backup on another PC, enter your keys again. Programs running under your own account can still read them, so use keys with spending limits. To keep keys in plain `.env` instead, set `ARO_SECRET_STORAGE=plaintext`.
 - **The command guard is a safety net, not a sandbox.** Review what you approve, and run untrusted code in a container or VM.
-- **One-shot mode (`aro -z`) skips approval prompts.** Run it only where the agent is allowed to act.
+- **One-shot mode (`olyqa -z`) skips approval prompts.** Run it only where the agent is allowed to act.
 
 ## Desktop app
 

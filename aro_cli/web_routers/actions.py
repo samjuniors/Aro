@@ -139,7 +139,7 @@ def _durable_completed_update_action_id(lines: List[str]) -> Optional[str]:
 
 @router.post("/api/gateway/restart")
 async def restart_gateway(profile: Optional[str] = None):
-    """Kick off a ``aro gateway restart`` in the background."""
+    """Kick off a ``olyqa gateway restart`` in the background."""
     with http_failure("Failed to spawn gateway restart", 500, "Failed to restart gateway"):
         proc, _reused = _spawn_gateway_restart(profile)
     return {"ok": True, "pid": proc.pid, "name": "gateway-restart"}
@@ -155,7 +155,7 @@ async def gateway_migrate_plan():
 
 @router.post("/api/gateway/migrate")
 async def gateway_migrate():
-    """Run ``aro gateway migrate --multiplex --yes`` detached; the CLI re-runs the preflight and
+    """Run ``olyqa gateway migrate --multiplex --yes`` detached; the CLI re-runs the preflight and
     refuses (exit 1 into the action log) when blocked, so the UI should gate on the plan first."""
     from aro_cli.web_server_gateway import _spawn_hermes_action
     with http_failure("Failed to spawn gateway migrate", 500, "Failed to start gateway migration"):
@@ -219,7 +219,7 @@ def _update_refused(error: str, message: str, update_command: str) -> Dict[str, 
 
 @router.post("/api/hermes/update")
 async def update_hermes():
-    """Kick off ``aro update`` in the background."""
+    """Kick off ``olyqa update`` in the background."""
     if is_commit_build(_server_path("PROJECT_ROOT")):
         return _update_refused("commit-build", COMMIT_BUILD_UPDATE_MESSAGE, "")
 
@@ -249,7 +249,7 @@ async def update_hermes():
         return response
 
     action_id = secrets.token_hex(16)
-    with http_failure("Failed to spawn aro update", 500, "Failed to start update"):
+    with http_failure("Failed to spawn olyqa update", 500, "Failed to start update"):
         proc = _spawn_hermes_action(["update"], "hermes-update", env_overrides={"HERMES_ACTION_ID": action_id})
     return {"ok": True, "pid": proc.pid, "name": "hermes-update", "action_id": action_id}
 
@@ -402,10 +402,10 @@ def _read_latest_receipt() -> Optional[Dict[str, Any]]:
 
 
 def _latest_update_receipt_summary() -> Optional[Dict[str, Any]]:
-    """Compact summary of the latest receipt (written by EVERY ``aro update`` run,
+    """Compact summary of the latest receipt (written by EVERY ``olyqa update`` run,
     incl. refused/failed), or None; never raises. Steps/skips stay in the full endpoint.
 
-    Phase-1 bullet 3 (#91277): the receipt (written by EVERY ``aro update`` run since #91283, including
+    Phase-1 bullet 3 (#91277): the receipt (written by EVERY ``olyqa update`` run since #91283, including
     refused and failed ones, with a ``latest.json`` pointer) is the durable success signal the Desktop and
     dashboard should read instead of inferring outcomes from liveness probes across the update's stop/start
     gap (#81193, #87359).
@@ -436,5 +436,5 @@ async def get_update_receipt():
     """
     receipt = _read_latest_receipt()
     if not receipt:
-        raise HTTPException(status_code=404, detail="No update receipt found (no `aro update` run recorded).")
+        raise HTTPException(status_code=404, detail="No update receipt found (no `olyqa update` run recorded).")
     return {"receipt": receipt, "summary": _latest_update_receipt_summary()}

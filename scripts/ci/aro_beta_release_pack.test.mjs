@@ -141,7 +141,7 @@ test('stable candidate inspector requires latest.yml and refuses beta or canary 
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-stable-contract-'))
   try {
     const name = expectedArtifact('1.0.0')
-    assert.equal(name, 'Aro-1.0.0-x64-setup.exe')
+    assert.equal(name, 'OLYQA-1.0.0-x64-setup.exe')
     const bytes = Buffer.alloc(1_000_001, 0x42)
     fs.writeFileSync(path.join(root, name), bytes)
     fs.writeFileSync(path.join(root, name + '.blockmap'), 'blockmap')

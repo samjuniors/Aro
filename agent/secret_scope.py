@@ -131,8 +131,8 @@ class UnscopedSecretError(RuntimeError):
         what = f"this profile's {secret_name}" if secret_name else "this profile's API key"
         super().__init__(
             f"OLYQA could not read {what} (an internal profile-scoping bug on the multiplexed "
-            "gateway, not your configuration). Run `aro gateway restart`; if it keeps happening, "
-            "report it with `aro debug share`."
+            "gateway, not your configuration). Run `olyqa gateway restart`; if it keeps happening, "
+            "report it with `olyqa debug share`."
         )
         self.secret_name = secret_name
         self.developer_detail = developer_detail

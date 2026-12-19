@@ -1,7 +1,7 @@
-"""Which ``aro config`` keys live in ``.env`` instead of ``config.yaml``, and their lifecycle.
+"""Which ``olyqa config`` keys live in ``.env`` instead of ``config.yaml``, and their lifecycle.
 
 Platform setting keys such as ``FEISHU_HOME_CHANNEL`` had two writers: the platform setup flows and
-``/sethome`` persist them to ``.env`` through ``save_env_value``, while ``aro config set`` only
+``/sethome`` persist them to ``.env`` through ``save_env_value``, while ``olyqa config set`` only
 routed credential-shaped names there and wrote every other bare name to the top level of
 ``config.yaml``. The gateway bridges top-level scalars into the environment only when ``.env`` lacks
 the name and one-shot CLI readers never bridge, so the two copies diverged silently (#111848).
@@ -34,7 +34,7 @@ def is_registered_env_name(name: str) -> bool:
 
 
 def is_env_setting_key(key: str) -> bool:
-    """True for a bare (undotted) key ``aro config`` stores in ``.env``: any ``UPPER_SNAKE`` name,
+    """True for a bare (undotted) key ``olyqa config`` stores in ``.env``: any ``UPPER_SNAKE`` name,
     plus registered names typed in any case (``discord_home_channel``)."""
     if "." in key:
         return False
@@ -82,6 +82,6 @@ def read_env_setting(key: str) -> Optional[str]:
     if value is None:
         value = read_raw_config_readonly().get(key)
         if value is not None:
-            print(f"  (note: {key} is a stale top-level config.yaml copy; `aro config set {key} <value>` "
-                  f"moves it to .env, `aro config unset {key}` removes it)", file=sys.stderr)
+            print(f"  (note: {key} is a stale top-level config.yaml copy; `olyqa config set {key} <value>` "
+                  f"moves it to .env, `olyqa config unset {key}` removes it)", file=sys.stderr)
     return value

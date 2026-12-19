@@ -13,7 +13,7 @@ const ctor = () => (window as Window & { SpeechRecognition?: Ctor; webkitSpeechR
 /* ------------------------------------------------------------------ */
 export type Engine = "aro-cloud" | "browser" | "whisper-local";
 export const ENGINES: { id: Engine; label: string; short: string; note: string }[] = [
-  { id: "aro-cloud", label: "OLYQA voice · cloud", short: "aro", note: "Live streaming dictation in any browser. Audio is transcribed by the OLYQA voice service." },
+  { id: "aro-cloud", label: "OLYQA voice · cloud", short: "olyqa", note: "Live streaming dictation in any browser. Audio is transcribed by the OLYQA voice service." },
   { id: "browser", label: "Browser engine", short: "browser", note: "Built-in Web Speech recognition. Chrome or Edge only, no setup." },
   { id: "whisper-local", label: "Whisper · local daemon", short: "whisper", note: "On-device transcription. Needs the OLYQA daemon on :4735." },
 ];

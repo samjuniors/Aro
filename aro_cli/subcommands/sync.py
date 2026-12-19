@@ -1,4 +1,4 @@
-"""``aro sync`` subcommand parser — Skill Sync.
+"""``olyqa sync`` subcommand parser — Skill Sync.
 
 Personal sync (status/pull/push/now/enable/disable/device) moves your own skills across
 your devices; ``propose`` shares a skill with your organisation. Sync is INERT unless the
@@ -21,10 +21,10 @@ def build_sync_parser(subparsers, *, cmd_sync: Callable) -> None:
             "organisation, you also get its shared skills and can propose "
             "your own back to the team.",
         epilog="Examples:\n"
-            "  aro sync status            what is synced, and from where\n"
-            "  aro sync enable my-skill   include a skill in your sync\n"
-            "  aro sync now               pull, then push\n"
-            "  aro sync propose my-skill  share a skill with your team\n",
+            "  olyqa sync status            what is synced, and from where\n"
+            "  olyqa sync enable my-skill   include a skill in your sync\n"
+            "  olyqa sync now               pull, then push\n"
+            "  olyqa sync propose my-skill  share a skill with your team\n",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     sync_sub = sync_parser.add_subparsers(dest="sync_command")
 

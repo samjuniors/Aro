@@ -74,7 +74,7 @@ Evaluated against the running Electron instance via Chrome DevTools Protocol (CD
 | **Cron & Messaging** | `/api/cron/*`, `/api/messaging/*` | **PASS** | Cron automation models (54 tests pass) and messaging QR pairing (13 tests pass) green. |
 | **Profiles & Subagents** | `/api/profiles`, `subagent.*` events | **PASS** | SOUL.md profile editing and session-scoped subagent tree verified. |
 | **OLYQA Bridge** | `window.hermesDesktop.aroBridge` (`aro.jsonl/1`) | **PASS** | Bridge daemon lifecycle verified (10/10 unit tests pass in `aro-ipc.test.ts` & `bridge.test.ts`). |
-| **Settings & Preferences** | `AroAppearanceSettings` → `conductor.design`, `density`, `motion` | **PASS** | 5 design profiles (`aro`, `codex`, `claude`, `editorial`, `cursor`) switch dynamically without clobbering theme settings. |
+| **Settings & Preferences** | `AroAppearanceSettings` → `conductor.design`, `density`, `motion` | **PASS** | 5 design profiles (`olyqa`, `codex`, `claude`, `editorial`, `cursor`) switch dynamically without clobbering theme settings. |
 
 ---
 

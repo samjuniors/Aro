@@ -1,4 +1,4 @@
-"""``aro whatsapp`` subcommand parser."""
+"""``olyqa whatsapp`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -20,6 +20,6 @@ def build_whatsapp_cloud_parser(subparsers, *, cmd_whatsapp_cloud: Callable) -> 
         "whatsapp-cloud",
         description="Configure the official Meta WhatsApp Business Cloud API "
             "adapter (Business account required, public webhook URL "
-            "required). Distinct from `aro whatsapp` which sets up "
+            "required). Distinct from `olyqa whatsapp` which sets up "
             "the Baileys bridge for personal accounts.")
     whatsapp_cloud_parser.set_defaults(func=cmd_whatsapp_cloud)

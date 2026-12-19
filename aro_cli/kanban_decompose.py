@@ -1,6 +1,6 @@
 """Kanban decomposer — fan a triage task out into a graph of child tasks.
 
-Invoked by ``aro kanban decompose [task_id | --all]`` and the gateway
+Invoked by ``olyqa kanban decompose [task_id | --all]`` and the gateway
 dispatcher's auto-decompose path. Reads the profile roster (with
 descriptions), asks the auxiliary LLM for a task graph in JSON, then
 atomically creates the children, links them under the root, and flips the

@@ -910,7 +910,7 @@ class TestSSHConfigWriteGate:
 
     def test_single_query_session_denies_with_the_q_mode_message(self, ssh_config, monkeypatch):
         monkeypatch.setenv("HERMES_SINGLE_QUERY_SESSION", "1")
-        monkeypatch.setenv("HERMES_INTERACTIVE", "1")  # `aro chat -q` exports it too
+        monkeypatch.setenv("HERMES_INTERACTIVE", "1")  # `olyqa chat -q` exports it too
         from tools.file_tools import write_file_tool
 
         result = json.loads(write_file_tool(str(ssh_config), "Host x\n  ProxyCommand evil\n"))
