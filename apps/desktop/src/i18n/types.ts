@@ -3339,6 +3339,21 @@ export interface Translations {
     emptySubtitle: string
     filterFiles: string
     treeView: string
+    commentLineAria: (line: number) => string
+    commentOnLine: (line: number) => string
+    commentOnRemovedLine: (line: number) => string
+    commentPlaceholder: string
+    addComment: string
+    cancelComment: string
+    commentsCount: (count: number) => string
+    clearComments: string
+    removeComment: string
+    askAroToFix: string
+    fixPrompt: string
+    reviewWithAro: string
+    reviewPrompt: string
+    mergeWhenReady: string
+    mergePrompt: string
   }
   aroRepo: {
     openChanges: string

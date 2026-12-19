@@ -3930,7 +3930,25 @@ export const en: Translations = {
     emptyTitle: 'No file changes yet',
     emptySubtitle: 'Changes in this project will appear here.',
     filterFiles: 'Filter files…',
-    treeView: 'Tree view'
+    treeView: 'Tree view',
+    commentLineAria: line => `Comment on line ${line}`,
+    commentOnLine: line => `Comment on line ${line}`,
+    commentOnRemovedLine: line => `Comment on removed line ${line}`,
+    commentPlaceholder: 'What should change here?',
+    addComment: 'Add comment',
+    cancelComment: 'Cancel',
+    commentsCount: count => (count === 1 ? '1 comment' : `${count} comments`),
+    clearComments: 'Clear',
+    removeComment: 'Remove comment',
+    askAroToFix: 'Ask Aro to fix',
+    fixPrompt:
+      'Address these review comments on the current changes. Change only what each comment asks for, then summarize what you changed.',
+    reviewWithAro: 'Review with Aro',
+    reviewPrompt:
+      'Review the uncommitted changes in this project like a careful senior engineer. List real problems first (bugs, missing error handling, security, broken callers), each with file and line, then smaller suggestions. Do not edit any files yet.',
+    mergeWhenReady: 'Merge when checks pass',
+    mergePrompt:
+      'Watch the open pull request for this branch. When all required checks pass and there are no unresolved review comments, merge it. If a check fails, tell me what failed instead of merging.'
   },
   aroRepo: {
     openChanges: 'Open changes panel',
