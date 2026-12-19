@@ -1,4 +1,6 @@
-// Controlled Windows NSIS beta candidate build and verification.
+// Controlled Windows NSIS candidate build and verification, for beta tags
+// (vX.Y.Z-beta.N, isolated AroBeta identity and beta.yml feed) and stable tags
+// (vX.Y.Z, the stable Aro identity and latest.yml feed).
 // This script cannot tag, publish, or overwrite GitHub release assets.
 import { spawnSync, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -20,9 +22,27 @@ export function betaVersion(tag) {
   return match[1]
 }
 
-export function expectedBetaArtifact(version) {
+// The release track a tag builds. Canary and other prerelease forms stay out:
+// they have their own pipelines and must never reach this candidate path.
+export function releaseTrack(tag) {
+  const beta = /^v(\d+\.\d+\.\d+-beta\.[1-9]\d*)$/.exec(tag || '')
+  if (beta) {
+    return { track: 'beta', version: beta[1], feed: 'beta.yml', channel: 'beta', packageName: 'AroBeta',
+      nsisOnlyEnv: 'ARO_BETA_NSIS_ONLY', forbiddenFeed: /^latest(?:-.*)?\.ya?ml$/i }
+  }
+  const stable = /^v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))$/.exec(tag || '')
+  if (stable) {
+    return { track: 'stable', version: stable[1], feed: 'latest.yml', channel: 'latest', packageName: 'Aro',
+      nsisOnlyEnv: 'ARO_STABLE_NSIS_ONLY', forbiddenFeed: /^(?:beta|canary)(?:-.*)?\.ya?ml$/i }
+  }
+  throw new Error('Expected a version like v1.0.0 or v1.0.0-beta.2; no canary release here')
+}
+
+export function expectedArtifact(version) {
   return `Aro-${version}-x64-setup.exe`
 }
+
+export const expectedBetaArtifact = expectedArtifact
 
 function readFeed(file, errors, label = path.basename(file)) {
   try {
@@ -37,13 +57,13 @@ function readFeed(file, errors, label = path.basename(file)) {
   }
 }
 
-export function inspectBetaArtifacts(directory, tag) {
-  const version = betaVersion(tag)
+export function inspectArtifacts(directory, tag) {
+  const { track, version, feed: feedName, forbiddenFeed } = releaseTrack(tag)
   const errors = []
-  const exe = expectedBetaArtifact(version)
+  const exe = expectedArtifact(version)
   const artifact = path.join(directory, exe)
   const blockmap = path.join(directory, exe + '.blockmap')
-  const betaYaml = path.join(directory, 'beta.yml')
+  const feedYaml = path.join(directory, feedName)
   const installer = fs.statSync(artifact, { throwIfNoEntry: false })
   const blockmapStat = fs.statSync(blockmap, { throwIfNoEntry: false })
 
@@ -51,31 +71,35 @@ export function inspectBetaArtifacts(directory, tag) {
   else if (installer.size < 1_000_000) errors.push('Installer is unexpectedly small; inspect payload')
   if (!blockmapStat?.isFile() || !blockmapStat.size) errors.push(`Missing or empty blockmap: ${exe}.blockmap`)
   for (const file of fs.existsSync(directory) ? fs.readdirSync(directory) : []) {
-    if (/^latest(?:-.*)?\.ya?ml$/i.test(file)) errors.push(`Beta release must never contain ${file}`)
+    if (forbiddenFeed.test(file)) {
+      errors.push(`${track === 'beta' ? 'Beta' : 'Stable'} release must never contain ${file}`)
+    }
   }
-  if (!fs.existsSync(betaYaml)) {
-    errors.push('Missing isolated prerelease feed: beta.yml')
+  if (!fs.existsSync(feedYaml)) {
+    errors.push(track === 'beta' ? 'Missing isolated prerelease feed: beta.yml' : 'Missing stable feed: latest.yml')
     return errors
   }
 
-  const feed = readFeed(betaYaml, errors)
+  const feed = readFeed(feedYaml, errors)
   if (!feed) return errors
-  if (feed.version !== version) errors.push(`beta.yml version does not match ${version}`)
+  if (feed.version !== version) errors.push(`${feedName} version does not match ${version}`)
   const file = Array.isArray(feed.files) && feed.files.length === 1 && feed.files[0]
   if (!file || typeof file !== 'object') {
-    errors.push('beta.yml must list exactly one installer')
+    errors.push(`${feedName} must list exactly one installer`)
   } else {
-    if (file.url !== exe) errors.push(`beta.yml URL must point to ${exe}`)
+    if (file.url !== exe) errors.push(`${feedName} URL must point to ${exe}`)
     if (installer?.isFile()) {
       const actual = createHash('sha512').update(fs.readFileSync(artifact)).digest('base64')
-      if (file.size !== installer.size) errors.push('Installer size does not match beta.yml')
-      if (file.sha512 !== actual) errors.push('Installer SHA-512 does not match beta.yml')
-      if ('sha512' in feed && feed.sha512 !== actual) errors.push('beta.yml legacy SHA-512 does not match installer')
+      if (file.size !== installer.size) errors.push(`Installer size does not match ${feedName}`)
+      if (file.sha512 !== actual) errors.push(`Installer SHA-512 does not match ${feedName}`)
+      if ('sha512' in feed && feed.sha512 !== actual) errors.push(`${feedName} legacy SHA-512 does not match installer`)
     }
   }
-  if ('path' in feed && feed.path !== exe) errors.push(`beta.yml legacy path must point to ${exe}`)
+  if ('path' in feed && feed.path !== exe) errors.push(`${feedName} legacy path must point to ${exe}`)
   return errors
 }
+
+export const inspectBetaArtifacts = inspectArtifacts
 
 function run(command, args, env) {
   const result = spawnSync(command, args, {
@@ -95,7 +119,7 @@ function requireCleanGit() {
 }
 
 export function requireMirrorTag(tag, commit, repository = `https://github.com/${publicRepo}.git`) {
-  betaVersion(tag)
+  releaseTrack(tag)
   const ref = `refs/tags/${tag}`
   const peeled = `${ref}^{}`
   // First run fetches the exact commit stamped into the package. A tag in the
@@ -117,7 +141,8 @@ export function requireMirrorTag(tag, commit, repository = `https://github.com/$
   }
 }
 
-export function inspectPackagedApp(directory, version, expectedCommit) {
+export function inspectPackagedApp(directory, version, expectedCommit, track = 'beta') {
+  const expected = track === 'stable' ? { packageName: 'Aro', channel: 'latest' } : { packageName: 'AroBeta', channel: 'beta' }
   const errors = []
   const resources = path.join(directory, 'win-unpacked', 'resources')
   const asar = path.join(resources, 'app.asar')
@@ -128,7 +153,9 @@ export function inspectPackagedApp(directory, version, expectedCommit) {
     try {
       const metadata = JSON.parse(require('@electron/asar').extractFile(asar, 'package.json').toString('utf8'))
       if (metadata.version !== version) errors.push(`Embedded app version ${metadata.version} does not match ${version}`)
-      if (metadata.name !== 'AroBeta') errors.push(`Embedded beta package name is not AroBeta: ${metadata.name}`)
+      if (metadata.name !== expected.packageName) {
+        errors.push(`Embedded ${track} package name is not ${expected.packageName}: ${metadata.name}`)
+      }
     } catch (error) {
       errors.push(`Unable to inspect packaged application: ${error.message}`)
     }
@@ -138,7 +165,7 @@ export function inspectPackagedApp(directory, version, expectedCommit) {
   } else {
     const feed = readFeed(update, errors, 'updater configuration (app-update.yml)')
     if (feed) {
-      if (feed.channel !== 'beta') errors.push('Packaged updater channel is not beta')
+      if (feed.channel !== expected.channel) errors.push(`Packaged updater channel is not ${expected.channel}`)
       if (feed.provider !== 'github' || feed.owner !== publicOwner || feed.repo !== publicName
         || ('host' in feed && feed.host !== 'github.com')
         || ('protocol' in feed && feed.protocol !== 'https')
@@ -166,11 +193,11 @@ function verifyWindowsSignature(artifact) {
   const result = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], {
     cwd: root, encoding: 'utf8', windowsHide: true
   })
-  if (result.status !== 0) throw new Error('Installer signature is not valid; refusing to certify this beta')
+  if (result.status !== 0) throw new Error('Installer signature is not valid; refusing to certify this candidate')
   console.log('Authenticode:', result.stdout.trim())
 }
 
-// The owner can choose to ship an unsigned beta (Windows SmartScreen then warns
+// The owner can choose to ship an unsigned build (Windows SmartScreen then warns
 // on install). Every other packaging check still runs; only the Authenticode
 // check is skipped, and only when --allow-unsigned is passed explicitly.
 export function signatureGate(artifact, allowUnsigned, verify = verifyWindowsSignature) {
@@ -185,7 +212,8 @@ export function signatureGate(artifact, allowUnsigned, verify = verifyWindowsSig
 export function main(argv = process.argv.slice(2)) {
   const index = argv.indexOf('--tag')
   const tag = index < 0 ? '' : argv[index + 1]
-  const version = betaVersion(tag)
+  const release = releaseTrack(tag)
+  const { version, track } = release
   const dryRun = argv.includes('--dry-run')
   const build = argv.includes('--build')
   const verify = argv.includes('--verify')
@@ -193,7 +221,7 @@ export function main(argv = process.argv.slice(2)) {
   if ([dryRun, build, verify].filter(Boolean).length !== 1) {
     throw new Error('Choose exactly one: --dry-run, --build, or --verify')
   }
-  const relOutput = `build/release-beta-${version}`
+  const relOutput = track === 'beta' ? `build/release-beta-${version}` : `build/release-${version}`
   const directory = path.join(appDir, relOutput)
   const flags = [
     '--win', 'nsis', '--x64',
@@ -202,9 +230,10 @@ export function main(argv = process.argv.slice(2)) {
   ]
   const env = { ...process.env, HERMES_PAYLOAD_TAG: tag, HERMES_PAYLOAD_VERSION: version,
     HERMES_DESKTOP_VARIANT: '', ARO_DESKTOP_VARIANT: '', HERMES_BUILD_COMMIT: '',
-    ARO_BETA_NSIS_ONLY: '1',
+    // NSIS only: the MSIX release manifest needs the out-of-store signing identity.
+    [release.nsisOnlyEnv]: '1',
     ARO_RELEASE_REPOSITORY: publicRepo }
-  console.log('OLYQA beta candidate:', tag, 'output:', directory)
+  console.log(`OLYQA ${track} candidate:`, tag, 'output:', directory)
   if (dryRun) {
     console.log('Environment: HERMES_PAYLOAD_TAG=' + tag)
     console.log('Build command: npm run build --workspace apps/desktop')
@@ -213,7 +242,7 @@ export function main(argv = process.argv.slice(2)) {
   }
   let commit
   if (build) {
-    if (process.platform !== 'win32') throw new Error('The beta NSIS installer must be built on Windows')
+    if (process.platform !== 'win32') throw new Error('The NSIS installer must be built on Windows')
     commit = requireCleanGit()
     requireMirrorTag(tag, commit)
     console.log('Tagged mirror source commit:', commit)
@@ -228,12 +257,12 @@ export function main(argv = process.argv.slice(2)) {
     run('npm.cmd', ['run', 'build', '--workspace', 'apps/desktop'], env)
     run('npm.cmd', ['run', 'builder', '--workspace', 'apps/desktop', '--', ...flags], env)
   }
-  const errors = [...inspectBetaArtifacts(directory, tag), ...inspectPackagedApp(directory, version, commit)]
+  const errors = [...inspectArtifacts(directory, tag), ...inspectPackagedApp(directory, version, commit, track)]
   if (errors.length) throw new Error(errors.join('; '))
-  const signature = signatureGate(path.join(directory, expectedBetaArtifact(version)), allowUnsigned)
+  const signature = signatureGate(path.join(directory, expectedArtifact(version)), allowUnsigned)
   console.log(signature === 'signed'
-    ? 'PASS: beta version, feed, digest, and Authenticode signature'
-    : 'PASS (UNSIGNED): beta version, feed and digest; Authenticode check skipped by --allow-unsigned')
+    ? `PASS: ${track} version, feed, digest, and Authenticode signature`
+    : `PASS (UNSIGNED): ${track} version, feed and digest; Authenticode check skipped by --allow-unsigned`)
   return 0
 }
 

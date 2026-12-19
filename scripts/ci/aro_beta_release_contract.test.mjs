@@ -61,3 +61,17 @@ test('light beta also uses a separate update channel', () => {
   assert.equal(beta.identity.channel, 'light-beta')
   assert.equal(beta.identity.appNamePascal, 'AroLightBeta')
 })
+
+test('stable identity keeps the shipped app id, data folder and latest feed', () => {
+  const stable = inspect('v1.0.0')
+  assert.equal(stable.identity.channel, 'latest')
+  assert.equal(stable.identity.displayName, 'OLYQA')
+  assert.equal(stable.identity.appNamePascal, 'Aro')
+  assert.equal(stable.identity.cliName, 'aro')
+  assert.equal(stable.appId, 'com.samjuniors.aro')
+  assert.equal(stable.nsis.artifactName, 'Aro-${version}-${arch}-setup.${ext}')
+  assert.equal(stable.feed[0].provider, 'github')
+  assert.equal(stable.feed[0].owner, 'samjuniors')
+  assert.equal(stable.feed[0].repo, 'Aro')
+  assert.equal(stable.feed[0].channel, 'latest')
+})

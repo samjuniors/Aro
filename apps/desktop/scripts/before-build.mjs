@@ -40,12 +40,23 @@ export default async function beforeBuild() {
 
 // OLYQA's beta candidate currently targets NSIS only. MSIX versions are four
 // unsigned integer fields, so staging an MSIX release manifest for a SemVer
-// prerelease is invalid. This opt-out is restricted to the controlled NSIS
-// candidate path; normal stable/canary MSIX staging is unchanged.
+// prerelease is invalid. A stable NSIS candidate (ARO_STABLE_NSIS_ONLY) skips
+// the MSIX manifest too, because it needs the out-of-store signing identity.
+// Both opt-outs are restricted to the controlled NSIS candidate path; normal
+// stable/canary MSIX staging is unchanged.
 export function shouldStageReleaseManifest(tag, env = process.env) {
+  if (env.ARO_BETA_NSIS_ONLY === '1' && env.ARO_STABLE_NSIS_ONLY === '1') {
+    throw new Error('ARO_BETA_NSIS_ONLY and ARO_STABLE_NSIS_ONLY are mutually exclusive')
+  }
   if (env.ARO_BETA_NSIS_ONLY === '1') {
     if (!/^v\d+\.\d+\.\d+-beta\.[1-9]\d*$/.test(tag || '')) {
       throw new Error('ARO_BETA_NSIS_ONLY requires a strict beta release tag')
+    }
+    return false
+  }
+  if (env.ARO_STABLE_NSIS_ONLY === '1') {
+    if (!/^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/.test(tag || '')) {
+      throw new Error('ARO_STABLE_NSIS_ONLY requires a strict stable release tag')
     }
     return false
   }

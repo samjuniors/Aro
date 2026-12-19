@@ -88,6 +88,27 @@ known issues, and upgrade instructions.
 Require green hosted CI on the exact commit you tag, and native acceptance of
 the signed installer built from that tag. Local tests do not replace either gate.
 
+## Windows stable `vX.Y.Z` candidate procedure
+
+The same controlled builder packages a stable tag. A stable tag (`v1.0.0`) builds the regular
+OLYQA identity: app id `com.samjuniors.aro`, the existing `Aro` data folder, and the stable
+`latest.yml` feed, so a stable install updates in place. It targets NSIS only, because the MSIX
+release manifest needs the out-of-store signing identity (`ARO_STABLE_NSIS_ONLY`).
+
+```powershell
+node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0 --dry-run
+node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
+node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0 --build --allow-unsigned
+python scripts/ci/aro_release_readiness.py release --tag v1.0.0 --asset Aro-1.0.0-x64-setup.exe
+```
+
+The candidate lands in `apps/desktop/build/release-1.0.0/`. The builder rejects a missing
+`latest.yml`, any `beta*.yml` or `canary*.yml` next to it, a feed or embedded version that is not
+`1.0.0`, an embedded package name other than `Aro`, and an updater channel other than `latest`.
+Drop `--allow-unsigned` once a code-signing certificate is configured. Every gate above still
+applies: green CI on the tagged commit, native acceptance on Windows, and the owner's go-ahead
+before the GitHub Release is published.
+
 ## Release branch (from beta.2)
 
 `samjuniors/Aro` is public, and users install from it directly. There is no separate mirror.
