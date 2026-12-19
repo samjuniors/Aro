@@ -1,8 +1,12 @@
+import { useStore } from '@nanostores/react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
 import { type ReactNode, useState } from 'react'
 
 import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
+import { $firstRunSetupVisible } from '@/store/first-run'
+import { $desktopOnboarding } from '@/store/onboarding'
+import { $onboardingSurfaces } from '@/store/onboarding-presence'
 
 const seenKey = (id: string) => `aro.featureTip.${id}`
 
@@ -21,6 +25,17 @@ export function FeatureTip({
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(() => readKey(seenKey(id)) !== '1')
+  const firstRunSetup = useStore($firstRunSetupVisible)
+  const onboarding = useStore($desktopOnboarding)
+  const surfaces = useStore($onboardingSurfaces)
+
+  // The sidebar mounts behind the setup and sign-in screens; never tip over them.
+  const settled =
+    !firstRunSetup &&
+    (onboarding.configured === true || onboarding.firstRunSkipped) &&
+    !onboarding.manual &&
+    !onboarding.freeTierReady &&
+    surfaces.size === 0
 
   const close = () => {
     writeKey(seenKey(id), '1')
@@ -28,7 +43,7 @@ export function FeatureTip({
   }
 
   return (
-    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={open}>
+    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={open && settled}>
       <PopoverPrimitive.Anchor asChild>{children}</PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
