@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { betaVersion, expectedBetaArtifact, inspectBetaArtifacts, inspectPackagedApp, requireMirrorTag, signatureGate } from './aro_beta_release_pack.mjs'
+import { betaVersion, expectedArtifact, expectedBetaArtifact, inspectArtifacts, inspectBetaArtifacts, inspectPackagedApp, releaseTrack, requireMirrorTag, signatureGate } from './aro_beta_release_pack.mjs'
 
 test('beta version must be strictly named', () => {
   assert.equal(betaVersion('v1.0.0-beta.2'), '1.0.0-beta.2')
@@ -124,4 +124,68 @@ test('signature check runs unless --allow-unsigned is passed explicitly', () => 
   const failing = () => { throw new Error('Installer signature is not valid') }
   assert.throws(() => signatureGate('a.exe', false, failing), /not valid/)
   assert.equal(signatureGate('a.exe', true, failing), 'unsigned')
+})
+
+test('release track accepts strict beta and stable tags only', () => {
+  assert.deepEqual(
+    (({ track, version, feed, channel, packageName, nsisOnlyEnv }) => ({ track, version, feed, channel, packageName, nsisOnlyEnv }))(releaseTrack('v1.0.0')),
+    { track: 'stable', version: '1.0.0', feed: 'latest.yml', channel: 'latest', packageName: 'Aro', nsisOnlyEnv: 'ARO_STABLE_NSIS_ONLY' })
+  assert.equal(releaseTrack('v1.0.0-beta.2').track, 'beta')
+  assert.equal(releaseTrack('v1.0.0-beta.2').feed, 'beta.yml')
+  for (const invalid of ['', '1.0.0', 'v1.0', 'v01.0.0', 'v1.0.0-beta.0', 'v1.0.0-rc.1', 'v1.0.0+canary.20261117T120000Z']) {
+    assert.throws(() => releaseTrack(invalid), /v1\.0\.0/)
+  }
+})
+
+test('stable candidate inspector requires latest.yml and refuses beta or canary feeds', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-stable-contract-'))
+  try {
+    const name = expectedArtifact('1.0.0')
+    assert.equal(name, 'Aro-1.0.0-x64-setup.exe')
+    const bytes = Buffer.alloc(1_000_001, 0x42)
+    fs.writeFileSync(path.join(root, name), bytes)
+    fs.writeFileSync(path.join(root, name + '.blockmap'), 'blockmap')
+    assert.match(inspectArtifacts(root, 'v1.0.0').join('\n'), /Missing stable feed: latest\.yml/)
+    const digest = createHash('sha512').update(bytes).digest('base64')
+    const feed = `version: 1.0.0\nfiles:\n  - url: ${name}\n    sha512: ${digest}\n    size: ${bytes.length}\n`
+    fs.writeFileSync(path.join(root, 'latest.yml'), feed)
+    assert.deepEqual(inspectArtifacts(root, 'v1.0.0'), [])
+
+    fs.writeFileSync(path.join(root, 'latest.yml'), feed.replace('version: 1.0.0', 'version: 1.0.0-beta.3'))
+    assert.match(inspectArtifacts(root, 'v1.0.0').join('\n'), /latest\.yml version does not match/)
+    fs.writeFileSync(path.join(root, 'latest.yml'), feed.replace('sha512: ' + digest, 'sha512: fake'))
+    assert.match(inspectArtifacts(root, 'v1.0.0').join('\n'), /SHA-512 does not match latest\.yml/)
+    fs.writeFileSync(path.join(root, 'latest.yml'), feed)
+
+    for (const stray of ['beta.yml', 'canary.yml']) {
+      fs.writeFileSync(path.join(root, stray), 'version: 1.0.0\n')
+      assert.match(inspectArtifacts(root, 'v1.0.0').join('\n'), new RegExp(`Stable release must never contain ${stray}`))
+      fs.unlinkSync(path.join(root, stray))
+    }
+    assert.deepEqual(inspectArtifacts(root, 'v1.0.0'), [])
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true })
+  }
+})
+
+test('stable packaged app must use the stable package name and latest updater channel', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'aro-stable-feed-'))
+  const resources = path.join(dir, 'win-unpacked', 'resources')
+  fs.mkdirSync(resources, { recursive: true })
+  const write = channel => fs.writeFileSync(path.join(resources, 'app-update.yml'), `provider: github\nowner: samjuniors\nrepo: Aro\nchannel: ${channel}\n`)
+  const channelErrors = track => inspectPackagedApp(dir, '1.0.0', undefined, track).filter(message => message.includes('channel'))
+  try {
+    write('latest')
+    assert.deepEqual(channelErrors('stable'), [])
+    assert.deepEqual(channelErrors('beta'), ['Packaged updater channel is not beta'])
+    write('beta')
+    assert.deepEqual(channelErrors('stable'), ['Packaged updater channel is not latest'])
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('beta aliases stay available for existing callers', () => {
+  assert.equal(expectedBetaArtifact, expectedArtifact)
+  assert.equal(inspectBetaArtifacts, inspectArtifacts)
 })
