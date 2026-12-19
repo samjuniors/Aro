@@ -142,7 +142,7 @@ export function AroTasksPage({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              Parallel Tasks Work-Graph is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">parallelTasksBoard</span>). Enable it in Aro settings or feature flags.
+              Parallel Tasks Work-Graph is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">parallelTasksBoard</span>). Enable it in OLYQA settings or feature flags.
             </InlineHint>
           </div>
         </div>
@@ -157,7 +157,7 @@ export function AroTasksPage({
         <div className="min-w-0">
           <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">work graph · {live ? 'agent todo_list' : local ? 'your tasks' : 'tasks'}</div>
           <h1 className="text-aro-sm font-semibold text-aro-ink">{tr.aroTasks.tasks}</h1>
-          <p className="mt-0.5 text-aro-xs text-aro-ink-3">{live ? 'This board is the session’s live todo_list — statuses stream in as the agent works.' : local ? 'Your own tasks, saved on this device — separate from the agent’s plans.' : 'Tasks and plans appear here as you add them or as Aro plans its work.'}</p>
+          <p className="mt-0.5 text-aro-xs text-aro-ink-3">{live ? 'This board is the session’s live todo_list — statuses stream in as the agent works.' : local ? 'Your own tasks, saved on this device — separate from the agent’s plans.' : 'Tasks and plans appear here as you add them or as OLYQA plans its work.'}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <SourceBadge live={live} local={local} />
@@ -188,7 +188,7 @@ export function AroTasksPage({
             <div className="mb-4 rounded-panel border border-dashed border-aro-line-soft bg-aro-well/40 p-6 text-center">
               <h3 className="text-aro-sm font-semibold text-aro-ink">{tr.aroTasks.emptyTitle}</h3>
               <p className="mx-auto mt-1 max-w-[420px] text-aro-xs text-aro-ink-3">
-                Create a task above to keep a personal list on this device, or prompt Aro to plan a goal and watched todos will populate here automatically.
+                Create a task above to keep a personal list on this device, or prompt OLYQA to plan a goal and watched todos will populate here automatically.
               </p>
               <div className="mt-3 flex justify-center gap-2">
                 <Button icon={IconPlus} onClick={() => setComposing(true)} size="sm" variant="primary">{tr.aroTasks.addFirst}</Button>

@@ -36,7 +36,7 @@ export function AroWorkspaceGitSettings() {
         <div className="space-y-1">
           <div className="text-aro-xs font-medium text-foreground">{t.aroUi.gitMergeStrategy}</div>
           <p className="max-w-lg text-aro-xs leading-relaxed text-muted-foreground">
-            Default branch integration preference. Aro saves this on this computer, not in your project configuration.
+            Default branch integration preference. OLYQA saves this on this computer, not in your project configuration.
           </p>
         </div>
         <div aria-label={t.aroUi.gitMergeStrategy} className="inline-flex rounded-panel border border-(--ui-border-soft) bg-background/80 p-0.5" role="group">

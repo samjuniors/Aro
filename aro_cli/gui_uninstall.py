@@ -1,4 +1,4 @@
-"""Aro Desktop (Chat GUI) uninstaller: removes only GUI state — built Electron artifacts, the packaged
+"""OLYQA Desktop (Chat GUI) uninstaller: removes only GUI state — built Electron artifacts, the packaged
 app, and the desktop's own ``userData`` — never agent source, venv, config, sessions or .env."""
 
 import os
@@ -25,7 +25,10 @@ def _env_dir(var: str, fallback: Path) -> Path:
 
 
 def desktop_userdata_dir() -> Path:
-    """Electron ``app.getPath('userData')`` for an app named "Aro" on each platform (GUI-only state)."""
+    """Electron ``app.getPath('userData')`` for the desktop app on each platform (GUI-only state).
+
+    The folder keeps the pre-rebrand "Aro" name: the desktop app pins its userData there so
+    installs from before the OLYQA rename keep their state (electron/product-identity.ts)."""
     home = Path.home()
     if sys.platform == "darwin":
         return home / "Library" / "Application Support" / "Aro"
@@ -55,16 +58,16 @@ def desktop_install_record() -> Path:
 def packaged_gui_app_paths() -> "list[Path]":
     """Standard install locations of the packaged desktop distributable for the current OS. Every candidate
     is returned; the caller filters to those that exist. Never globs system-wide — only the well-known
-    electron-builder output locations for the "Aro" product."""
+    electron-builder output locations for the "OLYQA" product (and its pre-rename "Aro" name)."""
     home = Path.home()
     if sys.platform == "darwin":
-        return [Path("/Applications/Hermes.app"), home / "Applications" / "Aro.app"]
+        return [Path("/Applications/Hermes.app"), home / "Applications" / "OLYQA.app", home / "Applications" / "Aro.app"]
     if sys.platform == "win32":
         local_base = _env_dir("LOCALAPPDATA", home / "AppData" / "Local")
         # NSIS per-user install (perMachine=false), an older/alternate layout, NSIS per-machine (needs admin).
         program_files = os.environ.get("ProgramFiles")
-        return [local_base / "Programs" / "Aro", local_base / "hermes-desktop"] + (
-            [Path(program_files) / "Aro"] if program_files else [])
+        return [local_base / "Programs" / "OLYQA", local_base / "Programs" / "Aro", local_base / "hermes-desktop"] + (
+            [Path(program_files) / "OLYQA", Path(program_files) / "Aro"] if program_files else [])
     # Linux: an AppImage lives wherever the user put it and deb/rpm files belong to the package manager
     # (see the hint in ``uninstall_gui``), so only the desktop entry + hicolor icons are cleaned here.
     from aro_cli.linux_desktop_entry import LEGACY_DESKTOP_ENTRY_NAMES, desktop_entry_path

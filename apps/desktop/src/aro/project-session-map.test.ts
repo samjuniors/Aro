@@ -60,7 +60,7 @@ describe('project-session-map', () => {
     expect($aroSessionProjectMap.get()['s_102']).toBe('p_beta')
   })
 
-  it('resolves explicit Aro project assignment before backend fallback', () => {
+  it('resolves explicit OLYQA project assignment before backend fallback', () => {
     const session: SessionInfo = {
       id: 's_custom',
       cwd: '/other/folder',

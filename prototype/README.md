@@ -1,21 +1,21 @@
-# Aro Workbench — Prototype
+# OLYQA Workbench — Prototype
 
-The **Aro Workbench** is the design-system-driven frontend prototype for
-Aro Desktop: one session, every surface — multi-agent threads, diff-centric
+The **OLYQA Workbench** is the design-system-driven frontend prototype for
+OLYQA Desktop: one session, every surface — multi-agent threads, diff-centric
 hunk-level review, parallel runs, cron & channels automations, a memory
 graph of what the agent learned, artifacts, skills, connectors, and a
 switchable live-AI backend.
 
 Built from the winning design direction (see
 [`../docs/research/06-prototype-vs-hermes-integration.md`](../docs/research/06-prototype-vs-hermes-integration.md))
-and merged with the previous Aro prototype's live-AI wiring.
+and merged with the previous OLYQA prototype's live-AI wiring.
 
 ## What's inside
 
 ```
 src/
   app/            Next.js 16 App Router — single "/" route + /api/chat
-  workbench/      The workbench itself (ported design system, rebranded Aro)
+  workbench/      The workbench itself (ported design system, rebranded OLYQA)
     App.tsx         shell: titlebar, sidebar, chat, context pane, terminal, statusbar
     components/     26 components (composer, transcript, views, voice orb, …)
     data/           seeded agents / sessions / tasks / git / providers / cron / channels / memory / artifacts
@@ -29,10 +29,10 @@ src/components/ui/  shadcn/ui set (template scaffolding, currently unused)
   streams word-by-word (see `src/workbench/lib/live.ts`).
 - **Backend toggle**: Settings → Backend switches the closing chat reply
   between the demo sandbox (`/api/chat`) and any live OpenAI-compatible
-  endpoint (default `http://localhost:8642/v1` — the Aro agent's own
+  endpoint (default `http://localhost:8642/v1` — the OLYQA agent's own
   api_server), with connection testing and graceful demo fallback.
 - **Round-2 views**: Automations (cron schedules + ~30-platform channels —
-  the messaging moat made visible), Memory graph ("what Aro learned this
+  the messaging moat made visible), Memory graph ("what OLYQA learned this
   week", clustered nodes, pin/forget, provider switch), hunk-level review
   (per-hunk accept/reject/comment → agent follow-up), onboarding/doctor
   strip, and an Artifacts gallery with session provenance.

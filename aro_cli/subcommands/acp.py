@@ -10,19 +10,19 @@ from aro_cli.subcommands._shared import add_accept_hooks_flag
 def build_acp_parser(subparsers, *, cmd_acp: Callable) -> None:
     """Attach the ``acp`` subcommand to ``subparsers``."""
     acp_parser = subparsers.add_parser(
-        "acp", help="Run Aro as an ACP (Agent Client Protocol) server",
-        description="Start Aro in ACP mode for editor integration (VS Code, Zed, JetBrains)",
+        "acp", help="Run OLYQA as an ACP (Agent Client Protocol) server",
+        description="Start OLYQA in ACP mode for editor integration (VS Code, Zed, JetBrains)",
     )
     add_accept_hooks_flag(acp_parser)
     acp_parser.add_argument(
         "--version", action="store_true", dest="acp_version",
-        help="Print Aro ACP version and exit")
+        help="Print OLYQA ACP version and exit")
     acp_parser.add_argument(
         "--check", action="store_true",
         help="Verify ACP dependencies and adapter imports, then exit")
     acp_parser.add_argument(
         "--setup", action="store_true",
-        help="Run interactive Aro provider/model setup for ACP terminal auth")
+        help="Run interactive OLYQA provider/model setup for ACP terminal auth")
     acp_parser.add_argument(
         "--setup-browser", action="store_true",
         help="Install agent-browser + Playwright Chromium into ~/.hermes/node/ "

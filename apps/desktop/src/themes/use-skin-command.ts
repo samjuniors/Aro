@@ -26,7 +26,7 @@ export function useSkinCommand() {
         return 'No desktop themes are available.'
       }
 
-      // Cycling and listing lead with Aro's themes; community skins stay reachable by name.
+      // Cycling and listing lead with OLYQA's themes; community skins stay reachable by name.
       const featured = availableThemes.filter(t => isAroTheme(t.name))
       const cycle = featured.length ? featured : availableThemes
       const activeIndex = cycle.findIndex(t => t.name === themeName)
@@ -49,7 +49,7 @@ export function useSkinCommand() {
           ...featured.map(row),
           ...(community.length ? ['', 'Community themes:', ...community.map(row)] : []),
           '',
-          'Use /skin <name>, or /skin to cycle Aro themes.'
+          'Use /skin <name>, or /skin to cycle OLYQA themes.'
         ].join('\n')
       }
 

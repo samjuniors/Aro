@@ -1,7 +1,7 @@
 /**
  * ARO DESIGN SYSTEM — REFERENCE PAGE (desktop port)
  *
- * `/aro-design` — a live gallery of the Aro token layer + primitive kit,
+ * `/aro-design` — a live gallery of the OLYQA token layer + primitive kit,
  * adapted from the prototype's DesignSystemView. The page themes ITSELF:
  * the root wrapper carries `data-theme`, so the aro token layer resolves
  * only inside this subtree and the rest of the desktop app (its theme,
@@ -445,7 +445,7 @@ export function AroDesignSystemPage() {
                 <div className="flex items-center gap-3">
                   <LogoMark size={30} />
                   <div>
-                    <div className="text-aro-xs font-semibold text-aro-ink">Aro mark</div>
+                    <div className="text-aro-xs font-semibold text-aro-ink">OLYQA mark</div>
                     <div className="font-aro-mono text-aro-xs text-aro-ink-4">#10B981 · #6EE7B7 · #0D9488</div>
                   </div>
                 </div>
@@ -494,7 +494,7 @@ export function AroDesignSystemPage() {
                             : t.token === 'meta'
                               ? '148.2k tokens · $3.41 · 2m ago'
                               : t.token === 'label'
-                                ? 'Aro · opus-4.6'
+                                ? 'OLYQA · opus-4.6'
                                 : 'The bridge now survives a mid-stream disconnect.'}
                     </p>
                   </div>
@@ -570,7 +570,7 @@ export function AroDesignSystemPage() {
 
         {/* ---------------- HERO MOMENTS & AMBIENT LAYER ---------------- */}
         <DS
-          body="Nine signature interaction moments in Aro Desktop, each verified against compositor-only frame budgets, 60fps frame rates, and strict reduced-motion parity. Includes the optional ambient space starfield."
+          body="Nine signature interaction moments in OLYQA Desktop, each verified against compositor-only frame budgets, 60fps frame rates, and strict reduced-motion parity. Includes the optional ambient space starfield."
           eyebrow="phase 14"
           id="hero-moments"
           title="Hero Moments & Ambient Layer"
@@ -841,7 +841,7 @@ export function AroDesignSystemPage() {
                   description="Primary autonomous reasoning loop with tools"
                   icon={IconBolt}
                   onClick={() => toast('Row clicked: Autonomous agent')}
-                  title="Aro Core Turn Loop"
+                  title="OLYQA Core Turn Loop"
                 />
                 <ListRow
                   action={<Toggle checked={tog} onChange={setTog} size="sm" />}
@@ -1043,12 +1043,12 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
                   emptyTitle="No results found"
                   items={[
                     {
-                      title: 'Project Aro Desktop',
+                      title: 'Project OLYQA Desktop',
                       description: 'Native Electron client with calm, keyboard-first workbench',
                       badge: <Badge mono tone="mint">Active</Badge>,
                     },
                     {
-                      title: 'Aro Harness & Runner',
+                      title: 'OLYQA Harness & Runner',
                       description: 'Orchestration for autonomous subagents and cron tasks',
                       badge: <Badge mono tone="iris">Runner</Badge>,
                     },
@@ -1381,7 +1381,7 @@ html[data-theme='paper'],     [data-theme='paper']     { … }`}
         <div className="space-y-3 p-4">
           <p className="text-aro-xs leading-[1.65] text-aro-ink-2">
             Modals are used for decisions that change what the agent is allowed to do — never for information the transcript already shows. This
-            one renders inside the themed wrapper, so it keeps the active Aro theme while the rest of the window keeps the host theme.
+            one renders inside the themed wrapper, so it keeps the active OLYQA theme while the rest of the window keeps the host theme.
           </p>
           <div className="rounded-panel border border-aro-line-soft bg-aro-sunken p-3">
             <SectionLabel className="px-0">example content</SectionLabel>

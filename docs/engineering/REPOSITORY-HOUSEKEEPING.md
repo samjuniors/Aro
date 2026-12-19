@@ -6,7 +6,7 @@
 
 ## Objective
 
-Make the Aro repository maintainable and release-ready without removing working product behavior, upstream compatibility contracts, required attribution, or historical evidence.
+Make the OLYQA repository maintainable and release-ready without removing working product behavior, upstream compatibility contracts, required attribution, or historical evidence.
 
 This is an execution plan, not a claim that the repository has already passed a production audit.
 
@@ -80,7 +80,7 @@ Verified from GitHub metadata and selected repository files:
 
 - The default integration target is `AroMain`.
 - Review the [live PR queue](https://github.com/samjuniors/Aro/pulls) and its dependencies before merging or changing branch settings.
-- The README describes Aro as a public prerelease and calls out a release installer filename/version discrepancy. This needs verification against current release assets and build configuration before correction.
+- The README describes OLYQA as a public prerelease and calls out a release installer filename/version discrepancy. This needs verification against current release assets and build configuration before correction.
 - The root `.gitignore` contains extensive inherited Hermes/runtime rules and multiple explicit unignore exceptions. These may be intentional compatibility protections; no broad simplification is safe without testing.
 - Python project metadata retains the `hermes-agent` distribution identity. This is a compatibility-sensitive contract, not automatically a cleanup defect.
 - The master roadmap contains historical checkpoints and explicit preservation/hold instructions. Historical records must not be rewritten as though they were freshly verified.
@@ -101,7 +101,7 @@ Verified against the complete recursive Git tree for `AroMain` at `fe39b1d16c`:
 
 - Root npm workspace: `package-lock.json` declares lockfile version 3, and its root entry matches `package.json` for name, version, workspaces, and Node/npm engine constraints.
 - All seven root workspace manifests discovered in the recursive tree are present in the root lockfile, and their package names and declared versions match the corresponding lock entries.
-- Six npm lockfiles are tracked: the root workspace, website, Photon sidecar, WhatsApp bridge, Aro Cloud Gateway, and a separate node-gyp lockfile under `nix/`. These are not all root workspace members; preserve independent install boundaries unless build scripts prove otherwise.
+- Six npm lockfiles are tracked: the root workspace, website, Photon sidecar, WhatsApp bridge, OLYQA Cloud Gateway, and a separate node-gyp lockfile under `nix/`. These are not all root workspace members; preserve independent install boundaries unless build scripts prove otherwise.
 - Two tracked Python lockfiles exist: root `uv.lock` and `pm/uv.lock`. The PM project declares an independent uv workspace with no members, intentionally isolating its dependency resolution.
 - `.nvmrc` selects Node 26; the root manifest allows Node 22.22+, 24.11+, or 26+. `.python-version` selects Python 3.14; the root Python metadata retains a broader updater-compatibility range while PM is constrained to Python 3.14.
 - `.gitattributes` marks `web/package-lock.json` as generated, but that path is absent from the complete tracked tree. This is a stale/inert attribute candidate, not a runtime defect; leave it unchanged until the intended web lockfile ownership is confirmed.

@@ -1,7 +1,7 @@
 /**
  * ARO HERO MOMENTS & INTERACTION HARNESS (Phase 14, Step 3 & Gate 14.2)
  *
- * Implements and benchmarks the 9 signature Hero Moments in Aro Desktop:
+ * Implements and benchmarks the 9 signature Hero Moments in OLYQA Desktop:
  * 1. Launch/Boot Sequence (gentle fade, CLS=0)
  * 2. Message Send (optimistic insertion, aro-rise 160ms, 0ms input freeze)
  * 3. Streaming Text and Caret (stepped typewriter, aro-caret 1.1s, 0 layout bounce)
@@ -81,7 +81,7 @@ export function HeroLaunchBoot({ onTiming }: { onTiming?: (ms: number) => void }
             <div className="size-8 rounded-full bg-aro-iris flex items-center justify-center text-white shadow-aro-glow">
               <span className="font-aro-display text-aro-sm font-bold">A</span>
             </div>
-            <p className="font-aro-mono text-aro-xs text-aro-ink-3">Initializing Aro Core...</p>
+            <p className="font-aro-mono text-aro-xs text-aro-ink-3">Initializing OLYQA Core...</p>
           </div>
         ) : (
           <div className="flex flex-col items-center gap-2 animate-aro-fade text-center">
@@ -177,7 +177,7 @@ export function HeroMessageSend({ onSendTiming }: { onSendTiming?: (ms: number) 
 // 3. STREAMING TEXT AND CARET
 // ---------------------------------------------------------------------------
 export function HeroStreamingCaret() {
-  const fullText = 'Aro Desktop streams tokens incrementally with zero layout reflow and steady 60fps.'
+  const fullText = 'OLYQA Desktop streams tokens incrementally with zero layout reflow and steady 60fps.'
   const [displayedText, setDisplayedText] = useState('')
   const [isStreaming, setIsStreaming] = useState(false)
 

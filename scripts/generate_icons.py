@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Generate every app icon in the repo from the Aro mark + platform backgrounds.
+"""Generate every app icon in the repo from the OLYQA mark + platform backgrounds.
 
 Usage (from repo root):
     node scripts/generate-icons.mjs           # write
     node scripts/generate-icons.mjs --check   # verify structure
 
 Sources of truth — two axes, composed per target:
-  Aro mark (vector):  assets/aro-mark.svg
-                      folded-ribbon A with neutral satin-silver gradient and
-                      authored clear space from docs/brand/BRAND.md.
+  OLYQA mark (vector): assets/olyqa-mark.svg
+                      three interlocking hexagon bands (Crisp White) around an
+                      Electric Mint play triangle, with authored clear space
+                      (docs/brand/BRAND.md). Flat single-colour variants come
+                      from assets/olyqa-mark-mono.svg (bands only; the kit's
+                      monochrome mark leaves the triangle as negative space).
 
   Backgrounds (per platform surface, light/dark):
                       assets/backgrounds/squircle-light.svg   white rounded
@@ -17,7 +20,7 @@ Sources of truth — two axes, composed per target:
                       assets/backgrounds/squircle-mac-dark.svg    mac HIG grid
 
   The master SVGs (assets/icon-master.svg light, assets/icon-master-dark.svg
-  dark) are GENERATED artifacts — platform squircle + Aro mark.
+  dark) are GENERATED artifacts — platform squircle + OLYQA mark.
   The light master drives every squircle target;
   the dark master drives the dark-appearance targets. macOS is the exception:
   its icns targets render from an in-memory mac master that puts the same
@@ -31,7 +34,7 @@ Sources of truth — two axes, composed per target:
 
 Desktop build identity comes from HERMES_PAYLOAD_TAG / HERMES_BUILD_COMMIT:
 Canary uses yellow/dark-yellow backgrounds. Commit builds use red/dark-red
-and a seven-character SHA badge. The Aro mark and tile geometry do not change.
+and a seven-character SHA badge. The OLYQA mark and tile geometry do not change.
 Only apps/desktop outputs use this identity. Website, bootstrap, dashboard,
 and the shared master SVGs retain the default brand.
 
@@ -61,23 +64,23 @@ Outputs (100 files):
   apps/desktop/assets/icon-dark.icns                  16..1024 (real ICNS)
   apps/desktop/packaging/dmg-volume.icns                 16..1024, from assets/dmg-volume.png (DMG volume)
   apps/desktop/assets/icon.icon/icon.json             Icon Composer manifest (macOS 26)
-  apps/desktop/assets/icon.icon/Assets/art-*.png      1024 Aro mark (+ commit badge), light/dark
+  apps/desktop/assets/icon.icon/Assets/art-*.png      1024 OLYQA mark (+ commit badge), light/dark
   apps/desktop/assets/icon.icon/Assets/mono.png       1024 Clear/Tinted material (grayscale + opacity)
   apps/bootstrap-installer/src-tauri/icons/icon.icon/**  same package, unbranded (Tauri bundle.icon)
   apps/desktop/assets/appx/<Logo>[.scale-N].png       MSIX logos at 100/125/150/200/400% (wide: squircle centered)
   apps/desktop/assets/appx/Square44x44Logo.targetsize-N[_altform-(light)unplated].png
                                                       taskbar/Start bitmaps 16..256; unplated = dark tile
   apps/desktop/public/apple-touch-icon.png            1024x1024 squircle
-  apps/desktop/public/nous-girl.png                   256x256 Aro mark (legacy filename)
-  apps/desktop/public/nous-girl-dark.png              256x256 Aro mark (legacy filename)
+  apps/desktop/public/nous-girl.png                   256x256 OLYQA mark (legacy filename)
+  apps/desktop/public/nous-girl-dark.png              256x256 OLYQA mark (legacy filename)
   apps/bootstrap-installer/src-tauri/icons/32x32.png       32x32
   apps/bootstrap-installer/src-tauri/icons/128x128.png     128x128
   apps/bootstrap-installer/src-tauri/icons/128x128@2x.png  256x256
   apps/bootstrap-installer/src-tauri/icons/icon.ico        16,32,64,128,256
   apps/bootstrap-installer/src-tauri/icons/icon.icns       16..1024
-  apps/bootstrap-installer/public/nous-girl.png   256x256 Aro mark (legacy filename)
-  website/static/img/logo.png                     1772x1799 Aro mark, transparent
-  website/static/img/logo-dark.png                1772x1799 Aro mark, transparent
+  apps/bootstrap-installer/public/nous-girl.png   256x256 OLYQA mark (legacy filename)
+  website/static/img/logo.png                     1772x1799 OLYQA mark, transparent
+  website/static/img/logo-dark.png                1772x1799 OLYQA mark, transparent
   website/static/img/nous-logo.png                150x150 on white (opaque)
   website/static/img/nous-logo-dark.png           150x150 on #0d1117 (opaque)
   website/static/img/favicon-16x16.png            16x16
@@ -118,9 +121,10 @@ _CANARY_TAG_RE = re.compile(
     r"\+canary\.20\d{6}T\d{6}Z$"
 )
 
-# Aro's mark always sits on the near-black brand tile, including light mode.
-DARK_HEX = "#101214"
-DARK_RGB = (16, 18, 20)
+# OLYQA's mark always sits on the Charcoal brand tile (#18181B, the kit's dark
+# surface), including light mode: the white-and-mint mark is the primary lockup.
+DARK_HEX = "#18181B"
+DARK_RGB = (24, 24, 27)
 _SOURCE_DARK_HEX = "#0d1117"
 BORDER_FRACTION = 0.0407747197
 # The brand ring is switched off everywhere (tiles and the macOS 26 layers):
@@ -230,7 +234,7 @@ TARGETS: list[tuple[str, str, object]] = [
     ("apps/desktop/assets/icon-dark.png", "png_dark", 1024),
     ("apps/desktop/assets/icon-dark.ico", "ico_dark", [16, 24, 32, 48, 64, 128, 256]),
     ("apps/desktop/assets/icon-dark.icns", "icns_dark", None),
-    # The DMG volume icon: one Aro drive artwork for light and dark (volume
+    # The DMG volume icon: one OLYQA drive artwork for light and dark (volume
     # icons have no appearance variants).
     ("assets/dmg-volume.png", "dmg_volume", None),
     ("apps/desktop/packaging/dmg-volume.icns", "dmg_icns", None),
@@ -268,7 +272,7 @@ TARGETS: list[tuple[str, str, object]] = [
     ("website/static/img/favicon.ico", "ico", [16, 32, 48]),
     ("website/static/img/favicon.svg", "svg_copy", None),
     ("web/public/favicon.ico", "ico", [16, 32, 48]),
-    # Standalone canonical and flat ribbon SVGs for inline UI/web consumption
+    # Standalone canonical and flat mark SVGs for inline UI/web consumption
     ("apps/desktop/public/aro-icon.svg", "svg_copy", None),
     ("apps/desktop/public/favicon.svg", "svg_copy", None),
     ("apps/desktop/public/aro-mark-flat-light.svg", "svg_flat_light", None),
@@ -286,7 +290,7 @@ TARGETS: list[tuple[str, str, object]] = [
     ("assets/aro-mark-flat-black.svg", "svg_flat_black", None),
 ]
 
-# ─── Aro mark extraction ────────────────────────────────────────────────────
+# ─── OLYQA mark extraction ────────────────────────────────────────────────────
 
 class IconArt:
     """One generation's rendering inputs and caches; never writes to source."""
@@ -296,7 +300,8 @@ class IconArt:
         self.source = source
         self.colors = colors or (DARK_HEX, DARK_HEX)
         self.commit = commit
-        self.mark = assets / "aro-mark.svg"
+        self.mark = assets / "olyqa-mark.svg"
+        self.mark_mono = assets / "olyqa-mark-mono.svg"
         self.backgrounds = assets / "backgrounds"
         self.master = compose_svg(self, "squircle-light.svg")
         self.master_dark = compose_svg(self, "squircle-dark.svg")
@@ -320,7 +325,7 @@ def svg_inner(path: Path) -> tuple[str, float, float]:
 
 
 def mark_layer(art: IconArt, box: tuple[float, float, float, float]) -> str:
-    """Place the complete Aro gradient mark in a target plate rectangle."""
+    """Place the complete OLYQA gradient mark in a target plate rectangle."""
     inner, view_width, view_height = svg_inner(art.mark)
     x, y, w, h = box
     return (
@@ -398,7 +403,7 @@ def commit_layer(commit: str, bg: str) -> str:
 
 
 def compose_svg(art: IconArt, bg: str, *, badge: bool = True) -> str:
-    """Full SVG text: platform background + Aro mark, in the background's native
+    """Full SVG text: platform background + OLYQA mark, in the background's native
     coordinate space (resvg scales to whatever output size is requested, so
     the composition is size-agnostic — no manual box scaling)."""
     inner, w, h = background_inner(art, bg)
@@ -550,7 +555,7 @@ def icon_border_svg(ink: str) -> str:
 
 
 def icon_art_svg(art: IconArt) -> str:
-    """Art layer: the Aro mark on the canvas the system masks into a squircle."""
+    """Art layer: the OLYQA mark on the canvas the system masks into a squircle."""
     bg = "icon.icon"  # the plate is the canvas; the system supplies the grid
     badge = f"  {commit_layer(art.commit, bg)}\n" if art.commit else ""
     return (
@@ -605,7 +610,7 @@ def icon_manifest(art: IconArt) -> str:
 
     def layer(name: str) -> dict:
         # Keep explicit appearance slots for compatibility with existing
-        # packages even though Aro currently uses the same gradient mark.
+        # packages even though OLYQA currently uses the same gradient mark.
         return {
             "name": name,
             "image-name-specializations": [
@@ -684,17 +689,17 @@ def save_png(img: Image.Image, buf: io.BytesIO) -> None:
 
 
 def brand_mark(art: IconArt, kind: str, size: int) -> Image.Image:
-    """The Aro gradient mark in its dark brand tile.
+    """The OLYQA gradient mark in its dark brand tile.
 
     The legacy target kinds remain because shipped filenames are compatibility
-    surfaces, but both appearances deliberately use the same Aro artwork.
+    surfaces, but both appearances deliberately use the same OLYQA artwork.
     """
     bg = "squircle-dark.svg" if kind == "brand_dark" else "squircle-light.svg"
     return render_svg(compose_svg(art, bg), size)
 
 
 def build_logo_image(art: IconArt, dark: bool = False) -> Image.Image:
-    """1772x1799 Aro mark on transparency, centered for legacy logo slots."""
+    """1772x1799 OLYQA mark on transparency, centered for legacy logo slots."""
     W, H = 1772, 1799
     side = min(W, H)
     svg = (
@@ -706,7 +711,7 @@ def build_logo_image(art: IconArt, dark: bool = False) -> Image.Image:
 
 
 def dmg_volume_image(art: IconArt) -> Image.Image:
-    """Render Aro's original DMG volume artwork without upstream brand art."""
+    """Render OLYQA's original DMG volume artwork without upstream brand art."""
     mark = mark_layer(art, (312, 222, 400, 400))
     svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
@@ -724,15 +729,15 @@ def dmg_volume_image(art: IconArt) -> Image.Image:
   <rect x="148" y="814" width="728" height="138" rx="68" fill="url(#lip)" stroke="#71717a" stroke-width="8"/>
   <rect x="286" y="196" width="452" height="452" rx="116" fill="{DARK_HEX}" stroke="#27272a" stroke-width="8"/>
   {mark}
-  <circle cx="792" cy="884" r="22" fill="#6EE7B7" stroke="#ffffff" stroke-width="8"/>
+  <circle cx="792" cy="884" r="22" fill="#4ADE80" stroke="#ffffff" stroke-width="8"/>
 </svg>
 '''
     return render_svg(svg, 1024)
 
 
 def flat_svg_mark(art: IconArt, color: str) -> bytes:
-    """Generate a flat monochrome SVG variant from the canonical mark."""
-    content = art.mark.read_text(encoding="utf-8-sig")
+    """Generate a flat monochrome SVG variant from the monochrome mark source."""
+    content = getattr(art, "mark_mono", art.mark).read_text(encoding="utf-8-sig")
     content = re.sub(r"<defs>.*?</defs>\s*", "", content, flags=re.DOTALL)
     content = re.sub(r'fill="[^"]*"', f'fill="{color}"', content)
     return content.encode("utf-8")
@@ -745,12 +750,12 @@ def target_bytes(art: IconArt, kind: str, arg: object) -> bytes:
     if kind == "svg_dark":
         return art.master_dark.encode("utf-8")
     if kind == "svg_copy":
-        # Standalone brand mark: canonical satin mark
+        # Standalone brand mark: canonical two-colour OLYQA mark
         return art.mark.read_bytes()
     if kind == "svg_flat_light":
-        return flat_svg_mark(art, "#F2F3F5")
+        return flat_svg_mark(art, "#FFFFFF")
     if kind == "svg_flat_dark":
-        return flat_svg_mark(art, "#292B30")
+        return flat_svg_mark(art, "#121214")
     if kind == "svg_flat_black":
         return flat_svg_mark(art, "#000000")
     if kind == "icon_manifest":

@@ -171,18 +171,18 @@ export const SETTINGS_MANIFEST = {
   advanced: {
     experimentalFeatures: {
       subpage: 'desktop',
-      keywords: ['Aro', 'labs', 'experiments', 'feature flags', 'developer'],
+      keywords: ['OLYQA', 'labs', 'experiments', 'feature flags', 'developer'],
       copy: () => ({
-        label: 'Experimental Aro capabilities',
+        label: 'Experimental OLYQA capabilities',
         description: 'Developer controls for optional unfinished capabilities.'
       })
     },
     aroTools: {
       subpage: 'desktop',
-      keywords: ['Aro Doctor', 'agent adapters', 'global rules', 'diagnostics', 'developer'],
+      keywords: ['OLYQA Doctor', 'agent adapters', 'global rules', 'diagnostics', 'developer'],
       copy: () => ({
-        label: 'Aro tools and diagnostics',
-        description: 'Open Aro agents, rules and diagnostic tools.'
+        label: 'OLYQA tools and diagnostics',
+        description: 'Open OLYQA agents, rules and diagnostic tools.'
       })
     },
     keepAwake: {

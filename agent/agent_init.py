@@ -2103,7 +2103,7 @@ def _enforce_minimum_context(agent):
         raise ValueError(
             f"Model {agent.model} has a context window of {_ctx:,} tokens, "
             f"which is below the minimum {MINIMUM_CONTEXT_LENGTH:,} required "
-            f"by Aro.  {remedy}"
+            f"by OLYQA.  {remedy}"
         )
 
 

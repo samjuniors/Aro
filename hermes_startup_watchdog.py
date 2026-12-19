@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_startup_watchdog)."""
+"""OLYQA backward compatibility facade (aliases aro_startup_watchdog)."""
 import sys
 import aro_startup_watchdog
 

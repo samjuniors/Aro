@@ -13,8 +13,8 @@ interface AroPlanSectionProps {
 }
 
 /**
- * Aro Plan section — reflects Aro's actual Free Beta BYOK launch model.
- * Never fabricates Aro balances, credits, or fake checkout screens.
+ * OLYQA Plan section — reflects OLYQA's actual Free Beta BYOK launch model.
+ * Never fabricates OLYQA balances, credits, or fake checkout screens.
  */
 export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
   const { t } = useI18n()
@@ -38,8 +38,8 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
               </span>
             </div>
             <p className="mt-1.5 text-aro-sm leading-relaxed text-(--ui-text-secondary)">
-              Use Aro locally with your own model API keys (OpenAI, Anthropic, Google Gemini, OpenRouter, or compatible
-              local endpoints). Model inference is billed directly by your chosen provider — Aro does not charge a
+              Use OLYQA locally with your own model API keys (OpenAI, Anthropic, Google Gemini, OpenRouter, or compatible
+              local endpoints). Model inference is billed directly by your chosen provider — OLYQA does not charge a
               subscription or collect payments during Free Beta.
             </p>
           </div>
@@ -56,11 +56,11 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
             <ShieldLock className="mt-0.5 size-3.5 shrink-0 text-(--ui-text-secondary)" />
             <span>
               API keys are stored locally using OS-backed secure storage where available. External provider credits are
-              never treated as Aro credits.
+              never treated as OLYQA credits.
             </span>
           </div>
           <div>
-            <span className="font-medium text-foreground">Future plans:</span> Optional Aro Pro and Aro-managed AI
+            <span className="font-medium text-foreground">Future plans:</span> Optional OLYQA Pro and OLYQA-managed AI
             tiers are planned after Free Beta.{' '}
             {ARO_LIVE_PAYMENTS_ENABLED ? '' : 'Checkout and billing are currently disabled.'}
           </div>

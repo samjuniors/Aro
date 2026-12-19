@@ -1,6 +1,6 @@
 ## Purpose
 
-Describe the Aro issue, the intended behavior, and why the change is needed.
+Describe the OLYQA issue, the intended behavior, and why the change is needed.
 
 ## Changes
 

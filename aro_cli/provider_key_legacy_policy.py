@@ -9,9 +9,9 @@ from pathlib import Path
 OPENAI_SLOT = "OPENAI_API_KEY"
 _MARKER = ".aro-openai-key-managed"
 _TAG = b"aro-openai-key-managed-v1\n"
-LEGACY_WRITE_REFUSAL = "This OpenAI key is managed by Aro's Windows credential vault."
+LEGACY_WRITE_REFUSAL = "This OpenAI key is managed by OLYQA's Windows credential vault."
 PROFILE_TRANSFER_REFUSAL = (
-    "This operation cannot copy or replace a profile managed by Aro's Windows credential "
+    "This operation cannot copy or replace a profile managed by OLYQA's Windows credential "
     "vault. Keep the existing profile, or use a fresh profile and configure its credential separately."
 )
 _LOCAL_PROVIDER_STATE = {

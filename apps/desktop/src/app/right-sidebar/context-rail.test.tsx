@@ -86,7 +86,7 @@ describe('Right Context Rail', () => {
   it('renders live todos in Plan section when present', () => {
     $todosBySession.set({
       'test-session': [
-        { id: '1', content: 'Configure Aro UI layer', status: 'completed' },
+        { id: '1', content: 'Configure OLYQA UI layer', status: 'completed' },
         { id: '2', content: 'Run verification tests', status: 'in_progress' },
         { id: '3', content: 'Final code audit', status: 'pending' },
       ],
@@ -99,7 +99,7 @@ describe('Right Context Rail', () => {
 
     expect(screen.getByText('Implementation plan')).toBeDefined()
     expect(screen.getByText('1/3 tasks')).toBeDefined()
-    expect(screen.getByText('Configure Aro UI layer')).toBeDefined()
+    expect(screen.getByText('Configure OLYQA UI layer')).toBeDefined()
     expect(screen.getByText('Run verification tests')).toBeDefined()
     expect(screen.getByText('Final code audit')).toBeDefined()
   })

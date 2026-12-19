@@ -243,7 +243,7 @@ describe('AroRuntimeSupervisor (direct stdio worker)', () => {
     await supervisor.stopAll()
   })
 
-  it('rejects the cloud ID-token request when the app has no Aro Cloud sign-in', async () => {
+  it('rejects the cloud ID-token request when the app has no OLYQA Cloud sign-in', async () => {
     const fake = createFakeChild(7100)
     const supervisor = createAroRuntimeSupervisor({
       resolveWorkerSpec: () => ({ command: 'python', cwd: '.' }),

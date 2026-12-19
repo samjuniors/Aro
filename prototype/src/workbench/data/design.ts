@@ -30,7 +30,7 @@ export type DesignSpec = {
 
 export const DESIGN_SPECS: DesignSpec[] = [
   {
-    id: "aro", label: "Aro", source: "Aro",
+    id: "aro", label: "OLYQA", source: "OLYQA",
     summary: "Balanced dark control surface. Violet signal, cyan state, generous context panel, soft elevation.",
     themes: ["obsidian", "nord", "daylight", "ember"], defaultTheme: "obsidian",
     type: {
@@ -62,7 +62,7 @@ export const DESIGN_SPECS: DesignSpec[] = [
     summary: "Project-first, quiet monochrome, tight rows, review-forward. Nothing competes with the thread or the diff.",
     themes: ["obsidian", "daylight", "nord"], defaultTheme: "obsidian",
     type: {
-      display: { role: "Display", family: "Inter", size: "19–22px", weight: "600", tracking: "-0.02em", usage: "Page titles — deliberately quieter than Aro" },
+      display: { role: "Display", family: "Inter", size: "19–22px", weight: "600", tracking: "-0.02em", usage: "Page titles — deliberately quieter than OLYQA" },
       title: { role: "Title", family: "Inter", size: "13px", weight: "600", tracking: "-0.01em", usage: "Headers" },
       body: { role: "Body", family: "Inter", size: "13px", weight: "400", tracking: "0", usage: "Transcript prose" },
       meta: { role: "Meta", family: "Inter", size: "11.5px", weight: "500", tracking: "0", usage: "Rows, hints" },

@@ -21,7 +21,7 @@ export function parseAroConfigImport(text: string): HermesConfigRecord {
   const data: unknown = JSON.parse(text)
 
   if (data === null || typeof data !== 'object' || Array.isArray(data)) {
-    throw new Error('Aro configuration must be a JSON object.')
+    throw new Error('OLYQA configuration must be a JSON object.')
   }
 
   let entries = 0

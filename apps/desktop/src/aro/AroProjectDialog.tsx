@@ -1,7 +1,7 @@
 /**
  * ARO PROJECT DIALOG — Project Creation, Renaming & Folder Setup
  *
- * Implements 100% visual parity with the Aro Workbench prototype
+ * Implements 100% visual parity with the OLYQA Workbench prototype
  * (prototype/src/workbench/components/ProjectDialog.tsx), wired to
  * Hermes Electron engine and projects store.
  */
@@ -286,7 +286,7 @@ export function AroProjectDialog() {
 
   const sub =
     pendingTrustFolder
-      ? 'Aro Agent requires read, edit, and execution access to files in this directory.'
+      ? 'OLYQA Agent requires read, edit, and execution access to files in this directory.'
       : mode === 'create'
         ? 'Projects organize your code repos, sessions, and workspaces together.'
         : undefined

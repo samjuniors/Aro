@@ -35,7 +35,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   })
 
   it('shows an empty state without invented sources or pull requests', () => {
-    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Aro" />)
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="OLYQA" />)
 
     expect(screen.getByText('No activity in this session yet')).toBeDefined()
     expect(screen.queryByText('Sources')).toBeNull()

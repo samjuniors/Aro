@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { ARO_THEME_NAMES, BUILTIN_THEMES, isAroTheme } from './presets'
 
-describe('Aro theme curation', () => {
-  it('every curated Aro theme exists as a built-in, so a saved choice always resolves', () => {
+describe('OLYQA theme curation', () => {
+  it('every curated OLYQA theme exists as a built-in, so a saved choice always resolves', () => {
     for (const name of ARO_THEME_NAMES) {
       expect(BUILTIN_THEMES[name], name).toBeDefined()
     }

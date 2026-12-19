@@ -20,7 +20,7 @@ test.describe('startup recovery and offline workspace mode', () => {
     allowErrorBanners()
   })
 
-  test('allows continuing into the Aro workspace offline and reopening recovery', async () => {
+  test('allows continuing into the OLYQA workspace offline and reopening recovery', async () => {
     fixture = await setupDeadBackend({ fakeError: true })
     const { page } = fixture
 
@@ -36,7 +36,7 @@ test.describe('startup recovery and offline workspace mode', () => {
     await expect(banner).toBeVisible({ timeout: 10_000 })
     await expect(banner).toContainText(/Offline workspace/i)
 
-    // Underlying Aro workspace root remains rendered and interactive.
+    // Underlying OLYQA workspace root remains rendered and interactive.
     const rootInteractive = await page.evaluate(() => {
       const root = document.getElementById('root')
 

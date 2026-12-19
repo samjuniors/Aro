@@ -118,9 +118,9 @@ test('nonstable runtime pins userData before the app name can change', async ():
 })
 
 test.each([
-  [undefined, 'Aro', 'aro', 'latest', 'canary'],
-  ['bundled', 'Aro Agent', 'aro', 'latest', 'canary'],
-  ['light', 'Aro Light', 'aro-light', 'light', 'light-canary']
+  [undefined, 'OLYQA', 'aro', 'latest', 'canary'],
+  ['bundled', 'OLYQA Agent', 'aro', 'latest', 'canary'],
+  ['light', 'OLYQA Light', 'aro-light', 'light', 'light-canary']
 ] as const)(
   '%s separates stable, canary and independent commits',
   async (
@@ -298,4 +298,19 @@ test('store carries the Partner Center MSIX identity and no other variant does',
   for (const v of [undefined, 'bundled', 'light'] as const) {
     assert.equal((await identityForVariant(v)).storeMsix, undefined, `variant ${v} must carry no storeMsix`)
   }
+})
+
+test('the OLYQA display rename keeps every pre-rebrand install identity', async (): Promise<void> => {
+  const pkg: { productName: string } = require('../package.json')
+  const full: ProductIdentity = await identityForVariant(undefined)
+
+  // Builds already installed as "Aro" must update in place and keep their state.
+  assert.equal(full.displayName, 'OLYQA')
+  assert.equal(full.appId, 'com.samjuniors.aro')
+  assert.equal(full.appNamePascal, 'Aro')
+  assert.equal(full.artifactNamePascal, 'Aro')
+  assert.equal(full.msixAppIdWithOrg, 'Samjuniors.Aro')
+  assert.equal(full.cliName, 'aro')
+  // Electron derives the stable userData folder from package.json productName.
+  assert.equal(pkg.productName, full.appNamePascal)
 })

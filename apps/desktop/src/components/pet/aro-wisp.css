@@ -1,4 +1,4 @@
-/* Aro Wisp is an original optional companion visual, not the product logo.
+/* OLYQA Wisp is an original optional companion visual, not the product logo.
  * Motion responds to real state; idle is quiet and prefers-reduced-motion wins.
  * No JS frame loop and no image/audio/network dependency.
  */
@@ -115,7 +115,7 @@
   35% { transform: translateY(-6px) scale(1.045); }
   70% { transform: translateY(0) scale(.98, 1.03); }
 }
-/* Aro's explicit Appearance → Reduced Motion preference overrides the OS
+/* OLYQA's explicit Appearance → Reduced Motion preference overrides the OS
  * system preference, in addition to the standard CSS media query below. */
 :root[data-motion='reduced'] .aro-wisp,
 :root[data-motion='reduced'] .aro-wisp * {

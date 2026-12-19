@@ -93,8 +93,8 @@ def test_write_status_includes_every_target(tmp_path, monkeypatch, capsys, failu
 @pytest.mark.parametrize("platform", ["", "mac-"])
 @pytest.mark.parametrize("appearance", ["light", "dark"])
 @pytest.mark.parametrize("colors", [None, ("#f5cc32", "#443808"), ("#e34850", "#4a1117")])
-def test_aro_mark_keeps_brand_clear_space_inside_the_platform_silhouette(monkeypatch, platform, appearance, colors):
-    """Platform geometry owns the mask while the canonical gradient mark is
+def test_olyqa_mark_keeps_brand_clear_space_inside_the_platform_silhouette(monkeypatch, platform, appearance, colors):
+    """Platform geometry owns the mask while the canonical two-colour mark is
     composed once at the plate bounds with its authored internal clear space."""
     monkeypatch.setitem(sys.modules, "resvg_py", ModuleType("resvg_py"))
     source = Path(__file__).resolve().parents[2]
@@ -106,7 +106,7 @@ def test_aro_mark_keeps_brand_clear_space_inside_the_platform_silhouette(monkeyp
         backgrounds=source / "assets/backgrounds",
         colors=colors or (module.DARK_HEX, module.DARK_HEX),
         commit="0123456",
-        mark=source / "assets/aro-mark.svg",
+        mark=source / "assets/olyqa-mark.svg",
     )
     name = f"squircle-{platform}{appearance}.svg"
     ns = {"svg": "http://www.w3.org/2000/svg"}
@@ -129,5 +129,5 @@ def test_aro_mark_keeps_brand_clear_space_inside_the_platform_silhouette(monkeyp
     clip_path = result.find("svg:defs/svg:clipPath", ns)
     assert clip_path is not None
     assert group.get("clip-path") == f"url(#{clip_path.attrib['id']})"
-    assert len(mark.findall(".//svg:linearGradient", ns)) == 1
-    assert len(result.findall(".//svg:path", ns)) == 2  # badge + geometric A
+    assert [path.get("fill") for path in mark.findall("svg:path", ns)] == ["#FFFFFF", "#4ADE80"]  # bands + triangle
+    assert len(result.findall(".//svg:path", ns)) == 3  # badge + OLYQA bands + signal triangle

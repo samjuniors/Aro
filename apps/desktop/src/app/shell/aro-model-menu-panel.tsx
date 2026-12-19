@@ -319,7 +319,7 @@ function EffortSliderRow({
 }
 
 /**
- * The Aro model menu — comprehensive, dynamic model selector inspired by
+ * The OLYQA model menu — comprehensive, dynamic model selector inspired by
  * Codex, Claude Code, and Google Antigravity.
  * Collapsed: Shows model summary, reasoning effort slider, thinking toggle,
  * fast mode, and configure link.

@@ -11,7 +11,7 @@ exactly as before, and the next ``hermes`` still starts. For a transient fault t
 that the operation retries within bounds and then succeeds.
 
 Classes: offline update and offline PM provisioning; a release host answering 503 (transient
-and persistent), which a ``main`` update must never reach because Aro publishes no channel
+and persistent), which a ``main`` update must never reach because OLYQA publishes no channel
 records; persistent 429 from the forge (#106026 printed the success
 banner after a failed fetch); transient 503 then a digest mismatch on a PM download, for the
 tools whose artifacts come from GitHub releases and from nodejs.org (#106027's class: a Node
@@ -74,7 +74,7 @@ def test_offline_provisioning_of_a_missing_tool_fails_loudly(inst):
 
 
 def test_channel_503_never_reached_by_a_main_update(inst):
-    """The release host would answer 503 + ``Retry-After`` (a CDN blip). Aro publishes no channel
+    """The release host would answer 503 + ``Retry-After`` (a CDN blip). OLYQA publishes no channel
     records (``source_releases._PUBLIC_BASE`` is empty), so a ``main`` update follows the git
     branch and must not touch the release host at all: it lands on the new commit and the proxy
     log has no line for that host."""
@@ -87,7 +87,7 @@ def test_channel_503_never_reached_by_a_main_update(inst):
         edge.close()
     assert r.rc == 0 and inst.head() == new, "a main update did not land on the new commit\n" + r.report(inst)
     assert S.ASSETS not in edge.proxy.hosts(), (
-        "a main update contacted the upstream release host Aro does not use\n" + r.report(inst))
+        "a main update contacted the upstream release host OLYQA does not use\n" + r.report(inst))
 
 
 def test_channel_outage_does_not_block_a_main_update(inst):
@@ -103,7 +103,7 @@ def test_channel_outage_does_not_block_a_main_update(inst):
         edge.close()
     assert r.rc == 0 and inst.head() == new, "a release-host outage blocked a main update\n" + r.report(inst)
     assert S.ASSETS not in edge.proxy.hosts(), (
-        "a main update contacted the upstream release host Aro does not use\n" + r.report(inst))
+        "a main update contacted the upstream release host OLYQA does not use\n" + r.report(inst))
 
 
 def test_forge_rate_limit_fails_truthfully(inst):

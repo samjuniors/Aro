@@ -52,7 +52,7 @@ async function enterNativeMode(page: Page): Promise<void> {
 
   const runtime = await page.evaluate(async () => {
     const bridge = (window as any).hermesDesktop?.aroRuntime
-    if (!bridge) throw new Error('Native Aro runtime IPC bridge missing')
+    if (!bridge) throw new Error('Native OLYQA runtime IPC bridge missing')
     await bridge.setTransportMode('direct-stdio')
     const started = await bridge.start('default')
     const diag = await bridge.diagnostics('default')
@@ -110,7 +110,7 @@ async function expectRunning(page: Page): Promise<void> {
   await expect(page.locator(RUNNING_MESSAGE).first()).toBeAttached({ timeout: 15_000 })
 }
 
-test.describe('Aro native renderer chat: no Hermes server (release gate)', () => {
+test.describe('OLYQA native renderer chat: no Hermes server (release gate)', () => {
   test.beforeEach(() => {
     allowErrorBanners()
     test.skip(process.env.ARO_DIRECT_STDIO_CHAT_ACCEPTANCE !== '1',

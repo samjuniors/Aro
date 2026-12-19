@@ -297,7 +297,7 @@ def _parse_manifest(path: Path) -> CatalogEntry:
     if mv != _MANIFEST_VERSION:
         raise CatalogError(
             f"{path}: manifest_version {mv!r} unsupported "
-            f"(this Aro understands version {_MANIFEST_VERSION})"
+            f"(this OLYQA understands version {_MANIFEST_VERSION})"
         )
     name = data.get("name") or ""
     if not name or not re.match(r"^[A-Za-z0-9_-]+$", name):
@@ -329,7 +329,7 @@ def list_catalog() -> List[CatalogEntry]:
     """Return all valid catalog entries, sorted by name.
 
     Invalid manifests are skipped silently (CI catches them); future ``manifest_version`` ones are
-    skipped too but surfaced via :func:`catalog_diagnostics` so UIs can say "update Aro".
+    skipped too but surfaced via :func:`catalog_diagnostics` so UIs can say "update OLYQA".
     """
     root = _catalog_root()
     if not root.exists():
@@ -351,7 +351,7 @@ def list_catalog() -> List[CatalogEntry]:
 
 def catalog_diagnostics() -> List[tuple]:
     """``(entry_name, kind, message)`` tuples from the most recent :func:`list_catalog` call;
-    ``kind`` is ``future_manifest`` (newer than this Aro) or ``invalid`` (malformed)."""
+    ``kind`` is ``future_manifest`` (newer than this OLYQA) or ``invalid`` (malformed)."""
     return list(_CATALOG_DIAGNOSTICS)
 
 
@@ -809,7 +809,7 @@ def _install_entry(entry: CatalogEntry, *, enable: bool, preloaded_env: Optional
     _say(
         f"  ✓ Installed '{entry.name}' "
         f"({'enabled' if enable else 'disabled'}). "
-        f"Start a new Aro session to load its tools."
+        f"Start a new OLYQA session to load its tools."
     )
     if entry.post_install:
         print()

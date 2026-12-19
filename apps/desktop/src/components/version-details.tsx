@@ -105,7 +105,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
         </div>
       )}
       <div className="border-t border-aro-line-soft pt-2 text-center font-sans text-aro-xs text-aro-ink-3">
-        Aro Agent by samjuniors · Forked from Hermes Agent under MIT License
+        OLYQA Agent by samjuniors · Forked from Hermes Agent under MIT License
       </div>
     </dl>
   )

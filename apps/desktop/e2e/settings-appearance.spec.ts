@@ -12,7 +12,7 @@ test.afterAll(async () => {
   await fixture?.cleanup()
 })
 
-test('Appearance navigation reaches Aro preferences, preserves edits, and exports an Aro backup', async () => {
+test('Appearance navigation reaches OLYQA preferences, preserves edits, and exports an OLYQA backup', async () => {
   test.setTimeout(180_000)
   const scale = process.env.ARO_E2E_DEVICE_SCALE
   const deviceScaleFactor = scale === undefined ? undefined : Number(scale)
@@ -61,20 +61,20 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
   const companionTab = page.getByRole('button', { name: 'Companion', exact: true })
   const generalTab = page.getByRole('button', { name: 'General', exact: true })
   await companionTab.click()
-  const companion = page.getByRole('region', { name: 'Aro Companion preferences' })
-  await expect(companion.getByRole('status')).toHaveText('Active appearance: Aro Wisp.')
+  const companion = page.getByRole('region', { name: 'OLYQA Companion preferences' })
+  await expect(companion.getByRole('status')).toHaveText('Active appearance: OLYQA Wisp.')
   await expect(companion.getByTestId('aro-wisp').locator('stop').first()).toHaveCSS('stop-color', 'rgb(246, 247, 250)')
   const pet = companion.getByRole('radio', { name: 'My Petdex pet' })
   await pet.focus()
   await pet.press('Space')
   await expect(pet).toBeChecked()
-  await expect(companion.getByText('Active appearance: Aro Wisp.')).toBeVisible()
+  await expect(companion.getByText('Active appearance: OLYQA Wisp.')).toBeVisible()
   await companion.getByText('Classic orb', { exact: true }).click()
   await expect(companion.getByRole('radio', { name: 'Classic orb' })).toBeChecked()
 
   await page.getByRole('button', { name: 'Theme', exact: true }).click()
   await expect(preferences).toHaveCount(0)
-  const signature = page.getByRole('button', { name: /^Aro Signature\b/ }).first()
+  const signature = page.getByRole('button', { name: /^OLYQA Signature\b/ }).first()
   await signature.click()
   await expect(page.locator('html')).toHaveAttribute('data-aro-shell', 'codex')
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')
@@ -133,7 +133,7 @@ test('Appearance navigation reaches Aro preferences, preserves edits, and export
     })
   }, exportPath)
   await page.getByRole('button', { name: 'Export config', exact: true }).click()
-  const exportDialog = page.getByRole('dialog').filter({ hasText: 'Export complete Aro configuration?' })
+  const exportDialog = page.getByRole('dialog').filter({ hasText: 'Export complete OLYQA configuration?' })
   await expect(exportDialog).toContainText('This backup may contain API keys, tokens or other secrets.')
   expect(fs.existsSync(exportPath)).toBe(false)
   await exportDialog.getByRole('button', { name: 'Export config', exact: true }).click()

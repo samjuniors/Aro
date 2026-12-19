@@ -13,7 +13,7 @@ import urllib.request
 from aro_cli.update_channel import STABLE_TAG_RE, is_canary_tag
 
 logger = logging.getLogger(__name__)
-# Aro publishes no channel records yet: empty means updates follow the source branch and
+# OLYQA publishes no channel records yet: empty means updates follow the source branch and
 # GitHub releases, and no update check ever contacts the upstream (Nous) asset host.
 _PUBLIC_BASE = ""
 OFFICIAL_REPOSITORY = "samjuniors/Aro"

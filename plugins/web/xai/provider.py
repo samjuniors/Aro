@@ -1,6 +1,6 @@
 """xAI Web Search — search-only provider backed by Grok's server-side ``web_search`` tool on the
 Responses API (https://docs.x.ai/developers/tools/web-search); Grok is asked for structured JSON
-so rows match every other Aro web provider. Config: ``web.backend: "xai"``; optional ``web.xai``:
+so rows match every other OLYQA web provider. Config: ``web.backend: "xai"``; optional ``web.xai``:
 ``model`` (default grok-build-0.1), ``allowed_domains`` / ``excluded_domains`` (max 5, mutually
 exclusive), ``timeout`` (default 90s). Auth: Grok OAuth via ``aro auth``, else XAI_API_KEY.
 """

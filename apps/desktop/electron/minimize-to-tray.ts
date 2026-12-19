@@ -183,13 +183,13 @@ export function createMinimizeToTray(options: Options) {
             height: process.platform === 'darwin' ? 18 : 24
           })
         )
-        tray.setToolTip('Aro')
+        tray.setToolTip('OLYQA')
         tray.setContextMenu(
           Menu.buildFromTemplate([
-            { label: 'Show Aro', click: restore },
+            { label: 'Show OLYQA', click: restore },
             { type: 'separator' },
             // Do not bypass the ordinary active-work confirmation or teardown.
-            { label: 'Quit Aro', click: () => app.quit() }
+            { label: 'Quit OLYQA', click: () => app.quit() }
           ])
         )
 

@@ -1,7 +1,7 @@
 /**
- * Aro Cloud Gateway: independently hosted, identity-verified BYOK AI ingress.
- * This is NOT the Aro local agent runtime or a remote terminal executor.
- * No provider secrets are stored, no model costs are charged to Aro by design.
+ * OLYQA Cloud Gateway: independently hosted, identity-verified BYOK AI ingress.
+ * This is NOT the OLYQA local agent runtime or a remote terminal executor.
+ * No provider secrets are stored, no model costs are charged to OLYQA by design.
  */
 
 const encoder = new TextEncoder()

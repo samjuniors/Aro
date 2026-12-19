@@ -1,11 +1,11 @@
 /**
  * ARO SIDEBAR — Desktop Left Navigation & Session Roster (Prototype Parity)
  *
- * Implements 100% visual parity with the Aro Workbench prototype
+ * Implements 100% visual parity with the OLYQA Workbench prototype
  * (prototype/src/workbench/components/Sidebar.tsx), fully wired to the
  * Hermes Electron engine:
  *
- *  · Header: Brand logo + Aro wordmark + Collapse button (toggleLeftSide)
+ *  · Header: Brand logo + OLYQA wordmark + Collapse button (toggleLeftSide)
  *  · Primary Actions: New Session (⌘N) + Live Session Search
  *  · Main Navigation: Sessions | Projects | Skills | Connectors
  *  · Projects & Session Hierarchy:
@@ -367,9 +367,9 @@ export function AroSidebar({
   const botName =
     botScope?.workspaceTabTitle ||
     profileDisplayName ||
-    (activeSession?.model ? activeSession.model.split('/').pop() : 'Aro Bot')
+    (activeSession?.model ? activeSession.model.split('/').pop() : 'OLYQA Bot')
 
-  const botInitials = getInitials(profileDisplayName || botName || 'Aro')
+  const botInitials = getInitials(profileDisplayName || botName || 'OLYQA')
   const botAvatarColor = getAvatarColor(profileDisplayName || botName || 'default')
 
   // Filtered session list
@@ -465,7 +465,7 @@ export function AroSidebar({
   const isProjectsFolded = Boolean(folds['__section_projects__'])
   const totalPinnedCount = pinnedSessions.length + pinnedProjectsList.length
 
-  // Grouped sessions by project using Aro + Hermes authoritative ownership
+  // Grouped sessions by project using OLYQA + Hermes authoritative ownership
   const projectSessionsMap = useMemo(() => {
     const map: Record<string, SessionInfo[]> = {}
 
@@ -1763,7 +1763,7 @@ export function AroSidebar({
                     {profileDisplayName || botName}
                   </span>
                   <span className="block truncate text-aro-xs text-aro-ink-4 leading-tight">
-                    {matchedProfile?.role || 'Aro Agent Bot'}
+                    {matchedProfile?.role || 'OLYQA Agent Bot'}
                   </span>
                 </span>
                 <IconChevronDown
@@ -1788,7 +1788,7 @@ export function AroSidebar({
                       {profileDisplayName || botName}
                     </span>
                     <span className="block truncate text-aro-xs text-aro-ink-4">
-                      {matchedProfile?.role || 'Aro Agent Bot'}
+                      {matchedProfile?.role || 'OLYQA Agent Bot'}
                     </span>
                   </div>
                 </div>
@@ -1995,7 +1995,7 @@ export function AroSidebar({
         </div>
       </Modal>
 
-      {/* Aro Project Creation & Renaming Dialog */}
+      {/* OLYQA Project Creation & Renaming Dialog */}
       <AroProjectDialog />
       {/* Git Worktree Branch Dialog */}
       <WorktreeDialog />

@@ -96,7 +96,7 @@ ENTRY_POINTS = {
 }
 
 #: User-facing command -> the install-local launcher it forwards to. Only these
-#: names go on the user PATH, so Aro never claims a separate Hermes Agent's
+#: names go on the user PATH, so OLYQA never claims a separate Hermes Agent's
 #: ``aro`` command. Keep in lockstep with aro_cli/_install_repair.py.
 USER_LAUNCHERS = {"aro": "hermes", "aro-acp": "hermes-acp"}
 

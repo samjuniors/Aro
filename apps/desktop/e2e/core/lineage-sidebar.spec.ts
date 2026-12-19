@@ -44,7 +44,7 @@ function viewport(page: Page) {
   return page.locator('[data-slot="aui_thread-viewport"]').filter({ visible: true }).first()
 }
 
-/** Visible sidebar session rows: the Aro sidebar's `[data-session]` rows, or the classic sidebar's [data-row-actions] owners. */
+/** Visible sidebar session rows: the OLYQA sidebar's `[data-session]` rows, or the classic sidebar's [data-row-actions] owners. */
 function sidebarRows(page: Page) {
   const row = '*:has(> [data-row-actions])'
 
@@ -119,7 +119,7 @@ test('lineage: a branch child is its own titled row and switching never leaks tu
     await test.step('a branch child is titled and is its own row (#121062)', async () => {
       parentId = await currentSessionId(page)
       const before = new Set(sessionRows(sandbox).map(r => r.id))
-      // The transcript's own "Branch in new chat" action (the Aro sidebar has no branch item).
+      // The transcript's own "Branch in new chat" action (the OLYQA sidebar has no branch item).
       const reply = page.getByText(A(2), { exact: false }).last()
       await reply.hover()
       await page.getByRole('button', { name: 'Branch in new chat', exact: true }).last().click()

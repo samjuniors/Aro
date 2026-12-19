@@ -110,8 +110,8 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
     "auth.adopt_external_logins": {
         "type": "boolean",
         "description": (
-            "Borrow and refresh the Codex CLI / Claude Code logins when Aro has no usable login of its own. "
-            "Off: Aro uses only its own logins (`aro auth add <provider>`)."
+            "Borrow and refresh the Codex CLI / Claude Code logins when OLYQA has no usable login of its own. "
+            "Off: OLYQA uses only its own logins (`aro auth add <provider>`)."
         ),
         "category": "security",
     },
@@ -153,7 +153,7 @@ _SCHEMA_OVERRIDES: Dict[str, Dict[str, Any]] = {
         "", "minimal", "low", "medium", "high", "xhigh", "max", "ultra",
     ),
     "updates.non_interactive_local_changes": _select(
-        "When the chat app / gateway updates Aro (no terminal prompt), "
+        "When the chat app / gateway updates OLYQA (no terminal prompt), "
         "what to do with uncommitted local source edits. 'stash' keeps them "
         "and re-applies them after the update; 'discard' throws them away. "
         "Terminal updates always ask, regardless of this setting.",
@@ -589,10 +589,10 @@ def _dashboard_skew_restart_hint() -> str:
     if os.environ.get("HERMES_SERVE_HEADLESS") == "1":
         return (
             "restart the Desktop-owned backend to load the new code "
-            "(use Restart backend in Aro Desktop, or quit and reopen the app)"
+            "(use Restart backend in OLYQA Desktop, or quit and reopen the app)"
         )
     return (
-        "restart this Aro process to load the new code "
+        "restart this OLYQA process to load the new code "
         "(aro dashboard --port <port>, or the equivalent service restart for this install)"
     )
 

@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-// WCAG contrast ratchet for the six Aro palettes in `tokens.css` (DESIGN.md 3.4:
+// WCAG contrast ratchet for the six OLYQA palettes in `tokens.css` (DESIGN.md 3.4:
 // text 4.5:1, UI boundaries and status marks 3:1). Token values are never edited
 // in place (DESIGN.md 3), so today's shortfalls are recorded in KNOWN with the
 // ratio they have now. The test fails when:
@@ -93,7 +93,7 @@ const AA_PAIRS: ReadonlyArray<readonly [fg: string, bg: string, min: number]> = 
   ['aro-on-iris', 'aro-iris-solid', 4.5]
 ]
 
-describe('Aro palette contrast', () => {
+describe('OLYQA palette contrast', () => {
   const all = themes()
 
   it('finds the six palettes', () => {

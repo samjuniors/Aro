@@ -16,11 +16,11 @@ afterEach(() => {
   $companionAppearance.set('auto')
 })
 
-describe('Aro Companion presentation settings', () => {
-  it('offers original Aro Wisp, classic orb and Petdex without changing audio consent', () => {
+describe('OLYQA Companion presentation settings', () => {
+  it('offers original OLYQA Wisp, classic orb and Petdex without changing audio consent', () => {
     render(<CompanionPresentationSettings />)
 
-    const wisp = screen.getByRole('radio', { name: 'Aro Wisp' })
+    const wisp = screen.getByRole('radio', { name: 'OLYQA Wisp' })
     const orb = screen.getByRole('radio', { name: 'Classic orb' })
     const pet = screen.getByRole('radio', { name: 'My Petdex pet' })
 

@@ -169,9 +169,9 @@ test('resolveMarkerPinnedCommit prefers installed checkout HEAD over the package
   )
 })
 
-// A packaged first run must install Aro's runtime: the installer it downloads and
-// the checkout that installer clones name the same Aro repository, never upstream Hermes.
-test('first-run installer script and clone source are the Aro runtime repository', () => {
+// A packaged first run must install OLYQA's runtime: the installer it downloads and
+// the checkout that installer clones name the same OLYQA repository, never upstream Hermes.
+test('first-run installer script and clone source are the OLYQA runtime repository', () => {
   const previous = process.env.HERMES_REPO_URL
   delete process.env.HERMES_REPO_URL
 

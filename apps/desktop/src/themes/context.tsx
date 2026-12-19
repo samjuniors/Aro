@@ -96,7 +96,7 @@ export const skinPref = profilePref(PROFILE_SKINS_KEY, SKIN_KEY, normalizeSkin)
 export const modePref = profilePref(PROFILE_MODES_KEY, MODE_KEY, normalizeMode)
 
 // The installer choice seeds a fresh desktop. Saved global and per-profile
-// choices remain authoritative after updates or reinstalling Aro.
+// choices remain authoritative after updates or reinstalling OLYQA.
 const installerAppearance = typeof window === 'undefined' ? null : window.hermesDesktop?.installerAppearance
 
 if (installerAppearance && modePref.stored('default') === null) {
@@ -347,7 +347,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
   const root = document.documentElement
   const c = theme.colors
   const isAro = root.dataset.aroUi === 'true'
-  // Aro palettes change color only; explicit chat-font preferences still win.
+  // OLYQA palettes change color only; explicit chat-font preferences still win.
   const typo = isAro ? DEFAULT_TYPOGRAPHY : { ...DEFAULT_TYPOGRAPHY, ...nousTheme.typography, ...theme.typography }
   const rendered = renderedModeFor(c, mode)
   const isDark = rendered === 'dark'
@@ -443,7 +443,7 @@ function applyTheme(theme: DesktopTheme, mode: 'light' | 'dark', chatFontFamily 
 
   window.hermesDesktop?.setTitleBarTheme?.({
     background: chromeBg,
-    // Aro can retain a dark preset while the underlying host skin is light.
+    // OLYQA can retain a dark preset while the underlying host skin is light.
     // Native caption glyphs must follow the surface actually being painted.
     foreground: isAro ? readableInk(chromeBg) : c.foreground
   })

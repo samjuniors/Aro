@@ -504,7 +504,7 @@ _SKILL_REVIEW_PROMPT = (
     "If you notice two existing skills that overlap, note it in your reply — the background "
     "curator handles consolidation at scale.\n\n"
     "Protected skills (DO NOT edit these):\n"
-    "  • Bundled skills (shipped with Aro, e.g. 'hermes-agent').\n"
+    "  • Bundled skills (shipped with OLYQA, e.g. 'hermes-agent').\n"
     "  • Hub-installed skills (installed via 'aro skills install').\n"
     "  • Skills in skills.external_dirs (externally owned).\n"
     "  • PINNED skills (marked via 'aro curator pin'). You are an autonomous no-user-present "
@@ -572,7 +572,7 @@ _COMBINED_REVIEW_PROMPT = (
     "If you notice overlapping existing skills, mention it — the background curator handles "
     "consolidation.\n\n"
     "Protected skills (DO NOT edit these):\n"
-    "  • Bundled skills (shipped with Aro, e.g. 'hermes-agent').\n"
+    "  • Bundled skills (shipped with OLYQA, e.g. 'hermes-agent').\n"
     "  • Hub-installed skills (installed via 'aro skills install').\n"
     "  • Skills in skills.external_dirs (externally owned).\n"
     "  • PINNED skills (marked via 'aro curator pin'). Pin blocks autonomous writes entirely — "
@@ -1257,7 +1257,7 @@ def _run_review_in_thread(
     # check first so the normal path never resolves the runtime twice.
     if not _parent_can_emit_tool_calls(agent) and not _resolve_review_runtime(agent, task_cfg).get("routed"):
         logger.warning(
-            "Background review skipped: provider %r cannot emit Aro tool calls, "
+            "Background review skipped: provider %r cannot emit OLYQA tool calls, "
             "so the review fork could not write memories or skills. Set "
             "auxiliary.background_review.{provider,model} to route the review to a normal model.",
             getattr(agent, "provider", "?"),

@@ -1,4 +1,4 @@
-"""Tests package for Aro Agent.
+"""Tests package for OLYQA Agent.
 
 Provides compatibility redirection so legacy imports such as
 `tests.hermes_cli` and `tests.hermes_state` resolve to `tests.aro_cli`

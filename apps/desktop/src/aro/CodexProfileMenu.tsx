@@ -43,7 +43,7 @@ export function CodexProfileMenu() {
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=about`)}>
             <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
-            About Aro
+            About OLYQA
           </DropdownMenuItem>
         </>
       }

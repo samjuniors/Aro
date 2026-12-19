@@ -1,8 +1,8 @@
-"""Legacy file-path entry point retained for pre-Aro source installers.
+"""Legacy file-path entry point retained for pre-OLYQA source installers.
 
 The beta.1 installer executes this path directly, including under Python
 isolated mode. Keep the compatibility surface thin: all behavior belongs to
-the canonical Aro implementation.
+the canonical OLYQA implementation.
 """
 from __future__ import annotations
 

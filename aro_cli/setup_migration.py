@@ -160,20 +160,20 @@ def _load_openclaw_migration_module():
 # Item kinds that warrant explicit warnings: gateway tokens/channels hijack the old agent's
 # platforms; config values and instruction/context .md files may not map 1:1 to Hermes.
 _HIGH_IMPACT_KIND_KEYWORDS = {
-    "gateway": "⚠ Gateway/messaging — this will configure Aro to use your OpenClaw messaging channels",
-    "telegram": "⚠ Telegram — this will point Aro at your OpenClaw Telegram bot",
-    "slack": "⚠ Slack — this will point Aro at your OpenClaw Slack workspace",
-    "discord": "⚠ Discord — this will point Aro at your OpenClaw Discord bot",
-    "whatsapp": "⚠ WhatsApp — this will point Aro at your OpenClaw WhatsApp connection",
-    "config": "⚠ Config values — OpenClaw settings may not map 1:1 to Aro equivalents",
+    "gateway": "⚠ Gateway/messaging — this will configure OLYQA to use your OpenClaw messaging channels",
+    "telegram": "⚠ Telegram — this will point OLYQA at your OpenClaw Telegram bot",
+    "slack": "⚠ Slack — this will point OLYQA at your OpenClaw Slack workspace",
+    "discord": "⚠ Discord — this will point OLYQA at your OpenClaw Discord bot",
+    "whatsapp": "⚠ WhatsApp — this will point OLYQA at your OpenClaw WhatsApp connection",
+    "config": "⚠ Config values — OpenClaw settings may not map 1:1 to OLYQA equivalents",
     "soul": "⚠ Instruction file — may contain OpenClaw-specific setup/restart procedures",
     "memory": "⚠ Memory/context file — may reference OpenClaw-specific infrastructure",
     "context": "⚠ Context file — may contain OpenClaw-specific instructions",
 }
 
 _MIGRATION_WARNING_NOTES = (
-    "  Note: OpenClaw config values may have different semantics in Aro.",
-    "  For example, OpenClaw's tool_call_execution: \"auto\" ≠ Aro's yolo mode.",
+    "  Note: OpenClaw config values may have different semantics in OLYQA.",
+    "  For example, OpenClaw's tool_call_execution: \"auto\" ≠ OLYQA's yolo mode.",
     "  Instruction files (.md) from OpenClaw may contain incompatible procedures.",
 )
 
@@ -199,7 +199,7 @@ def _print_migration_preview(report: dict):
         return
     groups = (
         ("migrated", "  Would import:", Colors.GREEN, _migrated_row),
-        ("conflict", "  Would overwrite (conflicts with existing Aro config):", Colors.YELLOW,
+        ("conflict", "  Would overwrite (conflicts with existing OLYQA config):", Colors.YELLOW,
          partial(_reason_row, "already exists")),
         ("skipped", "  Would skip:", Colors.DIM, partial(_reason_row, "")),
     )
@@ -263,7 +263,7 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
         return False
     print_header("OpenClaw Installation Detected", gap=True)
     _info(f"Found OpenClaw data at {openclaw_dir}",
-          "Aro can preview what would be imported before making any changes.", None)
+          "OLYQA can preview what would be imported before making any changes.", None)
     if not prompt_yes_no("Would you like to see what can be imported?", default=True):
         print_info("Skipping migration. You can run it later with: aro claw migrate --dry-run")
         return False
@@ -312,7 +312,7 @@ def _offer_openclaw_migration(hermes_home: Path) -> bool:
     for key, printer, text in (
         ("migrated", print_success, "Imported {n} item(s) from OpenClaw."),
         ("conflict", print_info,
-         "Skipped {n} item(s) that already exist in Aro (use aro claw migrate --overwrite to force)."),
+         "Skipped {n} item(s) that already exist in OLYQA (use aro claw migrate --overwrite to force)."),
         ("skipped", print_info, "Skipped {n} item(s) (not found or unchanged)."),
         ("error", print_warning, "{n} item(s) had errors — check the migration report."),
     ):

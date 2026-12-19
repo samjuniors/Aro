@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_bootstrap)."""
+"""OLYQA backward compatibility facade (aliases aro_bootstrap)."""
 import importlib.util
 import os
 import sys

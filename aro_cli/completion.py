@@ -67,7 +67,7 @@ def generate_bash(parser: argparse.ArgumentParser) -> str:
                 f"            return\n"
                 f"            ;;")
     cases_str = "\n".join(cases)
-    return f"""# Aro bash completion
+    return f"""# OLYQA bash completion
 # Add to ~/.bashrc:
 #   eval "$(aro completion bash)"
 
@@ -201,7 +201,7 @@ def generate_fish(parser: argparse.ArgumentParser) -> str:
     subcommands = _sorted_subcommands(parser)
     top_cmds_str = " ".join(cmd for cmd, _ in subcommands)
     lines: list[str] = [
-        "# Aro fish completion",
+        "# OLYQA fish completion",
         "# Add to your config:",
         "#   aro completion fish | source",
         "",

@@ -1,4 +1,4 @@
-"""Shared ANSI color utilities for Aro CLI modules."""
+"""Shared ANSI color utilities for OLYQA CLI modules."""
 
 import os
 import sys

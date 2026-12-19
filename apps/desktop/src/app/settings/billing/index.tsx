@@ -50,7 +50,7 @@ import { useStepUpFlow } from './use-step-up'
 
 // `bview` mirrors the settings pview/kview sub-view pattern (deep-linkable, replace
 // navigation).
-//   - `overview`: Aro Plan (Free Beta BYOK) + Usage & Costs + Provider Billing links
+//   - `overview`: OLYQA Plan (Free Beta BYOK) + Usage & Costs + Provider Billing links
 //   - `usage`: Usage & Costs forensics focus
 //   - `nous-provider`: Isolated third-party Nous Portal provider billing (only when
 //     explicitly requested or when Nous is the active inference provider)
@@ -485,7 +485,7 @@ function BillingSkeleton() {
  * Mounted ONLY when the user explicitly selects Nous as their inference
  * provider or opens the dedicated third-party Nous provider billing subview.
  * Transparently identifies Nous Research as the charging party and never
- * presents Nous credits as Aro credits.
+ * presents Nous credits as OLYQA credits.
  */
 export function NousProviderBillingPanel({
   fixtureName,
@@ -517,7 +517,7 @@ export function NousProviderBillingPanel({
         </span>
         {onBackToAro && (
           <Button onClick={onBackToAro} size="xs" type="button" variant="ghost">
-            Back to Aro Plan & Usage
+            Back to OLYQA Plan & Usage
           </Button>
         )}
       </div>
@@ -656,7 +656,7 @@ function BillingSettingsContent({
               </div>
               <p className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
                 You selected Nous as your inference provider. Manage your Nous Research credits or subscription
-                separately from your Aro Free Beta plan.
+                separately from your OLYQA Free Beta plan.
               </p>
             </div>
             <Button onClick={() => setSubView('nous-provider')} size="sm" type="button" variant="outline">

@@ -1,7 +1,7 @@
 /**
  * ARO COST & TOKEN ANALYTICS DASHBOARD
  *
- * Provides native Aro usage forensics and budget controls for BYOK
+ * Provides native OLYQA usage forensics and budget controls for BYOK
  * (Bring Your Own Key: OpenAI, Anthropic, Gemini, Groq, Ollama) and local models.
  * Calculates real-time spend from local token burn and SQLite session history.
  */

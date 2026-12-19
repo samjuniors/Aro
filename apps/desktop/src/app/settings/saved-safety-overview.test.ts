@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { summarizeSavedAroSafety } from './saved-safety-overview'
 
-describe('Aro saved safety overview', () => {
+describe('OLYQA saved safety overview', () => {
   it('distinguishes missing configuration from a deliberately disabled preference', () => {
     const missing = summarizeSavedAroSafety({})
     expect(missing.map(item => item.value)).toEqual([

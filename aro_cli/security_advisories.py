@@ -1,4 +1,4 @@
-"""Security advisory checker for Aro.
+"""Security advisory checker for OLYQA.
 
 Cheap (one ``importlib.metadata.version()`` call per advisory package, safe on every CLI startup)
 and silent unless a compromised package is actually installed.

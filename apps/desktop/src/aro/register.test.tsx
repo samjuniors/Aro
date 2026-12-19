@@ -13,7 +13,7 @@ import {
   ARO_TRANSCRIPT_ROUTE
 } from './register'
 
-describe('Aro Registration (register.tsx)', () => {
+describe('OLYQA Registration (register.tsx)', () => {
   it('registers all functional contributed routes in ROUTES_AREA', () => {
     const routeItems = registry.getArea(ROUTES_AREA)
     const paths = routeItems.map(item => (item.data as { path?: string })?.path)
@@ -48,31 +48,31 @@ describe('Aro Registration (register.tsx)', () => {
 
     const transcriptNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_TRANSCRIPT_ROUTE)
     expect(transcriptNav?.order).toBe(50)
-    expect((transcriptNav?.data as { label?: string })?.label).toBe('Aro Transcript')
+    expect((transcriptNav?.data as { label?: string })?.label).toBe('OLYQA Transcript')
 
     const bridgeNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_AGENT_ROUTE)
     expect(bridgeNav?.order).toBe(50.5)
-    expect((bridgeNav?.data as { label?: string })?.label).toBe('Aro Bridge')
+    expect((bridgeNav?.data as { label?: string })?.label).toBe('OLYQA Bridge')
 
     const reviewNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_REVIEW_ROUTE)
     expect(reviewNav?.order).toBe(51)
-    expect((reviewNav?.data as { label?: string })?.label).toBe('Aro Review')
+    expect((reviewNav?.data as { label?: string })?.label).toBe('OLYQA Review')
 
     const tasksNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_TASKS_ROUTE)
     expect(tasksNav?.order).toBe(52)
-    expect((tasksNav?.data as { label?: string })?.label).toBe('Aro Tasks')
+    expect((tasksNav?.data as { label?: string })?.label).toBe('OLYQA Tasks')
 
     const rulesNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_RULES_ROUTE)
     expect(rulesNav?.order).toBe(54)
-    expect((rulesNav?.data as { label?: string })?.label).toBe('Aro Rules')
+    expect((rulesNav?.data as { label?: string })?.label).toBe('OLYQA Rules')
 
     const agentsNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_AGENTS_ROUTE)
     expect(agentsNav?.order).toBe(55)
-    expect((agentsNav?.data as { label?: string })?.label).toBe('Aro Agents')
+    expect((agentsNav?.data as { label?: string })?.label).toBe('OLYQA Agents')
 
     const doctorNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_DOCTOR_ROUTE)
     expect(doctorNav?.order).toBe(56)
-    expect((doctorNav?.data as { label?: string })?.label).toBe('Aro Doctor')
+    expect((doctorNav?.data as { label?: string })?.label).toBe('OLYQA Doctor')
   })
 
   it('provides render functions for every contributed route', () => {

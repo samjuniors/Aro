@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { AroWisp } from './aro-wisp'
 
-describe('Aro Wisp original Companion shape', () => {
+describe('OLYQA Wisp original Companion shape', () => {
   it('renders a single status-driven vector without controls or audio side effects', () => {
     render(<AroWisp size={46} state="listening" />)
     const wisp = screen.getByTestId('aro-wisp')

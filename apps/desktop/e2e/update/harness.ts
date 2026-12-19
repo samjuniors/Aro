@@ -151,7 +151,7 @@ export function packagedExe(facts: InstallFacts): string {
   const name = fs.readdirSync(dir).find(entry => /^(aro|hermes)$/i.test(entry))
 
   if (!name) {
-    throw new Error(`no packaged Aro executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
+    throw new Error(`no packaged OLYQA executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
   }
 
   return path.join(dir, name)

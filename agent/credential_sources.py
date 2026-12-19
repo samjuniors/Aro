@@ -1,4 +1,4 @@
-"""Unified removal contract for every credential source Aro reads from.
+"""Unified removal contract for every credential source OLYQA reads from.
 
 Readers live in ``agent.credential_pool``; what is unified here is **removal**:
 ``aro auth remove <provider> <N>`` must make the entry stay gone across
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
     "External CLI logins (Codex CLI, Claude Code) are not adopted: auth.adopt_external_logins is false. "
-    "Aro uses only its own logins; run `aro auth add <provider>` to add one."
+    "OLYQA uses only its own logins; run `aro auth add <provider>` to add one."
 )
 _notice_logged = False
 
@@ -32,9 +32,9 @@ _notice_logged = False
 def adopt_external_logins_enabled() -> bool:
     """``auth.adopt_external_logins`` (default True).
 
-    Codex and Claude OAuth refresh tokens are single-use and rotate, so once Aro borrows a CLI's
+    Codex and Claude OAuth refresh tokens are single-use and rotate, so once OLYQA borrows a CLI's
     token pair the two programs hold one token family and whichever refreshes first logs the other
-    out. When the user opts out, Aro never reads or refreshes those files and says so once per
+    out. When the user opts out, OLYQA never reads or refreshes those files and says so once per
     process (INFO) the first time it would have."""
     global _notice_logged
     try:
@@ -128,8 +128,8 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
             f"Note: {env_var} is still set in your shell environment "
             f"(not in ~/.hermes/.env).",
             "  Unset it there (shell profile, systemd EnvironmentFile, "
-            "launchd plist, etc.) or it will keep being visible to Aro.",
-            f"  The pool entry is now suppressed — Aro will ignore "
+            "launchd plist, etc.) or it will keep being visible to OLYQA.",
+            f"  The pool entry is now suppressed — OLYQA will ignore "
             f"{env_var} until you run `aro auth add {provider}`.",
         ])
     else:
@@ -149,7 +149,7 @@ def _remove_hermes_pkce(provider: str, removed) -> RemovalResult:
     if oauth_file.exists():
         try:
             oauth_file.unlink()
-            result.cleaned.append("Cleared Aro Anthropic OAuth credentials")
+            result.cleaned.append("Cleared OLYQA Anthropic OAuth credentials")
         except OSError as exc:
             result.hints.append(f"Could not delete {oauth_file}: {exc}")
     return result

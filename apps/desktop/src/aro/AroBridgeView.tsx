@@ -77,7 +77,7 @@ function ReplyBlock({ step }: { step: Extract<AroBridgeStep, { kind: 'reply' }> 
       </span>
       <div className="min-w-0 flex-1">
         <div className="mb-1 flex items-center gap-2">
-          <span className="text-aro-sm font-semibold text-aro-ink">Aro</span> {/* i18n-allow: brand */}
+          <span className="text-aro-sm font-semibold text-aro-ink">OLYQA</span> {/* i18n-allow: brand */}
           {!step.closed && <span className="font-aro-mono text-aro-xs text-aro-cyan"><span className="animate-aro-caret">▊</span></span>}
           {step.ms !== undefined && <span className="font-aro-mono text-aro-xs text-aro-ink-4">{step.ms}ms</span>}
         </div>
@@ -225,7 +225,7 @@ export function AroBridgeView() {
           {busy && (
             <div className="flex items-center gap-2.5 pl-10">
               <span className="flex size-[26px] items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"><IconZap className="animate-aro-breathe" size={12} /></span>
-              <span className="text-aro-sm text-aro-ink-3">Aro is working — events stream in as they run</span>
+              <span className="text-aro-sm text-aro-ink-3">OLYQA is working — events stream in as they run</span>
             </div>
           )}
           {status === 'exited' && !startError && steps.length > 0 && (

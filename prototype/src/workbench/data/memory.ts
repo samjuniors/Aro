@@ -1,6 +1,6 @@
 /* ============================================================
    ARO WORKBENCH — agent-curated memory
-   What Aro learned about the user (user modeling) and the work.
+   What OLYQA learned about the user (user modeling) and the work.
    The graph canvas is 900×560 — every node carries fixed
    hand-placed coordinates so the layout is deterministic.
      · preferences  top-left     · people   top-right
@@ -38,7 +38,7 @@ export const MEMORY_CLUSTERS: MemoryCluster[] = [
 export const MEMORY_NODES: MemoryNode[] = [
   /* ---------- preferences (top-left) ---------- */
   { id: "n-ts", clusterId: "preferences", label: "TypeScript strict, always",
-    detail: "Every new package ships with strict: true — no implicit any, no excuses. Aro adds the flag before writing a line.",
+    detail: "Every new package ships with strict: true — no implicit any, no excuses. OLYQA adds the flag before writing a line.",
     recalls: 96, lastRecall: "18m ago", source: "s1 · IDE bridge rewrite", confidence: 98, pinned: false, learnedThisWeek: false, x: 110, y: 110 },
   { id: "n-semi", clusterId: "preferences", label: "Hates semicolons",
     detail: "Strips trailing semicolons in TS and JS unless the file already uses them. The prettier config mirrors it.",
@@ -86,7 +86,7 @@ export const MEMORY_NODES: MemoryNode[] = [
     detail: "Agent-authored: posts velocity, spend and incidents to #platform every Monday at 09:00 local.",
     recalls: 26, lastRecall: "1d ago", source: "a4 · weekly metrics digest", confidence: 91, pinned: false, learnedThisWeek: false, x: 102, y: 496 },
   { id: "n-rollback", clusterId: "skills", label: "Migrations ship rollback",
-    detail: "Every migration Aro writes pairs a dry-run with a rollback step — learned the hard way in cycle 43.",
+    detail: "Every migration OLYQA writes pairs a dry-run with a rollback step — learned the hard way in cycle 43.",
     recalls: 9, lastRecall: "3d ago", source: "s2 · payments refactor", confidence: 78, pinned: false, learnedThisWeek: true, x: 244, y: 486 },
 
   /* ---------- facts (bottom-right) ---------- */

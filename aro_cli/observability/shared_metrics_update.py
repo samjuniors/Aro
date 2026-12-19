@@ -5,7 +5,7 @@ process that finalizes it (``update_receipt.finalize_update_receipt``): the rece
 the outcome, the stage marks with timestamps, the admission refusal and the fleet matrix, so no
 stage is instrumented for metrics. A pre-pull interpreter must never import pulled code, so when
 it is the finalizer it parks the receipt under the store dir (stdlib-only code in update_receipt)
-and :func:`report_pending_updates` records it on the next Aro start.
+and :func:`report_pending_updates` records it on the next OLYQA start.
 
 Desktop's packaged updaters (electron-updater, App Installer, Store) never run ``aro update``;
 Desktop reports their outcome through the ``shared_metrics.update_run`` RPC instead. Desktop's

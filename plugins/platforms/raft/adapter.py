@@ -486,7 +486,7 @@ class RaftAdapter(BasePlatformAdapter):
         return web.json_response(self._activity_queue.drain(max_events))
 
     async def handle_message(self, event: MessageEvent) -> None:
-        """Accept Raft wake hints without interrupting an active Aro turn."""
+        """Accept Raft wake hints without interrupting an active OLYQA turn."""
         if event.internal:
             # Durable gateway wakes need the base session fence and admission receipt.
             await super().handle_message(event)
@@ -524,7 +524,7 @@ def _env_enablement() -> Optional[dict]:
 
 
 def interactive_setup() -> None:
-    """``aro gateway setup`` flow: persists ``RAFT_PROFILE`` to the Aro env file.
+    """``aro gateway setup`` flow: persists ``RAFT_PROFILE`` to the OLYQA env file.
     CLI helpers are lazy-imported so the plugin stays importable in gateway runtime and tests."""
     from hermes_cli.cli_output import print_header, print_info, print_success, print_warning, prompt
     from hermes_cli.config import get_env_value, save_env_value
@@ -534,7 +534,7 @@ def interactive_setup() -> None:
     if declines_reconfigure("Raft", "Reconfigure Raft?", "RAFT_PROFILE"):
         print_info(f"Keeping RAFT_PROFILE={existing_profile}.")
         return
-    for line in ("Connect Aro to Raft as an external agent.", "Create the External Agent in Raft first, then run:",
+    for line in ("Connect OLYQA to Raft as an external agent.", "Create the External Agent in Raft first, then run:",
                  "  raft agent login --server <server-url> --agent <agent-id> --profile-slug <slug>"):
         print_info(line)
     print()
@@ -549,7 +549,7 @@ def interactive_setup() -> None:
 
 
 def register(ctx) -> None:
-    """Plugin entry point — called by the Aro plugin system."""
+    """Plugin entry point — called by the OLYQA plugin system."""
     ctx.register_platform(
         name="raft",
         label="Raft",

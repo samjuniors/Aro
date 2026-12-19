@@ -272,7 +272,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
       </div>
       <div className="flex shrink-0 items-center justify-between px-3 py-1.5">
         <span className="text-[var(--aro-text-2xs,10px)] font-medium text-(--ui-text-tertiary)">
-          {h.pickerTitle} · Aro
+          {h.pickerTitle} · OLYQA
         </span>
         <div className="flex items-center gap-1">
           <Tip label={nativeLocal ? t.aroHub.bulkUnavailable : undefined}>

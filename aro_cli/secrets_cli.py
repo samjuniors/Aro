@@ -219,7 +219,7 @@ def cmd_setup(args: argparse.Namespace) -> int:
     save_config(cfg)
     console.print()
     console.print("[green]✓ Bitwarden Secrets Manager is enabled.[/green]  "
-                  "Secrets will be pulled at the start of every Aro process.")
+                  "Secrets will be pulled at the start of every OLYQA process.")
     console.print("  Status:  [cyan]aro secrets bitwarden status[/cyan]\n"
                   "  Refresh: [cyan]aro secrets bitwarden sync[/cyan]\n"
                   "  Disable: [cyan]aro secrets bitwarden disable[/cyan]")
@@ -268,7 +268,7 @@ def cmd_status(args: argparse.Namespace) -> int:
         console.print("\n  Run [cyan]aro secrets bitwarden setup[/cyan] to enable.")
         return 0
     if not token:
-        console.print(f"\n  [yellow]Enabled but {token_env} is not set — Aro will skip BSM "
+        console.print(f"\n  [yellow]Enabled but {token_env} is not set — OLYQA will skip BSM "
                       "and warn on next startup.[/yellow]")
     if not project_id:
         console.print("\n  [yellow]Enabled but no project_id — nothing to fetch.[/yellow]")
@@ -383,7 +383,7 @@ def cmd_disable(args: argparse.Namespace) -> int:
     return disable_secret_source(
         "bitwarden",
         "[green]Disabled.[/green]  Bitwarden secrets will NOT be pulled on the next "
-        "Aro invocation.\n"
+        "OLYQA invocation.\n"
         "  Your access token is left in .env — remove it manually if you also want "
         "to revoke the credential.")
 

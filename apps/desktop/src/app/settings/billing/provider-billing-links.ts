@@ -1,8 +1,8 @@
 /**
  * Canonical external provider billing directory for BYOK & local models.
  *
- * Each model provider is billed directly by its own vendor — never by Aro.
- * External provider credits are strictly distinct from Aro product plans.
+ * Each model provider is billed directly by its own vendor — never by OLYQA.
+ * External provider credits are strictly distinct from OLYQA product plans.
  */
 
 export interface ProviderBillingInfo {
@@ -56,7 +56,7 @@ export const BYOK_PROVIDER_BILLING_DIRECTORY: readonly ProviderBillingInfo[] = [
     billingUrl: null,
     apiKeysUrl: null,
     isLocal: true,
-    note: 'Ollama, LM Studio, vLLM, or self-hosted OpenAI-compatible servers run locally with no Aro or cloud fee.'
+    note: 'Ollama, LM Studio, vLLM, or self-hosted OpenAI-compatible servers run locally with no OLYQA or cloud fee.'
   }
 ] as const
 
@@ -67,7 +67,7 @@ export const NOUS_PROVIDER_BILLING_INFO: ProviderBillingInfo = {
   billingUrl: 'https://portal.nousresearch.com/billing',
   apiKeysUrl: 'https://portal.nousresearch.com',
   isThirdPartyManaged: true,
-  note: 'Optional third-party inference provider billed by Nous Research, not by Aro. Nous credits are not Aro credits.'
+  note: 'Optional third-party inference provider billed by Nous Research, not by OLYQA. Nous credits are not OLYQA credits.'
 }
 
 export function normalizeProviderId(provider?: string | null): string {

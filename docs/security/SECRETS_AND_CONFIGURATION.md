@@ -1,6 +1,6 @@
 # Secrets and configuration
 
-Aro is distributed publicly and its repository will be public. Everything in this repository and
+OLYQA is distributed publicly and its repository will be public. Everything in this repository and
 everything inside an installer must be safe for an arbitrary person to read. This document says
 where each kind of value lives and what must never happen to it.
 
@@ -8,15 +8,15 @@ where each kind of value lives and what must never happen to it.
 
 | Category | Examples | Where it lives | May ship in the app? |
 |---|---|---|---|
-| **Public client configuration** | Firebase project ID, auth domain, Firebase web API key, Google OAuth *Desktop* client ID, Aro Cloud Gateway URL | `apps/desktop/aro-cloud.config.json` (committed, bundled into main) | **Yes.** These identify the app; they grant nothing on their own. |
+| **Public client configuration** | Firebase project ID, auth domain, Firebase web API key, Google OAuth *Desktop* client ID, OLYQA Cloud Gateway URL | `apps/desktop/aro-cloud.config.json` (committed, bundled into main) | **Yes.** These identify the app; they grant nothing on their own. |
 | **Local developer configuration** | A dev Firebase project's key, a local `wrangler dev` gateway URL | `apps/desktop/.env.local` (gitignored; template: `apps/desktop/.env.example`) or the shell environment | **No.** Read only by an unpackaged app. An installed app ignores it. |
 | **Server-side secrets** | `CF_AI_GATEWAY_TOKEN`, Cloudflare API tokens, Firebase Admin / service-account keys, signing keys | Cloudflare Worker encrypted secrets (`wrangler secret put`), CI secret stores, the owner's password manager | **Never.** Not in Git, config, build logs, crash reports or installers. |
-| **User-owned credentials** | A user's OpenAI/Anthropic/OpenRouter key, their Aro Cloud sign-in | On the user's machine only (see below) | Never shipped; created by the user at run time. |
+| **User-owned credentials** | A user's OpenAI/Anthropic/OpenRouter key, their OLYQA Cloud sign-in | On the user's machine only (see below) | Never shipped; created by the user at run time. |
 
 ### Public client configuration
 
 `aro-cloud.config.json` holds public identifiers only. An empty value means "not configured", and
-the app shows that honestly (sign-in reports *"Aro Cloud sign-in is not configured in this
+the app shows that honestly (sign-in reports *"OLYQA Cloud sign-in is not configured in this
 build"*; no gateway is offered). `electron/aro-cloud-config.ts` → `resolveAroCloudConfig()` is the
 one reader.
 
@@ -25,7 +25,7 @@ A public Firebase web API key is safe to publish **only when the owner restricts
 project, including billable ones.
 
 The Google OAuth client must be of type **Desktop app**. Google issues desktop clients a
-`client_secret` that it documents as *not confidential*. Aro's flow does not send one today
+`client_secret` that it documents as *not confidential*. OLYQA's flow does not send one today
 (`googleClientSecret` is never set). If Google's token endpoint requires it for the chosen client,
 that value is a public desktop identifier, not a server secret. It still never goes in this
 repository until the owner decides, and it must never be a *Web application* client's secret.
@@ -38,9 +38,9 @@ cp apps/desktop/.env.example apps/desktop/.env.local   # fill in dev values; nev
 
 * The file is gitignored (root `.gitignore`: `.env.local`). `apps/desktop/.env.example` holds
   empty placeholders only.
-* `devEnvironment()` reads it into a private object for the Aro Cloud config only. It is never
+* `devEnvironment()` reads it into a private object for the OLYQA Cloud config only. It is never
   merged into `process.env`, so it cannot leak into backend child processes.
-* `app.isPackaged` turns both the file and `ARO_*` environment overrides off. An installed Aro's
+* `app.isPackaged` turns both the file and `ARO_*` environment overrides off. An installed OLYQA's
   identity and trusted gateway come only from the shipped `aro-cloud.config.json`
   (tested: `electron/aro-cloud-config.test.ts`).
 * electron-builder packages only `dist/**`, `assets/**`, `public/**` and `package.json`, so a
@@ -59,7 +59,7 @@ cp apps/desktop/.env.example apps/desktop/.env.local   # fill in dev values; nev
 
 | Credential | Storage today | Status |
 |---|---|---|
-| Aro Cloud (Firebase) session: ID + refresh token | Electron `safeStorage` (DPAPI on Windows) in the user's app data; refuses to persist if encryption is unavailable (`aro-account-store.ts`) | Meets the requirement |
+| OLYQA Cloud (Firebase) session: ID + refresh token | Electron `safeStorage` (DPAPI on Windows) in the user's app data; refuses to persist if encryption is unavailable (`aro-account-store.ts`) | Meets the requirement |
 | Provider API keys entered in Settings or `hermes setup` | **Plaintext** `KEY=value` lines in `HERMES_HOME/.env` (`aro_cli/config.py::save_env_value`), under `%LOCALAPPDATA%` on Windows. A Windows DPAPI vault is being integrated (below) | **Does not meet the requirement until SEC-01 closes.** Protected only by the user-profile folder ACL. See audit finding SEC-01. |
 | Credential Vault items (`agent/vault_store.py`) | Encrypted vault file | Separate feature; not used for provider keys |
 

@@ -1,12 +1,12 @@
 /**
- * Payment-provider-independent future billing contract for Aro.
+ * Payment-provider-independent future billing contract for OLYQA.
  *
- * Launch posture (Aro Free Beta):
+ * Launch posture (OLYQA Free Beta):
  *   - Live payments are DISABLED (`ARO_LIVE_PAYMENTS_ENABLED === false`).
  *   - No hardcoded prices, no fake checkout, no live payment credentials,
- *     no fabricated Aro credits or balances.
+ *     no fabricated OLYQA credits or balances.
  *   - BYOK model usage is billed directly by the user's chosen model provider
- *     and tracked separately from any future Aro-managed credits.
+ *     and tracked separately from any future OLYQA-managed credits.
  *
  * Future processors (Paddle Merchant of Record or Stripe) will implement
  * `AroBillingProviderAdapter` backed by server-authoritative entitlements,
@@ -38,7 +38,7 @@ export interface AroEntitlement {
 
 /**
  * Strict accounting separation between user-owned BYOK spend and future
- * Aro-managed credit spend. External provider credits are NEVER Aro credits.
+ * OLYQA-managed credit spend. External provider credits are NEVER OLYQA credits.
  */
 export interface AroSpendAttribution {
   userProviderSpend: {
@@ -116,7 +116,7 @@ export interface AroBillingProviderAdapter {
 
 export const DEFAULT_ARO_FREE_BETA_ENTITLEMENT: AroEntitlement = Object.freeze<AroEntitlement>({
   tier: 'free_beta',
-  label: 'Aro Free Beta',
+  label: 'OLYQA Free Beta',
   status: 'active',
   chargingParty: 'none',
   entitlementVersion: 1,
@@ -132,7 +132,7 @@ export const DEFAULT_ARO_FREE_BETA_ENTITLEMENT: AroEntitlement = Object.freeze<A
 })
 
 /**
- * Default adapter shipped in Aro Free Beta. Works with zero payment processor
+ * Default adapter shipped in OLYQA Free Beta. Works with zero payment processor
  * configured and refuses live charge/checkout actions deterministically.
  */
 export function createFreeBetaBillingAdapter(): AroBillingProviderAdapter {
@@ -146,21 +146,21 @@ export function createFreeBetaBillingAdapter(): AroBillingProviderAdapter {
       return {
         ok: false,
         code: 'ARO_PAYMENTS_DISABLED',
-        message: 'Aro Free Beta does not collect payments or activate subscriptions yet.'
+        message: 'OLYQA Free Beta does not collect payments or activate subscriptions yet.'
       }
     },
     async cancelSubscription() {
       return {
         ok: false,
         code: 'ARO_PAYMENTS_DISABLED',
-        message: 'No active Aro subscription exists during Free Beta.'
+        message: 'No active OLYQA subscription exists during Free Beta.'
       }
     },
     async getManagedCreditsBalance() {
       return {
         ok: true,
         code: 'OK',
-        message: 'Managed Aro credits are not enabled during Free Beta.',
+        message: 'Managed OLYQA credits are not enabled during Free Beta.',
         data: { balanceUsd: null }
       }
     }

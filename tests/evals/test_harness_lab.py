@@ -1,4 +1,4 @@
-"""Unit and integration test suite for Aro Harness Lab."""
+"""Unit and integration test suite for OLYQA Harness Lab."""
 from __future__ import annotations
 
 import json

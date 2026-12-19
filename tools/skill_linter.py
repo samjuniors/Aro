@@ -88,10 +88,10 @@ def _check_frontmatter(frontmatter: Dict[str, Any], skill_dir: Optional[Path]) -
         yield _err("name-format", f"name '{name}' must be lowercase letters, digits, hyphens, "
                    f"and underscores only.")
     elif name and (len(name) > 64 or not _PORTABLE_NAME_RE.fullmatch(name)):
-        # Aro loads it, but other Agent Skills clients (agentskills.io spec) reject it.
+        # OLYQA loads it, but other Agent Skills clients (agentskills.io spec) reject it.
         yield _warn("name-portability", f"name '{name}' is not a portable Agent Skills name: use at most 64 "
                     f"lowercase letters/digits in hyphen-separated words (no underscores, no '--', no "
-                    f"leading/trailing hyphen) so the skill also loads outside Aro.")
+                    f"leading/trailing hyphen) so the skill also loads outside OLYQA.")
     if skill_dir is not None and name and name != skill_dir.name:
         yield _err("name-dir-mismatch", f"frontmatter name '{name}' does not match directory "
                    f"'{skill_dir.name}'; they must be identical.")

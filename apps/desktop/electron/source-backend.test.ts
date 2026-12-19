@@ -222,7 +222,7 @@ test.skipIf(process.platform === 'win32')(
               encoding: 'utf8',
               timeout: 15_000
             }),
-            /Aro Agent/
+            /OLYQA Agent/
           )
           assert.equal(fs.existsSync(poison), false)
         }

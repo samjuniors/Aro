@@ -544,7 +544,7 @@ def _gateway_liveness_notice(plural: bool = False) -> dict:
         return {
             "gateway_running": False,
             "warning": (
-                f"The Aro gateway is not running — {subject} "
+                f"The OLYQA gateway is not running — {subject} "
                 "but will NOT fire until the gateway is started "
                 "(aro gateway install / aro gateway start). "
                 "Tell the user the task is scheduled but not active yet."),

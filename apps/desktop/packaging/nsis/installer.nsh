@@ -1,4 +1,4 @@
-; Aro's optional EXE surface. Payload, shortcuts, registry, uninstall and silent
+; OLYQA's optional EXE surface. Payload, shortcuts, registry, uninstall and silent
 ; updates remain electron-builder's NSIS implementation.
 !include nsDialogs.nsh
 !include WinMessages.nsh
@@ -174,7 +174,7 @@
     ${NSD_RemoveExStyle} $HWNDPARENT 1 ; WS_EX_DLGMODALFRAME
     System::Call 'user32::SetWindowPos(p $HWNDPARENT, p 0, i 0, i 0, i 600, i 480, i 38)'
     System::Call 'user32::SetWindowPos(p $AroPage, p 0, i 0, i 0, i 600, i 480, i 4)'
-    ${NSD_CreateBitmap} 156 100 288 160 "Aro"
+    ${NSD_CreateBitmap} 156 100 288 160 "OLYQA"
     Pop $AroBrandControl
     ${NSD_CreateButton} 502 3 44 44 "Minimize"
     Pop $0
@@ -232,7 +232,7 @@
   Function AroBrowseLocation
     Pop $0
     ${NSD_GetText} $AroPath $0
-    nsDialogs::SelectFolderDialog "Choose Aro install location" "$0"
+    nsDialogs::SelectFolderDialog "Choose OLYQA install location" "$0"
     Pop $0
     ${If} $0 != "error"
       ${GetFileName} "$0" $1
@@ -266,7 +266,7 @@
     ReadRegStr $1 HKCU "${INSTALL_REGISTRY_KEY}" InstallLocation
     ${If} $0 != $1
       ; The standard uninstaller owns and removes the entire install folder.
-      ; Permit only a new or empty folder, or the registered Aro install.
+      ; Permit only a new or empty folder, or the registered OLYQA install.
       System::Call 'kernel32::GetFileAttributesW(w r0) i.r1'
       ${If} $1 != -1
         IntOp $1 $1 & 0x410
@@ -291,7 +291,7 @@
     ${NSD_KillTimer} AroRefreshSystemMode
     Return
     unsafe:
-      MessageBox MB_OK|MB_ICONEXCLAMATION "Choose a new or empty folder for Aro."
+      MessageBox MB_OK|MB_ICONEXCLAMATION "Choose a new or empty folder for OLYQA."
       Abort
   FunctionEnd
 
@@ -466,7 +466,7 @@
     SendMessage $AroProgress 8193 0 $AroTrack
     System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "", i 0x5000000E, i r3, i 66, i 288, i 160, p $AroPage, p 0, p 0, p 0) p .r0'
     StrCpy $AroBrandControl $0
-    System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "Installing Aro", i 0x50000001, i r1, i 269, i 384, i 24, p $AroPage, p 0, p 0, p 0) p .r0'
+    System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "Installing OLYQA", i 0x50000001, i r1, i 269, i 384, i 24, p $AroPage, p 0, p 0, p 0) p .r0'
     SendMessage $0 ${WM_SETFONT} $AroFont 1
     !insertmacro AroColors $0 53655E F7FAF8 AABDB5 151C19
     StrCpy $AroPath 0

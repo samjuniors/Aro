@@ -342,7 +342,7 @@ For an ordinary package of that desktop build, use the workspace's
 `dist:win`, `dist:mac`, `dist:linux`, or `pack` command. Those commands do not
 replace the complete tagged build described above.
 
-Icons are generated from the canonical `assets/aro-mark.svg` and
+Icons are generated from the canonical `assets/olyqa-mark.svg` and
 `assets/backgrounds/`. `node scripts/generate-icons.mjs` renders them with the
 Hermes runtime Python (`HERMES_PYTHON`, else `python` on PATH); Pillow and
 resvg-py are core dependencies. The generated PNG/ICO/ICNS/SVG outputs are

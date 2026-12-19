@@ -1,4 +1,4 @@
-"""Lightweight i18n for Aro's static user-facing strings (approval prompts, gateway replies, CLI, tips).
+"""Lightweight i18n for OLYQA's static user-facing strings (approval prompts, gateway replies, CLI, tips).
 
 Catalogs are flat dotted-key mappings resolved through layers, top first:
 

@@ -1,6 +1,6 @@
-# Install Aro
+# Install OLYQA
 
-This guide installs the Aro command-line agent and terminal UI (`aro`, `aro --tui`). For a short overview, see the [README](README.md#install).
+This guide installs the OLYQA command-line agent and terminal UI (`aro`, `aro --tui`). For a short overview, see the [README](README.md#install).
 
 ## Requirements
 
@@ -9,13 +9,13 @@ This guide installs the Aro command-line agent and terminal UI (`aro`, `aro --tu
 - About 3 GB of free disk space for the runtime and its tools
 - An API key for a model provider, or a local model server such as Ollama or LM Studio
 
-You don't need to install Python or Node yourself. The setup script downloads pinned, checksum-verified copies into Aro's own environment.
+You don't need to install Python or Node yourself. The setup script downloads pinned, checksum-verified copies into OLYQA's own environment.
 
 ## Windows (PowerShell)
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
-cd Aro
+cd OLYQA
 .\setup-aro.ps1
 .\activate.ps1
 aro setup
@@ -34,7 +34,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ```bash
 git clone https://github.com/samjuniors/Aro.git
-cd Aro
+cd OLYQA
 bash ./setup-aro.sh
 source ./activate
 aro setup
@@ -67,7 +67,7 @@ Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete tha
 
 | Problem | What to try |
 | --- | --- |
-| `aro: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the Aro folder. |
+| `aro: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the OLYQA folder. |
 | Setup fails while downloading | Check your network or proxy, then run the setup script again. |
 | The model doesn't answer | Run `aro doctor`, then `aro model` to check the provider, model name and key. |
 | Something else | Run `aro logs errors` and `aro dump`, then [open an issue](https://github.com/samjuniors/Aro/issues/new/choose) with the output. Remove any keys or private paths first. |

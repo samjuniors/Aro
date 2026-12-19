@@ -18,7 +18,7 @@ Waves follow fleet-plan.md ("Shell/navigation first … Settings last among para
 |---|---|---|---|
 | 0 | 1st | **A0 Foundations & app identity** | serial (lead) |
 | 1 | 2nd | **A1 Shell & navigation** | serial (lead) |
-| 2 | 3rd–11th | **A2 Chat & transcript · A3 Composer & model controls · A4 Workspace panel · A5 Projects & git · A6 Capabilities & system views · A7 Hermes-only host screens · A8 Aro pages & bridge · A9 Voice · A10 Local surfaces** | parallel (disjoint file ownership) |
+| 2 | 3rd–11th | **A2 Chat & transcript · A3 Composer & model controls · A4 Workspace panel · A5 Projects & git · A6 Capabilities & system views · A7 Hermes-only host screens · A8 OLYQA pages & bridge · A9 Voice · A10 Local surfaces** | parallel (disjoint file ownership) |
 | 3 | last | **A11 Settings & preferences** | serial (lead) |
 
 Rationale: A0 batches all shared-component/token changes before parallel work (fleet-plan "Hygiene"); A1 provides the surfaces every other area mounts inside; A11 runs last because other areas add settings surfaces it must fold in.
@@ -31,7 +31,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 4. **Adapters**: `src/adapters/**` is the Phase 3 boundary module (registry + local implementations). Areas consume its interfaces; they do not own it. A missing method is added in a small separate lead-approved commit implementing both sides (fleet-plan conflict rule).
 5. **Never delete Hermes UI** until the Phase 5 parity gate passes (skill rule 4; removal is a separate commit afterwards).
 6. **Frozen wire names to respect in UI work**: `pane.reveal` pane ids and `layout.apply` preset ids (D-0004, Python `focus_pane_tool.py` + renderer `PANE_REVEALERS`/`LAYOUTS_AREA` must stay in sync), `hermes:desktop:zoomLevel` (D-0005), the 13 server→client request methods incl. `vault.*` and `tour` (D-0006), `approvals.mode`/`reasoning`/`display.*` config keys, storage namespaces `conductor.*` vs `hermes.desktop.*` (D-0011).
-7. **Definition of done (fleet-plan, per area)**: UI matches the prototype (or the host screen renders correctly under the Aro skin), local features go through `src/adapters` only, FEATURE_MAP rows updated with evidence, typecheck (`renderer`/`electron`/`e2e`) + eslint + the area's targeted vitest suites pass, the area is exercised in the live harness (D-0013: `hermes serve` + vite renderer + Electron under Xvfb with CDP; re-establish if down), one commit per area, never force-push.
+7. **Definition of done (fleet-plan, per area)**: UI matches the prototype (or the host screen renders correctly under the OLYQA skin), local features go through `src/adapters` only, FEATURE_MAP rows updated with evidence, typecheck (`renderer`/`electron`/`e2e`) + eslint + the area's targeted vitest suites pass, the area is exercised in the live harness (D-0013: `hermes serve` + vite renderer + Electron under Xvfb with CDP; re-establish if down), one commit per area, never force-push.
 8. **Known harness blockers** (apply wherever cited): no provider API key (FEATURE_MAP Unknown 1), no mic/speakers under Xvfb (D-0019), native dialogs not drivable headless (Unknown 3). Blocked checks are recorded as blocked with their precondition — never claimed.
 
 ## 3. Areas
@@ -52,12 +52,12 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 **Owns (fork-touched)**:
 - `apps/desktop/src/aro/tokens.css` — additive `--aro-*` token layer (INVENTORY §9 layer 1)
 - `apps/desktop/src/aro/host-theme.css` — `:root[data-aro-ui]` remap + `[data-aro-*]` attribute restyle of unchanged host JSX (INVENTORY §9 layer 2)
-- `apps/desktop/src/aro/ui.tsx`, `apps/desktop/src/aro/Icons.tsx` — Aro primitives + icon set consumed by every area
+- `apps/desktop/src/aro/ui.tsx`, `apps/desktop/src/aro/Icons.tsx` — OLYQA primitives + icon set consumed by every area
 - `apps/desktop/src/styles.css`, `apps/desktop/src/themes/context.tsx`, `apps/desktop/src/themes/presets.ts` — theme pipeline (`hermes-desktop-theme-v2` storage rides on the Hermes theme system, GLOSSARY "Storage")
-- `apps/desktop/src/i18n/{ar_assistant.ts, de.ts, en.ts, es.ts, fr.ts, ja.ts, ru.ts, types.ts, zh-hant_assistant.ts, zh.ts}` — host i18n strings incl. Aro additions
+- `apps/desktop/src/i18n/{ar_assistant.ts, de.ts, en.ts, es.ts, fr.ts, ja.ts, ru.ts, types.ts, zh-hant_assistant.ts, zh.ts}` — host i18n strings incl. OLYQA additions
 - `apps/desktop/src/main.tsx` — app entry: `data-aro-ui`/`data-theme` opt-in for the primary window, `import './aro/register'`
 - `apps/desktop/src/global.d.ts`, `apps/desktop/src/types/hermes.ts` — fork wire typing (§G: `aroBridge`, `cloneRepository`, `branchSwitch` create param)
-- `apps/desktop/index.html`, `apps/desktop/product-identity.cjs`, `apps/desktop/electron-builder.config.cjs`, `apps/desktop/package.json` — Aro app identity/packaging
+- `apps/desktop/index.html`, `apps/desktop/product-identity.cjs`, `apps/desktop/electron-builder.config.cjs`, `apps/desktop/package.json` — OLYQA app identity/packaging
 - `apps/desktop/electron/{quit-finalization.ts, quit-finalization.test.ts}` — shutdown robustness from the base branch; **no Phase 4 work expected, guarded**
 
 **Must not modify**: everything in §2 rule 2; all files owned by A1–A11. Host component files (`src/components/**` except area-owned) are restyled only through `host-theme.css` selectors.
@@ -65,9 +65,9 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 **Dependencies / expected interfaces**: none (first). Every other area consumes: token classes (`--aro-*`, `--t-*`, `--d-*`), `ui.tsx` primitives, `Icons.tsx`, and requests new `host-theme.css` selectors through the lead (fleet-plan: shared component changes are batched here).
 
 **Acceptance criteria & verification**:
-- Theme round-trip on the Hermes theme store (persisted key `hermes-desktop-theme-v2`) with the Aro token layer reacting (status today: settings tree live ✓).
+- Theme round-trip on the Hermes theme store (persisted key `hermes-desktop-theme-v2`) with the OLYQA token layer reacting (status today: settings tree live ✓).
 - `data-design` (5 `--d-*` profiles), `data-density`, `data-motion` axes switch without regressions; `design-profiles` stays presentation-only (FEATURE_MAP row).
-- i18n smoke in all 9 locales (status: hermes-only, kept — Aro chrome is English-first, host strings translated).
+- i18n smoke in all 9 locales (status: hermes-only, kept — OLYQA chrome is English-first, host strings translated).
 - `conductor:*` / `aro:*` CustomEvent names remain stable (renderer-internal, excluded from WIRE_BASELINE by design; FEATURE_MAP `prototype-state-bus`).
 - Tests: existing suites touching theming/i18n stay green; typecheck + eslint clean.
 
@@ -103,7 +103,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 - `apps/desktop/src/app/contrib/surfaces.tsx` — `AroSidebar`↔`ChatSidebar` swap seam, plus its test files `apps/desktop/src/app/contrib/{surfaces.app-routes.test.tsx, surfaces.late-routes.test.tsx, surfaces.test.tsx}`
 - `apps/desktop/src/app/contrib/controller.tsx` — `AroTitlebar` mount + session drag wiring
 - `apps/desktop/src/app/shell/titlebar-controls.tsx`, `apps/desktop/src/app/shell/hooks/use-statusbar-items.tsx`
-- `apps/desktop/src/app/chat/sidebar/index.tsx`, `apps/desktop/src/app/chat/sidebar/profile-dropdown-switcher.tsx` (host ChatSidebar fallback, Aro-skinned)
+- `apps/desktop/src/app/chat/sidebar/index.tsx`, `apps/desktop/src/app/chat/sidebar/profile-dropdown-switcher.tsx` (host ChatSidebar fallback, OLYQA-skinned)
 
 **Custodian (host, read-only unless lead-gated)**: `src/app/command-palette/**`, `src/app/session-picker-overlay.tsx`, `src/app/chat/session-drag.ts`, keybinds store + `src/app/settings` keybinds page (shortcut-help listing), onboarding stores/first-launch wizard, telemetry opt-in surface, `src/app/shell/statusbar-controls.tsx`, `system-resources-statusbar.tsx`, `statusbar-context-menu.tsx` (+tests).
 
@@ -198,7 +198,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 
 **Acceptance criteria & verification**:
 - Live: trusted-Enter send, model control `z-ai/glm-5.2`, effort slider 4 → `data-level="ultra"` (live ✓), approval pill `smart↔manual` round-trip via `config.set {key:"approvals.mode"}` (live ✓), "Add context"/"Attach a project" buttons.
-- **`approval-yolo` closure (D-0015 parity gap)**: add `yolo` to the Aro pill menu (currently palette-only). UI-side change in `approval-mode-pill.tsx`; if the host `approval-mode-menu.tsx` must change, that is a lead-gated host edit. Verify by live `config.set` round-trip to `yolo` and back.
+- **`approval-yolo` closure (D-0015 parity gap)**: add `yolo` to the OLYQA pill menu (currently palette-only). UI-side change in `approval-mode-pill.tsx`; if the host `approval-mode-menu.tsx` must change, that is a lead-gated host edit. Verify by live `config.set` round-trip to `yolo` and back.
 - `composer-queue`: queue panel renders + drains on turn end (engine = Hermes; live check needs a completing turn → partially BLOCKED, Unknown 1).
 - `attachments`/`slash-commands`/`at-path-mentions`: wire surfaces live; file attach + native pickers not drivable headless (Unknown 3).
 - `external-ide` + `external-editors-list`: keep Phase 3 behavior live (preferred-IDE round-trip verified then; `BACKEND-TODO(editors)` markers stay).
@@ -293,7 +293,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 | `profiles-souls` | wired | Capabilities / system views |
 | `subagents` | wired | Capabilities / system views |
 
-**Owns (fork-touched)**: none. This area's surface is host code rendered under the Aro skin.
+**Owns (fork-touched)**: none. This area's surface is host code rendered under the OLYQA skin.
 
 **Custodian (host, read-only + lead-gated edits)**: `src/app/capabilities/**` (skills/toolsets/connectors/plugins tabs), `src/app/agents/**` (subagents/spawn tree), `src/app/artifacts/**`, `src/app/cron/**`, `src/app/messaging/**`, `src/app/profiles/**`, and the `src/api/{skills,toolsets,mcp,…}.ts` clients (frozen, consumed).
 
@@ -330,7 +330,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 | `tours-tips` | hermes-only | Capabilities / system views |
 | `session-import` | hermes-only | Chat core (moved: standalone host screen) |
 
-*Assignment note*: `wake-word` and `gpt-live` (same section) stay in A9 (voice family). Every area here is `hermes-only` (kept, restyled into the nearest Aro home — skill precedence rule 4).
+*Assignment note*: `wake-word` and `gpt-live` (same section) stay in A9 (voice family). Every area here is `hermes-only` (kept, restyled into the nearest OLYQA home — skill precedence rule 4).
 
 **Owns (fork-touched)**: none.
 
@@ -348,17 +348,17 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 
 **Blockers / open questions**: utility windows (HUD/pet/popouts) need window-creation checks in the harness; billing/vault may need credentials to go past the landing state — record as observed, don't claim deeper.
 
-### A8 — Aro pages & bridge (Wave 2, order 9th, parallel)
+### A8 — OLYQA pages & bridge (Wave 2, order 9th, parallel)
 
 **Features (5)**: `aro-bridge`, `aro-transcript`, `aro-review`, `aro-tasks`, `aro-design`
 
 | id | Status | Origin section |
 |---|---|---|
-| `aro-bridge` | wired | Aro pages |
-| `aro-transcript` | wired | Aro pages |
-| `aro-review` | partial | Aro pages |
-| `aro-tasks` | partial | Aro pages |
-| `aro-design` | local | Aro pages |
+| `aro-bridge` | wired | OLYQA pages |
+| `aro-transcript` | wired | OLYQA pages |
+| `aro-review` | partial | OLYQA pages |
+| `aro-tasks` | partial | OLYQA pages |
+| `aro-design` | local | OLYQA pages |
 
 **Owns (fork-touched)**:
 - `apps/desktop/src/aro/{AroBridgeView.tsx, bridge.ts}` — bridge session UI + `useAroBridge` (§G.3/G.4)
@@ -404,7 +404,7 @@ Rationale: A0 batches all shared-component/token changes before parallel work (f
 **Dependencies / expected interfaces**: A0 (styling), A2 (orb mount), A3 (composer row placement). `voice-orb` visibility pref stays `conductor.voice.orb` (SETTINGS_MERGE proto-only row).
 
 **Acceptance criteria & verification**:
-- Live: orb renders "Aro voice · Idle", dictation button present (already ✓).
+- Live: orb renders "OLYQA voice · Idle", dictation button present (already ✓).
 - Audio round-trips (dictation → transcript chip; orb conversation; auto-speak) are **BLOCKED headless** (D-0019) — verify wiring (Task 7 adoption) and record blocked checks with the mic/speaker precondition. Do not claim round-trips.
 - `wake-word`/`gpt-live`: host features kept; reachability + skin checks only (share A7's Unknown 7 sweep).
 - Tests: `voice-activity.test.tsx`, voice host suites.
@@ -455,7 +455,7 @@ Scope beyond the two IDs: fold every SETTINGS_MERGE row into a coherent settings
 **Dependencies / expected interfaces**: runs **after all other areas** — folds their settings surfaces in: A0 (design/density/motion axes + theme), A3 (model/provider/effort/approvals), A9 (voice prefs), A10 (rules entry point), A7 (billing/vault/connections pages are also settings-tree sections — coordinate verification, don't duplicate). Expects stable adapter/axis interfaces from each.
 
 **Acceptance criteria & verification**:
-- Live: full Hermes settings tree renders under the Aro skin (live ✓ today) — keep live after folding.
+- Live: full Hermes settings tree renders under the OLYQA skin (live ✓ today) — keep live after folding.
 - Every SETTINGS_MERGE `both` row round-trips against the real backend key in the harness (approval-mode pattern already proven, D-0018: `config.set {key, value}`).
 - Proto-only local settings persist + survive restart through A0/A10 interfaces; `whisper-local` is not exposed as working (SETTINGS_MERGE voice-engine note).
 - Migration rules honored: Hermes stored values win; `conductor.pref.permission` → `approvals.mode` mapping (`agent→smart`, `full→off`) documented, no cross-namespace writes (D-0011).
@@ -467,7 +467,7 @@ Scope beyond the two IDs: fold every SETTINGS_MERGE row into a coherent settings
 
 | id | Status | Why unmatched |
 |---|---|---|
-| `reply-backend-switch` | dropped | Architectural collapse per D-0008 — all replies go through the Hermes gateway; surviving control = Aro Bridge engine switch (A8 owns that surface). No Phase 4 work. |
+| `reply-backend-switch` | dropped | Architectural collapse per D-0008 — all replies go through the Hermes gateway; surviving control = OLYQA Bridge engine switch (A8 owns that surface). No Phase 4 work. |
 | `scripted-demo-engine` | dropped | Demo corpus not ported as chat data (D-0008); the bridge demo engine (A8) is the only surviving scripted path. No Phase 4 work. |
 | `nextjs-server-routes` | dropped | `/api/chat` and the `/api/workbench/stt` + `/api/workbench/tts` route handlers superseded by gateway + `/api/audio/*` (D-0008); hello route deleted. No Phase 4 work. |
 | `dead-template-deps` | dropped | ~40 unused prototype deps, not ported (D-0007). No Phase 4 work. |
@@ -513,7 +513,7 @@ Validation method: feature IDs and statuses extracted programmatically from `por
 | A5 Projects & git | 4 | 4/0/0/0/0 |
 | A6 Capabilities & system views | 10 | 10/0/0/0/0 |
 | A7 Hermes-only host screens | 15 | 0/0/0/15/0 |
-| A8 Aro pages & bridge | 5 | 2/2/1/0/0 |
+| A8 OLYQA pages & bridge | 5 | 2/2/1/0/0 |
 | A9 Voice | 5 | 3/0/0/2/0 |
 | A10 Local surfaces | 3 | 0/0/3/0/0 |
 | A11 Settings & preferences | 2 | 1/0/0/1/0 |

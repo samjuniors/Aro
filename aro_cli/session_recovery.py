@@ -1,4 +1,4 @@
-"""Offline, non-destructive recovery for a damaged Aro session database.
+"""Offline, non-destructive recovery for a damaged OLYQA session database.
 
 The source is never opened by SQLite: it and its WAL/SHM/journal sidecars are copied to a disposable
 work dir first. Canonical rows are copied into a fresh current-schema database; derived FTS tables and
@@ -328,10 +328,10 @@ def _snapshot_and_inspect(
         snapshot_source, copied = _copy_source_bundle(source, Path(temp_dir.name))
         if _source_fingerprint(source) != before:
             raise SessionRecoverySafetyError(
-                "The source database bundle changed while it was being copied. Stop every Aro process using this "
+                "The source database bundle changed while it was being copied. Stop every OLYQA process using this "
                 "profile and retry. This includes the interactive `aro` CLI session this command may have been "
                 "launched from: a running parent CLI writes session bookkeeping (compression ticks, context "
-                "tracking) to state.db in the background and counts as an Aro process even after the gateway is "
+                "tracking) to state.db in the background and counts as an OLYQA process even after the gateway is "
                 "stopped. Run the recovery from a fresh shell with no `aro` session open, or point --source at an "
                 "immutable snapshot copy of the database."
             )

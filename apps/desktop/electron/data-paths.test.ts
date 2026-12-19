@@ -77,7 +77,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
   )
 })
 
-test('a separate Hermes Agent install in ~/.hermes is never adopted as the Aro home', (): void => {
+test('a separate Hermes Agent install in ~/.hermes is never adopted as the OLYQA home', (): void => {
   const windowsHome: string = 'C:\\Users\\test'
   const env: NodeJS.ProcessEnv = { LOCALAPPDATA: 'C:\\Users\\test\\AppData\\Local' }
 

@@ -1,4 +1,4 @@
-"""Fresh Aro Cloud ID token for a model call routed through the Aro Cloud Gateway (ADR-0032).
+"""Fresh OLYQA Cloud ID token for a model call routed through the OLYQA Cloud Gateway (ADR-0032).
 
 The desktop main process owns the Firebase session (refresh token in OS-encrypted storage). The
 worker asks for a short-lived ID token over the stdio channel when a gateway request needs one and

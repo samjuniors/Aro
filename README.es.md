@@ -1,6 +1,6 @@
-# Aro
+# OLYQA
 
-Aro es un agente de IA para desarrollo de software, local y compatible con cualquier modelo, mantenido por [samjuniors](https://github.com/samjuniors).
+OLYQA es un agente de IA para desarrollo de software, local y compatible con cualquier modelo, mantenido por [samjuniors](https://github.com/samjuniors).
 
 **Estado:** beta. La versión actual es la CLI y la interfaz de terminal (`aro`, `aro --tui`). La aplicación de escritorio llegará en una beta posterior.
 
@@ -9,4 +9,4 @@ Aro es un agente de IA para desarrollo de software, local y compatible con cualq
 - [Notas y criterios de publicación](docs/RELEASING.md)
 - [Problemas y soporte](https://github.com/samjuniors/Aro/issues)
 
-Aro utiliza componentes derivados de Hermes Agent de Nous Research, sujetos a la licencia MIT. Consulte [LICENSE](LICENSE) y [NOTICE](NOTICE).
+OLYQA utiliza componentes derivados de Hermes Agent de Nous Research, sujetos a la licencia MIT. Consulte [LICENSE](LICENSE) y [NOTICE](NOTICE).

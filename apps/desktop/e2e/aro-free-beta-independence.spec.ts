@@ -1,9 +1,9 @@
 /**
  * Windows Electron E2E acceptance test:
- *   - Clean Aro launch without Hermes Gateway or Nous account
+ *   - Clean OLYQA launch without Hermes Gateway or Nous account
  *   - Offline workspace navigation without endless spinner
- *   - Aro Free Beta BYOK Plan & Usage renders without Nous as default billing
- *   - Aro direct stdio runtime IPC bridge is exposed through preload
+ *   - OLYQA Free Beta BYOK Plan & Usage renders without Nous as default billing
+ *   - OLYQA direct stdio runtime IPC bridge is exposed through preload
  *
  * Prerequisite: `node apps/desktop/scripts/build.mjs` must have built dist/.
  */
@@ -18,12 +18,12 @@ test.afterAll(async () => {
   fixture = null
 })
 
-test.describe('Aro independence from Hermes Gateway and Nous Billing', () => {
+test.describe('OLYQA independence from Hermes Gateway and Nous Billing', () => {
   test.beforeEach(() => {
     allowErrorBanners()
   })
 
-  test('launches offline, exposes Aro runtime IPC, and renders Aro Free Beta Plan & Usage without Nous default billing', async () => {
+  test('launches offline, exposes OLYQA runtime IPC, and renders OLYQA Free Beta Plan & Usage without Nous default billing', async () => {
     fixture = await setupDeadBackend({ fakeError: true })
     const { page } = fixture
 
@@ -34,7 +34,7 @@ test.describe('Aro independence from Hermes Gateway and Nous Billing', () => {
     await expect(page.getByRole('dialog')).toBeHidden({ timeout: 10_000 })
     await expect(page.getByTestId('offline-runtime-banner')).toBeVisible({ timeout: 10_000 })
 
-    // 2. Verify Electron preload exposes Aro-owned runtime supervisor IPC & transport switching.
+    // 2. Verify Electron preload exposes OLYQA-owned runtime supervisor IPC & transport switching.
     const runtimeBridge = await page.evaluate(async () => {
       const desktop = (
         window as unknown as {
@@ -74,15 +74,15 @@ test.describe('Aro independence from Hermes Gateway and Nous Billing', () => {
     expect(runtimeBridge.switched).toBe('direct-stdio')
     expect(runtimeBridge.requiresHermesGateway).toBe(false)
 
-    // 3. Navigate to Settings -> Plan & Usage while offline; verify Aro Free Beta (BYOK)
-    //    and confirm Nous never appears as Aro's default billing account.
+    // 3. Navigate to Settings -> Plan & Usage while offline; verify OLYQA Free Beta (BYOK)
+    //    and confirm Nous never appears as OLYQA's default billing account.
     await page.evaluate(() => {
       window.location.hash = '#/settings?tab=billing'
     })
 
     const planCard = page.getByTestId('aro-plan-card')
     await expect(planCard).toBeVisible({ timeout: 15_000 })
-    await expect(planCard).toContainText('Aro Free Beta')
+    await expect(planCard).toContainText('OLYQA Free Beta')
     await expect(planCard).toContainText(/No subscription required/i)
     await expect(page.getByText(/Model Provider Billing/i)).toBeVisible()
     await expect(page.getByTestId('nous-third-party-attribution')).toHaveCount(0)

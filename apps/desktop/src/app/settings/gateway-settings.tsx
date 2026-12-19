@@ -1506,7 +1506,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           mounting registry editors in connection-only or recovery views. */}
       {embedded || standalone ? null : (
         <>
-          {/* Aro Cloud is not part of the beta.2 release: dev builds keep it for gateway work, and an
+          {/* OLYQA Cloud is not part of the beta.2 release: dev builds keep it for gateway work, and an
               installed build shows it only when launched with --aro-cloud. */}
           {import.meta.env.DEV || $aroCloudEnabled.get() ? <AroCloudGatewaySection /> : null}
           <ConnectionsRegistrySection />

@@ -361,7 +361,7 @@ def test_forged_unlocked_claim_file_rejected(tmp_path: Path):
         ({"pid": 1006, "exe": r"C:\venv\Scripts\python.exe", "cmdline": ["python", "-m", "tui_gateway.entry"], "environ": PermissionError("denied")}, "inaccessible_environ"),
         ({"pid": 1007, "exe": r"C:\bin\bash.exe", "cmdline": ["bash", "scripts/install.sh"], "environ": {}}, "installer_or_shell_holder"),
         ({"pid": 1008, "exe": r"C:\Program Files\PowerShell\7\pwsh.exe", "cmdline": ["pwsh", "-File", "install.ps1"], "environ": {}}, "installer_or_shell_holder"),
-        ({"pid": 1009, "exe": r"C:\Aro\Aro.exe", "cmdline": ["Aro.exe"], "environ": {}}, "legacy_unleased_worker"),
+        ({"pid": 1009, "exe": r"C:\OLYQA\Aro.exe", "cmdline": ["Aro.exe"], "environ": {}}, "legacy_unleased_worker"),
         ({"pid": 1010, "exe": r"C:\Program Files\nodejs\node.exe", "cmdline": ["node", "apps/desktop/electron/main.js"], "environ": {}}, "desktop_or_bridge_holder"),
         ({"pid": 1011, "exe": r"C:\venv\Scripts\python.exe", "cmdline": ["python", "-m", "gateway.run"], "environ": {"SEC01_LEASE_PROTO": "1"}}, "multiplex_host_active"),
         ({"pid": 1012, "exe": r"C:\venv\Scripts\python.exe", "cmdline": ["python", "-m", "aro_cli.main", "serve", "--host", "127.0.0.1"], "environ": {"SEC01_LEASE_PROTO": "1"}}, "multiplex_host_active"),

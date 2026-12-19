@@ -53,7 +53,7 @@ _ACCESS_DENIED_PATTERN = re.compile(rf"({_ACCESS_DENIED_WORDS})", re.IGNORECASE)
 _LAST_SPAWN_BREAKAWAY_FALLBACK: dict = {"fallback": False}
 
 _TASK_NAME_DEFAULT = "Hermes_Gateway"
-_TASK_DESCRIPTION = "Aro Gateway - Messaging Platform Integration"
+_TASK_DESCRIPTION = "OLYQA Gateway - Messaging Platform Integration"
 _TASK_LOGON_DELAY = "PT30S"
 _TASK_RESTART_INTERVAL = "PT1M"
 _TASK_RESTART_COUNT = 999
@@ -128,7 +128,7 @@ def _normalize_windows_path(value: str) -> str:
 
 def hermes_owns_windows_service(name: str, binpath: str, hermes_roots: tuple[str, ...]) -> bool:
     """Positive ownership of an SCM service: Hermes-named (``hermes*``) or its binary path starts under a
-    Aro root. Pure so it is testable off-Windows. A Scheduled-Task-launched gateway descends from
+    OLYQA root. Pure so it is testable off-Windows. A Scheduled-Task-launched gateway descends from
     ``svchost.exe`` hosting ``Schedule``; without this gate the updater took Task Scheduler for the
     gateway's supervisor and ``sc.exe stop Schedule`` aborted every update (#97208)."""
     normalized_name = "".join(char for char in name.casefold() if char.isalnum())
@@ -225,7 +225,7 @@ def _is_running_as_admin() -> bool:
 
 
 def _current_profile_cli_args() -> list[str]:
-    """Return CLI args that preserve the current Aro profile."""
+    """Return CLI args that preserve the current OLYQA profile."""
     from aro_cli.gateway import _profile_arg
 
     profile_arg = _profile_arg()
@@ -904,7 +904,7 @@ def _offer_elevated_install(headline: str, force: bool, start_now: bool, start_o
     print("  UAC is Windows' admin approval prompt; it is needed to create/update the Scheduled Task.")
     if prompt_yes_no("  Open the UAC prompt now?", False):
         if _launch_elevated_install(force=force, start_now=start_now, start_on_login=start_on_login):
-            print("✓ Launched elevated Aro gateway install prompt.")
+            print("✓ Launched elevated OLYQA gateway install prompt.")
             if start_now:
                 print("  Approve the Windows UAC prompt; the elevated install will start the gateway afterwards.")
             else:
@@ -1332,7 +1332,7 @@ def uninstall() -> None:
             print("  UAC is Windows' admin approval prompt; it is needed to remove the Scheduled Task.")
             if prompt_yes_no("  Open the UAC prompt now?", False):
                 if _launch_elevated_gateway_command("uninstall"):
-                    print("✓ Launched elevated Aro gateway uninstall prompt.")
+                    print("✓ Launched elevated OLYQA gateway uninstall prompt.")
                     print("  Approve the Windows UAC prompt, then run: aro gateway status")
                     return
                 print("⚠ Elevated uninstall prompt was unavailable or cancelled.")

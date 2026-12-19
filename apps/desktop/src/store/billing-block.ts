@@ -56,7 +56,7 @@ export function requestBillingSettings(targetView: 'overview' | 'nous-provider' 
  * The single recovery action for a billing wall, shared by the toast and the
  * in-chat banner so both behave identically: third-party providers deep-link
  * directly to their own billing dashboard; Nous routes to the isolated
- * third-party Nous provider billing section (never Aro's default plan page).
+ * third-party Nous provider billing section (never OLYQA's default plan page).
  */
 export function runBillingRecovery(block: BillingBlock): void {
   if (block.is_nous) {

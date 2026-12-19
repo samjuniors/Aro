@@ -1,4 +1,4 @@
-"""Aro CLI - Unified command-line interface for Aro."""
+"""OLYQA CLI - Unified command-line interface for OLYQA."""
 
 import sys
 

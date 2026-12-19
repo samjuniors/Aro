@@ -37,7 +37,7 @@ describe('aro-account-store', () => {
   const sampleSession: AroAccountSession = {
     uid: 'uid_1',
     email: 'user1@aro.dev',
-    displayName: 'Aro Dev 1',
+    displayName: 'OLYQA Dev 1',
     idToken: 'eyJhbGci.test.sig',
     refreshToken: 'rf_test_1',
     expiresAt: Date.now() + 3600 * 1000,

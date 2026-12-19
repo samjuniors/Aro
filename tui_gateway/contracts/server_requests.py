@@ -232,5 +232,5 @@ class CloudIdTokenResult(Result):
 
 
 server_request("aro.cloud.id_token", params=ServerRequestParams, result=CloudIdTokenResult,
-               doc="Fresh Aro Cloud (Firebase) ID token for the worker's own profile. Answered inside the "
+               doc="Fresh OLYQA Cloud (Firebase) ID token for the worker's own profile. Answered inside the "
                    "desktop main process from its encrypted session store, never by the renderer (ADR-0032).")

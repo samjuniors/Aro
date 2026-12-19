@@ -1,4 +1,4 @@
-"""Aro repository and GitHub release identity checks (standard library only).
+"""OLYQA repository and GitHub release identity checks (standard library only).
 
 These are safety gates, not a substitute for native installer acceptance.
 The source manifests intentionally use 0.0.0 as a build-time placeholder;
@@ -20,9 +20,9 @@ INSTALLER_SUFFIXES = (".exe", ".msix", ".msixbundle", ".dmg", ".zip", ".appimage
 def audit_repository(root: Path = ROOT) -> list[str]:
     errors = []
     checks = {
-        "README.md": ("Aro", "AroMain", "docs/RELEASING.md"),
-        "INSTALL.md": ("setup-aro.ps1", "Aro"),
-        "CONTRIBUTING.md": ("AroMain", "Aro"),
+        "README.md": ("OLYQA", "AroMain", "docs/RELEASING.md"),
+        "INSTALL.md": ("setup-aro.ps1", "OLYQA"),
+        "CONTRIBUTING.md": ("AroMain", "OLYQA"),
         ".github/CODEOWNERS": ("@samjuniors",),
         "SECURITY.md": ("samjuniors/Aro/security/advisories/new",),
     }
@@ -73,15 +73,15 @@ def audit_release(tag: str, assets: list[str]) -> list[str]:
             errors.append(f"upstream-branded release asset: {name}")
         if lower.endswith(INSTALLER_SUFFIXES):
             installers.append(name)
-            if not (name.startswith("Aro-") or name.startswith("AroBundled-") or name.startswith("AroLight-")):
-                errors.append(f"unexpected Aro artifact identity: {name}")
+            if not (name.startswith("OLYQA-") or name.startswith("AroBundled-") or name.startswith("AroLight-")):
+                errors.append(f"unexpected OLYQA artifact identity: {name}")
             # Explicit delimiters prevent accepting 1.0.0-beta.20 for beta.2.
             if not re.search(r"(?<![\w.])" + re.escape(version) + r"(?![\w.])", name):
                 errors.append(f"installer version does not match {tag}: {name}")
             if re.search(r"(?<!\d)0\.0\.0(?!\d)", name):
                 errors.append(f"installer contains development placeholder 0.0.0: {name}")
     if not installers:
-        errors.append("no installable Aro binary found in assets")
+        errors.append("no installable OLYQA binary found in assets")
     if "-beta." in version or "-rc." in version:
         if any(Path(item).name.lower() == "latest.yml" for item in assets):
             errors.append("prerelease contains stable-channel latest.yml; inspect updater isolation")
@@ -91,7 +91,7 @@ def audit_release(tag: str, assets: list[str]) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("repo", help="verify Aro public repository identity")
+    commands.add_parser("repo", help="verify OLYQA public repository identity")
     release = commands.add_parser("release", help="verify candidate/published artifact names")
     release.add_argument("--tag", help="release tag, e.g. v1.0.0-beta.2")
     release.add_argument("--asset", action="append", default=[], help="asset filename, repeated")
@@ -115,7 +115,7 @@ def main(argv: list[str] | None = None) -> int:
         print("ERROR:", error, file=sys.stderr)
     if errors:
         return 1
-    print("PASS: Aro", args.command, "identity checks")
+    print("PASS: OLYQA", args.command, "identity checks")
     return 0
 
 

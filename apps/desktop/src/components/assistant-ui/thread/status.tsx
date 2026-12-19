@@ -55,7 +55,7 @@ const HintText: FC<{ children: ReactNode }> = ({ children }) => (
   <span className={cn(SCAFFOLD_LABEL_CLASS, 'shimmer min-w-0 flex-1 truncate')}>{children}</span>
 )
 
-/** The Aro stream tile (prototype StreamingRow grammar): 26px iris tile with
+/** The OLYQA stream tile (prototype StreamingRow grammar): 26px iris tile with
  *  a breathing bolt + three staggered breathing dots. Pure presentation over
  *  the REAL wait signal — the label/timer/hint logic beside it is untouched. */
 const AroStreamPulse: FC = () => (
@@ -396,7 +396,7 @@ export const TurnActivityIndicator: FC = () => {
       className={cn(!active && 'sr-only')}
       data-slot="aui_turn-activity"
       data-state={active ? 'active' : 'idle'}
-      label={active ? hint || 'Aro is working' : ''}
+      label={active ? hint || 'OLYQA is working' : ''}
     >
       {active && (
         <>

@@ -134,7 +134,7 @@ export function failDesktopBoot(message: string) {
 
 /**
  * Dismiss the blocking boot-failure modal and let the user continue using
- * local Aro workspace surfaces (files, tasks, rules, local settings) while
+ * local OLYQA workspace surfaces (files, tasks, rules, local settings) while
  * keeping the latched backend error available for retry or recovery.
  */
 export function enterOfflineWorkspaceMode() {

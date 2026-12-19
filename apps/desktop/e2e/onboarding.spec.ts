@@ -31,7 +31,7 @@ test.describe('onboarding with no provider configured', () => {
     // provider is configured.
     await waitForOnboarding(fixture.page, 90_000)
 
-    const setup = fixture.page.getByRole('region', { name: 'Aro setup', exact: true })
+    const setup = fixture.page.getByRole('region', { name: 'OLYQA setup', exact: true })
     await setup.getByRole('button', { name: 'Use a cloud account', exact: true }).click()
     await expect(setup.getByRole('button', { name: /Nous Portal/ })).toBeVisible()
     await expect(setup.getByText('Recommended', { exact: true })).toHaveCount(0)
@@ -46,7 +46,7 @@ test.describe('onboarding with no provider configured', () => {
       return
     }
 
-    const setup = fixture.page.getByRole('region', { name: 'Aro setup', exact: true })
+    const setup = fixture.page.getByRole('region', { name: 'OLYQA setup', exact: true })
     await expect(setup.locator('.aro-setup-actions button')).toHaveCount(3)
     await fixture.page.screenshot({ animations: 'disabled', path: test.info().outputPath('welcome.png') })
     await setup.getByRole('button', { name: 'Paste an API key', exact: true }).click()
@@ -56,10 +56,10 @@ test.describe('onboarding with no provider configured', () => {
     await setup.getByRole('button', { name: 'Paste an API key', exact: true }).click()
     await setup.getByRole('button', { name: 'Set up later', exact: true }).click()
     await waitForAppReady(fixture)
-    await expect(fixture.page.getByRole('region', { name: 'Aro setup', exact: true })).toHaveCount(0)
+    await expect(fixture.page.getByRole('region', { name: 'OLYQA setup', exact: true })).toHaveCount(0)
     await expectVisualSnapshot(fixture.page, { name: 'onboarding-workspace', app: fixture.app })
     await fixture.page.reload()
     await waitForAppReady(fixture)
-    await expect(fixture.page.getByRole('region', { name: 'Aro setup', exact: true })).toHaveCount(0)
+    await expect(fixture.page.getByRole('region', { name: 'OLYQA setup', exact: true })).toHaveCount(0)
   })
 })

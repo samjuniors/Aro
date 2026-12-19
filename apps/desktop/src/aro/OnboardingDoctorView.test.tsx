@@ -28,7 +28,7 @@ describe('OnboardingStrip and AroDoctorPage (OnboardingDoctorView.tsx)', () => {
       render(<OnboardingStrip />)
 
       expect(screen.getByTestId('onboarding-strip')).toBeDefined()
-      expect(screen.getByText('Get Aro Running')).toBeDefined()
+      expect(screen.getByText('Get OLYQA Running')).toBeDefined()
       expect(screen.getByText('Runtime')).toBeDefined()
       expect(screen.getByText('Gateway connected')).toBeDefined()
       expect(screen.getByText('Workspace')).toBeDefined()

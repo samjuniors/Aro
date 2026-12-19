@@ -16,7 +16,7 @@ import {
   userTaskToCard
 } from './live'
 
-describe('Aro Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
+describe('OLYQA Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
   afterEach(() => {
     cleanup()
   })
@@ -196,7 +196,7 @@ describe('Aro Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
       const events: AroBridgeEvent[] = [
         { type: 'session_start', sessionId: 's1', model: 'aro-4-70b', tools: ['web_search'] },
         { type: 'thinking', label: 'Considering task', ms: 50 },
-        { type: 'tool_call', callId: 'c1', tool: 'web_search', args: { q: 'Aro port' } },
+        { type: 'tool_call', callId: 'c1', tool: 'web_search', args: { q: 'OLYQA port' } },
         { type: 'tool_result', callId: 'c1', ok: true, ms: 120, summary: '1 hit', lines: ['Found result'] },
         { type: 'assistant_delta', text: 'Hello ' },
         { type: 'assistant_delta', text: 'world!' },

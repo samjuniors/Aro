@@ -21,7 +21,7 @@ A named mutex or dotenv writer lock alone is insufficient: old and independent l
 
 ## Required contract before implementation can authorize transition
 
-1. **One launch authority:** all supported Aro Desktop worker launches for the affected profile must acquire a shared OS-level per-profile transition lease before spawn and hold it until confirmed process exit. The migration coordinator must acquire the same lease exclusively. Define behavior for old installed versions that do not participate; until they are retired or positively quiesced, transition is refused.
+1. **One launch authority:** all supported OLYQA Desktop worker launches for the affected profile must acquire a shared OS-level per-profile transition lease before spawn and hold it until confirmed process exit. The migration coordinator must acquire the same lease exclusively. Define behavior for old installed versions that do not participate; until they are retired or positively quiesced, transition is refused.
 2. **Stable profile binding:** derive canonical profile directory identity in the trusted parent, bind it to the lease and worker handshake, and revalidate it immediately before cleanup. Do not accept renderer-supplied paths, mutable profile names or command-line claims as authority.
 3. **Process proof:** for every candidate process, obtain a stable process handle / creation identity, executable identity and a bounded versioned challenge-response tied to the profile identity. A process that cannot be positively classified, or that uses an unsupported/mixed protocol version, blocks transition. Never kill unrelated processes.
 4. **No launch gap:** prove that no supported launcher can create a worker between census and cleanup. A process snapshot plus an advisory mutex that old launchers ignore does not satisfy this requirement.
@@ -30,11 +30,11 @@ A named mutex or dotenv writer lock alone is insufficient: old and independent l
 
 ## Current disposition
 
-No shared process-lease, census, or migration activation code was added: the source does not yet provide the launch authority needed to make a process census race-free. A separate in-process supervisor stop/start race was corrected on 2026-12-02 (see the Aro agent handoff); this does not identify or exclude independent processes. Do not wire the dormant migration or protected pipe into normal startup. Keep Gate A inactive, Gate B and installed upgrade disabled, and production migration prohibited. Next work is to finish the credential-consumer entrypoint/import-order inventory, then design the shared per-profile OS lease and legacy-version retirement/quiescence policy as an explicit architecture decision. Only after that contract is complete should implementation and process-census tests begin.
+No shared process-lease, census, or migration activation code was added: the source does not yet provide the launch authority needed to make a process census race-free. A separate in-process supervisor stop/start race was corrected on 2026-12-02 (see the OLYQA agent handoff); this does not identify or exclude independent processes. Do not wire the dormant migration or protected pipe into normal startup. Keep Gate A inactive, Gate B and installed upgrade disabled, and production migration prohibited. Next work is to finish the credential-consumer entrypoint/import-order inventory, then design the shared per-profile OS lease and legacy-version retirement/quiescence policy as an explicit architecture decision. Only after that contract is complete should implementation and process-census tests begin.
 
 ## Follow-up architecture audit: multiplexed profile hosts
 
-The first lease sketch must not be implemented as a single mutex keyed only to the process launch home. A further live-source audit on 2026-12-02 found that Aro supports hosts that serve multiple profile homes in one process and can add/remove served profiles while running:
+The first lease sketch must not be implemented as a single mutex keyed only to the process launch home. A further live-source audit on 2026-12-02 found that OLYQA supports hosts that serve multiple profile homes in one process and can add/remove served profiles while running:
 
 - `tui_gateway/launch_profile_policy.py::_servable_profile_homes()` enumerates the launch home plus every servable named profile. `activate_multi_profile_hosting_eagerly()` activates this topology at startup.
 - `gateway/run_profile_reconcile.py::reconcile_served_profiles()` re-enumerates the set and hot-adds/removes profiles on a 30-second watcher or control-socket request.
@@ -43,7 +43,7 @@ The first lease sketch must not be implemented as a single mutex keyed only to t
 
 Therefore the lease contract must be **per stable profile identity, held by every process while that process can read/use that profile**, not one lease per executable or launch home. Initial host startup must acquire the complete initial served-profile lease set before any adapter, MCP discovery, secret hydration or credential-consuming work. Hot-add must acquire and validate the profile lease before `_start_one_profile_adapters`; failed acquisition must refuse serving that profile. Unserve must stop admission, complete adapter/MCP/agent teardown, then release that profile lease as the final step. A migration coordinator obtains an exclusive transition lease for that identity and may proceed only after all reader leases have drained; timeout/unknown legacy process means refuse.
 
-Aro currently allows more than one process topology (Desktop direct stdio, CLI/TUI, serve/dashboard multiplexer, and compatibility gateway). The architecture must enumerate all credential-consuming entrypoints and make them participate. A process that cannot participate (older install, external/independent launcher, unsupported platform, unreadable profile identity) remains an unconditional migration blocker. Merely locking the launch profile, adding a mutex to `tui_gateway.entry`, or checking the served-profile registry after adapter startup is not sufficient.
+OLYQA currently allows more than one process topology (Desktop direct stdio, CLI/TUI, serve/dashboard multiplexer, and compatibility gateway). The architecture must enumerate all credential-consuming entrypoints and make them participate. A process that cannot participate (older install, external/independent launcher, unsupported platform, unreadable profile identity) remains an unconditional migration blocker. Merely locking the launch profile, adding a mutex to `tui_gateway.entry`, or checking the served-profile registry after adapter startup is not sufficient.
 
 **Required implementation order:** inventory and map all credential-consuming process entrypoints; define a cross-process per-profile reader lease / exclusive migration lease protocol and version negotiation; integrate acquisition before each entrypoint can hydrate/read credentials; integrate dynamic hot-add/unserve boundaries; then add the exclusive migration coordinator. Keep migration disabled until every supported reader participates and a legacy-runtime retirement/quiescence policy is tested. Windows-specific kernel objects may be prototyped, but must not be treated as portable or complete without matching behavior/tests on every supported platform.
 ## Credential-consumer entrypoint inventory — 2026-12-02
@@ -78,7 +78,7 @@ This is a first-pass source inventory, not proof of exhaustive coverage. Search 
 3. Classify direct `os.environ` provider reads and client constructors that cache credentials, especially `agent/credential_pool.py`, `agent/anthropic_credentials.py`, `aro_cli/models.py`, `runtime_provider*`, provider adapters and tool backends.
 4. Trace each child spawn and decide whether it inherits credential values, can read the profile itself, or can outlive its parent. Include restart/update/dashboard/serve helpers and cross-platform paths.
 5. Trace gateway multiplexing from initial served-profile enumeration through hot-add and full teardown, including failure/rollback paths. Lease release must be last and must happen even when startup partially fails.
-6. Decide and document which process types are outside the supported Aro credential boundary. If they can access legacy `.env` files or provider keys, they remain migration blockers until retired or positively quiesced.
+6. Decide and document which process types are outside the supported OLYQA credential boundary. If they can access legacy `.env` files or provider keys, they remain migration blockers until retired or positively quiesced.
 
 No code was changed during this inventory. It is not exhaustive enough to implement a universal bootstrap safely. The lease protocol must not be added at only one of the seams above.
 ### Follow-up: concrete installed entrypoints and dotenv import sites
@@ -205,12 +205,12 @@ Exhaustive source audit across `pyproject.toml`, `aro_cli`, `hermes_cli`, `agent
 
 ### 6. Out-of-boundary / non-participating processes (unconditional migration blockers)
 
-The following process classes cannot hold the Aro per-profile OS reader lease and **must block migration** whenever detected or when pointing at an eligible profile:
+The following process classes cannot hold the OLYQA per-profile OS reader lease and **must block migration** whenever detected or when pointing at an eligible profile:
 1. Shell installers, project setup, and container hooks (`scripts/install.sh:769`, `setup-aro.sh:169`, `docker/stage2-hook.sh:20,86`, `install.ps1`).
-2. Older/pre-lease Aro or Hermes installations (including legacy `dashboard --no-open` / pre-`serve` runtimes tolerated by `apps/desktop/electron/backend-command.ts:5-10`).
+2. Older/pre-lease OLYQA or Hermes installations (including legacy `dashboard --no-open` / pre-`serve` runtimes tolerated by `apps/desktop/electron/backend-command.ts:5-10`).
 3. Processes matching `python -m hermes_cli.main` or `aro`/`aro.exe` until `aro_cli/update_cmd_windows.py:253-256` (`_hermes_holder_subcommand`) is updated to recognize them.
 4. Unknown/inaccessible OS processes whose executable, cmdline, or profile binding cannot be positively verified (fail closed; never kill).
-5. External third-party scripts/tools or legacy `dotenv` consumers accessing `~/.hermes/.env` outside the Aro runtime.
+5. External third-party scripts/tools or legacy `dotenv` consumers accessing `~/.hermes/.env` outside the OLYQA runtime.
 
 ## Testable two-stage bootstrap & per-stable-profile lease contract (design spec — NOT active)
 

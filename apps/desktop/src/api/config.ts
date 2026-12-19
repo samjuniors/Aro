@@ -176,7 +176,7 @@ export function getHermesConfigSchema(profile?: ProfileScope): Promise<ConfigSch
   })
 }
 
-/** Existing config PUT, with optional Aro-only optimistic field checks.
+/** Existing config PUT, with optional OLYQA-only optimistic field checks.
  * The precondition list is attached only when the server advertises support
  * in GET /api/config/schema; legacy Hermes integrations retain their payload.
  */

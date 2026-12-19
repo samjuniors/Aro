@@ -1,14 +1,14 @@
-# Aro Agent Security Policy
+# OLYQA Agent Security Policy
 
-This document describes Aro Agent's trust model, names the one
+This document describes OLYQA Agent's trust model, names the one
 security boundary the project treats as load-bearing, and defines the
 scope for vulnerability reports.
 
 ## 1. Reporting a Vulnerability
 
 Report privately via [GitHub Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new)
-to the Aro maintainers. Do not open public issues for
-security vulnerabilities. **Aro Agent does not operate a bug
+to the OLYQA maintainers. Do not open public issues for
+security vulnerabilities. **OLYQA Agent does not operate a bug
 bounty program.**
 
 A useful report includes:
@@ -31,13 +31,13 @@ through the private security channel.
 
 ## 2. Trust Model
 
-Aro Agent is a single-tenant personal agent. Its posture is
+OLYQA Agent is a single-tenant personal agent. Its posture is
 layered, and the layers are not equally load-bearing. Reporters and
 operators should reason about them in the same terms.
 
 ### 2.1 Definitions
 
-- **Agent process.** The Python interpreter running Aro Agent,
+- **Agent process.** The Python interpreter running OLYQA Agent,
   including any Python modules it has loaded (skills, plugins,
   hook handlers).
 - **Terminal backend.** A pluggable execution target for the
@@ -48,9 +48,9 @@ operators should reason about them in the same terms.
   agent's context: operator input, web fetches, email, gateway
   messages, file reads, MCP server responses, tool results.
 - **Trust envelope.** The set of resources an operator has implicitly
-  granted Aro Agent access to by running it — typically, whatever
+  granted OLYQA Agent access to by running it — typically, whatever
   the operator's own user account can reach on the host.
-- **Stance.** An explicit statement in Aro Agent's documentation
+- **Stance.** An explicit statement in OLYQA Agent's documentation
   or code about how a consuming layer (adapter, UI, file writer,
   shell) should treat agent output — e.g. "the dashboard renders
   agent output as inert HTML."
@@ -64,7 +64,7 @@ pattern scanner, not any tool allowlist. Any in-process component
 that screens LLM output is a heuristic operating on an
 attacker-influenced string, and this policy treats it as such.
 
-Aro Agent supports two OS-level isolation postures. They address
+OLYQA Agent supports two OS-level isolation postures. They address
 different threats and an operator should choose deliberately.
 
 #### Terminal-backend isolation
@@ -94,9 +94,9 @@ sandbox. Every code path — shell, code-execution, MCP, file tools,
 plugins, hooks, skill loading — is subject to the same filesystem,
 network, process, and (where applicable) inference policy.
 
-Aro Agent supports this in two ways:
+OLYQA Agent supports this in two ways:
 
-- **Aro Agent's own Docker image and Compose setup.** Lighter-
+- **OLYQA Agent's own Docker image and Compose setup.** Lighter-
   weight; the agent runs in a standard container with operator-
   configured mounts and network policy.
 - **[NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell)**.
@@ -106,7 +106,7 @@ Aro Agent supports this in two ways:
   hot-reloadable. Credentials are injected from a Provider store
   and never touch the sandbox filesystem.
 
-Under a whole-process wrapper, Aro Agent's in-process heuristics
+Under a whole-process wrapper, OLYQA Agent's in-process heuristics
 (§2.4) function as accident-prevention layered on top of a real
 boundary. This is the supported posture when the agent ingests
 content from surfaces the operator does not control — the open web,
@@ -120,7 +120,7 @@ outside the supported security posture.
 
 ### 2.3 Credential Scoping
 
-Aro Agent filters the environment it passes to its lower-trust
+OLYQA Agent filters the environment it passes to its lower-trust
 in-process components: shell subprocesses, MCP subprocesses,
 cron job scripts, and the code-execution child. Credentials like
 provider API keys and gateway tokens are stripped by default;
@@ -163,8 +163,8 @@ called out separately because plugins are architecturally heavier
 and often ship their own background services, network listeners,
 and dependencies.
 
-A malicious or buggy plugin is not a vulnerability in Aro Agent
-itself. Bugs in Aro Agent's plugin-install or plugin-discovery
+A malicious or buggy plugin is not a vulnerability in OLYQA Agent
+itself. Bugs in OLYQA Agent's plugin-install or plugin-discovery
 path that prevent the operator from seeing what they're installing
 are in scope under §3.1.
 
@@ -175,7 +175,7 @@ process through which a caller can dispatch agent work, resolve
 approvals, or receive agent output. Each surface has its own
 authorization model, but the rules below apply uniformly.
 
-**Surfaces in Aro Agent:**
+**Surfaces in OLYQA Agent:**
 
 - **Gateway platform adapters.** Most messaging integrations ship as
   bundled plugins under `plugins/platforms/<name>/` (Telegram, Discord,
@@ -212,7 +212,7 @@ authorization model, but the rules below apply uniformly.
    access to their approvals or output; authorization is always
    re-checked against the allowlist (or OS-level equivalent).
 4. **Within the authorized set, all callers are equally trusted.**
-   Aro Agent does not model per-caller capabilities inside a
+   OLYQA Agent does not model per-caller capabilities inside a
    single adapter. Operators who need capability separation should
    run separate agent instances with separate allowlists.
 5. **Binding a local-only surface to a non-loopback interface is a
@@ -240,9 +240,9 @@ authorization model, but the rules below apply uniformly.
   (environment scrubbing bug, adapter logging, transport error
   that flushes credentials to an upstream, etc.).
 - Trust-model documentation violations: code behaving contrary to
-  what this policy, Aro Agent's own documentation, or reasonable
+  what this policy, OLYQA Agent's own documentation, or reasonable
   operator expectations would predict — including cases where
-  Aro Agent has documented a stance about how its output should
+  OLYQA Agent has documented a stance about how its output should
   be rendered by a consuming layer (dashboard, gateway adapter,
   file writer, shell) and a code path breaks that stance.
 
@@ -278,14 +278,14 @@ private-disclosure channel and don't receive advisories.
   that explicitly disable protections: `--insecure` and equivalent
   flags on the dashboard or other components, disabled approvals,
   local backend in production, development profiles that bypass
-  Aro home-folder security, and similar. Reports against those
+  OLYQA home-folder security, and similar. Reports against those
   configurations are not vulnerabilities — that's the flag's job.
 - **Community-contributed skills and plugins.** Third-party skills
   (including the community skills repository) and third-party
-  plugins are in the operator's review surface, not Aro Agent's
+  plugins are in the operator's review surface, not OLYQA Agent's
   trust surface (§2.4, §2.5). A skill or plugin doing something
   malicious is the expected failure mode of one that wasn't
-  reviewed, not a vulnerability in Aro Agent. Bugs in Aro
+  reviewed, not a vulnerability in OLYQA Agent. Bugs in OLYQA
   Agent's skill-install or plugin-install path that prevent the
   operator from seeing what they're installing are in scope under
   §3.1.
@@ -319,7 +319,7 @@ that:
   §2.5). For skills, this means reading the Python and scripts,
   not just SKILL.md. Skills Guard reports and the install audit
   log are the review surface.
-- Aro Agent includes supply-chain guards for MCP server
+- OLYQA Agent includes supply-chain guards for MCP server
   launches and for dependency / bundled-package changes in CI; see
   `CONTRIBUTING.md` for specifics.
 

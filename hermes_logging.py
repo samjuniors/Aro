@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_logging)."""
+"""OLYQA backward compatibility facade (aliases aro_logging)."""
 import sys
 import aro_logging
 

@@ -1,5 +1,5 @@
 # ============================================================================
-# Aro Agent Setup Script (Windows) — THE dev-environment entry point.
+# OLYQA Agent Setup Script (Windows) — THE dev-environment entry point.
 # ============================================================================
 # Sets up the pm-managed development environment from a fresh clone:
 #   1. Stage the pinned uv from pm/lock.json (sha256-verified, into the pm
@@ -14,7 +14,7 @@ param([switch]$RuntimeOnly, [string]$TestExtras = '')
 $ErrorActionPreference = 'Stop'
 
 Write-Host ''
-Write-Host 'Aro Agent Setup' -ForegroundColor Green
+Write-Host 'OLYQA Agent Setup' -ForegroundColor Green
 Write-Host 'Agent by samjuniors' -ForegroundColor DarkGray
 Write-Host ''
 
@@ -125,7 +125,7 @@ if (@($userEntries | ForEach-Object { $_.TrimEnd('\') }) -notcontains $binDir.Tr
 if (@($env:Path -split ';' | ForEach-Object { $_.TrimEnd('\') }) -notcontains $binDir.TrimEnd('\')) {
     $env:Path = "$binDir;$env:Path"
 }
-Write-Host "Published Aro commands in $binDir" -ForegroundColor Green
+Write-Host "Published OLYQA commands in $binDir" -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
 # Seed bundled skills into ~/.aro/skills/ (with ~/.hermes fallback)
@@ -151,14 +151,14 @@ if ((Test-Path $sync) -and (Test-Path $venvPy)) {
 # Done
 # ---------------------------------------------------------------------------
 Write-Host ''
-Write-Host 'Aro Setup complete!' -ForegroundColor Green
+Write-Host 'OLYQA Setup complete!' -ForegroundColor Green
 Write-Host ''
 Write-Host 'Next steps:'
 Write-Host ''
 Write-Host '  1. Activate the dev environment in THIS session:'
 Write-Host '     .\activate.ps1'
 Write-Host ''
-Write-Host '  2. Run the Aro setup wizard to configure API keys:'
+Write-Host '  2. Run the OLYQA setup wizard to configure API keys:'
 Write-Host '     aro setup'
 Write-Host ''
 Write-Host '  3. Start chatting:'

@@ -23,7 +23,7 @@ _result: int | None = None
 # audit list is wider on purpose (helpers run *under* these frames and are found
 # by the frame walk).
 _HISTORICAL_UPDATE_FRAMES = (
-    # Pre-rename updaters run as hermes_cli.*; Aro releases run as aro_cli.*.
+    # Pre-rename updaters run as hermes_cli.*; OLYQA releases run as aro_cli.*.
     ("aro_cli.update_cmd", "aro_cli.main", "hermes_cli.update_cmd", "hermes_cli.main"),
     ("_cmd_update_impl", "cmd_update"),
 )
@@ -151,7 +151,7 @@ def stop_for_relaunch(*, incomplete: bool = False) -> NoReturn:
         # A newly retired completion hook has no complete captured worklist.
         # It must not start another update or invent a successful receipt.
         print(
-            "You're updating from an older version of Aro. "
+            "You're updating from an older version of OLYQA. "
             "To complete this update, run `aro update` again.",
             file=sys.stderr,
         )

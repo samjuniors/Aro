@@ -15,11 +15,11 @@ import { cn } from '@/lib/utils'
 import type { ChatBarState } from './types'
 
 /**
- * The Aro model control — the prototype's `.model-control` trigger (live
- * model label + reasoning-effort chip) opening the Aro model
+ * The OLYQA model control — the prototype's `.model-control` trigger (live
+ * model label + reasoning-effort chip) opening the OLYQA model
  * menu (`AroModelMenuPanel`, built by the surface that owns the gateway).
  * Every displayed value is live Hermes session state; the menu owns the
- * actions. When the gateway is closed the Aro control is not rendered — the
+ * actions. When the gateway is closed the OLYQA control is not rendered — the
  * composer falls back to the plain pill pair (full picker dialog).
  */
 export function AroModelControl({ disabled, model }: { disabled: boolean; model: ChatBarState['model'] }) {

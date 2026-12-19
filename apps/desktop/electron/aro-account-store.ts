@@ -1,7 +1,7 @@
 /**
  * aro-account-store.ts
  *
- * OS-backed secure credential storage for Aro account sessions.
+ * OS-backed secure credential storage for OLYQA account sessions.
  * Follows the safeStorage architecture of native-token-store.ts:
  * AroAccountSession -> JSON -> safeStorage encrypted blob -> disk store file.
  *
@@ -57,7 +57,7 @@ export function loadAroAccountSession(
 ): AroAccountSession | null {
   const store = readStore(io)
   const entry = store[profileKey]
-  // Aro account credentials must never be read from legacy plaintext envelopes.
+  // OLYQA account credentials must never be read from legacy plaintext envelopes.
   if (!entry || entry.encoding !== 'safeStorage' || typeof entry.value !== 'string') {return null}
 
   try {

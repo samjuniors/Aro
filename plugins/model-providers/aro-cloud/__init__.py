@@ -1,5 +1,5 @@
-"""Aro Cloud Gateway provider (ADR-0032): OpenAI-compatible models relayed through the user's
-Aro Cloud Gateway with their own provider key.
+"""OLYQA Cloud Gateway provider (ADR-0032): OpenAI-compatible models relayed through the user's
+OLYQA Cloud Gateway with their own provider key.
 
 Opt-in only: a profile selects ``provider: aro-cloud`` with ``model.base_url`` set to
 ``https://<gateway>/v1/ai/openai``. Each request carries the user's provider key
@@ -22,7 +22,7 @@ from providers import register_provider
 from providers.base import ProviderProfile
 
 # The gateway's own rejection (checked before quota and before the provider is called) means the
-# Aro Cloud sign-in is missing or expired. The gateway relays a provider's status and body but never
+# OLYQA Cloud sign-in is missing or expired. The gateway relays a provider's status and body but never
 # its headers, so only the gateway can set ``x-aro-gateway-error``; its own bodies also carry
 # ``"source": "aro-gateway"``, the one marker the error text (no headers) still has.
 _GATEWAY_ERROR_HEADER = "x-aro-gateway-error"
@@ -133,8 +133,8 @@ aro_cloud = AroCloudProfile(
     classify_api_error=_classify_api_error,
     name="aro-cloud",
     aliases=("aro-cloud-gateway", "aro_cloud"),
-    display_name="Aro Cloud Gateway",
-    description="Your own provider key, relayed through your signed-in Aro Cloud Gateway (opt-in)",
+    display_name="OLYQA Cloud Gateway",
+    description="Your own provider key, relayed through your signed-in OLYQA Cloud Gateway (opt-in)",
     env_vars=("OPENAI_API_KEY",),
     supports_model_listing=False,
     supports_health_check=False,

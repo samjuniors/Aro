@@ -123,13 +123,13 @@ describe('toggleWakeWord', () => {
 
     await toggleWakeWord(
       requester(() => {
-        throw new Error('Aro gateway unavailable')
+        throw new Error('OLYQA gateway unavailable')
       })
     )
 
     expect($wakeWord.get()).toMatchObject({
       listening: false,
-      notice: 'Aro gateway unavailable',
+      notice: 'OLYQA gateway unavailable',
       pending: false
     })
   })

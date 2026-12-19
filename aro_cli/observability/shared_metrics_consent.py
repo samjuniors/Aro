@@ -101,11 +101,11 @@ def offer_consent(config: dict | None = None) -> bool:
     from aro_cli.curses_ui import curses_radiolist
 
     idx = curses_radiolist(
-        "Help improve Aro?", [label for label, _, _ in OFFER_CHOICES], selected=_NO_THANKS, cancel_returns=-1,
+        "Help improve OLYQA?", [label for label, _, _ in OFFER_CHOICES], selected=_NO_THANKS, cancel_returns=-1,
         description=_OFFER_DESCRIPTION,
     )
     if idx < 0:
-        print_info("Not answered; Aro will ask again. Decide any time with `aro setup telemetry`.")
+        print_info("Not answered; OLYQA will ask again. Decide any time with `aro setup telemetry`.")
         return False
     _, enabled, send = OFFER_CHOICES[idx]
     save_consent(enabled, send, config)

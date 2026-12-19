@@ -13,9 +13,9 @@ const ctor = () => (window as Window & { SpeechRecognition?: Ctor; webkitSpeechR
 /* ------------------------------------------------------------------ */
 export type Engine = "aro-cloud" | "browser" | "whisper-local";
 export const ENGINES: { id: Engine; label: string; short: string; note: string }[] = [
-  { id: "aro-cloud", label: "Aro voice · cloud", short: "aro", note: "Live streaming dictation in any browser. Audio is transcribed by the Aro voice service." },
+  { id: "aro-cloud", label: "OLYQA voice · cloud", short: "aro", note: "Live streaming dictation in any browser. Audio is transcribed by the OLYQA voice service." },
   { id: "browser", label: "Browser engine", short: "browser", note: "Built-in Web Speech recognition. Chrome or Edge only, no setup." },
-  { id: "whisper-local", label: "Whisper · local daemon", short: "whisper", note: "On-device transcription. Needs the Aro daemon on :4735." },
+  { id: "whisper-local", label: "Whisper · local daemon", short: "whisper", note: "On-device transcription. Needs the OLYQA daemon on :4735." },
 ];
 export const engineMeta = (id: Engine) => ENGINES.find((e) => e.id === id) ?? ENGINES[0];
 export const readEngine = (): Engine => {
@@ -247,7 +247,7 @@ export function useDictation(onFinal: (text: string) => void, onError?: (msg: st
 
   const start = useCallback(() => {
     if (engine === "browser") { startBrowser(); return; }
-    if (engine === "whisper-local") { onErrorRef.current?.("Whisper daemon isn't reachable — using the Aro cloud engine."); }
+    if (engine === "whisper-local") { onErrorRef.current?.("Whisper daemon isn't reachable — using the OLYQA cloud engine."); }
     void startCloud();
   }, [engine, startBrowser, startCloud]);
 

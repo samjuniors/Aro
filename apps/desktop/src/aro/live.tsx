@@ -4,7 +4,7 @@
  * The pages in this folder shipped as pattern ports driven by the seed shapes
  * in `workbenchData.ts`. This module replaces the seeds with the host app's
  * own live stores — the same nanostores the chat thread, review pane and
- * composer already consume — folded into the Aro `Step`/`DiffFile`/`Task`
+ * composer already consume — folded into the OLYQA `Step`/`DiffFile`/`Task`
  * wire shapes so the proven components render unchanged:
  *
  *   · useAroTranscript — $messages (active session) → Step[] tool timeline,

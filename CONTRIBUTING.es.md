@@ -1,6 +1,6 @@
-# Contribuir a Aro
+# Contribuir a OLYQA
 
-Aro es mantenido por [samjuniors](https://github.com/samjuniors). La guía de contribución actual está en [CONTRIBUTING.md](CONTRIBUTING.md).
+OLYQA es mantenido por [samjuniors](https://github.com/samjuniors). La guía de contribución actual está en [CONTRIBUTING.md](CONTRIBUTING.md).
 
 Trabaje desde la rama `AroMain`, cree una rama específica para cada cambio, incluya pruebas y abra una solicitud de incorporación de cambios (pull request) a `AroMain`.
 

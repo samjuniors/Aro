@@ -1,7 +1,7 @@
 # aro_bridge — `aro.jsonl/1`
 
 The desktop twin of the sandbox aro-bridge: a **real agent loop** behind the
-Aro Workbench, as a stdlib-only Python daemon speaking JSONL over stdio.
+OLYQA Workbench, as a stdlib-only Python daemon speaking JSONL over stdio.
 Model completions + JSON-protocol tool-calling (no native function calling),
 with tools **delegated to the host** (`web_search`, `page_reader`).
 
@@ -40,7 +40,7 @@ python -m aro_bridge.daemon [--engine demo|openai] [--base-url URL]
   think → search → compose → stream sequence per turn, for wiring tests and
   the UI without an endpoint.
 - `--engine openai` — real loop against an OpenAI-compatible chat completions
-  endpoint (`--base-url`, default `http://localhost:8642/v1` — the Aro
+  endpoint (`--base-url`, default `http://localhost:8642/v1` — the OLYQA
   api_server; `--model`, default `aro-4-70b`).
 
 ## stdin — one JSON object per line

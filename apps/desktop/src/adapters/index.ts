@@ -44,7 +44,7 @@ import { $aroRuntimeStatus, AroRuntimeUnavailableError, hermesServeRuntimeAdapte
 import { $userTasks, localTasksAdapter } from './tasks'
 
 export const adapters = {
-  /** Aro-owned runtime boundary backed by hermes serve JSON-RPC + offline mode. */
+  /** OLYQA-owned runtime boundary backed by hermes serve JSON-RPC + offline mode. */
   runtime: hermesServeRuntimeAdapter,
   /** local — BACKEND-TODO(tasks): [D-10, research/11 §6] `tasks.list/create/update` per project. */
   tasks: localTasksAdapter,

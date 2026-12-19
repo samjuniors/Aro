@@ -254,7 +254,7 @@ export function AroRulesPage() {
               {rules.length} {rules.length === 1 ? 'rule' : 'rules'}
             </Badge>
           </>}
-          description="Locally saved instructions stored in workspace preferences. Note: Active Aro agent instructions are configured via Profile SOUL.md; these local rules are stored locally and do not alter live Aro agent execution."
+          description="Locally saved instructions stored in workspace preferences. Note: Active OLYQA agent instructions are configured via Profile SOUL.md; these local rules are stored locally and do not alter live OLYQA agent execution."
           title={t.aroRules.globalRules}
         />
       </div>
@@ -269,14 +269,14 @@ export function AroRulesPage() {
           <div className="flex items-center gap-2">
             <IconSliders className="text-aro-iris" size={15} />
             <h2 className="text-aro-sm font-semibold text-aro-ink">
-              Locally Saved Rules (Not Injected into Aro Runtime)
+              Locally Saved Rules (Not Injected into OLYQA Runtime)
             </h2>
             <Badge mono tone="amber">
               local storage only
             </Badge>
           </div>
           <p className="text-aro-sm text-aro-ink-3">
-            These rules are persisted strictly in local workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.rules</code>). Aro agent execution instructions are loaded from Profile <code className="font-aro-mono text-aro-xs">SOUL.md</code>. Creating, editing, enabling, or disabling rules here does not alter live Aro agent execution until server-side rules synchronization is connected.
+            These rules are persisted strictly in local workspace preferences (<code className="font-aro-mono text-aro-xs">conductor.workspace.v3.rules</code>). OLYQA agent execution instructions are loaded from Profile <code className="font-aro-mono text-aro-xs">SOUL.md</code>. Creating, editing, enabling, or disabling rules here does not alter live OLYQA agent execution until server-side rules synchronization is connected.
           </p>
         </section>
 
@@ -290,7 +290,7 @@ export function AroRulesPage() {
           />
           <Stat
             label={t.aroRules.activeRules}
-            sub="Locally enabled (not in Aro)"
+            sub="Locally enabled (not in OLYQA)"
             tone="mint"
             value={enabledCount}
           />

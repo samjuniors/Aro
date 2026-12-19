@@ -1,5 +1,5 @@
 /**
- * The real Aro Cloud Gateway handler (`services/aro-gateway/src/index.mjs`) served locally over
+ * The real OLYQA Cloud Gateway handler (`services/aro-gateway/src/index.mjs`) served locally over
  * HTTPS for native e2e (ADR-0032 step 4). Nothing is deployed and nothing reaches Cloudflare or a
  * paid provider:
  *  - D1 is an in-memory SQLite database with the Worker's quota table.

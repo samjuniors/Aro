@@ -1,4 +1,4 @@
-"""Offline regression tests for Aro release integrity checks."""
+"""Offline regression tests for OLYQA release integrity checks."""
 import unittest
 
 from scripts.ci.aro_release_readiness import audit_release, audit_repository

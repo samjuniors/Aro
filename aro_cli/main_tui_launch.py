@@ -133,11 +133,11 @@ def _ensure_tui_workspace(tui_dir: Path) -> None:
         return
 
     print(
-        "Error: the TUI workspace is missing from this Aro checkout.\n"
+        "Error: the TUI workspace is missing from this OLYQA checkout.\n"
         f"Expected directory: {tui_dir}\n"
         "This usually means `aro update` left tracked ui-tui files deleted.\n"
         "Recovery:\n"
-        "  1. From the Aro checkout, run `git restore -- ui-tui`\n"
+        "  1. From the OLYQA checkout, run `git restore -- ui-tui`\n"
         "  2. Run `npm install --silent --no-fund --no-audit --progress=false`\n"
         "  3. Retry `aro --tui`\n"
         "If the checkout is still inconsistent, run `aro update --force`.",

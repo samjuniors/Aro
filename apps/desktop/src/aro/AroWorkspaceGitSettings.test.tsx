@@ -9,7 +9,7 @@ import { MERGE_STRATEGY_KEY } from './design-axes'
 beforeEach(() => window.localStorage.clear())
 afterEach(cleanup)
 
-describe('Aro Workspace Git Settings', () => {
+describe('OLYQA Workspace Git Settings', () => {
   it('keeps Git preferences discoverable in a collapsed, scoped disclosure', () => {
     render(<AroWorkspaceGitSettings />)
 
