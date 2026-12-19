@@ -66,3 +66,19 @@ export function groupThreads(board: null | ThreadBoard | undefined): ThreadGroup
 export function attentionCount(groups: ThreadGroup[]): number {
   return groups.filter(g => g.id === 'review' || g.id === 'waiting').reduce((n, g) => n + g.threads.length, 0)
 }
+
+/** Groups whose threads match the search (title or latest summary), empty groups dropped. */
+export function filterThreadGroups(groups: ThreadGroup[], query: string): ThreadGroup[] {
+  const q = query.trim().toLowerCase()
+
+  if (!q) {
+    return groups
+  }
+
+  return groups
+    .map(group => ({
+      ...group,
+      threads: group.threads.filter(t => `${t.title} ${t.latest_summary ?? ''}`.toLowerCase().includes(q))
+    }))
+    .filter(group => group.threads.length > 0)
+}

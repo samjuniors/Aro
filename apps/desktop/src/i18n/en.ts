@@ -3905,6 +3905,27 @@ export const en: Translations = {
     commentOnHunk: (index: number) => `Comment on hunk ${index}`,
     jumpToHunk: (index: number) => `Jump to hunk ${index} in editor`
   },
+  aroLimitNotice: {
+    pace: {
+      session: 'On pace to hit your session limit early',
+      week: 'On pace to hit your weekly limit early',
+      other: 'On pace to hit your usage limit early'
+    },
+    near: {
+      session: 'Almost at your session limit',
+      week: 'Almost at your weekly limit',
+      other: 'Almost at your usage limit'
+    },
+    used: (percent: number) => `${percent}% used`,
+    resets: (when: string) => `Resets ${when}`,
+    dismiss: 'Dismiss'
+  },
+  aroFeatureTip: {
+    badge: 'New',
+    gotIt: 'Got it',
+    autopilotTitle: 'Autopilot now works like projects',
+    autopilotText: 'Start a project, describe the goal, and Aro splits the work into threads you can follow in the side panel.'
+  },
   aroReviewPane: {
     scopeUncommittedDesc: 'Staged index changes and working tree changes',
     scopeBranch: (branch: string) => `Branch ${branch}`,
@@ -4200,6 +4221,21 @@ export const en: Translations = {
     readyToReview: 'Ready to review'
   },
   aroAutopilot: {
+    panel: {
+      threads: 'Threads',
+      context: 'Context',
+      search: 'Search threads',
+      noMatch: 'No threads match.',
+      instructions: 'Instructions',
+      instructionsEmpty: 'Tell Aro how to work in this project.',
+      instructionsPlaceholder: 'Conventions, decisions, what to avoid…',
+      save: 'Save',
+      cancel: 'Cancel',
+      saveFailed: "Couldn't save the instructions",
+      folder: 'Linked folder',
+      noFolder: 'No folder linked',
+      noProject: 'Open a project to see its context.'
+    },
     nav: 'Autopilot',
     leadTitle: 'Autopilot',
     leadIntro: 'You talk to one lead here. It answers questions itself and opens a thread for each piece of work, each in its own worktree.',
@@ -4252,6 +4288,13 @@ export const en: Translations = {
       actionFailed: 'That did not go through',
       checklist: (done: number, total: number) => `${done} of ${total} done`,
       files: (count: number) => (count === 1 ? '1 file' : `${count} files`),
+      artifacts: (count: number) => (count === 1 ? '1 artifact' : `${count} artifacts`),
+      createPr: 'Create PR',
+      createDraftPr: 'Create draft PR',
+      copyBranch: 'Copy branch name',
+      prOptions: 'Pull request options',
+      createPrPrompt: (branch: string, draft: boolean) =>
+        `Push \`${branch}\` and open a ${draft ? 'draft ' : ''}pull request for it. Reply with the link.`,
       prs: (count: number) => (count === 1 ? '1 PR' : `${count} PRs`),
       messageLabel: 'Message this thread',
       messagePlaceholder: 'Message this thread',

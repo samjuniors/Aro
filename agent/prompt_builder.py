@@ -263,10 +263,14 @@ SKILLS_GUIDANCE = (
     "remaining `[SKILL_PRUNED]` markers for that same skill; they are historical artifacts of earlier compactions."
 )
 
-def build_kanban_lead_guidance(profile: str) -> str:
+def build_kanban_lead_guidance(profile: str, project: str = "", instructions: str = "") -> str:
     """For an interactive session with the kanban tools (Aro's Autopilot lead
     chat): split bigger asks into threads, keep the chat short. Workers get
-    KANBAN_GUIDANCE instead."""
+    KANBAN_GUIDANCE instead. ``instructions`` is the open project's
+    Instructions text (the board description the Desktop Context tab edits)."""
+    extra = ""
+    if instructions.strip():
+        extra = f"\n## Project instructions{f' ({project})' if project else ''}\n\n{instructions.strip()}\n"
     return (
         "## Autopilot lead\n\n"
         "You can run work in parallel as threads. Each `kanban_create` card is a thread: a worker picks it up in its "
@@ -281,7 +285,7 @@ def build_kanban_lead_guidance(profile: str) -> str:
         "- The app shows each started thread as a link, so say in one plain sentence what you started and why.\n"
         "- When a thread reports back, reply in one or two sentences: what changed and what the user needs to do, if "
         "anything. Don't repeat the thread's whole log.\n"
-    )
+    ) + extra
 
 
 KANBAN_GUIDANCE = (

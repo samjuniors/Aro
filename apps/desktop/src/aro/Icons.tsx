@@ -19,12 +19,14 @@ import {
   ArrowUp as PhArrowUp,
   At as PhAt,
   Bell as PhBell,
+  BookOpen as PhBookOpen,
   Brain as PhBrain,
   CalendarBlank as PhCalendarBlank,
   CaretDown as PhCaretDown,
   CaretLeft as PhCaretLeft,
   CaretRight as PhCaretRight,
   Check as PhCheck,
+  CircleNotch as PhCircleNotch,
   Clock as PhClock,
   ClockCounterClockwise as PhClockCounterClockwise,
   Cloud as PhCloud,
@@ -319,6 +321,8 @@ export const IconHelp = ph(PhQuestion)
 export const IconGlobe = ph(PhGlobe)
 export const IconCalendar = ph(PhCalendarBlank)
 export const IconMail = ph(PhEnvelope)
+export const IconBook = ph(PhBookOpen)
+export const IconSpinner = ph(PhCircleNotch)
 export const IconCopy = ph(PhCopy)
 export const IconPencil = ph(PhPencilSimple)
 export const IconTrash = ph(PhTrash)

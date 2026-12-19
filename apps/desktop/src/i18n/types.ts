@@ -3313,6 +3313,19 @@ export interface Translations {
     commentOnHunk: (index: number) => string
     jumpToHunk: (index: number) => string
   }
+  aroLimitNotice: {
+    pace: { session: string; week: string; other: string }
+    near: { session: string; week: string; other: string }
+    used: (percent: number) => string
+    resets: (when: string) => string
+    dismiss: string
+  }
+  aroFeatureTip: {
+    badge: string
+    gotIt: string
+    autopilotTitle: string
+    autopilotText: string
+  }
   aroReviewPane: {
     uncommitted: string
     scopeUncommittedDesc: string
@@ -3597,6 +3610,21 @@ export interface Translations {
     readyToReview: string
   }
   aroAutopilot: {
+    panel: {
+      threads: string
+      context: string
+      search: string
+      noMatch: string
+      instructions: string
+      instructionsEmpty: string
+      instructionsPlaceholder: string
+      save: string
+      cancel: string
+      saveFailed: string
+      folder: string
+      noFolder: string
+      noProject: string
+    }
     nav: string
     leadTitle: string
     leadIntro: string
@@ -3643,6 +3671,12 @@ export interface Translations {
     progress: (done: number, total: number) => string
     link: { starting: (title: string) => string }
     thread: {
+      artifacts: (count: number) => string
+      createPr: string
+      createDraftPr: string
+      copyBranch: string
+      prOptions: string
+      createPrPrompt: (branch: string, draft: boolean) => string
       back: string
       stop: string
       resolve: string

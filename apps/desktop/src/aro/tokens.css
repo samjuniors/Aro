@@ -91,6 +91,8 @@
   --color-aro-rose-tint: color-mix(in srgb, var(--aro-rose) 12%, var(--aro-bg));
   --color-aro-sky: var(--aro-sky);
   --color-aro-sky-tint: color-mix(in srgb, var(--aro-sky) 12%, var(--aro-bg));
+  /* Feature tips ("New" popovers): a deep blue that keeps white text readable in every theme. */
+  --color-aro-tip: color-mix(in srgb, var(--aro-sky) 72%, black);
   --color-aro-plum: var(--aro-plum);
   --color-aro-plum-tint: color-mix(in srgb, var(--aro-plum) 12%, var(--aro-bg));
 

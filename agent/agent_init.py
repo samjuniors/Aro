@@ -9,6 +9,7 @@ Symbols that tests patch on ``run_agent.*`` (``OpenAI``, ``get_tool_definitions`
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import re
@@ -1161,7 +1162,13 @@ def _load_tools(agent, enabled_toolsets, disabled_toolsets):
     if not agent._kanban_worker_guidance and "kanban_create" in agent.valid_tool_names:
         from agent.prompt_builder import build_kanban_lead_guidance
         from aro_cli.profiles import current_profile_name
-        agent._kanban_worker_guidance = build_kanban_lead_guidance(current_profile_name("default") or "default")
+        # shortcut: read once at agent build; edits to the Instructions show up in the next session (or rebuild).
+        board: dict = {}
+        with contextlib.suppress(Exception):
+            from aro_cli import kanban_db
+            board = kanban_db.read_board_metadata(kanban_db.get_current_board())
+        agent._kanban_worker_guidance = build_kanban_lead_guidance(
+            current_profile_name("default") or "default", board.get("name") or "", board.get("description") or "")
     if agent.quiet_mode:
         return
     if agent.tools:

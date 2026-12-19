@@ -42,6 +42,7 @@ import {
   leaveAutopilotDraft,
   openAutopilot
 } from '@/aro/autopilot/autopilot'
+import { FeatureTip } from '@/aro/FeatureTip'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -1325,48 +1326,54 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               <IconSearch size={16} />
               <span className="rail-label">{t.aroComposer.whereSearch}</span>
             </button>
-            <div className="aro-nav-row-wrap">
-              <button
-                aria-current={
-                  (autopilotDraft && location.pathname === NEW_CHAT_ROUTE) || isLeadSession(selectedSessionId)
-                    ? 'page'
-                    : undefined
-                }
-                className="sidebar-navigation-row aro-lead-row"
-                data-aro-lead=""
-                onClick={() => openAutopilot(navigate)}
-                type="button"
-              >
-                <svg
-                  aria-hidden="true"
-                  fill="none"
-                  height="16"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth="1.8"
-                  viewBox="0 0 24 24"
-                  width="16"
-                >
-                  <path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l2 2M16.4 16.4l2 2" />
-                </svg>
-                <span className="rail-label">{t.aroAutopilot.nav}</span>
-              </button>
-              <Tip label={t.aroAutopilot.projects.newFromSidebar}>
+            <FeatureTip
+              id="autopilot-projects"
+              text={t.aroFeatureTip.autopilotText}
+              title={t.aroFeatureTip.autopilotTitle}
+            >
+              <div className="aro-nav-row-wrap">
                 <button
-                  aria-label={t.aroAutopilot.projects.newFromSidebar}
-                  className="aro-nav-row-add"
-                  data-aro-lead-add=""
-                  onClick={() => {
-                    openAutopilot(navigate)
-                    $autopilotCreating.set(true)
-                  }}
+                  aria-current={
+                    (autopilotDraft && location.pathname === NEW_CHAT_ROUTE) || isLeadSession(selectedSessionId)
+                      ? 'page'
+                      : undefined
+                  }
+                  className="sidebar-navigation-row aro-lead-row"
+                  data-aro-lead=""
+                  onClick={() => openAutopilot(navigate)}
                   type="button"
                 >
-                  <IconPlus size={14} />
+                  <svg
+                    aria-hidden="true"
+                    fill="none"
+                    height="16"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="1.8"
+                    viewBox="0 0 24 24"
+                    width="16"
+                  >
+                    <path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM5.6 5.6l2 2M16.4 16.4l2 2" />
+                  </svg>
+                  <span className="rail-label">{t.aroAutopilot.nav}</span>
                 </button>
-              </Tip>
-            </div>
+                <Tip label={t.aroAutopilot.projects.newFromSidebar}>
+                  <button
+                    aria-label={t.aroAutopilot.projects.newFromSidebar}
+                    className="aro-nav-row-add"
+                    data-aro-lead-add=""
+                    onClick={() => {
+                      openAutopilot(navigate)
+                      $autopilotCreating.set(true)
+                    }}
+                    type="button"
+                  >
+                    <IconPlus size={14} />
+                  </button>
+                </Tip>
+              </div>
+            </FeatureTip>
             <button
               aria-current={location.pathname === CRON_ROUTE ? 'page' : undefined}
               className="sidebar-navigation-row aro-autopilot-row"

@@ -22,6 +22,8 @@ const PROJECT_KEY = 'aro.autopilot.project'
 export interface AutopilotProject {
   slug: string
   name?: null | string
+  /** The project's Instructions; the lead chat gets them in its system prompt. */
+  description?: null | string
   default_workdir?: null | string
   created_at?: number
   total?: number
@@ -43,7 +45,11 @@ export function boardPath(path: string): string {
 }
 
 export const projectSlug = (name: string) =>
-  name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'project'
+  name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60) || 'project'
 
 /** Creates the project's board in its folder; an existing slug is returned as is. */
 export async function createAutopilotProject(name: string, folder: string, goal = ''): Promise<AutopilotProject> {
@@ -106,7 +112,9 @@ export function openAutopilot(navigate: (to: string) => void): void {
 export async function openAutopilotProject(navigate: (to: string) => void, project: AutopilotProject): Promise<void> {
   // shortcut: the lead's kanban tools fall back to the CURRENT board, so opening a project makes it current;
   // two projects' leads working at once would share whichever was opened last. Pass board explicitly if that matters.
-  await pluginRest(AUTOPILOT_PLUGIN, `/boards/${encodeURIComponent(project.slug)}/switch`, { method: 'POST' }).catch(() => undefined)
+  await pluginRest(AUTOPILOT_PLUGIN, `/boards/${encodeURIComponent(project.slug)}/switch`, { method: 'POST' }).catch(
+    () => undefined
+  )
   $autopilotProject.set(project)
   writeJson(PROJECT_KEY, project)
 
@@ -146,4 +154,23 @@ export async function openAutopilotProject(navigate: (to: string) => void, proje
     writeJson(LEADS_KEY, { ...leads(), [project.slug]: id })
     void renameSession(id, project.name || project.slug).catch(() => undefined)
   })
+}
+
+/** Saves the open project's Instructions (the board description). */
+export async function saveProjectInstructions(text: string): Promise<void> {
+  const project = $autopilotProject.get()
+
+  if (!project) {
+    return
+  }
+
+  const { board } = await pluginRest<{ board: AutopilotProject }>(
+    AUTOPILOT_PLUGIN,
+    `/boards/${encodeURIComponent(project.slug)}`,
+    { method: 'PATCH', body: { description: text.trim() } }
+  )
+
+  const next = { ...project, description: board?.description ?? text.trim() }
+  $autopilotProject.set(next)
+  writeJson(PROJECT_KEY, next)
 }

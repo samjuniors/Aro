@@ -2,13 +2,28 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 
 import { pluginRest } from '@/api/plugins'
-import { IconArrowUp, IconCheck, IconChevronLeft, IconExternal, IconFile, IconStop } from '@/aro/Icons'
+import { IconArrowUp, IconBranch, IconCheck, IconChevronDown, IconChevronLeft, IconFile, IconStop } from '@/aro/Icons'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger
+} from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { notifyError } from '@/store/notifications'
 
 import { AUTOPILOT_PLUGIN, boardPath, closeThread } from './autopilot'
-import { activeRunId, activity, type ActivityItem, latestSteps, prLinks, type ThreadDetail, type ThreadStep } from './thread-detail'
+import {
+  activeRunId,
+  activity,
+  type ActivityItem,
+  latestSteps,
+  prLinks,
+  type ThreadDetail,
+  type ThreadStep
+} from './thread-detail'
 import { threadGroupFor } from './threads'
 
 const kanban = <T,>(path: string, method?: string, body?: unknown) =>
@@ -55,6 +70,17 @@ export function ThreadView({ id }: { id: string }) {
   }
 
   const group = threadGroupFor(data.task.status)
+
+  // Talking to a thread is a comment; a waiting thread also gets to continue.
+  const send = (text: string) =>
+    act(async () => {
+      await kanban(`/tasks/${encodeURIComponent(id)}/comments`, 'POST', { body: text, author: 'you' })
+
+      if (group === 'waiting') {
+        await kanban(`/tasks/${encodeURIComponent(id)}`, 'PATCH', { status: 'ready' })
+      }
+    })
+
   const runId = activeRunId(data)
   const prs = prLinks(data)
   const files = data.attachments ?? []
@@ -73,7 +99,9 @@ export function ThreadView({ id }: { id: string }) {
         {runId != null ? (
           <button
             className="flex items-center gap-1 rounded-control border border-aro-line px-2 py-1 text-aro-xs text-aro-ink-2 hover:bg-aro-hover"
-            onClick={() => void act(() => kanban(`/runs/${runId}/terminate`, 'POST', { reason: 'Stopped from Autopilot' }))}
+            onClick={() =>
+              void act(() => kanban(`/runs/${runId}/terminate`, 'POST', { reason: 'Stopped from Autopilot' }))
+            }
             type="button"
           >
             <IconStop size={11} />
@@ -103,18 +131,10 @@ export function ThreadView({ id }: { id: string }) {
       </div>
 
       <Outputs files={files.map(f => f.filename)} prs={prs} />
-      <ThreadComposer
-        onSend={text =>
-          act(async () => {
-            await kanban(`/tasks/${encodeURIComponent(id)}/comments`, 'POST', { body: text, author: 'you' })
-
-            if (group === 'waiting') {
-              await kanban(`/tasks/${encodeURIComponent(id)}`, 'PATCH', { status: 'ready' })
-            }
-          })
-        }
-        waiting={group === 'waiting'}
-      />
+      {data.task.branch_name && prs.length === 0 && group !== 'resolved' ? (
+        <BranchBar branch={data.task.branch_name} onAsk={send} />
+      ) : null}
+      <ThreadComposer onSend={send} waiting={group === 'waiting'} />
     </div>
   )
 }
@@ -152,7 +172,9 @@ function Checklist({ steps }: { steps: ThreadStep[] }) {
   return (
     <section className="rounded-panel border border-aro-line-soft bg-aro-raise px-3 py-2" data-aro-thread-checklist="">
       <button className="flex w-full items-center gap-2 text-left" onClick={() => setOpen(v => !v)} type="button">
-        <span className="text-aro-xs font-medium text-aro-ink-2">{t.aroAutopilot.thread.checklist(done, steps.length)}</span>
+        <span className="text-aro-xs font-medium text-aro-ink-2">
+          {t.aroAutopilot.thread.checklist(done, steps.length)}
+        </span>
         <span className="h-1 flex-1 overflow-hidden rounded-control bg-aro-track">
           <span className="block h-full bg-aro-mint" style={{ width: `${(done / steps.length) * 100}%` }} />
         </span>
@@ -163,9 +185,15 @@ function Checklist({ steps }: { steps: ThreadStep[] }) {
             <li className="flex items-start gap-2 text-aro-sm" key={`${i}-${step.text}`}>
               <span
                 aria-hidden="true"
-                className={cn('mt-[5px] size-2.5 shrink-0 rounded-control border', STEP_MARK[step.state], step.state === 'doing' && 'animate-pulse')}
+                className={cn(
+                  'mt-[5px] size-2.5 shrink-0 rounded-control border',
+                  STEP_MARK[step.state],
+                  step.state === 'doing' && 'animate-pulse'
+                )}
               />
-              <span className={cn('min-w-0', step.state === 'done' ? 'text-aro-ink-3 line-through' : 'text-aro-ink')}>{step.text}</span>
+              <span className={cn('min-w-0', step.state === 'done' ? 'text-aro-ink-3 line-through' : 'text-aro-ink')}>
+                {step.text}
+              </span>
             </li>
           ))}
         </ul>
@@ -198,39 +226,33 @@ function ActivityRow({ item }: { item: ActivityItem }) {
 function Outputs({ files, prs }: { files: string[]; prs: string[] }) {
   const { t } = useI18n()
   const a = t.aroAutopilot.thread
-  const [open, setOpen] = useState<'files' | 'prs' | null>(null)
+  const [open, setOpen] = useState(false)
 
   if (files.length === 0 && prs.length === 0) {
     return null
   }
 
-  const chip = 'flex items-center gap-1 rounded-control border border-aro-line-soft px-2 py-0.5 text-aro-xs text-aro-ink-2 hover:bg-aro-hover'
+  const chip =
+    'flex items-center gap-1 rounded-control border border-aro-line-soft px-2 py-0.5 text-aro-xs text-aro-ink-2 hover:bg-aro-hover'
 
   return (
-    <div className="relative flex gap-1.5 border-t border-aro-line-soft px-3 py-1.5" data-aro-thread-outputs="">
+    <div className="relative flex flex-wrap justify-center gap-1.5 px-3 py-1.5" data-aro-thread-outputs="">
       {files.length > 0 ? (
-        <button className={chip} onClick={() => setOpen(open === 'files' ? null : 'files')} type="button">
+        <button className={chip} onClick={() => setOpen(v => !v)} type="button">
           <IconFile size={11} />
-          {a.files(files.length)}
+          {a.artifacts(files.length)}
         </button>
       ) : null}
-      {prs.length > 0 ? (
-        <button className={chip} onClick={() => setOpen(open === 'prs' ? null : 'prs')} type="button">
-          <IconExternal size={11} />
-          {a.prs(prs.length)}
-        </button>
-      ) : null}
+      {prs.map(url => (
+        <a className={chip} href={url} key={url} rel="noreferrer" target="_blank">
+          <IconBranch size={11} />#{url.split('/').pop()}
+        </a>
+      ))}
       {open ? (
         <ul className="absolute bottom-full left-3 mb-1 max-w-[280px] rounded-overlay border border-aro-line bg-aro-overlay p-1 shadow-aro-e1">
-          {(open === 'files' ? files : prs).map(entry => (
+          {files.map(entry => (
             <li className="truncate rounded-control px-2 py-1 text-aro-xs text-aro-ink-2" key={entry}>
-              {open === 'prs' ? (
-                <a className="text-aro-ink hover:underline" href={entry} rel="noreferrer" target="_blank">
-                  {entry.replace('https://github.com/', '')}
-                </a>
-              ) : (
-                entry
-              )}
+              {entry}
             </li>
           ))}
         </ul>
@@ -286,5 +308,54 @@ function ThreadComposer({ onSend, waiting }: { onSend: (text: string) => Promise
         </button>
       </div>
     </form>
+  )
+}
+
+/** The thread's branch with Create PR, like the branch bar in a Claude thread.
+ *  Creating asks the thread's worker to open the PR (it owns the worktree). */
+function BranchBar({ branch, onAsk }: { branch: string; onAsk: (text: string) => Promise<void> }) {
+  const { t } = useI18n()
+  const a = t.aroAutopilot.thread
+
+  return (
+    <div
+      className="mx-3 mb-1 flex items-center gap-2 rounded-panel border border-aro-line-soft bg-aro-raise py-1 pr-1 pl-3"
+      data-aro-thread-branch=""
+    >
+      <IconBranch className="shrink-0 text-aro-ink-3" size={13} />
+      <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-2">{branch}</span>
+      <div className="flex shrink-0 overflow-hidden rounded-control border border-aro-line">
+        <button
+          className="px-2 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover"
+          onClick={() => void onAsk(a.createPrPrompt(branch, false))}
+          type="button"
+        >
+          {a.createPr}
+        </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              aria-label={a.prOptions}
+              className="border-l border-aro-line px-1 text-aro-ink-3 hover:bg-aro-hover"
+              type="button"
+            >
+              <IconChevronDown size={12} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => void onAsk(a.createPrPrompt(branch, false))}>
+              {a.createPr}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => void onAsk(a.createPrPrompt(branch, true))}>
+              {a.createDraftPr}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => void navigator.clipboard?.writeText(branch)}>
+              {a.copyBranch}
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
   )
 }

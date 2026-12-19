@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { attentionCount, groupThreads, threadGroupFor } from './threads'
+import { attentionCount, filterThreadGroups, groupThreads, threadGroupFor } from './threads'
 
 describe('autopilot threads', () => {
   it('maps kanban statuses to thread groups', () => {
@@ -35,5 +35,26 @@ describe('autopilot threads', () => {
 
   it('handles a missing board', () => {
     expect(groupThreads(undefined)).toEqual([])
+  })
+
+  it('filters threads by title or summary and drops empty groups', () => {
+    const groups = groupThreads({
+      columns: [
+        {
+          name: 'running',
+          tasks: [
+            { id: 'a', title: 'Add login', status: 'running' },
+            { id: 'b', title: 'Fix CSS', status: 'running', latest_summary: 'login button color' }
+          ]
+        },
+        { name: 'done', tasks: [{ id: 'c', title: 'Docs', status: 'done' }] }
+      ]
+    })
+
+    expect(filterThreadGroups(groups, '  ')).toBe(groups)
+    expect(filterThreadGroups(groups, 'LOGIN')).toEqual([
+      { id: 'working', threads: [groups[0].threads[0], groups[0].threads[1]] }
+    ])
+    expect(filterThreadGroups(groups, 'zzz')).toEqual([])
   })
 })

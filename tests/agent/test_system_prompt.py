@@ -1011,3 +1011,14 @@ def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, task_id, lea
         assert "`coder`" in agent._kanban_worker_guidance
     else:
         assert agent._kanban_worker_guidance == KANBAN_GUIDANCE
+
+
+def test_kanban_lead_guidance_carries_project_instructions():
+    """The Desktop Context tab's Instructions (board description) reach the lead."""
+    from agent.prompt_builder import build_kanban_lead_guidance
+
+    plain = build_kanban_lead_guidance("coder")
+    assert "Project instructions" not in plain
+    text = build_kanban_lead_guidance("coder", "Todo app", "  Use SQLite. No new deps.  ")
+    assert text.startswith(plain)
+    assert text.endswith("## Project instructions (Todo app)\n\nUse SQLite. No new deps.\n")
