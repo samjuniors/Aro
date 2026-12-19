@@ -596,11 +596,11 @@ def _apply_tool_selection(
 
     Probe-success: curses checklist; pre-check priority *prior_selection* (reinstall) > manifest
     ``tools.default_enabled`` > all; all-on clears any filter. Probe-fail: keep the prior filter,
-    else apply ``default_enabled``, else no filter; point the user at ``aro mcp configure``.
+    else apply ``default_enabled``, else no filter; point the user at ``olyqa mcp configure``.
     """
     print()
     name = entry.name
-    configure_hint = f"`aro mcp configure {name}`"
+    configure_hint = f"`olyqa mcp configure {name}`"
 
     # Exclude-mode manifests never probe: the curated exclude list (names or globs) is written as-is
     # and everything else stays enabled, including tools the server adds later. A prior include
@@ -683,7 +683,7 @@ def _apply_tool_selection(
         return
     if len(chosen_indices) == len(probed):
         # Clear the filter: tools the server adds later are auto-enabled too. To pin the current set,
-        # re-run `aro mcp configure <name>` and unselect a tool (switches to include-mode).
+        # re-run `olyqa mcp configure <name>` and unselect a tool (switches to include-mode).
         _write_tools_filter(name, "include", None)
         _say(
             f"  ✓ All {len(probed)} tools enabled (no filter — new tools "
@@ -772,11 +772,11 @@ def _install_entry(entry: CatalogEntry, *, enable: bool, preloaded_env: Optional
         _say("  Configure credentials:", Colors.CYAN)
         env_values = _prompt_env_vars(entry.auth.env, preloaded_env or {})
     if entry.auth.type == "oauth" and entry.auth.provider:
-        # Provider-mediated OAuth relies on the existing `aro auth <provider>` flow; surface
+        # Provider-mediated OAuth relies on the existing `olyqa auth <provider>` flow; surface
         # guidance rather than auto-running it to keep install decoupled from provider-auth lifecycle.
         _say(
             f"  This MCP uses {entry.auth.provider} OAuth. Run "
-            f"`aro auth {entry.auth.provider}` if you have not "
+            f"`olyqa auth {entry.auth.provider}` if you have not "
             "already authenticated.",
             Colors.YELLOW)
     elif entry.auth.type == "oauth":

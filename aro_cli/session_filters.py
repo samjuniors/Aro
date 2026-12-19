@@ -1,4 +1,4 @@
-"""Shared time/filter parsing for `aro sessions prune` / `archive`."""
+"""Shared time/filter parsing for `olyqa sessions prune` / `archive`."""
 
 from __future__ import annotations
 

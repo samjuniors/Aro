@@ -230,7 +230,7 @@ export function AutomationsView() {
               </div>
               <div className="min-w-0 flex-1 rounded-[10px] border border-line-soft bg-code px-3 py-2.5">
                 <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[9px] tracking-[.14em] text-ink-4 uppercase"><IconArrowUp size={10} className="rotate-90 text-mint" />continuity · one thread, any surface</div>
-                {[["09:41", "telegram", "@aro_agent", "“ship the release notes?” — thread #4812 opens"], ["11:03", "desktop", "workbench", "same thread · full memory · zero re-explaining"], ["14:27", "email", "aro@acme.dev", "digest lands · replies fold back into #4812"]].map(([t, p, who, msg]) => (
+                {[["09:41", "telegram", "@olyqa_agent", "“ship the release notes?” — thread #4812 opens"], ["11:03", "desktop", "workbench", "same thread · full memory · zero re-explaining"], ["14:27", "email", "aro@acme.dev", "digest lands · replies fold back into #4812"]].map(([t, p, who, msg]) => (
                   <div key={t} className="flex items-center gap-2.5 py-[3px] font-mono text-[10px]">
                     <span className="w-[32px] shrink-0 text-ink-4">{t}</span>
                     <span className={cn("w-[58px] shrink-0", p === "telegram" ? "text-mint" : p === "desktop" ? "text-iris-soft" : "text-sky")}>{p}</span>

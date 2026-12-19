@@ -1,4 +1,4 @@
-"""``aro sessions`` subcommand parser."""
+"""``olyqa sessions`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -307,7 +307,7 @@ def build_sessions_parser(subparsers, *, cmd_sessions: Callable) -> None:
         "import", help="Import a Claude Code or Codex CLI session into OLYQA",
         description="Pull a conversation started in Claude Code (~/.claude/projects) "
             "or Codex CLI (~/.codex/sessions) into the OLYQA session store "
-            "so it can be resumed with 'aro --resume <id>'. The foreign "
+            "so it can be resumed with 'olyqa --resume <id>'. The foreign "
             "files are only read, never modified.")
     sessions_import.add_argument("--from", dest="from_source", choices=["claude", "codex"],
         help="Which tool to import from (default: pick across both)")

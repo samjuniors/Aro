@@ -67,10 +67,10 @@ while [ $# -gt 0 ]; do
             echo
             echo "  --skip-browser  Do not install the browser tools (agent-browser + Chromium)."
             echo "                  Alias: --no-playwright. Remembered by later"
-            echo "                  installs and 'aro update'; undo with 'aro pm install agent-browser'."
+            echo "                  installs and 'olyqa update'; undo with 'olyqa pm install agent-browser'."
             echo "  --skip-computer-use"
             echo "                  Do not install the computer-use driver (cua-driver). Remembered"
-            echo "                  the same way; undo with 'aro pm install cua-driver'."
+            echo "                  the same way; undo with 'olyqa pm install cua-driver'."
             exit 0 ;;
         *) echo "unknown option: $1" >&2; exit 1 ;;
     esac
@@ -741,11 +741,11 @@ stage_products() {
     if [ "$INCLUDE_DESKTOP" = true ] || desktop_product_present; then
         args+=(--desktop)
     fi
-    (cd "$INSTALL_DIR" && run_logged "Building the aro command and apps" \
+    (cd "$INSTALL_DIR" && run_logged "Building the olyqa command and apps" \
         "$boot_py" -I -B -X utf8 aro_cli/source_completion.py "${args[@]}") \
         || fail "app products or command publication failed"
     wire_shell_path
-    log_success "app products and aro command ready"
+    log_success "app products and olyqa command ready"
 }
 
 stage_desktop() {
@@ -778,7 +778,7 @@ has_terminal() { (: </dev/tty) 2>/dev/null; }
 stage_setup() {
     if [ "$NON_INTERACTIVE" = true ]; then return 0; fi
     if ! has_terminal; then
-        log "setup skipped (no terminal); run 'aro setup' after install"
+        log "setup skipped (no terminal); run 'olyqa setup' after install"
         return 0
     fi
     "$INSTALL_DIR/.hermes/bin/hermes" setup </dev/tty || fail "setup failed"
@@ -787,7 +787,7 @@ stage_setup() {
 stage_gateway() {
     # Local-first: no background service by default. Chat bots and cron are opt-in.
     if [ "$NON_INTERACTIVE" = true ]; then return 0; fi
-    log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'aro setup gateway'"
+    log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'olyqa setup gateway'"
 }
 
 stage_complete() {
@@ -799,14 +799,14 @@ stage_complete() {
             "$commit" "$BRANCH" "$(date -u +%Y-%m-%dT%H:%M:%S.000Z)" > "$INSTALL_DIR/.hermes-bootstrap-complete.tmp"
         mv -f "$INSTALL_DIR/.hermes-bootstrap-complete.tmp" "$INSTALL_DIR/.hermes-bootstrap-complete"
     fi
-    log_success "OLYQA install complete. Run: aro"
+    log_success "OLYQA install complete. Run: olyqa"
 }
 
 print_path_reload_hint() {
     # The rc files only reach shells started later, and this installer is
     # always a child (`curl | bash`, `bash install.sh`) that cannot change its
     # parent's PATH. The inherited PATH is the parent's, so it says whether
-    # the user can run `aro` right away.
+    # the user can run `olyqa` right away.
     case ":$PATH:" in *":$HOME/.local/bin:"*|*":$HOME/.local/bin/:"*) return 0 ;; esac
     local rc
     local login_shell="${SHELL:-}"

@@ -1,4 +1,4 @@
-"""``aro security`` subcommand parser."""
+"""``olyqa security`` subcommand parser."""
 
 from __future__ import annotations
 

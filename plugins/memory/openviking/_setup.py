@@ -1,4 +1,4 @@
-"""Interactive ``aro memory setup`` wizard for the OpenViking provider.
+"""Interactive ``olyqa memory setup`` wizard for the OpenViking provider.
 
 Pure UI flow: prompts, menus, and persistence of the chosen connection (OLYQA
 ``.env`` only, or mirrored to an ``ovcli.conf.<name>`` profile that OLYQA then

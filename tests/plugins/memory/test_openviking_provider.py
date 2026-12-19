@@ -316,7 +316,7 @@ def test_start_local_openviking_server_strips_pythonpath_from_child_env(monkeypa
 
     Inheriting it makes openviking-server import packages from the OLYQA
     venv instead of its own, and on Windows locks OLYQA venv DLLs so the
-    venv cannot be rebuilt during `aro update`.
+    venv cannot be rebuilt during `olyqa update`.
     """
     popen_calls = []
 

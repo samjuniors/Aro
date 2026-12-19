@@ -1,8 +1,8 @@
-"""``aro codex-runtime`` — noninteractive counterpart of the ``/codex-runtime`` slash command.
+"""``olyqa codex-runtime`` — noninteractive counterpart of the ``/codex-runtime`` slash command.
 
-``aro codex-runtime migrate [--dry-run] [--json]`` runs the same ``~/.codex/config.toml``
+``olyqa codex-runtime migrate [--dry-run] [--json]`` runs the same ``~/.codex/config.toml``
 migration the slash command triggers when the codex app-server runtime is enabled, on the
-selected profile home (``aro -p NAME codex-runtime migrate``), so automation no longer has to
+selected profile home (``olyqa -p NAME codex-runtime migrate``), so automation no longer has to
 import ``hermes_cli.codex_runtime_plugin_migration`` directly (issue #79023).
 """
 
@@ -48,7 +48,7 @@ def build_codex_runtime_parser(subparsers) -> None:
         "--json", action="store_true", help="Print the migration report as JSON (for automation)")
     migrate_parser.set_defaults(func=cmd_codex_runtime_migrate)
 
-    def _print_help(args):  # noqa: ANN001 — bare `aro codex-runtime` lists the actions
+    def _print_help(args):  # noqa: ANN001 — bare `olyqa codex-runtime` lists the actions
         parser.print_help()
         return 0
 

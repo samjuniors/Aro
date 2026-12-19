@@ -265,7 +265,9 @@ module.exports = {
     include: 'packaging/nsis/installer.nsh',
     installerIcon: 'assets/icon.ico',
     uninstallerIcon: 'assets/icon.ico',
-    artifactName: `${artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
+    // The Windows installer carries the product name. The updater follows the feed's url, so the
+    // file name is free to change; artifactNamePascal stays Aro because channel identity uses it.
+    artifactName: `${artifactNamePascal === 'Aro' ? 'OLYQA' : artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
     runAfterFinish: false
   },
   msix: {

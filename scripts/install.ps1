@@ -142,7 +142,7 @@ function Write-PathDiag {
     # carries everything these lines say.
     param([string]$Message)
     if ($ShowResolvedPaths) { return }
-    [Console]::Error.WriteLine("[aro] $Message")
+    [Console]::Error.WriteLine("[olyqa] $Message")
 }
 
 function Get-LongProfileRoot {
@@ -982,13 +982,13 @@ function Invoke-SourceCompletion([bool]$Desktop) {
     if ($Desktop) { $completionArgs += '--desktop' }
     Push-Location $InstallDir
     try {
-        Invoke-Logged "Building the aro command and apps" { & $bootPy @completionArgs }
+        Invoke-Logged "Building the olyqa command and apps" { & $bootPy @completionArgs }
         $code = $LASTEXITCODE
     } finally {
         Pop-Location
     }
     if ($code) { Fail "app products or command publication failed (exit $code)" }
-    Write-Ok "app products and aro command ready"
+    Write-Ok "app products and olyqa command ready"
 }
 
 function Publish-UserCommand {
@@ -1000,14 +1000,14 @@ function Publish-UserCommand {
     $bootPy = Get-BootstrapPython
     Push-Location $InstallDir
     try {
-        Invoke-Logged "Publishing the aro command" { & $bootPy -I -X utf8 aro_cli/_launchers.py $binDir }
+        Invoke-Logged "Publishing the olyqa command" { & $bootPy -I -X utf8 aro_cli/_launchers.py $binDir }
         $code = $LASTEXITCODE
     } finally {
         Pop-Location
     }
     if ($code) { Fail "launcher staging failed" }
     Set-LauncherUserPath $binDir
-    Write-Ok "aro command installed at $binDir"
+    Write-Ok "olyqa command installed at $binDir"
 }
 
 function Test-DesktopProductPresent {
@@ -1057,7 +1057,7 @@ function Write-PathReloadHint {
     # iex'd text always runs in the caller's process, where the prepend in
     # Set-LauncherUserPath already made `hermes` resolvable.
     if (-not $script:RunAsFile -or $script:BinDirOnCallerPath -ne $false) { return }
-    Log 'Restart your terminal to use aro, or run: $env:Path = [Environment]::GetEnvironmentVariable(''Path'',''User'') + '';'' + [Environment]::GetEnvironmentVariable(''Path'',''Machine'')'
+    Log 'Restart your terminal to use olyqa, or run: $env:Path = [Environment]::GetEnvironmentVariable(''Path'',''User'') + '';'' + [Environment]::GetEnvironmentVariable(''Path'',''Machine'')'
 }
 
 function Stage-Config {
@@ -1098,7 +1098,7 @@ function Stage-Setup {
 function Stage-Gateway {
     # Local-first: no background service by default. Chat bots and cron are opt-in.
     if ($NonInteractive) { return }
-    Log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'aro setup gateway'"
+    Log "Optional: chat bots (Slack, Discord, Telegram) and scheduled jobs: run 'olyqa setup gateway'"
 }
 
 function Stage-Desktop {
@@ -1170,7 +1170,7 @@ function Stage-Complete {
             completedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss.fffZ")
         }
         $marker | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $InstallDir ".hermes-bootstrap-complete") -Encoding UTF8
-        Write-Ok "OLYQA install complete (pinned $commit). Run: aro"
+        Write-Ok "OLYQA install complete (pinned $commit). Run: olyqa"
     }
 }
 

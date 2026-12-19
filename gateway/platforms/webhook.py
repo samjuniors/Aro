@@ -5,7 +5,7 @@ secret (REQUIRED; "INSECURE_NO_AUTH" skips validation, loopback only), prompt te
 deliver/deliver_extra, deliver_only (rendered prompt IS the message), cron_job (fire an existing cron
 job per event; the rendered prompt is transient per-run context; exclusive with deliver_only), mirror_to_session
 (opt-in: a delivered response is also written into the target chat's transcript so follow-ups there have
-context), deliver: session (append a GitHub PR event to the session bound with `aro webhook bind-pr`; no agent
+context), deliver: session (append a GitHub PR event to the session bound with `olyqa webhook bind-pr`; no agent
 run, ADR 0035). Per-route rate limiting,
 idempotency cache, body-size caps checked before reading. Generic HMAC V2 binds a timestamp for
 replay protection; body-only V1 is deprecated but accepted with a warning."""
@@ -363,7 +363,7 @@ class WebhookAdapter(BasePlatformAdapter):
 
     def toolsets_for_source(self, source) -> Optional[List[str]]:
         """Per-route ``toolsets`` override (config.yaml or a manual key in webhook_subscriptions.json —
-        deliberately NOT settable via `aro webhook subscribe`, so an agent-created subscription
+        deliberately NOT settable via `olyqa webhook subscribe`, so an agent-created subscription
         cannot self-grant tools). Keyed on ``user_id`` (exactly ``webhook:{route}`` as authenticated), not
         ``chat_id``, whose caller-supplied delivery id and ``:``-bearing route names make any split ambiguous
         (GHSA-2fmg-cjqm-hhrj)."""
@@ -558,7 +558,7 @@ class WebhookAdapter(BasePlatformAdapter):
     def _handle_session_delivery(self, payload: Any, route_name: str, event_type: str,
                                  delivery_id: str) -> "web.Response":
         """``deliver: session`` (ADR 0035): append a GitHub PR event to the session bound to that PR with
-        ``aro webhook bind-pr``. No agent turn runs; the event is context for the user's next turn. Unbound
+        ``olyqa webhook bind-pr``. No agent turn runs; the event is context for the user's next turn. Unbound
         PRs are ignored. Called inside the routed profile's scope, so bindings and state.db are that
         profile's, and the write task inherits the scope through its copied context."""
         from aro_cli import pr_bindings

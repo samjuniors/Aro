@@ -78,7 +78,7 @@ def test_source_launchers_boot_selected_generation_from_custom_home(tmp_path, mo
     out.mkdir()
     # No repo/venv or console script exists. PM selection lives outside the checkout.
     launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
-    assert len(launchers) == len(_launchers.ENTRY_POINTS)
+    assert len(launchers) == len(_launchers.USER_LAUNCHERS)
     if form == "shell":
         shell_out = tmp_path / "shell-commands"
         shell_out.mkdir()
@@ -152,7 +152,7 @@ def test_profile_publication_preserves_shared_launcher_default_home(tmp_path, mo
     if publisher == "cmd":
         monkeypatch.setattr(_launchers, "_load_script_maker", lambda: None)
     launchers = [Path(p) for p in _launchers.ensure_install_launchers(repo, out)]
-    assert len(launchers) == len(_launchers.ENTRY_POINTS)
+    assert len(launchers) == len(_launchers.USER_LAUNCHERS)
     if publisher == "cmd":
         assert all(launcher.suffix == ".cmd" for launcher in launchers)
 
@@ -262,8 +262,8 @@ def test_boot_migrates_legacy_conveniences_to_selected_runtime(tmp_path, monkeyp
 
     result = _launchers.expose_cli()
     assert result["ok"], result
-    assert set(result["written"]) == {"aro", "aro-acp", "aro-agent"}
-    for name in ("aro", "aro-acp"):
+    assert set(result["written"]) == {"olyqa", "olyqa-acp", "olyqa-agent", "aro", "aro-acp", "aro-agent"}
+    for name in ("olyqa", "olyqa-acp", "aro", "aro-acp"):
         run = subprocess.run([str(out / name), "quoted argument"], cwd=tmp_path,
                              capture_output=True, text=True, timeout=30, encoding="utf-8")
         assert run.returncode == 7, run.stderr

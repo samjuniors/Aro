@@ -1,4 +1,4 @@
-"""``aro webhook`` subcommand parser."""
+"""``olyqa webhook`` subcommand parser."""
 
 from __future__ import annotations
 

@@ -9,7 +9,7 @@
 //   appId / msixAppIdWithOrg   OS identity, NSIS upgrade GUID, update feed
 //   appNamePascal              userData folder and single-instance lock
 //   artifactNamePascal         release file names the feed and installers expect
-//   cliName                    the `aro` command on PATH
+//   cliName                    the `olyqa` command on PATH
 // package.json "productName" stays "Aro" for the same reason: Electron names
 // the stable userData folder after it before main.ts runs.
 //

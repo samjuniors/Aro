@@ -29,7 +29,7 @@ from gateway.run_shutdown import _delivery_target_key, _log_suppressed, _notice_
 logger = logging.getLogger("gateway.run")
 
 # A failed /update leaves the previous version running; the full pip/git log stays on the host
-# (`aro update` re-runs it in the terminal) and only a short tail is quoted in chat.
+# (`olyqa update` re-runs it in the terminal) and only a short tail is quoted in chat.
 def _update_failed_notice() -> str:
     return t("gateway.update.failed_notice")
 
@@ -131,7 +131,7 @@ class GatewayNotificationsMixin:
 
     @dataclasses.dataclass
     class _UpdatePaths:
-        """Marker files ``aro update --gateway`` and its watcher exchange under HERMES_HOME."""
+        """Marker files ``olyqa update --gateway`` and its watcher exchange under HERMES_HOME."""
 
         pending: Path
         claimed: Path
@@ -659,7 +659,7 @@ class GatewayNotificationsMixin:
     async def _watch_update_progress(
         self, poll_interval: float = 2.0, stream_interval: float = 4.0, timeout: float = 1800.0
     ) -> None:
-        """Watch ``aro update --gateway``, streaming output + forwarding prompts.
+        """Watch ``olyqa update --gateway``, streaming output + forwarding prompts.
 
         Polls ``.update_output.txt`` for new content and sends chunks to the user periodically;
         detects ``.update_prompt.json`` (written when the update process needs input) and forwards it.
@@ -1050,7 +1050,7 @@ class GatewayNotificationsMixin:
         from hermes_constants import get_default_hermes_root, profile_cli_selector
         from hermes_state import _default_db_path, classify_persistence_error
         cause = classify_persistence_error(error)
-        # Copy-pasteable, so name the real store and pin the profile: a bare `aro` follows
+        # Copy-pasteable, so name the real store and pin the profile: a bare `olyqa` follows
         # active_profile, which may be a different database (#105887).
         profile_arg = profile_cli_selector()
         if cause == "corrupt":

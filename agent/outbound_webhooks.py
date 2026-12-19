@@ -104,7 +104,7 @@ def register_from_config(cfg: Optional[Dict[str, Any]]) -> List[WebhookTarget]:
 
 
 def iter_configured_targets(cfg: Optional[Dict[str, Any]]) -> List[WebhookTarget]:
-    """Parse ``hooks.outbound`` without registering anything (``aro hooks list``)."""
+    """Parse ``hooks.outbound`` without registering anything (``olyqa hooks list``)."""
     if not isinstance(cfg, dict):
         return []
     hooks_cfg = cfg.get("hooks")

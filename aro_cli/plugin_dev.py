@@ -1,4 +1,4 @@
-"""Runtime-backed validation behind ``aro plugins doctor``: every manifest/import/registration
+"""Runtime-backed validation behind ``olyqa plugins doctor``: every manifest/import/registration
 check routes through the real runtime contracts instead of a parallel scanner."""
 
 from __future__ import annotations
@@ -320,8 +320,8 @@ def _check_manifest_v2(report: "DoctorReport", manifest: Any) -> None:
     if missing:
         report.warning(
             "declared python_dependencies not installed: " + ", ".join(missing)
-            + " — install and enable the plugin with aro plugins. "
-            "For an enabled plugin, run aro pm repair, then restart OLYQA.")
+            + " — install and enable the plugin with olyqa plugins. "
+            "For an enabled plugin, run olyqa pm repair, then restart OLYQA.")
 
     schema = getattr(manifest, "config_schema", {}) or {}
     if schema:

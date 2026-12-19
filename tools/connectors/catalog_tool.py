@@ -22,8 +22,8 @@ SEARCH_LIMIT = 10
 
 NOT_HERE = (
     "manage_catalog is available only in the OLYQA desktop app, where the approval card can be drawn. "
-    "Tell the user to install from a terminal instead: `aro plugins install <id>` for a plugin, "
-    "`aro skills install <id>` for a skill."
+    "Tell the user to install from a terminal instead: `olyqa plugins install <id>` for a plugin, "
+    "`olyqa skills install <id>` for a skill."
 )
 
 NOTE = (

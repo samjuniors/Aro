@@ -13,9 +13,9 @@ from __future__ import annotations
 try:
     import hermes_bootstrap  # noqa: F401
 except ModuleNotFoundError:
-    pass  # partial `aro update` — only skips the Windows UTF-8 stdio setup
+    pass  # partial `olyqa update` — only skips the Windows UTF-8 stdio setup
 
-# The `hermes-agent` console script lands here without hermes_cli.main: repair a `aro update` killed
+# The `hermes-agent` console script lands here without hermes_cli.main: repair a `olyqa update` killed
 # while git wrote the new tree before importing anything else from the checkout.
 from aro_cli import _early_recovery
 
@@ -71,7 +71,7 @@ def main(argv: Optional[List[str]] = None, *, run: Optional[Callable[..., object
     query = args.query or positional or None
     if query is None and not args.list_tools:
         parser.print_help()
-        print("\nNo query given: pass one with --query (or run `aro` for the interactive CLI).")
+        print("\nNo query given: pass one with --query (or run `olyqa` for the interactive CLI).")
         return 0
 
     if run is None:

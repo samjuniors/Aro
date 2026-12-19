@@ -69,7 +69,7 @@ export const contentEn = {
       actions: 'Actions',
       setupRow: 'run the first-time setup wizard in-place (adds a provider)',
       modelRow: 'pick a model (needs a session — add a provider first)',
-      exitRow: 'exit and run `aro setup` manually',
+      exitRow: 'exit and run `olyqa setup` manually',
       footer: 'In the dashboard the Models page sets the profile default; on Desktop it is Settings -> Models.'
     }
   }

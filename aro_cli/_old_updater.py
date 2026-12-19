@@ -152,7 +152,7 @@ def stop_for_relaunch(*, incomplete: bool = False) -> NoReturn:
         # It must not start another update or invent a successful receipt.
         print(
             "You're updating from an older version of OLYQA. "
-            "To complete this update, run `aro update` again.",
+            "To complete this update, run `olyqa update` again.",
             file=sys.stderr,
         )
         raise SystemExit(1)

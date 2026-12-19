@@ -109,7 +109,7 @@ def agent_init_failed_message(exc: Any) -> str:
                 "Wait for the other process to release the lock (or exit it — check for a running "
                 "dashboard or background hermes process), then retry.")
     return (f"OLYQA could not start the assistant for this session. Details: {exc}. "
-            "Check the model and provider with /model, or run `aro setup` in a terminal to reconfigure.")
+            "Check the model and provider with /model, or run `olyqa setup` in a terminal to reconfigure.")
 
 
 AGENT_STILL_STARTING = (

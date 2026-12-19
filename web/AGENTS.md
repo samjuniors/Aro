@@ -1,10 +1,10 @@
-# web/ + aro_cli/web_routers/ — the dashboard (`aro dashboard` → `/chat`)
+# web/ + aro_cli/web_routers/ — the dashboard (`olyqa dashboard` → `/chat`)
 
 Applies on top of the root `AGENTS.md`. Backend routers: `aro_cli/web_routers/*.py`, one file per
 dashboard surface, mounted by `aro_cli/web_server.py` (+ `aro_cli/web_server_*.py` siblings). Frontend:
 `web/src/`. Shared JSON-RPC/WS client: `apps/shared` (`@hermes/shared`), also used by the desktop.
 
-## The dashboard embeds the REAL `aro --tui` — not a rewrite
+## The dashboard embeds the REAL `olyqa --tui` — not a rewrite
 
 `aro_cli/pty_bridge.py` / `aro_cli/win_pty_bridge.py`, selected by `aro_cli/web_server_chat.py` for the `/api/pty` route in `aro_cli/web_routers/chat_ws.py`:
 
@@ -12,7 +12,7 @@ dashboard surface, mounted by `aro_cli/web_server.py` (+ `aro_cli/web_server_*.p
   (container-driven resize) and `@xterm/addon-unicode11` (wide-character widths).
 - `/api/pty?token=…` upgrades to a WebSocket; auth uses the same ephemeral `_SESSION_TOKEN` as REST,
   passed as a query param because browsers cannot set `Authorization` on a WS upgrade.
-- The server spawns the same `aro --tui` command. POSIX uses `ptyprocess`; native Windows uses the
+- The server spawns the same `olyqa --tui` command. POSIX uses `ptyprocess`; native Windows uses the
   `pywinpty` ConPTY bridge (`aro_cli/win_pty_bridge.py`).
 - Frames are raw PTY bytes each way. Resize uses `TIOCSWINSZ` on POSIX and the ConPTY resize API
   on native Windows.

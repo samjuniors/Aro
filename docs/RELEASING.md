@@ -99,7 +99,7 @@ release manifest needs the out-of-store signing identity (`ARO_STABLE_NSIS_ONLY`
 node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0 --dry-run
 node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
 node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0 --build --allow-unsigned
-python scripts/ci/aro_release_readiness.py release --tag v1.0.0 --asset Aro-1.0.0-x64-setup.exe
+python scripts/ci/aro_release_readiness.py release --tag v1.0.0 --asset OLYQA-1.0.0-x64-setup.exe
 ```
 
 The candidate lands in `apps/desktop/build/release-1.0.0/`. The builder rejects a missing
@@ -112,7 +112,7 @@ before the GitHub Release is published.
 ## Release branch (from beta.2)
 
 `samjuniors/Aro` is public, and users install from it directly. There is no separate mirror.
-`AroMain` is the development branch. `main` is the **release branch**: the installers, `aro update`,
+`AroMain` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
 ships code to users, so move it only to a commit that has passed the gates above, at the same time
 as you push the release tag:
@@ -124,7 +124,7 @@ git push origin <release-commit>:main
 
 Never move `main` backward to repair a release; ship a new version instead.
 
-CLI and TUI (`aro`, `aro --tui`) then install with:
+CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 
 ```powershell
 irm https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.ps1 | iex

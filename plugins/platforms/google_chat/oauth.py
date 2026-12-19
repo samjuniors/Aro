@@ -125,7 +125,7 @@ def load_user_credentials(email: Optional[str] = None) -> Optional[Any]:
     except ImportError:
         logger.warning(
             "[google_chat_user_oauth] google-auth not installed; user-OAuth "
-            "attachment delivery is disabled. Run `aro setup` to install Google Chat support."
+            "attachment delivery is disabled. Run `olyqa setup` to install Google Chat support."
         )
         return None
     try:
@@ -249,7 +249,7 @@ def install_deps() -> bool:
         return True
     except Exception as exc:
         print(f"ERROR: Failed to install dependencies: {exc}")
-        print("Run `aro setup` to repair the managed installation, then retry.")
+        print("Run `olyqa setup` to repair the managed installation, then retry.")
         return False
 
 

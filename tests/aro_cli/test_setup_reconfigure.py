@@ -1,10 +1,10 @@
 """Tests for the setup wizard's returning-user behavior.
 
 On an existing install:
-- Bare `aro setup` drops straight into the full reconfigure wizard
+- Bare `olyqa setup` drops straight into the full reconfigure wizard
   (every prompt shows the current value as its default).
-- `aro setup --quick` runs the narrower "fill in missing items" flow.
-- `aro setup --reconfigure` is a backwards-compat alias for the
+- `olyqa setup --quick` runs the narrower "fill in missing items" flow.
+- `olyqa setup --reconfigure` is a backwards-compat alias for the
   bare-setup default.
 
 On a fresh install, all three are no-ops — fall through to first-time setup.
@@ -98,7 +98,7 @@ def _enter_fresh_install_patches(stack, **extra):
 
 
 class TestExistingInstallDefault:
-    """Bare `aro setup` on an existing install = full reconfigure wizard."""
+    """Bare `olyqa setup` on an existing install = full reconfigure wizard."""
 
     def test_bare_setup_runs_full_reconfigure_without_menu(self, existing_install):
         """No menu, no prompt_choice — just run every section in sequence."""
@@ -123,7 +123,7 @@ class TestExistingInstallDefault:
         # Quick-setup path NOT taken.
         m["quick"].assert_not_called()
         # Model/terminal/tools run; agent settings are no longer prompted on
-        # existing installs, and chat bots live in `aro setup gateway`.
+        # existing installs, and chat bots live in `olyqa setup gateway`.
         m["model"].assert_called_once()
         m["terminal"].assert_called_once()
         m["agent"].assert_not_called()

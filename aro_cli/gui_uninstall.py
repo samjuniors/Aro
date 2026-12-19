@@ -38,7 +38,7 @@ def desktop_userdata_dir() -> Path:
 
 
 def source_built_gui_artifacts(hermes_home: Path) -> "list[Path]":
-    """GUI build artifacts produced by ``aro desktop`` inside the checkout (same ``hermes-agent/`` layout
+    """GUI build artifacts produced by ``olyqa desktop`` inside the checkout (same ``hermes-agent/`` layout
     install.sh uses). The workspace-root node_modules is shared with the TUI, dashboard and other
     workspaces, so only the desktop workspace's own dependencies belong to GUI removal."""
     agent_root = hermes_home / "hermes-agent"
@@ -48,7 +48,7 @@ def source_built_gui_artifacts(hermes_home: Path) -> "list[Path]":
 
 
 def desktop_install_record() -> Path:
-    """Where ``aro update`` records the installed ``Aro.app`` copies it keeps current. The apps
+    """Where ``olyqa update`` records the installed ``Aro.app`` copies it keeps current. The apps
     are machine-wide, so the record sits under the default root whichever profile runs; deleting it
     is what stops an uninstalled app from being put back by the next update."""
     from hermes_constants import get_default_hermes_root  # noqa: PLC0415

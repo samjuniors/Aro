@@ -710,7 +710,7 @@ html[data-theme='ink'],
    3b · CODEX LAYOUT — density (`data-density`),
    motion (`data-motion`). Presentation-only (FEATURE_MAP `design-profiles`).
    `AppearanceSettings.tsx`; values verbatim — the two dead `--d-*` constants
-   previously carried in the obsidian block are superseded by the aro profile
+   previously carried in the obsidian block are superseded by the olyqa profile
    (they had zero consumers; `--d-chrome-height` here is the prototype's 46px).
    Applied by `src/aro/design-axes.ts` on the primary window's opt-in root.
    ============================================================================ */

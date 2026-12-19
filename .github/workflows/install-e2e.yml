@@ -118,7 +118,7 @@ on:
   pull_request:
     # The install/update surface: derived from 60 days of commits whose subject
     # names update/install/pm/bootstrap/relaunch. Keep it to code a real
-    # install or `aro update` executes; aro_cli/main.py and friends are
+    # install or `olyqa update` executes; aro_cli/main.py and friends are
     # deliberately absent (they change daily and are covered by e2e-upgrade).
     paths:
       - 'scripts/install*'

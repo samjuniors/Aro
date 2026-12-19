@@ -975,7 +975,7 @@ class CLICommandsMixin:
 
     # ---- /journey, /paste, /copy, /image --------------------------------------------------
     def _handle_journey_command(self, cmd_original: str) -> None:
-        """Handle /journey — the learning timeline (see `aro journey`). Read-only views render
+        """Handle /journey — the learning timeline (see `olyqa journey`). Read-only views render
         Rich color that patch_stdout would swallow, so capture with forced ANSI and re-emit via
         ``_cprint``; ``delete``/``edit`` are interactive and keep real stdio."""
         from aro_cli.journey import register_cli
@@ -1828,7 +1828,7 @@ class CLICommandsMixin:
             self._pending_agent_seed = seed
 
     def _handle_curator_command(self, cmd: str):
-        """Handle /curator — delegates to hermes_cli.curator so the CLI and the `aro curator`
+        """Handle /curator — delegates to hermes_cli.curator so the CLI and the `olyqa curator`
         subcommand share the same handler set."""
         tokens = shlex.split(cmd)[1:] if cmd else []
         try:
@@ -2127,7 +2127,7 @@ class CLICommandsMixin:
 
     # ---- /bundles, /browser ---------------------------------------------------------------
     def _handle_bundles_command(self, cmd: str) -> None:
-        """In-session ``/bundles`` — show installed skill bundles (``aro bundles list`` rendered
+        """In-session ``/bundles`` — show installed skill bundles (``olyqa bundles list`` rendered
         inside the running CLI). Bundles are loaded via ``/<bundle-name>``."""
         from cli import ChatConsole, _BOLD, _RST, _accent_hex
         from aro_cli.slash_exec import CommandContext, execute_command
@@ -2176,7 +2176,7 @@ class CLICommandsMixin:
     def _handle_heartbeat_command(self, cmd: str) -> None:
         """Dispatch /heartbeat: set / status / pause / resume / clear. ``/heartbeat every 10m <prompt>``
         sets the session's one recurring instruction, injected as a normal user turn when due.
-        Session-scoped and in-process — use `aro cron` for durable schedules."""
+        Session-scoped and in-process — use `olyqa cron` for durable schedules."""
         from aro_cli.heartbeat import format_interval
         arg = _command_arg(cmd)
         lower = arg.lower()
@@ -2675,7 +2675,7 @@ class CLICommandsMixin:
             lines=200, expire=7, local=local, nous="nous" in words and not local, yes=True))
 
     def _handle_update_command(self) -> bool:
-        """Handle /update — exit the session and relaunch as ``aro update``. Returns True when
+        """Handle /update — exit the session and relaunch as ``olyqa update``. Returns True when
         confirmed (the caller exits the app; the relaunch runs on the main thread after
         prompt_toolkit restores terminal modes), False when cancelled."""
         from aro_cli.config import is_managed, format_managed_message

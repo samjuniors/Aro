@@ -2,7 +2,7 @@
 
 Secrets are NEVER imported: credential files are never read, and MCP env vars with secret-looking
 names (KEY, TOKEN, SECRET, PASSWORD, ...) are stripped and reported so the user re-adds them via
-``aro setup`` or config.yaml.
+``olyqa setup`` or config.yaml.
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def load_yaml_file(path: Path) -> Dict[str, Any]:
     :class:`ConfigReadError` so the caller refuses and leaves the file byte-identical."""
     if not path.exists():
         return {}
-    fix_hint = "Fix it with `aro config edit` (or move it aside), then re-run the import."
+    fix_hint = "Fix it with `olyqa config edit` (or move it aside), then re-run the import."
 
     def refusal(detail: str) -> ConfigReadError:
         return ConfigReadError(f"Refusing to overwrite {path}: {detail}")
@@ -584,7 +584,7 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
     print_info(f"Source:      {source_dir}")
     print_info(f"Target:      {hermes_home}")
     print_info(f"Overwrite:   {'yes' if overwrite else 'no (skip conflicts)'}")
-    print_info("Secrets:     never imported — run 'aro setup' for credentials")
+    print_info("Secrets:     never imported — run 'olyqa setup' for credentials")
     # Ensure config.yaml exists before the import tries to merge into it
     if not get_config_path().exists():
         save_config(load_config())
@@ -634,13 +634,13 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
     from aro_cli.agent_import_sync import update_sync_manifest
     try:
         update_sync_manifest(agent, source_dir.resolve(), hermes_home.resolve(), overwrite, report)
-        print_info("Source registered for sync — re-run 'aro import-agent --sync' "
+        print_info("Source registered for sync — re-run 'olyqa import-agent --sync' "
                    "any time to pull in changes.")
     except OSError as exc:
         logger.warning("Could not update import sync manifest: %s", exc)
     print()
     print_success("Import complete.")
-    print_info("API keys and credentials were NOT imported — run 'aro setup' "
+    print_info("API keys and credentials were NOT imported — run 'olyqa setup' "
                "to configure providers, or add them to ~/.hermes/.env.")
 
 
@@ -675,7 +675,7 @@ def print_import_report(report: Dict[str, Any], dry_run: bool) -> None:
         print(color("  ⚷ Secrets stripped (never imported):", Colors.YELLOW))
         for name in stripped:
             print(f"      {name}")
-        print_info("Re-add credentials deliberately via 'aro setup' or ~/.hermes/.env.")
+        print_info("Re-add credentials deliberately via 'olyqa setup' or ~/.hermes/.env.")
         print()
     summary = report.get("summary", {})
     parts = [f"{summary[k]} {label}" for k, _, _, label in groups if summary.get(k)]

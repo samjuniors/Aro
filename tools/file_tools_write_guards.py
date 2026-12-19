@@ -169,7 +169,7 @@ def _check_sensitive_path(filepath: str, task_id: str = "default") -> str | None
         return (
             f"Refusing to write to OLYQA config file: {filepath}\n"
             "Agent cannot modify security-sensitive configuration. "
-            "Edit ~/.hermes/config.yaml directly or use 'aro config' instead.")
+            "Edit ~/.hermes/config.yaml directly or use 'olyqa config' instead.")
     return None
 
 

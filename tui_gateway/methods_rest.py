@@ -1,6 +1,6 @@
 """``desktop.rest``: serve the dashboard REST API in-process for the direct-stdio desktop.
 
-OLYQA Desktop without ``aro serve`` still needs every ``/api/*`` contract (config, env, models,
+OLYQA Desktop without ``olyqa serve`` still needs every ``/api/*`` contract (config, env, models,
 cron, files, profiles, ...). Re-deriving each DTO in the Electron bridge duplicates the dashboard
 handlers and drifts from them, so this RPC dispatches the request into the SAME FastAPI app over
 ASGI — no socket, no port, the same validation, auth middleware and response shapes

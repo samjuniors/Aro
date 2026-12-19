@@ -1,4 +1,4 @@
-"""``aro logs`` subcommand parser."""
+"""``olyqa logs`` subcommand parser."""
 
 from __future__ import annotations
 
@@ -15,20 +15,20 @@ def build_logs_parser(subparsers, *, cmd_logs: Callable) -> None:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""\
 Examples:
-    aro logs                    Show last 50 lines of agent.log
-    aro logs -f                 Follow agent.log in real time
-    aro logs errors             Show last 50 lines of errors.log
-    aro logs gateway -n 100     Show last 100 lines of gateway.log
-    aro logs gui -f             Follow gui.log in real time
-    aro logs desktop -f         Follow desktop.log (Electron app boot/backend)
-    aro logs update             Show last 50 lines of update.log (aro update mirror)
-    aro logs handoff            Show last 50 lines of desktop-update-handoff.log
-    aro logs --level WARNING    Only show WARNING and above
-    aro logs --session abc123   Filter by session ID
-    aro logs --component tools  Only show tool-related lines
-    aro logs --since 1h         Lines from the last hour
-    aro logs --since 30m -f     Follow, starting from 30 min ago
-    aro logs list               List available log files with sizes
+    olyqa logs                    Show last 50 lines of agent.log
+    olyqa logs -f                 Follow agent.log in real time
+    olyqa logs errors             Show last 50 lines of errors.log
+    olyqa logs gateway -n 100     Show last 100 lines of gateway.log
+    olyqa logs gui -f             Follow gui.log in real time
+    olyqa logs desktop -f         Follow desktop.log (Electron app boot/backend)
+    olyqa logs update             Show last 50 lines of update.log (olyqa update mirror)
+    olyqa logs handoff            Show last 50 lines of desktop-update-handoff.log
+    olyqa logs --level WARNING    Only show WARNING and above
+    olyqa logs --session abc123   Filter by session ID
+    olyqa logs --component tools  Only show tool-related lines
+    olyqa logs --since 1h         Lines from the last hour
+    olyqa logs --since 30m -f     Follow, starting from 30 min ago
+    olyqa logs list               List available log files with sizes
 """)
     logs_parser.add_argument(
         "log_name",

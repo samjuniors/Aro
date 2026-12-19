@@ -22,6 +22,11 @@ class ReleaseReadinessTests(unittest.TestCase):
             "AroBundled-1.0.1-win-x64.msix", "AroBundled-1.0.1-win.msixbundle"
         ]))
 
+    def test_stable_olyqa_installer_is_accepted(self):
+        self.assertEqual([], audit_release("v1.0.0", [
+            "OLYQA-1.0.0-x64-setup.exe", "OLYQA-1.0.0-x64-setup.exe.blockmap", "latest.yml"
+        ]))
+
     def test_version_suffix_cannot_match_longer_version(self):
         self.assertTrue(audit_release("v1.0.0-beta.2", ["Aro-1.0.0-beta.20-x64-setup.exe"]))
 

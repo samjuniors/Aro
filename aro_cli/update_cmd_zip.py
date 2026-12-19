@@ -1,4 +1,4 @@
-"""ZIP-download fallback for ``aro update`` (Windows with broken git): two-phase stage/commit swap, dirty-tree guard.
+"""ZIP-download fallback for ``olyqa update`` (Windows with broken git): two-phase stage/commit swap, dirty-tree guard.
 
 Split out of ``update_cmd.py``; every name is re-imported there so ``hermes_cli.update_cmd.<name>`` keeps
 resolving/monkeypatching. Origin helpers are imported lazily per function (no cycle; test patches stay effective).
@@ -34,7 +34,7 @@ _ZIP_PRESERVED_NESTED = {
     "web": ("node_modules",),
 }
 
-_STASH_HINT = "  Stash or commit your changes, then rerun `aro update`."
+_STASH_HINT = "  Stash or commit your changes, then rerun `olyqa update`."
 
 
 def _remove_path(path: str, *, ignore_errors: bool = False) -> None:
@@ -365,7 +365,7 @@ def _download_and_swap_zip(branch: str, zip_url: str) -> None:
         print(f"✗ ZIP update failed: {e}")
         # Two-phase replace commits all or rolls all back, so no mixed tree here — don't push a needless reinstall.
         print("  Your existing install was left in place.")
-        print("  Re-run `aro update` to retry; if the agent won't start, reinstall from https://hermes-agent.nousresearch.com")
+        print("  Re-run `olyqa update` to retry; if the agent won't start, reinstall from https://hermes-agent.nousresearch.com")
         _m().sys.exit(1)
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -388,8 +388,8 @@ def _update_via_zip(args, *, had_desktop_app_before_update: bool = False,
         print(
             "  This path runs when git file I/O is broken on the system. "
             "Either resolve the git-side breakage (typically an antivirus "
-            "or NTFS filter holding files open) and rerun `aro update "
-            f"--branch {branch}`, or update against main with `aro update`."
+            "or NTFS filter holding files open) and rerun `olyqa update "
+            f"--branch {branch}`, or update against main with `olyqa update`."
         )
         _m().sys.exit(1)
     _abort_zip_update_if_dirty_tree()

@@ -1,4 +1,4 @@
-"""``aro prompt-size`` subcommand parser."""
+"""``olyqa prompt-size`` subcommand parser."""
 
 from __future__ import annotations
 

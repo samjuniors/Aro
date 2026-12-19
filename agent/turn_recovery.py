@@ -345,7 +345,7 @@ def _print_nous_401_diagnostics(agent: Any, api_error: Exception) -> None:
     _plines(
         agent,
         "   Troubleshooting:",
-        "     • Re-authenticate: aro auth add nous",
+        "     • Re-authenticate: olyqa auth add nous",
         "     • Check credits / billing: https://portal.nousresearch.com",
         f"     • Verify stored credentials: {display_hermes_home()}/auth.json",
         "     • Switch providers temporarily: /model <model> --provider openrouter",
@@ -364,7 +364,7 @@ def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
         _plines(
             agent,
             "   Auth method: Microsoft Entra ID (httpx event hook)",
-            "   Run `aro doctor` for credential-chain diagnostics, or",
+            "   Run `olyqa doctor` for credential-chain diagnostics, or",
             "   `az login` if your developer session expired.",
         )
     else:
@@ -381,10 +381,10 @@ def _print_anthropic_401_diagnostics(agent: Any, key: Any) -> None:
         f"     • Check ANTHROPIC_TOKEN in {_dhh}/.env for Hermes-managed OAuth/setup tokens",
         f"     • Check ANTHROPIC_API_KEY in {_dhh}/.env for API keys or legacy token values",
         "     • For API keys: verify at https://platform.claude.com/settings/keys",
-        "     • OLYQA login (OAuth): run 'aro auth add anthropic' to sign in again, then retry",
-        "     • Inspect what OLYQA holds: aro auth list anthropic",
-        "     • Legacy cleanup: aro config set ANTHROPIC_TOKEN \"\"",
-        "     • Clear stale keys: aro config set ANTHROPIC_API_KEY \"\"",
+        "     • OLYQA login (OAuth): run 'olyqa auth add anthropic' to sign in again, then retry",
+        "     • Inspect what OLYQA holds: olyqa auth list anthropic",
+        "     • Legacy cleanup: olyqa config set ANTHROPIC_TOKEN \"\"",
+        "     • Clear stale keys: olyqa config set ANTHROPIC_API_KEY \"\"",
     )
 
 
@@ -882,14 +882,14 @@ def _print_nonretryable_auth_guidance(
             _vlines(
                 agent,
                 "   💡 xAI OAuth token was rejected (HTTP 401). To fix:",
-                "      re-authenticate with xAI Grok OAuth (SuperGrok / Premium+) from `aro model`.",
+                "      re-authenticate with xAI Grok OAuth (SuperGrok / Premium+) from `olyqa model`.",
             )
         else:  # nous
             _vlines(
                 agent,
                 "   💡 Nous Portal OAuth token was rejected (HTTP 401). Your token may be",
                 "      expired, revoked, or your account may be out of credits. To fix:",
-                "      1. Re-authenticate: aro portal",
+                "      1. Re-authenticate: olyqa portal",
                 "      2. Check your portal account: https://portal.nousresearch.com",
             )
             # ``:free`` is OpenRouter slug syntax; Nous Portal will reject the model
@@ -905,7 +905,7 @@ def _print_nonretryable_auth_guidance(
     _vlines(
         agent,
         "   💡 Your API key was rejected by the provider. Check:",
-        "      • Is the key valid? Run: aro setup",
+        "      • Is the key valid? Run: olyqa setup",
         f"      • Does your account have access to {model}?",
     )
     if base_url_host_matches(str(base_url), "openrouter.ai"):
@@ -1057,7 +1057,7 @@ def nonretryable_client_error_result(
         _vlines(
             agent,
             f"   💡 {CONTENT_POLICY_NEXT_STEPS}",
-            "      To route future blocks to another provider automatically: aro fallback add",
+            "      To route future blocks to another provider automatically: olyqa fallback add",
         )
     # TLS certificate failures are environment problems — name the knobs for each cause.
     if classified.reason == FailoverReason.ssl_cert_verification:

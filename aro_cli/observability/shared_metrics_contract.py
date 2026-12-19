@@ -331,7 +331,7 @@ UPDATE_STAGE_MARK = UPDATE_STAGE_METRIC = "hermes.update.stage"
 PROCESS_EXIT_MARK = PROCESS_EXIT_METRIC = "hermes.process.exit"
 UPDATE_KINDS = frozenset({"cli", "desktop"})
 UPDATE_OUTCOMES = frozenset({"failed", "noop", "refused", "success"})
-# `aro update` pipeline stages, in pipeline order (the receipt's stage marks use these names).
+# `olyqa update` pipeline stages, in pipeline order (the receipt's stage marks use these names).
 UPDATE_STAGE_ORDER = ("plan", "snapshot", "apply", "deps", "build", "restart", "verify")
 UPDATE_STAGES = frozenset(UPDATE_STAGE_ORDER)
 # Desktop's packaged updaters (electron-updater, App Installer, Store) fail at their own steps.

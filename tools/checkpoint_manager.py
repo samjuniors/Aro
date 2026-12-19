@@ -465,7 +465,7 @@ def _migrate_legacy_store(base: Path) -> Optional[Path]:
     Rather than delete the old data (users might want to recover), rename
     everything except our own v2 entries into ``legacy-<timestamp>/``.  The
     legacy dir is subject to the same retention sweep and can be manually
-    cleared with ``aro checkpoints clear-legacy``.
+    cleared with ``olyqa checkpoints clear-legacy``.
 
     Returns the legacy-archive path, or None if nothing to migrate.
     """
@@ -499,7 +499,7 @@ def _migrate_legacy_store(base: Path) -> Optional[Path]:
     if legacy_root is not None:
         logger.info(
             "Migrated pre-v2 checkpoint repos to %s. "
-            "Clear with `aro checkpoints clear-legacy` when safe.",
+            "Clear with `olyqa checkpoints clear-legacy` when safe.",
             legacy_root,
         )
     return legacy_root

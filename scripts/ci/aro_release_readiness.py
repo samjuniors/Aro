@@ -21,7 +21,7 @@ def audit_repository(root: Path = ROOT) -> list[str]:
     errors = []
     checks = {
         "README.md": ("OLYQA", "AroMain", "docs/RELEASING.md"),
-        "INSTALL.md": ("setup-aro.ps1", "OLYQA"),
+        "INSTALL.md": ("setup-olyqa.ps1", "OLYQA"),
         "CONTRIBUTING.md": ("AroMain", "OLYQA"),
         ".github/CODEOWNERS": ("@samjuniors",),
         "SECURITY.md": ("samjuniors/Aro/security/advisories/new",),
@@ -73,7 +73,8 @@ def audit_release(tag: str, assets: list[str]) -> list[str]:
             errors.append(f"upstream-branded release asset: {name}")
         if lower.endswith(INSTALLER_SUFFIXES):
             installers.append(name)
-            if not (name.startswith("Aro-") or name.startswith("AroBundled-") or name.startswith("AroLight-")):
+            # OLYQA- is the Windows installer from 1.0; the Aro* prefixes cover earlier and non-NSIS assets.
+            if not name.startswith(("OLYQA-", "Aro-", "AroBundled-", "AroLight-")):
                 errors.append(f"unexpected release artifact identity: {name}")
             # Explicit delimiters prevent accepting 1.0.0-beta.20 for beta.2.
             if not re.search(r"(?<![\w.])" + re.escape(version) + r"(?![\w.])", name):

@@ -25,7 +25,7 @@ CMDLINES = [
     ("hermes.exe dashboard", "dashboard", False, False),
     ("aro.exe dashboard", "dashboard", False, False),
     ("hermes --profile ops serve " + LOOPBACK, "serve", True, False),
-    ("aro --profile ops serve " + LOOPBACK, "serve", True, False),
+    ("olyqa --profile ops serve " + LOOPBACK, "serve", True, False),
     ("hermes -m serve kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("python -m hermes_cli.main kanban --preserve-cache " + LOOPBACK, "kanban", False, False),
     ("hermes --reasoning high dashboard " + LOOPBACK, "dashboard", False, False),

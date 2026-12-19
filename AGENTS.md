@@ -3,7 +3,7 @@
 > **Fork note (samjuniors):** user-facing surfaces of this fork are branded
 > **OLYQA** (previously Aro; see `NOTICE`, `docs/brand/BRAND.md`). Install
 > identifiers keep their Aro spelling on purpose so existing installs update in
-> place: the `aro` command, `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
+> place: the `aro` command (an old name for `olyqa`), `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
 > the `com.samjuniors.aro*` app ids and the desktop userData folder
 > (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
 > env vars are unchanged too. See `docs/research/04-rebrand-log.md`. For focused

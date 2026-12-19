@@ -74,7 +74,7 @@ def _try_lazy_install_stt() -> bool:
             "Lazy install of faster-whisper failed: %s. "
             "When the message names a restart, this process selected its dependency generation at "
             "boot and a new one cannot take effect in-flight; otherwise the OLYQA process user "
-            "may not be able to write to the dependency environment. Run `aro tools` as the "
+            "may not be able to write to the dependency environment. Run `olyqa tools` as the "
             "OLYQA installation owner and select Local Whisper under Speech-to-Text.",
             exc)
     return False

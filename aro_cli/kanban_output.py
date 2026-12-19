@@ -1,4 +1,4 @@
-"""Text / ``--json`` output helpers shared by the ``aro kanban`` CLI modules."""
+"""Text / ``--json`` output helpers shared by the ``olyqa kanban`` CLI modules."""
 
 from __future__ import annotations
 

@@ -175,8 +175,8 @@ export const hubsEn = {
       loading: 'loading plugins…',
       updating: 'updating…',
       empty: 'no plugins installed',
-      // `aro plugins install owner/repo` is a CLI command: keep it verbatim.
-      installHint: 'install: aro plugins install owner/repo',
+      // `olyqa plugins install owner/repo` is a CLI command: keep it verbatim.
+      installHint: 'install: olyqa plugins install owner/repo',
       status: {
         disabled: 'disabled',
         notEnabled: 'not enabled'

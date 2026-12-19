@@ -155,7 +155,7 @@ def prepare_runtime(uv: Path, python: Path, root: Path, *, offline: bool = False
                 return _python(environment)
         if not bootstrap:
             raise InstallError("pm-runtime", "not installed or outdated and lazy installs are disabled",
-                               "run `aro pm install` to prepare the independent PM runtime")
+                               "run `olyqa pm install` to prepare the independent PM runtime")
         generation = Path("generations") / uuid.uuid4().hex
         environment = root / generation
         try:
@@ -229,7 +229,7 @@ def runtime_python(*, bootstrap: bool = True, cache: Path | None = None) -> Path
     if tools is None:
         if not bootstrap:
             raise InstallError("pm-runtime", "not installed and lazy installs are disabled",
-                               "run `aro pm install` to prepare the independent PM runtime")
+                               "run `olyqa pm install` to prepare the independent PM runtime")
         from pm.lock import Lockfile
         from pm.paths import lockfile_path, store_root
         from pm.registry import get_package

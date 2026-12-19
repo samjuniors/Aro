@@ -2119,7 +2119,7 @@ def check_compression_model_feasibility(agent: Any) -> None:
             else:
                 msg = (
                     "⚠ No auxiliary LLM provider configured: OLYQA has no helper model for summarising "
-                    "long chats, so older messages will be cut without a summary. Run `aro setup` to add one."
+                    "long chats, so older messages will be cut without a summary. Run `olyqa setup` to add one."
                 )
             _emit_feasibility_notice(agent, msg)
             logger.warning("No auxiliary LLM provider for compression — summaries will be unavailable.")
@@ -2853,7 +2853,7 @@ def _acquire_compression_lease(
                 agent._last_compression_lock_error_sid = _lock_sid
                 logger.warning(
                     "compression lock subsystem unavailable for session=%s — proceeding without lock. This usually means a stale "
-                    "in-memory module after an update; restart the process (or `aro update`) to resync.",
+                    "in-memory module after an update; restart the process (or `olyqa update`) to resync.",
                     _lock_sid,
                 )
             _lock_acquired = True  # acquired-but-unlocked compatibility path

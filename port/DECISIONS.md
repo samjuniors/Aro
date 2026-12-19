@@ -270,7 +270,7 @@ Format: decision, reason, alternatives, reversibility. One entry per decision ma
   - No legacy settings UI was deleted or replaced.
   - Port integration uses the sanctioned plugin/extension seam: `APPEARANCE_AREAS.extra` (`'appearance.extra'`) mounted by `<AppearanceExtraSlot />` in `apps/desktop/src/app/settings/appearance-settings.tsx`.
 - **OLYQA Appearance & Preferences Component (`apps/desktop/src/aro/AroAppearanceSettings.tsx`)**:
-  - **Design System Profiles**: Renders the 5 structural profiles (`aro`, `codex`, `claude`, `editorial`, `cursor`) with live swatches and card mockups matching the prototype. Switching profiles updates `conductor.design` and immediately updates `document.documentElement.dataset.design`.
+  - **Design System Profiles**: Renders the 5 structural profiles (`olyqa`, `codex`, `claude`, `editorial`, `cursor`) with live swatches and card mockups matching the prototype. Switching profiles updates `conductor.design` and immediately updates `document.documentElement.dataset.design`.
   - **Deferred Theme-Profile Coupling Resolution**:
     1. User's active Hermes theme (`hermes-desktop-theme-v2` / `skinPref`) is treated as authoritative and is never silently overwritten upon profile selection.
     2. Suggests compatible themes per profile (`obsidian` for OLYQA/Codex/Cursor, `ember` for Claude Code, `nous` for Editorial) via a dynamic badge and an explicit "Apply [Theme]" action.

@@ -75,7 +75,7 @@ def _warn_memory_provider_unavailable(name: str, reason: str = "", say=None) -> 
     message = (
         f"⚠ Memory provider {name!r} is selected but reports unavailable — external memory "
         "is disabled for this session (built-in memory still works). Check the "
-        "provider's credentials/config with 'aro memory status'. Note: "
+        "provider's credentials/config with 'olyqa memory status'. Note: "
         "systemd/gateway services do not inherit ~/.hermes/.env automatically; set "
         f"any required variables in the service environment.{f' {reason}' if reason else ''}"
     )
@@ -190,7 +190,7 @@ def _build_codex_gpt5_autoraise_notice(
         f"ℹ Codex {model} caps context at {cap}, so auto-compaction was raised "
         f"to {to_pct}% (from {from_pct}%) to use more of the window before "
         f"summarizing.\n"
-        f"  Opt back out: aro config set compression.codex_gpt55_autoraise false"
+        f"  Opt back out: olyqa config set compression.codex_gpt55_autoraise false"
     )
 
 
@@ -946,8 +946,8 @@ def _routed_client_kwargs(agent, fallback_model, _provider_timeout) -> Optional[
     from agent.auxiliary_unavailable import ProviderNotConfiguredError
     _sel = profile_cli_selector()
     raise ProviderNotConfiguredError(
-        "No LLM provider configured. Run `aro model` to "
-        "select a provider, or run `aro setup` for first-time "
+        "No LLM provider configured. Run `olyqa model` to "
+        "select a provider, or run `olyqa setup` for first-time "
         "configuration."
     )
 
@@ -1258,7 +1258,7 @@ def _init_session_state(agent, session_id, session_db, parent_session_id, reason
         "reasoning_config": reasoning_config,
         "max_tokens": max_tokens,
     }
-    # Process-scoped --yolo is persisted so `aro --resume` restores the bypass
+    # Process-scoped --yolo is persisted so `olyqa --resume` restores the bypass
     # (SessionDB.session_yolo_enabled); session-scoped /yolo toggles persist separately.
     with suppress(Exception):
         from tools.approval import _YOLO_MODE_FROZEN

@@ -293,7 +293,7 @@ class _SlashWorker:
         # The worker runs the agent → needs provider credentials; tier-1 secrets (gateway/GitHub/
         # infra) are still stripped. A served profile's worker gets THAT profile's home + secrets and
         # none of the launch profile's .env / TERMINAL_* residue, exactly what a standalone
-        # `aro -p X` would load itself. The launch profile is a profile too: once the process hosts
+        # `olyqa -p X` would load itself. The launch profile is a profile too: once the process hosts
         # a second home (multiplex flipped), its worker must name its own home or the fail-closed
         # no-target/no-scope path raises UnscopedSecretError (#115427).
         env = _prepend_tool_paths(served_profile_child_env(
@@ -544,7 +544,7 @@ def _canonical_profile_request(name: str) -> str:
     """Canonicalize profile basenames emitted by older session-info payloads.
 
     ``Path(default_home).name`` was historically sent as a profile id. Those basenames are
-    installation details — unless a real named profile of that name exists (``aro`` is a legal
+    installation details — unless a real named profile of that name exists (``olyqa`` is a legal
     id), in which case it wins; other unknown names keep failing closed in ``_profile_home``.
     """
     if name.casefold() in {".hermes", "hermes"}:
@@ -738,7 +738,7 @@ _server_requests.bind_sinks(lambda frame: write_json(frame), lambda event, sid, 
 _live_transports: set[Transport] = set()
 _live_transports_lock = threading.Lock()
 # True only when real stdout IS the JSON-RPC client channel (``tui_gateway.entry.main``, the stdio TUI).
-# `aro serve` / dashboard processes speak JSON-RPC over WS only: their stdout is captured into
+# `olyqa serve` / dashboard processes speak JSON-RPC over WS only: their stdout is captured into
 # desktop.log, so a peer-less global broadcast (the change watcher keeps ticking after the last WS client
 # leaves) must be dropped there, not printed.
 _stdio_is_rpc_channel = False
@@ -1557,7 +1557,7 @@ def _clear_pending(sid: str | None = None) -> None:
 
 
 def _env_model_seed() -> str:
-    """The launch-scoped model seed (``aro --tui -m``, hosted provisioning); "" when unset."""
+    """The launch-scoped model seed (``olyqa --tui -m``, hosted provisioning); "" when unset."""
     return (os.environ.get("HERMES_MODEL", "") or os.environ.get("HERMES_INFERENCE_MODEL", "")).strip()
 
 
@@ -1578,7 +1578,7 @@ def _resolve_model() -> str:
 
 def _resolve_session_platform() -> str:
     """``HERMES_DESKTOP=1`` without ``HERMES_DESKTOP_TERMINAL`` → "desktop" (chat panel; the agent then
-    suggests TUI-only slash commands), else "tui" (embedded terminal pane or standalone ``aro --tui``)."""
+    suggests TUI-only slash commands), else "tui" (embedded terminal pane or standalone ``olyqa --tui``)."""
     desktop = is_truthy_value(os.environ.get("HERMES_DESKTOP"))
     return "desktop" if desktop and not is_truthy_value(os.environ.get("HERMES_DESKTOP_TERMINAL")) else "tui"
 
@@ -2652,7 +2652,7 @@ def _startup_system_prompt(cfg: dict, task_id: str) -> str:
         if not loaded_skills:
             raise ValueError(f"Unknown skill(s): {missing_display}")
         logger.warning("Unknown skill(s) requested, skipping: %s. Continuing with: %s. "
-                       "List available skills with `aro skills list`.", missing_display, ", ".join(loaded_skills))
+                       "List available skills with `olyqa skills list`.", missing_display, ", ".join(loaded_skills))
     if skills_prompt:
         system_prompt = "\n\n".join(part for part in (system_prompt, skills_prompt) if part).strip()
     return system_prompt
@@ -3646,17 +3646,17 @@ def _rank_slash_completions(items: list[dict], usage, origin_of, *, browsing: bo
 
 # argv shapes that must not run headless in the gateway process → user hint.
 _CLI_EXEC_BLOCKED = {
-    ("setup",): "`aro setup` needs a full terminal — run it outside the TUI",
-    ("gateway",): "`aro gateway` is long-running — run it in another terminal",
-    ("sessions", "browse"): "`aro sessions browse` is interactive — use /resume here, or run browse in another terminal",
-    ("config", "edit"): "`aro config edit` needs $EDITOR in a real terminal",
+    ("setup",): "`olyqa setup` needs a full terminal — run it outside the TUI",
+    ("gateway",): "`olyqa gateway` is long-running — run it in another terminal",
+    ("sessions", "browse"): "`olyqa sessions browse` is interactive — use /resume here, or run browse in another terminal",
+    ("config", "edit"): "`olyqa config edit` needs $EDITOR in a real terminal",
 }
 
 
 def _cli_exec_blocked(argv: list[str]) -> str | None:
     """Return user hint if this argv must not run headless in the gateway process."""
     if not argv:
-        return "bare `aro` is interactive — use `/hermes chat -q …` or run `aro` in another terminal"
+        return "bare `olyqa` is interactive — use `/hermes chat -q …` or run `olyqa` in another terminal"
     head = tuple(a.lower() for a in argv[:2])
     return _CLI_EXEC_BLOCKED.get(head[:1]) or _CLI_EXEC_BLOCKED.get(head)
 

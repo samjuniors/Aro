@@ -1,4 +1,4 @@
-"""``deliver: session`` (ADR 0035): GitHub PR events land in the session bound with ``aro webhook bind-pr``.
+"""``deliver: session`` (ADR 0035): GitHub PR events land in the session bound with ``olyqa webhook bind-pr``.
 
 Outside commenters' text must never reach the session; the repo owner's (or a --trust login's) does,
 fenced and labelled. Writes wait for the session's turn to end.

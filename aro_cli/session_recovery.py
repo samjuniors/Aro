@@ -329,10 +329,10 @@ def _snapshot_and_inspect(
         if _source_fingerprint(source) != before:
             raise SessionRecoverySafetyError(
                 "The source database bundle changed while it was being copied. Stop every OLYQA process using this "
-                "profile and retry. This includes the interactive `aro` CLI session this command may have been "
+                "profile and retry. This includes the interactive `olyqa` CLI session this command may have been "
                 "launched from: a running parent CLI writes session bookkeeping (compression ticks, context "
                 "tracking) to state.db in the background and counts as an OLYQA process even after the gateway is "
-                "stopped. Run the recovery from a fresh shell with no `aro` session open, or point --source at an "
+                "stopped. Run the recovery from a fresh shell with no `olyqa` session open, or point --source at an "
                 "immutable snapshot copy of the database."
             )
         conn = _connect(snapshot_source)

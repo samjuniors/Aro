@@ -19637,7 +19637,7 @@ if (ARO_CLOUD_ENABLED) {
       rememberLog
     })
   } catch (error) {
-    rememberLog?.(`[aro-auth] failed to register aro auth IPC: ${error instanceof Error ? error.message : String(error)}`)
+    rememberLog?.(`[aro-auth] failed to register olyqa auth IPC: ${error instanceof Error ? error.message : String(error)}`)
   }
 }
 

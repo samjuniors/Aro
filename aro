@@ -2,7 +2,7 @@
 """
 OLYQA Agent CLI launcher.
 
-This wrapper behaves like the installed `aro` command, including
+This wrapper behaves like the installed `olyqa` command, including
 subcommands such as `gateway`, `cron`, and `doctor`.
 """
 

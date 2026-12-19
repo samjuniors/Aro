@@ -20,5 +20,5 @@ def test_share_nous_refuses_without_network(monkeypatch):
     assert fn is not None
     result = fn("r1", {"error_context": "boom"})["result"]
     assert result["ok"] is False
-    assert "aro debug share --local" in result["error"]
+    assert "olyqa debug share --local" in result["error"]
     assert "samjuniors/Aro/issues" in result["error"]

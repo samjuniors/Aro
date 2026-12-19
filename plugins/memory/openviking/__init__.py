@@ -951,11 +951,11 @@ def _start_local_openviking_server(endpoint: str) -> tuple[str, str]:
         log_path.parent.mkdir(parents=True, exist_ok=True)
         # Strip PYTHONPATH: the Desktop backend puts the Hermes venv on it, which
         # would shadow openviking-server's own site-packages (and on Windows lock
-        # the Hermes venv's .pyd files, breaking `aro update`).
+        # the Hermes venv's .pyd files, breaking `olyqa update`).
         # Do not let the server child inherit this process's PYTHONPATH. If inherited, openviking-server
         # would import aiohttp and friends from the Hermes venv instead of its own (its venv's site-packages
         # are shadowed because PYTHONPATH precedes them) — and on Windows the loaded DLLs then lock the
-        # Hermes venv, aborting `aro update` with access-denied on .pyd files. (#78153)
+        # Hermes venv, aborting `olyqa update` with access-denied on .pyd files. (#78153)
         # The server's embedding/VLM models may read provider keys, so the bound profile's pass
         # (never the launch profile's: under multiplex the process env belongs to whoever started
         # the gateway, and with no bound profile the builder refuses); bot, gateway and relay

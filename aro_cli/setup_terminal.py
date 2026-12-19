@@ -110,7 +110,7 @@ def _ensure_sdk(extra: str) -> None:
             pm.sync_venv([extra], explicit=True)
         except (pm.InstallError, OSError, ValueError) as exc:
             _setup.print_warning(f"Install failed: {exc}")
-            _setup.print_info("Retry with: aro setup terminal")
+            _setup.print_info("Retry with: olyqa setup terminal")
         else:
             _setup.print_success(f"{extra} SDK installed. Restart OLYQA to use it.")
 
@@ -126,7 +126,7 @@ def _report_binary(found: str | None, missing: str, install_hint: str, found_pre
 def _setup_backend_local(config: dict) -> None:
     _setup.print_success("Terminal backend: Local")
     _setup.print_info("Commands run directly on this machine.")
-    # Gateway cwd defaults to home; sudo stays off. Both configurable via `aro setup terminal`.
+    # Gateway cwd defaults to home; sudo stays off. Both configurable via `olyqa setup terminal`.
     config["terminal"].setdefault("cwd", str(Path.home()))
 
 
@@ -137,7 +137,7 @@ def _setup_backend_docker(config: dict) -> None:
                    "Install Docker: https://docs.docker.com/get-docker/ "
                    "or Podman: https://podman.io/docs/installation",
                    f"{docker_runtime_name(docker_exe)} found: " if docker_exe else "")
-    # Image and resource limits use defaults; tune via `aro setup terminal`.
+    # Image and resource limits use defaults; tune via `olyqa setup terminal`.
     config["terminal"].setdefault("docker_image", _SANDBOX_IMAGE)
     _setup._info(None, "Docker sandboxes can be protected with the egress credential firewall.",
                  "It routes sandbox traffic through iron-proxy so containers receive "
@@ -151,7 +151,7 @@ def _setup_backend_docker(config: dict) -> None:
         _setup.print_info(
             "Run `hermes egress setup` then `hermes egress start` to mint tokens and launch the proxy.")
     else:
-        _setup.print_info("Skipping egress firewall. You can enable it later with `aro egress setup`.")
+        _setup.print_info("Skipping egress firewall. You can enable it later with `olyqa egress setup`.")
 
 
 def _setup_backend_singularity(config: dict) -> None:

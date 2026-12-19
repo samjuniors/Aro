@@ -445,7 +445,7 @@ def _install_provider_deps(llm_id: str, embedder_id: str, vector_id: str) -> Non
     if missing:
         print("\n  The selected backends need extra packages:")
         print(f"    Missing: {', '.join(missing)}")
-        print("  Declare these requirements in the plugin's pyproject.toml, then run `aro pm install` and restart OLYQA.")
+        print("  Declare these requirements in the plugin's pyproject.toml, then run `olyqa pm install` and restart OLYQA.")
 
 
 def _probe(fn, ok: str, fail: str, exc=Exception) -> tuple[bool, str]:
@@ -500,13 +500,13 @@ _MODE_PICKER = (_setup_platform, _setup_selfhosted, _setup_oss)
 
 
 def post_setup(hermes_home: str, config: dict) -> None:
-    """Entry point for `aro memory setup`: routes on --mode (platform / selfhosted / oss), else shows a picker.
+    """Entry point for `olyqa memory setup`: routes on --mode (platform / selfhosted / oss), else shows a picker.
     OSS is non-interactive only when the mode came from the flag."""
     with suppress(ImportError):  # mem0ai must meet the minimum version from plugin.yaml
         import mem0
         installed_ver = getattr(mem0, "__version__", None)
         if installed_ver and tuple(int(x) for x in installed_ver.split(".")[:3]) < (2, 0, 7):
-            print(f"\n  ⚠ mem0ai {installed_ver} installed but >=2.0.7 required.\n  Run `aro pm repair`, then restart OLYQA.")
+            print(f"\n  ⚠ mem0ai {installed_ver} installed but >=2.0.7 required.\n  Run `olyqa pm repair`, then restart OLYQA.")
     flags = parse_flags(sys.argv[1:])
     handler = _MODE_HANDLERS.get(flags["mode"])
     flags["_mode_from_flag"] = handler is not None

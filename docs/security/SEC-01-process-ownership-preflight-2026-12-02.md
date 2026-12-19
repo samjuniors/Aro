@@ -85,7 +85,7 @@ No code was changed during this inventory. It is not exhaustive enough to implem
 
 Further inspection of `pyproject.toml` and live source identified these installed console-script targets:
 
-- `aro` → `aro_cli.main:main`
+- `olyqa` → `aro_cli.main:main`
 - `hermes` (compatibility alias) → `hermes_cli.main:main`
 - `aro-agent` / `hermes-agent` → `agent.legacy_cli:main`
 - `aro-acp` / `hermes-acp` → `acp_adapter.entry:main`
@@ -139,7 +139,7 @@ Exhaustive source audit across `pyproject.toml`, `aro_cli`, `hermes_cli`, `agent
 
 | Entrypoint / Launcher | Source Location | Earliest Project Imports & Profile Resolution | Import-Time Dotenv / Secret Hydration |
 | --- | --- | --- | --- |
-| `aro` (`aro_cli.main:main`) | `pyproject.toml:567`, `aro_cli/main.py:16-710` | `hermes_bootstrap` → `_early_recovery` → `_subprocess_compat` → `_startup_fast` → `_suppress_mouse_residue_early()` (reads `HERMES_HOME`/default `config.yaml` `display.interface`, lines 245-326) → imports 62 `aro_cli.subcommands.*` modules (lines 344-406; verified zero top-level imports of `config`/`env_loader`/`auth`/`run_agent`) → `_apply_profile_override()` at line 662 (`-p` → `HERMES_HOME` in `profiles/` → sticky `active_profile`, skipped if `_under_gateway_supervisor`, `is_desktop_ssh_backend_argv`, or `_s6_supervised_gateway_run`) → `hermes pm` exits at line 676 | **Yes — line 709** (`load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")`), runs at module import before `_try_fast_serve_launch()` (line 3206) or any subcommand dispatch |
+| `olyqa` (`aro_cli.main:main`) | `pyproject.toml:567`, `aro_cli/main.py:16-710` | `hermes_bootstrap` → `_early_recovery` → `_subprocess_compat` → `_startup_fast` → `_suppress_mouse_residue_early()` (reads `HERMES_HOME`/default `config.yaml` `display.interface`, lines 245-326) → imports 62 `aro_cli.subcommands.*` modules (lines 344-406; verified zero top-level imports of `config`/`env_loader`/`auth`/`run_agent`) → `_apply_profile_override()` at line 662 (`-p` → `HERMES_HOME` in `profiles/` → sticky `active_profile`, skipped if `_under_gateway_supervisor`, `is_desktop_ssh_backend_argv`, or `_s6_supervised_gateway_run`) → `hermes pm` exits at line 676 | **Yes — line 709** (`load_hermes_dotenv(project_env=PROJECT_ROOT / ".env")`), runs at module import before `_try_fast_serve_launch()` (line 3206) or any subcommand dispatch |
 | `hermes` (`hermes_cli.main:main`) | `pyproject.toml:571`, `hermes_cli/main.py:1-5` | Compatibility wrapper: directly executes `from aro_cli.main import main` **without** its own `hermes_bootstrap` guard (causes 3 failures in `tests/test_hermes_bootstrap.py`) | Inherits `aro_cli/main.py:709` |
 | `aro-agent` / `hermes-agent` (`agent.legacy_cli:main`) | `pyproject.toml:568,572`, `agent/legacy_cli.py:14-78` | `hermes_bootstrap` → `_early_recovery` → parses argv (`_build_parser` imports `aro_cli` version metadata only) → lazy `from run_agent import main` at line 78 | Deferred until `run_agent` import at line 78; then `run_agent.py:123` hydrates immediately |
 | `aro-acp` / `hermes-acp` (`acp_adapter.entry:main`) | `pyproject.toml:569,573`, `acp_adapter/entry.py:14-86` | `hermes_bootstrap` + `harden_import_path()` → `_early_recovery` → `hermes_constants.get_hermes_home` → `_parse_args` | Deferred to `_load_env()` (line 86) in runtime path; `--version`/`--check` skip dotenv |
@@ -153,7 +153,7 @@ Exhaustive source audit across `pyproject.toml`, `aro_cli`, `hermes_cli`, `agent
 | `python -m aro_bridge.daemon` | `aro_bridge/daemon.py:1-441`, `apps/desktop/electron/aro-ipc.ts:43-80` | Stdlib-only JSONL stdio daemon (`aro.jsonl/1`) | None from `~/.hermes/.env`; receives `--api-key`/`--base-url` args and inherits Electron `process.env` (`aro-ipc.ts:77`) |
 | Desktop Electron workers | `apps/desktop/electron/main.ts:12477, 12948, 19085-19170`, `aro-runtime-adapter.ts`, `remote-lifecycle.ts`, `windows-remote-lifecycle.ts` | (1) `aroRuntimeSupervisor` → `python -u -m tui_gateway.entry` (`profileBackendParentEnv`, `HERMES_HOME: profileHome`); (2) Primary/pool `hermes serve` / `dashboard --no-open` (`profileBackendParentEnv`, `HERMES_DESKTOP_READY_FILE`); (3) POSIX/Windows SSH remote `--isolated --port 0`; (4) `aro_bridge.daemon` | Triggers child Python entrypoints above; no lease handshake or descriptor in any worker spec today |
 
-**Matcher gap found (must close before any process census):** `aro_cli/update_cmd_windows.py:253-256` (`_hermes_holder_subcommand`) only recognizes `aro_cli.main`, `aro_cli/main.py`, `hermes`, and `hermes.exe`. It returns `None` for `python -m hermes_cli.main ...` and `aro`/`aro.exe`, causing 5 failures in `tests/aro_cli/test_process_identity_canonical_matchers.py` and leaving compatibility/rebranded launchers invisible to holder scans.
+**Matcher gap found (must close before any process census):** `aro_cli/update_cmd_windows.py:253-256` (`_hermes_holder_subcommand`) only recognizes `aro_cli.main`, `aro_cli/main.py`, `hermes`, and `hermes.exe`. It returns `None` for `python -m hermes_cli.main ...` and `olyqa`/`aro.exe`, causing 5 failures in `tests/aro_cli/test_process_identity_canonical_matchers.py` and leaving compatibility/rebranded launchers invisible to holder scans.
 
 ### 2. Complete `load_hermes_dotenv()` & external secret-source hydration callers
 
@@ -208,7 +208,7 @@ Exhaustive source audit across `pyproject.toml`, `aro_cli`, `hermes_cli`, `agent
 The following process classes cannot hold the OLYQA per-profile OS reader lease and **must block migration** whenever detected or when pointing at an eligible profile:
 1. Shell installers, project setup, and container hooks (`scripts/install.sh:769`, `setup-aro.sh:169`, `docker/stage2-hook.sh:20,86`, `install.ps1`).
 2. Older/pre-lease OLYQA or Hermes installations (including legacy `dashboard --no-open` / pre-`serve` runtimes tolerated by `apps/desktop/electron/backend-command.ts:5-10`).
-3. Processes matching `python -m hermes_cli.main` or `aro`/`aro.exe` until `aro_cli/update_cmd_windows.py:253-256` (`_hermes_holder_subcommand`) is updated to recognize them.
+3. Processes matching `python -m hermes_cli.main` or `olyqa`/`aro.exe` until `aro_cli/update_cmd_windows.py:253-256` (`_hermes_holder_subcommand`) is updated to recognize them.
 4. Unknown/inaccessible OS processes whose executable, cmdline, or profile binding cannot be positively verified (fail closed; never kill).
 5. External third-party scripts/tools or legacy `dotenv` consumers accessing `~/.hermes/.env` outside the OLYQA runtime.
 
@@ -216,7 +216,7 @@ The following process classes cannot hold the OLYQA per-profile OS reader lease 
 
 Implementation remains **deferred** until the remaining pre-implementation matcher/import-order fixes are scoped cleanly, and **must not activate Gate A/Gate B**:
 
-1. **Eliminate import-time dotenv/secret hydration:** Move `load_hermes_dotenv()` out of module top-level in `aro_cli/main.py:709`, `tui_gateway/server.py:53`, `gateway/run.py:1575`, `run_agent.py:123`, `cli.py:338`, and `aro_cli/doctor.py:20` into explicit post-lease startup hooks; add `import hermes_bootstrap` to `hermes_cli/main.py` and fix `_hermes_holder_subcommand` to match `hermes_cli.main` + `aro`/`aro.exe`.
+1. **Eliminate import-time dotenv/secret hydration:** Move `load_hermes_dotenv()` out of module top-level in `aro_cli/main.py:709`, `tui_gateway/server.py:53`, `gateway/run.py:1575`, `run_agent.py:123`, `cli.py:338`, and `aro_cli/doctor.py:20` into explicit post-lease startup hooks; add `import hermes_bootstrap` to `hermes_cli/main.py` and fix `_hermes_holder_subcommand` to match `hermes_cli.main` + `olyqa`/`aro.exe`.
 2. **Stage 1 (Stdlib registration in `aro_bootstrap`):** Before any heavy import, record `SEC01_LEASE_PROTO=1`. If spawned with a parent-vouched non-secret lease descriptor (`--lease-fd` / Windows inherited handle + canonical profile ID + protocol version), verify and bind it before `tui_gateway.server` / `run_agent` / `env_loader` can load.
 3. **Stage 2 (Secret-free profile resolution → OS lease acquisition → hydration):**
    - Resolve target profile set using **non-secret** inputs only (`_apply_profile_override()` for CLI; `_servable_profile_homes()` reading directory existence and non-secret identity markers for `gateway.run` and `web_server`). Never read `.env`, `.op.env`, `auth.json`, or external secret sources before leases are held.

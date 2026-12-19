@@ -82,7 +82,7 @@ def node_abi_error(server_name: str, stderr_text: str) -> Optional[NodeAbiMismat
     head = (f"native addon built for a different Node.js ({built}): {module or 'see logs/mcp-stderr.log'}. "
             "OLYQA runs MCP servers on its own Node; rebuild the server under it")
     if node is None or npm is None:
-        return NodeAbiMismatchError(f"{head}: install OLYQA's Node with `aro pm install npm`, then run "
-                                    f"`aro mcp test {server_name}`")
+        return NodeAbiMismatchError(f"{head}: install OLYQA's Node with `olyqa pm install npm`, then run "
+                                    f"`olyqa mcp test {server_name}`")
     root, package = _package_of(module) if module else (None, "")
     return NodeAbiMismatchError(f"{head}: {_remedy(root, package, node, npm)}")

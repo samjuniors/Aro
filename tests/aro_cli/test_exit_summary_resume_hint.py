@@ -35,7 +35,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # No `-p` for the default profile.
-        assert "aro --resume 20260524_000001_abc123" in out
+        assert "olyqa --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
     def test_resume_hint_no_profile_flag_on_custom(self, capsys):
@@ -44,7 +44,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # "custom" is the standard HERMES_HOME indicator — no -p needed.
-        assert "aro --resume 20260524_000001_abc123" in out
+        assert "olyqa --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
     def test_resume_hint_includes_profile_flag_for_named_profile(self, capsys):
@@ -52,10 +52,10 @@ class TestExitSummaryResumeHint:
         with patch("hermes_cli.profiles.get_active_profile_name", return_value="dev"):
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
-        assert "aro --resume 20260524_000001_abc123 -p dev" in out
+        assert "olyqa --resume 20260524_000001_abc123 -p dev" in out
 
     def test_resume_hint_includes_profile_flag_on_title_hint_too(self, capsys, tmp_path):
-        """When a session title is available, the `aro -c "title"` hint
+        """When a session title is available, the `olyqa -c "title"` hint
         must also include the `-p` flag for non-default profiles.
         """
         cli_obj = _make_cli()
@@ -66,12 +66,12 @@ class TestExitSummaryResumeHint:
         with patch("hermes_cli.profiles.get_active_profile_name", return_value="dev"):
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
-        assert 'aro -c "My Cool Session" -p dev' in out
-        assert "aro --resume 20260524_000001_abc123 -p dev" in out
+        assert 'olyqa -c "My Cool Session" -p dev' in out
+        assert "olyqa --resume 20260524_000001_abc123 -p dev" in out
 
     def test_resume_hint_falls_back_when_profile_lookup_fails(self, capsys):
         """If `get_active_profile_name` raises (e.g. profiles module
-        missing during ``aro update`` mid-flight), fall back to no
+        missing during ``olyqa update`` mid-flight), fall back to no
         flag rather than crashing the exit summary.
         """
         cli_obj = _make_cli()
@@ -82,7 +82,7 @@ class TestExitSummaryResumeHint:
             cli_obj._print_exit_summary()
         out = capsys.readouterr().out
         # Resume hint still printed without -p.
-        assert "aro --resume 20260524_000001_abc123" in out
+        assert "olyqa --resume 20260524_000001_abc123" in out
         assert " -p " not in out
 
 
@@ -103,8 +103,8 @@ class TestTuiExitSummaryResumeHint:
         ):
             _print_tui_exit_summary("20260524_000001_abc123")
         out = capsys.readouterr().out
-        assert "aro --tui --resume 20260524_000001_abc123 -p dev" in out
-        assert 'aro --tui -c "My TUI Session" -p dev' in out
+        assert "olyqa --tui --resume 20260524_000001_abc123 -p dev" in out
+        assert 'olyqa --tui -c "My TUI Session" -p dev' in out
 
     def test_tui_hints_no_profile_flag_on_default(self, capsys):
         with patch("hermes_state.SessionDB", _tui_session_db), patch(
@@ -112,5 +112,5 @@ class TestTuiExitSummaryResumeHint:
         ):
             _print_tui_exit_summary("20260524_000001_abc123")
         out = capsys.readouterr().out
-        assert "aro --tui --resume 20260524_000001_abc123" in out
+        assert "olyqa --tui --resume 20260524_000001_abc123" in out
         assert " -p " not in out

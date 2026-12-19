@@ -39,7 +39,7 @@ export function releaseTrack(tag) {
 }
 
 export function expectedArtifact(version) {
-  return `Aro-${version}-x64-setup.exe`
+  return `OLYQA-${version}-x64-setup.exe`
 }
 
 export const expectedBetaArtifact = expectedArtifact

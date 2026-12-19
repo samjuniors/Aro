@@ -99,8 +99,8 @@ class DeepInfraImageGenProvider(StaticImageGenProvider):
         api_key = (get_secret("DEEPINFRA_API_KEY", "") or "").strip()
         if not api_key:
             return fail(
-                "DEEPINFRA_API_KEY not set. Run `aro tools` → Image "
-                "Generation → DeepInfra to configure, or `aro setup` "
+                "DEEPINFRA_API_KEY not set. Run `olyqa tools` → Image "
+                "Generation → DeepInfra to configure, or `olyqa setup` "
                 "to add the key.",
                 "auth_required")
         di_cfg = load_image_gen_config("deepinfra")

@@ -1,7 +1,7 @@
 """Unified removal contract for every credential source OLYQA reads from.
 
 Readers live in ``agent.credential_pool``; what is unified here is **removal**:
-``aro auth remove <provider> <N>`` must make the entry stay gone across
+``olyqa auth remove <provider> <N>`` must make the entry stay gone across
 ``load_pool()`` calls. Each source registers a ``RemovalStep`` whose
 ``remove_fn`` cleans the external state the source reads from, and the
 dispatcher suppresses ``(provider, source_id)`` in auth.json so the seeding
@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 EXTERNAL_LOGINS_NOT_ADOPTED_NOTICE = (
     "External CLI logins (Codex CLI, Claude Code) are not adopted: auth.adopt_external_logins is false. "
-    "OLYQA uses only its own logins; run `aro auth add <provider>` to add one."
+    "OLYQA uses only its own logins; run `olyqa auth add <provider>` to add one."
 )
 _notice_logged = False
 
@@ -130,7 +130,7 @@ def _remove_env_source(provider: str, removed) -> RemovalResult:
             "  Unset it there (shell profile, systemd EnvironmentFile, "
             "launchd plist, etc.) or it will keep being visible to OLYQA.",
             f"  The pool entry is now suppressed — OLYQA will ignore "
-            f"{env_var} until you run `aro auth add {provider}`.",
+            f"{env_var} until you run `olyqa auth add {provider}`.",
         ])
     else:
         result.hints.append(
@@ -177,7 +177,7 @@ def _remove_auth_store_oauth(provider: str, removed) -> RemovalResult:
 def _remove_xai_oauth_device_code(provider: str, removed) -> RemovalResult:
     result = _remove_auth_store_oauth(provider, removed)
     result.hints.append(
-        "Run `aro model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed."
+        "Run `olyqa model` → xAI Grok OAuth (SuperGrok / Premium+) to re-authenticate if needed."
     )
     return result
 
@@ -195,7 +195,7 @@ def _remove_codex_device_code(provider: str, removed) -> RemovalResult:
     result.hints.extend([
         "Suppressed openai-codex device_code source — it will not be re-seeded.",
         "Note: Codex CLI credentials still live in ~/.codex/auth.json",
-        "Run `aro auth add openai-codex` to re-enable if needed.",
+        "Run `olyqa auth add openai-codex` to re-enable if needed.",
     ])
     return result
 
@@ -212,7 +212,7 @@ def _remove_copilot_gh(provider: str, removed) -> RemovalResult:
     return RemovalResult(hints=[
         "Suppressed all copilot token sources (gh_cli + env vars) — they will not be re-seeded.",
         "Note: Your gh CLI / shell environment is unchanged.",
-        "Run `aro auth add copilot` to re-enable if needed.",
+        "Run `olyqa auth add copilot` to re-enable if needed.",
     ])
 
 
@@ -246,7 +246,7 @@ _REGISTRY: List[RemovalStep] = [
         remove_fn=_suppress_only(
             "Suppressed claude_code credential — it will not be re-seeded.",
             "Note: Claude Code credentials still live in ~/.claude/.credentials.json",
-            "Run `aro auth add anthropic` to re-enable if needed.",
+            "Run `olyqa auth add anthropic` to re-enable if needed.",
         ),
         description="~/.claude/.credentials.json",
     ),
@@ -276,7 +276,7 @@ _REGISTRY: List[RemovalStep] = [
         remove_fn=_suppress_only(
             "Suppressed qwen-cli credential — it will not be re-seeded.",
             "Note: Qwen CLI credentials still live in ~/.qwen/oauth_creds.json",
-            "Run `aro auth add qwen-oauth` to re-enable if needed.",
+            "Run `olyqa auth add qwen-oauth` to re-enable if needed.",
         ),
         description="~/.qwen/oauth_creds.json",
     ),

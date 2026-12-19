@@ -13,12 +13,12 @@ Priorities are correctness, security, accessibility, Windows desktop experience,
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
 cd Aro
-.\setup-aro.ps1
+.\setup-olyqa.ps1
 .\activate.ps1
 npm ci
 ```
 
-Use `npm run dev:desktop` for the desktop UI, and `aro --help` for the CLI. Refer to [INSTALL.md](INSTALL.md) and [Desktop build notes](apps/desktop/BUILDING.md) for setup-specific requirements.
+Use `npm run dev:desktop` for the desktop UI, and `olyqa --help` for the CLI. Refer to [INSTALL.md](INSTALL.md) and [Desktop build notes](apps/desktop/BUILDING.md) for setup-specific requirements.
 
 Create a branch from `AroMain` (not the legacy `main` branch). Write focused tests for behavior changes and run applicable local checks. Add screenshots for UI changes and native installer evidence for release-related changes.
 

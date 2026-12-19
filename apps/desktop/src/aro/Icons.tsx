@@ -128,7 +128,7 @@ export function LogoMark({ size = 22, className }: MarkProps) {
       alt="OLYQA mark" // i18n-allow: brand logo
       className={className}
       height={size}
-      src={`${import.meta.env.BASE_URL}aro-icon.svg`}
+      src={`${import.meta.env.BASE_URL}olyqa-icon.svg`}
       width={size}
     />
   ) // i18n-allow: brand logo

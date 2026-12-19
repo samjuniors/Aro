@@ -11,7 +11,7 @@
     "tests-js"
   ],
   "scripts": {
-    "postinstall": "echo '✅ OLYQA workspace dependencies installed. Run: aro --help'",
+    "postinstall": "echo '✅ OLYQA workspace dependencies installed. Run: olyqa --help'",
     "install:root": "npm install --workspaces=false",
     "install:web": "npm install --workspace web",
     "install:tui": "npm install --workspace ui-tui",

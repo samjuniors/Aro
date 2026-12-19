@@ -1,4 +1,4 @@
-"""Shared leaf helpers for the ``aro update`` modules (no OLYQA imports; no cycle)."""
+"""Shared leaf helpers for the ``olyqa update`` modules (no OLYQA imports; no cycle)."""
 
 import logging
 from contextlib import contextmanager

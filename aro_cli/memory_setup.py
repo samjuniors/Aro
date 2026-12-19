@@ -1,4 +1,4 @@
-"""aro memory setup|status — configure memory provider plugins."""
+"""olyqa memory setup|status — configure memory provider plugins."""
 
 from __future__ import annotations
 
@@ -185,7 +185,7 @@ def cmd_setup_provider(provider_name: str) -> None:
         if install:
             print(f"  It is a catalog plugin that is not installed. Install it with: {install}\n")
         else:
-            print("  Run 'aro memory setup' to see available providers.\n")
+            print("  Run 'olyqa memory setup' to see available providers.\n")
         return
     name, _, provider = match
 

@@ -89,8 +89,8 @@ def openclaw_residue_hint_cli() -> str:
     """Banner shown the first time OLYQA finds ``~/.openclaw/``: migrate first, cleanup (which breaks OpenClaw) after."""
     return (
         "A legacy OpenClaw directory was detected at ~/.openclaw/.\n"
-        "To port your config, memory, and skills over to OLYQA, run `aro claw migrate`.\n"
-        "If you've already migrated and want to archive the old directory, run `aro claw cleanup` "
+        "To port your config, memory, and skills over to OLYQA, run `olyqa claw migrate`.\n"
+        "If you've already migrated and want to archive the old directory, run `olyqa claw cleanup` "
         "(renames it to ~/.openclaw.pre-migration — OpenClaw will stop working after this).\n"
         "This tip only shows once."
     )

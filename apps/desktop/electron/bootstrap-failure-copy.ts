@@ -27,7 +27,7 @@ export const BOOTSTRAP_STAGE_LABELS: ReadonlyMap<string, string> = new Map([
   ['platform-sdks', 'Platform tools'],
   ['configure', 'Settings'],
   ['config-templates', 'Settings templates'],
-  ['path', 'aro command'],
+  ['path', 'olyqa command'],
   ['gateway', 'Background service'],
   ['bootstrap-marker', 'Finishing touches'],
   // scripts/install.sh manifest (names that differ from the Windows one)

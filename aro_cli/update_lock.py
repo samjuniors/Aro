@@ -27,7 +27,7 @@ UPDATE_MARKER_MAX_AGE_SECONDS = 20 * 60
 MARKER_NAME = ".hermes-update-in-progress"
 
 # Set by an orchestrating updater (Tauri `hermes-setup --update`) to its own pid before
-# spawning `aro update` as a child stage; the parent holds the marker for its whole run,
+# spawning `olyqa update` as a child stage; the parent holds the marker for its whole run,
 # so without this the child would refuse its own parent's lock. Keep in sync with
 # update_child_env in apps/bootstrap-installer/src-tauri/src/update.rs.
 HANDOFF_PID_ENV = "HERMES_UPDATE_HANDOFF_PID"
@@ -180,7 +180,7 @@ def _stdlib_parent_pid(pid: int) -> int | None:
 def _is_ancestor_pid(pid: int) -> bool:
     """True when ``pid`` is a live ancestor of this process.
 
-    The orchestrating updater spawns ``aro update`` as a (grand)child, so a live marker
+    The orchestrating updater spawns ``olyqa update`` as a (grand)child, so a live marker
     owned by one of our ancestors can only be the claim we are already running under — an
     unrelated concurrent updater is never in our parent chain. This heals the fleet of staged
     ``hermes-setup`` binaries that predate the HANDOFF_PID_ENV export and can never send it.
@@ -291,8 +291,8 @@ def describe_holder(holder: UpdateHolder | None) -> str:
         f"✗ Another OLYQA update is already running (started {elapsed} ago{who}).\n"
         "\n"
         "  Running two at once would corrupt the install. Wait for it to finish\n"
-        "  (watch `aro logs`), or close the Desktop/dashboard window that\n"
-        "  started it, then run `aro update` again."
+        "  (watch `olyqa logs`), or close the Desktop/dashboard window that\n"
+        "  started it, then run `olyqa update` again."
     )
 
 
@@ -320,7 +320,7 @@ class UpdateLock:
         existing = read_live_update(path=self.path)
         # A live claim naming our own pid is a killed update's marker whose pid this retry
         # inherited (containers restart pid numbering): no other live process has our pid, and
-        # nothing pre-writes a marker for `aro update` (it always runs under a parent's claim).
+        # nothing pre-writes a marker for `olyqa update` (it always runs under a parent's claim).
         # It is a new attempt, so it is claimed fresh like a dead holder's. Keeping the old
         # started_at would let the ceiling expire mid-run and admit a second updater.
         if existing is not None and existing.pid != os.getpid():

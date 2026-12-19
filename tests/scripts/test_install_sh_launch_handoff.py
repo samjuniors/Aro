@@ -37,7 +37,7 @@ def test_installer_gateway_stage_only_points_at_opt_in_setup(tmp_path: Path) -> 
                'test', str(ROOT / 'scripts/install.sh'), str(tmp_path / 'missing')]
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, encoding='utf-8', timeout=20)
     assert result.returncode == 0, result.stdout + result.stderr
-    assert "aro setup gateway" in result.stdout + result.stderr
+    assert "olyqa setup gateway" in result.stdout + result.stderr
 
 
 @pytest.mark.platforms('posix')

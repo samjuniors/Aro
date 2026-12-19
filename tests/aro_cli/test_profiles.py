@@ -473,7 +473,7 @@ class TestCreateProfile:
 # ===================================================================
 
 class TestNoSkillsOptOut:
-    """Tests for `aro profile create --no-skills` and the opt-out marker."""
+    """Tests for `olyqa profile create --no-skills` and the opt-out marker."""
 
     def test_no_skills_writes_marker_and_skips_seeding(self, profile_env):
         profile_dir = create_profile("orchestrator", no_alias=True, no_skills=True)
@@ -498,7 +498,7 @@ class TestNoSkillsOptOut:
 # ===================================================================
 
 class TestBackfillProfileEnvs:
-    """Tests for backfill_profile_envs() — the `aro update` pass that
+    """Tests for backfill_profile_envs() — the `olyqa update` pass that
     gives pre-#44792 profiles (created before .env seeding) their own
     .env, copied from the default install so credentials don't break."""
 
@@ -639,11 +639,11 @@ class TestDeleteProfile:
         # Typed partial success: the filesystem delete completed, the identity did not, and the
         # payload carries what a surfacing caller needs to report it and retry.
         assert ei.value.profile == "gone"
-        assert ei.value.retry_command == "aro profile purge-identity gone"
+        assert ei.value.retry_command == "olyqa profile purge-identity gone"
         assert not ei.value.path.exists()
         assert isinstance(ei.value, RuntimeError)  # the CLI handler catches RuntimeError
 
-        assert "aro profile purge-identity gone" in capsys.readouterr().err
+        assert "olyqa profile purge-identity gone" in capsys.readouterr().err
         check = SessionDB(tmp_path / ".hermes" / "state.db")
         try:
             # The CLI left the identity alone rather than racing the live owner.
@@ -696,7 +696,7 @@ class TestDeleteProfile:
         assert pids == [101]
 
     def test_backend_scan_matches_shebang_exec_of_hermes_shim(self, profile_env, monkeypatch):
-        """A `aro` console-script shim spawned directly (e.g. Electron's
+        """A `olyqa` console-script shim spawned directly (e.g. Electron's
         findOnPath('hermes') resolution) reports argv[0] as the interpreter
         (python3) and argv[1] as the shim's path -- not "hermes" -- because
         the OS execs the shebang. The scanner must still recognize it so
@@ -1114,6 +1114,14 @@ class TestFindAliasForProfile:
         assert find_alias_for_profile("steve") == "steve"
 
 
+    def test_finds_wrappers_written_before_the_olyqa_rename(self, profile_env):
+        # Wrappers from the betas call the old ``aro`` command; they must still map to their profile.
+        from hermes_cli.profiles import _get_wrapper_dir, find_alias_for_profile
+        wrapper_dir = _get_wrapper_dir()
+        wrapper_dir.mkdir(parents=True, exist_ok=True)
+        (wrapper_dir / "steve").write_text('#!/bin/sh\nexec /usr/local/bin/aro -p steve "$@"\n', encoding="utf-8")
+        assert find_alias_for_profile("steve") == "steve"
+
     def test_ignores_unrelated_files(self, profile_env):
         # ~/.local/bin commonly holds unrelated binaries; they must not match.
         from hermes_cli.profiles import _get_wrapper_dir, find_alias_for_profile
@@ -1293,7 +1301,7 @@ class TestRenameProfile:
 
 
     def test_migrate_identity_command_repairs_a_failed_live_migration(self, profile_env, capsys):
-        """The failed-live-migration end state must be recoverable: `aro profile
+        """The failed-live-migration end state must be recoverable: `olyqa profile
         migrate-identity <old> <new>` rekeys the durable rows once no gateway holds the store, and
         is idempotent (a second run has nothing left to rekey but still succeeds)."""
         from hermes_cli.profile_cmd import cmd_profile
@@ -1322,7 +1330,7 @@ class TestRenameProfile:
              patch("hermes_cli.profiles._notify_multiplexer"), \
              patch("gateway.control_socket.migrate_gateway_profile_identity", return_value=None):
             rename_profile("oldname", "newname")
-        assert "aro profile migrate-identity oldname newname" in capsys.readouterr().err
+        assert "olyqa profile migrate-identity oldname newname" in capsys.readouterr().err
 
         # Gateway restarted/stopped → the retry command repairs both stores.
         with patch("hermes_cli.profiles._live_default_multiplexer", return_value=False):
@@ -1646,7 +1654,7 @@ class TestEdgeCases:
         # runs the gateway with no profile flag).
         with patch("gateway.status.get_running_pid", return_value=None), patch(
             "gateway.status._read_process_cmdline",
-            return_value="aro gateway run --replace",
+            return_value="olyqa gateway run --replace",
         ):
             assert _check_gateway_running(default_home) is True
 

@@ -223,7 +223,7 @@ export function registerAroIpc({ resolveAroDaemon }: AroBridgeDeps): void {
 
     if (!spec) {
       throw new Error(
-        'aro bridge daemon unavailable — no aro_bridge interpreter resolved. ' +
+        'OLYQA bridge daemon unavailable — no aro_bridge interpreter resolved. ' +
           'Run the desktop app from a checkout with a venv (or set HERMES_DESKTOP_PYTHON).'
       )
     }
@@ -259,7 +259,7 @@ export function registerAroIpc({ resolveAroDaemon }: AroBridgeDeps): void {
       session.resolveStart = resolve
       session.rejectStart = reject
       session.startTimer = setTimeout((): void => {
-        reject(new Error(`aro bridge daemon did not announce a session within ${START_TIMEOUT_MS / 1000}s`))
+        reject(new Error(`OLYQA bridge daemon did not announce a session within ${START_TIMEOUT_MS / 1000}s`))
         teardown(session)
       }, START_TIMEOUT_MS)
     })
@@ -270,7 +270,7 @@ export function registerAroIpc({ resolveAroDaemon }: AroBridgeDeps): void {
     event.sender.once('destroyed', onSenderDestroyed)
 
     child.on('error', (error: Error): void => {
-      session.rejectStart?.(new Error(`aro bridge daemon failed to start: ${error.message}`))
+      session.rejectStart?.(new Error(`OLYQA bridge daemon failed to start: ${error.message}`))
       teardown(session)
     })
 
@@ -282,7 +282,7 @@ export function registerAroIpc({ resolveAroDaemon }: AroBridgeDeps): void {
       if (sessionId && !event.sender.isDestroyed()) {
         event.sender.send(aroExitChannel(sessionId), { code })
       } else if (!sessionId) {
-        session.rejectStart?.(new Error(`aro bridge daemon exited before starting (code ${code ?? 'null'})`))
+        session.rejectStart?.(new Error(`OLYQA bridge daemon exited before starting (code ${code ?? 'null'})`))
       }
     })
 
