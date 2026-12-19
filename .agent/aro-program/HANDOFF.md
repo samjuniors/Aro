@@ -5,6 +5,9 @@ active continuation and Next exact work in MASTER-ROADMAP.md. That roadmap owns 
 execution status; this file routes context and records the handoff snapshot only.
 Do not require the previous chat or restart project intake.
 
+Pending competitor-watch work (draft PRs, branches, patches) is tracked in
+`evidence/competitor-watch/patches/INDEX.md`; check it at every session start (START.md step 4b).
+
 ## SEC-01 worker shutdown ownership correction — 2026-12-02
 
 **Local fix verified; SEC-01 remains OPEN.** Working branch

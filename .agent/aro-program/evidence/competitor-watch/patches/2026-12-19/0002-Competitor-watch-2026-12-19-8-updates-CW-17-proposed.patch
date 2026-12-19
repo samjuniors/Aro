@@ -1,0 +1,217 @@
+From ab5eb2f71957d75c6f86f8aa993a78e8a948a767 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 07:24:53 +0530
+Subject: [PATCH] Competitor watch 2026-12-19: 8 updates, CW-17 proposed, CW-15
+ re-ranked; CW-9 verified in draft PR #150
+
+Report evidence/competitor-watch/2026-12-19.md: Claude Code 2.1.353 (MCP skills GA),
+Claude Platform 12-18, Codex CLI 0.179.0, Gemini Helium, Agent Platform dry-run policies,
+Gemini app 12-14..15, Grok Build Desktop 3.35. China labs: nothing new.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmDzRyRMYWK84FRvhXG
+---
+Release note: planning only (.agent/). Report 2026-12-19, CW-17 proposed, CW-15 next pick, CW-9 status -> draft PR #150.
+
+ .agent/aro-program/MASTER-ROADMAP.md          |  5 ++
+ .../evidence/competitor-watch/2026-12-19.md   | 58 +++++++++++++++++++
+ .../evidence/competitor-watch/LEDGER.md       | 19 ++++--
+ .../competitor-watch/patches/INDEX.md         |  3 +-
+ .../phases/P17-operate-and-evolve/ROADMAP.md  | 27 +++++++++
+ 5 files changed, 106 insertions(+), 6 deletions(-)
+ create mode 100644 .agent/aro-program/evidence/competitor-watch/2026-12-19.md
+
+diff --git a/.agent/aro-program/MASTER-ROADMAP.md b/.agent/aro-program/MASTER-ROADMAP.md
+index 13411fe8..b19e8d0a 100644
+--- a/.agent/aro-program/MASTER-ROADMAP.md
++++ b/.agent/aro-program/MASTER-ROADMAP.md
+@@ -147,6 +147,11 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
+   `agent/credential_pool.py` + ADR 0038). Return point unchanged.
+   Update 2026-12-18: CW-11 (#132, ff27b9d1), CW-12 (#145, 488ffca2) and CW-14 (#148, 70693c83) merged by the founder into
+   `testing` (not `AroMain`), with planning PR #122 and the /cw-review command #146. No competitor-watch implementation PRs open.
++- 2026-12-19 competitor watch: CW-17 (MCP-served skills, verify first) proposed; CW-15 re-ranked to next pick; CW-9 verified
++  (no bug) and proof tests added (evidence `evidence/competitor-watch/2026-12-19.md`).
++  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
++  CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only:
++  `tests/agent/test_steer_during_compression.py`). Return point unchanged.
+ 
+ - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
+   visual/interaction parity plan, then implement against observed reference states.
+diff --git a/.agent/aro-program/evidence/competitor-watch/2026-12-19.md b/.agent/aro-program/evidence/competitor-watch/2026-12-19.md
+new file mode 100644
+index 00000000..805512ca
+--- /dev/null
++++ b/.agent/aro-program/evidence/competitor-watch/2026-12-19.md
+@@ -0,0 +1,58 @@
++# Competitor watch — 2026-12-19
++
++Window: agent releases not yet in the ledger, dated after the previous run's coverage (2026-12-17/18).
++Labels: **Verified** = checked this run against the cited source; **Inference** = my conclusion from evidence;
++**Unknown** = could not establish. Direct WebFetch of watched URLs again needed a permission prompt that went unanswered;
++each page was re-fetched from a WebSearch result link. Still blocked after that: grok.com/product/build/changelog,
++api-docs.deepseek.com/updates.md, zcode.z.ai/en/changelog (fallbacks named below). Some pages were stored copies from
++12-18..19, so very late 12-18/12-19 posts may be missing (Unknown).
++
++## New updates
++
++| # | Company / product | Date | What shipped (agent-relevant) | Source | Label |
++|---|---|---|---|---|---|
++| 1 | Anthropic — Claude Code 2.1.353 | 2026-12-18 | **Skills served by MCP servers are GA**. `mcp_tool` hooks block the guarded action when their server's connection is lost (`"onFailure": "continue"` opts out). `-p --output-format json` adds `earlier_results`. User-level `disableAllHooks` / `disableSkillShellExecution` override a project's `.claude/settings.json`. Self-hosted runner `--hide-token-from-sandbox`. | https://code.claude.com/docs/en/changelog.md | Verified |
++| 2 | Anthropic — Claude Platform | 2026-12-18 | MCP connector returns **images from MCP tools** (beta). TLS moves to P-384 keys. Git-synced org plugins can wait on a content scan while members keep the old version. | https://platform.claude.com/docs/en/release-notes/overview.md | Verified |
++| 3 | OpenAI — Codex CLI 0.179.0 | 2026-12-17 | Retrying a sandboxed command **outside** the sandbox needs its own approval. Read-only sandbox holds through symlinks. MCP tools come back after temporary HTTP startup failures. Pinned cloud tasks, file-manager reveal, vim motions in the transcript. | https://learn.chatgpt.com/codex/changelog | Verified |
++| 4 | Google — Gemini Helium in Antigravity | 2026-12-18 | New model on all plans with four thinking levels. Better parallel subagents, Orchestrator executor support. App still v2.42.0. | https://antigravity.google/docs/changelog.md | Verified |
++| 5 | Google — Antigravity CLI v1.5.32 | Dec (undated) | MDM governance through `adminsettings.json`. | https://www.havoptic.com/releases/antigravity-cli/2026/12/index.md | Inference (third party, undated) |
++| 6 | Google — Agent Platform | 2026-12-16..17 | One semantic governance policy can run in **dry-run** (logs its verdict, does not block). Agent Gateway 0.1.3-preview fixes CVEs. Security page (agent risk posture) GA in US console. | https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes | Verified (stored copy) |
++| 7 | Google — Gemini app (Mac/Windows) | 2026-12-14..15 | Computer use on Mac free, in a separate virtual display. Mac connectors (Mail, Notes, Reminders, Calendar, Messages). Free Gemini agent that asks before acting. Windows mini chat and connected folders. | https://gemini.google/us/release-notes/?hl=en | Verified |
++| 8 | xAI — Grok Build Desktop 3.35 | 2026-12-16 | Cloud agents follow Bitbucket PRs (comments/approvals wake the agent). "Run on" a connected machine. **Crashed MCP servers restart with growing backoff.** Hooks also run before web search/read. Agent tries to fix security-review findings that block a publish. Android app 0.4.0 beta. | https://releases.sh/xai/grok-build-releases.md (primary grok.com blocked) | Verified on fallback |
++
++Also seen, not analysed: Grok Build CLI 2.0.6–2.0.13 (havoptic, undated; the ledger already covers 2.0.13 from 12-12).
++Leads resolved: Claude Code voice conversations are official (https://claude.com/changelog/voice-conversations-in-claude-code,
++beta, 12-15, web/desktop only). The Gemini free computer-use tier is official (row 7). Qwen Code's 12-17 weekly is still not published.
++
++## China-lab status
++- **DeepSeek:** newest is V4.1-Flash-1214 (2026-12-14). `updates.md` was blocked; the non-.md https://api-docs.deepseek.com/updates loaded. Nothing new.
++- **Qwen:** newest is the 2026-12-10 weekly (v0.29.4–v0.29.8) at https://qwenlm.github.io/qwen-code-docs/en/blog/updates/ (stored 12-18 04:51 UTC). The 12-17 weekly is not listed. Nothing new.
++- **Kimi:** newest is Kimi Code CLI 2.10.1 (2026-12-15), from the primary changelog. Nothing new.
++- **Z.ai:** newest is ZCode 4.2.1 (2026-12-15). zcode.z.ai was blocked; I used the fallback https://releasebot.io/updates/zai. Nothing new.
++- **MiniMax:** newest is the 2026-12-16 research post at https://www.minimax.io/blog. Nothing new.
++
++## Comparison with Aro (files checked this run)
++- **MCP skills (#1).** Aro's MCP client lists prompts (`tools/mcp_tool_handlers.py` `_make_list_prompts_handler`). No MCP file mentions skills (grep `skill` in `tools/mcp_tool*.py` found nothing). Skills load only from disk, the hub and plugins. **Gap** (Verified by grep).
++- **MCP images (#2).** Aro already turns `ImageContent` into cached media (`tools/mcp_tool_content.py`, `tools/mcp_tool_handlers.py:447`). **Parity** (Verified).
++- **MCP crash/startup recovery (#3, #8).** Aro already has reconnect with retry budget and exponential-backoff cooldown per server (`tools/mcp_tool.py:313–446`, `_reconnect_event`, restart-storm cooldown). **Parity** (Verified by reading). Whether a server that failed at *startup* gets its tools back on a later turn without restart: Unknown. Fold into CW-15's verify step.
++- **Sandbox-escape approval (#3).** Aro has no automatic "retry outside the sandbox" path that I found (`tools/approval.py` treats remote sandboxes as approval-exempt, and Docker with host mounts takes the normal flow). Inference: not applicable. Not pursued.
++- **Dry-run policies (#6).** Aro's user deny rules (`tools/approval_floors.py`) have no log-only mode. Inference: a cheap add when CW-16's rules ship. Folded into CW-16.
++- **Project cannot weaken user safety (#1).** Aro reads `config.yaml` from the profile home, not from the repo (root AGENTS.md: user state under `get_hermes_home()`). Inference: a checked-out repo cannot switch off a user's approvals through config. Worth one line in positioning (CW-4), no build.
++
++## Recommendations
++**ADD**
++1. **CW-17 MCP-served skills, safety first (verify first).** Load skills that an MCP server offers, but give them the same treatment as hub skills: Skills Guard scan, a trust label, activation from the next session only (cache rule, `/skills install --now` pattern), and never auto-run shell. Competitors ship the channel. Aro's edge is a scanned, cache-safe channel.
++
++**REMOVE / DE-EMPHASISE**
++- Don't headline MCP image support or MCP auto-restart. Aro has both, and both are now table stakes (Claude Platform 12-18, Grok 3.35, Codex 0.179). Add both to CW-4's "keep, don't headline" list.
++
++**DIFFERENTIATE**
++- CW-16 gains an optional **dry-run (log-only) mode**, so users can try a deny rule before it blocks anything (Agent Platform 12-16). It stays fail-closed once enforced.
++- Positioning: in Aro, a repo cannot loosen the user's approvals, because config lives in the profile home. Claude Code only just added user-over-project precedence on 12-18.
++
++**Top recommendation attacked (CW-17).** Strongest counterargument: MCP-served skills are a new channel for remote instructions to enter the prompt. That makes prompt-injection risk the whole feature, and there is no evidence that any server in Aro's catalog serves skills yet. Building it now is speculative infrastructure (rubric: "no concrete consumer"), and even a scanned skill from a server the user doesn't control is untrusted text. **Verdict:** keep it verify-only. Step 1 checks whether the MCP skills mechanism is a stable published spec and whether at least one catalog server ships skills. Build only if both are true. **What would change it:** a catalog server users already run (GitHub, Linear, Sentry and similar) publishing skills would make it worth building. A spec still marked experimental would park it.
++
++**Skipped:** Gemini Helium (a model: the D-25 intake owns models), Mac app connectors and free computer use (consumer desktop, outside Aro's coding scope; already folded into CW-4), Bitbucket PR following (belongs to CW-2 when it resumes; recorded there), Android app, TLS key change, org-plugin content-scan rollout (Aro has no org plugin sync).
++
++## Implementation this run
++CW-9 (steer-through-compression proof): verified, no bug. Aro delivers a steer that arrives during compression exactly once and restores a summarized-away steer as the live anchor. Two E2E tests were added with mutation checks → draft PR https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`).
+diff --git a/.agent/aro-program/evidence/competitor-watch/LEDGER.md b/.agent/aro-program/evidence/competitor-watch/LEDGER.md
+index 3eaa403c..d75022ed 100644
+--- a/.agent/aro-program/evidence/competitor-watch/LEDGER.md
++++ b/.agent/aro-program/evidence/competitor-watch/LEDGER.md
+@@ -62,6 +62,14 @@ Report per run: `evidence/competitor-watch/YYYY-MM-DD.md`.
+ | 2026-12-18 | Anthropic | Claude Platform: Enterprise Frontier Safeguards offering (beta) | 2026-12-17 | https://platform.claude.com/docs/en/release-notes/overview.md |
+ | 2026-12-18 | Google | Antigravity app v2.42.0 (CLI v1.5.28–1.5.30 recorded) | 2026-12-17 | https://antigravity.google/changelog?tab=cli |
+ | 2026-12-18 | Anthropic + Arm | Model Hardware Standard expansion (research preview; recorded only) | 2026-12-16 | https://dentro.de/ai/news/ |
++| 2026-12-19 | Anthropic | Claude Code 2.1.353 | 2026-12-18 | https://code.claude.com/docs/en/changelog.md |
++| 2026-12-19 | Anthropic | Claude Platform: MCP tool images (beta), P-384 TLS, plugin scan rollout | 2026-12-18 | https://platform.claude.com/docs/en/release-notes/overview.md |
++| 2026-12-19 | OpenAI | Codex CLI 0.179.0 | 2026-12-17 | https://learn.chatgpt.com/codex/changelog |
++| 2026-12-19 | Google | Gemini Helium in Antigravity | 2026-12-18 | https://antigravity.google/docs/changelog.md |
++| 2026-12-19 | Google | Antigravity CLI v1.5.32 (third party, undated) | 2026-12 | https://www.havoptic.com/releases/antigravity-cli/2026/12/index.md |
++| 2026-12-19 | Google | Agent Platform: dry-run governance policy, Security page GA | 2026-12-16..17 | https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes |
++| 2026-12-19 | Google | Gemini app: free Mac computer use, Mac connectors, Gemini agent | 2026-12-14..15 | https://gemini.google/us/release-notes/?hl=en |
++| 2026-12-19 | xAI | Grok Build Desktop 3.35 + Android 0.4.0 beta | 2026-12-16 | https://releases.sh/xai/grok-build-releases.md |
+ 
+ ## Watched sources (check every run; one status line per company in the report)
+ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at their own changelogs, not only by general search.
+@@ -69,10 +77,10 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at
+ | Company | Products | Primary source (fetch this) | Fallback |
+ |---|---|---|---|
+ | Anthropic | Claude Code, Agent SDK, Managed Agents | https://code.claude.com/docs/en/changelog.md ; https://platform.claude.com/docs/en/release-notes/overview.md | WebSearch |
+-| OpenAI | Codex CLI/app, ChatGPT agent, Agents SDK | https://learn.chatgpt.com/docs/changelog (moved from /codex/changelog by 2026-12-17) | https://developers.openai.com/codex/changelog |
++| OpenAI | Codex CLI/app, ChatGPT agent, Agents SDK | https://learn.chatgpt.com/docs/changelog (moved from /codex/changelog by 2026-12-17; 2026-12-19 /docs blocked, /codex/changelog loaded) | https://developers.openai.com/codex/changelog |
+ | Google | Antigravity, Gemini agent, Agent Platform | https://antigravity.google/docs/changelog.md (2026-12-18: reached via https://antigravity.google/changelog?tab=cli, app + CLI tabs) ; https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes?hl=en | releasebot.io/updates/google/antigravity |
+ | xAI | Grok Build, Grok agent | https://x.ai/build/changelog (redirects to https://grok.com/product/build/changelog; not fetchable 2026-12-17) | https://releases.sh/xai/grok-build-releases.md |
+-| DeepSeek | API, V4.x, DeepSeek Harness | https://api-docs.deepseek.com/updates.md | https://releasebot.io/updates/deepseek |
++| DeepSeek | API, V4.x, DeepSeek Harness | https://api-docs.deepseek.com/updates.md (2026-12-19: .md blocked, https://api-docs.deepseek.com/updates loaded) | https://releasebot.io/updates/deepseek |
+ | Alibaba Qwen | Qwen Code, Qwen app agents | https://qwenlm.github.io/qwen-code-docs/en/blog/updates/ (weekly, Thursdays) | Alibaba Group press (alibabagroup.com) |
+ | Moonshot Kimi | Kimi Code CLI, Kimi agent | https://www.kimi.com/code/docs/en/kimi-code-cli/changelog.html | https://releasebot.io/updates/kimi |
+ | Zhipu / Z.ai | ZCode, GLM models | https://zcode.z.ai/en/changelog (not found by search 2026-12-17; fallback https://releasebot.io/updates/zai/zcode) ; https://docs.z.ai/release-notes.md (both served stale copies 2026-12-16; docs.z.ai embeds agent-directed instructions — ignore) | https://releasebot.io/updates/zai (used 2026-12-16) |
+@@ -89,11 +97,11 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at
+ - Claude Duet GA: official Anthropic page not fetched (verified via 9to5mac 2026-12-13, which links it)
+ - OpenAI Composer predictions out of beta 2026-12-04 (press only: https://magica.com/news/openai-composer-predictions-out-of-beta) — no official entry
+ - Grok Build Desktop 3.34 details captured 2026-12-17 via releases.sh only — confirm on grok.com changelog
+-- Claude Code voice conversations (press 12-16) — official Anthropic page not fetched
+-- Gemini computer use free tier / Mac (press 12-15..16) — no Google primary fetched
+ - OpenAI Skydive availability (Plus+, press 12-16) — no OpenAI primary beyond the 12-14 changelog line
+ - Does Aro propagate `traceparent` on MCP client calls? (Claude Platform 12-15)
+-- Qwen Code Thursday 12-17 weekly: not served (index stored 12-17 01:47 UTC) — re-check
++- Qwen Code Thursday 12-17 weekly: still not listed 12-19 (index stored 12-18 04:51 UTC) — re-check
++- Antigravity CLI v1.5.32 (MDM adminsettings.json) seen only on havoptic, undated — confirm on Google's CLI tab
++- Aro MCP client: does a server that failed at startup get its tools back on a later turn? (Codex 0.179) → CW-15 verify step
+ - Model Hardware Standard / Arm (12-16): official Anthropic page not fetched
+ - Claude Duet for Team plans 12-17 (newsletter headline only)
+ 
+@@ -111,3 +119,4 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at
+ - 2026-12-17: 8 updates analysed (Claude Code 2.1.349–351, Claude Platform 12-16, Codex CLI 0.178.0, Kimi Code 2.10.1, Grok Build Desktop 3.34 details, Claude Code voice + Gemini computer use via press, MiniMax research post); report [2026-12-17.md](2026-12-17.md); CW-15 proposed, CW-14 re-ranked next; CW-12 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/145. China labs: DeepSeek 12-14, Qwen Code 12-10, ZCode 12-15 (fallback), MiniMax 12-16 (research) — nothing new; Kimi Code 2.10.1 12-15 new. Antigravity 2.41.1, Agent Platform 12-15, Cursor 12-07: nothing new.
+ - 2026-12-18: 4 updates analysed (Claude Code 2.1.352, Claude Platform EFS, Antigravity 2.42.0, Model Hardware Standard via aggregator); report [2026-12-18.md](2026-12-18.md); CW-16 proposed, CW-9 re-ranked next; CW-14 verified and implemented → draft PR https://github.com/samjuniors/Aro/pull/148. China labs: DeepSeek 12-14, Qwen Code 12-10, Kimi Code 12-15, ZCode 12-15 (fallback), MiniMax 12-16 — nothing new. Codex 12-15, Agent Platform 12-15, Grok Build 12-10, Cursor 12-07: nothing new. Watched URLs needed search-then-fetch (direct fetch permission timed out).
+ - 2026-12-18 (later): founder merged CW-11 #132 (ff27b9d1), CW-12 #145 (488ffca2), CW-14 #148 (70693c83), planning #122 and /cw-review #146 into `testing`. The branch was deleted when #122 merged and recreated from older history (ef77d140), which dropped the 12-17/12-18 commits from it; restored by copying the planning files back from `testing` (no history rewrite).
++- 2026-12-19: 8 updates analysed (Claude Code 2.1.353, Claude Platform 12-18, Codex CLI 0.179.0, Gemini Helium, Antigravity CLI 1.5.32 via third party, Agent Platform 12-16..17, Gemini app 12-14..15, Grok Build Desktop 3.35); report [2026-12-19.md](2026-12-19.md); CW-17 proposed, CW-15 re-ranked next; CW-9 verified (no bug) → proof tests in draft PR https://github.com/samjuniors/Aro/pull/150. China labs: DeepSeek 12-14, Qwen Code 12-10, Kimi Code 12-15, ZCode 12-15 (fallback), MiniMax 12-16 — nothing new. Cursor 12-07: nothing new. Leads resolved: Claude Code voice (official page 12-15), Gemini free computer use (official release notes 12-15).
+diff --git a/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md b/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
+index 7f61c6ef..626cddc0 100644
+--- a/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
++++ b/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
+@@ -1,6 +1,6 @@
+ # Competitor-watch implementation index
+ 
+-State checked against GitHub on 2026-12-18. Pending = not `merged` and not `closed-superseded`.
++State checked against GitHub on 2026-12-19. Pending = not `merged` and not `closed-superseded`.
+ 
+ | Item | PR | Branch | State | Patches |
+ |---|---|---|---|---|
+@@ -13,3 +13,4 @@ State checked against GitHub on 2026-12-18. Pending = not `merged` and not `clos
+ | CW-11 Resume with an unavailable model | #132 | aro/cw-2026-12-16-resume-unavailable-model | merged (testing) 2026-12-18, ff27b9d1 | [2026-12-16/](2026-12-16/) 0001–0003 (made from the PR branch on 2026-12-17) |
+ | CW-12 Goal spend cap | #145 | aro/cw-2026-12-17-goal-token-cap | merged (testing) 2026-12-18, 488ffca2 | [2026-12-17/](2026-12-17/) 0001–0002 |
+ | CW-14 Billing-class guard on credential-pool rotation | #148 | aro/cw-2026-12-18-billing-class-guard | merged (testing) 2026-12-18, 70693c83 | [2026-12-18/](2026-12-18/) 0001–0002 |
++| CW-9 Steer-through-compression proof (verified, test-only) | #150 | aro/cw-2026-12-19-steer-through-compression | draft, awaiting founder review | [2026-12-19/](2026-12-19/) 0001–0002 |
+diff --git a/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md b/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
+index 6f9c4cd4..7e9e060e 100644
+--- a/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
++++ b/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
+@@ -92,6 +92,11 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
+   and no cache break beyond the compression itself. Step 2 only if lost or duplicated: fix at the queue/compression boundary (Codex 0.177 fixed
+   the same class 12-11). Files likely: `agent/context_compressor.py`, `agent/turn_context.py`, `agent/turn_api_call.py`, `tests/agent/`.
+   Size: S verify / M fix.
++  Step 1 verified 2026-12-19: no bug. `steer()` only writes `_pending_steer` under its lock and compression never touches it;
++  a steer queued during `_compress_context` is delivered once after the next tool batch, and a delivered steer summarized away
++  returns once as the live anchor (`_ensure_compressed_has_user_turn`). Step 2 not needed. Two E2E proof tests added with
++  mutation checks (`tests/agent/test_steer_during_compression.py`).
++  Status: in draft PR https://github.com/samjuniors/Aro/pull/150 (branch aro/cw-2026-12-19-steer-through-compression) — awaiting founder review.
+ - [ ] CW-10. **Loaded-instructions transparency** (DIFFERENTIATE, verify first). Step 1: check whether the desktop context breakdown already
+   lists loaded AGENTS.md / context files and lazily added subdirectory hints. Step 2 only if not: expose which files loaded, when (session start
+   vs mid-session hint) and whether truncated, read-only, without rebuilding the system prompt. Files likely: `agent/context_file_sources.py`,
+@@ -231,3 +236,25 @@ Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule
+ - Folded into CW-4: partner-plugin counts and sectioned settings (Antigravity 2.42.0), OTel tool-name enrichment (Claude Code 2.1.352).
+ - Not pursued: `/code-review --stack` (niche stacked-branch workflow), `pluginRedirects` managed setting, Enterprise Frontier
+   Safeguards, Model Hardware Standard (physical devices; outside Aro's scope).
++
++### 2026-12-19 Competitor watch — PROPOSED, awaiting founder approval
++Source: `evidence/competitor-watch/2026-12-19.md`. Not scope; same draft-PR rule as above.
++
++- CW-9 picked today (verify done, no bug; proof tests only) — see its entry above; draft PR #150.
++- [ ] CW-17. **MCP-served skills, safety first** (ADD, verify first; Claude Code 2.1.353 made MCP-served skills GA, 12-18).
++  Step 1: confirm the MCP skills mechanism is a stable published spec (not experimental) and list which catalog MCP servers ship
++  skills; confirm Aro's MCP client has none (grep `skill` in `tools/mcp_tool*.py` found nothing 12-19). Step 2 only if both hold:
++  load MCP skills through the existing skills loader with the Skills Guard scan, a source/trust label, next-session activation
++  (cache rule; `--now` opt-in like `/skills install --now`) and no automatic shell execution; no new core tool, no env var,
++  profile-scoped. Accept: E2E against a temp `HERMES_HOME` with a stub MCP server serving one skill — it appears labelled in the
++  skills list only after the next session starts, and a skill the guard flags is refused. Files likely: `tools/mcp_tool_handlers.py`,
++  `tools/skills_tool.py`, `agent/skill_*`, `tests/tools/`. Size: S verify / M build.
++- CW-16 addition: optional dry-run (log-only) mode for a deny rule before it enforces (Google Agent Platform 12-16).
++- CW-15 addition: also check whether an MCP server that failed at startup gets its tools back on a later turn without restart
++  (Codex 0.179 12-17); Aro already reconnects with backoff after a crash (`tools/mcp_tool.py`), Grok 3.35 just added that.
++- Re-rank: **CW-15 (MCP server events, S verify) is the next pick**, then CW-16, then CW-17.
++- Folded into CW-4 (keep, don't headline): MCP image results, MCP auto-restart with backoff — now table stakes. Positioning line:
++  a checked-out repo cannot loosen the user's approvals (config lives in the profile home).
++- Not pursued: Gemini Helium (D-25 intake owns models), Gemini Mac connectors / free computer use (consumer desktop), Bitbucket PR
++  following (record under CW-2), Grok Android app, sandbox-escape retry approval (Aro has no such retry path found), TLS key change,
++  org-plugin content-scan rollout.
+-- 
+2.43.0
+

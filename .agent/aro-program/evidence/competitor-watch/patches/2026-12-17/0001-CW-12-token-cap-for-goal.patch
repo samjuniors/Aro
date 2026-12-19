@@ -1,0 +1,465 @@
+From 239189780644296c5097ce372d168d3efc2f6727 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 17 Dec 2026 07:31:32 +0530
+Subject: [PATCH 1/2] CW-12: token cap for /goal
+
+A goal can carry a token cap (goals.max_tokens, default off; /goal cap <tokens|off>).
+Spend is read from the SessionDB per-session counters (the same sum /status shows),
+banked across compression by migrate_goal_to_session and kept across /resume.
+The goal pauses after the turn that crosses the cap, like the turn budget;
+/goal status shows spend so far. Proposed ADR 0037.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmEBdRDsQFmxgAfP6SZ
+---
+ aro_cli/config_defaults.py                |   3 +
+ aro_cli/goal_command.py                   |  21 +++-
+ aro_cli/goals.py                          | 112 ++++++++++++++++++++--
+ docs/adr/0037-goal-token-cap.md           |  22 +++++
+ tests/aro_cli/test_goal_token_cap.py      |  78 +++++++++++++++
+ website/docs/reference/slash-commands.md  |   2 +-
+ website/docs/user-guide/configuration.md  |   1 +
+ website/docs/user-guide/features/goals.md |  12 +++
+ 8 files changed, 243 insertions(+), 8 deletions(-)
+ create mode 100644 docs/adr/0037-goal-token-cap.md
+ create mode 100644 tests/aro_cli/test_goal_token_cap.py
+
+diff --git a/aro_cli/config_defaults.py b/aro_cli/config_defaults.py
+index 1f6f4d06..513b3963 100644
+--- a/aro_cli/config_defaults.py
++++ b/aro_cli/config_defaults.py
+@@ -1406,6 +1406,9 @@ DEFAULT_CONFIG = {
+         # Max continuation turns before auto-pause (/goal resume) — guards against judge false
+         # negatives and unbounded spend.
+         "max_turns": 20,
++        # Token cap per goal (0 = none): auto-pause after the turn whose spend crosses it. Counts the
++        # same session total /status shows; change one goal with /goal cap <tokens|off>.
++        "max_tokens": 0,
+     },
+     # Loops — /loop re-runs a prompt or slash command on a cadence in-session. Fixed interval fires
+     # on the user's clock; self-paced (no interval) starts at the floor and backs off exponentially
+diff --git a/aro_cli/goal_command.py b/aro_cli/goal_command.py
+index 88786fdb..4784cb5a 100644
+--- a/aro_cli/goal_command.py
++++ b/aro_cli/goal_command.py
+@@ -64,6 +64,14 @@ def _unwait(mgr, arg, render):
+                              else "No wait barrier set.")
+ 
+ 
++def _cap(mgr, cap):
++    state = mgr.set_token_cap(cap)
++    if not cap:
++        return GoalCommandResult(f"Token cap removed ({goals.format_tokens(state.tokens_used)} tokens used so far).")
++    return GoalCommandResult(f"Token cap set: {goals.format_tokens(state.tokens_used)}/"
++                             f"{goals.format_tokens(cap)} tokens. The goal pauses after the turn that crosses it.")
++
++
+ def _wait(mgr, arg):
+     if not arg:
+         return GoalCommandResult("Usage: /goal wait <pid> [reason]", error=True)
+@@ -138,6 +146,8 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
+     state = mgr.set(headline or arg, contract=contract)
+     output = render("gateway.goal.set", "⊙ Goal set ({budget}-turn budget): {goal}",
+                     budget=state.max_turns, goal=state.goal)
++    if state.max_tokens:
++        output += f"\nToken cap: {goals.format_tokens(state.max_tokens)} (change with /goal cap <tokens|off>)."
+     if state.has_contract():
+         label = "Drafted completion contract:" if drafting else "Completion contract:"
+         output += f"\n{label}\n{state.contract.render_block()}"
+@@ -158,7 +168,13 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
+ def is_goal_control(arg: str) -> bool:
+     """Whether this command controls an existing goal rather than replacing it."""
+     normalized = arg.strip().lower()
+-    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"}
++    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"} or _cap_value(normalized) is not None
++
++
++def _cap_value(arg: str) -> int | None:
++    """Cap for ``cap <tokens|off>``; None when ``arg`` is goal text that merely starts with "cap"."""
++    verb, _, rest = arg.strip().partition(" ")
++    return goals.parse_token_cap(rest) if verb.lower() == "cap" else None
+ 
+ 
+ def dispatch_goal_command(
+@@ -185,6 +201,9 @@ def dispatch_goal_command(
+         if verb == "gate":
+             prefix = "/goal gate"
+             return _gate(mgr, rest, authorize_gate)
++        if (cap := _cap_value(arg)) is not None:
++            prefix = "/goal cap"
++            return _cap(mgr, cap)
+         return _set(mgr, rest if verb == "draft" else arg,
+                     drafting=verb == "draft", last_user_message=last_user_message,
+                     render=render, progress=progress)
+diff --git a/aro_cli/goals.py b/aro_cli/goals.py
+index fbd325d9..1e87c0fd 100644
+--- a/aro_cli/goals.py
++++ b/aro_cli/goals.py
+@@ -450,6 +450,11 @@ class GoalState:
+     contract: GoalContract = field(default_factory=GoalContract)
+     # /goal gate add <cmd>: ALL must pass before the judge may declare done.
+     gates: List[GoalGate] = field(default_factory=list)
++    # Token cap (``goals.max_tokens`` / ``/goal cap``); 0 = no cap. Spend is read from the SessionDB
++    # per-session counters (the same total /status shows), so it survives resume and compression.
++    max_tokens: int = 0
++    tokens_used: int = 0
++    tokens_seen: int = 0       # this session's counter at the last read
+ 
+     def to_json(self) -> str:
+         return json.dumps(asdict(self), ensure_ascii=False)
+@@ -458,7 +463,8 @@ class GoalState:
+     def from_json(cls, raw: str) -> "GoalState":
+         data = json.loads(raw)
+         raw_subgoals = data.get("subgoals") or []
+-        ints = {k: int(data.get(k) or 0) for k in ("turns_used", "consecutive_parse_failures", "consecutive_transport_failures", "waiting_on_delegations")}
++        ints = {k: int(data.get(k) or 0) for k in ("turns_used", "consecutive_parse_failures", "consecutive_transport_failures", "waiting_on_delegations",
++                                                  "max_tokens", "tokens_used", "tokens_seen")}
+         floats = {k: float(data.get(k) or 0.0) for k in ("created_at", "last_turn_at", "waiting_until", "waiting_since")}
+         return cls(
+             goal=data.get("goal", ""),
+@@ -695,6 +701,11 @@ def migrate_goal_to_session(old_session_id: str, new_session_id: str, *, reason:
+         # Don't clobber a goal already set on the child (e.g. a resumed lineage).
+         if load_goal(new_session_id) is not None:
+             return False
++        # Token cap: bank the parent's spend since the last read; the child's counter starts at zero.
++        parent_tokens = session_tokens(old_session_id)
++        if parent_tokens is not None and parent_tokens > state.tokens_seen:
++            state.tokens_used += parent_tokens - state.tokens_seen
++        state.tokens_seen = 0
+         save_goal(new_session_id, state)
+         # Archive the parent's row so it isn't double-counted as active.
+         clear_goal(old_session_id)
+@@ -705,6 +716,58 @@ def migrate_goal_to_session(old_session_id: str, new_session_id: str, *, reason:
+         return False
+ 
+ 
++# ── Token spend ───────────────────────────────────────────────────────
++
++# Same sum /status shows (gateway/slash_commands_status.py), so the cap and /status agree.
++_SESSION_TOKEN_COLUMNS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens")
++_TOKEN_SUFFIXES = {"k": 1_000, "m": 1_000_000}
++
++
++def session_tokens(session_id: str) -> Optional[int]:
++    """Tokens recorded for one session in SessionDB, or None when unreadable. Flushes the
++    background token writer first so the turn that just ended is counted."""
++    db = _get_session_db() if session_id else None
++    if db is None:
++        return None
++    try:
++        db.flush_token_counts(timeout=2.0)
++        row = db.get_session(session_id) or {}
++        return sum(int(row.get(k) or 0) for k in _SESSION_TOKEN_COLUMNS)
++    except Exception as exc:
++        logger.debug("GoalManager: token read failed for %s: %s", session_id, exc)
++        return None
++
++
++def parse_token_cap(text: str) -> Optional[int]:
++    """``200000`` / ``200k`` / ``1.5m`` → tokens; ``off``/``none``/``0`` → 0; anything else None."""
++    raw = (text or "").strip().lower().replace(",", "").replace("_", "")
++    if raw in {"off", "none", "0"}:
++        return 0
++    m = re.fullmatch(r"(\d+(?:\.\d+)?)([km]?)", raw)
++    if not m:
++        return None
++    value = int(float(m.group(1)) * _TOKEN_SUFFIXES.get(m.group(2), 1))
++    return value if value > 0 else None
++
++
++def format_tokens(n: int) -> str:
++    if n >= 1_000_000:
++        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
++    if n >= 1_000:
++        return f"{n / 1_000:.1f}k".replace(".0k", "k")
++    return str(n)
++
++
++def _default_token_cap() -> int:
++    """``goals.max_tokens`` from config.yaml (0 = no cap); garbage reads as no cap."""
++    try:
++        from aro_cli.config import load_config
++
++        return max(0, int((load_config().get("goals") or {}).get("max_tokens") or 0))
++    except Exception:
++        return 0
++
++
+ # ── Judge ─────────────────────────────────────────────────────────────
+ 
+ def _truncate(text: str, limit: int) -> str:
+@@ -1118,6 +1181,10 @@ class GoalManager:
+         if s is None or s.status == "cleared":
+             return "No active goal. Set one with /goal <text>."
+         turns = f"{s.turns_used}/{s.max_turns} turns"
++        if s.max_tokens:
++            turns += f", {format_tokens(s.tokens_used)}/{format_tokens(s.max_tokens)} tokens"
++        elif s.tokens_used:
++            turns += f", {format_tokens(s.tokens_used)} tokens"
+         sub = f", {len(s.subgoals)} subgoal{'s' if len(s.subgoals) != 1 else ''}" if s.subgoals else ""
+         con = ", contract" if self.has_contract() else ""
+         gat = f", {len(s.gates)} gate{'s' if len(s.gates) != 1 else ''}" if s.gates else ""
+@@ -1164,7 +1231,8 @@ class GoalManager:
+         self._pause_state(paused_reason)
+         return _decision("paused", False, None, verdict, reason, message)
+ 
+-    def set(self, goal: str, *, max_turns: Optional[int] = None, contract: Optional[GoalContract] = None) -> GoalState:
++    def set(self, goal: str, *, max_turns: Optional[int] = None, contract: Optional[GoalContract] = None,
++            max_tokens: Optional[int] = None) -> GoalState:
+         goal = (goal or "").strip()
+         if not goal:
+             raise ValueError("goal text is empty")
+@@ -1172,9 +1240,35 @@ class GoalManager:
+             goal=goal, status="active", turns_used=0, created_at=time.time(), last_turn_at=0.0,
+             max_turns=int(max_turns) if max_turns else self.default_max_turns,
+             contract=contract if contract is not None else GoalContract(),
++            max_tokens=_default_token_cap() if max_tokens is None else max(0, int(max_tokens)),
+         )
++        self._rebase_tokens(self._state)
++        return self._save()
++
++    def set_token_cap(self, max_tokens: int) -> GoalState:
++        """``/goal cap``: change the cap on the current goal; 0 removes it. Spend so far is kept."""
++        state = self._require_goal()
++        state.max_tokens = max(0, int(max_tokens))
+         return self._save()
+ 
++    def _rebase_tokens(self, state: GoalState) -> None:
++        """Start counting spend from the session's current counter (goal set / resume)."""
++        state.tokens_used = 0
++        state.tokens_seen = session_tokens(self.session_id) or 0
++
++    def _accrue_tokens(self, state: GoalState) -> None:
++        """Add spend since the last read (compression hand-off: ``migrate_goal_to_session``)."""
++        cur = session_tokens(self.session_id)
++        if cur is None:
++            return
++        # shortcut: a counter that went down restarts from zero and can under-count
++        # that one turn; revisit if SessionDB starts rewriting token rows downward.
++        state.tokens_used += cur - state.tokens_seen if cur >= state.tokens_seen else cur
++        state.tokens_seen = cur
++
++    def _budget_spent(self, state: GoalState) -> bool:
++        return state.turns_used >= state.max_turns or bool(state.max_tokens and state.tokens_used >= state.max_tokens)
++
+     def set_contract(self, contract: GoalContract) -> Optional[GoalState]:
+         """Attach or replace the completion contract on the active goal."""
+         if self._state is None:
+@@ -1198,6 +1292,7 @@ class GoalManager:
+         self._state.clear_wait()   # resuming starts fresh
+         if reset_budget:
+             self._state.turns_used = 0
++            self._rebase_tokens(self._state)
+         return self._save()
+ 
+     def clear(self) -> None:
+@@ -1470,9 +1565,13 @@ class GoalManager:
+         return _decision("active", False, None, "wait", reason, f"⏳ Goal parked (judge) — waiting on {tgt}: {reason}")
+ 
+     def _budget_pause(self, state: GoalState, verdict: str, reason: str, note: str = "") -> Dict[str, Any]:
++        if state.turns_used >= state.max_turns:
++            kind, used = "turn", f"{state.turns_used}/{state.max_turns}"
++        else:
++            kind, used = "token", f"{format_tokens(state.tokens_used)}/{format_tokens(state.max_tokens)}"
+         return self._pause_decision(
+-            f"turn budget exhausted ({state.turns_used}/{state.max_turns})", verdict, reason,
+-            f"⏸ Goal paused — {state.turns_used}/{state.max_turns} turns used{note}. "
++            f"{kind} budget exhausted ({used})", verdict, reason,
++            f"⏸ Goal paused — {used} {kind}s used{note}. "
+             "Use /goal resume to keep going, or /goal clear to stop.",
+         )
+ 
+@@ -1494,12 +1593,13 @@ class GoalManager:
+ 
+         state.turns_used += 1
+         state.last_turn_at = time.time()
++        self._accrue_tokens(state)
+ 
+         # Gates run BEFORE the judge: a failing gate is deterministic evidence the goal is not done,
+         # so the judge is skipped and the gate's output drives the next turn (same turn budget).
+         gate_decision = self._check_gates()
+         if gate_decision is not None:
+-            if gate_decision.get("should_continue") and state.turns_used >= state.max_turns:
++            if gate_decision.get("should_continue") and self._budget_spent(state):
+                 return self._budget_pause(state, "gate_failed", gate_decision.get("reason", ""), note=" (a quality gate is still failing)")
+             return gate_decision
+ 
+@@ -1553,7 +1653,7 @@ class GoalManager:
+                 + _JUDGE_CONFIG_HINT.format(provider="openrouter", model="google/gemini-3-flash-preview"),
+             )
+ 
+-        if state.turns_used >= state.max_turns:
++        if self._budget_spent(state):
+             return self._budget_pause(state, "continue", reason)
+ 
+         self._save()
+diff --git a/docs/adr/0037-goal-token-cap.md b/docs/adr/0037-goal-token-cap.md
+new file mode 100644
+index 00000000..a0c81143
+--- /dev/null
++++ b/docs/adr/0037-goal-token-cap.md
+@@ -0,0 +1,22 @@
++# ADR 0037: Token cap for /goal
++Status: proposed
++Date / Author: 2026-12-17 / scheduled competitor watch (CW-12), awaiting founder review
++Context: `/goal` runs unattended until the judge says done or the turn budget (`goals.max_turns`) runs out.
++One turn can cost a few thousand tokens or a few million, so turns are a weak spend bound. Codex CLI 0.178
++(2026-12-15) warns at 70% / 85% of a monthly limit, ZCode 4.2.1 (2026-12-15) pauses workflows at usage
++limits, and GPT-6.3 Astra Persistent mode (2026-12-11) runs long goals. Aro had no spend bound on a goal.
++Decision: a goal carries an optional token cap (`goals.max_tokens`, default 0 = none; `/goal cap <tokens|off>`
++on the current goal). Spend is read from the SessionDB per-session token counters (the same sum `/status`
++shows), after flushing the background token writer. `migrate_goal_to_session` banks the parent's spend
++at compression, so the child counts from zero without double counting; `/resume` keeps counting because
++the DB row persists. The goal pauses between turns when spend reaches the cap, exactly like the turn budget;
++`/goal resume` starts a fresh allowance. No system-prompt change, no env var, no new tool.
++Alternatives considered: (1) read `agent.session_total_tokens` at each surface — resets when the agent is
++rebuilt (resume, gateway eviction) and needs three call-site changes; (2) a cost cap in USD — only priced
++models have it; left as a follow-up on the same columns (`estimated_cost_usd`); (3) stop mid-turn — breaks
++the "turn finishes, then pause" contract the turn budget already set.
++Impact: `aro_cli/goals.py` (state fields, spend read, pause), `aro_cli/goal_command.py` (`/goal cap`),
++`config_defaults.py`, docs. Old goal rows load with no cap. Known limit: the pause lands after the
++crossing turn; a token row that ever goes down restarts the count from zero for that read.
++Roadmap slot: P17 Backlog CW-12 (competitor watch 2026-12-14, re-ranked 2026-12-16).
++Acceptance: `tests/aro_cli/test_goal_token_cap.py` (red on base); existing goal suites green.
+diff --git a/tests/aro_cli/test_goal_token_cap.py b/tests/aro_cli/test_goal_token_cap.py
+new file mode 100644
+index 00000000..df6b6488
+--- /dev/null
++++ b/tests/aro_cli/test_goal_token_cap.py
+@@ -0,0 +1,78 @@
++"""/goal token cap (CW-12): spend is read from the real SessionDB counters, survives
++compression rotation without double counting, and pauses the goal between turns."""
++
++from __future__ import annotations
++
++from unittest.mock import patch
++
++import pytest
++
++
++@pytest.fixture
++def hermes_home(tmp_path, monkeypatch):
++    from pathlib import Path
++
++    home = tmp_path / ".hermes"
++    home.mkdir()
++    monkeypatch.setattr(Path, "home", lambda: tmp_path)
++    monkeypatch.setenv("HERMES_HOME", str(home))
++    from aro_cli import goals
++
++    goals._DB_CACHE.clear()
++    yield home
++    goals._DB_CACHE.clear()
++
++
++def _spend(sid: str, tokens: int) -> None:
++    from aro_cli import goals
++
++    goals._get_session_db().update_token_counts(sid, input_tokens=tokens)
++
++
++def test_cap_counts_session_spend_across_compression_and_pauses(hermes_home):
++    from aro_cli import goals
++    from aro_cli.goals import GoalManager, migrate_goal_to_session
++
++    _spend("parent", 50_000)  # chat before the goal: not goal spend
++    mgr = GoalManager(session_id="parent", default_max_turns=20)
++    mgr.set("ship it", max_tokens=100_000)
++
++    with patch.object(goals, "judge_goal", return_value=("continue", "not yet", False, None, False)):
++        _spend("parent", 30_000)
++        assert mgr.evaluate_after_turn("step 1")["should_continue"] is True
++        assert mgr.state.tokens_used == 30_000
++
++        # Compression mid-turn: 10k lands on the parent, then the goal moves to the child.
++        _spend("parent", 10_000)
++        assert migrate_goal_to_session("parent", "child")
++        _spend("child", 20_000)
++        child = GoalManager(session_id="child", default_max_turns=20)
++        assert child.evaluate_after_turn("step 2")["should_continue"] is True
++        assert child.state.tokens_used == 60_000
++
++        _spend("child", 45_000)
++        decision = child.evaluate_after_turn("step 3")
++
++    assert decision["should_continue"] is False and decision["status"] == "paused"
++    assert child.state.tokens_used == 105_000
++    assert "105k/100k tokens" in child.status_line()
++    # Still paused for a fresh manager (as after /resume); only an explicit resume restarts it.
++    assert GoalManager(session_id="child").is_active() is False
++    child.resume()
++    assert child.is_active() and child.state.tokens_used == 0
++
++
++def test_goal_cap_command_and_goal_text_starting_with_cap(hermes_home):
++    from aro_cli.goal_command import dispatch_goal_command
++    from aro_cli.goals import GoalManager
++
++    mgr = GoalManager(session_id="s1", default_max_turns=20)
++    assert "no active goal" in dispatch_goal_command(mgr, "cap 200k", authorize_gate=lambda: None).output
++
++    dispatch_goal_command(mgr, "cap the retries at three", authorize_gate=lambda: None)
++    assert mgr.state.goal == "cap the retries at three" and mgr.state.max_tokens == 0
++
++    dispatch_goal_command(mgr, "cap 1.5m", authorize_gate=lambda: None)
++    assert mgr.state.max_tokens == 1_500_000 and mgr.state.goal == "cap the retries at three"
++    dispatch_goal_command(mgr, "cap off", authorize_gate=lambda: None)
++    assert mgr.state.max_tokens == 0
+diff --git a/website/docs/reference/slash-commands.md b/website/docs/reference/slash-commands.md
+index 708c8bb8..6e72c0da 100644
+--- a/website/docs/reference/slash-commands.md
++++ b/website/docs/reference/slash-commands.md
+@@ -51,7 +51,7 @@ Type `/` in the CLI to open the autocomplete menu. Built-in commands are case-in
+ | `/stop` | Kill all running background processes |
+ | `/queue <prompt>` (alias: `/q`) | Queue a prompt for the next turn (doesn't interrupt the current agent response). In the CLI, `/queue` with no arguments lists the pending queue, and `/queue list`, `/queue edit N <new prompt>`, `/queue rm N`, `/queue move A B`, and `/queue clear` inspect and manage queued prompts before they are sent. Prompts that begin with a management word can be force-queued with `/queue add <prompt>`. |
+ | `/steer <prompt>` | Inject a mid-run note that arrives at the agent **after the next tool call** — no interrupt, no new user turn. The text is appended to the last tool result's content once the current tool completes, giving the agent new context without breaking the current tool-calling loop. Use this to nudge direction mid-task (e.g. "focus on the auth module" while the agent is running tests). |
+-| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`. Budget defaults to 20 turns (`goals.max_turns`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](../user-guide/features/goals.md) for the full walkthrough. |
++| `/goal <text>` | Set a standing goal Hermes works toward across turns — our take on the Ralph loop. After each turn an auxiliary judge model decides whether the goal is done; if not, Hermes auto-continues. Subcommands: `/goal status`, `/goal pause`, `/goal resume`, `/goal clear`, `/goal cap <tokens|off>`. Budget defaults to 20 turns (`goals.max_turns`), with an optional token cap (`goals.max_tokens`); any real user message preempts the continuation loop, and state survives `/resume`. See [Persistent Goals](../user-guide/features/goals.md) for the full walkthrough. |
+ | `/subgoal <text>` | Append a user-supplied criterion to the active goal mid-loop. The continuation prompt surfaces all subgoals to the agent verbatim, and the judge factors them into its DONE/CONTINUE verdict — so the goal isn't marked done until the original goal **and** every subgoal are met. Subcommands: `/subgoal` (list), `/subgoal remove <N>`, `/subgoal clear`. Requires an active `/goal`. |
+ | `/heartbeat every <interval> <prompt>` (alias: `/hb`) | Set a recurring prompt that re-enters **this session** as a normal user turn whenever it's idle and the interval has elapsed (min 60s; missed ticks coalesce). Subcommands: `/heartbeat status`, `/heartbeat pause`, `/heartbeat resume`, `/heartbeat clear`. Session-scoped and in-process — use `hermes cron` for durable isolated schedules. See [Session Heartbeats](../user-guide/features/heartbeat.md). |
+ | `/loop [interval] <prompt> [--times N] [--until <condition>]` (alias: `/proactive`) | Re-run a prompt (or another slash command) on a recurring interval in **this session** — fixed cadence (`/loop 5m check the deploy`) or continuous re-fire when no interval is given. `--times N` caps the run count; `--until <condition>` lets an auxiliary judge stop the loop when the condition is met. Subcommands: `/loop status`, `/loop pause`, `/loop resume`, `/loop stop`. See [Loops](../user-guide/features/loops.md). |
+diff --git a/website/docs/user-guide/configuration.md b/website/docs/user-guide/configuration.md
+index 4af7149a..1c80176c 100644
+--- a/website/docs/user-guide/configuration.md
++++ b/website/docs/user-guide/configuration.md
+@@ -1286,6 +1286,7 @@ When a standing goal is active, Hermes judges whether each assistant response sa
+ ```yaml
+ goals:
+   max_turns: 20   # Max continuation turns before Hermes auto-pauses the goal (default: 20)
++  max_tokens: 0   # Token cap per goal; pauses after the turn that crosses it (default: 0 = no cap)
+ ```
+ 
+ `max_turns` caps how many continuation turns a goal can drive before Hermes auto-pauses it and asks the user to `/goal resume`. It protects against judge false negatives (goal actually done but judge says continue) and unbounded model spend on fuzzy or unachievable goals. See [Goals](./features/goals.md) for the full feature.
+diff --git a/website/docs/user-guide/features/goals.md b/website/docs/user-guide/features/goals.md
+index 298dc45a..191cfd53 100644
+--- a/website/docs/user-guide/features/goals.md
++++ b/website/docs/user-guide/features/goals.md
+@@ -201,6 +201,16 @@ Default is 20 continuation turns (`goals.max_turns` in `config.yaml`). When the
+ 
+ `/goal resume` resets the counter to zero, so you can keep going in measured chunks.
+ 
++### Token cap
++
++Turns are a blunt budget: one turn can read a few files or rewrite a module. A goal can also carry a **token cap** — `goals.max_tokens` in `config.yaml` (default `0`, no cap), or `/goal cap 500k` on the current goal (`/goal cap off` removes it). Spend is the same session total `/status` shows, read from the session database, so it keeps counting across `/resume` and context compression. `/goal status` shows spend so far, and the goal pauses after the turn that crosses the cap:
++
++```
++⏸ Goal paused — 512k/500k tokens used. Use /goal resume to keep going, or /goal clear to stop.
++```
++
++The check runs between turns, so the turn that crosses the cap finishes. `/goal resume` starts a fresh allowance, like the turn counter.
++
+ ### User messages always preempt
+ 
+ Any real message you send while a goal is active takes priority over the continuation loop. On the CLI your message lands in `_pending_input` ahead of the queued continuation; on the gateway it goes through the adapter FIFO the same way. The judge runs again after your turn — so if your message happens to complete the goal, the judge will catch it and stop.
+@@ -231,6 +241,8 @@ goals:
+   # /goal resume. Default 20. Lower this if you want tighter loops;
+   # raise it for long-running refactors.
+   max_turns: 20
++  # Token cap per goal (0 = none). Pauses after the turn that crosses it.
++  max_tokens: 0
+ ```
+ 
+ ### Choosing the judge model
+-- 
+2.43.0
+
