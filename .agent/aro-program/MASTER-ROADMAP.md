@@ -147,6 +147,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   `agent/credential_pool.py` + ADR 0038). Return point unchanged.
   Update 2026-12-18: CW-11 (#132, ff27b9d1), CW-12 (#145, 488ffca2) and CW-14 (#148, 70693c83) merged by the founder into
   `testing` (not `AroMain`), with planning PR #122 and the /cw-review command #146. No competitor-watch implementation PRs open.
+  Update 2026-12-19: `testing` merged into `AroMain` via #156 (396b8b6f), so CW-11, CW-12 and CW-14 are now in `AroMain`.
 - 2026-12-19 competitor watch: CW-17 (MCP-served skills, verify first) proposed; CW-15 re-ranked to next pick; CW-9 verified
   (no bug) and proof tests added (evidence `evidence/competitor-watch/2026-12-19.md`).
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
