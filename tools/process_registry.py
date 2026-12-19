@@ -1814,7 +1814,7 @@ class ProcessRegistry(ProcessCheckpointMixin):
                 for stream in streams:
                     with suppress(OSError, ValueError):  # a stdin flush can hit EPIPE
                         stream.close()
-            reader = session._reader_thread
+            reader = getattr(session, "_reader_thread", None)
             if (_IS_WINDOWS and reader is not None and reader.is_alive()
                     and reader is not threading.current_thread()):
                 # Windows has no select() on pipes, so the reader sits in a blocking
@@ -1824,7 +1824,7 @@ class ProcessRegistry(ProcessCheckpointMixin):
                                  name=f"proc-close-{session.id}").start()
             else:
                 _close_streams()
-        job = session._win_job
+        job = getattr(session, "_win_job", None)
         if job is not None:  # no kill-on-close: this only frees the handle
             session._win_job = None
             with suppress(Exception):
