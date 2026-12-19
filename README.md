@@ -213,7 +213,7 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Its installer is published on the [Releases page](https://github.com/samjuniors/Aro/releases) starting with 1.0.
 
-The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%APPDATA%\Aro` and are kept when you update.
+The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `aro` command uses, and are kept when you update.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
