@@ -297,7 +297,7 @@ def _install_flag_error(args, *, extras: list[str], cross_target, tools_only: bo
 def _install_defaults(names: list[str], *, verify: bool) -> None:
     """Install the optional defaults; a failure warns and never fails the install.
 
-    They are the browser and computer-use tools, not what Aro needs to run:
+    They are the browser and computer-use tools, not what OLYQA needs to run:
     a Chromium download that fails behind a proxy must not abort an install
     whose required closure and venv are fine.
     """
@@ -759,7 +759,7 @@ def cmd_repair(args) -> int:
 
     if not recover_if_needed(repo_root(), explicit=True):
         return 1
-    print("Restart Aro to use the repaired dependency environment.")
+    print("Restart OLYQA to use the repaired dependency environment.")
     return 0
 
 
