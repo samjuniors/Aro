@@ -7,7 +7,7 @@ export const INSTALLED_IDES = [
   { id: "zed", name: "Zed", version: "", scheme: "zed://", installed: false, attached: false },
   { id: "windsurf", name: "Windsurf", version: "", scheme: "windsurf://", installed: false, attached: false },
 ];
-export const ASSISTANT = { name: "Aro", glyph: "A", from: "#6EE7B7", to: "#10B981", model: "auto-routed" };
+export const ASSISTANT = { name: "OLYQA", glyph: "A", from: "#6EE7B7", to: "#10B981", model: "auto-routed" };
 
 /** Scripted agent-product reply — used by the demo/live backends for the "agent" product. */
 export function buildAgentResponse(prompt: string): Step[] {

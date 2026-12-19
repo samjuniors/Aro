@@ -1,4 +1,4 @@
-"""Skills Hub discovery: the centralized Aro index fetch (cached, stale-
+"""Skills Hub discovery: the centralized OLYQA index fetch (cached, stale-
 fallback), the source router, and parallel/unified search across source
 adapters.
 
@@ -24,7 +24,7 @@ from tools.skills_hub_sources import BrowseShSource, LobeHubSource, UrlSource, W
 # Log-record parity with the origin module.
 logger = logging.getLogger("tools.skills_hub")
 
-# Legacy opt-in only. Aro never contacts Nous for skill discovery by default.
+# Legacy opt-in only. OLYQA never contacts Nous for skill discovery by default.
 HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.json"
 HERMES_INDEX_TTL = 6 * 3600  # 6 hours
 
@@ -34,12 +34,12 @@ def _hermes_index_url() -> str:
     return (
         os.environ.get("ARO_SKILLS_INDEX_URL")
         or os.environ.get("HERMES_SKILLS_INDEX_URL")
-        or ""  # No implicit Aro endpoint; public registries remain available.
+        or ""  # No implicit OLYQA endpoint; public registries remain available.
     )
 
 
 def _hermes_index_cache_file() -> Path:
-    """Keep Aro-owned indices separate from explicitly opted-in legacy Aro caches."""
+    """Keep OLYQA-owned indices separate from explicitly opted-in legacy OLYQA caches."""
     from tools.skills_hub import _index_cache_dir
     import os
     legacy = bool(os.environ.get("HERMES_SKILLS_INDEX_URL")) and not os.environ.get("ARO_SKILLS_INDEX_URL")
@@ -96,7 +96,7 @@ def _load_hermes_index() -> Optional[dict]:
 def _load_stale_index_cache() -> Optional[dict]:
     """Fall back to the selected index cache regardless of age on failure.
 
-    Aro does not yet ship a generated independent consolidated index. When no
+    OLYQA does not yet ship a generated independent consolidated index. When no
     cache exists, the source router uses its official and public source adapters.
     """
     from tools.skills_hub import _read_json_if_fresh

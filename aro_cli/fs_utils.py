@@ -1,4 +1,4 @@
-"""Filesystem helpers shared across Aro CLI subsystems."""
+"""Filesystem helpers shared across OLYQA CLI subsystems."""
 
 import os
 import shutil

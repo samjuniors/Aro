@@ -1,4 +1,4 @@
-"""Acceptance test: Aro direct stdio agent worker runs without Hermes Gateway or Nous account.
+"""Acceptance test: OLYQA direct stdio agent worker runs without Hermes Gateway or Nous account.
 
 Spawns `python -u -m tui_gateway.entry` directly over stdin/stdout pipes against isolated
 temporary HERMES_HOME directories with ARO_OPTIONAL_GATEWAYS=1 and verifies:

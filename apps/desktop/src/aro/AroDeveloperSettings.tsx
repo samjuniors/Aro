@@ -11,7 +11,7 @@ import { $aroFeatures, ARO_FEATURE_METADATA, type AroFeatureFlags, setAroFeature
 import { ARO_DOCTOR_ROUTE } from './register'
 
 /**
- * Aro-specific local developer controls, grouped under Advanced → Desktop.
+ * OLYQA-specific local developer controls, grouped under Advanced → Desktop.
  * No second configuration engine: flags remain backed by their existing store.
  */
 export function AroDeveloperSettings() {
@@ -22,7 +22,7 @@ export function AroDeveloperSettings() {
     <div className="mt-5 space-y-4">
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
         <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
-          Experimental Aro capabilities
+          Experimental OLYQA capabilities
         </summary>
         <p className="mt-2 text-aro-xs text-muted-foreground">
           Development controls. Changing these options can affect unfinished features.
@@ -66,11 +66,11 @@ export function AroDeveloperSettings() {
 
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
         <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>
-          Aro tools and diagnostics
+          OLYQA tools and diagnostics
         </summary>
         <div className="mt-3 grid gap-2">
           {([
-            { label: 'Aro Doctor', description: 'Readiness and diagnostics', route: ARO_DOCTOR_ROUTE, icon: ChevronRight }
+            { label: 'OLYQA Doctor', description: 'Readiness and diagnostics', route: ARO_DOCTOR_ROUTE, icon: ChevronRight }
           ] as const).map(item => (
             <button
               className="rounded-panel border border-(--ui-border-soft) p-3 text-left transition-colors hover:bg-card/60 focus-visible:ring-2 focus-visible:ring-ring"

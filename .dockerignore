@@ -93,7 +93,8 @@ website/
 assets/
 !assets/
 assets/*
-!assets/aro-mark.svg
+!assets/olyqa-mark.svg
+!assets/olyqa-mark-mono.svg
 !assets/backgrounds/
 !assets/backgrounds/**
 infographic/

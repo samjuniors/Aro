@@ -169,7 +169,7 @@ ok "serve.git main = $OLD_SHA ($INSTALL_REF), update target $TARGET_SHA ($TARGET
 
 arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
 # Historical installers default to the upstream NousResearch URL. Route their
-# repository selection through the same staged Aro origin as the git rewrite.
+# repository selection through the same staged OLYQA origin as the git rewrite.
 export HERMES_REPO_URL="https://github.com/samjuniors/Aro.git"
 
 # Isolated HOME: the runner's real one may carry a preinstalled hermes or a
@@ -211,9 +211,12 @@ assert_desktop_artifact() {
   local found=""
   local cand
   for cand in \
+    "$release_dir/linux-unpacked/OLYQA" \
     "$release_dir/linux-unpacked/Aro" \
     "$release_dir/linux-unpacked/Hermes" \
     "$release_dir/linux-unpacked/hermes" \
+    "$release_dir/mac-arm64/OLYQA.app" \
+    "$release_dir/mac/OLYQA.app" \
     "$release_dir/mac-arm64/Aro.app" \
     "$release_dir/mac/Aro.app" \
     "$release_dir/mac-arm64/Hermes.app" \

@@ -4,7 +4,7 @@ import { configSubpageForField } from './config-subpages'
 import { sectionFieldEntries, voiceFieldVisible } from './helpers'
 
 /**
- * Aro-owned read-only presentation contract for backend-supported config fields.
+ * OLYQA-owned read-only presentation contract for backend-supported config fields.
  *
  * Keep the existing schema and config record authoritative. No values, tokens
  * or credential previews are copied into descriptors, and consumers must not

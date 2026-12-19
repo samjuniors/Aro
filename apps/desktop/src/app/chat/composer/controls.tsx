@@ -91,7 +91,7 @@ export function ComposerControls({
 
   const isAro = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
 
-  // In Aro mode, match prototype exactly: the send button is always on the far right
+  // In OLYQA mode, match prototype exactly: the send button is always on the far right
   // (disabled when empty, active when text is entered, stop button while generating).
   // The mic button sits right next to it, rather than swapping places with send.
   const showVoicePrimary = (!isAro || preferVoiceWhenEmpty) && !busy && !hasComposerPayload
@@ -132,8 +132,8 @@ export function ComposerControls({
   const modelPillCluster = minimal ? null : (
     <>
       {hideModelPill ? null : isAro && state.model.aroMenu ? (
-        // Aro: one control — monogram + model + effort chip — opening the
-        // Aro model menu (effort slider + thinking + live catalog).
+        // OLYQA: one control — monogram + model + effort chip — opening the
+        // OLYQA model menu (effort slider + thinking + live catalog).
         <>
           {state.model.aroThinking}
           <AroModelControl disabled={disabled} model={state.model} />
@@ -149,14 +149,14 @@ export function ComposerControls({
 
   return (
     <div className="flex w-full min-w-0 items-center justify-between gap-1.5" data-aro-composer-controls="">
-      {/* Left: [+] [/] [@] | Mode | (Model if not Aro) */}
+      {/* Left: [+] [/] [@] | Mode | (Model if not OLYQA) */}
       <div className="flex min-w-0 flex-nowrap items-center gap-1.5 overflow-hidden">
         {leadingCluster}
         {modeControl}
         {!isAro && modelPillCluster}
       </div>
 
-      {/* Right: (Model if Aro) | Env | Context | Voice | Queue | Send / Stop */}
+      {/* Right: (Model if OLYQA) | Env | Context | Voice | Queue | Send / Stop */}
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         {isAro && modelPillCluster}
         {!isAro && envControl}
@@ -204,7 +204,7 @@ export function ComposerControls({
               type="submit"
             >
               {showStop ? (
-                // Aro: its own drawn stop square instead of the
+                // OLYQA: its own drawn stop square instead of the
                 // host's CSS square.
                 isAro ? (
                   <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
@@ -213,7 +213,7 @@ export function ComposerControls({
                 ) : (
                   <span className="block size-2.5 rounded-control bg-current" />
                 )
-              ) : // Aro: its own drawn send arrow instead of
+              ) : // OLYQA: its own drawn send arrow instead of
               // the host codicon.
               isAro ? (
                 <svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18">

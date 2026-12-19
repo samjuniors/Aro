@@ -33,8 +33,8 @@ export function platformDefaultHermesHome(home, env = process.env, platform = pr
 }
 
 /** Upstream Hermes Agent sets a user-level HERMES_HOME. A home whose runtime is
- * an upstream checkout (hermes_cli without aro_cli) is not Aro's: adopting it
- * starts an incompatible backend and setup never gets past "Starting Aro…". */
+ * an upstream checkout (hermes_cli without aro_cli) is not OLYQA's: adopting it
+ * starts an incompatible backend and setup never gets past "Starting OLYQA…". */
 export function isForeignHermesHome(hermesHome, pathExists, pathModule = path) {
   if (!hermesHome) {
     return false

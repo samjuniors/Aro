@@ -12,7 +12,7 @@ to decrypt anything.
 
 Backends:
   - Windows: DPAPI (``CryptProtectData``, current-user scope) through ctypes, no extra dependency.
-    The same Windows facility Electron's ``safeStorage`` (and so the Desktop's Aro Cloud sign-in
+    The same Windows facility Electron's ``safeStorage`` (and so the Desktop's OLYQA Cloud sign-in
     store) is built on. Never prompts.
   - macOS / Linux: no backend yet. The keychain prompt problem described in the Desktop's
     ``secret-storage-policy.ts`` applies to a Python process too, so keys stay in ``.env`` there

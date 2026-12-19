@@ -1,4 +1,4 @@
-name: Aro release identity checks
+name: OLYQA release identity checks
 
 on:
   pull_request:
@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   identity:
-    name: Check Aro identity and release assets
+    name: Check OLYQA identity and release assets
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

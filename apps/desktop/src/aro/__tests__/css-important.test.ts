@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path'
 
 import { describe, expect, it } from 'vitest'
 
-// Per-file ratchet for `!important` in renderer CSS: override-by-force is how the Codex/Aro layers
+// Per-file ratchet for `!important` in renderer CSS: override-by-force is how the Codex/OLYQA layers
 // fight host-theme.css, and each one makes the next harder to override. A file may never gain one;
 // a drop must be recorded in css-important.baseline.json
 // (`UPDATE_RATCHET=1 npx vitest run css-important`). Comments are not counted.

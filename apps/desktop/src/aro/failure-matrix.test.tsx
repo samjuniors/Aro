@@ -10,7 +10,7 @@ import {
 } from '@/lib/error-surface'
 import { errorCardText } from '@/lib/error-surface-copy'
 
-describe('Aro Desktop Failure Matrix (P12 Step 7)', () => {
+describe('OLYQA Desktop Failure Matrix (P12 Step 7)', () => {
   const thread = en.assistant.thread
 
   describe('Scenario 1: Gateway Down', () => {

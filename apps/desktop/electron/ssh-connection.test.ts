@@ -58,7 +58,7 @@ test('redactSecrets scrubs Authorization and X-Hermes-Session-Token headers', ()
   assert.ok(!redactSecrets('X-Hermes-Session-Token: hdr_888').includes('hdr_888'))
 })
 
-test('redactSecrets scrubs Aro tokens and LLM API keys', () => {
+test('redactSecrets scrubs OLYQA tokens and LLM API keys', () => {
   assert.match(redactSecrets('ARO_DASHBOARD_SESSION_TOKEN=arotok123456789'), /ARO_DASHBOARD_SESSION_TOKEN=<redacted>/)
   assert.match(redactSecrets('X-Aro-Session-Token: arosess_secret'), /X-Aro-Session-Token: ?<redacted>/)
   assert.match(redactSecrets('sk-proj-abcdefghijklmnopqrstuvwxyz012345'), /<redacted-api-key>/)

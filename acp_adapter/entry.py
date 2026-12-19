@@ -93,11 +93,11 @@ def _load_env() -> None:
 
 
 def _parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="hermes-acp", description="Run Aro as an ACP stdio server.")
-    parser.add_argument("--version", action="store_true", help="Print Aro version and exit")
+    parser = argparse.ArgumentParser(prog="hermes-acp", description="Run OLYQA as an ACP stdio server.")
+    parser.add_argument("--version", action="store_true", help="Print OLYQA version and exit")
     parser.add_argument("--check", action="store_true", help="Verify ACP dependencies and adapter imports, then exit")
     parser.add_argument("--setup", action="store_true",
-                        help="Run interactive Aro provider/model setup for ACP terminal auth")
+                        help="Run interactive OLYQA provider/model setup for ACP terminal auth")
     parser.add_argument("--setup-browser", action="store_true",
                         help="Prepare PM's pinned browser tools and Chromium.")
     parser.add_argument("--yes", "-y", action="store_true", dest="assume_yes",
@@ -115,7 +115,7 @@ def _run_check() -> None:
     import acp  # noqa: F401
     from acp_adapter.server import HermesACPAgent  # noqa: F401
 
-    print("Aro ACP check OK")
+    print("OLYQA ACP check OK")
 
 
 def _run_setup() -> None:

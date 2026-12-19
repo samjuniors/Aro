@@ -241,7 +241,7 @@ def _print_run_result(result: Dict[str, Any]) -> None:
     # to show — failed-open and failed-closed must not render identically (#115968).
     parsed = result.get("parsed")
     if parsed:
-        print(f"      parsed (Aro wire shape): {json.dumps(parsed)}")
+        print(f"      parsed (OLYQA wire shape): {json.dumps(parsed)}")
     else:
         print("      parsed: <none — hook contributed nothing to the dispatcher>")
 

@@ -133,7 +133,7 @@ export const $aroRuntimeStatus = computed(
 )
 
 /**
- * Aro-owned direct stdio runtime adapter (Electron main -> AroRuntimeSupervisor -> stdio worker).
+ * OLYQA-owned direct stdio runtime adapter (Electron main -> AroRuntimeSupervisor -> stdio worker).
  * Requires no HTTP server, no WebSocket port, and no Hermes Gateway.
  */
 export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
@@ -150,7 +150,7 @@ export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
       const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
 
       if (!runtime) {
-        throw new AroRuntimeUnavailableError('Aro direct stdio runtime IPC is unavailable in this environment.')
+        throw new AroRuntimeUnavailableError('OLYQA direct stdio runtime IPC is unavailable in this environment.')
       }
 
       const profile = $activeGatewayProfile.get() || 'default'
@@ -180,7 +180,7 @@ export function createDirectStdioRuntimeAdapter(): AroRuntimeAdapter {
 }
 
 /**
- * Aro-owned renderer runtime adapter wrapping the active `hermes serve`
+ * OLYQA-owned renderer runtime adapter wrapping the active `hermes serve`
  * JSON-RPC/WebSocket compatibility gateway (also used for optional remote gateways).
  */
 export function createHermesServeRuntimeAdapter(): AroRuntimeAdapter {

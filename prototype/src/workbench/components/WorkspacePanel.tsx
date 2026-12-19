@@ -527,17 +527,17 @@ const INITIAL_TABS: TermTab[] = [
     label: "zsh (local)",
     status: "idle",
     lines: [
-      { t: "Aro Terminal Environment v1.5.0", k: "info" },
+      { t: "OLYQA Terminal Environment v1.5.0", k: "info" },
       { t: "Workspace attached to local branch 'main'.", k: "dim" },
       { t: "Type 'help' for built-in commands or run shell tools.", k: "dim" },
     ],
   },
   {
     id: "term-2",
-    label: "Aro Agent PTY",
+    label: "OLYQA Agent PTY",
     status: "idle",
     lines: [
-      { t: "Aro Background Agent PTY bridge initialized.", k: "info" },
+      { t: "OLYQA Background Agent PTY bridge initialized.", k: "info" },
       { t: "Ready to accept delegated shell executions.", k: "dim" },
     ],
   },

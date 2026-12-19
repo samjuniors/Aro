@@ -1,6 +1,6 @@
 /**
  * Speak text aloud for the hands-free voice agent.
- * Primary: the Aro cloud voice (/api/workbench/tts → natural WAV voice).
+ * Primary: the OLYQA cloud voice (/api/workbench/tts → natural WAV voice).
  * Fallback: the browser's built-in speechSynthesis (instant, offline).
  */
 

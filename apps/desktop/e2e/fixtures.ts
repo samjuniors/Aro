@@ -415,7 +415,7 @@ export async function setupMockBackend(options: MockBackendOptions = {}): Promis
 
 /**
  * Launch Electron against a LOCAL fake model provider without ever enabling
- * the Hermes Gateway. The Aro direct-stdio chat acceptance spec uses this
+ * the Hermes Gateway. The OLYQA direct-stdio chat acceptance spec uses this
  * fixture to prove renderer -> native RPC -> provider -> streamed reply.
  *
  * A controlled boot failure deliberately prevents the compatibility gateway
@@ -674,10 +674,10 @@ export async function waitForAppReady(fixture: MockBackendFixture | NoProviderFi
  * Wait for the onboarding overlay to appear (no provider configured).
  */
 export async function waitForOnboarding(page: Page, timeoutMs = 60_000): Promise<void> {
-  await page.getByRole('region', { name: 'Aro setup' }).getByRole('heading', { name: 'Welcome to Aro' }).waitFor({ state: 'visible', timeout: timeoutMs })
+  await page.getByRole('region', { name: 'OLYQA setup' }).getByRole('heading', { name: 'Welcome to OLYQA' }).waitFor({ state: 'visible', timeout: timeoutMs })
   // The heading paints before readiness resolves and can sit behind a boot
   // failure. Require a usable picker, including hit-testing against overlays.
-  const setup = page.getByRole('region', { name: 'Aro setup' })
+  const setup = page.getByRole('region', { name: 'OLYQA setup' })
   await setup.getByRole('button', { name: 'Paste an API key', exact: true }).click({ trial: true, timeout: timeoutMs })
 }
 

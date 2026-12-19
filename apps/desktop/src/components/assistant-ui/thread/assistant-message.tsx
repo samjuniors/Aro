@@ -232,7 +232,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
   const hasVisibleText = useAuiState(s => contentHasVisibleText(s.message.content))
   const view = useSessionView()
   const sessionId = useStore(view.$runtimeId)
-  // Aro attributed-row persona: the session's LIVE model/provider — the same
+  // OLYQA attributed-row persona: the session's LIVE model/provider — the same
   // atoms the pills read. Referentially stable across token flushes (only
   // re-renders when the session's model actually changes).
   const sessionModel = useStore(view.$model)
@@ -311,7 +311,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
     >
       {collapsedNotice ?? (
         <div className="aro-message-row flex w-full min-w-0 gap-3">
-          {/* Aro attributed-row avatar: persona gradient + provider monogram —
+          {/* OLYQA attributed-row avatar: persona gradient + provider monogram —
               live session state, same source the model pill reads. */}
           <div
             aria-hidden

@@ -1,6 +1,6 @@
 /**
  * Windows Electron End-to-End Acceptance Test Suite:
- * - Launch Aro Electron application with ARO_RUNTIME_TRANSPORT=direct-stdio
+ * - Launch OLYQA Electron application with ARO_RUNTIME_TRANSPORT=direct-stdio
  * - Verify offline startup without Hermes Gateway or hermes serve
  * - Verify Settings & BYOK Plan & Usage without Nous default billing
  * - Verify Config reading and Provider inventory via direct stdio RPC
@@ -56,7 +56,7 @@ interface WindowWithDesktop {
   }
 }
 
-test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => {
+test.describe('OLYQA Direct Stdio Runtime & Skills Hub Windows Acceptance', () => {
   test.beforeEach(() => {
     allowErrorBanners()
   })
@@ -83,7 +83,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
       path: path.join(screenshotDir, '01-aro-startup-offline-workspace.png')
     })
 
-    // 2. Verify Aro direct stdio runtime supervisor via Electron preload
+    // 2. Verify OLYQA direct stdio runtime supervisor via Electron preload
     const rtOutcome = await page.evaluate(async () => {
       const win = window as unknown as WindowWithDesktop
       const client = win.hermesDesktop?.aroRuntime
@@ -119,7 +119,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
     })
     const planCard = page.getByTestId('aro-plan-card')
     await expect(planCard).toBeVisible({ timeout: 15_000 })
-    await expect(planCard).toContainText('Aro Free Beta')
+    await expect(planCard).toContainText('OLYQA Free Beta')
     await expect(planCard).toContainText(/No subscription required/i)
     await expect(page.getByText(/Model Provider Billing/i)).toBeVisible()
     await expect(page.getByTestId('nous-third-party-attribution')).toHaveCount(0)
@@ -175,8 +175,8 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
       const created = await client.request({
         method: 'session.create',
         params: {
-          title: 'Aro Acceptance Session',
-          messages: [{ role: 'user', content: 'Hello Aro' }]
+          title: 'OLYQA Acceptance Session',
+          messages: [{ role: 'user', content: 'Hello OLYQA' }]
         },
         profile: 'default'
       })
@@ -196,7 +196,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
       })
 
       const sessions = Array.isArray(list?.sessions) ? list.sessions : []
-      const foundInList = sessions.some((s: any) => String(s?.id) === storedKey || String(s?.id) === sid || s?.title === 'Aro Acceptance Session')
+      const foundInList = sessions.some((s: any) => String(s?.id) === storedKey || String(s?.id) === sid || s?.title === 'OLYQA Acceptance Session')
       const activeSessions = Array.isArray(activeList?.sessions) ? activeList.sessions : []
       const foundInActive = activeSessions.includes(sid)
 
@@ -398,7 +398,7 @@ test.describe('Aro Direct Stdio Runtime & Skills Hub Windows Acceptance', () => 
         exit_code: null,
         pid: null,
         created_epoch: Date.now() / 1000,
-        lines: ['Aro: starting simulated update before abrupt worker crash...']
+        lines: ['OLYQA: starting simulated update before abrupt worker crash...']
       }),
       'utf-8'
     )

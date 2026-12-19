@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 #: environment variable: AGENTS.md reserves HERMES_* for secrets, and an inherited variable
 #: could silently redirect consented metrics to any host with nothing visible in config.
 #: Tests and the staging E2E write this key into a throwaway profile instead.
-#: Aro operates no ingest service: empty means transmission is refused until configured.
+#: OLYQA operates no ingest service: empty means transmission is refused until configured.
 DEFAULT_ENDPOINT = ""
 
 _LOCAL_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
@@ -80,7 +80,7 @@ def resolve_send_config(config: dict | None) -> SendConfig:
     endpoint = endpoint.strip()
 
     if send_requested and not endpoint:
-        logger.warning("telemetry.shared_metrics.send is on but no endpoint is set; Aro runs no "
+        logger.warning("telemetry.shared_metrics.send is on but no endpoint is set; OLYQA runs no "
                        "ingest service, so nothing is sent.")
         return SendConfig(enabled=enabled, send=False, endpoint=endpoint)
 

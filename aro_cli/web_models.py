@@ -1,4 +1,4 @@
-"""Pydantic request/response models for the Aro dashboard web server."""
+"""Pydantic request/response models for the OLYQA dashboard web server."""
 
 from __future__ import annotations
 
@@ -18,7 +18,7 @@ class ConfigExpectedField(BaseModel):
 class ConfigUpdate(BaseModel):
     config: dict
     profile: Optional[str] = None
-    # Optional for old clients; new Aro Settings uses this for conflict-safe
+    # Optional for old clients; new OLYQA Settings uses this for conflict-safe
     # field-level writes without rejecting unrelated config changes.
     expected_fields: Optional[List[ConfigExpectedField]] = None
 

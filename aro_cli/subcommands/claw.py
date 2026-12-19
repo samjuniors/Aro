@@ -12,12 +12,12 @@ def build_claw_parser(subparsers, *, cmd_claw: Callable) -> None:
     """Attach the ``claw`` subcommand to ``subparsers``."""
     claw_parser = subparsers.add_parser(
         "claw",
-        description="Migrate settings, memories, skills, and API keys from OpenClaw to Aro")
+        description="Migrate settings, memories, skills, and API keys from OpenClaw to OLYQA")
     claw_subparsers = claw_parser.add_subparsers(dest="claw_action")
 
     # claw migrate
     claw_migrate = claw_subparsers.add_parser(
-        "migrate", help="Migrate from OpenClaw to Aro",
+        "migrate", help="Migrate from OpenClaw to OLYQA",
         description="Import settings, memories, skills, and API keys from an OpenClaw installation. "
         "Always shows a preview before making changes.")
     claw_migrate.add_argument("--source", help="Path to OpenClaw directory (default: ~/.openclaw)")

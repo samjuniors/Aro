@@ -192,7 +192,7 @@ function Composer(props: WorkbenchProps) {
       return;
     }
     const TYPEWRITER_PHRASES = [
-      "Ask Aro anything or describe what you want to build…",
+      "Ask OLYQA anything or describe what you want to build…",
       "Drag a project from the sidebar to connect…",
       "Plan a refactor, fix a bug, or write tests…",
       "Explain code architecture and design patterns…",

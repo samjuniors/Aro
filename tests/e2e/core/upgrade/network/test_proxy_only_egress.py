@@ -5,7 +5,7 @@ Every command runs in its own network namespace (no route, no DNS; proven per mo
 inspects TLS with the company's own root, may demand credentials, and refuses every host it has no
 route for, logging it. The installed checkout was cloned from the official GitHub URL, so the
 update's git fetch and every lazy blob fetch of the partial clone (``github.com``) have to
-cross the proxy, and the cell reads the proxy's log to show they did. Aro publishes no channel
+cross the proxy, and the cell reads the proxy's log to show they did. OLYQA publishes no channel
 records, so the log must also show no contact with the upstream release host
 (``hermes-assets.nousresearch.com``).
 
@@ -48,10 +48,10 @@ def _assert_updated_through_proxy(inst: S.Installed, r: S.Result, new: str) -> N
     assert edge is not None
     assert r.rc == 0, "update through the proxy failed\n" + r.report(inst)
     assert inst.head() == new, f"update exited 0 but HEAD is {inst.head()}, not the published {new}\n" + r.report(inst)
-    # Aro publishes no channel records (source_releases._PUBLIC_BASE is empty): a main update
+    # OLYQA publishes no channel records (source_releases._PUBLIC_BASE is empty): a main update
     # follows the git branch and never contacts the upstream release host, even via the proxy.
     assert S.ASSETS not in edge.proxy.hosts(), (
-        "the update contacted the upstream release host Aro does not use\n" + r.report(inst))
+        "the update contacted the upstream release host OLYQA does not use\n" + r.report(inst))
     fetches = [h for h in edge.proxy.requests("github.com") if h.path.startswith(GIT_PATH) and h.status == 200]
     assert any("git-upload-pack" in h.path for h in fetches), "no git fetch crossed the proxy\n" + r.report(inst)
     stray = sorted(edge.proxy.hosts("refused") | edge.proxy.hosts("tls-rejected"))
@@ -101,7 +101,7 @@ def test_update_with_corporate_root_only_in_ssl_cert_file(inst):
 
 def test_tunnel_cut_to_channel_host_does_not_affect_a_main_update(inst):
     """The #124022 symptom made deterministic: the proxy accepts a CONNECT to the release host and
-    hangs up before TLS (``UNEXPECTED_EOF``). Aro reads no channel records, so a ``main`` update
+    hangs up before TLS (``UNEXPECTED_EOF``). OLYQA reads no channel records, so a ``main`` update
     never opens that tunnel: it lands on the new commit through git, within bounds."""
     new = inst.publish("tunnel-cut")
     edge = inst.edge(eof_hosts=[S.ASSETS])

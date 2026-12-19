@@ -15,7 +15,7 @@ import {
   userTaskToCard
 } from './live'
 
-describe('Aro Live Adapters & Pure Functions (live.tsx)', () => {
+describe('OLYQA Live Adapters & Pure Functions (live.tsx)', () => {
   afterEach(() => {
     cleanup()
   })

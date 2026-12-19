@@ -906,7 +906,7 @@ function friendlyTime(iso?: null | string): string {
 
 const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** Aro layout (rev3 prototype): intro + New routine, a grid of routine cards, then the latest reports. */
+/** OLYQA layout (rev3 prototype): intro + New routine, a grid of routine cards, then the latest reports. */
 function AroRoutines({
   busy,
   c,

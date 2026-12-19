@@ -93,9 +93,9 @@ interface ChatViewProps extends Omit<React.ComponentProps<'div'>, 'onSubmit'> {
   modelOptionsProfile?: string
   modelMenuContent?: React.ReactNode
   reasoningMenuContent?: React.ReactNode
-  /** The Aro model control's dropdown content (effort slider + catalog). */
+  /** The OLYQA model control's dropdown content (effort slider + catalog). */
   aroModelMenuContent?: React.ReactNode
-  /** The Aro composer's Quick / Balanced / Deep thinking switch. */
+  /** The OLYQA composer's Quick / Balanced / Deep thinking switch. */
   aroThinkingContent?: React.ReactNode
   requestModelOptionsForOwner?: <T>(method: string, params?: Record<string, unknown>) => Promise<T>
   onToggleSelectedPin: () => void

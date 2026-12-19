@@ -21,70 +21,72 @@
   --codex-on-action: var(--aro-on-iris);
 }
 
-/* Aro's three-colour signature, DARK: graphite ink / satin silver / soft lime.
-   Neutral tonal shades are derived from these three roles, not added accents. */
+/* OLYQA signature, DARK: the brand kit's Charcoal surfaces (#18181B canvas,
+   #121214 deepest layer, #27272A panels), Crisp White ink, Silver secondary ink
+   and Electric Mint (#4ADE80) kept to actions, focus and live status. */
 :root[data-theme='codex'] {
   color-scheme: dark;
   accent-color: var(--aro-iris);
-  --aro-void: #1F1F1F;
-  --aro-sunken: #1F1F1F;
-  --aro-bg: #191919;
-  --aro-raise: #202020;
-  --aro-hover: #2A2A2A;
-  --aro-active: #404040;
-  --aro-overlay: #262626;
-  --aro-well: #1D1D1D;
-  --aro-code: #1D1D1D;
-  --aro-track: #333333;
-  --aro-line: #303030;
-  --aro-line-soft: #262626;
-  --aro-line-strong: #404040;
-  --aro-ink: #EFEFEF;
-  --aro-ink-2: #C8C8C8;
-  --aro-ink-3: #9C9C9C;
-  --aro-ink-4: #8F8F8F;
+  --aro-void: #121214;
+  --aro-sunken: #121214;
+  --aro-bg: #18181B;
+  --aro-raise: #27272A;
+  --aro-hover: #2E2E33;
+  --aro-active: #3F3F46;
+  --aro-overlay: #27272A;
+  --aro-well: #1F1F23;
+  --aro-code: #1F1F23;
+  --aro-track: #3F3F46;
+  --aro-line: #2F2F35;
+  --aro-line-soft: #27272A;
+  --aro-line-strong: #46464F;
+  --aro-ink: #FFFFFF;
+  --aro-ink-2: #E2E8F0;
+  --aro-ink-3: #A1A1AA;
+  --aro-ink-4: #8B8B94;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
   --aro-amber-fg: #f2b33d;
-  --aro-mint-fg: #8cb94d;
+  --aro-mint-fg: #4ade80;
   --aro-rose-fg: #e46464;
-  --aro-cyan-fg: #b8e35b;
+  --aro-cyan-fg: #4ade80;
   --aro-sky-fg: #5ba8ff;
-  --aro-iris-fg: #d1ed8f;
+  --aro-iris-fg: #86efac;
   --aro-plum-fg: #e879c8;
-  --aro-iris: #B8E35B;
-  --aro-iris-soft: #D1ED8F;
-  --aro-iris-deep: #8BAF35;
-  --aro-on-iris: #14180E;
-  --aro-mint: #8CB94D;
+  --aro-iris: #4ADE80;
+  --aro-iris-soft: #86EFAC;
+  --aro-iris-deep: #22C55E;
+  --aro-on-iris: #121214;
+  --aro-mint: #4ADE80;
   --aro-rose: #E46464;
-  --aro-cyan: #B8E35B;
-  --codex-action: #EFEFEF;
-  --codex-on-action: #1A1A1A;
+  --aro-cyan: #4ADE80;
+  --codex-action: #4ADE80;
+  --codex-on-action: #121214;
   --ui-stroke-secondary: var(--aro-line);
   --ui-stroke-primary: var(--aro-line-strong);
   --ui-stroke-tertiary: var(--aro-line-soft);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --codex-action: #EFEFEF;
-  --codex-on-action: #1A1A1A;
-  --codex-canvas: #191919;
-  --codex-chrome: #1F1F1F;
-  --codex-composer: #303030;
-  --codex-context: #1D1D1D;
-  --codex-muted: #9C9C9C;
-  --codex-user-bubble: #252525;
-  --codex-panel: #202020;
-  --codex-on-user-bubble: #EFEFEF;
-  --codex-scroll-thumb: #404040;
-  --ui-row-active-background: #404040;
-  --dt-ring: #B8E35B;
+  --codex-action: #4ADE80;
+  --codex-on-action: #121214;
+  --codex-canvas: #18181B;
+  --codex-chrome: #121214;
+  --codex-composer: #27272A;
+  --codex-context: #1F1F23;
+  --codex-muted: #A1A1AA;
+  --codex-user-bubble: #27272A;
+  --codex-panel: #27272A;
+  --codex-on-user-bubble: #FFFFFF;
+  --codex-scroll-thumb: #46464F;
+  --ui-row-active-background: #2E2E33;
+  --dt-ring: #4ADE80;
 }
 
-/* LIGHT follows Claude's neutral greys; olive is a small accent only
-   (focus, checks, links), never a surface or primary-button fill. */
+/* OLYQA signature, LIGHT: Crisp White and neutral grey surfaces, Deep Charcoal
+   (#121214) ink and primary buttons. Green stays a small accent (focus, checks,
+   links); it uses #15803D so small text on white keeps WCAG AA. */
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
   color-scheme: light;
   --codex-canvas: #FFFFFF;
@@ -93,10 +95,10 @@
   --codex-context: #F4F4F3;
   --codex-muted: #6B6B6B;
   --codex-panel: #FFFFFF;
-  --codex-action: #1F1F1F;
+  --codex-action: #121214;
   --codex-on-action: #FFFFFF;
   --codex-user-bubble: #F0F0EE;
-  --codex-on-user-bubble: #1F1F1F;
+  --codex-on-user-bubble: #121214;
   --codex-scroll-thumb: #C4C4C1;
   --aro-void: var(--codex-canvas);
   --aro-sunken: #F8F8F7;
@@ -111,7 +113,7 @@
   --aro-line: #E5E5E3;
   --aro-line-soft: #EEEEEC;
   --aro-line-strong: #D4D4D1;
-  --aro-ink: #1F1F1F;
+  --aro-ink: #121214;
   --aro-ink-2: #3D3D3D;
   --aro-ink-3: #6B6B6B;
   --aro-ink-4: #73736F;
@@ -119,21 +121,21 @@
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
   --aro-amber-fg: #836733;
-  --aro-mint-fg: #536f1e;
+  --aro-mint-fg: #15803d;
   --aro-rose-fg: #b42318;
-  --aro-cyan-fg: #54701c;
+  --aro-cyan-fg: #15803d;
   --aro-sky-fg: #3a6ca3;
-  --aro-iris-fg: #526e1b;
+  --aro-iris-fg: #15803d;
   --aro-plum-fg: #995084;
-  --aro-iris: #57751D;
-  --aro-iris-soft: #69872A;
-  --aro-iris-deep: #405A0F;
+  --aro-iris: #15803D;
+  --aro-iris-soft: #16A34A;
+  --aro-iris-deep: #166534;
   --aro-on-iris: #FFFFFF;
-  --aro-mint: #57751D;
+  --aro-mint: #15803D;
   --aro-rose: #B42318;
-  --aro-cyan: #57751D;
+  --aro-cyan: #15803D;
   --ui-row-active-background: #ECECEA;
-  --dt-ring: #57751D;
+  --dt-ring: #15803D;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
@@ -272,7 +274,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   color: #ffffff;
   font-weight: 600;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
-  border-bottom: 2px solid var(--aro-iris, #B8E35B);
+  border-bottom: 2px solid var(--aro-iris, #4ADE80);
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-body {
@@ -408,7 +410,7 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 
 
 
-/* Aro Signature: match Codex workspace chrome to BOTH three-colour modes.
+/* OLYQA Signature: match Codex workspace chrome to BOTH three-colour modes.
    No blue brand selections; status-specific colours remain independent. */
 :root[data-aro-ui='true'][data-theme='codex'] .workspace-tab.is-active {
   background: var(--aro-hover);

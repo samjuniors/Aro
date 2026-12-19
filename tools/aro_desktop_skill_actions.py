@@ -1,4 +1,4 @@
-"""Profile-owned, receipt-backed Skills Hub jobs for Aro direct stdio.
+"""Profile-owned, receipt-backed Skills Hub jobs for OLYQA direct stdio.
 
 The installer is not interruptible once started: stopping a thread during
 quarantine/scan/filesystem writes could corrupt skills. Cancellation is
@@ -100,7 +100,7 @@ def _execute_install(job: dict, identifier: str) -> None:
             before = HubLockFile().list_installed()
             if any(entry.get("identifier") == identifier for entry in before):
                 raise ValueError("This skill is already installed in the selected profile.")
-            console.print("Aro: scanning and installing the selected skill without force.")
+            console.print("OLYQA: scanning and installing the selected skill without force.")
             # A UI scan cannot authorize different upstream bytes: the installer
             # always re-fetches and re-scans independently before any writes.
             do_install(identifier, console=console, skip_confirm=True,
@@ -111,11 +111,11 @@ def _execute_install(job: dict, identifier: str) -> None:
                     "Install was not recorded. The security gate may have refused "
                     "the bundle; inspect the action log."
                 )
-            console.print("Aro: installation confirmed by profile lockfile.")
+            console.print("OLYQA: installation confirmed by profile lockfile.")
             success = True
     except Exception as exc:
         try:
-            writer.write("Aro: install failed: " + str(exc) + "\n")
+            writer.write("OLYQA: install failed: " + str(exc) + "\n")
         except Exception:
             # A full/corrupt/private receipt directory can also fail; never
             # suppress the terminal job failure because of logging trouble.
@@ -135,7 +135,7 @@ def _execute_install(job: dict, identifier: str) -> None:
                 _persist(job)
             except Exception:
                 job["exit_code"] = 1
-                job["lines"].append("Aro: could not save the final job receipt.")
+                job["lines"].append("OLYQA: could not save the final job receipt.")
                 job["lines"] = job["lines"][-_MAX_LINES:]
 
 
@@ -155,7 +155,7 @@ def _execute_mutation(job: dict, plan: dict) -> None:
         success = True
     except Exception as exc:
         try:
-            writer.write("Aro: change failed: " + str(exc) + "\n")
+            writer.write("OLYQA: change failed: " + str(exc) + "\n")
         except Exception:
             success = False
     finally:
@@ -173,7 +173,7 @@ def _execute_mutation(job: dict, plan: dict) -> None:
                 _persist(job)
             except Exception:
                 job["exit_code"] = 1
-                job["lines"].append("Aro: could not save the final change receipt.")
+                job["lines"].append("OLYQA: could not save the final change receipt.")
                 job["lines"] = job["lines"][-_MAX_LINES:]
 
 
@@ -211,7 +211,7 @@ def start_confirmed_mutation(token: str, confirmed: bool) -> dict:
             job["exit_code"] = 1
             job["phase"] = "done"
             job["finished_epoch"] = time.time()
-            job["lines"].append("Aro: failed to queue requested change.")
+            job["lines"].append("OLYQA: failed to queue requested change.")
             _persist(job)
             raise
     return {"ok": True, "name": name, "pid": None}
@@ -272,7 +272,7 @@ def start_install(identifier: str) -> dict:
             job["exit_code"] = 1
             job["phase"] = "done"
             job["finished_epoch"] = time.time()
-            job["lines"].append("Aro: could not queue the job.")
+            job["lines"].append("OLYQA: could not queue the job.")
             _persist(job)
             raise
     return {"name": name, "ok": True, "pid": None}
@@ -284,14 +284,14 @@ def action_status(name: str, lines: int = 200) -> dict:
     with _guard:
         job = _jobs.get(name)
         if job is not None and job["owner"] != owner:
-            raise LookupError("Unknown or inaccessible Aro Skills Hub action")
+            raise LookupError("Unknown or inaccessible OLYQA Skills Hub action")
         if job is None:
             try:
                 data = receipts.load(owner, name)
             except ValueError:
-                raise LookupError("Unknown or inaccessible Aro Skills Hub action")
+                raise LookupError("Unknown or inaccessible OLYQA Skills Hub action")
             if data is None:
-                raise LookupError("Unknown or inaccessible Aro Skills Hub action")
+                raise LookupError("Unknown or inaccessible OLYQA Skills Hub action")
             job = receipts.recover_interrupted(owner, data)
         limit = min(max(int(lines), 1), 2000)
         return {
@@ -311,7 +311,7 @@ def cancel_queued(name: str) -> dict:
         if job is None or job["owner"] != owner:
             # A recovered record may be completed/interrupted. It cannot
             # authorize canceling a new worker's unrelated operation.
-            raise LookupError("Unknown or inaccessible Aro Skills Hub action")
+            raise LookupError("Unknown or inaccessible OLYQA Skills Hub action")
         if not job["running"]:
             return {"ok": False, "canceled": False, "reason": "Job already finished"}
         if job["phase"] != "queued":
@@ -330,6 +330,6 @@ def cancel_queued(name: str) -> dict:
         job["exit_code"] = 130
         job["finished_at"] = time.monotonic()
         job["finished_epoch"] = time.time()
-        job["lines"].append("Aro: canceled before the installer started.")
+        job["lines"].append("OLYQA: canceled before the installer started.")
         _persist(job)
         return {"ok": True, "canceled": True, "name": name}

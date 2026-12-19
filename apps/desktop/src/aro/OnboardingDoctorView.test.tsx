@@ -35,7 +35,7 @@ describe('AroDoctorPage', () => {
 
     await waitFor(() => expect(screen.getByTestId('doctor-check-runtime').textContent).toContain('Needs attention'))
     expect((screen.getByRole('button', { name: 'Run full check' }) as HTMLButtonElement).disabled).toBe(true)
-    expect(screen.getByText('Aro needs to be connected to run the full check.')).toBeDefined()
+    expect(screen.getByText('OLYQA needs to be connected to run the full check.')).toBeDefined()
   })
 
   it('runs the backend doctor and polls its output until it finishes', async () => {

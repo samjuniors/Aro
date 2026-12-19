@@ -41,22 +41,22 @@ export interface SessionHeaderProps {
 
 export function resolveProjectDisplayName(cwd?: string | null, fallback?: string): string {
   if (!cwd) {
-    return fallback || 'Aro'
+    return fallback || 'OLYQA'
   }
 
   const normalized = cwd.replace(/\\/g, '/').replace(/\/+$/, '')
   const segments = normalized.split('/').filter(Boolean)
-  const last = segments.at(-1) || 'Aro'
+  const last = segments.at(-1) || 'OLYQA'
 
   if (
     (last.toLowerCase() === 'desktop' || last.toLowerCase() === 'web') &&
     segments.length >= 2 &&
     (segments.at(-2)?.toLowerCase() === 'apps' || segments.at(-2)?.toLowerCase() === 'packages')
   ) {
-    return segments.at(-3) || 'Aro'
+    return segments.at(-3) || 'OLYQA'
   }
 
-  return last || fallback || 'Aro'
+  return last || fallback || 'OLYQA'
 }
 
 export function SessionHeader({

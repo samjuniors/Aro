@@ -42,7 +42,7 @@ import { $hideCodeDiffs, $toolDisclosureOpen, $toolViewMode, setToolDisclosureOp
  * The host `ToolFallback` stays mounted as the body engine (inline diffs,
  * search results, vision images, split stdout/stderr, ANSI, technical payload
  * view — every working surface is preserved); its own disclosure header is
- * visually retired and this card's Aro header drives the SAME persisted
+ * visually retired and this card's OLYQA header drives the SAME persisted
  * disclosure store, so open/closed state stays shared with every other
  * consumer (the approval card's jump-to-tool, the run grouping, the
  * `$toolViewMode`/`$hideCodeDiffs` prefs).

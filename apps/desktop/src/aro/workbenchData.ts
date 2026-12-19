@@ -1,7 +1,7 @@
 /**
  * ARO WORKBENCH PATTERN DATA — seed shapes for the ported prototype pages.
  *
- * These are the SAME seed shapes the Aro Workbench prototype uses (see
+ * These are the SAME seed shapes the OLYQA Workbench prototype uses (see
  * `prototype/src/workbench/data/`), trimmed to what the three desktop
  * pattern pages need: transcript (tool timeline + approvals + diffs),
  * hunk-level review, and the tasks work-graph board.
@@ -71,7 +71,7 @@ export function splitHunks(file: DiffFile): Hunk[] {
 /* ============================== agents ============================== */
 
 export const AGENTS: Record<string, { name: string; glyph: string; from: string; to: string }> = {
-  aro: { name: 'Aro Agent', glyph: 'AR', from: '#6ee7b7', to: '#10b981' },
+  aro: { name: 'OLYQA Agent', glyph: 'AR', from: '#6ee7b7', to: '#10b981' },
   'claude-code': { name: 'Claude Code', glyph: 'CL', from: '#d97757', to: '#c3553b' },
   codex: { name: 'Codex', glyph: 'CX', from: '#10a37f', to: '#0d8a6a' },
   cursor: { name: 'Cursor', glyph: 'CU', from: '#f1f5f9', to: '#94a3b8' },

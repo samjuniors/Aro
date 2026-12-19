@@ -1103,7 +1103,7 @@ export function ModelCatalogMenu({
 }
 
 /** The popover every catalog host renders into: a labelled dialog, because it holds a search box
- *  and (in the Aro panel) a head button, which a role=menu may not own. */
+ *  and (in the OLYQA panel) a head button, which a role=menu may not own. */
 export function ModelPickerContent(props: ComponentProps<typeof DropdownMenuContent>) {
   const { t } = useI18n()
 

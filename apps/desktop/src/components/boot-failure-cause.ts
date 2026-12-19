@@ -32,8 +32,8 @@ export interface CauseResolution {
 
 export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> = {
   ipcBridge: {
-    headline: "Aro's desktop app couldn't reach its background service.",
-    nextAction: 'Click Restart runtime. If it keeps happening, quit and reopen Aro, then copy diagnostics.'
+    headline: "OLYQA's desktop app couldn't reach its background service.",
+    nextAction: 'Click Restart runtime. If it keeps happening, quit and reopen OLYQA, then copy diagnostics.'
   },
   windowsStoreAlias: {
     headline: 'Windows App Execution Alias intercepted Python (exit code 9009).',
@@ -46,11 +46,11 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
   },
   antivirusQuarantine: {
     headline: 'Antivirus software quarantined or blocked an application component.',
-    nextAction: 'Restore the quarantined file in your antivirus settings or add an exception for Aro, then click Retry.'
+    nextAction: 'Restore the quarantined file in your antivirus settings or add an exception for OLYQA, then click Retry.'
   },
   corruptedState: {
     headline: 'Application state or database file is corrupted.',
-    nextAction: 'Repair the installation or remove the corrupted database file from your Aro data directory.'
+    nextAction: 'Repair the installation or remove the corrupted database file from your OLYQA data directory.'
   },
   crashLoop: {
     headline: 'Backend gateway is stuck in a crash loop.',
@@ -62,24 +62,24 @@ export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> 
   },
   permission: {
     headline: 'Permission denied while accessing application files.',
-    nextAction: 'Check file permissions for your user profile directory and run Aro as a standard user.'
+    nextAction: 'Check file permissions for your user profile directory and run OLYQA as a standard user.'
   },
   portInUse: {
     headline: 'Network port is already in use by another application.',
     nextAction: 'Close other running instances or applications occupying the port, then click Retry.'
   },
   installMissing: {
-    headline: 'Aro runtime files or environment are missing or damaged.',
+    headline: 'OLYQA runtime files or environment are missing or damaged.',
     nextAction: 'Choose "Repair install" to recreate the runtime environment.'
   },
   setupBusy: {
-    headline: 'Aro was still finishing its setup in the background.',
+    headline: 'OLYQA was still finishing its setup in the background.',
     nextAction: 'Wait a minute, then click Retry. Nothing needs to be reinstalled.'
   },
   timedOut: {
-    headline: "Aro's local runtime took too long to start.",
+    headline: "OLYQA's local runtime took too long to start.",
     nextAction:
-      'The first start after setup can take a few minutes while Aro finishes installing. Click Retry; if it keeps timing out, choose Repair install.'
+      'The first start after setup can take a few minutes while OLYQA finishes installing. Click Retry; if it keeps timing out, choose Repair install.'
   },
   exitedEarly: {
     headline: 'Local backend process exited unexpectedly during startup.',

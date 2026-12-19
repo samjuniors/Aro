@@ -1,4 +1,4 @@
-# Aro Desktop Layout and UX Contract
+# OLYQA Desktop Layout and UX Contract
 
 Companion to `DESIGN.md` (look: tokens, roles, components). This file owns
 **how things are placed and how the app feels to use**: layout, spacing,

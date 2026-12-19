@@ -58,7 +58,7 @@ describe('local boot failure classification (Step 7)', () => {
 
     // Other core causes
     expect(classifyLocalBootFailure("EACCES: permission denied, open '/home/x/.hermes/state.db'")).toBe('permission')
-    expect(classifyLocalBootFailure('Timed out connecting to Aro backend after 45000ms')).toBe('timedOut')
+    expect(classifyLocalBootFailure('Timed out connecting to OLYQA backend after 45000ms')).toBe('timedOut')
     expect(
       classifyLocalBootFailure('Hermes backend exited with code 9009 (Python was not found; run without arguments to install from the Microsoft Store)')
     ).toBe('windowsStoreAlias')
@@ -116,9 +116,9 @@ describe('local boot failure classification (Step 7)', () => {
   it('reads the setup lock and the worker ready timeout as plain, retryable causes', () => {
     expect(
       classifyLocalBootFailure(
-        "Setting up Aro stopped during the 'Products' step.\nDetails: RuntimeError: an update is still running (Another Aro update is already running (started 24s ago, process 36244)."
+        "Setting up OLYQA stopped during the 'Products' step.\nDetails: RuntimeError: an update is still running (Another OLYQA update is already running (started 24s ago, process 36244)."
       )
     ).toBe('setupBusy')
-    expect(classifyLocalBootFailure('Aro agent worker (default) did not emit gateway.ready within 90000ms')).toBe('timedOut')
+    expect(classifyLocalBootFailure('OLYQA agent worker (default) did not emit gateway.ready within 90000ms')).toBe('timedOut')
   })
 })

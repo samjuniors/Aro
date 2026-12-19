@@ -1,7 +1,17 @@
 // The desktop product identity — THE single source for every name-shaped
-// value a variant owns. ARO_DESKTOP_VARIANT=light builds "Aro Light",
-// the remote-only client; everything else is full "Aro".
+// value a variant owns. ARO_DESKTOP_VARIANT=light builds "OLYQA Light",
+// the remote-only client; everything else is full "OLYQA".
 // (Legacy HERMES_DESKTOP_VARIANT is still honored.)
+//
+// OLYQA rebrand (Dec 2026): only the DISPLAY name moved to OLYQA. Every
+// install-identity value keeps its pre-rebrand Aro spelling on purpose, so
+// builds already on users' machines update in place and keep their state:
+//   appId / msixAppIdWithOrg   OS identity, NSIS upgrade GUID, update feed
+//   appNamePascal              userData folder and single-instance lock
+//   artifactNamePascal         release file names the feed and installers expect
+//   cliName                    the `aro` command on PATH
+// package.json "productName" stays "Aro" for the same reason: Electron names
+// the stable userData folder after it before main.ts runs.
 //
 // Consumed at build time by electron-builder.config.cjs (packaging
 // identity). electron/product-identity.ts is the typed runtime accessor.
@@ -10,14 +20,14 @@
 'use strict'
 
 const variants = {
-  '': { display: 'Aro', kebab: 'aro', pascal: 'Aro' },
+  '': { display: 'OLYQA', kebab: 'aro', pascal: 'Aro' },
   light: {
-    display: 'Aro Light',
+    display: 'OLYQA Light',
     kebab: 'aro-light',
     pascal: 'AroLight'
   },
   bundled: {
-    display: 'Aro Agent',
+    display: 'OLYQA Agent',
     kebab: 'aro-bundled',
     pascal: 'AroBundled'
   }

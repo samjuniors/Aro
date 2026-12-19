@@ -298,7 +298,7 @@ test('Windows matches profile homes and dotenv names case-insensitively', () => 
 test('keys the launch profile keeps encrypted (.env.encrypted) are scrubbed like .env lines', () => {
   withHermesRoot(
     {
-      '.env': '# Aro keeps provider API keys encrypted in .env.encrypted.\nTERMINAL_ENV=local\n',
+      '.env': '# OLYQA keeps provider API keys encrypted in .env.encrypted.\nTERMINAL_ENV=local\n',
       '.env.encrypted': JSON.stringify({ version: 1, backend: 'dpapi', entries: { OPENAI_API_KEY: 'AQAAAA==' } }),
       'profiles/work/.env': 'ANTHROPIC_API_KEY=work-key\n'
     },

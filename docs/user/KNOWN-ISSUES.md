@@ -1,10 +1,10 @@
 # Known issues
 
-Known limitations of the current Aro beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/Aro/issues).
+Known limitations of the current OLYQA beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/Aro/issues).
 
 ## Install and data
 
-- **Aro uses `~/.aro`, not `~/.hermes`.** Aro never reads an existing Hermes Agent install. To use data from the first Aro beta, set `ARO_HOME` to the old folder or copy its contents into `~/.aro`.
+- **OLYQA uses `~/.aro`, not `~/.hermes`.** OLYQA never reads an existing Hermes Agent install. To use data from the first OLYQA beta, set `ARO_HOME` to the old folder or copy its contents into `~/.aro`.
 - **Some internal names still say Hermes,** for example the `hermes-gateway` service name and some environment variables (`HERMES_*`). They work as expected and will be renamed over time.
 
 ## Keys and safety
@@ -16,4 +16,4 @@ Known limitations of the current Aro beta, with workarounds. Report anything els
 ## Desktop app
 
 - **The Windows installer for the desktop app (from beta.3) is not code-signed yet.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
-- **Aro Cloud sign-in is not included.**
+- **OLYQA Cloud sign-in is not included.**

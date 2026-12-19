@@ -1,5 +1,5 @@
 name: aro-cloud-provider
 kind: model-provider
 version: 0.1.0
-description: Aro Cloud Gateway (opt-in BYOK relay; signed-in Aro account)
-author: Aro
+description: OLYQA Cloud Gateway (opt-in BYOK relay; signed-in OLYQA account)
+author: OLYQA

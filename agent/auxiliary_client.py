@@ -868,7 +868,7 @@ _PROVIDERS_WITHOUT_VISION: frozenset = frozenset({"kimi-coding", "kimi-coding-cn
 # OpenRouter app attribution (always sent). `X-Title` is what the dashboard reads.
 _OR_HEADERS_BASE = {
     "HTTP-Referer": "https://github.com/samjuniors/Aro",
-    "X-Title": "Aro",
+    "X-Title": "OLYQA",
     "X-OpenRouter-Categories": "productivity,cli-agent",
 }
 
@@ -936,7 +936,7 @@ from aro_cli.version_info import get_version_info
 
 _AI_GATEWAY_HEADERS = {
     "HTTP-Referer": "https://github.com/samjuniors/Aro",
-    "X-Title": "Aro",
+    "X-Title": "OLYQA",
     "User-Agent": f"HermesAgent/{get_version_info().base_version}",
 }
 
@@ -7057,7 +7057,7 @@ def _managed_local_netloc() -> str:
 
 
 def _is_managed_local_endpoint(base_url: Optional[str]) -> bool:
-    """True when *base_url* targets the llama-server this Aro manages."""
+    """True when *base_url* targets the llama-server this OLYQA manages."""
     if not base_url:
         return False
     managed = _managed_local_netloc()

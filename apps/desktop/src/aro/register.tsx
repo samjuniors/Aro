@@ -1,7 +1,7 @@
 /**
  * ARO DESIGN SYSTEM — REGISTRATION (desktop port wiring)
  *
- * Side-effect module: mounts the Aro pages and the design-system
+ * Side-effect module: mounts the OLYQA pages and the design-system
  * reference through the host's own contribution registry, exactly the
  * way first-party surfaces and the Kanban plugin register theirs —
  *
@@ -32,7 +32,7 @@ registry.registerMany([
   {
     id: 'aro-doctor',
     area: ROUTES_AREA,
-    title: 'Aro Doctor',
+    title: 'OLYQA Doctor',
     data: { path: ARO_DOCTOR_ROUTE } satisfies RouteContribution,
     render: () => <AroDoctorPage />,
   },
@@ -42,7 +42,7 @@ registry.registerMany([
     id: 'aro-doctor',
     area: SIDEBAR_NAV_AREA,
     order: 56,
-    data: { codicon: 'pulse', label: 'Aro Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'pulse', label: 'OLYQA Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution,
   },
 
   /* ── appearance settings extra slot ──────────────────────────── */

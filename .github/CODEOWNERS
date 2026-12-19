@@ -1,4 +1,4 @@
-# Aro critical paths for repository-owner review.
+# OLYQA critical paths for repository-owner review.
 # GitHub honors CODEOWNERS only when the branch's required-review rules
 # are configured separately. Do not assume this file alone blocks merges.
 #

@@ -32,7 +32,7 @@ const desktopBridge = {
   // show the local-models surfaces. Static for the window's lifetime.
   localModelsEnabled: launchFlags?.localModels === true,
   // Launch-flag fact: the app was started with --aro-cloud, so an installed
-  // build shows the hidden Aro Cloud sign-in and gateway settings.
+  // build shows the hidden OLYQA Cloud sign-in and gateway settings.
   aroCloudEnabled: launchFlags?.aroCloud === true,
   // Launch-flag fact: the Nous free tier is on for this launch
   // (HERMES_GUEST_ONBOARDING=1 or --guest-onboarding). Read-only; the same
@@ -500,7 +500,7 @@ const desktopBridge = {
       createPr: repoPath => ipcRenderer.invoke('hermes:git:review:createPr', repoPath)
     }
   },
-  // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+  // OLYQA-owned direct stdio agent runtime supervisor (aro:runtime:*).
   aroRuntime: {
     remoteActiveAtBoot: (() => {
       try {

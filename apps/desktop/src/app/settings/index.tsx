@@ -205,7 +205,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     const approved = await confirm({
       confirmLabel: t.settings.exportConfig,
       title:
-        'Export complete Aro configuration? This backup may contain API keys, tokens or other secrets. Keep it private.'
+        'Export complete OLYQA configuration? This backup may contain API keys, tokens or other secrets. Keep it private.'
     })
 
     if (!approved) {
@@ -300,7 +300,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
                 active: activeView === 'billing' && billingView === 'overview',
                 icon: BarChart3,
                 id: 'bview:overview',
-                label: 'Aro Plan',
+                label: 'OLYQA Plan',
                 onSelect: () => openSubView('billing', 'bview', 'overview', 'overview')
               },
               {

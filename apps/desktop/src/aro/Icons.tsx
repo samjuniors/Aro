@@ -1,7 +1,7 @@
 /**
  * ARO DESIGN SYSTEM â€” ICON SET (desktop port)
  *
- * Self-contained inline SVGs ported from the Aro Workbench prototype
+ * Self-contained inline SVGs ported from the OLYQA Workbench prototype
  * (src/workbench/components/Icons.tsx). No codicon dependency, no external
  * icon library â€” every glyph is inline `currentColor` line art that
  * inherits text colour, so the aro token classes tint them per theme.
@@ -121,11 +121,11 @@ export const IconMcp = (p: P) => (
 /* ------------------------- brand marks for agents ------------------------ */
 type MarkProps = { size?: number; className?: string }
 
-/** The Aro wordmark glyph â€” standalone satin-silver folded-ribbon mark. */
+/** The OLYQA wordmark glyph â€” standalone satin-silver folded-ribbon mark. */
 export function LogoMark({ size = 22, className }: MarkProps) {
   return (
     <img
-      alt="Aro mark" // i18n-allow: brand logo
+      alt="OLYQA mark" // i18n-allow: brand logo
       className={className}
       height={size}
       src={`${import.meta.env.BASE_URL}aro-icon.svg`}

@@ -753,9 +753,9 @@ def _print_azure_entra_status() -> None:
         print(f"  Scope: {scope}")
         if not has_azure_identity_installed():
             print("  Status: ⚠ azure-identity not installed")
-            print("  From the Aro environment, run: "
+            print("  From the OLYQA environment, run: "
                   f"{install_hint('azure-identity')}")
-            print("  Then restart Aro.")
+            print("  Then restart OLYQA.")
         else:
             info = describe_active_credential(config=EntraIdentityConfig(scope=scope), timeout_seconds=10.0)
             env_sources = info.get("env_sources") or []

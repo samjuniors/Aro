@@ -539,7 +539,7 @@ def cron_status():
                 _print_ticker_health([], restart_command="aro --profile default gateway restart")
             elif in_process_ticker:
                 print(f"  Scheduler host: an in-process ticker (aro serve / Desktop backend) ticking profile '{active}'")
-                _print_ticker_health([], restart_command="restart the Aro Desktop app (or its serve backend)")
+                _print_ticker_health([], restart_command="restart the OLYQA Desktop app (or its serve backend)")
             else:
                 _print_ticker_health(pids)
         else:

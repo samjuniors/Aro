@@ -246,7 +246,7 @@ function ConfigSettingsInner({
 
           // Conditional saves are advertised by this exact backend's schema.
           // Legacy remote integrations retain their original two-arg writes;
-          // Aro runtimes reject stale changes to any edited field with HTTP 409.
+          // OLYQA runtimes reject stale changes to any edited field with HTTP 409.
           const result = schemaResponse?.capabilities?.conditional_config_updates
             ? await saveHermesConfig(patch, writeScope ?? scopeProfile, {
                 expectedFields: expectedConfigFields(configBaselineRef.current ?? {}, patch)
@@ -317,7 +317,7 @@ function ConfigSettingsInner({
   const reloadAfterSaveFailure = async () => {
     const approved = await confirm({
       destructive: true,
-      title: 'Reload Aro settings from the backend? Unsaved changes on this page will be discarded.'
+      title: 'Reload OLYQA settings from the backend? Unsaved changes on this page will be discarded.'
     })
 
     if (!approved) {
@@ -440,7 +440,7 @@ function ConfigSettingsInner({
     }
 
     if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
-      notifyError(new Error('Aro configuration exceeds the 4 MiB import limit.'), c.invalidJson)
+      notifyError(new Error('OLYQA configuration exceeds the 4 MiB import limit.'), c.invalidJson)
       e.target.value = ''
       return
     }
@@ -507,14 +507,14 @@ function ConfigSettingsInner({
         </div>
       )
 
-      // Git preference and Aro developer flags are device-local settings,
+      // Git preference and OLYQA developer flags are device-local settings,
       // independent of the remote config/schema RPC. Keep them editable on
       // connection failure, alongside the honest retry state, rather than
       // hiding everything behind a broken backend request.
       return showWorkspaceGit || showDesktopSettings ? (
         <SettingsContent>
           <p className="mb-3 text-xs text-muted-foreground">
-            Device-local preferences remain available while Aro configuration is disconnected.
+            Device-local preferences remain available while OLYQA configuration is disconnected.
           </p>
           {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}
           {showDesktopSettings ? <AroDeveloperSettings /> : null}
@@ -541,7 +541,7 @@ function ConfigSettingsInner({
     return <SettingsSkeleton sections={[{ rows: 6 }]} />
   }
 
-  // S1: one Aro-owned descriptor pipeline reuses the backend schema, the
+  // S1: one OLYQA-owned descriptor pipeline reuses the backend schema, the
   // existing curated fields and active provider capabilities. Search deep-links
   // can reveal a saved inactive voice field without changing the provider.
   // Descriptors never include config values or credential previews.
@@ -608,7 +608,7 @@ function ConfigSettingsInner({
       )}
       {/* A read-only summary of saved preferences, not enforced policy. */}
       {showSavedSafety ? <AroSavedSafetyOverview config={config} /> : null}
-      {/* Aro-only developer and workspace preferences are not duplicated in
+      {/* OLYQA-only developer and workspace preferences are not duplicated in
           Appearance and do not mutate the backend config schema. */}
       {showDesktopSettings ? <AroDeveloperSettings /> : null}
       {showWorkspaceGit ? <AroWorkspaceGitSettings /> : null}

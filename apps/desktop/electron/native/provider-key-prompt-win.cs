@@ -19,7 +19,7 @@ internal sealed class ProviderKeyPrompt : Form
 
     private ProviderKeyPrompt(string profile, bool replace)
     {
-        Text = "Aro - OpenAI API key";
+        Text = "OLYQA - OpenAI API key";
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         ShowInTaskbar = false;

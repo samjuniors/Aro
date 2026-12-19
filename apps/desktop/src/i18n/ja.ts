@@ -11,7 +11,7 @@ export const ja = defineLocale({
     close: '閉じる'
   },
   sharedMetrics: {
-    consentTitle: 'Aro の改善に協力しますか？',
+    consentTitle: 'OLYQA の改善に協力しますか？',
     consentBody:
       '共有メトリクスは上限付きのカウンターだけです。プロンプト、ファイル、パス、エラーテキストは含みません。収集はローカルで行われ、Nous への送信は別途オプトインです。',
     whatIsCollected: '収集される内容',
@@ -23,9 +23,9 @@ export const ja = defineLocale({
     collectedReliability:
       'アップデートの結果と所要時間、クラッシュ、起動と応答の速さ、メッセージングプラットフォームの状態',
     collectedUsage:
-      'Aro の使われ方：エージェントの精度と効率（編集の適用結果、ループ、エラーからの回復、タスクごとのトークン数とツール呼び出し数、キャッシュの破棄）、画面・Desktop モードごとのアクティブ時間、アプリのどの領域・操作・設定が使われ、すぐ閉じられ、オフにされたか、プロバイダー設定の結果',
+      'OLYQA の使われ方：エージェントの精度と効率（編集の適用結果、ループ、エラーからの回復、タスクごとのトークン数とツール呼び出し数、キャッシュの破棄）、画面・Desktop モードごとのアクティブ時間、アプリのどの領域・操作・設定が使われ、すぐ閉じられ、オフにされたか、プロバイダー設定の結果',
     collectedMachine:
-      '大まかなマシン情報：RAM の範囲、GPU の種類、Aro バージョンの古さとリリースチャネル、未適用の更新数、ローカルモデルサーバーの使用有無',
+      '大まかなマシン情報：RAM の範囲、GPU の種類、OLYQA バージョンの古さとリリースチャネル、未適用の更新数、ローカルモデルサーバーの使用有無',
     installId:
       '送信すると、日次パッケージが Nous のテレメトリサービスにアップロードされます。パッケージにはこのプロファイルのインストール ID（個人情報を含まない固定のランダム UUID。共有メトリクスのディレクトリを削除するとリセット）が付きます。',
     consentWindow:
@@ -42,7 +42,7 @@ export const ja = defineLocale({
     sendLabel: '利用統計を Nous に送信する',
     sendDesc:
       '日次パッケージを Nous のテレメトリサービスにアップロードします。同意期間内のデータだけが送信されます。収集がオンである必要があります。',
-    unavailable: 'この設定を変更するには Aro バックエンドを更新してください。',
+    unavailable: 'この設定を変更するには OLYQA バックエンドを更新してください。',
     stripBody: '上限付きのカウンターのみ。プロンプトやファイルは含みません。',
     stripChoices: { share: 'Nous に送信', local: 'ローカルのみ', off: '今はしない' },
     stripDetails: '詳細'
@@ -145,19 +145,19 @@ export const ja = defineLocale({
   },
 
   boot: {
-    ready: 'Aro Desktop の準備ができました',
+    ready: 'OLYQA Desktop の準備ができました',
     desktopBootFailedWithMessage: message => `デスクトップの起動に失敗しました: ${message}`,
     steps: {
       connectingGateway: 'ライブデスクトップゲートウェイに接続中',
-      loadingSettings: 'Aro の設定を読み込み中',
+      loadingSettings: 'OLYQA の設定を読み込み中',
       loadingSessions: '最近のセッションを読み込み中',
-      retryingRemoteBackend: 'リモート Aro バックエンドに再接続中…',
+      retryingRemoteBackend: 'リモート OLYQA バックエンドに再接続中…',
       startingDesktopConnection: 'デスクトップ接続を開始中',
-      startingHermesDesktop: 'Aro Desktop を起動中…'
+      startingHermesDesktop: 'OLYQA Desktop を起動中…'
     },
     errors: {
-      backgroundExited: 'Aro バックグラウンドプロセスが終了しました。',
-      backgroundExitedDuringStartup: '起動中に Aro バックグラウンドプロセスが終了しました。',
+      backgroundExited: 'OLYQA バックグラウンドプロセスが終了しました。',
+      backgroundExitedDuringStartup: '起動中に OLYQA バックグラウンドプロセスが終了しました。',
       backendStopped: 'バックエンドが停止しました',
       desktopBootFailed: 'デスクトップの起動に失敗しました',
       gatewayConnectionLost: 'ゲートウェイへの接続が切断されました',
@@ -167,7 +167,7 @@ export const ja = defineLocale({
       ipcBridgeUnavailable: 'デスクトップ IPC ブリッジが利用できません。'
     },
     failure: {
-      title: 'Aro を起動できませんでした',
+      title: 'OLYQA を起動できませんでした',
       description:
         'バックグラウンドゲートウェイが起動しませんでした。以下の回復手順をお試しください。チャットや設定は削除されません。',
       remoteTitle: 'リモートゲートウェイへのサインインが必要です',
@@ -207,7 +207,7 @@ export const ja = defineLocale({
 
   notifications: {
     sharedProfileWarning:
-      '別の Aro インストールがこのプロファイルを使用しています。両方が設定とデータを共有しているため、変更が競合する可能性があります。このまま続けるか、変更する前にもう一方を終了してください。',
+      '別の OLYQA インストールがこのプロファイルを使用しています。両方が設定とデータを共有しているため、変更が競合する可能性があります。このまま続けるか、変更する前にもう一方を終了してください。',
     region: '通知',
     hide: '非表示',
     show: '表示',
@@ -219,13 +219,13 @@ export const ja = defineLocale({
     copyDetailFailed: '通知の詳細をコピーできませんでした',
     backendOutOfDateTitle: 'バックエンドが古いです',
     backendOutOfDateMessage:
-      'Aro バックエンドがこのデスクトップビルドより古く、正常に動作しない場合があります。更新して揃えてください。',
+      'OLYQA バックエンドがこのデスクトップビルドより古く、正常に動作しない場合があります。更新して揃えてください。',
     desktopOutOfDateTitle: 'アプリが古いです',
     desktopOutOfDateMessage:
-      'この Aro アプリは接続先のバックエンドより古く、正常に動作しない場合があります。アプリを更新して揃えてください。',
+      'この OLYQA アプリは接続先のバックエンドより古く、正常に動作しない場合があります。アプリを更新して揃えてください。',
     updateDesktopApp: 'アプリを更新',
     installMethodUnsupportedTitle: 'サポート対象外のインストール方法',
-    updateHermes: 'Aro を更新',
+    updateHermes: 'OLYQA を更新',
     updateReadyTitle: '更新の準備ができました',
     updateReadyMessage: count => `${count} 件の新しい変更が利用可能です。`,
     updateReadyMessageUnknown: '新しい更新が利用可能です。',
@@ -247,7 +247,7 @@ export const ja = defineLocale({
       diskFull: 'ディスク容量不足です — 空きを作ってからもう一度お試しください。',
       gatewayAuthFailed: 'ゲートウェイ認証に失敗しました — API_SERVER_KEY を確認してください。',
       methodNotAllowed:
-        'デスクトップバックエンドがそのリクエストを拒否しました (405 Method Not Allowed)。Aro Desktop を再起動してください。',
+        'デスクトップバックエンドがそのリクエストを拒否しました (405 Method Not Allowed)。OLYQA Desktop を再起動してください。',
       microphonePermission: 'マイクのアクセス許可が拒否されました。',
       openaiRejectedApiKey: 'OpenAI が API キーを拒否しました。',
       openaiTtsNeedsKey: 'OpenAI TTS には VOICE_TOOLS_OPENAI_KEY または OPENAI_API_KEY が必要です。',
@@ -281,8 +281,8 @@ export const ja = defineLocale({
       rejectAction: '拒否',
       inputTitle: '入力が必要です',
       inputTitleNamed: session => `入力が必要です — ${session}`,
-      inputBody: 'Aro が応答を待っています。',
-      turnDoneTitle: 'Aro が完了しました',
+      inputBody: 'OLYQA が応答を待っています。',
+      turnDoneTitle: 'OLYQA が完了しました',
       turnDoneBody: '',
       turnErrorTitle: 'ターンが失敗しました',
       backgroundDoneTitle: 'バックグラウンドタスクが完了しました',
@@ -359,7 +359,7 @@ export const ja = defineLocale({
     uninstallSection: {
       dangerZone: '危険ゾーン',
       checkingInstalled: 'インストール内容を確認中…',
-      uninstallHermes: 'Aro をアンインストール',
+      uninstallHermes: 'OLYQA をアンインストール',
       chooseHowMuch:
         '削除する範囲を選択してください。完了するためにアプリが閉じます。インストーラーを開き直せばいつでも戻れます。',
       confirmUninstall: 'アンインストールの確認',
@@ -371,20 +371,20 @@ export const ja = defineLocale({
       options: {
         gui: {
           title: 'Chat GUI のみアンインストール',
-          description: 'このデスクトップアプリを削除します。Aro エージェント、設定、チャットはすべて残ります。',
+          description: 'このデスクトップアプリを削除します。OLYQA エージェント、設定、チャットはすべて残ります。',
           consequence: 'デスクトップ Chat GUI（このアプリとそのデータ）'
         },
         lite: {
           title: 'GUI とエージェントをアンインストール、データは保持',
           description:
-            'アプリと Aro エージェントを削除しますが、将来の再インストールに備えて設定・チャット・シークレットは保持します。',
-          consequence: 'Chat GUI と Aro エージェント（設定・チャット・シークレットは保持）'
+            'アプリと OLYQA エージェントを削除しますが、将来の再インストールに備えて設定・チャット・シークレットは保持します。',
+          consequence: 'Chat GUI と OLYQA エージェント（設定・チャット・シークレットは保持）'
         },
         full: {
           title: 'すべてアンインストール',
           description:
             'アプリ、エージェント、すべてのユーザーデータ（設定、チャット、定期ジョブ、シークレット、ログ）を削除します。',
-          consequence: 'すべて——Chat GUI、Aro エージェント、およびすべての設定・チャット・シークレット・ログ'
+          consequence: 'すべて——Chat GUI、OLYQA エージェント、およびすべての設定・チャット・シークレット・ログ'
         }
       }
     },
@@ -443,7 +443,7 @@ export const ja = defineLocale({
       openFolder: 'デスクトッププラグインフォルダーを開く',
       installModal: {
         installUncertain:
-          'Aro はインストール結果の待機を終了しましたが、プラグインのインストールはまだ進行中の可能性があります。この画面を閉じ、再インストールする前にプラグイン一覧を再スキャンしてください。',
+          'OLYQA はインストール結果の待機を終了しましたが、プラグインのインストールはまだ進行中の可能性があります。この画面を閉じ、再インストールする前にプラグイン一覧を再スキャンしてください。',
         installFromGit: 'Git からインストール',
         reviewRepository: 'リポジトリを確認',
         repoPlaceholder: 'https://github.com/owner/repo',
@@ -459,7 +459,7 @@ export const ja = defineLocale({
     exportConfig: '設定を書き出す',
     importConfig: '設定を読み込む',
     resetToDefaults: 'デフォルトに戻す',
-    resetConfirm: 'すべての設定を Aro のデフォルトに戻しますか？',
+    resetConfirm: 'すべての設定を OLYQA のデフォルトに戻しますか？',
     exportFailed: '書き出しに失敗しました',
     resetFailed: 'リセットに失敗しました',
     nav: {
@@ -532,7 +532,7 @@ export const ja = defineLocale({
       deleteAction: '保存済み項目を削除',
       otpField: '認証キー',
       otpPlaceholder: 'Base32 シークレットまたは otpauth:// リンク',
-      otpHint: '2FA を有効にするときにサイトが表示する「セットアップキー」。保存すると Aro がコードを生成します。',
+      otpHint: '2FA を有効にするときにサイトが表示する「セットアップキー」。保存すると OLYQA がコードを生成します。',
       twoFactorBadge: '2FA 自動',
       deleteTitle: 'この項目を削除しますか？',
       deleteDescription: label => `「${label}」は暗号化ボールトから削除されます。元に戻せません。`,
@@ -543,11 +543,11 @@ export const ja = defineLocale({
           'インストール済みのパスワードマネージャーは自動的に検出されます。エージェントがそこからログイン情報を初めて必要とするときにロック解除を求めます（セッションごとに一度）。メモリに残るのはセッショントークンのみで、エージェントはマスターパスワードやログイン情報を一切見ません。',
         toggleFailed: 'パスワードマネージャーの設定を更新できませんでした',
         notInstalled: name =>
-          `未検出です。${name} のコマンドラインツールをインストールしてサインインすると、Aro が自動的に検出します。`,
-        disabledDesc: '検出済みですが、Aro では無効になっています。',
+          `未検出です。${name} のコマンドラインツールをインストールしてサインインすると、OLYQA が自動的に検出します。`,
+        disabledDesc: '検出済みですが、OLYQA では無効になっています。',
         lockedDesc:
           '検出済み。エージェントがログイン情報を必要とするときにロック解除を求めます。今すぐ解除することもできます。',
-        unlockedDesc: 'このセッションでロック解除済み。30分間操作がないか Aro を閉じると自動的にロックされます。',
+        unlockedDesc: 'このセッションでロック解除済み。30分間操作がないか OLYQA を閉じると自動的にロックされます。',
         statusLocked: 'ロック中',
         statusNotDetected: '未検出',
         statusOff: 'オフ',
@@ -567,7 +567,7 @@ export const ja = defineLocale({
       intro: 'アプリ内トーストとは別の、ネイティブのデスクトップ通知です。設定は端末ごとに保存されます。',
       enableAll: '通知を有効にする',
       enableAllDesc: 'オフで以下の通知をすべて無効にします。',
-      focusedHint: '完了通知は Aro がバックグラウンドにあるときのみ表示されます。',
+      focusedHint: '完了通知は OLYQA がバックグラウンドにあるときのみ表示されます。',
       kinds: {
         approval: {
           label: '承認が必要',
@@ -575,11 +575,11 @@ export const ja = defineLocale({
         },
         input: {
           label: '入力が必要',
-          description: 'Aro が質問したか、パスワードやシークレットを必要としています。'
+          description: 'OLYQA が質問したか、パスワードやシークレットを必要としています。'
         },
         turnDone: {
           label: '応答完了',
-          description: 'Aro がバックグラウンドのときにターンが完了しました。'
+          description: 'OLYQA がバックグラウンドのときにターンが完了しました。'
         },
         turnError: {
           label: 'ターン失敗',
@@ -595,11 +595,11 @@ export const ja = defineLocale({
         },
         plugin: {
           label: 'プラグイン通知',
-          description: 'Aro がバックグラウンドの間に、デスクトッププラグインが通知を送信しました。'
+          description: 'OLYQA がバックグラウンドの間に、デスクトッププラグインが通知を送信しました。'
         }
       },
       test: 'テスト通知を送信',
-      testTitle: 'Aro',
+      testTitle: 'OLYQA',
       testBody: '通知は正常に動作しています。',
       testSent:
         'テストを送信しました。表示されない場合は、OS の通知許可と集中モード／おやすみモードを確認してください。',
@@ -619,7 +619,7 @@ export const ja = defineLocale({
       advanced: '詳細'
     },
     searchPlaceholder: {
-      about: 'Aro Desktop について',
+      about: 'OLYQA Desktop について',
       config: '設定を検索…',
       gateway: 'ゲートウェイ接続…',
       keys: 'API キーを検索…',
@@ -639,7 +639,7 @@ export const ja = defineLocale({
       intro:
         'デスクトップ専用の表示設定です。モードは明るさ、テーマはアクセントカラーとチャット面のスタイルを制御します。',
       colorMode: 'カラーモード',
-      colorModeDesc: '固定モードを選ぶか、Aro をシステム設定に合わせます。',
+      colorModeDesc: '固定モードを選ぶか、OLYQA をシステム設定に合わせます。',
       toolViewTitle: 'ツール呼び出しの表示',
       toolViewDesc: 'プロダクト表示は生のツールペイロードを隠し、テクニカル表示は入出力をすべて表示します。',
       hideCodeDiffsTitle: 'コードの差分を非表示',
@@ -716,11 +716,11 @@ export const ja = defineLocale({
         'iMessage風の絵文字タップバック — メッセージにリアクションでき、Aroもあなたのメッセージにリアクションします。',
       tipsTitle: 'アプリ内ヒント',
       tipsDesc:
-        'アプリや Aro からのヒントをときどき表示します。各ヒントは一度だけ表示されます。利用開始から30日後に自動でオフになりますが、再びオンにできます。',
+        'アプリや OLYQA からのヒントをときどき表示します。各ヒントは一度だけ表示されます。利用開始から30日後に自動でオフになりますが、再びオンにできます。',
       tipsReset: (count: number) => `${count}件のヒントをもう一度表示`,
       toursTitle: 'ガイドツアー',
       toursDesc:
-        '各ステップを強調しながら、Aro がアプリを案内します。利用開始から30日後に自動でオフになりますが、再びオンにできます。',
+        '各ステップを強調しながら、OLYQA がアプリを案内します。利用開始から30日後に自動でオフになりますが、再びオンにできます。',
       composerPopoutTitle: 'フローティング入力欄',
       composerPopoutDesc:
         '入力欄をドックからドラッグして外せるようにします。オフの間は画面下部にドッキングされたままです。',
@@ -761,9 +761,9 @@ export const ja = defineLocale({
       pet: {
         title: 'ペット',
         intro:
-          'アプリ上に浮かぶ petdex のアニメーションマスコットを採用しましょう。ツール実行中は走り、成功すると喜び、エラーでしょんぼりと、Aro の状態に反応します。',
+          'アプリ上に浮かぶ petdex のアニメーションマスコットを採用しましょう。ツール実行中は走り、成功すると喜び、エラーでしょんぼりと、OLYQA の状態に反応します。',
         restartHint:
-          'ペット機能には再起動が必要です。この機能が追加される前に起動したアプリが動作中です。Aro を終了して再度開き、このページに戻ってください。',
+          'ペット機能には再起動が必要です。この機能が追加される前に起動したアプリが動作中です。OLYQA を終了して再度開き、このページに戻ってください。',
         scaleTitle: 'サイズ',
         scaleDesc: '浮遊マスコットの大きさを変更します。すべての画面に即時反映されます。',
         roamTitle: '散歩',
@@ -979,10 +979,10 @@ export const ja = defineLocale({
         repoScanExcludePaths: 'リポジトリ検出時に除外するフォルダとその配下です。'
       },
       timezone:
-        'Aro がローカル時刻のコンテキストを必要とするときに使用します。空欄ならシステムのタイムゾーンを使います。',
+        'OLYQA がローカル時刻のコンテキストを必要とするときに使用します。空欄ならシステムのタイムゾーンを使います。',
       agent: {
         imageInputMode: '画像添付をモデルへ送る方法を制御します。',
-        maxTurns: 'Aro が 1 回の実行を停止するまでのツール呼び出しターン上限です。'
+        maxTurns: 'OLYQA が 1 回の実行を停止するまでのツール呼び出しターン上限です。'
       },
       terminal: {
         cwd: 'ツールとターミナル作業のデフォルトプロジェクトフォルダーです。',
@@ -992,9 +992,9 @@ export const ja = defineLocale({
       codeExecution: {
         mode: 'コード実行を現在のプロジェクトにどれだけ厳密に制限するかを設定します。'
       },
-      fileReadMaxChars: 'Aro が 1 回のファイル読み取りで取得できる最大文字数です。',
+      fileReadMaxChars: 'OLYQA が 1 回のファイル読み取りで取得できる最大文字数です。',
       approvals: {
-        mode: '明示的な承認が必要なコマンドを Aro がどう扱うかを設定します。',
+        mode: '明示的な承認が必要なコマンドを OLYQA がどう扱うかを設定します。',
         timeout: '承認プロンプトがタイムアウトするまで待つ時間です。'
       },
       security: {
@@ -1030,7 +1030,7 @@ export const ja = defineLocale({
       },
       updates: {
         nonInteractiveLocalChanges:
-          'アプリから Aro 自身を更新するとき、ローカルのソース変更を保持するか破棄するかを選びます。ターミナル更新では常に確認されます。'
+          'アプリから OLYQA 自身を更新するとき、ローカルのソース変更を保持するか破棄するかを選びます。ターミナル更新では常に確認されます。'
       }
     }),
     about: {
@@ -1039,7 +1039,7 @@ export const ja = defineLocale({
     config: {
       minimizeToTrayTitle: 'トレイに最小化',
       minimizeToTrayDesc:
-        'ウィンドウの最小化やメインウィンドウを閉じる操作でシステムトレイ（macOS ではメニューバー）に隠し、Aro を実行し続けます。終了するにはトレイメニューの「Aro を終了」または Cmd+Q を使います。初期設定はオフで、このデバイスにのみ適用されます。',
+        'ウィンドウの最小化やメインウィンドウを閉じる操作でシステムトレイ（macOS ではメニューバー）に隠し、OLYQA を実行し続けます。終了するにはトレイメニューの「OLYQA を終了」または Cmd+Q を使います。初期設定はオフで、このデバイスにのみ適用されます。',
       minimizeToTrayUnavailable:
         'システムトレイを利用できないため、通常どおり最小化・終了します。再試行するには一度オフにしてからオンにしてください。',
       none: 'なし',
@@ -1050,7 +1050,7 @@ export const ja = defineLocale({
       searchPlaceholder: '検索…',
       noResults: '結果が見つかりません',
       systemDefault: 'システムのデフォルト',
-      loading: 'Aro の設定を読み込み中...',
+      loading: 'OLYQA の設定を読み込み中...',
       emptyTitle: '設定項目がありません',
       emptyDesc: 'このセクションには調整できる設定がありません。',
       failedLoad: '設定の読み込みに失敗しました',
@@ -1068,11 +1068,11 @@ export const ja = defineLocale({
       description:
         'Mac では ⌘ + Option、Windows/Linux では Ctrl + Alt を押して離すと、どのアプリからでも HUD を前面に表示できます。初期設定はオフで、このデバイスにのみ適用されます。',
       permission:
-        'システム設定 → プライバシーとセキュリティ → 入力監視で Aro を許可し、再試行してください。このジェスチャーはキー入力の記録や画面の撮影を行いません。',
+        'システム設定 → プライバシーとセキュリティ → 入力監視で OLYQA を許可し、再試行してください。このジェスチャーはキー入力の記録や画面の撮影を行いません。',
       unavailable:
-        'HUD ジェスチャーヘルパーを起動できなかったか、予期せず停止しました。再試行するか Aro を再起動してください。Aro 内の既存の HUD ショートカットは引き続き使用できます。',
+        'HUD ジェスチャーヘルパーを起動できなかったか、予期せず停止しました。再試行するか OLYQA を再起動してください。OLYQA 内の既存の HUD ショートカットは引き続き使用できます。',
       missingHelper:
-        'この Aro には HUD ジェスチャーヘルパーが含まれていません。Aro を更新または再インストールしてから再試行してください。',
+        'この OLYQA には HUD ジェスチャーヘルパーが含まれていません。OLYQA を更新または再インストールしてから再試行してください。',
       unsupportedSession:
         'このデスクトップセッションはグローバルな修飾キータップに対応していません。Linux では X11 が必要です。Wayland には対応していません。'
     },
@@ -1080,16 +1080,16 @@ export const ja = defineLocale({
       unsupported: 'グローバルスクリーンショットのショートカットは macOS でのみ利用できます。',
       enabledTitle: 'スクリーンショットのショートカット',
       enabledDesc:
-        'どのアプリからでも左右の Command キーを同時に押すと、最前面のウインドウを撮影し、Aro の現在の下書きに添付します。自動送信はしません。初期設定はオフで、この Mac にのみ適用されます。機密情報が写る可能性があるため、送信前に添付画像を確認してください。',
+        'どのアプリからでも左右の Command キーを同時に押すと、最前面のウインドウを撮影し、OLYQA の現在の下書きに添付します。自動送信はしません。初期設定はオフで、この Mac にのみ適用されます。機密情報が写る可能性があるため、送信前に添付画像を確認してください。',
       statusTitle: 'スクリーンショットのショートカットの状態',
       checking: 'スクリーンショットのショートカットを確認中…',
       disabled: 'スクリーンショットのショートカットはオフです。',
       starting: 'ショートカットの検出を開始しています。まだ使用できません。',
       ready: 'ショートカットを使用できます。撮影した画像は現在の下書きに添付され、送信はされません。',
       inputPermission:
-        '入力監視の許可により、他のアプリがアクティブな間も両方の Command キーを検出できます。システム設定 → プライバシーとセキュリティ → 入力監視で Aro を許可し、ここに戻って再試行してください。',
+        '入力監視の許可により、他のアプリがアクティブな間も両方の Command キーを検出できます。システム設定 → プライバシーとセキュリティ → 入力監視で OLYQA を許可し、ここに戻って再試行してください。',
       screenPermission:
-        '画面収録の許可により、このショートカットを使ったときに最前面のアプリのウインドウを撮影できます。システム設定 → プライバシーとセキュリティ → 画面収録で Aro を許可し、ここに戻って再試行してください。macOS に求められた場合は Aro を再起動してください。',
+        '画面収録の許可により、このショートカットを使ったときに最前面のアプリのウインドウを撮影できます。システム設定 → プライバシーとセキュリティ → 画面収録で OLYQA を許可し、ここに戻って再試行してください。macOS に求められた場合は OLYQA を再起動してください。',
       openSettings: 'システム設定を開く',
       retry: '再試行',
       unavailable: 'スクリーンショットのショートカットは使用できません。再試行するか、オフにしてください。',
@@ -1103,7 +1103,7 @@ export const ja = defineLocale({
     quickEntry: {
       enabledTitle: 'クイック入力',
       enabledDesc:
-        'グローバルショートカットで小さな入力欄をどこからでも呼び出し、Aro を開かずにプロンプトを送信します。',
+        'グローバルショートカットで小さな入力欄をどこからでも呼び出し、OLYQA を開かずにプロンプトを送信します。',
       shortcutTitle: 'クイック入力のショートカット',
       shortcutDesc: '修飾キーが 1 つ以上必要です（例: CommandOrControl+Shift+Space）。',
       active: 'ショートカットは有効です。',
@@ -1138,16 +1138,16 @@ export const ja = defineLocale({
       title: 'ゲートウェイ接続',
       envOverride: 'env オーバーライド',
       intro:
-        'Aro Desktop はデフォルトで独自のローカルゲートウェイを起動します。別のマシンや信頼できるプロキシの背後で既に動作している Aro バックエンドをこのアプリで制御する場合は、リモートゲートウェイを使用してください。ゲートウェイ接続はマシン単位の設定で、プロファイルは接続したゲートウェイから検出されます。',
+        'OLYQA Desktop はデフォルトで独自のローカルゲートウェイを起動します。別のマシンや信頼できるプロキシの背後で既に動作している OLYQA バックエンドをこのアプリで制御する場合は、リモートゲートウェイを使用してください。ゲートウェイ接続はマシン単位の設定で、プロファイルは接続したゲートウェイから検出されます。',
       envOverrideTitle: '環境変数がこのデスクトップセッションを制御しています。',
       envOverrideDesc:
         '保存された設定を使用するには HERMES_DESKTOP_REMOTE_URL と HERMES_DESKTOP_REMOTE_TOKEN の設定を解除してください。',
       localTitle: 'ローカルゲートウェイ',
       localDesc:
-        'ローカルホストでプライベートな Aro バックエンドを起動します。これがデフォルトで、オフラインでも動作します。',
+        'ローカルホストでプライベートな OLYQA バックエンドを起動します。これがデフォルトで、オフラインでも動作します。',
       remoteTitle: 'リモートゲートウェイ',
       remoteDesc:
-        'このデスクトップシェルをリモートの Aro バックエンドに接続します。ホスト型ゲートウェイは OAuth またはユーザー名とパスワードを使用します。自己ホスト型はセッショントークンを使用する場合があります。',
+        'このデスクトップシェルをリモートの OLYQA バックエンドに接続します。ホスト型ゲートウェイは OAuth またはユーザー名とパスワードを使用します。自己ホスト型はセッショントークンを使用する場合があります。',
       remoteUrlTitle: 'リモート URL',
       remoteUrlDesc:
         'リモートダッシュボードバックエンドのベース URL。/hermes などのパスプレフィックスもサポートしています。',
@@ -1197,9 +1197,9 @@ export const ja = defineLocale({
       enterUrlFirst: '最初にリモート URL を入力してください。',
       restartingTitle: 'ゲートウェイ接続を再起動中',
       savedTitle: 'ゲートウェイ設定を保存しました',
-      restartingMessage: 'Aro Desktop は保存された設定を使用して再接続します。',
+      restartingMessage: 'OLYQA Desktop は保存された設定を使用して再接続します。',
       savedMessage: '次回起動時に保存されます。',
-      connectedTo: (baseUrl, version) => `${baseUrl}${version ? ` · Aro ${version}` : ''} に接続しました`,
+      connectedTo: (baseUrl, version) => `${baseUrl}${version ? ` · OLYQA ${version}` : ''} に接続しました`,
       reachableTitle: 'リモートゲートウェイに到達可能',
       signedOutTitle: 'サインアウトしました',
       signedOutMessage: 'リモートゲートウェイセッションをクリアしました。',
@@ -1211,7 +1211,7 @@ export const ja = defineLocale({
       saveFailed: 'ゲートウェイ設定を保存できませんでした',
       sshTitle: 'SSH で接続',
       sshDesc:
-        'Aro は SSH 経由でリモート上に起動され、このアプリにトンネルされます。リモート側で何かを起動・公開する必要はありません。ホストへの鍵ベースの SSH アクセスが前提です。',
+        'OLYQA は SSH 経由でリモート上に起動され、このアプリにトンネルされます。リモート側で何かを起動・公開する必要はありません。ホストへの鍵ベースの SSH アクセスが前提です。',
       sshTrustHint: '初回に提示されたホスト鍵を信頼して固定し、以後の変更は拒否します。',
       sshHostTitle: 'ホスト',
       sshHostDesc: 'user@host、または ~/.ssh/config の Host エイリアス。',
@@ -1226,25 +1226,25 @@ export const ja = defineLocale({
       sshPortDesc: '空欄 = 22 または ~/.ssh/config のポート。',
       sshKeyTitle: '鍵ファイル',
       sshKeyDesc: '秘密鍵のパス。空欄 = ssh-agent または ~/.ssh/config。',
-      sshHermesPathTitle: 'Aro パス（任意）',
+      sshHermesPathTitle: 'OLYQA パス（任意）',
       sshHermesPathDesc: 'リモートの hermes バイナリへのフルパス。空欄 = 自動検出。',
       sshHermesPathPlaceholder: '自動検出',
       sshTestConnection: 'SSH をテスト',
       sshConnect: '接続',
       sshButtonsHint: '「保存」は次回起動時に適用され、「接続」は今すぐ再接続します。',
-      sshReachable: (host, platform) => `接続可能: ${host}（${platform}）— Aro を検出`,
+      sshReachable: (host, platform) => `接続可能: ${host}（${platform}）— OLYQA を検出`,
       sshIncompleteHost: '接続する前に SSH ホストを入力してください。',
       sshErrUnreachable: 'SSH でそのホストに到達できませんでした。ホスト、ポート、ネットワークを確認してください。',
       sshErrAuth:
-        'SSH 認証に失敗しました。鍵を ssh-agent に読み込む（ssh-add）か、~/.ssh/config に IdentityFile を設定してください。Aro は非対話的に ssh を実行します。',
+        'SSH 認証に失敗しました。鍵を ssh-agent に読み込む（ssh-add）か、~/.ssh/config に IdentityFile を設定してください。OLYQA は非対話的に ssh を実行します。',
       sshErrHostKey:
         '前回の接続以降、ホスト鍵が変更されています。想定どおりか確認し、ssh-keygen -R <host> を実行してから再接続してください。',
       sshErrNotInstalled:
-        'リモートホストに Aro がインストールされていません。リモートでインストールする（curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh）か、Aro パスを設定してください。',
+        'リモートホストに OLYQA がインストールされていません。リモートでインストールする（curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh）か、OLYQA パスを設定してください。',
       sshErrPlatform:
-        'サポートされていないリモートプラットフォームです。Aro Desktop の SSH モードは Linux、macOS、Windows のリモートホストに対応しています。',
+        'サポートされていないリモートプラットフォームです。OLYQA Desktop の SSH モードは Linux、macOS、Windows のリモートホストに対応しています。',
       sshErrTimeout: 'SSH 接続がタイムアウトしました。ホストが到達不能、またはスリープ中の可能性があります。',
-      sshErrUpdateRequired: 'Desktop SSH で接続する前に、リモートホストの Aro を更新してください。',
+      sshErrUpdateRequired: 'Desktop SSH で接続する前に、リモートホストの OLYQA を更新してください。',
       sshErrUnknown: 'SSH 接続に失敗しました。'
     },
     keys: {
@@ -1287,7 +1287,7 @@ export const ja = defineLocale({
       noOutput: 'まだ出力がありません。',
       deepLinkTitle: 'MCP サーバーを追加しますか？',
       deepLinkDescription:
-        'リンクがこの MCP サーバーを Aro に追加するよう要求しました。下の設定はリンク側から来たものです。内容を必ず確認してください。',
+        'リンクがこの MCP サーバーを OLYQA に追加するよう要求しました。下の設定はリンク側から来たものです。内容を必ず確認してください。',
       deepLinkStdioWarning:
         'このサーバーは下記のコマンドでローカルプロセスを実行します。提供元を信頼できる場合のみ続行してください。',
       deepLinkConfirm: 'サーバーを追加',
@@ -1370,7 +1370,7 @@ export const ja = defineLocale({
       serverRunning: '実行中',
       runtimeInstalled: 'llama.cpp ランタイムをインストール済み',
       runtimeInstalledDetail: (tag, backend) =>
-        `ビルド ${tag}、${backend} バックエンド。サーバーは Aro が起動・管理します。`,
+        `ビルド ${tag}、${backend} バックエンド。サーバーは OLYQA が起動・管理します。`,
       installTitle: 'ローカルランタイムをインストール',
       installDetail:
         'llama.cpp 推論エンジン（数百 MB）をダウンロードします。ダウンロードしたモデルはすべてこのマシン上で動作します——アカウント不要、データが外部に送られることはありません。',
@@ -1479,7 +1479,7 @@ export const ja = defineLocale({
       connectAccount: 'アカウントを接続',
       haveApiKey: 'API キーをお持ちですか？',
       intro:
-        'サブスクリプションでサインインします。API キーのコピーは不要です。Aro がアプリ内でブラウザーサインインを代行します。',
+        'サブスクリプションでサインインします。API キーのコピーは不要です。OLYQA がアプリ内でブラウザーサインインを代行します。',
       connected: '接続済み',
       collapse: '折りたたむ',
       connectAnother: '別のプロバイダーを接続',
@@ -1618,7 +1618,7 @@ export const ja = defineLocale({
         failedSave: '実プロファイル設定を保存できませんでした',
         prompt: {
           title: 'サイトにログインしたまま利用',
-          body: 'Aro が既定ブラウザプロファイルのスナップショットでブラウジングできるようにすると、サイトはログイン済みの状態で開きます。',
+          body: 'OLYQA が既定ブラウザプロファイルのスナップショットでブラウジングできるようにすると、サイトはログイン済みの状態で開きます。',
           bulletSnapshot: 'Cookie とログイン情報は管理されたスナップショットにコピーされます。',
           bulletLiveProfile: '実際のブラウザプロファイルが直接開かれることはありません。',
           bulletLocal: 'データがこのコンピュータの外に出ることはありません。',
@@ -1728,7 +1728,7 @@ export const ja = defineLocale({
     loadFailed: 'メモリグラフを読み込めませんでした',
     loading: '読み込み中…',
     emptyTitle: 'まだ学習はありません',
-    emptyDesc: 'Aro がスキルやメモリを蓄積すると、ここに表示されます。'
+    emptyDesc: 'OLYQA がスキルやメモリを蓄積すると、ここに表示されます。'
   },
   agents: {
     extendedTranscript: '詳細な実行ログ',
@@ -1792,7 +1792,7 @@ export const ja = defineLocale({
       placeholder: 'ペットを検索…',
       loading: 'petdex ギャラリーを読み込み中…',
       error: 'petdex ギャラリーに接続できません。',
-      staleBackend: 'ペット機能を使うには Aro を再起動してください。',
+      staleBackend: 'ペット機能を使うには OLYQA を再起動してください。',
       empty: '一致するペットがありません。',
       turnOff: 'オフ',
       turnOn: 'オン',
@@ -1819,8 +1819,8 @@ export const ja = defineLocale({
       hatchComposing: 'まとめています…',
       hatchSaving: 'もうすぐです…',
       namePlaceholder: 'ペットに名前を付ける',
-      staleBackend: 'ペットを生成するには Aro を更新してください。',
-      backgroundHint: 'このウィンドウは閉じても大丈夫です。完了したら Aro が通知します。',
+      staleBackend: 'ペットを生成するには OLYQA を更新してください。',
+      backgroundHint: 'このウィンドウは閉じても大丈夫です。完了したら OLYQA が通知します。',
       slowProviderHint: '数分かかることがあります',
       remix: 'リミックス',
       remixConfirmTitle: 'この見た目でリミックスしますか？',
@@ -1849,7 +1849,7 @@ export const ja = defineLocale({
     sections: { sessions: 'セッション', system: 'システム', usage: '使用状況' },
     nav: {
       newChat: { title: '新しいセッション', detail: '新しいセッションを開始' },
-      settings: { title: '設定', detail: 'Aro デスクトップを設定' },
+      settings: { title: '設定', detail: 'OLYQA デスクトップを設定' },
       capabilities: { title: 'スキルとツール', detail: 'スキル、ツールセット、プロバイダーを有効化' },
       messaging: { title: 'メッセージング', detail: 'Telegram、Slack、Discord などを設定' },
       artifacts: { title: 'アーティファクト', detail: '生成された出力を閲覧' }
@@ -1871,7 +1871,7 @@ export const ja = defineLocale({
     noSessions: 'セッションはまだありません。',
     gatewayRunning: 'メッセージングゲートウェイが実行中',
     gatewayStopped: 'メッセージングゲートウェイが停止中',
-    hermesActiveSessions: (version, count) => `Aro ${version} · アクティブセッション ${count}`,
+    hermesActiveSessions: (version, count) => `OLYQA ${version} · アクティブセッション ${count}`,
     restartGateway: 'ゲートウェイを再起動',
     openBrowser: 'ブラウザを開く',
     gatewayRestartFailed: 'ゲートウェイの再起動に失敗しました。',
@@ -1879,7 +1879,7 @@ export const ja = defineLocale({
     sharedGatewayRestartDescription: bots => `このデバイス上のすべてのボットが再接続します: ${bots}`,
     sharedGatewayRestartConfirm: 'すべて再起動',
     sharedGatewayRestarted: count => `共有ゲートウェイを再起動しました（${count} ボット）`,
-    updateHermes: 'Aro を更新',
+    updateHermes: 'OLYQA を更新',
     reloadWindow: 'ウィンドウを再読み込み',
     actionRunning: '実行中',
     actionDone: '完了',
@@ -1941,11 +1941,11 @@ export const ja = defineLocale({
     restartFailedManual: 'ゲートウェイの再起動に失敗しました。手動で再起動し、ゲートウェイのログを確認してください。',
     telegramQr: {
       title: 'Telegram ボットの接続方法を選択',
-      subtitle: 'どちらの方法でも、あなたが管理するボットを接続し、資格情報はこの Aro にのみ保存されます。',
+      subtitle: 'どちらの方法でも、あなたが管理するボットを接続し、資格情報はこの OLYQA にのみ保存されます。',
       quickSetup: 'クイックセットアップ',
       recommended: '推奨',
       quickHelp:
-        'QR コードをスキャンして Telegram で確認します。Aro がボットを作成し、あなたの Telegram ユーザー ID を自動検出します。',
+        'QR コードをスキャンして Telegram で確認します。OLYQA がボットを作成し、あなたの Telegram ユーザー ID を自動検出します。',
       createWithQr: 'QR で作成',
       starting: '開始中…',
       replaceWarning:
@@ -2115,13 +2115,13 @@ export const ja = defineLocale({
     manageProfiles: 'プロファイルを管理…',
     fleet: {
       localDevice:
-        'このデバイス（ローカルバックエンド — Aro が無ければインストールし、あれば新しいセッションを開きます）',
+        'このデバイス（ローカルバックエンド — OLYQA が無ければインストールし、あれば新しいセッションを開きます）',
       switchDeviceTitle: 'このデバイスに切り替えますか？',
       switchDeviceDesc: 'このコンピュータで新しいセッションを開きます。今の会話は別のゲートウェイに残ります。',
       switchDeviceConfirm: '切り替える',
       installDeviceTitle: 'このデバイスに切り替えますか？',
       installDeviceDesc:
-        'Aro をローカルにインストールしてから、このコンピュータで新しいセッションを開きます。確認するまでインストールは始まりません。',
+        'OLYQA をローカルにインストールしてから、このコンピュータで新しいセッションを開きます。確認するまでインストールは始まりません。',
       installDeviceConfirm: 'ローカルにインストール',
       connectExistingInstead: '代わりに既存環境へ接続'
     },
@@ -2129,7 +2129,7 @@ export const ja = defineLocale({
       menuItem: 'リモートホストに接続…',
       badge: (host: string) => `${host} で実行中`,
       title: (profile: string) => `${profile} をリモートホストに接続`,
-      description: 'このプロファイルのセッションは、このパソコンではなく指定したリモートの Aro で実行されます。',
+      description: 'このプロファイルのセッションは、このパソコンではなく指定したリモートの OLYQA で実行されます。',
       urlLabel: 'リモートアドレス',
       urlPlaceholder: 'https://aro.example.com',
       urlInvalid: 'http:// または https:// で始まる完全なアドレスを入力してください',
@@ -2165,7 +2165,7 @@ export const ja = defineLocale({
     setAsDefault: 'デフォルトに設定',
     defaultProfile: 'デフォルトのプロファイル',
     defaultSet: name => `${name} をデフォルトに設定しました`,
-    defaultDescription: 'Aro の起動時と新しいチャットに使用します。既存のセッションのプロファイルは変わりません。',
+    defaultDescription: 'OLYQA の起動時と新しいチャットに使用します。既存のセッションのプロファイルは変わりません。',
     failedSetDefault: 'デフォルトのプロファイルを設定できませんでした',
     setColor: color => `カラー ${color} に設定`,
     autoColor: '自動',
@@ -2204,7 +2204,7 @@ export const ja = defineLocale({
     deleteDescMid: ' が削除され、その ',
     deleteDescSuffix: ' ディレクトリが削除されます。この操作は元に戻せません。',
     deleting: '削除中...',
-    createDesc: 'プロファイルは独立した Aro 環境です：設定、スキル、SOUL.md が別々になります。',
+    createDesc: 'プロファイルは独立した OLYQA 環境です：設定、スキル、SOUL.md が別々になります。',
     nameLabel: '名前',
     cloneFrom: '複製元',
     cloneFromNone: 'なし（空）',
@@ -2235,7 +2235,7 @@ export const ja = defineLocale({
   },
 
   modelAssignment: {
-    saveFailed: 'Aro はモデルの変更を保存しませんでした。',
+    saveFailed: 'OLYQA はモデルの変更を保存しませんでした。',
     confirmTitle: 'モデル選択の警告',
     confirmDetail: 'このトレードオフを受け入れる場合のみ確認してください。',
     confirmAction: '確認',
@@ -2301,7 +2301,7 @@ export const ja = defineLocale({
     everyHourAt: minute => `毎時 :${minute} に`,
     newCron: '新しい Cron',
     emptyDescNew:
-      'Cron 式でプロンプトを実行するスケジュールを設定します。Aro が実行して、選択した宛先に結果を送信します。',
+      'Cron 式でプロンプトを実行するスケジュールを設定します。OLYQA が実行して、選択した宛先に結果を送信します。',
     emptyDescSearch: '検索キーワードを広げてください。',
     emptyTitleNew: 'スケジュールされたジョブがまだありません',
     emptyTitleSearch: '一致なし',
@@ -2550,9 +2550,9 @@ export const ja = defineLocale({
         'プロジェクトは以前の接続またはプロファイルで作成されました。そこに戻ってください。IDEA.md は書き込まれていません。',
       createFailed: 'プロジェクトを作成できませんでした',
       staleBackend:
-        'プロジェクトを作成するには Aro バックエンドを更新してください。バックエンドがこのデスクトップアプリより古いです（設定 → 更新 → バックエンド）。',
+        'プロジェクトを作成するには OLYQA バックエンドを更新してください。バックエンドがこのデスクトップアプリより古いです（設定 → 更新 → バックエンド）。',
       deleteConfirm:
-        'Aro から保存済みプロジェクトを削除します。ファイル・git リポジトリ・ワークツリーはそのまま残ります。',
+        'OLYQA から保存済みプロジェクトを削除します。ファイル・git リポジトリ・ワークツリーはそのまま残ります。',
       startWork: '新しいワークツリー',
       newWorktreeTitle: '新しいワークツリー',
       newWorktreeDesc: 'このワークツリーのブランチ名を入力してください。',
@@ -2562,7 +2562,7 @@ export const ja = defineLocale({
       baseBranchNone: 'ブランチが見つかりません',
       startWorkFailed: 'ワークツリーを作成できませんでした',
       worktreeStaleBackend:
-        'このリモート接続でワークツリーを作成するには Aro バックエンドを更新してください — git ワークツリー API 以前のバージョンです。',
+        'このリモート接続でワークツリーを作成するには OLYQA バックエンドを更新してください — git ワークツリー API 以前のバージョンです。',
       worktreeProjectLabel: 'プロジェクト',
       worktreeProjectPlaceholder: 'プロジェクトを検索…',
       worktreeProjectNone: 'フォルダのあるプロジェクトがありません',
@@ -2651,12 +2651,12 @@ export const ja = defineLocale({
     projectAttachHint: '入力欄の上でプロジェクトを選ぶか、そのまま入力してください。後から追加することもできます。',
     message: 'メッセージ',
     wakingProfile: profile => `${profile} を起動中…`,
-    placeholderStarting: 'Aro を起動中...',
-    placeholderReconnecting: 'Aro に再接続中…',
+    placeholderStarting: 'OLYQA を起動中...',
+    placeholderReconnecting: 'OLYQA に再接続中…',
     placeholderFollowUp: 'フォローアップを送信',
     newSessionPlaceholders: [
       '何を作りますか？',
-      'Aro にタスクを与える',
+      'OLYQA にタスクを与える',
       '何か考えていることはありますか？',
       '必要なことを説明してください',
       '何に取り組みますか？',
@@ -2747,7 +2747,7 @@ export const ja = defineLocale({
       '/egress': 'Docker の送信プロキシの状態を表示',
       '/context': 'コンテキスト使用量、内訳、圧縮統計、処理速度を表示',
       '/whoami': 'スラッシュコマンドのアクセス権を表示',
-      '/profile': 'アクティブな Aro プロファイルを切り替え',
+      '/profile': 'アクティブな OLYQA プロファイルを切り替え',
       '/codex-runtime': 'OpenAI/Codex モデルの Codex app-server ランタイムを切り替え',
       '/personality': 'このセッションの人格を切り替え',
       '/battery': 'ステータスバーのバッテリー表示を切り替え',
@@ -2774,7 +2774,7 @@ export const ja = defineLocale({
       '/subscription': 'Nous のプランを確認し、ブラウザーで変更',
       '/topup': 'Nous の残高を表示し、請求を管理',
       '/platform': '問題のあるゲートウェイプラットフォームを一時停止、再開、一覧表示',
-      '/version': 'Aro Agent のバージョンを表示',
+      '/version': 'OLYQA Agent のバージョンを表示',
       '/debug': 'デバッグレポートを作成',
       '/model': 'このセッションのモデルを切り替え'
     },
@@ -2789,7 +2789,7 @@ export const ja = defineLocale({
       'composer.history': 'ポップオーバー / 履歴を切り替え'
     },
     attachUrlTitle: 'URL を添付',
-    attachUrlDesc: 'Aro がページを取得し、このターンのコンテキストとして含めます。',
+    attachUrlDesc: 'OLYQA がページを取得し、このターンのコンテキストとして含めます。',
     urlPlaceholder: 'https://example.com/post',
     urlHintPre: '完全な URL を入力してください。例: ',
     attach: '添付',
@@ -3010,7 +3010,7 @@ export const ja = defineLocale({
       createPr: 'PR を作成',
       openPr: 'PR を開く',
       ghMissing: 'PR を開くには GitHub CLI (gh) をインストールしてサインインしてください',
-      agentShip: 'Aro にコミットと PR を任せる',
+      agentShip: 'OLYQA にコミットと PR を任せる',
       agentShipUnavailable: 'この変更を持つチャットが画面にありません。',
       agentShipPrompt:
         '現在の変更を確認し、分かりやすい Conventional Commits 形式でコミットし、ブランチをプッシュして、プルリクエストを作成してください。',
@@ -3029,17 +3029,17 @@ export const ja = defineLocale({
     channels: { stable: '安定版', canary: '先行版' },
     bundleSwapPending: '再起動して更新を完了',
     bundleSwapPendingDesc:
-      '更新されたアプリはすでにインストール済みです。Aro を再起動するだけで新しいビルドが読み込まれます。チャットや設定はそのまま保持されます。',
-    bundleSwapPendingAction: 'Aro を再起動',
+      '更新されたアプリはすでにインストール済みです。OLYQA を再起動するだけで新しいビルドが読み込まれます。チャットや設定はそのまま保持されます。',
+    bundleSwapPendingAction: 'OLYQA を再起動',
     stages: {
       idle: '準備中…',
       prepare: '準備中…',
       fetch: 'ダウンロード中…',
       pull: 'もうすぐ完了…',
       pydeps: '仕上げ中…',
-      update: 'Aro を更新中…',
+      update: 'OLYQA を更新中…',
       rebuild: 'デスクトップアプリを再ビルド中…',
-      restart: 'Aro を再起動中…',
+      restart: 'OLYQA を再起動中…',
       done: '更新が完了しました',
       manual: 'ターミナルから更新',
       guiSkew: 'デスクトップアプリを更新してください',
@@ -3049,7 +3049,7 @@ export const ja = defineLocale({
     checkFailedTitle: '更新を確認できませんでした',
     tryAgain: '再試行',
     notAvailableTitle: '更新は利用できません',
-    unsupportedMessage: 'このバージョンの Aro はアプリ内から自分を更新できません。',
+    unsupportedMessage: 'このバージョンの OLYQA はアプリ内から自分を更新できません。',
     connectionRetry: '接続を確認してもう一度試してください。',
     gitUnusable: 'このコンピューターで Git を実行できなかったため、更新を確認できませんでした。',
     latestBody: '最新バージョンを実行しています。',
@@ -3057,9 +3057,9 @@ export const ja = defineLocale({
     latestBodyBackend: 'バックエンドは最新バージョンを実行しています。',
     allSetTitle: '準備完了',
     availableTitle: '新しい更新が利用可能',
-    availableBody: '新しいバージョンの Aro をインストールする準備ができています。',
+    availableBody: '新しいバージョンの OLYQA をインストールする準備ができています。',
     availableTitleBackend: 'バックエンドの更新があります',
-    availableBodyBackend: '接続中の Aro バックエンドの新しいバージョンをインストールできます。',
+    availableBodyBackend: '接続中の OLYQA バックエンドの新しいバージョンをインストールできます。',
     availableBodyNoChangelog:
       '新しいバージョンを利用できます。このインストール形式ではリリースノートは表示できません。',
     updateNow: '今すぐ更新',
@@ -3069,31 +3069,31 @@ export const ja = defineLocale({
     manualTitle: 'ターミナルから更新',
     manualUnavailableTitle: 'ここからは更新できません',
     manualBody:
-      'Aro をコマンドラインからインストールしたため、更新もそこで実行されます。これをターミナルに貼り付けてください:',
+      'OLYQA をコマンドラインからインストールしたため、更新もそこで実行されます。これをターミナルに貼り付けてください:',
     manualBodyBackend:
-      'Aro バックエンドはこのアプリの外部で管理されています。ホストするサーバーで次のコマンドを実行してください:',
-    manualPickedUp: 'Aro は次回起動時に新しいバージョンを読み込みます。',
+      'OLYQA バックエンドはこのアプリの外部で管理されています。ホストするサーバーで次のコマンドを実行してください:',
+    manualPickedUp: 'OLYQA は次回起動時に新しいバージョンを読み込みます。',
     manualPickedUpBackend: 'バックエンドは更新完了後に新しいバージョンを読み込みます。',
     guiSkewTitle: 'デスクトップアプリを更新してください',
     guiSkewBody:
-      'バックエンドは更新されましたが、このデスクトップアプリのパッケージは変更されていません。一致させるために Aro デスクトップアプリ（AppImage / .deb / .rpm）を更新または再インストールしてください。',
+      'バックエンドは更新されましたが、このデスクトップアプリのパッケージは変更されていません。一致させるために OLYQA デスクトップアプリ（AppImage / .deb / .rpm）を更新または再インストールしてください。',
     copy: 'コピー',
     copied: 'コピーしました',
     done: '完了',
     applyingBody:
-      'Aro アップデーターが独自のウィンドウで引き継ぎ、完了後に自動的に Aro を再度開きます。更新中はご自分で Aro を開き直さないでください。',
-    applyingBodyBackend: 'リモートバックエンドが更新を適用して再起動します。復帰すると Aro が自動的に再接続します。',
-    applyingClose: 'このウィンドウは更新中に閉じ、その後 Aro が自動的に再度開きます。',
+      'OLYQA アップデーターが独自のウィンドウで引き継ぎ、完了後に自動的に OLYQA を再度開きます。更新中はご自分で OLYQA を開き直さないでください。',
+    applyingBodyBackend: 'リモートバックエンドが更新を適用して再起動します。復帰すると OLYQA が自動的に再接続します。',
+    applyingClose: 'このウィンドウは更新中に閉じ、その後 OLYQA が自動的に再度開きます。',
     errorTitle: '更新が完了しませんでした',
     errorBody: 'ご安心ください。何も失われていません。今すぐ再試行できます。',
-    blockerTitle: 'Aro を更新するためにローカルプレビューを閉じますか？',
+    blockerTitle: 'OLYQA を更新するためにローカルプレビューを閉じますか？',
     blockerBody:
       '更新する前に、これらのローカルプレビューを停止する必要があります。ファイルが変更または削除されることはありません。',
-    foreignBlockerTitle: '他のプロセスを閉じて Aro を更新',
+    foreignBlockerTitle: '他のプロセスを閉じて OLYQA を更新',
     foreignBlockerBody:
-      'Aro はこれらのプロセスを安全に自動終了できません。各プロセスを所有するアプリ、ターミナル、またはサービスを閉じてから、もう一度更新してください。',
+      'OLYQA はこれらのプロセスを安全に自動終了できません。各プロセスを所有するアプリ、ターミナル、またはサービスを閉じてから、もう一度更新してください。',
     mixedBlockerBody:
-      'Aro は以下のローカルプレビューを閉じることができます。更新を続けるには、他のプロセスを手動で閉じる必要があります。',
+      'OLYQA は以下のローカルプレビューを閉じることができます。更新を続けるには、他のプロセスを手動で閉じる必要があります。',
     closePreviewsAndUpdate: 'プレビューを閉じて更新',
     closePreviewsAndCheckAgain: 'プレビューを閉じて再確認',
     localPreview: 'ローカルプレビュー',
@@ -3146,13 +3146,13 @@ export const ja = defineLocale({
     justNowSuffix: ' · たった今',
     bundleOutOfSync: 'アプリのビルドが古くなっています',
     bundleOutOfSyncDesc:
-      'Aro ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能(Bot Mode など)は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
+      'OLYQA ランタイムは更新されましたが、デスクトップアプリ自体は古いビルドのままです。アプリを更新するまで、新しいインターフェース機能(Bot Mode など)は表示されません。下の更新を実行してアプリを再ビルドしてください。それでもこの警告が消えない場合は、最新のデスクトップインストーラーから再インストールしてください。',
     bundleOutOfSyncAction: 'インストーラーを入手',
     checkingShort: '確認中…'
   },
 
   guidedGreeting: {
-    line: 'やあ、どうぞ。Aro です。二分だけください、あなたに合わせて整えます。それから、本当にやりたいことに取りかかりましょう。\n\nまずは、何とお呼びすればいいですか。',
+    line: 'やあ、どうぞ。OLYQA です。二分だけください、あなたに合わせて整えます。それから、本当にやりたいことに取りかかりましょう。\n\nまずは、何とお呼びすればいいですか。',
     nameSuggestion: (name: string) => `（よければ、${name} さんとお呼びします。）`
   },
   install: {
@@ -3163,7 +3163,7 @@ export const ja = defineLocale({
       skipped: 'スキップ',
       failed: '失敗'
     },
-    oneTimeTitle: 'Aro には一度限りのインストールが必要です',
+    oneTimeTitle: 'OLYQA には一度限りのインストールが必要です',
     unsupportedDesc: platform =>
       `${platform} では自動の初回インストールはまだ利用できません。ターミナルを開いて以下のコマンドを実行し、このアプリを再起動してください。以降の起動ではこの手順はスキップされます。`,
     installCommand: 'インストールコマンド',
@@ -3171,25 +3171,25 @@ export const ja = defineLocale({
     viewDocs: 'インストールドキュメントを見る',
     installTo: 'インストール先',
     retryAfterRun: '実行しました — 再試行',
-    setupChoiceTitle: 'Aro Desktop をセットアップ',
+    setupChoiceTitle: 'OLYQA Desktop をセットアップ',
     setupChoiceDesc:
-      'すでに実行している Aro ゲートウェイに接続するか、このコンピューターに Aro をローカルインストールします。',
-    connectExistingTitle: '既存の Aro に接続',
+      'すでに実行している OLYQA ゲートウェイに接続するか、このコンピューターに OLYQA をローカルインストールします。',
+    connectExistingTitle: '既存の OLYQA に接続',
     connectExistingShort: '既存環境に接続',
     connectExistingDesc:
       'セッショントークンまたはブラウザーサインインでリモートバックエンドを使用します。ローカルインストールは開始されません。',
-    installLocalTitle: 'Aro をローカルにインストール',
-    installLocalDesc: 'Aro をダウンロードし、Python 環境を作成して、このコンピューターでバックエンドを実行します。',
+    installLocalTitle: 'OLYQA をローカルにインストール',
+    installLocalDesc: 'OLYQA をダウンロードし、Python 環境を作成して、このコンピューターでバックエンドを実行します。',
     localStartUnavailable:
-      'ローカルインストールを開始できません。Aro Desktop を再起動して、もう一度お試しください。',
-    remoteSetupTitle: '既存の Aro に接続',
+      'ローカルインストールを開始できません。OLYQA Desktop を再起動して、もう一度お試しください。',
+    remoteSetupTitle: '既存の OLYQA に接続',
     remoteSetupDesc:
-      'ゲートウェイ URL を入力してください。Aro Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
+      'ゲートウェイ URL を入力してください。OLYQA Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
     remoteUrlTitle: 'ゲートウェイ URL',
-    remoteUrlDesc: 'Aro ゲートウェイのベース URL を使用します。リモートの場合は https:// を含めてください。',
+    remoteUrlDesc: 'OLYQA ゲートウェイのベース URL を使用します。リモートの場合は https:// を含めてください。',
     remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: 'ゲートウェイ認証方式を検出中...',
-    probeError: 'その Aro ゲートウェイに到達できませんでした。',
+    probeError: 'その OLYQA ゲートウェイに到達できませんでした。',
     identityProvider: 'ID プロバイダー',
     authTitle: '認証',
     authNeedsOauth: provider => `このゲートウェイをテストする前に ${provider} でサインインしてください。`,
@@ -3209,12 +3209,12 @@ export const ja = defineLocale({
     applyRemote: '適用して再接続',
     backToSetup: '戻る',
     failedTitle: 'インストールに失敗しました',
-    settingUpTitle: 'Aro Agent を設定中',
+    settingUpTitle: 'OLYQA Agent を設定中',
     finishingTitle: '仕上げ中',
     failedDesc:
-      'インストール手順のいずれかが失敗しました。Windows では、別の Aro CLI またはデスクトップインスタンスが実行中の場合に発生することがあります。実行中の Aro インスタンスをすべて停止してから再試行してください。詳細は以下またはデスクトップログで確認できます。',
+      'インストール手順のいずれかが失敗しました。Windows では、別の OLYQA CLI またはデスクトップインスタンスが実行中の場合に発生することがあります。実行中の OLYQA インスタンスをすべて停止してから再試行してください。詳細は以下またはデスクトップログで確認できます。',
     activeDesc:
-      'これは一回限りのセットアップです。Aro インストーラーが依存関係をダウンロードしてマシンを設定しています。以降の起動ではこの手順はスキップされます。',
+      'これは一回限りのセットアップです。OLYQA インストーラーが依存関係をダウンロードしてマシンを設定しています。以降の起動ではこの手順はスキップされます。',
     progress: (completed, total) => `${total} ステップ中 ${completed} 完了`,
     currentStage: stage => ` — 現在: ${stage}`,
     fetchingManifest: 'インストーラーマニフェストを取得中...',
@@ -3233,16 +3233,16 @@ export const ja = defineLocale({
 
   onboarding: {
     keyTitle: 'API キーを追加して始めましょう',
-    keyDescription: 'モデルプロバイダーに接続して Aro を使い始めましょう。',
+    keyDescription: 'モデルプロバイダーに接続して OLYQA を使い始めましょう。',
     saveContinue: '保存して続行',
-    purposeTitle: 'Aro を何に使いますか？',
+    purposeTitle: 'OLYQA を何に使いますか？',
     purposeDescription: '用途に合ったワークスペースを選択します。後から変更できます。',
     officeTitle: '事務・クリエイティブ',
     officeDescription: '執筆、調査、計画、日常のタスク。',
     codingTitle: 'コーディング',
     codingDescription: 'ターミナル、ファイル、開発ツールでソフトウェアを作成します。',
     detailTitle: 'どこまで表示しますか？',
-    detailDescription: 'Aro の作業内容の表示方法を選択します。',
+    detailDescription: 'OLYQA の作業内容の表示方法を選択します。',
     resultsTitle: '結果のみ',
     resultsDescription: '会話と回答に集中できます。',
     importantTitle: '重要なステップ',
@@ -3254,12 +3254,12 @@ export const ja = defineLocale({
     readyTitle: 'Your workspace is ready',
     readyDesc: 'Review your connected model, then enter the workspace.',
 
-    setupLabel: 'Aro setup',
+    setupLabel: 'OLYQA setup',
     runtimeStep: 'Runtime',
     providerStep: 'Provider',
     workspaceStep: 'Workspace',
     setupHint: 'Connect your runtime and a model provider, then make yourself at home.',
-    welcomeTitle: 'Welcome to Aro',
+    welcomeTitle: 'Welcome to OLYQA',
     welcomeDesc: 'じっくり考え、かたちにする。',
     recoveryTitle: 'Connect a provider to continue',
     recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
@@ -3269,10 +3269,10 @@ export const ja = defineLocale({
     explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',
     workspaceAction: 'Enter workspace',
 
-    headerTitle: 'Aro Agent のセットアップをしましょう',
+    headerTitle: 'OLYQA Agent のセットアップをしましょう',
     headerDesc: 'チャットを始めるにはモデルプロバイダーを接続してください。ほとんどのオプションはワンクリックです。',
-    preparingInstall: 'Aro はインストールを完了中です。初回実行では通常 1 分以内に完了します。',
-    starting: 'Aro を起動中…',
+    preparingInstall: 'OLYQA はインストールを完了中です。初回実行では通常 1 分以内に完了します。',
+    starting: 'OLYQA を起動中…',
     lookingUpProviders: 'プロバイダーを検索中...',
     collapse: '折りたたむ',
     otherProviders: 'その他のプロバイダー',
@@ -3280,7 +3280,7 @@ export const ja = defineLocale({
     chooseLater: '後で設定',
     recommended: '推奨',
     connected: '接続済み',
-    featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル — Aro を実行するための推奨方法',
+    featuredPitch: '1 つのサブスクリプションで 300 以上の最先端モデル — OLYQA を実行するための推奨方法',
     fireworksPitch: '直接モデル API — Fireworks がホストする最先端モデル',
     localModelsTitle: 'モデルをローカルで実行',
     localModelsPitch: 'アカウント不要——モデルをダウンロードしてこのマシンで実行',
@@ -3300,7 +3300,7 @@ export const ja = defineLocale({
       local: {
         short: 'セルフホスト',
         description:
-          'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に Aro を接続。'
+          'ローカルまたはセルフホストの OpenAI 互換エンドポイント（vLLM、llama.cpp、Ollama など）に OLYQA を接続。'
       }
     },
     backToSignIn: 'サインインに戻る',
@@ -3312,7 +3312,7 @@ export const ja = defineLocale({
     update: '更新',
     flowSubtitles: {
       pkce: 'ブラウザーを開いてサインインし、ここに戻ります',
-      device_code: 'ブラウザーで確認ページを開きます — Aro が自動接続します',
+      device_code: 'ブラウザーで確認ページを開きます — OLYQA が自動接続します',
       external: 'ターミナルで一度サインインして、チャットに戻ります'
     },
     startingSignIn: provider => `${provider} のサインインを開始中...`,
@@ -3325,12 +3325,12 @@ export const ja = defineLocale({
     pickDifferentProvider: '別のプロバイダーを選択',
     signInWith: provider => `${provider} でサインイン`,
     openedBrowser: provider => `${provider} をブラウザーで開きました。`,
-    authorizeThere: 'そこで Aro を承認してください。',
+    authorizeThere: 'そこで OLYQA を承認してください。',
     copyAuthCode: '認証コードをコピーして以下に貼り付けてください。',
     pasteAuthCode: '認証コードを貼り付け',
     reopenAuthPage: '認証ページを再度開く',
     autoBrowser: provider =>
-      `${provider} をブラウザーで開きました。Aro をそこで承認すれば自動接続されます。コピーや貼り付けは不要です。`,
+      `${provider} をブラウザーで開きました。OLYQA をそこで承認すれば自動接続されます。コピーや貼り付けは不要です。`,
     reopenSignInPage: 'サインインページを再度開く',
     waitingAuthorize: '承認を待っています...',
     externalPending: provider =>
@@ -3454,13 +3454,13 @@ export const ja = defineLocale({
       update: '更新',
       updateInProgress: '更新中',
       commitsBehind: (count, branch) => `${branch} より ${count} コミット遅れています`,
-      desktopVersion: version => `Aro Desktop v${version}`,
+      desktopVersion: version => `OLYQA Desktop v${version}`,
       backendVersion: version => `バックエンド v${version}`,
       clientLabel: version => `クライアント v${version}`,
       connectionSsh: host => `SSH: ${host}`,
       connectionRemote: host => `リモート: ${host}`,
       connectionCloud: host => `クラウド: ${host}`,
-      connectionCloudTooltip: host => `Aro Cloud · ${host}`,
+      connectionCloudTooltip: host => `OLYQA Cloud · ${host}`,
       connectionSshTooltip: host => `SSH · ${host}`,
       connectionRemoteTooltip: host => `Remote · ${host}`,
       backendLabel: version => `バックエンド v${version}`,
@@ -3606,7 +3606,7 @@ export const ja = defineLocale({
     binaryTitle: 'これはバイナリファイルのようです',
     binaryBody: label => `${label} をプレビューすると読み取り不能なテキストが表示される場合があります。`,
     largeTitle: 'このファイルは大きいです',
-    largeBody: (label, size) => `${label} は ${size} です。Aro は最初の 512 KB のみを表示します。`,
+    largeBody: (label, size) => `${label} は ${size} です。OLYQA は最初の 512 KB のみを表示します。`,
     previewAnyway: 'とにかくプレビュー',
     truncated: '最初の 512 KB を表示しています。',
     noInlineTitle: 'インラインプレビューなし',
@@ -3648,11 +3648,11 @@ export const ja = defineLocale({
         'このアドレスはエージェントを実行しているマシンを指しており、このマシンではありません。ブラウザペインはページをローカルで読み込むため、リモートの開発サーバーにはポート転送か到達可能なホスト名が必要です。',
       failedToLoad: 'プレビューの読み込みに失敗しました',
       tryAgain: '再試行',
-      restarting: 'Aro を再起動中...',
-      askRestart: 'Aro にサーバーの再起動を依頼',
-      lookingRestart: taskId => `Aro は再起動するプレビューサーバーを検索中です (${taskId})`,
+      restarting: 'OLYQA を再起動中...',
+      askRestart: 'OLYQA にサーバーの再起動を依頼',
+      lookingRestart: taskId => `OLYQA は再起動するプレビューサーバーを検索中です (${taskId})`,
       restartingTitle: 'プレビューサーバーを再起動中',
-      restartingMessage: 'Aro はバックグラウンドで作業中です。進捗はプレビューコンソールで確認してください。',
+      restartingMessage: 'OLYQA はバックグラウンドで作業中です。進捗はプレビューコンソールで確認してください。',
       startRestartFailed: message => `サーバー再起動を開始できませんでした: ${message}`,
       restartFailed: 'サーバーの再起動に失敗しました',
       hideConsole: 'プレビューコンソールを非表示',
@@ -3664,7 +3664,7 @@ export const ja = defineLocale({
       reload: 'ページを再読み込み',
       address: 'アドレス',
       addressPlaceholder: 'アドレスを入力',
-      blankPageBody: '上のアドレス欄に入力するか、Aro にページを開くよう頼んでください。',
+      blankPageBody: '上のアドレス欄に入力するか、OLYQA にページを開くよう頼んでください。',
       browserOptions: "ブラウザーのオプション",
       showFullUrl: "完全な URL を表示",
       showFullUrlDescription: "アドレスバーにパス、クエリ、フラグメントを表示します",
@@ -3676,15 +3676,15 @@ export const ja = defineLocale({
       mobileViewport: "モバイル",
       tabletViewport: "タブレット",
       finishedRestarting: message =>
-        `Aro がプレビューサーバーの再起動を完了しました${message ? `: ${message}` : ''}`,
+        `OLYQA がプレビューサーバーの再起動を完了しました${message ? `: ${message}` : ''}`,
       failedRestarting: message => `サーバーの再起動に失敗しました: ${message}`,
       unknownError: '不明なエラー',
       restartedTitle: 'プレビューサーバーが再起動しました',
       reloadingNow: 'プレビューを再読み込み中です。',
       restartFailedTitle: 'プレビューの再起動に失敗しました',
-      restartFailedMessage: 'Aro がサーバーを再起動できませんでした。',
+      restartFailedMessage: 'OLYQA がサーバーを再起動できませんでした。',
       stillWorking:
-        'Aro はまだ作業中ですが、再起動の結果がまだ届いていません。サーバーコマンドがフォアグラウンドで実行されている可能性があります。',
+        'OLYQA はまだ作業中ですが、再起動の結果がまだ届いていません。サーバーコマンドがフォアグラウンドで実行されている可能性があります。',
       workspaceReloading: 'ワークスペースが変更され、プレビューを再読み込み中',
       fileChanged: url => `ファイルが変更され、プレビューを再読み込み中: ${url}`,
       filesChanged: (count, url) => `${count} 件のファイルが変更され、プレビューを再読み込み中: ${url}`,
@@ -3700,13 +3700,13 @@ export const ja = defineLocale({
 
   interfaceMode: {
     title: 'インターフェースモード',
-    hint: '表示される内容が変わるだけで、Aro にできることは変わりません。',
+    hint: '表示される内容が変わるだけで、OLYQA にできることは変わりません。',
     sessionNote:
       'シンプルモードで設定されています。ここでの変更はこのセッション中のみ有効です。自分の設定にするには詳細モードに切り替えてください。',
     simple: {
       label: 'シンプル',
       description:
-        'Aro と話すための表示。サイドバーとチャットのみ。ターミナル、ファイル、差分のペインは表示しません。'
+        'OLYQA と話すための表示。サイドバーとチャットのみ。ターミナル、ファイル、差分のペインは表示しません。'
     },
     advanced: {
       label: '詳細',
@@ -3813,7 +3813,7 @@ export const ja = defineLocale({
       you: 'あなた',
       loadingSession: 'セッションを読み込み中',
       showEarlier: '以前のメッセージを表示',
-      loadingResponse: 'Aro が応答を読み込み中',
+      loadingResponse: 'OLYQA が応答を読み込み中',
       resumeWhenBackgroundDone: count =>
         count === 1
           ? 'バックグラウンドタスクの完了後に再開します'
@@ -3834,7 +3834,7 @@ export const ja = defineLocale({
       errorGenericProvider: 'AI サービス',
       errorLayerBodies: {
         generic:
-          'Aro の返信中に問題が発生しました。再試行してください。問題が続く場合はエラー詳細をコピーしてください。',
+          'OLYQA の返信中に問題が発生しました。再試行してください。問題が続く場合はエラー詳細をコピーしてください。',
         provider:
           'AI サービスがリクエストを完了できませんでした。少し待って再試行するか、プロバイダーを切り替えてください。',
         endpoint:
@@ -3858,7 +3858,7 @@ export const ja = defineLocale({
         },
         invalid_response: {
           title: 'AI サービスが読み取れない応答を返しました',
-          body: provider => `${provider} は Aro が読み取れない内容を返しました。しばらくしてから再試行してください。`
+          body: provider => `${provider} は OLYQA が読み取れない内容を返しました。しばらくしてから再試行してください。`
         },
         empty_response: {
           title: 'AI サービスが空の応答を返しました',
@@ -3890,7 +3890,7 @@ export const ja = defineLocale({
         ssl_cert_verification: {
           title: '安全な接続に失敗しました',
           body: provider =>
-            `Aro は ${provider} との安全な接続を検証できませんでした。ネットワークやプロキシの設定を確認するか、プロバイダーを切り替えて再送してください。`
+            `OLYQA は ${provider} との安全な接続を検証できませんでした。ネットワークやプロキシの設定を確認するか、プロバイダーを切り替えて再送してください。`
         }
       },
       errorLayers: {
@@ -3941,7 +3941,7 @@ export const ja = defineLocale({
       attachingFile: '添付中…'
     },
     approval: {
-      gatewayDisconnected: 'Aro ゲートウェイが接続されていません',
+      gatewayDisconnected: 'OLYQA ゲートウェイが接続されていません',
       sendFailed: '承認応答を送信できませんでした',
       run: '実行',
       command: 'コマンド',
@@ -3952,12 +3952,12 @@ export const ja = defineLocale({
       reject: '拒否',
       alwaysTitle: 'このコマンドを常に許可しますか？',
       alwaysDescription: pattern =>
-        `これにより "${pattern}" パターンが永続的な許可リスト (~/.aro/config.yaml) に追加されます。Aro はこのセッションや将来のセッションで、このようなコマンドについて再度尋ねません。`,
+        `これにより "${pattern}" パターンが永続的な許可リスト (~/.aro/config.yaml) に追加されます。OLYQA はこのセッションや将来のセッションで、このようなコマンドについて再度尋ねません。`,
       alwaysAllow: '常に許可'
     },
     clarify: {
       notReady: '明確化リクエストはまだ準備できていません',
-      gatewayDisconnected: 'Aro ゲートウェイが接続されていません',
+      gatewayDisconnected: 'OLYQA ゲートウェイが接続されていません',
       sendFailed: '明確化応答を送信できませんでした',
       loadingQuestion: '質問を読み込み中…',
       other: 'その他（回答を入力）',
@@ -4096,7 +4096,7 @@ export const ja = defineLocale({
   },
 
   prompts: {
-    gatewayDisconnected: 'Aro ゲートウェイが接続されていません',
+    gatewayDisconnected: 'OLYQA ゲートウェイが接続されていません',
     sudoSendFailed: 'sudo パスワードを送信できませんでした',
     secretSendFailed: 'シークレットを送信できませんでした',
     sudoTitle: '管理者パスワード',
@@ -4108,7 +4108,7 @@ export const ja = defineLocale({
       'Bot Screen のパッケージ（TigerVNC + Xfce）をゲートウェイホストにインストールするため、sudo パスワードが必要です。そのホストにのみ送信されます。',
     sudoPlaceholder: 'sudo パスワード',
     secretTitle: 'シークレットが必要です',
-    secretDesc: 'Aro は続行するための認証情報が必要です。',
+    secretDesc: 'OLYQA は続行するための認証情報が必要です。',
     secretPlaceholder: 'シークレット値',
     vaultUnlockSendFailed: 'マスターパスワードを送信できませんでした',
     vaultUnlockTitle: name => `${name} のロックを解除`,
@@ -4120,7 +4120,7 @@ export const ja = defineLocale({
     vaultSaveSendFailed: 'ログイン情報を保存できませんでした',
     vaultSaveTitle: site => `${site} のログイン情報を保存しますか？`,
     vaultSaveDesc: origin =>
-      `Aro は ${origin} のサインインページに到達しましたが、保存されたログイン情報がありません。ここで一度入力すると、このマシン上で暗号化して保存され、ページに直接入力されます。モデルはパスワードを一切見ません。`,
+      `OLYQA は ${origin} のサインインページに到達しましたが、保存されたログイン情報がありません。ここで一度入力すると、このマシン上で暗号化して保存され、ページに直接入力されます。モデルはパスワードを一切見ません。`,
     vaultSaveIdentifierLabel: 'メールアドレスまたはユーザー名',
     vaultSaveIdentifierPlaceholder: 'you@example.com',
     vaultSavePasswordPlaceholder: 'パスワード',
@@ -4130,10 +4130,10 @@ export const ja = defineLocale({
     vaultCodeSendFailed: 'コードを送信できませんでした',
     vaultCodeTitle: site => `${site} の確認コード`,
     vaultCodeDesc: site =>
-      `${site} がワンタイムコード（SMS、メール、または認証アプリ）を求めています。ここに入力すると Aro がページに入力します。モデルはコードを一切見ません。`,
+      `${site} がワンタイムコード（SMS、メール、または認証アプリ）を求めています。ここに入力すると OLYQA がページに入力します。モデルはコードを一切見ません。`,
     vaultCodeLabel: 'コード',
     vaultCodeFootnote:
-      'ヒント：「設定 → パスワードとログイン」でこのログインに認証キーを保存すると、Aro がコードを自動入力します。',
+      'ヒント：「設定 → パスワードとログイン」でこのログインに認証キーを保存すると、OLYQA がコードを自動入力します。',
     vaultCodeSkip: 'スキップ',
     vaultCodeConfirm: 'コードを入力'
   },
@@ -4210,8 +4210,8 @@ export const ja = defineLocale({
     sessionExportFailed: 'セッションをエクスポートできませんでした',
     imageSaved: '画像を保存しました',
     downloadStarted: 'ダウンロードを開始しました',
-    restartToUseSaveImage: '画像を保存するには Aro Desktop を再起動してください。',
-    restartToSaveImages: '画像を保存するには Aro Desktop を再起動してください',
+    restartToUseSaveImage: '画像を保存するには OLYQA Desktop を再起動してください。',
+    restartToSaveImages: '画像を保存するには OLYQA Desktop を再起動してください',
     imageDownloadFailed: '画像のダウンロードに失敗しました',
     openImage: '画像を開く',
     downloadImage: '画像をダウンロード',
@@ -4248,14 +4248,14 @@ export const ja = defineLocale({
       },
       skills: {
         title: '一度教えれば覚えます',
-        text: 'スキルは手順書のフォルダで、必要な場面で Aro が自分で読み込みます。'
+        text: 'スキルは手順書のフォルダで、必要な場面で OLYQA が自分で読み込みます。'
       },
       messaging: {
-        title: 'デスクを離れても Aro',
+        title: 'デスクを離れても OLYQA',
         text: 'Telegram、Discord、Slack などに接続。同じエージェント、同じ記憶のままです。'
       },
       artifacts: {
-        title: 'Aro が作ったものすべて',
+        title: 'OLYQA が作ったものすべて',
         text: '全セッションの画像・ファイル・リンクを一箇所にまとめています。'
       },
       cron: {
@@ -4268,7 +4268,7 @@ export const ja = defineLocale({
       },
       profiles: {
         title: 'プロファイルは独立しています',
-        text: 'それぞれが独自のキー・メモリ・セッションを持つ、別の Aro です。'
+        text: 'それぞれが独自のキー・メモリ・セッションを持つ、別の OLYQA です。'
       },
       'composer-mentions': {
         title: 'ファイルとコマンド',

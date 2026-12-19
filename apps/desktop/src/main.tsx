@@ -9,7 +9,7 @@ import './store/translucency'
 import './store/user-bubble-transparency'
 // Side-effect: restores chat typography before the first conversation paints.
 import './store/chat-text-scale'
-// Registers functional Aro pages and workspace appearance preferences.
+// Registers functional OLYQA pages and workspace appearance preferences.
 import './aro/register'
 // Dev-only render/state churn counters. MUST precede the `react-dom` import
 // below: react-dom captures the devtools hook at module init, so bippy has to
@@ -143,9 +143,9 @@ if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE ===
 
 const winParam = new URLSearchParams(window.location.search).get('win')
 
-// The Aro Workbench prototype is the visual source of truth. Keep the real
+// The OLYQA Workbench prototype is the visual source of truth. Keep the real
 // Hermes renderer/state/RPC stack. The detached Browser uses the same tokens
-// as the docked pane so it follows the user's Aro appearance preferences.
+// as the docked pane so it follows the user's OLYQA appearance preferences.
 if (!winParam || winParam === 'browser') {
   document.documentElement.dataset.aroUi = 'true'
   document.documentElement.dataset.aroShell = 'codex'
@@ -159,7 +159,7 @@ if (!winParam || winParam === 'browser') {
 }
 
 if (winParam === 'hud') {
-  document.title = 'Aro HUD'
+  document.title = 'OLYQA HUD'
 }
 
 // The `?win=` kinds whose Electron window is `transparent: true` and so paints

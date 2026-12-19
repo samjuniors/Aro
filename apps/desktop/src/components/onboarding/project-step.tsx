@@ -11,7 +11,7 @@ import { setToolViewMode } from '@/store/tool-view'
 
 const RECENT_LIMIT = 4
 
-/** Last first-run step: choose where Aro works. `onDone(dir)` closes onboarding; a dir opens as a project. */
+/** Last first-run step: choose where OLYQA works. `onDone(dir)` closes onboarding; a dir opens as a project. */
 export function ProjectStep({ onDone }: { onDone: (dir?: string) => void }) {
   const { t } = useI18n()
   const copy = t.onboarding
@@ -22,7 +22,7 @@ export function ProjectStep({ onDone }: { onDone: (dir?: string) => void }) {
   const [error, setError] = useState<null | string>(null)
 
   const finish = (dir?: string) => {
-    // Aro is a coding agent: show important steps, with the developer surfaces on.
+    // OLYQA is a coding agent: show important steps, with the developer surfaces on.
     setToolViewMode('product')
     setInterfaceMode('advanced')
     onDone(dir)

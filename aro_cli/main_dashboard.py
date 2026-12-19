@@ -932,7 +932,7 @@ def _attach_to_host_backend(args, headless_backend: bool) -> None:
     url = f"http://{hr.dial_host(record)}:{record.port}/?profile={wanted}"
 
     kind = "backend" if headless_backend else "dashboard"
-    print(f"Aro {kind} already running on this host: PID {record.pid}, port {record.port}.")
+    print(f"OLYQA {kind} already running on this host: PID {record.pid}, port {record.port}.")
     print(f"  Managing profile '{wanted}': {url}")
     if not headless_backend and not args.no_open:
         with contextlib.suppress(Exception):

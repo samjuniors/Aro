@@ -11,7 +11,7 @@ import { $desktopBoot, exitOfflineWorkspaceMode } from '@/store/boot'
 import { localBootFailureCopy } from './boot-failure-cause'
 
 /**
- * Non-blocking status strip rendered when the user continues into the Aro
+ * Non-blocking status strip rendered when the user continues into the OLYQA
  * workspace while the agent backend is unavailable. Keeps files, tasks,
  * rules, and local navigation usable while exposing one-click retry and
  * full recovery details.

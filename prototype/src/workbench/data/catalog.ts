@@ -8,8 +8,8 @@ export type Agent = {
 
 // Adapter catalog, not an installation or activity report.
 export const AGENTS: Agent[] = [
-  { id: "aro", name: "Aro Agent", vendor: "samjuniors", glyph: "AR", from: "#6EE7B7", to: "#10B981", kind: "hybrid", status: "connected", version: "v1.5.0",
-    models: [{ id: "aro-4-405b", label: "Aro 4 405B", ctx: "131k", price: "free" }, { id: "aro-4-70b", label: "Aro 4 70B", ctx: "131k", price: "free" }, { id: "glm-4.6", label: "GLM 4.6 (routed)", ctx: "200k", price: "$0 / sub" }],
+  { id: "aro", name: "OLYQA Agent", vendor: "samjuniors", glyph: "AR", from: "#6EE7B7", to: "#10B981", kind: "hybrid", status: "connected", version: "v1.5.0",
+    models: [{ id: "aro-4-405b", label: "OLYQA 4 405B", ctx: "131k", price: "free" }, { id: "aro-4-70b", label: "OLYQA 4 70B", ctx: "131k", price: "free" }, { id: "glm-4.6", label: "GLM 4.6 (routed)", ctx: "200k", price: "$0 / sub" }],
     strengths: ["Self-improving loop", "39 model providers", "Runs anywhere"], weakSpots: ["No inline editor yet"], invocations: 96, successRate: 86, p50: "1.6s" },
   { id: "claude-code", name: "Claude Code", vendor: "Anthropic", glyph: "CC", from: "#d4aa91", to: "#c9845b", kind: "hybrid", status: "connected", version: "2.1.4", models: [{ id: "claude-sonnet-4-6", label: "Sonnet 4.6", ctx: "200k", price: "provider pricing" }] },
   { id: "codex", name: "Codex", vendor: "OpenAI", glyph: "CX", from: "#babdb8", to: "#86af9a", kind: "hybrid", status: "connected", version: "1.9.0", models: [{ id: "gpt-5.4-codex", label: "GPT-5.4-Codex", ctx: "provider managed", price: "provider pricing" }] },

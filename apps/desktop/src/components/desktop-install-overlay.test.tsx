@@ -106,15 +106,15 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
-    expect(screen.getByText('Connect to Aro on another machine')).toBeTruthy()
-    expect(screen.getByText('Install Aro')).toBeTruthy()
+    expect(await screen.findByText('Set up OLYQA on this computer')).toBeTruthy()
+    expect(screen.getByText('Connect to OLYQA on another machine')).toBeTruthy()
+    expect(screen.getByText('Install OLYQA')).toBeTruthy()
     expect(screen.queryByText(/Will install to/i)).toBeNull()
     expect(screen.queryByText(/steps complete/i)).toBeNull()
     expect(screen.queryByText(/Fetching installer manifest/i)).toBeNull()
   })
 
-  it('continues local bootstrap only when Install Aro is selected', async () => {
+  it('continues local bootstrap only when Install OLYQA is selected', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
         setupChoice: {
@@ -128,17 +128,17 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Install Aro'))
+    fireEvent.click(await screen.findByText('Install OLYQA'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Set up Aro on this computer')).toBeTruthy()
+    expect(screen.getByText('Set up OLYQA on this computer')).toBeTruthy()
 
     act(() => {
       desktop.emitBootstrapEvent({ type: 'manifest', protocolVersion: 1, stages: [] })
     })
 
-    await waitFor(() => expect(screen.queryByText('Set up Aro on this computer')).toBeNull())
-    expect(screen.getByText('Installing Aro')).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Set up OLYQA on this computer')).toBeNull())
+    expect(screen.getByText('Installing OLYQA')).toBeTruthy()
   })
 
   it('surfaces a recoverable error when the local-bootstrap bridge is unavailable', async () => {
@@ -156,11 +156,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    const install = (await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement
+    const install = (await screen.findByText('Install OLYQA')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     expect(
-      await screen.findByText('Local installation could not start. Restart Aro Desktop and try again.')
+      await screen.findByText('Local installation could not start. Restart OLYQA Desktop and try again.')
     ).toBeTruthy()
     expect(install.disabled).toBe(false)
   })
@@ -183,14 +183,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
     // Click the instant the choice paints, before React drains the passive
     // effect that reacts to the first snapshot. A loaded runner hits this
     // window by accident; observing the DOM directly hits it every time.
-    const install = (await whenPresent('Install Aro')).closest('button') as HTMLButtonElement
+    const install = (await whenPresent('Install OLYQA')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     await act(async () => {
       await Promise.resolve()
     })
 
-    expect(screen.queryByText('Local installation could not start. Restart Aro Desktop and try again.')).toBeTruthy()
+    expect(screen.queryByText('Local installation could not start. Restart OLYQA Desktop and try again.')).toBeTruthy()
   })
 
   it('clears a stale local-start error when a repair presents a different root', async () => {
@@ -208,9 +208,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click((await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement)
+    fireEvent.click((await screen.findByText('Install OLYQA')).closest('button') as HTMLButtonElement)
     expect(
-      await screen.findByText('Local installation could not start. Restart Aro Desktop and try again.')
+      await screen.findByText('Local installation could not start. Restart OLYQA Desktop and try again.')
     ).toBeTruthy()
 
     act(() => {
@@ -222,7 +222,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       })
     })
 
-    expect(screen.queryByText('Local installation could not start. Restart Aro Desktop and try again.')).toBeNull()
+    expect(screen.queryByText('Local installation could not start. Restart OLYQA Desktop and try again.')).toBeNull()
   })
 
   it('opens the remote connection form from the first-run choice', async () => {
@@ -234,7 +234,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
 
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
     expect(screen.getByText('Test connection')).toBeTruthy()
@@ -250,13 +250,13 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
 
     fireEvent.click(screen.getByText('Back'))
 
-    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
-    expect(screen.getByText('Install Aro')).toBeTruthy()
+    expect(await screen.findByText('Set up OLYQA on this computer')).toBeTruthy()
+    expect(screen.getByText('Install OLYQA')).toBeTruthy()
   })
 
   it('requires a successful token connection test before applying remote config', async () => {
@@ -287,7 +287,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
@@ -353,7 +353,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
@@ -405,7 +405,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
     fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
       target: { value: 'https://gateway.example.com/aro' }
     })
@@ -471,7 +471,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       })
     )
     render(<DesktopInstallOverlay />)
-    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.click(await screen.findByText('Connect to OLYQA on another machine'))
     const url = screen.getByPlaceholderText('https://gateway.example.com/aro')
     fireEvent.change(url, { target: { value: 'https://a.example' } })
     fireEvent.click(await screen.findByRole('button', { name: /Sign in with/ }))
@@ -484,7 +484,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     expect(saveConnectionConfig).not.toHaveBeenCalled()
     expect(desktop.applyConnectionConfig).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Back'))
-    fireEvent.click(await screen.findByText('Install Aro'))
+    fireEvent.click(await screen.findByText('Install OLYQA'))
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
     expect(saveConnectionConfig).not.toHaveBeenCalled()
   })
@@ -503,7 +503,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Aro needs a one-time install')).toBeTruthy()
+    expect(await screen.findByText('OLYQA needs a one-time install')).toBeTruthy()
 
     fireEvent.click(screen.getByText('Connect existing'))
 
@@ -544,12 +544,12 @@ describe('DesktopInstallOverlay first-run setup', () => {
     fireEvent.click(screen.getByText('Apply and reconnect'))
 
     await waitFor(() => expect(screen.queryByText('Gateway URL')).toBeNull())
-    expect(screen.queryByText('Aro needs a one-time install')).toBeNull()
+    expect(screen.queryByText('OLYQA needs a one-time install')).toBeNull()
   })
 
   it('shows one plain error with Try again, which resets setup and reloads into the install', async () => {
     const desktop = installDesktopMock(
-      bootstrapState({ error: "Aro couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed" })
+      bootstrapState({ error: "OLYQA couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed" })
     )
 
     const reload = vi.fn()
@@ -584,7 +584,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     sessionStorage.setItem('aro.firstRun.autoInstall', '1')
 
     const desktop = installDesktopMock(
-      bootstrapState({ setupChoice: { platform: 'win32', activeRoot: 'C:\\Aro', local: 'none', bundled: false } })
+      bootstrapState({ setupChoice: { platform: 'win32', activeRoot: 'C:\\OLYQA', local: 'none', bundled: false } })
     )
 
     render(<DesktopInstallOverlay />)
@@ -595,9 +595,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 })
 
 it.each([
-  ['installed', false, 'Start Aro', /already on this computer/i, false],
-  ['bundled', true, 'Start Aro', /already on this computer/i, false],
-  [undefined, false, 'Install Aro', /downloads what it needs once/i, false]
+  ['installed', false, 'Start OLYQA', /already on this computer/i, false],
+  ['bundled', true, 'Start OLYQA', /already on this computer/i, false],
+  [undefined, false, 'Install OLYQA', /downloads what it needs once/i, false]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (
@@ -622,7 +622,7 @@ it.each([
     expect(screen.queryByText(/Will install to/i) !== null).toBe(footer)
 
     if (local !== undefined) {
-      expect(screen.queryByText('Install Aro')).toBeNull()
+      expect(screen.queryByText('Install OLYQA')).toBeNull()
     }
   }
 )

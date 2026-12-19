@@ -27,7 +27,7 @@ describe('AroAppearanceSettings', () => {
 
     expect(screen.getByRole('heading', { name: 'Appearance' })).toBeTruthy()
 
-    for (const retired of ['Aro Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
+    for (const retired of ['OLYQA Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
       expect(screen.queryByText(retired)).toBeNull()
     }
     expect(screen.queryByRole('button', { name: 'Codex Desktop' })).toBeNull()
@@ -48,7 +48,7 @@ describe('AroAppearanceSettings', () => {
     expect(screen.queryByText('Preferred Git Merge Strategy')).toBeNull()
     expect(screen.queryByText('Experimental Features (Phase 13 Slices)')).toBeNull()
     expect(screen.queryByText('Agent Adapters')).toBeNull()
-    expect(screen.queryByText('Aro Doctor')).toBeNull()
+    expect(screen.queryByText('OLYQA Doctor')).toBeNull()
   })
 
   it('controls layout density and persists conductor.density', () => {

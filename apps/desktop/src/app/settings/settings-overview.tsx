@@ -74,7 +74,7 @@ function OverviewRows({
 }
 
 /**
- * The calm landing view for Aro Settings: common tasks first, optional
+ * The calm landing view for OLYQA Settings: common tasks first, optional
  * capabilities only when known available, and advanced controls out of the
  * main flow. All links navigate to the EXISTING settings pages.
  *
@@ -124,13 +124,13 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     },
     {
       label: t.settings.nav.billing,
-      description: 'Aro Free Beta plan status, local token usage estimates, and provider billing links.',
+      description: 'OLYQA Free Beta plan status, local token usage estimates, and provider billing links.',
       icon: BarChart3,
       view: 'billing'
     },
     {
       label: t.settings.sections.workspace,
-      description: 'Choose where Aro works and which projects it discovers.',
+      description: 'Choose where OLYQA works and which projects it discovers.',
       icon: FolderOpen,
       view: 'config:workspace',
       page: 'projects'
@@ -148,7 +148,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     {
       label: t.settings.subpages.appearancePet,
       description: pet.enabled
-        ? 'Customize your selected pet, voice control and shared Aro presence.'
+        ? 'Customize your selected pet, voice control and shared OLYQA presence.'
         : 'Choose the minimal presence or an optional pet; configure voice separately.',
       icon: PawPrint,
       view: 'config:appearance',
@@ -191,7 +191,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
     },
     {
       label: t.settings.nav.about,
-      description: 'Aro version, updates and installation controls.',
+      description: 'OLYQA version, updates and installation controls.',
       icon: Info,
       view: 'about',
       page: 'updates'

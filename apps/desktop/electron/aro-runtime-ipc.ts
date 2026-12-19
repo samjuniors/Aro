@@ -1,5 +1,5 @@
 /**
- * Electron IPC registration for the Aro Runtime Supervisor (`aro:runtime:*`).
+ * Electron IPC registration for the OLYQA Runtime Supervisor (`aro:runtime:*`).
  *
  * Bridges renderer requests, streaming agent events, interactive approval/clarify
  * requests, crash diagnostics, and transport switching through Electron's
@@ -58,7 +58,7 @@ export function registerAroRuntimeIpc({
   // A missing profile means 'default', as the supervisor reads it.
   const refuseWhileRemote = (profile?: string) => {
     if (remoteActive(profile || 'default')) {
-      throw new AroRuntimeWorkerError('A remote backend is active; the local Aro worker is not started.', 'ARO_REMOTE_ACTIVE')
+      throw new AroRuntimeWorkerError('A remote backend is active; the local OLYQA worker is not started.', 'ARO_REMOTE_ACTIVE')
     }
   }
 

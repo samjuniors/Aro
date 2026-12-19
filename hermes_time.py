@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_time)."""
+"""OLYQA backward compatibility facade (aliases aro_time)."""
 import sys
 import aro_time
 

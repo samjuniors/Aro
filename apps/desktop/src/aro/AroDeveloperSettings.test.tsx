@@ -20,11 +20,11 @@ afterEach(() => {
   resetAroFeatures()
 })
 
-describe('Aro Developer Settings', () => {
+describe('OLYQA Developer Settings', () => {
   it('hides specialist controls in expandable Advanced disclosures', () => {
     render(<AroDeveloperSettings />)
 
-    const experiment = screen.getByText('Experimental Aro capabilities')
+    const experiment = screen.getByText('Experimental OLYQA capabilities')
     const details = experiment.closest('details')
     expect(details?.hasAttribute('open')).toBe(false)
     fireEvent.click(experiment)
@@ -36,12 +36,12 @@ describe('Aro Developer Settings', () => {
     expect(localStorage.getItem('aro.features')).toContain('"reviewHunks":false')
   })
 
-  it('keeps the Aro Doctor shortcut functional', () => {
+  it('keeps the OLYQA Doctor shortcut functional', () => {
     render(<AroDeveloperSettings />)
-    fireEvent.click(screen.getByText('Aro tools and diagnostics'))
+    fireEvent.click(screen.getByText('OLYQA tools and diagnostics'))
 
     for (const [label, route] of [
-      ['Aro Doctor', ARO_DOCTOR_ROUTE]
+      ['OLYQA Doctor', ARO_DOCTOR_ROUTE]
     ] as const) {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }))
       expect(navigate).toHaveBeenLastCalledWith(route)

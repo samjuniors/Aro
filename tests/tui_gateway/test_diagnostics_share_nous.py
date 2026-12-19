@@ -1,4 +1,4 @@
-"""diagnostics.share_nous is retired: Aro never uploads user diagnostics to Nous Research.
+"""diagnostics.share_nous is retired: OLYQA never uploads user diagnostics to Nous Research.
 
 The method stays registered as a refusal so older desktop builds render an inline error
 instead of an unknown-method failure.

@@ -208,7 +208,7 @@ export function VoiceAgent({ onSend, onNavigate, reply, streaming }: { onSend: (
       {open && (
         <section role="dialog" aria-label="Voice assistant" className="mb-3 w-[min(340px,calc(100vw-28px))] animate-pop overflow-hidden rounded-[20px] border border-line-strong bg-overlay/95 shadow-e4 backdrop-blur-xl">
           <div onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} className="flex cursor-grab items-center gap-2 px-3.5 pt-3 active:cursor-grabbing">
-            <span className="font-display text-[12.5px] font-semibold text-ink">Aro</span>
+            <span className="font-display text-[12.5px] font-semibold text-ink">OLYQA</span>
             <span className={cn("flex items-center gap-1 font-mono text-[10px]", tone)}><i className="size-[5px] rounded-full bg-current" />{ORB_LABEL[orbState].toLowerCase()}</span>
             <button onClick={() => { stopRecognition(); setOpen(false); }} className="ml-auto flex size-[26px] cursor-pointer items-center justify-center rounded-full text-ink-4 transition-colors hover:bg-hover hover:text-ink" aria-label="Minimise to orb"><IconX size={13} /></button>
           </div>
@@ -257,7 +257,7 @@ export function VoiceAgent({ onSend, onNavigate, reply, streaming }: { onSend: (
             onClick={() => { if (suppressClick.current) { suppressClick.current = false; return; } setOpen(true); }}
             onDoubleClick={toggleListen}
             className="relative flex size-[54px] cursor-grab items-center justify-center rounded-full transition-transform hover:scale-105 active:cursor-grabbing focus-visible:ring-focus"
-            aria-label={`Aro hands-free voice · ${ORB_LABEL[orbState]} · click to open, double-click to talk`}
+            aria-label={`OLYQA hands-free voice · ${ORB_LABEL[orbState]} · click to open, double-click to talk`}
           >
             <Orb state={orbState} size={46} levelRef={micLevel} />
           </button>

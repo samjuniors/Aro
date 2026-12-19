@@ -140,7 +140,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .new-session-action .rail-kbd { opacity: 0; transition: opacity var(--aro-dur-fast) var(--aro-ease-standard); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .new-session-action:hover .rail-kbd { opacity: 0.6; }
 
-/* Section and project-group labels: "Pinned >", "Aro v" */
+/* Section and project-group labels: "Pinned >", "OLYQA v" */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar :is([data-sidebar-section-heading], .sidebar-section-label, .aro-project-toggle) {
   min-height: 30px; padding-inline: 10px; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-3);
 }

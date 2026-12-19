@@ -230,7 +230,7 @@ export function ApprovalModePill({
 
         {/* YOLO bypass — a separate session-scoped backend switch (the `yolo`
             config key), not a fourth approvals.mode value. Grammar mirrors the
-            Aro model menu's Thinking row: label + description + Switch. */}
+            OLYQA model menu's Thinking row: label + description + Switch. */}
         <div className="model-thinking-row" data-aro-yolo-row="">
           <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-well text-aro-rose">
             <IconZap size={12} />

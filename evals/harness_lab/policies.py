@@ -19,7 +19,7 @@ class PolicyConfig:
 
 # Immutable baseline policy
 BASE_SYSTEM_PROMPT = (
-    "You are Aro Evaluation Agent. Answer concisely and return raw valid JSON when requested."
+    "You are OLYQA Evaluation Agent. Answer concisely and return raw valid JSON when requested."
 )
 
 BASE_GUIDANCE_RULES = (

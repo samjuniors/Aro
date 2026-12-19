@@ -1,7 +1,7 @@
 import { atom } from 'nanostores'
 
 /**
- * A single presentational host for Aro Companion.
+ * A single presentational host for OLYQA Companion.
  *
  * The voice composer registers its host only while its visible control is
  * mounted. The existing floating pet backs off while that host is present;
@@ -13,7 +13,7 @@ export const $companionHostVisible = atom(false)
 
 
 /**
- * One-shot, short-lived intent from a pet pop-out or other Aro surface to open
+ * One-shot, short-lived intent from a pet pop-out or other OLYQA surface to open
  * the Companion conversation panel. This only opens the UI; it NEVER starts
  * recording or grants permission to the microphone.
  */

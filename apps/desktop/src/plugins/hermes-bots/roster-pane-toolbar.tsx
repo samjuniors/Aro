@@ -71,7 +71,7 @@ export function renderRosterToolbar({
     <>
       <div className="flex min-h-12 shrink-0 items-center justify-between gap-2 px-4">
         <h2 className="min-w-0 text-aro-xl font-medium wrap-anywhere text-foreground">
-          Aro Bots
+          OLYQA Bots
         </h2>
         <div className="flex items-center gap-0.5">
           <Tip

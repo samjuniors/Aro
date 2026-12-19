@@ -5,7 +5,7 @@ import { registry } from '@/contrib/registry'
 
 import { ARO_DOCTOR_ROUTE } from './register'
 
-describe('Aro Registration (register.tsx)', () => {
+describe('OLYQA Registration (register.tsx)', () => {
   it('registers all functional contributed routes in ROUTES_AREA', () => {
     const routeItems = registry.getArea(ROUTES_AREA)
     const paths = routeItems.map(item => (item.data as { path?: string })?.path)
@@ -28,7 +28,7 @@ describe('Aro Registration (register.tsx)', () => {
 
     const doctorNav = navItems.find(item => (item.data as { path?: string })?.path === ARO_DOCTOR_ROUTE)
     expect(doctorNav?.order).toBe(56)
-    expect((doctorNav?.data as { label?: string })?.label).toBe('Aro Doctor')
+    expect((doctorNav?.data as { label?: string })?.label).toBe('OLYQA Doctor')
   })
 
   it('provides render functions for every contributed route', () => {

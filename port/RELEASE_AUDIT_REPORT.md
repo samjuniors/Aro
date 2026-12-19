@@ -1,4 +1,4 @@
-# Aro Agent — Phase 6A: Final Release Acceptance Audit Report
+# OLYQA Agent — Phase 6A: Final Release Acceptance Audit Report
 
 **Audit Date**: 2026-10-14  
 **Audit Scope**: Phase 6A Release Acceptance Audit (Read-Only Audit — Zero Code Modifications)  
@@ -6,7 +6,7 @@
 **Audit Commit**: `6082f98da8` (HEAD)  
 **Branch**: `ui-port/2026-10-09`  
 **Working Tree Status**: Clean (0 uncommitted changes)  
-**Architecture Evaluated**: In-tree Vite + Electron, shared React 19 renderer, single contextBridge (`window.hermesDesktop`), additive Aro design tokens (`:root[data-aro-ui]`).
+**Architecture Evaluated**: In-tree Vite + Electron, shared React 19 renderer, single contextBridge (`window.hermesDesktop`), additive OLYQA design tokens (`:root[data-aro-ui]`).
 
 ---
 
@@ -42,7 +42,7 @@ Evaluated against the running Electron instance via Chrome DevTools Protocol (CD
 
 | Check # | Runtime Capability | Status | Evidence / Verification Method | Notes / Boundaries |
 |---|---|---|---|---|
-| 1 | **Application Startup & Renderer Init** | **PASS** | Live Electron PID 36860 / 16024 running. Document title evaluates to `"Aro"`. `:root[data-aro-ui="true"]` initialized with dataset `{ design: "aro", density: "comfortable", motion: "system", theme: "slate" }`. | Preload bridge `window.hermesDesktop` exposed cleanly. |
+| 1 | **Application Startup & Renderer Init** | **PASS** | Live Electron PID 36860 / 16024 running. Document title evaluates to `"OLYQA"`. `:root[data-aro-ui="true"]` initialized with dataset `{ design: "aro", density: "comfortable", motion: "system", theme: "slate" }`. | Preload bridge `window.hermesDesktop` exposed cleanly. |
 | 2 | **New Session Creation** | **PASS** | Sidebar "New session ⌘N" button present and bound to `session.create` / `$allSessions`. Verified by unit suite `AroSidebar.nav.test.tsx`. | Zero session ID collisions. |
 | 3 | **Existing Session Selection** | **PASS** | Live Electron renderer successfully active on session `20261009_170846_7951f3` (`location.hash = "#/20261009_170846_7951f3"`). | Session switcher renders active session tile and title. |
 | 4 | **Conversation History Loading** | **PASS** | Session storage key `hermes.transcript-tail.v2:["local","default","20261009_170846_7951f3"]` initialized in live renderer. | Transcript stream mounts without hydration error. |
@@ -73,7 +73,7 @@ Evaluated against the running Electron instance via Chrome DevTools Protocol (CD
 | **Memory & Artifacts** | `/api/memory`, `/api/learning_graph`, session media REST | **PASS** | StarMap D3 graph and media gallery preserved under `data-aro-ui`. |
 | **Cron & Messaging** | `/api/cron/*`, `/api/messaging/*` | **PASS** | Cron automation models (54 tests pass) and messaging QR pairing (13 tests pass) green. |
 | **Profiles & Subagents** | `/api/profiles`, `subagent.*` events | **PASS** | SOUL.md profile editing and session-scoped subagent tree verified. |
-| **Aro Bridge** | `window.hermesDesktop.aroBridge` (`aro.jsonl/1`) | **PASS** | Bridge daemon lifecycle verified (10/10 unit tests pass in `aro-ipc.test.ts` & `bridge.test.ts`). |
+| **OLYQA Bridge** | `window.hermesDesktop.aroBridge` (`aro.jsonl/1`) | **PASS** | Bridge daemon lifecycle verified (10/10 unit tests pass in `aro-ipc.test.ts` & `bridge.test.ts`). |
 | **Settings & Preferences** | `AroAppearanceSettings` → `conductor.design`, `density`, `motion` | **PASS** | 5 design profiles (`aro`, `codex`, `claude`, `editorial`, `cursor`) switch dynamically without clobbering theme settings. |
 
 ---
@@ -115,7 +115,7 @@ Live inspection via Chrome DevTools Protocol in active Electron window:
 | **Electron Preload** | `electron-preload.js` | **PASS** | 44.4 KB bundle created with single contextBridge. |
 | **Preview Guest Preload** | `preview-guest-preload.js` | **PASS** | 962 B security sandbox preload created. |
 | **Native Dependency Staging** | `node-pty`, `get-windows`, `hud-modifier-monitor.exe` | **PASS** | `node-pty` win32-x64 and `get-windows` staged in product build directory. |
-| **Packaging Configuration** | `electron-builder.config.cjs` | **PASS** | Configures MSIX, NSIS/AppX targets; product identity driven by `product-identity.cjs` ("Aro", "Aro Agent", "Aro Light"). |
+| **Packaging Configuration** | `electron-builder.config.cjs` | **PASS** | Configures MSIX, NSIS/AppX targets; product identity driven by `product-identity.cjs` ("OLYQA", "OLYQA Agent", "OLYQA Light"). |
 | **Packaged Application Execution** | Packaged MSIX / Setup Installer | **NOT TESTED** | `npm run pack` / `npm run dist` was not executed to produce standalone installers (only in-tree production build was certified). |
 
 ---

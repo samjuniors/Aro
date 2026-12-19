@@ -1,4 +1,4 @@
-"""Aro-owned, conservative Skills Hub update/uninstall operations.
+"""OLYQA-owned, conservative Skills Hub update/uninstall operations.
 
 Two explicit steps: (1) preflight installed skill and issue short-lived,
 profile-bound one-shot plan; (2) confirmation consumes plan and a background
@@ -39,7 +39,7 @@ def _home() -> str:
 
 @contextlib.contextmanager
 def mutation_lock(owner: str):
-    """OS-exclusive, fail-closed lock shared by all Aro stdio worker processes.
+    """OS-exclusive, fail-closed lock shared by all OLYQA stdio worker processes.
 
     Deliberately do not steal stale locks after a crash: a duplicate installer
     may still be alive. A user must inspect/reconcile before manual recovery.
@@ -57,7 +57,7 @@ def mutation_lock(owner: str):
         ) from exc
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as stream:
-            stream.write("Aro native skill mutation; PID " + str(os.getpid()) + "\n")
+            stream.write("OLYQA native skill mutation; PID " + str(os.getpid()) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         yield
@@ -201,7 +201,7 @@ def execute(plan: dict, writer) -> None:
         backup = _backup_dir(owner, create=False) / (secrets.token_hex(12) + "-" + name)
         if backup.exists() or receipts._is_redirect(backup):
             raise RuntimeError("Skill backup collision")
-        writer.write("Aro: verified unchanged skill, original-source identity and safe path.\n")
+        writer.write("OLYQA: verified unchanged skill, original-source identity and safe path.\n")
 
         if plan["kind"] == "uninstall":
             # Rename rather than erase: the user's original files are retained
@@ -219,7 +219,7 @@ def execute(plan: dict, writer) -> None:
             )
             from aro_cli.skills_hub import _clear_skills_cache
             _clear_skills_cache()
-            writer.write("Aro: uninstalled. Backup retained in profile .hub/aro-backups.\n")
+            writer.write("OLYQA: uninstalled. Backup retained in profile .hub/aro-backups.\n")
             return
 
         # Never use the legacy do_update() here: it internally calls
@@ -274,7 +274,7 @@ def execute(plan: dict, writer) -> None:
             raise ValueError("Updated skill has no SKILL.md")
         latest_hash = bundle_content_hash(bundle)
         if latest_hash == actual_hash:
-            writer.write("Aro: already up to date; no files changed.\n")
+            writer.write("OLYQA: already up to date; no files changed.\n")
             return
 
         ensure_hub_dirs()
@@ -295,7 +295,7 @@ def execute(plan: dict, writer) -> None:
             # delete the installed directory internally).
             _backup_dir(owner, create=True)
             shutil.copytree(target, backup, symlinks=False)
-            writer.write("Aro: original backed up; installing scanned update.\n")
+            writer.write("OLYQA: original backed up; installing scanned update.\n")
             category = str(Path(entry["install_path"]).parent)
             if category == ".":
                 category = ""
@@ -323,4 +323,4 @@ def execute(plan: dict, writer) -> None:
                 raise
         from aro_cli.skills_hub import _clear_skills_cache
         _clear_skills_cache()
-        writer.write("Aro: scanned update verified; original backup retained.\n")
+        writer.write("OLYQA: scanned update verified; original backup retained.\n")

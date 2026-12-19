@@ -687,13 +687,13 @@ def auto_title_session(
             _notify_title(title_callback, persisted, source, "Auto-title")
     except Exception as e:
         # WARNING so operators see it in agent.log; names the likely cause.
-        logger.warning("Auto-title failed (harmless; if this started after an update, restart the running Aro process): %s", e)
+        logger.warning("Auto-title failed (harmless; if this started after an update, restart the running OLYQA process): %s", e)
         logger.debug("Auto-title traceback", exc_info=True)
         _report_failure(failure_callback, e, "Auto-title")
 
 
 def _is_real_user_turn(message: Any) -> bool:
-    """A question a person actually asked (Aro persists machinery under ``role="user"``)."""
+    """A question a person actually asked (OLYQA persists machinery under ``role="user"``)."""
     if not isinstance(message, dict) or message.get("role") != "user":
         return False
     content = message.get("content")

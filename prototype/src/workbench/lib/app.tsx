@@ -30,7 +30,7 @@ export const DESIGN_SYSTEMS: {
   swatch: string[];
 }[] = [
   {
-    id: "aro", label: "Aro", source: "Current", desc: "Dense dark control surface with violet signal and generous context.", defaultTheme: "obsidian", font: "Space Grotesk",
+    id: "aro", label: "OLYQA", source: "Current", desc: "Dense dark control surface with violet signal and generous context.", defaultTheme: "obsidian", font: "Space Grotesk",
     shell: { sidebar: 272, context: 368, chrome: 46 }, traits: ["Balanced density", "Signal color", "Soft elevation"], swatch: ["#0c0e14", "#12151d", "#8f82ff", "#35d6c4"],
   },
   {

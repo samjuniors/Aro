@@ -395,7 +395,7 @@ function TileChat({
     ]
   )
 
-  // The Aro model control's menu for this tile: effort slider + thinking
+  // The OLYQA model control's menu for this tile: effort slider + thinking
   // (collapsed) over the tile's own live catalog (expanded). Same host props
   // as the panels above, so the tile edits ITS runtime through one controller.
   const aroModelMenuContent = useMemo(

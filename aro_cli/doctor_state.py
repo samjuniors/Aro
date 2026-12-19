@@ -208,11 +208,11 @@ def _check_directory_structure(should_fix: bool, f: Finding) -> None:
         else:  # template comments only (no real content)
             check_info(f"{_DHH}/SOUL.md exists but is empty — edit it to customize personality")
     else:
-        check_warn(f"{_DHH}/SOUL.md not found", "(create it to give Aro a custom personality)")
+        check_warn(f"{_DHH}/SOUL.md not found", "(create it to give OLYQA a custom personality)")
         if should_fix:
             soul_path.parent.mkdir(parents=True, exist_ok=True)
-            soul_path.write_text("# Aro Persona\n\n<!-- Edit this file to customize how Aro communicates. -->\n\n"
-                                 "You are Aro, a helpful AI assistant.\n", encoding="utf-8")
+            soul_path.write_text("# OLYQA Persona\n\n<!-- Edit this file to customize how OLYQA communicates. -->\n\n"
+                                 "You are OLYQA, a helpful AI assistant.\n", encoding="utf-8")
             check_ok(f"Created {_DHH}/SOUL.md with basic template")
             f.fixed += 1
     # Only enabled built-in stores: users can disable either legacy file target, and stale migration files
@@ -270,7 +270,7 @@ def _check_scratch_dir(hermes_home: Path, _DHH: str) -> None:
         )
     tmpdir = os.environ.get("TMPDIR", "")
     if tmpdir and tmpdir != os.environ.get(SCRATCH_DIR_MARKER_ENV, ""):
-        check_info(f"TMPDIR={tmpdir} is set by you or the OS, so Aro leaves it alone")
+        check_info(f"TMPDIR={tmpdir} is set by you or the OS, so OLYQA leaves it alone")
 
 
 def _session_count(state_db_path: Path):
@@ -593,7 +593,7 @@ def _memory_provider_mem0(issues: list) -> None:
 # provider -> (checker, ImportError row, ImportError issue, label for "check failed")
 _MEMORY_PROVIDER_CHECKS = {
     "mem0": (_memory_provider_mem0, ("Mem0 plugin not loadable", "run aro memory setup"),
-             "Mem0 dependencies missing — run aro memory setup, then restart Aro", "Mem0"),
+             "Mem0 dependencies missing — run aro memory setup, then restart OLYQA", "Mem0"),
 }
 
 

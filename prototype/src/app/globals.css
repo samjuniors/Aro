@@ -4,8 +4,8 @@
    ARO WORKBENCH — DESIGN TOKENS  (themeable via html[data-theme])
    Source of truth: the attached coding-agent-design-system ("Conductor")
    prototype, re-ported in full. On top of it we keep two things from the
-   first Aro prototype: the composer's iris glow (focus + streaming cyan
-   pulse) and the emerald Aro brand accent.
+   first OLYQA prototype: the composer's iris glow (focus + streaming cyan
+   pulse) and the emerald OLYQA brand accent.
    ============================================================ */
 @theme {
   --color-void: var(--t-void);
@@ -44,7 +44,7 @@
   --color-plum: var(--t-plum);
   --color-plum-tint: color-mix(in srgb, var(--t-plum) 12%, var(--t-base));
 
-  /* Aro brand accent — the emerald of the Aro mark, usable as an agent tone */
+  /* OLYQA brand accent — the emerald of the OLYQA mark, usable as an agent tone */
   --color-emerald: #10b981;
   --color-emerald-soft: #6ee7b7;
   --color-emerald-tint: color-mix(in srgb, #10b981 12%, var(--t-base));
@@ -544,7 +544,7 @@ html[data-motion="reduced"] *::after { animation-duration: .001ms !important; an
 .fresh-suggestion:hover svg { color: var(--color-iris-soft); }
 .reference-composer-container { position: relative; width: 100%; }
 .reference-composer { position: relative; z-index: 2; border: 1px solid var(--color-line); border-radius: calc(var(--d-composer-radius) + 5px); background: var(--color-overlay); box-shadow: 0 3px 12px -5px var(--t-shadow-b); transition: border-color 160ms ease, box-shadow 160ms ease; }
-/* Aro composer glow — kept from the first prototype (user request):
+/* OLYQA composer glow — kept from the first prototype (user request):
    iris ring + iris bloom on focus, cyan pulse while streaming, PLUS a slow
    travelling shimmer beam that runs along the border while the composer is
    active — iris→cyan on focus, hot cyan while streaming, rose when the
@@ -809,7 +809,7 @@ html[data-motion="reduced"] *::after { animation-duration: .001ms !important; an
   width: 100%;
   margin: 0 0 8px;
 }
-/* onboarding strip brand tile — Aro mark on a quiet iris-tinted plate */
+/* onboarding strip brand tile — OLYQA mark on a quiet iris-tinted plate */
 .onboarding-mark {
   display: flex; width: 32px; height: 32px; align-items: center; justify-content: center;
   border-radius: 9px; background: var(--color-base);

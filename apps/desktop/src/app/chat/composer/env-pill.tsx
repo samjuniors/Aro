@@ -17,7 +17,7 @@ export function EnvPill({
 }: {
   cwd?: string | null
   disabled?: boolean
-  /** Aro chip row: the Runs-on chip already says Local, so show only the branch, and nothing outside a repo. */
+  /** OLYQA chip row: the Runs-on chip already says Local, so show only the branch, and nothing outside a repo. */
   branchOnly?: boolean
   onBranchOff?: () => void
   onOpenWorktree?: (path: string) => void

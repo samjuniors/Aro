@@ -1,4 +1,4 @@
-"""``aro doctor`` — diagnose (and with --fix, repair) an Aro install.
+"""``aro doctor`` — diagnose (and with --fix, repair) an OLYQA install.
 
 ``run_doctor`` walks ``DOCTOR_CHECKS`` in order; each check prints its own rows and returns a ``Finding``.
 Check bodies live in the ``doctor_*`` siblings.
@@ -180,7 +180,7 @@ def run_doctor(args):
         return _ack_advisory(args.ack)
     print()
     for line in ("┌─────────────────────────────────────────────────────────┐",
-                 "│                 🩺 Aro Doctor                        │",
+                 "│                 🩺 OLYQA Doctor                        │",
                  "└─────────────────────────────────────────────────────────┘"):
         print(color(line, Colors.CYAN))
     total = Finding()

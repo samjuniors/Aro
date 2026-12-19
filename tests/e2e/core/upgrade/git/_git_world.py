@@ -58,7 +58,7 @@ def n1_tag() -> str:
     """N-1: the newest release tag strictly before HEAD."""
     try:
         return I.git("describe", "--tags", "--abbrev=0", "--match", "v20[0-9][0-9].*", "HEAD~1", cwd=H.WORKTREE)
-    except AssertionError:  # no CalVer release before HEAD (Aro has none yet), or a tagless checkout
+    except AssertionError:  # no CalVer release before HEAD (OLYQA has none yet), or a tagless checkout
         pytest.skip("no N-1 release tag to upgrade from")
 
 

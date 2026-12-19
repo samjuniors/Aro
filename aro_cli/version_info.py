@@ -1,4 +1,4 @@
-"""Canonical runtime identity for Aro.
+"""Canonical runtime identity for OLYQA.
 
 Resolution order:
 1. Install stamp (``install-stamp.json``) — written at build time by

@@ -10,7 +10,7 @@ import {
   setAroFeature
 } from './flags'
 
-describe('Aro Feature Flags (flags.ts)', () => {
+describe('OLYQA Feature Flags (flags.ts)', () => {
   beforeEach(() => {
     window.localStorage.clear()
     resetAroFeatures()

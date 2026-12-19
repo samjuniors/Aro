@@ -294,7 +294,7 @@ def test_stored_prompt_cwd_ignores_project_host_decoys(monkeypatch, tmp_path):
     cwd.mkdir()
     monkeypatch.setenv("TERMINAL_ENV", "local")
     monkeypatch.setenv("TERMINAL_CWD", str(cwd))
-    decoy = "# Aro runtime environment\n\nHost: Example\nUser home directory: /example\nCurrent working directory: /example\n"
+    decoy = "# OLYQA runtime environment\n\nHost: Example\nUser home directory: /example\nCurrent working directory: /example\n"
     (cwd / "AGENTS.md").write_text(decoy)
     monkeypatch.setenv("HERMES_ENVIRONMENT_HINT", decoy + "\nModel: decoy\nProvider: decoy\nPlatform: decoy")
     agent = _make_agent(
@@ -454,7 +454,7 @@ class TestNamedProfileHintIntegration:
         with patch("agent.coding_context._coding_mode", return_value="off"):
             prompt = "\n\n".join(_prompt_parts(agent).values())
 
-        assert "Active Aro profile: coder." in prompt
+        assert "Active OLYQA profile: coder." in prompt
         assert f"reads and writes {profile_home}/." in prompt
         # The doubled form must not appear anywhere.
         assert f"{profile_home}/profiles/coder" not in prompt
@@ -479,7 +479,7 @@ class TestNamedProfileHintIntegration:
         with patch("agent.coding_context._coding_mode", return_value="off"):
             prompt = "\n\n".join(_prompt_parts(agent).values())
 
-        assert "Active Aro profile: default." in prompt
+        assert "Active OLYQA profile: default." in prompt
         assert f"under {root}/profiles/<name>/." in prompt
 
 
@@ -532,7 +532,7 @@ def test_coding_prompt_orders_shared_context_before_workspace(monkeypatch):
     # build the expectation the same way instead of hardcoding "/hermes".
     _home_str = str(Path("/hermes"))
     expected_profile = (
-        "Active Aro profile: default. Other profiles (if any) live "
+        "Active OLYQA profile: default. Other profiles (if any) live "
         f"under {_home_str}/profiles/<name>/. Each profile has its own skills/, "
         "plugins/, cron/, and memories/ that affect a different session than "
         "this one. Do not modify another profile's skills/plugins/cron/memories "
@@ -987,7 +987,7 @@ class TestConversationStartedTwoLine:
     (None, "inside", True), (None, "outside", False), (None, None, False), ("t_worker", "inside", False)])
 def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, tmp_path, task_id, where, lead):
     """A session that can start cards, is not a worker, and works in the current board's project folder
-    (Aro's Autopilot lead chat) gets the lead guidance, naming its own profile. Other chats on the same
+    (OLYQA's Autopilot lead chat) gets the lead guidance, naming its own profile. Other chats on the same
     profile (the kanban toolset is profile-wide) get none; a worker keeps KANBAN_GUIDANCE."""
     from agent.agent_init import _load_tools
     from agent.prompt_builder import KANBAN_GUIDANCE

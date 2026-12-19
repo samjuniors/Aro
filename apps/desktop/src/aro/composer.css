@@ -1,4 +1,4 @@
-/* Aro composer (Aro UI only; markup: app/chat/composer/index.tsx, layout 'compose').
+/* OLYQA composer (OLYQA UI only; markup: app/chat/composer/index.tsx, layout 'compose').
    One soft card (editor, then + on the left and voice and Send on the right),
    with a quiet row of chips under it: project, branch, permissions, and the
    model with its effort on the right. */

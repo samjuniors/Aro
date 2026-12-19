@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 
-/** Standalone Aro ribbon mark. The native app icon plate is generated separately. */
+/** Standalone OLYQA ribbon mark. The native app icon plate is generated separately. */
 export function BrandMark({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span className={cn('inline-flex size-14 shrink-0 items-center justify-center', className)} {...props}>

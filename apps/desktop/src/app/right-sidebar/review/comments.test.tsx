@@ -48,7 +48,7 @@ describe('review comments UI', () => {
     $reviewComments.set([{ body: 'use const', code: 'let x', id: '1', line: 3, path: 'a.ts', side: 'new' }])
     wrap(<ReviewCommentTray />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Aro to fix' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ask OLYQA to fix' }))
 
     expect(submit).toHaveBeenCalledTimes(1)
     expect(String((submit.mock.calls[0] as unknown[])[0])).toContain('### a.ts\n- line 3:')
@@ -60,7 +60,7 @@ describe('review comments UI', () => {
     $reviewComments.set([{ body: 'x', code: '', id: '1', line: 1, path: 'a.ts', side: 'new' }])
     wrap(<ReviewCommentTray />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ask Aro to fix' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ask OLYQA to fix' }))
 
     expect($reviewComments.get()).toHaveLength(1)
   })

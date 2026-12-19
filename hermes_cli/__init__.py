@@ -1,4 +1,4 @@
-"""Aro CLI - Compatibility redirection facade for Aro Agent.
+"""OLYQA CLI - Compatibility redirection facade for OLYQA Agent.
 
 Forwards all imports from hermes_cli to aro_cli with full module identity
 preservation so legacy and plugin consumers resolve identically.

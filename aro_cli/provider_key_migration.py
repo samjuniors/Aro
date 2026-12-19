@@ -72,7 +72,7 @@ class LegacyProviderKeyMigration:
 
         Snapshot comparison protects against stale acknowledgments. The caller
         must also hold exclusive ownership of profile writes for the operation;
-        ordinary external file editors do not honor Aro's profile ownership.
+        ordinary external file editors do not honor OLYQA's profile ownership.
         """
         if set(verified_slots) != self.credentials.keys():
             raise ValueError(_UNVERIFIED)

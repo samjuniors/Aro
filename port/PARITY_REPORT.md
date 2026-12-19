@@ -10,20 +10,20 @@
 
 ## 1. Executive Summary & Gate Decision
 
-The multi-phase port of the Aro/Hermes Desktop application from the prototype UI into the Hermes Electron application has completed all 12 implementation areas (A0 through A11). 
+The multi-phase port of the OLYQA/Hermes Desktop application from the prototype UI into the Hermes Electron application has completed all 12 implementation areas (A0 through A11). 
 
 ### Gate Verification Status
 | Verification Track | Scope / Command | Result | Details |
 |---|---|---|---|
 | **TypeScript Typecheck** | `npm run typecheck` | **PASS (0 errors)** | 4 tsconfigs checked: `tsconfig.json` (renderer), `tsconfig.electron.json` (main), `tsconfig.e2e.json` (Playwright), and `electron-builder.config.cjs`. |
-| **ESLint Static Analysis** | `npx eslint src/aro/ src/adapters/` | **PASS (0 errors, 0 warnings)** | 100% clean across all 17 adapter files and all 28 Aro component/view files. |
-| **Aro & Adapters Unit Tests** | `npm run test:ui -- src/aro/ src/adapters/` | **PASS (133/133 tests)** | 20 test files executed across all local surfaces, design axes, bridge, sidebar, and adapters. |
+| **ESLint Static Analysis** | `npx eslint src/aro/ src/adapters/` | **PASS (0 errors, 0 warnings)** | 100% clean across all 17 adapter files and all 28 OLYQA component/view files. |
+| **OLYQA & Adapters Unit Tests** | `npm run test:ui -- src/aro/ src/adapters/` | **PASS (133/133 tests)** | 20 test files executed across all local surfaces, design axes, bridge, sidebar, and adapters. |
 | **Cross-Area Regression Tests** | Targeted test suites (A0–A11) | **PASS (153/153 tests)** | Verification of appearance extra slots, projects, composer, voice orb, titlebar clusters, and route handlers. |
 | **Production Build** | `npm run build` (`scripts/build.mjs`) | **PASS (exit code 0)** | Full production bundle generated in 54s: `electron-main.mjs` (2.9MB), `electron-preload.js` (44.4KB), `preview-guest-preload.js` (962B), and Vite client assets. |
 | **Live Runtime Smoke Test** | `electron .` dev instance | **PASS** | App boots under `data-aro-ui`, loads tokens, initializes design axes (`aro`, `comfortable`, `system`), mounts sidebar tree and navigation routes, connects to Hermes gateway, and renders without white-screen or unhandled exceptions. |
 
 ### Renderer Preservation Rule
-In strict compliance with **Operating Rule 4** (`.agent/hermes-ui-port/SKILL.md`), **the original Hermes host renderer UI has NOT been deleted**. Both renderers remain intact and functional; Aro operates as the authoritative presentation layer via `src/aro/register.tsx`, `data-aro-ui`, and extension slots. Deletion of legacy-only surfaces is deferred to a distinct, lead-approved post-port cleanup commit.
+In strict compliance with **Operating Rule 4** (`.agent/hermes-ui-port/SKILL.md`), **the original Hermes host renderer UI has NOT been deleted**. Both renderers remain intact and functional; OLYQA operates as the authoritative presentation layer via `src/aro/register.tsx`, `data-aro-ui`, and extension slots. Deletion of legacy-only surfaces is deferred to a distinct, lead-approved post-port cleanup commit.
 
 ---
 
@@ -33,13 +33,13 @@ Per `port/INVENTORY.md` §10 and `references/runtime-decision.md`, the port was 
 - **Renderer Shell**: Shared React 19 + TypeScript + Vite renderer bundle loaded directly by Electron `BrowserWindow`.
 - **Preload API**: Single contextBridge namespace `window.hermesDesktop` providing typed IPC access.
 - **Styling Architecture**: Additive CSS custom properties (`--aro-*`, `--t-*`, `--d-*`) defined in `src/aro/tokens.css` scoped to `:root[data-aro-ui]`. Unmodified host JSX components are styled non-destructively through attribute selectors in `src/aro/host-theme.css`.
-- **Navigation & Routing**: Route registration pattern in `src/aro/register.tsx` contributing Aro-specific views (`/aro-rules`, `/aro-agents`, `/aro-doctor`, `/aro-design`, `/aro-agent`, `/aro-timeline`, `/aro-review`, `/aro-tasks`) alongside core Hermes routes (`/chat`, `/capabilities`, `/settings`, `/cron`, `/messaging`, `/profiles`).
+- **Navigation & Routing**: Route registration pattern in `src/aro/register.tsx` contributing OLYQA-specific views (`/aro-rules`, `/aro-agents`, `/aro-doctor`, `/aro-design`, `/aro-agent`, `/aro-timeline`, `/aro-review`, `/aro-tasks`) alongside core Hermes routes (`/chat`, `/capabilities`, `/settings`, `/cron`, `/messaging`, `/profiles`).
 
 ---
 
 ## 3. Wire Baseline Conformance Audit
 
-Every wire invocation made by Aro components and adapters was diffed against `port/WIRE_BASELINE.md`:
+Every wire invocation made by OLYQA components and adapters was diffed against `port/WIRE_BASELINE.md`:
 
 ### 3.1 Preload API & IPC Channels (§A, §B, §G)
 - **Baseline Allow-List (§A.1–§B)**: All invoked IPC channels match merge-base signatures exactly:
@@ -65,7 +65,7 @@ Every wire invocation made by Aro components and adapters was diffed against `po
 ### 3.3 Persisted Storage Namespaces (§F, §G.5)
 Strict boundary enforcement between host and fork namespaces:
 - **Hermes Host Keys (`hermes.desktop.*`, `hermes-desktop-*`)**: Kept byte-identical for core functionality (e.g., `hermes-desktop-theme-v2`, `hermes.desktop.workspace-cwd`, `hermes.desktop.external-ide.preferred`, `hermes.desktop.voice.orb.*`).
-- **Prototype/Aro Keys (`conductor.*`)**: Confined to local state:
+- **Prototype/OLYQA Keys (`conductor.*`)**: Confined to local state:
   - `conductor.workspace.v3.rules`, `conductor.workspace.v3.rules.disabled`
   - `conductor.workspace.v3.agents`
   - `conductor.workspace.v3.tasks`

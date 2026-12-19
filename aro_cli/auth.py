@@ -1,4 +1,4 @@
-"""Multi-provider authentication system for Aro.
+"""Multi-provider authentication system for OLYQA.
 
 - ``ProviderConfig`` / ``PROVIDER_REGISTRY`` describe every known inference provider.
 - The auth store (``~/.hermes/auth.json``) holds per-provider state, the credential pool and
@@ -1265,7 +1265,7 @@ def _config_selects_provider(normalized: str) -> bool:
 
 
 def _explicit_pool_entry_present(normalized: str) -> bool:
-    """Pool rows from EXPLICIT Aro flows (manual add / device-code / PKCE) or live env keys;
+    """Pool rows from EXPLICIT OLYQA flows (manual add / device-code / PKCE) or live env keys;
     ambient borrowed sources (gh_cli / claude_code / qwen-cli) are deliberately excluded."""
     return any(_pool_entry_is_explicit(entry) for entry in read_credential_pool(normalized))
 
@@ -1313,7 +1313,7 @@ def _explicit_env_credentials_present(normalized: str) -> bool:
 
 
 def _pool_entry_is_explicit(entry: Any) -> bool:
-    """True for pool rows the user created via an explicit Aro flow (or a still-live env key)."""
+    """True for pool rows the user created via an explicit OLYQA flow (or a still-live env key)."""
     if not isinstance(entry, dict):
         return False
     source = str(entry.get("source") or "").strip().lower()
@@ -1722,7 +1722,7 @@ def resolve_provider(
         pass  # boto3 not installed
     from hermes_constants import display_hermes_home
     raise AuthError(
-        "Aro is not connected to any AI provider yet. Run `aro model` to pick one, "
+        "OLYQA is not connected to any AI provider yet. Run `aro model` to pick one, "
         "type `/login` in chat, or add a key with "
         f"`aro auth add <provider>`. (Advanced: put an API key such as OPENROUTER_API_KEY in "
         f"{display_hermes_home()}/.env.)",
@@ -2097,7 +2097,7 @@ def _external_process_auth_evidence(provider_id: str, resolved_command: Optional
 
     False means "not verifiable from here", NOT "signed out". Subprocess-free (spawning the CLI from
     status endpoints/pickers re-creates the cold-start stall copilot_auth.py avoids). Generic evidence
-    for any external-process profile is its binary resolving: the subprocess owns real auth and Aro
+    for any external-process profile is its binary resolving: the subprocess owns real auth and OLYQA
     has nothing else to inspect, so out-of-tree ACP rows pass credential-gated surfaces (Desktop
     ``explicit_only`` picker) like the bundled one, whose CLI additionally exposes readable token stores."""
     if provider_id == "copilot-acp":
@@ -2253,9 +2253,9 @@ def _get_azure_foundry_auth_status() -> Dict[str, Any]:
                     "azure-identity is installed; live credential validation "
                     "is skipped here. Run `aro doctor` to verify token acquisition."
                 ) if installed else (
-                    "azure-identity not installed. From the Aro environment, run: "
+                    "azure-identity not installed. From the OLYQA environment, run: "
                     f"{install_hint('azure-identity')}. "
-                    "Then restart Aro."))
+                    "Then restart OLYQA."))
         except Exception as exc:
             info["logged_in"] = False
             info["error"] = f"azure-identity check failed: {exc}"
@@ -2501,6 +2501,6 @@ def logout_command(args) -> None:
     if not should_reset_config:
         print("Model provider configuration was unchanged.")
     elif os.getenv("OPENROUTER_API_KEY"):
-        print("Aro will use OpenRouter for inference.")
+        print("OLYQA will use OpenRouter for inference.")
     else:
-        print("Run `aro model` or configure an API key to use Aro.")
+        print("Run `aro model` or configure an API key to use OLYQA.")

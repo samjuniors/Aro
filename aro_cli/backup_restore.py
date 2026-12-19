@@ -281,7 +281,7 @@ def _safe_restore_db(src: Path, dst: Path) -> bool:
         except LiveConnectionError as exc2:
             logger.error(
                 "Refusing unlink+move restore of %s: %s Close the in-process "
-                "database handles (or restart Aro) and retry.",
+                "database handles (or restart OLYQA) and retry.",
                 dst, exc2,
             )
             return False
@@ -291,7 +291,7 @@ def _safe_restore_db(src: Path, dst: Path) -> bool:
 
 
 def _validate_backup_zip(zf: zipfile.ZipFile) -> tuple[bool, str]:
-    """Check that a zip looks like an Aro backup.
+    """Check that a zip looks like an OLYQA backup.
 
     Returns (ok, reason).
     """
@@ -310,7 +310,7 @@ def _validate_backup_zip(zf: zipfile.ZipFile) -> tuple[bool, str]:
 
     if not found:
         return False, (
-            "zip does not appear to be an Aro backup "
+            "zip does not appear to be an OLYQA backup "
             "(no config.yaml, .env, or state databases found)"
         )
 
@@ -467,7 +467,7 @@ def _count_session_rows(path: Path) -> Optional[Tuple[int, int]]:
     """Return ``(sessions, messages)`` stored in the session database *path*.
 
     Read-only and best effort.  ``None`` means "unknown" — a missing file, a
-    database that is not an Aro session store, or one that cannot be read.
+    database that is not an OLYQA session store, or one that cannot be read.
     Callers must never read ``None`` as "zero rows": acting on an unreadable
     database would mask the very loss this count exists to surface.  Same
     contract as :func:`_count_cron_jobs`.

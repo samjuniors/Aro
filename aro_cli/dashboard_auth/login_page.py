@@ -23,7 +23,7 @@ _LOGIN_HTML_TEMPLATE = """\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign in — Aro</title>
+<title>Sign in — OLYQA</title>
 <style>
   /* Brand fonts shipped by @nous-research/ui — same files the SPA loads. */
   @font-face {{
@@ -290,7 +290,7 @@ _LOGIN_HTML_TEMPLATE = """\
   <div class="brand">Nous<span class="dot"></span>Research</div>
   <div class="card">
     <h1>Sign in</h1>
-    <p class="subtitle">Choose a sign-in method to continue to the Aro dashboard.</p>
+    <p class="subtitle">Choose a sign-in method to continue to the OLYQA dashboard.</p>
     <div class="provider-list">
 {provider_buttons}
     </div>
@@ -310,7 +310,7 @@ _EMPTY_HTML = """\
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign-in unavailable — Aro</title>
+<title>Sign-in unavailable — OLYQA</title>
 <style>
   @font-face {
     font-family: 'Collapse';

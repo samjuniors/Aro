@@ -76,7 +76,7 @@ function ProviderCard({ provider }: { provider: ModelProvider }) {
           <div className="mt-2 flex flex-wrap gap-1.5">
             {provider.models.map((m) => <span key={m.id} className="rounded-[5px] border border-line-soft bg-well px-1.5 py-1 font-mono text-[10px] text-ink-2">{m.label}<span className="ml-1 text-ink-4">{m.context}</span></span>)}
           </div>
-          <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-[1.45] text-ink-4"><IconShield size={10} className="mt-[1px] shrink-0" />Add credentials to the local Aro daemon. API keys are never stored in browser storage.</p>
+          <p className="mt-2 flex items-start gap-1.5 text-[10.5px] leading-[1.45] text-ink-4"><IconShield size={10} className="mt-[1px] shrink-0" />Add credentials to the local OLYQA daemon. API keys are never stored in browser storage.</p>
         </div>
       )}
     </article>
@@ -117,7 +117,7 @@ export function ProviderSettings() {
           <div className="grid gap-2.5 lg:grid-cols-2">{cloud.map((p) => <ProviderCard key={p.id} provider={p} />)}</div>
         </section>}
 
-        <div className="flex items-start gap-2 rounded-[10px] border border-amber/20 bg-amber-tint/40 px-3 py-2.5 text-[11px] leading-[1.5] text-amber"><IconShield size={12} className="mt-0.5 shrink-0" /><span>Local model discovery runs from this browser. If a request is blocked, enable the app origin in the provider's CORS settings or connect through the Aro daemon. API keys must be stored in the daemon, never localStorage.</span></div>
+        <div className="flex items-start gap-2 rounded-[10px] border border-amber/20 bg-amber-tint/40 px-3 py-2.5 text-[11px] leading-[1.5] text-amber"><IconShield size={12} className="mt-0.5 shrink-0" /><span>Local model discovery runs from this browser. If a request is blocked, enable the app origin in the provider's CORS settings or connect through the OLYQA daemon. API keys must be stored in the daemon, never localStorage.</span></div>
       </div>
     </div>
   );

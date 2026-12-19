@@ -51,14 +51,14 @@ export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'car
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=about`)}>
             <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
-            About Aro
+            About OLYQA
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openExternalLink(ARO_HELP_URL)}>
             <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
             {t.aroUi.accountHelp}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          {/* Aro has no account of its own, so there is no sign-out: each model provider is connected or removed in Settings. */}
+          {/* OLYQA has no account of its own, so there is no sign-out: each model provider is connected or removed in Settings. */}
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}>
             <IconPlugConnected className="mr-2 shrink-0" size={15} stroke={1.6} />
             {t.aroUi.accountProviders}

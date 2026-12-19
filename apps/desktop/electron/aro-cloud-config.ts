@@ -1,5 +1,5 @@
 /**
- * Aro Cloud client config: public identifiers from the committed
+ * OLYQA Cloud client config: public identifiers from the committed
  * `aro-cloud.config.json`, bundled into the build so a packaged app can sign in
  * and route through the gateway without any environment. The ARO_* variables
  * override for dev and e2e runs only (a local gateway, a test key); an installed
@@ -24,7 +24,7 @@ export interface AroCloudConfigFile {
 
 export interface AroCloudConfig {
   firebase: FirebaseClientConfig
-  /** The one trusted gateway; undefined when Aro Cloud routing is not configured. */
+  /** The one trusted gateway; undefined when OLYQA Cloud routing is not configured. */
   gatewayUrl?: string
 }
 

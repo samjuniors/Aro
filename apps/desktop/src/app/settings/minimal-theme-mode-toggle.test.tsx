@@ -31,7 +31,7 @@ afterEach(() => {
   mocks.setMode.mockClear()
 })
 
-describe('minimal Aro appearance mode control', () => {
+describe('minimal OLYQA appearance mode control', () => {
   it('uses three icon buttons with accessible labels, preserving system mode', () => {
     render(<MinimalThemeModeToggle />)
 

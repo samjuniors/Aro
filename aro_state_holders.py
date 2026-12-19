@@ -120,7 +120,7 @@ def _python_execution_target(argv: Sequence[str]) -> Optional[Tuple[str, str]]:
 
 
 def _looks_like_hermes(argv: Sequence[str]) -> bool:
-    """Return whether argv identifies a supported Aro execution target."""
+    """Return whether argv identifies a supported OLYQA execution target."""
     if not argv:
         return False
     program = os.path.basename(argv[0]).lower().removesuffix(".exe")
@@ -186,7 +186,7 @@ def _store_install_layout(this_home: str) -> Tuple[Optional[str], Optional[str]]
     """``(<install root>, <our profile name>)`` for the home holding the store, else ``(None, None)``.
 
     Derived with the canonical ``named_profile_home`` predicate, never a ``basename == "profiles"``
-    string test: an arbitrary ``<X>/profiles/<n>/`` tree is not an Aro install, and promoting
+    string test: an arbitrary ``<X>/profiles/<n>/`` tree is not an OLYQA install, and promoting
     ``<X>`` to "ours" swallows an unrelated instance living under it — the literal two-instance
     shape of #92401. The root store (``~/.hermes/state.db``) is its own root with no profile name,
     so ANY named-profile selection contradicts it.
@@ -261,7 +261,7 @@ def _argv_scoped_to_other_home(argv: Sequence[str], db_path: Path) -> bool:
 
     ``state.db`` lives at the HERMES_HOME root, so an absolute-path token
     containing a ``/.hermes`` segment (or naming a ``state.db``/WAL/SHM under
-    some other parent) identifies that token's own Aro home.  When at least
+    some other parent) identifies that token's own OLYQA home.  When at least
     one such token exists AND no token references this instance's state.db,
     its sidecars, or its home directory, the process provably works on a
     different generation and must not be counted as an uninspectable holder

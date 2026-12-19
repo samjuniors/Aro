@@ -116,7 +116,7 @@ test('clicking Update now moves the backend to the new commit, relaunches the ap
           // Classic boot: a hermes serve backend. Native boot: a direct-stdio worker, no serve.
           return (
             (backendServeProcesses(facts).length > 0 &&
-              /Aro backend is ready\. Finalizing desktop startup/.test(relaunchLog)) ||
+              /OLYQA backend is ready\. Finalizing desktop startup/.test(relaunchLog)) ||
             (nativeWorkerProcesses(facts).length > 0 && /\[aro-runtime\] worker ready /.test(relaunchLog))
           )
         },

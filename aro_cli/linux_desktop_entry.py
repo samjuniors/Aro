@@ -33,7 +33,7 @@ DESKTOP_ENTRY_NAME = f"{APP_ID}.desktop"
 # Entry name written before the app-id rename; a successful install converts it into a hidden
 # alias (NoDisplay=true) so pre-rename taskbar pins keep resolving (see _alias_legacy_desktop_entry).
 LEGACY_DESKTOP_ENTRY_NAME = "hermes.desktop"
-# Pre-Aro app-id entry; pins made against it resolve through the same hidden alias.
+# Pre-OLYQA app-id entry; pins made against it resolve through the same hidden alias.
 LEGACY_DESKTOP_ENTRY_NAMES = (LEGACY_DESKTOP_ENTRY_NAME, "com.nousresearch.hermes.desktop")
 
 # XDG startup notification: set by an app-grid / menu launch, absent for terminal and detached
@@ -162,7 +162,7 @@ def _desktop_argv_tail(project_root: Optional[Path]) -> list[str]:
     packaged = any(
         (release / dist / name).exists()
         for dist in ("linux-unpacked", "linux-arm64-unpacked")
-        for name in ("hermes", "Aro")
+        for name in ("hermes", "OLYQA", "Aro")
     )
     return ["desktop", "--skip-build"] if packaged else ["desktop"]
 
@@ -584,9 +584,9 @@ def render_desktop_entry(exec_command: str, icon: str) -> str:
     return (
         "[Desktop Entry]\n"
         "Type=Application\n"
-        "Name=Aro\n"
-        "GenericName=Aro Desktop\n"
-        "Comment=Launch Aro Desktop\n"
+        "Name=OLYQA\n"
+        "GenericName=OLYQA Desktop\n"
+        "Comment=Launch OLYQA Desktop\n"
         f"Exec={exec_command}\n"
         f"Icon={icon}\n"
         "Terminal=false\n"
@@ -774,7 +774,7 @@ def _alias_legacy_desktop_entry(applications_dir: Path, exec_command: str, icon:
 
     Shells resolve a taskbar pin by the entry file name it was pinned against: deleting the
     file makes GNOME drop the favourite and Plasma leave an inert item, and nothing can
-    re-pin for the user. The alias stays launchable for old pins without listing Aro
+    re-pin for the user. The alias stays launchable for old pins without listing OLYQA
     twice. Only a file that still names this app is converted; anything else at that path
     is left alone. True when the legacy file was (re)written.
     """
@@ -785,7 +785,7 @@ def _alias_legacy_desktop_entry(applications_dir: Path, exec_command: str, icon:
             text = legacy.read_text(encoding="utf-8-sig")
         except OSError:
             continue
-        if not any(line.strip() == "Name=Aro" for line in text.splitlines()):
+        if not any(line.strip() in ("Name=OLYQA", "Name=Aro") for line in text.splitlines()):
             continue
         alias_contents = _render_legacy_alias_entry(exec_command, icon)
         if text == alias_contents:

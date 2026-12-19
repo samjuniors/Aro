@@ -1,10 +1,10 @@
-# Contributing to Aro
+# Contributing to OLYQA
 
-Aro is an independently maintained AI agent and desktop workspace. Thanks for helping improve its reliability, design, documentation, and extensibility.
+OLYQA is an independently maintained AI agent and desktop workspace. Thanks for helping improve its reliability, design, documentation, and extensibility.
 
 ## Before starting
 
-Search [issues](https://github.com/samjuniors/Aro/issues) and [pull requests](https://github.com/samjuniors/Aro/pulls) for prior work. Review the [Aro roadmap](.agent/aro-program/MASTER-ROADMAP.md) and the applicable `AGENTS.md` guidance before changing a component.
+Search [issues](https://github.com/samjuniors/Aro/issues) and [pull requests](https://github.com/samjuniors/Aro/pulls) for prior work. Review the [OLYQA roadmap](.agent/aro-program/MASTER-ROADMAP.md) and the applicable `AGENTS.md` guidance before changing a component.
 
 Priorities are correctness, security, accessibility, Windows desktop experience, and maintainability. Prefer small focused improvements to wholesale merges or duplicate frameworks. Retained upstream contracts must be traced before renaming or deletion.
 
@@ -35,11 +35,11 @@ requiring code-owner review.
 - Do not commit credentials, environment files, compiled application artifacts, local state, or downloaded dependencies.
 - Do not claim feature or release readiness without validation.
 - Preserve copyright, attribution, and third-party license notices.
-- Report security bugs privately through [Aro Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new), never public issues.
+- Report security bugs privately through [OLYQA Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new), never public issues.
 - Do not publish prereleases, move tags, or update release feeds through routine PRs. Follow [release gates](docs/RELEASING.md).
 
 ## Issues and support
 
-Use [Aro's issue forms](https://github.com/samjuniors/Aro/issues/new/choose) for bugs, installation help, and feature ideas. Do not upload debug bundles until you have reviewed and removed any secrets and personal data.
+Use [OLYQA's issue forms](https://github.com/samjuniors/Aro/issues/new/choose) for bugs, installation help, and feature ideas. Do not upload debug bundles until you have reviewed and removed any secrets and personal data.
 
-Aro acknowledges its open-source origins in [LICENSE](LICENSE) and [NOTICE](NOTICE).
+OLYQA acknowledges its open-source origins in [LICENSE](LICENSE) and [NOTICE](NOTICE).

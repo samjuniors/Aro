@@ -136,7 +136,7 @@ export function AutomationsView() {
                 <span className="w-[26px] shrink-0" />
               </div>
               {jobs.length === 0 && (
-                <EmptyState icon={IconClock} title="No automations" body="Describe a schedule in plain English — Aro parses it to cron and runs it with any agent, delivered to any channel."
+                <EmptyState icon={IconClock} title="No automations" body="Describe a schedule in plain English — OLYQA parses it to cron and runs it with any agent, delivered to any channel."
                   action={<Button variant="primary" size="sm" icon={IconPlus} onClick={() => setCreating(true)}>New automation</Button>} />
               )}
               {jobs.map((j) => {
@@ -219,7 +219,7 @@ export function AutomationsView() {
               <div className="flex items-start gap-3 lg:w-[42%] lg:shrink-0">
                 <span className="flex size-[34px] shrink-0 items-center justify-center rounded-[10px] border border-line-soft bg-well text-iris-soft"><IconGlobe size={15} /></span>
                 <div className="min-w-0">
-                  <h3 className="font-display text-[13.5px] font-semibold text-ink">Aro lives where you do</h3>
+                  <h3 className="font-display text-[13.5px] font-semibold text-ink">OLYQA lives where you do</h3>
                   <p className="mt-1 text-[11.5px] leading-[1.55] text-ink-3">Pick up any conversation from any platform — same memory, same approvals. Fourteen platforms, one identity, nothing lost in the handoff.</p>
                   <div className="mt-2.5 flex flex-wrap gap-1.5">
                     <Badge tone="mint" mono dot>{CHANNELS.filter((c) => c.status === "connected").length} connected</Badge>
@@ -272,7 +272,7 @@ export function AutomationsView() {
         )}
       </div>
 
-      <Modal open={creating} onClose={() => setCreating(false)} title="New automation" sub="Say when it runs in plain language — Aro parses it to cron, runs it with any agent, and delivers anywhere you live." width={560}>
+      <Modal open={creating} onClose={() => setCreating(false)} title="New automation" sub="Say when it runs in plain language — OLYQA parses it to cron, runs it with any agent, and delivers anywhere you live." width={560}>
         <div className="space-y-3.5 p-4">
           <div>
             <label className="mb-1 block font-mono text-[9.5px] tracking-[.12em] text-ink-4 uppercase">name</label>

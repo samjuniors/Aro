@@ -1,14 +1,14 @@
 """Release-channel records: a stable subscriber is never moved without one.
 
 Upstream Hermes resolves a ``stable`` source install from the channel record at
-``https://hermes-assets.nousresearch.com/releases/channels/stable.json``. Aro publishes no
+``https://hermes-assets.nousresearch.com/releases/channels/stable.json``. OLYQA publishes no
 channel records yet (``source_releases._PUBLIC_BASE`` is empty), so it must never read that
 host: whatever the edge serves there (a valid record, a 404, a 503, a cut tunnel, malformed
 objects), the update refuses stable with a clear message, changes nothing, and never falls
 through to main. In every cell origin/main has moved past what the record pins, so "the
 updater silently followed main" is visible as a HEAD that landed on the main tip.
 
-When Aro publishes its own channel host, the valid-record cell should go back to landing
+When OLYQA publishes its own channel host, the valid-record cell should go back to landing
 exactly on the record's commit (#124309 is the upstream missing-record case).
 """
 
@@ -68,7 +68,7 @@ def _refused(inst: S.Installed, r: S.Result, before: dict, what: str) -> None:
 
 
 def test_stable_refuses_without_a_channel_host_even_if_upstream_publishes(inst):
-    """Aro publishes no channel records (``source_releases._PUBLIC_BASE`` is empty), so a stable
+    """OLYQA publishes no channel records (``source_releases._PUBLIC_BASE`` is empty), so a stable
     subscriber has nothing to resolve: even with a valid stable record served at the upstream host,
     the update refuses stable with a clear message, never moves to main, and never reads that record."""
     release, tip = _release_and_main_tip(inst, "valid")
@@ -77,7 +77,7 @@ def test_stable_refuses_without_a_channel_host_even_if_upstream_publishes(inst):
     _refused(inst, r, before, "stable with no channel host")
     assert inst.head() not in (release, tip), "stable subscriber moved without a channel record\n" + r.report(inst)
     reads = [h.path for h in r.edge.proxy.requests(S.ASSETS)] if r.edge else []
-    assert not reads, f"the update read the upstream release host Aro does not use: {reads}\n" + r.report(inst)
+    assert not reads, f"the update read the upstream release host OLYQA does not use: {reads}\n" + r.report(inst)
 
 
 UNAVAILABLE = {

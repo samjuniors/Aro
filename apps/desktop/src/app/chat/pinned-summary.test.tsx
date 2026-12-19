@@ -35,7 +35,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   })
 
   it('shows an empty state without invented sources or pull requests', () => {
-    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Aro" />)
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="OLYQA" />)
 
     expect(screen.getByText('No activity in this session yet')).toBeDefined()
     expect(screen.queryByText('Sources')).toBeNull()
@@ -44,7 +44,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   })
 
   it('keeps the card shut while the session is idle until the user opens it', () => {
-    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="Aro" />)
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="OLYQA" />)
 
     expect(screen.queryByRole('complementary')).toBeNull()
     // The header has the panel toggle only; Terminal lives in the side panel. Changes waits until the task has changes.
@@ -56,7 +56,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   })
 
   it('shows change counts on the changes segment, and it opens the changes section', () => {
-    render(<PinnedSummary added={5} completed={0} removed={2} running={0} sessionKey={sessionKey} title="Aro" />)
+    render(<PinnedSummary added={5} completed={0} removed={2} running={0} sessionKey={sessionKey} title="OLYQA" />)
 
     const chip = screen.getByRole('button', { name: 'Open changes' })
     expect(chip.textContent).toContain('+5')

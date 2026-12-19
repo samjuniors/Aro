@@ -1,11 +1,11 @@
 /**
  * ARO SIDEBAR — Desktop Left Navigation & Session Roster (Prototype Parity)
  *
- * Implements 100% visual parity with the Aro Workbench prototype
+ * Implements 100% visual parity with the OLYQA Workbench prototype
  * (prototype/src/workbench/components/Sidebar.tsx), fully wired to the
  * Hermes Electron engine:
  *
- *  · Header: Brand logo + Aro wordmark + Collapse button (toggleLeftSide)
+ *  · Header: Brand logo + OLYQA wordmark + Collapse button (toggleLeftSide)
  *  · Primary Actions: New Session (⌘N) + Live Session Search
  *  · Main Navigation: Sessions | Projects | Skills | Connectors
  *  · Projects & Session Hierarchy:
@@ -250,7 +250,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const autopilotDraft = useStore($autopilotDraft)
   const currentModel = useStore($currentModel)
   const currentProvider = useStore($currentProvider)
-  // Before sign-in the config's default model is not one Aro can run.
+  // Before sign-in the config's default model is not one OLYQA can run.
   const modelReady = useStore($desktopOnboarding).configured !== false
   const [machineUser, setMachineUser] = useState('')
 
@@ -358,9 +358,9 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const botName =
     botScope?.workspaceTabTitle ||
     profileDisplayName ||
-    (activeSession?.model ? activeSession.model.split('/').pop() : 'Aro Bot')
+    (activeSession?.model ? activeSession.model.split('/').pop() : 'OLYQA Bot')
 
-  const botInitials = getInitials(profileDisplayName || botName || 'Aro')
+  const botInitials = getInitials(profileDisplayName || botName || 'OLYQA')
   const botAvatarColor = getAvatarColor(profileDisplayName || botName || 'default')
 
   // Filtered session list
@@ -474,7 +474,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   const autopilotOn = cronJobs.filter(job => job.enabled).length
   const totalPinnedCount = pinnedSessions.length + pinnedProjectsList.length
 
-  // Grouped sessions by project using Aro + Hermes authoritative ownership
+  // Grouped sessions by project using OLYQA + Hermes authoritative ownership
   const projectSessionsMap = useMemo(() => {
     const map: Record<string, SessionInfo[]> = {}
 
@@ -1836,7 +1836,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         <CodexProfileMenu variant="card" />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-aro-sm font-medium text-aro-ink">
-            {machineUser || profileDisplayName || 'Aro'}
+            {machineUser || profileDisplayName || 'OLYQA'}
           </span>
           {modelReady ? (
             <span className="block truncate text-aro-xs text-aro-ink-3">
@@ -1904,7 +1904,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                     {profileDisplayName || botName}
                   </span>
                   <span className="block truncate text-aro-xs text-aro-ink-4 leading-tight">
-                    {matchedProfile?.role || 'Aro Agent Bot'}
+                    {matchedProfile?.role || 'OLYQA Agent Bot'}
                   </span>
                 </span>
                 <IconChevronDown
@@ -1929,7 +1929,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                       {profileDisplayName || botName}
                     </span>
                     <span className="block truncate text-aro-xs text-aro-ink-4">
-                      {matchedProfile?.role || 'Aro Agent Bot'}
+                      {matchedProfile?.role || 'OLYQA Agent Bot'}
                     </span>
                   </div>
                 </div>
@@ -2118,7 +2118,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         </div>
       </Modal>
 
-      {/* Aro Project Creation & Renaming Dialog */}
+      {/* OLYQA Project Creation & Renaming Dialog */}
       <AroProjectDialog />
       {/* Git Worktree Branch Dialog */}
       <WorktreeDialog />

@@ -18,7 +18,7 @@ export const BOOTSTRAP_STAGE_LABELS: ReadonlyMap<string, string> = new Map([
   ['git', 'Git'],
   ['node', 'Node.js'],
   ['system-packages', 'System packages'],
-  ['repository', 'Download Aro'],
+  ['repository', 'Download OLYQA'],
   ['python', 'Python runtime'],
   ['venv', 'Python environment'],
   ['dependencies', 'Python packages'],
@@ -55,10 +55,10 @@ export function bootstrapStageLabel(stage: string | null | undefined): string | 
 
 /** Plain next step per failed stage; the default covers network-bound steps. */
 const BOOTSTRAP_FAILURE_LEADS: ReadonlyMap<string, string> = new Map([
-  ['repository', "Aro couldn't download its files. Check your internet connection, then try again."],
-  ['prerequisites', "Aro couldn't get the tools it needs. Check your internet connection, then try again."],
-  ['python-deps', "Aro couldn't install its packages. Check your internet connection, then try again."],
-  ['dependencies', "Aro couldn't install its packages. Check your internet connection, then try again."]
+  ['repository', "OLYQA couldn't download its files. Check your internet connection, then try again."],
+  ['prerequisites', "OLYQA couldn't get the tools it needs. Check your internet connection, then try again."],
+  ['python-deps', "OLYQA couldn't install its packages. Check your internet connection, then try again."],
+  ['dependencies', "OLYQA couldn't install its packages. Check your internet connection, then try again."]
 ])
 
 /**
@@ -71,8 +71,8 @@ export function describeBootstrapFailure(failedStage: string | null | undefined,
   const lead =
     (failedStage && BOOTSTRAP_FAILURE_LEADS.get(failedStage)) ||
     (label
-      ? `Setup stopped at "${label}". Close any other Aro windows, then try again.`
-      : 'Setup stopped before it finished. Close any other Aro windows, then try again.')
+      ? `Setup stopped at "${label}". Close any other OLYQA windows, then try again.`
+      : 'Setup stopped before it finished. Close any other OLYQA windows, then try again.')
 
   const details = typeof rawError === 'string' && rawError.trim() ? rawError.trim() : 'unknown error'
 
@@ -87,7 +87,7 @@ export function describeBootstrapFailure(failedStage: string | null | undefined,
  */
 export function missingInstallPartMessage(whatIsMissing: string): string {
   return (
-    "Part of Aro's installation is missing (it may have been deleted or quarantined by antivirus). " +
+    "Part of OLYQA's installation is missing (it may have been deleted or quarantined by antivirus). " +
     'Choose Repair install below to put it back — your chats and settings are not affected. ' +
     `Details: ${whatIsMissing}`
   )

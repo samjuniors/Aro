@@ -1283,7 +1283,7 @@ if (process.env.HERMES_DESKTOP_TMPDIR) {
 }
 
 // An upstream Hermes Agent install on Windows sets a user-level HERMES_HOME.
-// Aro keeps its own home then, so children inherit Aro's, never the foreign one.
+// OLYQA keeps its own home then, so children inherit OLYQA's, never the foreign one.
 // A HERMES_HOME set for this launch only (differs from the user-level value) is
 // an explicit choice and is kept.
 const windowsUserHermesHome: string | null = IS_WINDOWS ? readWindowsUserEnvVar('HERMES_HOME') : null
@@ -1451,7 +1451,7 @@ const BOOT_FAKE_STEP_MS = (() => {
   return Math.max(120, raw)
 })()
 
-const APP_NAME: string = IDENTITY_APP_NAME || process.env.HERMES_DESKTOP_APP_NAME || 'Aro'
+const APP_NAME: string = IDENTITY_APP_NAME || process.env.HERMES_DESKTOP_APP_NAME || 'OLYQA'
 const HUD_WINDOW_TITLE = `${APP_NAME} HUD`
 const TITLEBAR_HEIGHT = 34
 const MACOS_TRAFFIC_LIGHTS_HEIGHT = 14
@@ -2315,7 +2315,7 @@ let bootProgressState = {
   error: null,
   fakeMode: BOOT_FAKE_MODE,
   isCloudBackendDown: false,
-  message: 'Waiting to start Aro backend',
+  message: 'Waiting to start OLYQA backend',
   phase: 'idle',
   progress: 0,
   retryable: false,
@@ -3225,7 +3225,7 @@ async function waitForUpdateToFinish() {
       rememberLog(`[updates] detached update finished with manual action (branch ${result.branch}): ${result.message}`)
       dialog.showMessageBox({
         type: 'warning',
-        title: 'Aro update',
+        title: 'OLYQA update',
         message: 'The update finished, but needs one more step',
         detail: result.message
       })
@@ -3241,8 +3241,8 @@ async function waitForUpdateToFinish() {
       void dialog
         .showMessageBox({
           type: 'error',
-          title: 'Aro update',
-          message: "Aro couldn't finish updating",
+          title: 'OLYQA update',
+          message: "OLYQA couldn't finish updating",
           detail:
             "You're still on the previous version and can keep using it. Try the update again, or open the update log to report the problem.\n\n" +
             `Details: ${result.message}`,
@@ -3279,7 +3279,7 @@ async function waitForUpdateToFinish() {
     // and let the failure dialog above carry the recovery guidance.
     rememberLog('[updates] proceeding with backend start despite the failed update receipt')
   } else if (relaunchIntoSwappedBundle()) {
-    await advanceBootProgress('backend.update-restart', 'Restarting Aro to load the updated app…', 14)
+    await advanceBootProgress('backend.update-restart', 'Restarting OLYQA to load the updated app…', 14)
     // Park while the scheduled exit lands so this stale build never starts a
     // backend; the failsafe below only runs if the exit somehow does not.
     await new Promise(resolve => setTimeout(resolve, BUNDLE_SWAP_RELAUNCH_FAILSAFE_MS))
@@ -5798,7 +5798,7 @@ async function ensureRuntime(
     }
 
     if (bootstrapResult.cancelled) {
-      const cancelledError = new Error('Aro setup was cancelled.') as any
+      const cancelledError = new Error('OLYQA setup was cancelled.') as any
       cancelledError.isBootstrapFailure = true
       cancelledError.bootstrapCancelled = true
       bootstrapFailure = cancelledError
@@ -7872,7 +7872,7 @@ function openOauthLoginWindow(
       win = new BrowserWindow({
         width: 520,
         height: 720,
-        title: silent ? 'Connecting to Aro Cloud agent…' : 'Sign in to Aro gateway',
+        title: silent ? 'Connecting to OLYQA Cloud agent…' : 'Sign in to OLYQA gateway',
         autoHideMenuBar: true,
         // Silent cascade: start HIDDEN. The auto-SSO 302 chain completes in
         // well under a second, so the window normally never needs to show. We
@@ -13300,7 +13300,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
   // E2E: simulate a boot failure without breaking the real backend. The boot
   // progresses a few steps, then fails with the given error message.
   if (BOOT_FAKE_ERROR) {
-    await advanceBootProgress('backend.resolve', 'Resolving Aro backend', 8)
+    await advanceBootProgress('backend.resolve', 'Resolving OLYQA backend', 8)
     const error = new Error(BOOT_FAKE_ERROR) as any
     error.isBootstrapFailure = true
     bootstrapFailure = error
@@ -13352,7 +13352,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
       // remotes and Apply invalidated this attempt), bail before probing.
       backendConnectionState.assertCurrentAttempt(connectionAttempt)
 
-      await advanceBootProgress('backend.remote', `Connecting to remote Aro backend at ${remote.baseUrl}`, 24)
+      await advanceBootProgress('backend.remote', `Connecting to remote OLYQA backend at ${remote.baseUrl}`, 24)
       await waitForRemoteHermes(remote)
 
       // Second async boundary: the health probe itself can outlive the
@@ -13361,7 +13361,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
       updateBootProgress({
         phase: 'backend.ready',
-        message: 'Remote Aro backend is ready',
+        message: 'Remote OLYQA backend is ready',
         progress: 94,
         running: true,
         error: null
@@ -13370,7 +13370,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
       return createPrimaryRemoteConnection(remote, hermesLog.slice(-80), getWindowState())
     }
 
-    await advanceBootProgress('backend.resolve', 'Resolving Aro backend', 8)
+    await advanceBootProgress('backend.resolve', 'Resolving OLYQA backend', 8)
     // Resolve for the desktop's primary profile so a per-profile remote
     // override on the active profile is honored (falls back to env / global).
 
@@ -13408,7 +13408,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
       ensureLocalRuntime: backend =>
         ensureRuntime(backend, () => backendConnectionState.assertCurrentAttempt(connectionAttempt)),
       prepareLocalBackend: async () => {
-        await advanceBootProgress('backend.runtime', 'Resolving Aro runtime', 28)
+        await advanceBootProgress('backend.runtime', 'Resolving OLYQA runtime', 28)
 
         return resolveHermesBackend(backendArgs)
       },
@@ -13458,7 +13458,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
       updateBootProgress({
         phase: 'backend.ready',
-        message: 'Attached to the running Aro backend',
+        message: 'Attached to the running OLYQA backend',
         progress: 94,
         running: true,
         error: null
@@ -13485,11 +13485,11 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
     const backend = setup.backend
 
-    // Aro-owned startup preflight: fail fast with actionable recovery before
+    // OLYQA-owned startup preflight: fail fast with actionable recovery before
     // spawning a local Python interpreter whose venv pyvenv.cfg is broken
     // (e.g. stale user-profile home path causing opaque uv trampoline os error 2).
     if (backend.kind === 'python' && path.isAbsolute(backend.command)) {
-      await advanceBootProgress('backend.preflight', 'Verifying Aro Python runtime', 78)
+      await advanceBootProgress('backend.preflight', 'Verifying OLYQA Python runtime', 78)
       await aroRuntimeAdapter.preflight(backend.command, { isWindows: IS_WINDOWS })
     }
 
@@ -13518,8 +13518,8 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
         let processOwner: ReturnType<typeof backendConnectionState.attachProcess> = null
 
         try {
-          await advanceBootProgress('backend.spawn', `Starting Aro backend via ${backend.label}${attemptSuffix}`, 84)
-          rememberLog(`Starting Aro backend via ${backend.label}${attemptSuffix}`)
+          await advanceBootProgress('backend.spawn', `Starting OLYQA backend via ${backend.label}${attemptSuffix}`, 84)
+          rememberLog(`Starting OLYQA backend via ${backend.label}${attemptSuffix}`)
 
           const backendNonce = crypto.randomBytes(16).toString('hex')
           const parentIdentityEnv = parentWatchdogEnv(process.pid, parentStartMarker, backendNonce)
@@ -13639,7 +13639,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               return
             }
 
-            rememberLog(`Aro backend failed to start: ${error.message}`)
+            rememberLog(`OLYQA backend failed to start: ${error.message}`)
 
             if (!willRetry) {
               // The CURRENT owner failed terminally: its routing identity must not
@@ -13650,7 +13650,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               updateBootProgress(
                 {
                   error: error.message,
-                  message: `Aro backend failed to start: ${error.message}`,
+                  message: `OLYQA backend failed to start: ${error.message}`,
                   phase: 'backend.error',
                   running: false
                 },
@@ -13665,7 +13665,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
             releaseBackendChild(child)
             const tail = primaryOutputTail.describe()
             const exitError = new Error(
-              `Aro backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
+              `OLYQA backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
             )
             const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(exitError)
 
@@ -13679,13 +13679,13 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               scheduleUnexpectedPrimaryRecovery({ code, signal, ready: backendReady })
 
               if (!backendReady) {
-                rejectBackendStart?.(new Error('Aro backend start was superseded by a newer connection attempt.'))
+                rejectBackendStart?.(new Error('OLYQA backend start was superseded by a newer connection attempt.'))
               }
 
               return
             }
 
-            rememberLog(formatBackendExitLine('Aro backend exited', code, signal, primaryOutputTail))
+            rememberLog(formatBackendExitLine('OLYQA backend exited', code, signal, primaryOutputTail))
 
             if (!willRetry) {
               // The current primary child is gone; release its routing pin so the
@@ -13699,7 +13699,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
             }
 
             if (!backendReady) {
-              const message = `Aro backend exited before it became ready (${signal || code}).${tail}`
+              const message = `OLYQA backend exited before it became ready (${signal || code}).${tail}`
 
               if (!willRetry) {
                 updateBootProgress(
@@ -13717,7 +13717,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
             }
           })
 
-          await advanceBootProgress('backend.port', 'Waiting for Aro backend to launch', 86)
+          await advanceBootProgress('backend.port', 'Waiting for OLYQA backend to launch', 86)
           backendConnectionState.assertCurrentAttempt(connectionAttempt)
 
           // Discover the ephemeral port the child bound to
@@ -13729,7 +13729,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           }
 
           const baseUrl = `http://127.0.0.1:${port}`
-          await advanceBootProgress('backend.wait', 'Waiting for Aro backend to become ready', 90)
+          await advanceBootProgress('backend.wait', 'Waiting for OLYQA backend to become ready', 90)
           backendConnectionState.assertCurrentAttempt(connectionAttempt)
           await Promise.race([waitForHermes(baseUrl, token), backendStartFailed])
           backendConnectionState.assertCurrentAttempt(connectionAttempt)
@@ -13756,7 +13756,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
           if (!wsProbe.ok) {
             throw new Error(
-              `Local Aro backend is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
+              `Local OLYQA backend is HTTP-reachable but the WebSocket (/api/ws) rejected the session token: ${wsProbe.reason}`
             )
           }
 
@@ -13800,7 +13800,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           updateBootProgress(
             {
               error: null,
-              message: `Retrying Aro backend startup (${attempt + 1}/${maxAttempts})…`,
+              message: `Retrying OLYQA backend startup (${attempt + 1}/${maxAttempts})…`,
               phase: 'backend.retry',
               progress: 82,
               running: true
@@ -13815,7 +13815,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
 
     updateBootProgress({
       phase: 'backend.ready',
-      message: 'Aro backend is ready. Finalizing desktop startup',
+      message: 'OLYQA backend is ready. Finalizing desktop startup',
       progress: 94,
       running: true,
       error: null
@@ -15865,7 +15865,7 @@ function createWindow() {
         const exit = details?.exitCode === undefined ? '' : `, exit code ${String(details.exitCode)}`
         rememberLog(`[renderer:main] renderer terminated while live (reason=${reason}${exit}); surfacing recovery page`)
         void loadRendererLoadErrorPage(mainWindow, {
-          title: 'Aro desktop UI was terminated',
+          title: 'OLYQA desktop UI was terminated',
           errorDescription:
             `The desktop UI process was terminated unexpectedly (reason: ${reason}${exit}). ` +
             'Your sessions and the background gateway are unaffected — reload to continue.',
@@ -18993,7 +18993,7 @@ ipcMain.handle('hermes:quick-entry:submit', (event, payload) => {
   }
 
   if (!mainWindow || mainWindow.isDestroyed()) {
-    return { code: 'no-primary', message: 'The primary Aro window is unavailable.', ok: false, retryable: true }
+    return { code: 'no-primary', message: 'The primary OLYQA window is unavailable.', ok: false, retryable: true }
   }
 
   const target =
@@ -19254,14 +19254,14 @@ const terminalIpc = registerTerminalIpc({
   getSshConnectionState: scope => sshConnections.get(scope)
 })
 
-// Aro bridge daemon ownership (hermes:aro:bridge:*) — see aro-ipc.ts.
+// OLYQA bridge daemon ownership (hermes:aro:bridge:*) — see aro-ipc.ts.
 try {
   registerAroIpc({ resolveAroDaemon: resolveDefaultAroDaemon })
 } catch (error) {
   rememberLog?.(`[aro-bridge] failed to register aro IPC: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-// Aro direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
+// OLYQA direct stdio agent runtime supervisor (aro:runtime:*) — see aro-runtime-supervisor.ts.
 let nativeWorkerRuntime: null | { python: string; baseArgs?: string[]; runtimeRoot: string } = null
 
 /**
@@ -19315,7 +19315,7 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
 // Public client IDs from the committed aro-cloud.config.json (never gateway
 // secrets or provider API keys), so a packaged app needs no environment.
 // An installed app ignores both the environment and any .env.local.
-// Aro Cloud is not part of the beta.2 release: an installed build registers no
+// OLYQA Cloud is not part of the beta.2 release: an installed build registers no
 // aro:auth/aro:gateway IPC and offers workers no cloud ID token unless it was
 // launched with --aro-cloud (feature-flags.ts). Development builds always have it.
 const ARO_CLOUD_ENABLED: boolean =
@@ -19410,7 +19410,7 @@ async function resolveLocalAroWorkerEnvironment(
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
   // The worker's process cwd is the runtime root (the install dir); without this
-  // a task started with no project ran inside Aro's own install folder.
+  // a task started with no project ran inside OLYQA's own install folder.
   workerEnv.TERMINAL_CWD = resolveHermesCwd()
 
   if (fs.existsSync(path.join(runtimeRoot, 'tui_gateway', 'entry.py'))) {
@@ -19468,11 +19468,11 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
   // The native worker is the boot path: give a cold first launch room to import.
   readyTimeoutMs: 90_000,
   forceKillProcessTree,
-  // ADR-0032: a worker routing a model through the Aro Cloud Gateway asks main
+  // ADR-0032: a worker routing a model through the OLYQA Cloud Gateway asks main
   // for its profile's fresh Firebase ID token; the token never reaches the renderer.
   // Main also names the one trusted gateway origin, so the worker never sends the
   // token to a base_url from a tampered config. Not offered without a gateway URL, nor in
-  // packaged builds unless launched with --aro-cloud (Aro Cloud is not part of beta.2).
+  // packaged builds unless launched with --aro-cloud (OLYQA Cloud is not part of beta.2).
   ...(aroCloud.gatewayUrl && ARO_CLOUD_ENABLED
     ? {
         resolveCloudIdToken: async (profile: string) => {
@@ -19619,7 +19619,7 @@ ipcMain.on('aro:runtime:remoteActiveSync', (event, profile?: string) => {
   }
 })
 
-// Aro Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC
+// OLYQA Cloud sign-in is not part of the beta.2 release; packaged builds expose no aro:auth/aro:gateway IPC
 // unless launched with --aro-cloud.
 if (ARO_CLOUD_ENABLED) {
   try {
@@ -20056,7 +20056,7 @@ async function runDesktopUninstall(mode: string): Promise<DesktopUninstallResult
     return {
       ok: false,
       error: 'agent-missing',
-      message: `Can't run the uninstaller: no Aro agent venv at ${VENV_ROOT}.`
+      message: `Can't run the uninstaller: no OLYQA agent venv at ${VENV_ROOT}.`
     }
   }
 

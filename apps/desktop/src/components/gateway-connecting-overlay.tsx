@@ -34,11 +34,11 @@ function forcedPreview(): boolean {
 }
 
 /**
- * Premium Aro Startup Screen.
+ * Premium OLYQA Startup Screen.
  *
  * Renders the approved standalone satin-silver folded ribbon logo against the app's
  * dark graphite background with a restrained specular light sweep.
- * Follows Aro's boot and connection state machine, yielding smoothly on completion,
+ * Follows OLYQA's boot and connection state machine, yielding smoothly on completion,
  * errors, or guided onboarding.
  */
 export function GatewayConnectingOverlay() {

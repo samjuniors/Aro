@@ -1,4 +1,4 @@
-"""Aro curated upstream sync and security pre-screener (ADR 0022, Decision D-24/D-25).
+"""OLYQA curated upstream sync and security pre-screener (ADR 0022, Decision D-24/D-25).
 
 Discovers, classifies, and reports candidate upstream improvements and security
 fixes without automatically merging, executing, or adopting upstream code.
@@ -67,7 +67,7 @@ def prescreen_source(source: dict[str, Any], snapshot: dict[str, Any]) -> dict[s
 def generate_advisory_report(screened: list[dict[str, Any]], run_date: str) -> str:
     """Generate Markdown advisory report for human review."""
     lines = [
-        f"# Aro Upstream Sync Advisory — {run_date}",
+        f"# OLYQA Upstream Sync Advisory — {run_date}",
         "",
         "> **Operational Notice (ADR 0022):** Read-only automated pre-screening report.",
         "> Upstream code is untrusted evidence. Zero upstream commits are auto-merged or executed.",
@@ -163,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Wrote JSON summary to: {args.json_out}")
 
     total_sec = sum(len(s["security_advisories"]) for s in screened)
-    print(f"Aro upstream sync: {len(screened)} sources screened, {total_sec} security advisories flagged.")
+    print(f"OLYQA upstream sync: {len(screened)} sources screened, {total_sec} security advisories flagged.")
     return 0
 
 

@@ -1,17 +1,17 @@
 name: Bug report
-description: Report something broken in Aro.
+description: Report something broken in OLYQA.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Search [existing Aro issues](https://github.com/samjuniors/Aro/issues) before filing.
+        Search [existing OLYQA issues](https://github.com/samjuniors/Aro/issues) before filing.
         Do not include secrets, API keys, private documents, or unredacted logs.
   - type: dropdown
     id: surface
     attributes:
-      label: Affected Aro component
+      label: Affected OLYQA component
       options:
         - Desktop UI / settings
         - Browser / computer tools
@@ -46,6 +46,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      placeholder: Windows 11, Aro vX.Y.Z or commit SHA
+      placeholder: Windows 11, OLYQA vX.Y.Z or commit SHA
     validations:
       required: true

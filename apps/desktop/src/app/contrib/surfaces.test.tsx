@@ -20,13 +20,13 @@ vi.mock('@/store/connections', () => ({ $activeConnectionId: atom('local') }))
 // repo-scan subscription treats "no gateway" exactly as the tests intend.
 vi.mock('@/store/gateway', () => ({ $gateway: atom<unknown>(null), activeGateway: () => null }))
 vi.mock('@/store/profile', async importOriginal => ({
-  // Same reason as the session mock: the Aro model menu's controller chain
+  // Same reason as the session mock: the OLYQA model menu's controller chain
   // reads more of this store at module scope than the old mock provided.
   ...(await importOriginal()),
   $activeGatewayProfile: atom('default')
 }))
 vi.mock('@/store/session', async importOriginal => ({
-  // The Aro model menu (rendered by ChatRoutesSurface) pulls the real
+  // The OLYQA model menu (rendered by ChatRoutesSurface) pulls the real
   // model-controller chain, whose transitive imports read more of this
   // store than the old hand-written mock provided. Spread the actual
   // module and pin only what these tests need deterministic.

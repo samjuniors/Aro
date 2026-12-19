@@ -86,10 +86,10 @@ def tool_progress_hint_cli() -> str:
 
 
 def openclaw_residue_hint_cli() -> str:
-    """Banner shown the first time Aro finds ``~/.openclaw/``: migrate first, cleanup (which breaks OpenClaw) after."""
+    """Banner shown the first time OLYQA finds ``~/.openclaw/``: migrate first, cleanup (which breaks OpenClaw) after."""
     return (
         "A legacy OpenClaw directory was detected at ~/.openclaw/.\n"
-        "To port your config, memory, and skills over to Aro, run `aro claw migrate`.\n"
+        "To port your config, memory, and skills over to OLYQA, run `aro claw migrate`.\n"
         "If you've already migrated and want to archive the old directory, run `aro claw cleanup` "
         "(renames it to ~/.openclaw.pre-migration — OpenClaw will stop working after this).\n"
         "This tip only shows once."
@@ -112,7 +112,7 @@ def _onboarding_section(config: Mapping[str, Any]) -> Mapping[str, Any]:
 def profile_build_mode(config: Mapping[str, Any]) -> str:
     """``config.onboarding.profile_build``: only ``"ask"`` offers; anything else (default) -> ``"off"``.
 
-    Aro is a coding agent: an unasked profile pitch at the end of the first task read as noise.
+    OLYQA is a coding agent: an unasked profile pitch at the end of the first task read as noise.
 
     Only governs whether the offer is made; lookups inside the flow are
     consented to separately in conversation.

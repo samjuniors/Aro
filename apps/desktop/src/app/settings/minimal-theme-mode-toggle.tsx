@@ -1,4 +1,4 @@
-/** Compact theme control for Aro Settings. Retains light, dark, and OS auto. */
+/** Compact theme control for OLYQA Settings. Retains light, dark, and OS auto. */
 
 import { useI18n } from '@/i18n'
 import { triggerHaptic } from '@/lib/haptics'

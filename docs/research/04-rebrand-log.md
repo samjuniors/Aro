@@ -46,3 +46,14 @@ Order of attack: **5+6+7 first** (shipping pipeline — an unsigned/unupdatable 
 
 ## Deep-rebrand TODO addition (2026-11-28): internal `codex` shell/theme ids
 Rename together, with one migration: theme id `codex` → `aro` (`themes/presets.ts`, `ARO_THEME_NAMES`, `main.tsx`, `themes/context.tsx`; migrate `localStorage['aro.theme']`, `['conductor.theme']` and per-profile `skinPref` values, or alias `codex` in `resolveTheme`), `data-aro-shell` / `data-design` value `codex`, `.aro-codex-*` classes, `--codex-*` vars, `src/aro/codex-*.css`, `data-aro-composer-layout="codex"`. User-visible label is already "Aro Signature". See docs/research/51 section 9.
+
+## 2026-12-19 — Aro → OLYQA (display rebrand)
+
+Surface rename to the OLYQA brand kit (Charcoal + Electric Mint, Space Grotesk / Inter / JetBrains Mono). The word `Aro` became `OLYQA` in every user-facing string (desktop and CLI i18n, UI copy, CLI/banner/version strings, persona, docs, website, installer text) except history files (this folder, `docs/adr/`, `.agent/`, past release notes).
+
+- **Desktop identity:** `displayName` → `OLYQA` / `OLYQA Light` / `OLYQA Agent`, so the Windows executable is `OLYQA.exe`, the macOS bundle `OLYQA.app`, and shortcuts, the MSIX display name and the installer show OLYQA. `appId`, `appNamePascal` (userData + single-instance lock), `artifactNamePascal`, `cliName`, `msixAppIdWithOrg` and `package.json` `productName` keep their Aro values so beta installs update in place and keep their state. Launchers look for `OLYQA.*` first and still find `Aro.*` builds.
+- **Icons:** `assets/olyqa-mark.svg` (two-colour mark) + `assets/olyqa-mark-mono.svg` replace `assets/aro-mark.svg`; the tile is Charcoal `#18181B`. Lockups in `assets/brand/`.
+- **Theme:** the default "Signature" theme takes the kit palette in both modes.
+- **Kept on purpose:** `aro` command, `~/.aro`, `ARO_*` env vars, `aro_*` modules, `aro://`/`hermes://` scheme, repo name, release file names, UI font (Geist Sans).
+
+Open follow-ups (decisions in the PR): CLI command rename, data-folder move, appId/artifact rename at a major version, repo rename, Inter as UI font, designer-drawn vector master, the stable Windows release (needs a code-signing certificate).

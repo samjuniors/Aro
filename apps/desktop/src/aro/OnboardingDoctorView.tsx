@@ -1,5 +1,5 @@
 /**
- * Diagnostics page (Settings > More settings > Aro tools and diagnostics).
+ * Diagnostics page (Settings > More settings > OLYQA tools and diagnostics).
  *
  * Quick checks use renderer-visible signals only (adapters/doctor.ts); anything
  * the renderer cannot verify stays "Not checked". The full check runs the real

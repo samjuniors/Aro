@@ -1,6 +1,6 @@
-# Aro Agent — Dashboard
+# OLYQA Agent — Dashboard
 
-Browser-based dashboard for managing Aro Agent configuration, API keys, and monitoring active sessions.
+Browser-based dashboard for managing OLYQA Agent configuration, API keys, and monitoring active sessions.
 
 ## Stack
 

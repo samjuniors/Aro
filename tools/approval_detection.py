@@ -260,7 +260,7 @@ DANGEROUS_PATTERNS = [
     (r'\bformat(?:\.com)?\s+[a-z]:', "format drive (format.com)"),
     (r'\bcipher\s+/w\b', "wipe free space (cipher /w)"),
     # ── Windows persistence / defense evasion: autostart, scheduled tasks, services, Defender. Windows is
-    # Aro's primary desktop target and these ran with no prompt. Read-only forms (`reg query`, `schtasks
+    # OLYQA's primary desktop target and these ran with no prompt. Read-only forms (`reg query`, `schtasks
     # /query`, `Get-MpPreference`) stay silent.
     (r'\breg(?:\.exe)?\s+(?:add|import|copy)\b[^\n]*(?:currentversion\\?(?:run|runonce|runservices|winlogon|image\s+file\s+execution\s+options)|policies\\?explorer\\?run)\b',
      "Windows autostart registry write (Run/Winlogon/IFEO)"),

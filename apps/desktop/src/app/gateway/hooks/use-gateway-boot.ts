@@ -513,7 +513,7 @@ export function useGatewayBoot({
         const conn = await withTimeout(
           desktop.getConnection(),
           RECONNECT_ATTEMPT_TIMEOUT_MS,
-          'Timed out reconnecting to Aro backend'
+          'Timed out reconnecting to OLYQA backend'
         )
 
         setPrimaryGatewayConnection(conn)
@@ -747,17 +747,17 @@ export function useGatewayBoot({
       const runtime = desktop.aroRuntime
 
       if (!runtime) {
-        throw new Error('This Aro build has no native runtime bridge.')
+        throw new Error('This OLYQA build has no native runtime bridge.')
       }
 
       const diag = await withTimeout(
         runtime.start(profile),
         BACKEND_BOOT_WAIT_TIMEOUT_MS,
-        'Timed out starting the Aro runtime'
+        'Timed out starting the OLYQA runtime'
       )
 
       if (diag.state !== 'ready') {
-        throw new Error(diag.lastError || `The Aro runtime for profile "${profile}" is ${diag.state}`)
+        throw new Error(diag.lastError || `The OLYQA runtime for profile "${profile}" is ${diag.state}`)
       }
 
       nativeWorkers.set(profile, { down: false, pid: diag.pid ?? null })
@@ -873,7 +873,7 @@ export function useGatewayBoot({
         const conn = await withTimeout(
           getWindowBackend(),
           BACKEND_BOOT_WAIT_TIMEOUT_MS,
-          'Timed out reconnecting to Aro backend'
+          'Timed out reconnecting to OLYQA backend'
         )
 
         if (!ownsSwitch()) {
@@ -1070,7 +1070,7 @@ export function useGatewayBoot({
     configureGatewayRegistry({
       onServerRequest: request => {
         if (!callbacksRef.current.handleServerRequest(request)) {
-          request.fail(JSON_RPC_METHOD_NOT_FOUND, `Aro Desktop cannot answer ${request.method}`)
+          request.fail(JSON_RPC_METHOD_NOT_FOUND, `OLYQA Desktop cannot answer ${request.method}`)
         }
       },
       // The primary socket has no secondary entry to carry registry identity.
@@ -1259,7 +1259,7 @@ export function useGatewayBoot({
         activeGateway()?.close()
 
         if (!(await ensureActiveGatewayOpen({ explicit: true }))) {
-          throw new Error('Aro gateway is not connected')
+          throw new Error('OLYQA gateway is not connected')
         }
 
         return
@@ -1525,7 +1525,7 @@ export function useGatewayBoot({
         // backend-boot budget, not the 20s reconnect budget.
         const conn = await awaitBackendOutsideSetup(getWindowBackend(true), {
           budgetMs: BACKEND_BOOT_WAIT_TIMEOUT_MS,
-          message: 'Timed out connecting to Aro backend',
+          message: 'Timed out connecting to OLYQA backend',
           setupBusy: async () => {
             const state = await desktop.getBootstrapState?.()
 

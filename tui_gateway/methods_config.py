@@ -463,7 +463,7 @@ def _(rid, params: dict) -> dict:
                         "source": src, "error": error, **scoped}
             if (not provider_configured and provider == "bedrock"
                     and source in {"iam-role", "aws-sdk-default-chain"}):
-                return fail("No Aro provider is configured.", source)
+                return fail("No OLYQA provider is configured.", source)
             api_key = runtime.get("api_key")
             api_key_text = "" if callable(api_key) else str(api_key or "").strip()
             if not (callable(api_key) or api_key_text in {"aws-sdk", "no-key-required"}
@@ -492,13 +492,13 @@ def _safe_client_label(label: str) -> str:
 
 @method("diagnostics.share_nous")
 def _(rid, params: dict) -> dict:
-    """Retired: Aro never uploads diagnostics to Nous Research. Kept as a refusal so older clients render a
+    """Retired: OLYQA never uploads diagnostics to Nous Research. Kept as a refusal so older clients render a
     clear inline error instead of an unknown-method failure."""
     return _ok(rid, {"ok": False, "error": _ARO_NO_DIAGNOSTICS_UPLOAD})
 
 
 _ARO_NO_DIAGNOSTICS_UPLOAD = (
-    "Aro does not upload diagnostics. Run `aro debug share --local` and attach the output to an issue at "
+    "OLYQA does not upload diagnostics. Run `aro debug share --local` and attach the output to an issue at "
     "https://github.com/samjuniors/Aro/issues."
 )
 

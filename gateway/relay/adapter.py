@@ -719,7 +719,7 @@ class RelayAdapter(BasePlatformAdapter):
         chat_id: str,
         tasks: list,
         *,
-        title: str = "Aro is working",
+        title: str = "OLYQA is working",
         reply_to: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
         fallback_text: Optional[str] = None,

@@ -1,4 +1,4 @@
-"""Aro platform compatibility facade.
+"""OLYQA platform compatibility facade.
 
 Redirects all imports from hermes_platform.* to aro_platform.*
 with full module identity preservation.

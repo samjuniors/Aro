@@ -13,7 +13,7 @@ export interface CompanionStatus {
 /**
  * Unifies presentation of REAL voice and agent activity; never starts audio,
  * changes agent permissions, or synthesizes a task status. Active microphone
- * capture takes precedence so users can always tell when Aro is listening.
+ * capture takes precedence so users can always tell when OLYQA is listening.
  */
 export function resolveCompanionStatus({
   voiceStatus,
@@ -27,7 +27,7 @@ export function resolveCompanionStatus({
   busy: boolean
 }): CompanionStatus {
   if (voiceStatus === 'recording' || conversationStatus === 'listening') {
-    return { label: 'Listening', visual: 'listening', petOverride: 'waiting', hint: 'Microphone active — Aro is listening' }
+    return { label: 'Listening', visual: 'listening', petOverride: 'waiting', hint: 'Microphone active — OLYQA is listening' }
   }
 
   if (conversationStatus === 'speaking') {
@@ -54,5 +54,5 @@ export function resolveCompanionStatus({
     return { label: 'Running', visual: 'thinking', petOverride: 'run', hint: 'The agent is working' }
   }
 
-  return { label: 'Idle', visual: 'idle', hint: 'Open Aro Companion to chat or talk' }
+  return { label: 'Idle', visual: 'idle', hint: 'Open OLYQA Companion to chat or talk' }
 }

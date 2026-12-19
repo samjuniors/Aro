@@ -364,7 +364,7 @@ def _cmd_bind_pr(args):
         return
     session_id = (args.session or os.environ.get("HERMES_SESSION_ID") or "").strip()
     if not session_id:
-        print("Error: no session. Pass --session ID (inside an Aro session HERMES_SESSION_ID is used).")
+        print("Error: no session. Pass --session ID (inside an OLYQA session HERMES_SESSION_ID is used).")
         return
     from aro_state_registry import acquire, release_or_close
     db = acquire()

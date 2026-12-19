@@ -16,21 +16,22 @@ const contrast = (a: string, b: string) => {
   return (high + 0.05) / (low + 0.05)
 }
 
-describe('Aro Signature palettes', () => {
+describe('OLYQA Signature palettes', () => {
   const palette = BUILTIN_THEMES.codex
 
-  it('uses neutral greys and lime for dark-mode identity', () => {
-    expect(palette.darkColors?.background).toBe('#191919')
-    expect(palette.darkColors?.secondaryForeground).toBe('#C8C8C8')
-    expect(palette.darkColors?.primary).toBe('#B8E35B')
-    expect(palette.darkColors?.ring).toBe('#B8E35B')
+  it('uses Charcoal and Electric Mint from the brand kit in dark mode', () => {
+    expect(palette.darkColors?.background).toBe('#18181B')
+    expect(palette.darkColors?.sidebarBackground).toBe('#121214')
+    expect(palette.darkColors?.card).toBe('#27272A')
+    expect(palette.darkColors?.primary).toBe('#4ADE80')
+    expect(palette.darkColors?.ring).toBe('#4ADE80')
   })
 
-  it('uses porcelain, graphite and olive lime for light-mode identity', () => {
-    expect(palette.colors.background).toBe('#F7F7F3')
-    expect(palette.colors.foreground).toBe('#25272B')
-    expect(palette.colors.primary).toBe('#57751D')
-    expect(palette.colors.ring).toBe('#57751D')
+  it('uses Crisp White, Deep Charcoal and Signal Green from the brand kit in light mode', () => {
+    expect(palette.colors.background).toBe('#FFFFFF')
+    expect(palette.colors.foreground).toBe('#121214')
+    expect(palette.colors.primary).toBe('#16A34A')
+    expect(palette.colors.ring).toBe('#16A34A')
   })
 
   it('provides WCAG AA contrast for primary action text in both modes', () => {

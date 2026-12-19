@@ -35,18 +35,18 @@ describe('Template fixtures', () => {
     render(
       <ListPageTemplate
         items={[
-          { title: 'Project Aro', description: 'Main desktop port' },
+          { title: 'Project OLYQA', description: 'Main desktop port' },
           { title: 'Agent Core', description: 'Underlying runner' },
         ]}
         onSearchChange={onSearch}
         title="Projects"
       />
     )
-    expect(screen.getByText('Project Aro')).toBeTruthy()
+    expect(screen.getByText('Project OLYQA')).toBeTruthy()
     expect(screen.getByText('Agent Core')).toBeTruthy()
     const search = screen.getByPlaceholderText('Search items…')
-    fireEvent.change(search, { target: { value: 'Aro' } })
-    expect(onSearch).toHaveBeenCalledWith('Aro')
+    fireEvent.change(search, { target: { value: 'OLYQA' } })
+    expect(onSearch).toHaveBeenCalledWith('OLYQA')
   })
 
   it('renders FormPageTemplate with submit and reset action bar', () => {

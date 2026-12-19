@@ -5889,7 +5889,7 @@ export const RPC_METHODS = [
 export interface ServerRequestMap {
   /** A dangerous command awaits the user's decision. */
   approval: { params: ApprovalRequestParams; result: ApprovalResult }
-  /** Fresh Aro Cloud (Firebase) ID token for the worker's own profile. Answered inside the desktop main process from its encrypted session store, never by the renderer (ADR-0032). */
+  /** Fresh OLYQA Cloud (Firebase) ID token for the worker's own profile. Answered inside the desktop main process from its encrypted session store, never by the renderer (ADR-0032). */
   'aro.cloud.id_token': { params: ServerRequestParams; result: CloudIdTokenResult }
   /** The clarify tool: ask the user 1-5 questions. */
   clarify: { params: ClarifyRequestParams; result: ClarifyResult }

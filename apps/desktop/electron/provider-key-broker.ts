@@ -379,7 +379,7 @@ export async function prepareWindowsWorkerProviderVault({
         trustedPids
       })
     } catch (error) {
-      // Another Aro process (a TUI, a script) holds the profile, so the one-time move into
+      // Another OLYQA process (a TUI, a script) holds the profile, so the one-time move into
       // secure storage cannot run now. Start on the existing .env key, as before the vault
       // existed, and retry on the next worker start. A retired slot has no .env fallback.
       if (

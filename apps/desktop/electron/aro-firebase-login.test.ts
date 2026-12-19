@@ -187,7 +187,7 @@ describe('aro-firebase-login', () => {
     // Verify storage completed BEFORE success response was sent
     expect(sessionStored).toBe(true)
     expect(resStatus).toBe(200)
-    expect(resBody).toContain('Signed in to Aro')
+    expect(resBody).toContain('Signed in to OLYQA')
 
     const session = await loginPromise
     expect(session.uid).toBe('uid_native_pkce')
@@ -247,7 +247,7 @@ describe('aro-firebase-login', () => {
 
     expect(resStatus).toBe(500)
     expect(resBody).toContain('Sign-In Failed')
-    expect(resBody).not.toContain('Signed in to Aro')
+    expect(resBody).not.toContain('Signed in to OLYQA')
 
     await expect(loginPromise).rejects.toThrow()
     expect(state.closed).toBe(true)

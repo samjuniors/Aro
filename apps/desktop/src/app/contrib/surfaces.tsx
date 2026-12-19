@@ -179,7 +179,7 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
 
   const chatActions = useMemo(() => latestChatActions(actions), [actions])
 
-  // The Aro model control's menu: the effort slider + thinking + fast rows
+  // The OLYQA model control's menu: the effort slider + thinking + fast rows
   // (collapsed) over the SAME live catalog content (expanded). Same gateway
   // host props as the two panels above — one controller, one code path.
   const aroModelMenuContent = useMemo(

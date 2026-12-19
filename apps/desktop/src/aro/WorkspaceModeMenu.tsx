@@ -1,4 +1,4 @@
-// Aro has one workspace (code). The old Code/Bots switcher went away with Bot
+// OLYQA has one workspace (code). The old Code/Bots switcher went away with Bot
 // Mode; the sidebar keeps the brand label it used to show.
 export function WorkspaceModeMenu({ variant }: { variant: 'rail' | 'sidebar' | 'titlebar' }) {
   if (variant !== 'sidebar') {
@@ -11,7 +11,7 @@ export function WorkspaceModeMenu({ variant }: { variant: 'rail' | 'sidebar' | '
         <path d="M3 27 L17 3 L31 27" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="3.2" />
         <path d="M10.5 19 H23.5" stroke="var(--aro-iris)" strokeLinecap="round" strokeWidth="3.2" />
       </svg>
-      Aro{/* i18n-allow: brand */}
+      OLYQA{/* i18n-allow: brand */}
     </span>
   )
 }

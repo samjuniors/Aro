@@ -35,7 +35,7 @@ def _layer_hex(palette: Dict[str, Any], key: str, default: str) -> str:
 
 def _render_active_theme_bootstrap_css() -> str:
     """Critical-CSS ``<style>`` shim for the active *user* theme, so the first paint uses the
-    target palette instead of flashing the bundle's default Aro Teal until
+    target palette instead of flashing the bundle's default OLYQA Teal until
     ``ThemeProvider.applyTheme()`` runs. Built-in themes return "" (the bundle owns them).
 
     Variable names MUST match what the bundle consumes (``layerVars()`` /
@@ -239,8 +239,8 @@ def mount_spa(application: FastAPI):
 
 # Built-in themes — label + description only; colors live in web/src/themes/presets.ts.
 _BUILTIN_DASHBOARD_THEMES = [
-    {"name": "default",       "label": "Aro Teal",         "description": "Classic dark teal — the canonical Aro look"},
-    {"name": "default-large", "label": "Aro Teal (Large)", "description": "Aro Teal with bigger fonts and roomier spacing"},
+    {"name": "default",       "label": "OLYQA Teal",         "description": "Classic dark teal — the canonical OLYQA look"},
+    {"name": "default-large", "label": "OLYQA Teal (Large)", "description": "OLYQA Teal with bigger fonts and roomier spacing"},
     {"name": "nous-blue",     "label": "Nous Blue",           "description": "Light mode — vivid Nous-blue accents on cream canvas"},
     {"name": "midnight",      "label": "Midnight",            "description": "Deep blue-violet with cool accents"},
     {"name": "ember",     "label": "Ember",          "description": "Warm crimson and bronze — forge vibes"},

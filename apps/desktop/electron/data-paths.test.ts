@@ -77,7 +77,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
   )
 })
 
-test('a separate Hermes Agent install in ~/.hermes is never adopted as the Aro home', (): void => {
+test('a separate Hermes Agent install in ~/.hermes is never adopted as the OLYQA home', (): void => {
   const windowsHome: string = 'C:\\Users\\test'
   const env: NodeJS.ProcessEnv = { LOCALAPPDATA: 'C:\\Users\\test\\AppData\\Local' }
 
@@ -87,7 +87,7 @@ test('a separate Hermes Agent install in ~/.hermes is never adopted as the Aro h
   )
 })
 
-test('a home whose runtime is an upstream Hermes checkout is foreign; an Aro one is not', (): void => {
+test('a home whose runtime is an upstream Hermes checkout is foreign; an OLYQA one is not', (): void => {
   const home = path.resolve('/h')
   const runtime = path.join(home, 'hermes-agent')
   const upstream = new Set([path.join(runtime, 'hermes_cli')])

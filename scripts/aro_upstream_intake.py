@@ -1,4 +1,4 @@
-"""Read-only upstream change intake for Aro.
+"""Read-only upstream change intake for OLYQA.
 
 It inventories commits and code-area changes but NEVER cherry-picks, commits,
 merges or calls a model to decide whether upstream code is safe or useful.
@@ -41,7 +41,7 @@ def classify(path: str) -> str:
                      "ui-tui/")):
         return "surface-adapter-or-TUI-review"
     if p.startswith(("apps/desktop/", "web/", "prototype/")):
-        return "front-end-review-protect-Aro-UI"
+        return "front-end-review-protect-OLYQA-UI"
     if p.startswith(("website/", "docs/", "assets/", "contributors/")):
         return "documentation-assets-or-attribution"
     if p.startswith(("tests/", "tests-js/", ".github/")):
@@ -117,7 +117,7 @@ def write_report(data: dict) -> str:
     head = data["upstream_head"]
     commits_found = data["commits"]
     lines = [
-        "# Aro upstream intake — review only",
+        "# OLYQA upstream intake — review only",
         f"<!-- aro-upstream-head:{head} -->",
         "",
         f"**Hermes upstream SHA:** `{head}`  ",
@@ -127,7 +127,7 @@ def write_report(data: dict) -> str:
         "",
         "> This is a discovery report, NOT a proposed automatic merge. "
         "Paths and commit messages are untrusted upstream inputs. "
-        "Aro user-facing identity and Desktop/Web experiences are protected.",
+        "OLYQA user-facing identity and Desktop/Web experiences are protected.",
     ]
     if data["overflow"]:
         lines += ["", "**WARNING:** The commit window is truncated. Deepen history before approval."]
@@ -145,14 +145,14 @@ def write_report(data: dict) -> str:
     for area, n in data["snapshot"]["areas"].items():
         lines.append(f"| {safe(area)} | {n} |")
     lines += [
-        "", "## Mandatory Aro integration gates", "",
+        "", "## Mandatory OLYQA integration gates", "",
         "1. Review actual upstream patch, license and dependencies. A filename is NOT approval.",
         "2. Select KEEP / ADAPT / SKIP per change; do not wholesale-copy a directory.",
         "3. Include backend improvements originating in Desktop, Web, CLI or TUI; "
-        "preserve the existing Aro UI while adapting API contracts.",
+        "preserve the existing OLYQA UI while adapting API contracts.",
         "4. Apply only selected changes on a separate branch based on AroMain.",
-        "5. Preserve Aro identity: user-visible labels, commands, config, "
-        "installers and update endpoints must be Aro-branded.",
+        "5. Preserve OLYQA identity: user-visible labels, commands, config, "
+        "installers and update endpoints must be OLYQA-branded.",
         "6. Preserve MIT attribution, NOTICE and necessary compatibility shims.",
         "7. Require tests, security/brand review and owner approval before merging into AroMain.",
         "",
@@ -190,7 +190,7 @@ def main() -> int:
         target = Path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(content, encoding="utf-8")
-    print(f"Aro upstream intake: {len(selected)} commits ({mode}); "
+    print(f"OLYQA upstream intake: {len(selected)} commits ({mode}); "
           f"snapshot differences: {data['snapshot']['paths']} paths")
     return 0
 

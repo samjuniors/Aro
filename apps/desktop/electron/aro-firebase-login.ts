@@ -1,7 +1,7 @@
 /**
  * aro-firebase-login.ts
  *
- * Driver for Aro Desktop's secure external-browser Firebase Google authentication flow:
+ * Driver for OLYQA Desktop's secure external-browser Firebase Google authentication flow:
  * Binds an ephemeral loopback HTTP listener on 127.0.0.1, opens the system browser,
  * handles Google Sign-In completion, and securely returns the authenticated AroAccountSession.
  *
@@ -38,17 +38,17 @@ export interface AroFirebaseLoginDeps {
 }
 
 const SUCCESS_HTML =
-  '<!doctype html><meta charset="utf-8"><title>Signed in to Aro</title>' +
+  '<!doctype html><meta charset="utf-8"><title>Signed in to OLYQA</title>' +
   '<body style="font:15px system-ui;background:#0d0f12;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
-  '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">&#10003; Signed in to Aro</h2>' +
+  '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">&#10003; Signed in to OLYQA</h2>' +
   '<p style="color:#8b949e">You can close this window and return to the application.</p>' +
   '<script>setTimeout(()=>window.close(),1500)</script></div></body>'
 
 const ERROR_HTML =
-  '<!doctype html><meta charset="utf-8"><title>Aro Sign-In Failed</title>' +
+  '<!doctype html><meta charset="utf-8"><title>OLYQA Sign-In Failed</title>' +
   '<body style="font:15px system-ui;background:#0d0f12;color:#f85149;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
   '<div><h2 style="color:#f85149;margin-bottom:0.5rem">&#10007; Sign-In Failed</h2>' +
-  '<p style="color:#8b949e">Unable to complete sign-in. You can return to Aro and try again.</p></div></body>'
+  '<p style="color:#8b949e">Unable to complete sign-in. You can return to OLYQA and try again.</p></div></body>'
 
 /**
  * Runs the ephemeral loopback server on 127.0.0.1, opens the system browser,
@@ -167,9 +167,9 @@ export async function runAroFirebaseLogin(
           'Cache-Control': 'no-store'
         })
         res.end(
-          '<!doctype html><meta charset="utf-8"><title>Aro Sign-In</title>' +
+          '<!doctype html><meta charset="utf-8"><title>OLYQA Sign-In</title>' +
           '<body style="font:15px system-ui;background:#0d0f12;color:#e6edf3;display:flex;align-items:center;justify-content:center;height:90vh;text-align:center">' +
-          '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">Aro Sign-In</h2>' +
+          '<div><h2 style="color:#58a6ff;margin-bottom:0.5rem">OLYQA Sign-In</h2>' +
           '<p style="color:#8b949e">Please complete authentication in your Google account browser window.</p></div></body>'
         )
         return
@@ -212,7 +212,7 @@ export async function runAroFirebaseLogin(
     server.listen(0, '127.0.0.1', () => {
       const addr = server.address() as AddressInfo | null
       if (!addr || typeof addr === 'string') {
-        fail(new Error('Failed to bind loopback listener for Aro Firebase login'))
+        fail(new Error('Failed to bind loopback listener for OLYQA Firebase login'))
         return
       }
 
@@ -220,7 +220,7 @@ export async function runAroFirebaseLogin(
       log(`[aro-auth] loopback server listening on 127.0.0.1:${addr.port}; opening system browser`)
 
       timer = setTimeout(() => {
-        fail(new Error('Aro sign-in timed out. Please try again.'))
+        fail(new Error('OLYQA sign-in timed out. Please try again.'))
       }, timeoutMs)
 
       if (!config.googleClientId) {

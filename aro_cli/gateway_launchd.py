@@ -595,7 +595,7 @@ def refresh_launchd_plist_if_needed() -> bool:
             target, int(_reload_budget), _launchd_reload_log_path(),
         )
         return False
-    print("↻ Updated gateway launchd service definition to match the current Aro install")
+    print("↻ Updated gateway launchd service definition to match the current OLYQA install")
     return True
 
 
@@ -912,9 +912,9 @@ def launchd_status(deep: bool = False):
 
     print(f"Launchd plist: {plist_path}")
     if _gw().launchd_plist_is_current():
-        print("✓ Service definition matches the current Aro install")
+        print("✓ Service definition matches the current OLYQA install")
     else:
-        print("⚠ Service definition is stale relative to the current Aro install")
+        print("⚠ Service definition is stale relative to the current OLYQA install")
         print("  Run: aro gateway start")
 
     if not service_listed:

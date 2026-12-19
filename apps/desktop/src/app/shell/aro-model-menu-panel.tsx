@@ -399,7 +399,7 @@ function ModelRowButton({ current, onPick, row }: { current: boolean; onPick: (r
 }
 
 /**
- * The Aro model picker: a short list of the models you actually use (current,
+ * The OLYQA model picker: a short list of the models you actually use (current,
  * recent, starred), each with a plain job label, and a search over every
  * connected model. The full catalog (downloads, custom ids, editing the list)
  * is one step away under "All providers and models".

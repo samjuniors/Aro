@@ -1,4 +1,4 @@
-# Aro CLI Configuration
+# OLYQA CLI Configuration
 # Copy settings from this example into ~/.aro/config.yaml, or use
 # `aro config set <section.key> <value>` to update the active profile.
 # This file configures CLI behavior; only documented secret environment
@@ -6,17 +6,17 @@
 
 # Schema version of this file. The installers copy it to seed config.yaml, and
 # `aro update` uses it to know which one-time migrations the file already
-# has. Aro manages it: do not copy it into another config.
+# has. OLYQA manages it: do not copy it into another config.
 _config_version: 49
 
 # =============================================================================
 # Database Configuration
 # =============================================================================
-# WAL is the normal default. Aro automatically falls back to DELETE when
+# WAL is the normal default. OLYQA automatically falls back to DELETE when
 # SQLite reports that WAL is incompatible with the filesystem. Set this to
 # "delete" explicitly for deployments whose backing filesystem is not WAL
 # crash-safe, such as Linux containers bind-mounted through macOS virtiofs,
-# NFS, or SMB. Aro will not live-downgrade a database already open in WAL.
+# NFS, or SMB. OLYQA will not live-downgrade a database already open in WAL.
 database:
   journal_mode: "wal"  # Supported values: "wal", "delete"
   # Optional WAL sizing pragmas (integers). Unset = SQLite defaults.
@@ -35,7 +35,7 @@ database:
 # =============================================================================
 # Runtime Limits
 # =============================================================================
-# Long-running Aro server processes raise their RLIMIT_NOFILE soft limit to
+# Long-running OLYQA server processes raise their RLIMIT_NOFILE soft limit to
 # this value when the operating system permits it. The value is clamped to the
 # hard limit and never lowers an already higher soft limit. Set to 0, false, or
 # null to disable the adjustment. Default: 4096.
@@ -133,15 +133,15 @@ model:
   # ── Token limits — two settings, easy to confuse ──────────────────────────
   #
   # context_length: TOTAL context window (input + output tokens combined).
-  #   Controls when Aro compresses history and validates requests.
-  #   Leave unset — Aro auto-detects the correct value from the provider.
+  #   Controls when OLYQA compresses history and validates requests.
+  #   Leave unset — OLYQA auto-detects the correct value from the provider.
   #   Set manually only when auto-detection is wrong (e.g. a local server with
   #   a custom num_ctx, or a proxy that doesn't expose /v1/models).
   #
   # context_length: 131072
   #
   # ollama_num_ctx: Ollama only — the num_ctx sent on every chat request.
-  #   Aro auto-detects the model's window and sends it (Ollama otherwise
+  #   OLYQA auto-detects the model's window and sends it (Ollama otherwise
   #   defaults to 2048); context_length, if set, caps the detected value.
   #   An explicit ollama_num_ctx is sent as-is (never capped) — set it to
   #   pin VRAM use.
@@ -184,7 +184,7 @@ model:
   #       CF-Access-Client-Secret: "${CF_ACCESS_SECRET}"
   #       X-Client-Name: "hermes-agent"
   #
-  # session_affinity_header: NAME of a header that carries Aro's conversation
+  # session_affinity_header: NAME of a header that carries OLYQA's conversation
   # id on every request to that provider (all api_modes + auxiliary calls). Off
   # unless set. For session-aware proxies that otherwise treat each agent-loop
   # request as a new conversation and replay the whole history upstream.
@@ -225,7 +225,7 @@ model:
 # Enterprise gateways often issue SHORT-LIVED bearers (SSO/OIDC brokers, cloud
 # IAM, internal auth proxies) rather than static API keys, so a value copied
 # into .env via `key_env` is stale within the hour and every later request 401s.
-# `key_cmd` names a command that PRINTS a token instead: Aro runs it per
+# `key_cmd` names a command that PRINTS a token instead: OLYQA runs it per
 # request (cached until shortly before expiry), so long sessions keep working
 # with no restart.
 #
@@ -309,7 +309,7 @@ model:
 # =============================================================================
 # Unified Timeouts (operation deadlines)
 # =============================================================================
-# One place to override Aro's internal operation deadlines (seconds).
+# One place to override OLYQA's internal operation deadlines (seconds).
 # Keys are dotted paths resolved by agent/deadline.py:resolve_timeout().
 # Precedence: this section > legacy HERMES_* env var (back-compat) > built-in
 # default. 0 or a negative value disables the bound (unbounded); very large
@@ -542,7 +542,7 @@ terminal:
 # - Password is cached for the session
 #
 # EMPTY PASSWORDS: Setting sudo_password to an explicit empty string is different
-# from leaving it unset. Aro will try an empty password via `sudo -S` and
+# from leaving it unset. OLYQA will try an empty password via `sudo -S` and
 # will not open the interactive prompt. This is useful for passwordless sudo,
 # Touch ID sudo setups, and environments where prompting is just noise.
 #
@@ -584,11 +584,11 @@ terminal:
 #   enabled: true
 #   # Language servers only load code a project ships (its .venv interpreter,
 #   # node_modules TypeScript, svelte.config.js, cargo/Gradle/mix build files)
-#   # in the git worktree of the directory you launched Aro in or opened
+#   # in the git worktree of the directory you launched OLYQA in or opened
 #   # the session in (aro -w, a Desktop project, terminal.cwd), or under a
 #   # directory listed here. In other checkouts, such as a repository the agent
 #   # cloned, only servers that run no project code start (pinned to
-#   # Aro-side tools) and the npx tsc / rustfmt lint fallbacks are skipped.
+#   # OLYQA-side tools) and the npx tsc / rustfmt lint fallbacks are skipped.
 #   trusted_workspaces:
 #     - ~/code/my-app
 
@@ -600,7 +600,7 @@ browser:
   # after this period of no activity between agent loops (default: 120 = 2 minutes)
   inactivity_timeout: 120
   # Let an authenticated browser extension register as the controller for an
-  # existing Aro session. Disabled by default. Local API registration also
+  # existing OLYQA session. Disabled by default. Local API registration also
   # requires the API server bearer key to be configured.
   extension_control:
     enabled: false
@@ -712,7 +712,7 @@ compression:
   # cap above the window is a no-op. Survives model switches and fallback activations.
   # threshold_tokens: 200000
 
-  # Existing Codex gpt-5.5 behavior: raise Aro's compaction trigger to 85%
+  # Existing Codex gpt-5.5 behavior: raise OLYQA's compaction trigger to 85%
   # for the ChatGPT Codex OAuth route. Set false to opt back down to threshold.
   codex_gpt55_autoraise: true
 
@@ -743,19 +743,19 @@ compression:
   max_attempts: 3
 
   # Codex app-server (codex CLI runtime) thread-compaction mode. The codex
-  # agent owns the real thread context on this runtime, so Aro's summarizer
+  # agent owns the real thread context on this runtime, so OLYQA's summarizer
   # cannot shrink it — compaction goes through the app server instead.
   #   native = let Codex decide when to compact its own thread (default)
-  #   hermes = let Aro threshold trigger Codex thread/compact/start
-  #   off    = Aro will not auto-trigger compaction; Codex may still compact natively
+  #   hermes = let OLYQA threshold trigger Codex thread/compact/start
+  #   off    = OLYQA will not auto-trigger compaction; Codex may still compact natively
   codex_app_server_auto: native
 
   # Native OpenAI Responses server-side compaction (default: false). When true,
   # gpt-5.6-family models on the DIRECT OpenAI API (api.openai.com) or a ChatGPT
   # Codex subscription, plus gpt-6-astra (and its -900k alias) on official Codex OAuth, compact
   # server-side: OpenAI prunes older context into an
-  # encrypted checkpoint that Aro replays on later turns. No other provider,
-  # route, or model is affected. Aro's local compression stays armed as the
+  # encrypted checkpoint that OLYQA replays on later turns. No other provider,
+  # route, or model is affected. OLYQA's local compression stays armed as the
   # fallback and still handles every non-eligible session.
   codex_responses_native: false
 
@@ -859,7 +859,7 @@ prompt_caching:
 # =============================================================================
 # Auxiliary Models (Advanced — Experimental)
 # =============================================================================
-# Aro uses lightweight "auxiliary" models for side tasks: image analysis,
+# OLYQA uses lightweight "auxiliary" models for side tasks: image analysis,
 # browser screenshot analysis, web page summarization, TTS audio-tag insertion,
 # and context compression.
 #
@@ -1026,7 +1026,7 @@ memory:
 # unlimited concurrent sessions. When the limit is reached, new sessions get a
 # clean error while existing active sessions keep their normal behavior. This
 # top-level key takes precedence over gateway.max_concurrent_sessions. The cap
-# is a best-effort single-host/profile runtime guard; Aro fails open if the
+# is a best-effort single-host/profile runtime guard; OLYQA fails open if the
 # local runtime lease registry cannot be read or locked.
 max_concurrent_sessions: null
 
@@ -1042,7 +1042,7 @@ group_sessions_per_user: true
 # ~/.aro/state.db keeps every session, message, and tool call, plus the
 # FTS5 search indexes. Since #54189, auto-pruning is ON by default so the file
 # stays bounded: at CLI/gateway/cron startup (at most once per
-# min_interval_hours) Aro deletes ENDED sessions whose last activity is
+# min_interval_hours) OLYQA deletes ENDED sessions whose last activity is
 # older than retention_days. Open, pinned, and in-progress sessions are never
 # deleted. Stale automation sessions (cron/kanban/subagent/one-shot CLI) whose
 # process died without closing them are first *closed*, then aged through a
@@ -1065,7 +1065,7 @@ group_sessions_per_user: true
 # Optional direct endpoint for autonomous Bot Mode rooms spanning gateways.
 # Leave unset for the safe default: Desktop coordinates cross-gateway rooms and
 # same-gateway rooms can still continue on their own. Set this only to the
-# public HTTPS base URL that another trusted Aro gateway can reach. The API
+# public HTTPS base URL that another trusted OLYQA gateway can reach. The API
 # server key authorizes the initial invitation; scoped grants are signed by a
 # separate installation-private secret and survive API-key rotation. Disbanding
 # a Group Chat revokes its known peer routes; API-key rotation alone does not.
@@ -1078,7 +1078,7 @@ group_sessions_per_user: true
 #   room_link_url: "https://hermes.example.net"
 #
 # The equivalent environment override is HERMES_ROOM_LINK_URL. After changing
-# it, restart the gateway and reopen New Group Chat > Advanced; Aro will
+# it, restart the gateway and reopen New Group Chat > Advanced; OLYQA will
 # re-check the selected gateways automatically.
 
 # Startup sweep of session rows orphaned by a dead gateway process.
@@ -1098,7 +1098,7 @@ group_sessions_per_user: true
 # API Server — per-client model routing
 # ─────────────────────────────────────────────────────────────────────────────
 # Route different API clients to different models/providers on a single
-# Aro deployment.  Clients choose a backend by sending a specific string
+# OLYQA deployment.  Clients choose a backend by sending a specific string
 # as the OpenAI ``model`` field.  Unmapped model values fall back to the
 # global model configured in the ``model:`` section above, and an explicit
 # session /model override always wins over a route.
@@ -1179,7 +1179,7 @@ agent:
   # gateway_timeout: 1800
 
   # Maximum time an alias routing key waits for an active turn holding the same
-  # resolved session lease. On expiry Aro rejects this inbound message and
+  # resolved session lease. On expiry OLYQA rejects this inbound message and
   # asks the user to resend rather than running it without serialization.
   # Non-positive values fall back to the 5-second default.
   # gateway_turn_lease_timeout: 5
@@ -1197,7 +1197,7 @@ agent:
 
   # Transcript-sanitiser repeated-heal escalation (#96870). The pre-send
   # sanitiser silently repairs empty non-final turns on the wire copy; after
-  # this many heal passes within a 10-minute session window Aro logs one
+  # this many heal passes within a 10-minute session window OLYQA logs one
   # ERROR (with session id + heal pattern) and sends a ONE-TIME out-of-band
   # notice to the user suggesting /debug share or `aro doctor`. The notice
   # goes through the status channel only — conversation context and prompt
@@ -1260,7 +1260,7 @@ agent:
 
   # Once api_max_retries AND the fallback chain are spent on a transient outage
   # (5xx, overloaded/529, connect/read timeouts) and nothing has been delivered
-  # yet, Aro waits and retries this many more cycles (jittered 15/30/60/60/60s;
+  # yet, OLYQA waits and retries this many more cycles (jittered 15/30/60/60/60s;
   # a provider Retry-After wins, up to 120s) showing "Provider temporarily
   # unavailable — retrying automatically in Ns (cycle k/5); press Esc to stop"
   # instead of ending the turn. Auth/format/billing/policy errors never enter.
@@ -1276,7 +1276,7 @@ agent:
   # HERMES_VERIFY_ON_STOP env var (1/0) takes precedence.
   # verify_on_stop: false
 
-  # Standing operator instructions for the coding posture (when Aro is in a
+  # Standing operator instructions for the coding posture (when OLYQA is in a
   # code workspace). Appended to the coding brief as an extra system block, so
   # you can pin project-wide workflow rules without editing the shipped brief.
   # Accepts a string or a list of strings. Takes effect next session.
@@ -1443,12 +1443,12 @@ platform_toolsets:
 #       rich_drafts: false            # Experimental rich draft previews during Telegram DM streaming; default false because Telegram Desktop/macOS can visually overlay draft frames
 #       allow_cjk_rich_messages: false # Keep CJK content on the safe MarkdownV2 path unless an unaffected client explicitly opts in to native rich rendering
 #       command_menu:
-#         # Telegram allows up to 100 BotCommands; Aro defaults to 60 so
+#         # Telegram allows up to 100 BotCommands; OLYQA defaults to 60 so
 #         # all built-in commands plus common skill commands stay visible
 #         # while remaining under Telegram's payload-size limit. Clamped 1..100.
 #         max_commands: 60
-#         # prepend = user priority first, then Aro defaults
-#         # append  = Aro defaults first, then user priority
+#         # prepend = user priority first, then OLYQA defaults
+#         # append  = OLYQA defaults first, then user priority
 #         # replace = only the list below defines priority
 #         priority_mode: prepend
 #         # Priority is applied across core + plugin + skill commands before
@@ -1669,7 +1669,7 @@ stt:
   # that provider.
   #
   # Length / truncation contract: Whisper-family backends (local, openai,
-  # groq, deepinfra) only use the final ~224 prompt tokens, so Aro
+  # groq, deepinfra) only use the final ~224 prompt tokens, so OLYQA
   # truncates longer prompts client-side (keeping the tail) with a WARNING
   # log — never an error. Other backends own their own validation.
   #
@@ -1773,7 +1773,7 @@ stt:
 # =============================================================================
 # Code Execution Sandbox (Programmatic Tool Calling)
 # =============================================================================
-# The execute_code tool runs Python scripts that call Aro tools via RPC.
+# The execute_code tool runs Python scripts that call OLYQA tools via RPC.
 # Intermediate tool results stay out of the LLM's context window.
 code_execution:
   timeout: 300         # Max seconds per script before kill (default: 300 = 5 min)
@@ -1920,8 +1920,8 @@ display:
   # "⏳ Working — 12 min, terminal".
   # busy_ack_detail: true
 
-  # What Enter does when Aro is already busy (CLI and gateway platforms).
-  #   interrupt: Interrupt the current run and redirect Aro (default)
+  # What Enter does when OLYQA is already busy (CLI and gateway platforms).
+  #   interrupt: Interrupt the current run and redirect OLYQA (default)
   #   queue:     Queue your message for the next turn
   #   steer:     Inject your message mid-run via /steer, arriving at the agent
   #              after the next tool call — no interrupt, no role violation.
@@ -1981,7 +1981,7 @@ display:
   # response box label, and branding text. Change at runtime with /skin <name>.
   #
   # Built-in skins:
-  #   default        — Classic Aro gold/kawaii
+  #   default        — Classic OLYQA gold/kawaii
   #   ares           — Crimson/bronze war-god theme with spinner wings
   #   mono           — Clean grayscale monochrome
   #   slate          — Cool blue developer-focused
@@ -2104,7 +2104,7 @@ display:
 # =============================================================================
 # Telemetry
 # =============================================================================
-# Shared metrics are disabled by default. When enabled, Aro writes only
+# Shared metrics are disabled by default. When enabled, OLYQA writes only
 # allowlisted aggregate counters and immutable JSON
 # packages under $HERMES_HOME/telemetry/shared_metrics.
 # Packages include a random profile-scoped ID that stays stable until this
@@ -2137,9 +2137,9 @@ telemetry:
 # Login Policy (credentials themselves live in auth.json / .env)
 # =============================================================================
 auth:
-  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code logins when Aro has
+  # Borrow and refresh the Codex CLI (~/.codex/auth.json) and Claude Code logins when OLYQA has
   # no usable login of its own. Their refresh tokens are single-use, so two programs on one login
-  # can log each other out; set false to make Aro use only its own logins.
+  # can log each other out; set false to make OLYQA use only its own logins.
   adopt_external_logins: true
   # How `aro auth add openai-codex` / `aro model` sign in to OpenAI Codex.
   #   device_code (default) — open a URL and enter a code.
@@ -2165,7 +2165,7 @@ updates:
   # Number of pre-update backup zips to retain.
   backup_keep: 5
 
-  # What non-interactive updates do with local source edits in the Aro repo.
+  # What non-interactive updates do with local source edits in the OLYQA repo.
   # Interactive terminal updates always prompt before restoring the autostash.
   #
   #   stash   - auto-stash before pull, then auto-restore after success (default)
@@ -2247,7 +2247,7 @@ updates:
 #
 #       # OPTIONAL — set ONLY if your IDP registered the client as
 #       # *confidential* (Authentik / Keycloak often default to this). When
-#       # set, Aro authenticates the client at the token endpoint
+#       # set, OLYQA authenticates the client at the token endpoint
 #       # (client_secret_basic or client_secret_post, auto-selected from the
 #       # IDP's discovery doc) IN ADDITION to PKCE. Leave unset for a public
 #       # (PKCE-only) client — the common case.
@@ -2263,7 +2263,7 @@ updates:
 # instead of storing them in ~/.aro/.env. Only the manager's bootstrap
 # credential (e.g. BWS_ACCESS_TOKEN / OP_SERVICE_ACCOUNT_TOKEN) lives in .env
 # (or your shell / desktop session); everything else rotates centrally.
-# Failures never block startup — Aro warns once and continues with
+# Failures never block startup — OLYQA warns once and continues with
 # whatever .env already had.
 #
 # Multiple sources can be enabled at once:

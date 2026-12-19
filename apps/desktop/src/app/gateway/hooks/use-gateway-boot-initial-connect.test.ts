@@ -54,7 +54,7 @@ describe('connectInitialGateway (initial-boot dial retry, #49645)', () => {
 describe('awaitBackendOutsideSetup (first-run setup must not time out the boot)', () => {
   const opts = (busy: boolean[]) => ({
     budgetMs: 5,
-    message: 'Timed out connecting to Aro backend',
+    message: 'Timed out connecting to OLYQA backend',
     setupBusy: vi.fn(async () => busy.shift() ?? false)
   })
 

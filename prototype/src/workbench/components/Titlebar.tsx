@@ -356,7 +356,7 @@ export function ProfileControl({ onOpenSettings, inSidebar = false }: { onOpenSe
   const toggleSignIn = () => {
     const nextState = !signedIn;
     setSignedIn(nextState);
-    toast(nextState ? "Signed in with Aro Cloud" : "Signed out (local mode)", nextState ? "mint" : "iris");
+    toast(nextState ? "Signed in with OLYQA Cloud" : "Signed out (local mode)", nextState ? "mint" : "iris");
   };
 
   const initials = activeProfile.name.slice(0, 2).toUpperCase();
@@ -546,7 +546,7 @@ export function ProfileControl({ onOpenSettings, inSidebar = false }: { onOpenSe
           >
             <div className="flex items-center gap-2">
               <IconUser size={13} className="text-ink-3" />
-              <span>{signedIn ? "Sign out (local mode)" : "Sign in to Aro Cloud"}</span>
+              <span>{signedIn ? "Sign out (local mode)" : "Sign in to OLYQA Cloud"}</span>
             </div>
             {signedIn && <span className="size-1.5 rounded-full bg-emerald" />}
           </button>

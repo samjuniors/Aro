@@ -29,7 +29,7 @@ if (view === 'welcome') {state.setupChoice = { platform: 'win32', activeRoot: 'C
 if (view === 'install') {Object.assign(state, { active: true, manifest: { type: 'manifest', stages, protocolVersion: 1 }, stages: { ...done(3), 'python-deps': { state: 'running', startedAt: Date.now() } }, log })}
 
 if (view === 'failed') {Object.assign(state, { active: false, manifest: { type: 'manifest', stages, protocolVersion: 1 }, stages: { ...done(1), repository: { state: 'failed' } }, log,
-  error: "Aro couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed; no checkout published" })
+  error: "OLYQA couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed; no checkout published" })
 
 ;}
 

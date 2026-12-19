@@ -2,7 +2,7 @@
 description: Daily review of pending competitor-watch PRs — check, fix, report; never merge without Sam's OK
 ---
 
-Daily Aro start, after the scheduled competitor watch has run. $ARGUMENTS
+Daily OLYQA start, after the scheduled competitor watch has run. $ARGUMENTS
 
 1. Run `git fetch origin`. Read `.agent/aro-program/START.md` and follow it.
    Read the competitor-watch patch index and its rules. If they are not on your branch yet, read them from the planning branch:

@@ -1,4 +1,4 @@
-# actionlint knows only GitHub-hosted runner labels. Aro runs on the standard
+# actionlint knows only GitHub-hosted runner labels. OLYQA runs on the standard
 # GitHub-hosted runners (larger runners need an organization plan), so no extra
 # labels are declared. Add a label here if a self-hosted or larger runner is
 # introduced later.

@@ -11,15 +11,15 @@ from aro_cli.subcommands._shared import add_accept_hooks_flag
 def build_mcp_parser(subparsers, *, cmd_mcp: Callable) -> None:
     """Attach the ``mcp`` subcommand to ``subparsers``."""
     mcp_parser = subparsers.add_parser(
-        "mcp", help="Manage MCP servers and run Aro as an MCP server",
-        description="Manage MCP server connections and run Aro as an MCP server.\n\n"
+        "mcp", help="Manage MCP servers and run OLYQA as an MCP server",
+        description="Manage MCP server connections and run OLYQA as an MCP server.\n\n"
             "MCP servers provide additional tools via the Model Context Protocol.\n"
             "Use 'aro mcp add' to connect to a new server, or\n"
-            "'aro mcp serve' to expose Aro conversations over MCP.")
+            "'aro mcp serve' to expose OLYQA conversations over MCP.")
     mcp_sub = mcp_parser.add_subparsers(dest="mcp_action")
 
     mcp_serve_p = mcp_sub.add_parser(
-        "serve", help="Run Aro as an MCP server (expose conversations to other agents)")
+        "serve", help="Run OLYQA as an MCP server (expose conversations to other agents)")
     mcp_serve_p.add_argument(
         "-v", "--verbose", action="store_true", help="Enable verbose logging on stderr")
     add_accept_hooks_flag(mcp_serve_p)

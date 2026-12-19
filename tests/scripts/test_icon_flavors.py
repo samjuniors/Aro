@@ -267,7 +267,7 @@ def manifest_fills(package):
 
 
 def test_layered_macos_icon_mono_layer_and_flavor_stays_in_the_fill(generate, monkeypatch):
-    """macOS 26 masks the layers itself. The Aro mark retains clear space, its
+    """macOS 26 masks the layers itself. The OLYQA mark retains clear space, its
     mono layer is one frosted material, and flavors recolour only the fill."""
     module = load_generator(monkeypatch)
     stable = generate("v1.2.3") / "apps/desktop/assets" / LAYERED_ICON
@@ -349,7 +349,7 @@ def test_msix_logos_resolve_every_slot_windows_draws(generate, monkeypatch):
     """Windows picks `<Logo>.scale-N` / `.targetsize-N` by qualifier; the manifest
     only names the bases. Every base the manifest references must therefore have
     its scaled siblings at Microsoft's pixel sizes (never an upscaled 44px), and
-    every theme-qualified form keeps Aro's required near-black brand tile."""
+    every theme-qualified form keeps OLYQA's required near-black brand tile."""
     module = load_generator(monkeypatch)
     appx = generate("v1.2.3") / module.APPX_DIR
     for name, base in module.APPX_LOGOS.items():
@@ -367,7 +367,7 @@ def test_msix_logos_resolve_every_slot_windows_draws(generate, monkeypatch):
         dark = Image.open(appx / f"Square44x44Logo.targetsize-{size}_altform-unplated.png").convert("RGBA")
         light = Image.open(appx / f"Square44x44Logo.targetsize-{size}_altform-lightunplated.png").convert("RGBA")
         assert plain.size == dark.size == light.size == (size, size)
-        edge = (max(1, size // 24), size // 2)  # on the plate, left of the Aro mark
+        edge = (max(1, size // 24), size // 2)  # on the plate, left of the OLYQA mark
         expected = module.DARK_RGB
         assert light.getpixel(edge)[:3] == plain.getpixel(edge)[:3] == light_plate == expected, size
         assert dark.getpixel(edge)[:3] == expected, size

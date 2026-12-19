@@ -1,5 +1,5 @@
 """``aro computer-use screen`` — the Bot Desktop screen a profile's ``computer_use`` drives on a
-headless Linux gateway host, viewable from Aro Desktop. ``status`` / ``start`` / ``stop`` /
+headless Linux gateway host, viewable from OLYQA Desktop. ``status`` / ``start`` / ``stop`` /
 ``install`` mirror the Desktop pane's controls for ops shells and cloud images."""
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ def _screen_status(args) -> int:
         who = f"human (viewer {holder['viewer_hash']})" if holder["holder"] == lease.HUMAN else "agent"
         print(f"Bot Desktop [{st.profile}]: running on DISPLAY {st.display} ({st.geometry}), pid {st.pid}")
         print(f"  control: {who}   rfb socket: {st.socket}")
-        print("  View it: Aro Desktop → Bots → this bot → Screen")
+        print("  View it: OLYQA Desktop → Bots → this bot → Screen")
         return 0
     if st.blocker:
         print(f"Bot Desktop [{st.profile}]: installed, not running. {st.blocker}")
@@ -95,7 +95,7 @@ def _screen_install(args) -> int:
     if missing:
         print("Bot Desktop: still missing " + ", ".join(missing))
         return 1
-    print("Bot Desktop: ready. Start with `aro computer-use screen start` or from Aro Desktop.")
+    print("Bot Desktop: ready. Start with `aro computer-use screen start` or from OLYQA Desktop.")
     return 0
 
 
@@ -105,9 +105,9 @@ SCREEN_ACTIONS = {"status": _screen_status, "start": _screen_start, "stop": _scr
 def build_screen_parser(computer_use_sub, add_json_flag) -> None:
     screen = computer_use_sub.add_parser(
         "screen", help="Bot Desktop: the headless screen this profile's computer_use drives (Linux)",
-        description="On a headless Linux gateway host Aro gives each profile its own Xfce screen\n"
+        description="On a headless Linux gateway host OLYQA gives each profile its own Xfce screen\n"
             "(TigerVNC Xvnc on a private Unix socket). The agent's computer_use and headed\n"
-            "browser act on it; Aro Desktop shows it live and lets a human take over for\n"
+            "browser act on it; OLYQA Desktop shows it live and lets a human take over for\n"
             "logins, 2FA or CAPTCHAs, then hand control back.\n\n"
             "`install` adds the system packages (apt/dnf/pacman); `start`/`stop` manage this\n"
             "profile's screen; `status` shows display, control holder and socket.")
@@ -116,7 +116,7 @@ def build_screen_parser(computer_use_sub, add_json_flag) -> None:
     add_json_flag(st, "Emit the status payload as JSON.")
     sub.add_parser("start", help="Start this profile's screen")
     stop = sub.add_parser("stop", help="Stop this profile's screen (hands control back to the agent first)")
-    stop.add_argument("--force", action="store_true", help="Stop even while a human holds control from Aro Desktop")
+    stop.add_argument("--force", action="store_true", help="Stop even while a human holds control from OLYQA Desktop")
     inst = sub.add_parser("install", help="Install TigerVNC + Xfce core via the host package manager")
     inst.add_argument("-y", "--yes", action="store_true", help="Do not ask before running the package manager")
 

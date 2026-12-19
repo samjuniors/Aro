@@ -14,7 +14,7 @@ export const en: Translations = {
     }
   },
   sharedMetrics: {
-    consentTitle: 'Help improve Aro?',
+    consentTitle: 'Help improve OLYQA?',
     consentBody:
       'Shared metrics contain only bounded counters. Never prompts, files, paths or error text. Collection is local. Sending them to Nous is a separate opt-in.',
     whatIsCollected: 'What is collected',
@@ -25,9 +25,9 @@ export const en: Translations = {
     collectedMilestones: 'Bucketed setup counts',
     collectedReliability: 'Update results and timing, crashes, startup and reply speed, messaging-platform health',
     collectedUsage:
-      'How Aro gets used: agent accuracy and efficiency (edit matches, loops, recoveries, tokens and tool calls per task, cache breaks), active time per surface and Desktop mode, which app areas, actions and settings are used, closed quickly or switched off, and provider setup outcomes',
+      'How OLYQA gets used: agent accuracy and efficiency (edit matches, loops, recoveries, tokens and tool calls per task, cache breaks), active time per surface and Desktop mode, which app areas, actions and settings are used, closed quickly or switched off, and provider setup outcomes',
     collectedMachine:
-      'Coarse machine facts: RAM range, GPU type, Aro version age and release channel, updates behind, whether a local model server is used',
+      'Coarse machine facts: RAM range, GPU type, OLYQA version age and release channel, updates behind, whether a local model server is used',
     installId:
       'Sending uploads each daily package to the Nous telemetry service. Packages carry this profile’s install ID: a stable random UUID with no personal information, reset by deleting the shared-metrics directory.',
     consentWindow:
@@ -43,7 +43,7 @@ export const en: Translations = {
     sendLabel: 'Send usage stats to Nous',
     sendDesc:
       'Upload each daily package to the Nous telemetry service. Only data from inside a consent window is sent. Needs collection on.',
-    unavailable: 'Update the Aro backend to change this setting.',
+    unavailable: 'Update the OLYQA backend to change this setting.',
     stripBody: 'Bounded counters only, never prompts or files.',
     stripChoices: { share: 'Send to Nous', local: 'Local only', off: 'No thanks' },
     stripDetails: 'Details'
@@ -74,7 +74,7 @@ export const en: Translations = {
     ownerMissing: 'Reopen this conversation to manage its connections.',
     search: 'Find an app',
     empty: 'No matching apps',
-    disclaimer: 'Connecting is optional. Only authorize the apps you want Aro to use.',
+    disclaimer: 'Connecting is optional. Only authorize the apps you want OLYQA to use.',
     execution: 'Connector tools',
     setup: server => `Set up ${server}`,
     openInBrowser: 'Open in browser',
@@ -113,7 +113,7 @@ export const en: Translations = {
       kindCatalog: 'MCP · Catalog',
       kindCustom: 'MCP · Custom',
       kindPlugin: (plugin: string) => `MCP · Plugin ${plugin}`,
-      inCatalog: 'In the Aro catalog',
+      inCatalog: 'In the OLYQA catalog',
       hostedTwin: 'Managed version available',
       alsoLocal: 'Also runs on this device',
       open: (name: string) => `Open ${name}`,
@@ -163,7 +163,7 @@ export const en: Translations = {
       loading: 'Reading the catalog and the servers on this computer',
       emptyTitle: 'No apps here yet. Add a server on this computer to get started.',
       noMatchTitle: 'No matching apps',
-      noMatchBody: 'Nothing here matches. Point Aro at your own MCP server to add it.',
+      noMatchBody: 'Nothing here matches. Point OLYQA at your own MCP server to add it.',
       clearSearch: 'Clear the search',
       hostedFailedTitle: 'Could not reach the hosted apps.',
       hostedFailedBody: 'The servers on this computer are unaffected and still running. Nothing was turned off.',
@@ -177,7 +177,7 @@ export const en: Translations = {
       managedUnavailable: 'Managed apps are not available for this account yet.',
       writeFailed: 'That change was not saved.',
       refreshFailed: 'The tool list was not refreshed.',
-      disconnectNoAccount: 'Aro has no account to disconnect here. Refresh the page and try again.',
+      disconnectNoAccount: 'OLYQA has no account to disconnect here. Refresh the page and try again.',
       disconnectRefused:
         'Nous could not remove this sign-in right now. Turn the app off with the switch instead, or try again later.'
     },
@@ -219,16 +219,16 @@ export const en: Translations = {
     dialog: {
       disconnect: 'Disconnect',
       disconnectTitle: (name: string) => `Disconnect ${name}?`,
-      disconnectBody: 'Aro stops acting as this account. You can connect again at any time.',
+      disconnectBody: 'OLYQA stops acting as this account. You can connect again at any time.',
       menuRefreshTools: 'Refresh tools',
       moreActions: 'More actions',
       removeServerTitle: (name: string) => `Remove ${name}?`,
       removeServerBody: 'The entry leaves mcp.json on this computer. Nothing else is deleted.',
-      appSwitch: (name: string) => `Aro can use ${name}`,
+      appSwitch: (name: string) => `OLYQA can use ${name}`,
       waysTitle: (name: string) => `Where ${name} runs`,
       wayNotConnected: (name: string) => `Not connected yet. Sign in to ${name} in your browser.`,
       wayHosted: 'Managed',
-      bothOn: (name: string) => `Both are on, so Aro sees every ${name} tool twice.`,
+      bothOn: (name: string) => `Both are on, so OLYQA sees every ${name} tool twice.`,
       turnOffLocal: 'Turn off the local server',
       providedByPlugin: (plugin: string) => `Provided by plugin ${plugin}`,
       openPlugins: 'Open the Plugins tab',
@@ -236,7 +236,7 @@ export const en: Translations = {
       nousLine: 'Nous apps follow your account, not the profile.',
       rulesReadOnly: 'Rules cannot be changed right now.',
       rulesAppOff: (name: string) => `Turn ${name} on to change its tools.`,
-      rulesSignIn: 'Sign in to change what Aro may do here.',
+      rulesSignIn: 'Sign in to change what OLYQA may do here.',
       orgNote: (count: number) => `Your organisation turned ${count} tools off.`,
       orgLink: 'Open the connectors admin',
       connectEnded: 'The sign-in did not finish.',
@@ -250,8 +250,8 @@ export const en: Translations = {
     tools: {
       title: 'Tools',
       notInstalledBody: 'Install it on this device to see the tools it brings.',
-      summaryTitle: (name: string) => `What Aro may do with ${name}`,
-      summaryPreviewTitle: (name: string) => `What Aro could do with ${name} once you connect`,
+      summaryTitle: (name: string) => `What OLYQA may do with ${name}`,
+      summaryPreviewTitle: (name: string) => `What OLYQA could do with ${name} once you connect`,
       summaryCount: (count: number) => `${count} tool${count === 1 ? '' : 's'}`,
       summaryAllTools: 'All tools',
       summaryOther: 'Other',
@@ -284,7 +284,7 @@ export const en: Translations = {
       needsAuthBody: 'The sign-in stays on this computer. Nothing leaves it.',
       retry: 'Retry',
       goneTitle: (name: string) => `${name} left the catalog.`,
-      goneBody: 'Aro cannot call it any more. The row stays until you remove it, so nothing vanishes.',
+      goneBody: 'OLYQA cannot call it any more. The row stays until you remove it, so nothing vanishes.',
       remove: 'Remove',
       offTitle: (name: string) => `${name} is off.`,
       offBody: 'Turn it on with the switch above to read the tools it brings.',
@@ -328,7 +328,7 @@ export const en: Translations = {
 
   sessionImport: {
     title: 'Continue from another app',
-    subtitle: 'Bring a conversation into Aro and pick up where you left off.',
+    subtitle: 'Bring a conversation into OLYQA and pick up where you left off.',
     action: 'Import session',
     readingFrom: 'Reading from',
     connectedComputer: 'the connected computer',
@@ -346,18 +346,18 @@ export const en: Translations = {
     more: 'Load more sessions',
     messages: 'messages',
     choose: 'A conversation worth continuing',
-    chooseHelp: 'Choose a session to read its history before bringing it into Aro.',
+    chooseHelp: 'Choose a session to read its history before bringing it into OLYQA.',
     previewLoading: 'Opening preview',
     previewError: 'Preview unavailable',
     previewHelp: 'The source may have moved or changed. Refresh the list and try again.',
     previewLimit: 'Preview shortened for readability. The complete conversation is imported.',
     you: 'You',
-    snapshot: 'This conversation is already in Aro. Open your existing copy to continue.',
+    snapshot: 'This conversation is already in OLYQA. Open your existing copy to continue.',
     copyNotice:
       'Copies conversation text. Source files stay unchanged. Tool output and reasoning are not carried over.',
     importing: 'Importing…',
-    open: 'Open in Aro',
-    continue: 'Continue in Aro',
+    open: 'Open in OLYQA',
+    continue: 'Continue in OLYQA',
     importError: 'Could not import this conversation.'
   },
   common: {
@@ -425,53 +425,53 @@ export const en: Translations = {
   },
 
   boot: {
-    ready: 'Aro Desktop is ready',
+    ready: 'OLYQA Desktop is ready',
     desktopBootFailedWithMessage: message => `Desktop boot failed: ${message}`,
     steps: {
       connectingGateway: 'Connecting live desktop gateway',
-      loadingSettings: 'Loading Aro settings',
+      loadingSettings: 'Loading OLYQA settings',
       loadingSessions: 'Loading recent sessions',
-      retryingRemoteBackend: 'Reconnecting to the remote Aro backend…',
+      retryingRemoteBackend: 'Reconnecting to the remote OLYQA backend…',
       startingDesktopConnection: 'Starting desktop connection',
-      startingHermesDesktop: 'Starting Aro Desktop…'
+      startingHermesDesktop: 'Starting OLYQA Desktop…'
     },
     errors: {
       backgroundExited:
         'The service that runs your chats closed unexpectedly. Restart it to keep going — your chats and settings are safe.',
-      backgroundExitedDuringStartup: 'Aro stopped right after it started.',
-      backendStopped: 'Aro stopped working in the background',
-      restartHermes: 'Restart Aro',
+      backgroundExitedDuringStartup: 'OLYQA stopped right after it started.',
+      backendStopped: 'OLYQA stopped working in the background',
+      restartHermes: 'Restart OLYQA',
       openLogs: 'Open logs',
-      desktopBootFailed: "Aro couldn't start",
-      gatewayConnectionLost: 'Aro lost its connection',
+      desktopBootFailed: "OLYQA couldn't start",
+      gatewayConnectionLost: 'OLYQA lost its connection',
       gatewayConnectionLostDetail:
         'Still trying to reconnect. You can keep reading and drafting. If this keeps up, reconnect now or check your connection settings.',
       reconnectNow: 'Reconnect now',
       connectionSettings: 'Connection settings',
-      gatewaySignInRequired: 'Your remote Aro signed you out',
+      gatewaySignInRequired: 'Your remote OLYQA signed you out',
       gatewaySignInRequiredDetail: 'Sign in again to reconnect. Your chats and settings are safe.',
       signInAgain: 'Sign in again',
-      ipcBridgeUnavailable: "Aro Desktop couldn't talk to its own background layer. Restart the app."
+      ipcBridgeUnavailable: "OLYQA Desktop couldn't talk to its own background layer. Restart the app."
     },
     offlineBanner: {
-      title: 'Offline workspace — Aro agent runtime unavailable',
+      title: 'Offline workspace — OLYQA agent runtime unavailable',
       restart: 'Restart runtime',
       details: 'Recovery details'
     },
     // Plain causes for a local backend boot failure (`classifyBootFailure`);
     // the raw output stays behind "Show recent logs".
     causes: {
-      exitedEarly: "Aro's background service stopped right after starting.",
-      timedOut: "Aro's background service didn't answer in time.",
-      setupBusy: 'Aro was still finishing its setup in the background.',
-      permission: "Aro couldn't write to its data folder (permission problem).",
-      diskFull: 'The disk is full, so Aro could not start.',
-      portInUse: 'Another program is using the network port Aro needs.',
-      installMissing: "Part of Aro's installation is missing. Choose Repair install to put it back."
+      exitedEarly: "OLYQA's background service stopped right after starting.",
+      timedOut: "OLYQA's background service didn't answer in time.",
+      setupBusy: 'OLYQA was still finishing its setup in the background.',
+      permission: "OLYQA couldn't write to its data folder (permission problem).",
+      diskFull: 'The disk is full, so OLYQA could not start.',
+      portInUse: 'Another program is using the network port OLYQA needs.',
+      installMissing: "Part of OLYQA's installation is missing. Choose Repair install to put it back."
     },
     failure: {
-      title: "Aro couldn't start",
-      description: "Aro didn't start this time. Try again, it usually works. Your chats and settings are safe.",
+      title: "OLYQA couldn't start",
+      description: "OLYQA didn't start this time. Try again, it usually works. Your chats and settings are safe.",
       details: 'Details',
       continueOffline: 'Continue offline',
       moreOptions: 'More options',
@@ -486,7 +486,7 @@ export const en: Translations = {
       back: 'Back',
       openLogs: 'Open logs',
       repairHint:
-        'Aro runs on this computer by default. Repair re-runs the installer and can take a few minutes on a fresh machine. Gateway settings is only for connecting to Aro running on another machine.',
+        'OLYQA runs on this computer by default. Repair re-runs the installer and can take a few minutes on a fresh machine. Gateway settings is only for connecting to OLYQA running on another machine.',
       bundledReinstallHint:
         'This bundled install can’t repair itself from inside the app — reinstall the app to restore its backend.',
       reinstallApp: 'Reinstall the app',
@@ -516,7 +516,7 @@ export const en: Translations = {
 
   notifications: {
     sharedProfileWarning:
-      'Another Aro installation is using this profile. Both installations share its settings and data, so changes can conflict. You can continue, or close the other installation before making changes.',
+      'Another OLYQA installation is using this profile. Both installations share its settings and data, so changes can conflict. You can continue, or close the other installation before making changes.',
     region: 'Notifications',
     hide: 'Hide',
     show: 'Show',
@@ -529,17 +529,17 @@ export const en: Translations = {
     compressDeferredDone: 'Context compression finished',
     backendOutOfDateTitle: 'Backend out of date',
     backendOutOfDateMessage:
-      'Your Aro backend is older than this desktop build and may not work correctly. Update to align them.',
-    desktopOutOfDateTitle: 'Aro app out of date',
+      'Your OLYQA backend is older than this desktop build and may not work correctly. Update to align them.',
+    desktopOutOfDateTitle: 'OLYQA app out of date',
     desktopOutOfDateMessage:
-      'This Aro app is older than the backend it is connected to and may not work correctly. Update the app to align them.',
+      'This OLYQA app is older than the backend it is connected to and may not work correctly. Update the app to align them.',
     updateDesktopApp: 'Update app',
     installMethodUnsupportedTitle: 'Unsupported install method',
-    updateHermes: 'Update Aro',
+    updateHermes: 'Update OLYQA',
     updateReadyTitle: 'Update ready',
     updateReadyMessage: count => `${count} new change${count === 1 ? '' : 's'} available.`,
     updateReadyMessageUnknown: 'A new update is available.',
-    updateReadyMessageAppInstaller: 'A new version of Aro is ready. Update now and Windows will finish it for you.',
+    updateReadyMessageAppInstaller: 'A new version of OLYQA is ready. Update now and Windows will finish it for you.',
     seeWhatsNew: "See what's new",
     mcp: {
       needsAuthTitle: 'MCP server needs re-authentication',
@@ -556,20 +556,20 @@ export const en: Translations = {
       elevenLabsNeedsKey: 'Voice input needs an ElevenLabs key. Add one in Settings → Keys.',
       elevenLabsRejectedKey: "ElevenLabs didn't accept your API key. Update it in Settings → Keys, then try again.",
       diskFull: 'Disk full — free some space, then try again.',
-      storageFailure: "Aro couldn't save to its data folder. Open Maintenance to check and repair it.",
+      storageFailure: "OLYQA couldn't save to its data folder. Open Maintenance to check and repair it.",
       gatewayAuthFailed:
-        'This Aro no longer accepts your saved sign-in. Open Gateways and sign in again (or paste a new access token), then retry.',
+        'This OLYQA no longer accepts your saved sign-in. Open Gateways and sign in again (or paste a new access token), then retry.',
       methodNotAllowed:
-        "Aro's background service is out of step with the app, probably after an update. Restart it to fix this.",
+        "OLYQA's background service is out of step with the app, probably after an update. Restart it to fix this.",
       microphonePermission: 'Microphone permission was denied.',
       openaiRejectedApiKey: "OpenAI didn't accept your API key. Update it in Settings → Keys, then try again.",
       openaiTtsNeedsKey: 'Voice needs an OpenAI key. Add one in Settings → Keys.',
-      codeSkewRestartRequired: 'Aro was updated but is still running the old version. Restart it to finish the update.',
+      codeSkewRestartRequired: 'OLYQA was updated but is still running the old version. Restart it to finish the update.',
       rpcOutOfSync: 'The app and the backend are on different versions. Update both.',
-      restartHermesFailed: "Couldn't restart Aro"
+      restartHermesFailed: "Couldn't restart OLYQA"
     },
     actions: {
-      restartHermes: 'Restart Aro',
+      restartHermes: 'Restart OLYQA',
       openKeys: 'Open Keys',
       openGateways: 'Open Gateways',
       openMaintenance: 'Open Maintenance'
@@ -597,7 +597,7 @@ export const en: Translations = {
       liveEndedConnectionLost: 'The live voice session lost its connection.',
       liveEndedClosed: 'The live voice session was closed by the service.',
       liveError: 'Live voice',
-      liveDelegationFailed: 'Could not hand the request to Aro',
+      liveDelegationFailed: 'Could not hand the request to OLYQA',
       liveUnavailable: reason => `GPT-Live voice chat is not available: ${reason}. Using speech-to-text instead.`
     },
     native: {
@@ -607,8 +607,8 @@ export const en: Translations = {
       rejectAction: 'Reject',
       inputTitle: 'Input needed',
       inputTitleNamed: session => `Input needed — ${session}`,
-      inputBody: 'Aro is waiting for your response.',
-      turnDoneTitle: 'Aro finished',
+      inputBody: 'OLYQA is waiting for your response.',
+      turnDoneTitle: 'OLYQA finished',
       turnDoneBody: '',
       turnErrorTitle: 'Turn failed',
       backgroundDoneTitle: 'Background task finished',
@@ -874,7 +874,7 @@ export const en: Translations = {
     exportConfig: 'Export config',
     importConfig: 'Import config',
     resetToDefaults: 'Reset to defaults',
-    resetConfirm: 'Reset all settings to Aro defaults?',
+    resetConfirm: 'Reset all settings to OLYQA defaults?',
     exportFailed: 'Export failed',
     resetFailed: 'Reset failed',
     nav: {
@@ -933,7 +933,7 @@ export const en: Translations = {
         agentTargetLocal: (profile, dir) => `Installs into the ${profile} backend (${dir})`,
         agentTargetRemote: profile => `Installs into the connected ${profile} backend`,
         catalogPinned: (name, sha) =>
-          `Aro catalog entry "${name}" — the agent component installs at the reviewed pin${sha ? ` ${sha}` : ''}, not the branch tip.`,
+          `OLYQA catalog entry "${name}" — the agent component installs at the reviewed pin${sha ? ` ${sha}` : ''}, not the branch tip.`,
         reviewedHeading: 'Reviewed catalog entry',
         reviewedIntro:
           'This entry was human-reviewed at its pinned commit. You can still inspect the exact code below.',
@@ -971,7 +971,7 @@ export const en: Translations = {
         desktopSuccess: name => `Desktop plugin ${name} installed`,
         agentFailed: 'Agent plugin install failed',
         installUncertain:
-          'Aro stopped waiting for the install result, but the plugin may still be installing. Close this dialog and use Rescan in Plugins before trying Install again.',
+          'OLYQA stopped waiting for the install result, but the plugin may still be installing. Close this dialog and use Rescan in Plugins before trying Install again.',
         desktopFailed: 'Desktop plugin install failed',
         missingEnv: (name, vars) =>
           `${name} is installed but needs a key before it can work: ${vars}. Add it now, or the plugin's tools will fail.`
@@ -1023,7 +1023,7 @@ export const en: Translations = {
       deleteAction: 'Remove saved item',
       otpField: 'Authenticator key',
       otpPlaceholder: 'Base32 secret or otpauth:// link',
-      otpHint: 'The "setup key" the site shows when you enable 2FA. With it saved, Aro generates the codes itself.',
+      otpHint: 'The "setup key" the site shows when you enable 2FA. With it saved, OLYQA generates the codes itself.',
       twoFactorBadge: '2FA auto',
       deleteTitle: 'Delete this item?',
       deleteDescription: label => `"${label}" will be removed. This cannot be undone.`,
@@ -1034,10 +1034,10 @@ export const en: Translations = {
           'Installed password managers are picked up automatically. The agent asks you to unlock one the first time it needs a login from it (once per session); only a session token stays in memory, and the agent never sees your master password or any login.',
         toggleFailed: 'Could not update password manager',
         notInstalled: name =>
-          `Not detected. Install the ${name} command-line tool and sign in to it; Aro picks it up automatically.`,
-        disabledDesc: 'Detected but turned off for Aro.',
+          `Not detected. Install the ${name} command-line tool and sign in to it; OLYQA picks it up automatically.`,
+        disabledDesc: 'Detected but turned off for OLYQA.',
         lockedDesc: 'Detected. The agent will ask you to unlock it when it needs a login, or unlock now.',
-        unlockedDesc: 'Unlocked for this session. Locks automatically after 30 minutes idle or when Aro closes.',
+        unlockedDesc: 'Unlocked for this session. Locks automatically after 30 minutes idle or when OLYQA closes.',
         statusLocked: 'Locked',
         statusNotDetected: 'Not detected',
         statusOff: 'Off',
@@ -1057,7 +1057,7 @@ export const en: Translations = {
       intro: 'OS notifications (not in-app toasts). Per device.',
       enableAll: 'Enable notifications',
       enableAllDesc: 'Off silences every notification below.',
-      focusedHint: 'Completion alerts only fire while Aro is in the background.',
+      focusedHint: 'Completion alerts only fire while OLYQA is in the background.',
       kinds: {
         approval: {
           label: 'Approval needed',
@@ -1065,11 +1065,11 @@ export const en: Translations = {
         },
         input: {
           label: 'Input needed',
-          description: 'Aro asked a question or needs a password or secret.'
+          description: 'OLYQA asked a question or needs a password or secret.'
         },
         turnDone: {
           label: 'Response ready',
-          description: 'A turn finished while Aro was in the background.'
+          description: 'A turn finished while OLYQA was in the background.'
         },
         turnError: {
           label: 'Turn failed',
@@ -1085,11 +1085,11 @@ export const en: Translations = {
         },
         plugin: {
           label: 'Plugin notifications',
-          description: 'A desktop plugin sent a notification while Aro was in the background.'
+          description: 'A desktop plugin sent a notification while OLYQA was in the background.'
         }
       },
       test: 'Send test notification',
-      testTitle: 'Aro',
+      testTitle: 'OLYQA',
       testBody: 'Notifications are working.',
       testSent: 'Test sent. If nothing appears, check your OS notification permissions and Focus/Do Not Disturb.',
       testUnsupported: 'This system does not support native notifications.',
@@ -1108,7 +1108,7 @@ export const en: Translations = {
       advanced: 'Advanced'
     },
     searchPlaceholder: {
-      about: 'About Aro Desktop',
+      about: 'About OLYQA Desktop',
       config: 'Search settings...',
       gateway: 'Gateway connection...',
       keys: 'Search API keys...',
@@ -1127,7 +1127,7 @@ export const en: Translations = {
       title: 'Appearance',
       intro: 'Desktop-only. Mode is brightness; theme is palette and chat chrome.',
       colorMode: 'Color Mode',
-      colorModeDesc: 'Pick a fixed mode or let Aro follow your system setting.',
+      colorModeDesc: 'Pick a fixed mode or let OLYQA follow your system setting.',
       toolViewTitle: 'Tool Call Display',
       toolViewDesc: 'Product hides raw tool payloads; Technical shows full input/output.',
       hideCodeDiffsTitle: 'Hide code diffs',
@@ -1210,14 +1210,14 @@ export const en: Translations = {
       modelPricingTitle: 'Model Pricing',
       modelPricingDesc: 'Show input, output, and cache-read prices per million tokens in the model picker.',
       reactionsTitle: 'Message Reactions',
-      reactionsDesc: 'iMessage-style emoji tapbacks — react to messages, and Aro can react to yours.',
+      reactionsDesc: 'iMessage-style emoji tapbacks — react to messages, and OLYQA can react to yours.',
       tipsTitle: 'In-App Tips',
       tipsDesc:
-        'Occasional hints from the app and Aro. Each tip appears once. Turns off automatically after your first 30 days; you can turn it back on.',
+        'Occasional hints from the app and OLYQA. Each tip appears once. Turns off automatically after your first 30 days; you can turn it back on.',
       tipsReset: (count: number) => `Show ${count} ${count === 1 ? 'tip' : 'tips'} again`,
       toursTitle: 'Guided Tours',
       toursDesc:
-        'Let Aro spotlight each step as it guides you through the app. Turns off automatically after your first 30 days; you can turn it back on.',
+        'Let OLYQA spotlight each step as it guides you through the app. Turns off automatically after your first 30 days; you can turn it back on.',
       composerPopoutTitle: 'Floating Composer',
       composerPopoutDesc: 'Allow dragging the composer out of its dock. When off, it stays docked at the bottom.',
       fileBrowserTitle: 'File Browser',
@@ -1257,9 +1257,9 @@ export const en: Translations = {
       pet: {
         title: 'Pet',
         intro:
-          'Adopt an animated petdex mascot that floats over the app and reacts to what Aro is doing — running while tools execute, celebrating on success, sulking on errors.',
+          'Adopt an animated petdex mascot that floats over the app and reacts to what OLYQA is doing — running while tools execute, celebrating on success, sulking on errors.',
         restartHint:
-          'Pets need a quick restart — the running app started before this feature was added. Quit and reopen Aro, then come back here.',
+          'Pets need a quick restart — the running app started before this feature was added. Quit and reopen OLYQA, then come back here.',
         scaleTitle: 'Size',
         scaleDesc: 'Resize the floating mascot. Applies everywhere instantly.',
         roamTitle: 'Roam',
@@ -1297,7 +1297,7 @@ export const en: Translations = {
     uninstallSection: {
       dangerZone: 'Danger zone',
       checkingInstalled: 'Checking what’s installed…',
-      uninstallHermes: 'Uninstall Aro',
+      uninstallHermes: 'Uninstall OLYQA',
       chooseHowMuch:
         'Choose how much to remove. The app closes to finish the job; reopen the installer any time to come back.',
       confirmUninstall: 'Confirm uninstall',
@@ -1309,18 +1309,18 @@ export const en: Translations = {
       options: {
         gui: {
           title: 'Uninstall Chat GUI only',
-          description: 'Remove this desktop app. The Aro agent, your config, and chats all stay.',
+          description: 'Remove this desktop app. The OLYQA agent, your config, and chats all stay.',
           consequence: 'the desktop Chat GUI (this app and its data)'
         },
         lite: {
           title: 'Uninstall GUI + agent, keep my data',
-          description: 'Remove the app and the Aro agent, but keep config, chats, and secrets for a future reinstall.',
-          consequence: 'the Chat GUI and the Aro agent (config, chats, and secrets are kept)'
+          description: 'Remove the app and the OLYQA agent, but keep config, chats, and secrets for a future reinstall.',
+          consequence: 'the Chat GUI and the OLYQA agent (config, chats, and secrets are kept)'
         },
         full: {
           title: 'Uninstall everything',
           description: 'Remove the app, the agent, and all user data — config, chats, scheduled jobs, secrets, logs.',
-          consequence: 'EVERYTHING — the Chat GUI, the Aro agent, and all of your config, chats, secrets, and logs'
+          consequence: 'EVERYTHING — the Chat GUI, the OLYQA agent, and all of your config, chats, secrets, and logs'
         }
       }
     },
@@ -1383,7 +1383,7 @@ export const en: Translations = {
       automatic: 'Automatic',
       minimizeToTrayTitle: 'Minimize to tray',
       minimizeToTrayDesc:
-        'Minimize windows or close the main window to hide them in the system tray (menu bar on macOS) and keep Aro running. Use Quit Aro from the tray menu or Cmd+Q to exit. Off by default; applies only to this device.',
+        'Minimize windows or close the main window to hide them in the system tray (menu bar on macOS) and keep OLYQA running. Use Quit OLYQA from the tray menu or Cmd+Q to exit. Off by default; applies only to this device.',
       minimizeToTrayUnavailable:
         'The system tray is unavailable. Windows will minimize and close normally. Turn this off and on to retry.',
       none: 'None',
@@ -1394,7 +1394,7 @@ export const en: Translations = {
       searchPlaceholder: 'Search…',
       noResults: 'No results found',
       systemDefault: 'System default',
-      loading: 'Loading Aro configuration...',
+      loading: 'Loading OLYQA configuration...',
       emptyTitle: 'Nothing to configure',
       emptyDesc: 'This section has no adjustable settings.',
       failedLoad: 'Settings failed to load',
@@ -1425,26 +1425,26 @@ export const en: Translations = {
       description:
         'Tap and release ⌘ + Option on Mac, or Ctrl + Alt on Windows/Linux, to bring the HUD forward from any app. Off by default; applies only to this device.',
       permission:
-        'Allow Aro in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
+        'Allow OLYQA in System Settings → Privacy & Security → Input Monitoring, then retry. This gesture does not record keystrokes or capture your screen.',
       unavailable:
-        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart Aro. The existing HUD shortcut still works inside Aro.',
-      missingHelper: 'This Aro installation is missing the HUD gesture helper. Update or reinstall Aro, then retry.',
+        'The HUD gesture helper could not start or stopped unexpectedly. Retry, or restart OLYQA. The existing HUD shortcut still works inside OLYQA.',
+      missingHelper: 'This OLYQA installation is missing the HUD gesture helper. Update or reinstall OLYQA, then retry.',
       unsupportedSession:
         'This desktop session does not support global modifier taps. Linux requires X11; Wayland is not supported.'
     },
     screenshot: {
       enabledTitle: 'Screenshot shortcut',
       enabledDesc:
-        'Press both Command keys together from any app to capture its frontmost window and attach it to your current Aro draft. Never sends automatically. Off by default; applies only to this Mac. Window contents may be sensitive — review the attachment before sending.',
+        'Press both Command keys together from any app to capture its frontmost window and attach it to your current OLYQA draft. Never sends automatically. Off by default; applies only to this Mac. Window contents may be sensitive — review the attachment before sending.',
       statusTitle: 'Screenshot shortcut status',
       checking: 'Checking screenshot shortcut…',
       disabled: 'Screenshot shortcut is off.',
       starting: 'Starting the shortcut listener. It is not ready yet.',
       ready: 'Shortcut is ready. Screenshots attach to your current draft without sending.',
       inputPermission:
-        'Input Monitoring permission lets Aro detect both Command keys while another app is active. Allow Aro in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
+        'Input Monitoring permission lets OLYQA detect both Command keys while another app is active. Allow OLYQA in System Settings → Privacy & Security → Input Monitoring, then return here and retry.',
       screenPermission:
-        'Screen Recording permission lets Aro capture the frontmost app window when you use this shortcut. Allow Aro in System Settings → Privacy & Security → Screen Recording, then return here and retry. Restart Aro if macOS asks.',
+        'Screen Recording permission lets OLYQA capture the frontmost app window when you use this shortcut. Allow OLYQA in System Settings → Privacy & Security → Screen Recording, then return here and retry. Restart OLYQA if macOS asks.',
       openSettings: 'Open System Settings',
       retry: 'Retry',
       unavailable: 'The screenshot shortcut is unavailable. Retry, or turn it off.',
@@ -1459,7 +1459,7 @@ export const en: Translations = {
     quickEntry: {
       enabledTitle: 'Quick Entry',
       enabledDesc:
-        'Summon a small composer from anywhere with a global shortcut and fire a prompt without opening Aro.',
+        'Summon a small composer from anywhere with a global shortcut and fire a prompt without opening OLYQA.',
       shortcutTitle: 'Quick Entry shortcut',
       shortcutDesc: 'Needs at least one modifier, e.g. CommandOrControl+Shift+Space.',
       active: 'Shortcut is active.',
@@ -1489,7 +1489,7 @@ export const en: Translations = {
     // v2 multi-connection registry: Settings → Gateways.
     connections: {
       title: 'Registered gateways',
-      intro: 'Manage this device and every Aro gateway it can reach through remote, SSH, or Cloud connections.',
+      intro: 'Manage this device and every OLYQA gateway it can reach through remote, SSH, or Cloud connections.',
       stagedNote:
         'Switch gateways from Sessions. Profiles, chats, messaging, and cron jobs stay with their gateway; work on other gateways keeps running.',
       launchModeTitle: 'At startup, return to Sessions on the last-used gateway',
@@ -1516,15 +1516,15 @@ export const en: Translations = {
       updateAllRunning: 'Updating all instances…',
       updateAllDone: 'Updates dispatched',
       updateAllFailed: 'Update fan-out failed',
-      updateSkippedCloud: 'Managed by Aro Cloud',
+      updateSkippedCloud: 'Managed by OLYQA Cloud',
       kindLocal: 'Local',
       kindRemote: 'Remote gateway',
-      kindCloud: 'Aro Cloud',
+      kindCloud: 'OLYQA Cloud',
       kindSsh: 'SSH',
-      kindLocalDesc: 'The Aro runtime managed by this app.',
-      kindRemoteDesc: 'A Aro gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.',
-      kindCloudDesc: 'A hosted instance discovered through your Aro Cloud account.',
-      kindSshDesc: 'A Aro install reached over SSH.',
+      kindLocalDesc: 'The OLYQA runtime managed by this app.',
+      kindRemoteDesc: 'A OLYQA gateway reachable over HTTP(S) — LAN, Tailscale, or the internet.',
+      kindCloudDesc: 'A hosted instance discovered through your OLYQA Cloud account.',
+      kindSshDesc: 'A OLYQA install reached over SSH.',
       labelTitle: 'Name',
       labelDesc: 'Required. Shown everywhere this instance appears; must be unique (e.g. “Homelab”, “Work laptop”).',
       labelPlaceholder: 'Homelab',
@@ -1532,7 +1532,7 @@ export const en: Translations = {
       sshHostTitle: 'SSH host',
       headersTitle: 'Extra gateway headers',
       headersDesc:
-        'Sent with every HTTP and WebSocket request to this gateway — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers Aro manages (Authorization, Cookie, Host…) are ignored.',
+        'Sent with every HTTP and WebSocket request to this gateway — for access proxies such as Cloudflare Access (CF-Access-Client-Id / CF-Access-Client-Secret). Values are stored encrypted. Headers OLYQA manages (Authorization, Cookie, Host…) are ignored.',
       headerValuePlaceholder: 'Value',
       headerValueSaved: 'Saved — leave blank to keep',
       headerAdd: 'Add header',
@@ -1543,7 +1543,7 @@ export const en: Translations = {
       sameBackendHint: (label: string) => `Same backend as “${label}”`,
       localAddHint: 'Local is unavailable: the managed local connection already exists (there is only ever one).',
       cloudAddHint:
-        'Tip: signing in under Aro Cloud above discovers your agents automatically — use this form only to register a known instance URL by hand.',
+        'Tip: signing in under OLYQA Cloud above discovers your agents automatically — use this form only to register a known instance URL by hand.',
       save: 'Save connection',
       saving: 'Saving…',
       cancel: 'Cancel',
@@ -1570,26 +1570,26 @@ export const en: Translations = {
     gateway: {
       loading: 'Loading gateway settings...',
       unavailableTitle: 'Gateway settings unavailable',
-      unavailableDesc: 'Connection settings can only be changed from the Aro Desktop app on the computer running it.',
+      unavailableDesc: 'Connection settings can only be changed from the OLYQA Desktop app on the computer running it.',
       title: 'Gateway Connection',
       envOverride: 'env override',
       intro:
-        'Local by default. Use remote when this app should drive a Aro backend elsewhere. Gateway connections are machine-level; profiles are discovered from the gateways you connect.',
-      envOverrideTitle: 'This connection was fixed by the way Aro was launched.',
+        'Local by default. Use remote when this app should drive a OLYQA backend elsewhere. Gateway connections are machine-level; profiles are discovered from the gateways you connect.',
+      envOverrideTitle: 'This connection was fixed by the way OLYQA was launched.',
       envOverrideDesc:
-        'A startup setting outside the app chose this connection, so the options below are read-only. Restart Aro without that setting — or ask whoever set it up — to change it here.',
+        'A startup setting outside the app chose this connection, so the options below are read-only. Restart OLYQA without that setting — or ask whoever set it up — to change it here.',
       modeTitle: 'Connection mode',
       localTitle: 'Local gateway',
-      localDesc: 'Start a private Aro backend on localhost. This is the default and works offline.',
+      localDesc: 'Start a private OLYQA backend on localhost. This is the default and works offline.',
       remoteTitle: 'Remote gateway',
-      remoteDesc: 'Connect this desktop shell to a remote Aro backend.',
+      remoteDesc: 'Connect this desktop shell to a remote OLYQA backend.',
       remoteAuthHint: 'Hosted gateways use OAuth or a username and password; self-hosted ones may use a session token.',
-      cloudTitle: 'Aro Cloud',
-      cloudDesc: 'Sign in once to Aro Cloud and pick from the agents on your account — no URL to paste.',
-      cloudSignInTitle: 'Aro Cloud',
-      cloudSignIn: 'Sign in to Aro Cloud',
-      cloudSignedIn: 'Signed in to Aro Cloud',
-      cloudNeedsSignIn: 'Sign in to Aro Cloud to discover the agents on your account.',
+      cloudTitle: 'OLYQA Cloud',
+      cloudDesc: 'Sign in once to OLYQA Cloud and pick from the agents on your account — no URL to paste.',
+      cloudSignInTitle: 'OLYQA Cloud',
+      cloudSignIn: 'Sign in to OLYQA Cloud',
+      cloudSignedIn: 'Signed in to OLYQA Cloud',
+      cloudNeedsSignIn: 'Sign in to OLYQA Cloud to discover the agents on your account.',
       cloudSignedInDesc: 'You are signed in. Pick an agent below; the session refreshes automatically.',
       cloudAgentsTitle: 'Your agents',
       cloudOrgPickerTitle: 'Choose an organization',
@@ -1611,11 +1611,11 @@ export const en: Translations = {
       cloudUseSaved: 'Use gateway',
       cloudActive: 'Active in this window',
       cloudConnecting: 'Connecting…',
-      cloudDiscoverFailed: 'Could not load your Aro Cloud agents',
+      cloudDiscoverFailed: 'Could not load your OLYQA Cloud agents',
       cloudConnectFailed: 'Could not connect to that agent',
-      cloudSignInFailed: 'Aro Cloud sign-in failed',
-      cloudSignedOutTitle: 'Signed out of Aro Cloud',
-      cloudSignedOutMessage: 'Cleared the Aro Cloud session.',
+      cloudSignInFailed: 'OLYQA Cloud sign-in failed',
+      cloudSignedOutTitle: 'Signed out of OLYQA Cloud',
+      cloudSignedOutMessage: 'Cleared the OLYQA Cloud session.',
       cloudConnectedTitle: 'Connected',
       cloudConnectedPill: 'Connected',
       cloudConnectedTo: name => `Connected to ${name}.`,
@@ -1625,7 +1625,7 @@ export const en: Translations = {
       remoteUrlDesc: 'Base URL for the remote dashboard backend. Path prefixes are supported, for example /aro.',
       probing: 'Checking how this gateway authenticates…',
       probeError:
-        "Aro can't reach that address. Check the URL and that the other computer is running Aro — sign-in options appear once it answers.",
+        "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
       signedIn: 'Signed in',
       signIn: 'Sign in',
       signOut: 'Sign out',
@@ -1666,9 +1666,9 @@ export const en: Translations = {
       enterUrlFirst: 'Enter a remote URL first.',
       restartingTitle: 'Gateway connection restarting',
       savedTitle: 'Gateway settings saved',
-      restartingMessage: 'Aro Desktop will reconnect using the saved settings — the shell stays open.',
+      restartingMessage: 'OLYQA Desktop will reconnect using the saved settings — the shell stays open.',
       savedMessage: 'Saved for the next restart.',
-      connectedTo: (baseUrl, version) => `Connected to ${baseUrl}${version ? ` · Aro ${version}` : ''}`,
+      connectedTo: (baseUrl, version) => `Connected to ${baseUrl}${version ? ` · OLYQA ${version}` : ''}`,
       reachableTitle: 'Remote gateway reachable',
       signedOutTitle: 'Signed out',
       signedOutMessage: 'Cleared the remote gateway session.',
@@ -1680,7 +1680,7 @@ export const en: Translations = {
       saveFailed: 'Could not save gateway settings',
       sshTitle: 'Connect via SSH',
       sshDesc:
-        'Aro is launched on the remote over SSH and tunneled to this app — nothing to start or expose yourself. Requires working key-based SSH access to the host.',
+        'OLYQA is launched on the remote over SSH and tunneled to this app — nothing to start or expose yourself. Requires working key-based SSH access to the host.',
       sshTrustHint: 'The first presented host key is trusted and pinned; later changes fail closed.',
       sshHostTitle: 'Host',
       sshHostDesc: 'user@host, or a Host alias from ~/.ssh/config.',
@@ -1695,25 +1695,25 @@ export const en: Translations = {
       sshPortDesc: 'Blank = 22 or the ~/.ssh/config port.',
       sshKeyTitle: 'Identity file',
       sshKeyDesc: 'Private key path. Blank = ssh-agent or ~/.ssh/config.',
-      sshHermesPathTitle: 'Aro path (optional)',
+      sshHermesPathTitle: 'OLYQA path (optional)',
       sshHermesPathDesc: 'Full path to the remote aro binary. Blank = auto-detect.',
       sshHermesPathPlaceholder: 'auto-detect',
       sshTestConnection: 'Test SSH',
       sshConnect: 'Connect',
       sshButtonsHint: 'Save applies on the next launch. Connect reconnects now.',
-      sshReachable: (host, platform) => `Reachable: ${host} (${platform}) — Aro found`,
+      sshReachable: (host, platform) => `Reachable: ${host} (${platform}) — OLYQA found`,
       sshIncompleteHost: 'Enter an SSH host before connecting.',
       sshErrUnreachable: 'Could not reach that host over SSH. Check the host, port, and your network.',
       sshErrAuth:
-        'SSH authentication failed. Load your key into the ssh-agent (ssh-add) or set an IdentityFile in ~/.ssh/config — Aro runs ssh non-interactively.',
+        'SSH authentication failed. Load your key into the ssh-agent (ssh-add) or set an IdentityFile in ~/.ssh/config — OLYQA runs ssh non-interactively.',
       sshErrHostKey:
         'The host key has CHANGED since you last connected. Verify this is expected, then run ssh-keygen -R <host> and reconnect.',
       sshErrNotInstalled:
-        'Aro is not installed on the remote host. Install it there (see the Aro install guide) or set the Aro path.',
+        'OLYQA is not installed on the remote host. Install it there (see the OLYQA install guide) or set the OLYQA path.',
       sshErrPlatform:
-        'Unsupported remote platform. Aro Desktop SSH mode supports Linux, macOS, and Windows remote hosts.',
+        'Unsupported remote platform. OLYQA Desktop SSH mode supports Linux, macOS, and Windows remote hosts.',
       sshErrTimeout: 'SSH connection timed out. The host may be unreachable or asleep.',
-      sshErrUpdateRequired: 'Update Aro on the remote host before connecting with Desktop SSH.',
+      sshErrUpdateRequired: 'Update OLYQA on the remote host before connecting with Desktop SSH.',
       sshErrUnknown: 'SSH connection failed.'
     },
     keys: {
@@ -1760,7 +1760,7 @@ export const en: Translations = {
       noOutput: 'No output yet.',
       deepLinkTitle: 'Add MCP server?',
       deepLinkDescription:
-        'A link asked to add this MCP server to Aro. Review the exact configuration below — it comes from the link, not from Aro.',
+        'A link asked to add this MCP server to OLYQA. Review the exact configuration below — it comes from the link, not from OLYQA.',
       deepLinkStdioWarning:
         'This server runs a local process on your machine with the command shown below. Only continue if you trust its source.',
       deepLinkConfirm: 'Add server',
@@ -1852,7 +1852,7 @@ export const en: Translations = {
       serverRunning: 'Running',
       runtimeInstalled: 'llama.cpp runtime installed',
       runtimeInstalledDetail: (tag, backend) =>
-        `Build ${tag}, ${backend} backend. Aro starts and manages the server for you.`,
+        `Build ${tag}, ${backend} backend. OLYQA starts and manages the server for you.`,
       installTitle: 'Install the local runtime',
       installDetail:
         'Downloads the llama.cpp inference engine (a few hundred MB). Models you download run entirely on this machine — no account, nothing leaves your computer.',
@@ -2191,7 +2191,7 @@ export const en: Translations = {
         cliBillingDisabled: {
           title: 'Remote spending is off',
           message:
-            "Remote spending is off for this account — a billing admin can turn it on from the portal's Aro Agent page."
+            "Remote spending is off for this account — a billing admin can turn it on from the portal's OLYQA Agent page."
         },
         roleRequired: {
           title: 'Admin role required',
@@ -2256,7 +2256,7 @@ export const en: Translations = {
       connectAccount: 'Connect an account',
       haveApiKey: 'Have an API key instead?',
       intro:
-        'Sign in with a subscription — no API key to copy. Aro runs the browser sign-in for you, right here in the app.',
+        'Sign in with a subscription — no API key to copy. OLYQA runs the browser sign-in for you, right here in the app.',
       connected: 'Connected',
       collapse: 'Collapse',
       connectAnother: 'Connect another provider',
@@ -2277,7 +2277,7 @@ export const en: Translations = {
       noKeysMatch: 'No providers match your search.',
       localEndpoint: {
         title: 'Local / custom endpoint',
-        description: 'Point Aro at any OpenAI-compatible endpoint (Zyphra, vLLM, llama.cpp, Ollama, etc).'
+        description: 'Point OLYQA at any OpenAI-compatible endpoint (Zyphra, vLLM, llama.cpp, Ollama, etc).'
       },
       loading: 'Loading providers...'
     },
@@ -2404,7 +2404,7 @@ export const en: Translations = {
         needsSetupConfirmAction: 'Select anyway',
         unavailableTitle: 'Terminal commands are unavailable',
         unavailableMessage: backend =>
-          `Aro can't run shell commands right now: ${backend} isn't ready. Switch to Local, or finish setting up ${backend} and try again.`,
+          `OLYQA can't run shell commands right now: ${backend} isn't ready. Switch to Local, or finish setting up ${backend} and try again.`,
         openBackendSettings: 'Open terminal settings',
         useLocal: 'Use Local',
         switchedToLocal: 'Terminal commands now run locally. Applies to new sessions.'
@@ -2420,7 +2420,7 @@ export const en: Translations = {
         failedSave: 'Could not save the real-profile setting',
         prompt: {
           title: 'Stay signed in to your sites',
-          body: 'Let Aro browse with a snapshot of your default browser profile, so sites open already signed in.',
+          body: 'Let OLYQA browse with a snapshot of your default browser profile, so sites open already signed in.',
           bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
           bulletLiveProfile: 'Your live browser profile is never opened directly.',
           bulletLocal: 'Nothing leaves this computer.',
@@ -2508,7 +2508,7 @@ export const en: Translations = {
       halfDesktopHint: 'this app, same for every profile',
       halfAgent: 'Agent',
       halfAgentIn: (profile: string) => `Agent in ${profile}`,
-      defaultProfile: 'Aro (default)',
+      defaultProfile: 'OLYQA (default)',
       kindAgent: 'Agent',
       kindDesktop: 'Desktop',
       kindBoth: 'Agent + Desktop',
@@ -2532,7 +2532,7 @@ export const en: Translations = {
       toolsetOff: (name: string, profile: string) => `${name} agent tools disabled for ${profile}`,
       toolsetToggleFailed: (name: string) =>
         `Could not toggle the ${name} agent tools; the Desktop panel was left unchanged`,
-      legacyBackend: 'This backend predates key-addressed plugin toggles — update Aro to manage it here.',
+      legacyBackend: 'This backend predates key-addressed plugin toggles — update OLYQA to manage it here.',
       portableBadge: 'portable',
       serverStates: {
         connected: 'connected',
@@ -2550,7 +2550,7 @@ export const en: Translations = {
       catalogHint:
         'Hit "+ Add to this Agent" on any plugin — reviewed entries install at their pinned commit into the selected profile. Bundled agent+desktop plugins offer both halves.',
       alreadyInstalled: (name: string) => `${name} is already installed in this profile.`,
-      catalogProvenance: (sha: string) => `Installed from the Aro catalog${sha ? ` at pin ${sha}` : ''}.`,
+      catalogProvenance: (sha: string) => `Installed from the OLYQA catalog${sha ? ` at pin ${sha}` : ''}.`,
       pinnedProvenance: (sha: string) =>
         `Pinned to commit ${sha}. Updates are refused until it is reinstalled with a new pin.`,
       pinnedBadge: (sha: string) => `pinned @ ${sha}`,
@@ -2577,9 +2577,9 @@ export const en: Translations = {
       deepLinkErrorTitle: 'Plugin install link rejected',
       deepLinkCatalogInvalidName: 'The link\u2019s catalog name is missing or invalid.',
       deepLinkCatalogUnknown: (name: string) =>
-        `\u201C${name}\u201D is not in the Aro plugin catalog. Nothing was installed.`,
+        `\u201C${name}\u201D is not in the OLYQA plugin catalog. Nothing was installed.`,
       deepLinkCatalogUnavailable:
-        'Could not load the Aro plugin catalog. Check your connection and open the link again.',
+        'Could not load the OLYQA plugin catalog. Check your connection and open the link again.',
       settingsToggle: (name: string) => `Settings: ${name}`,
       settingsForm: {
         save: 'Save settings',
@@ -2666,7 +2666,7 @@ export const en: Translations = {
     loadFailed: 'Could not load memory graph',
     loading: 'Loading…',
     emptyTitle: 'Nothing learned yet',
-    emptyDesc: 'As Aro builds skills and memories for your work, they appear here.',
+    emptyDesc: 'As OLYQA builds skills and memories for your work, they appear here.',
     share: 'Share map',
     shareHint:
       'Copy the code to share this map, or paste one to load. It only includes the layout, not your memory or skill text.',
@@ -2748,7 +2748,7 @@ export const en: Translations = {
       placeholder: 'Search pets…',
       loading: 'Loading petdex gallery…',
       error: 'Could not reach the petdex gallery.',
-      staleBackend: 'Restart Aro to use pets — the backend predates this feature.',
+      staleBackend: 'Restart OLYQA to use pets — the backend predates this feature.',
       empty: 'No matching pets.',
       turnOff: 'Turn off',
       turnOn: 'Turn on',
@@ -2775,8 +2775,8 @@ export const en: Translations = {
       hatchComposing: 'Piecing it together…',
       hatchSaving: 'Almost there…',
       namePlaceholder: 'Name your pet',
-      staleBackend: 'Update Aro to generate pets.',
-      backgroundHint: 'You can close this — Aro will notify you when it’s done.',
+      staleBackend: 'Update OLYQA to generate pets.',
+      backgroundHint: 'You can close this — OLYQA will notify you when it’s done.',
       slowProviderHint: 'This can take several minutes',
       remix: 'Remix',
       remixConfirmTitle: 'Remix this look?',
@@ -2806,7 +2806,7 @@ export const en: Translations = {
     sections: { maintenance: 'Maintenance', sessions: 'Sessions', system: 'System', usage: 'Usage' },
     nav: {
       newChat: { title: 'New session', detail: 'Start a fresh session' },
-      settings: { title: 'Settings', detail: 'Configure Aro desktop' },
+      settings: { title: 'Settings', detail: 'Configure OLYQA desktop' },
       capabilities: { title: 'Capabilities', detail: 'Skills, tools, MCP servers, and plugins' },
       messaging: { title: 'Messaging', detail: 'Set up Telegram, Slack, Discord, and more' },
       artifacts: { title: 'Artifacts', detail: 'Browse generated outputs' }
@@ -2828,7 +2828,7 @@ export const en: Translations = {
     noSessions: 'No sessions yet.',
     gatewayRunning: 'Messaging gateway running',
     gatewayStopped: 'Messaging gateway stopped',
-    hermesActiveSessions: (version, count) => `Aro ${version} · Active sessions ${count}`,
+    hermesActiveSessions: (version, count) => `OLYQA ${version} · Active sessions ${count}`,
     restartGateway: 'Restart gateway',
     openBrowser: 'Toggle browser',
     toggleBrowser: 'Toggle browser',
@@ -2837,7 +2837,7 @@ export const en: Translations = {
     sharedGatewayRestartDescription: bots => `All bots on this device reconnect: ${bots}`,
     sharedGatewayRestartConfirm: 'Restart all',
     sharedGatewayRestarted: count => `Shared gateway restarted (${count} ${count === 1 ? 'bot' : 'bots'})`,
-    updateHermes: 'Update Aro',
+    updateHermes: 'Update OLYQA',
     reloadWindow: 'Reload window',
     actionRunning: 'running',
     actionDone: 'done',
@@ -2991,17 +2991,17 @@ export const en: Translations = {
     restartNeeded: 'Saved. Restart the messaging gateway so the new settings take effect.',
     restartNow: 'Restart now',
     restarting: 'Restarting…',
-    restartFailedManual: "Aro couldn't restart to apply your messaging settings",
+    restartFailedManual: "OLYQA couldn't restart to apply your messaging settings",
     restartFailedManualDetail: 'Try Restart again; if it still fails, open the logs and send diagnostics.',
     restartAgain: 'Restart again',
     openLogs: 'Open logs',
     telegramQr: {
       title: 'Choose how to connect your Telegram bot',
-      subtitle: 'Both options connect a bot you control and save its credentials only to this Aro installation.',
+      subtitle: 'Both options connect a bot you control and save its credentials only to this OLYQA installation.',
       quickSetup: 'Quick setup',
       recommended: 'Recommended',
       quickHelp:
-        'Scan a QR code and confirm in Telegram. Aro creates the bot and detects your Telegram user ID automatically.',
+        'Scan a QR code and confirm in Telegram. OLYQA creates the bot and detects your Telegram user ID automatically.',
       createWithQr: 'Create with QR',
       starting: 'Starting…',
       replaceWarning:
@@ -3204,14 +3204,14 @@ export const en: Translations = {
       onGateway: (name, gateway) => `${name} · ${gateway}`,
       switchTo: (name, gateway) => `Switch to ${name} on ${gateway}`,
       deleteOn: gateway => ` on ${gateway}`,
-      localDevice: 'This device (local backend — installs Aro if missing, otherwise opens a fresh session)',
+      localDevice: 'This device (local backend — installs OLYQA if missing, otherwise opens a fresh session)',
       switchDeviceTitle: 'Switch to This device?',
       switchDeviceDesc:
         'This opens a fresh session on this computer. The conversation you are in stays on the other gateway.',
       switchDeviceConfirm: 'Switch',
       installDeviceTitle: 'Switch to This device?',
       installDeviceDesc:
-        'This will install Aro locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
+        'This will install OLYQA locally, then open a fresh session on this computer. Nothing is installed until you confirm.',
       installDeviceConfirm: 'Install locally',
       connectExistingInstead: 'Connect to existing instead'
     },
@@ -3225,7 +3225,7 @@ export const en: Translations = {
       menuItem: 'Connect to a remote host…',
       badge: (host: string) => `Runs on ${host}`,
       title: (profile: string) => `Connect ${profile} to a remote host`,
-      description: 'Sessions in this profile will run on the remote Aro you point it at, instead of this computer.',
+      description: 'Sessions in this profile will run on the remote OLYQA you point it at, instead of this computer.',
       urlLabel: 'Remote address',
       urlPlaceholder: 'https://aro.example.com',
       urlInvalid: 'Enter a full address starting with http:// or https://',
@@ -3260,7 +3260,7 @@ export const en: Translations = {
     setAsDefault: 'Set as default',
     defaultProfile: 'Default profile',
     defaultSet: name => `${name} is now the default`,
-    defaultDescription: 'Used when Aro opens and for new chats. Existing sessions stay in their profiles.',
+    defaultDescription: 'Used when OLYQA opens and for new chats. Existing sessions stay in their profiles.',
     failedSetDefault: 'Could not set the default profile',
     setColor: color => `Set color ${color}`,
     autoColor: 'Auto',
@@ -3298,7 +3298,7 @@ export const en: Translations = {
     deleteDescMid: ' and remove its ',
     deleteDescSuffix: ' directory. This cannot be undone.',
     deleting: 'Deleting...',
-    createDesc: 'Profiles are independent Aro environments: separate config, skills, and SOUL.md.',
+    createDesc: 'Profiles are independent OLYQA environments: separate config, skills, and SOUL.md.',
     nameLabel: 'Name',
     cloneFrom: 'Clone from',
     cloneFromNone: 'None (blank)',
@@ -3332,7 +3332,7 @@ export const en: Translations = {
   },
 
   modelAssignment: {
-    saveFailed: 'Aro did not save that model change.',
+    saveFailed: 'OLYQA did not save that model change.',
     confirmTitle: 'Model Selection Warning',
     confirmDetail: 'Confirm only if you accept this trade-off.',
     confirmAction: 'Confirm',
@@ -3566,7 +3566,7 @@ export const en: Translations = {
     keyboardShortcuts: 'Keyboard shortcuts',
     toggleFullScreen: 'Toggle full screen',
     appearance: 'Appearance',
-    aboutAro: 'About Aro'
+    aboutAro: 'About OLYQA'
   },
   aroApproval: {
     heading: 'Approval Mode',
@@ -3672,7 +3672,7 @@ export const en: Translations = {
   },
   aroAgents: {
     pageTitle: 'Coding Agent Adapters',
-    pageDescription: 'Reference catalog of coding agent definitions and live Aro session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only.',
+    pageDescription: 'Reference catalog of coding agent definitions and live OLYQA session subagents. Catalog entries represent reference specifications; custom registrations store local metadata only.',
     executionNotice: 'Agent Execution Notice',
     catalogStatistics: 'Catalog Statistics',
     totalAdapters: 'Total Adapters',
@@ -3707,7 +3707,7 @@ export const en: Translations = {
     sessionActions: 'Session actions',
     localWorkingTree: 'Local working tree',
     worktrees: 'Worktrees',
-    companion: 'Aro Companion',
+    companion: 'OLYQA Companion',
     minimiseOrb: 'Minimise to orb',
     sendMessage: 'Send a message',
     typeInstead: 'Type instead…',
@@ -3732,14 +3732,14 @@ export const en: Translations = {
   },
   aroDoctor: {
     title: 'Diagnostics',
-    description: 'Check that Aro can run tasks on this computer.',
+    description: 'Check that OLYQA can run tasks on this computer.',
     checkAgain: 'Check again',
     checking: 'Checking…',
     quickChecks: 'Quick checks',
-    runtime: 'Aro engine',
+    runtime: 'OLYQA engine',
     runtimeOk: 'Running and connected.',
     runtimeConnecting: 'Connecting…',
-    runtimeDown: 'Not connected. Restart Aro if this stays.',
+    runtimeDown: 'Not connected. Restart OLYQA if this stays.',
     provider: 'Model provider',
     providerUnknown: 'Checked by the full check below.',
     workspace: 'Project folder',
@@ -3749,7 +3749,7 @@ export const en: Translations = {
     statusUnknown: 'Not checked',
     fullCheck: 'Full check',
     fullCheckBody: 'Checks Python, models, tools and settings. Takes up to a minute.',
-    needsConnection: 'Aro needs to be connected to run the full check.',
+    needsConnection: 'OLYQA needs to be connected to run the full check.',
     runFullCheck: 'Run full check',
     running: 'Running…',
     failed: (message: string) => `The full check couldn't start: ${message}`,
@@ -3808,8 +3808,8 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroHub: {
-    hubAria: 'Aro Skills Hub',
-    searchAria: 'Search skills in Aro',
+    hubAria: 'OLYQA Skills Hub',
+    searchAria: 'Search skills in OLYQA',
     searchPlaceholder: 'Search skills, tools, workflows…',
     sourceAria: 'Skill source',
     allSources: 'All sources',
@@ -3924,7 +3924,7 @@ export const en: Translations = {
     badge: 'New',
     gotIt: 'Got it',
     autopilotTitle: 'Autopilot now works like projects',
-    autopilotText: 'Start a project, describe the goal, and Aro splits the work into threads you can follow in the side panel.'
+    autopilotText: 'Start a project, describe the goal, and OLYQA splits the work into threads you can follow in the side panel.'
   },
   aroReviewPane: {
     scopeUncommittedDesc: 'Staged index changes and working tree changes',
@@ -3961,10 +3961,10 @@ export const en: Translations = {
     commentsCount: count => (count === 1 ? '1 comment' : `${count} comments`),
     clearComments: 'Clear',
     removeComment: 'Remove comment',
-    askAroToFix: 'Ask Aro to fix',
+    askAroToFix: 'Ask OLYQA to fix',
     fixPrompt:
       'Address these review comments on the current changes. Change only what each comment asks for, then summarize what you changed.',
-    reviewWithAro: 'Review with Aro',
+    reviewWithAro: 'Review with OLYQA',
     reviewPrompt:
       'Review the uncommitted changes in this project like a careful senior engineer. List real problems first (bugs, missing error handling, security, broken callers), each with file and line, then smaller suggestions. Do not edit any files yet.',
     mergeWhenReady: 'Merge when checks pass',
@@ -4008,7 +4008,7 @@ export const en: Translations = {
     deny: 'Deny',
     you: 'You',
     transcript: 'Session transcript',
-    working: 'Aro is working — tool events stream in as they run'
+    working: 'OLYQA is working — tool events stream in as they run'
   },
   aroIde: {
     selectIde: 'Select preferred IDE',
@@ -4020,12 +4020,12 @@ export const en: Translations = {
     launch: 'Launch IDE'
   },
   aroCompanion: {
-    preferences: 'Aro Companion preferences',
-    title: 'Aro Companion',
+    preferences: 'OLYQA Companion preferences',
+    title: 'OLYQA Companion',
     appearance: 'Companion appearance',
     showVoice: 'Show voice control',
-    voiceHeading: 'Voice within Aro Companion',
-    configureVoice: 'Configure Aro Companion voice'
+    voiceHeading: 'Voice within OLYQA Companion',
+    configureVoice: 'Configure OLYQA Companion voice'
   },
   aroLive: {
     localTitle: 'Your own tasks, persisted on this device (conductor.workspace.v3.tasks). They are not agent todos and never leave the app.',
@@ -4051,11 +4051,11 @@ export const en: Translations = {
     implPlan: 'Implementation plan'
   },
   aroBilling: {
-    costTitle: 'Aro Token & Cost Forensics (BYOK & Local)',
+    costTitle: 'OLYQA Token & Cost Forensics (BYOK & Local)',
     estimatedSpend: 'Estimated Spend',
     totalTokens: 'Total Tokens',
     promptCacheHit: 'Prompt Cache Hit',
-    planTitle: 'Aro Plan',
+    planTitle: 'OLYQA Plan',
     providerBilling: 'Model Provider Billing',
     local: 'Local'
   },
@@ -4082,8 +4082,8 @@ export const en: Translations = {
   },
   aroPet: {
     messagePh: 'Message…',
-    voiceControls: 'Open Aro voice controls',
-    openInAro: 'Open in Aro'
+    voiceControls: 'Open OLYQA voice controls',
+    openInAro: 'Open in OLYQA'
   },
   aroUi: {
     branchOffWorktree: 'Branch off into worktree…',
@@ -4104,13 +4104,13 @@ export const en: Translations = {
         flagged: 'Loaded, but matched a prompt-injection pattern; review the file',
         empty: 'Not loaded: empty file',
         unreadable: 'Not loaded: could not be read',
-        suppressed: 'Not loaded: the working folder fell back to the Aro install'
+        suppressed: 'Not loaded: the working folder fell back to the OLYQA install'
       }
     },
     noSources: 'No sources attached to this chat.',
     savedSecurity: 'Saved security preferences',
     billedByPrefix: 'Subscriptions, balances, and charges below are billed by',
-    billedBySuffix: 'for Nous Portal inference, not by Aro. Nous credits are external provider credits and are never Aro credits.',
+    billedBySuffix: 'for Nous Portal inference, not by OLYQA. Nous credits are external provider credits and are never OLYQA credits.',
     loadingMemoryProvider: 'Loading memory provider settings…',
     toggleThinking: 'Toggle thinking',
     directResponseModel: 'Direct response model',
@@ -4122,15 +4122,15 @@ export const en: Translations = {
     agentsBuiltInBody: 'are reference specifications from the prototype catalog, not verified local host installations.',
     agentsCustomTitle: 'Custom agent registration',
     agentsCustomBody: 'saves adapter metadata locally to workspace preferences',
-    agentsCustomTail: 'it does not create an executable process or register a tool with the Aro backend.',
-    agentsLiveBody: 'below are genuine live subagents streamed from Aro gateway events.',
+    agentsCustomTail: 'it does not create an executable process or register a tool with the OLYQA backend.',
+    agentsLiveBody: 'below are genuine live subagents streamed from OLYQA gateway events.',
     bridgeDemoPrefix: 'Running in',
     bridgeDemoMode: 'demo / test mode',
     bridgeDemoMiddle: '(canned responses). Switch to',
     bridgeDemoSuffix: 'above to run against a real model engine.',
     prBranchFilters: 'PR & Branch Filters',
     gitMergeStrategy: 'Preferred Git merge strategy',
-    aroProfile: 'Aro profile',
+    aroProfile: 'OLYQA profile',
     accountHelp: 'Help and feedback',
     accountProviders: 'Model providers',
     accountUsing: (provider: string) => `Using ${provider}`,
@@ -4157,14 +4157,14 @@ export const en: Translations = {
     dismissTool: 'Dismiss tool',
     searchEmoji: 'Search…',
     moreEmoji: 'More emoji',
-    reactedByAro: 'Reacted by Aro',
+    reactedByAro: 'Reacted by OLYQA',
     conversationTimeline: 'Conversation timeline',
     searchLabel: 'Search',
     generatedImage: 'Generated image',
     runInTerminal: 'Run in terminal',
-    loadingAro: 'Loading Aro',
+    loadingAro: 'Loading OLYQA',
     nothingConnectsTitle: 'Nothing connects or installs yet.',
-    nothingConnectsBody: 'Aro will offer to link these, or install a plugin, when a task needs them, and asks first.',
+    nothingConnectsBody: 'OLYQA will offer to link these, or install a plugin, when a task needs them, and asks first.',
     hatchingProgress: 'Hatching progress',
     moreActions: 'More actions',
     closeDialog: 'Close dialog',
@@ -4175,7 +4175,7 @@ export const en: Translations = {
   },
   aroSettingsGroups: {
     startHere: 'Start here',
-    makeAroYours: 'Make Aro yours',
+    makeAroYours: 'Make OLYQA yours',
     exploreWhenNeeded: 'Explore when needed',
     yourSetup: 'Your setup',
     modelNotChosen: 'No model chosen yet',
@@ -4191,7 +4191,7 @@ export const en: Translations = {
     targetSession: 'Target session'
   },
   aroOnboarding: {
-    appearanceTitle: 'Choose how Aro looks',
+    appearanceTitle: 'Choose how OLYQA looks',
     appearanceDescription: 'Pick a mode now. You can change it any time in Settings.',
     stepOf: (n: number, total: number) => `Step ${n} of ${total}`
   },
@@ -4211,9 +4211,9 @@ export const en: Translations = {
     title: 'What should we build?',
     greeting: (name: string) => (name ? `What's up next, ${name}?` : "What's up next?"),
     startTitle: 'Start with a project',
-    startBody: 'Aro works inside a folder on this computer or a Git repository. Pick one, then describe what you want done.',
+    startBody: 'OLYQA works inside a folder on this computer or a Git repository. Pick one, then describe what you want done.',
     openFolder: 'Open a folder',
-    openFolderBody: 'A project already on this computer. Git is optional; Aro can set it up so every change can be undone.',
+    openFolderBody: 'A project already on this computer. Git is optional; OLYQA can set it up so every change can be undone.',
     cloneRepo: 'Clone a Git repository',
     cloneRepoBody: 'From GitHub, GitLab or any Git URL. Each task can run in its own worktree.',
     waitingOnYou: 'Waiting on you',
@@ -4227,7 +4227,7 @@ export const en: Translations = {
       search: 'Search threads',
       noMatch: 'No threads match.',
       instructions: 'Instructions',
-      instructionsEmpty: 'Tell Aro how to work in this project.',
+      instructionsEmpty: 'Tell OLYQA how to work in this project.',
       instructionsPlaceholder: 'Conventions, decisions, what to avoid…',
       save: 'Save',
       cancel: 'Cancel',
@@ -4458,8 +4458,8 @@ export const en: Translations = {
     storageCorrupt: {
       title: 'Session database is damaged',
       body: (profiles: string) =>
-        `Aro can't read all of the session history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`,
-      action: 'Quit Aro on this profile, then inspect the file without changing it, or restore a snapshot:',
+        `OLYQA can't read all of the session history for ${profiles}. Chats missing from this list were not deleted; the file they are stored in is damaged.`,
+      action: 'Quit OLYQA on this profile, then inspect the file without changing it, or restore a snapshot:',
       guide: 'Recovery guide'
     },
     noFilterMatches: 'No sessions match these filters',
@@ -4504,8 +4504,8 @@ export const en: Translations = {
         "Project created on the previous connection or profile. Switch back to find it; IDEA.md wasn't written.",
       createFailed: 'Could not create project',
       staleBackend:
-        'Update the Aro backend to create projects — your backend is older than this desktop app (Settings → Updates → Backend).',
-      deleteConfirm: 'This removes the saved project from Aro. Files, git repos, and worktrees stay untouched.',
+        'Update the OLYQA backend to create projects — your backend is older than this desktop app (Settings → Updates → Backend).',
+      deleteConfirm: 'This removes the saved project from OLYQA. Files, git repos, and worktrees stay untouched.',
       startWork: 'New worktree',
       newWorktreeTitle: 'New worktree',
       newWorktreeDesc: 'Name the branch for this worktree.',
@@ -4515,7 +4515,7 @@ export const en: Translations = {
       baseBranchNone: 'No branches found',
       startWorkFailed: 'Could not create worktree',
       worktreeStaleBackend:
-        'Update the Aro backend to create worktrees over this remote connection — it predates the git worktree API.',
+        'Update the OLYQA backend to create worktrees over this remote connection — it predates the git worktree API.',
       worktreeProjectLabel: 'Project',
       worktreeProjectPlaceholder: 'Search projects…',
       worktreeProjectNone: 'No projects with a folder',
@@ -4614,12 +4614,12 @@ export const en: Translations = {
     chooseProject: 'Choose project',
     projectAttachHint: 'Choose a project above the composer, or start typing — you can attach one later.',
     wakingProfile: profile => `Waking up ${profile}…`,
-    placeholderStarting: 'Starting Aro...',
-    placeholderReconnecting: 'Reconnecting to Aro…',
+    placeholderStarting: 'Starting OLYQA...',
+    placeholderReconnecting: 'Reconnecting to OLYQA…',
     placeholderFollowUp: 'Send follow-up',
     newSessionPlaceholders: [
       'What are we building?',
-      'Give Aro a task',
+      'Give OLYQA a task',
       "What's on your mind?",
       'Describe what you need',
       'What should we tackle?',
@@ -4658,8 +4658,8 @@ export const en: Translations = {
     transcribingDictation: 'Transcribing dictation',
     voiceControls: 'Voice',
     voiceEngine: 'Voice chat engine',
-    voiceEngineChained: 'Speech-to-text + Aro voice',
-    voiceEngineLive: 'GPT-Live (full-duplex, delegates to Aro)',
+    voiceEngineChained: 'Speech-to-text + OLYQA voice',
+    voiceEngineLive: 'GPT-Live (full-duplex, delegates to OLYQA)',
     voiceEngineLiveNeedsKey: 'Needs an OpenAI API key',
     voiceEngineChangeFailed: 'Could not change the voice chat engine',
     voiceEngineChainedShort: 'speech-to-text',
@@ -4708,7 +4708,7 @@ export const en: Translations = {
       '/journey': 'Open the memory graph — skills + memories over time',
       '/queue': 'Queue a prompt for the next turn, or list/edit/rm/move/clear queued prompts',
       '/steer': 'Inject a message after the next tool call without interrupting',
-      '/goal': 'Set a standing goal Aro works on across turns until achieved',
+      '/goal': 'Set a standing goal OLYQA works on across turns until achieved',
       '/heartbeat': 'Set a recurring prompt that re-enters this session when idle',
       '/refine': 'Review this conversation now and save lessons to memory/skills',
       '/review': 'Spawn an independent subagent to review the work just discussed (PR, code, docs)',
@@ -4721,7 +4721,7 @@ export const en: Translations = {
       '/context':
         'Show detailed context window view with usage gauge, category breakdown, compression stats, and throughput',
       '/whoami': 'Show your slash command access (admin / user)',
-      '/profile': 'Switch the active Aro profile',
+      '/profile': 'Switch the active OLYQA profile',
       '/codex-runtime': 'Toggle codex app-server runtime for OpenAI/Codex models',
       '/personality': 'Set a predefined personality',
       '/battery': 'Toggle a color-coded battery indicator in the status bar',
@@ -4748,7 +4748,7 @@ export const en: Translations = {
       '/subscription': 'View your Nous plan and change it in the browser',
       '/topup': 'Show your Nous balance and manage billing on the portal',
       '/platform': 'Pause, resume, or list a failing gateway platform',
-      '/version': 'Show Aro Agent version',
+      '/version': 'Show OLYQA Agent version',
       '/debug': 'Upload debug report (system info + logs) and get shareable links',
       '/model': 'Switch the model for this session'
     },
@@ -4763,7 +4763,7 @@ export const en: Translations = {
       'composer.history': 'cycle popover / history'
     },
     attachUrlTitle: 'Attach a URL',
-    attachUrlDesc: 'Aro will fetch the page and include it as context for this turn.',
+    attachUrlDesc: 'OLYQA will fetch the page and include it as context for this turn.',
     urlPlaceholder: 'https://example.com/post',
     urlHintPre: 'Include the full URL, e.g. ',
     attach: 'Attach',
@@ -5020,7 +5020,7 @@ export const en: Translations = {
       createPr: 'Create PR',
       openPr: 'Open PR',
       ghMissing: 'Install the GitHub CLI (gh) and sign in to open PRs',
-      agentShip: 'Ask Aro to open PR',
+      agentShip: 'Ask OLYQA to open PR',
       agentShipUnavailable: "The chat that owns these changes isn't on screen.",
       agentShipPrompt:
         'Review the current changes, commit them with a clear conventional-commit message, push the branch, and open a pull request.',
@@ -5033,22 +5033,22 @@ export const en: Translations = {
   },
 
   updates: {
-    discontinuedTitle: 'This build of Aro is no longer supported',
-    discontinuedBody: 'This build of Aro is no longer supported and may break — uninstall it. Your data stays on disk.',
+    discontinuedTitle: 'This build of OLYQA is no longer supported',
+    discontinuedBody: 'This build of OLYQA is no longer supported and may break — uninstall it. Your data stays on disk.',
     channels: { stable: 'Stable', canary: 'Canary' },
     bundleSwapPending: 'Restart to finish the update',
     bundleSwapPendingDesc:
-      'The updated app is already installed — Aro only needs to restart to load it. Chats and settings are untouched.',
-    bundleSwapPendingAction: 'Restart Aro',
+      'The updated app is already installed — OLYQA only needs to restart to load it. Chats and settings are untouched.',
+    bundleSwapPendingAction: 'Restart OLYQA',
     stages: {
       idle: 'Getting ready…',
       prepare: 'Getting ready…',
       fetch: 'Downloading…',
       pull: 'Almost there…',
       pydeps: 'Finishing up…',
-      update: 'Updating Aro…',
+      update: 'Updating OLYQA…',
       rebuild: 'Rebuilding the desktop app…',
-      restart: 'Restarting Aro…',
+      restart: 'Restarting OLYQA…',
       done: 'Update complete',
       manual: 'Update from your terminal',
       guiSkew: 'Update the desktop app',
@@ -5058,58 +5058,58 @@ export const en: Translations = {
     checkFailedTitle: 'Couldn’t check for updates',
     tryAgain: 'Try again',
     notAvailableTitle: 'Update not available',
-    unsupportedMessage: 'This version of Aro can’t update itself from inside the app.',
+    unsupportedMessage: 'This version of OLYQA can’t update itself from inside the app.',
     connectionRetry:
-      "Aro couldn't reach the update server. Check your internet connection and try again. If you use a remote Aro, make sure it is online.",
-    gitUnusable: 'Aro could not run Git on this computer, so it could not check for updates.',
+      "OLYQA couldn't reach the update server. Check your internet connection and try again. If you use a remote OLYQA, make sure it is online.",
+    gitUnusable: 'OLYQA could not run Git on this computer, so it could not check for updates.',
     connectionSettings: 'Connection settings',
     openDownloadPage: 'Open download page',
     latestBody: 'You’re running the latest version.',
     latestBodyBackend: 'The backend is running the latest version.',
     allSetTitle: 'You’re all set',
     availableTitle: 'New update available',
-    availableBody: 'A new version of Aro is ready to install.',
+    availableBody: 'A new version of OLYQA is ready to install.',
     availableTitleBackend: 'Backend update available',
-    availableBodyBackend: 'A newer version of the connected Aro backend is ready to install.',
+    availableBodyBackend: 'A newer version of the connected OLYQA backend is ready to install.',
     availableBodyNoChangelog: 'A newer version is ready. Release notes aren’t available for this install type.',
     availableBodyAppInstaller:
-      'A new version of Aro is ready. Aro will close, Windows will finish the update, and Aro will reopen on its own.',
+      'A new version of OLYQA is ready. OLYQA will close, Windows will finish the update, and OLYQA will reopen on its own.',
     updateNow: 'Update now',
     maybeLater: 'Maybe later',
     moreChanges: count => `+ ${count} more change${count === 1 ? '' : 's'} included.`,
     copyFullLog: 'Copy full changelog',
     manualTitle: 'Update from your terminal',
     manualUnavailableTitle: "Can't update from here",
-    manualBody: 'You installed Aro from the command line, so updates run there too. Paste this into your terminal:',
-    manualBodyBackend: 'The Aro backend is managed outside this app. Run this on the server that hosts it:',
-    manualPickedUp: 'Aro will pick up the new version next time you launch it.',
+    manualBody: 'You installed OLYQA from the command line, so updates run there too. Paste this into your terminal:',
+    manualBodyBackend: 'The OLYQA backend is managed outside this app. Run this on the server that hosts it:',
+    manualPickedUp: 'OLYQA will pick up the new version next time you launch it.',
     manualPickedUpBackend: 'The backend picks up the new version after the update completes.',
     guiSkewTitle: 'Update the desktop app',
     guiSkewBody:
-      'The backend was updated, but this desktop app package wasn’t changed. Update or reinstall the Aro desktop app (your AppImage / .deb / .rpm) to match.',
+      'The backend was updated, but this desktop app package wasn’t changed. Update or reinstall the OLYQA desktop app (your AppImage / .deb / .rpm) to match.',
     copy: 'Copy',
     copied: 'Copied',
     done: 'Done',
     applyingBody:
-      'The Aro updater takes over in its own window and reopens Aro automatically when it’s done. Please don’t reopen Aro yourself while it’s updating.',
+      'The OLYQA updater takes over in its own window and reopens OLYQA automatically when it’s done. Please don’t reopen OLYQA yourself while it’s updating.',
     applyingBodyBackend:
-      'The remote backend is applying the update and will restart. Aro reconnects automatically when it’s back.',
-    applyingClose: 'This window will close while the update runs, then Aro reopens on its own.',
+      'The remote backend is applying the update and will restart. OLYQA reconnects automatically when it’s back.',
+    applyingClose: 'This window will close while the update runs, then OLYQA reopens on its own.',
     applyingBodyAppInstaller:
-      'Aro will close and Windows will finish the update. Aro will reopen when it’s done — you don’t need to do anything.',
-    applyingCloseAppInstaller: 'This window will close, Windows finishes the update, and Aro reopens on its own.',
+      'OLYQA will close and Windows will finish the update. OLYQA will reopen when it’s done — you don’t need to do anything.',
+    applyingCloseAppInstaller: 'This window will close, Windows finishes the update, and OLYQA reopens on its own.',
     checkUnknownTitleAppInstaller: 'Couldn’t check for updates',
     checkUnknownBodyAppInstaller:
-      'Windows couldn’t check for updates right now. Updates also install automatically when you restart Aro.',
+      'Windows couldn’t check for updates right now. Updates also install automatically when you restart OLYQA.',
     errorTitle: 'Update didn’t finish',
     errorBody: 'No worries — nothing was lost. You can try again now.',
-    blockerTitle: 'Close local previews to update Aro?',
-    blockerBody: 'Aro needs to stop these local previews before updating. This will not modify or delete your files.',
-    foreignBlockerTitle: 'Close other processes to update Aro',
+    blockerTitle: 'Close local previews to update OLYQA?',
+    blockerBody: 'OLYQA needs to stop these local previews before updating. This will not modify or delete your files.',
+    foreignBlockerTitle: 'Close other processes to update OLYQA',
     foreignBlockerBody:
-      'Aro can’t safely close these processes automatically. Close the app, terminal, or service that owns each one, then try the update again.',
+      'OLYQA can’t safely close these processes automatically. Close the app, terminal, or service that owns each one, then try the update again.',
     mixedBlockerBody:
-      'Aro can close the local previews listed below. Other processes must be closed manually before the update can continue.',
+      'OLYQA can close the local previews listed below. Other processes must be closed manually before the update can continue.',
     closePreviewsAndUpdate: 'Close previews and update',
     closePreviewsAndCheckAgain: 'Close previews and check again',
     localPreview: 'Local preview',
@@ -5141,7 +5141,7 @@ export const en: Translations = {
       noReturn: 'Backend didn’t come back online. The update may not have completed — check the backend host.'
     },
     // Update-status overlay + version-details (mechanism-aware update UI).
-    appName: 'Aro',
+    appName: 'OLYQA',
     version: (value: string) => `Version ${value}`,
     versionUnavailable: 'Version unavailable',
     checkNow: 'Check now',
@@ -5163,7 +5163,7 @@ export const en: Translations = {
     justNowSuffix: ' · just now',
     bundleOutOfSync: 'App build out of date',
     bundleOutOfSyncDesc:
-      'The Aro runtime was updated, but the desktop app itself is still an older build. Update it to pick up the latest fixes.',
+      'The OLYQA runtime was updated, but the desktop app itself is still an older build. Update it to pick up the latest fixes.',
     bundleOutOfSyncAction: 'Get the installer',
     checkingShort: 'Checking…',
     releaseAvailable: tag => `Version ${tag} is available.`,
@@ -5195,11 +5195,11 @@ export const en: Translations = {
     sessionsTitle: 'Each profile keeps its own sessions',
     sessionsText:
       'This list belongs to the default profile. New session starts one on whichever profile is selected. Switch profiles on the rail and the list changes with it.',
-    stayTitle: 'Aro is one click away',
-    stayText: 'Switch to the setup profile and open Welcome to Aro whenever you want a hand. It stays there.'
+    stayTitle: 'OLYQA is one click away',
+    stayText: 'Switch to the setup profile and open Welcome to OLYQA whenever you want a hand. It stays there.'
   },
   guidedGreeting: {
-    line: "Hey, come on in. I'm Aro. Give me two minutes to set the place up around you, then we'll put me to work on something you actually want done.\n\nFirst though, what should I call you?",
+    line: "Hey, come on in. I'm OLYQA. Give me two minutes to set the place up around you, then we'll put me to work on something you actually want done.\n\nFirst though, what should I call you?",
     nameSuggestion: (name: string) => `(I can also just call you ${name}, if you prefer.)`
   },
   install: {
@@ -5210,7 +5210,7 @@ export const en: Translations = {
       skipped: 'Skipped',
       failed: 'Failed'
     },
-    oneTimeTitle: 'Aro needs a one-time install',
+    oneTimeTitle: 'OLYQA needs a one-time install',
     unsupportedDesc: platform =>
       `Automated first-launch install isn’t available on ${platform} yet. Open Terminal and run the command below, then relaunch this app. Subsequent launches will skip this step.`,
     installCommand: 'Install command',
@@ -5218,27 +5218,27 @@ export const en: Translations = {
     viewDocs: 'View install docs',
     installTo: 'Will install to',
     retryAfterRun: 'I’ve run it -- retry',
-    setupChoiceTitle: 'Set up Aro on this computer',
-    setupChoiceDesc: 'Aro works in your project folders right here. Setup downloads what it needs once and takes a few minutes.',
-    setupChoiceDescLocal: 'Aro is already on this computer. Start it with one click.',
-    connectElsewhere: 'Connect to Aro on another machine',
-    connectExistingTitle: 'Connect to existing Aro',
+    setupChoiceTitle: 'Set up OLYQA on this computer',
+    setupChoiceDesc: 'OLYQA works in your project folders right here. Setup downloads what it needs once and takes a few minutes.',
+    setupChoiceDescLocal: 'OLYQA is already on this computer. Start it with one click.',
+    connectElsewhere: 'Connect to OLYQA on another machine',
+    connectExistingTitle: 'Connect to existing OLYQA',
     connectExistingShort: 'Connect existing',
     connectExistingDesc: 'Use a remote backend with a session token or browser sign-in. No local install will start.',
-    installLocalTitle: 'Install Aro',
-    installLocalDesc: 'Download Aro, create its Python environment, and run the backend on this computer.',
-    useLocalTitle: 'Start Aro',
-    useLocalDesc: 'A Aro runtime is already installed here — start it with one click. Nothing downloads.',
-    bundledLocalDesc: 'Use the Aro runtime included with this app — the bundled backend is the local install.',
-    localStartUnavailable: 'Local installation could not start. Restart Aro Desktop and try again.',
-    remoteSetupTitle: 'Connect to existing Aro',
-    remoteSetupDesc: 'Enter your gateway URL. Aro Desktop will detect whether it needs a token or browser sign-in.',
+    installLocalTitle: 'Install OLYQA',
+    installLocalDesc: 'Download OLYQA, create its Python environment, and run the backend on this computer.',
+    useLocalTitle: 'Start OLYQA',
+    useLocalDesc: 'A OLYQA runtime is already installed here — start it with one click. Nothing downloads.',
+    bundledLocalDesc: 'Use the OLYQA runtime included with this app — the bundled backend is the local install.',
+    localStartUnavailable: 'Local installation could not start. Restart OLYQA Desktop and try again.',
+    remoteSetupTitle: 'Connect to existing OLYQA',
+    remoteSetupDesc: 'Enter your gateway URL. OLYQA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
-    remoteUrlDesc: 'Use the base URL of the Aro gateway, including https:// when remote.',
+    remoteUrlDesc: 'Use the base URL of the OLYQA gateway, including https:// when remote.',
     remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: 'Detecting gateway authentication...',
     probeError:
-      "Aro can't reach that address. Check the URL and that the other computer is running Aro — sign-in options appear once it answers.",
+      "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
     probeErrorDetails: 'Details',
     identityProvider: 'your identity provider',
     authTitle: 'Authentication',
@@ -5259,12 +5259,12 @@ export const en: Translations = {
     applyRemote: 'Apply and reconnect',
     backToSetup: 'Back',
     failedTitle: 'Setup didn’t finish',
-    settingUpTitle: 'Installing Aro',
+    settingUpTitle: 'Installing OLYQA',
     finishingTitle: 'Finishing up',
     failedDesc:
-      'One of the setup steps did not finish. This can happen when another copy of Aro is running, the internet connection dropped, or antivirus blocked the installer. Close other Aro windows, then choose Reload and retry. If it fails again, open the logs and send them to support.',
+      'One of the setup steps did not finish. This can happen when another copy of OLYQA is running, the internet connection dropped, or antivirus blocked the installer. Close other OLYQA windows, then choose Reload and retry. If it fails again, open the logs and send them to support.',
     activeDesc:
-      'This is a one-time setup. The Aro installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.',
+      'This is a one-time setup. The OLYQA installer is downloading dependencies and configuring your machine. Subsequent launches will skip this step.',
     progress: (completed, total) => `${completed} of ${total} steps complete`,
     currentStage: stage => ` -- now: ${stage}`,
     fetchingManifest: 'Fetching installer manifest...',
@@ -5282,8 +5282,8 @@ export const en: Translations = {
     tryAgain: 'Try again',
     phases: {
       default: 'Getting started',
-      prerequisites: 'Getting the tools Aro needs',
-      repository: 'Downloading Aro',
+      prerequisites: 'Getting the tools OLYQA needs',
+      repository: 'Downloading OLYQA',
       venv: 'Setting up Python',
       'python-deps': 'Installing packages',
       config: 'Preparing your settings',
@@ -5297,16 +5297,16 @@ export const en: Translations = {
 
   onboarding: {
     keyTitle: 'Add an API key to get started',
-    keyDescription: 'Connect your model provider to start using Aro',
+    keyDescription: 'Connect your model provider to start using OLYQA',
     saveContinue: 'Save and continue',
-    purposeTitle: 'What will you use Aro for?',
+    purposeTitle: 'What will you use OLYQA for?',
     purposeDescription: 'Choose the workspace that suits you. You can change it later.',
     officeTitle: 'Office and creative work',
     officeDescription: 'Writing, research, planning and everyday tasks.',
     codingTitle: 'Coding',
     codingDescription: 'Build software with terminal, files and developer tools.',
     detailTitle: 'How much would you like to see?',
-    detailDescription: 'Choose how Aro shows its work.',
+    detailDescription: 'Choose how OLYQA shows its work.',
     resultsTitle: 'Results only',
     resultsDescription: 'Keep the focus on the conversation and the answer.',
     importantTitle: 'Important steps',
@@ -5318,13 +5318,13 @@ export const en: Translations = {
     readyTitle: 'Your workspace is ready',
     readyDesc: 'Review your connected model, then enter the workspace.',
 
-    setupLabel: 'Aro setup',
+    setupLabel: 'OLYQA setup',
     runtimeStep: 'Install',
     providerStep: 'Sign in',
     providerSelect: 'Provider',
     workspaceStep: 'Project',
     setupHint: 'Connect your runtime and a model provider, then make yourself at home.',
-    welcomeTitle: 'Welcome to Aro',
+    welcomeTitle: 'Welcome to OLYQA',
     welcomeDesc: 'Think it through. Make it real.',
     recoveryTitle: 'Connect a provider to continue',
     recoveryDesc: 'Your workspace is ready. Connect or repair a provider to send your message.',
@@ -5334,10 +5334,10 @@ export const en: Translations = {
     explorePitch: 'Open the workspace and connect a provider in Settings when you’re ready.',
     workspaceAction: 'Enter workspace',
 
-    headerTitle: "Let's get you setup with Aro Agent",
+    headerTitle: "Let's get you setup with OLYQA Agent",
     headerDesc: 'Connect a model provider to start chatting. Most options take one click.',
-    preparingInstall: 'Aro is finishing install. This usually takes under a minute on first run.',
-    starting: 'Starting Aro…',
+    preparingInstall: 'OLYQA is finishing install. This usually takes under a minute on first run.',
+    starting: 'Starting OLYQA…',
     lookingUpProviders: 'Looking up providers...',
     collapse: 'Collapse',
     otherProviders: 'Other providers',
@@ -5345,13 +5345,13 @@ export const en: Translations = {
     chooseLater: 'Set up later',
     recommended: 'Recommended',
     connected: 'Connected',
-    featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run Aro',
+    featuredPitch: 'One subscription, 300+ frontier models — the recommended way to run OLYQA',
     fireworksPitch: 'Direct model API — Fireworks-hosted frontier models',
     localModelsTitle: 'Run models locally',
     welcomeLocal: 'Run on this computer',
     welcomeCloud: 'Use a cloud account',
     welcomeApiKey: 'Paste an API key',
-    signInDesc: 'Sign in with a plan you already have, or bring a key. Aro runs on this computer and talks to your model provider directly.',
+    signInDesc: 'Sign in with a plan you already have, or bring a key. OLYQA runs on this computer and talks to your model provider directly.',
     planRows: {
       anthropic: { title: 'Continue with Claude', description: 'Pro or Max plan · opens your browser' },
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
@@ -5359,7 +5359,7 @@ export const en: Translations = {
     moreProviders: 'More providers',
     moreProvidersDesc: 'Nous Portal, OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
     projectTitle: 'Pick a project',
-    projectDesc: 'Aro works inside one folder at a time and asks before it changes files.',
+    projectDesc: 'OLYQA works inside one folder at a time and asks before it changes files.',
     projectOpenFolder: 'Open folder…',
     projectOpenFolderDesc: 'Any folder on this computer, Git or not',
     projectCloneLabel: 'Git repository URL',
@@ -5382,7 +5382,7 @@ export const en: Translations = {
       xai: { short: 'Grok models', description: 'Direct access to xAI Grok models.' },
       local: {
         short: 'self-hosted',
-        description: 'Point Aro at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama, etc).'
+        description: 'Point OLYQA at a local or self-hosted OpenAI-compatible endpoint (vLLM, llama.cpp, Ollama, etc).'
       }
     },
     backToSignIn: 'Back to sign in',
@@ -5396,7 +5396,7 @@ export const en: Translations = {
     update: 'Update',
     flowSubtitles: {
       pkce: 'Opens your browser to sign in, then continues here',
-      device_code: 'Opens a verification page in your browser — Aro connects automatically',
+      device_code: 'Opens a verification page in your browser — OLYQA connects automatically',
       external: 'Sign in once in your terminal, then come back to chat'
     },
     startingSignIn: provider => `Starting sign-in for ${provider}...`,
@@ -5414,12 +5414,12 @@ export const en: Translations = {
     pickDifferentProvider: 'Pick a different provider',
     signInWith: provider => `Sign in with ${provider}`,
     openedBrowser: provider => `We opened ${provider} in your browser.`,
-    authorizeThere: 'Authorize Aro there.',
+    authorizeThere: 'Authorize OLYQA there.',
     copyAuthCode: 'Copy the authorization code and paste it below.',
     pasteAuthCode: 'Paste authorization code',
     reopenAuthPage: 'Re-open authorization page',
     autoBrowser: provider =>
-      `We opened ${provider} in your browser. Authorize Aro there and you'll be connected automatically — nothing to copy or paste.`,
+      `We opened ${provider} in your browser. Authorize OLYQA there and you'll be connected automatically — nothing to copy or paste.`,
     reopenSignInPage: 'Re-open sign-in page',
     waitingAuthorize: 'Waiting for you to authorize...',
     externalPending: provider =>
@@ -5441,7 +5441,7 @@ export const en: Translations = {
   freeTier: {
     providerRowTitle: 'Nous · free tier',
     providerRowPitch: 'Sign in with a Nous account to unlock more models and tools.',
-    readyTitle: 'Aro is ready.',
+    readyTitle: 'OLYQA is ready.',
     readyCaption: 'Free · connectors included',
     begin: 'Begin',
     signInInstead: 'Sign in with a Nous account instead',
@@ -5476,29 +5476,29 @@ export const en: Translations = {
     timedOutHeading: 'That sign-in link has expired',
     timedOutBody: "Start again whenever you're ready. You're still on the free Nous service.",
     retiredBody:
-      "Your session ended before the sign-in finished. Aro will start a new one; then sign in again whenever you're ready.",
+      "Your session ended before the sign-in finished. OLYQA will start a new one; then sign in again whenever you're ready.",
     errorBody: "Sign-in didn't finish. Try again whenever you're ready.",
     busyHeading: 'Almost there',
     busyBody: wait =>
-      `Aro couldn't finish signing you in because the Nous service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
+      `OLYQA couldn't finish signing you in because the Nous service is busy. Try again in ${wait}. Your session is still here in the meantime.`,
     unreachableBody:
-      "Aro couldn't reach the Nous service to finish signing you in. Check your internet connection and try again. Your session is still here.",
+      "OLYQA couldn't reach the Nous service to finish signing you in. Check your internet connection and try again. Your session is still here.",
     alreadySignedInHeading: 'Already signed in.',
-    alreadySignedInBody: 'This Aro is already signed in to a Nous account.',
+    alreadySignedInBody: 'This OLYQA is already signed in to a Nous account.',
     setupFailed: {
       gateClosed:
-        "This version of Aro can't start without a Nous account. Sign in or create one, it's free and only takes a minute.",
+        "This version of OLYQA can't start without a Nous account. Sign in or create one, it's free and only takes a minute.",
       paused:
-        'Using Aro without signing in is paused for a moment. Aro will keep checking. Signing in is free and gets you going right now.',
+        'Using OLYQA without signing in is paused for a moment. OLYQA will keep checking. Signing in is free and gets you going right now.',
       rateLimited: wait =>
-        `Lots of people are getting started right now, so Aro will try again in ${wait}. Signing in is free and skips the wait.`,
+        `Lots of people are getting started right now, so OLYQA will try again in ${wait}. Signing in is free and skips the wait.`,
       unreachable:
-        "Aro couldn't reach the Nous service. Check your internet connection, then tap Try again. Or connect another provider for now.",
+        "OLYQA couldn't reach the Nous service. Check your internet connection, then tap Try again. Or connect another provider for now.",
       serverError: 'The Nous service had a hiccup. Tap Try again in a moment, or connect another provider for now.',
       powRequired:
         "The Nous server asked for a proof of work, but that isn't implemented in your Agent yet. Sign in or create a free Nous account to continue.",
       locked: "This session can't continue without signing in. Sign in or create a free Nous account to keep going.",
-      generic: "Aro couldn't set up free access without signing in. Signing in is free, or connect another provider.",
+      generic: "OLYQA couldn't set up free access without signing in. Signing in is free, or connect another provider.",
       signInBelow: 'Signing in is free. Pick Nous below.',
       tryAgain: 'Try again',
       retrying: 'Trying again…'
@@ -5619,13 +5619,13 @@ export const en: Translations = {
       updateInProgress: 'Update in progress',
       commitsBehind: (count, branch) => `${count} commit${count === 1 ? '' : 's'} behind ${branch}`,
       releaseAvailable: (tag: string) => `Version ${tag} is available.`,
-      desktopVersion: version => `Aro Desktop v${version}`,
+      desktopVersion: version => `OLYQA Desktop v${version}`,
       backendVersion: version => `Backend v${version}`,
       clientLabel: version => `client v${version}`,
       connectionSsh: host => `SSH: ${host}`,
       connectionRemote: host => `Remote: ${host}`,
       connectionCloud: host => `Cloud: ${host}`,
-      connectionCloudTooltip: host => `Aro Cloud · ${host}`,
+      connectionCloudTooltip: host => `OLYQA Cloud · ${host}`,
       connectionSshTooltip: host => `SSH · ${host}`,
       connectionRemoteTooltip: host => `Remote · ${host}`,
       backendLabel: version => `backend v${version}`,
@@ -5791,7 +5791,7 @@ export const en: Translations = {
     binaryTitle: 'This looks like a binary file',
     binaryBody: label => `Previewing ${label} may show unreadable text.`,
     largeTitle: 'This file is large',
-    largeBody: (label, size) => `${label} is ${size}. Aro will only show the first 512 KB.`,
+    largeBody: (label, size) => `${label} is ${size}. OLYQA will only show the first 512 KB.`,
     previewAnyway: 'Preview anyway',
     truncated: 'Showing first 512 KB.',
     noInlineTitle: 'No inline preview',
@@ -5833,11 +5833,11 @@ export const en: Translations = {
         'This address points at the machine running your agent, not this one. The browser pane loads pages locally, so a remote dev server needs a port forward or a reachable hostname.',
       failedToLoad: 'Preview failed to load',
       tryAgain: 'Try again',
-      restarting: 'Aro is restarting...',
-      askRestart: 'Ask Aro to restart the server',
-      lookingRestart: taskId => `Aro is looking for a preview server to restart (${taskId})`,
+      restarting: 'OLYQA is restarting...',
+      askRestart: 'Ask OLYQA to restart the server',
+      lookingRestart: taskId => `OLYQA is looking for a preview server to restart (${taskId})`,
       restartingTitle: 'Restarting preview server',
-      restartingMessage: 'Aro is working in the background. Watch the preview console for progress.',
+      restartingMessage: 'OLYQA is working in the background. Watch the preview console for progress.',
       startRestartFailed: message => `Could not start server restart: ${message}`,
       restartFailed: 'Server restart failed',
       hideConsole: 'Hide preview console',
@@ -5849,7 +5849,7 @@ export const en: Translations = {
       reload: 'Reload page',
       address: 'Address',
       addressPlaceholder: 'Enter address',
-      blankPageBody: 'Type an address above to browse, or ask Aro to open a page.',
+      blankPageBody: 'Type an address above to browse, or ask OLYQA to open a page.',
       browserOptions: "Browser options",
       showFullUrl: "Show full URL",
       showFullUrlDescription: "Include the path, query, and fragment in the address bar",
@@ -5860,15 +5860,15 @@ export const en: Translations = {
       fullWidth: "Full width",
       mobileViewport: "Mobile",
       tabletViewport: "Tablet",
-      finishedRestarting: message => `Aro finished restarting the preview server${message ? `: ${message}` : ''}`,
+      finishedRestarting: message => `OLYQA finished restarting the preview server${message ? `: ${message}` : ''}`,
       failedRestarting: message => `Server restart failed: ${message}`,
       unknownError: 'unknown error',
       restartedTitle: 'Preview server restarted',
       reloadingNow: 'Reloading the preview now.',
       restartFailedTitle: 'Preview restart failed',
-      restartFailedMessage: 'Aro could not restart the server.',
+      restartFailedMessage: 'OLYQA could not restart the server.',
       stillWorking:
-        'Aro is still working, but no restart result has arrived yet. The server command may be running in the foreground.',
+        'OLYQA is still working, but no restart result has arrived yet. The server command may be running in the foreground.',
       workspaceReloading: 'Workspace changed, reloading preview',
       fileChanged: url => `File changed, reloading preview: ${url}`,
       filesChanged: (count, url) => `${count} file changes, reloading preview: ${url}`,
@@ -5894,11 +5894,11 @@ export const en: Translations = {
 
   interfaceMode: {
     title: 'Interface mode',
-    hint: 'Changes what is shown, not what Aro can do.',
+    hint: 'Changes what is shown, not what OLYQA can do.',
     sessionNote: 'Set by Simple mode. A change here lasts for this session; switch to Advanced to make it yours.',
     simple: {
       label: 'Simple',
-      description: 'For talking to Aro. Sidebar and chat; no terminal, file or diff panes.'
+      description: 'For talking to OLYQA. Sidebar and chat; no terminal, file or diff panes.'
     },
     advanced: {
       label: 'Advanced',
@@ -5987,7 +5987,7 @@ export const en: Translations = {
       youAsked: 'You asked',
       loadingSession: 'Loading session',
       showEarlier: 'Show earlier messages',
-      loadingResponse: 'Aro is loading a response',
+      loadingResponse: 'OLYQA is loading a response',
       loadingLocalModel: model => `Loading ${model} into memory`,
       processingPrompt: 'Processing prompt',
       resumeWhenBackgroundDone: count =>
@@ -6013,23 +6013,23 @@ export const en: Translations = {
         billing: 'Out of credits',
         disk: 'Disk full',
         endpoint: "Can't reach your model server",
-        gateway: 'Aro hit a problem',
-        generic: "Aro couldn't finish this reply",
+        gateway: 'OLYQA hit a problem',
+        generic: "OLYQA couldn't finish this reply",
         provider: 'The AI service returned an error',
-        runtime: 'Aro hit a problem',
+        runtime: 'OLYQA hit a problem',
         streaming: 'The reply was cut off'
       },
       errorLayerBodies: {
         auth: 'The AI service rejected your sign-in. Check the credentials for this provider, then send your message again.',
         billing: 'Your account has no credits left for this provider. Top up or switch provider, then send again.',
-        disk: 'Your disk is full, so Aro could not save this conversation. Free some space, then retry.',
-        endpoint: "Aro can't reach your custom model server. Check that it is running, then send your message again.",
+        disk: 'Your disk is full, so OLYQA could not save this conversation. Free some space, then retry.',
+        endpoint: "OLYQA can't reach your custom model server. Check that it is running, then send your message again.",
         gateway:
-          'Aro hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
-        generic: 'Something went wrong while Aro was replying. Retry, or copy the details if it keeps happening.',
+          'OLYQA hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
+        generic: 'Something went wrong while OLYQA was replying. Retry, or copy the details if it keeps happening.',
         provider: 'The AI service could not complete this request. Retry in a moment or switch provider.',
         runtime:
-          'Aro hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
+          'OLYQA hit an internal problem starting this reply. Send your message again; if it keeps happening, send diagnostics.',
         streaming: 'The connection dropped before the reply finished. Retry to send it again.'
       },
       errorCodes: {
@@ -6074,7 +6074,7 @@ export const en: Translations = {
         },
         no_reply: {
           title: "The reply didn't finish",
-          body: 'Aro ended this turn without a reply. Retry to send it again.'
+          body: 'OLYQA ended this turn without a reply. Retry to send it again.'
         },
         upstream_blocked: {
           title: 'A firewall blocked the request',
@@ -6084,7 +6084,7 @@ export const en: Translations = {
         ssl_cert_verification: {
           title: 'Secure connection failed',
           body: provider =>
-            `Aro could not verify the secure connection to ${provider}. Check your network or proxy settings, or switch provider, then send your message again.`
+            `OLYQA could not verify the secure connection to ${provider}. Check your network or proxy settings, or switch provider, then send your message again.`
         },
         context_overflow: {
           title: 'This conversation is too long',
@@ -6119,28 +6119,28 @@ export const en: Translations = {
         },
         invalid_response: {
           title: 'The AI service sent an unreadable reply',
-          body: provider => `${provider} returned something Aro could not read. Retry in a moment.`
+          body: provider => `${provider} returned something OLYQA could not read. Retry in a moment.`
         },
         empty_response: {
           title: 'The AI service sent an empty reply',
           body: provider => `${provider} returned nothing for this message. Retry in a moment.`
         },
         loop_error: {
-          title: 'Aro got stuck in a loop',
-          body: 'The reply kept repeating the same steps, so Aro stopped it. Retry, or start a new chat if it happens again.'
+          title: 'OLYQA got stuck in a loop',
+          body: 'The reply kept repeating the same steps, so OLYQA stopped it. Retry, or start a new chat if it happens again.'
         },
         SESSION_NOT_OWNED: {
           title: 'This chat is open somewhere else',
-          body: 'This chat is currently open in another Aro window or terminal. Close it there and send your message again, or start a new chat here.'
+          body: 'This chat is currently open in another OLYQA window or terminal. Close it there and send your message again, or start a new chat here.'
         },
         disk_full: {
           title: 'Disk full',
-          body: 'Your disk is full, so Aro could not save this conversation. Free some space, then retry.'
+          body: 'Your disk is full, so OLYQA could not save this conversation. Free some space, then retry.'
         },
         // Nous free tier. The body is normally the backend's own sentence (it names the wait
         // and the way forward); these bodies stand in for an older backend that sent none.
         free_tier_disabled: {
-          title: 'Using Aro without signing in is switched off right now',
+          title: 'Using OLYQA without signing in is switched off right now',
           body: "Sign in with a Nous account to keep chatting, it's free."
         },
         free_tier_rate_limited: {
@@ -6153,10 +6153,10 @@ export const en: Translations = {
         },
         free_tier_model_not_free: {
           title: "That model isn't available without signing in",
-          body: "Aro uses the free model for now. Sign in with a Nous account for more models, it's free."
+          body: "OLYQA uses the free model for now. Sign in with a Nous account for more models, it's free."
         },
         free_tier_route: {
-          title: "Aro couldn't reach the free model on this route",
+          title: "OLYQA couldn't reach the free model on this route",
           body: "Sign in with a Nous account, it's free, or check the NOUS_INFERENCE_BASE_URL setting."
         },
         free_tier_outage: {
@@ -6164,12 +6164,12 @@ export const en: Translations = {
           body: 'Try sending your message again in a minute.'
         },
         free_tier_refused: {
-          title: "Aro couldn't send that without signing in",
+          title: "OLYQA couldn't send that without signing in",
           body: 'Signing in with a Nous account is free.'
         },
         aro_cloud_sign_in: {
-          title: 'Sign in to Aro Cloud to use this model',
-          body: "This profile sends its model calls through Aro Cloud, and it isn't signed in or the sign-in expired. Sign in, then retry."
+          title: 'Sign in to OLYQA Cloud to use this model',
+          body: "This profile sends its model calls through OLYQA Cloud, and it isn't signed in or the sign-in expired. Sign in, then retry."
         }
       },
       errorAuthKinds: {
@@ -6183,7 +6183,7 @@ export const en: Translations = {
       },
       errorDetails: 'Details',
       errorGenericProvider: 'The AI service',
-      errorToastTitle: "Aro couldn't finish the reply",
+      errorToastTitle: "OLYQA couldn't finish the reply",
       errorRetry: 'Retry',
       errorLimitResets: time => `Limit resets at ${time}`,
       errorRetryAtReset: time => `Retry when the limit resets (${time})`,
@@ -6194,12 +6194,12 @@ export const en: Translations = {
       errorChooseModel: 'Choose a model',
       errorCompressConversation: 'Compress conversation',
       errorCompressFailed: 'Could not compress the conversation',
-      errorOpenHermesFolder: 'Open Aro folder',
-      errorOpenHermesFolderFailed: 'Could not open the Aro folder',
+      errorOpenHermesFolder: 'Open OLYQA folder',
+      errorOpenHermesFolderFailed: 'Could not open the OLYQA folder',
       errorUpdateApiKey: 'Update API key',
       errorSignInAgain: provider => `Sign in to ${provider} again`,
       errorSignInFreeTier: 'Sign in with a Nous account',
-      errorSignInAroCloud: 'Sign in to Aro Cloud',
+      errorSignInAroCloud: 'Sign in to OLYQA Cloud',
       errorOauthExpired: provider =>
         `Your ${provider} sign-in has expired or was revoked. Sign in again to keep chatting.`,
       errorOpenLogs: 'Open logs',
@@ -6233,18 +6233,18 @@ export const en: Translations = {
     },
     approval: {
       gatewayDisconnected:
-        'Aro is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again.',
+        'OLYQA is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again.',
       sendFailed: 'Could not send your answer',
       reconnect: 'Reconnect',
       timedOutSystemLine:
-        'Approval timed out — the command was not run. Ask Aro to try again, or raise the limit in Settings → Safety → Approval timeout.',
+        'Approval timed out — the command was not run. Ask OLYQA to try again, or raise the limit in Settings → Safety → Approval timeout.',
       openSafetySettings: 'Open Safety settings',
       run: 'Allow once',
       command: 'Command',
       commandDetails: 'Command details',
-      wantsToRun: 'Aro wants to run a command',
-      wantsToEdit: 'Aro wants to edit a file',
-      wantsApproval: 'Aro wants your approval',
+      wantsToRun: 'OLYQA wants to run a command',
+      wantsToEdit: 'OLYQA wants to edit a file',
+      wantsApproval: 'OLYQA wants your approval',
       smartDenied: 'Smart-denied',
       moreOptions: 'More approval options',
       allowSession: 'Allow this session',
@@ -6253,12 +6253,12 @@ export const en: Translations = {
       reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). Aro won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {
       notReady: 'Clarify request is not ready yet',
-      gatewayDisconnected: 'Aro is offline right now. Reconnect, then send it again.',
+      gatewayDisconnected: 'OLYQA is offline right now. Reconnect, then send it again.',
       sendFailed: 'Could not send clarify response',
       loadingQuestion: 'Loading question…',
       other: 'Other (type your answer)',
@@ -6311,7 +6311,7 @@ export const en: Translations = {
       envRequired: 'Fill in the required credentials first',
       sendFailed: 'Could not send MCP setup response',
       reloadFailed: 'Server saved, but reloading MCP tools failed — they load next session',
-      gatewayDisconnected: 'Aro is offline right now. Reconnect, then send it again.'
+      gatewayDisconnected: 'OLYQA is offline right now. Reconnect, then send it again.'
     },
     tool: {
       copyCode: 'Copy code',
@@ -6417,7 +6417,7 @@ export const en: Translations = {
   },
 
   prompts: {
-    gatewayDisconnected: 'Aro is offline right now. Reconnect, then send it again.',
+    gatewayDisconnected: 'OLYQA is offline right now. Reconnect, then send it again.',
     reconnect: 'Reconnect',
     sudoSendFailed: 'Could not send sudo password',
     secretSendFailed: 'Could not send secret',
@@ -6427,10 +6427,10 @@ export const en: Translations = {
     sudoCommandUnavailable:
       'This agent did not provide the command. Cancel if you cannot verify it in the conversation.',
     sudoInstallDesc:
-      'Aro needs your sudo password to install the Bot Screen packages (TigerVNC + Xfce) on the gateway host. It is sent only to that host.',
+      'OLYQA needs your sudo password to install the Bot Screen packages (TigerVNC + Xfce) on the gateway host. It is sent only to that host.',
     sudoPlaceholder: 'sudo password',
     secretTitle: 'Secret required',
-    secretDesc: 'Aro needs a credential to continue.',
+    secretDesc: 'OLYQA needs a credential to continue.',
     secretPlaceholder: 'secret value',
     vaultUnlockSendFailed: 'Could not send master password',
     vaultUnlockTitle: name => `Unlock ${name}`,
@@ -6442,7 +6442,7 @@ export const en: Translations = {
     vaultSaveSendFailed: 'Could not save the login',
     vaultSaveTitle: site => `Save your ${site} login?`,
     vaultSaveDesc: origin =>
-      `Aro reached a sign-in page at ${origin} and has no login for it. Enter it once here; it is encrypted on this machine and filled into the page without the model ever seeing the password.`,
+      `OLYQA reached a sign-in page at ${origin} and has no login for it. Enter it once here; it is encrypted on this machine and filled into the page without the model ever seeing the password.`,
     vaultSaveIdentifierLabel: 'Email or username',
     vaultSaveIdentifierPlaceholder: 'you@example.com',
     vaultSavePasswordPlaceholder: 'Password',
@@ -6452,10 +6452,10 @@ export const en: Translations = {
     vaultCodeSendFailed: 'Could not send the code',
     vaultCodeTitle: site => `Verification code for ${site}`,
     vaultCodeDesc: site =>
-      `${site} is asking for a one-time code (text message, email or authenticator app). Enter it here and Aro types it into the page; the model never sees it.`,
+      `${site} is asking for a one-time code (text message, email or authenticator app). Enter it here and OLYQA types it into the page; the model never sees it.`,
     vaultCodeLabel: 'Code',
     vaultCodeFootnote:
-      'Tip: save the authenticator key with this login in Settings → Passwords & Logins and Aro enters codes for you.',
+      'Tip: save the authenticator key with this login in Settings → Passwords & Logins and OLYQA enters codes for you.',
     vaultCodeSkip: 'Skip',
     vaultCodeConfirm: 'Enter code'
   },
@@ -6531,8 +6531,8 @@ export const en: Translations = {
     sessionExportFailed: 'Could not export session',
     imageSaved: 'Image saved',
     downloadStarted: 'Download started',
-    restartToUseSaveImage: 'Restart Aro Desktop to use Save Image.',
-    restartToSaveImages: 'Restart Aro Desktop to save images',
+    restartToUseSaveImage: 'Restart OLYQA Desktop to use Save Image.',
+    restartToSaveImages: 'Restart OLYQA Desktop to save images',
     imageDownloadFailed: 'Image download failed',
     openImage: 'Open image',
     downloadImage: 'Download image',
@@ -6557,7 +6557,7 @@ export const en: Translations = {
       systemNote: platform => `↻ Handed off to ${platform} — resume here anytime.`,
       failed: error => `Handoff failed: ${error}`,
       timedOut:
-        "Aro couldn't reach your messaging connection. Start it from Settings → Messaging, then try the handoff again.",
+        "OLYQA couldn't reach your messaging connection. Start it from Settings → Messaging, then try the handoff again.",
       startMessaging: 'Start messaging'
     }
   },
@@ -6571,14 +6571,14 @@ export const en: Translations = {
       },
       skills: {
         title: 'Teach it once',
-        text: 'Skills are folders of instructions Aro loads when the work calls for them.'
+        text: 'Skills are folders of instructions OLYQA loads when the work calls for them.'
       },
       messaging: {
-        title: 'Aro away from your desk',
+        title: 'OLYQA away from your desk',
         text: 'Connect Telegram, Discord, Slack and more — same agent, same memory.'
       },
       artifacts: {
-        title: 'Everything Aro made',
+        title: 'Everything OLYQA made',
         text: 'Images, files and links from every session, indexed in one place.'
       },
       cron: {
@@ -6591,7 +6591,7 @@ export const en: Translations = {
       },
       profiles: {
         title: 'Profiles are separate',
-        text: 'Each one is its own Aro — own keys, own memory, own sessions.'
+        text: 'Each one is its own OLYQA — own keys, own memory, own sessions.'
       },
       'composer-mentions': {
         title: 'Attach and command',

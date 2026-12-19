@@ -1,6 +1,6 @@
 import { cn } from '../lib/utils'
 
-/** Aro symbol without an app-icon tile; the platform packaging owns that layer. */
+/** OLYQA symbol without an app-icon tile; the platform packaging owns that layer. */
 export function BrandMark({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span className={cn('inline-flex size-14 shrink-0 items-center justify-center', className)} {...props}>

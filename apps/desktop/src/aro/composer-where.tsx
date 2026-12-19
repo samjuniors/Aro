@@ -42,7 +42,7 @@ const RECENT = 5
 const leaf = (path: string) => path.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || path
 const samePath = (a: string, b: string) => a.replace(/[/\\]+$/, '').toLowerCase() === b.replace(/[/\\]+$/, '').toLowerCase()
 
-/** Every folder Aro knows: projects you made and Git repos it found, newest first. */
+/** Every folder OLYQA knows: projects you made and Git repos it found, newest first. */
 function usePlaces(): Place[] {
   const tree = useStore($projectTree)
   const projects = useStore($projects)
@@ -211,7 +211,7 @@ export function AroProjectPicker({ disabled, sessionId }: { disabled: boolean; s
 
 const KIND_ICON = { cloud: IconCloud, local: IconLaptop, remote: IconCloud, ssh: IconTerminal } as const
 
-/** "Runs on": this computer, or a saved remote / SSH / cloud Aro. */
+/** "Runs on": this computer, or a saved remote / SSH / cloud OLYQA. */
 export function AroRunsOn({ disabled }: { disabled: boolean }) {
   return useInRouterContext() ? <RunsOnMenu disabled={disabled} /> : null
 }

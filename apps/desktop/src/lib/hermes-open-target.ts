@@ -183,7 +183,7 @@ export function pathFromOpenDeepLink(name: string, params: Record<string, string
   return pathFromHermesDeepLink('open', name, params)
 }
 
-// Canonical Aro Aliases
+// Canonical OLYQA Aliases
 export const normalizeAroOpenString = normalizeHermesOpenString
 export const resolveAroOpenPath = resolveHermesOpenPath
 export const pathFromAroDeepLink = pathFromHermesDeepLink

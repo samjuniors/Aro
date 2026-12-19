@@ -1,4 +1,4 @@
-# Aro Agent — Phase 6B: Release Readiness Remediation & Packaging Verification Report
+# OLYQA Agent — Phase 6B: Release Readiness Remediation & Packaging Verification Report
 
 **Date**: 2026-10-14  
 **Audit Authorization**: Phase 6B explicitly authorized for strict release verification and packaging certification.  
@@ -22,7 +22,7 @@
 ## B. Python Runtime Configuration (Gate A)
 
 ### B.1 Investigation & Root Cause
-In Phase 6A, a standalone PowerShell invocation of `python` triggered Windows Store stub execution (exit code 9009 / `"Python was not found"`). Phase 6B conducted a deep audit into how Hermes and Aro manage Python execution:
+In Phase 6A, a standalone PowerShell invocation of `python` triggered Windows Store stub execution (exit code 9009 / `"Python was not found"`). Phase 6B conducted a deep audit into how Hermes and OLYQA manage Python execution:
 - **Discovery**: Hermes maintains a fully provisioned, isolated **Managed Runtime** toolset located at:
   `C:\Users\User_S\AppData\Local\hermes\tools\python-3.14.7+20260901-win32-x64\python.exe`
 - **Managed Tooling**: The managed directory contains full standalone binaries for:
@@ -41,7 +41,7 @@ In Phase 6A, a standalone PowerShell invocation of `python` triggered Windows St
 - Sourced `. .\activate.ps1` in PowerShell:
   - Hash verification via `pm` + `uv.lock`: **PASS** (`✓ ffmpeg`, `✓ node`, `✓ npm`, `✓ python`, `✓ ripgrep`, `✓ venv`, `✓ test environment`, `✓ agent-browser`, `✓ cua-driver`).
   - Python execution: `Python 3.14.7` executed cleanly.
-  - Hermes status check: `hermes status` executed cleanly (version: `Aro Agent vgit.fa4b5c6`, OpenAI SDK: `2.24.0`, Python: `3.14.7`).
+  - Hermes status check: `hermes status` executed cleanly (version: `OLYQA Agent vgit.fa4b5c6`, OpenAI SDK: `2.24.0`, Python: `3.14.7`).
 - **Fix Required**: **None**. The runtime architecture functions as intended.
 
 ---
@@ -82,7 +82,7 @@ Packaging was verified using the official Electron packaging pipeline:
 - **Packager Invocation**:
   - `electron-builder` v27.0.0-alpha.6 on Windows x64.
   - Custom electronDist: `apps/desktop/build/packager/win32-x64/electron.zip` (Electron 40.10.2).
-  - Identity stamp: `Aro` icon and metadata stamped via `set-exe-identity`.
+  - Identity stamp: `OLYQA` icon and metadata stamped via `set-exe-identity`.
   - ASAR integrity: Verified readiness parser in `resources/app.asar`.
   - Native binaries signed via `signtool.exe`: `Aro.exe`, `node-pty/winpty-agent.exe`, `node-pty/OpenConsole.exe`, `hud-modifier-monitor.exe`.
 - **Output Artifacts**:
@@ -104,7 +104,7 @@ The unpackaged standalone executable was directly launched and audited:
 - **Process Verification**: Process spawned with PID 7232 (`Alive: True`).
 - **CDP Smoke Check (`http://127.0.0.1:9333/json`)**:
   - `id`: `9CDF43981B978C0FEF0595B97D232CBD`
-  - `title`: `"Aro"`
+  - `title`: `"OLYQA"`
   - `type`: `"page"`
   - `url`: `file:///E:/Projects/SamjuniorsProducts/Aro/apps/desktop/release/win-unpacked/resources/app.asar.unpacked/dist/index.html#/`
 - **Result**: **PASS**. The packaged binary boots into the production HTML/JS distribution, initializes the primary window, and binds to the internal DevTools bridge without crashing.
@@ -119,7 +119,7 @@ Executed the complete regression suite:
 |---|---|---|---|
 | **TypeScript Typecheck** | `npm --prefix apps/desktop run typecheck` | **PASS (0 errors)** | 0 regressions across 4 tsconfigs |
 | **ESLint Static Analysis** | `npx eslint src/aro/ src/adapters/` | **PASS (0 errors, 0 warnings)** | 0 regressions |
-| **Aro & Adapters Tests** | `npm --prefix apps/desktop run test:ui -- src/aro/ src/adapters/` | **PASS (133/133 tests across 20 files)** | 0 regressions |
+| **OLYQA & Adapters Tests** | `npm --prefix apps/desktop run test:ui -- src/aro/ src/adapters/` | **PASS (133/133 tests across 20 files)** | 0 regressions |
 | **Production Build** | `npm --prefix apps/desktop run build` | **PASS (exit code 0)** | 0 regressions |
 | **Packaging (`pack`)** | `npm --prefix apps/desktop run pack` | **PASS (exit code 0)** | Newly certified in Phase 6B |
 | **Packaged App Startup** | `release\win-unpacked\Aro.exe` | **PASS (CDP verified)** | Newly certified in Phase 6B |
@@ -164,7 +164,7 @@ No code changes were needed; all criteria verified against existing code, manage
 
 - **Architecture Integrity**: **100% Certified**. All 12 port areas (A0–A11) are functional, wire-compliant, and fully integrated.
 - **Packaging Integrity**: **100% Certified**. Electron packaging generates a fully signed, self-contained `Aro.exe` executable with native `node-pty` and ASAR integrity verification.
-- **Standalone Execution**: **Verified**. The packaged application launches, displays the Aro window, and initializes the renderer cleanly.
+- **Standalone Execution**: **Verified**. The packaged application launches, displays the OLYQA window, and initializes the renderer cleanly.
 - **Remaining Prerequisites for End-User Deployment**:
   1. User must provide model credentials (e.g., Nous Portal login or OpenAI API key) upon first launch to execute model turns.
   2. For installer distribution, execute target-specific signing workflows (`npm run builder -- --win msix` or `--win nsis`).

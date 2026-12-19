@@ -1756,7 +1756,7 @@ export function ChatBar({
             </div>
           </ComposerPrimitive.Root>
           {isAro && !hudMode && (
-            // Under the card, like Claude: where Aro works on the left, model and effort on the right.
+            // Under the card, like Claude: where OLYQA works on the left, model and effort on the right.
             <div className="aro-chiprow" data-slot="composer-rail">
               <AroProjectPicker disabled={inputDisabled} sessionId={sessionId} />
               <AroRunsOn disabled={inputDisabled} />

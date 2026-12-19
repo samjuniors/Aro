@@ -18,12 +18,12 @@ const PLATFORM = process.platform
 // Platform-specific packaged-app layout. The bundled app ships an Electron
 // shell and the PM payload under resources/agent-payload.
 const APP = (() => {
-  const binaryNames = ['Aro', 'Hermes']
+  const binaryNames = ['OLYQA', 'Aro', 'Hermes']
   if (PLATFORM === 'darwin') {
-    const appDir = ['Aro.app', 'Hermes.app']
+    const appDir = ['OLYQA.app', 'Aro.app', 'Hermes.app']
       .map(name => path.join(RELEASE_ROOT, `mac-${ARCH}`, name))
-      .find(exists) || path.join(RELEASE_ROOT, `mac-${ARCH}`, 'Aro.app')
-    const binName = binaryNames.find(n => exists(path.join(appDir, 'Contents', 'MacOS', n))) || 'Aro'
+      .find(exists) || path.join(RELEASE_ROOT, `mac-${ARCH}`, 'OLYQA.app')
+    const binName = binaryNames.find(n => exists(path.join(appDir, 'Contents', 'MacOS', n))) || 'OLYQA'
     return {
       appPath: appDir,
       binary: path.join(appDir, 'Contents', 'MacOS', binName),
@@ -40,7 +40,7 @@ const APP = (() => {
       .map(name => path.join(RELEASE_ROOT, name))
       .find(exists)
     const baseDir = unpacked || path.join(RELEASE_ROOT, 'win-unpacked')
-    const binName = binaryNames.map(n => `${n}.exe`).find(n => exists(path.join(baseDir, n))) || 'Aro.exe'
+    const binName = binaryNames.map(n => `${n}.exe`).find(n => exists(path.join(baseDir, n))) || 'OLYQA.exe'
     return {
       appPath: unpacked,
       binary: path.join(baseDir, binName),
@@ -51,7 +51,7 @@ const APP = (() => {
   }
   // linux unpacked layout matches windows but with different binary name
   const unpacked = path.join(RELEASE_ROOT, 'linux-unpacked')
-  const binName = binaryNames.find(n => exists(path.join(unpacked, n))) || 'Aro'
+  const binName = binaryNames.find(n => exists(path.join(unpacked, n))) || 'OLYQA'
   return {
     appPath: unpacked,
     binary: path.join(unpacked, binName),

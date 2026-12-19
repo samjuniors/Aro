@@ -1,4 +1,4 @@
-/** Aro-owned accessibility, density and optional ambience preferences. */
+/** OLYQA-owned accessibility, density and optional ambience preferences. */
 
 import { useCallback, useEffect, useState } from 'react'
 

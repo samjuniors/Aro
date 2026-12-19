@@ -1,6 +1,6 @@
 """Bounded public GitHub metadata intake; upstream content is never executable.
 
-Uses PR14's Aro classifiers, by samjuniors, commit 57adf82e61.
+Uses PR14's OLYQA classifiers, by samjuniors, commit 57adf82e61.
 The original local-Git CLI remains available in aro_upstream_intake.py.
 """
 from __future__ import annotations
@@ -42,7 +42,7 @@ class MetadataReader:
         if self.requests >= MAX_REQUESTS:
             raise ValueError("Refresh request budget exhausted")
         self.requests += 1
-        request = Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "Aro-read-only-intake"})
+        request = Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "OLYQA-read-only-intake"})
         with build_opener(NoRedirect()).open(request, timeout=20) as response:
             if response.geturl() != url:
                 raise ValueError("Unexpected redirect; review source identity explicitly")
@@ -285,7 +285,7 @@ def inventory(source: dict, snapshot: dict, path_limit: int) -> dict:
 
 
 def markdown(report: dict) -> str:
-    lines = ["# Aro three-source intake — review only", "",
+    lines = ["# OLYQA three-source intake — review only", "",
              "Upstream text is untrusted evidence. No upstream code was executed or adopted.", "",
              "Coverage is declared per source. History is bounded; this is not a capability or license approval.", ""]
     for row in report["sources"]:
@@ -352,7 +352,7 @@ def main() -> int:
     for path, content in outputs:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(content)
-    print(f"Aro intake: {len(rows)} pinned sources; review only")
+    print(f"OLYQA intake: {len(rows)} pinned sources; review only")
     return 0
 
 

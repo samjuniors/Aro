@@ -369,7 +369,7 @@ def test_auth_json_only_login_explains_instead_of_wizard(monkeypatch, capsys, tm
     offered = []
     monkeypatch.setattr(shell, "_offer_first_run_setup", lambda: offered.append(True) or True)
     monkeypatch.setattr("hermes_cli.runtime_provider.resolve_runtime_provider", lambda **kw: (_ for _ in ()).throw(
-        AuthError("Aro is not connected to any AI provider yet.", code="no_provider_configured")))
+        AuthError("OLYQA is not connected to any AI provider yet.", code="no_provider_configured")))
     shell._maybe_offer_first_run_setup()
     assert offered == [True]
     assert "not logged into" not in capsys.readouterr().out

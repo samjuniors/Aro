@@ -1,4 +1,4 @@
-"""Real dashboard config PUT/GET regression tests for Aro conditional edits.
+"""Real dashboard config PUT/GET regression tests for OLYQA conditional edits.
 
 Uses the existing isolated temp HERMES_HOME fixture and real FastAPI app,
 rather than replacing the config repository with a mock.

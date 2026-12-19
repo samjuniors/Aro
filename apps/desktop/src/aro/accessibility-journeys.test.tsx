@@ -48,14 +48,14 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
           onSend()
         }}
       >
-        <Textarea aria-label="Type your message" placeholder="Ask Aro anything..." />
+        <Textarea aria-label="Type your message" placeholder="Ask OLYQA anything..." />
         <Button type="submit">Send</Button>
       </form>
     )
 
     const textarea = screen.getByRole('textbox', { name: 'Type your message' })
     expect(textarea).toBeTruthy()
-    expect(textarea.getAttribute('placeholder')).toBe('Ask Aro anything...')
+    expect(textarea.getAttribute('placeholder')).toBe('Ask OLYQA anything...')
 
     const sendBtn = screen.getByRole('button', { name: 'Send' })
     expect(sendBtn).toBeTruthy()
@@ -192,7 +192,7 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
 
     const voiceToggle = screen.getByRole('switch', { name: 'Show voice control' })
     expect(voiceToggle).toBeTruthy()
-    expect(screen.getByRole('radio', { name: 'Aro Wisp' })).toBeTruthy()
+    expect(screen.getByRole('radio', { name: 'OLYQA Wisp' })).toBeTruthy()
 
     const ambientToggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
     expect(ambientToggle).toBeTruthy()

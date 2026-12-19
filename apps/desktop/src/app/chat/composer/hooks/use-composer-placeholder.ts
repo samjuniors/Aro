@@ -64,7 +64,7 @@ export function useComposerPlaceholder({ disabled, reconnecting, sessionId }: Us
     }
 
     const phrases = [
-      'Ask Aro anything or describe what you want to build…',
+      'Ask OLYQA anything or describe what you want to build…',
       'Drag a project from the sidebar to connect…',
       'Plan a refactor, fix a bug, or write tests…',
       'Explain code architecture and design patterns…'
@@ -121,7 +121,7 @@ export function useComposerPlaceholder({ disabled, reconnecting, sessionId }: Us
   // disabled until the gateway is open again.
   if (disabled) {
     if (isAro) {
-      return reconnecting ? 'Reconnecting to Aro…' : 'Starting Aro…'
+      return reconnecting ? 'Reconnecting to OLYQA…' : 'Starting OLYQA…'
     }
 
     return reconnecting ? t.composer.placeholderReconnecting : t.composer.placeholderStarting
@@ -131,7 +131,7 @@ export function useComposerPlaceholder({ disabled, reconnecting, sessionId }: Us
     return `${typewriterText}▍`
   }
 
-  // Aro: the prototype's universal resting placeholder.
+  // OLYQA: the prototype's universal resting placeholder.
   if (isAro) {
     return 'Describe a change, a bug or a feature…'
   }

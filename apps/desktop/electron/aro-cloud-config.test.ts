@@ -17,7 +17,7 @@ const configured = {
   gatewayUrl: 'https://gateway.example'
 }
 
-describe('Aro Cloud client config', () => {
+describe('OLYQA Cloud client config', () => {
   it('a packaged build gets its values from the committed file, with no environment', () => {
     const config = resolveAroCloudConfig(configured, {})
 

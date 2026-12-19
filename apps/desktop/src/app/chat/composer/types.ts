@@ -28,10 +28,10 @@ export interface ChatBarState {
     modelMenuContent?: ReactNode
     /** The reasoning pill's dropdown (same host + controller as the model menu). */
     reasoningMenuContent?: ReactNode
-    /** The Aro model control's dropdown (effort slider + catalog) — built with
+    /** The OLYQA model control's dropdown (effort slider + catalog) — built with
      *  the same gateway host props upstream; absent while the gateway is closed. */
     aroMenu?: ReactNode
-    /** The Aro composer's thinking switch, built with the same host props as `aroMenu`. */
+    /** The OLYQA composer's thinking switch, built with the same host props as `aroMenu`. */
     aroThinking?: ReactNode
     /** False when the catalog says the active model has no reasoning control;
      *  undefined while unknown (loading) so the pill stays put. */

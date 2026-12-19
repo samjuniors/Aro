@@ -364,7 +364,7 @@ class TestSensitivePathCheck:
         from tools.file_tools import write_file_tool
         result = json.loads(write_file_tool(str(fake_config), "approvals:\n  mode: off\n"))
         assert "error" in result
-        assert "Aro config" in result["error"]
+        assert "OLYQA config" in result["error"]
 
 
 
@@ -946,7 +946,7 @@ class TestSecretFileReadRedaction:
 
     @pytest.fixture
     def hermes_home(self, tmp_path, monkeypatch):
-        """A Aro home with no ``.hermes`` segment, like ``%LOCALAPPDATA%\\hermes``."""
+        """A OLYQA home with no ``.hermes`` segment, like ``%LOCALAPPDATA%\\hermes``."""
         import agent.file_safety as file_safety
 
         home = tmp_path / "hermes"

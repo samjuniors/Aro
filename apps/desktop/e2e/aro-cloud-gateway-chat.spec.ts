@@ -1,5 +1,5 @@
 /**
- * ADR-0032 step 4 — a real agent turn routed through the Aro Cloud Gateway, with the Hermes
+ * ADR-0032 step 4 — a real agent turn routed through the OLYQA Cloud Gateway, with the Hermes
  * compatibility gateway forced dead. Opt-in like the other native release gates:
  * ARO_DIRECT_STDIO_CHAT_ACCEPTANCE=1.
  *
@@ -52,7 +52,7 @@ async function signIn(fx: MockBackendFixture, idToken: string): Promise<void> {
     JSON.stringify({ default: { encoding: 'safeStorage', value: encrypted } }, null, 2))
 }
 
-test.describe('Aro Cloud Gateway routing (ADR-0032)', () => {
+test.describe('OLYQA Cloud Gateway routing (ADR-0032)', () => {
   test.beforeEach(({}, testInfo) => {
     allowErrorBanners()
     test.skip(process.env.ARO_DIRECT_STDIO_CHAT_ACCEPTANCE !== '1', 'Opt-in native release gate')
@@ -135,10 +135,10 @@ test.describe('Aro Cloud Gateway routing (ADR-0032)', () => {
     expect(gateway.received.every(r => r.providerKey === null), 'no provider key without a sign-in').toBe(true)
     expect(gateway.upstream).toHaveLength(0)
     expect((await readMockPrompts(fixture.mockUrl)).length).toBe(before)
-    // The card names the real cause and fix: the Aro Cloud sign-in, not the provider key.
-    await expect(fixture.page.getByText('Sign in to Aro Cloud to use this model')).toBeVisible({ timeout: 30_000 })
-    await expect(fixture.page.getByRole('link', { name: 'Sign in to Aro Cloud' })
-      .or(fixture.page.getByRole('button', { name: 'Sign in to Aro Cloud' }))).toBeVisible()
+    // The card names the real cause and fix: the OLYQA Cloud sign-in, not the provider key.
+    await expect(fixture.page.getByText('Sign in to OLYQA Cloud to use this model')).toBeVisible({ timeout: 30_000 })
+    await expect(fixture.page.getByRole('link', { name: 'Sign in to OLYQA Cloud' })
+      .or(fixture.page.getByRole('button', { name: 'Sign in to OLYQA Cloud' }))).toBeVisible()
     await expect(fixture.page.getByText(/rejected your API key/i)).toHaveCount(0)
     await fixture.page.screenshot({ path: test.info().outputPath('signed-out.png') })
   })

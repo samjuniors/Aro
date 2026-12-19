@@ -19,7 +19,7 @@ function Fixture() {
     document.documentElement.classList.toggle('dark', next === 'dark')
   }
   return <main className="flex min-h-screen flex-col gap-5 bg-aro-bg p-6 font-aro-sans text-aro-ink">
-    <h1 className="font-aro-display text-aro-xl">Aro primitive interaction fixture</h1>
+    <h1 className="font-aro-display text-aro-xl">OLYQA primitive interaction fixture</h1>
     <p>Test fixture for native keyboard and focus behavior. This page is excluded from the production build.</p>
     <div className="flex gap-2"><Button onClick={() => mode('light')}>Light theme</Button><Button onClick={() => mode('dark')}>Dark theme</Button></div>
     <label className="flex items-center gap-3">Preference<Toggle aria-label="Preference" checked={enabled} onChange={setEnabled} /></label>

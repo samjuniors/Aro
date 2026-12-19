@@ -53,7 +53,7 @@ test('onboarding (custom endpoint) then first chat renders exactly once', async 
 
     await test.step('first-run onboarding: custom endpoint', async () => {
       // The onboarding surface masks the whole app until it finishes.
-      const setup = page.getByRole('region', { name: 'Aro setup', exact: true })
+      const setup = page.getByRole('region', { name: 'OLYQA setup', exact: true })
       const openKeyForm = setup.getByRole('button', { name: 'Paste an API key', exact: true })
 
       await expect(openKeyForm).toHaveCount(1, { timeout: 180_000 })

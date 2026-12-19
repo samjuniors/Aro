@@ -11,7 +11,7 @@ Engines:
   demo   — deterministic, no network: a canned think → search → compose →
            stream sequence per turn (wiring tests + UI without an endpoint).
   openai — the real loop against an OpenAI-compatible ``/chat/completions``
-           endpoint (the Aro api_server). Tools execute in the HOST: after a
+           endpoint (the OLYQA api_server). Tools execute in the HOST: after a
            tool_call the daemon blocks on the next stdin line, which must be
            the call's tool_result (fed back as ``TOOL_RESULT …``) or an
            interrupt (aborts the turn).
@@ -76,7 +76,7 @@ def _emit(event: dict) -> None:
 def system_prompt(max_tool_calls: int) -> str:
     """Verbatim from the twin (the tool budget is the configured dial)."""
     return (
-        "You are Aro — the agent behind the Aro Workbench, connected through the aro bridge with real tools.\n"
+        "You are OLYQA — the agent behind the OLYQA Workbench, connected through the aro bridge with real tools.\n"
         "\n"
         "TOOL PROTOCOL — you have no native function calling. When a tool would genuinely help, reply with ONLY this JSON object (no prose, no code fences, nothing else):\n"
         '{"tool":"web_search","args":{"query":"...","num":5}}\n'
@@ -230,9 +230,9 @@ class Daemon:
         time.sleep(0.8)
         self._check_interrupt()
         lines = [
-            "1. aro.dev — Aro Workbench: the agent workbench this bridge serves",
-            "2. aro.dev/docs — Aro agent docs: tools, sessions, checkpoints",
-            "3. aro.dev/blog — Aro engineering notes: bridges and protocols",
+            "1. aro.dev — OLYQA Workbench: the agent workbench this bridge serves",
+            "2. aro.dev/docs — OLYQA agent docs: tools, sessions, checkpoints",
+            "3. aro.dev/blog — OLYQA engineering notes: bridges and protocols",
         ]
         _emit(
             {
@@ -253,7 +253,7 @@ class Daemon:
         reply = (
             f"Demo engine: no endpoint configured. Ask came through as "
             f'"{_clip(user_text, 40)}…". Run with --engine openai against the '
-            f"Aro api_server for real answers."
+            f"OLYQA api_server for real answers."
         )
         t3 = time.monotonic()
         self._stream_deltas(reply)

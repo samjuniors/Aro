@@ -308,8 +308,8 @@ module.exports = {
     category: 'Development',
     maintainer: 'samjuniors <https://github.com/samjuniors/Aro/issues>',
     synopsis: light
-      ? 'Remote-only desktop client for Aro.'
-      : 'Native desktop workspace for Aro.',
+      ? 'Remote-only desktop client for OLYQA.'
+      : 'Native desktop workspace for OLYQA.',
     target: ['AppImage']
   }
 }
