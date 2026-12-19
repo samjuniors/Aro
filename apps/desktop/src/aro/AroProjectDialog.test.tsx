@@ -239,4 +239,58 @@ describe('AroProjectDialog', () => {
     expect(createProject).not.toHaveBeenCalled()
     expect(isFolderTrusted('/untrusted/danger-code')).toBe(false)
   })
+
+  describe('clone from a Git URL', () => {
+    const previous = window.hermesDesktop
+
+    afterEach(() => {
+      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: previous })
+    })
+
+    const withClone = (cloneRepository: unknown) =>
+      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: { cloneRepository } })
+
+    it('hides the clone row when the app cannot clone', () => {
+      Object.defineProperty(window, 'hermesDesktop', { configurable: true, value: {} })
+      render(<AroProjectDialog />)
+      expect(screen.queryByLabelText('Or clone a Git repository')).toBeNull()
+    })
+
+    it('clones, then creates the project from the cloned folder', async () => {
+      const cloneRepository = vi.fn().mockResolvedValue({ path: '/home/user/code/aro', repositoryName: 'aro' })
+      withClone(cloneRepository)
+      trustFolder('/home/user/code/aro')
+      render(<AroProjectDialog />)
+
+      fireEvent.change(screen.getByLabelText('Or clone a Git repository'), {
+        target: { value: ' https://github.com/samjuniors/aro.git ' }
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'Clone' }))
+
+      await screen.findByDisplayValue('aro')
+      expect(cloneRepository).toHaveBeenCalledWith('https://github.com/samjuniors/aro.git')
+
+      fireEvent.click(screen.getByRole('button', { name: 'Create project' }))
+      await waitFor(() =>
+        expect(createProject).toHaveBeenCalledWith(
+          expect.objectContaining({ folders: ['/home/user/code/aro'], name: 'aro' })
+        )
+      )
+    })
+
+    it('shows the git error and keeps the dialog usable', async () => {
+      withClone(
+        vi.fn().mockRejectedValue(
+          new Error("Error invoking remote method 'hermes:git:cloneRepository': Error: Use an HTTPS or SSH Git repository URL.")
+        )
+      )
+      render(<AroProjectDialog />)
+
+      fireEvent.change(screen.getByLabelText('Or clone a Git repository'), { target: { value: 'not a url' } })
+      fireEvent.click(screen.getByRole('button', { name: 'Clone' }))
+
+      expect((await screen.findByRole('alert')).textContent).toBe('Use an HTTPS or SSH Git repository URL.')
+      expect(screen.getByRole('button', { name: 'Clone' })).toBeDefined()
+    })
+  })
 })

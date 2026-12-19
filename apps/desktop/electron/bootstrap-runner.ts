@@ -775,15 +775,27 @@ async function runStage({
 
   const isPosix = installerKind === 'posix'
 
+  // First run downloads only the core. The browser tools (~200 MB) and the computer-use
+  // driver install themselves on first use (pm.ensure), so the desktop skips them here.
   const args = isPosix
     ? [
         '--stage',
         stage.name,
         '--non-interactive',
         '--json',
+        '--skip-browser',
+        '--skip-computer-use',
         ...buildPosixPinArgs({ installStamp, activeRoot, hermesHome, pinCommit })
       ]
-    : ['-Stage', stage.name, '-NonInteractive', '-Json', ...buildPinArgs(installStamp, { pinCommit })]
+    : [
+        '-Stage',
+        stage.name,
+        '-NonInteractive',
+        '-Json',
+        '-SkipBrowser',
+        '-SkipComputerUse',
+        ...buildPinArgs(installStamp, { pinCommit })
+      ]
 
   const result = await (isPosix ? spawnBash : spawnPowerShell)(scriptPath, args, {
     emit,

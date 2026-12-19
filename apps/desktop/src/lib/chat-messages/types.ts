@@ -112,6 +112,7 @@ export type GatewayEventPayload = {
   // Absent on older gateways; consumers must fall back to string heuristics.
   error_surface?: unknown
   inline_diff?: string
+  diff_stats?: { added: number; removed: number }
   duration_s?: number
   todos?: unknown
   revision?: number

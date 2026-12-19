@@ -284,6 +284,7 @@ class ToolCompletePayload(Payload):
     summary: str | None = None
     result_text: str | None = None
     inline_diff: str | None = None
+    diff_stats: dict[str, int] | None = None  # full-diff +/- (inline_diff is a capped preview)
     todos: list[JsonValue] | None = None
     revision: int | None = None
     labels: list[ToolLabel] | None = None

@@ -578,12 +578,25 @@ interface FileDiffPanelProps {
    *  diff in a scrolling pane (the review panel), so only visible rows mount
    *  instead of highlighting every line. `showLineNumbers` implies windowing. */
   virtualized?: boolean
+  /** With `showLineNumbers`: each gutter number becomes a button that starts a
+   *  review comment on that line (the review pane). */
+  onCommentLine?: (line: DiffLine) => void
+  /** Keys (`new:12` / `old:7`) of lines that already carry a comment. */
+  commentedLines?: ReadonlySet<string>
+  commentLabel?: (lineNo: number) => string
 }
+
+/** Key a review comment by side and line number. */
+export const diffLineCommentKey = (line: DiffLine): null | string =>
+  line.newNo != null ? `new:${line.newNo}` : line.oldNo != null ? `old:${line.oldNo}` : null
 
 export function FileDiffPanel({
   className,
+  commentLabel,
+  commentedLines,
   diff,
   fullText,
+  onCommentLine,
   path,
   showLineNumbers = false,
   virtualized = false
@@ -666,21 +679,53 @@ export function FileDiffPanel({
                 <div className="block" key={chunk.start}>
                   {chunk.lines.map((line, offset) => {
                     const index = chunk.start + offset
+                    const key = `${index}-${line.oldNo}-${line.newNo}`
+                    const commentKey = diffLineCommentKey(line)
+                    const lineNo = line.newNo ?? line.oldNo
+
+                    if (!onCommentLine || !commentKey || lineNo == null) {
+                      return (
+                        <div className="h-5 w-9 pr-2 text-right leading-5 tabular-nums" key={key}>
+                          {line.newNo ?? ''}
+                        </div>
+                      )
+                    }
+
+                    const commented = commentedLines?.has(commentKey) ?? false
 
                     return (
-                      <div
-                        className="h-5 w-9 pr-2 text-right leading-5 tabular-nums"
-                        key={`${index}-${line.oldNo}-${line.newNo}`}
+                      <button
+                        aria-label={commentLabel?.(lineNo)}
+                        className="group/gutter relative block h-5 w-9 cursor-pointer pr-2 text-right leading-5 tabular-nums hover:text-foreground"
+                        data-commented={commented ? '' : undefined}
+                        data-slot="diff-comment-gutter"
+                        key={key}
+                        onClick={() => onCommentLine(line)}
+                        type="button"
                       >
-                        {line.newNo ?? ''}
-                      </div>
+                        <span className="group-hover/gutter:opacity-0 group-focus-visible/gutter:opacity-0">
+                          {line.newNo ?? ''}
+                        </span>
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-0.5 right-1.5 flex w-4 scale-90 items-center justify-center rounded-(--aro-radius-control) bg-foreground text-background opacity-0 transition-[opacity,transform] duration-aro-fast group-hover/gutter:scale-100 group-hover/gutter:opacity-100 group-focus-visible/gutter:opacity-100"
+                        >
+                          +
+                        </span>
+                        {commented && (
+                          <span
+                            aria-hidden
+                            className="absolute top-1/2 left-1 size-1.5 -translate-y-1/2 rounded-full bg-primary"
+                          />
+                        )}
+                      </button>
                     )
                   })}
                 </div>
               ))}
               {afterRows > 0 && <div aria-hidden style={{ height: afterRows * PREVIEW_LINE_PX }} />}
             </div>
-            <div className="min-w-0">{windowedBody}</div>
+            <div className="min-w-0 py-3">{windowedBody}</div>
           </div>
         ) : (
           <div className="min-w-0">{windowedBody}</div>

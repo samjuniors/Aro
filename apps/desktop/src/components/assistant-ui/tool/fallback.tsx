@@ -80,6 +80,7 @@ import {
   type ToolStatus,
   type ToolTitleAction
 } from './fallback-model'
+import { FoldToolBodiesContext } from './fold-context'
 import { isToolCallPart, summarizeToolRun } from './run-summary'
 import { ToolRunTicker } from './run-ticker'
 
@@ -405,7 +406,7 @@ function ToolEntry({ part }: ToolEntryProps) {
   const isPending = messageRunning && result === undefined && completedAt === undefined
   const inlineDiff = inlineDiffFromResult(toolResultRecord(stablePart))
   const isFileEdit = isFileEditTool(toolName)
-  const defaultOpen = Boolean(inlineDiff) && !hideCodeDiffs
+  const defaultOpen = useContext(FoldToolBodiesContext) ? false : Boolean(inlineDiff) && !hideCodeDiffs
   const disclosureOpen = useDisclosureOpen(disclosureId, defaultOpen)
   const canDismiss = !isPending && !embedded
   // Only animate entries that mount while their message is actively

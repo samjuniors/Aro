@@ -4,6 +4,8 @@ export interface ToolResultMetadata {
   duration_s?: number
   error?: string | boolean
   inline_diff?: string
+  /** +/- of the full diff; inline_diff is a capped preview. */
+  diff_stats?: { added: number; removed: number }
   message?: string
   preview?: string
   summary?: string

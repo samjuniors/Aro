@@ -14,7 +14,8 @@ from agent.account_usage import AccountUsageSnapshot, AccountUsageWindow
 def _codex_snapshot() -> AccountUsageSnapshot:
     return AccountUsageSnapshot(
         provider="openai-codex", source="usage_api", fetched_at=datetime.now(timezone.utc), plan="Plus",
-        windows=(AccountUsageWindow(label="Weekly", used_percent=12.0),),
+        windows=(AccountUsageWindow(label="Weekly", used_percent=12.0,
+                                    reset_at=datetime(2026, 12, 25, 23, 0, tzinfo=timezone.utc)),),
     )
 
 
@@ -48,3 +49,7 @@ def test_session_usage_rpc_ships_account_lines_for_the_live_route():
     # Fetched against the session's own route, not a default endpoint.
     assert seen == [("openai-codex", "https://chatgpt.example/backend-api", "tok")]
     assert result["account_lines"]
+    # Structured twin the Desktop limit notice reads.
+    assert result["account_windows"] == [
+        {"label": "Weekly", "used_percent": 12.0, "reset_at": "2026-12-25T23:00:00+00:00"}
+    ]

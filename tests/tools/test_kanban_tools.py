@@ -1483,3 +1483,34 @@ class TestDefaultTaskId:
         assert kt._default_task_id("") == worker_env
         assert kt._default_task_id("   ") == worker_env
         assert kt._default_task_id(None) == worker_env
+
+
+def test_heartbeat_records_checklist_steps(worker_env):
+    """Steps ride in the heartbeat event payload (the desktop's thread
+    checklist); bad rows are dropped and unknown statuses read as todo."""
+    from hermes_cli import kanban_db_connect as kbc
+    from tools import kanban_tools as kt
+
+    out = kt._handle_heartbeat({"steps": [
+        {"text": "Read the code", "status": "done"},
+        {"text": "Fix it", "status": "nope"},
+        {"text": "  "},
+        "not a row",
+    ]})
+    assert json.loads(out).get("ok") is True
+
+    conn = kbc.connect()
+    try:
+        row = conn.execute(
+            "SELECT payload FROM task_events WHERE task_id = ? AND kind = 'heartbeat' "
+            "ORDER BY id DESC LIMIT 1", (worker_env,)
+        ).fetchone()
+    finally:
+        conn.close()
+    assert json.loads(row["payload"]) == {"steps": [
+        {"text": "Read the code", "status": "done"},
+        {"text": "Fix it", "status": "todo"},
+    ]}
+
+    bad = json.loads(kt._handle_heartbeat({"steps": "one step"}))
+    assert bad.get("ok") is not True

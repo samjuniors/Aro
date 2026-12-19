@@ -1,14 +1,27 @@
-import type { ModelCapabilities } from '@hermes/shared'
-import { type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import type { ModelCapabilities, ModelOptionProvider } from '@hermes/shared'
+import { useStore } from '@nanostores/react'
+import { type ReactNode, useContext, useMemo, useState } from 'react'
 
-import { IconBrain, IconChevronDown } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
+import {
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger
+} from '@/components/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Slider } from '@/components/ui/slider'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { catalogProviderMatches, currentModelCapabilities } from '@/lib/model-options'
-import { providerDisplayName } from '@/lib/model-status-label'
+import { modelDisplayParts, providerDisplayName } from '@/lib/model-status-label'
 import { isThinkingEnabled, resolveReasoningEffort } from '@/lib/reasoning-effort'
-import { cn } from '@/lib/utils'
+import { ladderIndex, thinkingLadder } from '@/lib/thinking-ladder'
+import { $favoriteModels } from '@/store/favorite-models'
+import { collapseModelFamilies, modelVisibilityKey } from '@/store/model-visibility'
+import { $recentModels } from '@/store/recent-models'
 
+import { isModelFree, LOCAL_PROVIDER_SLUG } from './model-catalog-menu'
 import { resolveFastControl } from './model-edit-submenu'
 import { ModelMenuCloseContext } from './model-menu-panel'
 import { type ModelMenuHostProps, useModelMenuController } from './use-model-menu-controller'
@@ -175,173 +188,15 @@ export function resolveMaxReasoningEffortIndex(
   return 4
 }
 
-/**
- * High-performance, silky-smooth reasoning effort slider and notch picker.
- * Supports direct notch clicking, drag sliding with local optimistic state,
- * and visual locking for steps beyond supported max effort.
- */
-function EffortSliderRow({
-  effort,
-  maxEffortIdx,
-  onSetEffort,
-  supportsReasoning,
-  thinkingOn
-}: {
-  effort: string
-  maxEffortIdx: number
-  onSetEffort: (value: string) => void
-  supportsReasoning: boolean
-  thinkingOn: boolean
-}) {
-  const { t } = useI18n()
-
-  const targetIdx =
-    effort === 'minimal'
-      ? 0
-      : effort === 'low'
-        ? 1
-        : effort === 'high' || effort === 'xhigh'
-          ? 3
-          : effort === 'max' || effort === 'ultra'
-            ? 4
-            : 2
-
-  const effectiveMaxIdx = supportsReasoning ? maxEffortIdx : 0
-  const clampedActiveIdx = supportsReasoning ? Math.min(targetIdx, effectiveMaxIdx) : 0
-
-  // Local optimistic index for drag smoothness without jump/freeze
-  const [localIdx, setLocalIdx] = useState<number>(clampedActiveIdx)
-  const isDraggingRef = useRef<boolean>(false)
-
-  useEffect(() => {
-    if (!isDraggingRef.current) {
-      setLocalIdx(clampedActiveIdx)
-    }
-  }, [clampedActiveIdx])
-
-  const currentDisplayIdx = isDraggingRef.current ? localIdx : clampedActiveIdx
-
-  const effortLevel =
-    supportsReasoning && thinkingOn
-      ? (EFFORTS[currentDisplayIdx] ?? EFFORTS[2])
-      : !thinkingOn && supportsReasoning
-        ? {
-            id: 'off',
-            label: 'Thinking Off',
-            short: 'Off',
-            color: 'var(--aro-ink-4)',
-            desc: 'Reasoning is turned off. Click any level below or toggle thinking to enable.'
-          }
-        : {
-            id: 'none',
-            label: 'Disabled',
-            short: 'Off',
-            color: 'var(--aro-ink-4)',
-            desc: 'Reasoning is not supported by this model.'
-          }
-
-  const lastEffortIndex = EFFORTS.length - 1
-  const fillPct = supportsReasoning && thinkingOn ? (currentDisplayIdx / lastEffortIndex) * 100 : 0
-  const maxPct = supportsReasoning ? (effectiveMaxIdx / lastEffortIndex) * 100 : 0
-
-  const handleSelectIdx = useCallback(
-    (idx: number) => {
-      if (!supportsReasoning) {
-        return
-      }
-      const clamped = Math.min(Math.max(0, idx), effectiveMaxIdx)
-      setLocalIdx(clamped)
-      const next = EFFORTS[clamped]
-
-      if (next) {
-        onSetEffort(next.id)
-      }
-    },
-    [supportsReasoning, effectiveMaxIdx, onSetEffort]
-  )
-
-  return (
-    <div
-      className={cn('effort-slider', !thinkingOn && 'is-thinking-off')}
-      style={{
-        ['--effort-color' as string]: effortLevel.color,
-        ['--effort-fill' as string]: `${fillPct}%`,
-        ['--effort-max-pct' as string]: `${maxPct}%`
-      }}
-    >
-      <div className="effort-slider-head">
-        <span className="effort-level-name">
-          <i aria-hidden className="effort-level-dot" />
-          <span>{effortLevel.label}</span>
-          {!thinkingOn && supportsReasoning && (
-            <span className="ml-1 text-aro-xs font-normal text-aro-ink-4 italic">(Paused)</span>
-          )}
-        </span>
-      </div>
-
-      <div className="relative mt-1.5 mb-0.5 px-0.5">
-        <input
-          aria-label={`Reasoning effort — ${effortLevel.label}`}
-          aria-valuetext={effortLevel.label}
-          className="effort-range"
-          disabled={!supportsReasoning}
-          max={lastEffortIndex}
-          min={0}
-          onBlur={() => {
-            isDraggingRef.current = false
-          }}
-          onChange={event => handleSelectIdx(Number(event.target.value))}
-          onPointerCancel={() => {
-            isDraggingRef.current = false
-          }}
-          onPointerDown={() => {
-            isDraggingRef.current = true
-          }}
-          onPointerUp={() => {
-            isDraggingRef.current = false
-          }}
-          step={1}
-          type="range"
-          value={currentDisplayIdx}
-        />
-      </div>
-
-      <div className="effort-slider-scale">
-        <span>{t.shell.modelOptions.minimal}</span>
-        <span>
-          {supportsReasoning && effectiveMaxIdx < EFFORTS.length - 1
-            ? `Max: ${EFFORTS[effectiveMaxIdx].label}`
-            : 'Ultra'}
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/**
- * The Aro model menu — comprehensive, dynamic model selector inspired by
- * Codex, Claude Code, and Google Antigravity.
- * Collapsed: Shows model summary, reasoning effort slider, thinking toggle,
- * fast mode, and configure link.
- * Expanded: Renders live searchable model catalog with dynamic pricing from real sources.
- */
-export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & { children?: ReactNode }) {
-  const { t } = useI18n()
-  const copy = t.shell.modelOptions
-  const { controller, defaultEffort, modelOptions } = useModelMenuController(props)
-  const closeParentMenu = useContext(ModelMenuCloseContext)
+/** Live engine state for one surface: the model's reasoning range and the writes that tune it. */
+function useAroEngine(props: ModelMenuHostProps) {
+  const hook = useModelMenuController(props)
+  const { controller, defaultEffort, modelOptions } = hook
   const { effort, effortWire, fast, model, provider } = controller.current
-  const [expanded, setExpanded] = useState(false)
-  const [controlsOpen, setControlsOpen] = useState(false)
-
   const caps = currentModelCapabilities(modelOptions.data, provider, model)
   const supportsReasoning = checkModelSupportsReasoning(model, caps)
-  const canDisableReasoning = caps?.can_disable_reasoning ?? undefined
-
-  const effortValue = resolveReasoningEffort(effort, defaultEffort)
-  const thinkingOn = isThinkingEnabled(effort, defaultEffort)
-  const showThinkingToggle = supportsReasoning && canDisableReasoning !== false
   const maxEffortIdx = resolveMaxReasoningEffortIndex(provider, model, supportsReasoning, effortWire, caps)
+  const row = { isActive: true, model, provider }
 
   const fastControl = useMemo(
     () =>
@@ -352,144 +207,351 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
             caps?.fast ?? false,
             fast
           )
-        : null,
+        : ({ kind: 'none' } as const),
     [model, modelOptions.data, provider, caps?.fast, fast]
   )
-  const effectiveFastControl = fastControl ?? { kind: 'none' as const }
-
-  const row = { isActive: true, model, provider }
 
   const setFast = (enabled: boolean) => {
-    if (effectiveFastControl.kind === 'variant') {
-      controller.setOptions({ fast: enabled }, row)
-      void controller.select(enabled ? effectiveFastControl.fastId : effectiveFastControl.baseId, provider)
-    } else if (effectiveFastControl.kind === 'param') {
-      controller.setOptions({ fast: enabled }, row)
+    controller.setOptions({ fast: enabled }, row)
+
+    if (fastControl.kind === 'variant') {
+      void controller.select(enabled ? fastControl.fastId : fastControl.baseId, provider)
     }
   }
 
-  if (!model) {
-    return <div className="px-3 py-3 text-aro-sm text-aro-ink-3">{copy.noOptions}</div>
+  return {
+    ...hook,
+    canDisableReasoning: caps?.can_disable_reasoning !== false,
+    effortValue: resolveReasoningEffort(effort, defaultEffort),
+    fastControl,
+    maxEffortIdx,
+    setEffort: (value: string) => controller.setOptions({ effort: value }, row),
+    setFast,
+    supportsReasoning,
+    thinkingOn: isThinkingEnabled(effort, defaultEffort)
+  }
+}
+
+function BarsGlyph({ level }: { level: number }) {
+  return (
+    <svg aria-hidden="true" className="aro-think-bars" height="12" viewBox="0 0 14 12" width="14">
+      <rect fill="currentColor" height="4" opacity={level >= 1 ? 1 : 0.3} rx="1" width="3" x="1" y="8" />
+      <rect fill="currentColor" height="8" opacity={level >= 2 ? 1 : 0.3} rx="1" width="3" x="5.5" y="4" />
+      <rect fill="currentColor" height="12" opacity={level >= 3 ? 1 : 0.3} rx="1" width="3" x="10" y="0" />
+    </svg>
+  )
+}
+
+/**
+ * Thinking on the composer: one small pill naming the level, opening a slider
+ * whose stops are the levels this model really has (Claude Low to Max, OpenAI
+ * Minimal to XHigh). Hidden for models that don't reason.
+ */
+export function AroThinkingSwitch(props: ModelMenuHostProps) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const engine = useAroEngine(props)
+  const { model, provider } = engine.controller.current
+
+  const ladder = thinkingLadder({
+    canDisable: engine.canDisableReasoning,
+    maxIdx: engine.maxEffortIdx,
+    model,
+    provider,
+    supportsReasoning: engine.supportsReasoning
+  })
+
+  if (!model || ladder.length === 0) {
+    return null
   }
 
-  const monogram =
-    providerDisplayName(provider || '')
-      .trim()
-      .charAt(0)
-      .toUpperCase() || 'A'
-  const isLocalProvider = provider?.toLowerCase().includes('local') || provider?.toLowerCase().includes('ollama')
+  const idx = ladderIndex(ladder, engine.thinkingOn ? engine.effortValue : 'none')
+  const stop = ladder[idx]
+  const firstOn = ladder[0] === 'none' ? 1 : 0
+  const strength = stop === 'none' ? 0 : Math.ceil(((idx - firstOn + 1) / (ladder.length - firstOn)) * 3)
 
   return (
-    <div data-aro-model-menu="" data-expanded={expanded ? '' : undefined}>
-      {/* Head: the selected model is the primary control; click to browse. */}
-      <button
-        className="model-menu-head"
-        data-testid="aro-model-head-button"
-        onClick={() => setExpanded(value => !value)}
-        type="button"
-      >
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-control border border-aro-line-soft bg-aro-raise text-aro-xs font-semibold text-aro-ink-3">
-          {monogram}
-        </span>
-        <span className="min-w-0 flex-1 text-left">
-          <span className="flex items-center gap-1.5">
-            <span className="truncate text-aro-sm font-medium text-aro-ink">{model}</span>
-            {supportsReasoning && thinkingOn && (
-              <span className="shrink-0 rounded-control px-1 text-aro-xs font-semibold uppercase tracking-wider text-aro-iris-fg bg-aro-iris/10 border border-aro-iris/20">
-                {EFFORTS.find(e => e.id === effortValue)?.short ?? 'Think'}
-              </span>
-            )}
-          </span>
-          <span className="block truncate text-aro-xs text-aro-ink-4">
-            {providerDisplayName(provider || '')} · {isLocalProvider ? 'on-device' : 'cloud'}
-          </span>
-        </span>
-        <IconChevronDown
-          className={cn('size-3 shrink-0 text-aro-ink-4 transition-transform duration-aro-slow', expanded && 'rotate-180')}
-          size={12}
+    <Popover>
+      <Tip label={c.thinking}>
+        <PopoverTrigger asChild>
+          <button aria-label={c.thinkingLabel(c.levels[stop])} className="aro-think-pill" data-aro-thinking="" type="button">
+            <BarsGlyph level={strength} />
+            <span>{c.levels[stop]}</span>
+          </button>
+        </PopoverTrigger>
+      </Tip>
+      <PopoverContent align="end" className="aro-think-pop w-[320px] p-3.5" side="top" sideOffset={8}>
+        <div className="aro-think-head">
+          <span className="aro-think-title">{c.thinking}</span>
+          <span className="aro-think-model">{modelDisplayParts(model).name}</span>
+          <span className="aro-think-value">{c.levels[stop]}</span>
+        </div>
+        <Slider
+          aria-label={c.thinking}
+          aria-valuetext={c.levels[stop]}
+          className="aro-think-range w-full"
+          max={ladder.length - 1}
+          min={0}
+          onChange={event => engine.setEffort(ladder[Number(event.currentTarget.value)])}
+          step={1}
+          value={idx}
         />
-      </button>
-
-      {expanded ? (
-        <div className="model-menu-list max-h-[380px] overflow-y-auto overflow-x-visible px-0.5 pb-1 pt-0.5">
-          <ModelMenuCloseContext.Provider
-            value={() => {
-              setExpanded(false)
-              closeParentMenu()
-            }}
-          >
-            {children}
-          </ModelMenuCloseContext.Provider>
+        <div className="aro-think-ticks">
+          {ladder.map((s, i) => (
+            <button
+              aria-pressed={i === idx}
+              className="aro-think-tick"
+              key={s}
+              onClick={() => engine.setEffort(s)}
+              type="button"
+            >
+              {c.levels[s]}
+            </button>
+          ))}
         </div>
-      ) : (
-        <div className="model-menu-compact px-0.5 pb-1 pt-0.5">
-          {supportsReasoning ? (
-            <>
-              <button
-                aria-expanded={controlsOpen}
-                aria-label={`Reasoning controls: ${thinkingOn ? (EFFORTS.find(item => item.id === effortValue)?.label ?? 'Medium') : 'Off'}`}
-                className="flex h-7 w-full items-center gap-2 rounded-control px-1.5 text-aro-sm text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-                onClick={() => setControlsOpen(value => !value)}
-                type="button"
-              >
-                <IconBrain className="size-[13px] shrink-0 text-aro-plum" size={13} />
-                <span className="min-w-0 flex-1 text-left">{copy.thinking}</span>
-                <span className="text-aro-xs text-aro-ink-4">
-                  {thinkingOn ? (EFFORTS.find(item => item.id === effortValue)?.label ?? 'Medium') : 'Off'}
-                </span>
-                <IconChevronDown
-                  className={cn('size-3 text-aro-ink-4 transition-transform', controlsOpen && 'rotate-180')}
-                  size={12}
-                />
-              </button>
+        <p className="aro-think-hint">{c.levelHints[stop]}</p>
+        {engine.fastControl.kind !== 'none' ? (
+          <div className="aro-think-fast">
+            <span className="min-w-0 flex-1">
+              <span className="aro-think-item-title">{c.fast}</span>
+              <span className="aro-think-item-hint">{c.fastHint}</span>
+            </span>
+            <Toggle aria-label={c.fast} checked={engine.fastControl.on} onChange={engine.setFast} size="sm" />
+          </div>
+        ) : null}
+      </PopoverContent>
+    </Popover>
+  )
+}
 
-              {controlsOpen && (
-                <div className="mt-1 border-t border-aro-line-soft px-1 pt-1">
-                  <EffortSliderRow
-                    effort={effortValue}
-                    maxEffortIdx={maxEffortIdx}
-                    onSetEffort={value => controller.setOptions({ effort: value }, row)}
-                    supportsReasoning={supportsReasoning}
-                    thinkingOn={thinkingOn}
-                  />
+type ModelRole = keyof ReturnType<typeof useI18n>['t']['aroCompose']['roles']
 
-                  {showThinkingToggle ? (
-                    <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
-                      <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.thinking}</span>
-                      <Toggle
-                        aria-label={t.aroUi.toggleThinking}
-                        checked={thinkingOn}
-                        onChange={() =>
-                          controller.setOptions({ effort: thinkingOn ? 'none' : effortValue || defaultEffort }, row)
-                        }
-                        size="sm"
-                      />
-                    </div>
-                  ) : null}
+function isLocalProvider(provider: ModelOptionProvider): boolean {
+  const slug = provider.slug.toLowerCase()
 
-                  {effectiveFastControl.kind !== 'none' && (
-                    <div className="flex items-center gap-2 border-t border-aro-line-soft px-0.5 py-1.5">
-                      <span className="min-w-0 flex-1 text-aro-xs text-aro-ink-3">{copy.fast}</span>
-                      <Toggle aria-label={copy.fast} checked={effectiveFastControl.on} onChange={setFast} size="sm" />
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <div className="flex items-center justify-between gap-2 px-1 py-1 text-aro-xs text-aro-ink-4">
-              <span>{t.aroUi.directResponseModel}</span>
-              <button
-                className="shrink-0 text-aro-iris hover:text-aro-iris-soft"
-                onClick={() => setExpanded(true)}
-                type="button"
-              >
-                Browse models
-              </button>
-            </div>
-          )}
+  return slug === LOCAL_PROVIDER_SLUG || slug === 'ollama' || slug.includes('local') || provider.auth_type === 'local'
+}
+
+/** A one-line job for a model, read from its id. */
+export function modelRole(model: string, local: boolean): ModelRole | null {
+  const id = model.toLowerCase()
+
+  if (local) {
+    return 'local'
+  }
+
+  if (/opus|ultra|large|-max\b|\bpro\b|-pro/.test(id)) {
+    return 'hardest'
+  }
+
+  if (/haiku|mini|nano|flash|lite|small|instant|-fast\b/.test(id)) {
+    return 'fastest'
+  }
+
+  if (/reason|thinking|\br1\b|-r1|\bo[134]\b|qwq/.test(id)) {
+    return 'reasoning'
+  }
+
+  if (/sonnet|medium|coder|codex|chat/.test(id)) {
+    return 'everyday'
+  }
+
+  return null
+}
+
+interface PickRow {
+  key: string
+  model: string
+  provider: ModelOptionProvider
+}
+
+function CheckGlyph() {
+  return (
+    <svg aria-hidden="true" className="aro-pick-check" height="14" viewBox="0 0 14 14" width="14">
+      <path d="M3 7.5 5.8 10 11 4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+    </svg>
+  )
+}
+
+function ModelRowButton({ current, onPick, row }: { current: boolean; onPick: (row: PickRow) => void; row: PickRow }) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const local = isLocalProvider(row.provider)
+  const family = { fastId: null, id: row.model }
+  const { name, tag } = modelDisplayParts(row.model)
+
+  return (
+    <DropdownMenuItem
+      className="aro-pick-row"
+      data-current={current ? '' : undefined}
+      data-local={local ? '' : undefined}
+      onSelect={() => onPick(row)}
+      title={providerDisplayName(row.provider.name)}
+    >
+      <span className="aro-pick-name flex-1">
+        {name}
+        {tag ? <span className="aro-pick-tag">{tag}</span> : null}
+      </span>
+      {isModelFree(family, row.provider) ? <span className="aro-pick-price">{c.free}</span> : null}
+      {current ? <CheckGlyph /> : null}
+    </DropdownMenuItem>
+  )
+}
+
+/**
+ * The Aro model picker: a short list of the models you actually use (current,
+ * recent, starred), each with a plain job label, and a search over every
+ * connected model. The full catalog (downloads, custom ids, editing the list)
+ * is one step away under "All providers and models".
+ */
+export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & { children?: ReactNode }) {
+  const { t } = useI18n()
+  const c = t.aroCompose
+  const engine = useAroEngine(props)
+  const { controller, defaultEffort, modelOptions } = engine
+  const closeParentMenu = useContext(ModelMenuCloseContext)
+  const recents = useStore($recentModels)
+  const favorites = useStore($favoriteModels)
+  const [view, setView] = useState<'all' | 'quick'>('quick')
+  const { model, provider } = controller.current
+  const providers = useMemo(() => modelOptions.data?.providers ?? [], [modelOptions.data])
+
+  const allRows = useMemo(
+    () =>
+      providers.flatMap(p =>
+        collapseModelFamilies(p.models ?? []).map(f => ({ key: modelVisibilityKey(p.slug, f.id), model: f.id, provider: p }))
+      ),
+    [providers]
+  )
+
+  const shortList = useMemo(() => {
+    const byKey = new Map(allRows.map(r => [r.key, r]))
+    const currentProvider = providers.find(p => catalogProviderMatches(p, provider))
+
+    const keys = [
+      currentProvider && model ? modelVisibilityKey(currentProvider.slug, model) : '',
+      ...recents,
+      ...favorites,
+      ...(currentProvider?.featured_models ?? currentProvider?.models ?? []).map(m =>
+        modelVisibilityKey(currentProvider!.slug, m)
+      )
+    ]
+
+    return [...new Set(keys)]
+      .map(k => byKey.get(k))
+      .filter((r): r is PickRow => !!r)
+      .slice(0, 5)
+  }, [allRows, favorites, model, provider, providers, recents])
+
+  const pick = (row: PickRow) => {
+    const caps = row.provider.capabilities?.[row.model]
+    const preset = controller.presetFor(row.provider.slug, row.model)
+
+    void Promise.resolve(controller.select(row.model, row.provider.slug)).then(ok => {
+      if (ok === false) {
+        return
+      }
+
+      controller.applyPreset(
+        {
+          effort: (caps?.reasoning ?? true) ? (preset.effort ?? defaultEffort) : undefined,
+          fast: (caps?.fast ?? false) ? (preset.fast ?? false) : undefined
+        },
+        { model: row.model, provider: row.provider.slug }
+      )
+    })
+    closeParentMenu()
+  }
+
+  const isCurrent = (row: PickRow) => row.model === model && catalogProviderMatches(row.provider, provider)
+
+  if (view === 'all') {
+    return (
+      <div data-aro-model-menu="" data-view="all">
+        <button className="aro-pick-back" onClick={() => setView('quick')} type="button">
+          <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+            <path d="M7.5 2.5 4 6l3.5 3.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+          </svg>
+          {c.back}
+        </button>
+        <div className="model-menu-list max-h-[380px] overflow-y-auto overflow-x-visible px-0.5 pb-1">
+          <ModelMenuCloseContext.Provider value={closeParentMenu}>{children}</ModelMenuCloseContext.Provider>
         </div>
-      )}
+      </div>
+    )
+  }
+
+  const ladder = thinkingLadder({
+    canDisable: engine.canDisableReasoning,
+    maxIdx: engine.maxEffortIdx,
+    model,
+    provider,
+    supportsReasoning: engine.supportsReasoning
+  })
+
+  const stop = ladder.length ? ladder[ladderIndex(ladder, engine.thinkingOn ? engine.effortValue : 'none')] : null
+
+  // Claude-style: the models you use with a check on the current one, then Effort and More models.
+  return (
+    <div data-aro-model-menu="" data-view="quick">
+      <div className="aro-pick-label">{c.modelHeading}</div>
+      <div aria-label={c.modelHeading} className="aro-pick-list" role="menu">
+        {shortList.map(row => (
+          <ModelRowButton current={isCurrent(row)} key={row.key} onPick={pick} row={row} />
+        ))}
+      </div>
+      {stop ? (
+        <>
+          <div aria-hidden className="aro-pick-rule" />
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="aro-pick-all">
+              <span className="flex-1">{c.effort}</span>
+              <span className="aro-pick-value">{c.levels[stop]}</span>
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent className="aro-pick-pop min-w-[180px] p-1">
+              {ladder.map(level => (
+                <DropdownMenuItem
+                  className="aro-pick-row"
+                  data-current={level === stop ? '' : undefined}
+                  key={level}
+                  onSelect={event => {
+                    event.preventDefault()
+                    engine.setEffort(level)
+                  }}
+                >
+                  <span className="aro-pick-name flex-1">{c.levels[level]}</span>
+                  {level === stop ? <CheckGlyph /> : null}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        </>
+      ) : null}
+      <div aria-hidden className="aro-pick-rule" />
+      <DropdownMenuItem
+        className="aro-pick-all"
+        onSelect={event => {
+          event.preventDefault()
+          setView('all')
+        }}
+      >
+        <span>{c.allModels}</span>
+        <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+          <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+        </svg>
+      </DropdownMenuItem>
+      {engine.fastControl.kind !== 'none' ? (
+        <>
+          <div aria-hidden className="aro-pick-rule" />
+          <div className="aro-think-fast px-2.5 py-1.5">
+            <span className="min-w-0 flex-1">
+              <span className="aro-think-item-title">{c.fast}</span>
+              <span className="aro-think-item-hint">{c.fastHint}</span>
+            </span>
+            <Toggle aria-label={c.fast} checked={engine.fastControl.on} onChange={engine.setFast} size="sm" />
+          </div>
+        </>
+      ) : null}
     </div>
   )
 }

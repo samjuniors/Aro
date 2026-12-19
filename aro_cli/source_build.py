@@ -40,6 +40,10 @@ def source_build_env(base_env: dict | None = None, *, explicit: bool = False) ->
     env = {**os.environ, **(base_env or {}), "CI": "1", "HERMES_PYTHON": python,
            "PYTHON": python}
     env.pop("ESBUILD_BINARY_PATH", None)
+    # A caller's npm (npm run, npx-launched tools) must not outrank the store npm
+    # that ensure() puts on PATH: node-deps.mjs prefers npm_execpath.
+    for key in ("npm_execpath", "NPM_EXECPATH"):
+        env.pop(key, None)
     npmrc = get_hermes_home() / "npmrc"
     if npmrc.is_file():
         env.setdefault("NPM_CONFIG_USERCONFIG", str(npmrc))

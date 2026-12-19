@@ -201,6 +201,16 @@ Default is 20 continuation turns (`goals.max_turns` in `config.yaml`). When the 
 
 `/goal resume` resets the counter to zero, so you can keep going in measured chunks.
 
+### Token cap
+
+Turns are a blunt budget: one turn can read a few files or rewrite a module. A goal can also carry a **token cap** — `goals.max_tokens` in `config.yaml` (default `0`, no cap), or `/goal cap 500k` on the current goal (`/goal cap off` removes it). Spend is the same session total `/status` shows, read from the session database, so it keeps counting across `/resume` and context compression. `/goal status` shows spend so far, and the goal pauses after the turn that crosses the cap:
+
+```
+⏸ Goal paused — 512k/500k tokens used. Use /goal resume to keep going, or /goal clear to stop.
+```
+
+The check runs between turns, so the turn that crosses the cap finishes. `/goal resume` starts a fresh allowance, like the turn counter.
+
 ### User messages always preempt
 
 Any real message you send while a goal is active takes priority over the continuation loop. On the CLI your message lands in `_pending_input` ahead of the queued continuation; on the gateway it goes through the adapter FIFO the same way. The judge runs again after your turn — so if your message happens to complete the goal, the judge will catch it and stop.
@@ -231,6 +241,8 @@ goals:
   # /goal resume. Default 20. Lower this if you want tighter loops;
   # raise it for long-running refactors.
   max_turns: 20
+  # Token cap per goal (0 = none). Pauses after the turn that crosses it.
+  max_tokens: 0
 ```
 
 ### Choosing the judge model

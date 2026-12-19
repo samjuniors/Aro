@@ -46,13 +46,13 @@
 
 /* Workbench bubbles have an !important skin; override that skin only here. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message {
-  width: fit-content;
+  width: var(--aro-ask-width, fit-content);
   min-width: 40px;
-  margin-inline-start: auto;
-  padding: 10px 16px !important;
-  border: none !important;
-  border-radius: var(--aro-radius-overlay) !important;
-  background: var(--codex-user-bubble) !important;
+  margin-inline-start: var(--aro-ask-start, auto);
+  padding: var(--aro-ask-pad, 10px 16px) !important;
+  border: var(--aro-ask-border, none) !important;
+  border-radius: var(--aro-ask-radius, var(--aro-radius-overlay)) !important;
+  background: var(--aro-ask-bg, var(--codex-user-bubble)) !important;
   color: var(--codex-on-user-bubble);
   box-shadow: none;
   font-family: var(--font-sans);
@@ -238,4 +238,96 @@
 :root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='assistant-footer'] * {
   animation: none !important;
   transition: none !important;
+}
+
+/* Every user turn, the first one included, is a right-aligned bubble; agent
+   replies are plain text, so who said what reads at a glance. */
+
+/* Chat polish (Claude Code / Codex reading): body text first, chrome recedes. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aui-md, .markdown-text, .aui-prose) :not(pre) > code {
+  border: none;
+  border-radius: var(--aro-radius-detail);
+  background: var(--aro-hover);
+  padding: 0.1em 0.35em;
+  font-size: 0.86em;
+  color: var(--aro-ink);
+}
+
+/* One code surface, not a box inside a box. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] pre {
+  border: none;
+  background: transparent;
+}
+
+/* The card header already names the file and its +/-: retire the host row's own header. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row] > div:first-child {
+  display: none;
+}
+
+/* Time and message actions appear on hover or keyboard focus, like Claude and Codex. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-slot='assistant-footer'] {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant']:is(:hover, :focus-within) [data-slot='assistant-footer'] {
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
+  margin-block: 2px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-tool-group] {
+  margin-inline-start: 0;
+}
+
+/* Code header: a quiet language label, not mono caps. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] > div:first-child {
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--aro-ink-3);
+}
+
+/* A closed card shows only its own header; the host row underneath has nothing to add. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row]:not([data-tool-open]) {
+  display: none;
+}
+
+/* ── Tool runs, Claude-style: a quiet grey line ("Ran 3 commands ›") that
+   opens into one light bordered list, one row per call. ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] :is(span, p) {
+  font-size: var(--aro-text-sm);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary]:hover :is(span, p) {
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] > * {
+  background: transparent;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div {
+  gap: 0;
+  margin-block-start: 4px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-raise);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div [data-aro-tool-card] {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-color: var(--aro-line-soft);
+  border-radius: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > :last-child [data-aro-tool-card],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > [data-aro-tool-card]:last-child {
+  border-bottom-width: 0;
 }

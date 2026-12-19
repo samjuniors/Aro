@@ -25,15 +25,22 @@ vi.mock('react-router', () => ({
   useNavigate: () => vi.fn()
 }))
 
-import type { QueryClient } from '@tanstack/react-query'
 import { QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { modelOptionsQueryKey } from '@/lib/model-options'
+import { modelDisplayParts } from '@/lib/model-status-label'
 import { queryClient } from '@/lib/query-client'
 import { $currentModel, $currentProvider, $currentReasoningEffort } from '@/store/session'
 
-import { AroModelMenuPanel, resolveMaxReasoningEffortIndex } from './aro-model-menu-panel'
+import {
+  AroModelMenuPanel,
+  AroThinkingSwitch,
+  modelRole,
+  resolveMaxReasoningEffortIndex
+} from './aro-model-menu-panel'
 import { ModelMenuCloseContext } from './model-menu-panel'
 
 describe('resolveMaxReasoningEffortIndex', () => {
@@ -64,17 +71,54 @@ describe('resolveMaxReasoningEffortIndex', () => {
   })
 })
 
-describe('AroModelMenuPanel component', () => {
-  const selectModelMock = vi.fn()
-  const requestGatewayMock = vi.fn()
+describe('modelRole', () => {
+  it('gives each model a plain job from its id', () => {
+    expect(modelRole('claude-opus-4-8', false)).toBe('hardest')
+    expect(modelRole('claude-haiku-4-5', false)).toBe('fastest')
+    expect(modelRole('claude-sonnet-4-6', false)).toBe('everyday')
+    expect(modelRole('deepseek-r1', false)).toBe('reasoning')
+    expect(modelRole('anything', true)).toBe('local')
+    expect(modelRole('mystery-model', false)).toBeNull()
+  })
+})
 
+const CATALOG = {
+  providers: [
+    {
+      models: ['claude-sonnet-4-6', 'claude-opus-4-8', 'claude-haiku-4-5'],
+      name: 'Anthropic',
+      slug: 'anthropic'
+    },
+    { auth_type: 'local', models: ['qwen2.5-coder-7b'], name: 'Local', slug: 'llamacpp' }
+  ]
+}
+
+const selectModelMock = vi.fn()
+const requestGatewayMock = vi.fn(async () => CATALOG)
+
+function inOpenMenu(node: React.ReactNode, close = vi.fn()) {
+  return render(
+    <QueryClientProvider client={queryClient}>
+      <DropdownMenu open>
+        <DropdownMenuTrigger>open</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <ModelMenuCloseContext.Provider value={close}>{node}</ModelMenuCloseContext.Provider>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </QueryClientProvider>
+  )
+}
+
+const hostProps = { onSelectModel: selectModelMock, profile: 'default', requestGateway: requestGatewayMock as never }
+
+describe('AroModelMenuPanel', () => {
   beforeEach(() => {
     queryClient.clear()
-    $currentModel.set('claude-3-7-sonnet')
+    queryClient.setQueryData(modelOptionsQueryKey('default', null), CATALOG)
+    $currentModel.set('claude-sonnet-4-6')
     $currentProvider.set('anthropic')
     $currentReasoningEffort.set('medium')
     selectModelMock.mockClear()
-    requestGatewayMock.mockClear()
   })
 
   afterEach(() => {
@@ -82,103 +126,100 @@ describe('AroModelMenuPanel component', () => {
     queryClient.clear()
   })
 
-  function renderPanel(
-    props: {
-      model?: string
-      provider?: string
-      effort?: string
-      supportsReasoning?: boolean
-    } = {}
-  ) {
-    const client: QueryClient = queryClient
+  it('opens on the models you use, then Effort and More models', async () => {
+    inOpenMenu(
+      <AroModelMenuPanel {...hostProps}>
+        <div data-testid="catalog-children" />
+      </AroModelMenuPanel>
+    )
 
+    expect(await screen.findByText('Model')).not.toBeNull()
+    expect(screen.getByText(modelDisplayParts('claude-opus-4-8').name)).not.toBeNull()
+    expect(screen.getByText('Effort')).not.toBeNull()
+    expect(screen.getByText('Medium')).not.toBeNull()
+    expect(screen.getByText('More models')).not.toBeNull()
+    expect(screen.queryByTestId('catalog-children')).toBeNull()
+  })
+
+  it('switches model and closes when a row is picked', async () => {
+    const close = vi.fn()
+    inOpenMenu(<AroModelMenuPanel {...hostProps} />, close)
+
+    fireEvent.click(await screen.findByText(modelDisplayParts('claude-opus-4-8').name))
+
+    await waitFor(() =>
+      expect(selectModelMock).toHaveBeenCalledWith(expect.objectContaining({ model: 'claude-opus-4-8', provider: 'anthropic' }))
+    )
+    expect(close).toHaveBeenCalled()
+  })
+
+  it('opens the full catalog one step away and comes back', async () => {
+    inOpenMenu(
+      <AroModelMenuPanel {...hostProps}>
+        <div data-testid="catalog-children" />
+      </AroModelMenuPanel>
+    )
+
+    fireEvent.click(await screen.findByText('More models'))
+    expect(screen.getByTestId('catalog-children')).not.toBeNull()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.queryByTestId('catalog-children')).toBeNull()
+  })
+})
+
+describe('AroThinkingSwitch', () => {
+  beforeEach(() => {
+    queryClient.clear()
+    queryClient.setQueryData(modelOptionsQueryKey('default', null), CATALOG)
+    $currentModel.set('claude-3-7-sonnet')
+    $currentProvider.set('anthropic')
+    $currentReasoningEffort.set('medium')
+  })
+
+  afterEach(() => {
+    cleanup()
+    queryClient.clear()
+  })
+
+  function renderSwitch() {
     return render(
-      <QueryClientProvider client={client}>
-        <AroModelMenuPanel onSelectModel={selectModelMock} profile="default" requestGateway={requestGatewayMock}>
-          <div data-testid="catalog-children">
-            <ModelMenuCloseContext.Consumer>
-              {close => (
-                <button data-testid="select-child-model" onClick={() => close?.()} type="button">
-                  Select Child Model
-                </button>
-              )}
-            </ModelMenuCloseContext.Consumer>
-          </div>
-        </AroModelMenuPanel>
+      <QueryClientProvider client={queryClient}>
+        <AroThinkingSwitch {...hostProps} />
       </QueryClientProvider>
     )
   }
 
-  it('keeps reasoning controls collapsed until asked for', async () => {
-    renderPanel()
+  it('shows the level on a pill and this model\'s levels on the slider', () => {
+    renderSwitch()
 
-    // Top head button displays model monogram and name
-    const headButton = screen.getByTestId('aro-model-head-button')
-    expect(headButton).not.toBeNull()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Thinking: Medium' }))
+    })
 
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
-
-    // Expanding the compact row reveals the five-step range.
-    const slider = screen.getByRole('slider', { name: /Reasoning effort/i })
-    expect(slider.getAttribute('max')).toBe('4')
-    expect(slider.getAttribute('min')).toBe('0')
-    expect(slider.getAttribute('value')).toBe('2')
-    expect(slider.hasAttribute('disabled')).toBe(false)
+    const ticks = screen.getAllByRole('button', { pressed: false }).map(b => b.textContent)
+    expect(ticks).toEqual(['Off', 'Low', 'High', 'XHigh'])
+    expect(screen.getByRole('button', { pressed: true }).textContent).toBe('Medium')
   })
 
-  it('renders the prototype Toggle component for Thinking and toggles effort', async () => {
-    renderPanel()
+  it('sets the effort from a tick', () => {
+    renderSwitch()
 
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
-    const toggle = screen.getByRole('switch', { name: /Toggle thinking/i })
-    expect(toggle).not.toBeNull()
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'Thinking: Medium' }))
+    })
+    act(() => {
+      fireEvent.click(screen.getByRole('button', { name: 'High' }))
+    })
 
-    // Click toggle to turn thinking on/off
-    fireEvent.click(toggle)
+    expect($currentReasoningEffort.get()).toBe('high')
   })
 
-  it('renders direct response notice for non-reasoning models like gpt-4o', async () => {
+  it('renders nothing for a model without reasoning', () => {
     $currentModel.set('gpt-4o')
     $currentProvider.set('openai')
-    renderPanel({ model: 'gpt-4o', provider: 'openai' })
+    renderSwitch()
 
-    // Non-reasoning model does NOT render a broken reasoning slider
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
-    expect(screen.getByText(/Direct response model/i)).not.toBeNull()
-    expect(screen.getByRole('button', { name: /Browse models/i })).not.toBeNull()
-  })
-
-  it('allows selecting a reasoning level from the expanded slider', async () => {
-    renderPanel()
-
-    fireEvent.click(screen.getByRole('button', { name: /Reasoning controls/i }))
-    const slider = screen.getByRole('slider', { name: /Reasoning effort/i })
-    fireEvent.change(slider, { target: { value: '3' } })
-
-    expect(screen.getByRole('slider', { name: /Reasoning effort — High/i }).getAttribute('value')).toBe('3')
-  })
-
-  it('expands catalog and collapses back when child model is selected', async () => {
-    renderPanel()
-
-    // Initially collapsed
-    expect(screen.queryByTestId('catalog-children')).toBeNull()
-
-    // Click head to expand
-    const head = screen.getByTestId('aro-model-head-button')
-    fireEvent.click(head)
-
-    // Now catalog is visible
-    expect(screen.getByTestId('catalog-children')).not.toBeNull()
-
-    // Selecting a model inside catalog calls closeMenu and collapses catalog
-    const selectChild = screen.getByTestId('select-child-model')
-    fireEvent.click(selectChild)
-
-    // Now catalog is collapsed again
-    expect(screen.queryByTestId('catalog-children')).toBeNull()
-    // Reasoning controls stay collapsed after returning from the catalog.
-    expect(screen.queryByRole('slider', { name: /Reasoning effort/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Thinking/ })).toBeNull()
   })
 })

@@ -1,24 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Codicon } from '@/components/ui/codicon'
-import { ErrorIcon } from '@/components/ui/error-state'
-import { Loader } from '@/components/ui/loader'
 import { LogView } from '@/components/ui/log-view'
-import { Progress } from '@/components/ui/progress'
 import type {
   DesktopBootstrapEvent,
-  DesktopBootstrapStageDescriptor,
   DesktopBootstrapStageResult,
-  DesktopBootstrapStageState,
   DesktopBootstrapState
 } from '@/global'
 import { useI18n } from '@/i18n'
-import { AlertCircle, ChevronDown, ChevronRight, Globe, iconSize, Loader2, Monitor } from '@/lib/icons'
-import { capitalize } from '@/lib/text'
+import { Globe, Loader2 } from '@/lib/icons'
 import { cn } from '@/lib/utils'
+import { $firstRunSetupVisible } from '@/store/first-run'
 
 import { localCardPresentation } from './desktop-install-local-card'
+import { AroFillMark } from './first-run/aro-fill-mark'
 import { SetupFrame } from './onboarding/setup-frame'
 import { FirstRunRemoteSetup } from './remote-setup/first-run'
 
@@ -53,111 +48,6 @@ interface DesktopInstallOverlayProps {
   enabled?: boolean
 }
 
-interface StageRowProps {
-  descriptor: DesktopBootstrapStageDescriptor
-  result: DesktopBootstrapStageResult | undefined
-  now: number
-}
-
-function formatStageName(name: string): string {
-  // 'system-packages' -> 'System packages'; 'uv' stays 'uv'
-  if (name.length <= 3) {
-    return name
-  }
-
-  return name
-    .split('-')
-    .map((word, i) => (i === 0 ? capitalize(word) : word))
-    .join(' ')
-}
-
-function formatDuration(ms: number | null | undefined): string {
-  if (typeof ms !== 'number' || !Number.isFinite(ms)) {
-    return ''
-  }
-
-  if (ms < 1000) {
-    return `${ms} ms`
-  }
-
-  const s = ms / 1000
-
-  if (s < 60) {
-    return `${s.toFixed(1)}s`
-  }
-
-  const m = Math.floor(s / 60)
-  const rs = Math.round(s - m * 60)
-
-  return `${m}m ${rs}s`
-}
-
-// Live elapsed for a running stage, as m:ss (or s for sub-minute).
-function formatElapsed(ms: number): string {
-  const s = Math.max(0, Math.floor(ms / 1000))
-
-  if (s < 60) {
-    return `${s}s`
-  }
-
-  const m = Math.floor(s / 60)
-
-  return `${m}:${String(s - m * 60).padStart(2, '0')}`
-}
-
-function StageRow({ descriptor, result, now }: StageRowProps) {
-  const { t } = useI18n()
-  const copy = t.install
-  const state: DesktopBootstrapStageState = result?.state || 'pending'
-
-  const elapsed =
-    state === 'running' && typeof result?.startedAt === 'number' ? formatElapsed(now - result.startedAt) : ''
-
-  const icon = useMemo(() => {
-    switch (state) {
-      case 'running':
-        return <Loader className="size-6" type="fourier-flow" />
-
-      case 'succeeded':
-
-      case 'skipped':
-        return <Codicon className="text-muted-foreground" name="check" size="0.8125rem" />
-
-      case 'failed':
-        return <ErrorIcon size="1rem" />
-
-      case 'pending':
-
-      default:
-        return <div className="size-1.5 rounded-full border border-(--ui-stroke-secondary)" />
-    }
-  }, [state])
-
-  const reason = result?.json?.reason || result?.error || null
-
-  return (
-    <li className="flex items-center gap-3 px-3 py-1">
-      {state === 'running' && (
-        <div className="-mr-2 -ml-4 flex size-6 flex-shrink-0 items-center justify-center">{icon}</div>
-      )}
-      <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5">
-          <span className={cn('truncate text-aro-sm', state === 'running' ? 'font-medium' : 'text-muted-foreground')}>
-            {formatStageName(descriptor.name)}
-          </span>
-          {state !== 'running' && <span className="flex size-4 shrink-0 items-center justify-center">{icon}</span>}
-        </div>
-        {reason && state !== 'pending' && <p className="mt-0.5 truncate text-aro-xs text-muted-foreground">{reason}</p>}
-      </div>
-      <span className="flex-shrink-0 text-aro-xs tabular-nums text-muted-foreground">
-        {state === 'running' ? (elapsed ? `${copy.stageStates[state]} · ${elapsed}` : copy.stageStates[state]) : null}
-        {state === 'succeeded' || state === 'skipped' ? formatDuration(result?.durationMs) : null}
-        {state === 'failed' ? copy.stageStates[state] : null}
-      </span>
-    </li>
-  )
-}
-
 function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err || 'Unknown error')
 }
@@ -180,6 +70,8 @@ export function splitFailureDetails(text: string | null): [string, string | null
 
   return [lead || value, detail || null]
 }
+
+const AUTO_INSTALL_KEY = 'aro.firstRun.autoInstall'
 
 const EMPTY_STATE: DesktopBootstrapState = {
   active: false,
@@ -301,20 +193,8 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const [copied, setCopied] = useState(false)
   const [cancelling, setCancelling] = useState(false)
   const [remoteOpen, setRemoteOpen] = useState(false)
-  const [now, setNow] = useState(() => Date.now())
   const logEndRef = useRef<HTMLDivElement | null>(null)
 
-  // Tick once a second while a bootstrap is in flight so running steps show a
-  // live elapsed timer. Stops when nothing is active to avoid idle renders.
-  useEffect(() => {
-    if (!state.active) {
-      return
-    }
-
-    const id = window.setInterval(() => setNow(Date.now()), 1000)
-
-    return () => window.clearInterval(id)
-  }, [state.active])
 
   // Subscribe to bootstrap events + load initial snapshot
   useEffect(() => {
@@ -357,36 +237,6 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     }
   }, [state.log.length, logOpen])
 
-  // Auto-expand the log panel when a bootstrap fails so the user immediately
-  // sees the install.ps1 output. Without this, the failure block shows just
-  // the top-level error message and the user has to click "Show installer
-  // output" to see WHY the stage failed.
-  useEffect(() => {
-    if (state.error) {
-      setLogOpen(true)
-    }
-  }, [state.error])
-
-  // Escape dismisses a failed install the same way the footer's Close button
-  // does -- local-only, no resetBootstrap + reload. Scoped to the failed
-  // state so a running install is still only cancellable via its own button.
-  useEffect(() => {
-    if (!state.error) {
-      return
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setState(EMPTY_STATE)
-      }
-    }
-
-    window.addEventListener('keydown', onKeyDown)
-
-    return () => window.removeEventListener('keydown', onKeyDown)
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only the failed/not-failed transition matters, not error text changes
-  }, [Boolean(state.error)])
-
   // The choice remains mounted while main hands off to local bootstrap. Once
   // a manifest/failure takes ownership (or a later repair presents a fresh
   // choice), this transient button state must not leak across phases — so it
@@ -404,6 +254,33 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   const forActiveRoot = localStart.root === activeRoot
   const localStarting = forActiveRoot && localStart.starting
   const localStartError = forActiveRoot ? localStart.error : null
+
+  const startLocal = async () => {
+    setLocalStart({ root: activeRoot, starting: true, error: null })
+
+    try {
+      const desktop = window.hermesDesktop
+
+      if (!desktop || typeof desktop.continueBootstrapLocal !== 'function') {
+        throw new Error(copy.localStartUnavailable)
+      }
+
+      await desktop.continueBootstrapLocal()
+    } catch (err) {
+      setLocalStart({ root: activeRoot, starting: false, error: errorMessage(err) })
+    }
+  }
+
+  // "Try again" after a failed install reloads; pick the install straight back up.
+  const offersInstall = state.setupChoice?.local === 'none'
+
+  useEffect(() => {
+    if (offersInstall && sessionStorage.getItem(AUTO_INSTALL_KEY)) {
+      sessionStorage.removeItem(AUTO_INSTALL_KEY)
+      void startLocal()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per setup-choice offer
+  }, [offersInstall])
 
   // Mount logic: show whenever a bootstrap is in flight, completed-with-error,
   // or actively running with a manifest. Hide entirely after a successful
@@ -432,6 +309,12 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     return false
   }, [enabled, state.active, state.error, state.setupChoice, state.unsupportedPlatform])
 
+  useEffect(() => {
+    $firstRunSetupVisible.set(shouldShow)
+
+    return () => $firstRunSetupVisible.set(false)
+  }, [shouldShow])
+
   if (!shouldShow) {
     return null
   }
@@ -441,68 +324,38 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   }
 
   if (state.setupChoice) {
-    const localState = state.setupChoice.local
-    const localPres = localCardPresentation(localState)
+    const localPres = localCardPresentation(state.setupChoice.local)
 
     return (
-      <div className="aro-setup-surface z-(--z-setup)" data-glass-opaque="">
+      <div className="aro-setup-surface z-(--z-setup)">
         <SetupFrame
-          description={localState === 'none' ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
+          description={localPres.showInstallTo ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
+          hero={
+            <div className="aro-first-run-hero">
+              <AroFillMark size={88} value={0} />
+            </div>
+          }
           stage="runtime"
           title={copy.setupChoiceTitle}
         >
-          <div className="aro-setup-choices">
-            <button
-              className="aro-runtime-choice"
+          <div className="aro-setup-actions">
+            <Button
+              className="aro-setup-primary"
               disabled={localStarting}
-              onClick={async () => {
-                setLocalStart({ root: activeRoot, starting: true, error: null })
-
-                try {
-                  const desktop = window.hermesDesktop
-
-                  if (!desktop || typeof desktop.continueBootstrapLocal !== 'function') {
-                    throw new Error(copy.localStartUnavailable)
-                  }
-
-                  await desktop.continueBootstrapLocal()
-                } catch (err) {
-                  setLocalStart({ root: activeRoot, starting: false, error: errorMessage(err) })
-                }
-              }}
+              onClick={() => void startLocal()}
               type="button"
             >
-              <div className="flex items-center gap-2 text-aro-sm font-medium">
-                {localStarting ? (
-                  <Loader2 className="size-4 animate-spin text-muted-foreground" />
-                ) : (
-                  <Monitor className="size-4 text-muted-foreground" />
-                )}
-                <span>{copy[localPres.title]}</span>
-              </div>
-              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy[localPres.desc]}</p>
-            </button>
-            <button className="aro-runtime-choice" onClick={() => setRemoteOpen(true)} type="button">
-              <div className="flex items-center gap-2 text-aro-sm font-medium">
-                <Globe className="size-4 text-muted-foreground" />
-                <span>{copy.connectExistingTitle}</span>
-              </div>
-              <p className="mt-2 text-aro-sm leading-5 text-muted-foreground">{copy.connectExistingDesc}</p>
+              {localStarting ? <Loader2 className="size-4 animate-spin" /> : null}
+              {copy[localPres.title]}
+            </Button>
+            <button className="aro-setup-back" onClick={() => setRemoteOpen(true)} type="button">
+              {copy.connectElsewhere}
             </button>
           </div>
-
           {localStartError ? (
-            <div className="mt-4 flex items-start gap-2 text-aro-sm text-destructive">
-              <AlertCircle className="mt-0.5 size-4 shrink-0" />
-              <span>{localStartError}</span>
-            </div>
-          ) : null}
-
-          {localPres.showInstallTo ? (
-            <div className="mt-6 text-aro-xs text-muted-foreground">
-              {copy.installTo}{' '}
-              <code className="font-mono text-(--ui-text-secondary)">{state.setupChoice.activeRoot}</code>
-            </div>
+            <p className="aro-first-run-error" role="alert">
+              {localStartError}
+            </p>
           ) : null}
         </SetupFrame>
       </div>
@@ -567,206 +420,144 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   }
 
   const stages = state.manifest?.stages || []
-  const currentStage = stages.find(s => state.stages[s.name]?.state === 'running')?.name
+  const currentStage = stages.find(st => state.stages[st.name]?.state === 'running')?.name
 
   const completedCount = stages.filter(
-    s => state.stages[s.name]?.state === 'succeeded' || state.stages[s.name]?.state === 'skipped'
+    st => state.stages[st.name]?.state === 'succeeded' || state.stages[st.name]?.state === 'skipped'
   ).length
 
   const totalCount = stages.length
   const failed = Boolean(state.error)
   // Main writes a plain lead sentence and keeps the raw installer error after
-  // "Details:" (electron/bootstrap-failure-copy.ts); show them as two lines.
+  // "Details:" (electron/bootstrap-failure-copy.ts).
   const [failureLead, failureDetail] = splitFailureDetails(state.error)
-  // Count the running stage as half-done so the bar advances *during* a long
-  // stage instead of sitting frozen at the last completed step while its logs
-  // stream (e.g. "0 of 2" pinned at 0% for the whole first stage).
+  // The running stage counts as half done so the fill moves during long stages.
   const progressUnits = completedCount + (!failed && currentStage ? 0.5 : 0)
-  const progressPct = totalCount > 0 ? Math.round((progressUnits / totalCount) * 100) : 0
-  const currentStartedAt = currentStage ? state.stages[currentStage]?.startedAt : null
-  const currentElapsed = typeof currentStartedAt === 'number' ? formatElapsed(now - currentStartedAt) : ''
+  const progress = totalCount > 0 ? progressUnits / totalCount : 0
+  const percent = Math.round(progress * 100)
+  const phases: Record<string, string> = copy.phases
+  const phase = (currentStage && phases[currentStage]) || copy.phases.default
+
+  const logText = () => {
+    const text = state.log.map(entry => (entry.stage ? `[${entry.stage}] ${entry.line}` : entry.line)).join('\n')
+
+    return state.error ? `Error: ${state.error}\n\n${text}` : text
+  }
 
   return (
     <div className="aro-setup-surface z-(--z-setup)">
       <SetupFrame
-        description={failed ? copy.failedDesc : copy.activeDesc}
-        stage="runtime"
-        title={failed ? copy.failedTitle : state.active ? copy.settingUpTitle : copy.finishingTitle}
-      >
-        {/* Scrollable middle: progress, stages, error block, log */}
-        <div className="min-h-0 max-h-72 overflow-y-auto pb-2">
-          {totalCount > 0 && (
-            <div className="aro-setup-progress mb-4">
-              <div className="flex items-center justify-between gap-3 text-aro-xs text-muted-foreground">
-                <span>
-                  {copy.progress(completedCount, totalCount)}
-                  {currentStage && copy.currentStage(formatStageName(currentStage))}
-                  {currentElapsed && ` (${currentElapsed})`}
+        description={failed ? failureLead || copy.failedDesc : phase}
+        hero={
+          <div className="aro-first-run-hero" data-failed={failed || undefined}>
+              <AroFillMark failed={failed} size={88} value={failed ? 0 : progress} />
+              {failed ? null : (
+                <span className="aro-first-run-percent">
+                  {percent}
+                  <small>%</small>
                 </span>
-                <span className="tabular-nums">{progressPct}%</span>
-              </div>
-              <Progress
-                aria-label={copy.progress(completedCount, totalCount)}
-                destructive={failed}
-                size="lg"
-                value={progressPct / 100}
-              />
+              )}
             </div>
-          )}
+        }
+        stage="runtime"
+        title={failed ? copy.failedTitle : copy.settingUpTitle}
+      >
 
-          {totalCount === 0 && state.active && (
-            <div className="mb-4 flex items-center gap-2.5 text-aro-sm text-muted-foreground">
-              <Loader className="size-5" type="fourier-flow" />
-              <span>{copy.fetchingManifest}</span>
-            </div>
-          )}
-
-          {failed && state.error && (
-            <div className="mb-4 flex items-start gap-2 text-aro-sm">
-              <ErrorIcon className="mt-0.5 shrink-0" size="1rem" />
-              <div className="min-w-0">
-                <div className="font-medium text-destructive">{copy.error}</div>
-                <p className="mt-0.5 whitespace-pre-wrap break-words text-foreground/90">{failureLead}</p>
-                {failureDetail ? (
-                  <p className="mt-1 whitespace-pre-wrap break-words font-mono text-aro-xs text-muted-foreground">
-                    {failureDetail}
-                  </p>
-                ) : null}
-              </div>
-            </div>
-          )}
-
-          {stages.length > 0 && (
-            <details className="mb-4 text-aro-xs">
-              <summary className="aro-setup-disclosure">{copy.showOutput}</summary>
-              <ol className="mt-3 space-y-0.5">
-                {stages.map(stage => (
-                  <StageRow descriptor={stage} key={stage.name} now={now} result={state.stages[stage.name]} />
-                ))}
-              </ol>
-            </details>
-          )}
-
-          <div className="pt-3">
+        {failed ? (
+          <div className="aro-setup-actions">
             <Button
-              className="-ml-2 text-muted-foreground hover:text-foreground"
-              onClick={() => setLogOpen(v => !v)}
-              size="xs"
+              className="aro-setup-primary"
+              onClick={async () => {
+                // Clear main's latched failure, then reload straight back into
+                // the install instead of the welcome screen.
+                sessionStorage.setItem(AUTO_INSTALL_KEY, '1')
+
+                try {
+                  await window.hermesDesktop?.resetBootstrap?.()
+                } catch {
+                  // best effort: the reload re-runs setup either way
+                }
+
+                window.location.reload()
+              }}
               type="button"
-              variant="ghost"
             >
-              {logOpen ? <ChevronDown className={iconSize.sm} /> : <ChevronRight className={iconSize.sm} />}
-              <span>{logOpen ? copy.hideOutput : copy.showOutput}</span>
-              <span className="ml-1 tabular-nums">({copy.lines(state.log.length)})</span>
+              {copy.tryAgain}
             </Button>
-
-            {logOpen && (
-              <LogView className={cn('mt-2', failed ? 'max-h-96' : 'max-h-64')}>
-                {state.log.length === 0 ? (
-                  <div>{copy.noOutput}</div>
-                ) : (
-                  <>
-                    {state.log.map((entry, i) => (
-                      <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
-                        {entry.stage ? <span className="text-muted-foreground/60">[{entry.stage}] </span> : null}
-                        <span>{entry.line}</span>
-                      </div>
-                    ))}
-                    <div ref={logEndRef} />
-                  </>
-                )}
-              </LogView>
-            )}
           </div>
-        </div>
+        ) : (
+          <div
+            aria-label={copy.settingUpTitle}
+            aria-valuemax={100}
+            aria-valuemin={0}
+            aria-valuenow={percent}
+            className="aro-first-run-track"
+            role="progressbar"
+          >
+            <span style={{ transform: `scaleX(${progress})` }} />
+          </div>
+        )}
 
-        {/* Active footer: let the user actually cancel a running install. */}
-        {state.active && !failed && (
-          <div className="mt-5">
-            <div className="flex items-center justify-end">
-              <Button
+        <details className="aro-first-run-details" onToggle={event => setLogOpen(event.currentTarget.open)} open={logOpen}>
+          <summary className="aro-setup-disclosure">{logOpen ? copy.hideOutput : copy.showOutput}</summary>
+          {failureDetail ? <p className="aro-first-run-detail-line">{failureDetail}</p> : null}
+          <LogView className="aro-first-run-log">
+            {state.log.length === 0 ? (
+              <div>{copy.noOutput}</div>
+            ) : (
+              <>
+                {state.log.map((entry, i) => (
+                  <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
+                    {entry.line}
+                  </div>
+                ))}
+                <div ref={logEndRef} />
+              </>
+            )}
+          </LogView>
+          <div className="aro-first-run-detail-actions">
+            <button
+              className="aro-setup-back"
+              onClick={async () => {
+                try {
+                  await navigator.clipboard.writeText(logText())
+                  setCopied(true)
+                  window.setTimeout(() => setCopied(false), 1500)
+                } catch {
+                  // some environments forbid clipboard writes
+                }
+              }}
+              type="button"
+            >
+              {copied ? copy.copiedOutput : copy.copyOutput}
+            </button>
+            <button
+              className="aro-setup-back"
+              onClick={() => void window.hermesDesktop?.revealLogs?.().catch(() => undefined)}
+              type="button"
+            >
+              {copy.openLogs}
+            </button>
+            {state.active && !failed ? (
+              <button
+                className="aro-setup-back"
                 disabled={cancelling}
                 onClick={async () => {
                   setCancelling(true)
+
                   try {
                     await window.hermesDesktop?.cancelBootstrap?.()
                   } catch {
-                    // ignore -- the failed/cancelled event will surface the result
+                    // the failed/cancelled event surfaces the result
                   }
                 }}
-                size="sm"
-                variant="ghost"
+                type="button"
               >
-                {cancelling ? <Loader className="size-4" type="fourier-flow" /> : null}
                 {cancelling ? copy.cancelling : copy.cancelInstall}
-              </Button>
-            </div>
+              </button>
+            ) : null}
           </div>
-        )}
-
-        {/* Footer -- always visible, never scrolls; only renders on failure */}
-        {failed && (
-          <div className="mt-5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-aro-xs text-muted-foreground">
-                {copy.transcriptSaved}{' '}
-                <code className="font-mono text-(--ui-text-secondary)">%LOCALAPPDATA%\hermes\logs\</code>
-              </span>
-              <div className="flex gap-2">
-                <Button onClick={() => setState(EMPTY_STATE)} size="sm" variant="ghost">
-                  {t.common.close}
-                </Button>
-                <Button
-                  onClick={() => void window.hermesDesktop?.revealLogs?.().catch(() => undefined)}
-                  size="sm"
-                  variant="ghost"
-                >
-                  {copy.openLogs}
-                </Button>
-                <Button
-                  onClick={async () => {
-                    const text = state.log
-                      .map(entry => (entry.stage ? `[${entry.stage}] ${entry.line}` : entry.line))
-                      .join('\n')
-
-                    const fullText = state.error ? `Error: ${state.error}\n\n${text}` : text
-
-                    try {
-                      await navigator.clipboard.writeText(fullText)
-                      setCopied(true)
-                      window.setTimeout(() => setCopied(false), 1500)
-                    } catch {
-                      // ignore -- some environments forbid clipboard writes
-                    }
-                  }}
-                  size="sm"
-                  variant="secondary"
-                >
-                  {copied ? copy.copiedOutput : copy.copyOutput}
-                </Button>
-                <Button
-                  onClick={async () => {
-                    // Tell main.ts to clear its latched failure BEFORE we
-                    // reload. Otherwise the renderer reload calls getConnection
-                    // and main short-circuits to the latched error without
-                    // re-running install.ps1.
-                    try {
-                      await window.hermesDesktop?.resetBootstrap?.()
-                    } catch {
-                      // best-effort -- continue with reload regardless
-                    }
-
-                    window.location.reload()
-                  }}
-                  size="sm"
-                  variant="default"
-                >
-                  {copy.reloadRetry}
-                </Button>
-              </div>
-            </div>
-          </div>
-        )}
+        </details>
       </SetupFrame>
     </div>
   )

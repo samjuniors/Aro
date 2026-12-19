@@ -161,13 +161,12 @@ describe('RightSidebarPane', () => {
     expect(newTabButton).toBeDefined()
     expect(screen.getByRole('button', { name: 'Close New Tab' })).toBeDefined()
 
-    // Standalone '+' button is not present while on launchpad
-    expect(screen.queryByRole('button', { name: 'New tab · Open Launchpad' })).toBeNull()
+    // The '+' add-tab menu is always offered, launchpad or not
+    expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()
 
     // When an option like 'fleet' is opened, the active tab morphs to Fleet
     act(() => openWorkspaceTab('fleet'))
     expect(screen.getByRole('button', { name: 'Fleet' })).toBeDefined()
-    // Now the '+' button reappears for adding subsequent tabs
     expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()
   })
 

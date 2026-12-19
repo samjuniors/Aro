@@ -14,9 +14,9 @@ import { displayPath } from '@/lib/display-path'
 import { cn } from '@/lib/utils'
 import { openReviewForPath, revealReview } from '@/store/review'
 
-// ~5 rows. A turn that rewrites twenty files should still read as one card in
-// the transcript, not a wall the user has to scroll past to reach the composer.
-const MAX_ROWS_HEIGHT = '9.375rem'
+// ~8 rows (a small project's files all show). A turn that rewrites twenty files
+// still reads as one card, not a wall the user has to scroll past.
+const MAX_ROWS_HEIGHT = '15rem'
 
 /**
  * Cursor-style "N files changed" summary closing out the newest assistant turn:

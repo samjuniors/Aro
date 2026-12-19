@@ -2,7 +2,7 @@
 .aro-codex-settings-heading { display: none; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] {
-  --font-sans: 'Geist Sans', 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', Roboto, Helvetica, Arial, sans-serif;
   --font-aro-sans: var(--font-sans);
   --dt-font-sans: var(--font-sans);
   --conversation-text-font-size: var(--aro-text-sm);
@@ -227,3 +227,4 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-profile-menu, .aro-codex-toolbar-menu) { animation: none; }
 }
+

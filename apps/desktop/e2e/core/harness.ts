@@ -16,6 +16,8 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
+import { answerFolderDialog } from '../folder-dialog'
+
 import { resolveElectronBinary } from '../electron-binary'
 
 export const DESKTOP_ROOT = path.resolve(import.meta.dirname, '..', '..')
@@ -192,6 +194,8 @@ export async function launchCoreApp(env: Record<string, string>): Promise<{ app:
   app.process().stdout?.on('data', collect)
   app.process().stderr?.on('data', collect)
   APP_LOGS.set(app, lines)
+
+  await answerFolderDialog(app, env.HOME)
 
   const page = await app.firstWindow()
   // The first-session tour's driver.js scrim intercepts every click outside its target; specs

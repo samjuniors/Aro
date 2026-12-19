@@ -9,9 +9,6 @@
     "app/capabilities/plugins/plugins-tab.tsx": {
       "hexLiterals": 3
     },
-    "app/chat/composer/index.tsx": {
-      "hexLiterals": 1
-    },
     "app/chat/orb.tsx": {
       "hexLiterals": 12
     },
@@ -45,9 +42,6 @@
     "app/starmap/color.ts": {
       "hexLiterals": 1
     },
-    "aro/AgentsView.tsx": {
-      "hexLiterals": 2
-    },
     "aro/AroProjectDialog.tsx": {
       "hexLiterals": 6
     },
@@ -56,9 +50,6 @@
     },
     "aro/AroTitlebar.tsx": {
       "hexLiterals": 22
-    },
-    "aro/DesignSystemAro.tsx": {
-      "hexLiterals": 36
     },
     "aro/Icons.tsx": {
       "hexLiterals": 9

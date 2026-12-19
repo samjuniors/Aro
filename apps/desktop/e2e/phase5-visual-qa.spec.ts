@@ -40,7 +40,7 @@ test('Phase 5 Desktop Visual QA: session sidebar, search, keyboard focus, contex
   }
 
   // 2. Open Search via search button in sidebar header
-  const searchToggle = page.locator('.aro-codex-sidebar-search')
+  const searchToggle = page.locator('[data-aro-search-row]')
   await searchToggle.click()
   const searchInput = page.getByPlaceholder('Search sessions')
   await expect(searchInput).toBeVisible()

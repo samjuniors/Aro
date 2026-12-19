@@ -80,7 +80,7 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
 
     composerBaseline ??= composerGeometry
     expect(composerGeometry).toEqual(composerBaseline)
-    await expect(page.locator('[contenteditable="true"]').first()).toHaveAttribute('data-placeholder', 'Do anything')
+    await expect(page.locator('[contenteditable="true"]').first()).toHaveAttribute('data-placeholder', 'Describe a change, a bug or a feature…')
     await openAppearance()
   }
 

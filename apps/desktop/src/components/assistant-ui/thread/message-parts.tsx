@@ -9,6 +9,7 @@ import {
 import { useStore } from '@nanostores/react'
 import { type ComponentProps, type FC, type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { ThreadLink } from '@/aro/autopilot/ThreadLink'
 import { IconBrain, IconChevronDown } from '@/aro/Icons'
 import { CatalogInstallTool } from '@/components/assistant-ui/catalog-install-tool'
 import { ClarifyTool } from '@/components/assistant-ui/clarify'
@@ -142,6 +143,11 @@ const ChainToolFallback: FC<TimelineToolCallProps> = props => {
   // narrating its own tapback. Failures still render so they're debuggable.
   if (props.toolName === 'react_to_message' && !props.isError) {
     return null
+  }
+
+  // Autopilot: a thread the lead started reads as a link, failures keep the card.
+  if (props.toolName === 'kanban_create' && !props.isError) {
+    return <ThreadLink args={props.args} result={props.result} />
   }
 
   if (isCardToolName(props.toolName)) {

@@ -6,6 +6,7 @@ import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $desktopBoot } from '@/store/boot'
+import { $firstRunSetupVisible } from '@/store/first-run'
 import { $gatewaySwitching } from '@/store/gateway-switch'
 import { guidedOnboardingActive } from '@/store/onboarding-gate'
 import { $gatewayState } from '@/store/session'
@@ -46,6 +47,7 @@ export function GatewayConnectingOverlay() {
   const gatewayState = useStore($gatewayState)
   const boot = useStore($desktopBoot)
   const gatewaySwitching = useStore($gatewaySwitching)
+  const firstRunSetup = useStore($firstRunSetupVisible)
   const [previewing] = useState(forcedPreview)
   const reduce = prefersReducedMotion()
 
@@ -130,6 +132,11 @@ export function GatewayConnectingOverlay() {
 
   // Never showed (e.g. gateway already up on a warm reload) — stay out.
   if (!previewing && !connecting && !shownRef.current) {
+    return null
+  }
+
+  // First-run setup owns the window; under its translucent surface this logo would show through.
+  if (!previewing && firstRunSetup) {
     return null
   }
 

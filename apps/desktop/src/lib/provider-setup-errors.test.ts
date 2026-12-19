@@ -5,6 +5,7 @@ import { isProviderSetupErrorCode, isProviderSetupErrorMessage } from './provide
 describe('isProviderSetupErrorMessage', () => {
   it('matches generic missing-provider copy', () => {
     expect(isProviderSetupErrorMessage('Hermes is not connected to any AI provider yet.')).toBe(true)
+    expect(isProviderSetupErrorMessage('Aro is not connected to any AI provider yet. Run `aro model` to pick one.')).toBe(true)
     expect(isProviderSetupErrorMessage('No inference provider configured. Run `hermes model` to choose one.')).toBe(
       true
     )

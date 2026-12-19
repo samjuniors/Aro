@@ -14,6 +14,18 @@ const text = (id: string, role: ChatMessage['role'], body: string): ChatMessage 
   parts: [{ type: 'text', text: body }]
 })
 
+const tool = (id: string, toolName: string, args: Record<string, unknown>, result: unknown) =>
+  ({
+    type: 'tool-call',
+    toolCallId: id,
+    toolName,
+    args,
+    argsText: JSON.stringify(args),
+    result,
+    timestamp: now,
+    completedAt: now
+  }) as never
+
 /**
  * Design mode only (`?seed=1` on the port-3000 browser build): one fake session
  * with a short transcript and, with `&approval=1`, a pending approval, so layout
@@ -43,9 +55,57 @@ export function seedDesignModeSession(withApproval: boolean): string {
 
   $messages.set([
     text('u1', 'user', 'Can you split the settings page into smaller components?'),
-    text('a1', 'assistant', 'Yes. I will extract the appearance and billing sections first, then wire them back in.'),
+    {
+      id: 'a1',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'text',
+          text: 'Yes. I will extract the appearance and billing sections first, then wire them back in.'
+        },
+        tool('t1', 'read_file', { path: 'src/app/settings/index.tsx' }, { content: '…' }),
+        tool('t2', 'search_files', { pattern: 'SettingsSection', path: 'src/app/settings' }, { matches: 6 }),
+        tool('t3', 'patch', { path: 'src/app/settings/appearance.tsx' }, { success: true, diff: '+42 -0' })
+      ]
+    } as ChatMessage,
     text('u2', 'user', 'Sounds good. Keep the existing tests passing.'),
-    text('a2', 'assistant', 'Done with the first pass. Two files changed; the tests still pass.')
+    {
+      id: 'a2',
+      role: 'assistant',
+      parts: [
+        tool('t4', 'terminal', { command: 'npm test -- settings' }, { output: '15 passed, 0 failed', exit_code: 0 }),
+        {
+          ...(tool(
+            't5',
+            'write_file',
+            { path: 'src/app/settings/billing.tsx' },
+            { success: true }
+          ) as object),
+          toolResultMetadata: {
+            inline_diff: '--- a/src/app/settings/billing.tsx\n+++ b/src/app/settings/billing.tsx\n@@ -0,0 +1,3 @@\n+export function Billing() {\n+  return null\n+}',
+            diff_stats: { added: 64, removed: 0 }
+          }
+        } as never,
+        {
+          type: 'text',
+          text: [
+            'Done with the first pass. The settings page is now three small components:',
+            '',
+            '- `appearance.tsx` holds the theme and font controls',
+            '- `billing.tsx` holds the plan card and invoices',
+            '- `index.tsx` only lays the sections out',
+            '',
+            'Ran `npm test -- settings`: **15 passed, 0 failed**. One thing to check by hand:',
+            '',
+            '```tsx',
+            'export function SettingsPage() {',
+            '  return <Appearance /> // billing moved to its own route',
+            '}',
+            '```'
+          ].join('\n')
+        }
+      ]
+    } as ChatMessage
   ])
 
   if (withApproval) {
@@ -81,7 +141,13 @@ export function seedDesignModeOnboarding(): void {
   $desktopOnboarding.set({
     ...$desktopOnboarding.get(),
     configured: false,
-    flow: { currentModel: 'design-model', label: 'Design Provider', providerSlug: 'design', saving: false, status: 'confirming_model' },
+    flow: {
+      currentModel: 'design-model',
+      label: 'Design Provider',
+      providerSlug: 'design',
+      saving: false,
+      status: 'confirming_model'
+    },
     manual: false,
     requested: false
   })

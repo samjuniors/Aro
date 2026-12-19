@@ -16,8 +16,9 @@ import path from 'node:path'
 
 import type { Page } from '@playwright/test'
 
-import { writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config'
 import { readMockPrompts, runDesktopChatSmoke, waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke'
+import { writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config'
+
 import {
   buildAppEnv,
   DIRECT_STDIO_APP_ENV,
@@ -52,10 +53,12 @@ async function enterNativeMode(page: Page): Promise<void> {
 
   const runtime = await page.evaluate(async () => {
     const bridge = (window as any).hermesDesktop?.aroRuntime
-    if (!bridge) throw new Error('Native Aro runtime IPC bridge missing')
+
+    if (!bridge) {throw new Error('Native Aro runtime IPC bridge missing')}
     await bridge.setTransportMode('direct-stdio')
     const started = await bridge.start('default')
     const diag = await bridge.diagnostics('default')
+
     return {
       state: started.state,
       transport: started.transport,
@@ -64,6 +67,7 @@ async function enterNativeMode(page: Page): Promise<void> {
       diagnosticState: diag.state
     }
   })
+
   expect(runtime).toEqual({
     state: 'ready', transport: 'direct-stdio',
     needsGateway: false, needsHttpServer: false,
@@ -89,6 +93,7 @@ const viewport = (page: Page) => page.locator('[data-slot="aui_thread-viewport"]
 /** Have the mock model call the real terminal tool on a sandbox directory, gated by manual approval. */
 function gatedDelete(victim: string): string {
   const command = `rm -rf -- ${JSON.stringify(victim.split(path.sep).join('/'))}`
+
   return `E2E_CALL(terminal)[${JSON.stringify({ command })}]`
 }
 
@@ -175,6 +180,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
       mockUrl, phase: 'installed',
       outDir: test.info().outputPath('native-direct-stdio-after-stop')
     })
+
     expect(receipt.turnComplete).toBe(true)
     expect(receipt.requestWitness.prompt).toContain(receipt.prompt)
     expect(receipt.transcript.assistant.error).toBe(false)
@@ -202,7 +208,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
 
     // E2E_CALL only issues a tool call when the history holds no tool result
     // yet, so the second decision runs in a fresh native session.
-    await page.getByRole('button', { name: 'New chat' }).first().click()
+    await page.getByRole('button', { name: /^New (chat|task)$/ }).first().click()
     await expect(viewport(page)).not.toContainText('E2E_CALL_RESULT', { timeout: 30_000 })
 
     const approved = path.join(sandbox.root, 'victim-run')
@@ -219,6 +225,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const approvedResult = await viewport(page).innerText()
     // The authorization contract: approval releases the call to execution.
     expect(approvedResult).not.toContain('Command denied by user')
+
     // The side effect needs the bash Hermes requires (Git for Windows). A host
     // without it reports that honestly; then only the authorization is proven.
     // The fixture hands the host's Git Bash to the worker; only a host with no Git may skip.
@@ -227,6 +234,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     } else {
       test.info().annotations.push({ type: 'host-limit', description: 'No bash on host: approved side effect not observable' })
     }
+
     await page.screenshot({ path: test.info().outputPath('native-approval-done.png') })
   })
 
@@ -239,6 +247,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const first = await runDesktopChatSmoke(fx.page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-before-restart')
     })
+
     expect(first.turnComplete).toBe(true)
     const sessionHash = await fx.page.evaluate(() => window.location.hash)
     expect(sessionHash, 'the completed turn must live under a session route').not.toBe('#/')
@@ -247,10 +256,12 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     await fx.app.close()
     const relaunched = await launchDesktop(buildAppEnv(sandbox, DIRECT_STDIO_APP_ENV))
     const closeOriginal = fx.cleanup
+
     fx.cleanup = async () => {
       await relaunched.app.close().catch(() => undefined)
       await closeOriginal()
     }
+
     const page = relaunched.page
     await enterNativeMode(page)
     await page.evaluate(hash => {
@@ -264,6 +275,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const second = await runDesktopChatSmoke(page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-after-restart')
     })
+
     expect(second.turnComplete).toBe(true)
     expect(second.transcript.assistant.error).toBe(false)
     expect(await page.evaluate(() => window.location.hash), 'follow-up stays in the resumed session').toBe(sessionHash)
@@ -283,12 +295,14 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const diag = () => page.evaluate(() => (window as any).hermesDesktop.aroRuntime.diagnostics('default'))
     const before = await diag()
     expect(before.pid, 'native worker pid').toBeGreaterThan(0)
+
     // A real forced kill of the worker process tree (not a simulated exception).
     if (process.platform === 'win32') {
       execFileSync('taskkill', ['/F', '/T', '/PID', String(before.pid)], { stdio: 'ignore' })
     } else {
       process.kill(before.pid, 'SIGKILL')
     }
+
     mock.releaseHeldStream()
 
     // The interrupted turn must stop claiming to run; it must not hang or fake completion.
@@ -299,6 +313,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     // The supervisor restarts a fresh worker.
     await expect.poll(async () => {
       const d = await diag()
+
       return d.state === 'ready' && d.pid !== before.pid
     }, { timeout: 90_000, message: 'worker restarted with a new pid' }).toBe(true)
 
@@ -308,6 +323,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     // to check state before redoing anything; tool calls in it stay approval-gated.
     const RECOVERY_NOTE = 'check the current state before redoing anything'
     const killedSends = () => readMockPrompts(mockUrl).then(prompts => prompts.filter(p => p.includes(killedPrompt)))
+
     // A later user turn carries the unanswered killed message in its history
     // (consecutive user rows merge), so requests for that later prompt are not re-sends.
     const assertNoVerbatimReplay = async (laterPrompt?: string) => {
@@ -316,11 +332,13 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
       expect(sends.filter(p => !p.includes(RECOVERY_NOTE)), 'the original prompt was sent exactly once').toHaveLength(1)
       expect(sends.length, 'recovery is bounded').toBeLessThanOrEqual(3)
     }
+
     await assertNoVerbatimReplay()
 
     const receipt = await runDesktopChatSmoke(page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-after-worker-kill')
     })
+
     expect(receipt.turnComplete).toBe(true)
     expect(receipt.transcript.assistant.error).toBe(false)
     await assertNoVerbatimReplay(receipt.prompt)
@@ -341,16 +359,20 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const defaultTurn = await runDesktopChatSmoke(page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-profile-default')
     })
+
     expect(defaultTurn.turnComplete).toBe(true)
 
     const workPrompt = `Work profile only ${Date.now()}`
+
     const work = await page.evaluate(async text => {
       const rt = (window as any).hermesDesktop.aroRuntime
       const started = await rt.start('work')
       const created = await rt.request({ method: 'session.create', params: { source: 'desktop' }, profile: 'work' })
       await rt.request({ method: 'prompt.submit', params: { session_id: created.session_id, text }, profile: 'work', timeoutMs: 120_000 })
+
       return { pid: started.pid as number, state: started.state as string }
     }, workPrompt)
+
     expect(work.state).toBe('ready')
     await expect.poll(async () => (await readMockPrompts(mockUrl)).some(p => p.includes(workPrompt)),
       { timeout: 90_000, message: 'the work profile turn reached the provider' }).toBe(true)
@@ -358,18 +380,22 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     // Wait for the work turn to persist before reading listings.
     const listings = () => page.evaluate(async () => {
       const rt = (window as any).hermesDesktop.aroRuntime
+
       const previews = async (profile: string) =>
         ((await rt.request({ method: 'session.list', params: { limit: 50 }, profile })).sessions as any[])
           .map(row => String(row.preview ?? ''))
+
       const sidebar = async (profile: string) =>
         ((await (window as any).hermesDesktop.api({ path: '/api/profiles/sessions/sidebar?recents_limit=50', profile }))
           .recents.sessions as any[]).map(row => String(row.preview ?? ''))
+
       return {
         defaultPid: (await rt.diagnostics('default')).pid as number,
         default: await previews('default'), work: await previews('work'),
         defaultSidebar: await sidebar('default'), workSidebar: await sidebar('work')
       }
     })
+
     const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/\.\.\.$/, '')))
     await expect.poll(async () => mentions((await listings()).work, workPrompt), { timeout: 60_000 }).toBe(true)
     const listed = await listings()
@@ -391,6 +417,7 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const defaultTurn = await runDesktopChatSmoke(page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-switch-default')
     })
+
     expect(defaultTurn.turnComplete).toBe(true)
 
     const workHome = path.join(sandbox.hermesHome, 'profiles', 'work')
@@ -409,15 +436,19 @@ test.describe('Aro native renderer chat: no Hermes server (release gate)', () =>
     const workTurn = await runDesktopChatSmoke(page, {
       mockUrl, phase: 'installed', outDir: test.info().outputPath('native-switch-work')
     })
+
     expect(workTurn.turnComplete).toBe(true)
 
     const listed = await page.evaluate(async () => {
       const rt = (window as any).hermesDesktop.aroRuntime
+
       const previews = async (profile: string) =>
         ((await rt.request({ method: 'session.list', params: { limit: 50 }, profile })).sessions as any[])
           .map(row => String(row.preview ?? ''))
+
       return { default: await previews('default'), work: await previews('work') }
     })
+
     const mentions = (rows: string[], prompt: string) => rows.some(row => row.length > 0 && prompt.startsWith(row.replace(/\.\.\.$/, '')))
     expect(mentions(listed.work, workTurn.prompt), 'the turn after the switch ran on the work profile').toBe(true)
     expect(mentions(listed.default, workTurn.prompt), 'and did not land on default').toBe(false)

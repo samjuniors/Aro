@@ -46,7 +46,7 @@ export function AroPlanSection({ onOpenProviders }: AroPlanSectionProps) {
           {onOpenProviders && (
             <Button onClick={onOpenProviders} size="sm" type="button" variant="outline">
               <KeyRound className="size-3.5" />
-              Models & Providers
+              Providers & keys
             </Button>
           )}
         </div>

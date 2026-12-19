@@ -40,7 +40,8 @@ export function isCardToolName(toolName: string): toolName is CardToolName {
 export const CONNECTION_CARD_KEY = 'manage_connections:card'
 
 export function isCardTool(toolName: string): boolean {
-  return isCardToolName(toolName) || toolName === CONNECTION_CARD_KEY || isFileEditTool(toolName)
+  // kanban_create: an Autopilot thread link stands on its own, outside the "Used N tools" run.
+  return isCardToolName(toolName) || toolName === CONNECTION_CARD_KEY || isFileEditTool(toolName) || toolName === 'kanban_create'
 }
 
 // Activity tools that render nothing at all: `todo` parts are hoisted to a

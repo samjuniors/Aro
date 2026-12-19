@@ -106,15 +106,15 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Set up Aro Desktop')).toBeTruthy()
-    expect(screen.getByText('Connect to existing Aro')).toBeTruthy()
-    expect(screen.getByText('Install Aro locally')).toBeTruthy()
-    expect(screen.getByText(/Will install to/i)).toBeTruthy()
+    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
+    expect(screen.getByText('Connect to Aro on another machine')).toBeTruthy()
+    expect(screen.getByText('Install Aro')).toBeTruthy()
+    expect(screen.queryByText(/Will install to/i)).toBeNull()
     expect(screen.queryByText(/steps complete/i)).toBeNull()
     expect(screen.queryByText(/Fetching installer manifest/i)).toBeNull()
   })
 
-  it('continues local bootstrap only when Install Aro locally is selected', async () => {
+  it('continues local bootstrap only when Install Aro is selected', async () => {
     const desktop = installDesktopMock(
       bootstrapState({
         setupChoice: {
@@ -128,17 +128,17 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Install Aro locally'))
+    fireEvent.click(await screen.findByText('Install Aro'))
 
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
-    expect(screen.getByText('Set up Aro Desktop')).toBeTruthy()
+    expect(screen.getByText('Set up Aro on this computer')).toBeTruthy()
 
     act(() => {
       desktop.emitBootstrapEvent({ type: 'manifest', protocolVersion: 1, stages: [] })
     })
 
-    await waitFor(() => expect(screen.queryByText('Set up Aro Desktop')).toBeNull())
-    expect(screen.getByText(/Fetching installer manifest/i)).toBeTruthy()
+    await waitFor(() => expect(screen.queryByText('Set up Aro on this computer')).toBeNull())
+    expect(screen.getByText('Installing Aro')).toBeTruthy()
   })
 
   it('surfaces a recoverable error when the local-bootstrap bridge is unavailable', async () => {
@@ -156,7 +156,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    const install = (await screen.findByText('Install Aro locally')).closest('button') as HTMLButtonElement
+    const install = (await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     expect(
@@ -183,7 +183,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     // Click the instant the choice paints, before React drains the passive
     // effect that reacts to the first snapshot. A loaded runner hits this
     // window by accident; observing the DOM directly hits it every time.
-    const install = (await whenPresent('Install Aro locally')).closest('button') as HTMLButtonElement
+    const install = (await whenPresent('Install Aro')).closest('button') as HTMLButtonElement
     fireEvent.click(install)
 
     await act(async () => {
@@ -208,7 +208,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     desktop.continueBootstrapLocal = undefined as never
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click((await screen.findByText('Install Aro locally')).closest('button') as HTMLButtonElement)
+    fireEvent.click((await screen.findByText('Install Aro')).closest('button') as HTMLButtonElement)
     expect(
       await screen.findByText('Local installation could not start. Restart Aro Desktop and try again.')
     ).toBeTruthy()
@@ -234,7 +234,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
 
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
     expect(screen.getByText('Test connection')).toBeTruthy()
@@ -250,13 +250,13 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
     expect(await screen.findByText('Gateway URL')).toBeTruthy()
 
     fireEvent.click(screen.getByText('Back'))
 
-    expect(await screen.findByText('Set up Aro Desktop')).toBeTruthy()
-    expect(screen.getByText('Install Aro locally')).toBeTruthy()
+    expect(await screen.findByText('Set up Aro on this computer')).toBeTruthy()
+    expect(screen.getByText('Install Aro')).toBeTruthy()
   })
 
   it('requires a successful token connection test before applying remote config', async () => {
@@ -268,14 +268,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       ok: true,
       version: '0.17.0'
     })
@@ -287,9 +287,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
-      target: { value: 'https://gateway.example.com/hermes' }
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+      target: { value: 'https://gateway.example.com/aro' }
     })
 
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
@@ -309,11 +309,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'token',
         remoteToken: 'session-secret',
-        remoteUrl: 'https://gateway.example.com/hermes'
+        remoteUrl: 'https://gateway.example.com/aro'
       })
     })
 
-    await screen.findByText('Connected to https://gateway.example.com/hermes (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/aro (0.17.0).')
     expect(apply.disabled).toBe(false)
 
     fireEvent.click(screen.getByText('Apply and reconnect'))
@@ -323,7 +323,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'token',
         remoteToken: 'session-secret',
-        remoteUrl: 'https://gateway.example.com/hermes'
+        remoteUrl: 'https://gateway.example.com/aro'
       })
     })
     await waitFor(() => expect(screen.queryByText('Gateway URL')).toBeNull())
@@ -338,14 +338,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       ok: true,
       version: '0.17.0'
     })
@@ -353,9 +353,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
-      target: { value: 'https://gateway.example.com/hermes' }
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+      target: { value: 'https://gateway.example.com/aro' }
     })
 
     await act(async () => {
@@ -366,7 +366,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
       target: { value: 'session-secret' }
     })
     fireEvent.click(screen.getByText('Test connection'))
-    await screen.findByText('Connected to https://gateway.example.com/hermes (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/aro (0.17.0).')
 
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
     fireEvent.click(apply)
@@ -385,19 +385,19 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'oauth',
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       error: null,
       providers: [{ displayName: 'Username & Password', name: 'password', supportsPassword: true }],
       reachable: true,
       version: '0.17.0'
     })
     desktop.oauthLoginConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       connected: true,
       ok: true
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       ok: true,
       version: null
     })
@@ -405,9 +405,9 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     render(<DesktopInstallOverlay />)
 
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
-    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/hermes'), {
-      target: { value: 'https://gateway.example.com/hermes' }
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    fireEvent.change(await screen.findByPlaceholderText('https://gateway.example.com/aro'), {
+      target: { value: 'https://gateway.example.com/aro' }
     })
 
     await act(async () => {
@@ -415,10 +415,10 @@ describe('DesktopInstallOverlay first-run setup', () => {
     })
 
     expect(screen.queryByText('Sign in with Username & Password')).toBeNull()
-    fireEvent.click(await screen.findByText('Sign in'))
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in' }))
 
     await waitFor(() => {
-      expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://gateway.example.com/hermes')
+      expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://gateway.example.com/aro')
     })
 
     fireEvent.click(screen.getByText('Test connection'))
@@ -428,11 +428,11 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'oauth',
         remoteToken: undefined,
-        remoteUrl: 'https://gateway.example.com/hermes'
+        remoteUrl: 'https://gateway.example.com/aro'
       })
     })
 
-    await screen.findByText('Connected to https://gateway.example.com/hermes.')
+    await screen.findByText('Connected to https://gateway.example.com/aro.')
     const apply = screen.getByText('Apply and reconnect').closest('button') as HTMLButtonElement
     expect(apply.disabled).toBe(false)
     fireEvent.click(apply)
@@ -442,7 +442,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
         mode: 'remote',
         remoteAuthMode: 'oauth',
         remoteToken: undefined,
-        remoteUrl: 'https://gateway.example.com/hermes'
+        remoteUrl: 'https://gateway.example.com/aro'
       })
     })
   })
@@ -471,8 +471,8 @@ describe('DesktopInstallOverlay first-run setup', () => {
       })
     )
     render(<DesktopInstallOverlay />)
-    fireEvent.click(await screen.findByText('Connect to existing Aro'))
-    const url = screen.getByPlaceholderText('https://gateway.example.com/hermes')
+    fireEvent.click(await screen.findByText('Connect to Aro on another machine'))
+    const url = screen.getByPlaceholderText('https://gateway.example.com/aro')
     fireEvent.change(url, { target: { value: 'https://a.example' } })
     fireEvent.click(await screen.findByRole('button', { name: /Sign in with/ }))
     await waitFor(() => expect(desktop.oauthLoginConnectionConfig).toHaveBeenCalledWith('https://a.example'))
@@ -484,7 +484,7 @@ describe('DesktopInstallOverlay first-run setup', () => {
     expect(saveConnectionConfig).not.toHaveBeenCalled()
     expect(desktop.applyConnectionConfig).not.toHaveBeenCalled()
     fireEvent.click(screen.getByText('Back'))
-    fireEvent.click(await screen.findByText('Install Aro locally'))
+    fireEvent.click(await screen.findByText('Install Aro'))
     expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1)
     expect(saveConnectionConfig).not.toHaveBeenCalled()
   })
@@ -511,14 +511,14 @@ describe('DesktopInstallOverlay first-run setup', () => {
 
     desktop.probeConnectionConfig.mockResolvedValue({
       authMode: 'token',
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       error: null,
       providers: [],
       reachable: true,
       version: '0.17.0'
     })
     desktop.testConnectionConfig.mockResolvedValue({
-      baseUrl: 'https://gateway.example.com/hermes',
+      baseUrl: 'https://gateway.example.com/aro',
       ok: true,
       version: '0.17.0'
     })
@@ -528,8 +528,8 @@ describe('DesktopInstallOverlay first-run setup', () => {
       return { mode: 'remote' }
     })
 
-    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/hermes'), {
-      target: { value: 'https://gateway.example.com/hermes' }
+    fireEvent.change(screen.getByPlaceholderText('https://gateway.example.com/aro'), {
+      target: { value: 'https://gateway.example.com/aro' }
     })
 
     await act(async () => {
@@ -540,43 +540,64 @@ describe('DesktopInstallOverlay first-run setup', () => {
       target: { value: 'session-secret' }
     })
     fireEvent.click(screen.getByText('Test connection'))
-    await screen.findByText('Connected to https://gateway.example.com/hermes (0.17.0).')
+    await screen.findByText('Connected to https://gateway.example.com/aro (0.17.0).')
     fireEvent.click(screen.getByText('Apply and reconnect'))
 
     await waitFor(() => expect(screen.queryByText('Gateway URL')).toBeNull())
     expect(screen.queryByText('Aro needs a one-time install')).toBeNull()
   })
 
-  it('dismisses a cancelled/failed install via the footer Close button, without reloading or resetting bootstrap', async () => {
-    const desktop = installDesktopMock(bootstrapState({ error: 'cancelled by user' }))
+  it('shows one plain error with Try again, which resets setup and reloads into the install', async () => {
+    const desktop = installDesktopMock(
+      bootstrapState({ error: "Aro couldn't download its files. Check your internet connection, then try again.\nDetails: git clone failed" })
+    )
+
+    const reload = vi.fn()
+    vi.stubGlobal('location', { ...window.location, reload })
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Installation failed')).toBeTruthy()
+    expect(await screen.findByText('Setup didn’t finish')).toBeTruthy()
+    expect(screen.getByText(/couldn't download its files/)).toBeTruthy()
+    expect(screen.queryByText('Close')).toBeNull()
 
-    fireEvent.click(screen.getByText('Close'))
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
 
-    await waitFor(() => expect(screen.queryByText('Installation failed')).toBeNull())
-    expect(desktop.resetBootstrap).not.toHaveBeenCalled()
+    await waitFor(() => expect(reload).toHaveBeenCalled())
+    expect(desktop.resetBootstrap).toHaveBeenCalled()
+    expect(sessionStorage.getItem('aro.firstRun.autoInstall')).toBe('1')
+    vi.unstubAllGlobals()
+    sessionStorage.clear()
   })
 
-  it('dismisses a failed install on Escape', async () => {
+  it('keeps a failed install on screen when Escape is pressed', async () => {
     installDesktopMock(bootstrapState({ error: 'cancelled by user' }))
 
     render(<DesktopInstallOverlay />)
 
-    expect(await screen.findByText('Installation failed')).toBeTruthy()
-
+    expect(await screen.findByText('Setup didn’t finish')).toBeTruthy()
     fireEvent.keyDown(window, { key: 'Escape' })
+    expect(screen.getByText('Setup didn’t finish')).toBeTruthy()
+  })
 
-    await waitFor(() => expect(screen.queryByText('Installation failed')).toBeNull())
+  it('starts the install by itself after Try again reloads the welcome screen', async () => {
+    sessionStorage.setItem('aro.firstRun.autoInstall', '1')
+
+    const desktop = installDesktopMock(
+      bootstrapState({ setupChoice: { platform: 'win32', activeRoot: 'C:\\Aro', local: 'none', bundled: false } })
+    )
+
+    render(<DesktopInstallOverlay />)
+
+    await waitFor(() => expect(desktop.continueBootstrapLocal).toHaveBeenCalledTimes(1))
+    expect(sessionStorage.getItem('aro.firstRun.autoInstall')).toBeNull()
   })
 })
 
 it.each([
-  ['installed', false, 'Use Aro on this computer', /already installed here/i, false],
-  ['bundled', true, 'Use Aro on this computer', /included with this app/i, false],
-  [undefined, false, 'Install Aro locally', /Will install to/i, true]
+  ['installed', false, 'Start Aro', /already on this computer/i, false],
+  ['bundled', true, 'Start Aro', /already on this computer/i, false],
+  [undefined, false, 'Install Aro', /downloads what it needs once/i, false]
 ] as const)(
   'local presentation for %s (including old backends)',
   async (
@@ -600,8 +621,8 @@ it.each([
     expect(screen.getByText(description)).toBeTruthy()
     expect(screen.queryByText(/Will install to/i) !== null).toBe(footer)
 
-    if (!footer) {
-      expect(screen.queryByText('Install Aro locally')).toBeNull()
+    if (local !== undefined) {
+      expect(screen.queryByText('Install Aro')).toBeNull()
     }
   }
 )

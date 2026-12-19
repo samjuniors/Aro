@@ -99,7 +99,7 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
   Step 1 verified 2026-12-14: the backend already sends the per-file manifest in `session.context_breakdown.context_files`
   (`agent/context_file_sources.py`, `tui_gateway/methods_session.py`); the desktop type has it but nothing rendered it. Step 2 is
   renderer-only (no RPC change). Not covered: mid-session subdirectory hints (not in the manifest) — follow-up if wanted.
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/110 (branch `aro/cw-2026-12-14-context-files-panel`) — awaiting founder review.
+  Status: merged 2026-12-14 (PR https://github.com/samjuniors/Aro/pull/110, merge 435a8ad0; recorded by the 2026-12-15 watch).
 - Folded into CW-4: OTel span enrichment / OTel export gateways (Claude Code 2.1.346, Codex 0.177) — keep, don't headline.
 - Folded into CW-1: multiplayer agent rooms now ship in Cursor (12-07), Perplexity Teammates (12-09) and Grok Build 2.0.5 — position only on
   what CW-1 proves (self-hosted, profile-isolated rooms, room grants), not on "multiplayer".
@@ -115,12 +115,16 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   untrusted event text into that session via `gateway/mirror.py::mirror_to_session(session_id=…, role="user")`, unbound events keep
   today's one-shot run. Accept: ADR in `docs/adr/` with alternatives, invariants (alternation, cache, profile scope, signature), test plan.
   Size: S (doc only).
-  Status: in draft PR https://github.com/samjuniors/Aro/pull/109 (branch `aro/cw-2026-12-13-pr-session-binding-adr`) — awaiting founder review.
+  Status: superseded — PR #109 closed 2026-12-14; the ADR (accepted, with "As built") and phase 1 landed via PR #113 (merge d22b04ec).
 - [ ] CW-11. **Resume with an unavailable model** (ADD, verify first; Antigravity 2.40 fixed the same class 12-11). Step 1: E2E against a
   temp `HERMES_HOME` — resume a session whose stored model/provider is no longer configured; record whether it hard-fails, silently
   swaps, or tells the user. Step 2 only if it fails or swaps silently: fall back to the profile default and say so in one visible notice,
   without rewriting past turns or the system prompt mid-conversation. Files likely: session resume paths in `tui_gateway/`, `cli.py`
   mixins, `agent/agent_init.py`. Size: S verify / M fix.
+  Step 1 verified 2026-12-16 (temp `HERMES_HOME`): signed-out saved provider hard-fails with `AuthError`; a removed, unhealable provider
+  silently sent the saved model to the profile's provider. Step 2 built in `tui_gateway/server.py` only (profile default + existing one-shot
+  notice; ADR 0036 proposed). CLI `--resume` not changed.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/132 (branch aro/cw-2026-12-16-resume-unavailable-model) — awaiting founder review.
 - Folded into CW-4: multi-channel scheduled delivery (Aro `cron/scheduler_delivery.py`), fail-closed hooks (`agent/shell_hooks.py`),
   plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
   Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
@@ -136,7 +140,94 @@ Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule
   no env var; no system-prompt change. Accept: a goal with a small cap pauses after the turn that crosses it, status shows spend,
   resume needs an explicit `/goal resume`. Files likely: `aro_cli/goals.py`, `aro_cli/goal_command.py`, `gateway/run_goals.py`,
   `aro_cli/config_defaults.py`, `tests/aro_cli/`. Size: S verify / M build.
+  Step 1 verified 2026-12-17 (code trace + real SessionDB test): agent in-memory counters reset when the agent is rebuilt (resume,
+  gateway eviction); SessionDB keeps per-session delta rows (no absolute writer left) and compression rotates the session id. Built
+  on the DB rows: baseline at set/resume, parent banked in `migrate_goal_to_session`, `/goal cap <tokens|off>`, `goals.max_tokens`
+  (default off), pause after the crossing turn, spend in `/goal status`; ADR 0037 proposed. Not built: USD cap, 70/85% warnings.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/145 (branch aro/cw-2026-12-17-goal-token-cap) — awaiting founder review.
 - CW-10 picked today (verify done, renderer-only build) — see its entry above.
 - Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
   headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
 - Not pursued: a restricted JS runtime for PTC (duplicates `execute_code`), persistent-reasoning model switch (D-25 intake owns models).
+
+### 2026-12-15 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-15.md`. Not scope; same draft-PR rule as above.
+
+- [ ] CW-13. **Catastrophic-delete floor: close spelling gaps** (ADD, top pick; Claude Code 2.1.347 refuses `rm` of home/disk/system
+  roots, 12-14). Verified 2026-12-15 by probe: `/bin/rm -rf /`, `command rm -rf /`, `nice rm -rf ~`, `timeout 5 rm -rf ~`,
+  `rm -rf /usr/`, `rm -rf /Users` are only "dangerous", so yolo / `approvals.mode=off` / cron approve mode run them. Extend the existing
+  `HARDLINE_PATTERNS` (no new tool/config): rm by absolute path, `command`/`nice`/`timeout` wrappers, trailing slash on protected
+  roots, macOS `/Users` and `/System`. `find … -delete` stays an approval prompt (blocking it would break `find ~ -name '*.pyc' -delete`).
+  Accept: every listed spelling hardline-blocked; the existing `_HARDLINE_ALLOW` list still passes; new cases red on base.
+  Files: `tools/approval_detection.py`, `tests/tools/test_hardline_blocklist.py`. Size: S.
+  Status: merged 2026-12-15 via PR #129 (merge 459173a8), which superseded draft #121 and fixed an exponential regex backtrack in the
+  `timeout` wrapper pattern (`timeout -s -s …`). Lesson for future floor edits: fuzz new wrapper alternations for catastrophic backtracking.
+- Folded into CW-4: OTel export retry, runner healthz/secret rotation (Claude Code 2.1.347) — keep, don't headline.
+- Not pursued: auto-mode "allow what I blocked" prompt (approval prompt already offers once/session/always), plan-mode clarifying
+  questions (Plan approval mode just landed in #118), user-facing agent eval (`/eval-builder`, Gemini environment-based eval) — revisit
+  after CW-12/CW-9. New lead: MCP "tasks" (long-running calls) support in Aro's MCP client — unchecked.
+- Addendum 2026-12-15 (China-lab sweep: DeepSeek, Kimi, Z.ai ZCode, Qwen, MiniMax): no new item — Aro already has computer use,
+  on-demand tool loading, invalid-argument recovery and per-child delegation models. **Re-rank: CW-11 is the next pick after CW-13**;
+  Kimi Code 2.7.3 (11-24) fixed the same "session won't open after its model became unavailable" class as Antigravity 2.40.
+
+### 2026-12-16 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-16.md`. Not scope; same draft-PR rule as above.
+
+- CW-11 picked today (verify done, built) — see its entry above; draft PR #132.
+- [ ] CW-14. **Billing-class guard on model fallback** (ADD, verify first; Claude Code 2.1.348 stops before continuing a chat on another
+  account, 12-15). Step 1: from data Aro already has (credential source: OAuth/pool vs API key vs local endpoint), check whether resume
+  (CW-11) or the fallback chain can move a chat from subscription/local to a metered key, and whether the user learns before the turn.
+  Step 2 only if it can: show the switch before the turn in attended sessions; in unattended runs (cron, gateway rooms) stop with a clear
+  error unless `config.yaml` allows it. No env var, no system-prompt change. Accept: E2E against a temp `HERMES_HOME` for both outcomes.
+  Files likely: `tui_gateway/server.py` (`_resolve_agent_model_runtime`), `aro_cli/fallback_config.py`, `aro_cli/runtime_provider.py`,
+  `cron/`, `tests/tui_gateway/`. Size: S verify / M build.
+  Step 1 verified 2026-12-18: the model fallback chain is opt-in and already posts a notice; the gap is the credential pool — an
+  OAuth (subscription) entry and an API-key entry for one provider rotated a limited session onto the key with only a log line, and new
+  sessions selected the key while the subscription was benched. Built: "Billing switch" notice on OAuth→key rotation +
+  `credential_pool_allow_metered_rotation` (config.yaml, default true; false keeps such pools off the key). ADR 0038 proposed.
+  Not built: block-by-default for unattended runs, same flag for the model fallback chain, attended ask-before-switch.
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/148 (branch aro/cw-2026-12-18-billing-class-guard) — awaiting founder review.
+- Re-rank: **CW-12 (goal spend cap) is the next pick** — ZCode 4.2.1 (12-15) pauses workflows at usage limits with an auto-continue toggle.
+- Folded into CW-4: MCP client / compaction tracing (Claude Platform 12-15..16), partner-plugin counts and browser URL allowlists
+  (Antigravity 2.41.1) — keep, don't headline.
+- Not pursued: Decisions API / auto reasoning escalation (D-25 intake owns models), CodeMender dashboards, Skydive parity (Aro has computer
+  use), git-dir restriction (SECURITY.md §3.2), MiniMax MFlashKV / Finance Last Exam (infra/benchmark).
+
+### 2026-12-17 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule as above.
+
+- CW-12 picked today (verify done, built) — see its entry above; draft PR #145. Codex CLI 0.178 (12-15) warns at 70%/85% of a
+  monthly spend limit: a follow-up on CW-12's numbers if the founder wants it, not a new item.
+- [ ] CW-15. **MCP server events into the running session** (ADD, verify first; Claude Code 2.1.349 subscribes to MCP server events,
+  12-16). Step 1: list which MCP servers in Aro's catalog advertise `resources.subscribe`; confirm Aro's MCP client has no
+  subscription handling (grep found none under `tools/` 12-17); check whether the ADR 0035 mirror path (`gateway/mirror.py`) can
+  carry a non-webhook event source unchanged. Step 2 only if a catalog server emits events users want: subscribe per session (opt-in),
+  deliver updates between turns as labelled untrusted text through that path — never a mid-loop user message, no cache break, no new
+  core tool, profile-scoped. Accept: E2E against a temp `HERMES_HOME` with a stub MCP server emitting `notifications/resources/updated`.
+  Files likely: `tools/mcp_tool_*.py`, `gateway/mirror.py`, `tests/tools/`. Size: S verify / M build.
+- Re-rank: **CW-14 (billing-class guard, S verify) is the next pick**, then CW-9, then CW-15.
+- Folded into CW-4: OTel export GA (Claude Platform 12-16), subagent concurrency limits, voice coding (Claude Code beta, press 12-16),
+  free computer use (Gemini, press 12-15) — keep, don't headline.
+- DIFFERENTIATE (no build): Aro already strips host credentials from stdio MCP children (`tools/mcp_tool_config.py::_build_safe_env`;
+  Grok Build 3.34 fixed this 12-10) and refuses same-name skill shadowing (`tools/skills_tool.py`; Claude Code 2.1.349 12-16).
+- Not pursued: queued `/compress` during a reply (Kimi 2.10.1; me-too), auto-applied MCP config (conflicts with the cache invariant),
+  Sign in with Claude, Rust SDK, usage-by-tag analytics, NVIDIA Nemotron 3.5 Decision (D-25 intake owns models).
+
+### 2026-12-18 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule as above.
+
+- CW-14 picked today (verify done, built) — see its entry above; draft PR #148.
+- [ ] CW-16. **MCP argument-scoped deny/ask rules** (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
+  12-17). Step 1: check whether the existing user deny rules / permanent allowlist (`tools/approval_floors.py`) and their config shape
+  can take an MCP form (`mcp_<server>_<tool>(arg:glob)`) without a new rule language; list which catalog MCP write tools users would
+  scope (repo, path, channel). Step 2 only if reusable: deny and always-ask rules first (fail-closed, never a broadening allow),
+  matched on the call's top-level arguments before the RPC fires; no new core tool, no env var, profile-scoped config.
+  Accept: E2E against a temp `HERMES_HOME` with a stub MCP server — a denied argument is blocked before transport, a non-matching
+  call follows today's trust/readOnlyHint path. Files likely: `tools/approval_floors.py`, `tools/mcp_tool_handlers.py`,
+  `aro_cli/config_defaults.py`, `tests/tools/`. Size: S verify / M build.
+- Re-rank: **CW-9 (steer-through-compression, S verify) is the next pick**, then CW-15, then CW-16.
+- DIFFERENTIATE (no build): Aro's hardline delete floor already runs before allow rules, yolo and `approvals.mode=off` (CW-13);
+  Claude Code 2.1.352 made the same change for auto mode 12-17.
+- Folded into CW-4: partner-plugin counts and sectioned settings (Antigravity 2.42.0), OTel tool-name enrichment (Claude Code 2.1.352).
+- Not pursued: `/code-review --stack` (niche stacked-branch workflow), `pluginRedirects` managed setting, Enterprise Frontier
+  Safeguards, Model Hardware Standard (physical devices; outside Aro's scope).

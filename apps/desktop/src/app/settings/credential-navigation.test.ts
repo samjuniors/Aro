@@ -50,4 +50,24 @@ describe('credential navigation ownership', () => {
       expect(result).toContain(vault)
     }
   })
+
+  it('folds the default-model page into one Models entry at its place, keeping every handler', () => {
+    const groups: OverlayNavGroup[] = [
+      link('overview'),
+      link('config:model', true),
+      link('config:safety'),
+      { ...link('providers'), children: [link('pview:accounts'), link('pview:keys')] }
+    ]
+
+    const result = groupCredentialNavigation(groups, copy)
+
+    expect(result.map(group => group.id)).toEqual(['overview', 'providers', 'config:safety'])
+    const models = result[1]
+    expect(models.label).toBe(copy.models)
+    expect(models.active).toBe(true)
+    expect(models.children?.map(child => child.id)).toEqual(['config:model', 'pview:accounts', 'pview:keys'])
+    expect(models.children?.[0].label).toBe(copy.defaultModel)
+    expect(models.children?.[0].onSelect).toBe(groups[1].onSelect)
+    expect(models.onSelect).toBe(groups[1].onSelect)
+  })
 })

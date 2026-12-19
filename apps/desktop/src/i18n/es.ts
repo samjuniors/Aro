@@ -3477,7 +3477,7 @@ export const esOverrides = {
       },
       MATRIX_USER_ID: {
         label: 'ID de usuario del bot',
-        placeholder: '@hermes:example.org'
+        placeholder: '@aro:example.org'
       },
       MATRIX_ALLOWED_USERS: {
         label: 'IDs de usuarios de Matrix permitidos',
@@ -3628,7 +3628,7 @@ export const esOverrides = {
       description:
         'Las sesiones de este perfil se ejecutarán en el Aro remoto que indiques, en lugar de en este equipo.',
       urlLabel: 'Dirección remota',
-      urlPlaceholder: 'https://hermes.example.com',
+      urlPlaceholder: 'https://aro.example.com',
       urlInvalid: 'Introduce una dirección completa que empiece por http:// o https://',
       tokenLabel: 'Token de acceso',
       tokenPlaceholder: 'Pega el token de sesión remota',
@@ -4080,24 +4080,6 @@ export const esOverrides = {
     rulesList: 'Lista de reglas',
     editRule: 'Editar regla',
     removeRule: 'Quitar regla'
-  },
-  aroDoctor: {
-    getAroRunning: 'Poner Aro en marcha',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modelo',
-    stepWorkspace: 'Espacio de trabajo',
-    stepChannels: 'Canales',
-    dismissOnboarding: 'Descartar la introducción',
-    doctorTitle: 'Diagnóstico de preparación del sistema',
-    activeChecklist: 'Lista de verificación de introducción activa',
-    doctorStatistics: 'Estadísticas del diagnóstico',
-    verifiedChecks: 'Comprobaciones verificadas',
-    warnings: 'Advertencias',
-    backendDependent: 'Depende del backend',
-    gatewayState: 'Estado de la pasarela',
-    readinessChecks: 'Comprobaciones de preparación',
-    deepDiagnostics: 'Diagnóstico profundo del backend',
-    persistenceSettings: 'Ajustes de persistencia de la introducción'
   },
   aroBrowser: {
     browserPreview: 'Vista previa del navegador',
@@ -5360,7 +5342,7 @@ export const esOverrides = {
       'Introduce la URL de tu gateway. Aro Desktop detectará si necesita un token o iniciar sesión en el navegador.',
     remoteUrlTitle: 'URL del gateway',
     remoteUrlDesc: 'Usa la URL base del gateway de Aro e incluye https:// si es remoto.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/hermes',
+    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: 'Detectando la autenticación del gateway…',
     probeError:
       'Aro no puede llegar a esa dirección. Comprueba la URL y que el otro equipo esté ejecutando Aro; las opciones de inicio de sesión aparecen cuando responde.',
@@ -6351,7 +6333,7 @@ export const esOverrides = {
       reject: 'Rechazar',
       alwaysTitle: '¿Permitir siempre este comando?',
       alwaysDescription: pattern =>
-        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.hermes/config.yaml). Aro no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
+        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.aro/config.yaml). Aro no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
       alwaysAllow: 'Permitir siempre'
     },
     clarify: {

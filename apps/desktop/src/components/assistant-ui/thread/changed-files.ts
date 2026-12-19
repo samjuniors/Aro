@@ -56,7 +56,8 @@ export function deriveChangedFiles(parts: readonly unknown[]): ChangedFile[] {
       continue
     }
 
-    const stats = countDiffLineStats(diff)
+    // Prefer the gateway's full-diff counts: the inline preview is capped at 80 lines.
+    const stats = part.toolResultMetadata?.diff_stats ?? countDiffLineStats(diff)
     const existing = byPath.get(path)
 
     if (existing) {

@@ -58,7 +58,7 @@ const settingsSurfaces: AuditSurface[] = [
 const routeHeadings: Record<string, string> = {
   sessions: 'Sessions', capabilities: 'Capabilities', messaging: 'Telegram',
   webhooks: 'Webhook receiver disabled', artifacts: 'Artifacts',
-  'scheduled-tasks': 'Scheduled jobs', profiles: 'Profiles', agents: 'No live subagents',
+  'scheduled-tasks': 'Routines', profiles: 'Profiles', agents: 'No live subagents',
   'memory-map': 'Nothing learned yet', 'session-import': 'Continue from another app',
   transcript: 'Session transcript', review: 'Review changes', tasks: 'Tasks',
   bridge: 'Bridge session', rules: 'Global Rules', 'agent-catalog': 'Coding Agent Adapters',

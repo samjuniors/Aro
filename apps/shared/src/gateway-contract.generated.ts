@@ -4844,6 +4844,7 @@ export interface ToolCompletePayload {
   summary?: string | null
   result_text?: string | null
   inline_diff?: string | null
+  diff_stats?: Record<string, number> | null
   todos?: unknown[] | null
   revision?: number | null
   labels?: ToolLabel[] | null

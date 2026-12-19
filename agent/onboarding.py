@@ -110,13 +110,15 @@ def _onboarding_section(config: Mapping[str, Any]) -> Mapping[str, Any]:
 
 
 def profile_build_mode(config: Mapping[str, Any]) -> str:
-    """``config.onboarding.profile_build``: ``"off"`` never offers; anything else -> ``"ask"``.
+    """``config.onboarding.profile_build``: only ``"ask"`` offers; anything else (default) -> ``"off"``.
+
+    Aro is a coding agent: an unasked profile pitch at the end of the first task read as noise.
 
     Only governs whether the offer is made; lookups inside the flow are
     consented to separately in conversation.
     """
     mode = _onboarding_section(config).get("profile_build")
-    return "off" if isinstance(mode, str) and mode.strip().lower() == "off" else "ask"
+    return "ask" if isinstance(mode, str) and mode.strip().lower() == "ask" else "off"
 
 
 # Shared by both first-contact notes so a real first-message task is never

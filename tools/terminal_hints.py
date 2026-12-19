@@ -146,6 +146,31 @@ def annotate_masked_success(command: str, output: str) -> Optional[str]:
     return next((note for rx, note in _MASKING_SHAPES if rx.search(cmd)), None)
 
 
+# Interactive prompts: foreground commands get stdin=/dev/null, so a scaffolder
+# that asks a question (create-next-app, npm init, ...) reads EOF and quits,
+# often with exit 0 and nothing created. Only the last few lines (a question plus
+# its choice list) are checked, and an answered question ("? Use ESLint? › Yes")
+# does not match, so a prompt echoed by a run that went on does not either.
+_ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+_PROMPT_TAIL = re.compile(
+    r"Use arrow[- ]keys|Return to submit|Press enter to|\((?:y/N|Y/n|y/n)\)\s*$"
+    r"|^\s*[?◆◇]\s.+(?:›|\?)\s*$", re.M)
+_PROMPT_TAIL_LINES = 4
+
+
+def annotate_unanswered_prompt(command: str, output: str) -> Optional[str]:
+    """Note when the output ends at an interactive prompt nobody could answer."""
+    lines = [ln for ln in _ANSI.sub("", output or "").splitlines() if ln.strip()]
+    if not lines or not _PROMPT_TAIL.search("\n".join(lines[-_PROMPT_TAIL_LINES:])):
+        return None
+    return ("The command stopped at an interactive prompt (stdin is closed here), so it most "
+            "likely did nothing even if exit_code is 0 — check that the expected files exist. "
+            "Re-run it non-interactively: pass the answers as flags (e.g. "
+            "`npx create-next-app@latest <name> --yes`, "
+            "`npm create vite@latest <name> -- --template react-ts`, `npm init -y`), or run it "
+            "with background=true, pty=true and answer through process(action=\"submit\").")
+
+
 def annotate_failure(command: str, exit_code: int, output: str) -> Optional[str]:
     """Return one short recovery hint for a failed command, or None (exit 0)."""
     if exit_code == 0:

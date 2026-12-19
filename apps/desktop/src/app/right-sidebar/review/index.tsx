@@ -1,6 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
+import { requestComposerSubmit } from '@/app/chat/composer/focus'
 import {
   IconChevronDown,
   IconFile,
@@ -16,7 +17,7 @@ import {
   IconX
 } from '@/aro/Icons'
 import { ToastHost, useToasts } from '@/aro/toasts'
-import { FileDiffPanel } from '@/components/chat/diff-lines'
+import { diffLineCommentKey, FileDiffPanel } from '@/components/chat/diff-lines'
 import { DiffSkeleton } from '@/components/chat/skeletons'
 import { Codicon } from '@/components/ui/codicon'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -56,12 +57,15 @@ import {
   stageReviewFile,
   unstageReviewFile
 } from '@/store/review'
+import { $reviewComments, openReviewComment } from '@/store/review-comments'
 
+import { ReviewCommentBox, ReviewCommentTray } from './comments'
 import { ReviewFileTree } from './file-tree'
 import { ReviewShipBar } from './ship-bar'
 
 function getFileIcon(path: string) {
   const ext = path.split('.').pop()?.toLowerCase()
+
   if (ext === 'tsx' || ext === 'ts') {
     return (
       <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">
@@ -69,6 +73,7 @@ function getFileIcon(path: string) {
       </span>
     )
   }
+
   if (ext === 'jsx' || ext === 'js') {
     return (
       <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">
@@ -76,6 +81,7 @@ function getFileIcon(path: string) {
       </span>
     )
   }
+
   if (ext === 'md') {
     return (
       <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">
@@ -83,6 +89,7 @@ function getFileIcon(path: string) {
       </span>
     )
   }
+
   if (ext === 'css' || ext === 'scss') {
     return (
       <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
@@ -90,12 +97,15 @@ function getFileIcon(path: string) {
       </span>
     )
   }
+
   if (ext === 'json' || ext === 'yaml' || ext === 'yml') {
     return <Codicon className="text-aro-amber shrink-0" name="json" size="0.82rem" />
   }
+
   if (['py', 'rs', 'go', 'cpp', 'c', 'java'].includes(ext || '')) {
     return <Codicon className="text-aro-iris-soft shrink-0" name="file-code" size="0.82rem" />
   }
+
   return <IconFile className="text-aro-ink-4 shrink-0" size={13} />
 }
 
@@ -112,6 +122,7 @@ export function ReviewPane() {
   const diff = useStore($reviewDiff)
   const diffLoading = useStore($reviewDiffLoading)
   const revertTarget = useStore($reviewRevertTarget)
+  const comments = useStore($reviewComments)
   const scope = useStore($reviewScope)
   const isUncommitted = scope === 'uncommitted'
 
@@ -137,6 +148,17 @@ export function ReviewPane() {
     uncommitted: { title: rp.uncommitted, desc: rp.scopeUncommittedDesc },
     branch: { title: rp.scopeBranch(currentBranch), desc: rp.scopeBranchDesc },
     lastTurn: { title: rp.scopeAgentEdits, desc: rp.scopeAgentEditsDesc }
+  }
+
+  const commentedLines = useMemo(
+    () => new Set(comments.filter(item => item.path === activePath).map(item => `${item.side}:${item.line}`)),
+    [comments, activePath]
+  )
+
+  const handleReviewWithAro = () => {
+    if (!requestComposerSubmit(rp.reviewPrompt)) {
+      notifyError(new Error(c.agentShipUnavailable), rp.reviewWithAro)
+    }
   }
 
   const handleCommitPrimary = () => {
@@ -331,6 +353,13 @@ export function ReviewPane() {
                 </>
               )}
               <DropdownMenuItem
+                className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
+                disabled={!hasFiles}
+                onClick={handleReviewWithAro}
+              >
+                {rp.reviewWithAro}
+              </DropdownMenuItem>
+              <DropdownMenuItem
                 className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
                 onClick={() => void refreshReview()}
               >
@@ -392,6 +421,7 @@ export function ReviewPane() {
               {files.map(file => {
                 const isSelected = file.path === activePath
                 const fileName = file.path.split(/[\\/]+/).pop() || file.path
+
                 const parentDir =
                   file.path.includes('/') || file.path.includes('\\')
                     ? file.path.slice(0, file.path.lastIndexOf(file.path.includes('/') ? '/' : '\\'))
@@ -475,14 +505,29 @@ export function ReviewPane() {
                       ) : diff ? (
                         <FileDiffPanel
                           className="mx-0 mb-0 h-full max-h-none"
+                          commentedLines={commentedLines}
+                          commentLabel={rp.commentLineAria}
                           diff={diff}
+                          onCommentLine={line => {
+                            const key = diffLineCommentKey(line)
+
+                            if (key) {
+                              openReviewComment({
+                                code: line.text,
+                                line: (line.newNo ?? line.oldNo) as number,
+                                path: file.path,
+                                side: line.newNo != null ? 'new' : 'old'
+                              })
+                            }
+                          }}
                           path={file.path}
-                          virtualized
+                          showLineNumbers
                         />
                       ) : (
                         <div className="py-6 text-center text-aro-xs text-muted-foreground/60">{c.noDiff}</div>
                       )}
                     </div>
+                    <ReviewCommentBox path={file.path} />
                   </div>
                 )
               })}
@@ -539,6 +584,7 @@ export function ReviewPane() {
         </div>
       </div>
 
+      <ReviewCommentTray />
       {/* 3. Bottom Ship Bar */}
       <ReviewShipBar />
 

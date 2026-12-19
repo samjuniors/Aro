@@ -28,6 +28,8 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, type Page } from '@playwright/test'
 
+import { answerFolderDialog } from './folder-dialog'
+
 import { waitForChatReady } from '../../../tests-js/scripts/desktop-chat-smoke'
 import { writeEnvFile, writeMockProviderConfig } from '../../../tests-js/scripts/mock-provider-config'
 import { type MockServerOptions, startMockServer } from '../../../tests-js/scripts/mock-server'
@@ -307,6 +309,7 @@ export async function launchDesktop(
     env,
     cwd: DESKTOP_ROOT,
   })
+  await answerFolderDialog(app, env.HOME)
 
   const page = await app.firstWindow()
 
@@ -621,6 +624,7 @@ export async function setupPackagedApp(): Promise<PackagedAppFixture> {
     args: ['--disable-gpu', '--no-sandbox'],
     env,
   })
+  await answerFolderDialog(app, env.HOME)
 
   const page = await app.firstWindow()
   installErrorBannerGuard(page)

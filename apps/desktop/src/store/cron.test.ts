@@ -19,6 +19,11 @@ describe('cron jobs request fencing', () => {
     expect($cronJobs.get()).toEqual([newJob])
   })
 
+  it('keeps the list a list when a gateway answers with another shape', () => {
+    expect(commitCronJobsRequest(beginCronJobsRequest('all'), { jobs: [] } as never)).toBe(true)
+    expect($cronJobs.get()).toEqual([])
+  })
+
   it('rejects a refresh from the previous profile scope', () => {
     const work = beginCronJobsRequest('work')
 

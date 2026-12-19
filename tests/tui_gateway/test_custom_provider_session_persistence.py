@@ -418,10 +418,11 @@ class TestStaleProviderNameFallsBack:
         assert overrides["provider_override"] == "custom:mimo-v2.5-pro"
         assert overrides["model_override"]["base_url"] is None
 
-    def test_unrecoverable_provider_drops_to_default(self, monkeypatch):
+    def test_unrecoverable_provider_keeps_name_drops_stale_route(self, monkeypatch):
         """No entry serves the stored model AND no configured default names a
-        real entry → the provider is dropped; resume falls back to the
-        configured default instead of failing the build."""
+        real entry → the stale name is kept (so the build falls back to the
+        profile default with a notice, see test_resume_unavailable_model.py)
+        and the removed provider's endpoint snapshot is dropped."""
         config = {"custom_providers": NAMED_CONFIG["custom_providers"]}
         monkeypatch.setattr(rp, "load_config", lambda: config)
         monkeypatch.setattr(rp, "_get_model_config", lambda: {})
@@ -431,14 +432,15 @@ class TestStaleProviderNameFallsBack:
         row = {
             "model": "no-such-model",
             "model_config": json.dumps(
-                {"model": "no-such-model", "provider": "dead-provider"}
+                {"model": "no-such-model", "provider": "dead-provider",
+                 "base_url": "https://old.invalid/v1"}
             ),
             "billing_provider": "custom",
         }
         overrides = _stored_session_runtime_overrides(row)
 
-        assert "provider_override" not in overrides
-        assert overrides["model_override"]["provider"] is None
+        assert overrides["model_override"]["provider"] == "dead-provider"
+        assert overrides["model_override"]["base_url"] is None
 
     def test_valid_provider_is_untouched(self, monkeypatch):
         """A live provider must round-trip unchanged — no healing, no drops."""

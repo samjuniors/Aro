@@ -39,6 +39,9 @@ DEFAULT_CONFIG = {
     # of switching the turn to a fallback model.
     "fallback": {"min_switch_reset_seconds": 0},
     "credential_pool_strategies": {},
+    # false: a pool that holds a subscription (OAuth) credential never rotates onto an API key (metered
+    # billing); the turn fails on the subscription limit instead. true keeps rotating, with a visible notice.
+    "credential_pool_allow_metered_rotation": True,
     "toolsets": ["hermes-cli"],
     # journal_mode: SQLite journal mode for every Hermes DB. "wal" default; use "delete" on
     # weak-fsync/shared filesystems where WAL is not crash-safe (macOS virtiofs, NFS, SMB).
@@ -1406,6 +1409,9 @@ DEFAULT_CONFIG = {
         # Max continuation turns before auto-pause (/goal resume) — guards against judge false
         # negatives and unbounded spend.
         "max_turns": 20,
+        # Token cap per goal (0 = none): auto-pause after the turn whose spend crosses it. Counts the
+        # same session total /status shows; change one goal with /goal cap <tokens|off>.
+        "max_tokens": 0,
     },
     # Loops — /loop re-runs a prompt or slash command on a cadence in-session. Fixed interval fires
     # on the user's clock; self-paced (no interval) starts at the floor and backs off exponentially

@@ -38,7 +38,7 @@ import {
 } from '@/store/session'
 
 import { isFolderTrusted, trustFolder } from './folder-trust'
-import { IconCheck, IconFolder, IconPlus, IconShield, IconX } from './Icons'
+import { IconCheck, IconFolder, IconGit, IconPlus, IconShield, IconX } from './Icons'
 import { assignSessionToProject, setAroDraftProject } from './project-session-map'
 import { Button, Modal } from './ui'
 
@@ -63,8 +63,12 @@ export function AroProjectDialog() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [pendingTrustFolder, setPendingTrustFolder] = useState<string | null>(null)
+  const [repoUrl, setRepoUrl] = useState('')
+  const [cloning, setCloning] = useState(false)
+  const cloneRepository = window.hermesDesktop?.cloneRepository
   const nameInputRef = useRef<HTMLInputElement>(null)
   const nameInputId = useId()
+  const repoInputId = useId()
 
   const activateProject = (projectId: string, folder?: string) => {
     enterProject(projectId)
@@ -96,6 +100,8 @@ export function AroProjectDialog() {
       setError('')
       setSubmitting(false)
       setPendingTrustFolder(null)
+      setRepoUrl('')
+      setCloning(false)
       const timer = window.setTimeout(() => nameInputRef.current?.focus(), 80)
 
       return () => window.clearTimeout(timer)
@@ -208,6 +214,30 @@ export function AroProjectDialog() {
       }
     } catch (err) {
       notifyError(err, 'Failed to select folder')
+    }
+  }
+
+  const handleClone = async () => {
+    const url = repoUrl.trim()
+
+    if (!url || !cloneRepository) { return }
+
+    setError('')
+    setCloning(true)
+
+    try {
+      // Main validates the URL, asks where to clone, and runs git; null means the user cancelled the picker.
+      const cloned = await cloneRepository(url)
+
+      if (!cloned) { return }
+
+      setFolders(prev => (prev.includes(cloned.path) ? prev : [...prev, cloned.path]))
+      setName(prev => prev.trim() || cloned.repositoryName)
+      setRepoUrl('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '') : String(err))
+    } finally {
+      setCloning(false)
     }
   }
 
@@ -486,6 +516,48 @@ export function AroProjectDialog() {
                       Sessions inside this project will run in this directory
                     </span>
                   </div>
+
+                  {cloneRepository && (
+                    <div className="border-t border-aro-line-soft pt-2.5" data-aro-clone>
+                      <label className="mb-1.5 block text-aro-xs font-medium text-aro-ink-3" htmlFor={repoInputId}>
+                        {t.aroProject.cloneLabel}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <div className="flex h-[32px] min-w-0 flex-1 items-center rounded-control border border-aro-line bg-aro-raise/60 px-2.5 focus-within:border-aro-iris focus-within:ring-1 focus-within:ring-aro-iris/30">
+                          <IconGit className="mr-2 shrink-0 text-aro-ink-3" size={13} />
+                          <input
+                            autoComplete="off"
+                            className="h-full min-w-0 flex-1 bg-transparent font-aro-mono text-aro-xs text-aro-ink placeholder:text-aro-ink-4 focus:outline-none focus-visible:shadow-none!"
+                            disabled={submitting || cloning}
+                            id={repoInputId}
+                            onChange={e => {
+                              setRepoUrl(e.target.value)
+                              setError('')
+                            }}
+                            onKeyDown={e => {
+                              if (e.key === 'Enter') {
+                                e.preventDefault()
+                                void handleClone()
+                              }
+                            }}
+                            placeholder={t.aroProject.clonePlaceholder}
+                            spellCheck={false}
+                            value={repoUrl}
+                          />
+                        </div>
+                        <Button
+                          disabled={submitting || cloning || !repoUrl.trim()}
+                          onClick={() => void handleClone()}
+                          size="md"
+                          type="button"
+                          variant="secondary"
+                        >
+                          {cloning ? t.aroProject.cloning : t.aroProject.clone}
+                        </Button>
+                      </div>
+                      <span className="mt-1.5 block text-aro-xs text-aro-ink-4">{t.aroProject.cloneHint}</span>
+                    </div>
+                  )}
                 </div>
               </div>
             </>
@@ -522,7 +594,7 @@ export function AroProjectDialog() {
               Cancel
             </Button>
             <Button
-              disabled={submitting || (mode !== 'add-folder' && !name.trim())}
+              disabled={submitting || cloning || (mode !== 'add-folder' && !name.trim())}
               type="submit"
               variant="primary"
             >

@@ -26,23 +26,23 @@
 :root[data-theme='codex'] {
   color-scheme: dark;
   accent-color: var(--aro-iris);
-  --aro-void: #090A0C;
-  --aro-sunken: #111316;
-  --aro-bg: #0D0E10;
-  --aro-raise: #1A1D20;
-  --aro-hover: #25282B;
-  --aro-active: #32363A;
-  --aro-overlay: #1A1D20;
-  --aro-well: #15171A;
-  --aro-code: #15171A;
-  --aro-track: #2B3034;
-  --aro-line: #2A2E33;
-  --aro-line-soft: #22262B;
-  --aro-line-strong: #3F454C;
-  --aro-ink: #E9ECEF;
-  --aro-ink-2: #C4CAD0;
-  --aro-ink-3: #A5ADB5;
-  --aro-ink-4: #828B94;
+  --aro-void: #1F1F1F;
+  --aro-sunken: #1F1F1F;
+  --aro-bg: #191919;
+  --aro-raise: #202020;
+  --aro-hover: #2A2A2A;
+  --aro-active: #404040;
+  --aro-overlay: #262626;
+  --aro-well: #1D1D1D;
+  --aro-code: #1D1D1D;
+  --aro-track: #333333;
+  --aro-line: #303030;
+  --aro-line-soft: #262626;
+  --aro-line-strong: #404040;
+  --aro-ink: #EFEFEF;
+  --aro-ink-2: #C8C8C8;
+  --aro-ink-3: #9C9C9C;
+  --aro-ink-4: #8F8F8F;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
@@ -60,61 +60,61 @@
   --aro-mint: #8CB94D;
   --aro-rose: #E46464;
   --aro-cyan: #B8E35B;
-  --codex-action: #B8E35B;
-  --codex-on-action: #14180E;
+  --codex-action: #EFEFEF;
+  --codex-on-action: #1A1A1A;
   --ui-stroke-secondary: var(--aro-line);
   --ui-stroke-primary: var(--aro-line-strong);
   --ui-stroke-tertiary: var(--aro-line-soft);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'] {
-  --codex-action: #B8E35B;
-  --codex-on-action: #14180E;
-  --codex-canvas: #0D0E10;
-  --codex-chrome: #111316;
-  --codex-composer: #25282B;
-  --codex-context: #15171A;
-  --codex-muted: #A5ADB5;
-  --codex-user-bubble: #1A1D20;
-  --codex-panel: #1A1D20;
-  --codex-on-user-bubble: #E9ECEF;
-  --codex-scroll-thumb: #3F454C;
-  --ui-row-active-background: #25282B;
+  --codex-action: #EFEFEF;
+  --codex-on-action: #1A1A1A;
+  --codex-canvas: #191919;
+  --codex-chrome: #1F1F1F;
+  --codex-composer: #303030;
+  --codex-context: #1D1D1D;
+  --codex-muted: #9C9C9C;
+  --codex-user-bubble: #252525;
+  --codex-panel: #202020;
+  --codex-on-user-bubble: #EFEFEF;
+  --codex-scroll-thumb: #404040;
+  --ui-row-active-background: #404040;
   --dt-ring: #B8E35B;
 }
 
-/* LIGHT is not a washed-out dark mode: porcelain / graphite / olive lime.
-   The third colour remains visible in focus, active navigation and actions. */
+/* LIGHT follows Claude's neutral greys; olive is a small accent only
+   (focus, checks, links), never a surface or primary-button fill. */
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
   color-scheme: light;
-  --codex-canvas: #F7F7F3;
-  --codex-chrome: #F0F2EC;
-  --codex-composer: #EFF0EC;
-  --codex-context: #E9ECE6;
-  --codex-muted: #565C58;
+  --codex-canvas: #FFFFFF;
+  --codex-chrome: #F8F8F7;
+  --codex-composer: #FFFFFF;
+  --codex-context: #F4F4F3;
+  --codex-muted: #6B6B6B;
   --codex-panel: #FFFFFF;
-  --codex-action: #57751D;
+  --codex-action: #1F1F1F;
   --codex-on-action: #FFFFFF;
-  --codex-user-bubble: #E8EDD9;
-  --codex-on-user-bubble: #25272B;
-  --codex-scroll-thumb: #AFB6AC;
+  --codex-user-bubble: #F0F0EE;
+  --codex-on-user-bubble: #1F1F1F;
+  --codex-scroll-thumb: #C4C4C1;
   --aro-void: var(--codex-canvas);
-  --aro-sunken: #F0F2EC;
+  --aro-sunken: #F8F8F7;
   --aro-bg: var(--codex-canvas);
   --aro-raise: #FFFFFF;
-  --aro-hover: #E8ECDD;
-  --aro-active: #DCE2CF;
+  --aro-hover: #F0F0EF;
+  --aro-active: #E8E8E6;
   --aro-overlay: #FFFFFF;
-  --aro-well: #EFF0EC;
-  --aro-code: #EFF0EC;
-  --aro-track: #DCE2D5;
-  --aro-line: #D8DDD3;
-  --aro-line-soft: #E4E7DF;
-  --aro-line-strong: #BDC5B7;
-  --aro-ink: #25272B;
-  --aro-ink-2: #383D40;
-  --aro-ink-3: #565C58;
-  --aro-ink-4: #626862;
+  --aro-well: #F4F4F3;
+  --aro-code: #F4F4F3;
+  --aro-track: #E5E5E3;
+  --aro-line: #E5E5E3;
+  --aro-line-soft: #EEEEEC;
+  --aro-line-strong: #D4D4D1;
+  --aro-ink: #1F1F1F;
+  --aro-ink-2: #3D3D3D;
+  --aro-ink-3: #6B6B6B;
+  --aro-ink-4: #73736F;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
@@ -132,7 +132,7 @@
   --aro-mint: #57751D;
   --aro-rose: #B42318;
   --aro-cyan: #57751D;
-  --ui-row-active-background: #E8EDD9;
+  --ui-row-active-background: #ECECEA;
   --dt-ring: #57751D;
 }
 
@@ -176,7 +176,7 @@
   flex-shrink: 0;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key) {
   background: var(--codex-action);
   color: var(--codex-on-action);
   border-radius: 50%;
@@ -439,4 +439,63 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-pinned-summary {
   border-color: var(--aro-line);
   box-shadow: 0 12px 32px rgba(37, 39, 43, 0.12);
+}
+
+/* Work chips: the header offers the work panel when there is something in it; it never opens it by itself. */
+.aro-work-chip {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  margin-inline-end: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--aro-line-soft);
+  border-radius: var(--aro-radius-pill);
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  animation: aro-work-chip-in 220ms ease-out;
+}
+
+.aro-work-chip:hover {
+  border-color: var(--aro-line-strong);
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+.aro-work-chip-add { color: var(--aro-mint); }
+.aro-work-chip-del { color: var(--aro-rose); }
+
+@keyframes aro-work-chip-in {
+  from { opacity: 0; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aro-work-chip { animation: none; }
+}
+
+/* Dark tooltips sit one step above the surface instead of inverting to white. */
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble {
+  border: 1px solid var(--aro-line-strong);
+  background: var(--codex-composer);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble [data-slot='tooltip-arrow'] {
+  display: none;
+}
+
+/* Sidebar primary rows read like one list: same size, weight and ink, 16px icons
+   (Sam's reference: Claude desktop). Section labels stay quiet. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action),
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) .rail-label {
+  font-size: var(--aro-text-md);
+  font-weight: 400;
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--aro-ink-2);
 }

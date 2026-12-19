@@ -1,6 +1,5 @@
 import { ComposerPrimitive } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
-import { IconDeviceLaptop } from '@tabler/icons-react'
 import {
   type ClipboardEvent,
   type FormEvent,
@@ -17,7 +16,10 @@ import { useTourMarker } from '@/app/chat/tour-marker'
 import { VoiceAgentOrb } from '@/app/chat/voice-agent-orb'
 import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
+import { $autopilotDraft } from '@/aro/autopilot/autopilot'
+import { AroProjectPicker, AroRunsOn } from '@/aro/composer-where'
 import { IconBranch, IconCheck, IconChevronDown, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
+import { ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
   $aroDraftProjectId,
   $aroSessionProjectMap,
@@ -27,6 +29,7 @@ import {
   resolveAroSessionProjectId,
   setAroDraftProject
 } from '@/aro/project-session-map'
+import { WaitingOnYou } from '@/aro/WaitingOnYou'
 import { composerFloatingStrip, composerInputBacking } from '@/components/chat/composer-dock'
 import { $chatOnboardingSolo, $chatOnboardingThreadIds } from '@/components/onboarding-chat/assembly'
 import { OnboardingSkip } from '@/components/onboarding-chat/skip'
@@ -51,6 +54,7 @@ import { POPOUT_WIDTH_REM } from '@/store/composer-popout'
 import { parkQueuedPrompts, removeQueuedPrompt, unparkQueuedPrompts } from '@/store/composer-queue'
 import { $hudMode } from '@/store/hud'
 import { $showsAdvancedChrome } from '@/store/interface-mode'
+import { clearNextStep } from '@/store/next-step'
 import { notifyError } from '@/store/notifications'
 import { $projectScope } from '@/store/project-scope'
 import {
@@ -86,6 +90,7 @@ import { $autoSpeakReplies } from '@/store/voice-prefs'
 import { useTheme } from '@/themes'
 
 import { ApprovalModePill } from './approval-mode-pill'
+import { AroModelControl } from './aro-model-control'
 import { AttachmentList } from './attachments'
 import {
   acceptsTriggerCompletion,
@@ -123,10 +128,12 @@ import { useComposerUrlDialog } from './hooks/use-composer-url-dialog'
 import { useComposerVoice } from './hooks/use-composer-voice'
 import { useEmojiCompletions } from './hooks/use-emoji-completions'
 import { useComposerMicroActions } from './hooks/use-micro-actions'
+import { useNextStep } from './hooks/use-next-step'
 import { useSlashCompletions } from './hooks/use-slash-completions'
 import { useStatusDrawer } from './hooks/use-status-drawer'
 import { useSessionStatusPresence } from './hooks/use-status-presence'
 import { shouldConvertPasteToAttachment } from './large-paste'
+import { LimitNoticeBar } from './limit-notice-bar'
 import { ActionBadges } from './micro-actions'
 import { chipTypedPathOnSpace, pathifyRefs } from './path-refs'
 import { ComposerPlacementButton } from './placement-button'
@@ -228,9 +235,16 @@ export function ChatBar({
         return false
       }
 
+      // A new task runs in a real project folder: ask for one first (cancel keeps the draft).
+      const freshTask = !sessionId || sessionId.startsWith('draft_')
+
+      if (freshTask && !hudMode && $connection.get()?.mode !== 'remote' && !(await ensureNewTaskFolder())) {
+        return false
+      }
+
       return onSubmitProp(draft.text, { ...options, attachments: draft.attachments })
     },
-    [onSubmitProp]
+    [hudMode, onSubmitProp, sessionId]
   )
 
   // Which live composer this instance IS (main | tile) — its attachment set,
@@ -283,6 +297,8 @@ export function ChatBar({
   // Publishes contributed micro actions for this session; the status stack
   // renders them as the pill strip at the top of the overlay lane.
   useComposerMicroActions(statusSessionId, busy)
+
+  const suggestedNextStep = useNextStep(statusSessionId, busy, scope.$messages)
 
   const composerRef = useRef<HTMLFormElement | null>(null)
   // The dock wraps the strips + status stack + composer; the thread's bottom
@@ -463,6 +479,8 @@ export function ChatBar({
   })
 
   const hasComposerPayload = hasText || attachments.length > 0
+  // Shown as ghost text only while the box can take input.
+  const nextStep = disabled || reconnecting ? '' : suggestedNextStep
   const canSubmit = busy || hasComposerPayload
 
   // Steer only makes sense mid-turn, text-only (the gateway can't carry images
@@ -744,6 +762,15 @@ export function ChatBar({
     // this guard, pressing Enter to finalise a Korean/Japanese/Chinese IME
     // preedit fires submitDraft() and splits the message mid-word.
     if (composingRef.current || event.nativeEvent.isComposing) {
+      return
+    }
+
+    // Tab on an empty box takes the suggested next step (the ghost text).
+    if (event.key === 'Tab' && !event.shiftKey && nextStep && !liveComposerDraft(editorRef.current, draftRef.current).trim()) {
+      event.preventDefault()
+      insertText(nextStep)
+      clearNextStep(statusSessionId ?? '')
+
       return
     }
 
@@ -1185,6 +1212,7 @@ export function ChatBar({
   )
 
   const isAro = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
+  const autopilotDraft = useStore($autopilotDraft)
 
   const projects = useStore($projectTree)
   const explicitProjects = useStore($projects)
@@ -1217,34 +1245,34 @@ export function ChatBar({
         />
       )}
       {!isAro && (
-        <>
-          <Button
-            aria-label={t.aroComposer.slashCommands}
-            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-            disabled={inputDisabled}
-            onClick={() => insertText('/')}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <span aria-hidden className="font-mono text-xs font-semibold">
-              /
-            </span>
-          </Button>
-          <Button
-            aria-label={t.aroComposer.pathRefs}
-            className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
-            disabled={inputDisabled}
-            onClick={() => insertText('@')}
-            size="icon"
-            type="button"
-            variant="ghost"
-          >
-            <span aria-hidden className="font-mono text-xs font-semibold">
-              @
-            </span>
-          </Button>
-        </>
+      <>
+      <Button
+        aria-label={t.aroComposer.slashCommands}
+        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+        disabled={inputDisabled}
+        onClick={() => insertText('/')}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <span aria-hidden className="font-mono text-xs font-semibold">
+          /
+        </span>
+      </Button>
+      <Button
+        aria-label={t.aroComposer.pathRefs}
+        className="h-[30px] w-[30px] rounded-control p-0 text-aro-ink-3 hover:bg-aro-hover hover:text-aro-ink"
+        disabled={inputDisabled}
+        onClick={() => insertText('@')}
+        size="icon"
+        type="button"
+        variant="ghost"
+      >
+        <span aria-hidden className="font-mono text-xs font-semibold">
+          @
+        </span>
+      </Button>
+      </>
       )}
     </div>
   )
@@ -1286,10 +1314,10 @@ export function ChatBar({
       envControl={envControl}
       foldVoice={foldVoice}
       hasComposerPayload={hasComposerPayload}
-      hideModelPill={guidedChat}
+      hideModelPill={guidedChat || isAro}
       leadingCluster={leadingCluster}
       minimal={minimal}
-      modeControl={modeControl}
+      modeControl={isAro ? undefined : modeControl}
       onDictate={dictate}
       onQueue={queueDraft}
       onToggleAutoSpeak={handleToggleAutoSpeak}
@@ -1321,7 +1349,13 @@ export function ChatBar({
           hudNativeDrag && '[-webkit-app-region:no-drag]'
         )}
         contentEditable={!inputDisabled}
-        data-placeholder={isAro && !sessionId && !disabled && !reconnecting ? 'Do anything' : placeholder}
+        data-placeholder={
+          nextStep
+            ? nextStep
+            : isAro && !sessionId && !disabled && !reconnecting
+              ? autopilotDraft ? t.aroAutopilot.leadPlaceholder : 'Describe a change, a bug or a feature…'
+              : placeholder
+        }
         data-slot={RICH_INPUT_SLOT}
         dir={textDirection}
         onBeforeInput={handleEditorBeforeInput}
@@ -1384,6 +1418,15 @@ export function ChatBar({
         suppressContentEditableWarning
       />
       <ComposerDirectiveActions editorRef={editorRef} />
+      {nextStep && !hasComposerPayload ? (
+        <kbd
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 font-aro-mono text-aro-xs text-aro-ink-4"
+          data-aro-next-step=""
+        >
+          {t.aroCompose.tabKey}
+        </kbd>
+      ) : null}
       {/* assistant-ui requires ComposerPrimitive.Input somewhere in the tree
         so the composer-state binding (text + IME + paste + form-submit hookup)
         wires up. We render the real input UI ourselves above via the
@@ -1513,6 +1556,7 @@ export function ChatBar({
               sessionId={statusSessionId}
             />
           </StatusDrawerContent>
+          <LimitNoticeBar busy={busy} gateway={gateway} sessionId={sessionId} />
           <ComposerPrimitive.Root
             className={cn(
               'group/composer relative w-full overflow-visible rounded-overlay',
@@ -1525,6 +1569,7 @@ export function ChatBar({
               hudNativeDrag && 'hud-native-drag pt-4 [-webkit-app-region:drag]'
             )}
             data-aro-composer=""
+            data-aro-in-task={sessionId && !sessionId.startsWith('draft_') ? '' : undefined}
             data-drag-active={dragActive ? '' : undefined}
             data-hud-grabbing={hudGrabbing ? '' : undefined}
             data-popped-out={poppedOut ? '' : undefined}
@@ -1551,17 +1596,6 @@ export function ChatBar({
             ref={composerRef}
           >
             {isHelpHint && <HelpHint />}
-            {isAro && !sessionId && (
-              <div className="aro-codex-project-context">
-                <ProjectPickerControl cwd={cwd} disabled={inputDisabled} placement="header" profile={profile} sessionId={sessionId} />
-                {themeName === 'charcoal' && connection?.mode === 'local' && (
-                  <span className="charcoal-local-context">
-                    <IconDeviceLaptop aria-hidden="true" size={15} stroke={1.7} />
-                    {t.skillDeepLink.thisComputer}
-                  </span>
-                )}
-              </div>
-            )}
             {trigger && !argStageEmpty && (
               <ComposerTriggerPopover
                 activeIndex={triggerActive}
@@ -1614,7 +1648,7 @@ export function ChatBar({
                   COMPOSER_DROP_FADE_CLASS,
                   dragActive && COMPOSER_DROP_ACTIVE_CLASS
                 )}
-                data-aro-composer-layout="codex"
+                data-aro-composer-layout={isAro ? 'compose' : 'codex'}
                 data-aro-composer-surface=""
                 data-aro-listening={voiceStatus !== 'idle' ? '' : undefined}
                 data-aro-streaming={busy ? '' : undefined}
@@ -1670,15 +1704,6 @@ export function ChatBar({
                     additions beside the "+" menu and before the controls.
                     All four render nothing until something contributes. */}
                   <ContribSlot area={COMPOSER_AREAS.top} />
-                  {isAro && !isAro && (
-                    <ProjectPickerControl
-                      cwd={cwd}
-                      disabled={inputDisabled}
-                      placement="header"
-                      profile={profile}
-                      sessionId={sessionId}
-                    />
-                  )}
                   <RestoredDraftNotice
                     freshDraft={activeQueueSessionKey === null}
                     onUndone={clearDraft}
@@ -1730,6 +1755,25 @@ export function ChatBar({
               </div>
             </div>
           </ComposerPrimitive.Root>
+          {isAro && !hudMode && (
+            // Under the card, like Claude: where Aro works on the left, model and effort on the right.
+            <div className="aro-chiprow" data-slot="composer-rail">
+              <AroProjectPicker disabled={inputDisabled} sessionId={sessionId} />
+              <AroRunsOn disabled={inputDisabled} />
+              {cwd ? (
+                <EnvPill
+                  branchOnly
+                  cwd={cwd}
+                  disabled={disabled}
+                  onBranchOff={() => void openWorktreeDialog({ repoPath: cwd ?? undefined })}
+                  onOpenWorktree={path => requestStartWorkSession(path)}
+                />
+              ) : null}
+              {modeControl}
+              <span className="flex-1" />
+              {state.model.aroMenu && !guidedChat ? <AroModelControl disabled={disabled} model={state.model} /> : null}
+            </div>
+          )}
           {isAro && !isAro && Boolean(chatBarCurrentProject && chatBarCurrentRoot) && (
             <AroRepoBar
               cwd={chatBarCurrentRoot}
@@ -1745,11 +1789,7 @@ export function ChatBar({
           <div className={cn(composerFloatingStrip, 'px-[5px] pt-1.5 empty:hidden')}>
             <ContribSlot area={COMPOSER_AREAS.underside} />
           </div>
-          {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && (
-            <p className="mt-2 text-center text-aro-xs text-(--ui-text-quaternary) select-none pointer-events-none" data-slot="composer-empty-hint">
-              Blank canvas — nothing is connected until you choose a project and model.
-            </p>
-          )}
+          {typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true' && !sessionId && !poppedOut && <WaitingOnYou />}
           {/* The floating voice orb, driven by THIS composer's real voice
               engine (dictation pipeline + VAD conversation). Fixed-position,
               so the dock column is just its React home. */}
@@ -2103,18 +2143,18 @@ function ProjectPickerControl({
           </Button>
         </DropdownMenuTrigger>
       )}
-      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="top" sideOffset={8}>
+      <DropdownMenuContent align="start" className="w-[340px] p-0 overflow-hidden rounded-overlay border border-aro-line shadow-aro-e4" side="bottom" sideOffset={6}>
         <div className="repo-chooser">
           {currentRoot && effectiveStatus ? (
             <div className="mx-2.5 my-2 flex items-center gap-1.5 rounded-control border border-aro-line-soft bg-aro-bg/70 px-2.5 py-1.5 text-xs text-aro-ink-3">
               <IconBranch className="text-aro-iris-soft shrink-0" size={12} />
               <span className="min-w-0 flex-1 truncate font-mono">{effectiveStatus.branch || 'Detached HEAD'}</span>
               {effectiveStatus.changed > 0 ? (
-                <span className="shrink-0 text-amber-500 font-medium font-mono">
-                  +{effectiveStatus.changed} changed
+                <span className="shrink-0 font-mono font-medium text-aro-amber-fg">
+                  +{effectiveStatus.changed} {t.aroComposer.changed}
                 </span>
               ) : (
-                <span className="shrink-0 text-emerald-500 font-medium font-mono">{t.aroComposer.clean}</span>
+                <span className="shrink-0 font-mono font-medium text-aro-mint-fg">{t.aroComposer.clean}</span>
               )}
             </div>
           ) : null}
@@ -2140,7 +2180,7 @@ function ProjectPickerControl({
                     <span>{t.aroComposer.defaultLabel}</span>
                   </span>
                   <span className="repo-chooser-sub">
-                    {configuredDefault ? `Default: ${configuredDefault}` : 'No project (standalone chat)'}
+                    {configuredDefault ? t.aroComposer.defaultFolderSub(configuredDefault) : t.aroComposer.noProjectSub}
                   </span>
                 </span>
                 {!currentProjectId ? <IconCheck className="repo-chooser-check" size={13} /> : null}
@@ -2167,7 +2207,7 @@ function ProjectPickerControl({
                       <span className="repo-chooser-name flex items-center gap-1.5">
                         <span
                           className="size-2 rounded-full shrink-0"
-                          style={{ backgroundColor: (project as { color?: string }).color || '#818cf8' }}
+                          style={{ backgroundColor: (project as { color?: string }).color || 'var(--aro-iris)' }}
                         />
                         <span>{project.label}</span>
                       </span>
@@ -2180,7 +2220,7 @@ function ProjectPickerControl({
               })
             )}
           </div>
-          <div className="flex items-center justify-between border-t border-aro-line-soft/60 px-2.5 py-1.5">
+          <div className="flex items-center justify-between gap-2 whitespace-nowrap border-t border-aro-line-soft/60 px-2.5 py-1.5">
             <button
               className="repo-chooser-add"
               onClick={() => {
@@ -2189,7 +2229,7 @@ function ProjectPickerControl({
               }}
               type="button"
             >
-              <IconPlus size={12} /> New project…
+              <IconPlus size={12} /> {t.aroComposer.newProject}
             </button>
             <button
               aria-label={t.aroComposer.setDefaultDir}
@@ -2200,7 +2240,7 @@ function ProjectPickerControl({
               }}
               type="button"
             >
-              <IconFolder size={12} /> Default workspace…
+              <IconFolder size={12} /> {t.aroComposer.defaultFolder}
             </button>
           </div>
         </div>

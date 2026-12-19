@@ -59,7 +59,7 @@ describe('Phase 6: Chat Stream & Tool Execution Cards', () => {
     )
 
     // Label should be uppercase read
-    expect(screen.getByText('read')).toBeDefined()
+    expect(screen.getByText('Read')).toBeDefined()
     // Target should show path
     expect(screen.getByTitle('src/main.ts')).toBeDefined()
   })

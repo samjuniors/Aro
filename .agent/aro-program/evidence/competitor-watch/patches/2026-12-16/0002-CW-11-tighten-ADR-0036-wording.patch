@@ -1,0 +1,27 @@
+From c0e4163284d75b497081f556b80b72448aa3f566 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 16 Dec 2026 07:32:03 +0530
+Subject: [PATCH 2/3] CW-11: tighten ADR 0036 wording
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmEY1mRhkDFxb2agTda
+---
+ docs/adr/0036-resume-unavailable-saved-model.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/adr/0036-resume-unavailable-saved-model.md b/docs/adr/0036-resume-unavailable-saved-model.md
+index 48a41b43..eeec89d1 100644
+--- a/docs/adr/0036-resume-unavailable-saved-model.md
++++ b/docs/adr/0036-resume-unavailable-saved-model.md
+@@ -8,7 +8,7 @@ calling `_stored_session_runtime_overrides` + `_resolve_agent_model_runtime` aga
+ (a) a known provider with no credentials (`anthropic`) hard-fails with `AuthError` unless a fallback
+ chain is configured, so the chat cannot send again until the user switches model by hand;
+ (b) a removed/renamed provider that `canonical_custom_identity` cannot heal was blanked, so the stored
+-model (and, for custom providers, the stored endpoint snapshot) silently went to the profile's provider,
++model silently went to the profile's provider,
+ with no notice; the docstring said "falls back to the configured default" but only the provider did.
+ Decision: (1) when healing fails, keep the stale provider name and drop the stored `base_url`/`api_mode`,
+ so resolution fails instead of recombining; (2) in `_resolve_agent_model_runtime`, when a dict model
+-- 
+2.43.0
+

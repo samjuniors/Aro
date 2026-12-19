@@ -21,10 +21,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $pinnedSessionIds } from '@/store/layout'
 import { $freshSessionRequest } from '@/store/profile'
+import { $projects } from '@/store/projects'
 import { $sessions } from '@/store/session'
 import { $attentionSessionIds } from '@/store/session-states'
 
 import { AroSidebar } from './AroSidebar'
+
+vi.mock('./CodexProfileMenu', () => ({ CodexProfileMenu: () => null }))
 
 vi.mock('@/contrib/react/use-contributions', () => ({ useContributions: vi.fn() }))
 vi.mock('@/store/connections', () => ({ $activeConnectionId: atom('local') }))
@@ -213,6 +216,8 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
   })
 
   it('renders Projects section header with down arrow toggle and handles expand/collapse', () => {
+    // The heading only shows once there is a project to group tasks under.
+    $projects.set([{ id: 'p1', name: 'Demo', primary_path: '/tmp/demo' }] as any)
     renderSidebarAt('/')
 
     // Projects section button defaults to expanded ("Collapse Projects")
@@ -230,6 +235,7 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     // Clicking again expands it
     fireEvent.click(screen.getByRole('button', { name: 'Expand Projects' }))
     expect(screen.getByRole('button', { name: 'Collapse Projects' })).toBeDefined()
+    $projects.set([])
   })
 
   it('lists sessions waiting on the user under "Needs you", only while any are waiting', () => {

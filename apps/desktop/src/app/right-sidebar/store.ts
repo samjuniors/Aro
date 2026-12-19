@@ -48,6 +48,7 @@ export type ContextSectionId =
   | 'sources'
   | 'git'
   | 'fleet'
+  | 'threads'
   | 'launchpad'
 
 export const PANEL_SECTION_STORAGE_KEY = 'conductor.workspace.panel.section'
@@ -64,6 +65,7 @@ const VALID_SECTIONS = new Set<ContextSectionId>([
   'sources',
   'git',
   'fleet',
+  'threads',
   'launchpad'
 ])
 

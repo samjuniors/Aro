@@ -19,9 +19,9 @@ const contrast = (a: string, b: string) => {
 describe('Aro Signature palettes', () => {
   const palette = BUILTIN_THEMES.codex
 
-  it('uses ink, silver and lime for dark-mode identity', () => {
-    expect(palette.darkColors?.background).toBe('#0D0E10')
-    expect(palette.darkColors?.secondaryForeground).toBe('#C4CAD0')
+  it('uses neutral greys and lime for dark-mode identity', () => {
+    expect(palette.darkColors?.background).toBe('#191919')
+    expect(palette.darkColors?.secondaryForeground).toBe('#C8C8C8')
     expect(palette.darkColors?.primary).toBe('#B8E35B')
     expect(palette.darkColors?.ring).toBe('#B8E35B')
   })

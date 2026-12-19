@@ -450,6 +450,11 @@ class GoalState:
     contract: GoalContract = field(default_factory=GoalContract)
     # /goal gate add <cmd>: ALL must pass before the judge may declare done.
     gates: List[GoalGate] = field(default_factory=list)
+    # Token cap (``goals.max_tokens`` / ``/goal cap``); 0 = no cap. Spend is read from the SessionDB
+    # per-session counters (the same total /status shows), so it survives resume and compression.
+    max_tokens: int = 0
+    tokens_used: int = 0
+    tokens_seen: int = 0       # this session's counter at the last read
 
     def to_json(self) -> str:
         return json.dumps(asdict(self), ensure_ascii=False)
@@ -458,7 +463,8 @@ class GoalState:
     def from_json(cls, raw: str) -> "GoalState":
         data = json.loads(raw)
         raw_subgoals = data.get("subgoals") or []
-        ints = {k: int(data.get(k) or 0) for k in ("turns_used", "consecutive_parse_failures", "consecutive_transport_failures", "waiting_on_delegations")}
+        ints = {k: int(data.get(k) or 0) for k in ("turns_used", "consecutive_parse_failures", "consecutive_transport_failures", "waiting_on_delegations",
+                                                  "max_tokens", "tokens_used", "tokens_seen")}
         floats = {k: float(data.get(k) or 0.0) for k in ("created_at", "last_turn_at", "waiting_until", "waiting_since")}
         return cls(
             goal=data.get("goal", ""),
@@ -695,6 +701,11 @@ def migrate_goal_to_session(old_session_id: str, new_session_id: str, *, reason:
         # Don't clobber a goal already set on the child (e.g. a resumed lineage).
         if load_goal(new_session_id) is not None:
             return False
+        # Token cap: bank the parent's spend since the last read; the child's counter starts at zero.
+        parent_tokens = session_tokens(old_session_id)
+        if parent_tokens is not None and parent_tokens > state.tokens_seen:
+            state.tokens_used += parent_tokens - state.tokens_seen
+        state.tokens_seen = 0
         save_goal(new_session_id, state)
         # Archive the parent's row so it isn't double-counted as active.
         clear_goal(old_session_id)
@@ -703,6 +714,58 @@ def migrate_goal_to_session(old_session_id: str, new_session_id: str, *, reason:
     except Exception as exc:  # pragma: no cover - defensive
         logger.debug("GoalManager: goal migration failed: %s", exc)
         return False
+
+
+# ── Token spend ───────────────────────────────────────────────────────
+
+# Same sum /status shows (gateway/slash_commands_status.py), so the cap and /status agree.
+_SESSION_TOKEN_COLUMNS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens", "reasoning_tokens")
+_TOKEN_SUFFIXES = {"k": 1_000, "m": 1_000_000}
+
+
+def session_tokens(session_id: str) -> Optional[int]:
+    """Tokens recorded for one session in SessionDB, or None when unreadable. Flushes the
+    background token writer first so the turn that just ended is counted."""
+    db = _get_session_db() if session_id else None
+    if db is None:
+        return None
+    try:
+        db.flush_token_counts(timeout=2.0)
+        row = db.get_session(session_id) or {}
+        return sum(int(row.get(k) or 0) for k in _SESSION_TOKEN_COLUMNS)
+    except Exception as exc:
+        logger.debug("GoalManager: token read failed for %s: %s", session_id, exc)
+        return None
+
+
+def parse_token_cap(text: str) -> Optional[int]:
+    """``200000`` / ``200k`` / ``1.5m`` → tokens; ``off``/``none``/``0`` → 0; anything else None."""
+    raw = (text or "").strip().lower().replace(",", "").replace("_", "")
+    if raw in {"off", "none", "0"}:
+        return 0
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([km]?)", raw)
+    if not m:
+        return None
+    value = int(float(m.group(1)) * _TOKEN_SUFFIXES.get(m.group(2), 1))
+    return value if value > 0 else None
+
+
+def format_tokens(n: int) -> str:
+    if n >= 1_000_000:
+        return f"{n / 1_000_000:.1f}M".replace(".0M", "M")
+    if n >= 1_000:
+        return f"{n / 1_000:.1f}k".replace(".0k", "k")
+    return str(n)
+
+
+def _default_token_cap() -> int:
+    """``goals.max_tokens`` from config.yaml (0 = no cap); garbage reads as no cap."""
+    try:
+        from aro_cli.config import load_config
+
+        return max(0, int((load_config().get("goals") or {}).get("max_tokens") or 0))
+    except Exception:
+        return 0
 
 
 # ── Judge ─────────────────────────────────────────────────────────────
@@ -1118,6 +1181,10 @@ class GoalManager:
         if s is None or s.status == "cleared":
             return "No active goal. Set one with /goal <text>."
         turns = f"{s.turns_used}/{s.max_turns} turns"
+        if s.max_tokens:
+            turns += f", {format_tokens(s.tokens_used)}/{format_tokens(s.max_tokens)} tokens"
+        elif s.tokens_used:
+            turns += f", {format_tokens(s.tokens_used)} tokens"
         sub = f", {len(s.subgoals)} subgoal{'s' if len(s.subgoals) != 1 else ''}" if s.subgoals else ""
         con = ", contract" if self.has_contract() else ""
         gat = f", {len(s.gates)} gate{'s' if len(s.gates) != 1 else ''}" if s.gates else ""
@@ -1164,7 +1231,8 @@ class GoalManager:
         self._pause_state(paused_reason)
         return _decision("paused", False, None, verdict, reason, message)
 
-    def set(self, goal: str, *, max_turns: Optional[int] = None, contract: Optional[GoalContract] = None) -> GoalState:
+    def set(self, goal: str, *, max_turns: Optional[int] = None, contract: Optional[GoalContract] = None,
+            max_tokens: Optional[int] = None) -> GoalState:
         goal = (goal or "").strip()
         if not goal:
             raise ValueError("goal text is empty")
@@ -1172,8 +1240,34 @@ class GoalManager:
             goal=goal, status="active", turns_used=0, created_at=time.time(), last_turn_at=0.0,
             max_turns=int(max_turns) if max_turns else self.default_max_turns,
             contract=contract if contract is not None else GoalContract(),
+            max_tokens=_default_token_cap() if max_tokens is None else max(0, int(max_tokens)),
         )
+        self._rebase_tokens(self._state)
         return self._save()
+
+    def set_token_cap(self, max_tokens: int) -> GoalState:
+        """``/goal cap``: change the cap on the current goal; 0 removes it. Spend so far is kept."""
+        state = self._require_goal()
+        state.max_tokens = max(0, int(max_tokens))
+        return self._save()
+
+    def _rebase_tokens(self, state: GoalState) -> None:
+        """Start counting spend from the session's current counter (goal set / resume)."""
+        state.tokens_used = 0
+        state.tokens_seen = session_tokens(self.session_id) or 0
+
+    def _accrue_tokens(self, state: GoalState) -> None:
+        """Add spend since the last read (compression hand-off: ``migrate_goal_to_session``)."""
+        cur = session_tokens(self.session_id)
+        if cur is None:
+            return
+        # shortcut: a counter that went down restarts from zero and can under-count
+        # that one turn; revisit if SessionDB starts rewriting token rows downward.
+        state.tokens_used += cur - state.tokens_seen if cur >= state.tokens_seen else cur
+        state.tokens_seen = cur
+
+    def _budget_spent(self, state: GoalState) -> bool:
+        return state.turns_used >= state.max_turns or bool(state.max_tokens and state.tokens_used >= state.max_tokens)
 
     def set_contract(self, contract: GoalContract) -> Optional[GoalState]:
         """Attach or replace the completion contract on the active goal."""
@@ -1198,6 +1292,7 @@ class GoalManager:
         self._state.clear_wait()   # resuming starts fresh
         if reset_budget:
             self._state.turns_used = 0
+            self._rebase_tokens(self._state)
         return self._save()
 
     def clear(self) -> None:
@@ -1470,9 +1565,13 @@ class GoalManager:
         return _decision("active", False, None, "wait", reason, f"⏳ Goal parked (judge) — waiting on {tgt}: {reason}")
 
     def _budget_pause(self, state: GoalState, verdict: str, reason: str, note: str = "") -> Dict[str, Any]:
+        if state.turns_used >= state.max_turns:
+            kind, used = "turn", f"{state.turns_used}/{state.max_turns}"
+        else:
+            kind, used = "token", f"{format_tokens(state.tokens_used)}/{format_tokens(state.max_tokens)}"
         return self._pause_decision(
-            f"turn budget exhausted ({state.turns_used}/{state.max_turns})", verdict, reason,
-            f"⏸ Goal paused — {state.turns_used}/{state.max_turns} turns used{note}. "
+            f"{kind} budget exhausted ({used})", verdict, reason,
+            f"⏸ Goal paused — {used} {kind}s used{note}. "
             "Use /goal resume to keep going, or /goal clear to stop.",
         )
 
@@ -1494,12 +1593,13 @@ class GoalManager:
 
         state.turns_used += 1
         state.last_turn_at = time.time()
+        self._accrue_tokens(state)
 
         # Gates run BEFORE the judge: a failing gate is deterministic evidence the goal is not done,
         # so the judge is skipped and the gate's output drives the next turn (same turn budget).
         gate_decision = self._check_gates()
         if gate_decision is not None:
-            if gate_decision.get("should_continue") and state.turns_used >= state.max_turns:
+            if gate_decision.get("should_continue") and self._budget_spent(state):
                 return self._budget_pause(state, "gate_failed", gate_decision.get("reason", ""), note=" (a quality gate is still failing)")
             return gate_decision
 
@@ -1553,7 +1653,7 @@ class GoalManager:
                 + _JUDGE_CONFIG_HINT.format(provider="openrouter", model="google/gemini-3-flash-preview"),
             )
 
-        if state.turns_used >= state.max_turns:
+        if self._budget_spent(state):
             return self._budget_pause(state, "continue", reason)
 
         self._save()

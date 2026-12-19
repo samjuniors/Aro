@@ -13,6 +13,9 @@ Do this now:
    the phase read-map list. Do not explore the repo beyond that.
 4. If `.agent/aro-program/inbox/` has `.patch` files, apply them first (PROGRAM.md
    section 13), then continue.
+4b. Read `.agent/aro-program/evidence/competitor-watch/patches/INDEX.md` and report every competitor-watch
+   item not yet merged (draft PRs and their branches). Follow that folder's README: check the live PR state, review or
+   combine with it when your work overlaps, never `git am` those patches automatically, never merge without founder approval.
 5. For P17.1 continuation, resume the first actionable NEXT item in `Next exact work`,
    honoring its holds and any interruption bookmark; do not restart historical phases
    or answered interviews. Otherwise resume the first unfinished phase step and its

@@ -32,12 +32,15 @@ _PROPERTIES: Dict[str, Any] = {
             "list_apps",
             "list_windows",
             "focus_app",
+            "launch_app",
         ],
         "description": (
             "Which action to perform. `capture` is free (no side effects). All other actions "
             "require approval unless auto-approved. Use `set_value` for select/popup elements and "
             "sliders — it selects the matching option directly without opening the native menu (no "
-            "focus steal)."
+            "focus steal). Use `launch_app` with `app` (e.g. 'Notepad') to open an app that is not "
+            "running, without stealing focus; then capture(app=...) it. Pressing the Windows/Start "
+            "key does not open the Start menu in background delivery."
         ),
     },
     "mode": {
