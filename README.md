@@ -19,7 +19,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#why-aro">Why OLYQA</a> ·
+  <a href="#why-olyqa">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
   <a href="#safety">Safety</a> ·
   <a href="https://github.com/samjuniors/Aro/issues">Support</a>
@@ -35,7 +35,7 @@ $ aro
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> **Status: beta.** The CLI and terminal UI (`aro`, `aro --tui`) are the current release target. The Windows desktop app follows in a later beta. Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
+> **Status: beta, heading for 1.0.** The CLI and terminal UI (`aro`, `aro --tui`) are the current release target. The OLYQA desktop app for Windows ships with the 1.0 release (see [Desktop app](#desktop-app)). Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
 
 ## Why OLYQA
 
@@ -211,7 +211,11 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-A native Windows desktop app is in development in [apps/desktop](apps/desktop/) and is planned for a later beta. To build it from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Its installer is published on the [Releases page](https://github.com/samjuniors/Aro/releases) starting with 1.0.
+
+The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%APPDATA%\Aro` and are kept when you update.
+
+To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
 ## Contributing
 
@@ -230,4 +234,4 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 
 ## License and acknowledgments
 
-OLYQA is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). OLYQA is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.
+OLYQA is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). The OLYQA name and logo, and how to use them, are described in [docs/brand/BRAND.md](docs/brand/BRAND.md). OLYQA is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.
