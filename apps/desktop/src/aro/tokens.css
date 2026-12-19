@@ -25,9 +25,9 @@
 
 /* Canonical typography roles. Font faces are declared once in styles.css. */
 :root {
-  --aro-font-ui: 'Geist Sans', 'Geist', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+  --aro-font-ui: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
   --aro-font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --aro-font-display: 'Space Grotesk', var(--aro-font-ui);
+  --aro-font-display: var(--aro-font-ui);
   --f-grotesk: 'Space Grotesk';
   --f-geist: 'Geist Sans';
   --f-jbmono: 'JetBrains Mono';
@@ -91,6 +91,8 @@
   --color-aro-rose-tint: color-mix(in srgb, var(--aro-rose) 12%, var(--aro-bg));
   --color-aro-sky: var(--aro-sky);
   --color-aro-sky-tint: color-mix(in srgb, var(--aro-sky) 12%, var(--aro-bg));
+  /* Feature tips ("New" popovers): a deep blue that keeps white text readable in every theme. */
+  --color-aro-tip: color-mix(in srgb, var(--aro-sky) 72%, black);
   --color-aro-plum: var(--aro-plum);
   --color-aro-plum-tint: color-mix(in srgb, var(--aro-plum) 12%, var(--aro-bg));
 
@@ -284,6 +286,7 @@
   --aro-radius-control: 7px;
   --aro-radius-panel: 10px;
   --aro-radius-overlay: 14px;
+  --aro-radius-composer: 20px; /* the OLYQA composer card */
   --aro-radius-detail: 4px;   /* inline marks: kbd, code chips, thumbs, tags */
   --aro-radius-pill: 9999px;  /* dots, counts, switch thumbs, avatars */
   --aro-focus-ring: 0 0 0 1.5px color-mix(in srgb, var(--aro-iris) 76%, transparent),

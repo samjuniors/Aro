@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useState } from 'react'
 
-import { IconBolt, IconCheck, IconEye, IconList, IconPencil, IconShield, IconZap } from '@/aro/Icons'
+import { IconBolt, IconCheck, IconList, IconPencil, IconShield, IconZap } from '@/aro/Icons'
 import { Toggle } from '@/aro/ui'
 import {
   DropdownMenu,
@@ -31,17 +31,18 @@ const APPROVAL_MODES = [
   {
     icon: IconPencil,
     id: 'accept_edits' as ApprovalMode,
-    tone: 'text-aro-mint-fg'
+    tone: 'text-aro-iris'
   },
   {
-    icon: IconShield,
+    icon: IconZap,
     id: 'smart' as ApprovalMode,
-    tone: 'text-aro-cyan'
+    tone: 'text-aro-amber'
   },
   {
-    icon: IconEye,
+    // rev3 prototype: "Ask before edits" is a blue shield.
+    icon: IconShield,
     id: 'manual' as ApprovalMode,
-    tone: 'text-aro-amber'
+    tone: 'text-aro-sky-fg'
   },
   {
     icon: IconBolt,
@@ -68,7 +69,7 @@ const APPROVAL_MODES = [
  * session is active (the flag is global, not per-draft).
  */
 /** Resolve a mode's translated copy; ids stay the wire values. */
-function modeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
+export function approvalModeCopy(t: ReturnType<typeof useI18n>['t'], id: ApprovalMode) {
   const c = t.aroApproval
 
   return id === 'smart'
@@ -114,12 +115,13 @@ export function ApprovalModePill({
 
   const activeMeta = APPROVAL_MODES.find(m => m.id === currentMode) ?? APPROVAL_MODES[0]
   const Icon = activeMeta.icon
-  const activeCopy = modeCopy(t, activeMeta.id)
+  const activeCopy = approvalModeCopy(t, activeMeta.id)
 
   const handleSelect = async (mode: ApprovalMode) => {
     if (mode === currentMode || !gateway) {
       return
     }
+
     setPending(true)
 
     try {
@@ -152,6 +154,7 @@ export function ApprovalModePill({
         if (!gateway) {
           return
         }
+
         await setSessionYolo((method, params) => gateway.request(method, params), sessionId, next)
       } else {
         // Fresh draft (nothing else active): arm locally; use-session-actions
@@ -178,6 +181,7 @@ export function ApprovalModePill({
             )}
             data-aro-approval-mode=""
             data-aro-yolo={yoloActive ? 'on' : undefined}
+            data-mode={activeMeta.id}
             disabled={disabled || pending}
             type="button"
           >
@@ -190,12 +194,10 @@ export function ApprovalModePill({
         </DropdownMenuTrigger>
       </Tip>
       <DropdownMenuContent align="start" className="w-[280px] p-1.5">
-        <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
-          {t.aroApproval.heading}
-        </div>
+        <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">{t.aroApproval.heading}</div>
         {APPROVAL_MODES.map(m => {
           const ItemIcon = m.icon
-          const copy = modeCopy(t, m.id)
+          const copy = approvalModeCopy(t, m.id)
           const isSelected = m.id === currentMode
 
           return (
@@ -238,9 +240,7 @@ export function ApprovalModePill({
               {t.aroApproval.yoloBypass}
               {sessionId ? '' : t.aroApproval.nextSession}
             </span>
-            <span className="block text-aro-xs leading-tight text-aro-ink-4">
-              {t.aroApproval.yoloDesc}
-            </span>
+            <span className="block text-aro-xs leading-tight text-aro-ink-4">{t.aroApproval.yoloDesc}</span>
           </span>
           <Toggle
             aria-label={t.aroApproval.toggleYolo}

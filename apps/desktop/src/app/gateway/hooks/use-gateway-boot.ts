@@ -22,7 +22,7 @@ import {
   LIVENESS_REPROBE_DELAY_MS
 } from '@/lib/gateway-liveness-policy'
 import { resolveDesktopGatewayWsUrl } from '@/lib/gateway-ws-url'
-import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, withTimeout } from '@/lib/with-timeout'
+import { BACKEND_BOOT_WAIT_TIMEOUT_MS, RECONNECT_ATTEMPT_TIMEOUT_MS, TimeoutError, withTimeout } from '@/lib/with-timeout'
 import { isLocalProfileNative, setNativeWorkerReady } from '@/store/aro-transport'
 import {
   $desktopBoot,
@@ -166,6 +166,41 @@ export function primaryRuntimeConnectionId(connection: Pick<HermesConnection, 'c
   }
 
   return connection.mode === 'local' ? 'local' : null
+}
+
+// The first boot's connection only resolves after first-run setup: the user
+// choosing on the setup card, then the install itself. Neither is the backend
+// failing to boot, so the boot budget restarts while setup is showing or
+// running, and once more right after it ends so the fresh backend gets a full
+// budget. Exported for tests.
+export async function awaitBackendOutsideSetup<T>(
+  connection: Promise<T>,
+  { budgetMs, message, setupBusy }: { budgetMs: number; message: string; setupBusy: () => Promise<boolean> }
+): Promise<T> {
+  let busyLastCheck = false
+
+  for (;;) {
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const expired = new Promise<'expired'>(resolve => (timer = setTimeout(() => resolve('expired'), budgetMs)))
+
+    try {
+      const result = await Promise.race([connection, expired])
+
+      if (result !== 'expired') {
+        return result as T
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+
+    const busy = await setupBusy().catch(() => false)
+
+    if (!busy && !busyLastCheck) {
+      throw new TimeoutError(message)
+    }
+
+    busyLastCheck = busy
+  }
 }
 
 // A freshly spawned backend can block its event loop for 15-30s while it
@@ -1488,11 +1523,15 @@ export function useGatewayBoot({
         // round-trip must not hang "Starting Hermes…" forever. Initial boot
         // rides out a full backend cold spawn, so it gets the shared 45s
         // backend-boot budget, not the 20s reconnect budget.
-        const conn = await withTimeout(
-          getWindowBackend(true),
-          BACKEND_BOOT_WAIT_TIMEOUT_MS,
-          'Timed out connecting to OLYQA backend'
-        )
+        const conn = await awaitBackendOutsideSetup(getWindowBackend(true), {
+          budgetMs: BACKEND_BOOT_WAIT_TIMEOUT_MS,
+          message: 'Timed out connecting to OLYQA backend',
+          setupBusy: async () => {
+            const state = await desktop.getBootstrapState?.()
+
+            return Boolean(state?.active || state?.setupChoice)
+          }
+        })
 
         if (cancelled) {
           return

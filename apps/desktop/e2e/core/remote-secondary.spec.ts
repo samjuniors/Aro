@@ -202,7 +202,7 @@ test('chat on a remote secondary connection: a client-only image reaches it as b
     })
 
     const newChat = async () => {
-      await page.getByRole('button', { name: 'New chat', exact: true }).first().click()
+      await page.getByRole('button', { name: /^New (chat|task)$/ }).first().click()
       await expect(composer(page)).toBeVisible()
     }
 

@@ -93,7 +93,7 @@ describe('BootFailureOverlay', () => {
     )
 
     const recoverySurface = screen.getByRole('dialog', { name: /(?:OLYQA|Hermes) couldn't start/i })
-    const retry = screen.getByRole('button', { name: /retry/i })
+    const retry = screen.getByRole('button', { name: /try again/i })
     const backgroundAction = screen.getByText(/background action/i)
 
     retry.focus()
@@ -110,10 +110,10 @@ describe('BootFailureOverlay', () => {
     // Recovery actions give way to the embedded panel (behind a Back control).
     expect(await screen.findByRole('button', { name: /back/i })).toBeTruthy()
     expect(screen.getByRole('dialog', { name: /gateway settings/i }).getAttribute('aria-modal')).toBe('true')
-    expect(screen.queryByRole('button', { name: /retry/i })).toBeNull()
+    expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
 
     fireEvent.click(screen.getByRole('button', { name: /back/i }))
-    expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /back/i })).toBeNull()
   })
 
@@ -180,7 +180,7 @@ describe('BootFailureOverlay', () => {
   it('drops local-only Repair and Use-local-gateway on a local failure', () => {
     render(<BootFailureOverlay />)
     // No connection config stub → treated as a local failure.
-    expect(screen.getByRole('button', { name: /retry/i })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /try again/i })).toBeTruthy()
     expect(screen.getByRole('button', { name: /repair/i })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /use local gateway/i })).toBeNull()
   })
@@ -206,7 +206,7 @@ describe('BootFailureOverlay', () => {
       fireEvent.click(screen.getByRole('button', { name: /gateway settings/i }))
 
       expect(await screen.findByRole('button', { name: /back/i })).toBeTruthy()
-      expect(screen.queryByRole('button', { name: /retry/i })).toBeNull()
+      expect(screen.queryByRole('button', { name: /try again/i })).toBeNull()
     } finally {
       restore()
     }
@@ -375,7 +375,7 @@ describe('BootFailureOverlay', () => {
     try {
       render(<BootFailureOverlay />)
 
-      expect(await screen.findByRole('button', { name: /retry/i })).toBeTruthy()
+      expect(await screen.findByRole('button', { name: /try again/i })).toBeTruthy()
       // Wait for the bundled snapshot to land before asserting the negatives.
       await waitFor(() => expect(screen.queryByRole('button', { name: /repair install/i })).toBeNull())
       expect(screen.queryByRole('button', { name: /reinstall the app/i })).toBeNull()

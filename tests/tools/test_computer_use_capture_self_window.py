@@ -56,3 +56,15 @@ def test_similarly_named_user_app_is_not_treated_as_driver_self():
     )
 
     assert target == docs
+
+
+def test_implicit_capture_skips_windows_cursor_overlay():
+    # Live list_windows on Windows 11, cua-driver 0.21.0: the overlay is frontmost under the exe name.
+    overlay = _window("cua-driver.exe", 31728, 8652892, 4)
+    chrome = _window("chrome.exe", 21048, 66342, 3)
+
+    target = _select_capture_target(
+        [overlay, chrome], app_requested=False, exact_target=False
+    )
+
+    assert target == chrome

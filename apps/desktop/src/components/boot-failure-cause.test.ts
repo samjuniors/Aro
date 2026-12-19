@@ -15,6 +15,7 @@ const CAUSES = {
   installMissing: 'install missing copy',
   permission: 'permission copy',
   portInUse: 'port copy',
+  setupBusy: 'setup busy copy',
   timedOut: 'timed out copy',
   windowsStoreAlias: 'windows store copy'
 }
@@ -110,5 +111,14 @@ describe('local boot failure classification (Step 7)', () => {
 
     expect(classifyLocalBootFailure(raw)).toBe('ipcBridge')
     expect(localBootFailureCopy(raw, CAUSES).headline).toBe(DEFAULT_CAUSE_RESOLUTIONS.ipcBridge.headline)
+  })
+
+  it('reads the setup lock and the worker ready timeout as plain, retryable causes', () => {
+    expect(
+      classifyLocalBootFailure(
+        "Setting up OLYQA stopped during the 'Products' step.\nDetails: RuntimeError: an update is still running (Another OLYQA update is already running (started 24s ago, process 36244)."
+      )
+    ).toBe('setupBusy')
+    expect(classifyLocalBootFailure('OLYQA agent worker (default) did not emit gateway.ready within 90000ms')).toBe('timedOut')
   })
 })

@@ -1722,8 +1722,8 @@ def resolve_provider(
         pass  # boto3 not installed
     from hermes_constants import display_hermes_home
     raise AuthError(
-        "OLYQA is not connected to any AI provider yet. Run `aro model` to pick one (the free "
-        "Nous tier needs no API key), type `/login` in chat, or add a key with "
+        "OLYQA is not connected to any AI provider yet. Run `aro model` to pick one, "
+        "type `/login` in chat, or add a key with "
         f"`aro auth add <provider>`. (Advanced: put an API key such as OPENROUTER_API_KEY in "
         f"{display_hermes_home()}/.env.)",
         code="no_provider_configured")

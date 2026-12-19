@@ -3,6 +3,7 @@ import {
   IconCoin,
   IconHelpCircle,
   IconKeyboard,
+  IconPlugConnected,
   IconSettings
 } from '@tabler/icons-react'
 import { useNavigate } from 'react-router'
@@ -11,15 +12,22 @@ import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
 import { SETTINGS_ROUTE } from '@/app/routes'
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
+import { openExternalLink } from '@/lib/external-link'
+import { providerDisplayName } from '@/lib/model-status-label'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
+import { $currentProvider } from '@/store/session'
 
-export function CodexProfileMenu() {
+const ARO_HELP_URL = 'https://github.com/samjuniors/Aro/issues'
+
+export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'card' }) {
   const { t } = useI18n()
 
   const navigate = useNavigate()
   const profile = useStore($activeGatewayProfile) || 'default'
   const profiles = useStore($profiles)
   const label = profileLabel(profiles.find(item => item.name === profile) ?? { name: profile })
+  const provider = useStore($currentProvider)
+  const providerName = provider && !['auto', 'unknown'].includes(provider) ? providerDisplayName(provider) : ''
 
   return (
     <ProfileSwitcher
@@ -45,6 +53,16 @@ export function CodexProfileMenu() {
             <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
             About OLYQA
           </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => openExternalLink(ARO_HELP_URL)}>
+            <IconHelpCircle className="mr-2 shrink-0" size={15} stroke={1.6} />
+            {t.aroUi.accountHelp}
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          {/* OLYQA has no account of its own, so there is no sign-out: each model provider is connected or removed in Settings. */}
+          <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}>
+            <IconPlugConnected className="mr-2 shrink-0" size={15} stroke={1.6} />
+            {t.aroUi.accountProviders}
+          </DropdownMenuItem>
         </>
       }
       menuHeader={
@@ -55,20 +73,20 @@ export function CodexProfileMenu() {
             </span>
             <span>
               {label}
-              <small>{t.aroUi.aroProfile}</small>
+              <small>{providerName ? t.aroUi.accountUsing(providerName) : t.aroUi.aroProfile}</small>
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
         </>
       }
-      menuSide="right"
+      menuSide={variant === 'card' ? 'top' : 'right'}
       trigger={
         <button
           aria-label={`Open profile menu: ${label}`}
-          className="aro-codex-rail-profile"
+          className={variant === 'card' ? 'aro-user-avatar' : 'aro-codex-rail-profile'}
           type="button"
         >
-          {label.slice(0, 2).toUpperCase()}
+          {variant === 'card' ? label.slice(0, 1).toUpperCase() : label.slice(0, 2).toUpperCase()}
         </button>
       }
     />

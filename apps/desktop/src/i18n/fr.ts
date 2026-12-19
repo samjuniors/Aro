@@ -3495,7 +3495,7 @@ export const frOverrides = {
       },
       MATRIX_USER_ID: {
         label: "ID d'utilisateur du bot",
-        placeholder: '@hermes:example.org'
+        placeholder: '@aro:example.org'
       },
       MATRIX_ALLOWED_USERS: {
         label: "IDs d'utilisateurs Matrix autorisés",
@@ -4100,24 +4100,6 @@ export const frOverrides = {
     rulesList: 'Liste des règles',
     editRule: 'Modifier la règle',
     removeRule: 'Supprimer la règle'
-  },
-  aroDoctor: {
-    getAroRunning: 'Faire démarrer OLYQA',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modèle',
-    stepWorkspace: 'Espace de travail',
-    stepChannels: 'Canaux',
-    dismissOnboarding: 'Ignorer l’intégration',
-    doctorTitle: 'Diagnostic de préparation du système',
-    activeChecklist: 'Liste de contrôle d’intégration active',
-    doctorStatistics: 'Statistiques du diagnostic',
-    verifiedChecks: 'Vérifications réussies',
-    warnings: 'Avertissements',
-    backendDependent: 'Dépend du backend',
-    gatewayState: 'État de la passerelle',
-    readinessChecks: 'Vérifications de préparation',
-    deepDiagnostics: 'Diagnostics approfondis du backend',
-    persistenceSettings: 'Paramètres de persistance de l’intégration'
   },
   aroBrowser: {
     browserPreview: 'Aperçu du navigateur',
@@ -5382,7 +5364,7 @@ export const frOverrides = {
       "Entrez l'URL du gateway. OLYQA Desktop détectera s'il a besoin d'un jeton ou d'une connexion par navigateur.",
     remoteUrlTitle: 'URL du gateway',
     remoteUrlDesc: "Utilisez l'URL de base du gateway OLYQA, y compris https:// pour les connexions distantes.",
-    remoteUrlPlaceholder: 'https://gateway.example.com/hermes',
+    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: "Détection de l'authentification du gateway...",
     probeError: "Impossible d'atteindre ce gateway OLYQA.",
     probeErrorDetails: 'Détails',
@@ -6372,7 +6354,7 @@ export const frOverrides = {
       reject: 'Rejeter',
       alwaysTitle: 'Toujours autoriser cette commande ?',
       alwaysDescription: pattern =>
-        `Cela ajoute le motif « ${pattern} » à votre liste d'autorisation permanente (~/.hermes/config.yaml). OLYQA ne redemandera plus pour ce type de commande — que ce soit dans cette session ou dans une session future.`,
+        `Cela ajoute le motif « ${pattern} » à votre liste d'autorisation permanente (~/.aro/config.yaml). OLYQA ne redemandera plus pour ce type de commande — que ce soit dans cette session ou dans une session future.`,
       alwaysAllow: 'Toujours autoriser'
     },
     clarify: {

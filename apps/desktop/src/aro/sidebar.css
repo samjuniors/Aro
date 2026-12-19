@@ -443,3 +443,31 @@
   transition: none !important;
   animation: none !important;
 }
+
+/* Autopilot sits right under "New chat"; the count says how many routines are on. */
+.aro-autopilot-row {
+  margin-top: 2px;
+  padding-inline: 8px;
+}
+
+.aro-autopilot-row[aria-current='page'] {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+/* "Show N more" under the task list: a quiet text row, not a button block. */
+.aro-show-more-row {
+  display: block;
+  width: 100%;
+  padding: 4px 8px;
+  border-radius: var(--aro-radius-control);
+  font-size: var(--aro-text-xs);
+  text-align: left;
+  color: var(--aro-ink-4);
+  cursor: pointer;
+}
+
+.aro-show-more-row:hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}

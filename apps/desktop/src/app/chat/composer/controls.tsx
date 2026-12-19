@@ -1,6 +1,5 @@
 import { useStore } from '@nanostores/react'
 
-import { IconArrowUp, IconStop } from '@/aro/Icons'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
@@ -135,7 +134,10 @@ export function ComposerControls({
       {hideModelPill ? null : isAro && state.model.aroMenu ? (
         // OLYQA: one control — monogram + model + effort chip — opening the
         // OLYQA model menu (effort slider + thinking + live catalog).
-        <AroModelControl disabled={disabled} model={state.model} />
+        <>
+          {state.model.aroThinking}
+          <AroModelControl disabled={disabled} model={state.model} />
+        </>
       ) : (
         <>
           <ModelPill compact={compactModelPill} disabled={disabled} model={state.model} />
@@ -158,7 +160,7 @@ export function ComposerControls({
       <div className="ml-auto flex shrink-0 items-center gap-1.5">
         {isAro && modelPillCluster}
         {!isAro && envControl}
-        {!isAro && contextControl}
+        {contextControl}
         {minimal ? null : voiceControls}
         {showQueueButton ? (
           <Tip label={<TipKeybindLabel actionId="composer.queue" text={c.queueMessage} />} placement="control">
@@ -195,23 +197,35 @@ export function ComposerControls({
           >
             <Button
               aria-label={showStop ? c.stop : c.send}
-              className={PRIMARY_ICON_BTN}
+              className={isAro ? 'aro-run-key' : PRIMARY_ICON_BTN}
+              data-stop={showStop ? '' : undefined}
               disabled={disabled || (!showStop && (!canSubmit || (isAro && !hasComposerPayload)))}
               onClick={() => recordAction(showStop ? 'composer.cancel' : 'composer.send', 'click')}
               type="submit"
             >
               {showStop ? (
-                // OLYQA: the prototype's stop glyph (IconStop 12) instead of the
+                // OLYQA: its own drawn stop square instead of the
                 // host's CSS square.
                 isAro ? (
-                  <IconStop size={12} />
+                  <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+                    <rect fill="currentColor" height="10" rx="2.5" width="10" x="1" y="1" />
+                  </svg>
                 ) : (
                   <span className="block size-2.5 rounded-control bg-current" />
                 )
-              ) : // OLYQA: the prototype's send glyph (IconArrowUp 16) instead of
+              ) : // OLYQA: its own drawn send arrow instead of
               // the host codicon.
               isAro ? (
-                <IconArrowUp size={16} />
+                <svg aria-hidden="true" height="18" viewBox="0 0 24 24" width="18">
+                  <path
+                    d="M12 19V5M6 11l6-6 6 6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth="2.2"
+                  />
+                </svg>
               ) : (
                 <Codicon name="arrow-up" size="0.875rem" />
               )}

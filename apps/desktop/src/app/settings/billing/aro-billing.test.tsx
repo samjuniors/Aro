@@ -104,7 +104,7 @@ describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
     expect(apiMocks.fetchBillingState).not.toHaveBeenCalled()
     expect(apiMocks.fetchSubscriptionState).not.toHaveBeenCalled()
 
-    fireEvent.click(screen.getByRole('button', { name: /Models & Providers/i }))
+    fireEvent.click(screen.getByRole('button', { name: /Providers & keys/i }))
     expect(onOpenProviders).toHaveBeenCalledTimes(1)
   })
 

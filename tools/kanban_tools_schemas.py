@@ -309,6 +309,21 @@ KANBAN_HEARTBEAT_SCHEMA = _schema(
                 "Optional short note describing current progress. "
                 "Shown in the event log."
         )),
+        "steps": {
+            "type": "array",
+            "description": (
+                "Optional checklist for this task, shown to the person as the "
+                "thread's to-do list. Send the whole list each time; the newest wins."
+            ),
+            "items": {
+                "type": "object",
+                "properties": {
+                    "text": _prop("string", "One short step, in plain words."),
+                    "status": {"type": "string", "enum": ["todo", "doing", "done", "blocked"]},
+                },
+                "required": ["text", "status"],
+            },
+        },
     },
     [],
 )

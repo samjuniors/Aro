@@ -38,10 +38,13 @@ export function hasTextSelection(): boolean {
 
 export function StickyHumanMessageContainer({
   attachments,
+  brief,
   children,
   messageId
 }: {
   attachments?: ReactNode
+  /** The task's opening ask; the rev3 shell shows it as a "You asked" card. */
+  brief?: boolean
   children: ReactNode
   messageId?: string
 }) {
@@ -54,6 +57,7 @@ export function StickyHumanMessageContainer({
     <>
       <div
         className="group/user-message sticky z-40 -mx-4 flex w-[calc(100%+2rem)] min-w-0 max-w-none flex-row gap-3 self-stretch overflow-visible px-4 pb-(--conversation-turn-gap) pt-1"
+        data-aro-brief={brief || undefined}
         data-message-id={messageId}
         data-role="user"
         data-slot="aui_user-message-root"
@@ -388,6 +392,8 @@ export const UserMessage: FC<{
     'border-(--ui-stroke-tertiary) hover:border-(--ui-stroke-secondary)'
   )
 
+  const isBrief = runtimeUserOrdinal === 0
+
   const bubbleContent = hasBody ? (
     // Render the user's text through a minimal markdown pipeline:
     // backtick `code` and ``` fenced ``` blocks, with directive chips
@@ -400,6 +406,11 @@ export const UserMessage: FC<{
           clicking to edit can't grow the bubble by a sub-pixel and reflow the
           turn 1px. */}
       <div className="min-h-[1.25rem]" ref={clampInnerRef}>
+        {isBrief && (
+          <span className="hidden" data-slot="message-brief-label">
+            {copy.youAsked}
+          </span>
+        )}
         <UserMessageText className="wrap-anywhere" text={messageText} />
       </div>
     </div>
@@ -429,6 +440,7 @@ export const UserMessage: FC<{
             </div>
           ) : null
         }
+        brief={isBrief}
         messageId={messageId}
       >
         <ActionBarPrimitive.Root className="relative w-full max-w-full" data-slot="aui_user-bubble-actions">

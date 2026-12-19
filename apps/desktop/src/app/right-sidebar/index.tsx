@@ -11,6 +11,8 @@ import {
   useState
 } from 'react'
 
+import { BranchBar } from '@/app/chat/work-chips'
+import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
   IconBrain,
   IconBranch,
@@ -34,6 +36,7 @@ import { ErrorBoundary } from '@/components/error-boundary'
 import { isPaneVisible } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useDelayedTrue } from '@/hooks/use-delayed-true'
 import { useI18n } from '@/i18n'
@@ -96,6 +99,7 @@ const SECTION_CONFIG: Record<
   sources: { id: 'sources', label: 'Sources', icon: IconFolder },
   git: { id: 'git', label: 'Git', icon: IconBranch },
   fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
+  threads: { id: 'threads', label: 'Threads', icon: IconList },
   launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
 }
 
@@ -207,6 +211,12 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     const nextTabs = openTabs.filter(id => id !== tabId)
     const nextSection = section === tabId ? (nextTabs.at(-1) ?? 'launchpad') : section
     closeWorkspaceTab(tabId)
+
+    if (!nextTabs.length) {
+      toggleRightSide()
+
+      return
+    }
 
     window.requestAnimationFrame(() => {
       document.getElementById(panelTabId(nextSection))?.focus()
@@ -428,23 +438,28 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
         {/* Keep Add visible even when the existing tabs need to scroll. */}
         <div className="flex shrink-0 items-center gap-1 pr-1">
-          {section !== 'launchpad' && (
+          {/* Like Claude: "+" adds one of the work tabs; open tabs show in the strip with a close button. */}
+          <DropdownMenu>
             <Tip label={t.aroShell.newTabTip} side="bottom">
-              <button
-                aria-controls={workspacePanelId}
-                aria-label={t.aroShell.newTabLaunchpad}
-                aria-pressed={false}
-                className="workspace-tab-new transition-transform duration-aro-mid hover:scale-105"
-                data-workspace-tab="launchpad"
-                id={panelTabId('launchpad')}
-                onClick={() => setRightSidebarSection('launchpad')}
-                tabIndex={0}
-                type="button"
-              >
-                <IconPlus size={11} />
-              </button>
+              <DropdownMenuTrigger asChild>
+                <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
+                  <IconPlus size={14} />
+                </button>
+              </DropdownMenuTrigger>
             </Tip>
-          )}
+            <DropdownMenuContent align="start" className="aro-add-tab-menu">
+              {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
+                const Icon = SECTION_CONFIG[id].icon
+
+                return (
+                  <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => openWorkspaceTab(id)}>
+                    <Icon size={16} />
+                    {SECTION_CONFIG[id].label}
+                  </DropdownMenuItem>
+                )
+              })}
+            </DropdownMenuContent>
+          </DropdownMenu>
           <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
             <button
               aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
@@ -481,6 +496,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
           </Tip>
         </div>
       </div>
+
+      <BranchBar />
 
       {/* Workspace Body */}
       <div
@@ -522,6 +539,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         {section === 'sources' && <SourcesSection onActivateFile={previewFile} />}
         {section === 'git' && <GitSection />}
         {section === 'fleet' && <FleetSection />}
+        {section === 'threads' && <ThreadsSection />}
         {section === 'launchpad' && <WorkspaceLaunchpad />}
       </div>
     </aside>

@@ -263,6 +263,31 @@ SKILLS_GUIDANCE = (
     "remaining `[SKILL_PRUNED]` markers for that same skill; they are historical artifacts of earlier compactions."
 )
 
+def build_kanban_lead_guidance(profile: str, project: str = "", instructions: str = "") -> str:
+    """For an interactive session with the kanban tools (OLYQA's Autopilot lead
+    chat): split bigger asks into threads, keep the chat short. Workers get
+    KANBAN_GUIDANCE instead. ``instructions`` is the open project's
+    Instructions text (the board description the Desktop Context tab edits)."""
+    extra = ""
+    if instructions.strip():
+        extra = f"\n## Project instructions{f' ({project})' if project else ''}\n\n{instructions.strip()}\n"
+    return (
+        "## Autopilot lead\n\n"
+        "You can run work in parallel as threads. Each `kanban_create` card is a thread: a worker picks it up in its "
+        "own worktree and reports back to this chat when it finishes, blocks or asks for review.\n"
+        "- Answer questions and make small changes yourself. Start threads only for work the user asked for.\n"
+        "- When an ask has parts that can run on their own, start one thread per part. Give each a short title and a "
+        "body with the goal, the decisions it depends on and how to check it is done. Assign it to "
+        f"`{profile}` unless the user names another profile. Set `workspace_kind=\"worktree\"` and the project when "
+        "the work is in a git project.\n"
+        "- Settle naming, formats and API shapes before you fan out, and write those decisions into every card that "
+        "depends on them.\n"
+        "- The app shows each started thread as a link, so say in one plain sentence what you started and why.\n"
+        "- When a thread reports back, reply in one or two sentences: what changed and what the user needs to do, if "
+        "anything. Don't repeat the thread's whole log.\n"
+    ) + extra
+
+
 KANBAN_GUIDANCE = (
     "# Kanban task execution protocol\n"
     "You have been assigned ONE task from the shared board at `~/.hermes/kanban.db`. Your task id is in "
@@ -282,6 +307,9 @@ KANBAN_GUIDANCE = (
     "`kanban.dispatch_stale_timeout_seconds` (default 4 hours) when no heartbeat has arrived in the last hour. A "
     "reclaim re-queues the task as `ready` without penalty (no failure counter tick), but you lose your current run's "
     "progress.\n"
+    "   For work with more than one step, also send a short checklist: `kanban_heartbeat(steps=[{\"text\": ..., "
+    "\"status\": \"todo|doing|done|blocked\"}])` when you start and whenever a step changes. Send the whole list each "
+    "time. The person sees it as this thread's to-do list.\n"
     "4. **Block on genuine ambiguity.** If you need a human decision you cannot infer (missing credentials, UX choice, "
     "paywalled source, peer output you need first), call `kanban_block(reason=\"...\")` and stop. Don't guess. The "
     "user will unblock with context and the dispatcher will respawn you.\n"

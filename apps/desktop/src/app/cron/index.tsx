@@ -307,6 +307,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
   // sidebar and this overlay never drift — a delete here clears the sidebar row
   // immediately. `loading` only gates the first paint before the atom is filled.
   const jobs = useStore($cronJobs)
+  const isAroUi = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
   const [loading, setLoading] = useState(jobs.length === 0)
   const [query, setQuery] = useState('')
   const [busyJobTokens, setBusyJobTokens] = useState<ReadonlyMap<string, symbol>>(() => new Map())
@@ -637,9 +638,21 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
 
   return (
     <Panel closeLabel={c.close} onClose={onClose}>
+      {isAroUi ? (
+        <AroRoutines
+          busy={job => busyJobTokens.has(job.id) || triggeringJobKeys.has(`${profile}:${job.id}`)}
+          c={c}
+          jobs={visibleJobs}
+          onCreate={() => setEditor({ mode: 'create' })}
+          onEdit={job => setEditor({ mode: 'edit', job })}
+          onPauseResume={job => void handlePauseResume(job)}
+          onTrigger={job => void handleTrigger(job)}
+        />
+      ) : (
       <PanelHeader subtitle={c.count(totalCount)} title={c.title} />
+      )}
 
-      {loading && jobs.length === 0 ? (
+      {isAroUi ? null : loading && jobs.length === 0 ? (
         <PageLoader label={c.loading} />
       ) : totalCount === 0 && visibleBlueprints.length === 0 ? (
         <PanelEmpty
@@ -870,6 +883,125 @@ function CronJobDetail({ busy, c, job, onEdit, onOpenSession, onPauseResume, onT
 
       <CronJobRuns c={c} jobId={job.id} onOpenSession={onOpenSession} />
     </PanelDetail>
+  )
+}
+
+/** "Today 9:00 AM", "Yesterday 4:12 PM", "Tomorrow 9:00 AM", else "Dec 14". */
+function friendlyTime(iso?: null | string): string {
+  const date = iso ? new Date(iso) : null
+
+  if (!date || Number.isNaN(date.valueOf())) {
+    return ''
+  }
+
+  const day = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).valueOf()
+  const diff = Math.round((day(date) - day(new Date())) / 86_400_000)
+  const time = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
+
+  return Math.abs(diff) <= 1
+    ? `${capitalizeFirst(rtf.format(diff, 'day'))} ${time}`
+    : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+}
+
+const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+/** OLYQA layout (rev3 prototype): intro + New routine, a grid of routine cards, then the latest reports. */
+function AroRoutines({
+  busy,
+  c,
+  jobs,
+  onCreate,
+  onEdit,
+  onPauseResume,
+  onTrigger
+}: {
+  busy: (job: CronJob) => boolean
+  c: Translations['cron']
+  jobs: CronJob[]
+  onCreate: () => void
+  onEdit: (job: CronJob) => void
+  onPauseResume: (job: CronJob) => void
+  onTrigger: (job: CronJob) => void
+}) {
+  const reports = jobs
+    .filter(job => job.last_run_at)
+    .sort((a, b) => Date.parse(b.last_run_at ?? '') - Date.parse(a.last_run_at ?? ''))
+    .slice(0, 6)
+
+  return (
+    <div className="aro-routines">
+      <header className="aro-routines-head">
+        <div className="min-w-0">
+          <h1>{c.title}</h1>
+          <p>{c.aroIntro}</p>
+        </div>
+        <button className="aro-routines-new" onClick={onCreate} type="button">
+          <Codicon name="add" />
+          {c.newCron}
+        </button>
+      </header>
+
+      {jobs.length === 0 ? (
+        <PanelEmpty description={c.emptyDescNew} icon="watch" title={c.emptyTitleNew} />
+      ) : (
+        <div className="aro-routine-grid">
+          {jobs.map(job => {
+            const paused = !job.enabled || jobState(job) === 'paused'
+
+            return (
+              <article className="aro-routine-card" data-paused={paused ? '' : undefined} key={job.id}>
+                <div className="aro-routine-top">
+                  <Codicon name="watch" />
+                  <button className="aro-routine-title" onClick={() => onEdit(job)} type="button">
+                    {jobTitle(job)}
+                  </button>
+                  <button
+                    aria-checked={!paused}
+                    aria-label={paused ? c.resumeTitle : c.pauseTitle}
+                    className="aro-switch"
+                    disabled={busy(job)}
+                    onClick={() => onPauseResume(job)}
+                    role="switch"
+                    type="button"
+                  >
+                    <i />
+                  </button>
+                </div>
+                <p className="aro-routine-when">{jobScheduleDisplay(job)}</p>
+                {job.last_error ? (
+                  <p className="aro-routine-last" data-tone="error"><i />{lastErrorSummary(job.last_error)}</p>
+                ) : job.last_run_at ? (
+                  <p className="aro-routine-last"><i />{friendlyTime(job.last_run_at)} · {c.lastRanOk}</p>
+                ) : null}
+                <div className="aro-routine-foot">
+                  <span>{paused ? c.pausedShort : job.next_run_at ? `${c.next} ${friendlyTime(job.next_run_at)}` : ''}</span>
+                  <button disabled={busy(job)} onClick={() => onTrigger(job)} type="button">
+                    {c.runNowShort}
+                  </button>
+                </div>
+              </article>
+            )
+          })}
+        </div>
+      )}
+
+      {reports.length > 0 && (
+        <section className="aro-routine-reports">
+          <h2>{c.latestReports}</h2>
+          {reports.map(job => (
+            <button className="aro-routine-report" data-tone={job.last_error ? 'error' : undefined} key={job.id} onClick={() => onEdit(job)} type="button">
+              <i />
+              <span className="min-w-0 flex-1">
+                <strong>{jobTitle(job)}</strong>
+                <span>{job.last_error ? lastErrorSummary(job.last_error) : c.lastRanOk}</span>
+              </span>
+              <time>{friendlyTime(job.last_run_at)}</time>
+            </button>
+          ))}
+        </section>
+      )}
+    </div>
   )
 }
 

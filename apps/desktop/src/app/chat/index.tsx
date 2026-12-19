@@ -95,6 +95,8 @@ interface ChatViewProps extends Omit<React.ComponentProps<'div'>, 'onSubmit'> {
   reasoningMenuContent?: React.ReactNode
   /** The OLYQA model control's dropdown content (effort slider + catalog). */
   aroModelMenuContent?: React.ReactNode
+  /** The OLYQA composer's Quick / Balanced / Deep thinking switch. */
+  aroThinkingContent?: React.ReactNode
   requestModelOptionsForOwner?: <T>(method: string, params?: Record<string, unknown>) => Promise<T>
   onToggleSelectedPin: () => void
   onDeleteSelectedSession: () => void
@@ -412,6 +414,7 @@ const ChatViewContent = memo(function ChatViewContent({
   modelMenuContent,
   reasoningMenuContent,
   aroModelMenuContent,
+  aroThinkingContent,
   requestModelOptionsForOwner,
   onToggleSelectedPin,
   onDeleteSelectedSession,
@@ -664,6 +667,7 @@ const ChatViewContent = memo(function ChatViewContent({
         quickModels,
         reasoningMenuContent,
         aroMenu: aroModelMenuContent,
+        aroThinking: aroThinkingContent,
         supportsReasoning
       },
       tools: {
@@ -678,6 +682,7 @@ const ChatViewContent = memo(function ChatViewContent({
     }),
     [
       aroModelMenuContent,
+      aroThinkingContent,
       contextSuggestions,
       currentModel,
       currentProvider,

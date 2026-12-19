@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { $rightSidebarSection } from '@/app/right-sidebar/store'
@@ -41,6 +41,28 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     expect(screen.queryByText('Sources')).toBeNull()
     expect(screen.queryByText(/#\d+/)).toBeNull()
     expect(screen.queryByText(/Sources · \d/)).toBeNull()
+  })
+
+  it('keeps the card shut while the session is idle until the user opens it', () => {
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="OLYQA" />)
+
+    expect(screen.queryByRole('complementary')).toBeNull()
+    // The header has the panel toggle only; Terminal lives in the side panel. Changes waits until the task has changes.
+    expect(screen.getByRole('button', { name: 'Toggle side panel' })).toBeDefined()
+    expect(screen.queryByRole('button', { name: 'Open terminal' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Open changes' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Show pinned summary' }))
+    expect(screen.getByRole('complementary', { name: 'Pinned task summary' })).toBeDefined()
+  })
+
+  it('shows change counts on the changes segment, and it opens the changes section', () => {
+    render(<PinnedSummary added={5} completed={0} removed={2} running={0} sessionKey={sessionKey} title="OLYQA" />)
+
+    const chip = screen.getByRole('button', { name: 'Open changes' })
+    expect(chip.textContent).toContain('+5')
+    expect(chip.textContent).toContain('−2')
+    fireEvent.click(chip)
+    expect($rightSidebarSection.get()).toBe('changes')
   })
 
   it('pure helper isOverviewPanelVisible respects all dynamic size and toggle rules', () => {
@@ -362,7 +384,7 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
 
     // Initially expanded
     expect(screen.getByRole('button', { name: 'Collapse summary' })).toBeDefined()
-    expect(screen.getByText('Changes')).toBeDefined()
+    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes')).toBeDefined()
     expect(screen.getByText('Agents')).toBeDefined()
 
     // Click collapse arrow button
@@ -370,12 +392,12 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
 
     // Now collapsed: body hidden, button says Expand summary, and compact badges visible in header
     expect(screen.getByRole('button', { name: 'Expand summary' })).toBeDefined()
-    expect(screen.getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(true)
+    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(true)
 
     // Click expand arrow button
     fireEvent.click(screen.getByRole('button', { name: 'Expand summary' }))
     expect(screen.getByRole('button', { name: 'Collapse summary' })).toBeDefined()
-    expect(screen.getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(false)
+    expect(within(screen.getByRole('complementary', { name: 'Pinned task summary' })).getByText('Changes').closest('.aro-summary-disclosure')?.hasAttribute('inert')).toBe(false)
   })
 
   it('dynamically hides Changes and Subagents rows when their counts are 0', () => {
@@ -393,12 +415,12 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     )
 
     // Changes row should not be displayed
-    expect(screen.queryByText('Changes')).toBeNull()
+    expect(screen.queryAllByText('Changes').filter(el => !el.closest('.aro-work-segments'))).toHaveLength(0)
     // Subagents section should not be displayed
     expect(screen.queryByText('Fleet & Subagents')).toBeNull()
     // Workspace shortcuts still available
     expect(screen.getByText('Files')).toBeDefined()
-    expect(screen.getByText('Terminal')).toBeDefined()
+    expect(screen.getAllByText('Terminal').length).toBeGreaterThan(0)
   })
 
   it('wires Subagents click to openSection("fleet")', () => {

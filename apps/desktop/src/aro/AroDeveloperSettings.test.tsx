@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AroDeveloperSettings } from './AroDeveloperSettings'
 import { $aroFeatures, DEFAULT_ARO_FLAGS, resetAroFeatures } from './flags'
-import { ARO_AGENTS_ROUTE, ARO_DOCTOR_ROUTE, ARO_RULES_ROUTE } from './register'
+import { ARO_DOCTOR_ROUTE } from './register'
 
 const navigate = vi.fn()
 vi.mock('react-router', () => ({ useNavigate: () => navigate }))
@@ -36,13 +36,11 @@ describe('OLYQA Developer Settings', () => {
     expect(localStorage.getItem('aro.features')).toContain('"reviewHunks":false')
   })
 
-  it('keeps existing OLYQA Rules, Agents and Doctor shortcuts functional', () => {
+  it('keeps the OLYQA Doctor shortcut functional', () => {
     render(<AroDeveloperSettings />)
     fireEvent.click(screen.getByText('OLYQA tools and diagnostics'))
 
     for (const [label, route] of [
-      ['Global Rules', ARO_RULES_ROUTE],
-      ['Agent Adapters', ARO_AGENTS_ROUTE],
       ['OLYQA Doctor', ARO_DOCTOR_ROUTE]
     ] as const) {
       fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }))

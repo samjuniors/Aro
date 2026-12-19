@@ -17,7 +17,7 @@
 :root[data-aro-ui='true'] {
   color-scheme: dark;
 
-  /* Canonical typography: Geist interface, JetBrains code, Space Grotesk display. */
+  /* Canonical typography: Instrument Sans interface and display, JetBrains code. */
   --font-display: var(--aro-font-display);
   --font-sans: var(--aro-font-ui);
   --font-mono: var(--aro-font-code);
@@ -578,7 +578,7 @@
   color: var(--aro-ink);
 }
 
-:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit'] {
+:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key) {
   display: inline-flex;
   width: 30px;
   height: 30px;
@@ -591,15 +591,15 @@
   transition: opacity 140ms ease, transform 100ms ease;
 }
 
-:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:hover:not(:disabled) {
+:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key):hover:not(:disabled) {
   opacity: 0.85;
 }
 
-:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:active:not(:disabled) {
+:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key):active:not(:disabled) {
   transform: scale(0.93);
 }
 
-:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:disabled {
+:root[data-aro-ui='true'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key):disabled {
   background: var(--aro-ink-4);
   color: var(--aro-void);
   opacity: 0.68;
@@ -948,7 +948,7 @@
 }
 
 /* Voice / Queue / Icon buttons: 30×30 prototype sizing */
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]) {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking]) {
   width: 30px;
   height: 30px;
   min-width: 30px;
@@ -957,14 +957,14 @@
   color: var(--aro-ink-2);
 }
 
-[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):hover {
+[data-aro-composer-controls]>div:last-child button:not([type='submit']):not([data-aro-model-pill]):not([data-aro-reasoning-pill]):not([data-aro-env-pill]):not([data-charcoal-start-voice]):not([data-aro-thinking]):hover {
   background: var(--aro-hover);
   color: var(--aro-ink);
 }
 
 /* ── Send / Stop button: solid circle ───────────────────────────────── */
-[data-aro-composer-controls]>div>button[type='submit'],
-[data-aro-composer-controls] button[type='submit'] {
+[data-aro-composer-controls]>div>button[type='submit']:not(.aro-run-key),
+[data-aro-composer-controls] button[type='submit']:not(.aro-run-key) {
   width: 30px;
   height: 30px;
   min-width: 30px;
@@ -976,8 +976,8 @@
   transition: opacity 140ms ease, transform 100ms ease;
 }
 
-[data-aro-composer-controls]>div>button[type='submit']:hover:not(:disabled),
-[data-aro-composer-controls] button[type='submit']:hover:not(:disabled) {
+[data-aro-composer-controls]>div>button[type='submit']:not(.aro-run-key):hover:not(:disabled),
+[data-aro-composer-controls] button[type='submit']:not(.aro-run-key):hover:not(:disabled) {
   opacity: 0.83;
   filter: none;
   background: var(--aro-ink) !important;
@@ -985,13 +985,13 @@
   box-shadow: none;
 }
 
-[data-aro-composer-controls]>div>button[type='submit']:active:not(:disabled),
-[data-aro-composer-controls] button[type='submit']:active:not(:disabled) {
+[data-aro-composer-controls]>div>button[type='submit']:not(.aro-run-key):active:not(:disabled),
+[data-aro-composer-controls] button[type='submit']:not(.aro-run-key):active:not(:disabled) {
   transform: scale(0.93);
 }
 
-[data-aro-composer-controls]>div>button[type='submit']:disabled,
-[data-aro-composer-controls] button[type='submit']:disabled {
+[data-aro-composer-controls]>div>button[type='submit']:not(.aro-run-key):disabled,
+[data-aro-composer-controls] button[type='submit']:not(.aro-run-key):disabled {
   cursor: default;
   background: var(--aro-ink-4) !important;
   color: var(--aro-bg) !important;
@@ -1171,68 +1171,7 @@
   color: var(--aro-iris-soft);
 }
 
-/* ── OLYQA model control + menu (prototype .model-control / .model-menu) ── */
-/* Effort chip in the trigger: colored glow dot + level label. */
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort {
-  color: var(--effort-color, var(--aro-ink-3));
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--effort-color, var(--aro-ink-3));
-  box-shadow: 0 0 7px color-mix(in srgb, var(--effort-color, var(--aro-ink-3)) 55%, transparent);
-  transition:
-    background-color 200ms ease,
-    box-shadow 200ms ease;
-}
-
-/* The level → color ramp for the chip (JSX sets data-level). */
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='low'] {
-  --effort-color: var(--aro-cyan);
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='medium'] {
-  --effort-color: var(--aro-iris-soft);
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='high'] {
-  --effort-color: var(--aro-amber);
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='xhigh'] {
-  --effort-color: color-mix(in srgb, var(--aro-amber) 45%, var(--aro-rose));
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='max'] {
-  --effort-color: var(--aro-rose);
-}
-
-:root[data-aro-ui='true'] [data-aro-model-control] .model-effort[data-level='ultra'] {
-  --effort-color: color-mix(in srgb, var(--aro-rose) 55%, var(--aro-iris));
-}
-
-/* =========================================================================
-   MODEL MENU & EFFORT SLIDER (Prototype 1:1)
-   ========================================================================= */
-:root[data-aro-ui='true'] .model-menu-head {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 9px;
-  margin: 1px 0 3px;
-  border-radius: var(--aro-radius-panel);
-  padding: 7px 8px;
-  cursor: pointer;
-  text-align: left;
-  transition: background-color 130ms;
-}
-
-:root[data-aro-ui='true'] .model-menu-head:hover {
-  background: var(--aro-hover);
-}
-
+/* ── OLYQA model menu list (picker and thinking: composer.css) ── */
 :root[data-aro-ui='true'] .model-menu-list {
   animation: aroModelListIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
   padding-top: 2px;
@@ -1248,198 +1187,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-:root[data-aro-ui='true'] .model-menu-compact {
-  animation: aroModelCompactIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@keyframes aroModelCompactIn {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-:root[data-aro-ui='true'] .effort-slider {
-  padding: 3px 6px 7px;
-}
-
-:root[data-aro-ui='true'] .effort-slider-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 2px 7px;
-}
-
-:root[data-aro-ui='true'] .effort-level-name {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: var(--aro-text-sm);
-  font-weight: 650;
-  color: var(--aro-ink);
-  letter-spacing: -0.01em;
-}
-
-:root[data-aro-ui='true'] .effort-level-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--effort-color);
-  box-shadow: 0 0 9px color-mix(in srgb, var(--effort-color) 65%, transparent);
-  transition: background-color 220ms, box-shadow 220ms;
-}
-
-:root[data-aro-ui='true'] .effort-bars {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2.5px;
-  height: 13px;
-}
-
-:root[data-aro-ui='true'] .effort-bars i {
-  width: 3.5px;
-  border-radius: var(--aro-radius-detail);
-  background: var(--aro-track);
-  transition: background-color 220ms, box-shadow 220ms;
-}
-
-:root[data-aro-ui='true'] .effort-bars i.is-on {
-  background: var(--effort-color);
-  box-shadow: 0 0 6px color-mix(in srgb, var(--effort-color) 50%, transparent);
-}
-
-:root[data-aro-ui='true'] .effort-range {
-  -webkit-appearance: none;
-  appearance: none;
-  display: block;
-  width: 100%;
-  height: 20px;
-  margin: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-:root[data-aro-ui='true'] .effort-range:focus-visible {
-  outline: none;
-}
-
-:root[data-aro-ui='true'] .effort-range::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: var(--aro-radius-pill);
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--effort-color) 78%, transparent) 0%,
-    color-mix(in srgb, var(--effort-color) 78%, transparent) var(--effort-fill, 50%),
-    var(--aro-track) var(--effort-fill, 50%),
-    var(--aro-track) var(--effort-max-pct, 100%),
-    var(--effort-unsupported-track, rgba(120, 120, 120, 0.22)) var(--effort-max-pct, 100%),
-    var(--effort-unsupported-track, rgba(120, 120, 120, 0.22)) 100%
-  );
-}
-
-:root[data-aro-ui='true'] .effort-range:disabled {
-  cursor: not-allowed;
-  opacity: 0.65;
-}
-
-:root[data-aro-ui='true'] .effort-range:disabled::-webkit-slider-thumb {
-  cursor: not-allowed;
-  opacity: 0.45;
-  transform: none;
-}
-
-:root[data-aro-ui='true'] .effort-bars i.is-unsupported {
-  background: var(--effort-unsupported-track, rgba(120, 120, 120, 0.22)) !important;
-  box-shadow: none !important;
-  opacity: 0.35;
-}
-
-:root[data-aro-ui='true'] .effort-slider.is-thinking-off {
-  opacity: 0.72;
-}
-
-:root[data-aro-ui='true'] .effort-slider.is-thinking-off .effort-range {
-  opacity: 0.45;
-  filter: grayscale(0.6);
-}
-
-:root[data-aro-ui='true'] .effort-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  width: 14px;
-  height: 14px;
-  margin-top: -5px;
-  border-radius: 50%;
-  background: var(--aro-overlay);
-  border: 2px solid var(--effort-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--effort-color) 16%, transparent), 0 1px 4px rgba(0, 0, 0, 0.4);
-  transition: transform 130ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-:root[data-aro-ui='true'] .effort-range:hover:not(:disabled)::-webkit-slider-thumb {
-  transform: scale(1.18);
-}
-
-:root[data-aro-ui='true'] .effort-range:active:not(:disabled)::-webkit-slider-thumb {
-  transform: scale(1.04);
-}
-
-:root[data-aro-ui='true'] .effort-range::-moz-range-track {
-  height: 4px;
-  border-radius: var(--aro-radius-pill);
-  background: linear-gradient(
-    to right,
-    color-mix(in srgb, var(--effort-color) 78%, transparent) 0%,
-    color-mix(in srgb, var(--effort-color) 78%, transparent) var(--effort-fill, 50%),
-    var(--aro-track) var(--effort-fill, 50%),
-    var(--aro-track) var(--effort-max-pct, 100%),
-    var(--effort-unsupported-track, rgba(120, 120, 120, 0.22)) var(--effort-max-pct, 100%),
-    var(--effort-unsupported-track, rgba(120, 120, 120, 0.22)) 100%
-  );
-}
-
-:root[data-aro-ui='true'] .effort-range::-moz-range-progress {
-  height: 4px;
-  border-radius: var(--aro-radius-pill);
-  background: transparent;
-}
-
-:root[data-aro-ui='true'] .effort-range:disabled::-moz-range-thumb {
-  cursor: not-allowed;
-  opacity: 0.45;
-}
-
-:root[data-aro-ui='true'] .effort-range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--aro-overlay);
-  border: 2px solid var(--effort-color);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--effort-color) 16%, transparent);
-}
-
-:root[data-aro-ui='true'] .effort-slider-scale {
-  display: flex;
-  justify-content: space-between;
-  padding: 1px 2px 0;
-  font-family: var(--font-mono, monospace);
-  font-size: var(--aro-text-2xs, 10px);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'] .effort-slider-desc {
-  padding: 7px 2px 0;
-  font-size: var(--aro-text-2xs);
-  line-height: 1.5;
-  color: var(--aro-ink-3);
 }
 
 :root[data-aro-ui='true'] .model-thinking-row {
@@ -1490,7 +1237,7 @@
 /* ── OLYQA tool cards (prototype .tool-card) ────────────────────────────
    The real DisclosureRow keeps its behavior; these give it the prototype's
    card grammar: bordered well, icon tile, mono uppercase label, live status. */
-:root[data-aro-ui='true'] [data-slot='tool-block'] {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]) {
   border: 1px solid var(--aro-line-soft);
   border-radius: var(--aro-radius-panel);
   background: var(--aro-well);
@@ -1916,8 +1663,8 @@
    PROTOTYPE CARD SURFACES (Tool cards, Reasoning, Code blocks, Approvals, Diffs)
    ========================================================================= */
 
-/* Tool execution card */
-:root[data-aro-ui='true'] [data-slot='tool-block'],
+/* Tool execution card. A run group ("Explored 2 files") stays a plain line, not a box. */
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]),
 :root[data-aro-ui='true'] .tool-card {
   border: 1px solid var(--aro-line-soft) !important;
   border-radius: var(--aro-radius-panel) !important;
@@ -1928,12 +1675,12 @@
   transition: border-color 140ms ease, background-color 140ms ease;
 }
 
-:root[data-aro-ui='true'] [data-slot='tool-block']:hover,
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]):hover,
 :root[data-aro-ui='true'] .tool-card:hover {
   border-color: color-mix(in srgb, var(--aro-line) 85%, transparent) !important;
 }
 
-:root[data-aro-ui='true'] [data-slot='tool-block']>div:first-child {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group])>div:first-child {
   min-height: 34px;
   padding: 6px 10px !important;
   background: transparent;
@@ -1993,7 +1740,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='tool-body'],
-:root[data-aro-ui='true'] [data-slot='tool-block']>div:nth-child(2) {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group])>div:nth-child(2) {
   border-top: 1px solid var(--aro-line-soft) !important;
   background: var(--aro-code) !important;
   padding: 0 !important;
@@ -2092,15 +1839,6 @@
   color: var(--aro-ink-3);
   font-style: italic;
   background: transparent;
-}
-
-/* Approval required card: the card stack's surface owns its border. */
-:root[data-aro-ui='true'] [data-slot='tool-approval-card']>div:first-child {
-  border-bottom: 1px solid var(--aro-line-soft);
-  padding: 8px 12px;
-  font-size: var(--aro-text-sm);
-  font-weight: 600;
-  color: var(--aro-ink);
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-approval-card'] pre {

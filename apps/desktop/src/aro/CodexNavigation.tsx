@@ -1,3 +1,4 @@
+import { useStore } from '@nanostores/react'
 import {
   IconArrowLeft,
   IconArrowRight,
@@ -25,6 +26,7 @@ import { useI18n } from '@/i18n'
 import { showFirstSessionTour } from '@/lib/first-session-tour'
 import { openCommandPalette } from '@/store/command-palette'
 import { requestFreshSession } from '@/store/profile'
+import { $toolViewMode, setToolViewMode } from '@/store/tool-view'
 import { useTheme } from '@/themes'
 
 import { CodexProfileMenu } from './CodexProfileMenu'
@@ -98,6 +100,7 @@ export function CodexNavigation() {
 export function CodexWindowToolbar() {
   const { t } = useI18n()
   const navigate = useNavigate()
+  const showToolDetails = useStore($toolViewMode) === 'technical'
 
   const menus = [
     { label: t.aroNav.menuFile, actions: [
@@ -110,6 +113,7 @@ export function CodexWindowToolbar() {
     ] },
     { label: t.aroNav.menuView, actions: [
       { label: t.aroNav.toggleSidebar, run: toggleAroSidebar },
+      { label: showToolDetails ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails, run: () => setToolViewMode(showToolDetails ? 'product' : 'technical') },
       { label: t.aroNav.toggleFullScreen, run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
       { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
     ] },

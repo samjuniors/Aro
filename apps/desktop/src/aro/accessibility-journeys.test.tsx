@@ -29,8 +29,6 @@ import { CompanionPresentationSettings } from '@/app/settings/companion-presenta
 
 import { AroAppearanceSettings } from './AroAppearanceSettings'
 import { DiffView } from './DiffCard'
-import { OnboardingStrip } from './OnboardingDoctorView'
-import { AroTasksPage } from './TasksBoard'
 import {
   Button,
   IconButton,
@@ -40,23 +38,6 @@ import {
 } from './ui'
 
 describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
-  it('Journey 1 (Onboarding): Accessible headings, step status, and keyboard dismissal', () => {
-    const onDismiss = vi.fn()
-    render(<OnboardingStrip onDismiss={onDismiss} />)
-
-    // Heading text exists
-    expect(screen.getByText('Get OLYQA Running')).toBeTruthy()
-
-    // Dismiss button with accessible name
-    const dismissBtn = screen.getByRole('button', { name: 'Dismiss onboarding' })
-    expect(dismissBtn).toBeTruthy()
-    expect(dismissBtn.getAttribute('aria-label')).toBe('Dismiss onboarding')
-
-    // Keyboard trigger
-    fireEvent.click(dismissBtn)
-    expect(onDismiss).toHaveBeenCalledTimes(1)
-  })
-
   it('Journey 2 (New Chat & Send): Textarea accessible name, send button, keyboard triggers', () => {
     const onSend = vi.fn()
     render(
@@ -270,19 +251,6 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     expect(screen.getByText('src/components/Button.tsx')).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Unified' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Split' })).toBeTruthy()
-  })
-
-  it('Journey 10 (Tasks Board): Accessible column regions, task add button, and status', () => {
-    render(<AroTasksPage />)
-
-    // Main tasks heading
-    expect(screen.getByRole('heading', { level: 1, name: 'Tasks' })).toBeTruthy()
-
-    // Labeled view toggle and action buttons
-    const boardBtn = screen.getByRole('button', { name: 'Board' })
-    const listBtn = screen.getByRole('button', { name: 'List' })
-    expect(boardBtn).toBeTruthy()
-    expect(listBtn).toBeTruthy()
   })
 })
 

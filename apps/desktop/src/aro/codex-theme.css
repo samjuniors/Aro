@@ -84,39 +84,39 @@
   --dt-ring: #4ADE80;
 }
 
-/* OLYQA signature, LIGHT: Crisp White surfaces, Deep Charcoal ink and Signal
-   Green (#16A34A) for actions and focus. Green text on white uses #15803D so
-   small text keeps WCAG AA (Signal Green itself is 3.3:1 on white). */
+/* OLYQA signature, LIGHT: Crisp White and neutral grey surfaces, Deep Charcoal
+   (#121214) ink and primary buttons. Green stays a small accent (focus, checks,
+   links); it uses #15803D so small text on white keeps WCAG AA. */
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] {
   color-scheme: light;
   --codex-canvas: #FFFFFF;
-  --codex-chrome: #FAFAFA;
-  --codex-composer: #F4F4F5;
-  --codex-context: #F4F4F5;
-  --codex-muted: #52525B;
+  --codex-chrome: #F8F8F7;
+  --codex-composer: #FFFFFF;
+  --codex-context: #F4F4F3;
+  --codex-muted: #6B6B6B;
   --codex-panel: #FFFFFF;
-  --codex-action: #16A34A;
-  --codex-on-action: #121214;
-  --codex-user-bubble: #DCFCE7;
+  --codex-action: #121214;
+  --codex-on-action: #FFFFFF;
+  --codex-user-bubble: #F0F0EE;
   --codex-on-user-bubble: #121214;
-  --codex-scroll-thumb: #A1A1AA;
+  --codex-scroll-thumb: #C4C4C1;
   --aro-void: var(--codex-canvas);
-  --aro-sunken: #FAFAFA;
+  --aro-sunken: #F8F8F7;
   --aro-bg: var(--codex-canvas);
   --aro-raise: #FFFFFF;
-  --aro-hover: #F4F4F5;
-  --aro-active: #E4E4E7;
+  --aro-hover: #F0F0EF;
+  --aro-active: #E8E8E6;
   --aro-overlay: #FFFFFF;
-  --aro-well: #F4F4F5;
-  --aro-code: #F4F4F5;
-  --aro-track: #E4E4E7;
-  --aro-line: #E4E4E7;
-  --aro-line-soft: #F0F0F2;
-  --aro-line-strong: #D4D4D8;
+  --aro-well: #F4F4F3;
+  --aro-code: #F4F4F3;
+  --aro-track: #E5E5E3;
+  --aro-line: #E5E5E3;
+  --aro-line-soft: #EEEEEC;
+  --aro-line-strong: #D4D4D1;
   --aro-ink: #121214;
-  --aro-ink-2: #27272A;
-  --aro-ink-3: #52525B;
-  --aro-ink-4: #63636B;
+  --aro-ink-2: #3D3D3D;
+  --aro-ink-3: #6B6B6B;
+  --aro-ink-4: #73736F;
   --aro-ink-3-aa: var(--aro-ink-3);
   --aro-ink-4-aa: var(--aro-ink-4);
   --aro-iris-solid: var(--aro-iris);
@@ -127,15 +127,15 @@
   --aro-sky-fg: #3a6ca3;
   --aro-iris-fg: #15803d;
   --aro-plum-fg: #995084;
-  --aro-iris: #16A34A;
-  --aro-iris-soft: #22C55E;
-  --aro-iris-deep: #15803D;
-  --aro-on-iris: #121214;
-  --aro-mint: #16A34A;
+  --aro-iris: #15803D;
+  --aro-iris-soft: #16A34A;
+  --aro-iris-deep: #166534;
+  --aro-on-iris: #FFFFFF;
+  --aro-mint: #15803D;
   --aro-rose: #B42318;
-  --aro-cyan: #16A34A;
-  --ui-row-active-background: #DCFCE7;
-  --dt-ring: #16A34A;
+  --aro-cyan: #15803D;
+  --ui-row-active-background: #ECECEA;
+  --dt-ring: #15803D;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] {
@@ -178,7 +178,7 @@
   flex-shrink: 0;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit'] {
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] button[type='submit']:not(.aro-run-key) {
   background: var(--codex-action);
   color: var(--codex-on-action);
   border-radius: 50%;
@@ -441,4 +441,63 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-pinned-summary {
   border-color: var(--aro-line);
   box-shadow: 0 12px 32px rgba(37, 39, 43, 0.12);
+}
+
+/* Work chips: the header offers the work panel when there is something in it; it never opens it by itself. */
+.aro-work-chip {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 5px;
+  margin-inline-end: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--aro-line-soft);
+  border-radius: var(--aro-radius-pill);
+  font-family: var(--aro-font-code);
+  font-size: var(--aro-text-xs);
+  color: var(--aro-ink-3);
+  cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+  animation: aro-work-chip-in 220ms ease-out;
+}
+
+.aro-work-chip:hover {
+  border-color: var(--aro-line-strong);
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+.aro-work-chip-add { color: var(--aro-mint); }
+.aro-work-chip-del { color: var(--aro-rose); }
+
+@keyframes aro-work-chip-in {
+  from { opacity: 0; transform: translateY(-2px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aro-work-chip { animation: none; }
+}
+
+/* Dark tooltips sit one step above the surface instead of inverting to white. */
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble {
+  border: 1px solid var(--aro-line-strong);
+  background: var(--codex-composer);
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) .tooltip-bubble [data-slot='tooltip-arrow'] {
+  display: none;
+}
+
+/* Sidebar primary rows read like one list: same size, weight and ink, 16px icons
+   (Sam's reference: Claude desktop). Section labels stay quiet. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action),
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) .rail-label {
+  font-size: var(--aro-text-md);
+  font-weight: 400;
+  color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.sidebar-navigation-row, .new-session-action) > svg {
+  width: 16px;
+  height: 16px;
+  color: var(--aro-ink-2);
 }

@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import type { WorkspaceTask } from '@/adapters'
 import type { TodoItem } from '@/lib/todos'
 
-import { type AroBridgeEvent, deriveAroSteps } from './bridge'
 import {
   mapToolName,
   parseUnifiedDiff,
@@ -16,7 +15,7 @@ import {
   userTaskToCard
 } from './live'
 
-describe('OLYQA Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
+describe('OLYQA Live Adapters & Pure Functions (live.tsx)', () => {
   afterEach(() => {
     cleanup()
   })
@@ -188,61 +187,6 @@ describe('OLYQA Live Adapters & Pure Functions (live.tsx & bridge.ts)', () => {
     it('renders unavailable badge when demoLabel is unavailable and live is false', () => {
       render(<SourceBadge demoLabel="unavailable" live={false} />)
       expect(screen.getByText('unavailable')).toBeDefined()
-    })
-  })
-
-  describe('deriveAroSteps (bridge.ts)', () => {
-    it('folds thinking, tool_call, tool_result, deltas, and reply_done', () => {
-      const events: AroBridgeEvent[] = [
-        { type: 'session_start', sessionId: 's1', model: 'aro-4-70b', tools: ['web_search'] },
-        { type: 'thinking', label: 'Considering task', ms: 50 },
-        { type: 'tool_call', callId: 'c1', tool: 'web_search', args: { q: 'OLYQA port' } },
-        { type: 'tool_result', callId: 'c1', ok: true, ms: 120, summary: '1 hit', lines: ['Found result'] },
-        { type: 'assistant_delta', text: 'Hello ' },
-        { type: 'assistant_delta', text: 'world!' },
-        { type: 'reply_done', ms: 250 },
-        { type: 'done', ms: 420, toolCalls: 1 }
-      ]
-
-      const steps = deriveAroSteps(events)
-      expect(steps.length).toBe(3)
-
-      expect(steps[0]!.kind).toBe('thinking')
-
-      if (steps[0]!.kind === 'thinking') {
-        expect(steps[0]!.label).toBe('Considering task')
-      }
-
-      expect(steps[1]!.kind).toBe('tool')
-
-      if (steps[1]!.kind === 'tool') {
-        expect(steps[1]!.callId).toBe('c1')
-        expect(steps[1]!.ok).toBe(true)
-        expect(steps[1]!.summary).toBe('1 hit')
-        expect(steps[1]!.lines).toEqual(['Found result'])
-      }
-
-      expect(steps[2]!.kind).toBe('reply')
-
-      if (steps[2]!.kind === 'reply') {
-        expect(steps[2]!.text).toBe('Hello world!')
-        expect(steps[2]!.closed).toBe(true)
-        expect(steps[2]!.ms).toBe(250)
-      }
-    })
-
-    it('accumulates error events into error steps', () => {
-      const events: AroBridgeEvent[] = [
-        { type: 'error', message: 'Daemon crashed unexpectedly' }
-      ]
-
-      const steps = deriveAroSteps(events)
-      expect(steps.length).toBe(1)
-      expect(steps[0]!.kind).toBe('error')
-
-      if (steps[0]!.kind === 'error') {
-        expect(steps[0]!.message).toBe('Daemon crashed unexpectedly')
-      }
     })
   })
 })

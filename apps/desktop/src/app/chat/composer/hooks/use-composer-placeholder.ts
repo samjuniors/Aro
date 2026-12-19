@@ -133,7 +133,7 @@ export function useComposerPlaceholder({ disabled, reconnecting, sessionId }: Us
 
   // OLYQA: the prototype's universal resting placeholder.
   if (isAro) {
-    return 'Do anything'
+    return 'Describe a change, a bug or a feature…'
   }
 
   return restingPlaceholder

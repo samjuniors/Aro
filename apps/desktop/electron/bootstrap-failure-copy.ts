@@ -18,7 +18,7 @@ export const BOOTSTRAP_STAGE_LABELS: ReadonlyMap<string, string> = new Map([
   ['git', 'Git'],
   ['node', 'Node.js'],
   ['system-packages', 'System packages'],
-  ['repository', 'Hermes source code'],
+  ['repository', 'Download OLYQA'],
   ['python', 'Python runtime'],
   ['venv', 'Python environment'],
   ['dependencies', 'Python packages'],
@@ -27,8 +27,8 @@ export const BOOTSTRAP_STAGE_LABELS: ReadonlyMap<string, string> = new Map([
   ['platform-sdks', 'Platform tools'],
   ['configure', 'Settings'],
   ['config-templates', 'Settings templates'],
-  ['path', 'Hermes command'],
-  ['gateway', 'Hermes service'],
+  ['path', 'aro command'],
+  ['gateway', 'Background service'],
   ['bootstrap-marker', 'Finishing touches'],
   // scripts/install.sh manifest (names that differ from the Windows one)
   ['prerequisites', 'System prerequisites'],
@@ -53,24 +53,30 @@ export function bootstrapStageLabel(stage: string | null | undefined): string | 
   return BOOTSTRAP_STAGE_LABELS.get(stage) ?? humanizeStageName(stage)
 }
 
-const BOOTSTRAP_FAILURE_REMEDY =
-  'Common causes: no internet connection, antivirus blocking the installer, or another copy of Hermes running. ' +
-  'Close other Hermes windows and choose Reload and retry; if it fails again, open the logs and send them to support.'
+/** Plain next step per failed stage; the default covers network-bound steps. */
+const BOOTSTRAP_FAILURE_LEADS: ReadonlyMap<string, string> = new Map([
+  ['repository', "OLYQA couldn't download its files. Check your internet connection, then try again."],
+  ['prerequisites', "OLYQA couldn't get the tools it needs. Check your internet connection, then try again."],
+  ['python-deps', "OLYQA couldn't install its packages. Check your internet connection, then try again."],
+  ['dependencies', "OLYQA couldn't install its packages. Check your internet connection, then try again."]
+])
 
 /**
- * Build the Error.message for a failed bootstrap. First line is the plain
- * explanation; the raw error follows on its own "Details:" line.
+ * Build the Error.message for a failed bootstrap. First line is one plain
+ * sentence with the next step; the raw error follows on its own "Details:" line.
  */
 export function describeBootstrapFailure(failedStage: string | null | undefined, rawError: unknown): string {
   const label = bootstrapStageLabel(failedStage)
 
-  const lead = label
-    ? `Setting up Hermes stopped during the '${label}' step.`
-    : 'Setting up Hermes stopped before it could finish.'
+  const lead =
+    (failedStage && BOOTSTRAP_FAILURE_LEADS.get(failedStage)) ||
+    (label
+      ? `Setup stopped at "${label}". Close any other OLYQA windows, then try again.`
+      : 'Setup stopped before it finished. Close any other OLYQA windows, then try again.')
 
   const details = typeof rawError === 'string' && rawError.trim() ? rawError.trim() : 'unknown error'
 
-  return `${lead} ${BOOTSTRAP_FAILURE_REMEDY}\nDetails: ${details}`
+  return `${lead}\nDetails: ${details}`
 }
 
 /**
@@ -81,7 +87,7 @@ export function describeBootstrapFailure(failedStage: string | null | undefined,
  */
 export function missingInstallPartMessage(whatIsMissing: string): string {
   return (
-    "Part of Hermes' installation is missing (it may have been deleted or quarantined by antivirus). " +
+    "Part of OLYQA's installation is missing (it may have been deleted or quarantined by antivirus). " +
     'Choose Repair install below to put it back — your chats and settings are not affected. ' +
     `Details: ${whatIsMissing}`
   )

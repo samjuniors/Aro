@@ -25,7 +25,7 @@ import { ChatView } from '../chat'
 import { ChatSidebar } from '../chat/sidebar'
 import { TerminalPaneChrome } from '../right-sidebar/terminal/chrome'
 import { contributedRoutes, NEW_CHAT_ROUTE, ROUTES_AREA, sessionRoute } from '../routes'
-import { AroModelMenuPanel } from '../shell/aro-model-menu-panel'
+import { AroModelMenuPanel, AroThinkingSwitch } from '../shell/aro-model-menu-panel'
 import { useStatusSnapshot } from '../shell/hooks/use-status-snapshot'
 import { useStatusbarItems } from '../shell/hooks/use-statusbar-items'
 import { ModelMenuPanel } from '../shell/model-menu-panel'
@@ -198,9 +198,24 @@ export const ChatRoutesSurface = memo(function ChatRoutesSurface({
     [actions, activeConnectionId, activeGatewayProfile, gateway, isGatewayOpen, modelMenuContent]
   )
 
+  const aroThinkingContent = useMemo(
+    () =>
+      isGatewayOpen ? (
+        <AroThinkingSwitch
+          gateway={gateway || undefined}
+          onSelectModel={actions.selectModel}
+          ownerConnectionId={activeConnectionId || undefined}
+          profile={activeGatewayProfile}
+          requestGateway={actions.requestGateway}
+        />
+      ) : null,
+    [actions, activeConnectionId, activeGatewayProfile, gateway, isGatewayOpen]
+  )
+
   const chatView = (
     <ChatView
       aroModelMenuContent={aroModelMenuContent}
+      aroThinkingContent={aroThinkingContent}
       gateway={gateway}
       maxVoiceRecordingSeconds={maxVoiceRecordingSeconds}
       modelMenuContent={modelMenuContent}
