@@ -1,6 +1,6 @@
 # Competitor-watch implementation index
 
-State checked against GitHub on 2026-12-18. Pending = not `merged` and not `closed-superseded`.
+State checked against GitHub on 2026-12-19. Pending = not `merged` and not `closed-superseded`.
 
 | Item | PR | Branch | State | Patches |
 |---|---|---|---|---|
@@ -13,3 +13,4 @@ State checked against GitHub on 2026-12-18. Pending = not `merged` and not `clos
 | CW-11 Resume with an unavailable model | #132 | aro/cw-2026-12-16-resume-unavailable-model | merged (testing) 2026-12-18, ff27b9d1 | [2026-12-16/](2026-12-16/) 0001–0003 (made from the PR branch on 2026-12-17) |
 | CW-12 Goal spend cap | #145 | aro/cw-2026-12-17-goal-token-cap | merged (testing) 2026-12-18, 488ffca2 | [2026-12-17/](2026-12-17/) 0001–0002 |
 | CW-14 Billing-class guard on credential-pool rotation | #148 | aro/cw-2026-12-18-billing-class-guard | merged (testing) 2026-12-18, 70693c83 | [2026-12-18/](2026-12-18/) 0001–0002 |
+| CW-9 Steer-through-compression proof (verified, test-only) | #150 | aro/cw-2026-12-19-steer-through-compression | draft, awaiting founder review | [2026-12-19/](2026-12-19/) 0001–0002 |

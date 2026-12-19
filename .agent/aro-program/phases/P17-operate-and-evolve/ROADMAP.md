@@ -92,6 +92,11 @@ Source: `evidence/competitor-watch/2026-12-12.md`. Not scope; same draft-PR rule
   and no cache break beyond the compression itself. Step 2 only if lost or duplicated: fix at the queue/compression boundary (Codex 0.177 fixed
   the same class 12-11). Files likely: `agent/context_compressor.py`, `agent/turn_context.py`, `agent/turn_api_call.py`, `tests/agent/`.
   Size: S verify / M fix.
+  Step 1 verified 2026-12-19: no bug. `steer()` only writes `_pending_steer` under its lock and compression never touches it;
+  a steer queued during `_compress_context` is delivered once after the next tool batch, and a delivered steer summarized away
+  returns once as the live anchor (`_ensure_compressed_has_user_turn`). Step 2 not needed. Two E2E proof tests added with
+  mutation checks (`tests/agent/test_steer_during_compression.py`).
+  Status: in draft PR https://github.com/samjuniors/Aro/pull/150 (branch aro/cw-2026-12-19-steer-through-compression) — awaiting founder review.
 - [ ] CW-10. **Loaded-instructions transparency** (DIFFERENTIATE, verify first). Step 1: check whether the desktop context breakdown already
   lists loaded AGENTS.md / context files and lazily added subdirectory hints. Step 2 only if not: expose which files loaded, when (session start
   vs mid-session hint) and whether truncated, read-only, without rebuilding the system prompt. Files likely: `agent/context_file_sources.py`,
@@ -231,3 +236,25 @@ Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule
 - Folded into CW-4: partner-plugin counts and sectioned settings (Antigravity 2.42.0), OTel tool-name enrichment (Claude Code 2.1.352).
 - Not pursued: `/code-review --stack` (niche stacked-branch workflow), `pluginRedirects` managed setting, Enterprise Frontier
   Safeguards, Model Hardware Standard (physical devices; outside Aro's scope).
+
+### 2026-12-19 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-19.md`. Not scope; same draft-PR rule as above.
+
+- CW-9 picked today (verify done, no bug; proof tests only) — see its entry above; draft PR #150.
+- [ ] CW-17. **MCP-served skills, safety first** (ADD, verify first; Claude Code 2.1.353 made MCP-served skills GA, 12-18).
+  Step 1: confirm the MCP skills mechanism is a stable published spec (not experimental) and list which catalog MCP servers ship
+  skills; confirm Aro's MCP client has none (grep `skill` in `tools/mcp_tool*.py` found nothing 12-19). Step 2 only if both hold:
+  load MCP skills through the existing skills loader with the Skills Guard scan, a source/trust label, next-session activation
+  (cache rule; `--now` opt-in like `/skills install --now`) and no automatic shell execution; no new core tool, no env var,
+  profile-scoped. Accept: E2E against a temp `HERMES_HOME` with a stub MCP server serving one skill — it appears labelled in the
+  skills list only after the next session starts, and a skill the guard flags is refused. Files likely: `tools/mcp_tool_handlers.py`,
+  `tools/skills_tool.py`, `agent/skill_*`, `tests/tools/`. Size: S verify / M build.
+- CW-16 addition: optional dry-run (log-only) mode for a deny rule before it enforces (Google Agent Platform 12-16).
+- CW-15 addition: also check whether an MCP server that failed at startup gets its tools back on a later turn without restart
+  (Codex 0.179 12-17); Aro already reconnects with backoff after a crash (`tools/mcp_tool.py`), Grok 3.35 just added that.
+- Re-rank: **CW-15 (MCP server events, S verify) is the next pick**, then CW-16, then CW-17.
+- Folded into CW-4 (keep, don't headline): MCP image results, MCP auto-restart with backoff — now table stakes. Positioning line:
+  a checked-out repo cannot loosen the user's approvals (config lives in the profile home).
+- Not pursued: Gemini Helium (D-25 intake owns models), Gemini Mac connectors / free computer use (consumer desktop), Bitbucket PR
+  following (record under CW-2), Grok Android app, sandbox-escape retry approval (Aro has no such retry path found), TLS key change,
+  org-plugin content-scan rollout.
