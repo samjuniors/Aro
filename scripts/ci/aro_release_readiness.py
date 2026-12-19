@@ -73,8 +73,8 @@ def audit_release(tag: str, assets: list[str]) -> list[str]:
             errors.append(f"upstream-branded release asset: {name}")
         if lower.endswith(INSTALLER_SUFFIXES):
             installers.append(name)
-            if not (name.startswith("OLYQA-") or name.startswith("AroBundled-") or name.startswith("AroLight-")):
-                errors.append(f"unexpected OLYQA artifact identity: {name}")
+            if not (name.startswith("Aro-") or name.startswith("AroBundled-") or name.startswith("AroLight-")):
+                errors.append(f"unexpected release artifact identity: {name}")
             # Explicit delimiters prevent accepting 1.0.0-beta.20 for beta.2.
             if not re.search(r"(?<![\w.])" + re.escape(version) + r"(?![\w.])", name):
                 errors.append(f"installer version does not match {tag}: {name}")
