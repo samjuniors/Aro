@@ -29,3 +29,11 @@ def test_launch_app_reports_driver_failure():
             raise RuntimeError("no such app")
     out = json.loads(cu_tool._dispatch(Boom(), "launch_app", {"app": "Nope"}))
     assert out["ok"] is False and "no such app" in out["error"]
+
+
+def test_launch_app_hint_targets_exact_window():
+    class Launched(cu_tool._NoopBackend):
+        def launch_app(self, **kw):
+            return {"pid": 36580, "name": "Notepad", "windows": [{"window_id": 590766, "is_on_screen": False}]}
+    out = json.loads(cu_tool._dispatch(Launched(), "launch_app", {"app": "Notepad"}))
+    assert "capture(pid=36580, window_id=590766)" in out["hint"]

@@ -462,8 +462,13 @@ def _do_launch_app(backend: ComputerUseBackend, action: str, args: Dict[str, Any
         out = backend.launch_app(name=str(args["app"]))
     except Exception as e:
         return json.dumps({"ok": False, "action": action, "error": f"launch_app failed: {e}"})
+    win = next(iter(out.get("windows") or []), None)
+    # A fresh launch can sit minimized (x=-32000 on Windows) and app= capture skips off-screen windows; pid+window_id
+    # is an exact target that still works there.
+    target = (f"capture(pid={out['pid']}, window_id={win['window_id']})" if win and out.get("pid")
+              else f"capture(app={str(args['app'])!r})")
     return json.dumps({"ok": True, "action": action, **out,
-                       "hint": f"Now call capture(app={str(args['app'])!r}) to target its window before typing or clicking."})
+                       "hint": f"Now call {target} to target its window before typing or clicking."})
 
 def _summarize_click(action: str, args: Dict[str, Any], fg: str) -> str:
     where = (f" element #{args['element']}" if args.get("element") is not None
