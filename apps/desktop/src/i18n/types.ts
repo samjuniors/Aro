@@ -3508,8 +3508,8 @@ export interface Translations {
     gitMergeStrategy: string
     aroProfile: string
     accountHelp: string
-    accountSignOut: string
-    accountSignedIn: (provider: string) => string
+    accountProviders: string
+    accountUsing: (provider: string) => string
     requestChanges: string
     noRejectedHunks: string
     blockedByDependency: string

@@ -3,7 +3,7 @@ import {
   IconCoin,
   IconHelpCircle,
   IconKeyboard,
-  IconLogout,
+  IconPlugConnected,
   IconSettings
 } from '@tabler/icons-react'
 import { useNavigate } from 'react-router'
@@ -58,10 +58,10 @@ export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'car
             {t.aroUi.accountHelp}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          {/* Aro has no account of its own: signing out disconnects the model provider (Settings confirms it). */}
+          {/* Aro has no account of its own, so there is no sign-out: each model provider is connected or removed in Settings. */}
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=providers`)}>
-            <IconLogout className="mr-2 shrink-0" size={15} stroke={1.6} />
-            {t.aroUi.accountSignOut}
+            <IconPlugConnected className="mr-2 shrink-0" size={15} stroke={1.6} />
+            {t.aroUi.accountProviders}
           </DropdownMenuItem>
         </>
       }
@@ -73,7 +73,7 @@ export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'car
             </span>
             <span>
               {label}
-              <small>{providerName ? t.aroUi.accountSignedIn(providerName) : t.aroUi.aroProfile}</small>
+              <small>{providerName ? t.aroUi.accountUsing(providerName) : t.aroUi.aroProfile}</small>
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
