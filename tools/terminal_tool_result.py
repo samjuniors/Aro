@@ -160,6 +160,8 @@ def _failure_hint(command: str, returncode: int, output: str, exit_note) -> Opti
     failure and the output carries strong failure indicators (advisory only)."""
     with _quiet("failure hint"):
         from tools import terminal_hints
+        if prompt := terminal_hints.annotate_unanswered_prompt(command, output):
+            return prompt
         if returncode == 0:
             return terminal_hints.annotate_masked_success(command, output)
         if not exit_note:

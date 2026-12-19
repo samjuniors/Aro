@@ -215,3 +215,34 @@ class TestMaskedSuccess:
             )
             is None
         )
+
+
+class TestUnansweredPrompt:
+    """annotate_unanswered_prompt: scaffolders that quit at a prompt on closed stdin."""
+
+    # Real create-next-app output with stdin=/dev/null: exit 0, nothing created.
+    NEXT = ("\x1b[?25l\x1b[36m?\x1b[39m \x1b[1mWould you like to use the recommended Next.js defaults?"
+            "\x1b[22m \x1b[90m›\x1b[39m \x1b[90m- Use arrow-keys. Return to submit.\x1b[39m\n"
+            "\x1b[36m❯\x1b[39m   Yes, use recommended defaults\n    No, customize settings\n")
+
+    def test_create_next_app_prompt_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        hint = annotate_unanswered_prompt("npx create-next-app@latest web", self.NEXT)
+        assert hint and "--yes" in hint
+
+    def test_yes_no_prompt_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        assert annotate_unanswered_prompt("npx foo", "Need to install foo\nOk to proceed? (y/N) ")
+
+    def test_finished_scaffold_not_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        out = "Scaffolding project in /tmp/v1...\nDone. Now run:\n\n  cd v1\n  npm install\n"
+        assert annotate_unanswered_prompt("npm create vite@latest v1", out) is None
+
+    def test_git_status_untracked_not_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        assert annotate_unanswered_prompt("git status --porcelain", "?? hello.txt\n M a.py\n") is None
+
+    def test_result_builder_attaches_hint_on_exit_zero(self):
+        from tools.terminal_tool_result import _failure_hint
+        assert "interactive prompt" in _failure_hint("npx create-next-app web", 0, self.NEXT, None)
