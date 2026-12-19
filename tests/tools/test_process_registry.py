@@ -3175,3 +3175,19 @@ def test_windows_tree_kill_reaps_descendants_taskkill_missed(monkeypatch):
     monkeypatch.setattr(pr.os, "kill", lambda *a: None)
     ProcessRegistry._terminate_host_pid(4242)
     child.kill.assert_called_once()
+
+
+def test_kill_terminates_windows_job_before_tree_kill(registry, monkeypatch):
+    """The job holds servers whose launcher already exited (npm -> cmd /c next dev)."""
+    calls = []
+    job = MagicMock()
+    job.terminate.side_effect = lambda: calls.append("job")
+    monkeypatch.setattr(ProcessRegistry, "_terminate_host_pid",
+                        classmethod(lambda cls, pid, start=None: calls.append("tree")))
+    session = ProcessSession(id="proc_job", command="npm run dev", process=MagicMock(pid=77))
+    session._win_job = job
+    assert registry._signal_kill(session, session.id, True) is None
+    assert calls == ["job", "tree"]
+    registry._release_finished_handles(session)
+    job.close.assert_called_once()
+    assert session._win_job is None

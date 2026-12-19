@@ -578,6 +578,7 @@ class ProcessSession:
     _completion_event: threading.Event = field(default_factory=threading.Event, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock)
     _reader_thread: Optional[threading.Thread] = field(default=None, repr=False)
+    _win_job: Any = field(default=None, repr=False)  # Windows job object holding the tree
     _reader_finish_requested: threading.Event = field(default_factory=threading.Event, repr=False)
     _reader_selectable: bool = field(default=False, repr=False)
     _pty: Any = field(default=None, repr=False)  # ptyprocess handle (use_pty=True)
@@ -1377,10 +1378,19 @@ class ProcessRegistry(ProcessCheckpointMixin):
         # share the foreground process group and background spawns would stop the whole
         # session (observed as dead TUIs in state T). Cgroup isolation is unaffected —
         # the scope attaches to the invoked process, not the spawning session.
-        proc = subprocess.Popen(
-            spawn_argv, text=True, cwd=session.cwd, env=spawn_env, encoding="utf-8",
+        popen_args = dict(
+            text=True, cwd=session.cwd, env=spawn_env, encoding="utf-8",
             errors="replace", stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             start_new_session=True, **_popen_kwargs)
+        if _IS_WINDOWS:
+            # A job object holds the whole tree: `npm run dev` hands off to
+            # `cmd /c next dev` after its launcher exits, so PPID walks (taskkill
+            # /T, psutil children) cannot find the server that owns the port.
+            # No kill-on-close: a surviving gateway restart may re-adopt the tree.
+            from aro_cli.local_runtime.processes import spawn_server
+            proc, session._win_job = spawn_server(spawn_argv, kill_on_close=False, **popen_args)
+        else:
+            proc = subprocess.Popen(spawn_argv, **popen_args)
         session.process = proc
         session.pid = proc.pid
         session.host_start_time = self._safe_host_start_time(session.pid)
@@ -1814,6 +1824,11 @@ class ProcessRegistry(ProcessCheckpointMixin):
                                  name=f"proc-close-{session.id}").start()
             else:
                 _close_streams()
+        job = session._win_job
+        if job is not None:  # no kill-on-close: this only frees the handle
+            session._win_job = None
+            with suppress(Exception):
+                job.close()
         if session._pty is not None:
             # ptyprocess/pywinpty close() is idempotent (``closed`` flag) and
             # closes the master fd exactly once; it raises only if the child
@@ -2377,6 +2392,10 @@ class ProcessRegistry(ProcessCheckpointMixin):
         elif session.process:
             # Tree kill: on Windows Popen.terminate() only kills the shell wrapper and
             # leaves Git Bash descendants behind.
+            job = getattr(session, "_win_job", None)
+            if job is not None:
+                with suppress(Exception):
+                    job.terminate()
             self._terminate_host_pid(session.process.pid, session.host_start_time)
         elif session.env_ref and session.pid:
             session.env_ref.execute(f"kill {session.pid} 2>/dev/null", timeout=5)
