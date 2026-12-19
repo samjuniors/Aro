@@ -1092,6 +1092,13 @@ class ProcessRegistry(ProcessCheckpointMixin):
             with suppress(OSError, ProcessLookupError, PermissionError):
                 os.kill(pid, signal.SIGTERM)
         if _IS_WINDOWS:
+            # Snapshot first: if taskkill times out or misses part of a Git Bash
+            # tree (`npm run dev` -> next dev), the orphans keep the stdout pipe
+            # open and the session's reader never sees EOF.
+            descendants = []
+            with suppress(Exception):
+                import psutil
+                descendants = psutil.Process(pid).children(recursive=True)
             try:
                 subprocess.run(
                     ["taskkill", "/PID", str(pid), "/T", "/F"], capture_output=True, text=True,
@@ -1099,6 +1106,10 @@ class ProcessRegistry(ProcessCheckpointMixin):
                     stdin=subprocess.DEVNULL)
             except (FileNotFoundError, subprocess.TimeoutExpired, OSError):
                 _sigterm_quietly()
+            for proc in descendants:
+                with suppress(Exception):
+                    if cls._proc_alive(proc):
+                        proc.kill()
             return
         import psutil
         gone = (psutil.NoSuchProcess, psutil.AccessDenied, OSError)
@@ -1787,10 +1798,22 @@ class ProcessRegistry(ProcessCheckpointMixin):
         """
         proc = session.process
         if proc is not None:
-            for stream in (proc.stdout, proc.stderr, proc.stdin):
-                if stream is not None:
+            streams = [st for st in (proc.stdout, proc.stderr, proc.stdin) if st is not None]
+
+            def _close_streams():
+                for stream in streams:
                     with suppress(OSError, ValueError):  # a stdin flush can hit EPIPE
                         stream.close()
+            reader = session._reader_thread
+            if (_IS_WINDOWS and reader is not None and reader.is_alive()
+                    and reader is not threading.current_thread()):
+                # Windows has no select() on pipes, so the reader sits in a blocking
+                # read; close() waits for the buffer lock that read holds, which an
+                # orphan holding the pipe open makes forever. Close off-thread.
+                threading.Thread(target=_close_streams, daemon=True,
+                                 name=f"proc-close-{session.id}").start()
+            else:
+                _close_streams()
         if session._pty is not None:
             # ptyprocess/pywinpty close() is idempotent (``closed`` flag) and
             # closes the master fd exactly once; it raises only if the child

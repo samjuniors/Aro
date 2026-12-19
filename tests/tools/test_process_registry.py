@@ -3140,3 +3140,38 @@ def test_model_not_found_notice_absent_when_fallback_chain_configured(monkeypatc
     text = _format_async(evt)
     assert text.count("SUBAGENT MODEL REJECTED") == 1
     assert "No fallback chain is configured" not in text
+
+
+def test_windows_release_does_not_block_on_reader_held_pipe(registry, monkeypatch):
+    """Windows: close() on a pipe a blocked reader holds must not hang the kill path."""
+    import tools.process_registry as pr
+    monkeypatch.setattr(pr, "_IS_WINDOWS", True)
+    release = threading.Event()
+    stdout = MagicMock()
+    stdout.close.side_effect = lambda: release.wait(5)  # mimics the buffer-lock wait
+    proc = MagicMock(stdout=stdout, stderr=None, stdin=None)
+    session = ProcessSession(id="proc_win", command="npm run dev", process=proc)
+    session._reader_thread = threading.Thread(target=release.wait, args=(5,), daemon=True)
+    session._reader_thread.start()
+    started = time.monotonic()
+    registry._release_finished_handles(session)
+    assert time.monotonic() - started < 1
+    release.set()
+
+
+def test_windows_tree_kill_reaps_descendants_taskkill_missed(monkeypatch):
+    import tools.process_registry as pr
+    monkeypatch.setattr(pr, "_IS_WINDOWS", True)
+    monkeypatch.setattr(pr, "windows_hide_flags", lambda: 0, raising=False)
+    child = MagicMock()
+    monkeypatch.setattr(ProcessRegistry, "_proc_alive", staticmethod(lambda p: True))
+    fake_psutil = MagicMock()
+    fake_psutil.Process.return_value.children.return_value = [child]
+    monkeypatch.setitem(sys.modules, "psutil", fake_psutil)
+
+    def _timeout(*a, **k):
+        raise subprocess.TimeoutExpired("taskkill", 10)
+    monkeypatch.setattr(pr.subprocess, "run", _timeout)
+    monkeypatch.setattr(pr.os, "kill", lambda *a: None)
+    ProcessRegistry._terminate_host_pid(4242)
+    child.kill.assert_called_once()
