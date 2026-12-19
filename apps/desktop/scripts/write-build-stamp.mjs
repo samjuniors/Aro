@@ -6,7 +6,7 @@
  * Provenance comes from CI, local git, or an explicit unknown-source stamp.
  */
 
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "fs"
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "fs"
 import { resolve, join, relative, posix } from "path"
 import productIdentity from "../product-identity.cjs"
 import { channelBuildRequest } from "../../../scripts/msix-shared.mjs"
@@ -133,6 +133,14 @@ export function stageDesktopLaunchers(root, identity = productIdentity) {
     if (!existsSync(join(root, destination))) throw new Error(`Missing desktop launcher: ${destination}`)
     commands[name] = destination
     launchers.push(alias)
+    // The stable identity keeps its old `aro` command name for compatibility; also
+    // publish the product's `olyqa` name beside it, as a copy of the same launcher.
+    if (identity.cliName === 'aro') {
+      const productAlias = alias.replace(/^aro(?=-|$)/, 'olyqa')
+      const copy = posix.join(posix.dirname(source), `${productAlias}${windows ? '.exe' : ''}`)
+      copyFileSync(join(root, destination), join(root, copy))
+      launchers.push(productAlias)
+    }
   }
   manifest.runtime.commands = commands
   manifest.launchers = launchers

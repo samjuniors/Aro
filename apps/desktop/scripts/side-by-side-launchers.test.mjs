@@ -62,3 +62,25 @@ test('desktop payload exposes only identity-qualified launchers while preserving
     fs.rmSync(root, { recursive: true, force: true })
   }
 })
+
+test('stable payload publishes olyqa beside the old aro launcher names', () => {
+  const payload = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-launchers-stable-'))
+  try {
+    fs.mkdirSync(path.join(payload, 'bin'), { recursive: true })
+    const commands = { hermes: 'bin/hermes.exe', 'hermes-acp': 'bin/hermes-acp.exe' }
+    for (const [name, file] of Object.entries(commands)) fs.writeFileSync(path.join(payload, file), `PE bytes for ${name}`)
+    fs.writeFileSync(path.join(payload, 'manifest.json'), JSON.stringify({
+      target: 'win32-x64', launchers: Object.keys(commands), runtime: { commands }
+    }))
+    const manifest = stamps.stageDesktopLaunchers(payload, { cliName: 'aro' })
+    assert.deepEqual(manifest.launchers, ['aro', 'olyqa', 'aro-acp', 'olyqa-acp'])
+    assert.deepEqual(manifest.runtime.commands, { hermes: 'bin/aro.exe', 'hermes-acp': 'bin/aro-acp.exe' })
+    assert.equal(fs.readFileSync(path.join(payload, 'bin/olyqa.exe'), 'utf8'), 'PE bytes for hermes')
+    assert.equal(fs.readFileSync(path.join(payload, 'bin/olyqa-acp.exe'), 'utf8'), 'PE bytes for hermes-acp')
+    assert.deepEqual(stamps.stageDesktopLaunchers(payload, { cliName: 'aro' }), manifest)
+    const xml = appExecutionAliasExtensions(manifest.launchers)
+    assert.ok(xml.includes('Alias="olyqa.exe"') && xml.includes('Alias="aro.exe"'))
+  } finally {
+    fs.rmSync(payload, { recursive: true, force: true })
+  }
+})
