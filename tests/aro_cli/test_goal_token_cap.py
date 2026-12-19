@@ -76,3 +76,15 @@ def test_goal_cap_command_and_goal_text_starting_with_cap(hermes_home):
     assert mgr.state.max_tokens == 1_500_000 and mgr.state.goal == "cap the retries at three"
     dispatch_goal_command(mgr, "cap off", authorize_gate=lambda: None)
     assert mgr.state.max_tokens == 0
+
+
+def test_mistyped_cap_is_an_error_not_a_new_goal(hermes_home):
+    from aro_cli.goal_command import dispatch_goal_command
+    from aro_cli.goals import GoalManager
+
+    mgr = GoalManager(session_id="s2", default_max_turns=20)
+    dispatch_goal_command(mgr, "ship the login page", authorize_gate=lambda: None)
+    for typo in ("cap 200 k", "cap 2e5", "cap"):
+        result = dispatch_goal_command(mgr, typo, authorize_gate=lambda: None)
+        assert result.error and result.output.startswith("/goal cap:")
+        assert mgr.state.goal == "ship the login page"

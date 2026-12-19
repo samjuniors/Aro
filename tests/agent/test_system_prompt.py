@@ -983,12 +983,15 @@ class TestConversationStartedTwoLine:
         assert "as of the last context rebuild" not in vol
 
 
-@pytest.mark.parametrize("task_id, lead", [(None, True), ("t_worker", False)])
-def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, task_id, lead):
-    """A session that can start cards but is not a worker (Aro's Autopilot lead
-    chat) gets the lead guidance, naming its own profile; a worker keeps KANBAN_GUIDANCE."""
+@pytest.mark.parametrize("task_id, where, lead", [
+    (None, "inside", True), (None, "outside", False), (None, None, False), ("t_worker", "inside", False)])
+def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, tmp_path, task_id, where, lead):
+    """A session that can start cards, is not a worker, and works in the current board's project folder
+    (Aro's Autopilot lead chat) gets the lead guidance, naming its own profile. Other chats on the same
+    profile (the kanban toolset is profile-wide) get none; a worker keeps KANBAN_GUIDANCE."""
     from agent.agent_init import _load_tools
     from agent.prompt_builder import KANBAN_GUIDANCE
+    from aro_cli import kanban_db
     import model_tools
 
     if task_id is None:
@@ -996,21 +999,30 @@ def test_kanban_lead_guidance_for_interactive_sessions(monkeypatch, task_id, lea
     else:
         monkeypatch.setenv("HERMES_KANBAN_TASK", task_id)
     monkeypatch.setenv("HERMES_PROFILE_NAME", "coder")
+    monkeypatch.delenv("TERMINAL_CWD", raising=False)
     monkeypatch.setattr("hermes_cli.plugins.discover_plugins", lambda: None)
     monkeypatch.setattr(
         model_tools,
         "get_tool_definitions",
         lambda **_kwargs: [{"function": {"name": "kanban_show"}}, {"function": {"name": "kanban_create"}}],
     )
-    agent = SimpleNamespace(quiet_mode=True)
+    project = tmp_path / "proj"
+    (project / "src").mkdir(parents=True)
+    (tmp_path / "other").mkdir()
+    monkeypatch.setattr(kanban_db, "read_board_metadata",
+                        lambda *_a, **_k: {"name": "Todo app", "description": "", "default_workdir": str(project)})
+    cwd = {"inside": project / "src", "outside": tmp_path / "other", None: None}[where]
+    agent = SimpleNamespace(quiet_mode=True, session_cwd=str(cwd) if cwd else None)
 
     _load_tools(agent, enabled_toolsets=["kanban"], disabled_toolsets=None)
 
     if lead:
         assert agent._kanban_worker_guidance.startswith("## Autopilot lead")
         assert "`coder`" in agent._kanban_worker_guidance
-    else:
+    elif task_id:
         assert agent._kanban_worker_guidance == KANBAN_GUIDANCE
+    else:
+        assert agent._kanban_worker_guidance == ""
 
 
 def test_kanban_lead_guidance_carries_project_instructions():

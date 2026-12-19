@@ -1121,6 +1121,17 @@ def _init_fallback_chain(agent, fallback_model):
             print(f"🔄 Fallback chain ({len(chain)} providers): " + " → ".join(labels))
 
 
+def _inside_dir(path: Optional[str], root: Optional[str]) -> bool:
+    """True when ``path`` is ``root`` or below it (both given; case-insensitive on Windows)."""
+    if not path or not root:
+        return False
+    try:
+        p, r = (os.path.normcase(os.path.realpath(os.path.expanduser(x))) for x in (path, root))
+        return os.path.commonpath([p, r]) == r
+    except (OSError, ValueError):
+        return False
+
+
 def _load_tools(agent, enabled_toolsets, disabled_toolsets):
     # A multiplexed gateway may have switched HERMES_HOME since model_tools was imported;
     # make sure this profile's plugins are discovered before the tool snapshot.
@@ -1158,17 +1169,20 @@ def _load_tools(agent, enabled_toolsets, disabled_toolsets):
     agent._kanban_worker_guidance = (
         KANBAN_GUIDANCE if owned_kanban_task() and "kanban_show" in agent.valid_tool_names else ""
     )
-    # Not a worker but can start cards: the Autopilot lead chat.
+    # Not a worker but can start cards, and working in the current Autopilot project's folder: the lead chat.
+    # The kanban toolset is profile-wide once Autopilot is on, so the tool alone would hand the lead prompt and
+    # this board's Instructions to every chat, bot and cron run on the profile.
     if not agent._kanban_worker_guidance and "kanban_create" in agent.valid_tool_names:
-        from agent.prompt_builder import build_kanban_lead_guidance
-        from aro_cli.profiles import current_profile_name
-        # shortcut: read once at agent build; edits to the Instructions show up in the next session (or rebuild).
         board: dict = {}
         with contextlib.suppress(Exception):
             from aro_cli import kanban_db
             board = kanban_db.read_board_metadata(kanban_db.get_current_board())
-        agent._kanban_worker_guidance = build_kanban_lead_guidance(
-            current_profile_name("default") or "default", board.get("name") or "", board.get("description") or "")
+        if _inside_dir(getattr(agent, "session_cwd", None) or os.environ.get("TERMINAL_CWD"), board.get("default_workdir")):
+            from agent.prompt_builder import build_kanban_lead_guidance
+            from aro_cli.profiles import current_profile_name
+            # shortcut: read once at agent build; edits to the Instructions show up in the next session (or rebuild).
+            agent._kanban_worker_guidance = build_kanban_lead_guidance(
+                current_profile_name("default") or "default", board.get("name") or "", board.get("description") or "")
     if agent.quiet_mode:
         return
     if agent.tools:

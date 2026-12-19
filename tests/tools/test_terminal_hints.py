@@ -239,6 +239,17 @@ class TestUnansweredPrompt:
         out = "Scaffolding project in /tmp/v1...\nDone. Now run:\n\n  cd v1\n  npm install\n"
         assert annotate_unanswered_prompt("npm create vite@latest v1", out) is None
 
+    def test_answered_prompt_then_more_output_not_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        out = ("? Would you like to use ESLint? › Yes\n? Would you like to use Tailwind? › No\n"
+               "Creating a new Next.js app in /tmp/web.\nInstalling dependencies...\nSuccess! Created web\n")
+        assert annotate_unanswered_prompt("npx create-next-app@latest web --yes", out) is None
+
+    def test_old_prompt_far_above_the_end_not_flagged(self):
+        from tools.terminal_hints import annotate_unanswered_prompt
+        out = "Ok to proceed? (y/N) \n" + "".join(f"step {i} done\n" for i in range(6))
+        assert annotate_unanswered_prompt("npx foo", out) is None
+
     def test_git_status_untracked_not_flagged(self):
         from tools.terminal_hints import annotate_unanswered_prompt
         assert annotate_unanswered_prompt("git status --porcelain", "?? hello.txt\n M a.py\n") is None
