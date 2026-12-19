@@ -320,6 +320,7 @@ class _NoopBackend(ComputerUseBackend):  # pragma: no cover
     type_text, key, set_value = _noop_stub("type", "text"), _noop_stub("key", "keys"), _noop_stub("set_value", "value", "element")
     list_apps, list_windows = _noop_stub("list_apps", result=[]), _noop_stub("list_windows", result=[])
     focus_app = _noop_stub("focus_app", "app", "raise_window")
+    launch_app = _noop_stub("launch_app", "name", result=lambda kw: {"pid": 1, "name": kw["name"], "windows": []})
 
 # ── Dispatch ────────────────────────────────────────────────────────────────
 def handle_computer_use(args: Dict[str, Any], **kwargs) -> Any:
@@ -452,6 +453,18 @@ def _do_capture(backend, action, args, fence=lambda: None, session_id=None, **_)
 def _do_listing(backend, action, args, key, **_):
     return json.dumps({key: (items := getattr(backend, action)()), "count": len(items)})
 
+def _do_launch_app(backend: ComputerUseBackend, action: str, args: Dict[str, Any], **_) -> str:
+    if not args.get("app"):
+        return json.dumps({"error": "launch_app requires `app` (the app's name, e.g. 'Notepad')"})
+    if not hasattr(backend, "launch_app"):
+        return json.dumps({"error": "launch_app is not supported by this computer_use backend"})
+    try:
+        out = backend.launch_app(name=str(args["app"]))
+    except Exception as e:
+        return json.dumps({"ok": False, "action": action, "error": f"launch_app failed: {e}"})
+    return json.dumps({"ok": True, "action": action, **out,
+                       "hint": f"Now call capture(app={str(args['app'])!r}) to target its window before typing or clicking."})
+
 def _summarize_click(action: str, args: Dict[str, Any], fg: str) -> str:
     where = (f" element #{args['element']}" if args.get("element") is not None
              else f" at {tuple(args['coordinate'])}" if args.get("coordinate") else "")
@@ -483,6 +496,7 @@ _ACTIONS: Dict[str, _ActionSpec] = {
         json.dumps({"error": "focus_app requires `app`"}) if not args.get("app")
         else backend.focus_app(args["app"], raise_window=bool(args.get("raise_window")))), destructive=True,
         summarize=lambda a, args, fg: f"focus {args.get('app', '')!r}" + (" (raise)" if args.get("raise_window") else "")),
+    "launch_app": _ActionSpec(_do_launch_app, destructive=True, summarize=lambda a, args, fg: f"launch {args.get('app', '')!r}"),
     "capture": _ActionSpec(_do_capture),
     "wait": _ActionSpec(lambda backend, action, args, **_: _text_response(backend.wait(float(args.get("seconds", 1.0))))),
     "list_apps": _ActionSpec(partial(_do_listing, key="apps")),
