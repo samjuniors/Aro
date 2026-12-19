@@ -83,7 +83,7 @@ export interface AroDesktopRuntimeAdapter {
 }
 
 /**
- * Aro-owned direct stdio worker adapter backed by `python -u -m tui_gateway.entry`.
+ * OLYQA-owned direct stdio worker adapter backed by `python -u -m tui_gateway.entry`.
  *
  * Runs the full agent engine (models, tools, MCP, browser, computer-use,
  * sessions, approvals, streaming, subagents, SQLite persistence) over direct
@@ -148,10 +148,10 @@ export function createDirectStdioDesktopAdapter(
 }
 
 /**
- * Aro-owned desktop runtime adapter backed by `hermes serve` wire protocol.
+ * OLYQA-owned desktop runtime adapter backed by `hermes serve` wire protocol.
  *
  * Preserves 100% compatibility with existing tools, sessions, approvals,
- * streaming events, and SQLite persistence while giving Aro a single owned
+ * streaming events, and SQLite persistence while giving OLYQA a single owned
  * boundary for startup preflight, bounded retry, and optional gateway policy.
  */
 export function createHermesServeDesktopAdapter(

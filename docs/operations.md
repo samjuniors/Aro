@@ -1,6 +1,6 @@
-# Aro Operating Handbook
+# OLYQA Operating Handbook
 
-> **Aro Agent & Aro Desktop Operations Manual**  
+> **OLYQA Agent & OLYQA Desktop Operations Manual**  
 > **Audience:** Core Maintainers, Contributors, and Agentic Assistants  
 > **Status:** ACTIVE (Phase 17: Operate and Evolve)  
 > **Decisions Governed:** D-1 to D-24 (ADR 0003, ADR 0009, ADR 0012, ADR 0017, ADR 0018, ADR 0019, ADR 0020, ADR 0021)  
@@ -11,7 +11,7 @@
 
 Every maintenance action, hotfix, feature pull request, and automated task must adhere to the core architectural invariants of the project:
 
-1. **Zero Outbound Telemetry (ADR 0012):** Aro never collects, aggregates, or transmits user prompts, tool executions, system metrics, or crash dumps without explicit, interactive user consent.
+1. **Zero Outbound Telemetry (ADR 0012):** OLYQA never collects, aggregates, or transmits user prompts, tool executions, system metrics, or crash dumps without explicit, interactive user consent.
 2. **Sacred Prompt Caching:** Never mutate past session turns, swap active toolsets mid-conversation, or inject synthetic assistant turns that invalidate the model's key-value prompt cache.
 3. **Strict Role Alternation:** Model conversation histories must follow alternating User / Assistant turns without consecutive same-role injections.
 4. **Narrow Core Waist:** New capabilities belong at the edges (custom CLI skills, plugins, or service-gated tools via `check_fn`), never as permanent baggage in the core model schema unless universally fundamental.
@@ -22,7 +22,7 @@ Every maintenance action, hotfix, feature pull request, and automated task must 
 
 ## 2. Release Train & Update Channels
 
-Aro distributes updates across three dedicated release channels (ADR 0017, ADR 0019):
+OLYQA distributes updates across three dedicated release channels (ADR 0017, ADR 0019):
 
 | Channel | Cadence | Source Branch | Stability Target | Intended Audience |
 | :--- | :--- | :--- | :--- | :--- |
@@ -89,7 +89,7 @@ npm run --prefix apps/desktop pack
 ```bash
 git add .
 git commit -m "fix(hotfix): resolve P0 launch crash on Windows (#issue)"
-git tag -a v1.0.1 -m "Aro Desktop Hotfix v1.0.1"
+git tag -a v1.0.1 -m "OLYQA Desktop Hotfix v1.0.1"
 ```
 
 #### Step 6: Trigger Automated Packaging & Sign-Off
@@ -134,7 +134,7 @@ git push origin aro/integration
 
 ## 5. Upstream (Hermes) Security Sync Routine (ADR 0021)
 
-To protect Aro from known security vulnerabilities discovered in upstream Hermes Agent without incurring architectural divergence:
+To protect OLYQA from known security vulnerabilities discovered in upstream Hermes Agent without incurring architectural divergence:
 
 1. **Bi-Weekly Audit Schedule:** Every second Monday, execute the upstream scan.
 2. **Automated Pre-Screening:**
@@ -142,7 +142,7 @@ To protect Aro from known security vulnerabilities discovered in upstream Hermes
    - Inspect upstream dependency updates for vulnerabilities flagged by OSV / GitHub Security Advisories.
 3. **Founder Review:**
    - Shortlist candidate security commits.
-   - Audit the patch diff against Aro's custom code (ensure no overwrite of Aro brand, electron fuses, or UI port files).
+   - Audit the patch diff against OLYQA's custom code (ensure no overwrite of OLYQA brand, electron fuses, or UI port files).
 4. **Cherry-Pick & Fork-Safety Audit:**
    - Cherry-pick selected commit onto a dedicated sync branch `sync/upstream-security-YYYYMMDD`.
    - Run `node .agent/aro-program/tools/fork-safety-audit.mjs` to verify zero accidental brand or identity leaks.

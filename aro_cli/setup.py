@@ -1,4 +1,4 @@
-"""Interactive setup wizard for Aro (config lives in ~/.hermes/).
+"""Interactive setup wizard for OLYQA (config lives in ~/.hermes/).
 
 Independently-runnable sections: Model & Provider, Terminal Backend, Agent Settings, Messaging
 Platforms, Tools. Section bodies live in sibling setup_* modules and are re-exported here; they
@@ -85,12 +85,12 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("☤ Aro Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color("☤ OLYQA Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
     print()
     if reason:
         print_info(reason)
     _info("The interactive wizard cannot be used here.", None,
-          "Configure Aro using environment variables or config commands:",
+          "Configure OLYQA using environment variables or config commands:",
           "  aro config set model.provider custom",
           "  aro config set model.base_url http://localhost:8080/v1",
           "  aro config set model.default your-model-name", None,
@@ -528,7 +528,7 @@ def setup_telemetry(config: dict):
     _info("Shared metrics contain only bounded counters: activity, session length,",
           "outcomes, error classes, model routes and token totals, built-in tool, command",
           "and catalog names, bucketed setup counts, update results and timing, crashes,",
-          "startup and reply speed, messaging-platform health, how Aro gets used",
+          "startup and reply speed, messaging-platform health, how OLYQA gets used",
           "(agent accuracy and efficiency, active time per surface, which features and",
           "settings are used or switched off, provider setup outcomes), and coarse",
           "machine facts (RAM range, GPU type, version age and channel, updates behind,",
@@ -612,7 +612,7 @@ def _run_setup_section(config: dict, section: str) -> None:
         print_info(f"Available sections: {', '.join(k for k, _, _ in SETUP_SECTIONS)}")
         return
     label, func = entry
-    _print_banner(f"│     ☤ Aro Setup — {label:<34s} │")
+    _print_banner(f"│     ☤ OLYQA Setup — {label:<34s} │")
     _run_setup_steps([(label, lambda: func(config))])
     save_config(config)
     print()
@@ -705,9 +705,9 @@ def _run_setup_wizard_impl(args):
     from aro_cli.auth import get_active_provider
     is_existing = bool(get_env_value("OPENROUTER_API_KEY") or get_env_value("OPENAI_BASE_URL")
                        or get_active_provider() is not None)
-    _print_banner("│             ☤ Aro Setup Wizard                │",
+    _print_banner("│             ☤ OLYQA Setup Wizard                │",
                   "├─────────────────────────────────────────────────────────┤",
-                  "│  Let's configure your Aro installation.       │",
+                  "│  Let's configure your OLYQA installation.       │",
                   "│  Press Ctrl+C at any time to exit.                     │")
     migration_ran = False
     if is_existing:
@@ -719,7 +719,7 @@ def _run_setup_wizard_impl(args):
             _record_setup_completed(config)
             return
         print_header("Reconfigure", gap=True)
-        print_success("You already have Aro configured.")
+        print_success("You already have OLYQA configured.")
         _info("Running the full wizard — each prompt shows your current value.",
               "Press Enter to keep it, or type a new value to change it.", "",
               "Tip: jump straight to a section with 'aro setup model|terminal|",
@@ -732,7 +732,7 @@ def _run_setup_wizard_impl(args):
         migration_ran = _offer_openclaw_migration(hermes_home)  # before configuration begins
         if migration_ran:
             config = load_config()
-        setup_mode = prompt_choice("How would you like to set up Aro?", [label for label, _ in _FIRST_TIME_MODES], 0)
+        setup_mode = prompt_choice("How would you like to set up OLYQA?", [label for label, _ in _FIRST_TIME_MODES], 0)
         label, runner = _FIRST_TIME_MODES[setup_mode]
         if runner is not None:
             from aro_cli import setup_quick

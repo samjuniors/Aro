@@ -39,8 +39,9 @@ def verify_products(
         if not outputs or not any((out / "index.html").is_file() for out in outputs):
             raise RuntimeError("desktop packaged renderer is missing or incomplete")
         executables = [path for pattern in (
-            "release/*/Aro.exe", "release/*/Aro",
+            "release/*/OLYQA.exe", "release/*/OLYQA", "release/*/Aro.exe", "release/*/Aro",
             "release/*/Hermes.exe", "release/*/Hermes", "release/*/hermes",
+            "release/mac*/OLYQA.app/Contents/MacOS/OLYQA",
             "release/mac*/Aro.app/Contents/MacOS/Aro",
             "release/mac*/Hermes.app/Contents/MacOS/Hermes",
         ) for path in app.glob(pattern) if path.is_file() and path.stat().st_size]
@@ -85,7 +86,7 @@ def probe_pm(
     sys.path.insert(0, str(root))
     try:
         from aro_cli._launchers import runtime_command
-    except ImportError:  # releases packaged before the Aro rename
+    except ImportError:  # releases packaged before the OLYQA rename
         from hermes_cli._launchers import runtime_command
     from pm.environments import selected_venv, site_packages
 

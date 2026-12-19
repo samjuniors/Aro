@@ -5,9 +5,9 @@ import { useId } from 'react'
 import type { CompanionVisualState } from '@/store/companion-status'
 
 /**
- * Aro Wisp — original, self-contained vector geometry, not a Coucou or Mochi
- * character/asset. Its folded crest and offset seam echo Aro's satin-silver
- * ribbon language without replacing the official Aro logo.
+ * OLYQA Wisp — original, self-contained vector geometry, not a Coucou or Mochi
+ * character/asset. Its folded crest and offset seam echo OLYQA's satin-silver
+ * ribbon language without replacing the official OLYQA logo.
  *
  * This is only a visual presenter: no microphone, audio engine, permissions,
  * timers, agent hooks or third-party character dependencies are involved.
@@ -89,7 +89,7 @@ export function AroWisp({
           />
         </g>
       </g>
-      {/* Small status glint is non-color-only; Aro also displays status text. */}
+      {/* Small status glint is non-color-only; OLYQA also displays status text. */}
       <circle className="aro-wisp__signal" cx="98" cy="27" r="4.5" />
     </svg>
   )

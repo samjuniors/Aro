@@ -1,6 +1,6 @@
-# Aro Support & Community Instructions
+# OLYQA Support & Community Instructions
 
-Thank you for testing the Aro Beta! Here is how to get help, report issues, and interact with the maintainers.
+Thank you for testing the OLYQA Beta! Here is how to get help, report issues, and interact with the maintainers.
 
 ---
 
@@ -14,7 +14,7 @@ Thank you for testing the Aro Beta! Here is how to get help, report issues, and 
 
 ## 2. Filing a High-Quality Bug Report
 When filing a bug on GitHub Issues, please include:
-1. **Aro Version**: Open **Settings → Updates & About** and copy the Version and Commit hash (e.g. `v0.1.0-beta.1 (660df25)`).
+1. **OLYQA Version**: Open **Settings → Updates & About** and copy the Version and Commit hash (e.g. `v0.1.0-beta.1 (660df25)`).
 2. **Operating System**: Windows 11, macOS Sequoia, Ubuntu 24.04, etc.
 3. **Reproduction Steps**: Concise step-by-step actions that trigger the defect.
 4. **Expected vs Actual Behavior**: What you expected to see vs what occurred.

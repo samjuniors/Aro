@@ -20,7 +20,7 @@ def _handle_admitted_request(req: dict) -> dict | None:
         return normalized
     rid, method, params = normalized
     if not (fn := _methods.get(method)):
-        return _err(rid, -32601, f"unknown method: {method} — the client and the Aro backend are out of sync "
+        return _err(rid, -32601, f"unknown method: {method} — the client and the OLYQA backend are out of sync "
                     "(different versions); run `aro update` and restart both")
     # Test doubles register straight into ``_methods`` without a contract; every production
     # handler comes through ``register_method`` and therefore has one.

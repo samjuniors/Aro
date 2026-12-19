@@ -5,7 +5,7 @@
 @import 'tw-shimmer';
 @import 'katex/dist/katex.min.css';
 @import '@vscode/codicons/dist/codicon.css';
-/* Aro design-system token layer — namespaced (--aro-*) and gated behind
+/* OLYQA design-system token layer — namespaced (--aro-*) and gated behind
    [data-theme], so it stays inert until the /aro-design page opts in. */
 @import './aro/tokens.css';
 /* Apply the prototype visual system to real Hermes surfaces. */
@@ -208,7 +208,7 @@
   --radius-overlay: var(--aro-radius-overlay, 14px);
 
   /* Type ladder utilities (text-aro-xs … text-aro-mono) backed by --aro-text-*
-     in aro/tokens.css, with fallbacks for windows that do not load the Aro
+     in aro/tokens.css, with fallbacks for windows that do not load the OLYQA
      theme. Font-size only, no line-height, so existing leading is inherited
      and nothing reflows when a hand-picked size is replaced. Add new names to
      lib/utils.ts (tailwind-merge) in the same change. */

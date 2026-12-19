@@ -1,7 +1,7 @@
 /**
  * ARO MOTION & INTERACTION TEST SUITE (Phase 14, Gate 14.1)
  *
- * Enforces the Aro motion language invariants, token contract,
+ * Enforces the OLYQA motion language invariants, token contract,
  * compositor-only animation rules, and strict reduced-motion parity.
  */
 import { readFileSync } from 'node:fs'
@@ -14,7 +14,7 @@ const here = dirname(fileURLToPath(import.meta.url))
 const TOKENS_CSS_PATH = resolve(here, './tokens.css')
 const tokensCss = readFileSync(TOKENS_CSS_PATH, 'utf8')
 
-describe('Aro Motion Token Contract (Phase 14)', () => {
+describe('OLYQA Motion Token Contract (Phase 14)', () => {
   it('defines all required duration tokens with exact values', () => {
     const expectedDurations: Record<string, string> = {
       '--aro-dur-instant': '0ms',

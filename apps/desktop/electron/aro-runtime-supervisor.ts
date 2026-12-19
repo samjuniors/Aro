@@ -1,5 +1,5 @@
 /**
- * Aro Runtime Supervisor — Electron main-process owner for direct stdio agent
+ * OLYQA Runtime Supervisor — Electron main-process owner for direct stdio agent
  * workers (`python -u -m tui_gateway.entry`), crash recovery, diagnostics, and
  * transport mode selection.
  *
@@ -52,7 +52,7 @@ export interface AroRuntimeWorkerSpec {
   readProviderKey?: (slot: string) => string | null
 }
 
-/** Worker → main request for the profile's Aro Cloud ID token (ADR-0032). */
+/** Worker → main request for the profile's OLYQA Cloud ID token (ADR-0032). */
 export const ARO_CLOUD_ID_TOKEN_METHOD = 'aro.cloud.id_token'
 
 export interface AroRuntimeSupervisorOptions {
@@ -73,7 +73,7 @@ export interface AroRuntimeSupervisorOptions {
   /** Base backoff delay before an automatic restart. */
   restartBackoffMs?: number
   /**
-   * Fresh Aro Cloud ID token for a profile, or null when it is not signed in.
+   * Fresh OLYQA Cloud ID token for a profile, or null when it is not signed in.
    * Answers the worker's `aro.cloud.id_token` request inside main: the token
    * never passes through the renderer (ADR-0032).
    */
@@ -505,7 +505,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     }
 
     if (!options.resolveCloudIdToken) {
-      reply({ error: { code: 4404, message: 'Aro Cloud sign-in is not available in this app.' } })
+      reply({ error: { code: 4404, message: 'OLYQA Cloud sign-in is not available in this app.' } })
 
       return
     }
@@ -516,17 +516,17 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         reply(
           token
             ? { result: { id_token: token.idToken, gateway_origin: token.gatewayOrigin } }
-            : { error: { code: 4401, message: `Sign in to Aro Cloud for profile "${worker.profile}" to use this model.` } }
+            : { error: { code: 4401, message: `Sign in to OLYQA Cloud for profile "${worker.profile}" to use this model.` } }
         )
       )
-      .catch(() => reply({ error: { code: 5001, message: 'Could not refresh the Aro Cloud sign-in.' } }))
+      .catch(() => reply({ error: { code: 5001, message: 'Could not refresh the OLYQA Cloud sign-in.' } }))
   }
 
   function handleUnexpectedExit(worker: ManagedWorker, code: number | null, signal: NodeJS.Signals | null) {
     const reason =
       signal
-        ? `Aro agent worker (${worker.profile}) terminated by signal ${signal}`
-        : `Aro agent worker (${worker.profile}) exited unexpectedly with code ${code ?? 'unknown'}`
+        ? `OLYQA agent worker (${worker.profile}) terminated by signal ${signal}`
+        : `OLYQA agent worker (${worker.profile}) exited unexpectedly with code ${code ?? 'unknown'}`
 
     worker.child = null
     worker.lastExitCode = code
@@ -631,7 +631,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         .then(spec => {
           if (worker.stopping || worker.startPromise !== startPromise) {
             const stoppedErr = new AroRuntimeWorkerError(
-              'Aro agent worker stopped during startup.',
+              'OLYQA agent worker stopped during startup.',
               'ARO_WORKER_STOPPED'
             )
 
@@ -647,7 +647,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           }
 
           if (!spec) {
-            const msg = `Python runtime unavailable for Aro agent worker (profile=${worker.profile}).`
+            const msg = `Python runtime unavailable for OLYQA agent worker (profile=${worker.profile}).`
             worker.resolveReady = null
             worker.rejectReady = null
             worker.startPromise = null
@@ -686,7 +686,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
             })
           } catch (err) {
             const spawnErr = new AroRuntimeWorkerError(
-              `Failed to spawn Aro agent worker: ${err instanceof Error ? err.message : String(err)}`,
+              `Failed to spawn OLYQA agent worker: ${err instanceof Error ? err.message : String(err)}`,
               'ARO_WORKER_SPAWN_FAILED'
             )
             worker.resolveReady = null
@@ -708,7 +708,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           worker.readyTimer = setTimeout(() => {
             worker.readyTimer = null
             const timeoutErr = new AroRuntimeWorkerError(
-              `Aro agent worker (${worker.profile}) did not emit gateway.ready within ${readyTimeoutMs}ms`,
+              `OLYQA agent worker (${worker.profile}) did not emit gateway.ready within ${readyTimeoutMs}ms`,
               'ARO_WORKER_READY_TIMEOUT',
               { stderr: worker.stderrLines.slice(-10) }
             )
@@ -732,7 +732,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
 
             if (worker.stdoutBuffer.length > maxStdoutBufferBytes) {
               const overflowErr = new AroRuntimeWorkerError(
-                `Aro agent worker (${worker.profile}) exceeded stdout buffer limit (${maxStdoutBufferBytes} bytes).`,
+                `OLYQA agent worker (${worker.profile}) exceeded stdout buffer limit (${maxStdoutBufferBytes} bytes).`,
                 'ARO_STDOUT_BUFFER_OVERFLOW'
               )
               worker.stdoutBuffer = ''
@@ -808,7 +808,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
             }
 
             const procErr = new AroRuntimeWorkerError(
-              `Aro agent worker process error: ${err.message}`,
+              `OLYQA agent worker process error: ${err.message}`,
               'ARO_WORKER_PROCESS_ERROR'
             )
             worker.child = null
@@ -845,7 +845,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
             err instanceof AroRuntimeWorkerError
               ? err
               : new AroRuntimeWorkerError(
-                  `Failed to resolve Aro agent worker spec: ${err instanceof Error ? err.message : String(err)}`,
+                  `Failed to resolve OLYQA agent worker spec: ${err instanceof Error ? err.message : String(err)}`,
                   'ARO_WORKER_SPEC_FAILED'
                 )
 
@@ -874,14 +874,14 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     const stopPromise = Promise.resolve().then(async () => {
       worker.stopping = true
       clearTimers(worker)
-      rejectAllPending(worker, new AroRuntimeWorkerError('Aro agent worker stopped.', 'ARO_WORKER_STOPPED'))
+      rejectAllPending(worker, new AroRuntimeWorkerError('OLYQA agent worker stopped.', 'ARO_WORKER_STOPPED'))
 
       if (worker.rejectReady) {
         const reject = worker.rejectReady
         worker.resolveReady = null
         worker.rejectReady = null
         worker.startPromise = null
-        reject(new AroRuntimeWorkerError('Aro agent worker stopped during startup.', 'ARO_WORKER_STOPPED'))
+        reject(new AroRuntimeWorkerError('OLYQA agent worker stopped during startup.', 'ARO_WORKER_STOPPED'))
       } else {
         worker.startPromise = null
       }
@@ -1016,7 +1016,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
           worker.pending.delete(id)
           reject(
             new AroRuntimeWorkerError(
-              `Aro runtime RPC '${method}' timed out after ${timeoutMs}ms`,
+              `OLYQA runtime RPC '${method}' timed out after ${timeoutMs}ms`,
               'ARO_RPC_TIMEOUT'
             )
           )
@@ -1039,7 +1039,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         if (!sent) {
           clearTimeout(timer)
           worker.pending.delete(id)
-          reject(new AroRuntimeWorkerError('Aro agent worker stdin is not writable.', 'ARO_WORKER_NOT_WRITABLE'))
+          reject(new AroRuntimeWorkerError('OLYQA agent worker stdin is not writable.', 'ARO_WORKER_NOT_WRITABLE'))
         }
       })
     },

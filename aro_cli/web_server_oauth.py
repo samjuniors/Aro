@@ -53,7 +53,7 @@ def _anthropic_oauth_status() -> Dict[str, Any]:
     except Exception:
         hermes_creds = None
     if hermes_creds and hermes_creds.get("accessToken"):
-        return _token_status("hermes_pkce", f"Aro PKCE ({_get_hermes_oauth_file()})", hermes_creds)
+        return _token_status("hermes_pkce", f"OLYQA PKCE ({_get_hermes_oauth_file()})", hermes_creds)
 
     env_var_order: tuple = ("ANTHROPIC_API_KEY", "ANTHROPIC_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")
     try:
@@ -94,7 +94,7 @@ def _claude_code_only_status() -> Dict[str, Any]:
 
 def _copilot_acp_status() -> Dict[str, Any]:
     """Status for copilot-acp. ``logged_in`` only on positive evidence (env token or known on-disk
-    store); the CLI may hold its session in an OS keychain Aro can't read, so the unverified
+    store); the CLI may hold its session in an OS keychain OLYQA can't read, so the unverified
     state reads "managed by the Copilot CLI" — never signed out."""
     try:
         from aro_cli.auth import get_external_process_provider_status

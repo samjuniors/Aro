@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_state)."""
+"""OLYQA backward compatibility facade (aliases aro_state)."""
 import sys
 import aro_state
 

@@ -1336,7 +1336,7 @@ _hermes_home: Path | None = None
 
 
 def _get_hermes_home() -> Path:
-    """Aro home at call time (honouring the test override). Cron is per-profile: never freeze
+    """OLYQA home at call time (honouring the test override). Cron is per-profile: never freeze
     this at import or anchor it at the shared default root — either breaks profile isolation.
 
     Cron is per-profile by design (#4707): the in-process ticker runs inside a profile-scoped gateway, so
@@ -1785,7 +1785,7 @@ def _blocked_config_result(job_id: str, job_name: str, _pf_reason: str) -> tuple
         "The pre-run configuration check found a problem, so the agent did not run "
         "(nothing was charged).\n\n"
         f"**Reason:** {_pf_reason}\n\n"
-        "Aro tries again at the next scheduled time and clears this state on the first healthy "
+        "OLYQA tries again at the next scheduled time and clears this state on the first healthy "
         "run; this alert is not repeated. Check with `aro cron doctor`. Set `cron.preflight: "
         "false` in config.yaml to disable this check."
     )

@@ -110,7 +110,7 @@ export function tabStripVisibleForZone(zone: {
   /** Panes currently rendered as chips. */
   shown: readonly string[]
 }): boolean {
-  // Aro's navigation rail or titlebar switches between Sessions and Bots.
+  // OLYQA's navigation rail or titlebar switches between Sessions and Bots.
   if (isAroWorkspaceSidebar(zone.shown)) {
     return false
   }

@@ -24,7 +24,7 @@ class TestDefaults:
         assert shared["send"] is False
 
     def test_default_endpoint_is_unset(self):
-        """Aro runs no ingest service: nothing goes to a third party (Nous) by default."""
+        """OLYQA runs no ingest service: nothing goes to a third party (Nous) by default."""
         shared = DEFAULT_CONFIG["telemetry"]["shared_metrics"]
         assert shared["endpoint"] == DEFAULT_ENDPOINT == ""
         resolved = resolve_send_config(_config(enabled=True, send=True))

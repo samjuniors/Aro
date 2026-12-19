@@ -638,7 +638,7 @@ export async function ensureGatewayProfile(
       const diag = await runtime.start(target)
 
       if (diag.state !== 'ready') {
-        throw new Error(diag.lastError || `Aro runtime for profile "${target}" is ${diag.state}`)
+        throw new Error(diag.lastError || `OLYQA runtime for profile "${target}" is ${diag.state}`)
       }
 
       // Its "ready" status event, if any, arrived while another profile was

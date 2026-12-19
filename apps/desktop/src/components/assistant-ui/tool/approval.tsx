@@ -370,7 +370,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
         </pre>
       )}
       <div className="flex items-center justify-end gap-1.5 px-2 pb-2 pt-1" data-slot="tool-approval-actions">
-        {/* Aro action grammar (prototype ApprovalCard): Deny = danger,
+        {/* OLYQA action grammar (prototype ApprovalCard): Deny = danger,
             Run = success with check. The 4-choice wire semantics (once / session
             / always / deny), the confirm-dialog gate on "always", and the
             data-approval-* hooks for the Enter-drain keybind are unchanged. */}

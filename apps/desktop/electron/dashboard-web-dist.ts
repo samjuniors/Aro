@@ -38,7 +38,7 @@ function resolveDashboardWebDist(options: any = {}) {
   const candidates = []
 
   if (options.activeHermesRoot) {
-    // Aro builds into aro_cli/web_dist; older checkouts built into hermes_cli/web_dist.
+    // OLYQA builds into aro_cli/web_dist; older checkouts built into hermes_cli/web_dist.
     candidates.push(path.join(options.activeHermesRoot, 'aro_cli', 'web_dist'))
     candidates.push(path.join(options.activeHermesRoot, 'hermes_cli', 'web_dist'))
   }

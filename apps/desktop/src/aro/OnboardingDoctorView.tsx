@@ -276,7 +276,7 @@ export function AroDoctorPage() {
   const handleRunBackendDoctor = useCallback(async () => {
     if (gatewayState !== 'open') {
       setBackendDoctorError(
-        `Gateway is currently "${gatewayState || 'offline'}". Start the Aro backend gateway to run deep diagnostics.`
+        `Gateway is currently "${gatewayState || 'offline'}". Start the OLYQA backend gateway to run deep diagnostics.`
       )
 
       return
@@ -472,7 +472,7 @@ export function AroDoctorPage() {
               <div className="flex items-center gap-2">
                 <IconTerminal className="text-aro-iris" size={15} />
                 <h2 className="text-aro-sm font-semibold text-aro-ink">
-                  Aro Deep Doctor Diagnostics
+                  OLYQA Deep Doctor Diagnostics
                 </h2>
               </div>
               <p className="text-aro-xs text-aro-ink-3">
@@ -498,7 +498,7 @@ export function AroDoctorPage() {
             >
               <IconWarning className="shrink-0" size={14} />
               <span>
-                Gateway connection is currently &ldquo;{gatewayState || 'idle'}&rdquo;. Deep diagnostics require an active connection to Aro core.
+                Gateway connection is currently &ldquo;{gatewayState || 'idle'}&rdquo;. Deep diagnostics require an active connection to OLYQA core.
               </span>
             </div>
           )}

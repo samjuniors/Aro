@@ -1,7 +1,7 @@
 /**
  * windows-aro-path.ts
  *
- * Aro-native Windows path resolution module forwarding from and extending
+ * OLYQA-native Windows path resolution module forwarding from and extending
  * the core Windows path and executable discovery functions.
  */
 

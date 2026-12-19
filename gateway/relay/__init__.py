@@ -1,4 +1,4 @@
-"""Relay/connector support package for the Aro gateway.
+"""Relay/connector support package for the OLYQA gateway.
 
 EXPERIMENTAL gateway side of the "Gateway Gateway" relay design: a generic
 ``RelayAdapter`` plus the wire-serializable ``CapabilityDescriptor`` the connector
@@ -224,7 +224,7 @@ def relay_display_name() -> Optional[str]:
         # prefix every reply "**Hermes Agent:**" and shadow the connector's
         # linked-owner fallback, which actually disambiguates. Only a customized
         # name is forwarded.
-        if value in ("Hermes Agent", "Aro"):
+        if value in ("Hermes Agent", "Aro", "OLYQA"):
             value = ""
     # Mirror the connector's ingest sanitization (trim + 64-char cap).
     return value[:64] or None

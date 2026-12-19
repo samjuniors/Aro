@@ -96,7 +96,7 @@ function WorkspaceControlsHarness() {
   )
 }
 
-describe('Aro @ui-sdk/react primitives', () => {
+describe('OLYQA @ui-sdk/react primitives', () => {
   it('toggles Switch with pointer activation and blocks disabled changes', async () => {
     function SwitchHarness() {
       const [enabled, setEnabled] = useState(false)

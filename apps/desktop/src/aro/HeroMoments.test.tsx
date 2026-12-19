@@ -23,7 +23,7 @@ import {
   HeroVoiceOrb,
 } from './HeroMoments'
 
-describe('Aro Hero Moments (Phase 14 Step 3)', () => {
+describe('OLYQA Hero Moments (Phase 14 Step 3)', () => {
   beforeEach(() => {
     vi.useFakeTimers()
   })
@@ -46,7 +46,7 @@ describe('Aro Hero Moments (Phase 14 Step 3)', () => {
     })
 
     // Should enter splash stage
-    expect(screen.getByText(/Initializing Aro Core/i)).toBeTruthy()
+    expect(screen.getByText(/Initializing OLYQA Core/i)).toBeTruthy()
 
     // Advance through the hero duration
     act(() => {
@@ -91,7 +91,7 @@ describe('Aro Hero Moments (Phase 14 Step 3)', () => {
     act(() => {
       vi.advanceTimersByTime(90)
     })
-    expect(screen.getByText(/Aro/i)).toBeTruthy()
+    expect(screen.getByText(/OLYQA/i)).toBeTruthy()
 
     // Complete stream
     act(() => {

@@ -1,7 +1,7 @@
 """aro_migration.py — Non-destructive data directory migration from ~/.hermes to ~/.aro.
 
 Per ADR 0006 (Decision D-6):
-- Aro uses ~/.aro (or platform-specific AppData/Local/aro) as its canonical user data directory.
+- OLYQA uses ~/.aro (or platform-specific AppData/Local/aro) as its canonical user data directory.
 - On first run, if ~/.aro does not exist and ~/.hermes is detected, perform a one-time copy
   migration of configuration, environment credentials, and state.
 - NEVER move or delete the original ~/.hermes data (strictly non-destructive).
@@ -19,7 +19,7 @@ from typing import Any
 
 MIGRATION_MARKER_FILE = ".aro_migrated"
 
-# Files and directory stems to migrate from Hermes home to Aro home
+# Files and directory stems to migrate from Hermes home to OLYQA home
 MIGRATION_FILES: tuple[str, ...] = (
     "config.yaml",
     ".env",
@@ -38,7 +38,7 @@ MIGRATION_DIRS: tuple[str, ...] = (
 
 
 def get_default_aro_home() -> Path:
-    """Return the default canonical Aro data directory (~/.aro or LOCALAPPDATA/aro)."""
+    """Return the default canonical OLYQA data directory (~/.aro or LOCALAPPDATA/aro)."""
     env_override = os.environ.get("ARO_HOME", "").strip()
     if env_override:
         return Path(os.path.expanduser(os.path.expandvars(env_override)))
@@ -55,7 +55,7 @@ def migrate_hermes_to_aro(
     source_home: Path | str | None = None,
     target_home: Path | str | None = None,
 ) -> dict[str, Any]:
-    """Perform a one-time, non-destructive copy migration from source Aro home to target Aro home.
+    """Perform a one-time, non-destructive copy migration from source OLYQA home to target OLYQA home.
 
     Returns a dict with:
       - 'status': 'success' | 'already_migrated' | 'no_source' | 'permission_denied' | 'error'

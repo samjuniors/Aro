@@ -50,7 +50,7 @@ export async function resolveSiblingWsUrl(
   const desktop = window.hermesDesktop
 
   if (!desktop?.getConnection) {
-    throw new Error('Aro Desktop connection bridge unavailable')
+    throw new Error('OLYQA Desktop connection bridge unavailable')
   }
 
   const connectionId = route.connectionId?.trim() || null

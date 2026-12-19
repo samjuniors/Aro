@@ -164,7 +164,7 @@ def get_available_skills() -> Dict[str, List[str]]:
 
 
 def _resolve_repo_dir() -> Optional[Path]:
-    """The active Aro git checkout, or None if this isn't a git install.
+    """The active OLYQA git checkout, or None if this isn't a git install.
 
     Prefers the running code's location: ``$HERMES_HOME/hermes-agent/`` may be a stale copy
     carried over by ``--clone-all``.
@@ -230,7 +230,7 @@ def format_banner_version_label() -> str:
 
     stamp = read_install_stamp(get_project_root())
     if stamp.get("distribution") == "desktop-app":
-        label = f"Aro Agent v{get_version_info().derived_version}"
+        label = f"OLYQA Agent v{get_version_info().derived_version}"
         if stamp.get("source") == "commit-build":
             return f"{label} · commit-build · {str(stamp.get('commit') or '')[:12]}"
         if stamp.get("tag"):
@@ -243,7 +243,7 @@ def format_banner_version_label() -> str:
             return f"{label} · installer"
         return label
 
-    base = f"Aro Agent v{get_version_info().derived_version} ({RELEASE_DATE})"
+    base = f"OLYQA Agent v{get_version_info().derived_version} ({RELEASE_DATE})"
     from aro_cli.config import load_config
     from aro_cli.update_channel import resolve_update_channel
 

@@ -1,4 +1,4 @@
-"""Aro backward compatibility facade (aliases aro_yaml)."""
+"""OLYQA backward compatibility facade (aliases aro_yaml)."""
 import sys
 import aro_yaml
 

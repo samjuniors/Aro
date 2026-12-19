@@ -1,4 +1,6 @@
-# Aro folded-ribbon logo — asset contract
+# OLYQA folded-ribbon logo — asset contract
+
+> **Superseded (2026-12-19):** the folded-ribbon mark below was replaced by the OLYQA mark. See `docs/brand/BRAND.md` §6. This page is kept as history.
 
 **Status:** Approved visual direction; source-traced candidate, pending final design/size QA and full platform packaging verification. Do not merge to `AroMain` until the acceptance gate passes.
 
@@ -12,7 +14,7 @@
 | `assets/aro-mark-flat-black.svg` | SVG | Solid black | Mask/fallback/embossed materials |
 | Approved 3D concept artwork | Raster reference | Metallic/silver | Visual comparison ONLY; keep out of icon generator unless licensed artwork and transparent edges have been inspected |
 
-All canonical SVGs use the same `0 0 32 32` viewBox and have **transparent backgrounds**. The A is one compound filled shape, not a bordered rounded square. Aro is not required to be emerald.
+All canonical SVGs use the same `0 0 32 32` viewBox and have **transparent backgrounds**. The A is one compound filled shape, not a bordered rounded square. OLYQA is not required to be emerald.
 
 ## Generated formats and platform consumers
 

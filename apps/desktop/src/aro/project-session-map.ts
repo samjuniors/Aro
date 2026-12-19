@@ -2,7 +2,7 @@
  * ARO PROJECT-SESSION ASSOCIATION STORE
  *
  * Provides bidirectional session-to-project assignment that satisfies both:
- * 1. The Aro Workbench Prototype contract (direct session.projectId assignment,
+ * 1. The OLYQA Workbench Prototype contract (direct session.projectId assignment,
  *    instant drag & drop re-homing, and new session grouping).
  * 2. The Hermes backend contract (mapping session cwd to project folders via
  *    session.workspace.move and projects.add_folder).
@@ -86,7 +86,7 @@ export function resolveAroDraftProjectId(draftProjectId: null | string, projectS
 
 /**
  * Assign a session to a project.
- * Immediately persists in Aro store, then coordinates with Hermes backend.
+ * Immediately persists in OLYQA store, then coordinates with Hermes backend.
  */
 export async function assignSessionToProject(
   sessionId: string,
@@ -127,9 +127,9 @@ export async function assignSessionToProject(
       await moveSessionToProject(sessionId, targetProjectId, session?.profile)
     }
   } catch (err) {
-    // Backend move might fail if cwd is offline or detached, but local Aro
+    // Backend move might fail if cwd is offline or detached, but local OLYQA
     // mapping keeps the session properly filed in the project.
-    console.warn('[Aro] Backend workspace move note:', err)
+    console.warn('[OLYQA] Backend workspace move note:', err)
   }
 }
 
@@ -194,7 +194,7 @@ export function removeProjectFromMap(projectId: string): void {
 
 /**
  * Resolve the project ID a session belongs to.
- * Prefers explicit Aro mapping, falling back to Hermes live folder matching.
+ * Prefers explicit OLYQA mapping, falling back to Hermes live folder matching.
  */
 export function resolveAroSessionProjectId(
   session: SessionInfo,
@@ -202,7 +202,7 @@ export function resolveAroSessionProjectId(
   owners?: ReadonlyMap<string, string>,
   aroMap: Record<string, string> = $aroSessionProjectMap.get()
 ): string | null {
-  // 1. Explicit user assignment in Aro
+  // 1. Explicit user assignment in OLYQA
   const explicitPid = aroMap[session.id]
 
   if (explicitPid) {

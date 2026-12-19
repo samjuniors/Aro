@@ -137,7 +137,7 @@ export const coreCommands: SlashCommand[] = [
   },
 
   {
-    help: 'update Aro to the latest version (exits TUI)',
+    help: 'update OLYQA to the latest version (exits TUI)',
     name: 'update',
     run: (_arg, ctx) => {
       if (DASHBOARD_TUI_MODE) {

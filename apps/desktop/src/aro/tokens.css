@@ -1,7 +1,7 @@
 /* ============================================================================
    ARO DESIGN SYSTEM — TOKEN LAYER (additive desktop port)
    ----------------------------------------------------------------------------
-   Ported from the Aro Workbench prototype (src/app/globals.css) into the
+   Ported from the OLYQA Workbench prototype (src/app/globals.css) into the
    desktop renderer as a strictly ADDITIVE layer:
 
    · Every token is namespaced (`--color-aro-*`, `--radius-aro-*`,
@@ -40,7 +40,7 @@
 }
 
 /* ============================================================================
-   1 · TAILWIND THEME BRIDGE — namespaced tokens over raw Aro variables
+   1 · TAILWIND THEME BRIDGE — namespaced tokens over raw OLYQA variables
    ============================================================================ */
 @theme inline {
   /* ---- surfaces (prototype `base` is ported as `bg`) ---------------------- */
@@ -94,12 +94,13 @@
   --color-aro-plum: var(--aro-plum);
   --color-aro-plum-tint: color-mix(in srgb, var(--aro-plum) 12%, var(--aro-bg));
 
-  /* ---- Aro brand accent: the emerald of the Aro mark ----------------------
+  /* ---- OLYQA brand accent: the Electric Mint of the OLYQA mark ---------------
      Static hex (a brand constant — identical in every theme) so the mark can
-     be used even where only a themed surface, not a full theme, is present. */
-  --color-aro-emerald: #10b981;
-  --color-aro-emerald-soft: #6ee7b7;
-  --color-aro-emerald-tint: color-mix(in srgb, #10b981 12%, var(--aro-bg));
+     be used even where only a themed surface, not a full theme, is present.
+     The token keeps its historical `emerald` name so existing utilities resolve. */
+  --color-aro-emerald: #4ade80;
+  --color-aro-emerald-soft: #86efac;
+  --color-aro-emerald-tint: color-mix(in srgb, #4ade80 12%, var(--aro-bg));
 
   /* ---- type ---------------------------------------------------------------
      The desktop renderer ships JetBrains Mono already; the display/sans faces
@@ -733,7 +734,7 @@ html[data-design] .ds-meta { font-size: var(--d-size-meta); }
 html[data-design] .ds-mono { font-size: var(--d-size-mono); }
 html[data-design] .font-display { font-family: var(--d-font-display); }
 
-/* ---- density axis — compact tightens the port's Aro chrome rows ----------- */
+/* ---- density axis — compact tightens the port's OLYQA chrome rows ----------- */
 html[data-density='compact'] .sidebar-navigation-row,
 html[data-density='compact'] .bot-roster-row {
   min-height: 28px;

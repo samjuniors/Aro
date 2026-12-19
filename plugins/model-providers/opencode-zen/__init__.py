@@ -15,7 +15,7 @@ from providers.base import ProviderProfile
 # default_headers so they survive model switches and credential rotation.
 _ATTRIBUTION_HEADERS = {
     "HTTP-Referer": "https://github.com/samjuniors/Aro",
-    "X-Title": "Aro",
+    "X-Title": "OLYQA",
     "User-Agent": f"HermesAgent/{get_version_info().base_version}",
 }
 

@@ -30,7 +30,7 @@ load_config = late("load_config", "aro_cli.config")
 # sync with create_source_router()'s source list.
 _SKILL_HUB_SOURCE_LABELS = {
     "official": "Official (Nous)",
-    "hermes-index": "Aro Index",
+    "hermes-index": "OLYQA Index",
     "skills-sh": "skills.sh",
     "well-known": "Well-Known",
     "url": "Direct URL",

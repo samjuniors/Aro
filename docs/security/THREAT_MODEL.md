@@ -1,9 +1,9 @@
-# Aro threat model (public distribution)
+# OLYQA threat model (public distribution)
 
 Assume the attacker can read this whole repository and its history, download and modify the
 desktop app, call every public endpoint directly, create many Google/Firebase identities, and run
 code as their *own* OS user. They cannot run code as the victim's OS user. If they can, they own
-that user's data on any desktop OS, Aro included.
+that user's data on any desktop OS, OLYQA included.
 
 ## Assets
 
@@ -12,7 +12,7 @@ that user's data on any desktop OS, Aro included.
 | Founder infrastructure: Cloudflare account, Worker, D1, AI Gateway, Firebase/Google Cloud project | Founder | Spend, availability, reputation, abuse attribution |
 | Server secrets (`CF_AI_GATEWAY_TOKEN`, Cloudflare API tokens, any Admin keys) | Founder | Direct control of infrastructure |
 | A user's provider API keys | User | The user's money |
-| A user's Aro Cloud session (Firebase refresh token) | User | Impersonation at the gateway |
+| A user's OLYQA Cloud session (Firebase refresh token) | User | Impersonation at the gateway |
 | A user's local data: sessions, memory, projects, files | User | Privacy |
 | Founder personal data: name, paths, email, notes | Founder | Privacy |
 
@@ -21,7 +21,7 @@ that user's data on any desktop OS, Aro included.
 ```
  Internet ── Google OAuth / Firebase Auth (Google-operated)
     │
-    ├── Aro Cloud Gateway (Cloudflare Worker, founder-owned) ── D1 quotas ── CF AI Gateway ── providers
+    ├── OLYQA Cloud Gateway (Cloudflare Worker, founder-owned) ── D1 quotas ── CF AI Gateway ── providers
     │        ▲ HTTPS + Firebase ID token + user's own provider key
     │
  Desktop (per OS user)

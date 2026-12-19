@@ -1,12 +1,12 @@
 name: Feature request
-description: Suggest an improvement to Aro.
+description: Suggest an improvement to OLYQA.
 title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Check [existing Aro requests](https://github.com/samjuniors/Aro/issues). Prefer extensible skills or plugins over unnecessary core dependencies.
+        Check [existing OLYQA requests](https://github.com/samjuniors/Aro/issues). Prefer extensible skills or plugins over unnecessary core dependencies.
   - type: textarea
     id: problem
     attributes:

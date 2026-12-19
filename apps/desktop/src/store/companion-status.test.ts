@@ -8,7 +8,7 @@ const status = (
 ) =>
   resolveCompanionStatus({ activity, busy: false, conversationStatus: 'idle', voiceStatus: 'idle', ...overrides })
 
-describe('Aro Companion real activity presentation', () => {
+describe('OLYQA Companion real activity presentation', () => {
   it('is idle without active work or voice', () => {
     expect(status()).toMatchObject({ label: 'Idle', visual: 'idle' })
     expect(status().petOverride).toBeUndefined()

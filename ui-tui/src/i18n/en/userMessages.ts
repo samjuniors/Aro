@@ -12,40 +12,40 @@ export const userMessagesEn = {
     details: (text: string) => `Details: ${text}`,
 
     backend: {
-      restarting: 'Aro stopped unexpectedly — restarting and reopening your chat (the reply in progress was lost).',
-      restartingActivity: 'Aro stopped unexpectedly · restarting…',
-      connectionLost: 'Connection to Aro lost — reconnecting and reopening your chat…',
+      restarting: 'OLYQA stopped unexpectedly — restarting and reopening your chat (the reply in progress was lost).',
+      restartingActivity: 'OLYQA stopped unexpectedly · restarting…',
+      connectionLost: 'Connection to OLYQA lost — reconnecting and reopening your chat…',
       connectionLostActivity: 'connection lost · reconnecting…',
-      gaveUpTitle: 'Aro stopped and could not be restarted. Your chat is saved.',
+      gaveUpTitle: 'OLYQA stopped and could not be restarted. Your chat is saved.',
       /** `{0}` = process exit code. */
       gaveUpTitleWithCode: (code: string) =>
-        `Aro stopped (exit code ${code}) and could not be restarted. Your chat is saved.`,
+        `OLYQA stopped (exit code ${code}) and could not be restarted. Your chat is saved.`,
       gaveUpReconnect:
-        'Aro keeps trying to reconnect in the background and reopens this chat when it succeeds; if it does not, type /resume.',
+        'OLYQA keeps trying to reconnect in the background and reopens this chat when it succeeds; if it does not, type /resume.',
       gaveUpLogs: 'Type /logs for the full log, or /quit and run `aro doctor` to check the install.',
-      gaveUpActivity: 'Aro stopped · /logs for details',
+      gaveUpActivity: 'OLYQA stopped · /logs for details',
       /** `{0}` = seconds until the next attempt. */
       reconnecting: (secs: string) => `retrying in ${secs}s`,
       /** `{0}` = seconds until the next attempt, `{1}` = attempt number. */
       reconnectingAttempt: (secs: string, attempt: string) => `retrying in ${secs}s (attempt ${attempt})`,
       slowStart:
-        'Aro is taking longer than usual to start. Still waiting… If it never connects: /logs shows the last backend output; /quit and run `aro doctor`.',
+        'OLYQA is taking longer than usual to start. Still waiting… If it never connects: /logs shows the last backend output; /quit and run `aro doctor`.',
       slowStartStatus: 'still starting…',
-      stderrProblem: 'Something went wrong inside Aro · /logs for details',
+      stderrProblem: 'Something went wrong inside OLYQA · /logs for details',
       /** `{0}` = the Python exception class name (e.g. `ValueError`). */
-      stderrProblemNamed: (what: string) => `Something went wrong inside Aro (${what}) · /logs for details`
+      stderrProblemNamed: (what: string) => `Something went wrong inside OLYQA (${what}) · /logs for details`
     },
 
     rpc: {
       versionSkew:
-        'The terminal UI and the Aro backend are out of sync (different versions). Run /update, or exit and run `aro update`, then start the TUI again.',
+        'The terminal UI and the OLYQA backend are out of sync (different versions). Run /update, or exit and run `aro update`, then start the TUI again.',
       sessionNotFound:
         'This chat is no longer attached to the backend (it was idle or the backend restarted). Your history is saved: type /resume to reopen it.',
       notConnected:
-        'Aro is not connected right now, so that was not sent. It reconnects automatically; wait a moment and try again, or type /logs if this persists.',
+        'OLYQA is not connected right now, so that was not sent. It reconnects automatically; wait a moment and try again, or type /logs if this persists.',
       /** `{0}` = timeout in seconds. */
       timedOut: (secs: string) =>
-        `Aro did not answer within ${secs}s. Try again; if it keeps happening, type /logs and report the last lines.`,
+        `OLYQA did not answer within ${secs}s. Try again; if it keeps happening, type /logs and report the last lines.`,
       /** `{0}` = slash command name without the slash. */
       slashTimedOut: (command: string) =>
         `/${command} did not finish: the command helper timed out. Try again; if it keeps happening, type /logs and report the last lines.`,
@@ -121,13 +121,13 @@ export const userMessagesEn = {
           title: 'The model provider reports no credit left',
           hint: 'Top up the account or switch with /model.'
         },
-        disk: { title: 'The disk is full, so Aro could not save the turn', hint: 'Free some space, then /retry.' },
+        disk: { title: 'The disk is full, so OLYQA could not save the turn', hint: 'Free some space, then /retry.' },
         endpoint: {
           title: 'Your custom model endpoint did not answer',
           hint: 'Check the endpoint is running, then /retry.'
         },
         gateway: {
-          title: 'Aro hit an internal error while running this turn',
+          title: 'OLYQA hit an internal error while running this turn',
           hint: 'Send /retry; type /logs for the trace.',
           hintNoRetry: 'Pick another model with /model; type /logs for the trace.'
         },

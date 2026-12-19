@@ -29,7 +29,7 @@ afterEach(() => {
   delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
 })
 
-describe('Aro renderer runtime adapter', () => {
+describe('OLYQA renderer runtime adapter', () => {
   it('exposes hermes-serve compatibility capabilities and offline workspace mode', () => {
     const adapter = createHermesServeRuntimeAdapter()
 

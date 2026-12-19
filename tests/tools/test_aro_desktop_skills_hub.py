@@ -1,4 +1,4 @@
-"""Aro Desktop Skills Hub: no-network, non-installing contract and safety tests."""
+"""OLYQA Desktop Skills Hub: no-network, non-installing contract and safety tests."""
 from __future__ import annotations
 
 from pathlib import Path

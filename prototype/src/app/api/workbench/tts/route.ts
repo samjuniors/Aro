@@ -5,7 +5,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 /**
- * Text-to-speech for the Aro workbench prototype.
+ * Text-to-speech for the OLYQA workbench prototype.
  * Accepts { text, voice?, speed? } and returns audio/wav bytes.
  * Text is split into <=1000-char sentence chunks (API limit 1024) and the
  * chunks are returned as a single concatenated WAV when possible; for multi-

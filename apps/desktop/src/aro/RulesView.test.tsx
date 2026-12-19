@@ -164,17 +164,17 @@ describe('AroRulesPage (RulesView.tsx)', () => {
     expect(screen.queryByText('Git commit message convention')).toBeNull()
   })
 
-  it('renders clear runtime boundary notice explaining rules are stored locally and not injected into Aro runtime', () => {
+  it('renders clear runtime boundary notice explaining rules are stored locally and not injected into OLYQA runtime', () => {
     render(<AroRulesPage />)
 
     expect(
-      screen.getByText('Locally Saved Rules (Not Injected into Aro Runtime)')
+      screen.getByText('Locally Saved Rules (Not Injected into OLYQA Runtime)')
     ).toBeDefined()
     expect(screen.getAllByText('local storage only').length).toBeGreaterThan(0)
     expect(
-      screen.getByText(/Active Aro agent instructions are configured via Profile SOUL.md/i)
+      screen.getByText(/Active OLYQA agent instructions are configured via Profile SOUL.md/i)
     ).toBeDefined()
-    expect(screen.getByText('Locally enabled (not in Aro)')).toBeDefined()
+    expect(screen.getByText('Locally enabled (not in OLYQA)')).toBeDefined()
   })
 })
 

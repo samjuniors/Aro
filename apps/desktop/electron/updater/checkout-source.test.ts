@@ -320,7 +320,7 @@ def local_build(*args, **kwargs):
     opener.open = local
     return opener
 urllib.request.build_opener = local_build
-# Aro ships with release channels off (no public channel host yet); this test serves its own.
+# OLYQA ships with release channels off (no public channel host yet); this test serves its own.
 import aro_cli.source_releases as _source_releases
 _source_releases._PUBLIC_BASE = 'https://channels.example.invalid'
 `

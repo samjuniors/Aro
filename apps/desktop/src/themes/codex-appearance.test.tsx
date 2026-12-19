@@ -15,7 +15,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it('preserves saved legacy and profile skins when Aro has no palette preference', () => {
+it('preserves saved legacy and profile skins when OLYQA has no palette preference', () => {
   window.document.documentElement.dataset.aroUi = 'true'
   localStorage.setItem('hermes-desktop-theme-v2', 'ember')
   localStorage.setItem('hermes-desktop-profile-themes-v1', JSON.stringify({ research: 'catppuccin' }))
@@ -35,7 +35,7 @@ it('preserves saved legacy and profile skins when Aro has no palette preference'
   expect(theme.themeName).toBe('ember')
 })
 
-it('uses Signature for a fresh Aro preference while retaining an explicit Aro palette', () => {
+it('uses Signature for a fresh OLYQA preference while retaining an explicit OLYQA palette', () => {
   window.document.documentElement.dataset.aroUi = 'true'
   let theme!: ReturnType<typeof useTheme>
 

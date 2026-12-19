@@ -1,5 +1,5 @@
 /**
- * aro-stdio-rest-bridge.ts — Aro Desktop direct stdio REST-to-JSON-RPC bridge.
+ * aro-stdio-rest-bridge.ts — OLYQA Desktop direct stdio REST-to-JSON-RPC bridge.
  *
  * Translates renderer REST requests (`hermes:api`) to direct-stdio JSON-RPC
  * worker requests (`AroRuntimeSupervisor.request()`), eliminating the need for
@@ -35,7 +35,7 @@ export class AroStdioUnsupportedRouteError extends Error {
   readonly code = 'ARO_STDIO_UNSUPPORTED_ROUTE'
 
   constructor(method: string, path: string, detail = 'No verified native JSON-RPC contract exists for this request.') {
-    super(`Aro direct-stdio does not support ${method} ${path}: ${detail}`)
+    super(`OLYQA direct-stdio does not support ${method} ${path}: ${detail}`)
     this.name = 'AroStdioUnsupportedRouteError'
   }
 }
@@ -61,7 +61,7 @@ export interface NativeSessionInfo {
 
 /** Map worker session.list rows (already ordered most-recently-active first) to REST rows. */
 export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessionInfo[] {
-  if (!Array.isArray(rows)) {throw new Error('Aro session.list returned an invalid session list')}
+  if (!Array.isArray(rows)) {throw new Error('OLYQA session.list returned an invalid session list')}
   return rows.flatMap(raw => {
     const row = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
     const id = typeof row.resolved_id === 'string' && row.resolved_id ? row.resolved_id : row.id
@@ -120,14 +120,14 @@ async function viaDashboardRest(
     } : {})
   }, { profile, timeoutMs: request.timeoutMs })
   if (!result || !Number.isInteger(result.status) || typeof result.text !== 'string') {
-    throw new Error('Aro desktop.rest returned an invalid response')
+    throw new Error('OLYQA desktop.rest returned an invalid response')
   }
   const status = result.status as number
   if (status >= 400) {throw httpStatusError(status, result.text)}
-  if (status >= 300) {throw new Error(`Aro desktop.rest ${method} ${path} redirected (status ${status})`)}
+  if (status >= 300) {throw new Error(`OLYQA desktop.rest ${method} ${path} redirected (status ${status})`)}
   if (!result.text) {return null}
   if (/^\s*<(?:!doctype|html)/i.test(result.text) || String(result.content_type || '').includes('text/html')) {
-    throw new Error(`Aro desktop.rest ${method} ${path} returned HTML, not JSON (status ${status})`)
+    throw new Error(`OLYQA desktop.rest ${method} ${path} returned HTML, not JSON (status ${status})`)
   }
   try {
     return JSON.parse(result.text)
@@ -180,7 +180,7 @@ export async function handleAroStdioApiRequest(
       'config.get', { key: 'full' }, { profile }
     )
     if (!result?.config || Array.isArray(result.config) || typeof result.config !== 'object') {
-      throw new Error('Aro config.get(full) returned an invalid config document')
+      throw new Error('OLYQA config.get(full) returned an invalid config document')
     }
     const cfg = { ...result.config }
     const model = cfg.model
@@ -282,7 +282,7 @@ export async function handleAroStdioApiRequest(
       explicit_only: flag('explicit_only')
     }, { profile, timeoutMs: request.timeoutMs })
     if (!result || !Array.isArray(result.providers)) {
-      throw new Error('Aro model.options returned an invalid provider inventory')
+      throw new Error('OLYQA model.options returned an invalid provider inventory')
     }
     return result
   }
@@ -295,7 +295,7 @@ export async function handleAroStdioApiRequest(
       'config.get', { key: 'provider' }, { profile, timeoutMs: request.timeoutMs }
     )
     if (!result || typeof result.model !== 'string' || typeof result.provider !== 'string') {
-      throw new Error('Aro config.get(provider) returned invalid model info')
+      throw new Error('OLYQA config.get(provider) returned invalid model info')
     }
     return { model: result.model, provider: result.provider }
   }
@@ -305,7 +305,7 @@ export async function handleAroStdioApiRequest(
   if ((pathname === '/api/tools' || pathname === '/api/toolsets' || pathname === '/api/tools/toolsets') &&
       method === 'GET') {
     const result = await supervisor.request<{ toolsets?: unknown[] }>('tools.list', {}, { profile })
-    if (!result || !Array.isArray(result.toolsets)) {throw new Error('Aro tools.list returned an invalid toolset inventory')}
+    if (!result || !Array.isArray(result.toolsets)) {throw new Error('OLYQA tools.list returned an invalid toolset inventory')}
     return pathname === '/api/tools' ? result : result.toolsets
   }
 
@@ -318,31 +318,31 @@ export async function handleAroStdioApiRequest(
   // map and is NOT the renderer's detailed SkillInfo[] contract.
   if (pathname === '/api/skills' && method === 'GET') {
     const result = await supervisor.request<{ skills?: unknown[] }>('desktop.skills.list', {}, { profile })
-    if (!result || !Array.isArray(result.skills)) {throw new Error('Aro desktop.skills.list returned an invalid skills inventory')}
+    if (!result || !Array.isArray(result.skills)) {throw new Error('OLYQA desktop.skills.list returned an invalid skills inventory')}
     return result.skills
   }
 
   if (pathname === '/api/skills/toggle' && method === 'PUT') {
     if (typeof body.name !== 'string' || !body.name.trim() || typeof body.enabled !== 'boolean') {
-      throw new Error('Aro skills toggle requires a skill name and boolean enabled flag')
+      throw new Error('OLYQA skills toggle requires a skill name and boolean enabled flag')
     }
     const result = await supervisor.request<{ ok?: boolean; name?: string; enabled?: boolean }>(
       'desktop.skills.toggle', { name: body.name, enabled: body.enabled }, { profile }
     )
     if (!result || result.ok !== true || result.name !== body.name || result.enabled !== body.enabled) {
-      throw new Error('Aro desktop.skills.toggle did not confirm the requested skill state')
+      throw new Error('OLYQA desktop.skills.toggle did not confirm the requested skill state')
     }
     return result
   }
 
   if (pathname === '/api/skills/content' && method === 'GET') {
     const name = url.searchParams.get('name')?.trim()
-    if (!name) {throw new Error('Aro skill content requires a skill name')}
+    if (!name) {throw new Error('OLYQA skill content requires a skill name')}
     const result = await supervisor.request<{ name?: string; content?: string; path?: string }>(
       'desktop.skills.content', { name }, { profile }
     )
     if (!result || result.name !== name || typeof result.content !== 'string' || typeof result.path !== 'string') {
-      throw new Error('Aro desktop.skills.content returned an invalid skill document')
+      throw new Error('OLYQA desktop.skills.content returned an invalid skill document')
     }
     return result
   }
@@ -407,14 +407,14 @@ export async function handleAroStdioApiRequest(
   if (pathname === '/api/skills/hub/install' && method === 'POST') {
     const identifier = typeof body.identifier === 'string' ? body.identifier.trim() : ''
     if (!identifier || identifier.length > 2048 || !identifier.includes('/')) {
-      throw new Error('Aro Skills Hub install requires a full identifier')
+      throw new Error('OLYQA Skills Hub install requires a full identifier')
     }
     const result = await supervisor.request<{ ok?: boolean; name?: string; pid?: null }>(
       'desktop.skills.hub.install', { identifier }, { profile, timeoutMs: request.timeoutMs }
     )
     if (!result || result.ok !== true || typeof result.name !== 'string' ||
         !result.name.startsWith('aro-skills-install-')) {
-      throw new Error('Aro native installer did not return a valid tracked action')
+      throw new Error('OLYQA native installer did not return a valid tracked action')
     }
     return result
   }
@@ -433,7 +433,7 @@ export async function handleAroStdioApiRequest(
     if (!result || result.name !== name || typeof result.running !== 'boolean' ||
         !Array.isArray(result.lines) || result.lines.some(line => typeof line !== 'string') ||
         (result.running === false && typeof result.exit_code !== 'number')) {
-      throw new Error('Aro native installer returned an invalid action status')
+      throw new Error('OLYQA native installer returned an invalid action status')
     }
     return result
   }
@@ -446,7 +446,7 @@ export async function handleAroStdioApiRequest(
     )
     if (!result || typeof result.ok !== 'boolean' || typeof result.canceled !== 'boolean' ||
         (result.canceled && (result.ok !== true || result.name !== name))) {
-      throw new Error('Aro native installer returned an invalid cancel acknowledgment')
+      throw new Error('OLYQA native installer returned an invalid cancel acknowledgment')
     }
     return result
   }
@@ -458,7 +458,7 @@ export async function handleAroStdioApiRequest(
     const kind = url.searchParams.get('kind') || ''
     const name = url.searchParams.get('name')?.trim() || ''
     if (!['update', 'uninstall'].includes(kind) || !name || name.length > 128) {
-      throw new Error('Aro Skills Hub plan requires a supported operation and installed skill name')
+      throw new Error('OLYQA Skills Hub plan requires a supported operation and installed skill name')
     }
     const result = await supervisor.request<{
       token?: string; kind?: string; name?: string; identifier?: string;
@@ -488,7 +488,7 @@ export async function handleAroStdioApiRequest(
     if (!result || result.ok !== true ||
         typeof result.name !== 'string' ||
         !/^aro-skills-(?:update|uninstall)-[a-f0-9]{20}$/.test(result.name)) {
-      throw new Error('Aro native mutation did not return a valid tracked action')
+      throw new Error('OLYQA native mutation did not return a valid tracked action')
     }
     return result
   }

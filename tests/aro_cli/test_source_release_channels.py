@@ -104,7 +104,7 @@ def releases(tmp_path, monkeypatch, request):
                 "sourceVersion": tags[name].removeprefix("v"), "buildId": "legacy-fixture"}}
         return SimpleNamespace(requested=record, terminal=record, manifest=manifest)
     monkeypatch.setattr(source_releases, "_resolve_channel", resolve_channel)
-    # Aro ships no channel host; these tests exercise a configured one (requests are local).
+    # OLYQA ships no channel host; these tests exercise a configured one (requests are local).
     monkeypatch.setattr(source_releases, "_PUBLIC_BASE", "https://channels.example.invalid")
     yield SimpleNamespace(root=checkout, origin=origin, commits=commits,
                           tags=tags, responses=responses, requests=requests)

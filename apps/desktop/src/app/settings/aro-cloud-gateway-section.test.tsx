@@ -18,7 +18,7 @@ describe('AroCloudGatewaySection', () => {
       currentAccount = {
         uid: 'test_uid_123',
         email: 'developer@aro.test',
-        displayName: 'Aro Developer',
+        displayName: 'OLYQA Developer',
         profileKey: 'default',
         expiresAt: Date.now() + 3600000
       }
@@ -41,15 +41,15 @@ describe('AroCloudGatewaySection', () => {
 
     render(<AroCloudGatewaySection />)
 
-    expect(await screen.findByText('Aro Cloud')).toBeTruthy()
-    expect(screen.getByText('Signed out of Aro Cloud')).toBeTruthy()
+    expect(await screen.findByText('OLYQA Cloud')).toBeTruthy()
+    expect(screen.getByText('Signed out of OLYQA Cloud')).toBeTruthy()
 
     // Trigger Sign In
     fireEvent.click(screen.getByRole('button', { name: 'Sign in with Google' }))
 
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalled()
-      expect(screen.getByText('Aro Developer')).toBeTruthy()
+      expect(screen.getByText('OLYQA Developer')).toBeTruthy()
       expect(screen.getByText(/developer@aro.test/)).toBeTruthy()
       expect(screen.getByText('Sign out')).toBeTruthy()
     })

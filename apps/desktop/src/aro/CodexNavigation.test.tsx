@@ -59,7 +59,7 @@ it('renders the navigation rail with Tabler icons and accessible labels', () => 
   expect(settings.querySelector('svg')).toBeTruthy()
 })
 
-it('has no Bots workspace switcher (Aro is a coding agent)', () => {
+it('has no Bots workspace switcher (OLYQA is a coding agent)', () => {
   render(<MemoryRouter><CodexNavigation /></MemoryRouter>)
   expect(screen.queryByRole('button', { name: /Switch workspace mode/ })).toBeNull()
   cleanup()

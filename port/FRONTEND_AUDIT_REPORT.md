@@ -1,4 +1,4 @@
-# Aro Agent — Phase 7A Frontend Quality Audit & Codex Benchmark
+# OLYQA Agent — Phase 7A Frontend Quality Audit & Codex Benchmark
 
 **Audit date:** 2026-10-16<br>
 **Mode:** Read-only; no application source or styles were changed<br>
@@ -7,7 +7,7 @@
 
 ## 1. Executive summary
 
-The current checkout contains a broad desktop product: 21 explicitly registered fixed routes, one dynamic session route, a 19-category settings surface, multiple plugin-contributed screens, and a large pane-based shell. The workspace companion panel and Aro model controls are implemented on top of the existing React/Nanostores/Electron architecture rather than as a separate application.
+The current checkout contains a broad desktop product: 21 explicitly registered fixed routes, one dynamic session route, a 19-category settings surface, multiple plugin-contributed screens, and a large pane-based shell. The workspace companion panel and OLYQA model controls are implemented on top of the existing React/Nanostores/Electron architecture rather than as a separate application.
 
 The requested actual Codex desktop reference was unavailable to inspect. Electron was running, but its renderer had no reachable Chrome DevTools Protocol endpoint. A browser opened against the Vite renderer had no Electron preload bridge and stopped at the app's bridge-recovery screen. No Codex app, browser tab, reference screenshot, or reliable desktop renderer was exposed to the audit. Therefore no Codex visual or interaction grade is claimed, and no viewport is reported as visually verified.
 
@@ -37,31 +37,31 @@ The reports are the only new files created for this audit. The working tree is e
 
 ### Runtime and reference
 
-- Host: Windows 11 Pro, build 26300; one 1920×1080 display was available. The actual Aro app-window dimensions were not captured.
-- Aro Electron main process, renderer, Vite development server, and Hermes server were observed running. The renderer's advertised debugging port did not accept a connection and no CDP listener was found on the checked ports.
-- Directly opening the Vite renderer in a browser produced “Desktop IPC bridge is unavailable.” That browser has no Electron preload, so this is an inspection limitation, not a confirmed Aro runtime defect.
+- Host: Windows 11 Pro, build 26300; one 1920×1080 display was available. The actual OLYQA app-window dimensions were not captured.
+- OLYQA Electron main process, renderer, Vite development server, and Hermes server were observed running. The renderer's advertised debugging port did not accept a connection and no CDP listener was found on the checked ports.
+- Directly opening the Vite renderer in a browser produced “Desktop IPC bridge is unavailable.” That browser has no Electron preload, so this is an inspection limitation, not a confirmed OLYQA runtime defect.
 - The Codex desktop surface inventory returned no apps or tabs. Product version/build, window size, workspace modes, settings, interactions, and screenshots are all **BLOCKED**.
-- No reference screenshot or Aro Electron screenshot was captured. Do not treat the browser recovery page as a product screenshot.
+- No reference screenshot or OLYQA Electron screenshot was captured. Do not treat the browser recovery page as a product screenshot.
 
 ### Sources inspected
 
 Required port documents and desktop guidance were read: `.agent/hermes-ui-port/SKILL.md`, `port/AREA_PLAN.md`, `port/FEATURE_MAP.md`, `port/INVENTORY.md`, `port/WIRE_BASELINE.md`, `port/DECISIONS.md`, `port/PARITY_REPORT.md`, root and port `PHASE_6B_REPORT.md`, `apps/desktop/AGENTS.md`, and `apps/desktop/src/AGENTS.md`. Prior reports predate the current HEAD and are context only, not proof of current runtime behavior.
 
-Current source was inventoried in `apps/desktop/src/app`, route/contribution registration, settings metadata, workspace panel, model selector, and Aro theme/token files. The component-level source review focused on eight named components: `RightSidebarPane`, `FilesystemTab`, `WorkspaceLaunchpad`, `ContextSection`, `AroModelMenuPanel`, `EffortSliderRow`, `ModelCatalogMenu`, and `AroModelControl`. A full manual source review and live interaction of every component was not possible in this constrained environment.
+Current source was inventoried in `apps/desktop/src/app`, route/contribution registration, settings metadata, workspace panel, model selector, and OLYQA theme/token files. The component-level source review focused on eight named components: `RightSidebarPane`, `FilesystemTab`, `WorkspaceLaunchpad`, `ContextSection`, `AroModelMenuPanel`, `EffortSliderRow`, `ModelCatalogMenu`, and `AroModelControl`. A full manual source review and live interaction of every component was not possible in this constrained environment.
 
 ## 3. Frontend architecture and ownership
 
 - Electron owns the desktop window and narrow preload/IPC bridge; the renderer is a Vite/React desktop application.
-- The renderer uses React, Nanostores for shared state, a contribution registry for routes and navigation, Tailwind/CSS, a host theme layer, and Aro-owned tokens/primitives. Existing Hermes screens and wire contracts remain within the host app.
-- `src/app/routes.ts` owns core route classification and contributed route handling. Aro routes register through `src/aro/register.tsx`; the Kanban plugin registers its own route and navigation contribution.
+- The renderer uses React, Nanostores for shared state, a contribution registry for routes and navigation, Tailwind/CSS, a host theme layer, and OLYQA-owned tokens/primitives. Existing Hermes screens and wire contracts remain within the host app.
+- `src/app/routes.ts` owns core route classification and contributed route handling. OLYQA routes register through `src/aro/register.tsx`; the Kanban plugin registers its own route and navigation contribution.
 - The workspace panel is rendered by `src/app/right-sidebar/index.tsx`, with state in `right-sidebar/store.ts` and domain-specific tabs in separate components. It is a secondary workspace pane, distinct from the primary sessions/sidebar navigation.
 - Model selection is composed from the chat composer control, shell model menu, model catalog, model-options/capability resolution, and session state. The effort UI has five discrete buttons and an HTML range input.
 - Settings are assembled from hand-built views plus config-driven sections and contributed appearance areas. Persistence and form behavior are spread across the settings controllers and existing gateway/config adapters.
-- `src/aro/tokens.css`, `src/aro/host-theme.css`, `src/aro/ui.tsx`, and `apps/desktop/DESIGN.md` define and apply Aro's visual layer. Theme/design/density/motion compatibility exists in source and prior project documents; it was not exercised live during this audit.
+- `src/aro/tokens.css`, `src/aro/host-theme.css`, `src/aro/ui.tsx`, and `apps/desktop/DESIGN.md` define and apply OLYQA's visual layer. Theme/design/density/motion compatibility exists in source and prior project documents; it was not exercised live during this audit.
 
 ## 4. Route inventory
 
-The registry contains **21 fixed destinations** (12 core, 8 Aro-contributed, 1 bundled plugin) plus the dynamic session route. Runtime-loaded plugins can add more routes.
+The registry contains **21 fixed destinations** (12 core, 8 OLYQA-contributed, 1 bundled plugin) plus the dynamic session route. Runtime-loaded plugins can add more routes.
 
 | Route | Source owner / view | Audit status |
 |---|---|---|
@@ -78,14 +78,14 @@ The registry contains **21 fixed destinations** (12 core, 8 Aro-contributed, 1 b
 | `/profiles` | Core profiles overlay | Registry inventoried; renderer blocked |
 | `/agents` | Core agents overlay | Registry inventoried; renderer blocked |
 | `/starmap` | Core Starmap overlay | Registry inventoried; renderer blocked |
-| `/aro-design` | Aro design-system reference | Contribution inventoried; renderer blocked |
-| `/aro-transcript` | Aro tool timeline | Contribution inventoried; renderer blocked |
-| `/aro-review` | Aro hunk review | Contribution inventoried; renderer blocked |
-| `/aro-tasks` | Aro task board | Contribution inventoried; renderer blocked |
-| `/aro-agent` | Aro Bridge event stream | Contribution inventoried; renderer blocked |
-| `/aro-rules` | Aro Rules | Contribution inventoried; renderer blocked |
-| `/aro-agents` | Aro Agents | Contribution inventoried; renderer blocked |
-| `/aro-doctor` | Aro Doctor | Contribution inventoried; renderer blocked |
+| `/aro-design` | OLYQA design-system reference | Contribution inventoried; renderer blocked |
+| `/aro-transcript` | OLYQA tool timeline | Contribution inventoried; renderer blocked |
+| `/aro-review` | OLYQA hunk review | Contribution inventoried; renderer blocked |
+| `/aro-tasks` | OLYQA task board | Contribution inventoried; renderer blocked |
+| `/aro-agent` | OLYQA Bridge event stream | Contribution inventoried; renderer blocked |
+| `/aro-rules` | OLYQA Rules | Contribution inventoried; renderer blocked |
+| `/aro-agents` | OLYQA Agents | Contribution inventoried; renderer blocked |
+| `/aro-doctor` | OLYQA Doctor | Contribution inventoried; renderer blocked |
 | `/kanban` | Bundled Kanban plugin | Contribution inventoried; renderer blocked |
 
 This is a source route inventory, not a claim that 22 views were opened and visually reviewed.
@@ -111,7 +111,7 @@ The 21 fixed routes and the dynamic session route are enumerated above. All work
 
 The actual Codex application was unavailable, so the reference is not guessed from memory, web screenshots, or this product's own design documents. **Completed Codex comparisons: 0.** “Not verified” means neither side was compared live.
 
-| Comparable surface | Aro visual | Aro behavior | Codex reference / comparison |
+| Comparable surface | OLYQA visual | OLYQA behavior | Codex reference / comparison |
 |---|---|---|---|
 | Shell, titlebar, window controls | Not verified | Not verified | Blocked |
 | Primary navigation and session list | Not verified | Not verified | Blocked |
@@ -127,7 +127,7 @@ The actual Codex application was unavailable, so the reference is not guessed fr
 | Dialogs, popovers, command palette, overlays | Not verified | Not verified live | Blocked |
 | Capabilities, plugins, skills, connectors | Not verified | Not verified live | Blocked |
 | Settings, all categories and persistence | Not verified | Metadata only | Blocked |
-| Aro Bridge, Review, Tasks, Design, Rules, Agents, Doctor | Not verified | Metadata only | Not comparable in parts; benchmark blocked |
+| OLYQA Bridge, Review, Tasks, Design, Rules, Agents, Doctor | Not verified | Metadata only | Not comparable in parts; benchmark blocked |
 | Loading, empty, error, success, disabled states | Not verified | Some source/test states only | Blocked |
 | Responsive and reduced-motion behavior | Not verified | CSS inspection only | Blocked |
 
@@ -143,7 +143,7 @@ This is an inventory, not a behavioral validation. No settings category was open
 
 ## 8. Design-system audit
 
-Source evidence shows a tokenized Aro layer with semantic color and surface variables, typography/font use, control/panel/overlay radii and shadows, focus-ring variables, motion timing/easing, and dark/light host integration. `host-theme.css` includes shared control and focus styling, scroll styling, composer/shell/panel styles, reduced-motion rules, and workspace-rail container queries. The workspace rail adapts at 440px and 340px container width; a <=760px media rule compacts titlebar search and transcript padding.
+Source evidence shows a tokenized OLYQA layer with semantic color and surface variables, typography/font use, control/panel/overlay radii and shadows, focus-ring variables, motion timing/easing, and dark/light host integration. `host-theme.css` includes shared control and focus styling, scroll styling, composer/shell/panel styles, reduced-motion rules, and workspace-rail container queries. The workspace rail adapts at 440px and 340px container width; a <=760px media rule compacts titlebar search and transcript padding.
 
 The audit did not measure rendered contrast, token coverage, computed styles, layout geometry, dark/light parity, design-profile parity, or repeated component appearance across routes. It therefore cannot declare the design system mature or consistent end to end. CSS contains both shared tokenized rules and substantial surface-specific rules; a full duplicate/hard-coded-value inventory remains unverified. No broad “replace the design system” proposal is justified by this evidence.
 
@@ -157,15 +157,15 @@ Static source indicates horizontal tab overflow, scrolling, and container-query 
 
 ### Model selector
 
-The composer control opens an Aro model menu and catalogue; selection is routed through a controller and live model/provider/session state. The effort control has Minimal, Low, Medium, High, and Ultra quick-pick buttons, clamps to detected model/gateway support, and exposes a range slider plus Thinking switch. `AroModelControl` bounds the menu width against the viewport in the current dirty working tree. Provider/model selection and error/dismiss behavior were not exercised in Electron.
+The composer control opens an OLYQA model menu and catalogue; selection is routed through a controller and live model/provider/session state. The effort control has Minimal, Low, Medium, High, and Ultra quick-pick buttons, clamps to detected model/gateway support, and exposes a range slider plus Thinking switch. `AroModelControl` bounds the menu width against the viewport in the current dirty working tree. Provider/model selection and error/dismiss behavior were not exercised in Electron.
 
 ### Lifecycle test coverage and gaps
 
-The targeted test run covered 51 cases in the workspace panel and three model-menu files; 49 passed and 2 failed. It was not a comprehensive interaction count for the app. Manual interactions performed against the real Aro Electron renderer: **0**. The following requested lifecycles remain unverified live: open/close/reopen/resize; route switch while panel stays mounted; focus restoration; viewport collision for menus; Escape/outside-click behavior; stacked overlays; project/session switching; empty/loading/error/success feedback; and persistence after application restart.
+The targeted test run covered 51 cases in the workspace panel and three model-menu files; 49 passed and 2 failed. It was not a comprehensive interaction count for the app. Manual interactions performed against the real OLYQA Electron renderer: **0**. The following requested lifecycles remain unverified live: open/close/reopen/resize; route switch while panel stays mounted; focus restoration; viewport collision for menus; Escape/outside-click behavior; stacked overlays; project/session switching; empty/loading/error/success feedback; and persistence after application restart.
 
 ## 10. Animation and motion audit
 
-Source contains short state transitions for the effort thumb, controls, active navigation rows, composer/menu surfaces, and a `prefers-reduced-motion` rule. Motion duration/easing values exist as Aro variables. No real transition was captured, interrupted, repeated, or measured. Route transitions, panel resizing/expansion, tool streaming, toast timing, animation layout shift, and reduced-motion behavior remain **not verified**. No decorative animation change is recommended without seeing the actual states.
+Source contains short state transitions for the effort thumb, controls, active navigation rows, composer/menu surfaces, and a `prefers-reduced-motion` rule. Motion duration/easing values exist as OLYQA variables. No real transition was captured, interrupted, repeated, or measured. Route transitions, panel resizing/expansion, tool streaming, toast timing, animation layout shift, and reduced-motion behavior remain **not verified**. No decorative animation change is recommended without seeing the actual states.
 
 ## 11. Responsive and visual audit
 
@@ -190,7 +190,7 @@ These are source traces, not end-to-end proof. Real persistence, network/IPC req
 | Check | Result |
 |---|---|
 | `npm run typecheck` in `apps/desktop` | Passed, exit 0 |
-| Targeted Vitest: right sidebar + Aro model menu + model catalog | 3 files; 49 passed, 2 failed; exit 1 |
+| Targeted Vitest: right sidebar + OLYQA model menu + model catalog | 3 files; 49 passed, 2 failed; exit 1 |
 | Targeted ESLint on right sidebar/model-menu/model-catalog source | 44 findings: 19 errors, 25 warnings; includes `react-hooks/rules-of-hooks` at `right-sidebar/index.tsx:506,508` |
 | `git diff --check` | Passed on the audited diff |
 | Electron renderer console/network/React error inspection | Blocked; no CDP connection |
@@ -304,7 +304,7 @@ No duplicate React component implementation was proven from the limited source s
 2. Effort quick-pick and range controls describe one model but use different horizontal scales (ARO-UI-004).
 3. Context tab name and panel body content diverge (ARO-UI-006).
 4. Model-menu test semantics and current accessible implementation diverge (ARO-UI-005).
-5. Aro shared primitives/theme overrides coexist with host UI primitives and contribution styles; full duplication and CSS collision analysis is unverified, so no additional duplication is claimed.
+5. OLYQA shared primitives/theme overrides coexist with host UI primitives and contribution styles; full duplication and CSS collision analysis is unverified, so no additional duplication is claimed.
 
 ## 18. Missing states and interactions to cover in Phase 7B verification
 
@@ -334,7 +334,7 @@ Keep the current separation: the shell owns pane position and visibility; `right
 4. Share a single effort-level position mapping between quick picks and range input. Preserve the backend capability/gateway clamp and accessible announcements.
 5. Align Context tab labeling with its actual Context/MCP/Memory content.
 6. Update model-menu behavior-contract tests for capability-specific maxima and the selected accessible pattern; do not merely loosen expectations.
-7. Open Aro through its actual Electron renderer and inspect Codex desktop at the same time. Capture matching screenshots and compare at 1920×1080, 1600×900, 1440×900, 1280×800, 1024×768, 768×1024, and 390×844 only if the app intentionally supports that narrow layout.
+7. Open OLYQA through its actual Electron renderer and inspect Codex desktop at the same time. Capture matching screenshots and compare at 1920×1080, 1600×900, 1440×900, 1280×800, 1024×768, 768×1024, and 390×844 only if the app intentionally supports that narrow layout.
 8. Complete live testing for panel lifecycle, menus/dialogs, settings, and existing route states before making any broad style or architecture changes.
 
 ## 20. Regression risks
@@ -344,7 +344,7 @@ Keep the current separation: the shell owns pane position and visibility; `right
 - The selected session/project supplies workspace data; do not leak a previous project's tree into the newly focused workspace.
 - Model support comes from capability data plus provider/model heuristics and route-wire clamping. UI alignment changes must not broaden selectable reasoning values.
 - The tree, review pane, terminal, browser preview, and plugin pages depend on existing adapters and pane contributions. Keep these integrations and wire contracts unchanged.
-- Theme overrides are scoped by Aro activation and interact with host design tokens; verify dark/light and reduced-motion behavior after any CSS change.
+- Theme overrides are scoped by OLYQA activation and interact with host design tokens; verify dark/light and reduced-motion behavior after any CSS change.
 - The nine pre-existing dirty files belong to the user’s in-progress work. Reconcile them intentionally before applying or committing Phase 7B changes.
 
 ## 21. Final frontend quality assessment
@@ -353,8 +353,8 @@ Keep the current separation: the shell owns pane position and visibility; `right
 **Current confirmed product issues:** 1 P1, 3 P2 interaction/consistency issues, 1 P3 naming issue.<br>
 **Automated test contract issue:** 1 P2 finding with two failing assertions.<br>
 **Audit coverage:** route and settings metadata inventoried; 8 named components reviewed in source detail; no full app visual pass.<br>
-**Runtime states:** Aro Electron and Codex renderer states not inspectable in this session; 0 manual app interactions; 0 screenshots.<br>
-**Overall status:** Incomplete for visual sign-off, actionable for planning. Do not claim the frontend meets Codex quality until the actual reference and Aro renderer can be inspected and the blocked states are exercised.
+**Runtime states:** OLYQA Electron and Codex renderer states not inspectable in this session; 0 manual app interactions; 0 screenshots.<br>
+**Overall status:** Incomplete for visual sign-off, actionable for planning. Do not claim the frontend meets Codex quality until the actual reference and OLYQA renderer can be inspected and the blocked states are exercised.
 
 ### Required summary counts
 
@@ -364,7 +364,7 @@ Keep the current separation: the shell owns pane position and visibility; `right
 | Routes visually opened | 0 |
 | App TSX source files inventoried | 580 |
 | Named components reviewed in source detail | 8 |
-| Manual interactions on real Aro app | 0 |
+| Manual interactions on real OLYQA app | 0 |
 | Automated targeted test cases run | 51 (49 pass, 2 fail) |
 | Settings categories inventoried | 19 (0 opened live) |
 | Codex comparisons completed | 0 (reference blocked) |

@@ -3,15 +3,15 @@
    ----------------------------------------------------------------------------
    The prototype is the visual source of truth; Hermes remains the functional
    source of truth. This layer maps the existing desktop design-token contract
-   onto the Aro Workbench token contract.
+   onto the OLYQA Workbench token contract.
 
    It intentionally changes tokens, not application state, RPC contracts,
    session identity, model resolution, or tool execution. Components can
    therefore be migrated incrementally without creating a second application.
 
-   The default desktop theme is Aro Obsidian. The existing theme provider still
-   owns theme persistence; this file only supplies the Aro visual values while
-   the renderer is opted into the Aro surface.
+   The default desktop theme is OLYQA Obsidian. The existing theme provider still
+   owns theme persistence; this file only supplies the OLYQA visual values while
+   the renderer is opted into the OLYQA surface.
    ============================================================================ */
 
 :root[data-aro-ui='true'] {
@@ -53,7 +53,7 @@
   --dt-destructive: var(--aro-rose);
   --dt-destructive-foreground: #fff;
 
-  /* Existing desktop semantic layer → Aro surfaces. */
+  /* Existing desktop semantic layer → OLYQA surfaces. */
   --ui-base: var(--aro-ink);
   --ui-accent: var(--aro-iris);
   --ui-accent-secondary: var(--aro-iris-soft);
@@ -114,7 +114,7 @@
   /* Prototype radius ladder. */
   --radius-scalar: 0.625rem;
 
-  /* Aro's compact vertical rhythm. */
+  /* OLYQA's compact vertical rhythm. */
   --dt-base-size: 1rem;
   --dt-line-height: 1.5;
   --dt-letter-spacing: 0;
@@ -135,7 +135,7 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* Aro Workbench component treatment.                                        */
+/* OLYQA Workbench component treatment.                                        */
 /* These selectors deliberately target Hermes' existing render slots.        */
 /* No prototype data/actions are introduced here.                            */
 /* -------------------------------------------------------------------------- */
@@ -285,7 +285,7 @@
 
 
 /* Real Hermes session header. SessionActionsMenu/TitleMenuTrigger keep all
-   session operations; this only supplies the Aro Workbench chrome. */
+   session operations; this only supplies the OLYQA Workbench chrome. */
 :root[data-aro-ui='true'] [data-aro-session-header] {
   min-height: 2.75rem;
   height: 2.75rem;
@@ -324,7 +324,7 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* Aro three-panel workbench context.                                        */
+/* OLYQA three-panel workbench context.                                        */
 /* These markers wrap REAL Hermes file/review surfaces; no demo context data. */
 /* -------------------------------------------------------------------------- */
 
@@ -367,7 +367,7 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* Aro conversation surface + composer.                                      */
+/* OLYQA conversation surface + composer.                                      */
 /* The prototype's Workbench is the visual reference; these selectors restyle */
 /* the REAL Hermes transcript/composer instead of mounting a second chat.     */
 /* -------------------------------------------------------------------------- */
@@ -478,7 +478,7 @@
 }
 
 /* The composer frame, beam and state ladder are defined ONCE, in the
-   "Aro composer frame" block further down. Only min-height lives here. */
+   "OLYQA composer frame" block further down. Only min-height lives here. */
 :root[data-aro-ui='true'] [data-slot='composer-surface'] {
   min-height: 96px;
 }
@@ -701,7 +701,7 @@
 
 
 /* -------------------------------------------------------------------------- */
-/* Aro chat + composer replacement surface.                                  */
+/* OLYQA chat + composer replacement surface.                                  */
 /* The DOM is still Hermes; these rules replace its visual grammar in-place. */
 /* -------------------------------------------------------------------------- */
 
@@ -764,7 +764,7 @@
   margin-top: 0.875rem;
 }
 
-/* ── Aro Composer Footer Rail ──────────────────────────────────────────
+/* ── OLYQA Composer Footer Rail ──────────────────────────────────────────
    Prototype-faithful visual grammar. Every control remains backed by
    the live Hermes composer state and handlers — presentation only.
    Source of truth: prototype/src/app/globals.css (.reference-composer-toolbar)
@@ -1009,7 +1009,7 @@
   color: currentColor;
 }
 
-/* ── Aro composer frame (single definition) ───────────────────────────
+/* ── OLYQA composer frame (single definition) ───────────────────────────
    The codex grid IS the composer surface (editor above, footer rail below).
    Calm state ladder, at most ONE moving thing at a time:
      rest                  hairline + composer shadow (see role block below)
@@ -1018,7 +1018,7 @@
      [data-aro-streaming]  cyan border + cyan beam
    No blurred glow and no animated box-shadow: a blur that pulses forever
    repaints every frame and reads as noise around the input. */
-/* Aro composer frame matching prototype .reference-composer */
+/* OLYQA composer frame matching prototype .reference-composer */
 :root[data-aro-ui='true'] [data-slot='composer-surface'] {
   position: relative;
   border: 1px solid var(--aro-line);
@@ -1171,7 +1171,7 @@
   color: var(--aro-iris-soft);
 }
 
-/* ── Aro model control + menu (prototype .model-control / .model-menu) ── */
+/* ── OLYQA model control + menu (prototype .model-control / .model-menu) ── */
 /* Effort chip in the trigger: colored glow dot + level label. */
 :root[data-aro-ui='true'] [data-aro-model-control] .model-effort {
   color: var(--effort-color, var(--aro-ink-3));
@@ -1476,7 +1476,7 @@
 :root[data-aro-ui='true'] .repo-chooser-clear { border-top: 0; padding-top: 5px; color: var(--aro-ink-4); }
 :root[data-aro-ui='true'] .repo-chooser-archived-label { padding: 8px 10px 4px; font-size: var(--aro-text-2xs, 10px); letter-spacing: .12em; text-transform: uppercase; color: var(--aro-ink-4); }
 
-/* ── Aro code cards (prototype .prose-code) ─────────────────────────── */
+/* ── OLYQA code cards (prototype .prose-code) ─────────────────────────── */
 :root[data-aro-ui='true'] [data-slot='code-card'] {
   border: 1px solid var(--aro-line-soft);
   border-radius: var(--aro-radius-panel);
@@ -1487,7 +1487,7 @@
   color: var(--aro-ink-2);
 }
 
-/* ── Aro tool cards (prototype .tool-card) ────────────────────────────
+/* ── OLYQA tool cards (prototype .tool-card) ────────────────────────────
    The real DisclosureRow keeps its behavior; these give it the prototype's
    card grammar: bordered well, icon tile, mono uppercase label, live status. */
 :root[data-aro-ui='true'] [data-slot='tool-block'] {
@@ -1527,7 +1527,7 @@
   animation: aro-tool-breathe 2.2s ease-in-out infinite;
 }
 
-/* ── Aro approval cards (prototype amber grammar) ───────────────────── */
+/* ── OLYQA approval cards (prototype amber grammar) ───────────────────── */
 :root[data-aro-ui='true'] [data-aro-surface='thread'] [data-slot='aui_approval-card'],
 :root[data-aro-ui='true'] [data-aro-surface='thread'] [data-approval-card] {
   border-color: color-mix(in srgb, var(--aro-amber) 40%, var(--aro-line-soft));
@@ -1535,7 +1535,7 @@
   background: var(--aro-well);
 }
 
-/* ── Aro transcript attributed rows (prototype grammar) ─────────────────
+/* ── OLYQA transcript attributed rows (prototype grammar) ─────────────────
    User + assistant rows share the 28px avatar / name / meta header anatomy.
    All content stays the real Hermes transcript — only the row chrome changes. */
 :root[data-aro-ui='true'] .aro-assistant-avatar {
@@ -1649,7 +1649,7 @@
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
 }
 
-/* Zone header tabs: hide redundant VS Code tab strip on sessions and main chat in Aro UI */
+/* Zone header tabs: hide redundant VS Code tab strip on sessions and main chat in OLYQA UI */
 :root[data-aro-ui='true'] [data-tree-group='grp-sessions'] [data-panel-header],
 :root[data-aro-ui='true'] [data-tree-group='grp-sessions'] [data-zone-tabstrip],
 :root[data-aro-ui='true'] [data-tree-group='grp-main'] [data-panel-header],
@@ -1904,7 +1904,7 @@
   pointer-events: auto;
 }
 
-/* Suppress old Hermes sidebar tab strip in Aro mode */
+/* Suppress old Hermes sidebar tab strip in OLYQA mode */
 :root[data-aro-ui='true'] [data-tree-group]:has([data-pane-id="sessions"])>[data-zone-tabstrip],
 :root[data-aro-ui='true'] [data-tree-group]:has([data-pane-id="sessions"])>[data-panel-header],
 :root[data-aro-ui='true'] [data-tree-group]:has([data-pane-id="hermes-bots:pane"])>[data-zone-tabstrip],
@@ -2799,7 +2799,7 @@
   font-size: var(--aro-text-2xs);
 }
 
-/* ── Repo dock (bar below composer matching Aro prototype) ── */
+/* ── Repo dock (bar below composer matching OLYQA prototype) ── */
 :root[data-aro-ui='true'] .repo-dock {
   display: flex;
   align-items: center;
@@ -2974,7 +2974,7 @@
   color: var(--aro-ink-2);
 }
 
-/* Aro UI: completely remove the vertical Restore sidebar rail */
+/* OLYQA UI: completely remove the vertical Restore sidebar rail */
 :root[data-aro-ui='true'] [title="Restore"],
 :root[data-aro-ui='true'] [data-tree-group]>[title="Restore"],
 :root[data-aro-ui='true'] [data-tree-group] [title="Restore"] {
@@ -2986,7 +2986,7 @@
 /* -------------------------------------------------------------------------- */
 
 /* One interaction language across native controls, contribution surfaces,
-   and Aro-owned views. The app already owns the palette; this layer makes
+   and OLYQA-owned views. The app already owns the palette; this layer makes
    focus, disabled, hover, and scroll states feel like one product. */
 :root[data-aro-ui='true'] {
   --aro-control-border: color-mix(in srgb, var(--aro-line) 82%, transparent);

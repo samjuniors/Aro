@@ -17,7 +17,7 @@ import { $petInfo } from '@/store/pet'
 import { ToggleRow } from './primitives'
 
 /**
- * Aro Companion owns the optional voice-control presentation and pet visuals
+ * OLYQA Companion owns the optional voice-control presentation and pet visuals
  * in one Settings destination. It does NOT enable audio capture or change the
  * STT/TTS provider config; microphone permission remains in the voice engine.
  *
@@ -74,8 +74,8 @@ export function CompanionPresentationSettings({
         </p>
         <div className="grid gap-2 sm:grid-cols-2">
           {([
-            { value: 'auto', title: 'Automatic', detail: 'Selected Petdex pet if available, otherwise Aro Wisp.' },
-            { value: 'wisp', title: 'Aro Wisp', detail: 'Original folded-silver Aro character.' },
+            { value: 'auto', title: 'Automatic', detail: 'Selected Petdex pet if available, otherwise OLYQA Wisp.' },
+            { value: 'wisp', title: 'OLYQA Wisp', detail: 'Original folded-silver OLYQA character.' },
             { value: 'orb', title: 'Classic orb', detail: 'Keep the existing voice waveform.' },
             { value: 'pet', title: 'My Petdex pet', detail: 'Show my installed pet, with a safe Wisp fallback.' }
           ] as const satisfies readonly { value: CompanionAppearance; title: string; detail: string }[]).map(item => (
@@ -115,11 +115,11 @@ export function CompanionPresentationSettings({
         </div>
         {appearance === 'pet' && !petReady && (
           <p className="text-xs text-(--ui-text-tertiary)" role="status">
-            No Petdex artwork is currently ready. Aro Wisp remains visible until a pet loads.
+            No Petdex artwork is currently ready. OLYQA Wisp remains visible until a pet loads.
           </p>
         )}
         <p className="text-xs text-(--ui-text-tertiary)" role="status">
-          Active appearance: {shownSkin === 'wisp' ? 'Aro Wisp' : shownSkin === 'orb' ? 'Classic orb' : 'Petdex pet'}.
+          Active appearance: {shownSkin === 'wisp' ? 'OLYQA Wisp' : shownSkin === 'orb' ? 'Classic orb' : 'Petdex pet'}.
         </p>
       </fieldset>
       <ToggleRow
@@ -131,7 +131,7 @@ export function CompanionPresentationSettings({
       <div className="space-y-2 border-t border-(--ui-border-soft) pt-4">
         <h4 className="text-xs font-medium text-foreground">{t.aroCompanion.voiceHeading}</h4>
         <p className="max-w-lg text-xs leading-relaxed text-(--ui-text-tertiary)">
-          Use one Aro Companion for pet visuals and optional speech. Each audio engine is configured only when you choose it.
+          Use one OLYQA Companion for pet visuals and optional speech. Each audio engine is configured only when you choose it.
         </p>
         <div aria-label={t.aroCompanion.configureVoice} className="flex flex-wrap gap-2" role="group">
           {([

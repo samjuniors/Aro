@@ -40,7 +40,7 @@ def test_routed_dotenv_and_child_env_filter_after_all_overlays(tmp_path, monkeyp
                     ):
                         assert "OPENAI_API_KEY_B" not in child
                         assert child["SEC01_LABEL"] == "kept"
-                    with pytest.raises(ValueError, match="managed by Aro"):
+                    with pytest.raises(ValueError, match="managed by OLYQA"):
                         save_env_value("OPENAI_API_KEY_UNUSED", "synthetic-refused")
     finally:
         reset_multiplex_context(multi)

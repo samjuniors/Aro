@@ -47,7 +47,7 @@ def _render_distribution_plan(plan) -> None:
     if mf.author:
         print(f"  Author:   {mf.author}")
     if mf.hermes_requires:
-        print(f"  Requires: Aro {mf.hermes_requires}")
+        print(f"  Requires: OLYQA {mf.hermes_requires}")
     print(f"  Source:   {plan.provenance}")
     print(f"  Target:   {plan.target_dir}")
     if plan.existing:
@@ -569,7 +569,7 @@ _INFO_FIELDS = (
     ("description", "Description:  "),
     ("author", "Author:       "),
     ("license", "License:      "),
-    ("hermes_requires", "Requires:     Aro "),
+    ("hermes_requires", "Requires:     OLYQA "),
     ("source", "Source:       "),
     ("installed_at", "Installed:    "),
 )

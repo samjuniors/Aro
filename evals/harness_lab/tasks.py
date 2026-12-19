@@ -1,4 +1,4 @@
-"""Frozen non-sensitive evaluation tasks for Aro Harness Lab."""
+"""Frozen non-sensitive evaluation tasks for OLYQA Harness Lab."""
 from __future__ import annotations
 
 import json

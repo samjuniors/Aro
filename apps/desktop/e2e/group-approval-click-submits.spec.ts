@@ -16,8 +16,8 @@ let fixture: MockBackendFixture | null = null
 
 async function openBots(page: MockBackendFixture['page']): Promise<void> {
   await page.getByRole('navigation', { name: 'App navigation' })
-    .getByRole('button', { name: 'Switch workspace mode (Aro)' }).press('ArrowDown')
-  await page.getByRole('menuitemradio', { name: 'Aro Bots', exact: true }).press('Enter')
+    .getByRole('button', { name: 'Switch workspace mode (OLYQA)' }).press('ArrowDown')
+  await page.getByRole('menuitemradio', { name: 'OLYQA Bots', exact: true }).press('Enter')
   await expect(page.getByRole('button', { name: 'New bot or group chat' })).toBeVisible()
 }
 

@@ -1,4 +1,4 @@
-"""Offline safety acceptance for Aro native single-skill Hub mutations.
+"""Offline safety acceptance for OLYQA native single-skill Hub mutations.
 
 No remote registry, real profile, or user skill is modified. All code paths
 operate inside pytest's temporary profile directory with fake Hub state.

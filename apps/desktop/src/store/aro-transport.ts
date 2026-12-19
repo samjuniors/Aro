@@ -13,7 +13,7 @@ export const $preferredLocalTransport = atom<AroLocalTransportMode>('direct-stdi
 // The active profile's stdio worker is ready (re-exported by adapters/runtime).
 export const $directRuntimeReady = atom<boolean>(false)
 
-/** True when a local request should go over the Aro direct-stdio worker instead of the Hermes WebSocket. */
+/** True when a local request should go over the OLYQA direct-stdio worker instead of the Hermes WebSocket. */
 export function isAroDirectStdioActive(connectionId?: string | null, profile?: string | null): boolean {
   if (typeof window === 'undefined' || !window.hermesDesktop?.aroRuntime) {
     return false

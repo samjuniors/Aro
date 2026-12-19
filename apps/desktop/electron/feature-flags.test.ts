@@ -1,6 +1,6 @@
 // feature-flags.ts is the single resolver for which gated surfaces are on in
 // this artifact. These tests pin the flag table: local models are on for every
-// platform and channel (Aro is local-first). Aro Cloud is off unless --aro-cloud is passed.
+// platform and channel (OLYQA is local-first). OLYQA Cloud is off unless --aro-cloud is passed.
 import assert from 'node:assert/strict'
 
 import { test } from 'vitest'
@@ -27,7 +27,7 @@ test('--local in argv opts into local models on any channel and platform', () =>
   assert.deepEqual(resolveFeatureFlags({ argv: ['--local'], canary: true }), { localModels: true, aroCloud: false })
 })
 
-test('Aro Cloud stays hidden unless --aro-cloud is passed, on every channel', () => {
+test('OLYQA Cloud stays hidden unless --aro-cloud is passed, on every channel', () => {
   for (const canary of [false, true]) {
     assert.equal(resolveFeatureFlags({ argv: ['Hermes.exe'], canary }).aroCloud, false)
     assert.equal(resolveFeatureFlags({ argv: ['Hermes.exe', '--local'], canary }).aroCloud, false)

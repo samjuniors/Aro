@@ -33,7 +33,7 @@ describe('AroAgentsPage (AgentsView.tsx)', () => {
     expect(screen.getAllByText('conductor.workspace.v3.agents').length).toBeGreaterThan(0)
 
     // Seed agents should be rendered
-    expect(screen.getByText('Aro Agent')).toBeDefined()
+    expect(screen.getByText('OLYQA Agent')).toBeDefined()
     expect(screen.getByText('Claude Code')).toBeDefined()
     expect(screen.getByText('Cursor')).toBeDefined()
     expect(screen.getByText('Hermes')).toBeDefined()
@@ -99,7 +99,7 @@ describe('AroAgentsPage (AgentsView.tsx)', () => {
     const nameInput = screen.getByPlaceholderText('e.g., Custom Coder')
 
     fireEvent.change(idInput, { target: { value: 'aro' } })
-    fireEvent.change(nameInput, { target: { value: 'Duplicate Aro' } })
+    fireEvent.change(nameInput, { target: { value: 'Duplicate OLYQA' } })
 
     const submitBtn = screen.getByRole('button', { name: 'Save Adapter' })
     fireEvent.click(submitBtn)

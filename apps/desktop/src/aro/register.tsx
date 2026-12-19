@@ -1,7 +1,7 @@
 /**
  * ARO DESIGN SYSTEM — REGISTRATION (desktop port wiring)
  *
- * Side-effect module: mounts the Aro pages and the design-system
+ * Side-effect module: mounts the OLYQA pages and the design-system
  * reference through the host's own contribution registry, exactly the
  * way first-party surfaces and the Kanban plugin register theirs —
  *
@@ -49,49 +49,49 @@ registry.registerMany([
   {
     id: 'aro-transcript',
     area: ROUTES_AREA,
-    title: 'Aro Transcript',
+    title: 'OLYQA Transcript',
     data: { path: ARO_TRANSCRIPT_ROUTE } satisfies RouteContribution,
     render: () => <AroTranscriptPage />,
   },
   {
     id: 'aro-review',
     area: ROUTES_AREA,
-    title: 'Aro Review',
+    title: 'OLYQA Review',
     data: { path: ARO_REVIEW_ROUTE } satisfies RouteContribution,
     render: () => <AroReviewPage />,
   },
   {
     id: 'aro-tasks',
     area: ROUTES_AREA,
-    title: 'Aro Tasks',
+    title: 'OLYQA Tasks',
     data: { path: ARO_TASKS_ROUTE } satisfies RouteContribution,
     render: () => <AroTasksPage />,
   },
   {
     id: 'aro-agent',
     area: ROUTES_AREA,
-    title: 'Aro Bridge',
+    title: 'OLYQA Bridge',
     data: { path: ARO_AGENT_ROUTE } satisfies RouteContribution,
     render: () => <AroBridgeView />,
   },
   {
     id: 'aro-rules',
     area: ROUTES_AREA,
-    title: 'Aro Rules',
+    title: 'OLYQA Rules',
     data: { path: ARO_RULES_ROUTE } satisfies RouteContribution,
     render: () => <AroRulesPage />,
   },
   {
     id: 'aro-agents',
     area: ROUTES_AREA,
-    title: 'Aro Agents',
+    title: 'OLYQA Agents',
     data: { path: ARO_AGENTS_ROUTE } satisfies RouteContribution,
     render: () => <AroAgentsPage />,
   },
   {
     id: 'aro-doctor',
     area: ROUTES_AREA,
-    title: 'Aro Doctor',
+    title: 'OLYQA Doctor',
     data: { path: ARO_DOCTOR_ROUTE } satisfies RouteContribution,
     render: () => <AroDoctorPage />,
   },
@@ -101,43 +101,43 @@ registry.registerMany([
     id: 'aro-transcript',
     area: SIDEBAR_NAV_AREA,
     order: 50,
-    data: { codicon: 'comment-discussion', label: 'Aro Transcript', path: ARO_TRANSCRIPT_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'comment-discussion', label: 'OLYQA Transcript', path: ARO_TRANSCRIPT_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-agent',
     area: SIDEBAR_NAV_AREA,
     order: 50.5,
-    data: { codicon: 'rocket', label: 'Aro Bridge', path: ARO_AGENT_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'rocket', label: 'OLYQA Bridge', path: ARO_AGENT_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-review',
     area: SIDEBAR_NAV_AREA,
     order: 51,
-    data: { codicon: 'diff', label: 'Aro Review', path: ARO_REVIEW_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'diff', label: 'OLYQA Review', path: ARO_REVIEW_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-tasks',
     area: SIDEBAR_NAV_AREA,
     order: 52,
-    data: { codicon: 'checklist', label: 'Aro Tasks', path: ARO_TASKS_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'checklist', label: 'OLYQA Tasks', path: ARO_TASKS_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-rules',
     area: SIDEBAR_NAV_AREA,
     order: 54,
-    data: { codicon: 'book', label: 'Aro Rules', path: ARO_RULES_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'book', label: 'OLYQA Rules', path: ARO_RULES_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-agents',
     area: SIDEBAR_NAV_AREA,
     order: 55,
-    data: { codicon: 'hubot', label: 'Aro Agents', path: ARO_AGENTS_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'hubot', label: 'OLYQA Agents', path: ARO_AGENTS_ROUTE } satisfies SidebarNavContribution,
   },
   {
     id: 'aro-doctor',
     area: SIDEBAR_NAV_AREA,
     order: 56,
-    data: { codicon: 'pulse', label: 'Aro Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution,
+    data: { codicon: 'pulse', label: 'OLYQA Doctor', path: ARO_DOCTOR_ROUTE } satisfies SidebarNavContribution,
   },
 
   /* ── appearance settings extra slot ──────────────────────────── */

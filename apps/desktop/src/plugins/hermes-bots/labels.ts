@@ -11,7 +11,7 @@
 import { aliasIdentityFor } from './routing'
 import type { BotMeta, RosterRow } from './types'
 
-export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null, defaultName = 'Aro'): string {
+export function displayName(bot: Partial<RosterRow>, meta?: BotMeta | null, defaultName = 'OLYQA'): string {
   // A configured alias route claiming this row overrides source-derived
   // identity: the friendly alias name must survive hosted-session
   // activation and Cloud-only rosters (#89131).

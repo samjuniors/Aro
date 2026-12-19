@@ -23,13 +23,13 @@ vi.mock('./bridge', () => ({
         kind: 'tool' as const,
         callId: 'call_1',
         tool: 'web_search',
-        args: { query: 'Aro design system' },
+        args: { query: 'OLYQA design system' },
         ok: true,
         ms: 350,
         summary: 'Found 3 results',
         lines: ['- Result 1', '- Result 2']
       },
-      { kind: 'reply' as const, text: 'Here are the design tokens for Aro.', closed: true, ms: 800 }
+      { kind: 'reply' as const, text: 'Here are the design tokens for OLYQA.', closed: true, ms: 800 }
     ],
     busy: false,
     send: vi.fn(),
@@ -71,7 +71,7 @@ const SAMPLE_UNIFIED_DIFF = `diff --git a/src/core.ts b/src/core.ts
 +const c = 30
 `
 
-describe('Aro Pages Component Tests', () => {
+describe('OLYQA Pages Component Tests', () => {
   beforeEach(() => {
     $currentCwd.set('/repo')
     $reviewIsRepo.set(true)
@@ -210,8 +210,8 @@ describe('Aro Pages Component Tests', () => {
       render(<AroTasksPage />)
 
       const searchInput = screen.getByPlaceholderText(/Filter tasks/i)
-      fireEvent.change(searchInput, { target: { value: 'Aro' } })
-      expect((searchInput as HTMLInputElement).value).toBe('Aro')
+      fireEvent.change(searchInput, { target: { value: 'OLYQA' } })
+      expect((searchInput as HTMLInputElement).value).toBe('OLYQA')
     })
 
     it('allows creating a new user task', () => {
@@ -252,7 +252,7 @@ describe('Aro Pages Component Tests', () => {
 
       // Steps rendered
       expect(screen.getByText('Reading repository structure')).toBeDefined()
-      expect(screen.getByText('Here are the design tokens for Aro.')).toBeDefined()
+      expect(screen.getByText('Here are the design tokens for OLYQA.')).toBeDefined()
     })
 
     it('renders idle status and Start bridge button when bridge is not yet started', () => {

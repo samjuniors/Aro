@@ -1,7 +1,7 @@
 /**
  * aro-firebase-auth.ts
  *
- * Pure, electron-free helpers for Aro Desktop's Firebase OIDC authentication flow:
+ * Pure, electron-free helpers for OLYQA Desktop's Firebase OIDC authentication flow:
  * system-browser Google Sign-In via loopback callback, token validation, session
  * structure, and Secure Token refresh.
  *
@@ -48,7 +48,7 @@ export interface StoredAroSecret {
 }
 
 
-/** Default Firebase Web config for Aro (public client identifiers, not secrets). */
+/** Default Firebase Web config for OLYQA (public client identifiers, not secrets). */
 export function getDefaultFirebaseConfig(): FirebaseClientConfig {
   return { projectId: aroCloudFile.projectId, authDomain: aroCloudFile.authDomain }
 }
@@ -251,7 +251,7 @@ export async function exchangeGoogleCredentialForFirebaseSession(
   const refreshToken = data.refreshToken
   const uid = data.localId
   const email = data.email || ''
-  const displayName = data.displayName || email.split('@')[0] || 'Aro User'
+  const displayName = data.displayName || email.split('@')[0] || 'OLYQA User'
   const photoUrl = data.photoUrl
   const expiresInSec = Number(data.expiresIn) || 3600
 

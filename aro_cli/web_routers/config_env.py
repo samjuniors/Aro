@@ -138,7 +138,7 @@ async def update_config(
                 # Strict read: the merge below builds a new dict, so a swallowed read error here
                 # would save the PUT body alone over the whole file.
                 existing = require_readable_config_before_write()
-                # This is an opt-in CAS guard, used by Aro Settings. Read the
+                # This is an opt-in CAS guard, used by OLYQA Settings. Read the
                 # SAME defaulted/web-normalized profile shape as GET before
                 # merging, so only dirty fields are checked. A CLI edit to an
                 # unrelated key must remain on disk and must not cause a 409.

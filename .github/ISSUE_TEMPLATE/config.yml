@@ -3,9 +3,9 @@ contact_links:
   - name: Report a security vulnerability privately
     url: https://github.com/samjuniors/Aro/security/advisories/new
     about: Never disclose security vulnerabilities or secrets in public issues.
-  - name: Aro documentation
+  - name: OLYQA documentation
     url: https://github.com/samjuniors/Aro/blob/AroMain/README.md
     about: Installation, capabilities, and release status.
-  - name: Contributing to Aro
+  - name: Contributing to OLYQA
     url: https://github.com/samjuniors/Aro/blob/AroMain/CONTRIBUTING.md
     about: Branching, testing, and pull request guidance.

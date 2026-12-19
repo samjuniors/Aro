@@ -1,4 +1,4 @@
-"""Unit acceptance for Aro direct-stdio Skills Hub install action lifecycle.
+"""Unit acceptance for OLYQA direct-stdio Skills Hub install action lifecycle.
 
 No real network access, installations, profiles, or credentials are touched.
 The job pool is replaced with a synchronous/queued test stub; the installer
@@ -249,7 +249,7 @@ def test_confirmed_uninstall_job_tracks_receipt_and_profile_status(monkeypatch, 
 
     def fake_execute(plan, writer):
         assert plan["owner"] == profile[0]
-        writer.write("Aro: original skill archived and verified.\n")
+        writer.write("OLYQA: original skill archived and verified.\n")
 
     monkeypatch.setattr(mutations, "consume", fake_consume)
     monkeypatch.setattr(mutations, "execute", fake_execute)

@@ -61,7 +61,7 @@ function bridge() {
   const desktop = window.hermesDesktop
 
   if (!desktop) {
-    throw new Error('Aro Desktop bridge is unavailable')
+    throw new Error('OLYQA Desktop bridge is unavailable')
   }
 
   return desktop

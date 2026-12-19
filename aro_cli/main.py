@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Aro CLI - Main entry point.
+"""OLYQA CLI - Main entry point.
 
 Usage:
     hermes                     # Interactive chat (default)
@@ -436,7 +436,7 @@ def _inside_mcp_add_args(argv: list, index: int) -> bool:
 
     ``mcp add --args`` is command-argv passthrough. Flags after that point
     belong to the child MCP command (for example Docker MCP Toolkit's
-    ``--profile``), not to Aro's own profile selector.
+    ``--profile``), not to OLYQA's own profile selector.
     """
     try:
         mcp_index = argv.index("mcp", 0, index)
@@ -1770,7 +1770,7 @@ def _first_run_setup_guard(args) -> None:
     """No provider configured: offer `aro setup` (TTY) or exit 1 with guidance."""
     print()
     print(
-        "It looks like Aro isn't configured yet -- no API keys or providers found."
+        "It looks like OLYQA isn't configured yet -- no API keys or providers found."
     )
     print()
     print("  Run:  aro setup")
@@ -1975,7 +1975,7 @@ def _forward_command(name: str, module: str, attr: str, *, forward_return: bool 
 
 
 cmd_setup = _forward_command("cmd_setup", "aro_cli.setup", "run_setup_wizard", doc='Interactive setup wizard.')
-cmd_login = _forward_command("cmd_login", "aro_cli.auth", "login_command", doc='Authenticate Aro CLI with a provider.')
+cmd_login = _forward_command("cmd_login", "aro_cli.auth", "login_command", doc='Authenticate OLYQA CLI with a provider.')
 cmd_logout = _forward_command("cmd_logout", "aro_cli.auth", "logout_command", doc='Clear provider authentication.')
 cmd_auth = _forward_command("cmd_auth", "aro_cli.auth_commands", "auth_command", doc='Manage pooled credentials.')
 cmd_status = _forward_command("cmd_status", "aro_cli.status", "show_status", doc='Show status of all components.')
@@ -1988,7 +1988,7 @@ cmd_doctor = _forward_command("cmd_doctor", "aro_cli.doctor", "run_doctor", forw
 cmd_dump = _forward_command("cmd_dump", "aro_cli.dump", "run_dump", doc='Dump setup summary for support/debugging.')
 cmd_debug = _forward_command("cmd_debug", "aro_cli.debug", "run_debug", doc='Debug tools (share report, etc.).')
 cmd_skin = _forward_command("cmd_skin", "aro_cli.skin_cmd", "skin_command", doc='Skin management (list / use / set).')
-cmd_import = _forward_command("cmd_import", "aro_cli.backup", "run_import", forward_return=True, doc='Restore an Aro backup from a zip file.')
+cmd_import = _forward_command("cmd_import", "aro_cli.backup", "run_import", forward_return=True, doc='Restore an OLYQA backup from a zip file.')
 cmd_dashboard_register = _forward_command("cmd_dashboard_register", "aro_cli.dashboard_register", "cmd_dashboard_register", doc='Register a self-hosted dashboard OAuth client with Nous Portal.')
 cmd_gateway_enroll = _forward_command("cmd_gateway_enroll", "aro_cli.gateway_enroll", "cmd_gateway_enroll", doc='Enroll a self-hosted gateway with a relay connector.')
 cmd_prompt_size = _forward_command("cmd_prompt_size", "aro_cli.prompt_size", "cmd_prompt_size", doc='Show a byte/char breakdown of the system prompt + tool schemas.')
@@ -2335,7 +2335,7 @@ def cmd_config(args):
 
 
 def cmd_backup(args):
-    """Back up Aro home directory to a zip file."""
+    """Back up OLYQA home directory to a zip file."""
     from aro_cli import backup
 
     if getattr(args, "quick", False):
@@ -2355,7 +2355,7 @@ def cmd_version(args):
 
 
 def cmd_uninstall(args):
-    """Uninstall Aro (or just the Chat GUI with --gui).
+    """Uninstall OLYQA (or just the Chat GUI with --gui).
 
     ``--yes`` paths run from the desktop app's non-interactive cleanup scripts,
     so the TTY gate applies only when we actually need to prompt.
@@ -2434,7 +2434,7 @@ def _update_preflight_handled(args) -> bool:
     if handle_metadata_args(args, PROJECT_ROOT):
         sys.exit(0)
     if is_managed():
-        managed_error("update Aro")
+        managed_error("update OLYQA")
         return True
 
     # --plan is read-only and deployment-kind aware, so it runs BEFORE the
@@ -2503,7 +2503,7 @@ from aro_cli.update_receipt import update_receipt_scope
 
 @update_receipt_scope()
 def cmd_update(args):
-    """Update Aro: hangup protection + update lock around ``_cmd_update_impl``."""
+    """Update OLYQA: hangup protection + update lock around ``_cmd_update_impl``."""
     # Marks this frame as the CURRENT updater for
     # _old_updater.in_historical_update(); historical on-disk updaters do not
     # declare this local, so only they hand off through retired shims.
@@ -2868,7 +2868,7 @@ def cmd_completion(args, parser=None):
 
 
 def cmd_logs(args):
-    """View and filter Aro log files."""
+    """View and filter OLYQA log files."""
     from aro_cli.logs import tail_log, list_logs
 
     log_name = getattr(args, "log_name", "agent") or "agent"
@@ -2889,7 +2889,7 @@ def cmd_logs(args):
 
 
 def cmd_console(args):
-    """Open the safe Aro command console."""
+    """Open the safe OLYQA command console."""
     from aro_cli.console_engine import run_console_repl
 
     return run_console_repl()
@@ -3398,7 +3398,7 @@ def _advertise_agent_env() -> None:
 
     ``AI_AGENT`` is the emerging cross-agent standard (huggingface_hub's agent detection reads it; pi and
     other agents set it — earendil-works/pi#7493) so generic tooling can attribute subprocesses to the
-    harness that spawned them. Aro running inside another agent's terminal).
+    harness that spawned them. OLYQA running inside another agent's terminal).
     """
     os.environ.setdefault("AI_AGENT", "hermes-agent")
     os.environ.setdefault("HERMES_AGENT", "true")

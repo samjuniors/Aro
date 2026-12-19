@@ -70,11 +70,11 @@ export function OnboardingStrip({ onDismiss }: { onDismiss: () => void }) {
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 rounded-[10px] border border-iris/25 bg-iris-tint/40 px-4 py-3">
-      {/* Aro mark + headline */}
+      {/* OLYQA mark + headline */}
       <div className="flex min-w-[200px] items-center gap-2.5">
         <span className="onboarding-mark shrink-0"><LogoMark size={22} /></span>
         <div className="min-w-0">
-          <p className="text-[13px] leading-[1.3] font-semibold text-ink">Get Aro running</p>
+          <p className="text-[13px] leading-[1.3] font-semibold text-ink">Get OLYQA running</p>
           <p className="text-[11.5px] leading-[1.4] text-ink-3">{wsDone ? "Workspace set — everything is ready." : "The doctor checked the runtime and model — one step left."}</p>
         </div>
       </div>

@@ -149,7 +149,7 @@ for unsupported routes.
   exclusive profile-write ownership through cleanup. Never put migration frames on the
   worker's general diagnostic/event stream.
 
-The existing Aro Cloud worker-to-main token request is a useful transport precedent, not a
+The existing OLYQA Cloud worker-to-main token request is a useful transport precedent, not a
 provider-key endpoint. Remote and shared workers do not automatically get a local Windows
 vault capability. Exclusive write ownership and a policy for other legacy stores must land
 before this path is enabled. The vault is an at-rest protection mechanism, not a new

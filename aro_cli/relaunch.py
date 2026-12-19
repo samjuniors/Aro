@@ -1,4 +1,4 @@
-"""Unified self-relaunch for Aro CLI: preserves inherited flags (--tui, --dev, --profile, --model…)
+"""Unified self-relaunch for OLYQA CLI: preserves inherited flags (--tui, --dev, --profile, --model…)
 across process replacement so ``aro sessions browse`` / post-setup relaunch keep the user's mode."""
 
 import os
@@ -60,7 +60,7 @@ def _extract_inherited_flags(argv: Sequence[str]) -> list[str]:
 
 
 def resolve_hermes_bin() -> Optional[str]:
-    """Aro entry point: ``sys.argv[0]`` if a real executable, else ``which hermes``, else ``None``
+    """OLYQA entry point: ``sys.argv[0]`` if a real executable, else ``which hermes``, else ``None``
     (caller falls back to ``python -m hermes_cli.main``).
 
     Python launchers are never returned: on Windows a ``.py`` can't be exec'd directly, and on

@@ -1,6 +1,6 @@
 name: Canary Release
 
-# Aro release gates require founder approval and native acceptance.
+# OLYQA release gates require founder approval and native acceptance.
 # Scheduled automatic tags are disabled until the canary distribution
 # and updater channels are verified. Manual dispatch remains available.
 #

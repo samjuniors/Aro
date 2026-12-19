@@ -78,15 +78,15 @@ _ACP_FLAGS = (
 
 
 def cmd_acp(args):
-    """Launch Aro as an ACP server."""
+    """Launch OLYQA as an ACP server."""
     try:
         from acp_adapter.entry import main as acp_main
         acp_main([flag for attr, flag in _ACP_FLAGS if getattr(args, attr, False)])
     except ImportError as e:
         print("The ACP server can't start: its protocol packages are missing from this install.", file=sys.stderr)
-        print("From the Aro environment, run: "
+        print("From the OLYQA environment, run: "
               f"{install_hint('acp')}", file=sys.stderr)
-        print("Then restart Aro.", file=sys.stderr)
+        print("Then restart OLYQA.", file=sys.stderr)
         print(f"Details: {e}", file=sys.stderr)
         sys.exit(1)
 

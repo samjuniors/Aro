@@ -9,7 +9,7 @@ import { Badge, Button, EmptyState, IconButton, Ring, Select, Stat } from "./ui"
 import { Grid, PageHeader } from "./Titlebar";
 
 /* ====================================================================
-   MEMORY GRAPH — what Aro learned this week.
+   MEMORY GRAPH — what OLYQA learned this week.
    The agent's self-curated memory is the moat: every session teaches
    it something about the user and the work. This view makes the loop
    visible — digest strip on top, association graph in the middle,
@@ -59,12 +59,12 @@ export function MemoryView() {
   const forget = (id: string) => {
     setNodes((all) => all.filter((n) => n.id !== id));
     setSel(null);
-    toast("Memory forgotten — Aro won't recall it", "rose");
+    toast("Memory forgotten — OLYQA won't recall it", "rose");
   };
 
   return (
     <div className="scroll-thin flex flex-1 flex-col overflow-y-auto">
-      <PageHeader eyebrow="memory" title="What Aro knows" sub="Agent-curated memory with user modeling — every session teaches it. Nothing leaves the workspace."
+      <PageHeader eyebrow="memory" title="What OLYQA knows" sub="Agent-curated memory with user modeling — every session teaches it. Nothing leaves the workspace."
         right={<div className="flex flex-wrap items-center gap-2">
           <Select value={provider} onChange={(v) => { setProvider(v); toast(`Memory provider switched to ${PROVIDERS.find((p) => p.value === v)?.label ?? v}`, "iris"); }} options={PROVIDERS} />
           <Button variant="secondary" icon={IconExternal} onClick={() => toast(`Exported ${nodes.length} memories to aro-memory.jsonl`, "mint")}>Export</Button>
@@ -98,7 +98,7 @@ export function MemoryView() {
         <div className="flex min-h-[240px] min-w-0 flex-1 flex-col">
           <div className="relative min-h-0 flex-1 bg-code">
             <div className="grid-bg pointer-events-none absolute inset-0" />
-            <svg viewBox="0 0 900 560" role="group" aria-label="Memory graph — what Aro knows" className="relative h-full w-full select-none">
+            <svg viewBox="0 0 900 560" role="group" aria-label="Memory graph — what OLYQA knows" className="relative h-full w-full select-none">
               {/* cluster hulls */}
               {MEMORY_CLUSTERS.map((c) => {
                 const pts = nodes.filter((n) => n.clusterId === c.id);
@@ -215,7 +215,7 @@ export function MemoryView() {
                 </div>
               </div>
               <div className="space-y-1.5 border-t border-line-soft p-3">
-                <Button variant="primary" className="w-full" icon={IconPin} onClick={() => { togglePin(selected.id); toast(selected.pinned ? "Memory unpinned — Aro may age it out" : "Memory pinned — kept in every session's context", selected.pinned ? "amber" : "mint"); }}>{selected.pinned ? "Unpin memory" : "Pin memory"}</Button>
+                <Button variant="primary" className="w-full" icon={IconPin} onClick={() => { togglePin(selected.id); toast(selected.pinned ? "Memory unpinned — OLYQA may age it out" : "Memory pinned — kept in every session's context", selected.pinned ? "amber" : "mint"); }}>{selected.pinned ? "Unpin memory" : "Pin memory"}</Button>
                 <div className="flex gap-1.5">
                   <Button variant="outline" size="xs" className="flex-1" icon={IconPencil} onClick={() => toast("Memory editor opened — the curator re-verifies after edits", "iris")}>Edit</Button>
                   <Button variant="ghost" size="xs" className="flex-1 text-rose" icon={IconTrash} onClick={() => forget(selected.id)}>Forget</Button>
@@ -224,7 +224,7 @@ export function MemoryView() {
             </>
           ) : (
             <div className="flex flex-1 flex-col justify-center">
-              <EmptyState icon={IconBrain} title="Select a memory" body="Click any node to inspect what Aro remembers, where it came from, and how often it's recalled." />
+              <EmptyState icon={IconBrain} title="Select a memory" body="Click any node to inspect what OLYQA remembers, where it came from, and how often it's recalled." />
             </div>
           )}
         </aside>

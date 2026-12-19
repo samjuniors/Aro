@@ -253,7 +253,7 @@ export interface ErrorRecoveryPlan {
   signInAgain: boolean
   /** Open the free-tier sign-in dialog (free_tier_* codes): signing in is free and lifts the refusal. */
   signInFreeTier: boolean
-  /** Settings → Gateways, where the Aro Cloud sign-in lives (aro_cloud_sign_in). */
+  /** Settings → Gateways, where the OLYQA Cloud sign-in lives (aro_cloud_sign_in). */
   signInAroCloud: boolean
   /** Open the live session model menu (switches THIS session via
    *  model.switch); Settings → Models deep link fallback when no chat surface
@@ -321,7 +321,7 @@ export function formatErrorDiagnostics(input: {
   const model = input.surface?.model || input.model
 
   const lines = [
-    '── Aro error details ──',
+    '── OLYQA error details ──',
     `time: ${new Date().toISOString()}`,
     input.surface ? `layer: ${input.surface.layer}` : null,
     input.surface ? `code: ${input.surface.code}` : null,

@@ -130,7 +130,7 @@ class UnscopedSecretError(RuntimeError):
             secret_name, developer_detail = "", secret_name
         what = f"this profile's {secret_name}" if secret_name else "this profile's API key"
         super().__init__(
-            f"Aro could not read {what} (an internal profile-scoping bug on the multiplexed "
+            f"OLYQA could not read {what} (an internal profile-scoping bug on the multiplexed "
             "gateway, not your configuration). Run `aro gateway restart`; if it keeps happening, "
             "report it with `aro debug share`."
         )
@@ -287,7 +287,7 @@ def _strip_inline_comment(value: str) -> str:
 
 
 def _parse_env_value(raw_value: str) -> str:
-    """Parse the small .env value subset Aro writes itself (bare, 'single', or "double" with
+    """Parse the small .env value subset OLYQA writes itself (bare, 'single', or "double" with
     ``\\"`` / ``\\\\`` escapes)."""
     value = raw_value.strip()
     if len(value) >= 2 and value[0] == value[-1] == '"':

@@ -27,7 +27,7 @@ def _contending_writer(home: Path) -> None:
     try:
         save_env_value("OPENAI_API_KEY", "fixture-must-not-be-written")
     except ValueError as error:
-        assert "managed by Aro" in str(error)
+        assert "managed by OLYQA" in str(error)
     else:
         raise AssertionError("writer was not refused after the lock released")
     save_env_value("UNRELATED", "updated")

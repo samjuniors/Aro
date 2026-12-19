@@ -48,7 +48,7 @@ const IS_WINDOWS = process.platform === 'win32'
 
 const STAMP_COMMIT_RE = /^[0-9a-f]{7,40}$/i
 const FALLBACK_COMMIT_RE = /^0{7,40}$/
-// Aro's default branch. Always passed to the installer, whose own default is the
+// OLYQA's default branch. Always passed to the installer, whose own default is the
 // repo's stale pre-fork `main` (channel/commit builds stamp branch: null).
 const FALLBACK_BRANCH = 'AroMain'
 
@@ -226,8 +226,8 @@ function cachedScriptPath(hermesHome, cacheKey) {
   return path.join(bootstrapCacheDir(hermesHome), `install-${cacheKey}.${process.platform === 'win32' ? 'ps1' : 'sh'}`)
 }
 
-// Aro's public repository. The first-run installer is fetched from here and clones from here
-// (HERMES_REPO_URL below), so a packaged Aro never installs upstream Hermes.
+// OLYQA's public repository. The first-run installer is fetched from here and clones from here
+// (HERMES_REPO_URL below), so a packaged OLYQA never installs upstream Hermes.
 const ARO_RUNTIME_REPOSITORY = 'samjuniors/Aro'
 
 function installScriptUrl(ref) {

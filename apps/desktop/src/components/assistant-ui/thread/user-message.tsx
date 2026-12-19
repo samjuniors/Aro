@@ -47,7 +47,7 @@ export function StickyHumanMessageContainer({
 }) {
   return (
     // Fragment, not a wrapper: a wrapping element becomes the sticky's
-    // containing block (it'd stick within its own height = never). The Aro
+    // containing block (it'd stick within its own height = never). The OLYQA
     // row (avatar + attributed column) and attachments are flow siblings so
     // the row pins against the scroller while attachments below it scroll
     // away.
@@ -433,7 +433,7 @@ export const UserMessage: FC<{
       >
         <ActionBarPrimitive.Root className="relative w-full max-w-full" data-slot="aui_user-bubble-actions">
           <div className="human-message-with-todos-wrapper flex w-full flex-col gap-0">
-            {/* Aro attributed header: "You" + real timestamp, above the bubble. */}
+            {/* OLYQA attributed header: "You" + real timestamp, above the bubble. */}
             <div className="mb-1.5 flex flex-wrap items-center gap-2 px-0.5" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{copy.you}</span>
               {createdAt !== undefined && (

@@ -46,7 +46,7 @@ describe('DesktopOnboardingOverlay first-run skip gate', () => {
 
     render(<DesktopOnboardingOverlay enabled profile="default" requestGateway={pendingGateway} />)
 
-    expect(screen.queryByRole('region', { name: 'Aro setup' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'OLYQA setup' })).toBeNull()
   })
 
   it('still opens when a real credential wall asked for it', () => {

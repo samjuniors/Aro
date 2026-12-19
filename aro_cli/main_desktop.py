@@ -160,15 +160,18 @@ def _desktop_packaged_executable_in(release_dir: Path) -> Optional[Path]:
     stage-and-swap staging dir (#86443).
     """
     if sys.platform == "darwin":
-        candidates = [*release_dir.glob("mac*/Aro.app/Contents/MacOS/Aro"),
+        candidates = [*release_dir.glob("mac*/OLYQA.app/Contents/MacOS/OLYQA"),
+                      *release_dir.glob("mac*/Aro.app/Contents/MacOS/Aro"),
                       *release_dir.glob("mac*/Hermes.app/Contents/MacOS/Hermes")]
     elif sys.platform == "win32":
         candidates = [
-            release_dir / d / "Aro.exe" for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
+            release_dir / d / n
+            for d in ("win-unpacked", "win-ia32-unpacked", "win-arm64-unpacked")
+            for n in ("OLYQA.exe", "Aro.exe")
         ]
     else:
         candidates = [
-            release_dir / d / n for d in ("linux-unpacked", "linux-arm64-unpacked") for n in ("hermes", "Aro")
+            release_dir / d / n for d in ("linux-unpacked", "linux-arm64-unpacked") for n in ("hermes", "OLYQA", "Aro")
         ]
 
     existing = [p for p in candidates if p.exists()]
@@ -779,7 +782,7 @@ def _desktop_macos_relaunchable_fixup(
     """Re-sign a locally-built macOS app so in-place self-update doesn't reset TCC grants.
 
     A rebuilt ad-hoc bundle (new cdhash, no stable Designated Requirement) reports
-    "Aro is damaged" and loses every grant. Clear quarantine xattrs, then sign
+    "OLYQA is damaged" and loses every grant. Clear quarantine xattrs, then sign
     with ``desktop.macos_signing_identity`` or identifier-pinned ad-hoc, keeping
     entitlements. When a configured identity fails (#121857): over a locally-signed
     install, retry identifier-pinned ad-hoc before the cdhash-only legacy sign;
@@ -1074,14 +1077,14 @@ def _swap_in_new_macos_bundle(tmp: Path, target: Path, old: Path) -> None:
 
 
 def _running_macos_app_bundles() -> set[Path]:
-    """``.app`` bundles of every live Aro Desktop process. A running bundle is never swapped
+    """``.app`` bundles of every live OLYQA Desktop process. A running bundle is never swapped
     under: Electron loads ``app.asar`` chunks and helper apps lazily, so renaming its bundle away
     and deleting the old tree crashes the live app (the detached updater waits for it to exit)."""
     import psutil  # noqa: PLC0415
     bundles: set[Path] = set()
     for proc in psutil.process_iter(["exe"]):
         exe = proc.info.get("exe") or ""
-        if exe.endswith(("/Contents/MacOS/Aro", "/Contents/MacOS/Hermes")):
+        if exe.endswith(("/Contents/MacOS/OLYQA", "/Contents/MacOS/Aro", "/Contents/MacOS/Hermes")):
             bundles.add(Path(exe).resolve().parents[2])
     return bundles
 
@@ -1128,7 +1131,7 @@ def _refresh_installed_desktop_apps(desktop_dir: Path) -> None:
     for app in installed:
         if app in missing:
             print(f"  ✓ Reinstalled the Desktop app at {app}: it had been removed, so Finder, "
-                  "the Dock and Spotlight could not find Aro")
+                  "the Dock and Spotlight could not find OLYQA")
         else:
             print(f"  ✓ Installed the rebuilt Desktop app at {app}")
     for problem in problems:
@@ -1166,7 +1169,7 @@ def _update_owned_macos_bundles(candidates: list[Path]) -> list[Path]:
 
 
 def _owns_installed_desktop_apps() -> bool:
-    """A packaged app runs the checkout under the default Aro home, so only that checkout (on
+    """A packaged app runs the checkout under the default OLYQA home, so only that checkout (on
     macOS) may build for it: a bundle from any other tree (a dev worktree) would split shell from
     backend."""
     if sys.platform != "darwin":
@@ -1181,8 +1184,8 @@ def _installed_desktop_apps() -> list[Path]:
 
     When no owned copy is left, a recorded one that has gone missing still counts: its ownership
     stamp left with the bundle, and without the record nothing would ever put it back (Finder, the
-    Dock and Spotlight lose Aro for good). A copy moved to the other Applications folder keeps
-    its stamp, so it is found instead of doubled. Aro's GUI uninstall deletes the record.
+    Dock and Spotlight lose OLYQA for good). A copy moved to the other Applications folder keeps
+    its stamp, so it is found instead of doubled. OLYQA's GUI uninstall deletes the record.
     """
     if not _owns_installed_desktop_apps():
         return []
@@ -1236,7 +1239,7 @@ def _install_rebuilt_macos_bundles(
             continue
         if app.resolve() in running:
             problems.append(
-                f"{app} is running and was not refreshed; quit Aro Desktop and run "
+                f"{app} is running and was not refreshed; quit OLYQA Desktop and run "
                 "`aro update` again (or update from inside the app)")
             continue
         if codesign:
@@ -1339,7 +1342,7 @@ def _desktop_linux_sandbox_fixup(packaged_executable: Path) -> bool:
 
     sandbox, st = _sandbox_helper_lstat(packaged_executable)
     if not sandbox.exists():
-        print(f"✗ Aro Desktop is missing Electron's Linux sandbox helper: {sandbox}")
+        print(f"✗ OLYQA Desktop is missing Electron's Linux sandbox helper: {sandbox}")
         return False
     # Reject symlinks — chown/chmod must not follow an attacker-controlled link.
     if st is None:
@@ -1358,7 +1361,7 @@ def _desktop_linux_sandbox_fixup(packaged_executable: Path) -> bool:
 
     sudo = shutil.which("sudo")
     if not sudo:
-        print("✗ Aro Desktop requires sudo to configure Electron's Linux sandbox helper.")
+        print("✗ OLYQA Desktop requires sudo to configure Electron's Linux sandbox helper.")
         return False
 
     print("→ Configuring Electron Linux sandbox helper (sudo required)...")
@@ -1480,7 +1483,7 @@ def _desktop_launch_options() -> tuple[list[str], str, str, str, bool]:
 
 
 def _register_linux_desktop_entry(defer: bool = False):
-    """Install the XDG desktop entry for Aro Desktop (Linux only, best-effort).
+    """Install the XDG desktop entry for OLYQA Desktop (Linux only, best-effort).
 
     ``Exec`` and ``Icon`` are absolute so the entry works outside a login shell.
     ``aro uninstall --gui`` removes it.
@@ -1576,7 +1579,7 @@ def build_prepared_desktop(desktop_dir: Path, *, source_mode: bool, npm: str, en
         # stamp stays stale, so `aro desktop` run outside the app rebuilds it
         # (_desktop_build_needed), and the in-app update completes with desktop=True.
         print(f"  ⚠ Skipped rebuilding the desktop app: this update is running inside it (pid {ancestor}),")
-        print("    and Windows locks a running app's files. Quit Aro Desktop and run `aro desktop`")
+        print("    and Windows locks a running app's files. Quit OLYQA Desktop and run `aro desktop`")
         print("    from a terminal, or use Update now in Settings → About, to rebuild and reopen it.")
         return None
     build_label = "source build" if source_mode else "packaged app"
@@ -1761,7 +1764,7 @@ def _launch_installed_macos_desktop_app() -> bool:
     from aro_cli.bundled_app import launch_detached
 
     pid = launch_detached([str(executable)], cwd=executable.parent)
-    print(f"→ Launched the installed Aro Desktop app: {executable} (pid {pid})")
+    print(f"→ Launched the installed OLYQA Desktop app: {executable} (pid {pid})")
     return True
 
 
@@ -1788,7 +1791,7 @@ def cmd_gui(args: argparse.Namespace):
         print(f"Desktop GUI source not found at: {desktop_dir}")
         if install_kind == "homebrew":
             print(
-                "  This Aro came from Homebrew, which does not ship the desktop app's\n"
+                "  This OLYQA came from Homebrew, which does not ship the desktop app's\n"
                 "  source tree, so it cannot be built from this install.\n"
                 "  Install the desktop app from https://hermes-agent.nousresearch.com,\n"
                 "  or run `aro desktop` from a source checkout."
@@ -1833,7 +1836,7 @@ def cmd_gui(args: argparse.Namespace):
             print("  Refusing to run npm without serialization; check the checkout permissions and retry.")
             sys.exit(1)
         if not acquired:
-            print("✗ Another Aro desktop dependency install or build is already running.")
+            print("✗ Another OLYQA desktop dependency install or build is already running.")
             print("  Wait for it to finish, then retry.")
             sys.exit(2)
 
@@ -1896,7 +1899,7 @@ def cmd_gui(args: argparse.Namespace):
         return
 
     if source_mode:
-        print("→ Launching Aro Desktop from source build...")
+        print("→ Launching OLYQA Desktop from source build...")
         # Launch only the prepared runtime. npm exec can provision a missing
         # Electron package, including when --skip-build was requested.
         electron = _electron_dir(PROJECT_ROOT)
@@ -1926,7 +1929,7 @@ def cmd_gui(args: argparse.Namespace):
         launch_command.append("--close-preview")
     launch_command.extend(_explicit_profile_args())
     if not source_mode:
-        desktop_launch_notice(f"→ Launching packaged Aro Desktop: {' '.join(launch_command)}")
+        desktop_launch_notice(f"→ Launching packaged OLYQA Desktop: {' '.join(launch_command)}")
     # The launch target is ready; the fixups above finished mutating the
     # packaged tree. Electron is the long-lived handoff, so release the build
     # lock now — an open Desktop window must never block a future rebuild.
@@ -1976,7 +1979,7 @@ def cmd_gui(args: argparse.Namespace):
             )
         if deferred_entry is not None:
             deferred_entry.finish()
-        desktop_launch_notice("✓ Aro Desktop launched in a detached window; you can close this shell.")
+        desktop_launch_notice("✓ OLYQA Desktop launched in a detached window; you can close this shell.")
         sys.exit(0)
     with desktop_console_output(source_mode=source_mode) as streams:
         try:
@@ -1988,7 +1991,7 @@ def cmd_gui(args: argparse.Namespace):
             # closing the Desktop, not a launcher crash. Exit cleanly instead
             # of dumping a KeyboardInterrupt traceback from subprocess.run
             # (#59848).
-            print("\n✓ Aro Desktop closed.")
+            print("\n✓ OLYQA Desktop closed.")
             sys.exit(0)
     if deferred_entry is not None:
         deferred_entry.finish()
@@ -2034,7 +2037,7 @@ def _launch_bundled_desktop(
         if getattr(args, name, False)
     ]
     if refused:
-        print(f"✗ {', '.join(refused)} cannot apply to a bundled Aro install.")
+        print(f"✗ {', '.join(refused)} cannot apply to a bundled OLYQA install.")
         print("  This app ships prebuilt and has no desktop source tree to build.")
         sys.exit(2)
 
@@ -2044,13 +2047,13 @@ def _launch_bundled_desktop(
         # The stamp says bundled, so a tree that is not one is a damaged or
         # mispackaged install. Report it — degrading to the build ladder
         # would run npm inside the app's own resources.
-        print(f"✗ This Aro is stamped as a bundled desktop install, but {exc}.")
-        print("  The install is damaged — reinstall Aro from the website.")
+        print(f"✗ This OLYQA is stamped as a bundled desktop install, but {exc}.")
+        print("  The install is damaged — reinstall OLYQA from the website.")
         sys.exit(1)
 
     if layout.launcher is None:
-        print(f"✗ Found no Aro Desktop launcher in {layout.app_root}.")
-        print("  The install is damaged — reinstall Aro from the website.")
+        print(f"✗ Found no OLYQA Desktop launcher in {layout.app_root}.")
+        print("  The install is damaged — reinstall OLYQA from the website.")
         sys.exit(1)
 
     launch_command = [str(layout.launcher)]
@@ -2064,7 +2067,7 @@ def _launch_bundled_desktop(
     launch_command.extend(electron_flags)
     launch_command.extend(_explicit_profile_args())
     pid = launch_detached(launch_command, env=env, cwd=layout.app_root)
-    print(f"→ Launched Aro Desktop: {' '.join(launch_command)} (pid {pid})")
+    print(f"→ Launched OLYQA Desktop: {' '.join(launch_command)} (pid {pid})")
     sys.exit(0)
 
 

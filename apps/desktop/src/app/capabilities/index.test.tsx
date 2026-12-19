@@ -296,7 +296,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       </QueryClientProvider>)
     })
 
-    expect(screen.getByRole('region', { name: 'Aro Skills Hub' })).toBeTruthy()
+    expect(screen.getByRole('region', { name: 'OLYQA Skills Hub' })).toBeTruthy()
     expect(document.querySelector('iframe')).toBeNull()
     fireEvent.click(await screen.findByRole('button', { name: /web-research/i }))
     const installed = await screen.findByRole('button', { name: 'Installed' })
@@ -405,7 +405,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     // On a non-Skills tab the native Hub must not mount eagerly.
     await renderSkills() // ?tab=toolsets
     await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })
-    expect(screen.queryByRole('region', { name: 'Aro Skills Hub' })).toBeNull()
+    expect(screen.queryByRole('region', { name: 'OLYQA Skills Hub' })).toBeNull()
     cleanup()
 
     // Embedded mode drives tabs through local state (the route hooks are
@@ -420,7 +420,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
       )
     })
 
-    const hub = screen.getByRole('region', { name: 'Aro Skills Hub' })
+    const hub = screen.getByRole('region', { name: 'OLYQA Skills Hub' })
     expect(hub.classList.contains('hidden')).toBe(false)
     expect(document.querySelector('iframe')).toBeNull()
 
@@ -428,7 +428,7 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: /Tools/ }))
     })
-    const kept = screen.getByRole('region', { name: 'Aro Skills Hub', hidden: true })
+    const kept = screen.getByRole('region', { name: 'OLYQA Skills Hub', hidden: true })
     expect(kept.classList.contains('hidden')).toBe(true)
   })
 

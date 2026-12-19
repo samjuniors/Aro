@@ -65,7 +65,7 @@ function imageParts(body: any): string[] {
     .map((part: any) => String(part.image_url?.url ?? part.image_url ?? ''))
 }
 
-/** The sidebar session row showing `text`: an Aro sidebar `[data-session]` row, or a legacy row owning a [data-row-actions] cluster. */
+/** The sidebar session row showing `text`: an OLYQA sidebar `[data-session]` row, or a legacy row owning a [data-row-actions] cluster. */
 function sidebarRow(page: Page, text: string) {
   const row = '*:has(> [data-row-actions])'
 

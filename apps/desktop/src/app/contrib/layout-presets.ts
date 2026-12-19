@@ -2,10 +2,10 @@ import { group, mirrorTreeHorizontal, split } from '@/components/pane-shell/tree
 import { registerBundledPresets } from '@/components/pane-shell/tree/presets'
 
 // ---------------------------------------------------------------------------
-// Layout presets — Aro's primary workspace grammar.
+// Layout presets — OLYQA's primary workspace grammar.
 // ---------------------------------------------------------------------------
 //
-// The Aro default is intentionally a three-panel workbench:
+// The OLYQA default is intentionally a three-panel workbench:
 //   sessions/context | live Hermes conversation | workspace context
 //
 // Hermes still owns every pane's data and actions. This preset only changes
@@ -22,7 +22,7 @@ export const DEFAULT_TREE = split(
   'spl-root'
 )
 
-// Focus keeps the same Aro conversation grammar while giving the center
+// Focus keeps the same OLYQA conversation grammar while giving the center
 // workspace maximum width. Tooling stays behind the main conversation.
 const FOCUS_TREE = split(
   'row',

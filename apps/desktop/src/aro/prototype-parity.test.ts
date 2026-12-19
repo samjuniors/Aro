@@ -1,7 +1,7 @@
 /**
  * PROTOTYPE → DESKTOP DESIGN-SYSTEM PARITY (source-of-truth guard)
  *
- * The Aro Workbench prototype (`prototype/src/app/globals.css`) is the visual
+ * The OLYQA Workbench prototype (`prototype/src/app/globals.css`) is the visual
  * source of truth. The desktop port mirrors its tokens under the `--aro-*`
  * namespace in `src/aro/tokens.css` (prefix swap `--t-` → `--aro-`, with ONE
  * rename: the prototype's `--t-base` surface is the desktop's `--aro-bg`).

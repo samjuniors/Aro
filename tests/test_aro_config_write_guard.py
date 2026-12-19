@@ -1,4 +1,4 @@
-"""Tests for Aro's optional optimistic desktop config preconditions."""
+"""Tests for OLYQA's optional optimistic desktop config preconditions."""
 
 import pytest
 

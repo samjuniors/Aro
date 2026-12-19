@@ -13,7 +13,7 @@ from aro_migration import (
 
 
 def test_migrate_fresh_clean(tmp_path: Path):
-    """Test clean migration from a mock Hermes home to an Aro home."""
+    """Test clean migration from a mock Hermes home to an OLYQA home."""
     src = tmp_path / ".hermes"
     src.mkdir()
     (src / "config.yaml").write_text("model: test-model\n", encoding="utf-8")

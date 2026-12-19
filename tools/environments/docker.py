@@ -108,7 +108,7 @@ _sandbox_dir_name = sanitize_task_id_for_path
 
 
 def _get_active_profile_name() -> str:
-    """Active Aro profile name, or ``"default"`` on any error. Resolved at container-create
+    """Active OLYQA profile name, or ``"default"`` on any error. Resolved at container-create
     time so a container stays tagged with its creator even if the process switches profiles."""
     try:
         from aro_cli.profiles import get_active_profile_name

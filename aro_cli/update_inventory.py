@@ -1,6 +1,6 @@
 """Runtime inventory + update plan for the fleet-update pipeline.
 
-One read-only pass answering, BEFORE any mutation: which Aro runtimes run on this machine, how
+One read-only pass answering, BEFORE any mutation: which OLYQA runtimes run on this machine, how
 each is deployed, which ones this update touches, and how each restarts. Every collector is a
 side-effect-free probe, so ``aro update --plan`` is safe on a live fleet.
 """
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class RuntimeRecord:
-    """One running (or expected) Aro runtime on this machine."""
+    """One running (or expected) OLYQA runtime on this machine."""
 
     kind: str                     # gateway | dashboard | serve
     profile: str
@@ -341,7 +341,7 @@ def print_update_plan(plan: UpdatePlan) -> None:
         print(f"    Update via: {plan.update_mechanism}")
     print(f"  Profiles: {', '.join(plan.profiles) if plan.profiles else '(none found)'}")
     if not plan.runtimes:
-        print("  Running Aro services: none detected — code swap only.")
+        print("  Running OLYQA services: none detected — code swap only.")
         return
     print(f"  Running services to restart ({len(plan.runtimes)}):")
     for runtime in plan.runtimes:

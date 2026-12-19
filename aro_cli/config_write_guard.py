@@ -1,6 +1,6 @@
-"""Aro Settings optimistic, field-scoped config write preconditions.
+"""OLYQA Settings optimistic, field-scoped config write preconditions.
 
-This small module is independent of the dashboard and Aro UI. It compares
+This small module is independent of the dashboard and OLYQA UI. It compares
 only edited paths against the effective config displayed by GET /api/config.
 Unrelated CLI or agent edits remain preserved by the existing deep merge.
 

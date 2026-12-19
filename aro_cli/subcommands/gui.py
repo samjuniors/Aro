@@ -9,7 +9,7 @@ def build_gui_parser(subparsers, *, cmd_gui: Callable) -> None:
     """Attach the ``gui`` subcommand to ``subparsers``."""
     gui_parser = subparsers.add_parser(
         "desktop", aliases=["gui"], help="Build and launch the native desktop app",
-        description="Launch the Aro Electron desktop app. By default this installs "
+        description="Launch the OLYQA Electron desktop app. By default this installs "
             "workspace Node dependencies, builds the current OS's unpacked "
             "Electron app, then launches that packaged artifact.")
     gui_parser.add_argument(
@@ -23,12 +23,12 @@ def build_gui_parser(subparsers, *, cmd_gui: Callable) -> None:
         help="Enable deterministic desktop boot delays for validating startup UI")
     gui_parser.add_argument(
         "--ignore-existing", action="store_true",
-        help="Skip the installed Aro runtime (~/.hermes/hermes-agent) so no local "
+        help="Skip the installed OLYQA runtime (~/.hermes/hermes-agent) so no local "
              "backend starts and Desktop offers connect or install instead. --hermes-root "
              "and the bundled runtime still win; a runtime installed during this launch is used.")
     gui_parser.add_argument(
         "--hermes-root",
-        help="Override the Aro source root used by Desktop (sets HERMES_DESKTOP_HERMES_ROOT)")
+        help="Override the OLYQA source root used by Desktop (sets HERMES_DESKTOP_HERMES_ROOT)")
     gui_parser.add_argument(
         "--cwd",
         help="Initial project directory for Desktop chat sessions (sets HERMES_DESKTOP_CWD)")

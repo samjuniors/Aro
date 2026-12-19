@@ -74,7 +74,7 @@ def run_cell(request, execution_count):
 '''
 
 KERNEL_RUNNER_SOURCE = '''\
-"""Auto-generated Aro session-kernel runner. One exec cell per request."""
+"""Auto-generated OLYQA session-kernel runner. One exec cell per request."""
 import contextlib
 import io
 import json

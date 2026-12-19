@@ -35,7 +35,7 @@ def codex_cloudflare_headers(access_token: str, *, base_url: str = CODEX_AUX_BAS
     """Identity and account headers for chatgpt.com/backend-api/codex.
 
     OpenAI requires third-party harnesses to identify themselves: the official
-    endpoint gets Aro's originator and version, custom endpoints keep the
+    endpoint gets OLYQA's originator and version, custom endpoints keep the
     codex_cli_rs compatibility identity. The account headers come from the
     OAuth JWT (see :func:`codex_account_headers`).
     """
@@ -46,7 +46,7 @@ def codex_cloudflare_headers(access_token: str, *, base_url: str = CODEX_AUX_BAS
             "originator": "hermes-agent",
         }
     else:
-        headers = {"User-Agent": "codex_cli_rs/0.0.0 (Aro)", "originator": "codex_cli_rs"}
+        headers = {"User-Agent": "codex_cli_rs/0.0.0 (OLYQA)", "originator": "codex_cli_rs"}
     headers.update(codex_account_headers(access_token))
     return headers
 

@@ -105,7 +105,7 @@ def table_rows(assets_by_app: dict) -> list[tuple[str, list[tuple[str, str, str,
     a row exists only for an object that is actually in the bucket.
     """
     sections: list[tuple[str, list[tuple[str, str, str, str]]]] = []
-    for app, title in (("AroBundled", "Aro Desktop"), ("AroLight", "Aro Light (remote-only client)")):
+    for app, title in (("AroBundled", "OLYQA Desktop"), ("AroLight", "OLYQA Light (remote-only client)")):
         rows = []
         for key in _ROW_ORDER:
             entry = assets_by_app.get(app, {}).get(key)

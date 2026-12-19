@@ -1,4 +1,4 @@
-"""Aro Desktop Skills Hub discovery and pre-install inspection.
+"""OLYQA Desktop Skills Hub discovery and pre-install inspection.
 
 Read-only backend for the direct-stdio desktop.  No FastAPI dependency, no
 mandatory Nous service, and no installation or executable side effects.

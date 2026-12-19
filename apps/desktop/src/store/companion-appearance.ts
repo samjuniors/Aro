@@ -5,7 +5,7 @@ import { atom } from 'nanostores'
  * coding agent, Petdex installation, audio engine or microphone permission.
  *
  * "auto" deliberately keeps upgraded Petdex users on their selected pet,
- * while new installs see Aro's own silver Wisp instead of a second mascot.
+ * while new installs see OLYQA's own silver Wisp instead of a second mascot.
  */
 export const COMPANION_APPEARANCE_KEY = 'aro.companion.appearance'
 

@@ -35,7 +35,7 @@ app.on('window-all-closed',()=>app.quit());`)
     const app = await _electron.launch({ executablePath: findElectron(), args: [host, '--disable-gpu', `--force-device-scale-factor=${scale}`], cwd: desktop, env: buildAppEnv(sandbox), timeout: 60_000 })
     const page = await app.firstWindow({ timeout: 30_000 })
     try {
-      await expect(page.getByRole('heading', { name: 'Aro primitive interaction fixture' })).toBeVisible({ timeout: 60_000 })
+      await expect(page.getByRole('heading', { name: 'OLYQA primitive interaction fixture' })).toBeVisible({ timeout: 60_000 })
       expect(await page.evaluate(() => devicePixelRatio)).toBeCloseTo(scale, 1)
       for (const mode of ['light', 'dark']) {
         await page.getByRole('button', { name: `${mode === 'light' ? 'Light' : 'Dark'} theme` }).click()

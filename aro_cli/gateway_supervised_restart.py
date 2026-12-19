@@ -1,4 +1,4 @@
-"""``aro gateway restart`` for a gateway whose supervisor Aro did not install.
+"""``aro gateway restart`` for a gateway whose supervisor OLYQA did not install.
 
 A custom launchd agent / systemd unit / any KeepAlive-style manager running ``gateway run
 --external-supervisor`` owns the respawn. The manual fallback in ``_cmd_restart`` (SIGTERM, then a

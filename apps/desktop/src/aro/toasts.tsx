@@ -1,7 +1,7 @@
 /**
  * ARO PAGES — local toast feedback.
  *
- * The host app has its own notification surfaces; the Aro pattern pages
+ * The host app has its own notification surfaces; the OLYQA pattern pages
  * keep feedback local so they stay self-contained until R3 wires them
  * to the agent's real event bus. Uses the ported Toasts primitive.
  */

@@ -1,4 +1,4 @@
-# Aro Desktop Design System
+# OLYQA Desktop Design System
 
 Contract for the Electron desktop app (`apps/desktop`). Read this before adding
 a component, overlay, or style. Read [`AGENTS.md`](./AGENTS.md) for
@@ -18,7 +18,7 @@ once in `src/styles.css`; built-in themes do not download alternate fonts.
 User-selected accessibility fonts and imported theme capabilities remain
 available. Legacy `--f-*` aliases resolve to these roles.
 
-The approved Aro Signature palette remains graphite, satin silver and lime
+The approved OLYQA Signature palette remains graphite, satin silver and lime
 in dark mode, with porcelain, graphite and olive lime in light mode.
 `codex-theme.css` owns these existing values and their semantic aliases;
 production pages inherit the selected root palette. Only the development
@@ -31,7 +31,7 @@ tooltips, switches, checkboxes, tabs, grouped toggles, progress and separators.
 its tabs while retaining the persistent PTY host. Read the installed SDK
 component docs before changing these contracts. Established shared Radix,
 cmdk and assistant-ui integrations retain their public contracts and consume
-the same Aro visual roles. The agent/chat engine is unchanged.
+the same OLYQA visual roles. The agent/chat engine is unchanged.
 
 Repo reality (checked against the repo): `src/aro/tokens.css` already has `--aro-radius-*`, `--aro-shadow-panel|menu|composer`, `--aro-focus-ring`, `--aro-dur-*` and `--aro-ease-*`, six themes (obsidian, daylight, nord, ember, paper, ink) and a parity test against `prototype/`; **never change an existing token value, only add**. `kbd.tsx`, `skeleton.tsx`, `checkbox.tsx`, `field.tsx` and `/aro-design` (`DesignSystemAro.tsx`) already exist: polish, do not rebuild. Where this file says "new" for something that exists, treat it as "polish onto this contract".
 
@@ -59,7 +59,7 @@ same change, rather than forking a one-off at the call site.
 
 ## 1. Look and feel
 
-Aro is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first, using the approved Aro Signature palette and the three typography roles above. The
+OLYQA is a **calm, dense, keyboard-first workbench for talking to agents**, dark-first, using the approved OLYQA Signature palette and the three typography roles above. The
 conversation is the product; chrome should recede.
 
 | Quality | Meaning in practice |
@@ -92,27 +92,27 @@ description (one sentence: "matches X on Y, deliberately differs on Z").
 
 ### Setup and return
 
-The Windows installer, onboarding and the default workspace theme use Aro's
+The Windows installer, onboarding and the default workspace theme use OLYQA's
 open-fold mark and evergreen accent. The tagline is “Think it through. Make it
 real.” The 600 × 480 installer groups the location disclosure and primary
 action below the wordmark. Its extraction progress comes from NSIS and shares
 a centered column with the status label. The installer offers System, Light
 and Dark. System reads the Windows app appearance, and the selected mode
-seeds Aro's first launch when there is no saved desktop preference. The compact 600 × 530 welcome frame
+seeds OLYQA's first launch when there is no saved desktop preference. The compact 600 × 530 welcome frame
 keeps sign-in and API key setup close to the welcome copy. Forms grow in flow
 so extra fields and errors can scroll into view. Setup uses the active theme's
 canvas, controls and text colors. Configured and deferred launches enter the
 workspace directly. Account providers have equal visual weight.
 
-The Aro app uses one Codex shell in `src/aro/codex-shell.css` for its desktop geometry:
+The OLYQA app uses one Codex shell in `src/aro/codex-shell.css` for its desktop geometry:
 a 44px titlebar, 52px app rail, and a 736px composer. The session sidebar
 remains resizable; the reference layout uses 238px.
 `CodexNavigation` owns the rail and window toolbar; every item opens a real
-Aro destination. The fresh-chat project picker sits above the editor. Other
+OLYQA destination. The fresh-chat project picker sits above the editor. Other
 themes change colors while retaining this shell, navigation and typography.
 `data-aro-shell="codex"` selects structure; `data-theme` selects the palette.
 Native caption contrast follows the
-rendered Aro palette even when the underlying host skin has another mode.
+rendered OLYQA palette even when the underlying host skin has another mode.
 `src/aro/codex-conversation.css` carries the same canvas, text measure, and
 composer treatment through active chats and workspace panels. Every palette uses
 compact user bubbles and the same unadorned assistant transcript. Workspace tabs
@@ -166,7 +166,7 @@ See `LIVE-PARITY-AUDIT.md` for current live coverage and remaining gaps.
 
 ## 3. Tokens
 
-All tokens live in `src/aro/tokens.css` (Aro-owned, `--aro-*`) and
+All tokens live in `src/aro/tokens.css` (OLYQA-owned, `--aro-*`) and
 `src/aro/host-theme.css` (theme bridge). Legacy `nous` / `Hermes` names
 (`shadow-nous`, `--stroke-nous`) are upstream; do not rename them
 opportunistically, add new tokens as `--aro-*` and point legacy ones at them.
@@ -235,7 +235,7 @@ Rules:
 - Destructive red is reserved for explicit failures and destructive actions.
   Neutral notices for missing reads or ambiguous exit codes.
 - One accent. A view shows at most one `default` (primary) button.
-- Contrast: text 4.5:1, large text and UI boundaries 3:1, in all six Aro themes and
+- Contrast: text 4.5:1, large text and UI boundaries 3:1, in all six OLYQA themes and
   glass on and off. Disabled state is exempt but must remain legible (at least
   3:1 for labels) and must not rely on opacity alone.
 - Never hardcode `border-gray-*`, `bg-white`, `text-black`. Sanctioned
@@ -291,7 +291,7 @@ multiply global tokens or nest CSS zoom.
 | `--aro-ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | Default UI transitions |
 | `--aro-ease-out` | `cubic-bezier(0.16, 1, 0.3, 1)` | Enter / settle |
 | `--aro-ease-in` | `cubic-bezier(0.4, 0, 1, 1)` | Exit |
-| `--aro-ease-out-quint` | `cubic-bezier(0.22, 1, 0.36, 1)` | Signature Aro curve (gentle landing) |
+| `--aro-ease-out-quint` | `cubic-bezier(0.22, 1, 0.36, 1)` | Signature OLYQA curve (gentle landing) |
 | `--aro-ease-spring` | `cubic-bezier(0.34, 1.56, 0.64, 1)` | Dialog and popover organic entry |
 | `--aro-dist-xs` | 2px | Micro-press, button depression |
 | `--aro-dist-sm` | 4px | Tooltips, menu drop, inline disclosure |
@@ -368,7 +368,7 @@ Loading buttons keep their accessible action name and stable dimensions while
 showing a spinner. Decorative line icons are hidden from assistive technology;
 explicitly named icons remain exposed.
 
-Aro buttons use 24/28/32/40px size steps and the control radius at every size.
+OLYQA buttons use 24/28/32/40px size steps and the control radius at every size.
 Controls respond through color in 100ms with immediate press feedback; pressing
 does not translate the target. Floating menus enter directionally in 160ms and
 exit in 100ms without scale bounce. All durations resolve through existing
@@ -396,7 +396,7 @@ async), error (inputs)`.
 
 ## 6. Components (the usable kit)
 
-Home: Aro-owned kit in `src/aro/ui.tsx`; shared primitives in
+Home: OLYQA-owned kit in `src/aro/ui.tsx`; shared primitives in
 `src/components/ui/*`. **New = not yet in the codebase; build it. Existing =
 polish onto this contract without changing its public props.**
 
@@ -517,7 +517,7 @@ text line.
 - Glass defaults to **29% Tint, Sidebar only**, fade zero, both appearances;
   `apps/shared/src/translucency.ts` owns defaults. Saved user settings always
   win.
-- Every primitive must read correctly in **all six Aro themes, glass on and off**.
+- Every primitive must read correctly in **all six OLYQA themes, glass on and off**.
   Opaque text surfaces never sit directly on translucent fills without a
   readable backing.
 - Theme colors come from the active theme through `host-theme.css`; components
@@ -657,7 +657,7 @@ no-native-title test, and the visual gallery check (section 14).
 ## 14. Visual gate: the gallery
 
 The gallery is the **existing `/aro-design` route** (self-themed wrapper, fixtures only), extended so it renders every primitive in every role, variant,
-size and state, in all six Aro themes, glass on and off, LTR and RTL, normal and
+size and state, in all six OLYQA themes, glass on and off, LTR and RTL, normal and
 reduced motion. It reads no backend and no feature store (fixtures only).
 
 - Screenshot before and after each migration step; a primitive that looks
@@ -672,7 +672,7 @@ reduced motion. It reads no backend and no feature store (fixtures only).
 
 **Authority**: `docs/research/19-motion-language.md`, `src/aro/tokens.css`
 
-Motion in Aro explains state, creates spatial continuity, and confirms intent — it is never decorative indulgence.
+Motion in OLYQA explains state, creates spatial continuity, and confirms intent — it is never decorative indulgence.
 
 ### Performance & Frame Budget:
 1. **Compositor Only**: Spatial and entrance animations animate `transform` and `opacity` exclusively. Never animate layout properties (`width`, `height`, `margin`, `padding`, `top`, `left`, `border-width`).

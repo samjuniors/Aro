@@ -84,13 +84,13 @@ afterEach(() => {
   delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
 })
 
-describe('Aro Free Beta Plan & BYOK Billing Isolation', () => {
-  it('renders Aro Free Beta, Usage & Costs, and Provider Billing links by default without calling Nous billing APIs', () => {
+describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
+  it('renders OLYQA Free Beta, Usage & Costs, and Provider Billing links by default without calling Nous billing APIs', () => {
     const onOpenProviders = vi.fn()
     renderBilling(['/settings?tab=billing'], onOpenProviders)
 
     expect(screen.getByTestId('aro-plan-card')).toBeTruthy()
-    expect(screen.getByText('Aro Free Beta')).toBeTruthy()
+    expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()
     expect(screen.getByText(/No subscription required/i)).toBeTruthy()
     expect(screen.getByTestId('aro-usage-provider-attribution').textContent).toContain('OpenAI')
     expect(screen.getByText(/Model Provider Billing/i)).toBeTruthy()
@@ -98,7 +98,7 @@ describe('Aro Free Beta Plan & BYOK Billing Isolation', () => {
     expect(screen.getByText('Google Gemini')).toBeTruthy()
     expect(screen.getByText('OpenRouter')).toBeTruthy()
 
-    // Nous must NEVER appear as the default Aro billing account or be polled automatically.
+    // Nous must NEVER appear as the default OLYQA billing account or be polled automatically.
     expect(screen.queryByTestId('nous-third-party-attribution')).toBeNull()
     expect(screen.queryByText(/Manage Nous Provider Billing/i)).toBeNull()
     expect(apiMocks.fetchBillingState).not.toHaveBeenCalled()
@@ -126,14 +126,14 @@ describe('Aro Free Beta Plan & BYOK Billing Isolation', () => {
 
     renderBilling(['/settings?tab=billing'])
 
-    // Still lands on Aro Free Beta first, with an opt-in button for the selected external provider.
-    expect(screen.getByText('Aro Free Beta')).toBeTruthy()
+    // Still lands on OLYQA Free Beta first, with an opt-in button for the selected external provider.
+    expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()
     const manageBtn = screen.getByRole('button', { name: /Manage Nous Provider Billing/i })
     fireEvent.click(manageBtn)
 
     const banner = await screen.findByTestId('nous-third-party-attribution')
     expect(banner.textContent).toContain('Nous Research')
-    expect(banner.textContent).toContain('never Aro credits')
+    expect(banner.textContent).toContain('never OLYQA credits')
   })
 
   it('enforces disabled live payments and no fabricated balances in Free Beta billing adapter', async () => {

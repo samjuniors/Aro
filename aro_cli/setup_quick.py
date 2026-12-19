@@ -145,7 +145,7 @@ def _print_macos_fda_tip() -> None:
           "  System Settings → Privacy & Security → Full Disk Access → enable",
           "  your terminal (and Aro.app if you use Desktop), or run:",
           "    open \"x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles\"",
-          "  The grant is permanent — it survives every Aro update.")
+          "  The grant is permanent — it survives every OLYQA update.")
 
 
 def _blank_slate_minimal_toolsets(config: dict):
@@ -220,7 +220,7 @@ def _run_blank_slate_setup(config: dict, hermes_home, is_existing: bool):
           "Everything else (web, browser, code exec, memory,",
           "delegation, cron, plugins, MCP, …) starts disabled. The",
           "essential `hermes-agent` skill is always kept so the agent",
-          "can help you drive and configure Aro itself.", None)
+          "can help you drive and configure OLYQA itself.", None)
 
     # Step 1: Provider & Model (REQUIRED — the agent cannot run without it)
     print_header("Step 1 — Provider & Model (required)")

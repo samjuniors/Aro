@@ -96,7 +96,7 @@ describe('installHubSkill failure surfacing', () => {
     getActionStatus.mockResolvedValue({
       name: 'aro-skills-install-0123456789abcdefabcd',
       running: false, exit_code: 130, pid: null,
-      lines: ['Aro: canceled before the installer started.']
+      lines: ['OLYQA: canceled before the installer started.']
     })
 
     await expect(installHubSkill('official/example')).rejects.toBeInstanceOf(HubActionCancelledError)

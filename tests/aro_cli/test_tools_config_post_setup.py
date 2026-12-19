@@ -111,9 +111,9 @@ def test_importable_sdk_does_not_bypass_pm_constraints(monkeypatch, capsys, key,
     if refused:
         assert "outside frozen feature set" in output
         assert "Retry with: aro tools" in output
-        assert "Restart Aro" not in output
+        assert "Restart OLYQA" not in output
     else:
-        assert "Restart Aro" in output
+        assert "Restart OLYQA" in output
 
 
 @pytest.mark.parametrize("failure", [None, "sdk", "admission"])

@@ -1,4 +1,4 @@
-"""Cron job scheduling for Aro: scheduled tasks (cron expressions, intervals, one-shot),
+"""Cron job scheduling for OLYQA: scheduled tasks (cron expressions, intervals, one-shot),
 self-scheduled reminders, isolated sessions. The gateway daemon (``aro gateway [install]``) ticks
 the scheduler every 60 seconds; a file lock prevents duplicate execution across processes.
 """

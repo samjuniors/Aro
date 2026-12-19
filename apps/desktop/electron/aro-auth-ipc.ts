@@ -1,7 +1,7 @@
 /**
  * aro-auth-ipc.ts
  *
- * Electron IPC registration for Aro Authentication and Cloud Gateway (`aro:auth:*` & `aro:gateway:*`).
+ * Electron IPC registration for OLYQA Authentication and Cloud Gateway (`aro:auth:*` & `aro:gateway:*`).
  * Bridges Firebase Google authentication via external browser loopback flow, encrypted
  * OS-backed credential storage, automatic session refresh, multi-account isolation,
  * and Cloudflare Worker BYOK AI routing.
@@ -72,7 +72,7 @@ interface ActiveAiStream {
 }
 
 /**
- * Load a profile's Aro account session, refreshing the Firebase ID token when it
+ * Load a profile's OLYQA account session, refreshing the Firebase ID token when it
  * is near expiry. Shared by the auth IPC and by the runtime supervisor, which
  * hands the worker a fresh ID token for cloud-gateway model calls (ADR-0032).
  * A refresh failure never returns an already-expired session.
@@ -141,7 +141,7 @@ export function registerAroAuthIpc({
   function resolveTargetGateway(requestedUrl?: string): string {
     const raw = (requestedUrl || '').trim() || (trustedGatewayUrl || '').trim()
     if (!raw) {
-      throw new Error('Aro Cloud Gateway URL is not configured')
+      throw new Error('OLYQA Cloud Gateway URL is not configured')
     }
     return assertTrustedAroGatewayOrigin(raw, trustedGatewayUrl)
   }
@@ -167,7 +167,7 @@ export function registerAroAuthIpc({
       }
       const config: FirebaseClientConfig = defaultConfig
       if (!config.apiKey || !config.googleClientId) {
-        throw new Error('Aro Cloud sign-in is not configured in this build (no Firebase API key or Google OAuth client ID).')
+        throw new Error('OLYQA Cloud sign-in is not configured in this build (no Firebase API key or Google OAuth client ID).')
       }
 
       const session = await runAroFirebaseLogin(config, {
@@ -361,7 +361,7 @@ export function registerAroAuthIpc({
 
     try {
       const session = await ensureFreshSession(profileKey)
-      if (!session) {throw new Error('Not logged in to Aro Gateway')}
+      if (!session) {throw new Error('Not logged in to OLYQA Gateway')}
 
       const targetOrigin = resolveTargetGateway(payload.gatewayUrl)
 

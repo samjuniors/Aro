@@ -5,7 +5,7 @@ import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
 import type { OAuthProvider } from '@/types/hermes'
 
 // Titles live in PROVIDER_DISPLAY_NAMES (shared with the model pill); this is
-// the neutral BYOK/OAuth provider ordering (Aro does not privilege Nous Portal).
+// the neutral BYOK/OAuth provider ordering (OLYQA does not privilege Nous Portal).
 // Claude, ChatGPT and Grok first; the rest (Nous Portal included) alphabetically.
 const PROVIDER_ORDER: Record<string, number> = {
   anthropic: 0,

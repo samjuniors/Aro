@@ -1,8 +1,9 @@
 <p align="center">
-  <img src="assets/icon-master.svg" width="88" alt="Aro logo">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/olyqa-horizontal-dark-accent.svg">
+    <img src="assets/brand/olyqa-horizontal-light-accent.svg" width="320" alt="OLYQA">
+  </picture>
 </p>
-
-<h1 align="center">Aro</h1>
 
 <p align="center">
   <strong>A local-first AI coding agent for your terminal. Bring any model.</strong>
@@ -18,7 +19,7 @@
 <p align="center">
   <a href="#install">Install</a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#why-aro">Why Aro</a> ·
+  <a href="#why-aro">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
   <a href="#safety">Safety</a> ·
   <a href="https://github.com/samjuniors/Aro/issues">Support</a>
@@ -26,7 +27,7 @@
 
 ---
 
-Aro is a software-development agent that works in your repository. You describe a task in plain language, and Aro reads the code, edits files, runs commands and tests, and shows you what it changed. It runs on your machine, keeps its data on your machine, and works with the model provider you choose.
+OLYQA is a software-development agent that works in your repository. You describe a task in plain language, and OLYQA reads the code, edits files, runs commands and tests, and shows you what it changed. It runs on your machine, keeps its data on your machine, and works with the model provider you choose.
 
 ```text
 $ cd my-project
@@ -36,21 +37,21 @@ $ aro
 
 > **Status: beta.** The CLI and terminal UI (`aro`, `aro --tui`) are the current release target. The Windows desktop app follows in a later beta. Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
 
-## Why Aro
+## Why OLYQA
 
-- **Use any model, with your own account.** Aro has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
-- **Local-first and private by default.** Sessions, memory and settings stay in `~/.aro` on your computer. Aro sends no telemetry by default, and it talks only to the model and services you configure.
-- **You stay in control.** Aro asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`aro -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
-- **Fits the setup you already have.** Aro reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`aro acp`) for editors that support it. If you already use Claude Code or Codex, `aro import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
+- **Use any model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
+- **Local-first and private by default.** Sessions, memory and settings stay in `~/.aro` on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
+- **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`aro -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
+- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`aro acp`) for editors that support it. If you already use Claude Code or Codex, `aro import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
 - **Built for scripts and CI.** `aro -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
-### How Aro compares
+### How OLYQA compares
 
-Claude Code and Codex are mature, well-supported agents, and Aro is in beta. Choose Aro if you want one agent that works across many model vendors and local models, keeps everything on your machine, and is MIT-licensed so you can change anything.
+Claude Code and Codex are mature, well-supported agents, and OLYQA is in beta. Choose OLYQA if you want one agent that works across many model vendors and local models, keeps everything on your machine, and is MIT-licensed so you can change anything.
 
-| | Aro | Claude Code | Codex CLI |
+| | OLYQA | Claude Code | Codex CLI |
 | --- | --- | --- | --- |
 | License | MIT | Proprietary | Apache-2.0 |
 | Models | Any supported provider, including local models | Anthropic's Claude models | OpenAI models first, others through configuration |
@@ -67,7 +68,7 @@ Claude Code and Codex are mature, well-supported agents, and Aro is in beta. Cho
 
 ```powershell
 git clone https://github.com/samjuniors/Aro.git
-cd Aro
+cd OLYQA
 .\setup-aro.ps1
 .\activate.ps1
 ```
@@ -76,7 +77,7 @@ cd Aro
 
 ```bash
 git clone https://github.com/samjuniors/Aro.git
-cd Aro
+cd OLYQA
 bash ./setup-aro.sh
 source ./activate
 ```
@@ -128,7 +129,7 @@ Inside a session, type `/help` to list slash commands.
 | `aro -w` | Work in an isolated git worktree |
 | `aro model` | Choose your default model and provider |
 | `aro doctor` | Check your setup |
-| `aro update` | Update Aro |
+| `aro update` | Update OLYQA |
 | `aro --help` | List every command |
 
 ## Power users
@@ -161,15 +162,15 @@ For a local model, run `aro model`, choose a custom endpoint, and enter its addr
 
 Switch with `/approvals <mode>` in a session, or set `approvals.mode` in `config.yaml`:
 
-- `manual` (default for new installs): Aro asks before every flagged command and before each file edit, showing the diff.
+- `manual` (default for new installs): OLYQA asks before every flagged command and before each file edit, showing the diff.
 - `accept_edits`: file edits go through without asking; flagged commands still ask.
 - `smart`: a fast model approves commands it judges low-risk and asks you about the rest.
-- `plan`: read-only. Aro can explore the code and write a plan to `.aro/plans/`, but it can't change anything else.
+- `plan`: read-only. OLYQA can explore the code and write a plan to `.aro/plans/`, but it can't change anything else.
 - `off`: no prompts, the same as `--yolo`. Use it only in a sandbox.
 
 ### Project instructions, skills and hooks
 
-- **Project instructions:** Aro loads `AGENTS.md` files from the git root down to the current folder, plus `CLAUDE.md` and `.cursorrules`. `--ignore-rules` skips them for one run.
+- **Project instructions:** OLYQA loads `AGENTS.md` files from the git root down to the current folder, plus `CLAUDE.md` and `.cursorrules`. `--ignore-rules` skips them for one run.
 - **Skills:** `aro skills` searches, installs and manages skills. `aro -s <skill>` preloads one.
 - **Hooks:** run shell scripts on agent events. See `aro hooks --help`.
 - **Scheduled jobs:** `aro cron` runs prompts on a schedule.
@@ -179,8 +180,8 @@ Switch with `/approvals <mode>` in a session, or set `approvals.mode` in `config
 ```bash
 aro mcp add       # connect an MCP server
 aro mcp list      # list configured servers
-aro mcp serve     # run Aro as an MCP server
-aro acp           # run Aro as an Agent Client Protocol server for your editor
+aro mcp serve     # run OLYQA as an MCP server
+aro acp           # run OLYQA as an Agent Client Protocol server for your editor
 ```
 
 ### Automation and CI
@@ -193,20 +194,20 @@ aro -z "Update the changelog for the last release" --usage-file usage.json
 
 ### Profiles and troubleshooting
 
-- `aro -p <profile> <command>` runs any command against a separate, isolated Aro home.
+- `aro -p <profile> <command>` runs any command against a separate, isolated OLYQA home.
 - `aro --safe-mode` starts with every customization off: user config, rules, plugins and MCP servers.
 - `aro logs -f` follows the agent log. `aro dump` prints a setup summary you can paste into a bug report.
 
 ## Safety
 
-Aro can read and write files, run shell commands and use a browser, with the same permissions as your user account. To stay safe:
+OLYQA can read and write files, run shell commands and use a browser, with the same permissions as your user account. To stay safe:
 
 - Keep approvals on `manual` until you trust a workflow. The command guard is a safety net, not a sandbox.
 - Run untrusted code in a container or VM.
 - Use provider keys with spending limits.
 - Review changes before you commit them.
 
-On Windows, Aro stores provider keys encrypted for your Windows account. To report a vulnerability, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
+On Windows, OLYQA stores provider keys encrypted for your Windows account. To report a vulnerability, follow [SECURITY.md](SECURITY.md) instead of opening a public issue.
 
 ## Desktop app
 
@@ -229,4 +230,4 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 
 ## License and acknowledgments
 
-Aro is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). Aro is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.
+OLYQA is released under the [MIT License](LICENSE). Part of its agent runtime comes from [Hermes Agent](https://github.com/NousResearch/hermes-agent) by Nous Research, also MIT-licensed; see [NOTICE](NOTICE). OLYQA is an independent project and is not affiliated with Nous Research, Anthropic or OpenAI.

@@ -1,22 +1,24 @@
-# Aro - Development Guide
+# OLYQA - Development Guide
 
 > **Fork note (samjuniors):** user-facing surfaces of this fork are branded
-> **Aro** (Aro Agent / Aro CLI / Aro Desktop / Aro Harness — see `NOTICE`,
-> `docs/brand/BRAND.md`). Internal identifiers (`hermes_*` module shims,
-> `HERMES_*` env vars) are intentionally unchanged in this phase; user data lives in `~/.aro` — see the
-> deep-rebrand TODO in `docs/research/04-rebrand-log.md`. For focused session
-> reading per task, consult `.agent/aro-program/CONTEXT-MAP.md`.
+> **OLYQA** (previously Aro; see `NOTICE`, `docs/brand/BRAND.md`). Install
+> identifiers keep their Aro spelling on purpose so existing installs update in
+> place: the `aro` command, `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
+> the `com.samjuniors.aro*` app ids and the desktop userData folder
+> (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
+> env vars are unchanged too. See `docs/research/04-rebrand-log.md`. For focused
+> session reading per task, consult `.agent/aro-program/CONTEXT-MAP.md`.
 
-Instructions for AI coding assistants and developers working on the Aro codebase.
+Instructions for AI coding assistants and developers working on the OLYQA codebase.
 This root file holds only what applies everywhere. Each area has its own `AGENTS.md` (aim for
 ~8k chars; `agent/subdirectory_hints.py` delivers up to 32k and truncates head/tail with a warning
 past that); see the **routing table** at the end and read the area file before editing in that area.
 
 **Never give up on the right solution.**
 
-## What Aro Is
+## What OLYQA Is
 
-Aro is a local-first software-development agent. The same agent core runs in the CLI, the TUI,
+OLYQA is a local-first software-development agent. The same agent core runs in the CLI, the TUI,
 an Electron desktop app, and an optional messaging gateway (Telegram, Discord, Slack and more). It
 learns across sessions (memory + skills), delegates to subagents, runs scheduled jobs, and
 drives a real terminal and browser. It is extended primarily through **plugins and skills**,
@@ -557,15 +559,15 @@ session-storage, ...). Workflow rules (PR/issue/review/salvage process) live in 
 
 # ARO / HERMES UI MAPPING MASTER
 
-> **Mandatory:** Any agent performing Aro prototype → Desktop UI mapping must read this section before changing `apps/desktop`. The prototype is the visual/UX source of truth; Hermes is the complete functional source of truth.
+> **Mandatory:** Any agent performing OLYQA prototype → Desktop UI mapping must read this section before changing `apps/desktop`. The prototype is the visual/UX source of truth; Hermes is the complete functional source of truth.
 
 ## 1. Core rule
 
 **Do not copy the prototype literally. Translate it.**
 
-- **Aro Prototype** defines visual language, information architecture, interaction patterns, hierarchy, composition, and UX intent.
+- **OLYQA Prototype** defines visual language, information architecture, interaction patterns, hierarchy, composition, and UX intent.
 - **Hermes** defines functional capability, authoritative state, actions, RPC contracts, runtime, backend, sessions, tools, models, permissions, files, Git, terminal, voice, and live data.
-- Production = **Aro design language + complete Hermes functionality**.
+- Production = **OLYQA design language + complete Hermes functionality**.
 
 ## 2. Semantic mapping, not name matching
 
@@ -577,7 +579,7 @@ For every prototype concept:
 2. Identify the Hermes capability representing that meaning.
 3. Trace the authoritative Hermes state/store/hook.
 4. Trace the Hermes action/RPC.
-5. Build the Aro visual control around that real capability.
+5. Build the OLYQA visual control around that real capability.
 6. Determine what happens when it is unavailable.
 7. Check whether Hermes has important additional functionality the prototype does not show.
 
@@ -607,13 +609,13 @@ Determine what Hermes state actually means:
 
 > the active agent/runtime can accept and execute work
 
-Then compose the appropriate real Hermes signals and present them as the Aro Ready indicator.
+Then compose the appropriate real Hermes signals and present them as the OLYQA Ready indicator.
 
 Never invent `ready = true`.
 
 Other examples:
 
-| Aro concept | Hermes may represent it with | Rule |
+| OLYQA concept | Hermes may represent it with | Rule |
 |---|---|---|
 | Agent | session + runtime | map semantic meaning |
 | Ready | gateway/runtime/session readiness | derive from real state |
@@ -644,7 +646,7 @@ Search Hermes for an equivalent capability first. If none exists, omit it or sho
 
 **Do not remove it because the prototype does not show it.**
 
-Find the natural Aro location and extend the prototype's design language using its:
+Find the natural OLYQA location and extend the prototype's design language using its:
 - typography
 - spacing
 - radius
@@ -664,7 +666,7 @@ Before declaring a surface complete, perform both:
 **Prototype → Hermes**
 > What Hermes capability powers every prototype concept?
 
-**Hermes → Aro**
+**Hermes → OLYQA**
 > What important Hermes functionality is currently invisible, and where should it live?
 
 A migration is incomplete if it achieves visual similarity by deleting important Hermes functionality.
@@ -691,7 +693,7 @@ Hermes remains authoritative for:
 - backend execution
 - Electron/native capabilities
 
-Aro may reorganize and present these differently, but must not replace their authoritative state.
+OLYQA may reorganize and present these differently, but must not replace their authoritative state.
 
 ## 6. Never duplicate Hermes state
 
@@ -771,11 +773,11 @@ Rebuilding production JSX is allowed and often required.
 
 Examples:
 
-- Prototype model selector → Aro model selector shell → existing Hermes model state/action
-- Prototype Send → Aro Send → Hermes submit
-- Prototype Stop → Aro Stop → Hermes cancellation/halt
-- Prototype Ready → Aro Ready → real Hermes runtime/session/gateway state
-- Prototype Context ring → Aro Context ring → `useContextBreakdown()`
+- Prototype model selector → OLYQA model selector shell → existing Hermes model state/action
+- Prototype Send → OLYQA Send → Hermes submit
+- Prototype Stop → OLYQA Stop → Hermes cancellation/halt
+- Prototype Ready → OLYQA Ready → real Hermes runtime/session/gateway state
+- Prototype Context ring → OLYQA Context ring → `useContextBreakdown()`
 
 ## 10. Prototype data is never production data
 
@@ -818,7 +820,7 @@ Do not claim visual parity without actually comparing the running UI.
 
 For every significant surface, produce before implementation:
 
-| Prototype Concept | User Meaning | Prototype UI | Hermes Source | Hermes Action | Aro Production Surface | Hermes-Only Capability |
+| Prototype Concept | User Meaning | Prototype UI | Hermes Source | Hermes Action | OLYQA Production Surface | Hermes-Only Capability |
 |---|---|---|---|---|---|---|
 
 Also answer:
@@ -868,7 +870,7 @@ The goal is NOT:
 
 The goal is:
 
-> **Make Hermes feel like the Aro product without losing Hermes capability.**
+> **Make Hermes feel like the OLYQA product without losing Hermes capability.**
 
 ```
 ARO VISUAL LANGUAGE
@@ -884,7 +886,7 @@ HERMES BACKEND / RPC
 ARO DESKTOP
 ```
 
-Any agent working on Aro UI mapping should treat this section as the first-pass contract before inspecting or modifying production UI.
+Any agent working on OLYQA UI mapping should treat this section as the first-pass contract before inspecting or modifying production UI.
 
 
 ## 16. Prototype-required functionality may require real Hermes implementation
@@ -901,7 +903,7 @@ If a prototype control or workflow represents a useful product capability that i
 2. Search the entire Hermes codebase for an existing partial/equivalent capability before adding anything.
 3. If no adequate capability exists, **implement the missing functionality in Hermes at the correct architectural layer**.
 4. Expose it through the existing Hermes state/action/RPC/IPC patterns.
-5. Then build the Aro presentation on top of that real capability.
+5. Then build the OLYQA presentation on top of that real capability.
 6. Add tests for the new capability and its renderer integration.
 7. Keep the implementation general and reusable; do not hard-code it solely for the prototype.
 8. Do not invent fake data or simulated behavior while the real capability is being implemented.
@@ -934,12 +936,12 @@ The agent must distinguish:
 
 ### Architecture rule for missing capabilities
 
-Do NOT bypass Hermes architecture by placing business logic directly inside an Aro React component.
+Do NOT bypass Hermes architecture by placing business logic directly inside an OLYQA React component.
 
 Use the appropriate existing layer:
 
 ```
-Aro UI
+OLYQA UI
    ↓
 Desktop state/action adapter
    ↓
@@ -965,7 +967,7 @@ The agent must document:
 | What action/API changes it? | Existing or new contract |
 | What does failure look like? | Honest UI state |
 | How is it tested? | Unit/integration/E2E as appropriate |
-| Does it benefit non-Aro Hermes clients? | Prefer reusable capability |
+| Does it benefit non-OLYQA Hermes clients? | Prefer reusable capability |
 
 ### Do not use the safety rail as an excuse for incomplete migration
 
@@ -993,7 +995,7 @@ and Hermes has no reliable user-facing readiness concept:
 - determine what readiness actually means;
 - design the appropriate Hermes runtime/session readiness state;
 - expose it through the correct boundary;
-- render the Aro control from that real state.
+- render the OLYQA control from that real state.
 
 If the prototype has a feature that genuinely requires new backend behavior:
 
@@ -1006,7 +1008,7 @@ implement Hermes capability
        ↓
 expose real state/action
        ↓
-Aro UI presentation
+OLYQA UI presentation
 ```
 
 That is a valid and sometimes required migration path.
@@ -1017,7 +1019,7 @@ A missing prototype capability is complete only when:
 
 - the real Hermes capability exists;
 - its state is authoritative;
-- the Aro UI is driven by that state;
+- the OLYQA UI is driven by that state;
 - user actions invoke the real implementation;
 - failures are represented honestly;
 - no mock/demo state is used;

@@ -649,8 +649,8 @@ def _refresh_access_token(
         description = (
             "Nous Portal detected refresh-token reuse and revoked this session.\n"
             "This usually means an external process (monitoring script, "
-            "custom self-heal hook, or another Aro install sharing "
-            "~/.hermes/auth.json) called POST /api/oauth/token with Aro's "
+            "custom self-heal hook, or another OLYQA install sharing "
+            "~/.hermes/auth.json) called POST /api/oauth/token with OLYQA's "
             "refresh token without persisting the rotated token back.\n"
             "Nous refresh tokens are single-use — only Hermes may call the "
             "refresh endpoint. For health checks, use `aro auth status` "
@@ -1369,7 +1369,7 @@ def _nous_device_code_login(
     verify: bool | str = False if insecure else (ca_bundle if ca_bundle else True)
     if _is_remote_session():
         open_browser = False
-    print(f"Starting Aro login via {pconfig.name}...")
+    print(f"Starting OLYQA login via {pconfig.name}...")
     print(f"Portal: {portal_base_url}")
     if insecure:
         print("TLS verification: disabled (--insecure)")

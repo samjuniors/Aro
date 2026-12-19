@@ -1,4 +1,4 @@
-"""Aro — Web UI server: FastAPI app assembly, auth/host middleware, ``start_server``.
+"""OLYQA — Web UI server: FastAPI app assembly, auth/host middleware, ``start_server``.
 
 Route handlers live in ``web_routers/``; their helpers live in the sibling
 ``web_server_<concern>`` modules and are re-imported here so ``web_server.<name>``
@@ -55,7 +55,7 @@ except ImportError:
     except Exception:
         raise SystemExit(
             "Web UI requires fastapi and uvicorn.\n"
-            "Run aro pm repair, then restart Aro."
+            "Run aro pm repair, then restart OLYQA."
         )
 
 WEB_DIST = Path(os.environ["HERMES_WEB_DIST"]) if "HERMES_WEB_DIST" in os.environ else Path(__file__).parent / "web_dist"
@@ -383,7 +383,7 @@ def _get_pty_active_session_files(app: "FastAPI") -> dict[str, Path]:
     return _app_state_default(app, "pty_active_session_files", dict)
 
 
-app = FastAPI(title="Aro", version=get_version_info().base_version, lifespan=_lifespan)
+app = FastAPI(title="OLYQA", version=get_version_info().base_version, lifespan=_lifespan)
 
 
 # Memory-provider OAuth connect routes live in the memory layer, not here.
@@ -1441,9 +1441,9 @@ def _on_server_started(
     if headless:
         # Auth-gated JSON-RPC/WS only — announce the bind, not a URL. flush:
         # a piped stdout otherwise surfaces this minutes after the sentinel.
-        print(f"  Aro backend listening on {host}:{actual_port}", flush=True)
+        print(f"  OLYQA backend listening on {host}:{actual_port}", flush=True)
     else:
-        print(f"  Aro Web UI → http://{host}:{actual_port}")
+        print(f"  OLYQA Web UI → http://{host}:{actual_port}")
     _maybe_open_browser(host, actual_port, open_browser, initial_profile)
 
     if start_mcp_discovery_after_bind:

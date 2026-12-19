@@ -42,7 +42,7 @@ const FALLBACK_COPY: IntroCopy[] = [
     body: "Bring the code, question, or stuck part. I'll read the room before making changes."
   },
   {
-    headline: 'What should Aro look at?',
+    headline: 'What should OLYQA look at?',
     body: "Send the task, failing path, or half-formed plan. I'll help turn it into action."
   },
   {
@@ -134,7 +134,7 @@ function fallbackCopyForPersonality(personalityKey: string): IntroCopy[] {
       body: "Send the task, file, or rough idea. I'll use your configured voice and keep the work grounded in this repo."
     },
     {
-      headline: `What does ${label} Aro need to see?`,
+      headline: `What does ${label} OLYQA need to see?`,
       body: "Bring the context or the stuck part. I'll adapt to your configured personality."
     },
     {
@@ -142,7 +142,7 @@ function fallbackCopyForPersonality(personalityKey: string): IntroCopy[] {
       body: "Send the problem, file, or idea. I'll follow the personality you've configured."
     },
     {
-      headline: `What should ${label} Aro tackle?`,
+      headline: `What should ${label} OLYQA tackle?`,
       body: "Drop the task here. I'll keep the work grounded in the repo."
     },
     {
@@ -156,7 +156,7 @@ function pickCopy(copies: IntroCopy[], seed = 0): IntroCopy {
   return copies[Math.abs(seed) % copies.length] || FALLBACK_COPY[0]
 }
 
-const WORDMARK = 'ARO AGENT'
+const WORDMARK = 'OLYQA'
 
 function resolveCopy(personality?: string, seed?: number): IntroCopy {
   const personalityKey = normalizeKey(personality)
@@ -255,7 +255,7 @@ export function Intro({ personality, seed }: IntroProps) {
               ) : <LogoMark size={44} />}
             </div>
             <h1 className="m-0 font-display text-2xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink sm:text-3xl">
-              {charcoal ? 'What should we build?' : 'What should we build in Aro?'}
+              {charcoal ? 'What should we build?' : 'What should we build in OLYQA?'}
             </h1>
             {!activeProject && (
               <p className="mx-auto mt-2 max-w-md text-center text-aro-md text-pretty wrap-anywhere text-aro-ink-3">

@@ -1,7 +1,7 @@
 /**
  * aro-gateway-client.ts
  *
- * Client communication layer between Aro Desktop and Aro Cloud Gateway (Cloudflare Worker).
+ * Client communication layer between OLYQA Desktop and OLYQA Cloud Gateway (Cloudflare Worker).
  * Enforces BYOK key encapsulation: provider keys are passed per-request and NEVER persisted.
  * Redacts tokens and provider keys in any error or diagnostic trace.
  */
@@ -27,27 +27,27 @@ export const ALLOWED_AI_ROUTES = new Set([
 ])
 
 /**
- * Aro cloud authentication tokens and BYOK keys must go ONLY to the
+ * OLYQA cloud authentication tokens and BYOK keys must go ONLY to the
  * main-process configured Worker origin. Never trust a renderer-supplied
  * gateway URL, including apparently valid HTTPS URLs on attacker domains.
  */
 export function assertTrustedAroGatewayOrigin(requestedUrl: string, configuredUrl?: string): string {
   const normalize = (input?: string): string => {
-    if (!input || typeof input !== 'string') {throw new Error('Trusted Aro Cloud Gateway is not configured')}
+    if (!input || typeof input !== 'string') {throw new Error('Trusted OLYQA Cloud Gateway is not configured')}
     let url: URL
     try {
       url = new URL(input)
     } catch {
-      throw new Error('Invalid Aro Cloud Gateway URL')
+      throw new Error('Invalid OLYQA Cloud Gateway URL')
     }
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash || url.pathname !== '/') {
-      throw new Error('Aro Cloud Gateway requires a clean HTTPS origin')
+      throw new Error('OLYQA Cloud Gateway requires a clean HTTPS origin')
     }
     return url.origin
   }
   const pinned = normalize(configuredUrl)
   if (normalize(requestedUrl) !== pinned) {
-    throw new Error('Aro Cloud Gateway origin does not match the trusted configured origin')
+    throw new Error('OLYQA Cloud Gateway origin does not match the trusted configured origin')
   }
   return pinned
 }
@@ -152,7 +152,7 @@ export async function callGatewayAi(
   signal?: AbortSignal
 ): Promise<Response> {
   if (!ALLOWED_AI_ROUTES.has(route)) {
-    throw new Error(`Route ${route} is not an authorized AI route on Aro Gateway`)
+    throw new Error(`Route ${route} is not an authorized AI route on OLYQA Gateway`)
   }
   if (!idToken) {
     throw new Error('Authentication token required')

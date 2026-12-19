@@ -6,9 +6,9 @@ from typing import Callable
 
 
 def build_console_parser(subparsers, *, cmd_console: Callable) -> None:
-    """Attach the safe Aro Console REPL subcommand."""
+    """Attach the safe OLYQA Console REPL subcommand."""
     console_parser = subparsers.add_parser(
-        "console", help="Open the safe Aro command console",
-        description="Open a curated Aro command REPL. This is not a raw shell and "
-            "does not expose the full Aro CLI.")
+        "console", help="Open the safe OLYQA command console",
+        description="Open a curated OLYQA command REPL. This is not a raw shell and "
+            "does not expose the full OLYQA CLI.")
     console_parser.set_defaults(func=cmd_console)

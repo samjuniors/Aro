@@ -217,10 +217,10 @@ function Shell() {
     setSidebarSize(Math.max(240, profile.panels.sidebar));
     if (!profile.themes.includes(theme)) setTheme(profile.defaultTheme);
   }, [design]);
-  useEffect(() => { document.title = runningId ? "Working | Aro" : "Aro"; }, [runningId]);
+  useEffect(() => { document.title = runningId ? "Working | OLYQA" : "OLYQA"; }, [runningId]);
   useEffect(() => { if (!runningId) return; const i = window.setInterval(() => setLabel(LABELS[product][Math.floor(Math.random() * LABELS[product].length)]), 2200); return () => clearInterval(i); }, [runningId, product]);
   useEffect(() => { setOnboarding(!localStorage.getItem("aro.onboarding.done")); }, []);
-  const dismissOnboarding = () => { localStorage.setItem("aro.onboarding.done", "1"); setOnboarding(false); toast("Aro is ready — the doctor is in Settings if you need it", "mint"); };
+  const dismissOnboarding = () => { localStorage.setItem("aro.onboarding.done", "1"); setOnboarding(false); toast("OLYQA is ready — the doctor is in Settings if you need it", "mint"); };
   useEffect(() => () => { controller.current?.abort(); bridgeAbort.current?.abort(); clearTimers(); }, []);
 
   const setView = useCallback((next: ViewId) => {
@@ -409,7 +409,7 @@ function Shell() {
       for (const file of attachments) {
         if (file.size <= 128_000 && !/^(image|video|audio)\//.test(file.type)) fileContext.push(`File: ${file.name}\n${await file.text()}`);
       }
-      const messages: ChatMessage[] = [{ role: "system", content: `You are Aro, a helpful coding and task assistant. This connection supports chat only: you cannot edit files, execute commands, or claim to have tested changes. Permissions selected: ${mode}. Global rules: ${rules.join("; ")}. ${project ? `Project: ${project.name}. Project rules: ${(project.defaults?.rules ?? []).join("; ")}.` : "No project selected."}` }];
+      const messages: ChatMessage[] = [{ role: "system", content: `You are OLYQA, a helpful coding and task assistant. This connection supports chat only: you cannot edit files, execute commands, or claim to have tested changes. Permissions selected: ${mode}. Global rules: ${rules.join("; ")}. ${project ? `Project: ${project.name}. Project rules: ${(project.defaults?.rules ?? []).join("; ")}.` : "No project selected."}` }];
       for (const step of [...target.steps, user]) if (step.type === "user" || step.type === "text") messages.push({ role: step.type === "user" ? "user" : "assistant", content: step.text });
       if (fileContext.length) messages[messages.length - 1].content += `\n\n${fileContext.join("\n\n")}`;
       const usage = await streamLocalChat(provider, model, messages, (chunk) => {
@@ -629,12 +629,12 @@ function Boot() {
   return (
     <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-3 bg-void">
       <LogoMark size={42} />
-      <span className="font-display text-[13px] font-semibold tracking-[0.22em] text-ink-3 uppercase">Aro</span>
+      <span className="font-display text-[13px] font-semibold tracking-[0.22em] text-ink-3 uppercase">OLYQA</span>
       <span className="flex items-center gap-1.5 font-mono text-[10px] text-ink-4"><IconTerminal size={10} className="animate-breathe text-iris-soft" />attaching daemon…</span>
     </div>
   );
 }
 
 export default function App() {
-  return <AppProvider><WorkspaceProvider><ErrorBoundary label="Aro"><Shell /></ErrorBoundary></WorkspaceProvider></AppProvider>;
+  return <AppProvider><WorkspaceProvider><ErrorBoundary label="OLYQA"><Shell /></ErrorBoundary></WorkspaceProvider></AppProvider>;
 }

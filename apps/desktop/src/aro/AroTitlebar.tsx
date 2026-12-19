@@ -1,7 +1,7 @@
 /**
  * ARO TITLEBAR — Desktop Shell Header (Prototype Parity)
  *
- * Provides the unified top bar from the Aro Workbench prototype, fully wired
+ * Provides the unified top bar from the OLYQA Workbench prototype, fully wired
  * to the Hermes Electron application engine:
  *
  *  · Left:
@@ -12,7 +12,7 @@
  *      - Global search pill (openCommandPalette / ⌘K)
  *  · Right:
  *      - Keyboard shortcuts (⌘/)
- *      - Quick Settings popover (5 Aro themes, Terminal toggle, Workspace toggle,
+ *      - Quick Settings popover (5 OLYQA themes, Terminal toggle, Workspace toggle,
  *        Status bar toggle, Voice orb toggle, link to Settings)
  *      - Safe insets for native Windows/macOS titlebar controls & window dragging
  */
@@ -217,10 +217,10 @@ export function AroTitlebar() {
     workspaceOwnerLabels.default ||
     botScope?.workspaceTabTitle ||
     profileDisplayName ||
-    'Aro'
+    'OLYQA'
 
   const botName = botDisplayName
-  const botInitials = getInitials(profileDisplayName || botName || 'Aro')
+  const botInitials = getInitials(profileDisplayName || botName || 'OLYQA')
   const botAvatarColor = getAvatarColor(profileDisplayName || botName || 'default')
 
   const [profilePopoverOpen, setProfilePopoverOpen] = useState(false)
@@ -244,7 +244,7 @@ export function AroTitlebar() {
   // Project directory name from cwd if available
   const projectName =
     activeProject?.name ||
-    (currentCwd ? currentCwd.replace(/\\/g, '/').split('/').filter(Boolean).pop() || 'Aro' : 'Aro')
+    (currentCwd ? currentCwd.replace(/\\/g, '/').split('/').filter(Boolean).pop() || 'OLYQA' : 'OLYQA')
 
   // Platform Window Controls clearance
   const controlsPos = titlebarControlsPosition(connection?.windowButtonPosition, Boolean(connection?.isFullscreen))
@@ -279,7 +279,7 @@ export function AroTitlebar() {
       }}
     >
       <CodexWindowToolbar />
-      {/* ── Left Area: Sidebar toggle + Clean Aro Branding ── */}
+      {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
           <Tip label={t.aroTitlebar.showSidebarTip} side="bottom">
@@ -290,7 +290,7 @@ export function AroTitlebar() {
         <div className="flex items-center gap-1.5 px-1 select-none">
           <LogoMark size={18} />
           <span className="font-semibold text-aro-xs tracking-tight text-aro-ink font-aro-display">
-            Aro
+            OLYQA
           </span>
         </div>
         <WorkspaceModeMenu variant="titlebar" />
@@ -378,7 +378,7 @@ export function AroTitlebar() {
                   </span>
                 </div>
                 <span className="block truncate text-aro-xs text-aro-ink-4">
-                  {matchedProfile?.role || 'Aro Agent Bot'}
+                  {matchedProfile?.role || 'OLYQA Agent Bot'}
                 </span>
               </div>
             </div>

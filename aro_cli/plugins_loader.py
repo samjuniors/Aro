@@ -96,7 +96,7 @@ def _reserve_abandoned_loader_slot() -> None:
             return
     raise PluginLoadTimeout(
         f"not loaded: {_MAX_ABANDONED_LOADERS} abandoned plugin loader thread(s) are still running "
-        f"(plugins.load_timeout_seconds); restart Aro to retry"
+        f"(plugins.load_timeout_seconds); restart OLYQA to retry"
     )
 
 
@@ -169,7 +169,7 @@ def _serialized_replacement(method):
 
 @contextmanager
 def _plugin_home_scope(home: Path):
-    """Bind discovery and loading to the manager's immutable Aro home."""
+    """Bind discovery and loading to the manager's immutable OLYQA home."""
     token = set_hermes_home_override(home)
     try:
         yield
@@ -399,7 +399,7 @@ class PluginLoaderMixin:
             logger.warning(
                 "Plugin %s declares Python dependencies that are not "
                 "installed: %s. For an enabled plugin, run aro pm repair, "
-                "then restart Aro. Discovery does not install dependencies.",
+                "then restart OLYQA. Discovery does not install dependencies.",
                 key, ", ".join(missing),
             )
         else:

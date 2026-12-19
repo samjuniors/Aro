@@ -31,7 +31,7 @@ test('beta identity isolates app data and update feed from stable', () => {
   const beta = inspect('v1.0.0-beta.2')
   assert.equal(stable.identity.channel, 'latest')
   assert.equal(beta.identity.channel, 'beta')
-  assert.equal(beta.identity.displayName, 'Aro Beta')
+  assert.equal(beta.identity.displayName, 'OLYQA Beta')
   assert.equal(beta.identity.appNamePascal, 'AroBeta')
   assert.equal(beta.identity.cliName, 'aro-beta')
   assert.notEqual(beta.appId, stable.appId)
@@ -42,7 +42,7 @@ test('beta identity isolates app data and update feed from stable', () => {
   assert.equal(beta.feed[0].channel, 'beta')
 })
 
-test('beta installer filenames use Aro, independent of productName label', () => {
+test('beta installer filenames keep the Aro artifact prefix, independent of productName label', () => {
   const beta = inspect('v1.0.0-beta.2')
   assert.equal(beta.nsis.artifactName, 'Aro-${version}-${arch}-setup.${ext}')
 })

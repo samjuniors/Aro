@@ -204,7 +204,7 @@ export function main(argv = process.argv.slice(2)) {
     HERMES_DESKTOP_VARIANT: '', ARO_DESKTOP_VARIANT: '', HERMES_BUILD_COMMIT: '',
     ARO_BETA_NSIS_ONLY: '1',
     ARO_RELEASE_REPOSITORY: publicRepo }
-  console.log('Aro beta candidate:', tag, 'output:', directory)
+  console.log('OLYQA beta candidate:', tag, 'output:', directory)
   if (dryRun) {
     console.log('Environment: HERMES_PAYLOAD_TAG=' + tag)
     console.log('Build command: npm run build --workspace apps/desktop')

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ============================================================================
-# Aro Agent Setup Script — THE dev-environment entry point.
+# OLYQA Agent Setup Script — THE dev-environment entry point.
 # ============================================================================
 # Sets up the pm-managed development environment from a fresh clone:
 #   1. Stage the pinned uv from pm/lock.json (sha256-verified, into the pm
@@ -34,7 +34,7 @@ cd "$SCRIPT_DIR"
 export UV_NO_CONFIG=1
 
 echo ""
-echo -e "${GREEN}Aro Agent Setup${NC}"
+echo -e "${GREEN}OLYQA Agent Setup${NC}"
 echo -e "Agent by samjuniors"
 echo ""
 
@@ -181,7 +181,7 @@ fi
 # Publish user-facing launchers
 # ============================================================================
 
-echo -e "${CYAN}→${NC} Setting up Aro commands..."
+echo -e "${CYAN}→${NC} Setting up OLYQA commands..."
 bin_dir="$HOME/.local/bin"
 if [ "$os" = win32 ]; then
     bin_dir="$(cygpath -am "${ARO_HOME:-${HERMES_HOME:-${LOCALAPPDATA:-$HOME/AppData/Local}/aro}}/bin")"
@@ -190,7 +190,7 @@ if ! "$boot_py" -I -X utf8 aro_cli/_launchers.py "$bin_dir"; then
     echo -e "${RED}✗${NC} launcher publication failed" >&2
     exit 1
 fi
-echo -e "${GREEN}✓${NC} Published Aro commands in $bin_dir"
+echo -e "${GREEN}✓${NC} Published OLYQA commands in $bin_dir"
 
 # ============================================================================
 # Seed bundled skills into ~/.aro/skills/
@@ -209,7 +209,7 @@ elif [ -d "$SCRIPT_DIR/skills" ]; then
 fi
 
 echo ""
-echo -e "${GREEN}✓ Aro Setup complete!${NC}"
+echo -e "${GREEN}✓ OLYQA Setup complete!${NC}"
 echo ""
 echo "Next steps:"
 echo ""

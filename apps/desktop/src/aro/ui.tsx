@@ -1,12 +1,12 @@
 /**
  * ARO DESIGN SYSTEM — PRIMITIVE KIT (desktop port)
  *
- * Ported additively from the Aro Workbench prototype
+ * Ported additively from the OLYQA Workbench prototype
  * (src/workbench/components/ui.tsx). Same components, same behaviour, one
  * difference: every token utility is namespaced to the aro layer
  * (`bg-aro-*`, `text-aro-*`, `border-aro-line`, `shadow-aro-*`,
  * `animate-aro-*`, `font-aro-*`), so these primitives only ever paint with
- * the gated Aro token layer (see ./tokens.css) and can never pick up — or
+ * the gated OLYQA token layer (see ./tokens.css) and can never pick up — or
  * leak into — the host's own theme. `cn` is the host's existing helper.
  */
 

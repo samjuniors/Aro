@@ -1603,7 +1603,7 @@ export function ChatSidebar({
           <div className="flex items-center gap-2">
             <LogoMark size={20} />
             <span className="font-display text-base font-semibold tracking-tight text-aro-ink">
-              Aro{/* i18n-allow: brand */}
+              OLYQA{/* i18n-allow: brand */}
             </span>
           </div>
           <ProfileSwitcher compact />

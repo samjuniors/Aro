@@ -8,7 +8,7 @@ the human-merged approval gate; SHA bumps are new, re-reviewed PRs; ``removed.ya
 
 Live refresh: the docs build publishes the same data as ONE JSON document
 (``website/scripts/extract-plugins.py`` → ``/docs/api/plugin-catalog.json``, like the skills index), so
-an installed Aro sees new entries and removals without updating. A fetch failure reuses the last valid
+an installed OLYQA sees new entries and removals without updating. A fetch failure reuses the last valid
 cached copy regardless of age, then falls back to the in-tree copy when no valid cache exists.
 """
 
@@ -32,7 +32,7 @@ CATALOG_TIERS = ("official", "community")
 # Browse taxonomy for the catalog page / picker. Entries without one land on the Desktop shelf
 # (the common case for community submissions); "general" is for plugins that fit no shelf.
 CATALOG_CATEGORIES = ("desktop", "memory", "platform", "web", "tools", "voice", "automation", "models", "general")
-# Empty: Aro publishes no live plugin catalog yet, so it never contacts the inherited Nous docs host.
+# Empty: OLYQA publishes no live plugin catalog yet, so it never contacts the inherited Nous docs host.
 # ARO_PLUGIN_CATALOG_URL opts in to a published one; callers fall back to the in-tree catalog.
 LIVE_CATALOG_URL = os.environ.get("ARO_PLUGIN_CATALOG_URL", "")
 LIVE_CATALOG_TTL_SECONDS = 6 * 60 * 60
@@ -529,7 +529,7 @@ def entry_capability_summary(entry: PluginCatalogEntry) -> str:
     if entry.platforms:
         bits.append(f"Platforms: {', '.join(entry.platforms)}.")
     if entry.requires_hermes:
-        bits.append(f"Requires Aro {entry.requires_hermes}.")
+        bits.append(f"Requires OLYQA {entry.requires_hermes}.")
     if entry.known_issues:
         # #124058: informational — the catalog documents traps (unsupported
         # install-method/mode combinations); surface them at install prompts

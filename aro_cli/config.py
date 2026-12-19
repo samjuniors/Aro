@@ -1,4 +1,4 @@
-"""Configuration management for Aro: config.yaml / .env loading, saving,
+"""Configuration management for OLYQA: config.yaml / .env loading, saving,
 validation, migration, and the ``aro config`` command."""
 
 # Stale-module bridge — must run before ANY import below can bind a root-level symbol.
@@ -149,7 +149,7 @@ def validate_env_var_name_for_write(key: str) -> None:
         raise ValueError(
             f"Environment variable {key!r} is on the writer denylist. "
             "Names that influence subprocess execution (LD_PRELOAD, PYTHONPATH, PATH, EDITOR, ...) "
-            "or Aro runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) "
+            "or OLYQA runtime location and security policy (HERMES_HOME, HERMES_YOLO_MODE, ...) "
             "cannot be persisted via the env writer. If you really need this, edit ~/.hermes/.env "
             "directly.")
 
@@ -233,14 +233,14 @@ _NIX_STORE = Path("/nix/store")
 
 
 def is_managed() -> bool:
-    """Check if Aro is running in package-manager-managed mode."""
+    """Check if OLYQA is running in package-manager-managed mode."""
     return get_managed_system() is not None
 
 
 # Nix installs arrive by several routes (nix run, nix profile, system flake, home-manager) and
 # the running process cannot tell which, so the text names the routes instead of one command.
 _NIX_UPDATE_MSG = (
-    "Update Aro through the Nix source that installed it "
+    "Update OLYQA through the Nix source that installed it "
     "(e.g. nix profile upgrade, or update your flake input and rebuild with nixos-rebuild or home-manager switch)"
 )
 
@@ -265,7 +265,7 @@ def _install_method_stamp(path: Path) -> Optional[str]:
 
 
 def detect_install_method(project_root: Optional[Path] = None) -> str:
-    """Detect how Aro was installed: apt/docker/nix/nixos/home-manager/git/unknown.
+    """Detect how OLYQA was installed: apt/docker/nix/nixos/home-manager/git/unknown.
     Order: code-scoped ``<install tree>/.install_method`` stamp (authoritative) -> legacy
     ``$HERMES_HOME/.install_method`` -> managed marker -> /nix/store path -> .git dir -> unknown.
     The stamp lives next to the code because HERMES_HOME is shared data: a container and a host
@@ -355,7 +355,7 @@ def recommended_update_command() -> str:
 _DOCKER_UPDATE_MESSAGE = """\
 ✗ ``aro update`` doesn't apply inside the Docker container.
 
-Aro runs as a published image (nousresearch/hermes-agent), not a
+OLYQA runs as a published image (nousresearch/hermes-agent), not a
 git checkout — the container has no working tree to pull into.  Update by
 pulling a fresh image and restarting your container instead:
 
@@ -387,12 +387,12 @@ def format_docker_update_message() -> str:
     return _DOCKER_UPDATE_MESSAGE
 
 
-def format_managed_message(action: str = "modify this Aro installation") -> str:
+def format_managed_message(action: str = "modify this OLYQA installation") -> str:
     """Build a user-facing error for managed installs."""
     managed_system = get_managed_system() or "a package manager"
     return (
-        f"Cannot {action}: this Aro installation is managed by {managed_system}.\n"
-        "Use your package manager to upgrade or reinstall Aro.")
+        f"Cannot {action}: this OLYQA installation is managed by {managed_system}.\n"
+        "Use your package manager to upgrade or reinstall OLYQA.")
 
 
 def managed_error(action: str = "modify configuration"):
@@ -464,7 +464,7 @@ def require_parseable_user_config(*, ignore_user_config: bool = False) -> None:
     backup_path = backup_config(config_path, "corrupt")
     where = _yaml_error_location(parse_error)
     message = (
-        f"Aro stopped because your settings file ({config_path}) has a formatting error"
+        f"OLYQA stopped because your settings file ({config_path}) has a formatting error"
         f"{f' at {where}' if where else ''}. Fix it with `aro config edit` and check with "
         "`aro config check`, or add --ignore-user-config to run once with default settings.")
     if backup_path is not None:
@@ -1219,7 +1219,7 @@ def _validate_quoted_containers(config: Dict[str, Any], issues: List[ConfigIssue
             continue
         if isinstance(parsed, (list, dict)):
             _issue(issues, "warning",
-                   f"{key} is the quoted string {value!r} — Aro expects a YAML {kind} here "
+                   f"{key} is the quoted string {value!r} — OLYQA expects a YAML {kind} here "
                    "and every reader ignores the string",
                    f"Run: aro config set {key} {shlex.quote(value)}  (stores a real {kind}), "
                    "or remove the quotes in config.yaml")
@@ -1250,7 +1250,7 @@ def validate_config_structure(config: Optional[Dict[str, Any]] = None) -> List["
 
     if cp and not config.get("model"):
         _issue(issues, "warning",
-               "custom_providers defined but no 'model' section — Aro won't know which provider to use",
+               "custom_providers defined but no 'model' section — OLYQA won't know which provider to use",
                "Add a model section:\n  model:\n    provider: custom\n    default: your-model-name\n"
                "    base_url: https://...")
 
@@ -1316,7 +1316,7 @@ def _persist_migration(config: Dict[str, Any]) -> None:
     persist values that DIFFER from the schema default, plus explicit removals/renames of user
     data. Every migration step MUST write through here (``save_config`` with default-stripping
     ON, no ``merge_existing``) so the invariant cannot regress one migration at a time. A migration
-    is Aro's own write, never a user turning a feature off."""
+    is OLYQA's own write, never a user turning a feature off."""
     from aro_cli.observability.shared_metrics_disabled import hermes_applied_write
 
     with hermes_applied_write():
@@ -2197,7 +2197,7 @@ def terminal_config_env_var_for_key(key: str) -> Optional[str]:
 
 
 def _is_ssh_remote_tilde_cwd(backend: str, cwd: str) -> bool:
-    """Whether the remote SSH shell must expand *cwd* itself: ``~`` expanded on the Aro host
+    """Whether the remote SSH shell must expand *cwd* itself: ``~`` expanded on the OLYQA host
     would name the host/container home instead of the SSH user's."""
     return (backend or "").strip().lower() == "ssh" and (cwd == "~" or cwd.startswith("~/"))
 
@@ -2782,7 +2782,7 @@ def _managed_source(filename: str):
 
 # First line of a .env whose provider keys were moved into the encrypted vault (agent/env_vault.py).
 _ENV_VAULT_NOTE = (
-    "# Aro keeps provider API keys encrypted in .env.encrypted. "
+    "# OLYQA keeps provider API keys encrypted in .env.encrypted. "
     "A key you add here is moved there on the next start."
 )
 
@@ -3042,7 +3042,7 @@ def save_env_value_secure(key: str, value: str) -> Dict[str, Any]:
 
 def reload_env() -> int:
     """Re-read ~/.hermes/.env into os.environ; returns count of vars changed.
-    Removes deleted vars only when known to Aro (OPTIONAL_ENV_VARS and _EXTRA_ENV_KEYS) so
+    Removes deleted vars only when known to OLYQA (OPTIONAL_ENV_VARS and _EXTRA_ENV_KEYS) so
     unrelated environment is never clobbered."""
     env_vars = load_env()
     count = 0
@@ -3301,7 +3301,7 @@ def show_config():
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│              ☤ Aro Configuration                    │", Colors.CYAN))
+    print(color("│              ☤ OLYQA Configuration                    │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
     _show_managed_banner()
 
@@ -3764,7 +3764,7 @@ def _write_user_config(config_path: Path, user_config: Dict[str, Any]) -> None:
 def _print_unknown_key_notice(key: str, suggestion: Optional[str]) -> None:
     print(color(
         f"⚠ '{key}' is not a recognized config key — it was saved anyway, "
-        "but Aro may not read it.", Colors.YELLOW))
+        "but OLYQA may not read it.", Colors.YELLOW))
     if suggestion:
         print(color(f"  Did you mean: {suggestion}", Colors.YELLOW))
     # The env bridge covers custom TOP-LEVEL keys only; an unseeded nested path (``stt.provider``)
@@ -3970,7 +3970,7 @@ def get_config_value(key: str, *, as_json: bool = False, raw: bool = False):
         is_known, suggestion = _validate_config_key(key)
         if not is_known:
             print(color(
-                f"⚠ '{key}' is not a recognized config key — Aro may not read it; the value "
+                f"⚠ '{key}' is not a recognized config key — OLYQA may not read it; the value "
                 "printed above comes from your config file.", Colors.YELLOW), file=sys.stderr)
             if suggestion:
                 print(color(f"  Did you mean: {suggestion}", Colors.YELLOW), file=sys.stderr)

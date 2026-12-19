@@ -109,8 +109,8 @@ describe('alias identity survives the hosted handoff (#89131)', () => {
 
     expect(aliasIdentityFor(otherDefault)).toBeNull()
     expect(displayName(otherDefault, null)).toBe('Personal')
-    // Local default while the ACTIVE gateway is local: untouched "Aro".
-    expect(displayName({ name: 'default' }, null)).toBe('Aro')
+    // Local default while the ACTIVE gateway is local: untouched "OLYQA".
+    expect(displayName({ name: 'default' }, null)).toBe('OLYQA')
   })
 
   it('fails closed when two aliases claim one backend row', () => {

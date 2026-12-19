@@ -1153,7 +1153,7 @@ def _strip_vendor_prefix(model_id: str) -> str:
 
 
 def model_supports_fast_mode(model_id: Optional[str]) -> bool:
-    """Return whether Aro should expose the /fast toggle for this model."""
+    """Return whether OLYQA should expose the /fast toggle for this model."""
     from agent.model_metadata import is_grok_46_family
 
     return (

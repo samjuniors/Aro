@@ -115,7 +115,7 @@ def sync_org_auto_propose() -> bool:
 
 def sync_default_opt_in() -> bool:
     """False (default): opt-IN -- a skill syncs only after ``aro sync enable`` or a plane manifest
-    opting it in. True: opt-OUT -- every eligible skill syncs unless disabled (Aro Cloud default)."""
+    opting it in. True: opt-OUT -- every eligible skill syncs unless disabled (OLYQA Cloud default)."""
     return _sync_config_bool("HERMES_SYNC_DEFAULT_OPT_IN", "default_opt_in", default=False)
 
 
@@ -221,7 +221,7 @@ def _default_device_label() -> str:
 
 def stable_device_id() -> str:
     """Per-device label at ~/.hermes/skills/.sync_device_id. An existing file always wins; else seeded
-    from HERMES_SYNC_DEVICE_NAME (first use only, for Aro Cloud) or a friendly default, then persisted."""
+    from HERMES_SYNC_DEVICE_NAME (first use only, for OLYQA Cloud) or a friendly default, then persisted."""
     with suppress(OSError):
         val = _device_id_path().read_text(encoding="utf-8-sig").strip()
         if val:

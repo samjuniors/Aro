@@ -258,7 +258,7 @@ function Set-GitRedirect {
 "@ | Set-Content -LiteralPath $gitCfg -Encoding ASCII
     $env:GIT_CONFIG_GLOBAL = $gitCfg
     # Historical install.ps1 releases default to NousResearch/hermes-agent.
-    # Their supported override must point at the staged Aro repo as well.
+    # Their supported override must point at the staged OLYQA repo as well.
     $env:HERMES_REPO_URL = $RepoUrlHttps
 
     # check it worked
@@ -362,7 +362,7 @@ function Get-InstalledHead {
 }
 
 # The packaged desktop app's process names: Aro.exe today, Hermes.exe before the rename.
-$DesktopProcessNames = @("Aro", "Hermes")
+$DesktopProcessNames = @("OLYQA", "Aro", "Hermes")
 
 function Get-DesktopExe {
     foreach ($c in @(

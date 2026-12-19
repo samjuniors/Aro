@@ -1,30 +1,30 @@
-# ADR-0031: Hermes Dependency Audit and Native Aro Runtime Migration
+# ADR-0031: Hermes Dependency Audit and Native OLYQA Runtime Migration
 
 - **Status:** Approved / In Progress
 - **Date:** 2026-11-21
-- **Supersedes / Extends:** ADR-0028 (Aro Independent Runtime and Billing), ADR-0030 (Aro Cloud Gateway and Hermes Retirement)
-- **Author:** Aro Architecture Team / samjuniors
+- **Supersedes / Extends:** ADR-0028 (OLYQA Independent Runtime and Billing), ADR-0030 (OLYQA Cloud Gateway and Hermes Retirement)
+- **Author:** OLYQA Architecture Team / samjuniors
 
 ---
 
 ## 1. Executive Summary
 
-Aro is an independent agent product. While Hermes is retained as a legacy/optional backend provider and CLI engine, Aro Desktop must not require Hermes Gateway (`hermes serve`), Nous Authentication, or Nous Billing for its primary desktop, cloud, or offline workflows.
+OLYQA is an independent agent product. While Hermes is retained as a legacy/optional backend provider and CLI engine, OLYQA Desktop must not require Hermes Gateway (`hermes serve`), Nous Authentication, or Nous Billing for its primary desktop, cloud, or offline workflows.
 
 This audit maps:
 1. All current Hermes-compatible HTTP/REST/WebSocket consumers across the desktop app.
-2. Existing Aro direct-stdio capabilities (`python -u -m tui_gateway.entry`).
+2. Existing OLYQA direct-stdio capabilities (`python -u -m tui_gateway.entry`).
 3. Exact functional mapping between `/api/*` REST endpoints and stdio JSON-RPC 2.0 methods.
 4. Functionality that would fail if `hermes serve` were completely disabled.
 5. All legacy Nous services, portal, telemetry, or billing touchpoints.
-6. External skill discovery dependencies and the path to an independent Aro skills catalog.
+6. External skill discovery dependencies and the path to an independent OLYQA skills catalog.
 7. Data migration, profile isolation, and backward compatibility requirements.
 
 ---
 
 ## 2. Inventory of Hermes-Compatible HTTP/REST & WebSocket Consumers
 
-Currently, Aro Desktop connects to the agent runtime via two main paths:
+Currently, OLYQA Desktop connects to the agent runtime via two main paths:
 - **WebSocket (`/api/ws`)**: Managed by `JsonRpcGatewayClient` in `apps/desktop/src/api/client.ts` via `HermesGateway`. Used for interactive agent sessions, prompt streaming, turn execution, tool progress, and approvals.
 - **REST (`/api/*`)**: Managed by `hermesApi<T>()` in `apps/desktop/src/api/client.ts` routing through Electron main IPC `'hermes:api'` to a locally running FastAPI server (`hermes serve`).
 
@@ -45,9 +45,9 @@ Currently, Aro Desktop connects to the agent runtime via two main paths:
 
 ---
 
-## 3. Existing Aro Direct-Stdio Capabilities
+## 3. Existing OLYQA Direct-Stdio Capabilities
 
-Aro already possesses a fully functional, headless direct-stdio architecture that bypasses `hermes serve` entirely:
+OLYQA already possesses a fully functional, headless direct-stdio architecture that bypasses `hermes serve` entirely:
 
 1. **Child Process (`python -u -m tui_gateway.entry`)**:
    - Implements JSON-RPC 2.0 over standard input and standard output.
@@ -143,7 +143,7 @@ bulk update and legacy direct one-step destructive routes stay blocked.
 **Remaining release risks:** A queued job receipt is not a filesystem
 transaction. If the Windows worker dies during a rename/replacement, the
 previous copy may require manual restoration from its backup. The exclusive
-lock only covers Aro-native workers, not arbitrary external/legacy skill
+lock only covers OLYQA-native workers, not arbitrary external/legacy skill
 writers or manual edits. Source bytes may change between UI preview and the
 installer fetch; the actual installer scans the bytes it uses. Backup cleanup,
 restore UI, cross-worker tests, profile authorization, and Windows crash/restart
@@ -303,7 +303,7 @@ If the background `hermes serve` process is stopped and `direct-stdio` is active
 
 ## 6. Audit of Legacy Nous Services, Portal, and Billing Touchpoints
 
-Aro must never require Nous accounts, subscriptions, or telemetry:
+OLYQA must never require Nous accounts, subscriptions, or telemetry:
 
 1. **Portal Auth / URLs**:
    - `apps/desktop/src/api/toolsets.ts`: `needs_nous_auth` flag for managed browser/computer-use.
@@ -315,7 +315,7 @@ Aro must never require Nous accounts, subscriptions, or telemetry:
 3. **Billing & Subscriptions**:
    - `apps/desktop/src/app/settings/billing/aro-billing-contract.ts` enforces `ARO_LIVE_PAYMENTS_ENABLED = false`.
    - Real billing is strictly BYOK (users pay model providers directly via their own API keys).
-   - Aro Cloud Gateway (PR #46) enforces `byok_only: true` on Cloudflare free tier.
+   - OLYQA Cloud Gateway (PR #46) enforces `byok_only: true` on Cloudflare free tier.
 
 ---
 
@@ -327,8 +327,8 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 ```
 
 ### Independence Strategy:
-1. **Configurable Catalog URL**: Use `ARO_SKILLS_INDEX_URL` when configured. `HERMES_SKILLS_INDEX_URL` is an explicit legacy opt-in only; Aro's default does not contact Nous.
-2. **Offline behavior**: Cache Aro's index separately from any legacy cache. No consolidated offline catalog is currently shipped; the documented `website/static/api/skills-index.json` is absent. Official bundled skills can still be discovered, but online community search depends on independent public registries until Aro ships its own index.
+1. **Configurable Catalog URL**: Use `ARO_SKILLS_INDEX_URL` when configured. `HERMES_SKILLS_INDEX_URL` is an explicit legacy opt-in only; OLYQA's default does not contact Nous.
+2. **Offline behavior**: Cache OLYQA's index separately from any legacy cache. No consolidated offline catalog is currently shipped; the documented `website/static/api/skills-index.json` is absent. Official bundled skills can still be discovered, but online community search depends on independent public registries until OLYQA ships its own index.
 3. **Local Skills & Custom Skills**: Allow installing skills from local directories, git repositories, or zip archives without requiring the centralized index.
 4. **Security Integrity**:
    - Enforce path traversal guards (`_is_path_redirect`, `_resolve_lock_install_path`).

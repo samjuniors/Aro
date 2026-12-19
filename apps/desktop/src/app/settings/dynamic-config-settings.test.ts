@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { aroConfigSettingDescriptors, visibleAroConfigSettings } from './dynamic-config-settings'
 
-describe('Aro dynamic config settings descriptors', () => {
+describe('OLYQA dynamic config settings descriptors', () => {
   it('uses backend schema instead of manufacturing unsupported controls', () => {
     const result = aroConfigSettingDescriptors({
       section: 'safety',

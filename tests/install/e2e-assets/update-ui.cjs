@@ -57,7 +57,7 @@ async function openAbout(page, { prepare, log, shot, confirmSettings = false, hi
       } catch (error) { log(`[overlay] settings click failed: ${String(error).split('\n')[0]}`) }
     }
     if (!opened) {
-      // Aro's codex shell hides the rail gear; Settings lives in the profile menu.
+      // OLYQA's codex shell hides the rail gear; Settings lives in the profile menu.
       try {
         await page.getByRole('button', { name: /^open profile menu/i }).first().click({ timeout: 2_500 })
         await page.getByRole('menuitem', { name: /^settings$/i }).first().click({ timeout: 2_500 })

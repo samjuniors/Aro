@@ -17,7 +17,7 @@ def _store():
 
 class LocalLoginBackend(LoginBackend):
     name = "local"
-    display_name = "Aro vault"
+    display_name = "OLYQA vault"
     prefix = "vault_"
 
     def list_items(self) -> List[VaultItemMeta]:

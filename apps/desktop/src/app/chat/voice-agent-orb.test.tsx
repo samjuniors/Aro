@@ -163,7 +163,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
       <VoiceAgentOrb onEndConversation={onEndConversation} onStartConversation={onStartConversation} />
     )
     fireEvent.click(screen.getByTestId('orb-toggle-button'))
-    expect(screen.getByRole('dialog', { name: 'Aro Companion' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'OLYQA Companion' })).toBeTruthy()
     expect(onStartConversation).not.toHaveBeenCalled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Start voice conversation' }))
@@ -233,7 +233,7 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
 
     act(() => requestCompanionPanel())
 
-    expect(screen.getByRole('dialog', { name: 'Aro Companion' })).toBeTruthy()
+    expect(screen.getByRole('dialog', { name: 'OLYQA Companion' })).toBeTruthy()
     expect(onStartConversation).not.toHaveBeenCalled()
     expect(onDictate).not.toHaveBeenCalled()
     expect($companionOpenRequest.get()).toBe(0)
@@ -243,11 +243,11 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
     act(() => $companionOpenRequest.set(Date.now() - 60_000))
     render(<VoiceAgentOrb />)
 
-    expect(screen.queryByRole('dialog', { name: 'Aro Companion' })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: 'OLYQA Companion' })).toBeNull()
     expect($companionOpenRequest.get()).toBe(0)
   })
 
-  it('uses the original Aro Wisp when no Petdex asset is installed', () => {
+  it('uses the original OLYQA Wisp when no Petdex asset is installed', () => {
     const startVoice = vi.fn()
     const { baseElement } = render(<VoiceAgentOrb onStartConversation={startVoice} />)
     const companion = baseElement.querySelector('[data-testid="voice-agent-orb"]')

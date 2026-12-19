@@ -19,7 +19,7 @@ afterEach(() => {
   $companionAppearance.set('auto')
 })
 
-describe('Aro Companion appearance', () => {
+describe('OLYQA Companion appearance', () => {
   it('keeps existing Petdex visuals when a pet is installed and auto is selected', () => {
     expect(resolveCompanionSkin('auto', true)).toBe('pet')
     expect(resolveCompanionSkin('auto', false)).toBe('wisp')
@@ -39,7 +39,7 @@ describe('Aro Companion appearance', () => {
     expect(readCompanionAppearance()).toBe('orb')
   })
 
-  it('updates companion appearance when another Aro window changes this device-local preference', () => {
+  it('updates companion appearance when another OLYQA window changes this device-local preference', () => {
     localStorage.setItem(COMPANION_APPEARANCE_KEY, 'orb')
     window.dispatchEvent(new StorageEvent('storage', {
       key: COMPANION_APPEARANCE_KEY,

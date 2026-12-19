@@ -39,7 +39,7 @@ function createMockSupervisor(overrides?: Partial<AroRuntimeSupervisor>): AroRun
 
 const restOk = (data: unknown) => ({ status: 200, content_type: 'application/json', text: JSON.stringify(data) })
 
-describe('Aro Stdio REST Bridge', () => {
+describe('OLYQA Stdio REST Bridge', () => {
   it('detects direct-stdio mode correctly', () => {
     const supervisor = createMockSupervisor({ getTransportMode: () => 'direct-stdio' })
     expect(isAroDirectStdioMode(supervisor)).toBe(true)

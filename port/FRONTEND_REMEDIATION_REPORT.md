@@ -1,4 +1,4 @@
-# Aro Agent — Phase 7B Frontend Remediation Report
+# OLYQA Agent — Phase 7B Frontend Remediation Report
 
 **Date:** 2026-10-16<br>
 **Repository:** E:/Projects/SamjuniorsProducts/Aro<br>
@@ -13,7 +13,7 @@ This remediation resolves all six findings in the approved Phase 7A issue regist
 
 The focused regression command passes 67 tests across six UI files. Typecheck, changed-file ESLint, and the desktop production build pass. The full UI run is not green: 10,685 tests passed, 19 were skipped, and 3 failed across five files; three timeout suites passed when rerun alone, while two voice-preference assertions and one Windows-incompatible POSIX-shell case remain. Repository-wide lint also reports existing issues outside the touched-file set.
 
-This does not establish Codex-level parity or production readiness. No app-ready Aro workspace or Codex reference was available for visual inspection, so there are no before/after comparison screenshots and no live visual score. Settings, other routes, themes, and the requested viewport matrix were not opened or verified. The broad Phase 7B acceptance criteria therefore remain incomplete even though every registered Phase 7A finding is addressed.
+This does not establish Codex-level parity or production readiness. No app-ready OLYQA workspace or Codex reference was available for visual inspection, so there are no before/after comparison screenshots and no live visual score. Settings, other routes, themes, and the requested viewport matrix were not opened or verified. The broad Phase 7B acceptance criteria therefore remain incomplete even though every registered Phase 7A finding is addressed.
 
 ## 2. Phase 7A findings
 
@@ -30,9 +30,9 @@ No Phase 7A finding remains open. This statement is limited to the six registere
 
 ## 3. Design system and shared component changes
 
-The Aro theme layer adds shared focus-ring, panel/menu/composer shadow, and control/panel/overlay radius tokens in apps/desktop/src/aro/tokens.css. apps/desktop/src/aro/host-theme.css applies a consistent focus language, calmer shell/sidebar states, floating-surface elevation, scroll treatment, narrow titlebar behavior, and reduced-motion transition handling. apps/desktop/DESIGN.md documents these tokens and the Aro primitive semantics.
+The OLYQA theme layer adds shared focus-ring, panel/menu/composer shadow, and control/panel/overlay radius tokens in apps/desktop/src/aro/tokens.css. apps/desktop/src/aro/host-theme.css applies a consistent focus language, calmer shell/sidebar states, floating-surface elevation, scroll treatment, narrow titlebar behavior, and reduced-motion transition handling. apps/desktop/DESIGN.md documents these tokens and the OLYQA primitive semantics.
 
-The Aro primitive kit in apps/desktop/src/aro/ui.tsx now gives button-like controls explicit button types, adds disabled affordances, narrows transitions to relevant properties, and improves menu, select, segmented-control, tab, and tooltip semantics/focus behavior. These are scoped frontend changes; they do not replace the host application design system or constitute an audit of every component.
+The OLYQA primitive kit in apps/desktop/src/aro/ui.tsx now gives button-like controls explicit button types, adds disabled affordances, narrows transitions to relevant properties, and improves menu, select, segmented-control, tab, and tooltip semantics/focus behavior. These are scoped frontend changes; they do not replace the host application design system or constitute an audit of every component.
 
 The model catalog now keeps its menu open when a model selection reports failure and closes it after a successful selection. The model popup is constrained to the available window width. Compact external-IDE controls retain an accessible name while avoiding a label collision in the workspace toolbar.
 
@@ -40,7 +40,7 @@ The model catalog now keeps its menu open when a model selection reports failure
 
 | Surface | Changes | Verification |
 |---|---|---|
-| / — session/chat shell | Workspace panel lifecycle and tab focus behavior; Launchpad search copy/empty state; Context label; model popup sizing and selection feedback; compact IDE toolbar label; shared Aro shell polish. | Focused panel/Launchpad/model tests, typecheck, lint, build. No live route inspection. |
+| / — session/chat shell | Workspace panel lifecycle and tab focus behavior; Launchpad search copy/empty state; Context label; model popup sizing and selection feedback; compact IDE toolbar label; shared OLYQA shell polish. | Focused panel/Launchpad/model tests, typecheck, lint, build. No live route inspection. |
 | Dynamic session view | Same shared chat/composer/workspace components are affected. Session lifecycle and backend wiring were not changed. | No live session opened. |
 | Other registered routes | No route-specific changes were made in this remediation. | Not opened or visually verified. |
 
@@ -89,7 +89,7 @@ The full-suite failures are reported rather than suppressed. The focused changes
 
 ## 11. Screenshots and Codex comparison
 
-No before/after comparison screenshots were produced. The Codex desktop reference and an app-ready Aro Electron workspace were unavailable in the environment. Playwright captured a diagnostic failure screenshot at apps/desktop/test-results/boot-dev-mode-boot-with-mo-4d36b-boots-and-app-becomes-ready/test-failed-1.png; it shows the app still in first-run setup/connecting state with Gateway offline, not a ready workspace state. The screenshot case reported that no baseline was available, so it did not perform a visual comparison. The earlier audit recorded zero live route openings, zero manual app interactions, and zero Codex comparisons. No screenshot parity or Codex score is claimed.
+No before/after comparison screenshots were produced. The Codex desktop reference and an app-ready OLYQA Electron workspace were unavailable in the environment. Playwright captured a diagnostic failure screenshot at apps/desktop/test-results/boot-dev-mode-boot-with-mo-4d36b-boots-and-app-becomes-ready/test-failed-1.png; it shows the app still in first-run setup/connecting state with Gateway offline, not a ready workspace state. The screenshot case reported that no baseline was available, so it did not perform a visual comparison. The earlier audit recorded zero live route openings, zero manual app interactions, and zero Codex comparisons. No screenshot parity or Codex score is claimed.
 
 | Dimension | Phase 7A evidence | Phase 7B evidence | Codex parity result |
 |---|---|---|---|
@@ -106,7 +106,7 @@ All six confirmed Phase 7A findings are addressed. There are no known unresolved
 
 The following acceptance items remain blocked or incomplete: complete settings improvements, route-by-route live review, panel open/close/resize validation in an app-ready Electron workspace, all adapter error/loading states, all seven requested viewport sizes, theme/density combinations, reduced-motion runtime review, accessibility audit, console/network/runtime inspection, comparative screenshots, Codex parity scoring, repository-wide lint, and a green full UI suite.
 
-**Assessment: not ready for production-quality sign-off.** The focused remediation is ready for lead review; full Phase 7B acceptance requires the remaining live visual and regression checks to be completed in an inspectable Aro/Codex environment and the reported suite/lint failures to be triaged.
+**Assessment: not ready for production-quality sign-off.** The focused remediation is ready for lead review; full Phase 7B acceptance requires the remaining live visual and regression checks to be completed in an inspectable OLYQA/Codex environment and the reported suite/lint failures to be triaged.
 
 ## 13. Change ledger
 

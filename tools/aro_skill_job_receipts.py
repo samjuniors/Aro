@@ -1,4 +1,4 @@
-"""Profile-private, atomic receipts for native Aro Skills Hub background jobs.
+"""Profile-private, atomic receipts for native OLYQA Skills Hub background jobs.
 
 Each opaque job ID maps to a bounded JSON record under its own profile home.
 Receipts are diagnostic/status evidence, not authorization to use a skill.
@@ -125,7 +125,7 @@ def recover_interrupted(owner: str, data: dict) -> dict:
         "finished_epoch": time.time(),
         "lines": [
             *data["lines"],
-            "Aro worker restarted during this action. Completion is unknown; "
+            "OLYQA worker restarted during this action. Completion is unknown; "
             "check installed skills before retrying.",
         ][-_MAX_LINES:],
     }

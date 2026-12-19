@@ -1,4 +1,4 @@
-"""OpenRouter API key probe shared by Aro tools."""
+"""OpenRouter API key probe shared by OLYQA tools."""
 
 import os
 

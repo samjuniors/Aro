@@ -124,7 +124,7 @@ export function AroAgentsPage({ onStart }: { onStart?: (id: string) => void } = 
       }
 
       toast(
-        `Saved ${id} as workspace adapter preference. Note: Aro session turns execute through the active profile model; this preference is stored locally.`,
+        `Saved ${id} as workspace adapter preference. Note: OLYQA session turns execute through the active profile model; this preference is stored locally.`,
         'iris'
       )
     },

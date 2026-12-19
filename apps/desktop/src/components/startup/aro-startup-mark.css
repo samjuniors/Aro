@@ -1,4 +1,15 @@
-/* Restrained satin-silver ribbon shimmer animation */
+/* OLYQA mark colours follow the brand kit per colour scheme:
+   dark  = Crisp White bands + Electric Mint triangle
+   light = Deep Charcoal bands + Signal Green triangle */
+.olyqa-mark-bands {
+  fill: light-dark(#121214, #ffffff); /* design-allow: OLYQA brand mark ink */
+}
+
+.olyqa-mark-signal {
+  fill: light-dark(#16a34a, #4ade80); /* design-allow: OLYQA brand mark signal */
+}
+
+/* Restrained light sweep across the mark */
 @keyframes aro-ribbon-shimmer-sweep {
   0% {
     transform: translateX(-100%);

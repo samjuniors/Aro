@@ -164,7 +164,7 @@ def _pid_passwd_home(pid: int) -> str | None:
 
 
 def _hermes_home_for_pid(pid: int) -> str | None:
-    """The Aro home *pid* runs on, tri-state: ``None`` ONLY when its environment is unreadable
+    """The OLYQA home *pid* runs on, tri-state: ``None`` ONLY when its environment is unreadable
     (another user, hardened ``/proc``) — callers spare those, never guess.
 
     A readable environment always resolves, replaying ``_apply_profile_override`` on the target's
@@ -265,10 +265,10 @@ def _normalized_home_for_compare(home: str) -> str:
 
 
 def _pids_owned_by_hermes_home(pids: list[int], home: str) -> list[int]:
-    """Return only *pids* whose resolved Aro home (``_hermes_home_for_pid``) is ``home``.
+    """Return only *pids* whose resolved OLYQA home (``_hermes_home_for_pid``) is ``home``.
 
     Dashboard argv is discovery-only: it is not an ownership proof because
-    several Aro installs and profiles can run the same command on one
+    several OLYQA installs and profiles can run the same command on one
     machine.  An unreadable process environment is deliberately not treated
     as a match, so a stop request fails closed rather than taking down an
     unrelated backend.
@@ -833,7 +833,7 @@ _HEX32 = set("0123456789abcdef")
 
 
 def _hermes_home_dir() -> Path:
-    """The process's Aro home: remote-backend locks are a process-level asset, so a request scoped
+    """The process's OLYQA home: remote-backend locks are a process-level asset, so a request scoped
     to another profile must still see the same lock dir."""
     from hermes_constants import get_process_hermes_home
     return get_process_hermes_home()

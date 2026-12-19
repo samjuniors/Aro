@@ -1,4 +1,4 @@
-"""Aro Uninstaller."""
+"""OLYQA Uninstaller."""
 
 import os
 import shutil
@@ -117,7 +117,7 @@ def find_shell_configs() -> list:
 
 
 def remove_path_from_shell_configs():
-    """Remove Aro PATH entries from shell configuration files."""
+    """Remove OLYQA PATH entries from shell configuration files."""
     removed_from = []
     for config_path in find_shell_configs():
         try:
@@ -215,7 +215,7 @@ def remove_node_symlinks(hermes_home: Path) -> list:
     We check all candidate directories so that uninstall works regardless of
     how the install was done (e.g. a root FHS install that placed links in
     ``/usr/local/bin``, or an older install that used ``~/.local/bin`` before
-    the FHS fix).  Only symlinks that resolve into this Aro home's ``node``
+    the FHS fix).  Only symlinks that resolve into this OLYQA home's ``node``
     directory are removed — links the user has repointed elsewhere (nvm, fnm,
     etc.) are left untouched.
     """
@@ -538,7 +538,7 @@ def remove_legacy_runtime_trees(hermes_home: Path) -> list[Path]:
 
 
 def remove_windows_bin_launchers(*, windows: bool | None = None) -> list[Path]:
-    """Delete the managed binary dir (the default Aro root's ``bin``).
+    """Delete the managed binary dir (the default OLYQA root's ``bin``).
 
     The dir holds only hermes-owned launcher copies (the relocatable venv's
     console scripts, staged onto PATH by first-run repair) — pm keeps uv in
@@ -658,7 +658,7 @@ def run_data_uninstall(args):
         log_warn(str(exc))
         raise SystemExit(1) from exc
     if not plan.remove:
-        print(f"No Aro user data found in {home}.")
+        print(f"No OLYQA user data found in {home}.")
         return
     print("Data-only removal: installed code and other profiles stay intact.")
     print("Will remove:")
@@ -684,11 +684,11 @@ def run_data_uninstall(args):
     for path in removed:
         log_success(f"Removed {path}")
     if failed:
-        print("Aro data was only partially removed. Surviving targets:")
+        print("OLYQA data was only partially removed. Surviving targets:")
         for path, reason in failed:
             log_warn(f"{path}: {reason}")
         raise SystemExit(1)
-    log_success("Aro data removed.")
+    log_success("OLYQA data removed.")
 
 
 def run_gui_uninstall(args):
@@ -713,15 +713,15 @@ def run_gui_uninstall(args):
     skip_confirm = bool(getattr(args, "yes", False))
 
     print()
-    _print_box("│         ☤ Aro Chat GUI Uninstaller                  │", Colors.MAGENTA)
+    _print_box("│         ☤ OLYQA Chat GUI Uninstaller                  │", Colors.MAGENTA)
     print()
 
     if not summary["gui_installed"]:
-        print("No Aro Chat GUI installation was found.")
+        print("No OLYQA Chat GUI installation was found.")
         print(f"  Checked: {hermes_home}, and the standard app locations for this OS.")
         return
 
-    print(color("This removes the Chat GUI only. The Aro agent stays installed.", Colors.CYAN))
+    print(color("This removes the Chat GUI only. The OLYQA agent stays installed.", Colors.CYAN))
     print()
     print(color("Will remove:", Colors.YELLOW, Colors.BOLD))
     for p in (*summary["source_built_artifacts"], *summary["packaged_app_paths"]):
@@ -733,7 +733,7 @@ def run_gui_uninstall(args):
     print()
     if agent_is_installed(hermes_home):
         print(color("Kept intact:", Colors.GREEN, Colors.BOLD))
-        print(f"  • The Aro agent at {hermes_home / 'hermes-agent'}")
+        print(f"  • The OLYQA agent at {hermes_home / 'hermes-agent'}")
         print(f"  • Your config, sessions, and secrets under {hermes_home}")
         if (shared_modules := hermes_home / "hermes-agent" / "node_modules").exists():
             print(f"  • Shared workspace dependencies at {shared_modules}")
@@ -754,7 +754,7 @@ def run_gui_uninstall(args):
     print()
     _print_box("│            ✓ Chat GUI Uninstalled!                      │", Colors.GREEN)
     print()
-    print("The Aro agent is still installed. Run 'aro' to use the CLI,")
+    print("The OLYQA agent is still installed. Run 'aro' to use the CLI,")
     print("or 'aro uninstall' to remove the agent too.")
     print()
 
@@ -792,7 +792,7 @@ def run_uninstall(args):
         return
 
     print()
-    _print_box("│            ☤ Aro Uninstaller                  │", Colors.MAGENTA)
+    _print_box("│            ☤ OLYQA Uninstaller                  │", Colors.MAGENTA)
     print()
 
     # Show what will be affected
@@ -852,12 +852,12 @@ def run_uninstall(args):
     # Final confirmation
     print()
     if full_uninstall:
-        print(color("⚠️  WARNING: This will permanently delete ALL Aro data!", Colors.RED, Colors.BOLD))
+        print(color("⚠️  WARNING: This will permanently delete ALL OLYQA data!", Colors.RED, Colors.BOLD))
         print(color("   Including: configs, API keys, sessions, scheduled jobs, logs", Colors.RED))
         if remove_profiles:
             print(color(f"   Plus {n_profiles} profile(s): {profile_names}", Colors.RED))
     else:
-        print("This will remove the Aro code but keep your configuration and data.")
+        print("This will remove the OLYQA code but keep your configuration and data.")
 
     print()
     if not _confirm_yes("to confirm"):
@@ -875,18 +875,18 @@ def _print_uninstall_dry_run(*, project_root: Path, hermes_home: Path, full_unin
     print()
     print(color("Would inspect/remove:", Colors.YELLOW, Colors.BOLD))
     print("  • Gateway services and standalone gateway processes")
-    print("  • Aro PATH entries from shell configs / Windows User PATH")
-    print("  • Aro wrapper scripts and Hermes-managed node/npm/npx symlinks")
+    print("  • OLYQA PATH entries from shell configs / Windows User PATH")
+    print("  • OLYQA wrapper scripts and Hermes-managed node/npm/npx symlinks")
     print("  • Desktop Chat GUI artifacts")
     print(f"  • Code checkout: {project_root}")
     from aro_cli.gui_uninstall import desktop_userdata_dir
     userdata = desktop_userdata_dir()
     if not full_uninstall:
-        print(f"  • Keep Aro config/data: {hermes_home}")
+        print(f"  • Keep OLYQA config/data: {hermes_home}")
         if userdata.exists():
             print(f"  • Keep desktop app data: {userdata}")
     else:
-        print(f"  • Aro config/data: {hermes_home}")
+        print(f"  • OLYQA config/data: {hermes_home}")
         if sys.platform == "darwin":
             print("  • macOS: dashboard/serve launchd jobs, Electron + setup caches")
         if userdata.exists():
@@ -929,6 +929,7 @@ def _macos_cache_leftover_dirs() -> "list[Path]":
     (``Application Support/Hermes``) but never these (#62209)."""
     caches = Path.home() / "Library" / "Caches"
     return [
+        caches / "OLYQA",
         caches / "Aro",
         caches / "com.nousresearch.hermes",
         caches / "hermes-setup",
@@ -1144,7 +1145,7 @@ def _perform_uninstall(
     for line, col in _RELOAD_HINT[windows]:
         print(color(line, col) if col else line)
     print()
-    print("Thank you for using Aro! ☤")
+    print("Thank you for using OLYQA! ☤")
     print()
 
 

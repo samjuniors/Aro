@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { expectedConfigFields, mergeSavedConfigPatch } from './config-write-guards'
 
-describe('Aro Settings conditional config writes', () => {
+describe('OLYQA Settings conditional config writes', () => {
   it('asserts only edited leaves and never sends the unrelated snapshot', () => {
     const oldConfig = {
       approvals: { mode: 'manual', timeout: 60 },

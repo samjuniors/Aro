@@ -99,7 +99,7 @@ function renderConfigSettings(activeSectionId = 'safety', route = '/') {
 }
 
 describe('ConfigSettings autosave', () => {
-  it('sends edited-field preconditions when the Aro backend advertises guarded writes', async () => {
+  it('sends edited-field preconditions when the OLYQA backend advertises guarded writes', async () => {
     getHermesConfigSchema.mockResolvedValue({
       fields: {},
       capabilities: { conditional_config_updates: true }
@@ -178,7 +178,7 @@ describe('ConfigSettings autosave', () => {
 
   it.each([
     ['workspace', 'Git integration preferences'],
-    ['advanced', 'Experimental Aro capabilities']
+    ['advanced', 'Experimental OLYQA capabilities']
   ])('keeps device-local %s preferences available on a disconnected backend', async (section, label) => {
     getHermesConfigRecord.mockRejectedValue(new Error('offline'))
     renderConfigSettings(section)
@@ -261,7 +261,7 @@ describe('ConfigSettings autosave', () => {
     expect(original.tts.edge.voice).toBe('saved-voice')
   })
 
-  it('imports both Aro and legacy backup filenames without losing unrelated configuration', async () => {
+  it('imports both OLYQA and legacy backup filenames without losing unrelated configuration', async () => {
     const original = { checkpoints: { enabled: false }, other: 'preserved' }
     getHermesConfigRecord.mockResolvedValue(original)
 

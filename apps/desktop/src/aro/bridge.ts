@@ -168,7 +168,7 @@ export function useAroBridge(): UseAroBridge {
 
       try {
         if (!window.hermesDesktop?.aroBridge) {
-          throw new Error('Aro bridge preload surface unavailable in this environment')
+          throw new Error('OLYQA bridge preload surface unavailable in this environment')
         }
 
         const runOpts: AroBridgeStartOptions = {

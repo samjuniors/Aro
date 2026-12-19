@@ -73,7 +73,7 @@ def codex_oauth_login(args: Any) -> Dict[str, Any]:
             print(_PORT_BUSY_NOTICE)
             print()
     print("Signing in to OpenAI Codex...")
-    print("(Aro creates its own session — won't affect Codex CLI or VS Code)")
+    print("(OLYQA creates its own session — won't affect Codex CLI or VS Code)")
     print()
     return auth_mod._codex_device_code_login()
 
@@ -128,7 +128,7 @@ def _codex_browser_login(
 
     print()
     print("Signing in to OpenAI Codex (browser authorization)...")
-    print("(Aro creates its own session — won't affect Codex CLI or VS Code)")
+    print("(OLYQA creates its own session — won't affect Codex CLI or VS Code)")
     print()
     print(f"Open this URL to authorize Hermes:\n  {auth_url}\n")
     _print_loopback_ssh_hint(redirect_uri)

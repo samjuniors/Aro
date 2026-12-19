@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { SETTING_IDS, settingDefinition, settingElementId } from './settings-manifest'
 import { settingsSearchTargetQuery } from './settings-search'
 
-describe('relocated Aro settings deep links', () => {
+describe('relocated OLYQA settings deep links', () => {
   it('routes Git preferences to Workspace → Projects', () => {
     const setting = SETTING_IDS.workspace.gitMergeStrategy
     expect(settingDefinition('config:workspace', setting)?.subpage).toBe('projects')

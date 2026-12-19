@@ -235,7 +235,7 @@ describe('ThemeProvider highlight preview', () => {
     expect(cssVar('--theme-foreground')).not.toBe(everforestTheme.darkColors!.foreground)
   })
 
-  it('selects the Codex palette on the Aro surface without falling back to Obsidian', () => {
+  it('selects the Codex palette on the OLYQA surface without falling back to Obsidian', () => {
     const root = window.document.documentElement
     const previous = root.dataset.aroUi
     root.dataset.aroUi = 'true'

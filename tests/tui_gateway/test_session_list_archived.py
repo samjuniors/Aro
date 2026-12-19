@@ -1,6 +1,6 @@
 """Tests: ``session.list`` archived filter and ``last_active`` rows.
 
-Why: the Aro desktop's native direct-stdio transport serves the sidebar and
+Why: the OLYQA desktop's native direct-stdio transport serves the sidebar and
 the archived-sessions settings page from ``session.list`` (there is no REST
 server). Archived rows must be reachable on request and stay out of the
 default listing, and rows carry ``last_active`` so the client never has to

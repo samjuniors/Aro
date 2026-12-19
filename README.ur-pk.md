@@ -1,8 +1,8 @@
 <div dir="rtl">
 
-# Aro
+# OLYQA
 
-Aro سافٹ ویئر ڈیولپمنٹ کے لیے ایک لوکل-فرسٹ AI کوڈنگ ایجنٹ ہے جسے [samjuniors](https://github.com/samjuniors) برقرار رکھتا ہے۔
+OLYQA سافٹ ویئر ڈیولپمنٹ کے لیے ایک لوکل-فرسٹ AI کوڈنگ ایجنٹ ہے جسے [samjuniors](https://github.com/samjuniors) برقرار رکھتا ہے۔
 
 **موجودہ حالت: بیٹا۔** موجودہ ریلیز کمانڈ لائن اور ٹرمینل UI (`aro`، `aro --tui`) ہے۔ ڈیسک ٹاپ ایپ بعد کے بیٹا میں آئے گی۔
 
@@ -11,6 +11,6 @@ Aro سافٹ ویئر ڈیولپمنٹ کے لیے ایک لوکل-فرسٹ AI �
 - [ریلیز کا طریقہ](docs/RELEASING.md)
 - [مسائل اور مدد](https://github.com/samjuniors/Aro/issues)
 
-Aro میں Nous Research کے Hermes Agent سے اخذ کردہ کچھ اجزا شامل ہیں۔ MIT لائسنس اور انتساب کے لیے [LICENSE](LICENSE) اور [NOTICE](NOTICE) دیکھیں۔
+OLYQA میں Nous Research کے Hermes Agent سے اخذ کردہ کچھ اجزا شامل ہیں۔ MIT لائسنس اور انتساب کے لیے [LICENSE](LICENSE) اور [NOTICE](NOTICE) دیکھیں۔
 
 </div>

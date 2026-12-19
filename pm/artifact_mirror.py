@@ -1,6 +1,6 @@
 """Public, content-addressed copies of reviewed binary inputs.
 
-Aro hosts no mirror yet: an empty origin means pinned inputs come only from their upstream URLs.
+OLYQA hosts no mirror yet: an empty origin means pinned inputs come only from their upstream URLs.
 """
 from __future__ import annotations
 

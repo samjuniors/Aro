@@ -1070,7 +1070,7 @@ def resolve_in_tree(module: str, symbol: str | None, root: Path) -> tuple[bool, 
     RUN the module, and the question is what an updater finds on disk,
     not what this interpreter can execute.
     """
-    # Every Aro release ships hermes_cli as an import facade whose meta-path finder
+    # Every OLYQA release ships hermes_cli as an import facade whose meta-path finder
     # loads hermes_cli.X as aro_cli.X (hermes_cli/__init__.py), so resolve it there.
     if module == "hermes_cli" and symbol is not None:
         return resolve_in_tree("aro_cli", symbol, root)

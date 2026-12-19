@@ -12,7 +12,7 @@ import {
   setAroBudgetLimits
 } from './cost-hud'
 
-describe('Aro Cost HUD Store & Utilities (cost-hud.ts)', () => {
+describe('OLYQA Cost HUD Store & Utilities (cost-hud.ts)', () => {
   beforeEach(() => {
     window.localStorage.clear()
     resetAroBudgetLimits()

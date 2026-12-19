@@ -19,7 +19,7 @@ const STAMP_SCHEMA_VERSION = 1
 
 /** All-zero placeholder used when no real commit can be resolved. */
 export const FALLBACK_COMMIT = "0000000000000000000000000000000000000000"
-// Aro's default branch; the repository's `main` is a stale pre-fork snapshot.
+// OLYQA's default branch; the repository's `main` is a stale pre-fork snapshot.
 export const FALLBACK_BRANCH = "AroMain"
 
 const DESKTOP_ROOT = resolve(import.meta.dirname, "..")

@@ -377,7 +377,7 @@ export function VoiceAgentOrb({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
           >
-            <span className="text-xs font-semibold tracking-tight text-aro-ink">Aro</span> {/* i18n-allow: brand */}
+            <span className="text-xs font-semibold tracking-tight text-aro-ink">OLYQA</span> {/* i18n-allow: brand */}
             <span className={cn('flex items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)]', tone)}>
               <i className="size-[5px] rounded-full bg-current" />
               {status.label.toLowerCase()}
@@ -412,7 +412,7 @@ export function VoiceAgentOrb({
                 </span>
               ) : (
                 <span className="text-aro-ink-4">
-                  The conversation holds the mic — speak naturally, Aro submits each turn and replies aloud.
+                  The conversation holds the mic — speak naturally, OLYQA submits each turn and replies aloud.
                 </span>
               )}
             </p>
@@ -466,7 +466,7 @@ export function VoiceAgentOrb({
       {!open && (
         <div className="group relative">
           <button
-            aria-label={`Aro Companion · ${status.label} · click to open`}
+            aria-label={`OLYQA Companion · ${status.label} · click to open`}
             className="relative flex size-[54px] cursor-grab items-center justify-center rounded-full transition-transform focus-visible:ring-2 focus-visible:ring-aro-iris focus-visible:outline-none hover:scale-105 active:cursor-grabbing"
             data-testid="orb-toggle-button"
             onClick={() => {

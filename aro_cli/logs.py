@@ -1,4 +1,4 @@
-"""``aro logs`` — view and filter Aro log files.
+"""``aro logs`` — view and filter OLYQA log files.
 
 Supports tailing, following, session filtering, level filtering,
 component filtering, and relative time ranges.  All log files live
@@ -177,7 +177,7 @@ def tail_log(
     log_path = get_hermes_home() / "logs" / filename
     if not log_path.exists():
         print(f"Log file not found: {log_path}")
-        print("(Logs are created when Aro runs — try 'aro chat' first)")
+        print("(Logs are created when OLYQA runs — try 'aro chat' first)")
         sys.exit(1)
 
     since_dt = None

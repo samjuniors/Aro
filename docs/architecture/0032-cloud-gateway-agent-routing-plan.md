@@ -1,11 +1,11 @@
-# ADR-0032 (proposed): routing agent model calls through the Aro Cloud Gateway
+# ADR-0032 (proposed): routing agent model calls through the OLYQA Cloud Gateway
 
 - **Status:** Proposed plan, not implemented. Builds on ADR-0030 step 3 ("optional cloud routing") and PR #51 (native boot).
 - **Date:** 2026-11-27
 
 ## Problem
 
-The Aro Cloud Gateway (`services/aro-gateway`, merged in PR #46) is never used by the agent. The
+The OLYQA Cloud Gateway (`services/aro-gateway`, merged in PR #46) is never used by the agent. The
 local stdio worker calls the configured provider directly. The desktop only calls the gateway from
 the Settings panel (`/ready`, `/v1/me`, `/v1/usage`) and through a renderer streaming IPC
 (`aro-auth-ipc.ts` → `callGatewayAi`) that no chat path uses.
@@ -62,14 +62,14 @@ puts a second streaming hop in the hot path.
      `Authorization: Bearer`, which matches; `x-api-key` must not carry the ID token.
 2. **Token bridge (Electron main + supervisor).** *Done 2026-11-27:* `aro.cloud.id_token` answered in main for the worker's own profile, with the trusted gateway origin; not offered when `ARO_CLOUD_GATEWAY_URL` is unset. Supervisor intercepts `aro.cloud.id_token`
    server requests and answers from `ensureFreshSession(profile)`; not-signed-in returns a typed
-   error the turn surfaces as "Sign in to Aro Cloud to use this model". Unit tests on the supervisor
+   error the turn surfaces as "Sign in to OLYQA Cloud to use this model". Unit tests on the supervisor
    (fake child) and on main's handler.
 3. **Provider + refresh (Python).** *Done 2026-11-27 (OpenAI-compatible only):* `plugins/model-providers/aro-cloud`. Implemented in the client's httpx auth hook instead of a core `turn_recovery` branch: token + key attached only to the trusted origin; one resend after a 401 (the gateway rejects before spending quota); SDK retries off. **Still open:** the agent loop's own `api_max_retries` can resend after a timeout/5xx — decide a per-provider policy before beta. `aro-cloud` model-provider plugin (base URL from config, models
    listed from the user's real provider via the gateway or a static allowlist), 401 refresh branch,
    and a retry policy: retry only connection failures before any request bytes are sent; a read
    timeout or mid-stream drop is a visible error, not a retry (rule 5).
-4. **Settings UX + e2e.** *E2E done 2026-11-27* (`apps/desktop/e2e/aro-cloud-gateway-chat.spec.ts`, opt-in): the real Worker handler served locally over HTTPS in front of the mock provider (upstream redirected by the handler's injected fetcher, so no Worker change); a signed-in turn goes through the gateway with the ID token and the user's own key, the provider sees only the key, quota counts the calls; signed out → visible error, no key sent, provider never called. **Open:** the signed-out card reads "rejected your API key" — needs a sign-in-specific error reason and copy. Settings toggle not started. Per-profile toggle "Route this provider through Aro Cloud" in the existing
-   Aro Cloud Gateway settings section, off by default, showing sign-in state and daily usage.
+4. **Settings UX + e2e.** *E2E done 2026-11-27* (`apps/desktop/e2e/aro-cloud-gateway-chat.spec.ts`, opt-in): the real Worker handler served locally over HTTPS in front of the mock provider (upstream redirected by the handler's injected fetcher, so no Worker change); a signed-in turn goes through the gateway with the ID token and the user's own key, the provider sees only the key, quota counts the calls; signed out → visible error, no key sent, provider never called. **Open:** the signed-out card reads "rejected your API key" — needs a sign-in-specific error reason and copy. Settings toggle not started. Per-profile toggle "Route this provider through OLYQA Cloud" in the existing
+   OLYQA Cloud Gateway settings section, off by default, showing sign-in state and daily usage.
    Native e2e with a **local** gateway: `wrangler dev` with local D1, a locally generated JWKS/issuer,
    and the upstream pointed at the existing mock provider (needs a dev-only upstream override in the
    Worker, rejected outside `wrangler dev`). Asserts: request reaches the mock through the gateway,

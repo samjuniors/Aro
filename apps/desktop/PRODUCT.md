@@ -12,7 +12,7 @@ Software engineers, developers, and researchers executing autonomous coding, ter
 
 ## Product Purpose
 
-Aro Desktop provides a high-performance, local-first graphical desktop application for interacting with Aro Agent. It gives developers full visibility and control over autonomous multi-turn coding sessions, background terminal commands, file diffs, tool execution, and subagent fleets without sacrificing developer ergonomics or screen density.
+OLYQA Desktop provides a high-performance, local-first graphical desktop application for interacting with OLYQA Agent. It gives developers full visibility and control over autonomous multi-turn coding sessions, background terminal commands, file diffs, tool execution, and subagent fleets without sacrificing developer ergonomics or screen density.
 
 ## Positioning
 
@@ -35,7 +35,7 @@ A sovereign, local-first desktop agent environment with full filesystem, termina
 
 ## Brand Commitments
 
-- **Identity**: Branded as Aro (Aro Agent, Aro Desktop, Aro CLI).
+- **Identity**: Branded as OLYQA (OLYQA Agent, OLYQA Desktop, OLYQA CLI).
 - **Tone & Ergonomics**: Dense, distraction-free, responsive IDE-grade UI with smooth animations, clear state transitions, and zero visual clutter.
 
 ## Evidence on Hand

@@ -166,13 +166,13 @@ CORRUPT_STORE_DETAIL = {
 # lives would repair the wrong generation in place, so it is deliberately NOT suggested here.
 DELETED_WAL_DETAIL = {
     "error": "state_db_deleted_wal",
-    "message": "another Aro process still holds an old copy of the session database's write-ahead log — "
-               "quit every Aro process on this profile, run `aro doctor` (it names the holders), "
-               "then start Aro again. Do not run `aro doctor --fix` while they run.",
+    "message": "another OLYQA process still holds an old copy of the session database's write-ahead log — "
+               "quit every OLYQA process on this profile, run `aro doctor` (it names the holders), "
+               "then start OLYQA again. Do not run `aro doctor --fix` while they run.",
 }
 STATE_DB_REPLACED_DETAIL = {
     "error": "state_db_replaced",
-    "message": "state.db was replaced while Aro was running — stop Aro, run `aro doctor`, "
+    "message": "state.db was replaced while OLYQA was running — stop OLYQA, run `aro doctor`, "
                "then start it again. Do not run `aro doctor --fix`, which would repair the wrong file in place.",
 }
 # Every other bucket a malformed image can classify as ("corrupt", "fts_index") is the corrupt payload.

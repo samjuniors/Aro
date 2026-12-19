@@ -10,18 +10,18 @@ const newsreader = Newsreader({ subsets: ["latin"], variable: "--f-newsreader", 
 const dmSans = DM_Sans({ subsets: ["latin"], variable: "--f-dmsans", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "Aro — Agent Workbench",
+  title: "OLYQA — Agent Workbench",
   description:
-    "Aro Workbench prototype: one session, every surface — multi-agent threads, diff-centric review, parallel runs, skills and connectors. Aro Agent by samjuniors, based on Hermes Agent by Nous Research.",
-  keywords: ["Aro", "Aro Agent", "Aro Desktop", "samjuniors", "AI agent", "Hermes Agent"],
+    "OLYQA Workbench prototype: one session, every surface — multi-agent threads, diff-centric review, parallel runs, skills and connectors. OLYQA Agent by samjuniors, based on Hermes Agent by Nous Research.",
+  keywords: ["OLYQA", "OLYQA Agent", "OLYQA Desktop", "samjuniors", "AI agent", "Hermes Agent"],
   authors: [{ name: "samjuniors" }],
   icons: {
     icon: "/aro-icon.svg",
   },
   openGraph: {
-    title: "Aro — Agent Workbench",
-    description: "One session, every surface — the Aro Agent workbench by samjuniors",
-    siteName: "Aro",
+    title: "OLYQA — Agent Workbench",
+    description: "One session, every surface — the OLYQA Agent workbench by samjuniors",
+    siteName: "OLYQA",
     type: "website",
   },
 };

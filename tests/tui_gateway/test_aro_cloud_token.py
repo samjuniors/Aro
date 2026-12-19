@@ -1,4 +1,4 @@
-"""Tests: the worker half of the Aro Cloud ID-token bridge (ADR-0032).
+"""Tests: the worker half of the OLYQA Cloud ID-token bridge (ADR-0032).
 
 The worker asks the desktop for its profile's ID token with an ``aro.cloud.id_token`` server
 request; Electron main answers it (``apps/desktop/electron/aro-runtime-supervisor.ts``). These
@@ -45,7 +45,7 @@ def test_sends_the_method_the_supervisor_answers_and_returns_token_and_origin(wr
 
 
 @pytest.mark.parametrize("response", [
-    {"error": {"code": 4401, "message": "Sign in to Aro Cloud"}},
+    {"error": {"code": 4401, "message": "Sign in to OLYQA Cloud"}},
     {"result": {"id_token": "t", "gateway_origin": "http://plain.example"}},  # never over plain HTTP
     {"result": {"id_token": "", "gateway_origin": "https://gw.example"}},
 ])

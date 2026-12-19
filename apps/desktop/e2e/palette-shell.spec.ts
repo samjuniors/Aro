@@ -48,7 +48,7 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
   const colors = new Set<string>()
 
   const palettes = [
-    ['Aro Signature', 'codex'], ['Obsidian', 'obsidian'], ['Daylight', 'daylight'],
+    ['OLYQA Signature', 'codex'], ['Obsidian', 'obsidian'], ['Daylight', 'daylight'],
     ['Nord', 'nord'], ['Ember', 'ember'], ['Paper', 'paper'], ['Ink', 'ink']
   ] as const
 
@@ -85,7 +85,7 @@ test('color palettes preserve the Codex shell and settings geometry', async () =
   }
 
   expect(colors.size).toBeGreaterThan(1)
-  await choosePalette('Aro Signature', 'codex')
+  await choosePalette('OLYQA Signature', 'codex')
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Theme', exact: true })).toBeVisible({ timeout: 60_000 })
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'codex')

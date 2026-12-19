@@ -464,7 +464,7 @@ export function FloatingPet() {
 
   // While popped out, the desktop overlay window owns the mascot — hide the
   // in-window one so there aren't two.
-  // The selected pet is rendered inside Aro Companion while its voice/quick
+  // The selected pet is rendered inside OLYQA Companion while its voice/quick
   // chat host is visible. Never paint a second floating mascot above it.
   // Only show a roaming Petdex visual when the selected Companion skin is
   // Petdex; explicitly choosing Wisp or Orb must never resurrect a second pet.

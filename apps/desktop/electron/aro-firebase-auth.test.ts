@@ -25,7 +25,7 @@ function createFakeJwt(claims: Record<string, any>): string {
 }
 
 describe('aro-firebase-auth', () => {
-  it('returns default Firebase config for Aro project', () => {
+  it('returns default Firebase config for OLYQA project', () => {
     const config = getDefaultFirebaseConfig()
     expect(config.projectId).toBe('aro1-e35ac')
     expect(config.authDomain).toBe('aro1-e35ac.firebaseapp.com')

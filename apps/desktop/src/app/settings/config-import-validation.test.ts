@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 
 import { parseAroConfigImport } from './config-import-validation'
 
-describe('Aro configuration import validation', () => {
-  it('accepts legacy and Aro config objects without deleting unknown extension fields', () => {
+describe('OLYQA configuration import validation', () => {
+  it('accepts legacy and OLYQA config objects without deleting unknown extension fields', () => {
     const input = {
       voice: { voice_chat_mode: 'chained' },
       checkpoints: { enabled: true },

@@ -8,26 +8,26 @@ Produced on branch **`ui-port/2026-10-09`** @ `6a5b698aad` (= tip of `aro-ui/fix
 - Merge-base with upstream `NousResearch/hermes-agent`: **`1cb25c3e335a1f9752d9008282f3f0e6ef825ec9`** (2026-10-03). Upstream `main` is 3125 commits ahead of merge-base — the fork's backend = merge-base + fork commits, NOT upstream HEAD. The original Hermes UI is therefore read from **git history at the merge-base** (per skill §3b), not upstream HEAD and not the half-ported working tree.
 - Prototype: `prototype/` (fork-only; never existed upstream — verified via `git log upstream/main -- prototype/` = empty).
 
-**Resume mode: CONFIRMED** (skill "Mode detection"): `apps/desktop` already contains a large Aro port layer (101 files changed, +16,183/−587 vs merge-base), the port has never run a clean `port/` contract until now (no `port/` dir existed). Existing working code is adopted, never rewritten. Feature status claims below that require a live backend are marked UNKNOWN (Python toolchain not installed in this sandbox).
+**Resume mode: CONFIRMED** (skill "Mode detection"): `apps/desktop` already contains a large OLYQA port layer (101 files changed, +16,183/−587 vs merge-base), the port has never run a clean `port/` contract until now (no `port/` dir existed). Existing working code is adopted, never rewritten. Feature status claims below that require a live backend are marked UNKNOWN (Python toolchain not installed in this sandbox).
 
 ---
 
 ## 1. Repo layout
 
 ```
-Aro/                                  # fork of NousResearch/hermes-agent
+OLYQA/                                  # fork of NousResearch/hermes-agent
 ├── agent/ gateway/ tui_gateway/      # Python backend (agent runtime, FastAPI REST + WS JSON-RPC server)
 ├── hermes* cli.py run_agent.py …     # Python CLI/runtime entry points
 ├── tools/                            # Python agent tools (incl. desktop_ui bridge tools)
 ├── aro_bridge/                       # FORK-ADDED: stdlib-only Python daemon (aro.jsonl/1 JSONL over stdio)
 ├── apps/
-│   ├── desktop/                      # Electron app (production Hermes UI + in-progress Aro port)
+│   ├── desktop/                      # Electron app (production Hermes UI + in-progress OLYQA port)
 │   ├── shared/                       # shared TS: JSON-RPC client, generated gateway contract (251 methods)
 │   └── bootstrap-installer/
-├── prototype/                        # FORK-ADDED: Aro prototype (Next.js) — UI/UX source of truth
+├── prototype/                        # FORK-ADDED: OLYQA prototype (Next.js) — UI/UX source of truth
 ├── web/ website/ ui-tui/             # other upstream UIs (dashboard web, website, TUI) — out of scope
 ├── .agent/hermes-ui-port/             # this skill + references
-├── AGENTS.md                         # fork's mapping contract (Aro ↔ Hermes semantics)
+├── AGENTS.md                         # fork's mapping contract (OLYQA ↔ Hermes semantics)
 └── port/                             # NEW this phase: contract files (this document)
 ```
 
@@ -48,7 +48,7 @@ Aro/                                  # fork of NousResearch/hermes-agent
 - **Settings**: schema-driven config pages (Model/Chat/Appearance/Workspace/Safety/Browser/Memory/Voice/Advanced) via `config.get`/`config.set` + `/api/config/schema`; hand-built pages (notifications, billing, providers, gateway, keybinds, keys, sessions, vault, connections, about); renderer-local prefs via localStorage-backed persisted stores; main-side prefs via dedicated `hermes:*` channels.
 - **Features** (one line each, merge-base): sessions CRUD/pin/archive/branch/export/tiles/windows/search; streaming chat with reasoning disclosure, interim, status narration; stop/cancel/steer; edit-resend with truncation + survivor rebind; retry; checkpoint restore; compaction; queue; BTW/background prompts; subagents; goals; reactions; model/provider management (catalog, presets, favorites, custom endpoints, local model downloads, free tier); reasoning-effort control; approvals (cards + modes + sudo/secret/vault/clarify prompts); attachments (files/folders/images/URLs, paste, drag-drop); voice (dictation, TTS auto-speak, VAD conversation, GPT-Live, wake word); slash/@ commands + palette + keybinds; context/usage analytics; terminal (PTY, persistent shell); git review (diff/stage/commit/revert/push/PR); file browser; projects grouping; HUD; cron; artifacts; capabilities (skills hub/toolsets/MCP/plugins); agents; profiles/SOULs; messaging + pairing; webhooks; starmap; session import; connections (local pool/remote/SSH/cloud); themes (VSCode import, user, accent, backend sync); translucency/zoom/text-scale/RTL; i18n; onboarding/tours/tips; updates; tray; notifications; diagnostics (doctor, debug-share, log tail); petdex; deep links; external IDE open.
 
-## 4. Prototype UI (`prototype/` — Aro Workbench)
+## 4. Prototype UI (`prototype/` — OLYQA Workbench)
 
 - **Stack**: Next.js ^16.1.1 App Router (standalone output) + React 19; Tailwind CSS 4 CSS-first with **two-axis token system** on `<html>`: `data-theme` (6 themes → `--t-*`) × `data-design` (5 structural profiles → `--d-*`) + `data-density`/`data-motion`; custom primitives (`workbench/components/ui.tsx` on radix popover/dialog) + 634-line custom icon set; React Context ×2 + one `useSyncExternalStore` config store + a 23-name window CustomEvent bus (`conductor:*`/`aro:*`); 5 Google fonts via `next/font`.
   - ⚠️ ~40 of ~50 package.json deps are dead template scaffolding (full shadcn set, zustand, framer-motion, prisma+db, next-auth, react-query, etc.) — zero imports. Not ported (DECISIONS D-0007).
@@ -110,7 +110,7 @@ Verified by grep across `tui_gateway/`, `gateway/`, `tools/`, `apps/desktop/elec
 1. **DOM ids: none.** Python backend never references the DOM. Electron main touches the DOM only in 2 `executeJavaScript` calls (zoom persistence, main.ts:7071/7116) that read/write one localStorage key.
 2. **Storage keys named after components: none.** All Hermes keys are feature-named (`hermes.desktop.*` / `hermes:desktop:*`); prototype keys (`conductor.*`, `aro.*`) are distinct namespaces with zero collisions. The single main↔localStorage coupling is **`hermes:desktop:zoomLevel`** (`electron/zoom.ts:9`; legacy mirror — primary store is main-side `zoom-state.json`). Preserve this key name or keep the JSON-primary path.
 3. **Event names: REAL dependencies found — keep these UI-level names stable (or change both sides atomically):**
-   - **`pane.reveal`** event payload `{pane}` — Python `tools/focus_pane_tool.py:9` hardcodes `PANES = ("chat","files","terminal","review","sessions")`; renderer resolves them in `src/store/pane-focus.ts` `PANE_REVEALERS`. If the port renames/restructures panes (Aro workspace panel), the Python tool's allowed values and the renderer map MUST stay in sync.
+   - **`pane.reveal`** event payload `{pane}` — Python `tools/focus_pane_tool.py:9` hardcodes `PANES = ("chat","files","terminal","review","sessions")`; renderer resolves them in `src/store/pane-focus.ts` `PANE_REVEALERS`. If the port renames/restructures panes (OLYQA workspace panel), the Python tool's allowed values and the renderer map MUST stay in sync.
    - **`layout.apply`** payload `{preset}` — renderer resolves against the layouts contribution registry (`pane-focus.ts:57`, `LAYOUTS_AREA`); preset ids ('default','focus','terminal-deck','quad', user-saved) are backend-addressable UI names.
    - **`display.*` config keys** read by Python tools via `desktop_ui.user_enabled` (`tools/desktop_ui.py:43`): `display.message_reactions`, `display.in_app_tips`, `display.in_app_tours` — UI-mirrored config; names are wire.
    - **Server→client request methods (13)** the renderer must answer (`approval`, `sudo`, `secret`, `vault.code|save_login|unlock_prompt`, `clarify`, `terminal.read`, `preview.act|read`, `window.read`, `tour`, `display.install.sudo`) — port must keep answering (unanswered → −32601 decline, feature degrades).
@@ -154,11 +154,11 @@ Signals: 1 = same backend call/route; 2 = same data shape; 3 = same purpose/posi
 | BrowserView (iframe tabs/viewports) | right-rail in-app browser + `preview.*` (richer) | 3 | medium |
 | TasksView (user tasks per project) | Hermes todos are agent-plan — **different feature** | 4 only | LOW — keep separate, do not merge |
 | Provider "probe" seeds (ollama/lm-studio) | Hermes local-models + custom endpoints | 2 | medium |
-| Starmap, HUD, pet, session import, connections, billing, vault | **Hermes-only** → restyle into nearest Aro home (skill precedence 4) | — | — |
+| Starmap, HUD, pet, session import, connections, billing, vault | **Hermes-only** → restyle into nearest OLYQA home (skill precedence 4) | — | — |
 
 ## 9. Resume-state overlay (what the fork already ported — adopt, don't rewrite)
 
-- **Graft strategy (4 layers)**: (1) additive `--aro-*` token layer (`src/aro/tokens.css`, inert until wrapper `data-theme`); (2) `host-theme.css` (2,857 lines): `:root[data-aro-ui='true']` remaps Hermes `--dt-*`/`--ui-*` onto Aro values + ~452 `[data-aro-*]` attribute selectors restyling unchanged Hermes JSX; (3) hard swaps at mount seams: `AroSidebar` (1,535 lines) replaces `ChatSidebar` in `SidebarSurface`; `AroTitlebar` mounts in controller; (4) contributed `/aro-*` routes via the host's own registry (`src/aro/register.tsx`).
+- **Graft strategy (4 layers)**: (1) additive `--aro-*` token layer (`src/aro/tokens.css`, inert until wrapper `data-theme`); (2) `host-theme.css` (2,857 lines): `:root[data-aro-ui='true']` remaps Hermes `--dt-*`/`--ui-*` onto OLYQA values + ~452 `[data-aro-*]` attribute selectors restyling unchanged Hermes JSX; (3) hard swaps at mount seams: `AroSidebar` (1,535 lines) replaces `ChatSidebar` in `SidebarSurface`; `AroTitlebar` mounts in controller; (4) contributed `/aro-*` routes via the host's own registry (`src/aro/register.tsx`).
 - **Chat screen + composer** (Task 7): `data-aro-composer-layout="codex"` glow system, attributed transcript rows with real timestamps, persona avatars, tool/approval/code card grammar, `aro-model-control` + `aro-model-menu-panel` (effort slider over real `REASONING_EFFORTS`), voice orb on real voice engine, external-IDE control on real `$currentCwd`.
 - **Workspace activation work** (this branch's base): tabbed right workspace panel (Files/Changes/Terminal/Plan/Context/Git), `AroProjectDialog` + `AroRepoBar` + project picker with live git probe, `cloneRepository` preload, `branchSwitch` + create param, workspace overflow containment fixes.
 - **Wire discipline so far**: `src/api/*` and `src/sdk/*` byte-identical to merge-base (verified — WIRE_BASELINE §G). All fork wire additions are additive: `hermes:aro:bridge:*`, `hermes:git:cloneRepository`, `branchSwitch` signature extension.

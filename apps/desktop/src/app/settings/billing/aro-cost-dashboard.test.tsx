@@ -24,10 +24,10 @@ describe('AroCostDashboard', () => {
     resetAroBudgetLimits()
   })
 
-  it('renders the Aro cost analytics dashboard and forensics metrics', () => {
+  it('renders the OLYQA cost analytics dashboard and forensics metrics', () => {
     render(<AroCostDashboard />)
 
-    expect(screen.getByText('Aro Token & Cost Forensics (BYOK & Local)')).toBeTruthy()
+    expect(screen.getByText('OLYQA Token & Cost Forensics (BYOK & Local)')).toBeTruthy()
     expect(screen.getByText('Direct Provider Mode')).toBeTruthy()
     expect(screen.getByText('Estimated Spend')).toBeTruthy()
     expect(screen.getByText('$0.04')).toBeTruthy()

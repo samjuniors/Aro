@@ -13,7 +13,7 @@ const badgeVariants = cva(
       variant: {
         default: 'bg-primary/10 text-primary',
         muted: 'bg-muted text-muted-foreground',
-        // Status variants use Aro status roles with token-derived tints (DESIGN.md §3.4)
+        // Status variants use OLYQA status roles with token-derived tints (DESIGN.md §3.4)
         success:
           'bg-[color-mix(in_srgb,var(--aro-status-success)_14%,transparent)] text-(--aro-status-success)',
         warn: 'bg-[color-mix(in_srgb,var(--aro-status-warn)_14%,transparent)] text-(--aro-status-warn)',

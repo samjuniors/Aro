@@ -1,4 +1,4 @@
-"""Shared platform registry for Aro."""
+"""Shared platform registry for OLYQA."""
 
 from collections import OrderedDict
 from typing import NamedTuple

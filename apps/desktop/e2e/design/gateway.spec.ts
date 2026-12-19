@@ -40,7 +40,7 @@ async function serious(page: Page) {
 test.describe('first-run welcome (provider not configured)', () => {
   test.beforeEach(async ({ page }, info) => {
     await open(page, info.project.name, false)
-    await expect(page.getByRole('heading', { name: /welcome to aro/i })).toBeVisible({ timeout: 60_000 })
+    await expect(page.getByRole('heading', { name: /welcome to olyqa/i })).toBeVisible({ timeout: 60_000 })
   })
 
   test('layout holds', async ({ page }) => {

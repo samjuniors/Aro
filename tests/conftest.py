@@ -1420,7 +1420,7 @@ def _capture_real_hermes_root() -> list[Path]:
     import platform
 
     roots: list[Path] = []
-    for name in (".aro", ".hermes"):  # Aro's real default plus the legacy upstream root
+    for name in (".aro", ".hermes"):  # OLYQA's real default plus the legacy upstream root
         try:
             roots.append((Path.home() / name).resolve())
         except Exception:

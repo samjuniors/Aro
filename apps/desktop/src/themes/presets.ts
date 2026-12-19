@@ -436,11 +436,11 @@ export const slateTheme: DesktopTheme = {
   }
 }
 
-/** Aro Obsidian — the canonical Aro desktop identity. Deep neutral dark, violet iris accent. */
+/** OLYQA Obsidian — the canonical OLYQA desktop identity. Deep neutral dark, violet iris accent. */
 export const obsidianTheme: DesktopTheme = {
   name: 'obsidian',
   label: 'Obsidian',
-  description: 'Deep neutral dark, violet iris accent — Aro canonical',
+  description: 'Deep neutral dark, violet iris accent — OLYQA canonical',
   colors: {
     background: '#0c0e14',
     foreground: '#eaecf3',
@@ -495,7 +495,7 @@ export const obsidianTheme: DesktopTheme = {
 export const daylightTheme: DesktopTheme = {
   name: 'daylight',
   label: 'Daylight',
-  description: 'Clean light · high legibility — Aro canonical light',
+  description: 'Clean light · high legibility — OLYQA canonical light',
   colors: {
     background: '#ffffff',
     foreground: '#15181f',
@@ -746,57 +746,59 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
   codex: {
     ...obsidianTheme,
     name: 'codex',
-    label: 'Aro Signature',
-    description: 'Graphite, satin silver and restrained lime — three colours in both modes',
-    // Aro keeps the Codex layout but owns a distinct, accessible palette.
-    // Light: porcelain + graphite + olive lime. Dark: ink + silver + soft lime.
+    label: 'OLYQA Signature',
+    description: 'Neutral charcoal with Electric Mint in dark mode, white with Signal Green in light mode',
+    // The OLYQA brand kit palette (docs/brand/BRAND.md): carbon charcoal with no blue
+    // undertone, green reserved for actions, focus and live status (the 90/10 rule).
+    // Light mode keeps Signal Green #16A34A with Deep Charcoal text on it (5.6:1);
+    // white text on that green would miss WCAG AA.
     colors: {
-      background: '#F7F7F3',
-      foreground: '#25272B',
+      background: '#FFFFFF',
+      foreground: '#121214',
       card: '#FFFFFF',
-      cardForeground: '#25272B',
+      cardForeground: '#121214',
       popover: '#FFFFFF',
-      popoverForeground: '#25272B',
-      primary: '#57751D',
-      primaryForeground: '#FFFFFF',
-      secondary: '#ECEEE9',
-      secondaryForeground: '#34383B',
-      muted: '#EFF0EC',
-      mutedForeground: '#565C58',
-      accent: '#E8EDD9',
-      accentForeground: '#25272B',
+      popoverForeground: '#121214',
+      primary: '#16A34A',
+      primaryForeground: '#121214',
+      secondary: '#F4F4F5',
+      secondaryForeground: '#27272A',
+      muted: '#F4F4F5',
+      mutedForeground: '#52525B',
+      accent: '#DCFCE7',
+      accentForeground: '#121214',
       destructive: '#B42318',
       destructiveForeground: '#FFFFFF',
-      border: '#D8DDD3',
-      input: '#C5CCBF',
-      ring: '#57751D',
-      sidebarBackground: '#F0F2EC',
-      midground: '#57751D',
-      midgroundForeground: '#FFFFFF'
+      border: '#E4E4E7',
+      input: '#D4D4D8',
+      ring: '#16A34A',
+      sidebarBackground: '#FAFAFA',
+      midground: '#16A34A',
+      midgroundForeground: '#121214'
     },
     darkColors: {
-      background: '#0D0E10',
-      foreground: '#E9ECEF',
-      card: '#1A1D20',
-      cardForeground: '#E9ECEF',
-      popover: '#1A1D20',
-      popoverForeground: '#E9ECEF',
-      primary: '#B8E35B',
-      primaryForeground: '#14180E',
-      secondary: '#292C31',
-      secondaryForeground: '#C4CAD0',
-      muted: '#24272B',
-      mutedForeground: '#A5ADB5',
-      accent: '#30392B',
-      accentForeground: '#E2EFCC',
+      background: '#18181B',
+      foreground: '#FFFFFF',
+      card: '#27272A',
+      cardForeground: '#FFFFFF',
+      popover: '#27272A',
+      popoverForeground: '#FFFFFF',
+      primary: '#4ADE80',
+      primaryForeground: '#121214',
+      secondary: '#27272A',
+      secondaryForeground: '#E2E8F0',
+      muted: '#27272A',
+      mutedForeground: '#A1A1AA',
+      accent: '#1F3328',
+      accentForeground: '#DCFCE7',
       destructive: '#E46464',
-      destructiveForeground: '#14180E',
-      border: '#343940',
-      input: '#454B51',
-      ring: '#B8E35B',
-      sidebarBackground: '#121417',
-      midground: '#B8E35B',
-      midgroundForeground: '#14180E'
+      destructiveForeground: '#121214',
+      border: '#3F3F46',
+      input: '#52525B',
+      ring: '#4ADE80',
+      sidebarBackground: '#121214',
+      midground: '#4ADE80',
+      midgroundForeground: '#121214'
     }
   },
   obsidian: obsidianTheme,
@@ -821,7 +823,7 @@ export const BUILTIN_THEMES: Record<string, DesktopTheme> = {
 export const BUILTIN_THEME_LIST = Object.values(BUILTIN_THEMES)
 
 /**
- * The themes Aro ships and tests (palette contrast, gallery). Every other built-in
+ * The themes OLYQA ships and tests (palette contrast, gallery). Every other built-in
  * skin is a community theme: still installed, still resolvable by name (a saved
  * choice or `/skin <name>` keeps working), but not offered in the Appearance
  * picker and not part of `/skin` cycling.

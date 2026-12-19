@@ -38,7 +38,7 @@ export default async function beforeBuild() {
   return false
 }
 
-// Aro's beta candidate currently targets NSIS only. MSIX versions are four
+// OLYQA's beta candidate currently targets NSIS only. MSIX versions are four
 // unsigned integer fields, so staging an MSIX release manifest for a SemVer
 // prerelease is invalid. This opt-out is restricted to the controlled NSIS
 // candidate path; normal stable/canary MSIX staging is unchanged.

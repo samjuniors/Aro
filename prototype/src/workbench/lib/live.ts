@@ -3,12 +3,12 @@
 import type { Step } from "../data/catalog";
 
 /**
- * Live AI plumbing — the one thing carried over from the first Aro prototype.
+ * Live AI plumbing — the one thing carried over from the first OLYQA prototype.
  * Scripted tool steps still demo the harness, but the closing reply is a real
  * model answer streamed word-by-word. The backend is switchable: "demo" POSTs
  * this sandbox's /api/chat (z-ai model), "agent" runs the aro-bridge daemon
  * (real tool loop — web_search / page_reader), "live" targets any
- * OpenAI-compatible endpoint such as the Aro agent's api_server on :8642.
+ * OpenAI-compatible endpoint such as the OLYQA agent's api_server on :8642.
  */
 
 export type HistoryTurn = { role: "user" | "assistant"; content: string };

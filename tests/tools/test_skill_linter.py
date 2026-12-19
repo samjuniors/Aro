@@ -13,7 +13,7 @@ CLEAN = """---
 name: my-skill
 description: Search arXiv papers by keyword, author, or ID.
 version: 1.0.0
-author: Aro
+author: OLYQA
 license: MIT
 metadata:
   hermes:
@@ -173,7 +173,7 @@ def test_lint_skill_reads_from_disk(tmp_path):
 
 
 def test_author_caps_warned():
-    content = CLEAN.replace("author: Aro", "author: hermes agent")
+    content = CLEAN.replace("author: OLYQA", "author: hermes agent")
     findings = lint_content(content)
     assert "author-caps" in _rules(findings)
 
@@ -248,7 +248,7 @@ def test_name_portability_warns_only_where_open_spec_rejects():
     for loads_here_only in ("my_skill", "my--skill", "my-skill-", "x" * 65):
         findings = lint_content(CLEAN.replace("name: my-skill", f"name: {loads_here_only}"))
         assert "name-portability" in _rules(findings), loads_here_only
-        assert "name-format" not in _rules(findings), loads_here_only  # Aro still accepts it
+        assert "name-format" not in _rules(findings), loads_here_only  # OLYQA still accepts it
 
 
 def test_open_format_skill_lints_clean_of_errors_and_is_listed():

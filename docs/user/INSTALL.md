@@ -1,4 +1,4 @@
-# Install Aro
+# Install OLYQA
 
 The install guide is in [INSTALL.md](../../INSTALL.md) at the root of the repository.
 

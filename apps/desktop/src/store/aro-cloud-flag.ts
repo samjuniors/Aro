@@ -1,9 +1,9 @@
 import { atom } from 'nanostores'
 
 /**
- * Hidden switch for Aro Cloud (sign-in and the gateway route).
+ * Hidden switch for OLYQA Cloud (sign-in and the gateway route).
  *
- * Aro is local-first: an installed build shows no Aro Cloud surface unless it
+ * OLYQA is local-first: an installed build shows no OLYQA Cloud surface unless it
  * was launched with `--aro-cloud`. Development builds always show it.
  */
 export const $aroCloudEnabled = atom<boolean>(

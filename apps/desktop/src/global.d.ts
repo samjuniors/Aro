@@ -395,7 +395,7 @@ declare global {
       translucencySupported?: boolean
       /** Feature flag: the local-models UI is enabled. */
       localModelsEnabled?: boolean
-      /** Launch flag (--aro-cloud): Aro Cloud settings in an installed build. */
+      /** Launch flag (--aro-cloud): OLYQA Cloud settings in an installed build. */
       aroCloudEnabled?: boolean
       /** Launch flag shared with every backend the app starts. */
       guestOnboardingEnabled?: boolean
@@ -565,7 +565,7 @@ declare global {
         start: (options?: { cols?: number; cwd?: string; rows?: number }) => Promise<HermesTerminalSession>
         write: (id: string, data: string) => Promise<boolean>
       }
-      // Aro-owned direct stdio agent runtime supervisor (aro:runtime:*).
+      // OLYQA-owned direct stdio agent runtime supervisor (aro:runtime:*).
       aroRuntime?: {
         /** Main's answer, read once at preload: the primary backend is remote. */
         remoteActiveAtBoot?: boolean

@@ -10,7 +10,7 @@ test('uses native workspace tabs, project labels, command focus and browser navi
     const route = request.url ?? '/'
     requests.push(route)
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
-    response.end(`<!doctype html><title>Aro browser fixture</title><h1>Local page ${route === '/second' ? 'two' : 'one'}</h1>`)
+    response.end(`<!doctype html><title>OLYQA browser fixture</title><h1>Local page ${route === '/second' ? 'two' : 'one'}</h1>`)
   })
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()

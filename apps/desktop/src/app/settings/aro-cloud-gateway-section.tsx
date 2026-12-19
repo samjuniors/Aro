@@ -53,7 +53,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
       if (sessionRes.ok && sessionRes.account) {
         setAccount(sessionRes.account)
 
-        // Resolve effective Aro Cloud Gateway URL from main process if not passed via prop
+        // Resolve effective OLYQA Cloud Gateway URL from main process if not passed via prop
         let effectiveUrl = gatewayUrl
         if (!effectiveUrl && aroGateway?.getConfig) {
           try {
@@ -69,7 +69,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
           setDisplayUrl(effectiveUrl)
         }
 
-        // Query gateway readiness and usage quota through Aro Gateway IPC
+        // Query gateway readiness and usage quota through OLYQA Gateway IPC
         if (aroGateway) {
           try {
             const readyRes = await aroGateway.ready(effectiveUrl)
@@ -88,7 +88,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
         setUsage(null)
       }
     } catch (err: any) {
-      setError(err?.message || 'Failed to load Aro account state')
+      setError(err?.message || 'Failed to load OLYQA account state')
     } finally {
       setLoading(false)
     }
@@ -190,7 +190,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
               </Button>
             }
             description={`Account: ${account.email} • Profile: ${account.profileKey}`}
-            title={account.displayName || 'Aro User'}
+            title={account.displayName || 'OLYQA User'}
           />
 
           {(displayUrl || gatewayStatus) && (

@@ -1,4 +1,4 @@
-"""Tests for Aro upstream sync and security pre-screener (scripts/aro_upstream_sync.py)."""
+"""Tests for OLYQA upstream sync and security pre-screener (scripts/aro_upstream_sync.py)."""
 from __future__ import annotations
 
 import json
@@ -92,7 +92,7 @@ def test_generate_advisory_report_formatting():
     ]
 
     report = generate_advisory_report(screened, "2026-11-04")
-    assert "# Aro Upstream Sync Advisory — 2026-11-04" in report
+    assert "# OLYQA Upstream Sync Advisory — 2026-11-04" in report
     assert "credential leak on session restore" in report
     assert "Zero unreviewed security advisories" in report
     assert "Operational Notice (ADR 0022)" in report
@@ -149,7 +149,7 @@ def test_main_cli_execution(tmp_path: Path):
 
     assert ret == 0
     assert out_md.exists()
-    assert "Aro Upstream Sync Advisory" in out_md.read_text(encoding="utf-8")
+    assert "OLYQA Upstream Sync Advisory" in out_md.read_text(encoding="utf-8")
     assert out_json.exists()
     data = json.loads(out_json.read_text(encoding="utf-8"))
     assert data["sources"][0]["id"] == "test-upstream"

@@ -1,6 +1,6 @@
 """Tests: ``desktop.rest`` serves the dashboard REST contract in-process.
 
-Why: the Aro desktop's direct-stdio transport has no ``hermes serve``; every ``/api/*`` route it
+Why: the OLYQA desktop's direct-stdio transport has no ``hermes serve``; every ``/api/*`` route it
 has no dedicated RPC for goes through ``desktop.rest``. The response must be the dashboard
 handler's own (authenticated, same status and body), and failures must surface as their real
 HTTP status, never as a fabricated success.

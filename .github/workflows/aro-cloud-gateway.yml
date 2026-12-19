@@ -1,4 +1,4 @@
-name: Aro Cloud Gateway
+name: OLYQA Cloud Gateway
 on:
   pull_request:
     paths:

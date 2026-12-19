@@ -153,7 +153,7 @@ describe('statusbar workspace menu — "Open containing folder"', () => {
     expect(workspaceMenuIds()).not.toContain('copy-workspace-path')
   })
 
-  it('synchronizes workspace label with the active Aro project and offers clear-selected-project', () => {
+  it('synchronizes workspace label with the active OLYQA project and offers clear-selected-project', () => {
     $projects.set([
       {
         id: 'p_custom',

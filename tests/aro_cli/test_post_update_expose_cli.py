@@ -143,7 +143,7 @@ class TestExposeCli:
         wrapper_dir.mkdir(parents=True)
         foreign = f'#!/bin/sh\nexec "{other}/venv/bin/python" "{other}/hermes" "$@"\n'
         (wrapper_dir / "aro").write_text(foreign, encoding="utf-8")
-        # A separate Hermes Agent install's command is never Aro's to publish or touch.
+        # A separate Hermes Agent install's command is never OLYQA's to publish or touch.
         (wrapper_dir / "hermes").write_text(foreign, encoding="utf-8")
         result = _launchers.expose_cli()
         assert (wrapper_dir / "aro").read_text(encoding="utf-8-sig") == foreign

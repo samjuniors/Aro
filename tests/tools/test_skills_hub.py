@@ -2114,7 +2114,7 @@ class TestLoadHermesIndex:
         assert data == {"skills": [{"name": "stale"}]}
 
     def test_no_configured_index_never_contacts_hermes(self, monkeypatch, tmp_path):
-        """Default Aro discovery cannot accidentally contact the legacy Nous URL."""
+        """Default OLYQA discovery cannot accidentally contact the legacy Nous URL."""
         import tools.skills_hub_search as hub_search
 
         self._isolate_cache(monkeypatch, tmp_path)

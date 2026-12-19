@@ -126,7 +126,7 @@ export function useCapabilityScope({
 
     return (profilesData?.profiles ?? []).map(p => ({
       key: p.name,
-      label: p.is_default ? 'Aro (default)' : p.name,
+      label: p.is_default ? 'OLYQA (default)' : p.name,
       value: p.name
     }))
   }, [multiConnection, profilesData, rosterData])

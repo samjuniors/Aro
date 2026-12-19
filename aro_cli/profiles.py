@@ -1,4 +1,4 @@
-"""Profile management for multiple isolated Aro instances."""
+"""Profile management for multiple isolated OLYQA instances."""
 
 import contextlib
 import json
@@ -102,7 +102,7 @@ PROFILE_ROLES = frozenset({SETUP_ROLE})
 
 # Header seeded into a profile's empty .env so it owns a credentials file from day one.
 _PLACEHOLDER_ENV = (
-    "# Per-profile secrets for this Aro profile.\n"
+    "# Per-profile secrets for this OLYQA profile.\n"
     "# API keys and tokens set here override the shell environment.\n"
     "# Behavioral settings belong in config.yaml, not here.\n"
 )
@@ -314,7 +314,7 @@ def _wrapper_path(alias: str) -> Path:
 
 
 def _is_our_wrapper(path: Path) -> bool:
-    """True when *path* reads as an Aro-generated wrapper (``aro -p``, or ``hermes -p`` from beta.1)."""
+    """True when *path* reads as an OLYQA-generated wrapper (``aro -p``, or ``hermes -p`` from beta.1)."""
     try:
         text = path.read_text(encoding="utf-8-sig")
         return "aro -p" in text or "hermes -p" in text
@@ -403,7 +403,7 @@ def validate_profile_name(name: str) -> None:
     if name in _RESERVED_NAMES:
         raise ValueError(
             f"Profile name {name!r} is reserved — it collides with either "
-            f"the Aro installation itself or a common system binary.  "
+            f"the OLYQA installation itself or a common system binary.  "
             f"Pick a different name."
         )
 
@@ -1653,7 +1653,7 @@ _HERMES_CONSOLE_SCRIPT_NAMES = frozenset({"hermes", "hermes-agent", "hermes-acp"
 
 
 def _is_hermes_argv(argv: list) -> bool:
-    """True for an Aro process: entrypoint marker in argv, executable named ``hermes*``,
+    """True for an OLYQA process: entrypoint marker in argv, executable named ``hermes*``,
     or a python interpreter directly exec'ing a known ``aro`` console-script shim."""
     joined = " ".join(argv)
     exe_name = os.path.basename(argv[0]).lower()
@@ -1676,7 +1676,7 @@ def _argv_profile_selectors(argv: list):
 
 
 def _profile_bound_backend_pids(canon: str, profile_dir: Path) -> list[int]:
-    """PIDs of running Aro *backends* bound to this profile (``gateway.pid`` only tracks
+    """PIDs of running OLYQA *backends* bound to this profile (``gateway.pid`` only tracks
     the messaging gateway). Tightly scoped: current-user processes, backend subcommands only
     (never an interactive ``chat``/``tui``), never this process or its ancestors. Empty when
     ``psutil`` can't inspect anything."""
@@ -2109,7 +2109,7 @@ def _stop_gateway_process(profile_dir: Path) -> None:
 # Active profile (sticky default)
 
 def get_active_profile(root: Path | None = None) -> str:
-    """Read the sticky active profile name (of *root*, default: this process's Aro root)."""
+    """Read the sticky active profile name (of *root*, default: this process's OLYQA root)."""
     path = root / "active_profile" if root is not None else _get_active_profile_path()
     try:
         name = path.read_text(encoding="utf-8-sig").strip()
@@ -2585,7 +2585,7 @@ def rename_profile(old_name: str, new_name: str) -> Path:
 # Profile env resolution (called from _apply_profile_override)
 
 def profile_root_for_env_home(env_home: str, default_root: Path) -> Path:
-    """Aro root named by an exported ``HERMES_HOME``: the grandparent of a profile-shaped value
+    """OLYQA root named by an exported ``HERMES_HOME``: the grandparent of a profile-shaped value
     (``<root>/profiles/<name>``, mirrors ``get_default_hermes_root()``), the value itself otherwise,
     *default_root* when unset. Pure: callers pass any process's env, not only ``os.environ``."""
     env_home = env_home.strip()

@@ -1,4 +1,4 @@
-"""ACP session manager — maps ACP sessions to Aro AIAgent instances.
+"""ACP session manager — maps ACP sessions to OLYQA AIAgent instances.
 
 Sessions are persisted to the shared SessionDB (``~/.hermes/state.db``) so they
 survive process restarts and appear in ``session_search``; ``load_session`` /
@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 def _translate_acp_cwd(cwd: str) -> str:
     """Translate Windows ACP cwd values (``E:\\Projects``, ``\\\\wsl.localhost\\``) to POSIX form
-    when Aro runs in WSL so agents, tools, and persisted sessions agree; no-op elsewhere."""
+    when OLYQA runs in WSL so agents, tools, and persisted sessions agree; no-op elsewhere."""
     return translate_cwd_for_wsl_backend(str(cwd))
 
 
@@ -130,7 +130,7 @@ def _first_user_preview(history: List[Dict[str, Any]], default: str) -> str:
 
 @dataclass
 class SessionState:
-    """Tracks per-session state for an ACP-managed Aro agent."""
+    """Tracks per-session state for an ACP-managed OLYQA agent."""
 
     session_id: str
     agent: Any  # AIAgent instance
@@ -154,7 +154,7 @@ class SessionState:
 
 
 class SessionManager:
-    """Thread-safe manager for ACP sessions backed by Aro AIAgent instances.
+    """Thread-safe manager for ACP sessions backed by OLYQA AIAgent instances.
 
     Sessions are held in-memory for fast access **and** persisted to the shared
     SessionDB so they survive restarts and are searchable via ``session_search``."""

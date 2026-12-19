@@ -1,4 +1,4 @@
-"""Aro Harness Lab: isolated, safe evaluation harness inspired by Harness2.
+"""OLYQA Harness Lab: isolated, safe evaluation harness inspired by Harness2.
 
 Enforces:
 - Immutable task baselines and non-sensitive evaluation workloads

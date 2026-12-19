@@ -1,6 +1,6 @@
 @echo off
 REM ============================================================================
-REM Aro Installer for Windows (CMD wrapper)
+REM OLYQA Installer for Windows (CMD wrapper)
 REM ============================================================================
 REM This batch file launches the PowerShell installer for users running CMD.
 REM
@@ -12,7 +12,7 @@ REM   iex (irm https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/ins
 REM ============================================================================
 
 echo.
-echo  Aro Installer
+echo  OLYQA Installer
 echo  Launching PowerShell installer...
 echo.
 

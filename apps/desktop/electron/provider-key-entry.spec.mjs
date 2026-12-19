@@ -34,7 +34,7 @@ internal static class PromptDriver {
             EnumWindows(delegate(IntPtr window, IntPtr data) {
                 if (GetWindow(window, 4) != owner) return true;
                 GetWindowText(window, title, title.Capacity);
-                if (title.ToString() != "Aro - OpenAI API key") return true;
+                if (title.ToString() != "OLYQA - OpenAI API key") return true;
                 form = window;
                 return false;
             }, IntPtr.Zero);
@@ -128,7 +128,7 @@ test(
             const b = path.join(root, 'b')
             fs.mkdirSync(a)
             fs.mkdirSync(b)
-            const owner = new BrowserWindow({ width: 480, height: 320, show: false, title: 'Aro SEC-01 test' })
+            const owner = new BrowserWindow({ width: 480, height: 320, show: false, title: 'OLYQA SEC-01 test' })
             await owner.loadURL('about:blank')
             owner.show()
             for (let i = 0; i < 40 && !owner.isVisible(); i++) {

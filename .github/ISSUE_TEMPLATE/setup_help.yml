@@ -1,5 +1,5 @@
 name: Setup and installation help
-description: Get help installing or configuring Aro.
+description: Get help installing or configuring OLYQA.
 title: "[Setup]: "
 labels: ["setup"]
 body:
@@ -14,7 +14,7 @@ body:
       label: Installation method
       options:
         - GitHub prerelease installer
-        - Aro source checkout
+        - OLYQA source checkout
         - Desktop development
         - Other
     validations:
@@ -22,7 +22,7 @@ body:
   - type: input
     id: environment
     attributes:
-      label: OS and Aro version or commit
+      label: OS and OLYQA version or commit
     validations:
       required: true
   - type: textarea

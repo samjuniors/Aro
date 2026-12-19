@@ -179,7 +179,7 @@ function OAuthPicker({
   const select = (p: OAuthProvider) => startManualProviderOAuth(p.id, profile)
 
   // The free tier holds a token but no account: it is never "connected".
-  // Aro does not promote Nous Portal as a featured/default provider; every
+  // OLYQA does not promote Nous Portal as a featured/default provider; every
   // OAuth provider (including Nous if explicitly chosen) appears as an equal
   // selectable provider row.
   const isConnected = (p: OAuthProvider) => Boolean(p.status?.logged_in) && p.status?.free_tier !== true

@@ -31,6 +31,6 @@ describe('HermesGateway on a native local boot', () => {
     const gateway = new HermesGateway()
     setNativeGatewayRequestResolver(() => null)
 
-    await expect(gateway.request('ping')).rejects.toThrow('Aro gateway is not connected')
+    await expect(gateway.request('ping')).rejects.toThrow('OLYQA gateway is not connected')
   })
 })

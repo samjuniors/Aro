@@ -8,7 +8,7 @@ import { setGatewayState } from '@/store/session'
 
 import { BootFailureOverlay } from './boot-failure-overlay'
 import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
-import { AroStartupMark } from './startup/aro-startup-mark'
+import { AroStartupMark, OLYQA_MARK_BANDS_PATH, OLYQA_MARK_SIGNAL_PATH } from './startup/aro-startup-mark'
 
 function resetStores() {
   setGatewayState('idle')
@@ -45,7 +45,7 @@ afterEach(() => {
 
 const isConnectingShown = () =>
   Boolean(
-    screen.queryByRole('status', { name: /loading aro/i }) ||
+    screen.queryByRole('status', { name: /loading olyqa/i }) ||
       document.querySelector('[data-slot="gateway-connecting-overlay"]')
   )
 
@@ -165,7 +165,7 @@ describe('connecting overlay vs recovery surface', () => {
     expect(isConnectingShown()).toBe(false)
   })
 
-  it('cold application startup shows the premium startup screen with satin silver ribbon mark and no loading text', async () => {
+  it('cold application startup shows the premium startup screen with the OLYQA mark and no loading text', async () => {
     // Cold boot state: running, initial progress, gateway idle
     $desktopBoot.set({
       error: null,
@@ -185,9 +185,9 @@ describe('connecting overlay vs recovery surface', () => {
 
     // Premium startup screen is mounted and accessible
     expect(isConnectingShown()).toBe(true)
-    expect(screen.getByRole('status', { name: /loading aro/i })).toBeTruthy()
+    expect(screen.getByRole('status', { name: /loading olyqa/i })).toBeTruthy()
 
-    // Canonical ribbon mark is rendered
+    // Canonical OLYQA mark is rendered
     const mark = document.querySelector('[data-slot="aro-startup-mark"]')
     expect(mark).toBeTruthy()
 
@@ -243,35 +243,30 @@ describe('connecting overlay vs recovery surface', () => {
 })
 
 describe('AroStartupMark', () => {
-  it('renders standalone satin-silver ribbon with canonical SVG geometry', () => {
+  it('renders the OLYQA mark with its canonical SVG geometry', () => {
     const { container } = render(<AroStartupMark size={132} />)
 
     const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
     expect(svg).toBeTruthy()
     expect(svg?.getAttribute('width')).toBe('132')
     expect(svg?.getAttribute('height')).toBe('132')
-    expect(svg?.getAttribute('viewBox')).toBe('0 0 32 32')
+    expect(svg?.getAttribute('viewBox')).toBe('0 0 100 100')
     expect(svg?.getAttribute('role')).toBe('presentation')
     expect(svg?.getAttribute('aria-hidden')).toBe('true')
 
-    // Base ribbon path exists
-    const paths = container.querySelectorAll('path')
-    expect(paths.length).toBeGreaterThanOrEqual(1)
-
-    // Satin gradient stop colors from brand canonical assets/aro-mark.svg
-    const satinStops = container.querySelectorAll('defs stop')
-    expect(satinStops.length).toBeGreaterThanOrEqual(5)
-    expect(satinStops[0].getAttribute('stop-color')).toBe('#F7F8FA')
+    // Bands and signal triangle from brand canonical assets/olyqa-mark.svg
+    expect(container.querySelector('path.olyqa-mark-bands')?.getAttribute('d')).toBe(OLYQA_MARK_BANDS_PATH)
+    expect(container.querySelector('path.olyqa-mark-signal')?.getAttribute('d')).toBe(OLYQA_MARK_SIGNAL_PATH)
   })
 
-  it('renders subtle silver shimmer light sweep when animated', () => {
+  it('renders a subtle light sweep when animated', () => {
     const { container } = render(<AroStartupMark animated={true} />)
 
     const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
     expect(shimmerRect).toBeTruthy()
 
-    // Shimmer is strictly clipped to the ribbon mask
-    const maskedGroup = container.querySelector('g[mask^="url(#aro-mask-"]')
+    // Shimmer is strictly clipped to the mark's mask
+    const maskedGroup = container.querySelector('g[mask^="url(#olyqa-mask-"]')
     expect(maskedGroup).toBeTruthy()
     expect(maskedGroup?.contains(shimmerRect)).toBe(true)
   })
@@ -282,9 +277,9 @@ describe('AroStartupMark', () => {
     const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
     expect(shimmerRect).toBeNull()
 
-    // Base satin silver mark is still rendered
-    const baseRibbon = container.querySelector('path[fill^="url(#aro-satin-"]')
-    expect(baseRibbon).toBeTruthy()
+    // The mark itself is still rendered
+    expect(container.querySelector('path.olyqa-mark-bands')).toBeTruthy()
+    expect(container.querySelector('path.olyqa-mark-signal')).toBeTruthy()
   })
 
   it('supports custom size and responsive classNames', () => {
@@ -308,10 +303,8 @@ describe('AroStartupMark', () => {
     const svgs = container.querySelectorAll('svg[data-slot="aro-startup-mark"]')
     expect(svgs.length).toBe(2)
 
-    const satinGradients = Array.from(container.querySelectorAll('*')).filter(el =>
-      el.tagName.toLowerCase() === 'lineargradient' && el.id.startsWith('aro-satin-')
-    )
-    expect(satinGradients.length).toBe(2)
-    expect(satinGradients[0].getAttribute('id')).not.toBe(satinGradients[1].getAttribute('id'))
+    const masks = Array.from(container.querySelectorAll('mask')).filter(el => el.id.startsWith('olyqa-mask-'))
+    expect(masks.length).toBe(2)
+    expect(masks[0].getAttribute('id')).not.toBe(masks[1].getAttribute('id'))
   })
 })

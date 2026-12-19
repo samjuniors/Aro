@@ -1,6 +1,6 @@
-# Aro public-release security audit
+# OLYQA public-release security audit
 
-**Date:** 2026-11-30. **Scope:** the desktop app, agent worker, Aro Cloud Gateway (source + deployed
+**Date:** 2026-11-30. **Scope:** the desktop app, agent worker, OLYQA Cloud Gateway (source + deployed
 endpoint), build/release artifacts, and the full Git history of `samjuniors/Aro` (all 45 remote
 branches). **Method:** code review, targeted pattern scans, unit tests, artifact extraction, and
 unauthenticated probes of the deployed gateway. Nothing was deployed and no production Firebase or
@@ -197,7 +197,7 @@ value affects identity or quota; tested), many identities (SEC-03), stolen-key r
 | Property | Status | Evidence |
 |---|---|---|
 | Per-OS-user local data | Verified (design) | `HERMES_HOME` defaults under `%LOCALAPPDATA%`; Electron `userData` per user |
-| Per-profile sessions and Aro Cloud sign-in | Verified | account store keyed by profile; worker can only get its own profile's token (`aro-runtime-supervisor.ts answerCloudIdToken`) |
+| Per-profile sessions and OLYQA Cloud sign-in | Verified | account store keyed by profile; worker can only get its own profile's token (`aro-runtime-supervisor.ts answerCloudIdToken`) |
 | Cloud usage attributed to authenticated user | Verified | gateway tests |
 | No default developer / founder / test identity | Verified | no hardcoded identities or emails in app/gateway code |
 | No auth bypass in production builds | Verified | no bypass flags; renderer dev fixtures gated on `import.meta.env.DEV` |

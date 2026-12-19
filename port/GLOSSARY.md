@@ -30,16 +30,16 @@ Kind legend: screen / entity / field / action / setting / event / storage / comp
 | Workbench (session screen) | Chat workspace route `/:sessionId` | screen | proto `src/workbench/components/Workbench.tsx`; hermes `app/routes.ts` + `app/chat/*`; **live**: `#/20261010_075711_e591cc` renders transcript + composer | high |
 | Sidebar | ChatSidebar (swapped by AroSidebar) | component | fork `app/contrib/surfaces.tsx` swap; proto `src/workbench/components/Sidebar.tsx` | high |
 | Titlebar | TitlebarControls (swapped by AroTitlebar) | component | fork `controller.tsx` mount; proto `src/workbench/components/Titlebar.tsx` | high |
-| Settings sheet (17 sections) | Settings overlay (schema-driven + hand-built pages) | screen | proto `src/workbench/components/Settings.tsx` GROUPS; hermes `app/settings/*`; **live**: overlay renders full Hermes tree (Model…Keyboard Shortcuts) under Aro skin | high |
+| Settings sheet (17 sections) | Settings overlay (schema-driven + hand-built pages) | screen | proto `src/workbench/components/Settings.tsx` GROUPS; hermes `app/settings/*`; **live**: overlay renders full Hermes tree (Model…Keyboard Shortcuts) under OLYQA skin | high |
 | Command palette (⌘K) | cmdk palette + pages contribution | screen | proto `src/workbench/components/CommandPalette.tsx`; hermes `components/command-palette*`; **live**: opens, real commands, navigates to capabilities | high |
 | ShortcutHelp | Keybinds settings + registry | screen | proto `src/workbench/components/ShortcutHelp.tsx`; hermes `store/keybinds` | high |
 | WorkspacePanel (docked right, tool tabs) | Right sidebar (restructured as tabbed panel) | screen | proto `src/workbench/components/WorkspacePanel.tsx` 10 tabs → fork 6 tabs (Files/Changes/Terminal/Plan/Context/Git); **live**: all 6 verified | high |
 | Transcript timeline page | Thread (`/aro-transcript` contributed route) | screen | fork `aro/register.tsx` + `ToolTimeline.tsx` | high (fork) |
 | Tasks board page | — (user tasks; no Hermes screen) | screen | fork `aro/TasksBoard.tsx` at `/aro-tasks`; **live**: renders, "demo data" tag, live `todo_list` hook text | separate (D-0009) |
 | Review page (hunk diff) | Git review (`hermes:git:review:*`, review store) | screen | proto `src/workbench/components/DiffView`/`ReviewHunks.tsx`; hermes `store/review`; **live**: page renders demo content + Restore checkpoint; real review wire present | high |
-| Design system view | — (Aro design reference only) | screen | proto `src/workbench/components/DesignSystemView.tsx`; fork `DesignSystemAro.tsx` at `/aro-design` | local |
+| Design system view | — (OLYQA design reference only) | screen | proto `src/workbench/components/DesignSystemView.tsx`; fork `DesignSystemAro.tsx` at `/aro-design` | local |
 | Skills view / Connectors view (sidebar nav targets) | Capabilities page tabs (Skills/Tools/Connectors/Plugins) | screen | proto `src/workbench/components/views3.tsx`; hermes `app/capabilities/*`; **live**: sidebar nav buttons are highlight-only stubs; capabilities page is the real surface (`#/capabilities` verified) | high (surface), nav = stub |
-| Onboarding (provider wizard) | Hermes onboarding / provider setup | screen | proto `src/workbench/components/Onboarding.tsx`; hermes onboarding stores; **live**: Hermes provider wizard rendered at first launch under Aro skin | high |
+| Onboarding (provider wizard) | Hermes onboarding / provider setup | screen | proto `src/workbench/components/Onboarding.tsx`; hermes onboarding stores; **live**: Hermes provider wizard rendered at first launch under OLYQA skin | high |
 
 ## Composer / chat controls
 
@@ -52,7 +52,7 @@ Kind legend: screen / entity / field / action / setting / event / storage / comp
 | ApprovalCard (countdown, choices) | `approval` server request + `approval.respond` | component | proto `src/workbench/components/Transcript.tsx` `ApprovalCard`; hermes `server-requests.ts` handler; wire verified at baseline §C (live card not exercisable without provider) | high |
 | Attachments (chips, drop, paste) | `file.attach`, `image.attach*`, selectPaths | action | proto `src/workbench/components/Workbench.tsx` attach; hermes composer attachments; **live**: "Add context"/"Attach a project" buttons present | high |
 | Dictation (mic bubble) | `useComposerVoice` + `/api/audio/transcribe` | action | proto `src/workbench/lib/dictation.ts`; hermes composer voice; **live**: "Voice dictation" button present; mic audio not exercisable headless (D-0019) | high |
-| Voice orb (hands-free) | voice-live store + `wake.*` VAD conversation | component | proto `src/workbench/components/VoiceAgent.tsx`+`Orb`; hermes `store/voice-live`; **live**: orb present "Aro voice · Idle · click to open" | high |
+| Voice orb (hands-free) | voice-live store + `wake.*` VAD conversation | component | proto `src/workbench/components/VoiceAgent.tsx`+`Orb`; hermes `store/voice-live`; **live**: orb present "OLYQA voice · Idle · click to open" | high |
 | speak (TTS) | `/api/audio/speak` + auto-speak prefs | action | proto `src/workbench/lib/speak.ts`; hermes audio REST | high |
 | External IDE control | external IDE open IPC on `$currentCwd` | component | proto `src/workbench/components/ExternalIdeControl.tsx`; hermes IDE IPC (Task 7) | high |
 | Checkpoint marker | rewind / checkpoint restore (`session.history`) | entity | proto `src/workbench/components/Transcript.tsx` `Checkpoint`; hermes `use-prompt-actions/rewind` | high |
@@ -104,5 +104,5 @@ Kind legend: screen / entity / field / action / setting / event / storage / comp
 
 - **One Hermes screen, several prototype surfaces**: Hermes "capabilities" page (skills/toolsets/connectors/plugins tabs) covers prototype SkillsView + ConnectorsView + toolsets. The prototype sidebar nav rows for Skills/Connectors are highlight-only stubs in the current port (FEATURE_MAP `nav-stubs-*`); the capabilities page is the live surface.
 - **One prototype surface, several Hermes screens**: the prototype "Settings sheet" (17 sections) is replaced by the Hermes settings overlay tree (verified live) with prototype-styled chrome; prototype sections that map to Hermes keys are listed in SETTINGS_MERGE.md; sections with no Hermes counterpart become local adapters.
-- **Aro pages** (`/aro-transcript`, `/aro-review`, `/aro-tasks`, `/aro-design`, `/aro-agent`) are fork-added contributed routes inside the Hermes workspace pane — they are presentation surfaces over either real stores (transcript/review/bridge) or local/demo data (tasks, design).
+- **OLYQA pages** (`/aro-transcript`, `/aro-review`, `/aro-tasks`, `/aro-design`, `/aro-agent`) are fork-added contributed routes inside the Hermes workspace pane — they are presentation surfaces over either real stores (transcript/review/bridge) or local/demo data (tasks, design).
 - **Wire names are frozen**: IPC channels (`hermes:*`), RPC methods, `/api/*` routes, config keys (`approvals.mode`, `reasoning`, `display.*`), event types, and storage namespaces are Hermes's, always (skill rule 3; WIRE_BASELINE is the proof document). `pane.reveal` pane names + `layout.apply` preset ids are backend-addressable (D-0004).

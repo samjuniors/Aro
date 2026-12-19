@@ -267,7 +267,7 @@ export function AroBrowserPreview({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              In-App Browser Preview is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in Aro settings or feature flags.
+              In-App Browser Preview is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in OLYQA settings or feature flags.
             </InlineHint>
           </div>
         </div>

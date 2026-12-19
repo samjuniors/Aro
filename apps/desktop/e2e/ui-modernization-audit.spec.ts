@@ -136,7 +136,7 @@ test('capture the active desktop surface inventory in actual Electron', async ()
             try {
               await expect.poll(() => mark.evaluate(img => (img as HTMLImageElement).naturalWidth), { timeout: 5_000 }).toBeGreaterThan(0)
             } catch {
-              captureStatus = 'blocked: Aro brand mark did not load'
+              captureStatus = 'blocked: OLYQA brand mark did not load'
             }
           }
           const screenshot = `${String(index + 1).padStart(3, '0')}-${surface.id}-${mode}-${scale}.png`

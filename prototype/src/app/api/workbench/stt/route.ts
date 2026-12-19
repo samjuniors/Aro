@@ -5,7 +5,7 @@ export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 /**
- * Speech-to-text for the Aro workbench prototype.
+ * Speech-to-text for the OLYQA workbench prototype.
  * Accepts a JSON body { audio_base64 } (WAV/MP3/webm/OGG clip from MediaRecorder)
  * and returns { text }. Used by the composer dictation bubble and the
  * hands-free voice agent for live transcription in ANY browser (no Web Speech

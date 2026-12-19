@@ -844,7 +844,7 @@ describe('free and paid tier filtering in model catalog', () => {
   })
 })
 
-describe('submenu suppression in Aro mode / hideSubmenu', () => {
+describe('submenu suppression in OLYQA mode / hideSubmenu', () => {
   beforeEach(() => {
     getGlobalModelOptions.mockResolvedValue({
       providers: [

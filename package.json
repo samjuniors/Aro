@@ -1,7 +1,7 @@
 {
   "name": "aro-workspace",
   "version": "1.0.0",
-  "description": "Aro development workspace for the native desktop and extensible AI agent runtime.",
+  "description": "OLYQA development workspace for the native desktop and extensible AI agent runtime.",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -11,7 +11,7 @@
     "tests-js"
   ],
   "scripts": {
-    "postinstall": "echo '✅ Aro workspace dependencies installed. Run: aro --help'",
+    "postinstall": "echo '✅ OLYQA workspace dependencies installed. Run: aro --help'",
     "install:root": "npm install --workspaces=false",
     "install:web": "npm install --workspace web",
     "install:tui": "npm install --workspace ui-tui",

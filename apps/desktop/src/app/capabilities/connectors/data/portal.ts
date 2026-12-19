@@ -12,7 +12,7 @@ const adminUrl = (base: string): string | null => {
  * Open the external connectors administration page ONLY when a portal origin
  * is explicitly configured by the active cloud/provider status.
  *
- * Aro does not silently redirect BYOK or local users to Nous Portal when no
+ * OLYQA does not silently redirect BYOK or local users to Nous Portal when no
  * external portal is configured.
  */
 export async function openConnectorsAdmin(): Promise<boolean> {
