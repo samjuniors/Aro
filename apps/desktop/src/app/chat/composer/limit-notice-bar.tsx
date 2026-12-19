@@ -10,8 +10,9 @@ import { type AccountWindow, type LimitNotice, pickLimitNotice } from './limit-n
 const DISMISSED_KEY = 'aro.limitNotice.dismissed'
 // The provider usage call is a network fetch on the backend; once per 5 minutes is plenty.
 const MIN_GAP_MS = 5 * 60_000
-// Limits are per account, not per chat, so one timestamp for every composer.
+// Limits are per account, not per chat, so one timestamp and one last answer for every composer.
 let lastFetchAt = 0
+let lastNotice: LimitNotice | null = null
 
 const resetFormat = new Intl.DateTimeFormat(undefined, {
   weekday: 'short',
@@ -35,11 +36,13 @@ export function LimitNoticeBar({
 }) {
   const { t } = useI18n()
   const c = t.aroLimitNotice
-  const [notice, setNotice] = useState<LimitNotice | null>(null)
+  const [notice, setNotice] = useState<LimitNotice | null>(lastNotice)
   const [dismissed, setDismissed] = useState(() => readKey(DISMISSED_KEY))
 
   useEffect(() => {
     if (!gateway || !sessionId || busy || Date.now() - lastFetchAt < MIN_GAP_MS) {
+      setNotice(lastNotice)
+
       return
     }
 
@@ -48,8 +51,17 @@ export function LimitNoticeBar({
 
     gateway
       .request<{ account_windows?: AccountWindow[] }>('session.usage', { session_id: sessionId })
-      .then(usage => !cancelled && setNotice(pickLimitNotice(usage?.account_windows)))
-      .catch(() => undefined)
+      .then(usage => {
+        // Kept even when this composer moved on, so the throttle never hides a fresh answer.
+        lastNotice = pickLimitNotice(usage?.account_windows)
+
+        if (!cancelled) {
+          setNotice(lastNotice)
+        }
+      })
+      .catch(() => {
+        lastFetchAt = 0
+      })
 
     return () => {
       cancelled = true

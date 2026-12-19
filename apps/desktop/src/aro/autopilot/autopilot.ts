@@ -51,11 +51,27 @@ export const projectSlug = (name: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 60) || 'project'
 
-/** Creates the project's board in its folder; an existing slug is returned as is. */
+/** `base`, or `base-2`, `base-3`… when taken; never the default board's slug. */
+export function freeSlug(base: string, taken: Iterable<string>): string {
+  const used = new Set([...taken, 'default'])
+  let slug = base
+
+  for (let n = 2; used.has(slug); n += 1) {
+    slug = `${base}-${n}`
+  }
+
+  return slug
+}
+
+/** Creates the project's board in its folder. The board POST hands back an existing board on a slug clash,
+ *  so a name that maps to a taken slug ("My App" vs "my-app", any non-Latin name) gets a numbered one. */
 export async function createAutopilotProject(name: string, folder: string, goal = ''): Promise<AutopilotProject> {
+  const existing = await pluginRest<{ boards?: AutopilotProject[] }>(AUTOPILOT_PLUGIN, '/boards').catch(() => null)
+  const slug = freeSlug(projectSlug(name), (existing?.boards ?? []).map(b => b.slug))
+
   const { board } = await pluginRest<{ board: AutopilotProject }>(AUTOPILOT_PLUGIN, '/boards', {
     method: 'POST',
-    body: { slug: projectSlug(name), name, description: goal || undefined, default_workdir: folder || undefined }
+    body: { slug, name, description: goal || undefined, default_workdir: folder || undefined }
   })
 
   return board

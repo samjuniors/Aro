@@ -1,5 +1,7 @@
 import { atom } from 'nanostores'
 
+import { $selectedStoredSessionId } from './session'
+
 /** A note the user left on one diff line in the review pane. */
 export interface ReviewComment {
   body: string
@@ -25,6 +27,9 @@ export const $reviewComments = atom<ReviewComment[]>([])
 export const $reviewCommentTarget = atom<ReviewCommentTarget | null>(null)
 
 let seq = 0
+
+// Comments carry file paths from one chat's repo; switching chats drops them so they can't be sent to another.
+$selectedStoredSessionId.listen(() => clearReviewComments())
 
 export function openReviewComment(target: ReviewCommentTarget) {
   $reviewCommentTarget.set(target)

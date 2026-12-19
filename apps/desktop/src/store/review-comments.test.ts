@@ -9,9 +9,17 @@ import {
   openReviewComment,
   removeReviewComment
 } from './review-comments'
+import { $selectedStoredSessionId } from './session'
 
 describe('review comments', () => {
   beforeEach(() => clearReviewComments())
+
+  it('drops unsent comments when another chat is selected', () => {
+    openReviewComment({ code: 'x', line: 1, path: 'src/a.ts', side: 'new' })
+    addReviewComment('rename')
+    $selectedStoredSessionId.set('other-chat')
+    expect($reviewComments.get()).toEqual([])
+  })
 
   it('adds a comment to the open line and closes the box', () => {
     openReviewComment({ code: 'const a = 1', line: 4, path: 'src/a.ts', side: 'new' })

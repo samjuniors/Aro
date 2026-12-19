@@ -498,15 +498,7 @@ export async function handleAroStdioApiRequest(
     throw new AroStdioUnsupportedRouteError(method, rawPath, 'Skills Hub changes use the native plan/commit protocol.')
   }
 
-  // 8. cron.manage(action=list) exists; cron.list does not. It answers with the
-  // tool's {success, count, jobs}; REST callers expect the bare list (paused included).
-  if (pathname === '/api/cron/jobs' && method === 'GET') {
-    const result = (await supervisor.request('cron.manage', { action: 'list', include_disabled: true }, { profile })) as
-      | { jobs?: unknown }
-      | unknown[]
-
-    return Array.isArray(result) ? result : Array.isArray(result?.jobs) ? result.jobs : []
-  }
-
+  // /api/cron/jobs goes through the dashboard REST handler like the job actions: cron.manage's list
+  // answers in the agent tool's shape (job_id, display schedule), which the Routines page can't use.
   return viaDashboardRest(request, method, rawPath, profile, supervisor)
 }

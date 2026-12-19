@@ -6,7 +6,19 @@ import { requestOneShot } from '@/lib/oneshot'
  *  after a turn finishes. Tab takes it. */
 export const $nextSteps = map<Record<string, string>>({})
 
+// Per session: a new turn (clearNextStep) or a newer request drops answers still in flight.
+const generations = new Map<string, number>()
+
+const bump = (sessionId: string) => {
+  const next = (generations.get(sessionId) ?? 0) + 1
+  generations.set(sessionId, next)
+
+  return next
+}
+
 export const clearNextStep = (sessionId: string) => {
+  bump(sessionId)
+
   if ($nextSteps.get()[sessionId]) {
     $nextSteps.setKey(sessionId, '')
   }
@@ -28,11 +40,9 @@ export function cleanSuggestion(raw: string): string {
   return text
 }
 
-let generation = 0
-
 /** Asks the auxiliary model for a next step. Failures leave no suggestion. */
 export async function requestNextStep(sessionId: string, lastUser: string, lastAssistant: string): Promise<void> {
-  const mine = ++generation
+  const mine = bump(sessionId)
 
   try {
     const text = await requestOneShot({
@@ -45,7 +55,7 @@ export async function requestNextStep(sessionId: string, lastUser: string, lastA
       temperature: 0.2
     })
 
-    if (mine === generation) {
+    if (mine === generations.get(sessionId)) {
       $nextSteps.setKey(sessionId, cleanSuggestion(text))
     }
   } catch {
