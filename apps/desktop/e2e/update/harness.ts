@@ -148,7 +148,7 @@ export function releaseDir(facts: InstallFacts): string {
 /** The packaged executable `hermes desktop` built into the install (electron-builder names it after productName). */
 export function packagedExe(facts: InstallFacts): string {
   const dir = releaseDir(facts)
-  const name = fs.readdirSync(dir).find(entry => /^(aro|hermes)$/i.test(entry))
+  const name = fs.readdirSync(dir).find(entry => /^(olyqa|aro|hermes)$/i.test(entry))
 
   if (!name) {
     throw new Error(`no packaged OLYQA executable in ${dir}: ${fs.readdirSync(dir).join(', ')}`)
