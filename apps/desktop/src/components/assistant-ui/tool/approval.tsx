@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { createContext, type FC, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
-import { IconChevronDown as AroChevronDown, IconCheck, IconShield } from '@/aro/Icons'
+import { IconChevronDown as AroChevronDown, IconCheck } from '@/aro/Icons'
 import { Button as AroButton } from '@/aro/ui'
 import { SCAFFOLD_LABEL_CLASS, ScaffoldRow } from '@/components/chat/scaffold-row'
 import { CardStack, type CardStackAction } from '@/components/ui/card-stack'
@@ -213,9 +213,9 @@ export function ApprovalQueue({
             notifyError(error, t.assistant.approval.sendFailed)
           })
       }}
-      // One border; the amber left edge alone marks "needs you".
+      // rev3 prototype: an amber outline all round marks "needs you".
       surfaceClassName={cn(
-        'rounded-panel border border-aro-line border-l-2 border-l-aro-amber bg-aro-raise overflow-hidden',
+        'rounded-panel border border-aro-amber/45 bg-aro-raise overflow-hidden',
         floating ? 'shadow-aro-e3' : 'shadow-aro-e2'
       )}
       swipeDirections={['left']}
@@ -245,7 +245,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
   const gateway = useStore($gateway)
   const [submitting, setSubmitting] = useState<ApprovalChoice | null>(null)
   const submittingRef = useRef(false)
-  // "Always allow" persists the pattern to ~/.hermes/config.yaml permanently, so
+  // "Always allow" persists the pattern to ~/.aro/config.yaml permanently, so
   // it goes through a confirm step rather than firing straight from the menu.
   const [confirmAlways, setConfirmAlways] = useState(false)
 
@@ -340,11 +340,16 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
       onPointerDownCapture={rememberFocusOrigin}
       ref={cardRef}
     >
-      <div className="flex items-center gap-2 border-b border-aro-line-soft px-3 py-2 text-xs">
-        <IconShield className="text-aro-amber shrink-0" size={13} />
-        <span className="font-semibold text-aro-ink">{showsDescription ? copy.commandDetails : copy.command}</span>
-        <span className="text-aro-xs font-medium text-aro-amber-fg">
-          {request.smartDenied ? 'Smart-denied' : 'Approval required'}
+      <div className="flex items-center gap-2 px-3.5 pt-3 text-aro-sm" data-slot="tool-approval-title">
+        <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-aro-amber" />
+        <span className="font-semibold text-aro-amber-fg">
+          {request.smartDenied
+            ? copy.smartDenied
+            : isDiff
+              ? copy.wantsToEdit
+              : showsDescription
+                ? copy.wantsApproval
+                : copy.wantsToRun}
         </span>
         {total > 1 && (
           <span className="ml-auto text-aro-xs tabular-nums text-aro-ink-4">
@@ -369,18 +374,18 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
             : details}
         </pre>
       )}
-      <div className="flex items-center justify-end gap-1.5 px-2 pb-2 pt-1" data-slot="tool-approval-actions">
-        {/* Aro action grammar (prototype ApprovalCard): Deny = danger,
-            Run = success with check. The 4-choice wire semantics (once / session
+      {!showsDescription && request.description.trim() && request.description.trim() !== details && (
+        <p className="px-3.5 pb-1 text-aro-sm text-aro-ink-3">{request.description.trim()}</p>
+      )}
+      <div
+        className="flex flex-row-reverse items-center justify-end gap-1.5 px-3 pb-3 pt-1.5"
+        data-slot="tool-approval-actions"
+      >
+        {/* rev3 prototype reads left to right Allow once / Always allow / Deny;
+            DOM order stays Deny-first (row-reversed) so tab order is unchanged. The 4-choice wire semantics (once / session
             / always / deny), the confirm-dialog gate on "always", and the
             data-approval-* hooks for the Enter-drain keybind are unchanged. */}
-        <AroButton
-          data-approval-deny=""
-          disabled={busy}
-          onClick={() => void respond('deny')}
-          size="sm"
-          variant="ghost"
-        >
+        <AroButton data-approval-deny="" disabled={busy} onClick={() => void respond('deny')} size="sm" variant="ghost">
           {submitting === 'deny' ? <Loader2 className="size-3 animate-spin" /> : copy.reject}
         </AroButton>
         {hasMoreOptions && (

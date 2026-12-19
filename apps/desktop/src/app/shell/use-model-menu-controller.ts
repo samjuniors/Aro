@@ -9,6 +9,7 @@ import { modelOptionsQueryKey, requestModelOptions } from '@/lib/model-options'
 import { currentPickerSelection } from '@/lib/model-status-label'
 import { $modelPresets, applyModelPreset, modelPresetKey, setModelPreset } from '@/store/model-presets'
 import { notifyError } from '@/store/notifications'
+import { recordRecentModel } from '@/store/recent-models'
 import {
   $defaultReasoningEffort,
   markComposerSelectionManual,
@@ -179,7 +180,15 @@ export function useModelMenuController({
     // scopes the switch to that session; with none it's UI state shipped on the
     // next session.create. Always stamp sessionId from this surface so a tile
     // switch never hits the primary (busy) session by accident.
-    select: (model, provider) => onSelectModel({ model, provider, sessionId: activeSessionId || null }),
+    select: async (model, provider) => {
+      const ok = await onSelectModel({ model, provider, sessionId: activeSessionId || null })
+
+      if (ok !== false) {
+        recordRecentModel(provider, model)
+      }
+
+      return ok
+    },
 
     setOptions: (patch, row) => {
       // Editing always records the model's global preset (keyed by

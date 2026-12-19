@@ -1462,22 +1462,36 @@ def _(rid, params: dict, session: dict) -> dict:
     # Provider account limits (e.g. Codex quota windows) — the same block the CLI and gateway /usage
     # render, so the Desktop usage feed is not the one surface that omits them. Fail-open.
     with contextlib.suppress(Exception):
-        if account := _account_usage_lines(session):
+        from agent.account_usage import render_account_usage_lines
+        snapshot = _account_usage_snapshot(session)
+        if account := render_account_usage_lines(snapshot):
             usage["account_lines"] = account
+        # Structured twin for the Desktop limit notice above the composer.
+        if windows := _account_usage_windows(snapshot):
+            usage["account_windows"] = windows
     return _ok(rid, usage)
 
 
-def _account_usage_lines(session: dict) -> list[str]:
-    """Rendered account-limit lines for the session's route: the live agent's provider/endpoint when
+def _account_usage_snapshot(session: dict):
+    """Account limits for the session's route: the live agent's provider/endpoint when
     built, else the configured ``model.provider`` (on-disk credentials suffice, e.g. Codex OAuth)."""
-    from agent.account_usage import fetch_account_usage, render_account_usage_lines
+    from agent.account_usage import fetch_account_usage
     agent = session.get("agent")
     provider = getattr(agent, "provider", None) or _config_model_target()[1]
     if not provider:
-        return []
-    snapshot = fetch_account_usage(
+        return None
+    return fetch_account_usage(
         provider, base_url=getattr(agent, "base_url", None), api_key=getattr(agent, "api_key", None))
-    return render_account_usage_lines(snapshot)
+
+
+def _account_usage_windows(snapshot) -> list[dict]:
+    if snapshot is None or snapshot.unavailable_reason:
+        return []
+    return [
+        {"label": w.label, "used_percent": w.used_percent, "reset_at": w.reset_at.isoformat() if w.reset_at else None}
+        for w in snapshot.windows
+        if w.used_percent is not None
+    ]
 
 
 @_session_method("session.context_breakdown")

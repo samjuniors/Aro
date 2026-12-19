@@ -39,6 +39,8 @@ import * as path from 'node:path'
 
 import { _electron, type ElectronApplication, expect, type Page, test } from '@playwright/test'
 
+import { answerFolderDialog } from '../folder-dialog'
+
 import { allowInspect } from '../allow-inspect'
 
 import {
@@ -447,6 +449,7 @@ async function launchPackaged(
     env,
     cwd
   })
+  await answerFolderDialog(app, env.HOME)
 
   const collect = (chunk: Buffer) => {
     logs.push(...chunk.toString('utf8').split('\n').filter(Boolean))

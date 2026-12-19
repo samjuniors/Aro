@@ -129,7 +129,7 @@ Source: `evidence/competitor-watch/2026-12-13.md`. Not scope; same draft-PR rule
   Step 1 verified 2026-12-16 (temp `HERMES_HOME`): signed-out saved provider hard-fails with `AuthError`; a removed, unhealable provider
   silently sent the saved model to the profile's provider. Step 2 built in `tui_gateway/server.py` only (profile default + existing one-shot
   notice; ADR 0036 proposed). CLI `--resume` not changed.
-  Status: merged 2026-12-18 into `testing` (not yet AroMain) — PR https://github.com/samjuniors/Aro/pull/132, merge ff27b9d1.
+  Status: merged 2026-12-18 into `testing` — PR https://github.com/samjuniors/Aro/pull/132, merge ff27b9d1. In `AroMain` via #156 (396b8b6f) 2026-12-19.
 - Folded into CW-4: multi-channel scheduled delivery (Aro `cron/scheduler_delivery.py`), fail-closed hooks (`agent/shell_hooks.py`),
   plugin-update permission diff (`aro_cli/plugins_cmd_catalog.py`) and standing approvals (`tools/approval.py`) now ship in Qwen 12-10,
   Antigravity 2.40 and Claude Duet GA — Aro has all four; keep, don't headline.
@@ -149,7 +149,7 @@ Source: `evidence/competitor-watch/2026-12-14.md`. Not scope; same draft-PR rule
   gateway eviction); SessionDB keeps per-session delta rows (no absolute writer left) and compression rotates the session id. Built
   on the DB rows: baseline at set/resume, parent banked in `migrate_goal_to_session`, `/goal cap <tokens|off>`, `goals.max_tokens`
   (default off), pause after the crossing turn, spend in `/goal status`; ADR 0037 proposed. Not built: USD cap, 70/85% warnings.
-  Status: merged 2026-12-18 into `testing` (PR https://github.com/samjuniors/Aro/pull/145, merge 488ffca2).
+  Status: merged 2026-12-18 into `testing` (PR https://github.com/samjuniors/Aro/pull/145, merge 488ffca2). In `AroMain` via #156 (396b8b6f) 2026-12-19.
 - CW-10 picked today (verify done, renderer-only build) — see its entry above.
 - Folded into CW-4: programmatic tool calling is table stakes now (GitHub Copilot 12-10); Aro's `execute_code` has it — keep, don't
   headline; docs should describe its trust model (whole-script approval, not a capability sandbox).
@@ -191,7 +191,7 @@ Source: `evidence/competitor-watch/2026-12-16.md`. Not scope; same draft-PR rule
   sessions selected the key while the subscription was benched. Built: "Billing switch" notice on OAuth→key rotation +
   `credential_pool_allow_metered_rotation` (config.yaml, default true; false keeps such pools off the key). ADR 0038 proposed.
   Not built: block-by-default for unattended runs, same flag for the model fallback chain, attended ask-before-switch.
-  Status: merged 2026-12-18 into `testing` (PR https://github.com/samjuniors/Aro/pull/148, merge 70693c83).
+  Status: merged 2026-12-18 into `testing` (PR https://github.com/samjuniors/Aro/pull/148, merge 70693c83). In `AroMain` via #156 (396b8b6f) 2026-12-19.
 - Re-rank: **CW-12 (goal spend cap) is the next pick** — ZCode 4.2.1 (12-15) pauses workflows at usage limits with an auto-continue toggle.
 - Folded into CW-4: MCP client / compaction tracing (Claude Platform 12-15..16), partner-plugin counts and browser URL allowlists
   (Antigravity 2.41.1) — keep, don't headline.

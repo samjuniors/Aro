@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import logging
+import re
 from typing import Callable
 
 from aro_cli import goals
@@ -62,6 +63,14 @@ def _clear(mgr, arg, render):
 def _unwait(mgr, arg, render):
     return GoalCommandResult("▶ Wait barrier cleared — goal loop resumes." if mgr.stop_waiting()
                              else "No wait barrier set.")
+
+
+def _cap(mgr, cap):
+    state = mgr.set_token_cap(cap)
+    if not cap:
+        return GoalCommandResult(f"Token cap removed ({goals.format_tokens(state.tokens_used)} tokens used so far).")
+    return GoalCommandResult(f"Token cap set: {goals.format_tokens(state.tokens_used)}/"
+                             f"{goals.format_tokens(cap)} tokens. The goal pauses after the turn that crosses it.")
 
 
 def _wait(mgr, arg):
@@ -138,6 +147,8 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
     state = mgr.set(headline or arg, contract=contract)
     output = render("gateway.goal.set", "⊙ Goal set ({budget}-turn budget): {goal}",
                     budget=state.max_turns, goal=state.goal)
+    if state.max_tokens:
+        output += f"\nToken cap: {goals.format_tokens(state.max_tokens)} (change with /goal cap <tokens|off>)."
     if state.has_contract():
         label = "Drafted completion contract:" if drafting else "Completion contract:"
         output += f"\n{label}\n{state.contract.render_block()}"
@@ -158,7 +169,20 @@ def _set(mgr, arg, *, drafting, last_user_message, render, progress):
 def is_goal_control(arg: str) -> bool:
     """Whether this command controls an existing goal rather than replacing it."""
     normalized = arg.strip().lower()
-    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"}
+    return normalized in _EXACT_HANDLERS or normalized.split(None, 1)[0] in {"wait", "gate"} or _looks_like_cap(normalized)
+
+
+def _looks_like_cap(arg: str) -> bool:
+    """``cap`` alone or followed by a number/``off``: a cap command, even a mistyped one ("cap 200 k"), never
+    goal text, so a typo can't replace the running goal. "cap uploads at 10 MB" stays goal text."""
+    verb, _, rest = arg.strip().partition(" ")
+    return verb.lower() == "cap" and (not rest.strip() or re.match(r"\s*(off\b|none\b|[\d.])", rest, re.I) is not None)
+
+
+def _cap_value(arg: str) -> int | None:
+    """Cap for ``cap <tokens|off>``; None when ``arg`` is goal text that merely starts with "cap"."""
+    verb, _, rest = arg.strip().partition(" ")
+    return goals.parse_token_cap(rest) if verb.lower() == "cap" else None
 
 
 def dispatch_goal_command(
@@ -185,6 +209,11 @@ def dispatch_goal_command(
         if verb == "gate":
             prefix = "/goal gate"
             return _gate(mgr, rest, authorize_gate)
+        if _looks_like_cap(arg):
+            prefix = "/goal cap"
+            if (cap := _cap_value(arg)) is None:
+                raise ValueError("expected a token count like 200k or 1.5m, or off")
+            return _cap(mgr, cap)
         return _set(mgr, rest if verb == "draft" else arg,
                     drafting=verb == "draft", last_user_message=last_user_message,
                     render=render, progress=progress)

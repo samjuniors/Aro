@@ -3483,7 +3483,7 @@ export const deOverrides = {
       },
       MATRIX_USER_ID: {
         label: 'Bot-Benutzer-ID',
-        placeholder: '@hermes:example.org'
+        placeholder: '@aro:example.org'
       },
       MATRIX_ALLOWED_USERS: {
         label: 'Erlaubte Matrix-Benutzer-IDs',
@@ -3637,7 +3637,7 @@ export const deOverrides = {
       description:
         'Sessions in diesem Profil laufen auf dem von Ihnen festgelegten Remote-Aro statt auf diesem Computer.',
       urlLabel: 'Remote-Adresse',
-      urlPlaceholder: 'https://hermes.example.com',
+      urlPlaceholder: 'https://aro.example.com',
       urlInvalid: 'Geben Sie eine vollständige Adresse ein, die mit http:// oder https:// beginnt',
       tokenLabel: 'Access-Token',
       tokenPlaceholder: 'Remote-Session-Token einfügen',
@@ -4088,24 +4088,6 @@ export const deOverrides = {
     rulesList: 'Regelliste',
     editRule: 'Regel bearbeiten',
     removeRule: 'Regel entfernen'
-  },
-  aroDoctor: {
-    getAroRunning: 'Aro starten',
-    stepRuntime: 'Runtime',
-    stepModel: 'Modell',
-    stepWorkspace: 'Arbeitsbereich',
-    stepChannels: 'Kanäle',
-    dismissOnboarding: 'Einführung schließen',
-    doctorTitle: 'System-Bereitschaftsprüfung',
-    activeChecklist: 'Aktive Einführungs-Checkliste',
-    doctorStatistics: 'Prüfungsstatistik',
-    verifiedChecks: 'Bestandene Prüfungen',
-    warnings: 'Warnungen',
-    backendDependent: 'Backend-abhängig',
-    gatewayState: 'Gateway-Status',
-    readinessChecks: 'Bereitschaftsprüfungen',
-    deepDiagnostics: 'Tiefe Backend-Diagnose',
-    persistenceSettings: 'Einstellungen zur Einführungs-Persistenz'
   },
   aroBrowser: {
     browserPreview: 'Browser-Vorschau',
@@ -5369,7 +5351,7 @@ export const deOverrides = {
       'Geben Sie die URL Ihres Gateways ein. Aro Desktop erkennt, ob ein Token oder eine Browser-Anmeldung nötig ist.',
     remoteUrlTitle: 'Gateway-URL',
     remoteUrlDesc: 'Verwenden Sie die Basis-URL des Aro Gateways, bei Remote-Gateways einschließlich https://.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/hermes',
+    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: 'Gateway-Authentifizierung wird erkannt...',
     probeError: 'Dieses Aro Gateway konnte nicht erreicht werden.',
     probeErrorDetails: 'Details',
@@ -6359,7 +6341,7 @@ export const deOverrides = {
       reject: 'Ablehnen',
       alwaysTitle: 'Diesen Befehl immer erlauben?',
       alwaysDescription: pattern =>
-        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.hermes/config.yaml). Aro fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
+        `Dies fügt das Muster „${pattern}“ Ihrer dauerhaften Zulassungsliste hinzu (~/.aro/config.yaml). Aro fragt bei solchen Befehlen nicht mehr nach – weder in dieser noch in zukünftigen Sessions.`,
       alwaysAllow: 'Immer erlauben'
     },
     clarify: {

@@ -56,11 +56,14 @@ export function ReviewShipBar() {
     const handleFocus = (e: Event) => {
       textareaRef.current?.focus()
       const customEvent = e as CustomEvent<{ amend?: boolean }>
+
       if (customEvent.detail?.amend) {
         setMessage(prev => (prev ? prev : 'amend: update previous commit'))
       }
     }
+
     window.addEventListener('aro-focus-commit-message', handleFocus)
+
     return () => window.removeEventListener('aro-focus-commit-message', handleFocus)
   }, [])
 
@@ -173,6 +176,20 @@ export function ReviewShipBar() {
         >
           <span className="truncate underline underline-offset-2">{c.agentShip}</span>
         </Button>
+        {ship.pr?.url && (
+          <Button
+            className="mr-7 shrink-0 px-2 text-aro-xs text-muted-foreground/85 hover:text-foreground"
+            onClick={() => {
+              if (!requestComposerSubmit(t.aroReviewPane.mergePrompt, { target: scopeTarget })) {
+                notifyError(new Error(c.agentShipUnavailable), t.aroReviewPane.mergeWhenReady)
+              }
+            }}
+            size="sm"
+            variant="ghost"
+          >
+            {t.aroReviewPane.mergeWhenReady}
+          </Button>
+        )}
         <Tip label={ship.ghReady ? prLabel : c.ghMissing}>
           <span className="absolute inset-y-0 right-0 flex items-center">
             <Button

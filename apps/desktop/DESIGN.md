@@ -9,9 +9,10 @@ visual and interaction contract only.
 boxed, motion follows state.** If you reach for a raw color, a one-off shadow,
 a bespoke button, or a hardcoded `px-*` on a control, stop: a primitive exists.
 
-The current desktop typography contract uses **Geist Sans** for interface,
-chat, forms, menus and tabs, **JetBrains Mono** for editors, terminals, diffs
-and code blocks, and **Space Grotesk** for selective display headings. The
+The current desktop typography contract uses **Instrument Sans** for interface,
+chat, forms, menus, tabs and display headings (Geist Sans backs it for glyphs
+outside its Latin subset), and **JetBrains Mono** for editors, terminals, diffs
+and code blocks. The
 three role stacks are `--aro-font-ui`, `--aro-font-code` and
 `--aro-font-display` in `src/aro/tokens.css`. Bundled font faces are declared
 once in `src/styles.css`; built-in themes do not download alternate fonts.
@@ -108,8 +109,21 @@ The Aro app uses one Codex shell in `src/aro/codex-shell.css` for its desktop ge
 a 44px titlebar, 52px app rail, and a 736px composer. The session sidebar
 remains resizable; the reference layout uses 238px.
 `CodexNavigation` owns the rail and window toolbar; every item opens a real
-Aro destination. The fresh-chat project picker sits above the editor. Other
+Aro destination. Other
 themes change colors while retaining this shell, navigation and typography.
+
+The Aro composer (`src/aro/composer.css`, `data-aro-composer-layout="compose"`)
+opens with one sentence: "Aro will work in <project> on <branch> and <approval
+phrase>". Each underlined part is that control's menu, and the phrase takes the
+approval mode's color. Below it are the editor, then `+ / @` on the left, and on
+the right Thinking (Quick / Balanced / Deep, sending low / medium / high effort),
+the model chip and an icon-only Send key. Thinking off, Max and Fast sit behind
+the "…" next to Thinking. The model chip opens a short list (current, recent and
+starred models, each with a plain job label) with search over every connected
+model. The full catalog is one step away under "All providers and models". In a
+fresh chat the card sits under the greeting and docks to the bottom once the
+first message starts the session. Composer icons are drawn inline for Aro, not
+taken from the shared icon set.
 `data-aro-shell="codex"` selects structure; `data-theme` selects the palette.
 Native caption contrast follows the
 rendered Aro palette even when the underlying host skin has another mode.
