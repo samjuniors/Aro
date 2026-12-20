@@ -423,6 +423,24 @@ def _resolve_mcp_server_config(config: dict) -> dict:
     return _interpolate_env_vars(config)
 
 
+_EVENTS_EXTENSION = "io.modelcontextprotocol/events"  # SEP-3415, protocol 2026-07-28+
+
+
+def _advertised_event_features(caps: Any) -> List[str]:
+    """Server-push features a server advertises at ``initialize``. OLYQA does not subscribe to any of
+    them yet (CW-15); surfacing them is how we learn whether real servers emit events worth wiring."""
+    if caps is None:
+        return []
+    found = []
+    if getattr(getattr(caps, "resources", None), "subscribe", None):
+        found.append("resources.subscribe")
+    # Older SDK models have no ``extensions`` field; the key then survives only in pydantic extras.
+    extensions = getattr(caps, "extensions", None) or (getattr(caps, "model_extra", None) or {}).get("extensions")
+    if isinstance(extensions, dict) and _EVENTS_EXTENSION in extensions:
+        found.append("events")
+    return found
+
+
 def _probe_single_server(
     name: str, config: dict, connect_timeout: Optional[float] = None, *, details: Optional[dict] = None
 ) -> List[Tuple[str, str]]:
@@ -518,6 +536,7 @@ def _probe_single_server(
                         details["resources"] = len((await server.session.list_resources()).resources)
                     except Exception:
                         pass
+                details["server_events"] = _advertised_event_features(advertised_caps)
         finally:
             await server.shutdown()
 
@@ -844,8 +863,9 @@ def cmd_mcp_test(args):
         _info("Auth: none")
 
     start = time.monotonic()
+    details: Dict[str, Any] = {}
     try:
-        tools = _probe_single_server(name, cfg)
+        tools = _probe_single_server(name, cfg, details=details)
     except Exception as exc:
         elapsed = time.monotonic() - start
         _error(f"Connection failed ({elapsed:.1f}s): {_probe_failure_reason(exc)}")
@@ -853,6 +873,9 @@ def cmd_mcp_test(args):
         return 1
     _success(f"Connected ({(time.monotonic() - start) * 1000:.0f}ms)")
     _success(f"Tools discovered: {len(tools)}")
+    if details.get("server_events"):
+        _info(f"Server events advertised: {', '.join(details['server_events'])} "
+              "(OLYQA does not subscribe to server events yet)")
     if tools:
         print()
         _print_tools(tools, 36, 55)

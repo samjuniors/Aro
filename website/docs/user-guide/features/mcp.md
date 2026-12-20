@@ -888,6 +888,10 @@ MCP: registered 116 tool(s) from 4 server(s) (2 failed: github (Connection close
 A server that was skipped this pass because it is still inside its retry cooldown from an earlier
 failure is listed as `not attempted (in retry cooldown)`.
 
+`hermes mcp test <name>` also prints `Server events advertised: ...` when the server's `initialize`
+answer offers push updates (`resources.subscribe`, or the `io.modelcontextprotocol/events`
+extension). This is information only: Hermes does not subscribe to server events yet.
+
 ### Remote (HTTP) server rejects the connection
 
 `hermes mcp test <name>` reports what the server actually answered. When the MCP SDK can only say

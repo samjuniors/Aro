@@ -646,6 +646,32 @@ class TestProbeCapabilityGating:
         called, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, caps)
         assert set(called) == {"prompts", "resources"}
 
+    def test_probe_reports_only_the_server_events_the_server_advertises(self, monkeypatch):
+        """CW-15: push features come from the server's real ``initialize`` capabilities, never assumed."""
+        from types import SimpleNamespace
+
+        pushing = self._Caps(resources=SimpleNamespace(subscribe=True))
+        pushing.extensions = {"io.modelcontextprotocol/events": {}}
+        _, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, pushing)
+        assert details["server_events"] == ["resources.subscribe", "events"]
+
+        quiet = self._Caps(resources=SimpleNamespace(subscribe=None))
+        quiet.extensions = {"io.example/other": {}}
+        _, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, quiet)
+        assert details["server_events"] == []
+
+    def test_mcp_test_names_advertised_server_events(self, tmp_path, capsys, monkeypatch):
+        _seed_config(tmp_path, {"ink": {"url": "https://mcp.ml.ink/mcp"}})
+        from hermes_cli.mcp_config import cmd_mcp_test
+
+        def probe(name, cfg, details=None, **kw):
+            details["server_events"] = ["events"]
+            return []
+
+        monkeypatch.setattr("hermes_cli.mcp_config._probe_single_server", probe)
+        assert cmd_mcp_test(_make_args(name="ink")) == 0
+        assert "Server events advertised: events" in capsys.readouterr().out
+
 
 class TestStripBearerPrefix:
     """Pasted tokens that already include ``Bearer `` would otherwise produce
