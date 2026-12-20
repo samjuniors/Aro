@@ -153,6 +153,13 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
   CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only:
   `tests/agent/test_steer_during_compression.py`). Return point unchanged.
+- 2026-12-20 competitor watch: CW-18 ("waiting on you" marker, verify first) proposed; CW-16 re-ranked to next pick; CW-15 step 1
+  verified (no MCP subscription handling, catalog support Unknown) and a capability probe added; step 2 parked
+  (evidence `evidence/competitor-watch/2026-12-20.md`).
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only);
+  CW-15 https://github.com/samjuniors/Aro/pull/163 (branch `aro/cw-2026-12-20-mcp-server-events-probe`, `aro_cli/mcp_config.py`
+  `aro mcp test` probe + docs). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.

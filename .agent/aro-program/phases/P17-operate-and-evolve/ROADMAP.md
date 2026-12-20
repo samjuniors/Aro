@@ -203,7 +203,10 @@ Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule
 
 - CW-12 picked today (verify done, built) — see its entry above; draft PR #145. Codex CLI 0.178 (12-15) warns at 70%/85% of a
   monthly spend limit: a follow-up on CW-12's numbers if the founder wants it, not a new item.
-- [ ] CW-15. **MCP server events into the running session** (ADD, verify first; Claude Code 2.1.349 subscribes to MCP server events,
+- [ ] CW-15. **MCP server events into the running session** — step 1 verified 2026-12-20 (no subscription handling; spec moved to
+  `subscriptions/listen` + SEP-3415 events extension; catalog support Unknown) → capability probe in draft PR
+  https://github.com/samjuniors/Aro/pull/163 (branch aro/cw-2026-12-20-mcp-server-events-probe) — awaiting founder review. Step 2
+  stays parked until `aro mcp test` shows a server the founder uses advertising events. (ADD, verify first; Claude Code 2.1.349 subscribes to MCP server events,
   12-16). Step 1: list which MCP servers in Aro's catalog advertise `resources.subscribe`; confirm Aro's MCP client has no
   subscription handling (grep found none under `tools/` 12-17); check whether the ADR 0035 mirror path (`gateway/mirror.py`) can
   carry a non-webhook event source unchanged. Step 2 only if a catalog server emits events users want: subscribe per session (opt-in),
@@ -258,3 +261,22 @@ Source: `evidence/competitor-watch/2026-12-19.md`. Not scope; same draft-PR rule
 - Not pursued: Gemini Helium (D-25 intake owns models), Gemini Mac connectors / free computer use (consumer desktop), Bitbucket PR
   following (record under CW-2), Grok Android app, sandbox-escape retry approval (Aro has no such retry path found), TLS key change,
   org-plugin content-scan rollout.
+
+### 2026-12-20 Competitor watch — PROPOSED, awaiting founder approval
+Source: `evidence/competitor-watch/2026-12-20.md`. Not scope; same draft-PR rule as above.
+
+- CW-15 picked today (step 1 verified; step 2 parked) — see its entry above; draft PR #163.
+- [ ] CW-18. **"Waiting on you" marker for background sessions** (ADD, verify first; Qwen Code 12-17 surfaces sessions that need
+  input). Step 1: check whether the desktop session list marks a non-active session that is blocked on an approval or clarify
+  prompt, and which gateway state says so (`tui_gateway/server.py` pending-approval paths, `SessionDB.session_unread`). Step 2 only
+  if missing: derive the marker from that real state (no local `useState` copy, per the UI mapping rules), clear it when the prompt
+  is answered or expires, no new RPC unless the state is not already exposed (then ADR). Accept: desktop test that a session with a
+  pending approval shows the marker and loses it after the answer; screenshot vs prototype. Files likely:
+  `apps/desktop/src/components/assistant-ui/thread/list.tsx`, `apps/desktop/src/types/hermes.ts`, `tui_gateway/server.py`.
+  Size: S verify / S–M build.
+- CW-16 addition: Google Agent Platform shipped CEL argument policies 12-18 — second vendor after Claude Code 12-17. Keep Aro's
+  existing rule shape (no expression language); deny/ask only, top-level string args, fail-closed on a missing/non-string arg.
+- CW-2 note: Qwen Code 12-17 tries fixes on PRs and tracks checks across PRs (record only).
+- Re-rank: **CW-16 (MCP argument rules, S verify) is the next pick**, then CW-18, then CW-17.
+- Not pursued: Skydive on Windows, Grok CarPlay, Claude spoken requests / Quick Write (consumer voice/desktop surfaces), Gemini
+  Helium GA (D-25 intake owns models), GLM-5.4 on Bedrock, Antigravity 2.41.3 (maintenance).
