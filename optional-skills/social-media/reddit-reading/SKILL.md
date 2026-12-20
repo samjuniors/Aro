@@ -2,7 +2,7 @@
 name: reddit-reading
 description: "Read Reddit: subreddits, search, threads, users. No browser."
 version: 1.0.0
-author: Teknium (teknium1), Hermes Agent
+author: Teknium (teknium1), OLYQA
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
@@ -36,7 +36,7 @@ returns thinner data (no scores, top-level comments only), which is fine for a f
 
 **Optional upgrade (app credentials, still no user login):** for sustained use or full
 data, register a free "script" type app at https://www.reddit.com/prefs/apps and put its
-two values in `~/.hermes/.env`:
+two values in `~/.aro/.env`:
 
 ```
 REDDIT_CLIENT_ID=...
@@ -100,7 +100,7 @@ than stopping at titles; the listing only carries the first ~300 characters of e
 
 ⑤ If the user needs sustained Reddit access (monitoring, more than ~10 calls), stop and
 ask them to register the app credentials (Prerequisites) rather than grinding through the
-throttle. Tell them plainly: it is a free app registration, not logging Hermes into their
+throttle. Tell them plainly: it is a free app registration, not logging OLYQA into their
 account. Never ask for a Reddit password or browser cookies.
 
 ## Pitfalls

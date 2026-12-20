@@ -81,7 +81,7 @@ def _expand_hermes_home(path: str) -> Path:
 def _get_platform_default_hermes_home() -> Path:
     """Return the OLYQA platform default with the literal data-directory suffix.
 
-    Never falls back to ~/.hermes: that belongs to a separate OLYQA install.
+    Never falls back to ~/.hermes: that belongs to a separate upstream Hermes Agent install.
     """
     suffix = os.environ.get("ARO_DATA_DIR_SUFFIX") or os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":

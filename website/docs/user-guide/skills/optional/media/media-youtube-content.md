@@ -14,10 +14,10 @@ YouTube transcripts to summaries, threads, blogs.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/media/youtube-content` |
+| Source | Optional — install with `olyqa skills install official/media/youtube-content` |
 | Path | `optional-skills/media/youtube-content` |
 | Version | `1.0.0` |
-| Author | Teknium (teknium1), Hermes Agent |
+| Author | Teknium (teknium1), OLYQA |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `YouTube`, `Video`, `Transcripts`, `Media` |
@@ -25,7 +25,7 @@ YouTube transcripts to summaries, threads, blogs.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # YouTube Content Tool
@@ -38,9 +38,9 @@ Extract transcripts from YouTube videos and convert them into useful formats.
 
 ## Setup
 
-Use `terminal` with the Python from a PM-prepared Hermes source checkout. The
+Use `terminal` with the Python from a PM-prepared OLYQA source checkout. The
 `youtube` extra declares the helper's dependency; do not install packages into
-Hermes with raw pip or project-discovering `uv run`.
+OLYQA with raw pip or project-discovering `uv run`.
 
 From that checkout, first follow the isolated development-home setup in
 [Package Management](https://hermes-agent.nousresearch.com/docs/reference/package-management#developer-workflow),

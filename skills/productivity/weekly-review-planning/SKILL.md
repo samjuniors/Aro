@@ -2,7 +2,7 @@
 name: weekly-review-planning
 description: "Weekly reset: commitments, stalled work, next-week plan."
 version: 0.1.0
-author: Ben Barclay (benbarclay), Hermes Agent
+author: Ben Barclay (benbarclay), OLYQA
 license: MIT
 platforms: [linux, macos, windows]
 metadata:

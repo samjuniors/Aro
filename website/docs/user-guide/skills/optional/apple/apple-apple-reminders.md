@@ -14,10 +14,10 @@ Apple Reminders via remindctl: add, list, complete.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/apple/apple-reminders` |
+| Source | Optional — install with `olyqa skills install official/apple/apple-reminders` |
 | Path | `optional-skills/apple/apple-reminders` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | OLYQA |
 | License | MIT |
 | Platforms | macos |
 | Tags | `Reminders`, `tasks`, `todo`, `macOS`, `Apple` |
@@ -25,7 +25,7 @@ Apple Reminders via remindctl: add, list, complete.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Apple Reminders
