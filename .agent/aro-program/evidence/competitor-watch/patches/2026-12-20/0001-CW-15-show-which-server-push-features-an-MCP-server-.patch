@@ -1,0 +1,138 @@
+From ac72ce2203ff2a4cfb276cfc47bff03cdbc5d455 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 07:27:23 +0530
+Subject: [PATCH] CW-15: show which server-push features an MCP server
+ advertises
+
+CW-15 step 1 (verify) found OLYQA's MCP client has no subscription
+handling, and whether any catalog server actually emits events cannot be
+answered without connecting to it. `aro mcp test <name>` and the probe
+`details` (desktop/dashboard) now report `resources.subscribe` and the
+SEP-3415 `io.modelcontextprotocol/events` extension from the server's
+real initialize capabilities, so the founder can check real servers
+before any subscription work (step 2) is built. Display only: nothing
+subscribes, no new tool, no env var, no prompt/cache change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmFyh8JsL7Y3AqvY4ig
+---
+Release note: `aro mcp test <name>` now shows which server-push features (resources.subscribe, MCP events extension) a server advertises. Display only. Draft PR #163.
+
+ aro_cli/mcp_config.py                   | 25 +++++++++++++++++++++++-
+ tests/aro_cli/test_mcp_config.py        | 26 +++++++++++++++++++++++++
+ website/docs/user-guide/features/mcp.md |  4 ++++
+ 3 files changed, 54 insertions(+), 1 deletion(-)
+
+diff --git a/aro_cli/mcp_config.py b/aro_cli/mcp_config.py
+index 04af2337..a1c290d0 100644
+--- a/aro_cli/mcp_config.py
++++ b/aro_cli/mcp_config.py
+@@ -423,6 +423,24 @@ def _resolve_mcp_server_config(config: dict) -> dict:
+     return _interpolate_env_vars(config)
+ 
+ 
++_EVENTS_EXTENSION = "io.modelcontextprotocol/events"  # SEP-3415, protocol 2026-07-28+
++
++
++def _advertised_event_features(caps: Any) -> List[str]:
++    """Server-push features a server advertises at ``initialize``. OLYQA does not subscribe to any of
++    them yet (CW-15); surfacing them is how we learn whether real servers emit events worth wiring."""
++    if caps is None:
++        return []
++    found = []
++    if getattr(getattr(caps, "resources", None), "subscribe", None):
++        found.append("resources.subscribe")
++    # Older SDK models have no ``extensions`` field; the key then survives only in pydantic extras.
++    extensions = getattr(caps, "extensions", None) or (getattr(caps, "model_extra", None) or {}).get("extensions")
++    if isinstance(extensions, dict) and _EVENTS_EXTENSION in extensions:
++        found.append("events")
++    return found
++
++
+ def _probe_single_server(
+     name: str, config: dict, connect_timeout: Optional[float] = None, *, details: Optional[dict] = None
+ ) -> List[Tuple[str, str]]:
+@@ -518,6 +536,7 @@ def _probe_single_server(
+                         details["resources"] = len((await server.session.list_resources()).resources)
+                     except Exception:
+                         pass
++                details["server_events"] = _advertised_event_features(advertised_caps)
+         finally:
+             await server.shutdown()
+ 
+@@ -844,8 +863,9 @@ def cmd_mcp_test(args):
+         _info("Auth: none")
+ 
+     start = time.monotonic()
++    details: Dict[str, Any] = {}
+     try:
+-        tools = _probe_single_server(name, cfg)
++        tools = _probe_single_server(name, cfg, details=details)
+     except Exception as exc:
+         elapsed = time.monotonic() - start
+         _error(f"Connection failed ({elapsed:.1f}s): {_probe_failure_reason(exc)}")
+@@ -853,6 +873,9 @@ def cmd_mcp_test(args):
+         return 1
+     _success(f"Connected ({(time.monotonic() - start) * 1000:.0f}ms)")
+     _success(f"Tools discovered: {len(tools)}")
++    if details.get("server_events"):
++        _info(f"Server events advertised: {', '.join(details['server_events'])} "
++              "(OLYQA does not subscribe to server events yet)")
+     if tools:
+         print()
+         _print_tools(tools, 36, 55)
+diff --git a/tests/aro_cli/test_mcp_config.py b/tests/aro_cli/test_mcp_config.py
+index 1f403b8a..8afa418f 100644
+--- a/tests/aro_cli/test_mcp_config.py
++++ b/tests/aro_cli/test_mcp_config.py
+@@ -646,6 +646,32 @@ class TestProbeCapabilityGating:
+         called, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, caps)
+         assert set(called) == {"prompts", "resources"}
+ 
++    def test_probe_reports_only_the_server_events_the_server_advertises(self, monkeypatch):
++        """CW-15: push features come from the server's real ``initialize`` capabilities, never assumed."""
++        from types import SimpleNamespace
++
++        pushing = self._Caps(resources=SimpleNamespace(subscribe=True))
++        pushing.extensions = {"io.modelcontextprotocol/events": {}}
++        _, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, pushing)
++        assert details["server_events"] == ["resources.subscribe", "events"]
++
++        quiet = self._Caps(resources=SimpleNamespace(subscribe=None))
++        quiet.extensions = {"io.example/other": {}}
++        _, details = self._run_probe(monkeypatch, {"url": "http://x/mcp"}, quiet)
++        assert details["server_events"] == []
++
++    def test_mcp_test_names_advertised_server_events(self, tmp_path, capsys, monkeypatch):
++        _seed_config(tmp_path, {"ink": {"url": "https://mcp.ml.ink/mcp"}})
++        from hermes_cli.mcp_config import cmd_mcp_test
++
++        def probe(name, cfg, details=None, **kw):
++            details["server_events"] = ["events"]
++            return []
++
++        monkeypatch.setattr("hermes_cli.mcp_config._probe_single_server", probe)
++        assert cmd_mcp_test(_make_args(name="ink")) == 0
++        assert "Server events advertised: events" in capsys.readouterr().out
++
+ 
+ class TestStripBearerPrefix:
+     """Pasted tokens that already include ``Bearer `` would otherwise produce
+diff --git a/website/docs/user-guide/features/mcp.md b/website/docs/user-guide/features/mcp.md
+index 61d76c1c..15a2f6a0 100644
+--- a/website/docs/user-guide/features/mcp.md
++++ b/website/docs/user-guide/features/mcp.md
+@@ -888,6 +888,10 @@ MCP: registered 116 tool(s) from 4 server(s) (2 failed: github (Connection close
+ A server that was skipped this pass because it is still inside its retry cooldown from an earlier
+ failure is listed as `not attempted (in retry cooldown)`.
+ 
++`hermes mcp test <name>` also prints `Server events advertised: ...` when the server's `initialize`
++answer offers push updates (`resources.subscribe`, or the `io.modelcontextprotocol/events`
++extension). This is information only: Hermes does not subscribe to server events yet.
++
+ ### Remote (HTTP) server rejects the connection
+ 
+ `hermes mcp test <name>` reports what the server actually answered. When the MCP SDK can only say
+-- 
+2.43.0
+
