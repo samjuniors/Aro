@@ -2,7 +2,7 @@
 name: jupyter-notebook
 description: "Iterative Python via live Jupyter kernel (hamelnb)."
 version: 1.0.0
-author: Hermes Agent
+author: OLYQA
 license: MIT
 platforms: [linux, macos, windows]
 metadata:
@@ -55,7 +55,7 @@ uv run "$SCRIPT" servers
 If no servers found, start one:
 ```
 jupyter-lab --no-browser --port=8888 --notebook-dir=$HOME/notebooks \
-  --IdentityProvider.token='' --ServerApp.password='' > ~/.hermes/cache/scratch/jupyter.log 2>&1 &
+  --IdentityProvider.token='' --ServerApp.password='' > ~/.aro/cache/scratch/jupyter.log 2>&1 &
 sleep 3
 ```
 

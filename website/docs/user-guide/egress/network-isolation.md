@@ -5,7 +5,7 @@ description: "Segment Docker networks so the agent sandbox can only reach allowl
 
 # Network Egress Isolation for Docker Deployments
 
-When running Hermes inside Docker, the default `network_mode: host` gives the
+When running OLYQA inside Docker, the default `network_mode: host` gives the
 agent process unrestricted outbound network access. This guide shows how to
 segment traffic so the agent core can only reach the services it needs, while
 blocking arbitrary outbound connections.
@@ -16,7 +16,7 @@ commands.
 
 ## Threat Model
 
-The Hermes [SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) §2 defines the trust model. The
+The OLYQA [SECURITY.md](https://github.com/samjuniors/Aro/blob/AroMain/SECURITY.md) §2 defines the trust model. The
 terminal backend is the primary execution boundary. However, when running with
 `network_mode: host`, any command the agent executes can reach any endpoint on
 the network, including external ones.
@@ -195,7 +195,7 @@ docker compose exec gateway \
 
 ## Related
 
-- [SECURITY.md](https://github.com/NousResearch/hermes-agent/blob/main/SECURITY.md) — Hermes trust model and vulnerability reporting
-- [Docker](../docker.md) — running Hermes in a container
+- [SECURITY.md](https://github.com/samjuniors/Aro/blob/AroMain/SECURITY.md) — OLYQA trust model and vulnerability reporting
+- [Docker](../docker.md) — running OLYQA in a container
 - [Egress proxy](iron-proxy.md) — credential-injection firewall for the sandbox
-- [docker-compose.yml](https://github.com/NousResearch/hermes-agent/blob/main/docker-compose.yml) — default compose configuration
+- [docker-compose.yml](https://github.com/samjuniors/Aro/blob/AroMain/docker-compose.yml) — default compose configuration

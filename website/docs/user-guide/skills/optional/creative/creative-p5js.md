@@ -14,10 +14,10 @@ p5.js sketches: gen art, shaders, interactive, 3D.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/creative/p5js` |
+| Source | Optional — install with `olyqa skills install official/creative/p5js` |
 | Path | `optional-skills/creative/p5js` |
 | Version | `1.0.0` |
-| Author | SHL0MS, Hermes Agent |
+| Author | SHL0MS, OLYQA |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `creative-coding`, `generative-art`, `p5js`, `canvas`, `interactive`, `visualization`, `webgl`, `shaders`, `animation` |
@@ -26,7 +26,7 @@ p5.js sketches: gen art, shaders, interactive, 3D.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # p5.js Production Pipeline

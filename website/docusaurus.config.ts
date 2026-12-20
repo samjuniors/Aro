@@ -4,7 +4,7 @@ import type * as Preset from '@docusaurus/preset-classic';
 import relativeDocLinks from './src/remark/relativeDocLinks';
 
 const config: Config = {
-  title: 'OLYQA Agent',
+  title: 'OLYQA',
   tagline: 'The self-improving AI agent',
   favicon: 'img/favicon.ico',
 
@@ -12,7 +12,7 @@ const config: Config = {
   baseUrl: '/docs/',
 
   organizationName: 'samjuniors',
-  projectName: 'SamAgent',
+  projectName: 'Aro',
 
   onBrokenLinks: 'warn',
 
@@ -83,7 +83,7 @@ const config: Config = {
         docs: {
           routeBasePath: '/',  // Docs at the root of /docs/
           sidebarPath: './sidebars.ts',
-          editUrl: 'https://github.com/samjuniors/SamAgent/edit/main/website/',
+          editUrl: 'https://github.com/samjuniors/Aro/edit/AroMain/website/',
           // Relative `.md` links (readable on GitHub, #114428) must also resolve
           // across the zh-Hans fallback boundary; see src/remark/relativeDocLinks.js.
           beforeDefaultRemarkPlugins: [[relativeDocLinks, {siteDir: __dirname}]],
@@ -123,9 +123,9 @@ const config: Config = {
       },
     },
     navbar: {
-      title: 'OLYQA Agent',
+      title: 'OLYQA',
       logo: {
-        alt: 'OLYQA Agent',
+        alt: 'OLYQA',
         src: 'img/logo.png',
         srcDark: 'img/logo-dark.png',
       },
@@ -147,7 +147,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://hermes-agent.nousresearch.com/',
+          href: 'https://github.com/samjuniors/Aro/releases',
           label: 'Download',
           position: 'left',
         },
@@ -156,18 +156,8 @@ const config: Config = {
           position: 'right',
         },
         {
-          href: 'https://hermes-agent.nousresearch.com',
-          label: 'Home',
-          position: 'right',
-        },
-        {
-          href: 'https://github.com/samjuniors/SamAgent',
+          href: 'https://github.com/samjuniors/Aro',
           label: 'GitHub',
-          position: 'right',
-        },
-        {
-          href: 'https://discord.gg/NousResearch',
-          label: 'Discord',
           position: 'right',
         },
       ],
@@ -187,21 +177,20 @@ const config: Config = {
         {
           title: 'Community',
           items: [
-            { label: 'Discord', href: 'https://discord.gg/NousResearch' },
-            { label: 'GitHub Issues', href: 'https://github.com/samjuniors/SamAgent/issues' },
+            { label: 'GitHub Issues', href: 'https://github.com/samjuniors/Aro/issues' },
             { label: 'Skills Hub', href: 'https://agentskills.io' },
           ],
         },
         {
           title: 'More',
           items: [
-            { label: 'Desktop Download', href: 'https://hermes-agent.nousresearch.com/' },
-            { label: 'GitHub', href: 'https://github.com/samjuniors/SamAgent' },
-            { label: 'Nous Research', href: 'https://nousresearch.com' },
+            { label: 'Desktop Download', href: 'https://github.com/samjuniors/Aro/releases' },
+            { label: 'GitHub', href: 'https://github.com/samjuniors/Aro' },
+            { label: 'Hermes Agent (upstream)', href: 'https://github.com/NousResearch/hermes-agent' },
           ],
         },
       ],
-      copyright: `Built by <a href="https://nousresearch.com">Nous Research</a> · MIT License · ${new Date().getFullYear()}`,
+      copyright: `OLYQA · MIT License · Builds on <a href="https://github.com/NousResearch/hermes-agent">Hermes Agent</a> by Nous Research · ${new Date().getFullYear()}`,
     },
     prism: {
       theme: prismThemes.github,

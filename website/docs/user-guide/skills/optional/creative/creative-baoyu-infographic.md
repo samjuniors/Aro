@@ -14,7 +14,7 @@ Infographics: 21 layouts x 21 styles (信息图, 可视化).
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/creative/baoyu-infographic` |
+| Source | Optional — install with `olyqa skills install official/creative/baoyu-infographic` |
 | Path | `optional-skills/creative/baoyu-infographic` |
 | Version | `1.56.1` |
 | Author | 宝玉 (JimLiu) |
@@ -25,12 +25,12 @@ Infographics: 21 layouts x 21 styles (信息图, 可视化).
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Infographic Generator
 
-Adapted from [baoyu-infographic](https://github.com/JimLiu/baoyu-skills) for Hermes Agent's tool ecosystem.
+Adapted from [baoyu-infographic](https://github.com/JimLiu/baoyu-skills) for OLYQA's tool ecosystem.
 
 Two dimensions: **layout** (information structure) × **style** (visual aesthetics). Freely combine any layout with any style.
 

@@ -14,10 +14,10 @@ Send and receive iMessages/SMS via the imsg CLI on macOS.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/apple/imessage` |
+| Source | Optional — install with `olyqa skills install official/apple/imessage` |
 | Path | `optional-skills/apple/imessage` |
 | Version | `1.0.0` |
-| Author | Hermes Agent |
+| Author | OLYQA |
 | License | MIT |
 | Platforms | macos |
 | Tags | `iMessage`, `SMS`, `messaging`, `macOS`, `Apple` |
@@ -25,7 +25,7 @@ Send and receive iMessages/SMS via the imsg CLI on macOS.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # iMessage

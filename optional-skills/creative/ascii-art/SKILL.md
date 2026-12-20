@@ -2,7 +2,7 @@
 name: ascii-art
 description: "ASCII art: pyfiglet, cowsay, boxes, image-to-ascii."
 version: 4.0.0
-author: 0xbyt4, Hermes Agent
+author: 0xbyt4, OLYQA
 license: MIT
 dependencies: []
 platforms: [linux, macos, windows]
@@ -234,14 +234,14 @@ Large collection of classic ASCII art organized by subject. Art is inside HTML `
 **Step 1 — Fetch the page:**
 
 ```bash
-curl -s 'https://ascii.co.uk/art/cat' -o ~/.hermes/cache/scratch/ascii_art.html
+curl -s 'https://ascii.co.uk/art/cat' -o ~/.aro/cache/scratch/ascii_art.html
 ```
 
 **Step 2 — Extract art from pre tags:**
 
 ```python
 import os, re, html
-with open(os.path.expanduser('~/.hermes/cache/scratch/ascii_art.html')) as f:
+with open(os.path.expanduser('~/.aro/cache/scratch/ascii_art.html')) as f:
     text = f.read()
 arts = re.findall(r'<pre[^>]*>(.*?)</pre>', text, re.DOTALL)
 for art in arts:

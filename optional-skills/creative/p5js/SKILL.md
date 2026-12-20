@@ -2,7 +2,7 @@
 name: p5js
 description: "p5.js sketches: gen art, shaders, interactive, 3D."
 version: 1.0.0
-author: SHL0MS, Hermes Agent
+author: SHL0MS, OLYQA
 license: MIT
 platforms: [linux, macos, windows]
 metadata:

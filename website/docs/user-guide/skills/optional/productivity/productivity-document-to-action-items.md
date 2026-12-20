@@ -14,10 +14,10 @@ Extract cited obligations, deadlines, tasks from documents.
 
 | | |
 |---|---|
-| Source | Optional — install with `hermes skills install official/productivity/document-to-action-items` |
+| Source | Optional — install with `olyqa skills install official/productivity/document-to-action-items` |
 | Path | `optional-skills/productivity/document-to-action-items` |
 | Version | `0.1.0` |
-| Author | Ben Barclay (benbarclay), Hermes Agent |
+| Author | Ben Barclay (benbarclay), OLYQA |
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `Documents`, `OCR`, `Action-Items`, `Deadlines`, `Extraction` |
@@ -26,7 +26,7 @@ Extract cited obligations, deadlines, tasks from documents.
 ## Reference: full SKILL.md
 
 :::info
-The following is the complete skill definition that Hermes loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
+The following is the complete skill definition that OLYQA loads when this skill is triggered. This is what the agent sees as instructions when the skill is active.
 :::
 
 # Document to Action Items
