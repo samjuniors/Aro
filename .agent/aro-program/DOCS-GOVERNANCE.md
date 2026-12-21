@@ -36,7 +36,7 @@ visibly retired instead of silently contradicting new ones.
 | `aro-patches/` (5 `.patch` files, tracked) | Already applied to the branch | DELETE after confirming `git log` contains the changes |
 | `aro-ui-ds-kit.zip` (tracked, about 25 KB) | Binary kit at repo root; its content should already live in `.agent/aro-design-system/` | Verify contents match, then DELETE |
 | `START-PROMPT.md`, `START-PROMPT-UX.md`, `INSTALL-UX.md` (root) | Prompts for finished programs (all steps `[x]`) | `git mv` into the matching `.agent/<kit>/` folder; mark the kits COMPLETE |
-| `AGENTS.md` (about 1000 lines, root) | Upstream-derived, too large to read per session | ACTIVE, untouched except one pointer line to `CONTEXT-MAP.md` |
+| `AGENTS.md` (about 1000 lines, root) | Upstream-derived, too large to read per session | ACTIVE, untouched except one pointer line to `CONTEXT-MAP.md` (reversed 2026-12-21: trimming allowed, see `DECISIONS.md`) |
 | `docs/research/01..07` | Prior research | ACTIVE as history; new notes continue at `08-` |
 | `.agent/hermes-ui-port-RUNBOOK.md`, `.agent/hermes-ui-port.skill`, `.agent/hermes-ui-port/` | Finished port runbook and skill | ARCHIVE to `.agent/archive/` after P10 gate |
 

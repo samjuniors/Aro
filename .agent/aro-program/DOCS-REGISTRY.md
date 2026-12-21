@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1135
+Total registered documents: 1136
 Last registry/link scan: 2026-12-13
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -54,6 +54,7 @@ Last registry/link scan: 2026-12-13
 | `.agent/aro-program/evidence/provider-terminal-2026-11-02.md` | Memory-provider and terminal-backend acceptance... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/rebrand-protection-and-billing-decoupling-2026-11-04.md` | Evidence: Rebrand Execution & Billing Decouplin... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/recovery-2026-11-03.md` | Recovery and reconciliation - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/roadmap-history/MASTER-ROADMAP-history-to-2026-12-18.md` | MASTER-ROADMAP history (moved 2026-12-21) | ACTIVE | - | P17 | 2026-12-21 |
 | `.agent/aro-program/evidence/roadmap-sync-2026-11-02.md` | Roadmap sync and current-head contract validati... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/settings-companion-windows-2026-11-11.md` | Settings and Companion Windows validation, 2026... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/settings-runtime-smoke-2026-11-03.md` | Settings runtime screenshot capture & visual sm... | ACTIVE | - | P10 | 2026-11-04 |
