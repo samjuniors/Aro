@@ -42,6 +42,39 @@ def _match_user_deny_rule(command: str) -> str | None:
     return None
 
 
+_MCP_ARG_RULE = re.compile(r"^(mcp__[^()\s]+)\(\s*([A-Za-z0-9_.-]+)\s*:\s*(.+?)\s*\)$")
+
+
+def _match_mcp_argument_deny_rule(server_name: str, tool_name: str, args) -> str | None:
+    """Return the ``approvals.deny`` entry of the form ``mcp__<server>__<tool>(<arg>:<glob>)``
+    that blocks this MCP call, or None. The tool part and the value are fnmatch globs
+    (case-insensitive) against the registered ``mcp__server__tool`` name and the call's
+    top-level argument. Fail-closed: a matching tool whose call omits the argument or passes
+    a non-string value is blocked, since the server may default it to the protected value."""
+    try:
+        deny_patterns = _ctx._get_approval_config().get("deny") or []
+    except Exception:
+        return None
+    from tools.mcp_tool_schema import MCP_TOOL_NAME_PREFIX, sanitize_mcp_name_component
+    full_name = (f"{MCP_TOOL_NAME_PREFIX}{sanitize_mcp_name_component(server_name)}__"
+                 f"{sanitize_mcp_name_component(tool_name)}").lower()
+    args = args if isinstance(args, dict) else {}
+    for pattern in deny_patterns:
+        rule = _MCP_ARG_RULE.match(pattern.strip()) if isinstance(pattern, str) else None
+        if rule is None or not fnmatch.fnmatchcase(full_name, rule.group(1).lower()):
+            continue
+        value = args.get(rule.group(2))
+        if not isinstance(value, str) or fnmatch.fnmatchcase(value.lower(), rule.group(3).lower()):
+            return pattern
+    return None
+
+
+def _mcp_argument_deny_message(pattern: str, tool_name: str, server_name: str) -> str:
+    return (f"BLOCKED: MCP tool '{tool_name}' on server '{server_name}' matches the user-defined deny rule "
+            f"'{pattern}' (approvals.deny in config.yaml). The call was NOT sent to the server — not even with "
+            "--yolo or approvals.mode=off. Do NOT retry with a different argument to get around it; ask the user.")
+
+
 def _user_deny_block_result(pattern: str) -> dict:
     """Build the standard block result for an ``approvals.deny`` match."""
     return {"approved": False, "user_deny": True, "message": (

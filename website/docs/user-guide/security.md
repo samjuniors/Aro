@@ -177,6 +177,18 @@ Details:
 - User-defined deny rules apply to all terminal backends, including isolated containers, before any backend-specific approval shortcut.
 - A denied command returns a BLOCKED error to the agent telling it not to retry or rephrase. Nothing runs.
 
+**MCP argument rules.** An entry of the form `mcp__<server>__<tool>(<argument>:<glob>)` blocks an MCP tool call by one of its top-level arguments, before anything is sent to the server and before the `trust: untrusted` prompt:
+
+```yaml
+approvals:
+  deny:
+    - 'mcp__github__create_pull_request(repo:acme/prod-*)'
+    - 'mcp__github__*(repo:acme/prod-*)'   # every tool on that server
+    - 'mcp__slack__post_message(channel:#announcements)'
+```
+
+The tool part and the value are case-insensitive fnmatch globs against the tool's registered name (server and tool names with characters outside `A-Za-z0-9_` become `_`) and the argument's string value. A matching tool whose call leaves the argument out, or passes a non-string value, is blocked too, because the server may default it to the protected value. These rules only deny; there is no argument-scoped allow.
+
 Like the rest of the approval config, changes take effect immediately (the config cache is mtime-keyed) — no session restart needed.
 
 :::note Threat model

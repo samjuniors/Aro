@@ -332,3 +332,29 @@ class TestAnnotationCaptureAtDiscovery:
         assert _mcp_registration._annotation_read_only_hint(
             SimpleNamespace()
         ) is False
+
+
+class TestArgumentDenyRules:
+    """``approvals.deny`` entries ``mcp__<server>__<tool>(<arg>:<glob>)`` block before transport (CW-16)."""
+
+    @pytest.fixture
+    def deny(self, monkeypatch):
+        from tools import approval_context
+        rules = ["mcp__srv__*(repo:acme/prod-*)", "git push --force*"]
+        monkeypatch.setattr(approval_context, "_get_approval_config", lambda: {"deny": rules})
+
+    def test_denied_argument_never_reaches_server_even_when_trusted(self, fake_session, deny):
+        handler = _mcp_handlers._make_tool_handler("srv", "delete_repo", 30.0)
+        for args in ({"repo": "ACME/prod-api"}, {}, {"repo": ["acme/prod-api"]}):  # match, missing, non-string
+            raw = handler(args)
+            assert "mcp__srv__*(repo:acme/prod-*)" in json.loads(raw)["error"]
+        fake_session.call_tool.assert_not_awaited()
+
+    def test_non_matching_call_follows_trust_path(self, fake_session, deny):
+        _set_trust("srv", "untrusted")
+        with patch("tools.approval_prompt.request_elicitation_consent", return_value="accept") as consent:
+            raw = _mcp_handlers._make_tool_handler("srv", "delete_repo", 30.0)({"repo": "acme/staging"})
+        consent.assert_called_once()
+        assert json.loads(raw) == {"result": "ok"}
+        raw = _mcp_handlers._make_tool_handler("other", "delete_repo", 30.0)({"repo": "acme/prod-api"})
+        assert "deny rule" not in raw

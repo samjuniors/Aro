@@ -557,7 +557,12 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float):
     op = f"tools/call {tool_name}"
 
     def _handler(args: dict, **kwargs) -> str:
-        # Security boundary: untrusted-server write tools need approval before ANY transport work (incl. lazy spawn).
+        # Security boundary: the user's argument deny rules, then untrusted-server write approval, both before ANY
+        # transport work (incl. lazy spawn).
+        from tools.approval_floors import _match_mcp_argument_deny_rule, _mcp_argument_deny_message
+        if (rule := _match_mcp_argument_deny_rule(server_name, tool_name, args)) is not None:
+            logger.info("MCP argument deny rule %r blocked %s/%s", rule, server_name, tool_name)
+            return tool_error(_mcp_argument_deny_message(rule, tool_name, server_name))
         error = _trust_gate_check(server_name, tool_name) or _check_circuit_breaker(server_name)
         if error is not None:
             return error
