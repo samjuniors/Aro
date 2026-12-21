@@ -1,0 +1,24 @@
+From e098b512beae510a7307638edcbaffdf54e187eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 07:23:07 +0530
+Subject: [PATCH 2/3] Competitor watch 2026-12-21: checked, no new agent
+ updates
+
+---
+Release note: planning only — ledger line for a no-news run.
+
+ .agent/aro-program/evidence/competitor-watch/LEDGER.md | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/.agent/aro-program/evidence/competitor-watch/LEDGER.md b/.agent/aro-program/evidence/competitor-watch/LEDGER.md
+index baf69e14..43dd00d5 100644
+--- a/.agent/aro-program/evidence/competitor-watch/LEDGER.md
++++ b/.agent/aro-program/evidence/competitor-watch/LEDGER.md
+@@ -130,3 +130,4 @@ Sam asked 2026-12-15 for DeepSeek, Qwen, Kimi, GLM and MiniMax to be checked at
+ - 2026-12-18 (later): founder merged CW-11 #132 (ff27b9d1), CW-12 #145 (488ffca2), CW-14 #148 (70693c83), planning #122 and /cw-review #146 into `testing`. The branch was deleted when #122 merged and recreated from older history (ef77d140), which dropped the 12-17/12-18 commits from it; restored by copying the planning files back from `testing` (no history rewrite).
+ - 2026-12-19: 8 updates analysed (Claude Code 2.1.353, Claude Platform 12-18, Codex CLI 0.179.0, Gemini Helium, Antigravity CLI 1.5.32 via third party, Agent Platform 12-16..17, Gemini app 12-14..15, Grok Build Desktop 3.35); report [2026-12-19.md](2026-12-19.md); CW-17 proposed, CW-15 re-ranked next; CW-9 verified (no bug) → proof tests in draft PR https://github.com/samjuniors/Aro/pull/150. China labs: DeepSeek 12-14, Qwen Code 12-10, Kimi Code 12-15, ZCode 12-15 (fallback), MiniMax 12-16 — nothing new. Cursor 12-07: nothing new. Leads resolved: Claude Code voice (official page 12-15), Gemini free computer use (official release notes 12-15).
+ - 2026-12-20: 6 updates analysed (Qwen Code 12-17 weekly, Agent Platform CEL argument policies, Antigravity 2.41.3, Skydive Windows / Grok CarPlay / Claude spoken requests via press); report [2026-12-20.md](2026-12-20.md); CW-18 proposed, CW-16 re-ranked next; CW-15 step 1 verified (step 2 parked) → capability probe in draft PR https://github.com/samjuniors/Aro/pull/163. China labs: DeepSeek 12-14, Kimi Code 12-15, ZCode 12-15 (fallback), MiniMax 12-16 — nothing new; Qwen Code 12-17 new (index only). Claude Code 12-18, Claude Platform 12-18, Codex 12-17, Grok Build 12-16, Cursor 12-07: nothing new.
++- 2026-12-21: checked, no new agent updates. Newest per source: Claude Code 2.1.353 (12-18), Claude Platform 12-18, Codex CLI 0.179.0 (12-17), Antigravity app 2.42.0 (12-17) / CLI 1.5.30 (12-12), Agent Platform 12-18, Grok Build Desktop 3.35 (12-16, grok.com changelog now fetched — confirms the releases.sh lead), Cursor not reached (cursor.com/changelog served an Aug copy; prod.cursor.com/docs/cli/changelog redirects to grok.com). China labs: DeepSeek V4.1-Flash-1214 (12-14, /updates/), Qwen Code weekly 12-17 (index link only; post page still not fetchable), Kimi Code CLI 2.10.1 (12-15), ZCode 4.2.1 (12-15, primary zcode.z.ai/en/changelog loaded this run), MiniMax 12-16 (blog). Implemented CW-16 (see P17 Backlog).
+-- 
+2.43.0
+

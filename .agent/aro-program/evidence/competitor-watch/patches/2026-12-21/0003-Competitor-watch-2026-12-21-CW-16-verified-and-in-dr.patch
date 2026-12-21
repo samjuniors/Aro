@@ -1,0 +1,80 @@
+From 3881561dbb57d97de42ff1f6f1f708bc4b77542f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 07:32:23 +0530
+Subject: [PATCH 3/3] Competitor watch 2026-12-21: CW-16 verified and in draft
+ PR #165, CW-18 next
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmDbS7YhiZfyxCSxDZY
+---
+Release note: planning only — CW-16 status, CW-18 next, INDEX row.
+
+ .agent/aro-program/MASTER-ROADMAP.md                  |  7 +++++++
+ .../evidence/competitor-watch/patches/INDEX.md        |  3 ++-
+ .../phases/P17-operate-and-evolve/ROADMAP.md          | 11 ++++++++++-
+ 3 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/.agent/aro-program/MASTER-ROADMAP.md b/.agent/aro-program/MASTER-ROADMAP.md
+index 4462ca7d..29def3c7 100644
+--- a/.agent/aro-program/MASTER-ROADMAP.md
++++ b/.agent/aro-program/MASTER-ROADMAP.md
+@@ -160,6 +160,13 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
+   CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only);
+   CW-15 https://github.com/samjuniors/Aro/pull/163 (branch `aro/cw-2026-12-20-mcp-server-events-probe`, `aro_cli/mcp_config.py`
+   `aro mcp test` probe + docs). Return point unchanged.
++- 2026-12-21 competitor watch: no new agent updates (all watched sources re-checked); CW-16 step 1 verified (no argument-scoped
++  MCP rule; `approvals.deny` takes an MCP form) and deny rules built. CW-18 is the next pick.
++  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
++  CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only);
++  CW-15 https://github.com/samjuniors/Aro/pull/163 (branch `aro/cw-2026-12-20-mcp-server-events-probe`, `aro mcp test` probe);
++  CW-16 https://github.com/samjuniors/Aro/pull/165 (branch `aro/cw-2026-12-21-mcp-argument-rules`, `tools/approval_floors.py` +
++  `tools/mcp_tool_handlers.py` + ADR 0039). Return point unchanged.
+ 
+ - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
+   visual/interaction parity plan, then implement against observed reference states.
+diff --git a/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md b/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
+index 05872f0d..e7d5c881 100644
+--- a/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
++++ b/.agent/aro-program/evidence/competitor-watch/patches/INDEX.md
+@@ -1,6 +1,6 @@
+ # Competitor-watch implementation index
+ 
+-State checked against GitHub on 2026-12-20. Pending = not `merged` and not `closed-superseded`.
++State checked against GitHub on 2026-12-21. Pending = not `merged` and not `closed-superseded`.
+ 
+ | Item | PR | Branch | State | Patches |
+ |---|---|---|---|---|
+@@ -15,3 +15,4 @@ State checked against GitHub on 2026-12-20. Pending = not `merged` and not `clos
+ | CW-14 Billing-class guard on credential-pool rotation | #148 | aro/cw-2026-12-18-billing-class-guard | merged (testing) 2026-12-18, 70693c83; in AroMain via #156 (396b8b6f) 2026-12-19 | [2026-12-18/](2026-12-18/) 0001–0002 |
+ | CW-9 Steer-through-compression proof (verified, test-only) | #150 | aro/cw-2026-12-19-steer-through-compression | draft, awaiting founder review | [2026-12-19/](2026-12-19/) 0001–0002 |
+ | CW-15 MCP server-events capability probe (step 1 verified; step 2 parked) | #163 | aro/cw-2026-12-20-mcp-server-events-probe | draft, awaiting founder review | [2026-12-20/](2026-12-20/) 0001–0002 |
++| CW-16 MCP argument deny rules (step 1 verified; deny only) | #165 | aro/cw-2026-12-21-mcp-argument-rules | draft, awaiting founder review | [2026-12-21/](2026-12-21/) 0001–0002 |
+diff --git a/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md b/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
+index a370de3a..388cc50c 100644
+--- a/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
++++ b/.agent/aro-program/phases/P17-operate-and-evolve/ROADMAP.md
+@@ -225,7 +225,10 @@ Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule
+ Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule as above.
+ 
+ - CW-14 picked today (verify done, built) — see its entry above; draft PR #148.
+-- [ ] CW-16. **MCP argument-scoped deny/ask rules** (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
++- [ ] CW-16. **MCP argument-scoped deny/ask rules** — step 1 verified 2026-12-21 (MCP calls gated only per server/tool;
++  `approvals.deny` matched terminal commands only) → deny rules `mcp__<server>__<tool>(<arg>:<glob>)` in draft PR
++  https://github.com/samjuniors/Aro/pull/165 (branch aro/cw-2026-12-21-mcp-argument-rules) — awaiting founder review. Ask rules
++  and dry-run mode not built (follow-up if wanted). (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
+   12-17). Step 1: check whether the existing user deny rules / permanent allowlist (`tools/approval_floors.py`) and their config shape
+   can take an MCP form (`mcp_<server>_<tool>(arg:glob)`) without a new rule language; list which catalog MCP write tools users would
+   scope (repo, path, channel). Step 2 only if reusable: deny and always-ask rules first (fail-closed, never a broadening allow),
+@@ -280,3 +283,9 @@ Source: `evidence/competitor-watch/2026-12-20.md`. Not scope; same draft-PR rule
+ - Re-rank: **CW-16 (MCP argument rules, S verify) is the next pick**, then CW-18, then CW-17.
+ - Not pursued: Skydive on Windows, Grok CarPlay, Claude spoken requests / Quick Write (consumer voice/desktop surfaces), Gemini
+   Helium GA (D-25 intake owns models), GLM-5.4 on Bedrock, Antigravity 2.41.3 (maintenance).
++
++### 2026-12-21 Competitor watch — no new updates
++Source: `evidence/competitor-watch/LEDGER.md` run log (no report: nothing new since 12-20). Not scope.
++
++- CW-16 picked today (verify done, deny rules built) — see its entry above; draft PR #165.
++- Re-rank: **CW-18 ("waiting on you" marker, S verify) is the next pick**, then CW-17.
+-- 
+2.43.0
+

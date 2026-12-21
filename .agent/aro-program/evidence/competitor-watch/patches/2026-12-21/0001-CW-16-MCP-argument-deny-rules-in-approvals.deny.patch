@@ -1,0 +1,178 @@
+From 11810a0b8becae050a96f6a0d874eae0464e5a39 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Mon, 21 Dec 2026 07:31:36 +0530
+Subject: [PATCH] CW-16: MCP argument deny rules in approvals.deny
+
+An approvals.deny entry `mcp__<server>__<tool>(<arg>:<glob>)` blocks an MCP
+tool call by a top-level argument before any transport work, under yolo and
+approvals.mode=off too. Missing or non-string arguments on a matching tool
+fail closed. Deny only; no new config key or rule language. Proposed ADR 0039.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_011L8WmDbS7YhiZfyxCSxDZY
+---
+Release note: approvals.deny now accepts `mcp__<server>__<tool>(<arg>:<glob>)` to block MCP calls by argument (draft PR #165).
+
+ docs/adr/0039-mcp-argument-deny-rules.md | 27 +++++++++++++++++++
+ tests/tools/test_mcp_trust_gating.py     | 26 +++++++++++++++++++
+ tools/approval_floors.py                 | 33 ++++++++++++++++++++++++
+ tools/mcp_tool_handlers.py               |  7 ++++-
+ website/docs/user-guide/security.md      | 12 +++++++++
+ 5 files changed, 104 insertions(+), 1 deletion(-)
+ create mode 100644 docs/adr/0039-mcp-argument-deny-rules.md
+
+diff --git a/docs/adr/0039-mcp-argument-deny-rules.md b/docs/adr/0039-mcp-argument-deny-rules.md
+new file mode 100644
+index 00000000..827b645d
+--- /dev/null
++++ b/docs/adr/0039-mcp-argument-deny-rules.md
+@@ -0,0 +1,27 @@
++# ADR 0039: MCP argument deny rules in `approvals.deny`
++Status: proposed
++Date / Author: 2026-12-21 / scheduled competitor watch (CW-16), awaiting founder review
++
++Context: Claude Code 2.1.352 (2026-12-17) added permission rules scoped to one MCP tool parameter, and Google's
++Agent Platform shipped CEL policies over MCP tool arguments (2026-12-18). Step 1 of CW-16 checked Aro: MCP calls are
++gated only per server (`trust: untrusted` + `readOnlyHint`, `tools/mcp_tool_handlers.py::_trust_gate_check`) and per
++tool (include/exclude lists). `approvals.deny` globs (`tools/approval_floors.py::_match_user_deny_rule`) match
++terminal commands only. A user who trusts the GitHub server but never wants the agent to touch `acme/prod-*` has no
++way to say so short of writing a plugin hook.
++
++Decision: `approvals.deny` entries of the form `mcp__<server>__<tool>(<argument>:<glob>)` block an MCP call before
++any transport work (before the trust prompt, the circuit breaker and lazy spawn), under yolo and `mode: off` too.
++The tool part and value are case-insensitive fnmatch globs against the registered tool name and the call's
++top-level argument. A matching tool whose call omits the argument or passes a non-string is blocked (fail-closed:
++the server may default it). Deny only — no argument-scoped allow, no expression language, no new config key, no
++env var. Config is read at call time through the profile-aware approval config, so each profile keeps its own rules.
++
++Alternatives considered: a CEL/expression language (Google) — more power than the use case needs and a new parser
++on a security path; a per-server `deny_args` key in the MCP server block — a second place to look for deny rules;
++an "always ask" variant — useful but needs a new key; left as a follow-up if the founder wants it.
++
++Impact: one function in `tools/approval_floors.py`, a 5-line check in the MCP tool handler, docs in
++`website/docs/user-guide/security.md`. No schema change, no cache impact, no UI.
++Roadmap slot: P17 Backlog CW-16.
++Acceptance: `tests/tools/test_mcp_trust_gating.py::TestArgumentDenyRules` — a denied, missing or non-string argument
++never reaches the server even on a trusted server; a non-matching call and another server follow today's trust path.
+diff --git a/tests/tools/test_mcp_trust_gating.py b/tests/tools/test_mcp_trust_gating.py
+index 666b6d3b..d3088782 100644
+--- a/tests/tools/test_mcp_trust_gating.py
++++ b/tests/tools/test_mcp_trust_gating.py
+@@ -332,3 +332,29 @@ class TestAnnotationCaptureAtDiscovery:
+         assert _mcp_registration._annotation_read_only_hint(
+             SimpleNamespace()
+         ) is False
++
++
++class TestArgumentDenyRules:
++    """``approvals.deny`` entries ``mcp__<server>__<tool>(<arg>:<glob>)`` block before transport (CW-16)."""
++
++    @pytest.fixture
++    def deny(self, monkeypatch):
++        from tools import approval_context
++        rules = ["mcp__srv__*(repo:acme/prod-*)", "git push --force*"]
++        monkeypatch.setattr(approval_context, "_get_approval_config", lambda: {"deny": rules})
++
++    def test_denied_argument_never_reaches_server_even_when_trusted(self, fake_session, deny):
++        handler = _mcp_handlers._make_tool_handler("srv", "delete_repo", 30.0)
++        for args in ({"repo": "ACME/prod-api"}, {}, {"repo": ["acme/prod-api"]}):  # match, missing, non-string
++            raw = handler(args)
++            assert "mcp__srv__*(repo:acme/prod-*)" in json.loads(raw)["error"]
++        fake_session.call_tool.assert_not_awaited()
++
++    def test_non_matching_call_follows_trust_path(self, fake_session, deny):
++        _set_trust("srv", "untrusted")
++        with patch("tools.approval_prompt.request_elicitation_consent", return_value="accept") as consent:
++            raw = _mcp_handlers._make_tool_handler("srv", "delete_repo", 30.0)({"repo": "acme/staging"})
++        consent.assert_called_once()
++        assert json.loads(raw) == {"result": "ok"}
++        raw = _mcp_handlers._make_tool_handler("other", "delete_repo", 30.0)({"repo": "acme/prod-api"})
++        assert "deny rule" not in raw
+diff --git a/tools/approval_floors.py b/tools/approval_floors.py
+index f0aa189b..4d49b2cc 100644
+--- a/tools/approval_floors.py
++++ b/tools/approval_floors.py
+@@ -42,6 +42,39 @@ def _match_user_deny_rule(command: str) -> str | None:
+     return None
+ 
+ 
++_MCP_ARG_RULE = re.compile(r"^(mcp__[^()\s]+)\(\s*([A-Za-z0-9_.-]+)\s*:\s*(.+?)\s*\)$")
++
++
++def _match_mcp_argument_deny_rule(server_name: str, tool_name: str, args) -> str | None:
++    """Return the ``approvals.deny`` entry of the form ``mcp__<server>__<tool>(<arg>:<glob>)``
++    that blocks this MCP call, or None. The tool part and the value are fnmatch globs
++    (case-insensitive) against the registered ``mcp__server__tool`` name and the call's
++    top-level argument. Fail-closed: a matching tool whose call omits the argument or passes
++    a non-string value is blocked, since the server may default it to the protected value."""
++    try:
++        deny_patterns = _ctx._get_approval_config().get("deny") or []
++    except Exception:
++        return None
++    from tools.mcp_tool_schema import MCP_TOOL_NAME_PREFIX, sanitize_mcp_name_component
++    full_name = (f"{MCP_TOOL_NAME_PREFIX}{sanitize_mcp_name_component(server_name)}__"
++                 f"{sanitize_mcp_name_component(tool_name)}").lower()
++    args = args if isinstance(args, dict) else {}
++    for pattern in deny_patterns:
++        rule = _MCP_ARG_RULE.match(pattern.strip()) if isinstance(pattern, str) else None
++        if rule is None or not fnmatch.fnmatchcase(full_name, rule.group(1).lower()):
++            continue
++        value = args.get(rule.group(2))
++        if not isinstance(value, str) or fnmatch.fnmatchcase(value.lower(), rule.group(3).lower()):
++            return pattern
++    return None
++
++
++def _mcp_argument_deny_message(pattern: str, tool_name: str, server_name: str) -> str:
++    return (f"BLOCKED: MCP tool '{tool_name}' on server '{server_name}' matches the user-defined deny rule "
++            f"'{pattern}' (approvals.deny in config.yaml). The call was NOT sent to the server — not even with "
++            "--yolo or approvals.mode=off. Do NOT retry with a different argument to get around it; ask the user.")
++
++
+ def _user_deny_block_result(pattern: str) -> dict:
+     """Build the standard block result for an ``approvals.deny`` match."""
+     return {"approved": False, "user_deny": True, "message": (
+diff --git a/tools/mcp_tool_handlers.py b/tools/mcp_tool_handlers.py
+index f81bbf7d..eb7c83e8 100644
+--- a/tools/mcp_tool_handlers.py
++++ b/tools/mcp_tool_handlers.py
+@@ -557,7 +557,12 @@ def _make_tool_handler(server_name: str, tool_name: str, tool_timeout: float):
+     op = f"tools/call {tool_name}"
+ 
+     def _handler(args: dict, **kwargs) -> str:
+-        # Security boundary: untrusted-server write tools need approval before ANY transport work (incl. lazy spawn).
++        # Security boundary: the user's argument deny rules, then untrusted-server write approval, both before ANY
++        # transport work (incl. lazy spawn).
++        from tools.approval_floors import _match_mcp_argument_deny_rule, _mcp_argument_deny_message
++        if (rule := _match_mcp_argument_deny_rule(server_name, tool_name, args)) is not None:
++            logger.info("MCP argument deny rule %r blocked %s/%s", rule, server_name, tool_name)
++            return tool_error(_mcp_argument_deny_message(rule, tool_name, server_name))
+         error = _trust_gate_check(server_name, tool_name) or _check_circuit_breaker(server_name)
+         if error is not None:
+             return error
+diff --git a/website/docs/user-guide/security.md b/website/docs/user-guide/security.md
+index babdb13e..81fb0282 100644
+--- a/website/docs/user-guide/security.md
++++ b/website/docs/user-guide/security.md
+@@ -177,6 +177,18 @@ Details:
+ - User-defined deny rules apply to all terminal backends, including isolated containers, before any backend-specific approval shortcut.
+ - A denied command returns a BLOCKED error to the agent telling it not to retry or rephrase. Nothing runs.
+ 
++**MCP argument rules.** An entry of the form `mcp__<server>__<tool>(<argument>:<glob>)` blocks an MCP tool call by one of its top-level arguments, before anything is sent to the server and before the `trust: untrusted` prompt:
++
++```yaml
++approvals:
++  deny:
++    - 'mcp__github__create_pull_request(repo:acme/prod-*)'
++    - 'mcp__github__*(repo:acme/prod-*)'   # every tool on that server
++    - 'mcp__slack__post_message(channel:#announcements)'
++```
++
++The tool part and the value are case-insensitive fnmatch globs against the tool's registered name (server and tool names with characters outside `A-Za-z0-9_` become `_`) and the argument's string value. A matching tool whose call leaves the argument out, or passes a non-string value, is blocked too, because the server may default it to the protected value. These rules only deny; there is no argument-scoped allow.
++
+ Like the rest of the approval config, changes take effect immediately (the config cache is mtime-keyed) — no session restart needed.
+ 
+ :::note Threat model
+-- 
+2.43.0
+
