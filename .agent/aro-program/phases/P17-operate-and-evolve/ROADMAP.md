@@ -225,7 +225,10 @@ Source: `evidence/competitor-watch/2026-12-17.md`. Not scope; same draft-PR rule
 Source: `evidence/competitor-watch/2026-12-18.md`. Not scope; same draft-PR rule as above.
 
 - CW-14 picked today (verify done, built) — see its entry above; draft PR #148.
-- [ ] CW-16. **MCP argument-scoped deny/ask rules** (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
+- [ ] CW-16. **MCP argument-scoped deny/ask rules** — step 1 verified 2026-12-21 (MCP calls gated only per server/tool;
+  `approvals.deny` matched terminal commands only) → deny rules `mcp__<server>__<tool>(<arg>:<glob>)` in draft PR
+  https://github.com/samjuniors/Aro/pull/165 (branch aro/cw-2026-12-21-mcp-argument-rules) — awaiting founder review. Ask rules
+  and dry-run mode not built (follow-up if wanted). (ADD, verify first; Claude Code 2.1.352 adds rules on one MCP tool parameter,
   12-17). Step 1: check whether the existing user deny rules / permanent allowlist (`tools/approval_floors.py`) and their config shape
   can take an MCP form (`mcp_<server>_<tool>(arg:glob)`) without a new rule language; list which catalog MCP write tools users would
   scope (repo, path, channel). Step 2 only if reusable: deny and always-ask rules first (fail-closed, never a broadening allow),
@@ -280,3 +283,9 @@ Source: `evidence/competitor-watch/2026-12-20.md`. Not scope; same draft-PR rule
 - Re-rank: **CW-16 (MCP argument rules, S verify) is the next pick**, then CW-18, then CW-17.
 - Not pursued: Skydive on Windows, Grok CarPlay, Claude spoken requests / Quick Write (consumer voice/desktop surfaces), Gemini
   Helium GA (D-25 intake owns models), GLM-5.4 on Bedrock, Antigravity 2.41.3 (maintenance).
+
+### 2026-12-21 Competitor watch — no new updates
+Source: `evidence/competitor-watch/LEDGER.md` run log (no report: nothing new since 12-20). Not scope.
+
+- CW-16 picked today (verify done, deny rules built) — see its entry above; draft PR #165.
+- Re-rank: **CW-18 ("waiting on you" marker, S verify) is the next pick**, then CW-17.

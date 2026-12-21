@@ -160,6 +160,13 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only);
   CW-15 https://github.com/samjuniors/Aro/pull/163 (branch `aro/cw-2026-12-20-mcp-server-events-probe`, `aro_cli/mcp_config.py`
   `aro mcp test` probe + docs). Return point unchanged.
+- 2026-12-21 competitor watch: no new agent updates (all watched sources re-checked); CW-16 step 1 verified (no argument-scoped
+  MCP rule; `approvals.deny` takes an MCP form) and deny rules built. CW-18 is the next pick.
+  Open competitor-watch implementation PRs (review, rebase or combine with current work; never merge without founder approval):
+  CW-9 https://github.com/samjuniors/Aro/pull/150 (branch `aro/cw-2026-12-19-steer-through-compression`, test-only);
+  CW-15 https://github.com/samjuniors/Aro/pull/163 (branch `aro/cw-2026-12-20-mcp-server-events-probe`, `aro mcp test` probe);
+  CW-16 https://github.com/samjuniors/Aro/pull/165 (branch `aro/cw-2026-12-21-mcp-argument-rules`, `tools/approval_floors.py` +
+  `tools/mcp_tool_handlers.py` + ADR 0039). Return point unchanged.
 
 - 2026-11-14 active owner request: audit installed Codex and Aro, document a full
   visual/interaction parity plan, then implement against observed reference states.
