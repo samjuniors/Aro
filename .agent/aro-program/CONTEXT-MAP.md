@@ -18,6 +18,7 @@ Read the row for your task, nothing more. Paths are from `apps/desktop/` unless 
 | Wire contract | `/port/WIRE_BASELINE.md`, `/port/DECISIONS.md` |
 | Feature inventory | `/port/FEATURE_MAP.md` |
 | Layout and UX rules | `LAYOUT-UX.md` |
+| Prototype → Desktop UI mapping (mandatory for that work) | `/docs/engineering/agents/ui-mapping-master.md` |
 | Packaging & builds | `electron-builder.config.cjs`, `scripts/` |
 | CI workflows | `/.github/workflows/` (list, then open one) |
 | Studying another app's feature | `.agent/aro-program/FEATURE-TEARDOWN.md` |

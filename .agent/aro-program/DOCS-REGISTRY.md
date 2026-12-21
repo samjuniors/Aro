@@ -1,6 +1,6 @@
 # Docs registry (managed via .agent/aro-program/tools/reconcile-docs.mjs)
 
-Total registered documents: 1130
+Total registered documents: 1136
 Last registry/link scan: 2026-12-13
 
 | Path | Topic | Status | Superseded by | Owner phase | Verified (date) |
@@ -40,6 +40,7 @@ Last registry/link scan: 2026-12-13
 | `.agent/aro-program/evidence/cross-surface-acceptance-2026-11-03.md` | Cross-surface interactive reconnect & approval ... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/desktop-packaging-smoke-2026-11-04.md` | Evidence: Desktop Packaging Smoke & Windows Bin... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/handoff-2026-11-03.md` | Fresh-agent handoff and intervening requests - ... | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md` | SEC-01 handoff log, 2026-11-30 to 2026-12-03 (m... | ACTIVE | - | P17 | 2026-12-21 |
 | `.agent/aro-program/evidence/harness-lab-audit-2026-11-03.md` | Evidence: M4 / G4 — Optional Aro Harness Lab | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/intake-license-audit-2026-11-03.md` | Evidence: M1 / G1 — Multi-Source Intake & Candi... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/local-continuation-2026-11-02.md` | Local continuation - repository readiness and m... | ACTIVE | - | P10 | 2026-11-04 |
@@ -53,6 +54,7 @@ Last registry/link scan: 2026-12-13
 | `.agent/aro-program/evidence/provider-terminal-2026-11-02.md` | Memory-provider and terminal-backend acceptance... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/rebrand-protection-and-billing-decoupling-2026-11-04.md` | Evidence: Rebrand Execution & Billing Decouplin... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/recovery-2026-11-03.md` | Recovery and reconciliation - 2026-11-03 | ACTIVE | - | P10 | 2026-11-04 |
+| `.agent/aro-program/evidence/roadmap-history/MASTER-ROADMAP-history-to-2026-12-18.md` | MASTER-ROADMAP history (moved 2026-12-21) | ACTIVE | - | P17 | 2026-12-21 |
 | `.agent/aro-program/evidence/roadmap-sync-2026-11-02.md` | Roadmap sync and current-head contract validati... | ACTIVE | - | P10 | 2026-11-04 |
 | `.agent/aro-program/evidence/settings-companion-windows-2026-11-11.md` | Settings and Companion Windows validation, 2026... | UNVERIFIED | - | P10 | - |
 | `.agent/aro-program/evidence/settings-runtime-smoke-2026-11-03.md` | Settings runtime screenshot capture & visual sm... | ACTIVE | - | P10 | 2026-11-04 |
@@ -181,6 +183,10 @@ Last registry/link scan: 2026-12-13
 | `docs/brand/RIBBON-LOGO-ASSETS.md` | Aro folded-ribbon logo — asset contract | UNVERIFIED | - | P16 | - |
 | `docs/design/ARO-SETTINGS-FINAL-UX-CANDIDATE.md` | Aro Settings — Final UX candidate (source imple... | UNVERIFIED | - | P10 | - |
 | `docs/engineering/REPOSITORY-HOUSEKEEPING.md` | Repository Housekeeping | ACTIVE | - | P17 | 2026-12-12 |
+| `docs/engineering/agents/contribution-reference.md` | Contribution reference (moved from root AGENTS.md) | ACTIVE | - | P17 | 2026-12-21 |
+| `docs/engineering/agents/project-structure.md` | Project structure (entry-point map) | ACTIVE | - | P17 | 2026-12-21 |
+| `docs/engineering/agents/testing-host-os.md` | Don't fake the host OS (full rules) | ACTIVE | - | P17 | 2026-12-21 |
+| `docs/engineering/agents/ui-mapping-master.md` | ARO / HERMES UI MAPPING MASTER | ACTIVE | - | P17 | 2026-12-21 |
 | `docs/operations.md` | Aro Operating Handbook | ACTIVE | - | P17 | 2026-11-04 |
 | `docs/releases/v1.0.0-beta.2.md` | Aro Desktop v1.0.0-beta.2 (draft release notes) | UNVERIFIED | - | P10 | - |
 | `docs/research/01-competitive-analysis.md` | 01 — Competitive Analysis: Aro vs the Agent Lan... | ACTIVE | - | P10/P12 | 2026-10-21 |
