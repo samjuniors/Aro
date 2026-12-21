@@ -57,7 +57,7 @@ Windows verification on November 30, 2026 used temporary profiles and synthetic 
 - Focused Windows routing/IPC tests: 70 passed. Node identity, file cleanup, and packaging
   helpers: 17 passed. Python protection, pipe, and migration: 10 passed. Desktop typecheck
   and focused credential-module lint passed; full-file main lint still has six existing
-  errors, confirmed on HEAD. Exact commands are in the [handoff](../../.agent/aro-program/HANDOFF.md#sec-01-continuation--2026-11-30).
+  errors, confirmed on HEAD. Exact commands are in the [handoff](../../.agent/aro-program/evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-continuation--2026-11-30).
 
 The vault namespace uses the canonical Windows directory identity. Desktop now prepares a
 purge for the captured local identity and runs it only after a successful deletion response

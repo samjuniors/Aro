@@ -23,8 +23,8 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   refuses tested legacy inference and auxiliary routes, and serializes same-home tar export.
   Gate A cannot authorize activation: whole-transfer exclusion, alternate credential readers,
   independent writers and pre-transition workers still block Gate B and installed upgrades.
-  See [handoff](HANDOFF.md#sec-01-gate-a-boundary-check--2026-11-30)
-  for evidence and [upgrade procedure](HANDOFF.md#installed-windows-upgrade--blocked).
+  See [handoff](evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-gate-a-boundary-check--2026-11-30)
+  for evidence and [upgrade procedure](evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#installed-windows-upgrade--blocked).
   2026-12-02 continuation: supervisor false-`stopped` reporting is fixed locally;
   failed exit verification retains the child/PID, marks unavailable, and blocks replacement
   start. Follow-up audit confirmed the synchronous `stopPromise` barrier already blocks
@@ -39,7 +39,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   racy and unsafe. No process termination or migration performed. Architecture blockers
   and required lease/handshake/legacy-runtime contract:
   docs/security/SEC-01-process-ownership-preflight-2026-12-02.md and
-  HANDOFF.md#sec-01-process-ownership-preflight-design--2026-12-02. Follow-up source
+  evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-process-ownership-preflight-design--2026-12-02. Follow-up source
   audit found multiplexed hosts dynamically serve multiple profile homes; lease must be
   per stable profile identity and acquired before initial credential-consuming startup,
   hot-add adapter startup, and released only after full unserve teardown. Every Desktop,
@@ -51,14 +51,14 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   lease/bootstrap must happen before that import and before Desktop parent spawn. Inventory
   is explicitly not exhaustive; console wrappers, all hydration callers, cached direct env
   reads, child inheritance/lifetime, rollback and legacy readers remain to be traced. See
-  HANDOFF.md#sec-01-credential-consumer-entrypoint-inventory--2026-12-02. Follow-up
+  evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-credential-consumer-entrypoint-inventory--2026-12-02. Follow-up
   identified console targets `aro`, `hermes`, `aro-agent`, `hermes-agent`, `aro-acp`,
   `hermes-acp`, plus dotenv/hydration callsites in `aro_cli.main`, import-time
   `tui_gateway.server`, `gateway.run` and embedded/admin modules. Desktop parent worker
   spec currently has no lease acquisition/descriptor. Reader lease must span cached client
   lifetime and credential-bearing children, not only dotenv loading. Full classification
   and wrapper import-graph proof remains open; see SEC-01 design doc and
-  HANDOFF.md#sec-01-console-entrypoint-and-dotenv-seam-follow-up--2026-12-02. Further
+  evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-console-entrypoint-and-dotenv-seam-follow-up--2026-12-02. Further
   import-order audit found common stdlib-only `aro_bootstrap.py` / compatibility facade,
   but it cannot safely guess resolved profile sets from launch HERMES_HOME. `run_agent.py`
   hydrates dotenv at module import after legacy CLI parse; `tui_gateway.entry` imports server
@@ -66,7 +66,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   before multiplex scope activation. `set_multiplex_active` is not an OS lease. Lease
   bootstrap must have no credential-read gap and support a two-stage exact-profile-set
   registration; active-profile and gateway enumeration ordering still require proof. See
-  HANDOFF.md#sec-01-canonical-bootstrapimport-order-audit--2026-12-02. Profile-set
+  evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-canonical-bootstrapimport-order-audit--2026-12-02. Profile-set
   trace confirms `_servable_profile_homes()` uses `profiles_to_serve` plus servable-identity
   filtering and cannot be duplicated in stdlib bootstrap. `gateway.run` hydrates launch-home
   dotenv at module import before `load_gateway_config_for_runner()` resolves multiplex mode;
@@ -74,7 +74,7 @@ uncommitted branch and completed local work; no new phase folder or repeat intak
   import and only activates multiplex secret scope when a secondary is registered. Full
   served-profile lease set therefore needs a safe preflight before import-time hydration and
   atomic validation before credentials; otherwise gateway remains migration blocker. See
-  HANDOFF.md#sec-01-profile-set-resolution-ordering-follow-up--2026-12-02.
+  evidence/handoff-history/SEC-01-2026-11-30-to-12-03.md#sec-01-profile-set-resolution-ordering-follow-up--2026-12-02.
   2026-12-03 continuation: closed all six SEC-01 inventory completeness gaps and documented
   the testable two-stage bootstrap & per-stable-profile lease contract in
   docs/security/SEC-01-process-ownership-preflight-2026-12-02.md (Gate A/B remain off).
