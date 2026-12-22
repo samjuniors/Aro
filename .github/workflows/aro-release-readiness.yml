@@ -24,6 +24,12 @@ on:
       - apps/desktop/scripts/beta-before-build.test.mjs
       - tests/test_aro_release_readiness.py
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag to audit (for example v1.0.0)'
+        required: false
+        type: string
+        default: ''
   release:
     types: [published]
 
@@ -54,3 +60,13 @@ jobs:
         env:
           GITHUB_EVENT_PATH: ${{ github.event_path }}
         run: python3 scripts/ci/aro_release_readiness.py release --event "$GITHUB_EVENT_PATH"
+      - name: Audit a published release by tag
+        if: github.event_name == 'workflow_dispatch' && inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          gh release view "$RELEASE_TAG" --json tagName,assets \
+            --jq '{tag_name: .tagName, assets: [.assets[] | {name: .name}]}' \
+            > "$RUNNER_TEMP/release-event.json"
+          python3 scripts/ci/aro_release_readiness.py release --event "$RUNNER_TEMP/release-event.json"

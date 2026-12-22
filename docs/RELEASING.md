@@ -29,6 +29,15 @@ python scripts/ci/aro_release_readiness.py release --tag v1.0.0-beta.2 --asset A
 
 The published-release check also accepts `--event path/to/github-release-event.json` to validate an actual release payload. The guard intentionally rejects installers with `0.0.0`, mismatched versions, or upstream branding. This is a **necessary but not sufficient** release gate: it cannot authenticate code signatures or prove functional acceptance.
 
+After uploading assets to an already-published release, rerun the hosted asset audit against that release tag:
+
+```powershell
+gh workflow run aro-release-readiness.yml --ref OLYQA -f tag=v1.0.0
+gh run watch
+```
+
+The dispatch fetches the release's actual GitHub asset list; it does not build or upload binaries. `gh release create --generate-notes` creates release metadata only and must not be treated as a desktop build or asset publication step.
+
 ## Repairing the first beta
 
 Do not silently replace the `v1.0.0-beta.1` tag or its original asset. Fix the version/packager path, test the updated native package, and publish a new prerelease version only after all gates pass. Clearly note that the earlier beta is superseded and was not considered production-ready.
@@ -134,6 +143,7 @@ CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 ```powershell
 irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1 | iex
 ```
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash
 ```
