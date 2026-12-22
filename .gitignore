@@ -40,9 +40,6 @@ data/
 # The Connectors page's wire layer (apps/desktop/src/app/capabilities/connectors/data/)
 # — same reason: the bare `data/` pattern above would otherwise swallow it.
 !apps/desktop/src/app/capabilities/connectors/data/
-# The OLYQA Workbench prototype's seed data (prototype/src/workbench/data/)
-# — same reason: the bare `data/` pattern above would otherwise swallow it.
-!prototype/src/workbench/data/
 .pytest_cache/
 test_durations.json
 .pytest-cache/
@@ -327,3 +324,10 @@ apps/desktop/.dist-build*
 apps/desktop/.eslint-ci-fixes.json
 .orbit/
 apps/desktop/.impeccable/
+
+# Private engineering workspace and local research artifacts
+/.agent/
+/.claude/commands/
+/evidence/
+/prototype/
+.cache/aro-upstream-snapshots/

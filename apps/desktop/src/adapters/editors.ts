@@ -2,12 +2,12 @@
  * EXTERNAL EDITORS ADAPTER (local list + OS protocol open).
  *
  * Contract refs:
- * - Feature id: `external-editors-list` (port/FEATURE_MAP.md — local);
- *   SETTINGS_MERGE `editors` row (Case `both`: list = local adapter,
+ * - Feature id: `external-editors-list` (local);
+ *   both surfaces survive (list = local adapter,
  *   open action = the desktop's IDE capability).
  * - Glossary row: External IDE control (open only) — prototype
  *   `ExternalIdeControl` + `data/extra.ts` INSTALLED_IDES.
- * - Backend-todo shape: `editors.list/detect` (port/FEATURE_MAP.md).
+ * - Backend-todo shape: `editors.list/detect`.
  *
  * Adopts the working implementation from the fork's
  * `src/app/shell/external-ide-control.tsx` (commit 93ff2d2910): the same

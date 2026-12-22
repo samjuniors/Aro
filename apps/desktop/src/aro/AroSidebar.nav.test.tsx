@@ -1,10 +1,10 @@
 /**
- * A1 nav-stubs closure (D-0031/D-0035) — the sidebar's Skills and Connectors
+ * A1 nav-stubs closure — the sidebar's Skills and Connectors
  * rows must NAVIGATE to the capabilities page on their own tab instead of
  * toggling a highlight, and the active row must be derived from the current
  * route so `aria-current="page"` is truthful. The Projects row keeps its
  * highlight toggle (its destination is the in-sidebar projects tree, not a
- * routed view — D-0035), and the Settings row gains the same route-derived
+ * routed view), and the Settings row gains the same route-derived
  * active contract.
  *
  * The sidebar is rendered for real inside a MemoryRouter; only the IO-bearing
@@ -108,7 +108,7 @@ afterEach(() => {
   cleanup()
 })
 
-describe('AroSidebar main navigation (D-0031 closure)', () => {
+describe('AroSidebar main navigation', () => {
   it('starts a controller-owned fresh draft without inserting a phantom session row', () => {
     renderSidebarAt('/settings')
     const request = $freshSessionRequest.get()

@@ -359,7 +359,7 @@ HERMES_BACKGROUND_NOTIFICATIONS=result
 
 - **服务器监控** — "/bg Check the health of all services and alert me if anything is down"
 - **长时间构建** — "/bg Build and deploy the staging environment"，同时继续聊天
-- **研究任务** — "/bg Research competitor pricing and summarize in a table"
+- **研究任务** — "/bg Research vendor pricing and summarize in a table"
 - **文件操作** — "/bg Organize the photos in ~/Downloads by date into folders"
 
 :::tip

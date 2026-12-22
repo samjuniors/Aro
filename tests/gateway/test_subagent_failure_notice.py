@@ -57,12 +57,12 @@ class TestCleanErrorText:
 class TestFormatSubagentFailureLine:
     def test_failed_with_goal_error_duration(self):
         line = format_subagent_failure_line(
-            "research competitor pricing",
+            "research vendor pricing",
             "failed",
             error="Error code: 404 - model not found",
             duration_seconds=12.4,
         )
-        assert '"research competitor pricing"' in line
+        assert '"research vendor pricing"' in line
         assert "404" in line
 
     def test_timeout_verb(self):

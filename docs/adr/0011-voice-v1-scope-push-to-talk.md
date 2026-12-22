@@ -3,7 +3,7 @@ Status: accepted
 Date / Author: 2026-10-19 / Aro Program (Step P12.2, Founder Decision D-11)
 
 ## Context
-Aro prototype included audio streaming and wake word detection concepts. The Phase 0–7 release audit (`port/RELEASE_AUDIT_REPORT.md` §6 & Finding 2) noted that physical audio hardware is blocked/absent in automated headless environments, and `apps/desktop/src/lib/wake-client-capture.ts:148-150` relied on the deprecated Web Audio `ScriptProcessorNode`.
+Aro prototype included audio streaming and wake word detection concepts. The Phase 0–7 release audit noted that physical audio hardware is blocked/absent in automated headless environments, and `apps/desktop/src/lib/wake-client-capture.ts:148-150` relied on the deprecated Web Audio `ScriptProcessorNode`.
 
 ## Decision
 1. **v1 Scope (Option B):** Support **Push-To-Talk (PTT)** voice input only for public v1. Always-on wake word detection is deferred to post-v1.

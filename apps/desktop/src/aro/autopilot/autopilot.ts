@@ -135,8 +135,8 @@ export async function openAutopilotProject(navigate: (to: string) => void, proje
   writeJson(PROJECT_KEY, project)
 
   setFileBrowserOpen(true)
-  // Threads goes first in the tab strip so it is never scrolled out of view.
-  const tabs = ['threads' as const, ...$workspaceOpenTabs.get().filter(tab => tab !== 'threads')]
+  // Threads and Context go first in the tab strip so they are never scrolled out of view.
+  const tabs = [...new Set(['threads' as const, 'context' as const, ...$workspaceOpenTabs.get()])]
   $workspaceOpenTabs.set(tabs)
   writeKey(WORKSPACE_OPEN_TABS_STORAGE_KEY, JSON.stringify(tabs))
   openWorkspaceTab('threads')

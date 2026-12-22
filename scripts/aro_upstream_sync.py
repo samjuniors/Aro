@@ -128,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--sources-file", type=Path, default=Path("scripts/aro_sources.json"),
                         help="Path to aro_sources.json registry")
-    parser.add_argument("--snapshots-dir", type=Path, default=Path("docs/research/intake/2026-10-30/snapshots"),
+    parser.add_argument("--snapshots-dir", type=Path, default=Path(".cache/aro-upstream-snapshots"),
                         help="Directory containing source snapshots")
     parser.add_argument("--output", type=Path, help="Target markdown advisory path")
     parser.add_argument("--json-out", type=Path, help="Target JSON summary path")

@@ -2,7 +2,7 @@
 
 Status: storage, legacy-cleanup helpers, the private Windows worker transport, opt-in
 OpenAI inference, and native OpenAI key entry are implemented. Product activation is pending.
-See [the release gate](../security/public_release_security_audit.md).
+See [release process](../RELEASING.md).
 
 ## Sticky slot ownership and legacy write coordination
 
@@ -29,7 +29,7 @@ Deleting both local ownership indicators, using an older executable, or copying 
 profile outside the coordinated APIs is outside the tested behavior. Do not grant a
 renderer generic file write access to this metadata. The trusted main IPC and upgrade
 policy must explicitly fence ambiguous state, mixed versions, and noncooperating writers
-before activating the product. See the [reader/writer audit](../security/public_release_security_audit.md#readerwriter-boundary-inventory--november-30-2026).
+before activating the product. See the [security and configuration guidance](../security/SECRETS_AND_CONFIGURATION.md).
 
 ## Private transport, verified on Windows
 
@@ -116,7 +116,7 @@ suffixed names. An already-running process can still hold values in its environm
 client objects or caches: no marker, lock, or filtered loader can revoke its existing
 memory. Future activation must stop and verify owned workers or refuse the transition
 when any holder cannot be proved current. Do not add plaintext fallback or delete a
-marker as a recovery mechanism. See the [audit inventory](../security/public_release_security_audit.md#readerwriter-boundary-inventory--november-30-2026)
+marker as a recovery mechanism. See the [security and configuration guidance](../security/SECRETS_AND_CONFIGURATION.md)
 for unsupported routes.
 
 ## Remaining integration

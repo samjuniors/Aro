@@ -2,13 +2,13 @@
  * RULES ADAPTER (local) — the prototype's global instruction rules.
  *
  * Contract refs:
- * - Feature id: `rules` (port/FEATURE_MAP.md — local).
+ * - Feature id: `rules` (local).
  * - Glossary row: Rule (global instruction) — deliberately NOT merged with
- *   Hermes SOULs/profiles (D-0017: medium-confidence pair, different
+ *   Hermes SOULs/profiles (medium-confidence pair, different
  *   semantics — rules are editor-style global instructions, SOULs are the
  *   Hermes persona system; both surfaces survive independently).
  * - Backend-todo shape: `rules.list/add/remove` → future profile/rules
- *   endpoint (port/FEATURE_MAP.md `rules` row).
+ *   endpoint.
  *
  * Interface = prototype names (rules are plain strings, prototype
  * `Settings.tsx` `Rules()` section). Persistence = the prototype's own

@@ -270,36 +270,27 @@ olyqa cron create "every 30m" \
 
 ## 研究与情报
 
-### 竞品仓库侦察
+### Upstream Project Scout
 
-监控竞品仓库中有价值的 PR、功能和架构决策。
+Monitor the upstream projects your team depends on for notable changes, releases, and technical updates.
 
-**触发方式：** 定时（每日）
+**Trigger:** Schedule (daily)
 
 ```bash
 olyqa cron create "0 8 * * *" \
-  "Scout these AI agent repositories for notable activity in the last 24 hours:
+  "Review these upstream projects for notable activity in the last 24 hours:
 
-Repos to check:
-- anthropics/claude-code
-- openai/codex
-- All-Hands-AI/OpenHands
-- Aider-AI/aider
+Projects to check:
+- <organization>/<project-a>
+- <organization>/<project-b>
 
-For each repo:
+For each project:
 1. gh pr list --repo <repo> --state all --json number,title,author,createdAt,mergedAt --limit 15
 2. gh issue list --repo <repo> --state open --json number,title,labels,createdAt --limit 10
 
-Focus on:
-- New features being developed
-- Architectural changes
-- Integration patterns we could learn from
-- Security fixes that might affect us too
-
-Skip routine dependency bumps and CI fixes. If nothing notable, respond with [SILENT].
-If there are findings, organize by repo with brief analysis of each item." \
-  --skill competitive-pr-scout \
-  --name "Competitor scout" \
+Focus on release changes, compatibility updates, integration patterns, and security advisories. Skip routine dependency bumps and CI fixes. If nothing notable, respond with [SILENT]. Summarize findings with links." \
+  --skill github \
+  --name "Upstream project scout" \
   --deliver telegram
 ```
 

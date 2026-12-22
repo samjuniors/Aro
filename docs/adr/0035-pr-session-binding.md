@@ -53,7 +53,7 @@ receives third-party text with user role — mitigated by signed deliveries only
 filters and opt-in binding.
 Open (verify during build): that a mirrored row written while a TUI/desktop turn is running appears on the
 next submit and not mid-turn; behaviour when the bound session was deleted (drop + log, never re-create).
-Roadmap slot: P17 Backlog CW-2 (CW-2a = this ADR; build = CW-2 step 2, size M, only after acceptance).
+Roadmap slot: P17 engineering backlog.
 Acceptance (for the build): E2E against a temp `HERMES_HOME` — a signed sample `pull_request_review_comment`
 payload for a bound PR lands once in the bound session (A→B→A profiles: never in the other profile's
 session), an unsigned one is rejected, an unbound one keeps the one-shot run, and the stored history keeps
