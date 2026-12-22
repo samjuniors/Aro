@@ -3,6 +3,8 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { useContextBreakdown } from '@/app/shell/hooks/use-context-breakdown'
+import { $autopilotEnabled } from '@/aro/autopilot/autopilot'
+import { ProjectContext } from '@/aro/autopilot/ThreadsSection'
 import { IconBrain, IconMcp } from '@/aro/Icons'
 import { Badge, Bar, Panel, Ring } from '@/aro/ui'
 import { listMcpServers } from '@/hermes'
@@ -21,6 +23,7 @@ export function ContextSection() {
   const selectedStoredId = useStore($selectedStoredSessionId)
   const sessionId = activeSessionId || selectedStoredId
   const busy = useStore($busy)
+  const autopilotEnabled = useStore($autopilotEnabled)
 
   const requestGateway = useCallback(
     function <T = unknown>(method: string, params?: Record<string, unknown>): Promise<T> {
@@ -77,7 +80,9 @@ export function ContextSection() {
   const categories = breakdown?.categories ?? []
 
   return (
-    <div className="space-y-3 p-3">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
+      {autopilotEnabled && <ProjectContext />}
+
       {/* Context window gauge & breakdown */}
       <Panel className="p-3">
         <div className="flex items-center gap-3">
