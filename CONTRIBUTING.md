@@ -12,7 +12,7 @@ Priorities are correctness, security, accessibility, Windows desktop experience,
 
 ```powershell
 git clone https://github.com/samjuniors/OLYQA.git
-cd Aro
+cd OLYQA
 .\setup-olyqa.ps1
 .\activate.ps1
 npm ci

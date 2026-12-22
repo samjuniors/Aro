@@ -15,7 +15,7 @@ You don't need to install Python or Node yourself. The setup script downloads pi
 
 ```powershell
 git clone https://github.com/samjuniors/OLYQA.git
-cd Aro
+cd OLYQA
 .\setup-olyqa.ps1
 .\activate.ps1
 olyqa setup
@@ -34,7 +34,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA.git
-cd Aro
+cd OLYQA
 bash ./setup-olyqa.sh
 source ./activate
 olyqa setup
