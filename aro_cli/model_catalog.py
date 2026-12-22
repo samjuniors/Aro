@@ -25,7 +25,7 @@ logger = logging.getLogger(__name__)
 
 # Served from OLYQA's public mirror; the in-repo snapshot covers network failures.
 DEFAULT_CATALOG_URL = (
-    "https://raw.githubusercontent.com/samjuniors/OLYQA/OLYQA/website/static/api/model-catalog.json")
+    "https://raw.githubusercontent.com/samjuniors/OLYQA/main/website/static/api/model-catalog.json")
 DEFAULT_CATALOG_FALLBACK_URLS: tuple[str, ...] = ()
 DEFAULT_TTL_MINUTES = 20
 # Legacy key, honoured only when the user set it explicitly; ``ttl_minutes`` is the shipped default.

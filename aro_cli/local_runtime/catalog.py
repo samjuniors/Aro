@@ -247,7 +247,7 @@ def recommended_entry(budget: HardwareBudget,
 # next fetch, and day-0 entries reach users without an app release.
 
 _CATALOG_URL = ("https://raw.githubusercontent.com/samjuniors/OLYQA"
-                "/OLYQA/aro_cli/local_runtime/catalog.json")
+                "/main/aro_cli/local_runtime/catalog.json")
 _SCHEMA_VERSION = 1
 _REFRESH_TTL_S = 6 * 3600
 _refresh_lock = threading.Lock()

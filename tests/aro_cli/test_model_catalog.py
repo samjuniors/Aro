@@ -133,7 +133,7 @@ class TestFetchFailure:
 class TestFallbackChain:
     """``_fetch_manifest_with_fallback`` walks its fallback URLs when the primary URL fails."""
 
-    PRIMARY = "https://raw.githubusercontent.com/samjuniors/OLYQA/OLYQA/website/static/api/model-catalog.json"
+    PRIMARY = "https://raw.githubusercontent.com/samjuniors/OLYQA/main/website/static/api/model-catalog.json"
     FALLBACK = "https://example.com/self-hosted/model-catalog.json"
 
     def test_uses_primary_when_it_succeeds(self, isolated_home):
