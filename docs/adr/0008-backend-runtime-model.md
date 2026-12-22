@@ -2,7 +2,7 @@
 Status: accepted
 Date: 2026-10-19 / Aro Program (Step P11.2 Spike & Decision)
 Context:
-Hermes/Aro requires a Python 3.11+ backend executing the TUI Gateway daemon (`tui_gateway/server.py`). The audit (`port/RELEASE_AUDIT_REPORT.md` Finding 1) verified that on clean Windows machines, invoking bare `python` triggers the Windows Store execution alias (exit code 9009), causing silent crash loops in `tui_gateway_crash.log`.
+Hermes/Aro requires a Python 3.11+ backend executing the TUI Gateway daemon (`tui_gateway/server.py`). The internal release audit verified that on clean Windows machines, invoking bare `python` triggers the Windows Store execution alias (exit code 9009), causing silent crash loops in `tui_gateway_crash.log`.
 
 Options evaluated during spike:
 1. Option A (Bundled Python runtime): Ship standalone embedded CPython or staged payload within the app installer (`resources/agent-payload`).

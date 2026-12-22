@@ -230,8 +230,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   // Workspace Mode (Sessions = Code | Bots = Agents)
   const productMode = useStore($aroProductMode)
 
-  // Route-derived active state for the nav rows that navigate (D-0031
-  // closure): the "current" row is whichever destination the router is
+  // Route-derived active state for the nav rows that navigate:
+  // the "current" row is whichever destination the router is
   // actually on, so the highlight can never disagree with the location the
   // way the old pure-toggle state did. `activeNav` stays for the Projects
   // row — its destination is the in-sidebar projects tree, not a route.
@@ -1455,14 +1455,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           </div>
 
           {/* Main Navigation Strip (NAV_ITEMS: Projects, Skills, Connectors).
-              Skills/Connectors close D-0031: both rows route to the live
-              capabilities page on their own tab (the verified surface —
-              FEATURE_MAP nav-stubs-*), with `navigateToWorkspacePage`
+              Skills/Connectors rows both route to the live
+              capabilities page on their own tab (the verified
+              surface), with `navigateToWorkspacePage`
               covering the re-click case (already on the target → imperative
               workspace-pane reveal). Their active state is route-derived, so
               aria-current="page" is truthful. Projects keeps the highlight
               toggle: its destination is the projects tree directly below,
-              not a routed view (not a contracted stub; see D-0035). */}
+              not a routed view. */}
           <nav aria-label={t.aroSidebar.workspaceNavigation} className="sidebar-main-nav">
             {NAV_ITEMS.map(it => {
               const isStubRowClosed = it.id === 'skills' || it.id === 'connectors'

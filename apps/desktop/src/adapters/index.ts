@@ -8,16 +8,16 @@
  * feature from `local` to `hermes` later is a one-line registry change
  * (plus the new adapter file); component code does not change.
  *
- * ── Naming layers (skill rule; port/GLOSSARY.md) ─────────────────────────
+ * ── Naming layers ─────────────────────────────────────────────────────────
  * Interface + entity names are the PROTOTYPE's. Hermes names live only
  * inside `hermes` implementations. Wire/persisted names the backend owns
  * (IPC channels, RPC methods, `/api/*` routes, config keys, storage keys)
- * are never renamed by this layer — see port/WIRE_BASELINE.md §A–F.
+ * are never renamed by this layer.
  *
- * ── Area map (port/FEATURE_MAP.md statuses) ───────────────────────────────
+ * ── Area map ──────────────────────────────────────────────────────────────
  * `wired` areas (60 rows) already run through the host's own adopted
  * layer — `src/api/*` + `src/sdk/*` + `src/store/*` + `lib/desktop-fs.ts`
- * (byte-identical to merge-base, D-0022). In resume mode those modules ARE
+ * (byte-identical to merge-base). In resume mode those modules ARE
  * the hermes implementation; wrapping them again here would be a rewrite
  * of working code, so the registry lists them by reference:
  *
@@ -30,7 +30,7 @@
  *
  * The registry entries below are the areas with NO Hermes counterpart
  * (`local` rows) — each persists under the prototype's `conductor.*`
- * namespace (D-0011 / D-10) and carries a BACKEND-TODO marker at its future
+ * namespace and carries a BACKEND-TODO marker at its future
  * backend seam.
  */
 

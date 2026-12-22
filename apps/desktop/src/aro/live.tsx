@@ -686,7 +686,7 @@ export interface AroTasksData {
   /** Create a persisted user task; returns the stored record. */
   createUserTask: (title: string) => WorkspaceTask
   /** Persist a status move for a user task (agent todos are NOT persisted —
-   * the agent owns its list; D-0009). */
+   * the agent owns its list). */
   moveUserTask: (id: string, column: TaskStatus) => void
   /** Remove a user task (seed/agent rows are not removable). */
   removeUserTask: (id: string) => boolean
