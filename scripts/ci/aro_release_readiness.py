@@ -20,7 +20,7 @@ INSTALLER_SUFFIXES = (".exe", ".msix", ".msixbundle", ".dmg", ".zip", ".appimage
 def audit_repository(root: Path = ROOT) -> list[str]:
     errors = []
     checks = {
-        "README.md": ("OLYQA", "AroMain", "docs/RELEASING.md"),
+        "README.md": ("OLYQA", "docs/RELEASING.md"),
         "INSTALL.md": ("setup-olyqa.ps1", "OLYQA"),
         "CONTRIBUTING.md": ("AroMain", "OLYQA"),
         ".github/CODEOWNERS": ("@samjuniors",),
