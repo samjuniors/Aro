@@ -106,7 +106,7 @@ The unpackaged standalone executable was directly launched and audited:
   - `id`: `9CDF43981B978C0FEF0595B97D232CBD`
   - `title`: `"OLYQA"`
   - `type`: `"page"`
-  - `url`: `file:///E:/Projects/SamjuniorsProducts/Aro/apps/desktop/release/win-unpacked/resources/app.asar.unpacked/dist/index.html#/`
+  - `url`: `file:///<repo>/apps/desktop/release/win-unpacked/resources/app.asar.unpacked/dist/index.html#/`
 - **Result**: **PASS**. The packaged binary boots into the production HTML/JS distribution, initializes the primary window, and binds to the internal DevTools bridge without crashing.
 
 ---

@@ -1,14 +1,21 @@
-# OLYQA release policy
+# OLYQA release procedure
 
 **Release owner:** samjuniors. **Source of truth:** `AroMain`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
 
-## Current finding (November 17, 2026)
+## Release requirements
 
-OLYQA Desktop `v1.0.0-beta.1` exists as a published GitHub prerelease, but it contains an asset named `Aro-0.0.0-x64-setup.exe` and its update feed is named `latest.yml`. The package version and beta channel behavior must be inspected in the installed app and update client. This prerelease is not established as a stable production build.
+Before creating a release:
 
-The `0.0.0` values in the source manifests are **intentional development placeholders** in the inherited release system. Production packaging must inject the exact release version at build time. Simply editing those placeholders would risk breaking the existing lockfile and release contracts.
+1. Prepare the release from the `OLYQA` release branch and confirm the working tree is clean.
+2. Review the user-visible changes and update `CHANGELOG.md`. Do not include internal engineering notes or unpublished work.
+3. Run the required CI checks on the exact commit intended for release.
+4. Create and push an annotated version tag for the approved commit; the controlled builder verifies the remote tag before packaging.
+5. Build platform artifacts using the repository's controlled build process. For Windows desktop, use `scripts/ci/aro_beta_release_pack.mjs`; despite its historical filename, it supports stable `vX.Y.Z` tags as well as beta tags.
+6. Verify installer identity, version, signature status, SHA-256, update metadata, and blockmap.
+7. Perform native install, first-run, upgrade, rollback, and uninstall acceptance on supported release platforms. Record any limitations in the release notes.
+8. Obtain release-owner approval before publishing assets.
 
-## Release checklist
+## Windows stable release
 
 1. Create a reviewed release-preparation branch from `AroMain`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
 2. Confirm the correct OLYQA product identity in the Windows executable, installer name, Add/Remove Programs entry, About panel, and update metadata. No unrelated upstream project may appear in user-facing paths or links.
@@ -66,38 +73,28 @@ workspace dependencies, and use the repository-managed Node/npm toolchain
 ```powershell
 node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --dry-run
 node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
-node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --build
+node scripts/ci/aro_beta_release_pack.mjs --tag vX.Y.Z --build
+python scripts/ci/aro_release_readiness.py release --tag vX.Y.Z --asset OLYQA-X.Y.Z-x64-setup.exe
 ```
 
-The controlled builder sets `HERMES_PAYLOAD_TAG` to the beta tag and passes an explicit `extraMetadata.version` override, without changing the source manifest's `0.0.0` development placeholder. It writes an isolated candidate directory under `apps/desktop/build/`. The beta identity uses a dedicated application ID, `AroBeta` data folder and `beta` feed, not the stable `latest` feed.
+Use `--allow-unsigned` only when an unsigned installer is explicitly approved. If used, state clearly in the release notes that the installer is unsigned and that Windows SmartScreen may display a warning.
 
-Add `--allow-unsigned` only when the owner has chosen to ship an unsigned beta. It skips the
-Authenticode check and nothing else; say in the release notes that the Windows installer is
-unsigned and that SmartScreen will warn on install.
+The controlled builder validates the installer version, package identity, update feed, installer digest, file size, and blockmap. These checks do not replace native installation and upgrade testing.
 
 `--dry-run` prints the commands without contacting GitHub. `--build`
 requires `samjuniors/OLYQA` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
 install stamp points to that commit, so first run can fetch it.
 
-The builder rejects a missing or empty blockmap, a feed whose installer path,
-version, size, or digest disagrees with the file, stable `latest*.yml` feeds,
-an updater pointing away from the public beta feed, and an invalid Windows
-Authenticode signature. These are packaging checks, not native acceptance.
-Verify the signing publisher and test clean install, first run, provider
-configuration, agent execution, update, rollback, uninstall, and credential
-separation on a disposable Windows machine.
+After CI, native acceptance, and approval pass:
 
-**Do not create the GitHub Release or move the release tag or `main` before
-these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes.
-After acceptance and owner approval, publish the prerelease against the existing
-tag with the versioned installer, blockmap, matching beta feed, checksum,
-known issues, and upgrade instructions.
+1. Create the GitHub Release for that tag and attach the versioned installer, matching blockmap, update feed, and SHA-256 checksum file.
+2. Verify the uploaded assets and compare the downloaded installer checksum with the locally built artifact.
+3. Confirm release notes link to the changelog, installation guide, support channel, and security reporting instructions.
 
-Require green hosted CI on the exact commit you tag, and native acceptance of
-the signed installer built from that tag. Local tests do not replace either gate.
+Do not replace an existing release tag or silently overwrite published installer assets. Publish a new patch version to correct a release.
 
-## Windows stable `vX.Y.Z` candidate procedure
+## Release asset audit
 
 The same controlled builder packages a stable tag. A stable tag (`v1.0.0`) builds the regular
 OLYQA identity: app id `com.samjuniors.aro`, the existing `Aro` data folder, and the stable

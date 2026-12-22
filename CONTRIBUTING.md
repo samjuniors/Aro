@@ -4,7 +4,7 @@ OLYQA is an independently maintained AI agent and desktop workspace. Thanks for 
 
 ## Before starting
 
-Search [issues](https://github.com/samjuniors/Aro/issues) and [pull requests](https://github.com/samjuniors/Aro/pulls) for prior work. Review the [OLYQA roadmap](.agent/aro-program/MASTER-ROADMAP.md) and the applicable `AGENTS.md` guidance before changing a component.
+Search [issues](https://github.com/samjuniors/OLYQA/issues) and [pull requests](https://github.com/samjuniors/OLYQA/pulls) for prior work. Review the applicable `AGENTS.md` guidance and existing architecture documentation before changing a component.
 
 Priorities are correctness, security, accessibility, Windows desktop experience, and maintainability. Prefer small focused improvements to wholesale merges or duplicate frameworks. Retained upstream contracts must be traced before renaming or deletion.
 

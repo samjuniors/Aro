@@ -1,7 +1,7 @@
 # OLYQA Agent — Phase 7B Frontend Remediation Report
 
 **Date:** 2026-10-16<br>
-**Repository:** E:/Projects/SamjuniorsProducts/Aro<br>
+**Repository:** &lt;repo&gt;<br>
 **Branch:** ui-port/2026-10-09<br>
 **Audit baseline:** 12bf4c82d617dbe12245a21b14ea9aa6d3763139<br>
 **Commit subject:** fix(desktop): complete phase 7B frontend remediation

@@ -284,7 +284,6 @@ TARGETS: list[tuple[str, str, object]] = [
     ("web/public/olyqa-mark-flat-light.svg", "svg_flat_light", None),
     ("web/public/olyqa-mark-flat-dark.svg", "svg_flat_dark", None),
     ("web/public/olyqa-mark-flat-black.svg", "svg_flat_black", None),
-    ("prototype/public/olyqa-icon.svg", "svg_copy", None),
     ("assets/olyqa-mark-flat-light.svg", "svg_flat_light", None),
     ("assets/olyqa-mark-flat-dark.svg", "svg_flat_dark", None),
     ("assets/olyqa-mark-flat-black.svg", "svg_flat_black", None),

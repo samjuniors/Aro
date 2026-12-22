@@ -21,7 +21,7 @@ This is a useful Phase 7B remediation specification, but it is **not evidence th
 
 | Item | Observed |
 |---|---|
-| Repository | `E:/Projects/SamjuniorsProducts/Aro` |
+| Repository | `<repo>` |
 | Branch | `ui-port/2026-10-09` |
 | HEAD | `12bf4c82d617dbe12245a21b14ea9aa6d3763139` |
 | RC1 | `e0bd719591` exists in history |

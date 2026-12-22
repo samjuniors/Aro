@@ -6,8 +6,7 @@
 > place: the `aro` command (an old name for `olyqa`), `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
 > the `com.samjuniors.aro*` app ids and the desktop userData folder
 > (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
-> env vars are unchanged too. See `docs/research/04-rebrand-log.md`. For focused
-> session reading per task, consult `.agent/aro-program/CONTEXT-MAP.md`.
+> env vars are unchanged too. See `docs/brand/BRAND.md` and `NOTICE` for identity and attribution guidance.
 
 Instructions for AI coding assistants and developers working on the OLYQA codebase.
 This root file holds only what applies everywhere. Each area has its own `AGENTS.md` (aim for
@@ -418,7 +417,7 @@ extract, not to regex around it.
 | `cron/`, kanban (`hermes_cli/kanban*.py`, `tools/kanban_tools.py`, `plugins/kanban/`) | `cron/AGENTS.md` | Scheduler invariants, job fields, kanban board/dispatcher |
 | `gateway/platforms/` new adapter | `gateway/platforms/ADDING_A_PLATFORM.md` | Step-by-step adapter guide |
 | profiles / multiplex / secret scope (any area) | `gateway/AGENTS.md` § Profile scope, `website/docs/user-guide/multi-profile-gateways.md` § What is isolated per profile | which execution points bind scope, what is isolated per profile |
-| Prototype → Desktop UI mapping (`prototype/` → `apps/desktop/`) | `docs/engineering/agents/ui-mapping-master.md` (**mandatory** before changing `apps/desktop` for that work) | Semantic mapping, Hermes functional authority, no fake state, definition of done |
+| Design prototype → Desktop UI mapping (`apps/desktop/`) | `docs/engineering/agents/ui-mapping-master.md` (**mandatory** before changing `apps/desktop` for that work) | Semantic mapping, Hermes functional authority, no fake state, definition of done |
 | Reviewing/triaging a PR, security reports, dependency changes | `docs/engineering/agents/contribution-reference.md` | Premise checks and real close examples, `SECURITY.md` routing, full pinning policy |
 
 Long-form background lives in `website/docs/developer-guide/` (agent-loop, prompt-assembly,

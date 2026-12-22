@@ -20,6 +20,7 @@
   <a href="#quickstart">Quickstart</a> ·
   <a href="#why-olyqa">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#safety">Safety</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/samjuniors/OLYQA/issues">Support</a>
@@ -108,17 +109,17 @@ Inside a session, type `/help` to list slash commands.
 
 ### Everyday commands
 
-| Command | What it does |
-| --- | --- |
-| `olyqa` | Start an interactive session in the current folder |
-| `olyqa --tui` | Start the full-screen terminal UI |
-| `olyqa -z "task"` | Run one task and print only the final answer |
-| `olyqa -c` | Resume your last session |
-| `olyqa -w` | Work in an isolated git worktree |
-| `olyqa model` | Choose your default model and provider |
-| `olyqa doctor` | Check your setup |
-| `olyqa update` | Update OLYQA |
-| `olyqa --help` | List every command |
+| Command           | What it does                                       |
+| ----------------- | -------------------------------------------------- |
+| `olyqa`           | Start an interactive session in the current folder |
+| `olyqa --tui`     | Start the full-screen terminal UI                  |
+| `olyqa -z "task"` | Run one task and print only the final answer       |
+| `olyqa -c`        | Resume your last session                           |
+| `olyqa -w`        | Work in an isolated git worktree                   |
+| `olyqa model`     | Choose your default model and provider             |
+| `olyqa doctor`    | Check your setup                                   |
+| `olyqa update`    | Update OLYQA                                       |
+| `olyqa --help`    | List every command                                 |
 
 ## Power users
 

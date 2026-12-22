@@ -3,7 +3,6 @@
 > Source of truth for the OLYQA identity in this repository: product strings,
 > desktop app, CLI banner, website, docs and icons. Derived from the OLYQA Brand
 > Identity Kit v1.0 (Dec 2026). OLYQA was previously released as **Aro**; the
-> rename is recorded in `docs/research/04-rebrand-log.md`.
 
 ## 1. Brand architecture
 

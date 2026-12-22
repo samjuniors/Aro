@@ -928,7 +928,7 @@ def _recover_rate_limit(pool, *, has_retried_429, error_context, api_key_hint, c
 
 
 def _note_metered_rotation(agent, benched, next_entry) -> None:
-    """CW-14: a pool rotation from a subscription (OAuth) entry to an API-key entry moves the chat onto
+    """a pool rotation from a subscription (OAuth) entry to an API-key entry moves the chat onto
     metered billing; say so in the turn's notice. ``credential_pool_allow_metered_rotation: false`` keeps
     API keys out of such pools entirely (``CredentialPool._select_unlocked``), so this only ever notifies."""
     from agent.credential_pool import AUTH_TYPE_API_KEY, AUTH_TYPE_OAUTH

@@ -1,4 +1,4 @@
-"""/goal token cap (CW-12): spend is read from the real SessionDB counters, survives
+"""/goal token cap : spend is read from the real SessionDB counters, survives
 compression rotation without double counting, and pauses the goal between turns."""
 
 from __future__ import annotations

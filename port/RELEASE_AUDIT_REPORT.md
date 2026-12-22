@@ -53,7 +53,7 @@ Evaluated against the running Electron instance via Chrome DevTools Protocol (CD
 | 9 | **Tool Execution Flow** | **BLOCKED** | Tool card UI and approval flow verified (19/19 tests in `live.test.tsx`), but live tool invocation depends on a running model turn (Check 6). | Environment-blocked. |
 | 10 | **Approval & Permission Flows** | **PASS** | `yolo` pill toggle, smart/off approval modes, and server-to-client `approval.respond` handlers preserved per D-0006 / D-0015. | Approval mode settings persist under `approvals.mode`. |
 | 11 | **Session Persistence after Reload** | **PASS** | LocalStorage keys (`hermes.desktop.lastSessionId.profile.default`, `hermes.desktop.sessionTiles.v2`) survive process restart and reload. | Verified live in CDP audit. |
-| 12 | **Project Switching & Session Isolation** | **PASS** | Active project `E:\Projects\SamjuniorsProducts\SamAgent` isolated. Verified by `project-session-map.test.ts` (6/6 tests pass) — sessions cannot leak across project boundaries. | Isolation contract maintained. |
+| 12 | **Project Switching & Session Isolation** | **PASS** | Active project `(local path)` isolated. Verified by `project-session-map.test.ts` (6/6 tests pass) — sessions cannot leak across project boundaries. | Isolation contract maintained. |
 
 ---
 

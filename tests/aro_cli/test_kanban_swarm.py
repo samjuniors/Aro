@@ -17,7 +17,7 @@ def test_create_swarm_builds_parallel_workers_verifier_and_synthesizer(tmp_path)
             conn,
             goal="Map the target market and produce a decision memo.",
             workers=[
-                SwarmWorkerSpec(profile="researcher-a", title="Market scan", body="Find competitors"),
+                SwarmWorkerSpec(profile="researcher-a", title="Market scan", body="Find vendors"),
                 SwarmWorkerSpec(profile="researcher-b", title="Customer scan", body="Find customer pains"),
             ],
             verifier_assignee="reviewer",

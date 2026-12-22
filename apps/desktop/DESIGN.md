@@ -34,7 +34,7 @@ component docs before changing these contracts. Established shared Radix,
 cmdk and assistant-ui integrations retain their public contracts and consume
 the same OLYQA visual roles. The agent/chat engine is unchanged.
 
-Repo reality (checked against the repo): `src/aro/tokens.css` already has `--aro-radius-*`, `--aro-shadow-panel|menu|composer`, `--aro-focus-ring`, `--aro-dur-*` and `--aro-ease-*`, six themes (obsidian, daylight, nord, ember, paper, ink) and a parity test against `prototype/`; **never change an existing token value, only add**. `kbd.tsx`, `skeleton.tsx`, `checkbox.tsx`, `field.tsx` and `/aro-design` (`DesignSystemAro.tsx`) already exist: polish, do not rebuild. Where this file says "new" for something that exists, treat it as "polish onto this contract".
+Repo reality (checked against the repo): `src/aro/tokens.css` already has `--aro-radius-*`, `--aro-shadow-panel|menu|composer`, `--aro-focus-ring`, `--aro-dur-*` and `--aro-ease-*`, six themes (obsidian, daylight, nord, ember, paper, ink) and a token vocabulary test (`src/aro/theme-tokens.test.ts`); **never change an existing token value, only add**. `kbd.tsx`, `skeleton.tsx`, `checkbox.tsx`, `field.tsx` and `/aro-design` (`DesignSystemAro.tsx`) already exist: polish, do not rebuild. Where this file says "new" for something that exists, treat it as "polish onto this contract".
 
 Status of this document: v2 (consolidated). It replaces the previous
 `DESIGN.md`. Where v2 and the code disagree, fix whichever is wrong, in the
@@ -684,7 +684,7 @@ reduced motion. It reads no backend and no feature store (fixtures only).
 
 ## 14.1 Motion language & frame-rate budget (Phase 14)
 
-**Authority**: `docs/research/19-motion-language.md`, `src/aro/tokens.css`
+**Authority**: `src/aro/tokens.css`, `docs/brand/BRAND.md`
 
 Motion in OLYQA explains state, creates spatial continuity, and confirms intent — it is never decorative indulgence.
 

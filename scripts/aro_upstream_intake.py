@@ -40,7 +40,7 @@ def classify(path: str) -> str:
                      "apps/shared/", "web/src/lib/api", "tui_gateway/",
                      "ui-tui/")):
         return "surface-adapter-or-TUI-review"
-    if p.startswith(("apps/desktop/", "web/", "prototype/")):
+    if p.startswith(("apps/desktop/", "web/")):
         return "front-end-review-protect-OLYQA-UI"
     if p.startswith(("website/", "docs/", "assets/")):
         return "documentation-assets-or-attribution"

@@ -64,4 +64,3 @@ jobs:
             apps/bootstrap-installer/public/
             web/public/
             website/static/img/
-            prototype/public/

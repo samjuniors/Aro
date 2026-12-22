@@ -19,6 +19,6 @@ output of any credential-store read — rejected, the agent legitimately inspect
 Impact: Python core only (`agent/redact.py`); no schema, config, env var, IPC or UI change.
 Ordinary files and source dumps are unchanged (asserted). Indirect reads (`sudo cat`, `$(...)`) remain
 undetected, as for `.env` today.
-Roadmap slot: P17 Backlog CW-6.
+Roadmap slot: P17 engineering backlog.
 Acceptance: `tests/agent/test_redact.py::...test_credential_store_read_never_returns_raw_secret` and
 `tests/tools/test_file_tools.py::...test_read_file_of_credential_store_masks_secret` (red on base, green here).

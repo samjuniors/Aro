@@ -1,7 +1,7 @@
 name: Setup and installation help
 description: Get help installing or configuring OLYQA.
-title: "[Setup]: "
-labels: ["setup"]
+title: '[Setup]: '
+labels: ['setup']
 body:
   - type: markdown
     attributes:
@@ -13,7 +13,7 @@ body:
     attributes:
       label: Installation method
       options:
-        - GitHub prerelease installer
+        - GitHub release installer
         - OLYQA source checkout
         - Desktop development
         - Other
