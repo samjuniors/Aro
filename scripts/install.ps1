@@ -907,7 +907,7 @@ function Stage-Repository {
         # rerun "update" onto a different line.
         Invoke-Native { git -C $InstallDir merge-base --is-ancestor $Commit "origin/$Branch" 2>$null }
         if ($LASTEXITCODE) { Fail "commit $Commit is not on branch $Branch" }
-        Invoke-Logged "Pinning $Commit" { git -C $InstallDir checkout $Commit }
+        Invoke-Logged "Pinning $Commit" { git -c advice.detachedHead=false -C $InstallDir checkout $Commit }
         if ($LASTEXITCODE) { Fail "could not pin commit $Commit" }
     }
 }
