@@ -17,7 +17,7 @@ import { providerDisplayName } from '@/lib/model-status-label'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 import { $currentProvider } from '@/store/session'
 
-const ARO_HELP_URL = 'https://github.com/samjuniors/Aro/issues'
+const ARO_HELP_URL = 'https://github.com/samjuniors/OLYQA/issues'
 
 export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'card' }) {
   const { t } = useI18n()

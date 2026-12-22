@@ -1,7 +1,7 @@
 # OLYQA public-release security audit
 
 **Date:** 2026-11-30. **Scope:** the desktop app, agent worker, OLYQA Cloud Gateway (source + deployed
-endpoint), build/release artifacts, and the full Git history of `samjuniors/Aro` (all 45 remote
+endpoint), build/release artifacts, and the full Git history of `samjuniors/OLYQA` (all 45 remote
 branches). **Method:** code review, targeted pattern scans, unit tests, artifact extraction, and
 unauthenticated probes of the deployed gateway. Nothing was deployed and no production Firebase or
 Cloudflare setting was changed. Related: [THREAT_MODEL.md](THREAT_MODEL.md),
@@ -35,7 +35,7 @@ Status legend: **Verified** (checked and tested here), **Partial** (part checked
 | SEC-09 | P3 | The loopback OAuth listener: any local POST or `error=` request aborts a sign-in in progress (DoS only). A user cancelling at Google, which sends no `code`, waits out the timeout instead of failing fast. | Open, low |
 | SEC-10 | P3 | `builder-debug.yml` in the local `release/` folder contains the build machine username. It was **not** published (the beta.1 release has only the installer, blockmap and `latest.yml`). | Verified not published |
 | SEC-11 | P2 | An installed app honoured `ARO_*` env vars, so a hostile launching environment could swap the sign-in identity or trusted gateway. **Fixed here:** overrides and `.env.local` apply only when `!app.isPackaged`. | Verified (fixed) |
-| SEC-12 | **P1 (before public-source)** | Commit metadata: ~190 fork commits (153 on `AroMain`) are authored and committed with the founder's personal email (`git config user.email`). The content scan in §3 doesn't cover author fields. Once the repository is public, anyone can read the address from `git log`. The contributor-attribution CI check asks for each author email to be mapped in `contributors/emails/`, which would also put it in a tracked file. | Open; owner decision |
+| SEC-12 | **P1 (before public-source)** | Commit metadata: ~190 fork commits (153 on `OLYQA`) are authored and committed with the founder's personal email (`git config user.email`). The content scan in §3 doesn't cover author fields. Once the repository is public, anyone can read the address from `git log`. The contributor-attribution CI check asks for each author email to be mapped in `contributors/emails/`, which would also put it in a tracked file. | Open; owner decision |
 
 ### SEC-01 — Windows provider-key storage (P1; open)
 

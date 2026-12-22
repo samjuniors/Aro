@@ -97,17 +97,17 @@ test('existing-checkout bootstrap args keep branch but skip the packaged commit 
 
 // Channel and commit builds stamp branch: null. The installer's own default is
 // the repo's stale pre-fork `main`, so the script ref and the installer branch
-// must both be AroMain, never left for the installer to pick.
-test('branchless stamps fetch and install from AroMain', () => {
+// must both be OLYQA, never left for the installer to pick.
+test('branchless stamps fetch and install from OLYQA', () => {
   const stamp = { commit: 'a'.repeat(40), branch: null }
 
-  assert.equal(installRefForStamp(stamp, { pinCommit: false }).ref, 'AroMain')
-  assert.deepEqual(buildPinArgs(stamp, { pinCommit: false }), ['-Branch', 'AroMain'])
+  assert.equal(installRefForStamp(stamp, { pinCommit: false }).ref, 'OLYQA')
+  assert.deepEqual(buildPinArgs(stamp, { pinCommit: false }), ['-Branch', 'OLYQA'])
   assert.deepEqual(
     buildPosixPinArgs({ installStamp: stamp, activeRoot: '/tmp/hermes', hermesHome: '/tmp/home', pinCommit: false }),
-    ['--dir', '/tmp/hermes', '--hermes-home', '/tmp/home', '--branch', 'AroMain']
+    ['--dir', '/tmp/hermes', '--hermes-home', '/tmp/home', '--branch', 'OLYQA']
   )
-  assert.deepEqual(buildPinArgs(stamp), ['-Commit', stamp.commit, '-Branch', 'AroMain'])
+  assert.deepEqual(buildPinArgs(stamp), ['-Commit', stamp.commit, '-Branch', 'OLYQA'])
 })
 
 test('fallback install stamps use an unpinned branch ref', () => {

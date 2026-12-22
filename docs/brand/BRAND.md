@@ -114,7 +114,7 @@ their pre-rebrand spelling so beta installs update in place and keep their data:
 | Home dir | `~/.aro` | Sessions, memory, skills and config |
 | Env vars | `ARO_*` (with legacy `HERMES_*` fallbacks) | Existing configs |
 | MSIX org | `Samjuniors.Aro*` | Package family of existing installs |
-| Repo | `samjuniors/Aro` | Release and update URLs |
+| Repo | `samjuniors/OLYQA` | Release and update URLs |
 
 Display names that did change: `OLYQA`, `OLYQA Light`, `OLYQA Agent` (desktop
 variants), Windows `OLYQA.exe`, macOS `OLYQA.app`.

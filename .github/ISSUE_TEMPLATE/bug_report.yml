@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Search [existing OLYQA issues](https://github.com/samjuniors/Aro/issues) before filing.
+        Search [existing OLYQA issues](https://github.com/samjuniors/OLYQA/issues) before filing.
         Do not include secrets, API keys, private documents, or unredacted logs.
   - type: dropdown
     id: surface

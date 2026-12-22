@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Check [existing OLYQA requests](https://github.com/samjuniors/Aro/issues). Prefer extensible skills or plugins over unnecessary core dependencies.
+        Check [existing OLYQA requests](https://github.com/samjuniors/OLYQA/issues). Prefer extensible skills or plugins over unnecessary core dependencies.
   - type: textarea
     id: problem
     attributes:

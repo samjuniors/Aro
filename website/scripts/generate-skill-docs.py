@@ -235,7 +235,7 @@ def rewrite_relative_links(body: str, meta: dict[str, Any]) -> str:
     pointing to the file in the repo.
     """
     source_dir = "skills" if meta["source_kind"] == "bundled" else "optional-skills"
-    base = f"https://github.com/samjuniors/Aro/blob/AroMain/{source_dir}/{meta['rel_path']}"
+    base = f"https://github.com/samjuniors/OLYQA/blob/OLYQA/{source_dir}/{meta['rel_path']}"
 
     def sub_link(m: re.Match) -> str:
         text = m.group(1)

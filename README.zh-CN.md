@@ -7,6 +7,6 @@ OLYQA 是由 [samjuniors](https://github.com/samjuniors) 维护的本地优先 A
 - [主要说明与发布状态](README.md)
 - [安装说明](INSTALL.md)
 - [发布流程](docs/RELEASING.md)
-- [问题与支持](https://github.com/samjuniors/Aro/issues)
+- [问题与支持](https://github.com/samjuniors/OLYQA/issues)
 
 OLYQA 部分基于 Nous Research 的 Hermes Agent，遵守 MIT 许可及相关署名要求。请参阅 [LICENSE](LICENSE) 和 [NOTICE](NOTICE)。

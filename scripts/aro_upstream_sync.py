@@ -116,8 +116,8 @@ def generate_advisory_report(screened: list[dict[str, Any]], run_date: str) -> s
     lines.extend([
         "## Next Steps",
         "1. Founder reviews any flagged security advisories above.",
-        "2. For approved candidates, create a temporary staging branch from `AroMain`.",
-        "3. Adapt narrowly, prune unnecessary upstream assets/dependencies, verify tests, and PR into `AroMain`.",
+        "2. For approved candidates, create a temporary staging branch from `OLYQA`.",
+        "3. Adapt narrowly, prune unnecessary upstream assets/dependencies, verify tests, and PR into `OLYQA`.",
         "",
     ])
 

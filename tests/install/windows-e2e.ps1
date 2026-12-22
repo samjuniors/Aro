@@ -190,8 +190,8 @@ function Confirm-OldChat([string]$Out) {
     $script:ChatFailure = $false
 }
 
-$RepoUrlHttps = "https://github.com/samjuniors/Aro.git"
-$RepoUrlSsh   = "git@github.com:samjuniors/Aro.git"
+$RepoUrlHttps = "https://github.com/samjuniors/OLYQA.git"
+$RepoUrlSsh   = "git@github.com:samjuniors/OLYQA.git"
 # beta.1 shipped this clone URL; never let the rehearsal follow upstream main.
 $Beta1RepoUrl = "https://github.com/NousResearch/hermes-agent.git"
 

@@ -92,7 +92,7 @@ def _real_uv() -> str | None:
     return cand if cand and Path(cand).exists() else None
 
 
-OFFICIAL_URL = "https://github.com/samjuniors/Aro.git"
+OFFICIAL_URL = "https://github.com/samjuniors/OLYQA.git"
 
 
 class _Refs(NamedTuple):

@@ -11,15 +11,15 @@ Daily OLYQA start, after the scheduled competitor watch has run. $ARGUMENTS
    - fallback: `git show origin/competitor-watch:<path>` for each.
 
 2. List every item in INDEX.md whose state is not "merged" or "superseded".
-   Check each one's live state with `gh api repos/samjuniors/Aro/pulls/<n>`. The PR is the truth, not the index.
+   Check each one's live state with `gh api repos/samjuniors/OLYQA/pulls/<n>`. The PR is the truth, not the index.
 
 3. For each pending PR, oldest first:
    - Check out its branch. Read the PR description and the linked P17 backlog item.
    - Review the diff against root `AGENTS.md` and the touched area's `AGENTS.md`.
    - Rerun the tests listed in the PR description (`scripts/run_tests.sh <paths>`; desktop: `npm run typecheck`, `npm run lint`, `npm run test:ui` in `apps/desktop`).
-   - If `AroMain` has moved, merge `origin/AroMain` into the branch (no rebase, no force-push).
+   - If `OLYQA` has moved, merge `origin/OLYQA` into the branch (no rebase, no force-push).
    - Fix real problems and failing CI on the same branch, then push.
-   - If the PR branch is gone, create a fresh branch from `AroMain`, apply that day's patches with `git am --3way`, and open a new draft PR.
+   - If the PR branch is gone, create a fresh branch from `OLYQA`, apply that day's patches with `git am --3way`, and open a new draft PR.
    - Never merge. Never copy patches into `.agent/aro-program/inbox/`.
 
 4. Report a few lines per PR: ready to merge (yes/no), what you fixed, test results, and what needs Sam's decision. Then stop and wait.

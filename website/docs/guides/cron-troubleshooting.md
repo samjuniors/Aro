@@ -224,7 +224,7 @@ If you've worked through this guide and the issue persists:
 
 1. Run the job with `olyqa cron run <job_id>` (fires on next gateway tick) and watch for errors in the chat output
 2. Check `~/.aro/logs/agent.log` for scheduler messages and `~/.aro/logs/errors.log` for warnings
-3. Open an issue at [https://github.com/samjuniors/Aro](https://github.com/samjuniors/Aro) with:
+3. Open an issue at [https://github.com/samjuniors/OLYQA](https://github.com/samjuniors/OLYQA) with:
    - The job ID and schedule
    - The delivery target
    - What you expected vs. what happened

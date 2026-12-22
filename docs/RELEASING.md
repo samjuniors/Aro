@@ -1,6 +1,6 @@
 # OLYQA release policy
 
-**Release owner:** samjuniors. **Source of truth:** `AroMain`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
+**Release owner:** samjuniors. **Source of truth:** `OLYQA`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
 
 ## Current finding (November 17, 2026)
 
@@ -10,7 +10,7 @@ The `0.0.0` values in the source manifests are **intentional development placeho
 
 ## Release checklist
 
-1. Create a reviewed release-preparation branch from `AroMain`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
+1. Create a reviewed release-preparation branch from `OLYQA`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
 2. Confirm the correct OLYQA product identity in the Windows executable, installer name, Add/Remove Programs entry, About panel, and update metadata. No unrelated upstream project may appear in user-facing paths or links.
 3. Build using the repository's controlled native builder, not an ad hoc `npm run dist` publish. Validate build provenance and that packaged version matches the proposed tag exactly.
 4. Run Windows clean install, first run, onboarding, provider configuration, agent execution, browser/tool permissions, update, rollback, and uninstall tests. Exercise a non-production profile and disposable credentials.
@@ -49,7 +49,7 @@ OLYQA may selectively reuse backend improvements from upstream, subject to licen
 The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
 
 First have the release owner approve the release commit, then push its Git
-tag to `samjuniors/Aro`. This is distinct from publishing installer assets.
+tag to `samjuniors/OLYQA`. This is distinct from publishing installer assets.
 On Windows, check out that exact tag in a clean clone, install the locked
 workspace dependencies, and use the repository-managed Node/npm toolchain
 (see `pm/lock.json`):
@@ -67,7 +67,7 @@ Authenticode check and nothing else; say in the release notes that the Windows i
 unsigned and that SmartScreen will warn on install.
 
 `--dry-run` prints the commands without contacting GitHub. `--build`
-requires `samjuniors/Aro` to advertise the exact source tag at the checked-out
+requires `samjuniors/OLYQA` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
 install stamp points to that commit, so first run can fetch it.
 
@@ -111,8 +111,13 @@ before the GitHub Release is published.
 
 ## Release branch (from beta.2)
 
-`samjuniors/Aro` is public, and users install from it directly. There is no separate mirror.
-`AroMain` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
+`samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
+
+`AroMain` is frozen at the 1.0.0 commit (`fddd3527`). OLYQA 1.0.0 desktop builds download
+their runtime from that branch by name during first-run setup, so keep it: never merge into it,
+move it or delete it.
+
+`OLYQA` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
 ships code to users, so move it only to a commit that has passed the gates above, at the same time
 as you push the release tag:
@@ -127,8 +132,8 @@ Never move `main` backward to repair a release; ship a new version instead.
 CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 
 ```powershell
-irm https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1 | iex
 ```
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash
 ```

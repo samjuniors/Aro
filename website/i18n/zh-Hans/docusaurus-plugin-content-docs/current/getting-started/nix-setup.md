@@ -61,7 +61,7 @@ olyqa chat
 <summary><strong>从本地克隆构建</strong></summary>
 
 ```bash
-git clone https://github.com/samjuniors/Aro
+git clone https://github.com/samjuniors/OLYQA
 cd Aro
 nix build
 ./result/bin/hermes setup

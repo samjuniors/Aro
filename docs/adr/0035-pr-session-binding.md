@@ -3,7 +3,7 @@ Status: accepted, phase 1 built (2026-12-14, founder asked to implement it; see 
 Date / Author: 2026-12-13 / scheduled competitor watch (CW-2a, step 2 of CW-2)
 Context: CW-2 asks that review comments and failed checks on a PR Aro opened land in the session that
 opened it. Qwen Code shows live PR state on a PR-bound session (weekly 2026-12-10) and lets GitHub events
-advance the conversation (2026-11-05); Codex 0.175 watches PRs. Verified on AroMain e3732cd0:
+advance the conversation (2026-11-05); Codex 0.175 watches PRs. Verified on OLYQA e3732cd0:
 - every webhook delivery runs in its own one-shot session keyed by (profile, route, delivery id) and is
   closed when the run ends (`gateway/platforms/webhook.py::_WebhookDeliveryIdentity`, `_spawn_agent_run`,
   `_end_webhook_session`), so the originating session never sees the event;

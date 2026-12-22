@@ -13,7 +13,7 @@ The **local agent runtime** belongs to Aro's Electron main process and Python ag
 
 **Cloud gateway is not a drop-in replacement for desktop's Hermes-compatible local REST/WebSocket endpoint.** It has no `/api/config`, `/api/ws`, `/api/sessions`, filesystem, local-worker lifecycle or server→desktop approval RPCs. Routing those calls to Cloudflare would be incorrect and unsafe.
 
-## Current verified AroMain status
+## Current verified OLYQA status
 
 - Local default: `resolveAroRuntimeTransportMode()` in `apps/desktop/electron/aro-runtime-adapter.ts` defaults to `hermes-serve` unless `ARO_RUNTIME_TRANSPORT=direct-stdio` is explicitly selected.
 - Renderer default: `$preferredLocalTransport` in `apps/desktop/src/adapters/runtime.ts` is initialized as `hermes-serve`. The renderer has a direct stdio RPC adapter, but existing `src/api/config.ts`, `src/app/gateway/` and desktop `electron/main.ts` still use `/api/*` and HTTP/WebSocket.

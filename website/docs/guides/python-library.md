@@ -15,7 +15,7 @@ OLYQA isn't just a CLI tool. You can import `AIAgent` directly and use it progra
 Clone OLYQA and prepare its source environment through PM. The Bash recipe is:
 
 ```bash
-git clone https://github.com/samjuniors/Aro
+git clone https://github.com/samjuniors/OLYQA
 cd Aro
 source ./activate
 ```

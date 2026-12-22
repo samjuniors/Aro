@@ -2,7 +2,7 @@
 Status: proposed
 Date / Author: 2026-12-11 / scheduled competitor watch (CW-6), awaiting founder review
 Context: CW-6 asked whether `terminal` reads of per-user credential stores hit a gate like the file tools.
-Verified 2026-12-11 on AroMain 08713875: `detect_dangerous_command` gates none of `cat ~/.ssh/id_*`,
+Verified 2026-12-11 on OLYQA 08713875: `detect_dangerous_command` gates none of `cat ~/.ssh/id_*`,
 `~/.aws/credentials`, `~/.config/gh/hosts.yml`, `~/.netrc`, `~/.kube/config`, `~/.docker/config.json`.
 That is the documented posture (SECURITY.md §3.2: tool-level read restrictions add nothing where shell
 is permitted), so a read gate would fight the design. The real guard is output redaction

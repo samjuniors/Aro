@@ -1,8 +1,8 @@
 # Repository Housekeeping
 
 - Status: in progress
-- Target branch: `AroMain`
-- Tracking: [PR #79](https://github.com/samjuniors/Aro/pull/79)
+- Target branch: `OLYQA`
+- Tracking: [PR #79](https://github.com/samjuniors/OLYQA/pull/79)
 
 ## Objective
 
@@ -12,7 +12,7 @@ This is an execution plan, not a claim that the repository has already passed a 
 
 ## Operating rules
 
-1. Work from a fresh branch based on the current `AroMain`.
+1. Work from a fresh branch based on the current `OLYQA`.
 2. Inspect the actual files and their references before changing or deleting them.
 3. Classify findings as confirmed defect, confirmed dead/obsolete material, duplication, generated/runtime artifact, documentation drift, or unresolved.
 4. Prefer small, independently reviewable changes.
@@ -78,8 +78,8 @@ This is an execution plan, not a claim that the repository has already passed a 
 
 Verified from GitHub metadata and selected repository files:
 
-- The default integration target is `AroMain`.
-- Review the [live PR queue](https://github.com/samjuniors/Aro/pulls) and its dependencies before merging or changing branch settings.
+- The default integration target is `OLYQA`.
+- Review the [live PR queue](https://github.com/samjuniors/OLYQA/pulls) and its dependencies before merging or changing branch settings.
 - The README describes OLYQA as a public prerelease and calls out a release installer filename/version discrepancy. This needs verification against current release assets and build configuration before correction.
 - The root `.gitignore` contains extensive inherited Hermes/runtime rules and multiple explicit unignore exceptions. These may be intentional compatibility protections; no broad simplification is safe without testing.
 - Python project metadata retains the `hermes-agent` distribution identity. This is a compatibility-sensitive contract, not automatically a cleanup defect.
@@ -90,7 +90,7 @@ These observations are a starting point, not a complete repository inventory. No
 
 ## Repository inventory snapshot (2026-12-11)
 
-Verified against the complete recursive Git tree for `AroMain` at `fe39b1d16c`:
+Verified against the complete recursive Git tree for `OLYQA` at `fe39b1d16c`:
 
 - 18,098 tracked files and 1,360 tracked directories.
 - 41 top-level directories, including `apps/desktop`, `aro_cli`, `aro_platform`, `agent`, `providers`, `gateway`, `tools`, `plugins`, `skills`, `web`, `website`, and `prototype`.
@@ -114,7 +114,7 @@ These checks establish metadata alignment only. They do not replace `npm ci`, `u
 These are not changed by this housekeeping PR, but they must remain visible in the repository acceptance workstream:
 
 - GitHub release metadata confirms `v1.0.0-beta.1` is a prerelease and its Windows installer asset is named `Aro-0.0.0-x64-setup.exe`. The README already flags this version-label discrepancy. Do not rename a published asset or move tags as routine housekeeping; trace the version source and use a dedicated, tested release correction.
-- Open issue [#5](https://github.com/samjuniors/Aro/issues/5) records 70 failing legs in the scheduled Install & Update E2E matrix from the 2026-12-11 run. Treat install/update acceptance as blocked until each failure class is root-caused or explicitly classified as a known historical-release limitation.
+- Open issue [#5](https://github.com/samjuniors/OLYQA/issues/5) records 70 failing legs in the scheduled Install & Update E2E matrix from the 2026-12-11 run. Treat install/update acceptance as blocked until each failure class is root-caused or explicitly classified as a known historical-release limitation.
 - Open PRs #75 and #76 contain related desktop runtime and Windows CI fixes, while #77 is a draft credential-redaction change. They are independent work and must not be folded into repository housekeeping or merged without their own review and evidence.
 
 A public prerelease plus unresolved install/update failures is not production-stable. Repository tidiness alone cannot satisfy release readiness.
@@ -122,12 +122,12 @@ A public prerelease plus unresolved install/update failures is not production-st
 
 ## Branch and merge governance snapshot (2026-12-11)
 
-- GitHub lists 63 branches. The branch listing reports `protected: false` for all 63, including default `AroMain` and legacy `main`.
+- GitHub lists 63 branches. The branch listing reports `protected: false` for all 63, including default `OLYQA` and legacy `main`.
 - The repository rulesets endpoint returned an empty list. The branch-protection detail endpoint returned HTTP 403 to this integration, so required-check/review settings could not be inspected directly.
 - `.github/CODEOWNERS` explicitly warns that it does not block merges unless required-review rules are configured separately.
-- This governance gap is tracked in [issue #80](https://github.com/samjuniors/Aro/issues/80): require pull requests, required CI checks, and appropriate owner review on `AroMain`; prevent unreviewed direct pushes.
+- This governance gap is tracked in [issue #80](https://github.com/samjuniors/OLYQA/issues/80): require pull requests, required CI checks, and appropriate owner review on `OLYQA`; prevent unreviewed direct pushes.
 - No branch was deleted. Branch age, merged status, open PR references, and unique work must be reconciled before any deletion; branch names alone are insufficient evidence.
-- Two concrete cleanup candidates are now evidenced but intentionally untouched: legacy `main` is 589 commits behind `AroMain` with zero commits ahead and no PR referencing it; `chore/aro-production-repository-cleanup` is 287 commits behind with zero commits ahead and only closed PR #41. Confirm no external/worktree dependency and obtain explicit authorization before deleting either ref.
+- Two concrete cleanup candidates are now evidenced but intentionally untouched: legacy `main` is 589 commits behind `OLYQA` with zero commits ahead and no PR referencing it; `chore/aro-production-repository-cleanup` is 287 commits behind with zero commits ahead and only closed PR #41. Confirm no external/worktree dependency and obtain explicit authorization before deleting either ref.
 
 Housekeeping remains separate from active product, security, CI, and competitor-watch work.
 
@@ -136,24 +136,24 @@ Housekeeping remains separate from active product, security, CI, and competitor-
 | Date | Work | Result |
 | --- | --- | --- |
 | 2026-12-11 | Initial GitHub metadata and selected-file inspection | Completed; full tracked-file inventory and local test execution still required |
-| 2026-12-11 | Created isolated housekeeping branch from `AroMain` | Completed |
+| 2026-12-11 | Created isolated housekeeping branch from `OLYQA` | Completed |
 | 2026-12-11 | Removed two exact duplicate `.gitignore` entries | Completed; ignore semantics unchanged; full filesystem inventory and local checks remain pending |
-| 2026-12-11 | Aligned root `AGENTS.md` branch guidance with `AroMain` | Replaced stale `main` references in contributor instructions and removed the destructive `reset --hard` recipe in favor of preserving-work rebase/merge guidance |
+| 2026-12-11 | Aligned root `AGENTS.md` branch guidance with `OLYQA` | Replaced stale `main` references in contributor instructions and removed the destructive `reset --hard` recipe in favor of preserving-work rebase/merge guidance |
 
 ## Change log
 
 Changes should be recorded here with commit/PR links, affected paths, checks run, and known limitations.
 
-- `AGENTS.md`: changed the contributor guidance's three "current main" references to `AroMain`; removed the destructive branch-sync recipe. The replacement uses the actual PR target and distinguishes unpublished commits from a shared branch. No product code changed.
+- `AGENTS.md`: changed the contributor guidance's three "current main" references to `OLYQA`; removed the destructive branch-sync recipe. The replacement uses the actual PR target and distinguishes unpublished commits from a shared branch. No product code changed.
 - `.gitignore`: removed the second occurrence of `__pycache__/` and `run_datagen_megascience_glm4-6.sh`. These were exact duplicate lines; no pattern meaning or order relative to negation rules changed. Verified with local `git check-ignore --no-index` against the base and proposed rule sets.
 
 ## Continuation (2026-12-12)
 
 ### Current baseline and completed housekeeping
 
-- Updated the canonical local clone from `AroMain` at `caa4c6d` to the fetched `AroMain` head `05bfe8a`; the clone was clean before the fast-forward.
+- Updated the canonical local clone from `OLYQA` at `caa4c6d` to the fetched `OLYQA` head `05bfe8a`; the clone was clean before the fast-forward.
 - Created a dedicated worktree and branch `codex/repository-housekeeping-2026-12-12` from that head. No runtime logic or dependency manifests were changed; two stale Python module docstrings were corrected.
-- PRs [#79](https://github.com/samjuniors/Aro/pull/79), [#93](https://github.com/samjuniors/Aro/pull/93), and [#95](https://github.com/samjuniors/Aro/pull/95) are merged. Issues #84 and #86 are closed. Issue #5 and issue #80 remain open.
+- PRs [#79](https://github.com/samjuniors/OLYQA/pull/79), [#93](https://github.com/samjuniors/OLYQA/pull/93), and [#95](https://github.com/samjuniors/OLYQA/pull/95) are merged. Issues #84 and #86 are closed. Issue #5 and issue #80 remain open.
 - The previously recorded PR #79 follow-up worktree was absent on the connected machine. Its Git worktree metadata remains; it was not pruned. The uncommitted files from that missing directory could not be recovered, so this continuation was reconstructed from the current checkout and verified repository state.
 
 ### Documentation registry and link audit
@@ -178,4 +178,4 @@ Changes should be recorded here with commit/PR links, affected paths, checks run
 - `uv` is not installed on this PC, so `uv lock --check --offline` was not run. The desktop build and full Python/product test suites remain unrun. No runtime behavior or dependency lockfile changed; the two Python changes are docstring-only.
 - The current install/update issue #5 reports 68 failing matrix legs. It remains a production-readiness blocker; targeted PR checks are not a substitute for the complete supported matrix.
 - Issue #80 remains open. Repository branch protection and required-check enforcement are not established by this work.
-- The remote branch `claude/windows-only-tests` was not deleted. Current comparison against `AroMain`: 97 commits behind and 17 ahead. `git cherry` identifies six commits whose patches are not present on `AroMain`, including a desktop runtime fix and desktop E2E changes; deleting the branch would discard unreconciled work. The merged PR #76 does not establish that the branch's full current content is redundant. Preserve it until those commits are reviewed and either ported or explicitly abandoned.
+- The remote branch `claude/windows-only-tests` was not deleted. Current comparison against `OLYQA`: 97 commits behind and 17 ahead. `git cherry` identifies six commits whose patches are not present on `OLYQA`, including a desktop runtime fix and desktop E2E changes; deleting the branch would discard unreconciled work. The merged PR #76 does not establish that the branch's full current content is redundant. Preserve it until those commits are reviewed and either ported or explicitly abandoned.

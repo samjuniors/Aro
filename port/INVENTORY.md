@@ -4,7 +4,7 @@ Phase 0 deliverable of the `hermes-ui-port` skill. Read-only discovery; no code 
 Produced on branch **`ui-port/2026-10-09`** @ `6a5b698aad` (= tip of `aro-ui/fix-workspace-activation`; will merge later into `aro-ui/hermes-prototype-redesign`).
 
 **Sources of truth**
-- Fork: `samjuniors/Aro` @ `ui-port/2026-10-09` (clone `/home/z/SamAgent`), 106 commits ahead of merge-base.
+- Fork: `samjuniors/OLYQA` @ `ui-port/2026-10-09` (clone `/home/z/SamAgent`), 106 commits ahead of merge-base.
 - Merge-base with upstream `NousResearch/hermes-agent`: **`1cb25c3e335a1f9752d9008282f3f0e6ef825ec9`** (2026-10-03). Upstream `main` is 3125 commits ahead of merge-base — the fork's backend = merge-base + fork commits, NOT upstream HEAD. The original Hermes UI is therefore read from **git history at the merge-base** (per skill §3b), not upstream HEAD and not the half-ported working tree.
 - Prototype: `prototype/` (fork-only; never existed upstream — verified via `git log upstream/main -- prototype/` = empty).
 
