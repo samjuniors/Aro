@@ -484,10 +484,14 @@ def recommended_nous_default_model() -> dict[str, Any]:
     # Narrow to policy BEFORE the tier split, so a rescued id still has to pass the free/paid predicate.
     policy_allowed = mp.nous_policy_allowed_ids()
     union = union_with_portal_free_recommendations if free_tier else union_with_portal_paid_recommendations
+    curated = set(model_ids)
     model_ids, pricing = union(model_ids, pricing, portal_url)
     model_ids = mp.restrict_to_nous_policy(model_ids, policy_allowed, rescue_empty=True)
     if free_tier:
         model_ids, _unavailable = partition_nous_models_by_tier(model_ids, pricing, free_tier=True)
+        # The Portal's live free picks lead: a curated $0 row can be a retired stealth SKU the
+        # inference host now 404s on, while the Portal only recommends what it serves today.
+        model_ids = [mid for mid in model_ids if mid not in curated] + [mid for mid in model_ids if mid in curated]
         # Never default onto a subscription-billed row: spending that plan is the user's call.
         model_ids = [mid for mid in model_ids if not _is_subscription_billed(pricing.get(mid))] or model_ids
     return {"provider": "nous", "model": pick_silent_default_model(model_ids, provider="nous"),

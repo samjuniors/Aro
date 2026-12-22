@@ -159,6 +159,20 @@ class TestPartitionNousModelsByTier:
         del pricing["free/model"]
         assert m.recommended_nous_default_model()["model"] == "openai/gpt-5.4"
 
+    def test_free_tier_default_prefers_the_portals_live_free_pick(self, monkeypatch):
+        """A retired curated stealth row that still prices at $0 must not outrank the Portal's pick."""
+        import hermes_cli.models as m
+        from hermes_cli import models_pricing as mp
+        pricing = {"stealth/retired-alpha": self._FREE, "paid/model": self._PAID}
+        monkeypatch.setattr(m, "get_curated_nous_model_ids", lambda: list(pricing))
+        monkeypatch.setattr(m, "check_nous_free_tier", lambda **kw: True)
+        monkeypatch.setattr(m, "union_with_portal_free_recommendations",
+                            lambda ids, pr, url="", **kw: (ids + ["portal/free:free"], {**pr, "portal/free:free": self._FREE}))
+        monkeypatch.setattr(m, "get_preferred_silent_default_model", lambda provider="": "not/listed")
+        monkeypatch.setattr(mp, "get_pricing_for_provider", lambda slug, **kw: pricing)
+        monkeypatch.setattr(mp, "nous_policy_allowed_ids", lambda **kw: None)
+        assert m.recommended_nous_default_model()["model"] == "portal/free:free"
+
     def test_all_paid_models(self):
         """When all models are paid, free-tier users have none selectable."""
         models = ["anthropic/claude-opus-4.6", "openai/gpt-5.4"]

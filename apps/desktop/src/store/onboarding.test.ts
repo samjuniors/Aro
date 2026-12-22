@@ -646,7 +646,7 @@ describe('OAuth onboarding', () => {
 
   it('falls back to live recommended model when a stale model fails assignment', async () => {
     const staleModel = 'tencent/hy3:free'
-    const liveRecommended = 'stealth/space-bunny-alpha'
+    const liveRecommended = 'upstage/solar-mini-4-5:free'
     const setCalls: string[] = []
 
     installApiMock(async ({ path, body }: { path: string; body?: any }) => {
