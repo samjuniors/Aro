@@ -859,7 +859,7 @@ function Stage-Repository {
         # Clone into a sibling staging dir and publish only a complete,
         # materialized checkout: a clone that dies half-way must not leave a
         # .git behind that the next rerun would try to update.
-        $staged = Join-Path $parent ".hermes-clone-$PID-$(Get-Random)"
+        $staged = Join-Path $parent ".olyqa-clone-$PID-$(Get-Random)"
         $tree = Join-Path $staged "tree"
         New-Item -ItemType Directory -Force -Path $staged | Out-Null
         # Phase lines ("Receiving objects: 42%") feed the status line; git
@@ -873,7 +873,7 @@ function Stage-Repository {
                 # nearest reachable release; -Commit pins and branch switches
                 # still resolve), trees and blobs fetched on demand, so the
                 # download stays close to a --depth 1 clone.
-                $cloneLabel = "Cloning $RepoUrl ($Branch) into $InstallDir"
+                $cloneLabel = "Downloading OLYQA ($Branch)"
                 if ($attempt -gt 1) { $cloneLabel += " (attempt $attempt of 3)" }
                 Invoke-Logged $cloneLabel { git clone @progress --filter=tree:0 --branch $Branch $RepoUrl $tree }
                 if (-not $LASTEXITCODE) { $cloned = $true; break }

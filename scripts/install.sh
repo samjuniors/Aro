@@ -549,13 +549,13 @@ stage_repository() {
         # Phase lines ("Receiving objects: 42%") feed the status line; git
         # prints none to a pipe unless asked.
         if quiet_output; then progress=(--progress); fi
-        staged="$(mktemp -d "$(dirname "$INSTALL_DIR")/.hermes-clone-XXXXXX")" || fail "cannot stage clone"
+        staged="$(mktemp -d "$(dirname "$INSTALL_DIR")/.olyqa-clone-XXXXXX")" || fail "cannot stage clone"
         for attempt in 1 2 3; do
             # Treeless: every commit and release tag (runtime identity is the
             # nearest reachable release; --commit pins and branch switches
             # still resolve), trees and blobs fetched on demand, so the
             # download stays close to a --depth 1 clone.
-            label="Cloning $REPO_URL ($BRANCH) into $INSTALL_DIR"
+            label="Downloading OLYQA ($BRANCH)"
             [ "$attempt" = 1 ] || label="$label (attempt $attempt of 3)"
             if run_logged "$label" git clone ${progress[@]+"${progress[@]}"} \
                 --filter=tree:0 --branch "$BRANCH" "$REPO_URL" "$staged/tree"; then

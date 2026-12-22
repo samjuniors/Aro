@@ -48,4 +48,4 @@ stage_repository
     else:
         assert result.returncode == 0, result.stdout + result.stderr
         assert (dest / "README").read_text() == "complete checkout\n"
-    assert not list(tmp_path.glob(".hermes-clone-*"))
+    assert not list(tmp_path.glob(".olyqa-clone-*"))

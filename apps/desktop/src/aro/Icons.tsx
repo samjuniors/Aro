@@ -90,6 +90,7 @@ import {
 } from '@phosphor-icons/react'
 import type { SVGProps } from 'react'
 
+import { OLYQA_MARK_BANDS_PATH, OLYQA_MARK_SIGNAL_PATH } from '@/lib/olyqa-mark'
 import { cn } from '@/lib/utils'
 
 type P = SVGProps<SVGSVGElement> & { size?: number }
@@ -121,17 +122,25 @@ export const IconMcp = (p: P) => (
 /* ------------------------- brand marks for agents ------------------------ */
 type MarkProps = { size?: number; className?: string }
 
-/** The OLYQA wordmark glyph â€” standalone satin-silver folded-ribbon mark. */
+/**
+ * The OLYQA mark: bands in the current text colour (so it reads on light and
+ * dark surfaces) with the green signal triangle at the centre.
+ */
 export function LogoMark({ size = 22, className }: MarkProps) {
   return (
-    <img
-      alt="OLYQA mark" // i18n-allow: brand logo
+    <svg
+      aria-label="OLYQA" // i18n-allow: brand logo
       className={className}
       height={size}
-      src={`${import.meta.env.BASE_URL}olyqa-icon.svg`}
+      role="img"
+      viewBox="0 0 100 100"
       width={size}
-    />
-  ) // i18n-allow: brand logo
+    >
+      <path d={OLYQA_MARK_BANDS_PATH} fill="currentColor" />
+      {/* design-allow: brand signal green */}
+      <path d={OLYQA_MARK_SIGNAL_PATH} fill="#4ADE80" />
+    </svg>
+  )
 }
 
 /** Deterministic two-tone agent avatar mark. */

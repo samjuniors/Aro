@@ -29,6 +29,7 @@ import { resolveTipAnchor } from '@/lib/tips/anchor'
 import { TIP_CATALOG } from '@/lib/tips/catalog'
 import { nextTip } from '@/lib/tips/rotation'
 import { $localModelsEnabled } from '@/store/local-models-flag'
+import { $onboardingSettled } from '@/store/onboarding-settled'
 import { $awaitingResponse, $busy } from '@/store/session'
 import { $activeTip, $lastTipId, $nextTipAt, $retiredTips, $tipsEnabled, $tipShownAt, showTip } from '@/store/tips'
 import { checkTutorialLifetime } from '@/store/tutorial-lifetime'
@@ -49,10 +50,15 @@ const TYPING_GRACE_MS = 5_000
 /** Anything on screen a tip would be talking over. `.driver-popover` is the
  *  tour: two accent-lit bubbles at once is one too many. */
 const BLOCKING_SURFACES =
-  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-overlay-surface],.driver-popover'
+  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-overlay-surface],.driver-popover,[data-slot="feature-tip"]'
 
 function appIsQuiet(lastTypedAt: number): boolean {
   if (document.visibilityState !== 'visible' || !document.hasFocus()) {
+    return false
+  }
+
+  // Setup and sign-in screens sit over a fully mounted app; don't tip through them.
+  if (!$onboardingSettled.get()) {
     return false
   }
 
