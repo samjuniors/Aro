@@ -69,7 +69,7 @@
   border-radius: var(--aro-radius-detail);
   color: var(--ui-text-tertiary);
   display: inline-flex;
-  font-size: 1rem;
+  font-size: var(--aro-text-lg);
   height: 1.5rem;
   justify-content: center;
   outline: none;

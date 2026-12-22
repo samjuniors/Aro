@@ -137,8 +137,7 @@ export function LogoMark({ size = 22, className }: MarkProps) {
       width={size}
     >
       <path d={OLYQA_MARK_BANDS_PATH} fill="currentColor" />
-      {/* design-allow: brand signal green */}
-      <path d={OLYQA_MARK_SIGNAL_PATH} fill="#4ADE80" />
+      <path d={OLYQA_MARK_SIGNAL_PATH} fill="var(--color-aro-emerald)" />
     </svg>
   )
 }
