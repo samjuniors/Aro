@@ -138,7 +138,6 @@ Last registry/link scan: 2026-12-13
 | `apps/desktop/src/plugins/radio/README.md` | Radio | ACTIVE | - | P11 | 2026-10-21 |
 | `aro_bridge/protocol.md` | aro_bridge — aro.jsonl/1 | ACTIVE | - | P10 | 2026-10-21 |
 | `aro_cli/AGENTS.md` | aro_cli/ + cli.py — CLI, slash commands, config... | UNVERIFIED | - | P10 | - |
-| `contributors/README.md` | Contributor email → GitHub login mappings | ACTIVE | - | P10 | 2026-10-21 |
 | `cron/AGENTS.md` | cron/ (+ kanban) — scheduled jobs and the multi... | ACTIVE | - | P10 | 2026-10-21 |
 | `docker/SOUL.md` | SOUL | ACTIVE | - | P10 | 2026-10-21 |
 | `docs/RELEASING.md` | Aro release policy | UNVERIFIED | - | P10 | - |

@@ -11,7 +11,6 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="https://github.com/samjuniors/OLYQA/releases/latest"><img alt="Release: 1.0.0" src="https://img.shields.io/badge/release-1.0.0-green.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
 </p>
@@ -36,7 +35,7 @@ $ olyqa
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> **OLYQA 1.0.0 is out.** The Windows desktop app is on the [Releases page](https://github.com/samjuniors/OLYQA/releases/latest) (see [Desktop app](#desktop-app)), and the CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is a first release, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
+> **The next OLYQA release is being prepared.** There is no desktop installer to download right now; it will return to the [Releases page](https://github.com/samjuniors/OLYQA/releases) (see [Desktop app](#desktop-app)). The CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is early software, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
 
 ## Why OLYQA
 
@@ -200,7 +199,7 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases/latest).
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). The installer is withdrawn while the next release is prepared and will return to the [Releases page](https://github.com/samjuniors/OLYQA/releases).
 
 The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `olyqa` command uses, and are kept when you update.
 
