@@ -49,7 +49,7 @@ OLYQA may selectively reuse backend improvements from upstream, subject to licen
 The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
 
 First have the release owner approve the release commit, then push its Git
-tag to `samjuniors/Aro`. This is distinct from publishing installer assets.
+tag to `samjuniors/OLYQA`. This is distinct from publishing installer assets.
 On Windows, check out that exact tag in a clean clone, install the locked
 workspace dependencies, and use the repository-managed Node/npm toolchain
 (see `pm/lock.json`):
@@ -67,7 +67,7 @@ Authenticode check and nothing else; say in the release notes that the Windows i
 unsigned and that SmartScreen will warn on install.
 
 `--dry-run` prints the commands without contacting GitHub. `--build`
-requires `samjuniors/Aro` to advertise the exact source tag at the checked-out
+requires `samjuniors/OLYQA` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
 install stamp points to that commit, so first run can fetch it.
 
@@ -111,7 +111,7 @@ before the GitHub Release is published.
 
 ## Release branch (from beta.2)
 
-`samjuniors/Aro` is public, and users install from it directly. There is no separate mirror.
+`samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
 `AroMain` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
 ships code to users, so move it only to a commit that has passed the gates above, at the same time
@@ -127,8 +127,8 @@ Never move `main` backward to repair a release; ship a new version instead.
 CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 
 ```powershell
-irm https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1 | iex
 ```
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash
 ```

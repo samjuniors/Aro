@@ -22,6 +22,7 @@
   <a href="#why-olyqa">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
   <a href="#safety">Safety</a> ·
+  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="https://github.com/samjuniors/OLYQA/issues">Support</a>
 </p>
 
@@ -42,23 +43,11 @@ $ olyqa
 - **Use any model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
 - **Local-first and private by default.** Sessions, memory and settings stay on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
 - **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`olyqa -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
-- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use Claude Code or Codex, `olyqa import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
+- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use another supported coding agent, `olyqa import-agent` can bring over its supported instructions, permission allowlists, MCP servers and skills. It never imports credentials.
 - **Built for scripts and CI.** `olyqa -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
-### How OLYQA compares
-
-Claude Code and Codex are mature, well-supported agents, and OLYQA has just reached 1.0. Choose OLYQA if you want one agent that works across many model vendors and local models, keeps everything on your machine, and is MIT-licensed so you can change anything.
-
-| | OLYQA | Claude Code | Codex CLI |
-| --- | --- | --- | --- |
-| License | MIT | Proprietary | Apache-2.0 |
-| Models | Any supported provider, including local models | Anthropic's Claude models | OpenAI models first, others through configuration |
-| Interfaces | CLI, terminal UI, Windows desktop app | CLI, IDE extensions, desktop and web apps | CLI, IDE extension, cloud |
-| Maturity | 1.0, first release | Generally available | Generally available |
-
-*Based on public information as of December 2026. Check each project's documentation for current details.*
 
 ## Install
 
