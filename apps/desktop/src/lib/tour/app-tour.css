@@ -14,40 +14,46 @@
    guest page where none of these variables exist. */
 
 .driver-popover {
-  --tour-surface: color-mix(in srgb, var(--ui-bg-elevated) 92%, transparent);
+  /* Opaque, not glass: the card sits on the faded scrim, and glass over a
+     fade reads as washed out. A soft shadow lifts it off the dimmed page. */
+  --tour-surface: var(--ui-bg-elevated);
 
-  backdrop-filter: blur(12px);
   background-color: var(--tour-surface);
   border: 1px solid var(--ui-stroke-secondary);
-  border-radius: var(--radius-lg);
-  box-shadow: none;
+  border-radius: var(--radius-xl);
+  box-shadow:
+    0 12px 32px -12px rgb(0 0 0 / 0.28),
+    0 2px 6px -2px rgb(0 0 0 / 0.12);
   color: var(--foreground);
   font-family: var(--font-sans);
   max-width: 20rem;
-  min-width: 15rem;
-  padding: 0.75rem;
+  min-width: 16rem;
+  padding: 1rem 1rem 0.875rem;
 }
 
 .driver-popover-title {
-  font-size: var(--aro-text-xs);
+  color: var(--foreground);
+  font-size: var(--aro-text-sm);
   font-weight: 600;
   letter-spacing: -0.01em;
-  line-height: 1rem;
+  line-height: 1.25rem;
+  padding-right: 1.5rem;
 }
 
 .driver-popover-title[style*='block'] + .driver-popover-description {
-  margin-top: 0.25rem;
+  margin-top: 0.375rem;
 }
 
 .driver-popover-description {
-  color: var(--ui-text-secondary);
-  font-size: var(--aro-text-xs);
-  line-height: 1.15rem;
+  color: color-mix(in srgb, var(--foreground) 78%, transparent);
+  font-size: var(--aro-text-sm);
+  line-height: 1.35rem;
 }
 
 .driver-popover-footer {
+  align-items: center;
   gap: 0.75rem;
-  margin-top: 0.75rem;
+  margin-top: 0.875rem;
 }
 
 .driver-popover-progress-text {
@@ -57,12 +63,27 @@
 }
 
 .driver-popover-close-btn {
+  align-items: center;
+  background: transparent;
+  border: none;
+  border-radius: var(--aro-radius-detail);
   color: var(--ui-text-tertiary);
-  transition: color 100ms;
+  display: inline-flex;
+  font-size: var(--aro-text-lg);
+  height: 1.5rem;
+  justify-content: center;
+  outline: none;
+  right: 0.5rem;
+  top: 0.5rem;
+  transition:
+    background-color 100ms,
+    color 100ms;
+  width: 1.5rem;
 }
 
 .driver-popover-close-btn:hover,
-.driver-popover-close-btn:focus {
+.driver-popover-close-btn:focus-visible {
+  background-color: var(--ui-control-hover-background);
   color: var(--foreground);
 }
 
@@ -76,14 +97,31 @@
   font-size: var(--aro-text-xs);
   font-weight: 500;
   line-height: 1rem;
-  padding: 0.1875rem 0.5rem;
+  padding: 0.3125rem 0.75rem;
   text-shadow: none;
   transition: background-color 100ms;
 }
 
 .driver-popover-footer-btn:hover,
-.driver-popover-footer-btn:focus {
+.driver-popover-footer-btn:focus-visible {
   background-color: var(--ui-control-hover-background);
+}
+
+/* Next / Done is the step's one action: solid brand fill, readable text. */
+.driver-popover-footer-btn.driver-popover-next-btn {
+  background-color: var(--dt-primary-solid);
+  color: var(--dt-primary-solid-foreground);
+}
+
+.driver-popover-footer-btn.driver-popover-next-btn:hover,
+.driver-popover-footer-btn.driver-popover-next-btn:focus-visible {
+  background-color: color-mix(in srgb, var(--dt-primary-solid) 88%, black);
+}
+
+/* No "Previous" on the first step: a dead button only adds noise. */
+.driver-popover-footer-btn.driver-popover-prev-btn.driver-popover-btn-disabled,
+.driver-popover-footer-btn.driver-popover-prev-btn:disabled {
+  display: none;
 }
 
 .driver-popover-navigation-btns button + button {
@@ -119,7 +157,7 @@
       edge and desaturates what's behind it. */
 .driver-overlay path {
   fill: var(--background) !important;
-  opacity: 0.8;
+  opacity: 0.6;
 }
 
 #__hermes-tour-spotlight-blur {

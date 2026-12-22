@@ -21,7 +21,7 @@ Build self-updating dashboards from live sources.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `dashboards`, `monitoring`, `status`, `automation`, `reporting` |
-| Related skills | [`product-price-monitor`](../../bundled/productivity/productivity-product-price-monitor.md), [`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md), [`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md), [`google-workspace`](../../bundled/productivity/productivity-google-workspace.md) |
+| Related skills | [`product-price-monitor`](../../bundled/productivity/productivity-product-price-monitor.md), [`email-inbox-triage`](../../bundled/email/email-email-inbox-triage.md), [`google-workspace`](../../bundled/productivity/productivity-google-workspace.md) |
 
 ## Reference: full SKILL.md
 
@@ -43,7 +43,7 @@ Setup runs once in the foreground; the recurring refresh runs as a `cronjob` tic
 - "Show me the &lt;slug> dashboard." (re-render/preview an existing one)
 - A cron tick fires for an existing dashboard (steps 5-7).
 
-Don't use for: one-off status questions (answer directly), price/availability thresholds on a single item (use `product-price-monitor`), or company news tracking (use `competitor-news-monitor`).
+Don't use for: one-off status questions (answer directly), price/availability thresholds on a single item (use `product-price-monitor`).
 
 ## Prerequisites
 

@@ -14,6 +14,7 @@
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.app-titlebar, .codex-sidebar, .aro-codex-rail) { font-family: var(--font-sans); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar { gap: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar .aro-codex-window-logo { flex: none; margin-inline: 4px 6px; color: var(--aro-ink); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar button { height: 28px; padding-inline: 8px; font-size: var(--aro-text-sm); font-weight: 400; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar .codicon { font-size: var(--aro-text-md); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-rail .aro-codex-rail-settings { display: none; }

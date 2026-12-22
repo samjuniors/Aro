@@ -148,15 +148,15 @@ writers or manual edits. Source bytes may change between UI preview and the
 installer fetch; the actual installer scans the bytes it uses. Backup cleanup,
 restore UI, cross-worker tests, profile authorization, and Windows crash/restart
 acceptance are still required before this becomes the production default.
-**Acceptance evidence recorded 2026-11-21:** Antigravity reported Windows
-typecheck, Electron unit/build, Python tests, two Playwright flows, live
+**Acceptance evidence recorded 2026-11-21:** An earlier Windows validation
+reported typecheck, Electron unit/build, Python tests, two Playwright flows, live
 direct-stdio worker start, scoped skill install and uninstall, and receipt
-reconciliation as PASS at earlier heads. These results are **reported evidence**;
-they are not a run of the current source. CI/Nix/Docker jobs are blocked by
-GitHub Actions account billing limits. The Playwright suite proved actual
-install/uninstall but used a **synthetic** interrupted receipt, not a worker
-force-killed during replacement. It did not perform an actual skill update or
-send a provider-backed chat turn through the renderer.
+reconciliation as PASS. These results are **reported evidence**; they are not a
+run of the current source. CI/Nix/Docker jobs were blocked by GitHub Actions
+account billing limits. The Playwright suite proved actual install/uninstall
+but used a **synthetic** interrupted receipt, not a worker force-killed during
+replacement. It did not perform an actual skill update or send a provider-backed
+chat turn through the renderer.
 
 **Additional unexecuted release-gate tests on this branch:**
 
@@ -352,7 +352,7 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 
 ## 9. Next Steps (Phased Implementation)
 
-1. **Feature Branch:** Create `feat/aro-native-runtime-migration-20261121` targeting `AroMain`.
+1. **Feature Branch:** Create `feat/aro-native-runtime-migration-20261121` targeting `OLYQA`.
 2. **Native Runtime Cutover:**
    - Wire `apps/desktop/src/adapters/runtime.ts` default to `direct-stdio`.
    - Bridge `'hermes:api'` calls in Electron `main.ts` to `AroRuntimeSupervisor` when running under direct stdio.

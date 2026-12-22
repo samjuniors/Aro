@@ -2,11 +2,11 @@
  * AGENTS ADAPTER (local) — the prototype's coding-agent adapter catalog.
  *
  * Contract refs:
- * - Feature id: `agents-adapters` (port/FEATURE_MAP.md — local).
+ * - Feature id: `agents-adapters` (local).
  * - Glossary row: Agent / Agent adapter (AgentsView) — deliberately NOT
- *   merged with Hermes subagents (D-0017: subagents are runtime spawns,
+ *   merged with Hermes subagents (subagents are runtime spawns,
  *   this is an adapter-type catalog — different concepts, both survive).
- * - Backend-todo shape: `agents.list/register` (port/FEATURE_MAP.md).
+ * - Backend-todo shape: `agents.list/register`.
  *
  * Interface = prototype names (prototype `data/catalog.ts` `Agent` shape,
  * `AgentsView` "Coding agent adapters"). The seed catalog is the
@@ -151,7 +151,7 @@ export function sanitizeCustomAgents(value: unknown): AgentAdapterEntry[] {
 /* ============================== adapter ============================== */
 
 // BACKEND-TODO(agents): [D-10, research/11 §5] local persistence only — the future backend call is
-// `agents.register` (see port/FEATURE_MAP.md `agents-adapters`).
+// `agents.register`.
 export const localAgentsAdapter: AgentsAdapter = {
   list() {
     return [...SEED_AGENTS, ...$customAgents.get()]

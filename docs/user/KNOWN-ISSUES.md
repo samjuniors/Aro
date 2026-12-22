@@ -1,6 +1,6 @@
 # Known issues
 
-Known limitations of the current OLYQA beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/Aro/issues).
+Known limitations of the current OLYQA beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/OLYQA/issues).
 
 ## Install and data
 

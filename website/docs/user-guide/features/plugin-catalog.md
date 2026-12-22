@@ -39,7 +39,7 @@ same reviewed commit this page describes.
 ## What's in an entry
 
 Each catalog entry is a small YAML file in the
-[`plugin-catalog/`](https://github.com/samjuniors/Aro/tree/AroMain/plugin-catalog)
+[`plugin-catalog/`](https://github.com/samjuniors/OLYQA/tree/OLYQA/plugin-catalog)
 directory of the hermes-agent repository, declaring:
 
 | Field | Meaning |
@@ -242,7 +242,7 @@ The complete guidelines live in
 what to check before you submit, how the PR and review work, every admission
 rule, and how pin updates, delisting and removal work. That page mirrors the
 canonical rules in the
-[plugin-catalog README](https://github.com/samjuniors/Aro/tree/AroMain/plugin-catalog).
+[plugin-catalog README](https://github.com/samjuniors/OLYQA/tree/OLYQA/plugin-catalog).
 
 In short, a listed plugin is submitted by its owner (or added in a reviewed
 maintainer sweep), lives in a public repository, pins an exact commit, passes

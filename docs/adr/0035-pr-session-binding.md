@@ -3,7 +3,7 @@ Status: accepted, phase 1 built (2026-12-14, founder asked to implement it; see 
 Date / Author: 2026-12-13 / scheduled competitor watch (CW-2a, step 2 of CW-2)
 Context: CW-2 asks that review comments and failed checks on a PR Aro opened land in the session that
 opened it. Qwen Code shows live PR state on a PR-bound session (weekly 2026-12-10) and lets GitHub events
-advance the conversation (2026-11-05); Codex 0.175 watches PRs. Verified on AroMain e3732cd0:
+advance the conversation (2026-11-05); Codex 0.175 watches PRs. Verified on OLYQA e3732cd0:
 - every webhook delivery runs in its own one-shot session keyed by (profile, route, delivery id) and is
   closed when the run ends (`gateway/platforms/webhook.py::_WebhookDeliveryIdentity`, `_spawn_agent_run`,
   `_end_webhook_session`), so the originating session never sees the event;
@@ -53,7 +53,7 @@ receives third-party text with user role — mitigated by signed deliveries only
 filters and opt-in binding.
 Open (verify during build): that a mirrored row written while a TUI/desktop turn is running appears on the
 next submit and not mid-turn; behaviour when the bound session was deleted (drop + log, never re-create).
-Roadmap slot: P17 Backlog CW-2 (CW-2a = this ADR; build = CW-2 step 2, size M, only after acceptance).
+Roadmap slot: P17 engineering backlog.
 Acceptance (for the build): E2E against a temp `HERMES_HOME` — a signed sample `pull_request_review_comment`
 payload for a bound PR lands once in the bound session (A→B→A profiles: never in the other profile's
 session), an unsigned one is rejected, an unbound one keeps the one-shot run, and the stored history keeps

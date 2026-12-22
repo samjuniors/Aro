@@ -41,7 +41,7 @@ A sovereign, local-first desktop agent environment with full filesystem, termina
 ## Evidence on Hand
 
 - Runnable Electron + React application in `apps/desktop` with passing Vitest test suite and TypeScript validation.
-- Architectural guidelines and invariant definitions in root [AGENTS.md](file:///e:/Projects/SamjuniorsProducts/Aro/AGENTS.md).
+- Architectural guidelines and invariant definitions in root [AGENTS.md](../../AGENTS.md).
 - Visual references from active user sessions and attached Codex desktop reference screenshots.
 
 ## Product Principles

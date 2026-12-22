@@ -4232,8 +4232,6 @@ export const en: Translations = {
   },
   aroAutopilot: {
     panel: {
-      threads: 'Threads',
-      context: 'Context',
       search: 'Search threads',
       noMatch: 'No threads match.',
       instructions: 'Instructions',
@@ -4243,8 +4241,7 @@ export const en: Translations = {
       cancel: 'Cancel',
       saveFailed: "Couldn't save the instructions",
       folder: 'Linked folder',
-      noFolder: 'No folder linked',
-      noProject: 'Open a project to see its context.'
+      noFolder: 'No folder linked'
     },
     nav: 'Autopilot',
     leadTitle: 'Autopilot',

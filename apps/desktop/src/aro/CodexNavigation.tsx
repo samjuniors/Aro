@@ -30,6 +30,7 @@ import { $toolViewMode, setToolViewMode } from '@/store/tool-view'
 import { useTheme } from '@/themes'
 
 import { CodexProfileMenu } from './CodexProfileMenu'
+import { LogoMark } from './Icons'
 import { toggleAroSidebar } from './mode'
 import { useCodexCompactWorkspace } from './use-codex-compact-workspace'
 import { WorkspaceModeMenu } from './WorkspaceModeMenu'
@@ -126,6 +127,7 @@ export function CodexWindowToolbar() {
 
   return (
     <div className="aro-codex-window-toolbar" data-no-drag="">
+      <LogoMark className="aro-codex-window-logo" size={18} />
       <button aria-label={t.aroNav.back} onClick={() => navigate(-1)} type="button">
         <IconArrowLeft size={16} stroke={1.6} />
       </button>

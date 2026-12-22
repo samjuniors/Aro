@@ -114,7 +114,7 @@ arm_redirect() {
   arm_source_redirect "$REPO_ROOT" "$WORK_ROOT" "$SERVE_REPO"
   # The DMG bootstrap inherits this environment when launched directly. Older
   # install.sh releases otherwise clone upstream NousResearch instead of serve.git.
-  export HERMES_REPO_URL="https://github.com/samjuniors/Aro.git"
+  export HERMES_REPO_URL="https://github.com/samjuniors/OLYQA.git"
   export HOME="$HOME_SANDBOX"
   export XDG_STATE_HOME="$HOME/.local/state"
   export PATH="$HOME/.local/bin:$PATH"

@@ -349,7 +349,7 @@ CURATOR_REVIEW_PROMPT = (
     "sharing a first word or domain keyword). Examples you are likely "
     "to find: hermes-config-*, hermes-dashboard-*, gateway-*, codex-*, "
     "ollama-*, anthropic-*, gemini-*, mcp-*, salvage-*, pr-*, "
-    "competitor-*, python-*, security-*, etc. Expect 10-25 clusters.\n"
+    "company-news-*, python-*, security-*, etc. Expect 10-25 clusters.\n"
     "2. For each cluster with 2+ members, do NOT ask 'are these pairs "
     "overlapping?' — ask 'what is the UMBRELLA CLASS these skills all "
     "serve? Would a maintainer name that class and write one skill for "

@@ -131,7 +131,7 @@ _HARDLINE_BLOCK = [
     "{ poweroff; }",
     "true && (reboot)",
     "echo hi; { reboot; }",
-    # Spellings models and generated scripts actually emit (CW-13): rm by absolute path,
+    # Spellings models and generated scripts actually emit : rm by absolute path,
     # command/nice/timeout wrappers, tab-completed trailing slash, macOS roots.
     "/bin/rm -rf /",
     "/usr/bin/rm -rf ~",

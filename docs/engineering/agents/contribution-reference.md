@@ -28,7 +28,7 @@ the sweeper when a PR is NOT safe to close (when in doubt, leave it open for a h
   rest as a focused follow-up.
 
 Throughline: **verify the claim AND the intent against the codebase before writing or merging
-a fix.** A reproduction on current `AroMain` plus a line-level account beats a plausible
+a fix.** A reproduction on current `OLYQA` plus a line-level account beats a plausible
 rationale. When unsure about intent, asking is cheaper than shipping a fix that fights the
 design.
 
@@ -41,7 +41,7 @@ scope authority; these are the rules that matter at submission time:
 - **Undisclosed vulnerabilities go private, never public.** If a finding is in scope under
   `SECURITY.md` §3.1 (isolation escape, unauthorized external-surface access, credential
   exfiltration, trust-model documentation violation), report it via
-  [GitHub Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new). Do not open a public issue or PR for it, and keep
+  [GitHub Security Advisories](https://github.com/samjuniors/OLYQA/security/advisories/new). Do not open a public issue or PR for it, and keep
   reproduction or exploit details out of commit messages, PR bodies, and comments.
 - **Out-of-scope hardening is ordinary public work.** §3.2 items — approval-gate, redaction,
   or Skills Guard bypasses; prompt injection without a chained §3.1 outcome; consequences of
@@ -49,7 +49,7 @@ scope authority; these are the rules that matter at submission time:
   vulnerabilities. File them as regular issues/PRs; don't route them through the private
   channel or describe them as vulnerabilities.
 - **Name the boundary.** A security issue or PR states which §2 trust boundary is crossed,
-  with `path/to/file.py:line` references and a reproduction on current `AroMain`.
+  with `path/to/file.py:line` references and a reproduction on current `OLYQA`.
 - **Sweeper:** a public issue or PR that discloses an apparent §3.1 vulnerability is never a
   sweeper close or merge candidate; leave it for a maintainer.
 

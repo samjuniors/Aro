@@ -100,32 +100,35 @@
 
     ; COLORREF is BGR. SetCtlColors takes RGB literals.
     ${If} $AroDark == 1
-      StrCpy $AroBackground 0x191C15
-      StrCpy $AroInk 0xE9EFE6
-      StrCpy $AroAccent 0xC1D792
-      StrCpy $AroAccentHover 0xCFE1AB
-      StrCpy $AroOnAccent 0x303B12
-      StrCpy $AroTrack 0x363D30
+      ; OLYQA brand kit, dark: Charcoal #18181B, White, Electric Mint #4ADE80.
+      StrCpy $AroBackground 0x1B1818
+      StrCpy $AroInk 0xFFFFFF
+      StrCpy $AroAccent 0x80DE4A
+      StrCpy $AroAccentHover 0xACEF86
+      StrCpy $AroOnAccent 0x141212
+      StrCpy $AroTrack 0x2A2727
       StrCpy $AroBrandBitmap $AroBrandDark
     ${Else}
-      StrCpy $AroBackground 0xF8FAF7
-      StrCpy $AroInk 0x222819
-      StrCpy $AroAccent 0x546117
-      StrCpy $AroAccentHover 0x465013
+      ; OLYQA brand kit, light: White, Deep Charcoal #121214, green #15803D
+      ; (the kit's Signal Green, one step darker so white button text passes contrast).
+      StrCpy $AroBackground 0xFFFFFF
+      StrCpy $AroInk 0x141212
+      StrCpy $AroAccent 0x3D8015
+      StrCpy $AroAccentHover 0x346516
       StrCpy $AroOnAccent 0xFFFFFF
-      StrCpy $AroTrack 0xDBE3D7
+      StrCpy $AroTrack 0xF0E8E2
       StrCpy $AroBrandBitmap $AroBrandLight
     ${EndIf}
   FunctionEnd
 
   Function AroPaintAppearance
-    !insertmacro AroColors $HWNDPARENT 192822 F7FAF8 E6EFE9 151C19
-    !insertmacro AroColors $AroPage 192822 F7FAF8 E6EFE9 151C19
+    !insertmacro AroColors $HWNDPARENT 121214 FFFFFF FFFFFF 18181B
+    !insertmacro AroColors $AroPage 121214 FFFFFF FFFFFF 18181B
     ${If} $AroPath != 0
-      !insertmacro AroColors $AroPath 192822 FFFFFF E6EFE9 202A25
+      !insertmacro AroColors $AroPath 121214 F4F4F5 FFFFFF 27272A
     ${EndIf}
     ${If} $AroLaunch != 0
-      !insertmacro AroColors $AroLaunch 192822 F7FAF8 E6EFE9 151C19
+      !insertmacro AroColors $AroLaunch 121214 FFFFFF FFFFFF 18181B
     ${EndIf}
     SendMessage $AroBrandControl ${STM_SETIMAGE} ${IMAGE_BITMAP} $AroBrandBitmap
     System::Call 'dwmapi::DwmSetWindowAttribute(p $HWNDPARENT, i 20, *i $AroDark, i 4)'
@@ -348,15 +351,15 @@
       IntOp $R2 $6 & 0x40 ; CDIS_HOT
       ${If} $R1 != 0
         ${If} $AroDark == 1
-          StrCpy $R0 0x3E4738 ; Pressed dark tint
+          StrCpy $R0 0x463F3F ; Pressed dark tint (#3F3F46)
         ${Else}
-          StrCpy $R0 0xD5DED2 ; Pressed light tint
+          StrCpy $R0 0xE7E4E4 ; Pressed light tint (#E4E4E7)
         ${EndIf}
       ${ElseIf} $R2 != 0
         ${If} $AroDark == 1
-          StrCpy $R0 0x2E3529 ; Hover dark tint
+          StrCpy $R0 0x2A2727 ; Hover dark tint (#27272A)
         ${Else}
-          StrCpy $R0 0xE6ECE3 ; Hover light tint
+          StrCpy $R0 0xF5F4F4 ; Hover light tint (#F4F4F5)
         ${EndIf}
       ${EndIf}
     ${EndIf}
@@ -392,9 +395,9 @@
       IntOp $R1 $6 & 0x41 ; selected or hot
       ${If} $R1 != 0
         ${If} $AroDark == 1
-          System::Call 'gdi32::CreateSolidBrush(i 0x242A20) p.r7'
+          System::Call 'gdi32::CreateSolidBrush(i 0x2A2727) p.r7'
         ${Else}
-          System::Call 'gdi32::CreateSolidBrush(i 0xEEF3EC) p.r7'
+          System::Call 'gdi32::CreateSolidBrush(i 0xF5F4F4) p.r7'
         ${EndIf}
         System::Call 'gdi32::SelectObject(p r3, p r7) p.r1'
         System::Call 'gdi32::GetStockObject(i 8) p.r9'
@@ -468,7 +471,7 @@
     StrCpy $AroBrandControl $0
     System::Call 'user32::CreateWindowExW(i 0, w "STATIC", w "Installing OLYQA", i 0x50000001, i r1, i 269, i 384, i 24, p $AroPage, p 0, p 0, p 0) p .r0'
     SendMessage $0 ${WM_SETFONT} $AroFont 1
-    !insertmacro AroColors $0 53655E F7FAF8 AABDB5 151C19
+    !insertmacro AroColors $0 52525B FFFFFF A1A1AA 18181B
     StrCpy $AroPath 0
     Call AroPaintAppearance
   FunctionEnd

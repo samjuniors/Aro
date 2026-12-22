@@ -32,13 +32,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/samjuniors/Aro.git"
+    "url": "git+https://github.com/samjuniors/OLYQA.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/samjuniors/Aro/issues"
+    "url": "https://github.com/samjuniors/OLYQA/issues"
   },
-  "homepage": "https://github.com/samjuniors/Aro#readme",
+  "homepage": "https://github.com/samjuniors/OLYQA#readme",
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "eslint-plugin-perfectionist": "5.10.0",

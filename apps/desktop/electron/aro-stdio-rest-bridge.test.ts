@@ -141,6 +141,22 @@ describe('OLYQA Stdio REST Bridge', () => {
     expect(supervisor.request).toHaveBeenCalledWith('session.delete', { session_id: 's-1' }, { profile: 'default' })
   })
 
+  it('keeps the project folder on listed sessions so the sidebar and composer can show it', async () => {
+    const supervisor = createMockSupervisor({
+      request: vi.fn().mockResolvedValue({
+        sessions: [
+          { id: 's-1', cwd: 'C:\\Users\\me\\Desktop\\HI', git_repo_root: 'C:\\Users\\me\\Desktop\\HI', git_branch: 'main' },
+          { id: 's-2', cwd: '' }
+        ]
+      })
+    })
+    const res = await handleAroStdioApiRequest({ path: '/api/sessions?limit=20', method: 'GET' }, supervisor) as any
+    expect(res.sessions[0]).toMatchObject({
+      cwd: 'C:\\Users\\me\\Desktop\\HI', git_repo_root: 'C:\\Users\\me\\Desktop\\HI', git_branch: 'main'
+    })
+    expect(res.sessions[1]).not.toHaveProperty('cwd')
+  })
+
   it('serves sidebar slices from the worker session list with REST filters applied', async () => {
     const rows = [
       { id: 'chat', title: 'Chat', preview: 'hi', started_at: 10, message_count: 2, source: 'desktop' },

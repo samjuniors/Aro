@@ -324,7 +324,6 @@
 }
 .aro-start-card:hover { border-color: var(--aro-line-strong); background: var(--aro-hover); }
 .aro-start-card > svg { color: var(--aro-iris); }
-.aro-start-card[data-kind='git'] > svg { color: #5BC8FF; }
 .aro-start-card-title { font-size: var(--aro-text-md); font-weight: 600; color: var(--aro-ink); }
 .aro-start-card-body { font-size: var(--aro-text-sm); line-height: 1.5; color: var(--aro-ink-3); }
 

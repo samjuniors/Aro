@@ -2,12 +2,11 @@
  * CODE SEARCH ADAPTER (local) — the prototype's workspace search.
  *
  * Contract refs:
- * - Feature id: `code-search` (port/FEATURE_MAP.md — local).
+ * - Feature id: `code-search` (local).
  * - Glossary row: CodeSearchView — deliberately NOT merged with the Hermes
- *   grep tool (D-0017: the grep tool is agent-side; this is a user-facing
+ *   grep tool (the grep tool is agent-side; this is a user-facing
  *   workspace search — different concepts, both survive).
- * - Backend-todo shape: grep over workspace via a future `search` RPC
- *   (port/FEATURE_MAP.md `code-search` row).
+ * - Backend-todo shape: grep over workspace via a future `search` RPC.
  *
  * Interface = prototype names (`Hit = { path, line, text }`, min query
  * length 2, result cap 60 — prototype `WorkspacePanel.tsx`
@@ -107,7 +106,7 @@ export function matchFile(
 /* ============================== adapter ============================== */
 
 // BACKEND-TODO(code-search): [D-10, research/11 §2] renderer-side walk only — the
-// future backend call is a `search` RPC over the workspace (see port/FEATURE_MAP.md).
+// future backend call is a `search` RPC over the workspace.
 export const localCodeSearchAdapter: CodeSearchAdapter = {
   async search({ query, root, maxResults = DEFAULT_MAX_RESULTS }) {
     const needle = query.trim()

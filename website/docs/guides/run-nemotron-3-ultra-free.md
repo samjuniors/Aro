@@ -20,7 +20,7 @@ The simplest path: a one-click installer with a guided, point-and-click setup. N
 
 ### 1. Download and install
 
-[Download the OLYQA Desktop installer](https://github.com/samjuniors/Aro/releases) for macOS or Windows, then open it. On first launch it finishes setting itself up (usually under a minute).
+[Download the OLYQA Desktop installer](https://github.com/samjuniors/OLYQA/releases) for macOS or Windows, then open it. On first launch it finishes setting itself up (usually under a minute).
 
 ### 2. Connect Nous Portal
 
@@ -49,16 +49,16 @@ Prefer the terminal?
 On macOS/Linux/WSL2/Android, run
 
 ```bash
-git clone https://github.com/samjuniors/Aro.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 On Windows, run
 
 ```powershell
-git clone https://github.com/samjuniors/Aro.git; cd Aro; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 ```
 
-Prefer to review first? Download [`install.sh`](https://github.com/samjuniors/Aro/blob/AroMain/setup-olyqa.sh), inspect it, then run it.
+Prefer to review first? Download [`install.sh`](https://github.com/samjuniors/OLYQA/blob/OLYQA/setup-olyqa.sh), inspect it, then run it.
 
 After it finishes, reload your shell:
 

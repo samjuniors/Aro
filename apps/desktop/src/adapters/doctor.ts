@@ -2,12 +2,12 @@
  * ONBOARDING DOCTOR ADAPTER (local) — the prototype's readiness sweep.
  *
  * Contract refs:
- * - Feature id: `onboarding-doctor` (port/FEATURE_MAP.md — local).
+ * - Feature id: `onboarding-doctor` (local).
  * - Glossary row: Onboarding doctor sweep — deliberately NOT merged with
- *   Hermes `/api/ops/doctor` (D-0017: medium-confidence pair; the Hermes
+ *   Hermes `/api/ops/doctor` (medium-confidence pair; the Hermes
  *   doctor is the diagnostics surface, this is the onboarding readiness
  *   sweep — kept separate).
- * - Backend-todo shape: `ops.doctor` summary (port/FEATURE_MAP.md).
+ * - Backend-todo shape: `ops.doctor` summary.
  *
  * The prototype's sweep was fake timers ("Fake doctor sweep: 3 checks,
  * 400ms apart"). This implementation is HONEST: each check reports a real
@@ -35,7 +35,7 @@ export interface DoctorAdapter {
 /* ============================== adapter ============================== */
 
 // BACKEND-TODO(onboarding-doctor): [D-10, research/10 §2] renderer-visible signals only — the
-// future backend call is an `ops.doctor` summary (see port/FEATURE_MAP.md).
+// future backend call is an `ops.doctor` summary.
 export const localDoctorAdapter: DoctorAdapter = {
   async sweep() {
     const gatewayState = $gatewayState.get()

@@ -1,11 +1,11 @@
 /**
  * ARO LOCAL-ADAPTER STORAGE — persistence for the port's local-only features.
  *
- * Contract (port/FEATURE_MAP.md `local` rows + skill "Local adapters"):
+ * Contract:
  * every feature with no Hermes counterpart persists HERE, under the
  * PROTOTYPE's storage namespace (`conductor.*`), never under
- * `hermes.desktop.*` / `hermes:desktop:*` (namespaces are disjoint —
- * port/DECISIONS.md D-0011). Keys are the prototype's own names, adopted
+ * `hermes.desktop.*` / `hermes:desktop:*` (namespaces are
+ * disjoint). Keys are the prototype's own names, adopted
  * as-is where the prototype already persisted the same data
  * (`conductor.workspace.v3.*`).
  *

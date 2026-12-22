@@ -3621,8 +3621,6 @@ export interface Translations {
   }
   aroAutopilot: {
     panel: {
-      threads: string
-      context: string
       search: string
       noMatch: string
       instructions: string
@@ -3633,7 +3631,6 @@ export interface Translations {
       saveFailed: string
       folder: string
       noFolder: string
-      noProject: string
     }
     nav: string
     leadTitle: string

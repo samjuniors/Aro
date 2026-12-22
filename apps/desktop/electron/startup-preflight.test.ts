@@ -28,8 +28,8 @@ describe('parsePyvenvCfgHome', () => {
 
 describe('inspectVenvPyvenvCfg', () => {
   it('detects a stale Windows venv pointing to a removed user profile', () => {
-    const py = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\Scripts\\python.exe'
-    const cfgPath = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\pyvenv.cfg'
+    const py = 'E:\\Projects\\Aro\\.venv\\Scripts\\python.exe'
+    const cfgPath = 'E:\\Projects\\Aro\\.venv\\pyvenv.cfg'
 
     const result = inspectVenvPyvenvCfg(py, {
       isWindows: true,
@@ -48,8 +48,8 @@ describe('inspectVenvPyvenvCfg', () => {
   })
 
   it('accepts a valid venv whose home directory and python.exe exist', () => {
-    const py = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\Scripts\\python.exe'
-    const cfgPath = 'E:\\Projects\\SamjuniorsProducts\\Aro\\.venv\\pyvenv.cfg'
+    const py = 'E:\\Projects\\Aro\\.venv\\Scripts\\python.exe'
+    const cfgPath = 'E:\\Projects\\Aro\\.venv\\pyvenv.cfg'
     const homeDir = 'C:\\Users\\alice\\AppData\\Local\\hermes\\tools\\python-3.14.7+20260901-win32-x64'
     const basePy = `${homeDir}\\python.exe`
 

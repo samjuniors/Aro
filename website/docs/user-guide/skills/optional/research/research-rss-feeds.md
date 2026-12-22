@@ -21,7 +21,7 @@ Read RSS, Atom, JSON feeds; discover feeds behind a page.
 | License | MIT |
 | Platforms | linux, macos, windows |
 | Tags | `RSS`, `Atom`, `Feeds`, `Monitoring`, `Research`, `Blogs`, `Releases` |
-| Related skills | [`reddit-reading`](../../optional/social-media/social-media-reddit-reading.md), [`competitor-news-monitor`](../../bundled/research/research-competitor-news-monitor.md), [`grounded-citations`](../../bundled/research/research-grounded-citations.md), [`youtube-content`](../../optional/media/media-youtube-content.md), [`blogwatcher`](../../optional/research/research-blogwatcher.md) |
+| Related skills | [`reddit-reading`](../../optional/social-media/social-media-reddit-reading.md), [`grounded-citations`](../../bundled/research/research-grounded-citations.md), [`youtube-content`](../../optional/media/media-youtube-content.md), [`blogwatcher`](../../optional/research/research-blogwatcher.md) |
 
 ## Reference: full SKILL.md
 
@@ -109,6 +109,6 @@ truncated or the first paragraph only.
 
 ## Verification
 
-`python3 scripts/feed.py read https://github.com/samjuniors/Aro/releases.atom
+`python3 scripts/feed.py read https://github.com/samjuniors/OLYQA/releases.atom
 --limit 1` prints one entry with a `releases/tag/` link and a `[atom]` format tag;
 `discover https://simonwillison.net/` prints an `/atom/` URL.

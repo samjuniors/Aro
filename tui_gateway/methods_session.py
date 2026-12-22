@@ -125,6 +125,8 @@ def _session_row_summary(row: dict, *, tip_row: dict | None = None, resolved_id=
             "source": row.get("source") or "",
             **({"last_active": tip_row["last_active"]} if tip_row.get("last_active") else {}),
             **({"archived": True} if row.get("archived") else {}),
+            # The workspace fields drive the sidebar's project grouping and the composer's folder chip.
+            **{k: v for k in ("cwd", "git_branch", "git_repo_root") if (v := tip_row.get(k) or row.get(k))},
             **({} if db is None else _live_count_field(db, row["id"] if resolved_id is None else resolved_id))}
 
 

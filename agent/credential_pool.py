@@ -2175,7 +2175,7 @@ class CredentialPool(CredentialPoolAdminMixin, CredentialPoolModelCooldownMixin)
         available, pending_refresh = self._available_entries(clear_expired=True, refresh=refresh, model=model)
         if available and any(e.auth_type == AUTH_TYPE_OAUTH for e in self._entries) and (
                 (_load_config_safe() or {}).get("credential_pool_allow_metered_rotation", True) is False):
-            # CW-14: a subscription pool never falls onto a metered API key when the profile forbids it.
+            # a subscription pool never falls onto a metered API key when the profile forbids it.
             available = [e for e in available if e.auth_type != AUTH_TYPE_API_KEY]
         if not available:
             self._current_id = None

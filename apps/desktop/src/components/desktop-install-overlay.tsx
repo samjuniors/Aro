@@ -14,6 +14,7 @@ import { $firstRunSetupVisible } from '@/store/first-run'
 
 import { localCardPresentation } from './desktop-install-local-card'
 import { AroFillMark } from './first-run/aro-fill-mark'
+import { isSetupLogLineShown } from './first-run/setup-log-line'
 import { SetupFrame } from './onboarding/setup-frame'
 import { FirstRunRemoteSetup } from './remote-setup/first-run'
 
@@ -506,11 +507,13 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               <div>{copy.noOutput}</div>
             ) : (
               <>
-                {state.log.map((entry, i) => (
-                  <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
-                    {entry.line}
-                  </div>
-                ))}
+                {state.log.map((entry, i) =>
+                  isSetupLogLineShown(entry.line) ? (
+                    <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
+                      {entry.line}
+                    </div>
+                  ) : null
+                )}
                 <div ref={logEndRef} />
               </>
             )}

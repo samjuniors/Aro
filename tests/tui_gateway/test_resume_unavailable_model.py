@@ -1,4 +1,4 @@
-"""Resuming a chat whose saved model can no longer run (CW-11).
+"""Resuming a chat whose saved model can no longer run .
 
 The stored provider was removed/renamed, or is still known but has no
 credentials. Resume must neither hard-fail the chat forever nor silently send
