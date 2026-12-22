@@ -3796,7 +3796,7 @@ export const en: Translations = {
     changes: 'Changes',
     fleet: 'Fleet',
     viewSources: 'View sources',
-    noActivity: 'No activity in this session yet',
+    addConnector: 'Add a connector',
     openChanges: 'Open changes',
     openPlan: 'Open plan',
     workPane: 'Work pane',
@@ -3806,6 +3806,16 @@ export const en: Translations = {
     planProgress: (done: number, total: number) => `Plan ${done}/${total}`,
     contextUsed: (used: number, max: number, percent: number) =>
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
+  },
+  aroWorkStrip: {
+    ready: 'Ready',
+    working: 'Working',
+    waiting: 'Waiting for you',
+    offline: 'Offline',
+    cost: 'Session cost',
+    review: 'Review',
+    audit: 'Audit',
+    details: 'Details'
   },
   aroHub: {
     hubAria: 'OLYQA Skills Hub',
@@ -4314,6 +4324,7 @@ export const en: Translations = {
     }
   },
   aroSidebar: {
+    noFolder: 'No folder',
     autopilot: 'Routines',
     plugins: 'Plugins',
     autopilotOn: (count: number) => `${count} on`,
@@ -4329,7 +4340,6 @@ export const en: Translations = {
     noModelYet: 'No model chosen yet',
     signIn: 'Sign in to start',
     nothingArchived: 'Nothing archived yet.',
-    noPinned: 'Pin a project or task to keep it here.',
     noMatchingSessions: 'No matching sessions.',
     noBotProfiles: 'No bot profiles configured.',
     tasks: 'Tasks',
@@ -4362,7 +4372,6 @@ export const en: Translations = {
     activeSessions: 'Active sessions',
     newProject: 'New project',
     createProject: 'Create project',
-    unassignedSessions: 'Unassigned sessions',
     recents: 'Recents',
     newBotChat: 'New bot chat',
     searchBots: 'Search bots & chats',
@@ -6232,6 +6241,7 @@ export const en: Translations = {
       attachingFile: 'Attaching…'
     },
     approval: {
+      sentLabel: 'What OLYQA sent',
       gatewayDisconnected:
         'OLYQA is offline right now. The command is still waiting for your answer (until the approval timeout). Reconnect, then send it again.',
       sendFailed: 'Could not send your answer',

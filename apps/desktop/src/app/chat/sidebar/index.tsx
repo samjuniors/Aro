@@ -110,8 +110,6 @@ import {
   $prBranchBySession,
   $pullRequestsByBranch,
   pullRequestBucket,
-  recoverSessionPullRequests,
-  refreshPullRequests,
   sessionPrKey
 } from '@/store/pull-requests'
 import { openRouteTile } from '@/store/route-tiles'
@@ -194,6 +192,7 @@ import { buildSessionByAnyId, resolvePinnedSessions } from './session-index'
 import { SidebarSessionsSection, VIRTUALIZE_THRESHOLD } from './sessions-section'
 import { CONTEXT_SPLIT_KIT, SplitSubmenu } from './split-submenu'
 import { useEnteredProjectSessions } from './use-entered-project-sessions'
+import { useSessionPullRequests } from './use-session-pull-requests'
 
 // Non-session groups (messaging platforms) stay compact: show a few rows up
 // front, reveal more in larger steps on demand. Keeps a busy platform from
@@ -886,82 +885,7 @@ export function ChatSidebar({
     [gatewayReady, worktreeGroupingActive]
   )
 
-  // Sessions the branch join can't answer for get one look at their own
-  // transcript — a `gh pr create` in there names the PR outright. Backfills
-  // whatever is loaded, whether or not the badge is on: gating it on the badge
-  // meant switching PR on showed a half-empty list until a second pass caught
-  // up. One request per batch of never-scanned rows, and the scanned set makes
-  // that batch empty from the second pass on, so this settles to nothing.
-  useEffect(() => {
-    if (!gatewayReady) {
-      return
-    }
-
-    const warm = window.setTimeout(() => void recoverSessionPullRequests(scopedSessions), PROJECT_TREE_WARM_MS)
-
-    return () => window.clearTimeout(warm)
-  }, [gatewayReady, scopedSessions])
-
-  // PR state is only fetched for someone who asked to see it — the badge or the
-  // filter — and it asks about the branches on screen, so the answer can't be
-  // crowded out by a busy repo's newer PRs.
-  const prLookupsByRepo = useMemo(() => {
-    if (!prDataWanted) {
-      return {}
-    }
-
-    const byRepo: Record<string, string[]> = {}
-
-    for (const session of scopedSessions) {
-      // The row's own key, so a session bound to a branch (or a PR number) it
-      // was stamped with asks about THAT, not the branch it started on.
-      const [root, lookup] = sessionPrKey(session)?.split('\n') ?? []
-
-      if (root && lookup && !byRepo[root]?.includes(lookup)) {
-        byRepo[root] = [...(byRepo[root] ?? []), lookup]
-      }
-    }
-
-    return byRepo
-    // prBranchOverrides is what `sessionPrKey` reads through — a recovered PR
-    // has to re-ask with the key it just learned.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prDataWanted, scopedSessions, prBranchOverrides])
-
-  // A stable identity for "the same question as last time", so a re-render that
-  // rebuilds the map doesn't re-ask GitHub.
-  const prQueryKey = JSON.stringify(
-    Object.entries(prLookupsByRepo)
-      .map(([root, lookups]) => [root, [...lookups].sort()] as const)
-      .sort(([a], [b]) => a.localeCompare(b))
-  )
-
-  useEffect(() => {
-    if (prQueryKey === '[]') {
-      return
-    }
-
-    const byRepo = Object.fromEntries(JSON.parse(prQueryKey) as [string, string[]][])
-
-    void refreshPullRequests(byRepo)
-
-    // A PR opens, merges or gets closed on github.com, not in here — so like
-    // the project tree, re-pull when the window comes back. The store's own
-    // staleness window keeps a flurry of focus events to one call per repo.
-    const onActive = () => {
-      if (document.visibilityState !== 'hidden') {
-        void refreshPullRequests(byRepo)
-      }
-    }
-
-    window.addEventListener('focus', onActive)
-    document.addEventListener('visibilitychange', onActive)
-
-    return () => {
-      window.removeEventListener('focus', onActive)
-      document.removeEventListener('visibilitychange', onActive)
-    }
-  }, [prQueryKey])
+  useSessionPullRequests(scopedSessions, { ready: gatewayReady, wanted: prDataWanted })
 
   // Out-of-band repo changes (a `git init` / `rm -rf` in another terminal) emit
   // no git events, so — like every git GUI — re-pull on window focus / tab

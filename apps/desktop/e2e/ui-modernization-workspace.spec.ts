@@ -6,15 +6,18 @@ import { expect, test } from './test'
 test('uses native workspace tabs, project labels, command focus and browser navigation', async () => {
   test.setTimeout(240_000)
   const requests: string[] = []
+
   const server = createServer((request, response) => {
     const route = request.url ?? '/'
     requests.push(route)
     response.writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
     response.end(`<!doctype html><title>OLYQA browser fixture</title><h1>Local page ${route === '/second' ? 'two' : 'one'}</h1>`)
   })
+
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
   const address = server.address()
-  if (!address || typeof address === 'string') throw new Error('The local browser fixture did not open a TCP port')
+
+  if (!address || typeof address === 'string') {throw new Error('The local browser fixture did not open a TCP port')}
   const url = `http://127.0.0.1:${address.port}`
   let fixture: Awaited<ReturnType<typeof setupMockBackend>> | undefined
 
@@ -38,7 +41,7 @@ test('uses native workspace tabs, project labels, command focus and browser navi
     await expect(project).toBeHidden()
     await expect(newProject).toBeFocused()
 
-    await page.getByRole('button', { name: /Toggle workspace panel/ }).click()
+    await page.getByRole('button', { name: /Toggle side panel/ }).click()
     const tools = page.getByRole('group', { name: 'Workspace tools', exact: true })
     await tools.getByRole('button', { name: 'Terminal', exact: true }).click()
     const terminals = page.getByRole('tablist', { name: 'Terminals', exact: true })

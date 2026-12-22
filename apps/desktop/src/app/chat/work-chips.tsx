@@ -15,16 +15,12 @@ export const $workChipData = atom({ added: 0, planDone: 0, planTotal: 0, removed
 
 const paneOpen = () => isPaneVisible('files') || $fileBrowserOpen.get()
 
-/** Changes / Terminal / Plan: the work pane's tabs. Terminal is always offered; Changes and Plan appear once the task has them. */
-export function WorkChips({ inPane = false }: { inPane?: boolean }) {
-  const { t } = useI18n()
-  const { added, planDone, planTotal, removed } = useStore($workChipData)
+/** The side panel's visible section, and a press that opens a section or closes it when it is already showing. */
+export function useWorkspaceSection() {
   const treeOpen = useStore($paneVisible('files'))
   const legacyOpen = useStore($fileBrowserOpen)
-  const open = treeOpen || legacyOpen
   const section = useStore($rightSidebarSection)
-  const reviewCount = useStore($reviewFiles).length
-  const active: ContextSectionId | null = open ? section : null
+  const active: ContextSectionId | null = treeOpen || legacyOpen ? section : null
 
   const select = (next: ContextSectionId) => {
     if (active === next) {
@@ -39,6 +35,16 @@ export function WorkChips({ inPane = false }: { inPane?: boolean }) {
       toggleRightSide()
     }
   }
+
+  return { active, select }
+}
+
+/** Changes / Terminal / Plan: the work pane's tabs. Terminal is always offered; Changes and Plan appear once the task has them. */
+export function WorkChips({ inPane = false }: { inPane?: boolean }) {
+  const { t } = useI18n()
+  const { added, planDone, planTotal, removed } = useStore($workChipData)
+  const reviewCount = useStore($reviewFiles).length
+  const { active, select } = useWorkspaceSection()
 
   return (
     <div aria-label={t.aroSummary.workPane} className="aro-work-segments" role="group">

@@ -4,7 +4,7 @@ import { useInRouterContext, useNavigate } from 'react-router'
 
 import { type ContextSectionId } from '@/app/right-sidebar/store'
 import { openAgentTerminal } from '@/app/right-sidebar/terminal/terminals'
-import { CAPABILITIES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import { SETTINGS_ROUTE } from '@/app/routes'
 import { Codicon } from '@/components/ui/codicon'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
@@ -13,10 +13,11 @@ import { repoStatusForCwd } from '@/store/coding-status'
 import { $activeConnectionId, $connectionsRegistry } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
-import { projectNameForCwd } from '@/store/projects'
+import { openProjectCreate, projectNameForCwd } from '@/store/projects'
 
 import type { PinnedSummaryVisibilityPreferences } from './pinned-summary'
 import { usePinnedSummaryData } from './pinned-summary-data'
+import { SummaryConnectors } from './summary-connectors'
 
 interface SummaryContentProps {
   sessionKey: string
@@ -68,7 +69,6 @@ export function PinnedSummaryContent({
   const activeTodo = summaryActiveTodo(data)
   const counted = data.todos.filter(todo => todo.status !== 'cancelled')
   const done = counted.filter(todo => todo.status === 'completed').length
-  const hasWork = summaryHasWork(data, { added, completed, removed, running })
 
   return (
     <div className="aro-summary-content">
@@ -245,7 +245,6 @@ export function PinnedSummaryContent({
           </div>
         </div>
       )}
-      {!hasWork && <p className="aro-summary-empty">{t.aroSummary.noActivity}</p>}
       <div className="aro-summary-workspace">
         <button className="aro-summary-row" onClick={() => openSection('files')} type="button">
           <Codicon name="files" />
@@ -284,12 +283,25 @@ function EnvironmentSection({
         <button className="aro-summary-row" onClick={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)} type="button">
           <Codicon name={remote ? 'cloud' : 'vm'} />
           <span className="aro-summary-label">{remote ? active?.label : t.settings.connections.kindLocal}</span>
+          <Codicon className="text-aro-ink-3" name="settings-gear" />
         </button>
         {folder ? (
-          <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
-            <Codicon name="repo" />
-            <span className="aro-summary-label">{folder}</span>
-          </button>
+          <div className="aro-summary-repo">
+            <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
+              <Codicon name="repo" />
+              <span className="aro-summary-label">{folder}</span>
+            </button>
+            <Tip label={t.aroSidebar.newProject}>
+              <button
+                aria-label={t.aroSidebar.newProject}
+                className="aro-summary-icon"
+                onClick={() => openProjectCreate()}
+                type="button"
+              >
+                <Codicon name="add" />
+              </button>
+            </Tip>
+          </div>
         ) : null}
         {status?.branch ? (
           <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
@@ -298,14 +310,7 @@ function EnvironmentSection({
           </button>
         ) : null}
       </div>
-      <button
-        className="aro-summary-row aro-summary-connectors"
-        onClick={() => navigate(`${CAPABILITIES_ROUTE}?tab=connectors`)}
-        type="button"
-      >
-        <span className="aro-summary-label">{t.aroSummary.connectors}</span>
-        <Codicon name="chevron-right" />
-      </button>
+      <SummaryConnectors />
     </>
   )
 }

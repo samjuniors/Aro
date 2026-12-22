@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
+import { Codecs, persistentAtom } from '@/lib/persisted'
 import { readJson, writeJson } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
@@ -194,13 +195,11 @@ export function isOverviewPanelVisible(
   return true
 }
 
-/**
- * Pane width below which the 300px card can no longer sit in the gutters beside
- * the 736px reading column (736 + 2 * 300 + 16). Under it the card docks to the
- * header as a full-width sheet instead of floating over the messages.
- */
-// 0: like Claude, the summary always floats as a popover under its button and never pushes the transcript down.
-export const SUMMARY_DOCK_BELOW_PX = 0
+/** Chat width from which the summary docks as a column: the 280px rail plus a readable transcript. Narrower keeps the popover. */
+export const SUMMARY_RAIL_FROM_PX = 960
+
+/** Docked, the rail is chrome like the sidebar: one remembered choice, not one per task. */
+export const $summaryRailOpen = persistentAtom('aro.desktop.summaryRailOpen', true, Codecs.bool)
 
 export interface PinnedSummaryProps {
   busy?: boolean
@@ -242,7 +241,27 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     }
   }, [busy, sessionKey])
 
-  const open = (hasWork || busy || wanted) && isOverviewPanelVisible(
+  const panelId = useId()
+  const anchorRef = useRef<HTMLDivElement>(null)
+  const railOpen = useStore($summaryRailOpen)
+  const [rail, setRail] = useState(false)
+
+  // Measure the chat pane, not the window: the sidebar and workspace panel both narrow it.
+  useEffect(() => {
+    const screen = anchorRef.current?.closest('[data-aro-chat-screen]')
+
+    if (!screen || typeof ResizeObserver === 'undefined') {
+      return
+    }
+
+    const observer = new ResizeObserver(([entry]) => setRail((entry?.contentRect.width ?? 0) >= SUMMARY_RAIL_FROM_PX))
+
+    observer.observe(screen)
+
+    return () => observer.disconnect()
+  }, [])
+
+  const popoverOpen = (hasWork || busy || wanted) && isOverviewPanelVisible(
     sessionKey,
     fileBrowserOpen,
     workspacePct,
@@ -251,6 +270,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     manualClosed[sessionKey] ?? false
   )
 
+  const open = rail ? railOpen : popoverOpen
 
   useEffect(() => {
     if (!fileBrowserOpen) {
@@ -307,30 +327,13 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     $summaryVisibility.setKey(sessionKey, open)
   }, [sessionKey, open])
 
-  const panelId = useId()
-  const anchorRef = useRef<HTMLDivElement>(null)
-  const sheetRef = useRef<HTMLElement>(null)
-  const [docked, setDocked] = useState(false)
+  const handleToggle = () => {
+    if (rail) {
+      $summaryRailOpen.set(!railOpen)
 
-  // Presentation only: measure the chat pane, not the window, because the
-  // sidebar and workspace panel both narrow it.
-  useEffect(() => {
-    const screen = anchorRef.current?.closest('[data-aro-chat-screen]')
-
-    if (!screen || typeof ResizeObserver === 'undefined') {
       return
     }
 
-    const observer = new ResizeObserver(([entry]) => {
-      setDocked((entry?.contentRect.width ?? Infinity) < SUMMARY_DOCK_BELOW_PX)
-    })
-
-    observer.observe(screen)
-
-    return () => observer.disconnect()
-  }, [])
-
-  const handleToggle = () => {
     $summaryWanted.setKey(sessionKey, true)
     const isWsOpen = fileBrowserOpen && workspacePct > 0
 
@@ -354,29 +357,6 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     }
   }
 
-  // Docked: the header grows by the sheet's measured height so the transcript
-  // starts below it instead of sitting underneath. Instant, never animated
-  // (layout property); the sheet itself still fades.
-  useEffect(() => {
-    const screen = anchorRef.current?.closest<HTMLElement>('[data-aro-chat-screen]')
-    const sheet = sheetRef.current
-
-    if (!screen || !sheet || !docked || !open || typeof ResizeObserver === 'undefined') {
-      return
-    }
-
-    const apply = () => screen.style.setProperty('--aro-summary-dock-h', `${sheet.offsetHeight}px`)
-    apply()
-
-    const observer = new ResizeObserver(apply)
-    observer.observe(sheet)
-
-    return () => {
-      observer.disconnect()
-      screen.style.removeProperty('--aro-summary-dock-h')
-    }
-  }, [docked, open])
-
   const openSection = (section: ContextSectionId) => {
     openWorkspaceTab(section)
 
@@ -391,7 +371,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
 
   return (
-    <div className="aro-pinned-summary-anchor" data-docked={docked || undefined} ref={anchorRef}>
+    <div className="aro-pinned-summary-anchor" data-rail={rail || undefined} ref={anchorRef}>
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}
@@ -416,7 +396,6 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
         )}
         id={panelId}
         inert={!open}
-        ref={sheetRef}
       >
         {/* The titlebar toggle owns visibility; the card owns its disclosure. */}
         <div className="flex min-w-0 items-center justify-between gap-1.5 pb-1">

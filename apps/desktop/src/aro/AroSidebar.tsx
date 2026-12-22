@@ -31,7 +31,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { deleteSession, renameSession } from '@/api/sessions'
+import { PrTag } from '@/app/chat/pr-tag'
 import { WorktreeDialog } from '@/app/chat/sidebar/projects/worktree-dialog'
+import { useSessionPullRequests } from '@/app/chat/sidebar/use-session-pull-requests'
 import { openSession } from '@/app/open-session'
 import { CAPABILITIES_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
@@ -81,8 +83,10 @@ import {
   setActiveProject,
   updateProject
 } from '@/store/projects'
+import { $pullRequestsByBranch, sessionPrKey } from '@/store/pull-requests'
 import {
   $activeSessionId,
+  $connection,
   $currentModel,
   $currentProvider,
   $gatewayState,
@@ -108,6 +112,7 @@ import {
   IconArchive,
   IconCheck,
   IconChevronDown,
+  IconCloud,
   IconCopy,
   IconFolder,
   IconMoon,
@@ -224,8 +229,13 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   // Frozen / Audit surfaces stores
   const cronJobs = useStore($cronJobs)
   const connectionsRegistry = useStore($connectionsRegistry)
+  const remote = useStore($connection)?.mode === 'remote'
+  const pullRequests = useStore($pullRequestsByBranch)
+  const gatewayReady = useStore($gatewayState) === 'open'
   const messagingOpenIds = useStore($sidebarMessagingOpenIds)
   const filtersActive = useStore($sidebarFiltersActive)
+
+  useSessionPullRequests(sessions, { ready: gatewayReady, wanted: true })
 
   // Workspace Mode (Sessions = Code | Bots = Agents)
   const productMode = useStore($aroProductMode)
@@ -386,7 +396,6 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   }, [visibleSessions, pinnedIds, archiveMode])
 
   const gatewayState = useStore($gatewayState)
-  const gatewayReady = gatewayState === 'open'
 
   // Refresh projects and authoritative tree on load & whenever gateway connects or profile changes
   useEffect(() => {
@@ -464,6 +473,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   }, [effectiveProjects, pinnedProjectIds, archiveMode])
 
   const isPinnedFolded = Boolean(folds['__section_pinned__'])
+  // A search always shows its matches, folded or not.
+  const isTasksFolded = Boolean(folds['__section_tasks__']) && !search.trim()
 
   // Projects stay folded to their one-line header until the user opens them.
   // The codex shell hides the Projects heading, so its fold can't hide the groups there.
@@ -813,6 +824,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     const dot = dotStates[session.id]
     const isRunning = dot ? showsRunningArc(dot) : false
     const title = sessionTitle(session) || 'Untitled Session'
+    const prKey = sessionPrKey(session)
+    const pr = prKey ? pullRequests[prKey] : undefined
 
     const tone = attentionIds.includes(session.id)
       ? 'needs'
@@ -875,6 +888,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             {meta}
           </span>
         ) : null}
+        {pr && <PrTag className="aro-task-pr" pr={pr} />}
         {session.ended_at && session.ended_at < 0 && (
           <i className="size-[5.5px] shrink-0 rounded-full bg-aro-rose" title={t.aroSidebar.sessionError} />
         )}
@@ -1101,6 +1115,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             />
             <IconFolder className="aro-project-folder shrink-0" size={14} style={{ color, fill: `${color}25` }} />
             <span className="rail-label truncate text-aro-sm font-medium text-aro-ink-2">{project.name}</span>
+            {remote && <IconCloud className="aro-project-cloud shrink-0 text-aro-ink-3" size={14} />}
             {isPinned && <IconPin className="text-aro-amber-soft shrink-0" size={10} />}
             <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100">
               {items.length || ''}
@@ -1553,51 +1568,47 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 )}
 
                 {/* ── 1. PINNED SECTION (Collapsible with Down Arrow) ── */}
-                <div className="mb-2" data-sidebar-pinned={totalPinnedCount ? 'populated' : 'empty'}>
-                  <button
-                    aria-label={`${isPinnedFolded ? 'Expand' : 'Collapse'} Pinned`}
-                    className="flex w-full min-w-0 items-center gap-1.5 rounded-control px-2 py-1 text-left transition-colors hover:bg-aro-hover/60 group/section"
-                    data-sidebar-section-heading="pinned"
-                    onClick={() =>
-                      setFolds(prev => ({
-                        ...prev,
-                        __section_pinned__: !prev.__section_pinned__
-                      }))
-                    }
-                    type="button"
-                  >
-                    <IconChevronDown
-                      className={cn(
-                        'shrink-0 text-aro-ink-4 transition-transform duration-aro-slow',
-                        isPinnedFolded && '-rotate-90'
-                      )}
-                      size={12}
-                    />
-                    <IconPin className="shrink-0 text-aro-amber-soft" size={12} />
-                    <span className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
-                      Pinned
-                    </span>
-                    {totalPinnedCount > 0 && (
+                {totalPinnedCount > 0 && (
+                  <div className="mb-2" data-sidebar-pinned>
+                    <button
+                      aria-label={`${isPinnedFolded ? 'Expand' : 'Collapse'} Pinned`}
+                      className="flex w-full min-w-0 items-center gap-1.5 rounded-control px-2 py-1 text-left transition-colors hover:bg-aro-hover/60 group/section"
+                      data-sidebar-section-heading="pinned"
+                      onClick={() =>
+                        setFolds(prev => ({
+                          ...prev,
+                          __section_pinned__: !prev.__section_pinned__
+                        }))
+                      }
+                      type="button"
+                    >
+                      <IconChevronDown
+                        className={cn(
+                          'shrink-0 text-aro-ink-4 transition-transform duration-aro-slow',
+                          isPinnedFolded && '-rotate-90'
+                        )}
+                        size={12}
+                      />
+                      <IconPin className="shrink-0 text-aro-amber-soft" size={12} />
+                      <span className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
+                        Pinned
+                      </span>
                       <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">
                         {totalPinnedCount}
                       </span>
+                    </button>
+
+                    {!isPinnedFolded && (
+                      <div className="mt-0.5 space-y-0.5">
+                        {/* Pinned Projects */}
+                        {pinnedProjectsList.map(renderProjectGroup)}
+
+                        {/* Pinned Sessions */}
+                        {pinnedSessions.map(renderSessionRow)}
+                      </div>
                     )}
-                  </button>
-
-                  {!isPinnedFolded && (
-                    <div className="mt-0.5 space-y-0.5">
-                      {/* Pinned Projects */}
-                      {pinnedProjectsList.map(renderProjectGroup)}
-
-                      {/* Pinned Sessions */}
-                      {pinnedSessions.map(renderSessionRow)}
-
-                      {totalPinnedCount === 0 && (
-                        <p className="py-1 px-3 text-aro-xs text-aro-ink-4 italic">{t.aroSidebar.noPinned}</p>
-                      )}
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {/* ── 2. PROJECTS SECTION (Collapsible with Down Arrow) ── */}
                 <div className="aro-projects-section mt-2 mb-2" hidden={!projectGroups.length && !search}>
@@ -1679,26 +1690,44 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 {/* Tasks outside any project, live ones first */}
                 {taskSessions.length > 0 && (
                   <div className="mt-2" data-sidebar-tasks>
-                    <p className="sidebar-section-label">
-                      <span className="aro-default-recents-label">{t.aroSidebar.unassignedSessions}</span>
-                      <span className="aro-codex-recents-label">{t.aroSidebar.tasks}</span>
-                    </p>
-                    <div className="space-y-0.5">
-                      {(search.trim() || showAllTasks ? taskSessions : taskSessions.slice(0, TASKS_SHOWN)).map(
-                        renderSessionRow
-                      )}
-                    </div>
-                    {!search.trim() && taskSessions.length > TASKS_SHOWN ? (
-                      <button
-                        className="aro-show-more-row"
-                        onClick={() => setShowAllTasks(open => !open)}
-                        type="button"
-                      >
-                        {showAllTasks
-                          ? t.aroSidebar.showLess
-                          : t.aroSidebar.showMore(taskSessions.length - TASKS_SHOWN)}
-                      </button>
-                    ) : null}
+                    <button
+                      aria-expanded={!isTasksFolded}
+                      className="flex w-full min-w-0 items-center gap-1.5 rounded-control px-2 py-1 text-left transition-colors hover:bg-aro-hover/60"
+                      data-sidebar-section-heading="tasks"
+                      onClick={() => setFolds(prev => ({ ...prev, __section_tasks__: !isTasksFolded }))}
+                      type="button"
+                    >
+                      <IconChevronDown
+                        className={cn(
+                          'shrink-0 text-aro-ink-4 transition-transform duration-aro-slow',
+                          isTasksFolded && '-rotate-90'
+                        )}
+                        size={12}
+                      />
+                      <span className="text-aro-xs font-semibold text-aro-ink-3">
+                        {projectGroups.length ? t.aroSidebar.noFolder : t.aroSidebar.tasks}
+                      </span>
+                    </button>
+                    {!isTasksFolded && (
+                      <>
+                        <div className="space-y-0.5">
+                          {(search.trim() || showAllTasks ? taskSessions : taskSessions.slice(0, TASKS_SHOWN)).map(
+                            renderSessionRow
+                          )}
+                        </div>
+                        {!search.trim() && taskSessions.length > TASKS_SHOWN ? (
+                          <button
+                            className="aro-show-more-row"
+                            onClick={() => setShowAllTasks(open => !open)}
+                            type="button"
+                          >
+                            {showAllTasks
+                              ? t.aroSidebar.showLess
+                              : t.aroSidebar.showMore(taskSessions.length - TASKS_SHOWN)}
+                          </button>
+                        ) : null}
+                      </>
+                    )}
                   </div>
                 )}
 

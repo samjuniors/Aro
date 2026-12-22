@@ -4135,7 +4135,17 @@ export const frOverrides = {
     changes: 'Modifications',
     fleet: 'Flotte',
     viewSources: 'Afficher les sources',
-    noActivity: 'Aucune activité dans cette session pour l’instant'
+    addConnector: 'Ajouter un connecteur'
+  },
+  aroWorkStrip: {
+    ready: 'Prêt',
+    working: 'En cours',
+    waiting: 'En attente de vous',
+    offline: 'Hors ligne',
+    cost: 'Coût de la session',
+    review: 'Vérifier',
+    audit: 'Audit',
+    details: 'Détails'
   },
   aroHub: {
     hubAria: 'Hub de compétences OLYQA',
@@ -4458,6 +4468,7 @@ export const frOverrides = {
     replay: 'Revoir la visite'
   },
   aroSidebar: {
+    noFolder: 'Sans dossier',
     runningTurn: 'Tour en cours',
     sessionError: 'Erreur de session',
     archiveChat: 'Archiver la conversation',
@@ -4485,7 +4496,6 @@ export const frOverrides = {
     activeSessions: 'Sessions actives',
     newProject: 'Nouveau projet',
     createProject: 'Créer un projet',
-    unassignedSessions: 'Sessions non assignées',
     recents: 'Récents',
     newBotChat: 'Nouvelle conversation de bot',
     searchBots: 'Rechercher bots et conversations',
@@ -6339,6 +6349,7 @@ export const frOverrides = {
       attachingFile: 'Ajout en cours…'
     },
     approval: {
+      sentLabel: 'Ce qu’OLYQA a envoyé',
       gatewayDisconnected: "La Gateway OLYQA n'est pas connectée",
       sendFailed: "Impossible d'envoyer la réponse d'approbation",
       reconnect: 'Se reconnecter',

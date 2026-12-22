@@ -1,0 +1,17 @@
+/* One line above the composer: state, cost and elapsed on the left, the checking panes on the right. */
+.aro-work-strip {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; min-height: 28px; padding-inline: 12px 8px;
+  font-size: var(--aro-text-sm); color: var(--aro-ink-3);
+}
+.aro-work-strip-state { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.aro-work-strip-state > i { width: 6px; height: 6px; flex: none; border-radius: 50%; background: var(--aro-ink-4); }
+.aro-work-strip-state[data-state='working'] > i { background: var(--aro-mint); }
+.aro-work-strip-state[data-state='waiting'] > i { background: var(--aro-amber); }
+.aro-work-strip-state[data-state='offline'] > i { background: var(--aro-rose); }
+.aro-work-strip-actions { display: flex; align-items: center; gap: 4px; margin-inline-start: auto; }
+.aro-work-strip-actions > button {
+  height: 24px; padding-inline: 8px; border-radius: var(--aro-radius-control);
+  color: inherit; background: transparent; cursor: pointer;
+}
+.aro-work-strip-actions > button:is(:hover, [aria-pressed='true']) { background: var(--aro-hover); color: var(--aro-ink); }

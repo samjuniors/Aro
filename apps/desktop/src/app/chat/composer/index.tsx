@@ -166,6 +166,7 @@ import {
   selectionLinkLabel
 } from './url-refs'
 import { VoiceActivity, VoicePlaybackActivity } from './voice-activity'
+import { WorkStrip } from './work-strip'
 
 export function ChatBar({
   busy,
@@ -1557,6 +1558,7 @@ export function ChatBar({
             />
           </StatusDrawerContent>
           <LimitNoticeBar busy={busy} gateway={gateway} sessionId={sessionId} />
+          {isAro && !hudMode && !poppedOut && <WorkStrip />}
           <ComposerPrimitive.Root
             className={cn(
               'group/composer relative w-full overflow-visible rounded-overlay',

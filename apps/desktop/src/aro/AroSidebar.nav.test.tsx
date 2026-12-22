@@ -198,8 +198,11 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     expect($pinnedSessionIds.get()).toEqual([])
     $sessions.set([])
   })
-  it('renders Pinned section header with down arrow toggle and handles expand/collapse', () => {
+  it('shows the Pinned section only once something is pinned, and it folds', () => {
+    $sessions.set([{ id: 's-pin', title: 'Fix login bug' }] as any)
     renderSidebarAt('/')
+    expect(screen.queryByRole('button', { name: 'Collapse Pinned' })).toBeNull()
+    act(() => $pinnedSessionIds.set(['s-pin']))
 
     // Pinned section button defaults to expanded ("Collapse Pinned")
     const pinnedHeader = screen.getByRole('button', { name: 'Collapse Pinned' })
@@ -213,6 +216,18 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     // Clicking again expands it
     fireEvent.click(screen.getByRole('button', { name: 'Expand Pinned' }))
     expect(screen.getByRole('button', { name: 'Collapse Pinned' })).toBeDefined()
+    $pinnedSessionIds.set([])
+    $sessions.set([])
+  })
+
+  it('folds the tasks outside any project', () => {
+    $sessions.set([{ id: 's-loose', title: 'Fix login bug' }] as any)
+    renderSidebarAt('/')
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks' }))
+    expect(screen.queryByRole('button', { name: 'Fix login bug' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks' }))
+    expect(screen.getByRole('button', { name: 'Fix login bug' })).toBeDefined()
+    $sessions.set([])
   })
 
   it('renders Projects section header with down arrow toggle and handles expand/collapse', () => {

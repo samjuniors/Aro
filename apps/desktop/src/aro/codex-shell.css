@@ -135,7 +135,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-sidebar-search, .aro-codex-theme-toggle) { display: inline-flex; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-primary-actions { padding: 4px 8px 12px; }
 /* The inherited workbench action uses !important; match it only in this preset. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 36px !important; border: none !important; background: var(--aro-new-task-bg) !important; box-shadow: none !important; padding-inline: 12px !important; font-weight: 600 !important; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 36px !important; border: none !important; background: transparent !important; box-shadow: none !important; padding-inline: 10px !important; font-weight: 600 !important; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-search-wrap { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar[data-search-open] .sidebar-search-wrap { display: block; margin-block-start: 8px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-main-nav { display: none; }
@@ -212,7 +212,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand .aro-codex-sidebar-search { margin-inline-start: auto; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar {
-  --aro-new-task-bg: var(--aro-raise);
   --aro-task-needs: #F2B33D;
   --aro-task-running: #5BC8FF;
   --aro-task-review: var(--aro-iris);
@@ -222,6 +221,7 @@
   --aro-task-running: #0B6694;
   --aro-task-review: #4A7310;
 }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action:is(:hover, [data-home]) { background: var(--aro-hover) !important; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { gap: 9px; margin-block-end: 4px; border-radius: var(--aro-radius-panel); color: var(--aro-ink); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action .rail-label { font-weight: 600; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action .rail-kbd { font-family: var(--font-mono); color: currentColor; opacity: 0.7; }
@@ -273,10 +273,9 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 8px 10px 12px;
-  padding: 8px;
-  border: 1px solid var(--aro-line);
-  border-radius: var(--aro-radius-overlay);
+  margin: 0;
+  padding: 10px 12px;
+  border-block-start: 1px solid var(--aro-line-soft);
 }
 .aro-user-avatar {
   display: inline-flex;
@@ -509,7 +508,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap > span { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
 /* Claude's sidebar has no "Projects" heading: project groups sit directly under Pinned. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section > .flex:first-child { display: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-pinned] p { font-style: normal; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-add {
   display: flex; align-items: center; justify-content: center; width: 24px; height: 24px;
   border-radius: var(--aro-radius-control); color: var(--aro-ink-4); background: transparent;
