@@ -8,7 +8,7 @@ platforms: [linux, macos, windows]
 metadata:
   hermes:
     tags: [hermes, setup, configuration, multi-agent, spawning, cli, gateway, bots, bot-mode, features, themes, skins, desktop-plugins, tui-widgets, petdex, development]
-    homepage: https://github.com/samjuniors/Aro
+    homepage: https://github.com/samjuniors/OLYQA
     related_skills: [claude-code, codex, opencode]
 ---
 
@@ -38,7 +38,7 @@ Good verification targets, cheapest first:
 
 - **Every shipped feature, one line each: https://hermes-agent.nousresearch.com/docs/llms.txt.** Start here for any "can OLYQA do X?" or "how do I do X?" — it indexes the entire documentation set with a link to the page that answers. It is generated from the docs tree on every build, so it is never behind the product. Fetch it with `web_extract`, or `curl -s https://hermes-agent.nousresearch.com/docs/llms.txt` when web tools are off. The whole documentation set in one file is at `/docs/llms-full.txt`.
 - CLI commands: `olyqa --help`, `olyqa <command> --help`, and `hermes_cli/main.py`
-- Source tree: https://github.com/samjuniors/Aro
+- Source tree: https://github.com/samjuniors/OLYQA
 
 Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this skill body describes, and the index exists so a negative answer is always checkable.
 
@@ -46,7 +46,7 @@ Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this s
 
 ```bash
 # Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)
-git clone https://github.com/samjuniors/Aro.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 
 # Interactive chat (default surface; set display.interface: tui to launch the Ink TUI instead)
 olyqa

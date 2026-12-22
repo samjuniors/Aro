@@ -22,7 +22,7 @@ def history(tmp_path):
             text=True,
         ).strip()
 
-    git("init", "--quiet", "--object-format=sha1", "--initial-branch=AroMain")
+    git("init", "--quiet", "--object-format=sha1", "--initial-branch=OLYQA")
     git("commit", "--quiet", "--allow-empty", "--message=target root")
     base = git("rev-parse", "HEAD")
     tree = git("rev-parse", "HEAD^{tree}")

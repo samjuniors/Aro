@@ -121,7 +121,7 @@ def write_report(data: dict) -> str:
         f"<!-- aro-upstream-head:{head} -->",
         "",
         f"**Hermes upstream SHA:** `{head}`  ",
-        f"**AroMain SHA:** `{data['aro_head']}`  ",
+        f"**OLYQA SHA:** `{data['aro_head']}`  ",
         f"**Window:** {data['mode']}  ",
         f"**Commits inspected:** {len(commits_found)}",
         "",
@@ -150,11 +150,11 @@ def write_report(data: dict) -> str:
         "2. Select KEEP / ADAPT / SKIP per change; do not wholesale-copy a directory.",
         "3. Include backend improvements originating in Desktop, Web, CLI or TUI; "
         "preserve the existing OLYQA UI while adapting API contracts.",
-        "4. Apply only selected changes on a separate branch based on AroMain.",
+        "4. Apply only selected changes on a separate branch based on OLYQA.",
         "5. Preserve OLYQA identity: user-visible labels, commands, config, "
         "installers and update endpoints must be OLYQA-branded.",
         "6. Preserve MIT attribution, NOTICE and necessary compatibility shims.",
-        "7. Require tests, security/brand review and owner approval before merging into AroMain.",
+        "7. Require tests, security/brand review and owner approval before merging into OLYQA.",
         "",
         "**This report cannot determine which changes are genuinely good.**",
     ]
@@ -167,7 +167,7 @@ def main() -> int:
         return inventory_main()
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("--aro", default="origin/AroMain")
+    ap.add_argument("--aro", default="origin/OLYQA")
     ap.add_argument("--upstream", default="hermes-upstream/main")
     ap.add_argument("--previous", default="")
     ap.add_argument("--limit", type=int, default=80)

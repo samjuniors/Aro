@@ -10,7 +10,7 @@ from providers import register_provider
 from providers.base import OMIT_TEMPERATURE, ProviderProfile
 
 _HEADERS = {
-    "HTTP-Referer": "https://github.com/samjuniors/Aro",
+    "HTTP-Referer": "https://github.com/samjuniors/OLYQA",
     "X-Title": "OLYQA",
     "User-Agent": f"HermesAgent/{get_version_info().base_version}",
     # Exclude brotli: httpx's brotlicffi backend has a streaming decode bug on

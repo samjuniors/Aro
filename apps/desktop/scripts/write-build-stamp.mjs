@@ -20,7 +20,7 @@ const STAMP_SCHEMA_VERSION = 1
 /** All-zero placeholder used when no real commit can be resolved. */
 export const FALLBACK_COMMIT = "0000000000000000000000000000000000000000"
 // OLYQA's default branch; the repository's `main` is a stale pre-fork snapshot.
-export const FALLBACK_BRANCH = "AroMain"
+export const FALLBACK_BRANCH = "OLYQA"
 
 const DESKTOP_ROOT = resolve(import.meta.dirname, "..")
 const REPO_ROOT = resolve(DESKTOP_ROOT, "..", "..")

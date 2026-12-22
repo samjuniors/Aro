@@ -2,7 +2,7 @@
 Status: proposed
 Date / Author: 2026-12-16 / scheduled competitor watch (CW-11), awaiting founder review
 Context: CW-11 asked what resume does when a chat's stored model/provider is no longer available
-(Antigravity 2.40 and Kimi Code 2.7.3 fixed the same class). Verified 2026-12-16 on AroMain 75deda86 by
+(Antigravity 2.40 and Kimi Code 2.7.3 fixed the same class). Verified 2026-12-16 on OLYQA 75deda86 by
 calling `_stored_session_runtime_overrides` + `_resolve_agent_model_runtime` against a temp HERMES_HOME
 (profile default `openrouter`):
 (a) a known provider with no credentials (`anthropic`) hard-fails with `AuthError` unless a fallback

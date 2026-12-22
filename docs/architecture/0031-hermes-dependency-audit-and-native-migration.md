@@ -352,7 +352,7 @@ HERMES_INDEX_URL = "https://hermes-agent.nousresearch.com/docs/api/skills-index.
 
 ## 9. Next Steps (Phased Implementation)
 
-1. **Feature Branch:** Create `feat/aro-native-runtime-migration-20261121` targeting `AroMain`.
+1. **Feature Branch:** Create `feat/aro-native-runtime-migration-20261121` targeting `OLYQA`.
 2. **Native Runtime Cutover:**
    - Wire `apps/desktop/src/adapters/runtime.ts` default to `direct-stdio`.
    - Bridge `'hermes:api'` calls in Electron `main.ts` to `AroRuntimeSupervisor` when running under direct stdio.

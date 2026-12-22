@@ -2,7 +2,7 @@
 
 Renders any content as colored ASCII character video. Audio, video, images, text, or pure math in, MP4/GIF/PNG sequence out. Full RGB color per character cell, 1080p 24fps default. No GPU.
 
-Built for [OLYQA](https://github.com/samjuniors/Aro). Usable in any coding agent. Canonical source lives here; synced to [`NousResearch/hermes-agent/skills/creative/ascii-video`](https://github.com/samjuniors/Aro/tree/AroMain/skills/creative/ascii-video) via PR.
+Built for [OLYQA](https://github.com/samjuniors/OLYQA). Usable in any coding agent. Canonical source lives here; synced to [`NousResearch/hermes-agent/skills/creative/ascii-video`](https://github.com/samjuniors/OLYQA/tree/OLYQA/skills/creative/ascii-video) via PR.
 
 ## What this is
 

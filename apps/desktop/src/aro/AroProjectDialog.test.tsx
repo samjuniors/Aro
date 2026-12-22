@@ -263,12 +263,12 @@ describe('AroProjectDialog', () => {
       render(<AroProjectDialog />)
 
       fireEvent.change(screen.getByLabelText('Or clone a Git repository'), {
-        target: { value: ' https://github.com/samjuniors/aro.git ' }
+        target: { value: ' https://github.com/samjuniors/OLYQA.git ' }
       })
       fireEvent.click(screen.getByRole('button', { name: 'Clone' }))
 
       await screen.findByDisplayValue('aro')
-      expect(cloneRepository).toHaveBeenCalledWith('https://github.com/samjuniors/aro.git')
+      expect(cloneRepository).toHaveBeenCalledWith('https://github.com/samjuniors/OLYQA.git')
 
       fireEvent.click(screen.getByRole('button', { name: 'Create project' }))
       await waitFor(() =>

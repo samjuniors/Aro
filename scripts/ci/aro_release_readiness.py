@@ -22,9 +22,9 @@ def audit_repository(root: Path = ROOT) -> list[str]:
     checks = {
         "README.md": ("OLYQA", "docs/RELEASING.md"),
         "INSTALL.md": ("setup-olyqa.ps1", "OLYQA"),
-        "CONTRIBUTING.md": ("AroMain", "OLYQA"),
+        "CONTRIBUTING.md": ("OLYQA",),
         ".github/CODEOWNERS": ("@samjuniors",),
-        "SECURITY.md": ("samjuniors/Aro/security/advisories/new",),
+        "SECURITY.md": ("samjuniors/OLYQA/security/advisories/new",),
     }
     for filename, expected in checks.items():
         path = root / filename
@@ -49,8 +49,8 @@ def audit_repository(root: Path = ROOT) -> list[str]:
     except (ValueError, OSError) as exc:
         errors.append(f"invalid package.json: {exc}")
     builder = (root / "apps/desktop/electron-builder.config.cjs").read_text(encoding="utf-8-sig")
-    if "'samjuniors/Aro'" not in builder:
-        errors.append("builder fallback must point to samjuniors/Aro")
+    if "'samjuniors/OLYQA'" not in builder:
+        errors.append("builder fallback must point to samjuniors/OLYQA")
     smoke = (root / ".github/workflows/desktop-bundle-smoke.yml").read_text(encoding="utf-8-sig")
     if "product=AroBundled" not in smoke:
         errors.append("desktop smoke must select AroBundled artifacts")

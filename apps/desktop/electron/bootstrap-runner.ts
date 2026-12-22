@@ -50,7 +50,7 @@ const STAMP_COMMIT_RE = /^[0-9a-f]{7,40}$/i
 const FALLBACK_COMMIT_RE = /^0{7,40}$/
 // OLYQA's default branch. Always passed to the installer, whose own default is the
 // repo's stale pre-fork `main` (channel/commit builds stamp branch: null).
-const FALLBACK_BRANCH = 'AroMain'
+const FALLBACK_BRANCH = 'OLYQA'
 
 function isPinnedCommit(commit) {
   return typeof commit === 'string' && STAMP_COMMIT_RE.test(commit) && !FALLBACK_COMMIT_RE.test(commit)
@@ -228,7 +228,7 @@ function cachedScriptPath(hermesHome, cacheKey) {
 
 // OLYQA's public repository. The first-run installer is fetched from here and clones from here
 // (HERMES_REPO_URL below), so a packaged OLYQA never installs upstream Hermes.
-const ARO_RUNTIME_REPOSITORY = 'samjuniors/Aro'
+const ARO_RUNTIME_REPOSITORY = 'samjuniors/OLYQA'
 
 function installScriptUrl(ref) {
   return `https://raw.githubusercontent.com/${ARO_RUNTIME_REPOSITORY}/${ref}/scripts/${installScriptName()}`

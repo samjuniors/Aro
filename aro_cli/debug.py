@@ -551,11 +551,11 @@ def run_debug_share(args):
         print(f"⚠️  {len(dpaste_urls)} of {len(result.urls)} upload(s) fell back to "
               f"dpaste.com: those pastes stay public for {expiry} day(s) and CANNOT be "
               "deleted with `olyqa debug delete`.\n"
-              "\nAttach these links to an issue at https://github.com/samjuniors/Aro/issues for support.")
+              "\nAttach these links to an issue at https://github.com/samjuniors/OLYQA/issues for support.")
     else:
         print(f"\n⏱  Pastes will auto-delete in {result.auto_delete_seconds // 3600} hours.\n"
               "To delete now:  olyqa debug delete <url>\n"
-              "\nAttach these links to an issue at https://github.com/samjuniors/Aro/issues for support.")
+              "\nAttach these links to an issue at https://github.com/samjuniors/OLYQA/issues for support.")
 
 
 def run_debug_delete(args):

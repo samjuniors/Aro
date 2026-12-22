@@ -152,7 +152,7 @@ See [Package management](../reference/package-management.md) for PM commands and
 - **Comments**: Only when explaining non-obvious intent, trade-offs, or API quirks
 - **Error handling**: Catch specific exceptions. Use `logger.warning()`/`logger.error()` with `exc_info=True` for unexpected errors
 - **Cross-platform**: Never assume Unix (see below)
-- **Profile-safe paths**: Never hardcode `~/.aro` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See [AGENTS.md](https://github.com/samjuniors/Aro/blob/AroMain/AGENTS.md#profiles-multi-instance-support) for full rules.
+- **Profile-safe paths**: Never hardcode `~/.aro` — use `get_hermes_home()` from `hermes_constants` for code paths and `display_hermes_home()` for user-facing messages. See [AGENTS.md](https://github.com/samjuniors/OLYQA/blob/OLYQA/AGENTS.md#profiles-multi-instance-support) for full rules.
 
 ## Cross-Platform Compatibility
 
@@ -295,7 +295,7 @@ When you ask OLYQA to review a PR in a repository that has `.agents/checks/`, te
 
 ## Reporting Issues
 
-- Use [GitHub Issues](https://github.com/samjuniors/Aro/issues)
+- Use [GitHub Issues](https://github.com/samjuniors/OLYQA/issues)
 - Include: OS, Python version, OLYQA version (`olyqa --version`), full error traceback
 - Include steps to reproduce
 - Check existing issues before creating duplicates
@@ -309,4 +309,4 @@ When you ask OLYQA to review a PR in a repository that has `.agents/checks/`, te
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/samjuniors/Aro/blob/AroMain/LICENSE).
+By contributing, you agree that your contributions will be licensed under the [MIT License](https://github.com/samjuniors/OLYQA/blob/OLYQA/LICENSE).
