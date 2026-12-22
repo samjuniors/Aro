@@ -51,6 +51,9 @@ export interface NativeSessionInfo {
   ended_at: null
   message_count: number
   source: string | null
+  cwd?: string
+  git_branch?: string
+  git_repo_root?: string
   model: null
   is_active: boolean
   input_tokens: number
@@ -78,6 +81,10 @@ export function toNativeSessionInfo(rows: unknown, profile: string): NativeSessi
       ended_at: null,
       message_count: typeof row.message_count === 'number' ? row.message_count : 0,
       source: typeof row.source === 'string' && row.source ? row.source : null,
+      // Workspace fields: without them a project's chats lose their folder in the sidebar and composer.
+      ...(typeof row.cwd === 'string' && row.cwd ? { cwd: row.cwd } : {}),
+      ...(typeof row.git_branch === 'string' && row.git_branch ? { git_branch: row.git_branch } : {}),
+      ...(typeof row.git_repo_root === 'string' && row.git_repo_root ? { git_repo_root: row.git_repo_root } : {}),
       model: null,
       is_active: false,
       // Usage is not part of the compact row; zero means "not reported", never fabricated spend.

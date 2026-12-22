@@ -284,10 +284,6 @@
         {
           "id": "stealth/union-alpha",
           "description": "free, stealth model"
-        },
-        {
-          "id": "stealth/space-bunny-alpha",
-          "description": "free, stealth model"
         }
       ]
     },
@@ -450,9 +446,6 @@
         },
         {
           "id": "upstage/solar-mini4"
-        },
-        {
-          "id": "stealth/space-bunny-alpha"
         }
       ]
     }
