@@ -7,7 +7,7 @@
   "author": "samjuniors",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/samjuniors/Aro.git"
+    "url": "git+https://github.com/samjuniors/OLYQA.git"
   },
   "type": "module",
   "main": "dist/electron-main.mjs",

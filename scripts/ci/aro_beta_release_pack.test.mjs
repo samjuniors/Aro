@@ -71,11 +71,11 @@ test('packaged updater must point at the public mirror, not the private repo', (
   const feedErrors = () => inspectPackagedApp(dir, '1.0.0-beta.2').filter(message => message.includes('updater'))
   try {
     write('aro-public')
-    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/Aro'])
-    write('Aro')
+    assert.deepEqual(feedErrors(), ['Packaged updater points away from samjuniors/OLYQA'])
+    write('OLYQA')
     assert.deepEqual(feedErrors(), [])
     for (const override of ['host: elsewhere.example', 'protocol: http', 'private: true', 'repo: aro-public']) {
-      write('Aro')
+      write('OLYQA')
       fs.appendFileSync(path.join(resources, 'app-update.yml'), `${override}\n`)
       assert.notEqual(feedErrors().length, 0, `accepted updater override: ${override}`)
     }
@@ -91,7 +91,7 @@ test('candidate source must match the commit advertised by the mirror tag and re
     '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
     '-c', 'commit.gpgSign=false', '-c', 'tag.gpgSign=false', ...args
   ], { cwd: scratch.path, encoding: 'utf8' }).trim()
-  git('init', '--quiet', '--initial-branch=AroMain')
+  git('init', '--quiet', '--initial-branch=OLYQA')
   git('commit', '--quiet', '--allow-empty', '-m', 'candidate snapshot')
   const commit = git('rev-parse', 'HEAD')
   const tag = 'v1.0.0-beta.2'

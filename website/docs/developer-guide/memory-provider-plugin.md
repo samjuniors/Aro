@@ -18,7 +18,7 @@ OLYQA discovers memory providers from four sources, in this precedence order:
 
 | Source | Location | Notes |
 |---|---|---|
-| Bundled | `plugins/memory/<name>/` | Ships with OLYQA. Closed to new providers — see [CONTRIBUTING](https://github.com/samjuniors/Aro/blob/AroMain/CONTRIBUTING.md). |
+| Bundled | `plugins/memory/<name>/` | Ships with OLYQA. Closed to new providers — see [CONTRIBUTING](https://github.com/samjuniors/OLYQA/blob/OLYQA/CONTRIBUTING.md). |
 | User | `$HERMES_HOME/plugins/<name>/` | Dropped in by the user, per profile. |
 | Project | `./.hermes/plugins/<name>/` | Opt-in via `HERMES_ENABLE_PROJECT_PLUGINS=1`. |
 | Package | `hermes_agent.memory_providers` entry point | Distribution supplied by the installation owner; nothing to copy. |

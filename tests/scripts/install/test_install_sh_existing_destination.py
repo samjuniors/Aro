@@ -44,7 +44,7 @@ def test_unrelated_destination_is_refused_untouched(tmp_path, shape):
     after = sorted(str(p.relative_to(dest)) for p in dest.rglob("*")) if dest.is_dir() else dest.read_text()
     assert after == before, "refusal must not nest a tree/ inside or alter the destination"
     assert not (dest / "tree").exists()
-    assert not list(tmp_path.glob(".hermes-clone-*"))
+    assert not list(tmp_path.glob(".olyqa-clone-*"))
 
 
 def test_empty_destination_directory_becomes_the_checkout(tmp_path):

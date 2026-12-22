@@ -12,4 +12,4 @@ Acceptance: Security cherry-pick process documented; no unvetted bulk upstream m
 
 ## Supersession note (2026-10-28)
 
-Owner has changed the decision from *security fixes only* to **automatic upstream discovery and selective Aro-native feature/fix intake**, with pruning on a staging branch **before** any merge into `AroMain`. Read [ADR 0022](0022-aro-curated-upstream-evolution.md) for the active direction. No automatic merge to `AroMain`; continue ADR 0021's security-review discipline.
+Owner has changed the decision from *security fixes only* to **automatic upstream discovery and selective Aro-native feature/fix intake**, with pruning on a staging branch **before** any merge into `OLYQA`. Read [ADR 0022](0022-aro-curated-upstream-evolution.md) for the active direction. No automatic merge to `OLYQA`; continue ADR 0021's security-review discipline.

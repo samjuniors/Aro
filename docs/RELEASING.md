@@ -1,6 +1,6 @@
 # OLYQA release policy
 
-**Release owner:** samjuniors. **Source of truth:** `AroMain`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
+**Release owner:** samjuniors. **Source of truth:** `OLYQA`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
 
 ## Current finding (November 17, 2026)
 
@@ -10,7 +10,7 @@ The `0.0.0` values in the source manifests are **intentional development placeho
 
 ## Release checklist
 
-1. Create a reviewed release-preparation branch from `AroMain`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
+1. Create a reviewed release-preparation branch from `OLYQA`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
 2. Confirm the correct OLYQA product identity in the Windows executable, installer name, Add/Remove Programs entry, About panel, and update metadata. No unrelated upstream project may appear in user-facing paths or links.
 3. Build using the repository's controlled native builder, not an ad hoc `npm run dist` publish. Validate build provenance and that packaged version matches the proposed tag exactly.
 4. Run Windows clean install, first run, onboarding, provider configuration, agent execution, browser/tool permissions, update, rollback, and uninstall tests. Exercise a non-production profile and disposable credentials.
@@ -121,7 +121,12 @@ before the GitHub Release is published.
 ## Release branch (from beta.2)
 
 `samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
-`AroMain` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
+
+`AroMain` is frozen at the 1.0.0 commit (`fddd3527`). OLYQA 1.0.0 desktop builds download
+their runtime from that branch by name during first-run setup, so keep it: never merge into it,
+move it or delete it.
+
+`OLYQA` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
 ships code to users, so move it only to a commit that has passed the gates above, at the same time
 as you push the release tag:

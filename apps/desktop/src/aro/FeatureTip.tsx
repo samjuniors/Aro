@@ -4,9 +4,7 @@ import { type ReactNode, useState } from 'react'
 
 import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
-import { $firstRunSetupVisible } from '@/store/first-run'
-import { $desktopOnboarding } from '@/store/onboarding'
-import { $onboardingSurfaces } from '@/store/onboarding-presence'
+import { $onboardingSettled } from '@/store/onboarding-settled'
 
 const seenKey = (id: string) => `aro.featureTip.${id}`
 
@@ -25,17 +23,8 @@ export function FeatureTip({
 }) {
   const { t } = useI18n()
   const [open, setOpen] = useState(() => readKey(seenKey(id)) !== '1')
-  const firstRunSetup = useStore($firstRunSetupVisible)
-  const onboarding = useStore($desktopOnboarding)
-  const surfaces = useStore($onboardingSurfaces)
-
   // The sidebar mounts behind the setup and sign-in screens; never tip over them.
-  const settled =
-    !firstRunSetup &&
-    (onboarding.configured === true || onboarding.firstRunSkipped) &&
-    !onboarding.manual &&
-    !onboarding.freeTierReady &&
-    surfaces.size === 0
+  const settled = useStore($onboardingSettled)
 
   const close = () => {
     writeKey(seenKey(id), '1')

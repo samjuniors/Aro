@@ -1,6 +1,6 @@
 # Hermes Desktop WIRE BASELINE — @ merge-base `1cb25c3e335a`
 
-**Commit:** `1cb25c3e335a1f9752d9008282f3f0e6ef825ec9` — "refactor(dashboard): single origin_mismatch return in WS origin guard" (fork `samjuniors/Aro` ∩ upstream `NousResearch/hermes-agent`)
+**Commit:** `1cb25c3e335a1f9752d9008282f3f0e6ef825ec9` — "refactor(dashboard): single origin_mismatch return in WS origin guard" (fork `samjuniors/OLYQA` ∩ upstream `NousResearch/hermes-agent`)
 **Scope:** Sections A–F are the ORIGINAL Hermes UI at the merge-base (the parity allow-list). Section G is fork-added wire from the branch `ui-port/2026-10-09` @ `6a5b698aad`, clearly separated.
 **Method:** Read-only git plumbing (`git show` / `git grep` / `git ls-tree`) against the merge-base tree. All `file:line` refs are to the merge-base tree unless marked (CURRENT).
 **Consumer contract:** the ported UI may ONLY call things in A–F (plus G where the fork surface is intentionally extended). This is the Phase 5 parity-gate document.

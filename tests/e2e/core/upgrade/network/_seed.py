@@ -8,7 +8,7 @@ own; each cell then publishes a NEW upstream commit (or a new release record), s
 a real fetch, checkout and rebuild, never the "already current" branch.
 
 After the seed the sandbox loses the ``insteadOf`` rewrite: the checkout's origin is the official
-``https://github.com/samjuniors/Aro.git`` again, and inside the namespace the only way
+``https://github.com/samjuniors/OLYQA.git`` again, and inside the namespace the only way
 to reach it is the test's proxy, which routes ``github.com`` to a git smart-HTTP server over the
 same bare origin. The partial clone (``--filter=tree:0``) makes every lazy tree/blob fetch of the
 checkout cross that proxy too.
@@ -36,7 +36,7 @@ from tests.e2e.core.upgrade import _install_helpers as I
 from tests.e2e.core.upgrade.network import _netedge as N
 
 ASSETS = "hermes-assets.nousresearch.com"
-REPOSITORY = "samjuniors/Aro"
+REPOSITORY = "samjuniors/OLYQA"
 # Hosts a correctly isolated update must never reach directly; with the proxy they appear in
 # the proxy log as "refused" (the proxy has no route for them).
 PUBLIC_INDEXES = ("pypi.org", "files.pythonhosted.org", "registry.npmjs.org")
@@ -200,8 +200,8 @@ def seed_install(root: Path) -> Installed:
     # From here on the checkout talks to the official URL, which only the proxy can serve.
     (sb.home / ".gitconfig").write_text("", encoding="utf-8")
     gitroot = root / "gitroot"
-    (gitroot / "samjuniors").mkdir(parents=True, exist_ok=True)
-    (gitroot / "samjuniors" / "Aro.git").symlink_to(origin)
+    (gitroot / REPOSITORY).parent.mkdir(parents=True, exist_ok=True)
+    (gitroot / f"{REPOSITORY}.git").symlink_to(origin)
     ca = N.TestCA(root / "corporate-ca")
     inst = Installed(root, sb, origin, gitroot, ca, ca.os_trust_store(root / "corporate-ca" / "etc-ssl-certs"))
     assert_isolated(inst)

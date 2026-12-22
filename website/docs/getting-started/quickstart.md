@@ -52,7 +52,7 @@ Pick the row that matches your goal:
 
 ## 1. Install OLYQA
 ### With the OLYQA Desktop installer on macOS or Windows (recommended)
-To easily install the command-line and desktop applications, [download the OLYQA Desktop installer](https://github.com/samjuniors/Aro/releases) from our website and run it.
+To easily install the command-line and desktop applications, [download the OLYQA Desktop installer](https://github.com/samjuniors/OLYQA/releases) from our website and run it.
 
 ### Without OLYQA Desktop:
 For a command-line only install without OLYQA Desktop, run:
@@ -61,14 +61,14 @@ For aarch64 Android devices, use the separate [Termux APT guide](./termux.md).
 
 #### Linux / macOS / WSL2
 ```bash
-git clone https://github.com/samjuniors/Aro.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 #### Windows (native)
 
 Run in powershell:
 ```powershell
-git clone https://github.com/samjuniors/Aro.git; cd Aro; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 ```
 
 After it finishes, reload your shell:

@@ -6,7 +6,7 @@ scope for vulnerability reports.
 
 ## 1. Reporting a Vulnerability
 
-Report privately via [GitHub Security Advisories](https://github.com/samjuniors/Aro/security/advisories/new)
+Report privately via [GitHub Security Advisories](https://github.com/samjuniors/OLYQA/security/advisories/new)
 to the OLYQA maintainers. Do not open public issues for
 security vulnerabilities. **OLYQA Agent does not operate a bug
 bounty program.**
@@ -18,7 +18,7 @@ A useful report includes:
   (e.g. `path/to/file.py:120-145`).
 - Environment details (`olyqa --help`, commit SHA, OS, Python
   version).
-- A reproduction against `AroMain` or the latest release.
+- A reproduction against `OLYQA` or the latest release.
 - A statement of which trust boundary in §2 is crossed.
 
 Please read §2 and §3 before submitting. Reports that demonstrate
