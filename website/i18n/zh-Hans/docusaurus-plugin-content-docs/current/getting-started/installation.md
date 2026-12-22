@@ -15,7 +15,7 @@ description: "在 Linux、macOS、WSL2 或原生 Windows 上安装 OLYQA"
 基于 git 的安装方式，跟踪 `main` 分支，可立即获取最新变更：
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 ### Windows（原生，PowerShell）
@@ -25,7 +25,7 @@ git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyq
 打开 PowerShell 并运行：
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git; cd Aro; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 ```
 
 源码安装脚本克隆仓库，再由 PM 准备 Python 3.14、Node.js、npm、ripgrep、FFmpeg 和 Python 依赖。

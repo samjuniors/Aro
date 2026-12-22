@@ -63,7 +63,7 @@ Never answer "OLYQA can't do that" from memory. OLYQA ships far more than this s
 
 ```bash
 # Install (shell installer — bootstraps PM, Python, dependencies, and the launcher)
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 
 # Interactive chat (default surface; set display.interface: tui to launch the Ink TUI instead)
 olyqa

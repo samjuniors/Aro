@@ -45,7 +45,7 @@ writing the same home while either version performs migrations.
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA
-cd Aro
+cd OLYQA
 ```
 
 For development, clone your fork instead and add the canonical repository as

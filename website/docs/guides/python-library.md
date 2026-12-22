@@ -16,7 +16,7 @@ Clone OLYQA and prepare its source environment through PM. The Bash recipe is:
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA
-cd Aro
+cd OLYQA
 source ./activate
 ```
 

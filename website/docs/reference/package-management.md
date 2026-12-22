@@ -241,7 +241,7 @@ Clone the repository and select your branch before preparing dependencies:
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA
-cd Aro
+cd OLYQA
 ```
 
 For isolated development, select a separate data home before the first PM

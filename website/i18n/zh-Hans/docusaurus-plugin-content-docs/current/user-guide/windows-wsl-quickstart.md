@@ -100,7 +100,7 @@ wsl --shutdown
 打开 WSL2 shell 后执行：
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 source ~/.bashrc
 olyqa
 ```

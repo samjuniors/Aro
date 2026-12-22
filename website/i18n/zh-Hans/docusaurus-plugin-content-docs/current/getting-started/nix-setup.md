@@ -62,7 +62,7 @@ olyqa chat
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA
-cd Aro
+cd OLYQA
 nix build
 ./result/bin/hermes setup
 ```
@@ -732,7 +732,7 @@ services.hermes-agent.settings.plugins.enabled = [
 shell 还提供 Node.js 和运行时工具。npm hook 根据输入变更刷新 JS workspaces。
 
 ```bash
-cd Aro
+cd OLYQA
 nix develop
 "$HERMES_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
 olyqa setup
@@ -744,7 +744,7 @@ olyqa chat
 包含的 `.envrc` 会自动激活开发 shell：
 
 ```bash
-cd Aro
+cd OLYQA
 direnv allow    # 仅需一次
 # Nix 复用已构建的 Python 环境，npm hook 检查 JS 输入。
 ```

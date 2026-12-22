@@ -61,14 +61,14 @@ For aarch64 Android devices, use the separate [Termux APT guide](./termux.md).
 
 #### Linux / macOS / WSL2
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 #### Windows (native)
 
 Run in powershell:
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git; cd Aro; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 ```
 
 After it finishes, reload your shell:

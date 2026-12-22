@@ -211,7 +211,7 @@ source ~/.bashrc
 # If you previously installed with sudo, clean up:
 sudo rm /usr/local/bin/hermes
 # Then re-run the standard installer
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 ---
@@ -802,7 +802,7 @@ Skills with very long descriptions are truncated to 40 characters in the Telegra
 
 1. Install OLYQA on the new machine:
    ```bash
-   git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+   git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
    ```
 
 2. On the **source machine**, create a full backup:

@@ -49,13 +49,13 @@ Prefer the terminal?
 On macOS/Linux/WSL2/Android, run
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git && cd Aro && bash ./setup-olyqa.sh
+git clone https://github.com/samjuniors/OLYQA.git && cd OLYQA && bash ./setup-olyqa.sh
 ```
 
 On Windows, run
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git; cd Aro; .\setup-olyqa.ps1
+git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 ```
 
 Prefer to review first? Download [`install.sh`](https://github.com/samjuniors/OLYQA/blob/OLYQA/setup-olyqa.sh), inspect it, then run it.

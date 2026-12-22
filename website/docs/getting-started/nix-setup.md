@@ -92,7 +92,7 @@ The `default` package adds ~700 MB to the closure. If you only need messaging pl
 
 ```bash
 git clone https://github.com/samjuniors/OLYQA
-cd Aro
+cd OLYQA
 nix develop
 olyqa setup
 ```
@@ -925,7 +925,7 @@ Python dependencies into a repository-local `.venv`. The shell also provides
 Node.js and runtime tools. Its npm hook refreshes JS workspaces when their inputs change.
 
 ```bash
-cd Aro
+cd OLYQA
 nix develop
 "$HERMES_PYTHON" -c "import sys; print(sys.executable); print(sys.version)"
 olyqa setup
@@ -937,7 +937,7 @@ olyqa chat
 The included `.envrc` activates the dev shell automatically:
 
 ```bash
-cd Aro
+cd OLYQA
 direnv allow    # one-time
 # Nix reuses its built Python environment; the npm hook checks JS inputs.
 ```
