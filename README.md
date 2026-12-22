@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
-  <a href="https://github.com/samjuniors/Aro/releases"><img alt="Status: beta" src="https://img.shields.io/badge/status-beta-orange.svg"></a>
+  <a href="https://github.com/samjuniors/OLYQA/releases/latest"><img alt="Release: 1.0.0" src="https://img.shields.io/badge/release-1.0.0-green.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
 </p>
@@ -22,7 +22,8 @@
   <a href="#why-olyqa">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
   <a href="#safety">Safety</a> ·
-  <a href="https://github.com/samjuniors/Aro/issues">Support</a>
+  <a href="CHANGELOG.md">Changelog</a> ·
+  <a href="https://github.com/samjuniors/OLYQA/issues">Support</a>
 </p>
 
 ---
@@ -35,30 +36,18 @@ $ olyqa
 > The signup form accepts empty emails. Find the bug, fix it, and add a test.
 ```
 
-> **Status: beta, heading for 1.0.** The CLI and terminal UI (`olyqa`, `olyqa --tui`) are the current release target. The OLYQA desktop app for Windows ships with the 1.0 release (see [Desktop app](#desktop-app)). Expect rough edges, and please [report them](https://github.com/samjuniors/Aro/issues).
+> **OLYQA 1.0.0 is out.** The Windows desktop app is on the [Releases page](https://github.com/samjuniors/OLYQA/releases/latest) (see [Desktop app](#desktop-app)), and the CLI and terminal UI (`olyqa`, `olyqa --tui`) install from this repository. This is a first release, so expect rough edges, and please [report them](https://github.com/samjuniors/OLYQA/issues).
 
 ## Why OLYQA
 
 - **Use any model, with your own account.** OLYQA has built-in support for Anthropic, OpenAI, Google Gemini, xAI, DeepSeek, OpenRouter, Amazon Bedrock, Google Vertex, Azure AI Foundry and about 30 other providers. It also works with local models through any OpenAI-compatible server, such as Ollama, LM Studio, vLLM or llama.cpp. You can switch models at any time, set a **fallback chain** for when a provider fails, and pool several keys for one provider.
 - **Local-first and private by default.** Sessions, memory and settings stay on your computer. OLYQA sends no telemetry by default, and it talks only to the model and services you configure.
 - **You stay in control.** OLYQA asks before it runs a risky command, and **Plan mode** lets it explore and write a plan without changing anything. File edits are checkpointed so you can roll back, and you can run an agent in an isolated **git worktree** (`olyqa -w`) so parallel tasks don't collide. When the agent reads a common credentials file, the secrets in it are masked.
-- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use Claude Code or Codex, `olyqa import-agent` brings over your instructions, permission allowlists, MCP servers and skills. It never imports credentials.
+- **Fits the setup you already have.** OLYQA reads your project's `AGENTS.md`, `CLAUDE.md` and `.cursorrules`. It connects to any **MCP** server, and it can also run as an MCP server itself. It speaks the **Agent Client Protocol** (`olyqa acp`) for editors that support it. If you already use another supported coding agent, `olyqa import-agent` can bring over its supported instructions, permission allowlists, MCP servers and skills. It never imports credentials.
 - **Built for scripts and CI.** `olyqa -z "task"` runs one task and prints only the answer. `--usage-file` writes a JSON report of tokens and estimated cost, even when the run fails.
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
-### How OLYQA compares
-
-Claude Code and Codex are mature, well-supported agents, and OLYQA is in beta. Choose OLYQA if you want one agent that works across many model vendors and local models, keeps everything on your machine, and is MIT-licensed so you can change anything.
-
-| | OLYQA | Claude Code | Codex CLI |
-| --- | --- | --- | --- |
-| License | MIT | Proprietary | Apache-2.0 |
-| Models | Any supported provider, including local models | Anthropic's Claude models | OpenAI models first, others through configuration |
-| Interfaces | CLI, terminal UI, desktop app (coming) | CLI, IDE extensions, desktop and web apps | CLI, IDE extension, cloud |
-| Maturity | Beta | Generally available | Generally available |
-
-*Based on public information as of December 2026. Check each project's documentation for current details.*
 
 ## Install
 
@@ -67,8 +56,8 @@ Claude Code and Codex are mature, well-supported agents, and OLYQA is in beta. C
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/samjuniors/Aro.git
-cd Aro
+git clone https://github.com/samjuniors/OLYQA.git
+cd OLYQA
 .\setup-olyqa.ps1
 .\activate.ps1
 ```
@@ -76,8 +65,8 @@ cd Aro
 ### macOS and Linux
 
 ```bash
-git clone https://github.com/samjuniors/Aro.git
-cd Aro
+git clone https://github.com/samjuniors/OLYQA.git
+cd OLYQA
 bash ./setup-olyqa.sh
 source ./activate
 ```
@@ -211,15 +200,15 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Its installer is published on the [Releases page](https://github.com/samjuniors/Aro/releases) starting with 1.0.
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases/latest).
 
-The first installers are not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `olyqa` command uses, and are kept when you update.
+The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `olyqa` command uses, and are kept when you update.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Development happens on the `AroMain` branch, and every change goes through review and CI.
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Development happens on the `OLYQA` branch, and every change goes through review and CI.
 
 | Folder | Contents |
 | --- | --- |
@@ -229,7 +218,7 @@ Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBU
 | [ui-tui/](ui-tui/) | Terminal UI |
 | [plugins/](plugins/) | Model providers and optional integrations |
 | [skills/](skills/) | Bundled skills |
-| [apps/desktop/](apps/desktop/) | Desktop app (in development) |
+| [apps/desktop/](apps/desktop/) | Windows desktop app |
 | [docs/](docs/) | Design records and the [release process](docs/RELEASING.md) |
 
 ## License and acknowledgments
