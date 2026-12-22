@@ -135,7 +135,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-codex-sidebar-search, .aro-codex-theme-toggle) { display: inline-flex; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-primary-actions { padding: 4px 8px 12px; }
 /* The inherited workbench action uses !important; match it only in this preset. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 36px !important; border: none !important; background: transparent !important; box-shadow: none !important; padding-inline: 10px !important; font-weight: 600 !important; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { height: 36px !important; border: none !important; background: var(--aro-new-task-bg, transparent) !important; box-shadow: none !important; padding-inline: 10px !important; font-weight: 600 !important; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-search-wrap { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar[data-search-open] .sidebar-search-wrap { display: block; margin-block-start: 8px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-main-nav { display: none; }
@@ -221,7 +221,7 @@
   --aro-task-running: #0B6694;
   --aro-task-review: #4A7310;
 }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action:is(:hover, [data-home]) { background: var(--aro-hover) !important; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action:is(:hover, [data-home]) { --aro-new-task-bg: var(--aro-hover); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action { gap: 9px; margin-block-end: 4px; border-radius: var(--aro-radius-panel); color: var(--aro-ink); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action .rail-label { font-weight: 600; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .new-session-action .rail-kbd { font-family: var(--font-mono); color: currentColor; opacity: 0.7; }
