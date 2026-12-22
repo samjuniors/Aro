@@ -39,10 +39,11 @@ const APPROVAL_MODES = [
     tone: 'text-aro-amber'
   },
   {
-    // rev3 prototype: "Ask before edits" is a blue shield.
+    // The default, safe mode stays neutral: the brand kit keeps colour for
+    // active signals, and a blue shield read as an off-palette link.
     icon: IconShield,
     id: 'manual' as ApprovalMode,
-    tone: 'text-aro-sky-fg'
+    tone: 'text-aro-ink-2'
   },
   {
     icon: IconBolt,
