@@ -3,6 +3,7 @@ import { useStore } from '@nanostores/react'
 import { useSessionView } from '@/app/chat/session-view'
 import { useWorkspaceSection } from '@/app/chat/work-chips'
 import { formatCostUsd } from '@/aro/cost-hud'
+import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { LiveDuration } from '@/lib/statusbar'
 import { $currentUsage, $gatewayState } from '@/store/session'
@@ -51,14 +52,15 @@ export function WorkStrip() {
         <button aria-pressed={active === 'changes'} onClick={() => select('changes')} type="button">
           {c.review}
         </button>
-        <button
-          aria-pressed={technical}
-          onClick={() => setToolViewMode(technical ? 'product' : 'technical')}
-          title={technical ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails}
-          type="button"
-        >
-          {c.audit}
-        </button>
+        <Tip label={technical ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails}>
+          <button
+            aria-pressed={technical}
+            onClick={() => setToolViewMode(technical ? 'product' : 'technical')}
+            type="button"
+          >
+            {c.audit}
+          </button>
+        </Tip>
         <button aria-pressed={active === 'plan'} onClick={() => select('plan')} type="button">
           {t.aroSummary.plan}
         </button>
