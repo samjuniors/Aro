@@ -424,6 +424,26 @@ jobs:
       tag-has-desktop: ${{ matrix.tag_has_desktop }}
       leg-id: ${{ matrix.leg_id }}
 
+  macos-intel:
+    # Repeat the same CLI source-install/update matrix on native x86_64.
+    # The reusable macOS workflow routes the script driver to this runner;
+    # its GUI/bundled jobs keep their own architecture-specific selection.
+    name: ${{ matrix.name }} / Intel
+    if: needs.generate-matrix.outputs.macos-legs != '0'
+    needs: generate-matrix
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.generate-matrix.outputs.macos) }}
+    uses: ./.github/workflows/install-e2e-macos-run.yml
+    with:
+      install-method: ${{ matrix.install_method }}
+      update-method: ${{ matrix.update_method }}
+      install-ref: ${{ matrix.install_ref }}
+      update-ref: ${{ matrix.update_ref }}
+      tag-has-desktop: ${{ matrix.tag_has_desktop }}
+      leg-id: ${{ matrix.leg_id }}-intel
+      runner: macos-15-intel
+
   # The leg player: one static HTML for the whole run. Uploaded BEFORE the
   # matrix legs so it exists even when every leg dies; the report job links
   # every ran leg to it with that leg's logs zip as a #zip= hash param
@@ -459,7 +479,7 @@ jobs:
   source-gate:
     name: Source matrix gate
     if: always() && inputs.release == true
-    needs: [generate-matrix, linux, windows, macos]
+    needs: [generate-matrix, linux, windows, macos, macos-intel]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -468,13 +488,14 @@ jobs:
           LINUX: ${{ needs.linux.result }}
           WINDOWS: ${{ needs.windows.result }}
           MACOS: ${{ needs.macos.result }}
+          MACOS_INTEL: ${{ needs.macos-intel.result }}
           LINUX_MATRIX: ${{ needs.generate-matrix.outputs.linux }}
           WINDOWS_MATRIX: ${{ needs.generate-matrix.outputs.windows }}
           MACOS_MATRIX: ${{ needs.generate-matrix.outputs.macos }}
         run: |
           set -euo pipefail
           fail=0
-          for os_name in LINUX WINDOWS MACOS; do
+          for os_name in LINUX WINDOWS MACOS MACOS_INTEL; do
             result="${!os_name}"
             matrix_var="${os_name}_MATRIX"
             matrix="${!matrix_var}"
@@ -501,7 +522,7 @@ jobs:
   report:
     name: Result chart
     if: always()
-    needs: [leg-player, pick-releases, linux, windows, macos, bundle-inputs, windows-bundled, macos-bundled]
+    needs: [leg-player, pick-releases, linux, windows, macos, macos-intel, bundle-inputs, windows-bundled, macos-bundled]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
