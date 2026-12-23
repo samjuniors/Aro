@@ -1343,6 +1343,8 @@ export function ChatBar({
           'min-h-[1.625rem] min-h-(--composer-input-min-height) max-h-(--composer-input-max-height) cursor-text overflow-y-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere] bg-transparent pb-1 pr-1 pt-1 leading-normal text-foreground outline-none disabled:cursor-not-allowed',
           '**:data-ref-text:cursor-default',
           stacked && 'pl-3',
+          // Room for the Tab hint, so the suggested step never runs under it.
+          nextStep && !hasComposerPayload && 'pr-11',
           inputWidthClass,
           // Inside the native Wayland HUD drag region: a drag region swallows
           // the page's mouse input whole, so the input must opt back out or it
@@ -1760,7 +1762,7 @@ export function ChatBar({
           {isAro && !hudMode && (
             // Under the card, like Claude: where OLYQA works on the left, model and effort on the right.
             <div className="aro-chiprow" data-slot="composer-rail">
-              <AroProjectPicker disabled={inputDisabled} sessionId={sessionId} />
+              <AroProjectPicker cwd={cwd} disabled={inputDisabled} sessionId={sessionId} />
               <AroRunsOn disabled={inputDisabled} />
               {cwd ? (
                 <EnvPill

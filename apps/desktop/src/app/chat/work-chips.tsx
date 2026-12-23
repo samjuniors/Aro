@@ -142,6 +142,7 @@ export function PanelToggle() {
   const treeOpen = useStore($paneVisible('files'))
   const legacyOpen = useStore($fileBrowserOpen)
   const open = treeOpen || legacyOpen
+  const { added, removed } = useStore($workChipData)
 
   return (
     <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.aroSummary.togglePanel} />} side="bottom">
@@ -151,8 +152,8 @@ export function PanelToggle() {
         className="aro-header-icon"
         data-aro-panel-toggle=""
         onClick={() => {
-          // Opening with no tabs lands on Changes rather than an empty "new tab" page.
-          if (!open && !$workspaceOpenTabs.get().length) {
+          // With no tabs yet, open on the task's changes if it has any, else on the launch list.
+          if (!open && !$workspaceOpenTabs.get().length && (added > 0 || removed > 0)) {
             openWorkspaceTab('changes')
           }
 

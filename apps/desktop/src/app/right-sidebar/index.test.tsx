@@ -227,7 +227,7 @@ describe('RightSidebarPane', () => {
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
-    expect(screen.getByText('No subagents in this session')).toBeDefined()
+    expect(screen.getByText('No subagents running')).toBeDefined()
   })
 
   it('opens the real browser page from the + menu, not a panel section', async () => {

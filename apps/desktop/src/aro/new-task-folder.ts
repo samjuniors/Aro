@@ -1,7 +1,12 @@
+import { computed } from 'nanostores'
+
 import { NO_PROJECT_ID } from '@/app/chat/sidebar/projects/workspace-groups'
 import { setAroDraftProject } from '@/aro/project-session-map'
 import { $projectScope } from '@/store/project-scope'
 import {
+  $activeProjectId,
+  $projects,
+  $projectTree,
   createProject,
   enterProject,
   followEnteredProjectCwd,
@@ -32,6 +37,13 @@ export function newTaskFolder(): string {
 
   return $currentCwd.get().trim() || resolveNewSessionCwd()
 }
+
+/** `newTaskFolder`, live, or the default folder from Settings. An atom, because the React Compiler
+ *  would keep the first answer of a plain call made while rendering. */
+export const $newTaskFolder = computed(
+  [$newChatWorkspaceTarget, $currentCwd, $projectScope, $projectTree, $projects, $activeProjectId, $configuredDefaultProjectDir],
+  (_target, _cwd, _scope, _tree, _projects, _active, fallback) => newTaskFolder() || fallback.trim()
+)
 
 /**
  * A task must run in a real project folder. When none is chosen, ask for one, make it

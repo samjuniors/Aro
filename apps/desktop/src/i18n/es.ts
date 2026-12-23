@@ -4040,6 +4040,7 @@ export const esOverrides = {
     newSession: 'Nueva sesión',
     sessionActions: 'Acciones de la sesión',
     localWorkingTree: 'Árbol de trabajo local',
+    worktree: 'worktree',
     worktrees: 'Worktrees',
     companion: 'Compañero de OLYQA',
     minimiseOrb: 'Minimizar a esfera',
@@ -4293,7 +4294,7 @@ export const esOverrides = {
     clearSearch: 'Borrar búsqueda',
     noRepo: 'Sin repositorio Git',
     treeClean: 'Árbol de trabajo limpio',
-    noSubagents: 'No hay subagentes en esta sesión',
+    noSubagents: 'No hay subagentes activos',
     fleetSubagents: 'Flota y subagentes',
     noPlan: 'Ningún plan activo',
     implPlan: 'Plan de implementación'

@@ -3098,6 +3098,7 @@ export interface Translations {
     newSession: string
     sessionActions: string
     localWorkingTree: string
+    worktree: string
     worktrees: string
     companion: string
     minimiseOrb: string

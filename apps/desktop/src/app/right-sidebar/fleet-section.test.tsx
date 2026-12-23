@@ -25,7 +25,7 @@ describe('FleetSection', () => {
   it('renders clean empty state when no subagents exist for session', () => {
     render(<FleetSection />)
 
-    expect(screen.getByText('No subagents in this session')).toBeDefined()
+    expect(screen.getByText('No subagents running')).toBeDefined()
     expect(
       screen.getByText(/When the agent delegates work to subagents or background workers/i)
     ).toBeDefined()

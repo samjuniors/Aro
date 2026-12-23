@@ -1,7 +1,10 @@
 import { atom } from 'nanostores'
 
-import { persistBoolean, readKey, storedBoolean, writeKey } from '@/lib/storage'
+import { sessionCreatedThisRun } from '@/app/session/hooks/use-session-actions/created-this-run'
+import { persistBoolean, readJson, storedBoolean, writeJson } from '@/lib/storage'
 import { modeBound } from '@/store/interface-mode'
+import { currentSessionId } from '@/store/preview-ownership'
+import { $selectedStoredSessionId } from '@/store/session'
 
 const TAKEOVER_KEY = 'hermes.desktop.terminalTakeover'
 
@@ -51,7 +54,7 @@ export type ContextSectionId =
   | 'threads'
   | 'launchpad'
 
-export const PANEL_SECTION_STORAGE_KEY = 'conductor.workspace.panel.section'
+export const CHAT_TABS_STORAGE_KEY = 'conductor.workspace.panel.byChat'
 
 // 'browser' is left out: it opens as a docked page now, so a saved section tab is dropped on load.
 const VALID_SECTIONS = new Set<ContextSectionId>([
@@ -69,94 +72,146 @@ const VALID_SECTIONS = new Set<ContextSectionId>([
   'launchpad'
 ])
 
-function readInitialSection(): ContextSectionId {
-  const stored = readKey(PANEL_SECTION_STORAGE_KEY)
-
-  if (stored && VALID_SECTIONS.has(stored as ContextSectionId)) {
-    return stored as ContextSectionId
-  }
-
-  return 'files'
+/** One chat's side panel: its open tabs, the one on screen, and the tabs the task has already been offered. */
+interface ChatTabs {
+  offered: ContextSectionId[]
+  section: ContextSectionId
+  tabs: ContextSectionId[]
 }
 
-export const $rightSidebarSection = atom<ContextSectionId>(readInitialSection())
+const MAX_CHATS = 60
+/** The new-task screen, before its chat exists. Kept in memory only, so the app always starts it clean. */
+const DRAFT = ''
+const emptyTabs = (): ChatTabs => ({ offered: [], section: 'launchpad', tabs: [] })
 
-export const WORKSPACE_OPEN_TABS_STORAGE_KEY = 'conductor.workspace.panel.openTabs'
+const validSections = (value: unknown): ContextSectionId[] =>
+  Array.isArray(value) ? value.filter(s => VALID_SECTIONS.has(s) && s !== 'launchpad') : []
 
-function includeActiveSection(tabs: ContextSectionId[]): ContextSectionId[] {
-  const activeSection = $rightSidebarSection.get()
+function readSavedChats(): Map<string, ChatTabs> {
+  const saved = readJson<Record<string, Partial<ChatTabs>>>(CHAT_TABS_STORAGE_KEY)
 
-  if (activeSection === 'launchpad' || tabs.includes(activeSection)) {
-    return tabs
-  }
+  return new Map(
+    Object.entries(saved ?? {}).map(([id, value]) => {
+      const tabs = validSections(value?.tabs)
+      const section = value?.section && tabs.includes(value.section) ? value.section : 'launchpad'
 
-  return [activeSection, ...tabs]
+      return [id, { offered: validSections(value?.offered), section, tabs }]
+    })
+  )
 }
 
-function readInitialOpenTabs(): ContextSectionId[] {
-  const stored = readKey(WORKSPACE_OPEN_TABS_STORAGE_KEY)
+const chats = readSavedChats()
+const chatKey = (id: null | string) => currentSessionId(id) ?? DRAFT
+let chat = chatKey($selectedStoredSessionId.get())
 
-  if (stored) {
-    try {
-      const parsed = JSON.parse(stored)
+const initial = chats.get(chat) ?? emptyTabs()
+let offered = initial.offered
 
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        const valid = parsed.filter(s => VALID_SECTIONS.has(s as ContextSectionId) && s !== 'launchpad') as ContextSectionId[]
+export const $rightSidebarSection = atom<ContextSectionId>(initial.section)
+export const $workspaceOpenTabs = atom<ContextSectionId[]>(initial.tabs)
 
-        if (valid.length > 0) {
-          return includeActiveSection(valid)
-        }
-      }
-    } catch {
-      // fallback
-    }
+function writeChat(id: string, value: ChatTabs) {
+  // Re-insert so the oldest-used chat is the first to be dropped.
+  chats.delete(id)
+  chats.set(id, value)
+
+  while (chats.size > MAX_CHATS) {
+    chats.delete(chats.keys().next().value as string)
   }
 
-  return includeActiveSection(['overview', 'changes', 'terminal'])
+  writeJson(CHAT_TABS_STORAGE_KEY, Object.fromEntries([...chats].filter(([key]) => key !== DRAFT)))
 }
 
-export const $workspaceOpenTabs = atom<ContextSectionId[]>(readInitialOpenTabs())
+const saveChat = () =>
+  writeChat(chat, { offered, section: $rightSidebarSection.get(), tabs: $workspaceOpenTabs.get() })
 
-export const openWorkspaceTab = (section: ContextSectionId) => {
-  if (section !== 'launchpad') {
-    const current = $workspaceOpenTabs.get()
+function showChat({ offered: nextOffered, section, tabs }: ChatTabs) {
+  offered = nextOffered
+  $workspaceOpenTabs.set(tabs)
+  $rightSidebarSection.set(section)
+}
 
-    if (!current.includes(section)) {
-      const next = [...current, section]
-      $workspaceOpenTabs.set(next)
-      writeKey(WORKSPACE_OPEN_TABS_STORAGE_KEY, JSON.stringify(next))
-    }
+$selectedStoredSessionId.listen(id => {
+  const next = chatKey(id)
+
+  if (next === chat) {
+    return
   }
 
-  setRightSidebarSection(section)
-}
+  const from = chat
+  chat = next
+
+  // Same chat under a new id: the draft just became a chat, or compaction gave the chat a new one.
+  if ((from === DRAFT && sessionCreatedThisRun(next) && !chats.has(next)) || (from !== DRAFT && chatKey(from) === next)) {
+    chats.delete(from)
+    saveChat()
+
+    return
+  }
+
+  showChat(chats.get(next) ?? emptyTabs())
+})
+
+export const openWorkspaceTab = (section: ContextSectionId) => setRightSidebarSection(section)
 
 export const closeWorkspaceTab = (section: ContextSectionId) => {
-  const current = $workspaceOpenTabs.get()
-  const next = current.filter(s => s !== section)
+  const next = $workspaceOpenTabs.get().filter(s => s !== section)
   $workspaceOpenTabs.set(next)
-  writeKey(WORKSPACE_OPEN_TABS_STORAGE_KEY, JSON.stringify(next))
 
   if ($rightSidebarSection.get() === section) {
-    if (next.length > 0) {
-      setRightSidebarSection(next[next.length - 1])
-    } else {
-      setRightSidebarSection('launchpad')
-    }
+    $rightSidebarSection.set(next.at(-1) ?? 'launchpad')
   }
+
+  saveChat()
 }
 
 export const setRightSidebarSection = (section: ContextSectionId) => {
-  writeKey(PANEL_SECTION_STORAGE_KEY, section)
+  const current = $workspaceOpenTabs.get()
+
+  if (section !== 'launchpad' && !current.includes(section)) {
+    $workspaceOpenTabs.set([...current, section])
+  }
+
   $rightSidebarSection.set(section)
+  saveChat()
+}
 
-  if (section !== 'launchpad') {
-    const current = $workspaceOpenTabs.get()
+export const workspaceTabOffered = (section: ContextSectionId) => offered.includes(section)
 
-    if (!current.includes(section)) {
-      const next = [...current, section]
-      $workspaceOpenTabs.set(next)
-      writeKey(WORKSPACE_OPEN_TABS_STORAGE_KEY, JSON.stringify(next))
+/** Add a tab because the task now has something to show in it. Once per chat, so closing it keeps it closed;
+ *  it comes to the front only when no other tab is open. */
+export const offerWorkspaceTab = (section: ContextSectionId) => {
+  if (offered.includes(section)) {
+    return
+  }
+
+  offered = [...offered, section]
+  const current = $workspaceOpenTabs.get()
+
+  if (!current.includes(section)) {
+    $workspaceOpenTabs.set([...current, section])
+
+    if (!current.length) {
+      $rightSidebarSection.set(section)
     }
+  }
+
+  saveChat()
+}
+
+/** Put `tabs` first in a chat's strip (null = the new-task screen) and show the first, even before that chat is on screen. */
+export const leadWithWorkspaceTabs = (id: null | string, tabs: ContextSectionId[]) => {
+  const key = chatKey(id)
+
+  if (key === chat) {
+    saveChat()
+  }
+
+  const saved = chats.get(key) ?? emptyTabs()
+  const next = { ...saved, section: tabs[0] ?? saved.section, tabs: [...new Set([...tabs, ...saved.tabs])] }
+  writeChat(key, next)
+
+  if (key === chat) {
+    showChat(next)
   }
 }

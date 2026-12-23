@@ -333,14 +333,12 @@ function ProjectTreeRow({
           node.toggle()
         } else {
           node.select()
+          onPreviewFile?.(node.data.id)
         }
       }}
       onDoubleClick={event => {
+        // The first click already opened the file.
         event.stopPropagation()
-
-        if (!isFolder && !isPlaceholder && $renamingPath.get() !== node.data.id) {
-          onPreviewFile?.(node.data.id)
-        }
       }}
       onDragStart={event => {
         if (isPlaceholder || $renamingPath.get() === node.data.id) {

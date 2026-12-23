@@ -123,8 +123,8 @@
 
 /* ── Work strip: its own card, 8px above the composer ── */
 .aro-work-strip { min-height: 48px; margin-block-end: 2px; padding-inline: 22px 12px; border-radius: var(--aro-radius-overlay); background: var(--aro-fit-card, var(--aro-well)); }
-.aro-work-strip-actions { gap: 6px; }
-.aro-work-strip-actions > button { height: 28px; padding-inline: 10px; border-radius: var(--aro-radius-control); color: var(--aro-ink); }
+.aro-work-strip-actions { gap: 2px; }
+.aro-work-strip-actions > button { height: 28px; padding-inline: 8px; border-radius: var(--aro-radius-control); color: var(--aro-ink); }
 
 /* ── Composer: one 44px line until the text needs more ── */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-slot='composer-dock']:not([data-popped-out]) { width: min(768px, calc(100% - var(--aro-rail-w, 0px) - 24px)); }

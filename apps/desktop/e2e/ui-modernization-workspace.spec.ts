@@ -45,7 +45,8 @@ test('uses native workspace tabs, project labels, command focus and browser navi
 
     await page.getByRole('button', { name: /Toggle side panel/ }).click()
     const tools = page.getByRole('group', { name: 'Workspace tools', exact: true })
-    await tools.getByRole('button', { name: 'Terminal', exact: true }).click()
+    // A new task has no tabs yet: the panel opens on its launch list.
+    await page.locator('[data-launch-action="terminal"]').click()
     const terminals = page.getByRole('tablist', { name: 'Terminals', exact: true })
     await page.getByRole('button', { name: 'New terminal', exact: true }).click()
     const tabs = terminals.getByRole('tab')

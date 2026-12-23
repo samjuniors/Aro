@@ -3689,6 +3689,7 @@ export const en: Translations = {
     newSession: 'New session',
     sessionActions: 'Session actions',
     localWorkingTree: 'Local working tree',
+    worktree: 'worktree',
     worktrees: 'Worktrees',
     companion: 'OLYQA Companion',
     minimiseOrb: 'Minimise to orb',
@@ -4038,7 +4039,7 @@ export const en: Translations = {
     clearSearch: 'Clear search',
     noRepo: 'No Git Repository',
     treeClean: 'Working tree clean',
-    noSubagents: 'No subagents in this session',
+    noSubagents: 'No subagents running',
     fleetSubagents: 'Fleet & Subagents',
     noPlan: 'No active plan',
     implPlan: 'Implementation plan'

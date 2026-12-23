@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { requestComposerSubmit } from '@/app/chat/composer/focus'
 import {
@@ -17,7 +17,7 @@ import {
   IconX
 } from '@/aro/Icons'
 import { ToastHost, useToasts } from '@/aro/toasts'
-import { diffLineCommentKey, FileDiffPanel } from '@/components/chat/diff-lines'
+import { diffLineCommentKey, FileDiffPanel, PREVIEW_LINE_PX } from '@/components/chat/diff-lines'
 import { DiffSkeleton } from '@/components/chat/skeletons'
 import { Codicon } from '@/components/ui/codicon'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -141,6 +141,18 @@ export function ReviewPane() {
   const activePath = selectedPath ?? (files.length > 0 ? files[0].path : null)
   const selectedFile = files.find(file => file.path === activePath)
   const hasFiles = files.length > 0
+  const firstFile = files[0]
+
+  // Rows drawn, plus one for padding: the Git header above the first @@ is not shown.
+  const diffRows = diff ? diff.slice(Math.max(0, diff.indexOf('@@'))).split('\n').length + 1 : 0
+
+  // The first file is drawn open, so load its diff instead of saying there is none.
+  useEffect(() => {
+    if (!selectedPath && firstFile) {
+      void selectReviewFile(firstFile)
+    }
+  }, [firstFile, selectedPath])
+
   const revertingAll = revertTarget?.path == null
   const showDiffSkeleton = useDelayedTrue(diffLoading)
 
@@ -497,7 +509,11 @@ export function ReviewPane() {
                     </div>
 
                     {/* Diff viewer */}
-                    <div className="min-h-0 flex-1 overflow-auto p-2">
+                    <div
+                      className="flex-1 overflow-auto p-2"
+                      // The diff scrolls itself, so it has no height of its own: a short one shows whole, a long one scrolls.
+                      style={{ minHeight: `min(50vh, ${diffRows * PREVIEW_LINE_PX}px)` }}
+                    >
                       {diffLoading ? (
                         showDiffSkeleton ? (
                           <DiffSkeleton />

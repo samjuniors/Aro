@@ -528,6 +528,7 @@
     "aroShell.typeInstead",
     "aroShell.working",
     "aroShell.workspaceTools",
+    "aroShell.worktree",
     "aroShell.worktrees",
     "aroSidebar.activeSessions",
     "aroSidebar.addProject",

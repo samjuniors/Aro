@@ -4048,6 +4048,7 @@ export const deOverrides = {
     newSession: 'Neue Sitzung',
     sessionActions: 'Sitzungsaktionen',
     localWorkingTree: 'Lokaler Arbeitsbaum',
+    worktree: 'Worktree',
     worktrees: 'Worktrees',
     companion: 'OLYQA-Begleiter',
     minimiseOrb: 'Zur Kugel minimieren',
@@ -4301,7 +4302,7 @@ export const deOverrides = {
     clearSearch: 'Suche löschen',
     noRepo: 'Kein Git-Repository',
     treeClean: 'Arbeitsbaum sauber',
-    noSubagents: 'Keine Subagenten in dieser Sitzung',
+    noSubagents: 'Keine aktiven Subagenten',
     fleetSubagents: 'Flotte & Subagenten',
     noPlan: 'Kein aktiver Plan',
     implPlan: 'Implementierungsplan'

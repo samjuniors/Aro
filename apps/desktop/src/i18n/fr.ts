@@ -4060,6 +4060,7 @@ export const frOverrides = {
     newSession: 'Nouvelle session',
     sessionActions: 'Actions de la session',
     localWorkingTree: 'Arbre de travail local',
+    worktree: 'worktree',
     worktrees: 'Arbres de travail',
     companion: 'Compagnon OLYQA',
     minimiseOrb: 'Réduire en orbe',
@@ -4313,7 +4314,7 @@ export const frOverrides = {
     clearSearch: 'Effacer la recherche',
     noRepo: 'Aucun dépôt Git',
     treeClean: 'Arbre de travail propre',
-    noSubagents: 'Aucun sous-agent dans cette session',
+    noSubagents: 'Aucun sous-agent actif',
     fleetSubagents: 'Flotte et sous-agents',
     noPlan: 'Aucun plan actif',
     implPlan: 'Plan d’implémentation'

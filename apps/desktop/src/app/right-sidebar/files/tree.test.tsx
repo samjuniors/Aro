@@ -82,7 +82,7 @@ describe('ProjectTree context-menu clicks', () => {
     expect(onPreviewFile).not.toHaveBeenCalled()
   })
 
-  it('a real single click on a row still selects it', async () => {
+  it('a real single click on a row selects it and opens the file', async () => {
     const { onPreviewFile } = renderTree()
 
     await waitFor(() => {
@@ -98,19 +98,20 @@ describe('ProjectTree context-menu clicks', () => {
     await waitFor(() => {
       expect(row?.getAttribute('aria-selected')).toBe('true')
     })
-    // Single-click selects; the preview opens on double-click, not here.
-    expect(onPreviewFile).not.toHaveBeenCalled()
+    expect(onPreviewFile).toHaveBeenCalledWith('/w/a.ts')
   })
 
-  it('a real double click on a row still previews the file', async () => {
+  it('a double click opens the file once per click, not a third time', async () => {
     const { onPreviewFile } = renderTree()
 
     await waitFor(() => {
       expect(screen.getByText('a.ts')).toBeTruthy()
     })
 
+    fireEvent.click(screen.getByText('a.ts'))
+    fireEvent.click(screen.getByText('a.ts'))
     fireEvent.doubleClick(screen.getByText('a.ts'))
 
-    expect(onPreviewFile).toHaveBeenCalledWith('/w/a.ts')
+    expect(onPreviewFile).toHaveBeenCalledTimes(2)
   })
 })

@@ -79,6 +79,7 @@ import {
   openWorkspaceTab,
   setRightSidebarSection
 } from './store'
+import { watchTaskTabs } from './task-tabs'
 import { TerminalSection } from './terminal-section'
 import { useWorkspaceFullscreen } from './use-workspace-fullscreen'
 
@@ -118,6 +119,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const targetCwd = useStore($focusedWorkspaceCwd)
   const hasWorkspace = Boolean(targetCwd)
   const section = useStore($rightSidebarSection)
+
+  useEffect(() => watchTaskTabs(), [])
 
   const [fullscreen, setFullscreen] = useState(false)
   const panelRef = useRef<HTMLElement>(null)

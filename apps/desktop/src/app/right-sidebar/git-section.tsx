@@ -4,6 +4,7 @@ import { useCallback } from 'react'
 import { IconBranch, IconGit, IconPlus } from '@/aro/Icons'
 import { Badge, Button, Panel } from '@/aro/ui'
 import { useI18n } from '@/i18n'
+import { samePath } from '@/lib/same-path'
 import { cn } from '@/lib/utils'
 import { openWorktreeDialog, repoStatusForCwd, repoWorktreesForCwd } from '@/store/coding-status'
 import { openFolderAsProject } from '@/store/projects'
@@ -38,7 +39,7 @@ export function GitSection() {
   }
 
   const branchName = status.detached ? 'HEAD (detached)' : status.branch || 'HEAD'
-  const dirtyCount = (status.staged ?? 0) + (status.unstaged ?? 0)
+  const dirtyCount = status.changed ?? 0
   const ahead = status.ahead ?? 0
   const behind = status.behind ?? 0
 
@@ -62,15 +63,10 @@ export function GitSection() {
               <span className="text-aro-mint">{t.aroPanels.treeClean}</span>
             ) : (
               <span className="tabular-nums">
-                {status.staged ?? 0} staged · {status.unstaged ?? 0} unstaged
+                {status.staged ?? 0} staged · {status.unstaged ?? 0} unstaged · {status.untracked ?? 0} new
               </span>
             )}
           </span>
-          {dirtyCount > 0 && (
-            <Badge className="text-aro-xs tabular-nums" mono tone="amber">
-              {dirtyCount} modified
-            </Badge>
-          )}
         </div>
 
         <div className="mt-3 flex gap-1.5">
@@ -79,7 +75,7 @@ export function GitSection() {
             icon={IconPlus}
             onClick={handleOpenWorktreeDialog}
             size="xs"
-            variant="primary"
+            variant="secondary"
           >
             Branch / Worktree
           </Button>
@@ -104,7 +100,7 @@ export function GitSection() {
             </div>
           ) : (
             worktrees.map(wt => {
-              const isCurrent = cwd && wt.path.toLowerCase() === cwd.toLowerCase()
+              const isCurrent = cwd && samePath(wt.path, cwd)
               const wtBranch = wt.branch || wt.path.split(/[\\/]+/).pop() || wt.path
 
               return (

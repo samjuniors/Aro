@@ -5,7 +5,7 @@ import { useInRouterContext, useNavigate } from 'react-router'
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
 import { SETTINGS_ROUTE } from '@/app/routes'
 import { IconBranch, IconCheck, IconCloud, IconFolder, IconFolderOpen, IconLaptop, IconPlus, IconTerminal } from '@/aro/Icons'
-import { newTaskFolder, startTaskInFolder } from '@/aro/new-task-folder'
+import { $newTaskFolder, startTaskInFolder } from '@/aro/new-task-folder'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,16 +20,10 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 import { sortConnectionsForDisplay } from '@/lib/connection-display'
+import { samePath } from '@/lib/same-path'
 import { $activeConnectionId, $connectionsRegistry, selectConnection } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
-import { $projectScope } from '@/store/project-scope'
-import { $activeProjectId, $projects, $projectTree, openProjectCreate, pickProjectFolder } from '@/store/projects'
-import {
-  $configuredDefaultProjectDir,
-  $currentCwd,
-  $newChatWorkspaceTarget,
-  $sessions
-} from '@/store/session'
+import { $projects, $projectTree, openProjectCreate, pickProjectFolder } from '@/store/projects'
 
 interface Place {
   git: boolean
@@ -40,7 +34,6 @@ interface Place {
 
 const RECENT = 5
 const leaf = (path: string) => path.replace(/[/\\]+$/, '').split(/[/\\]/).pop() || path
-const samePath = (a: string, b: string) => a.replace(/[/\\]+$/, '').toLowerCase() === b.replace(/[/\\]+$/, '').toLowerCase()
 
 /** Every folder OLYQA knows: projects you made and Git repos it found, newest first. */
 function usePlaces(): Place[] {
@@ -74,29 +67,15 @@ function usePlaces(): Place[] {
   }, [tree, projects])
 }
 
-/** The folder the next task runs in, kept live (newTaskFolder reads these atoms). */
-function useDraftFolder(): string {
-  useStore($newChatWorkspaceTarget)
-  useStore($currentCwd)
-  useStore($projectScope)
-  useStore($projectTree)
-  useStore($projects)
-  useStore($activeProjectId)
-  const fallback = useStore($configuredDefaultProjectDir)
-
-  return newTaskFolder() || fallback.trim()
-}
-
 /** Claude-style "where" chip under the composer: the task's folder, and a menu to pick another. */
-export function AroProjectPicker({ disabled, sessionId }: { disabled: boolean; sessionId?: null | string }) {
+export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | string; disabled: boolean; sessionId?: null | string }) {
   const { t } = useI18n()
   const places = usePlaces()
-  const draftFolder = useDraftFolder()
-  const sessions = useStore($sessions)
+  const draftFolder = useStore($newTaskFolder)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const live = Boolean(sessionId && !sessionId.startsWith('draft_'))
-  const folder = live ? sessions.find(s => s.id === sessionId)?.cwd?.trim() || '' : draftFolder
+  const folder = live ? cwd?.trim() || '' : draftFolder
   const current = folder ? places.find(p => samePath(p.path, folder)) : undefined
   const label = current?.label || (folder ? leaf(folder) : t.aroComposer.whereChoose)
   const Glyph = current?.git ? IconBranch : IconFolder

@@ -54,7 +54,7 @@ const DIFF_KIND_TEXT: Record<DiffKind, string> = {
 const DIFF_LINE_BASE = 'block min-w-max whitespace-pre border-l-2 px-2.5 py-px'
 const PREVIEW_DIFF_LINE_BASE = 'block h-5 min-w-max whitespace-pre px-2.5 leading-5'
 const PREVIEW_CHUNK_LINES = 200
-const PREVIEW_LINE_PX = 20
+export const PREVIEW_LINE_PX = 20
 const PREVIEW_OVERSCAN_LINES = 400
 
 // Bleed out of the tool-card body's `p-1.5` so tints/borders run flush to the

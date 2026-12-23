@@ -6,7 +6,8 @@ const STORAGE_KEY = 'hermes.desktop.terminals.v1'
 async function loadTerminalStore() {
   const $currentCwd = atom('/workspace')
 
-  vi.doMock('@/store/session', () => ({
+  vi.doMock('@/store/session', async importOriginal => ({
+    ...(await importOriginal<object>()),
     $currentCwd
   }))
 

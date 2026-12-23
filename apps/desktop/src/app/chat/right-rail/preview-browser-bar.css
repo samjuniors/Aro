@@ -149,7 +149,8 @@
 
 /* Rounded browser tabs inherit the pane strip's drag, close and focus rules. */
 :root[data-aro-ui='true'] [data-slot='pane-tab']:has([data-preview-browser-tab]) {
-  height: calc(100% - 0.5rem);
+  height: calc(100% - 0.375rem);
+  align-self: center;
   margin-inline: 0.25rem;
   border-radius: var(--aro-radius-control);
   box-shadow: none;

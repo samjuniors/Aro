@@ -56,11 +56,11 @@ const MAX_TOOL_LINES = 60
 
 /** Hermes tool names → the ToolName union the timeline cards render. */
 const TOOL_NAME_MAP: Record<string, ToolName> = {
-  read: 'read', view: 'read', ls: 'read',
+  read: 'read', view: 'read', ls: 'read', read_file: 'read',
   edit: 'edit', apply_patch: 'edit', patch: 'edit', apply: 'edit',
-  write: 'write', create: 'write', save: 'write',
-  bash: 'bash', shell: 'bash', execute: 'bash', run_command: 'bash', execute_code: 'bash',
-  grep: 'grep', search: 'grep', find: 'grep', glob: 'grep', ripgrep: 'grep',
+  write: 'write', write_file: 'write', create: 'write', save: 'write',
+  bash: 'bash', terminal: 'bash', process: 'bash', shell: 'bash', execute: 'bash', run_command: 'bash', execute_code: 'bash',
+  grep: 'grep', search: 'grep', search_files: 'grep', find: 'grep', glob: 'grep', ripgrep: 'grep',
   'todo_list': 'plan', todo: 'plan', plan: 'plan', task: 'plan', update_plan: 'plan',
   browser: 'browser', open_url: 'browser', web_search: 'browser', browser_navigate: 'browser', browse: 'browser'
 }
@@ -156,6 +156,7 @@ function toolStepFromPart(part: ToolCallPart): Step | null {
   return {
     type: 'tool',
     tool,
+    name: part.toolName,
     target: toolTarget(part.args),
     status,
     ms,
