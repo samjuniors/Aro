@@ -745,8 +745,9 @@ def test_entrypoint_in_a_fresh_process(case, tmp_path):
         f"{case} called a service manager: {shim_log.read_text(encoding='utf-8')}")
     if entry.prints_version:
         from hermes_cli.version_info import get_version_info
-        commit = get_version_info().commit
-        assert commit and commit[:7] in cp.stdout, describe(cp)
+        info = get_version_info()
+        # Names the commit, except exactly on a release tag, where it is the bare version.
+        assert info.commit and info.derived_version in cp.stdout, describe(cp)
     db = hermes_home / "state.db"
     if db.exists():
         assert _db_rows(db, "PRAGMA integrity_check") == [("ok",)], f"{case} left a corrupt state.db"
