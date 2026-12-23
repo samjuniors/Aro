@@ -22,8 +22,9 @@ The installer is not code-signed yet, so Windows shows a "Windows protected your
 PC" warning: check that the file came from that page, then choose **More info**
 and **Run anyway**.
 
-The desktop app is released for Windows only. On macOS and Linux, install the
-command line and terminal UI below.
+On Linux, a preview of the desktop app is attached to each release as an
+unsigned AppImage: mark it executable (`chmod +x`) and run it. On macOS the
+desktop app is not released; install the command line and terminal UI below.
 
 ### Without OLYQA Desktop:
 For a command-line only install without OLYQA Desktop, run:

@@ -53,7 +53,7 @@ $ olyqa
 | App | Windows 10 and 11 | macOS | Linux |
 | --- | --- | --- | --- |
 | Command line and terminal UI (`olyqa`, `olyqa --tui`) | Yes | Yes | Yes |
-| Desktop app | Yes (installer not code-signed yet) | Not released | Not released |
+| Desktop app | Yes (installer not code-signed yet) | Not released | Preview (unsigned AppImage) |
 
 A web app and mobile apps are planned for later. Releases use free tooling only, so there are no paid Apple or Windows signing certificates yet.
 

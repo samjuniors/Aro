@@ -17,7 +17,7 @@ OLYQA releases use free tooling only, so nothing is signed with a paid Apple or 
 | App | Windows 10 / 11 (x86_64, arm64) | macOS | Linux / [WSL2](../user-guide/windows-wsl-quickstart.md) (x86_64, arm64) |
 | --- | --- | --- | --- |
 | Command line and terminal UI (`olyqa`, `olyqa --tui`) | [`install.ps1`](./installation.md) | [`install.sh`](./installation.md) | [`install.sh`](./installation.md) |
-| Desktop app | [Installer](https://github.com/samjuniors/OLYQA/releases), not code-signed yet | Not released | Not released |
+| Desktop app | [Installer](https://github.com/samjuniors/OLYQA/releases), not code-signed yet | Not released | Preview: unsigned AppImage attached to releases |
 
 Optional dependencies on Windows have [architecture limits](../user-guide/windows-native.md). On Linux we test on the latest Ubuntu and WSL2; a distro with glibc and systemd that follows the Filesystem Hierarchy Standard will likely work.
 
@@ -34,7 +34,7 @@ These still exist in the code but are not released or tested for OLYQA. PRs that
 | --- | --- |
 | [Docker](../user-guide/docker.md) | Docker installs do not support `olyqa update`; run a new image instead. |
 | [Nix](./nix-setup.md) (macOS, Linux, NixOS) | Nix owns runtime installation and updates. |
-| Desktop app built from source on macOS or Linux | `olyqa desktop` builds and opens it from a source install. Not released. |
+| Desktop app built from source on macOS | `olyqa desktop` builds and opens it from a source install. Not released. |
 | Android / [Termux](./termux.md) (aarch64) | Inherited prerelease path, not an OLYQA mobile app. |
 
 ## Unsupported

@@ -2,7 +2,7 @@
 
 The native desktop app for [OLYQA](../../README.md), by samjuniors. It uses the same agent, skills, memory and settings as the `olyqa` command, in a window of its own.
 
-Windows is the supported release platform. The macOS and Linux targets build from source but are not released.
+Windows is the supported release platform, and Linux ships as an unsigned preview AppImage. The macOS target builds from source but is not released.
 
 - **Chat with the full agent:** streaming replies, live tool activity and the same session history as the terminal.
 - **Side-by-side previews:** web pages, files and tool output open next to the chat.
@@ -93,9 +93,10 @@ npm run pack         # unpacked app under release/ (no installer)
 These are ordinary packaging commands, not complete tagged payload builds.
 Use [BUILDING.md](BUILDING.md) for the native bundled builder, Azure/Apple
 signing, R2 artifact publication, and release gates. OLYQA does not use that
-pipeline: it releases the desktop app for Windows only, unsigned, built with
-`scripts/ci/aro_beta_release_pack.mjs` (see `docs/RELEASING.md`). macOS and
-Linux desktop builds still work from source but are not released.
+pipeline: it releases the desktop app for Windows, unsigned, built with
+`scripts/ci/aro_beta_release_pack.mjs` (see `docs/RELEASING.md`), and a Linux
+preview AppImage from `.github/workflows/linux-desktop-preview.yml`. macOS
+desktop builds still work from source but are not released.
 
 ### How it works
 

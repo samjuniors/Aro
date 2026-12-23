@@ -8,7 +8,7 @@ description: "The native OLYQA desktop app — a polished experience for chattin
 
 The OLYQA desktop app is a native app built around the **same** agent you get from the CLI and the gateway — same config, same API keys, same sessions, same skills, same memory. It is not a separate product or a lightweight clone; it uses the same OLYQA core and settings, and drives it through a modern & thoughtfully designed UI. If you have used `olyqa` in a terminal, everything you set up there is already here, and anything you do here shows up there.
 
-It is released for **Windows** only, as an installer that is not code-signed yet. It can still be built from source on macOS and Linux, but those builds are not released or supported. See [Platform Support](../getting-started/platform-support.md) for the full matrix.
+It is released for **Windows**, as an installer that is not code-signed yet, and as a **Linux preview** (an unsigned AppImage). It can still be built from source on macOS, but that build is not released or supported. See [Platform Support](../getting-started/platform-support.md) for the full matrix.
 
 :::tip Which interface is which?
 OLYQA has several front ends that all talk to the same agent:
