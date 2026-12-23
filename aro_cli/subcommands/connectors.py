@@ -15,7 +15,7 @@ def build_connectors_parser(subparsers) -> None:
     accounts.add_argument("connector", nargs="?", default=None, help="Only this connector")
     connect = sub.add_parser("connect", help="Connect one or more connectors in the browser")
     connect.add_argument("names", nargs="+", help="Connector names, as shown by `olyqa connectors list`")
-    connect.add_argument("--reconnect", action="store_true", help="Connect again even if already connected")
+    connect.add_argument("--reconnect", action="store_true", help="Repair connections that stopped working; working ones are left as they are")
     connect.add_argument("--no-browser", action="store_true", help="Print the link instead of opening the browser")
     remove = sub.add_parser("remove", help="Remove a connected account")
     remove.add_argument("connection_id", help="Account id, as shown by `olyqa connectors accounts`")

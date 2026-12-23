@@ -45,3 +45,60 @@ def test_remove_without_confirmation_deletes_nothing():
 
     assert code == 1
     assert deleted == []
+
+
+class _Gateway:
+    """Only the network transport is faked: the real account operation, mint and watcher run on it."""
+
+    def __init__(self, connected=()):
+        self.connected, self.mints, self.reads = set(connected), [], []
+
+    def list_connectors(self, *, timeout=None):
+        return [{"connector": s, "enabled": True, "connected": s in self.connected} for s in ("gmail", "notion")]
+
+    def connections(self, connectors, *, reinitiate=False, **_):
+        self.mints.append((tuple(connectors), reinitiate))
+        return {"results": [{"connector": s, "status": "initiated", "connection_id": f"ca_{s}",
+                             "connect_url": f"https://connect.example/{s}"} for s in connectors]}
+
+    def account_status(self, connection_id, *, timeout=None):
+        self.reads.append(connection_id)
+        slug = connection_id.removeprefix("ca_")
+        return {"connectionId": connection_id, "connector": slug, "status": "active", "label": slug,
+                "active": True, "statusReason": ""}
+
+
+def _real_path(monkeypatch, gateway):
+    from tools.connectors import live, managed
+
+    live.reset_for_tests()
+    monkeypatch.setattr("tools.connectors.gateway.client.ConnectorClient", lambda: gateway)
+    monkeypatch.setattr(managed, "WATCH_TICK_SECONDS", 0.05)
+
+
+def test_connect_runs_the_real_account_operation_to_connected(monkeypatch):
+    gateway, opened = _Gateway(), []
+    _real_path(monkeypatch, gateway)
+
+    code = connectors_cli.cmd_connect(
+        Namespace(names=["gmail"], reconnect=False, no_browser=False),
+        available=lambda: True, open_url=opened.append, sleep=lambda _s: __import__("time").sleep(0.02))
+
+    assert code == 0
+    assert gateway.mints == [(("gmail",), False)]
+    assert opened == ["https://connect.example/gmail"]
+    assert gateway.reads and set(gateway.reads) == {"ca_gmail"}
+
+
+def test_reconnect_repairs_only_broken_connections(monkeypatch):
+    """--reconnect re-mints a connector that is not connected and leaves a working one alone, as the desktop does."""
+    gateway, opened = _Gateway(connected={"gmail"}), []
+    _real_path(monkeypatch, gateway)
+
+    code = connectors_cli.cmd_connect(
+        Namespace(names=["gmail", "notion"], reconnect=True, no_browser=False),
+        available=lambda: True, open_url=opened.append, sleep=lambda _s: __import__("time").sleep(0.02))
+
+    assert code == 0
+    assert gateway.mints == [(("notion",), True)]
+    assert opened == ["https://connect.example/notion"]

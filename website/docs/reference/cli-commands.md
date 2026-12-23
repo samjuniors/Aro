@@ -985,7 +985,7 @@ Manage the apps your Nous account connects to OLYQA, the same connectors the des
 |------------|-------------|
 | `list` (default) | Show the connectors offered to this account and whether each is connected. |
 | `accounts` | Show connected accounts and their ids, optionally for one connector. |
-| `connect` | Open the connect link in the browser (or print it with `--no-browser`) and wait until it finishes. |
+| `connect` | Open the connect link in the browser (or print it with `--no-browser`) and wait until it finishes. `--reconnect` repairs connections that stopped working and leaves working ones alone. |
 | `remove` | Remove a connected account by id. Asks first unless `-y` is given. |
 
 ## `olyqa doctor`
