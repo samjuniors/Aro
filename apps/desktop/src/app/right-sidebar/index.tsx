@@ -34,6 +34,7 @@ import {
 } from '@/aro/Icons'
 import { TreeSkeleton } from '@/components/chat/skeletons'
 import { ErrorBoundary } from '@/components/error-boundary'
+import { usePaneVisible } from '@/components/pane-shell/pane-visibility'
 import { isPaneVisible } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
@@ -65,7 +66,7 @@ import { ProjectTree } from './files/tree'
 import { useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
 import { GitSection } from './git-section'
-import { WorkspaceLaunchpad } from './launchpad'
+import { openWorkspaceBrowser, WorkspaceLaunchpad } from './launchpad'
 import { OverviewSection } from './overview-section'
 import { PlanSection } from './plan-section'
 import { SearchSection } from './search-section'
@@ -118,6 +119,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const [fullscreen, setFullscreen] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
   useWorkspaceFullscreen(panelRef, fullscreen)
+  // Parked behind a sibling tab (the Browser) the panel keeps its box, so visibility has to be asked for.
+  const paneShown = usePaneVisible()
   const tabsInTitlebar = useStore($titlebarPanelWidth) > 0
 
   // The tabs join the title bar only where the panel meets it: at the window's right edge, right underneath.
@@ -134,7 +137,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       const box = host.getBoundingClientRect()
 
       const meets =
-        bar && !fullscreen && Math.abs(box.right - window.innerWidth) <= 2 && Math.abs(box.top - bar.bottom) <= 2
+        bar && paneShown && !fullscreen && Math.abs(box.right - window.innerWidth) <= 2 && Math.abs(box.top - bar.bottom) <= 2
 
       $titlebarPanelWidth.set(meets ? Math.max(0, Math.round(box.width)) : 0)
     }
@@ -149,7 +152,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       window.removeEventListener('resize', measure)
       $titlebarPanelWidth.set(0)
     }
-  }, [fullscreen, panesFlipped, rightSideOpen])
+  }, [fullscreen, panesFlipped, paneShown, rightSideOpen])
 
   useEffect(() => {
     if (!rightSideOpen) {
@@ -479,7 +482,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               const Icon = SECTION_CONFIG[id].icon
 
               return (
-                <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => openWorkspaceTab(id)}>
+                <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => (id === 'browser' ? openWorkspaceBrowser() : openWorkspaceTab(id))}>
                   <Icon size={16} />
                   {SECTION_CONFIG[id].label}
                 </DropdownMenuItem>

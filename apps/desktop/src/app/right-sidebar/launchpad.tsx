@@ -63,6 +63,12 @@ function dockSelectedPreviewInWorkspace() {
   }
 }
 
+/** The working browser, docked beside the panel's own tabs. */
+export function openWorkspaceBrowser() {
+  openBrowserTab()
+  dockSelectedPreviewInWorkspace()
+}
+
 /** The empty side panel, like Claude's: one centred list of what can open here. */
 export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAction }: WorkspaceLaunchpadProps) {
   const { t } = useI18n()
@@ -77,10 +83,10 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
 
   const openSection = (section: ContextSectionId) => {
     if (section === 'browser') {
-      openBrowserTab()
-
-      if (!browserHome) {
-        dockSelectedPreviewInWorkspace()
+      if (browserHome) {
+        openBrowserTab()
+      } else {
+        openWorkspaceBrowser()
       }
     } else {
       openWorkspaceTab(section)

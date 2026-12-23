@@ -53,13 +53,13 @@ export type ContextSectionId =
 
 export const PANEL_SECTION_STORAGE_KEY = 'conductor.workspace.panel.section'
 
+// 'browser' is left out: it opens as a docked page now, so a saved section tab is dropped on load.
 const VALID_SECTIONS = new Set<ContextSectionId>([
   'overview',
   'files',
   'changes',
   'terminal',
   'search',
-  'browser',
   'plan',
   'context',
   'sources',

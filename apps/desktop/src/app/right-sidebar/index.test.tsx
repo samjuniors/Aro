@@ -1,15 +1,17 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import { $activeTreeGroup, $layoutTree } from '@/components/pane-shell/tree/store'
 import type { HermesReadDirResult } from '@/global'
+import { $visiblePreviewTabs } from '@/store/preview'
 import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, setCurrentCwd } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
 
 import { $titlebarPanelSlot } from '../shell/titlebar-slots'
 
 import { resetProjectTreeState } from './files/use-project-tree'
-import { openWorkspaceTab, setRightSidebarSection } from './store'
+import { $rightSidebarSection, openWorkspaceTab, setRightSidebarSection } from './store'
 
 import { RightSidebarPane } from './index'
 
@@ -182,7 +184,20 @@ describe('RightSidebarPane', () => {
     })
 
     $titlebarPanelSlot.set(slot)
-    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+
+    const panel = (shown: boolean) => (
+      <PaneVisibleContext.Provider value={shown}>
+        <RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />
+      </PaneVisibleContext.Provider>
+    )
+
+    const { rerender } = render(panel(true))
+    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
+
+    // Parked behind the Browser: same box, but not on screen.
+    rerender(panel(false))
+    expect(slot.childElementCount).toBe(0)
+    rerender(panel(true))
     expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
 
     panelLeft = 0
@@ -200,5 +215,16 @@ describe('RightSidebarPane', () => {
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
     expect(screen.getByText('No subagents in this session')).toBeDefined()
+  })
+
+  it('opens the real browser page from the + menu, not a panel section', async () => {
+    act(() => openWorkspaceTab('files'))
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+
+    fireEvent.keyDown(document.querySelector('[data-aro-add-tab]')!, { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Browser' }))
+
+    expect($visiblePreviewTabs.get().some(tab => tab.target.kind === 'url')).toBe(true)
+    expect($rightSidebarSection.get()).toBe('files')
   })
 })
