@@ -51,6 +51,8 @@
   padding-inline-end: calc(var(--titlebar-tools-right, 12px) + 40px); border-inline-start: 1px solid var(--aro-line);
 }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > .aro-titlebar-panel[hidden] { display: none; }
+/* A page that covers the panel (Capabilities, Doctor) covers its tabs too. */
+:root[data-aro-ui='true'][data-aro-shell='codex']:has([data-slot='workspace-page']) .app-titlebar > :is(.aro-titlebar-chat, .aro-titlebar-panel) { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-panel > .workspace-tabstrip { display: flex; border: 0; background: transparent; height: 100%; min-width: 0; align-items: center; gap: 4px; padding-inline: 8px 4px; }
 .aro-titlebar-panel .workspace-tabs-scroll { display: flex; align-items: center; gap: 4px; }
 .aro-titlebar-panel .workspace-tab { display: flex; align-items: center; }
@@ -69,7 +71,7 @@
   position: absolute; inset: 0 0 auto; height: 0; min-height: 0; padding: 0; border: 0; background: none;
 }
 /* Pages beside the sidebar follow its real edge, so a resized sidebar never hides or uncovers a strip of them. */
-:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) { inset-block-start: 44px; inset-inline-start: var(--aro-sidebar-w); }
+:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) { inset-block-start: 44px; inset-inline: var(--aro-sidebar-w) var(--aro-sidebar-live-right, 0px); }
 
 /* ── Sidebar: 34px rows, 8px radius, a clear hover and a stronger selected fill ── */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar { border-inline-end-color: var(--aro-line); }

@@ -177,10 +177,12 @@ describe('RightSidebarPane', () => {
   it('moves its tabs into the title bar only while the panel stands under it at the right edge', () => {
     const header = document.body.appendChild(document.createElement('header'))
     const slot = header.appendChild(document.createElement('div'))
-    let panelLeft = window.innerWidth - 500
+    header.style.paddingRight = '144px'
+    let panelWidth = 500
+    let panelLeft = window.innerWidth - panelWidth
 
     const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      return this === header ? new DOMRect(0, 0, window.innerWidth, 44) : new DOMRect(panelLeft, 44, 500, 600)
+      return this === header ? new DOMRect(0, 0, window.innerWidth, 44) : new DOMRect(panelLeft, 44, panelWidth, 600)
     })
 
     $titlebarPanelSlot.set(slot)
@@ -198,6 +200,17 @@ describe('RightSidebarPane', () => {
     rerender(panel(false))
     expect(slot.childElementCount).toBe(0)
     rerender(panel(true))
+    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
+
+    // Too narrow to fit a tab beside the window buttons.
+    panelWidth = 300
+    panelLeft = window.innerWidth - panelWidth
+    act(() => void window.dispatchEvent(new Event('resize')))
+    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(false)
+
+    panelWidth = 500
+    panelLeft = window.innerWidth - panelWidth
+    act(() => void window.dispatchEvent(new Event('resize')))
     expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
 
     panelLeft = 0

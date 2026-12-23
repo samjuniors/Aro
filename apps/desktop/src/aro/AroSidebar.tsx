@@ -141,6 +141,7 @@ import {
   setAroDraftProject,
   unassignSessionFromProject
 } from './project-session-map'
+import { publishSidebarWidth } from './sidebar-width'
 import { Button, IconButton, Input, Kbd, Menu, MenuItem, MenuLabel, MenuSep, Modal, Tip } from './ui'
 import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
@@ -204,23 +205,6 @@ export interface AroSidebarProps {
   onNewSessionInWorkspace?: (path: string | null) => void
   onDeleteSession?: (sessionId: string) => void
   onArchiveSession?: (sessionId: string) => void
-}
-
-/** The sidebar is resizable; the title bar and the pages beside it line up with its real edge. 0 while it is closed. */
-function publishSidebarWidth(node: HTMLElement | null) {
-  if (!node || typeof ResizeObserver === 'undefined') {
-    return
-  }
-
-  const root = document.documentElement
-  const observer = new ResizeObserver(() => root.style.setProperty('--aro-sidebar-live-width', `${node.offsetWidth}px`))
-
-  observer.observe(node)
-
-  return () => {
-    observer.disconnect()
-    root.style.removeProperty('--aro-sidebar-live-width')
-  }
 }
 
 export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchiveSession }: AroSidebarProps) {

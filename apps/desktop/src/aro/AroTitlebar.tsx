@@ -23,11 +23,13 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
+import { PanelToggle } from '@/app/chat/work-chips'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
-import { appViewForPath, SETTINGS_ROUTE } from '@/app/routes'
+import { appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/titlebar'
 import { $titlebarActionsSlot, $titlebarPanelSlot, $titlebarPanelWidth, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
+import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -123,7 +125,10 @@ export function AroTitlebar() {
   const botChatScopes = useStore($botChatScopes)
   const connection = useStore($connection)
   const panelWidth = useStore($titlebarPanelWidth)
-  const onChat = appViewForPath(pathname) === 'chat'
+  const view = appViewForPath(pathname)
+  // Overlays cover the panel; pages stand beside it, so its tabs stay.
+  const covered = isOverlayView(view)
+  const mainChatShown = useStore($paneVisible('workspace')) && view === 'chat'
 
   // Hermes Agent/Bot Stores
   const profiles = useStore($profiles)
@@ -291,11 +296,17 @@ export function AroTitlebar() {
     >
       <CodexWindowToolbar />
       {/* The open chat's title and buttons, drawn here by SessionHeader so the window has one header row. */}
-      <div className="aro-titlebar-chat" hidden={!onChat}>
+      <div className="aro-titlebar-chat" hidden={covered}>
         <div className="aro-titlebar-chat-title" ref={setTitleSlot} />
         <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
+        {/* A page or another chat tab is in front: no chat header fills the bar, so it keeps the panel's toggle itself. */}
+        {!mainChatShown && (
+          <div className="aro-titlebar-chat-actions">
+            <PanelToggle />
+          </div>
+        )}
       </div>
-      <div className="aro-titlebar-panel" hidden={!onChat || panelWidth === 0} ref={setPanelSlot} />
+      <div className="aro-titlebar-panel" hidden={covered || panelWidth === 0} ref={setPanelSlot} />
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (

@@ -110,9 +110,6 @@ export function WorkChips({ inPane = false }: { inPane?: boolean }) {
 export function HeaderWorkButtons() {
   const { t } = useI18n()
   const { added, removed } = useStore($workChipData)
-  const treeOpen = useStore($paneVisible('files'))
-  const legacyOpen = useStore($fileBrowserOpen)
-  const open = treeOpen || legacyOpen
 
   return (
     <>
@@ -134,7 +131,20 @@ export function HeaderWorkButtons() {
           {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
         </button>
       )}
-      <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.aroSummary.togglePanel} />} side="bottom">
+      <PanelToggle />
+    </>
+  )
+}
+
+/** The side panel's one toggle. The title bar draws it itself wherever no main chat header is on screen. */
+export function PanelToggle() {
+  const { t } = useI18n()
+  const treeOpen = useStore($paneVisible('files'))
+  const legacyOpen = useStore($fileBrowserOpen)
+  const open = treeOpen || legacyOpen
+
+  return (
+    <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.aroSummary.togglePanel} />} side="bottom">
       <button
         aria-label={t.aroSummary.togglePanel}
         aria-pressed={open}
@@ -152,8 +162,7 @@ export function HeaderWorkButtons() {
       >
         <IconPanelRight size={16} />
       </button>
-      </Tip>
-    </>
+    </Tip>
   )
 }
 

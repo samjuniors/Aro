@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $rightSidebarSection } from '@/app/right-sidebar/store'
 import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
+import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import type * as LayoutStore from '@/store/layout'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
 import { $sessions } from '@/store/session'
@@ -166,17 +167,26 @@ describe('SessionHeader', () => {
     $titlebarActionsSlot.set(actions)
 
     try {
-      const { container } = render(
+      const header = (shown: boolean) => (
         <MemoryRouter>
-          <SessionHeader activeSessionId="hosted" busy cwd={null} isRoutedSessionView
-            messagesEmpty={false} onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId="hosted" />
+          <PaneVisibleContext.Provider value={shown}>
+            <SessionHeader activeSessionId="hosted" busy cwd={null} isRoutedSessionView
+              messagesEmpty={false} onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId="hosted" />
+          </PaneVisibleContext.Provider>
         </MemoryRouter>
       )
+
+      const { container, rerender } = render(header(true))
 
       expect(title.querySelector('[data-aro-chat-title]')).not.toBeNull()
       expect(actions.querySelectorAll('button').length).toBeGreaterThan(0)
       expect(container.querySelector('[data-aro-chat-title]')).toBeNull()
       expect(container.querySelector('aside.aro-pinned-summary')).not.toBeNull()
+
+      // Behind another chat's tab it stays mounted, but its title and Delete must leave the shared bar.
+      rerender(header(false))
+      expect(title.childElementCount).toBe(0)
+      expect(actions.childElementCount).toBe(0)
     } finally {
       $titlebarTitleSlot.set(null)
       $titlebarActionsSlot.set(null)

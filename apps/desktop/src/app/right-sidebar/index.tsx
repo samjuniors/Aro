@@ -82,6 +82,9 @@ import {
 import { TerminalSection } from './terminal-section'
 import { useWorkspaceFullscreen } from './use-workspace-fullscreen'
 
+/** Title bar room a panel's tab row needs besides the window buttons: the panel toggle, the row's own buttons, one tab. */
+const TITLEBAR_TABS_MIN_PX = 264
+
 interface RightSidebarPaneProps {
   onActivateFile: (path: string) => void
   onActivateFolder: (path: string) => void
@@ -124,7 +127,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const tabsInTitlebar = useStore($titlebarPanelWidth) > 0
 
   // The tabs join the title bar only where the panel meets it: at the window's right edge, right underneath.
-  // Any other spot (left side, below a split, full screen) keeps its own tab row.
+  // Any other spot (left side, below a split, full screen, too narrow beside the window buttons) keeps its own tab row.
   useLayoutEffect(() => {
     const host = panelRef.current?.parentElement
 
@@ -133,11 +136,18 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     }
 
     const measure = () => {
-      const bar = $titlebarPanelSlot.get()?.closest('header')?.getBoundingClientRect()
+      const header = $titlebarPanelSlot.get()?.closest('header')
+      const bar = header?.getBoundingClientRect()
+      const windowButtons = header ? parseFloat(getComputedStyle(header).paddingRight) || 0 : 0
       const box = host.getBoundingClientRect()
 
       const meets =
-        bar && paneShown && !fullscreen && Math.abs(box.right - window.innerWidth) <= 2 && Math.abs(box.top - bar.bottom) <= 2
+        bar &&
+        paneShown &&
+        !fullscreen &&
+        box.width >= windowButtons + TITLEBAR_TABS_MIN_PX &&
+        Math.abs(box.right - window.innerWidth) <= 2 &&
+        Math.abs(box.top - bar.bottom) <= 2
 
       $titlebarPanelWidth.set(meets ? Math.max(0, Math.round(box.width)) : 0)
     }
