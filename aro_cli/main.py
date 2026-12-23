@@ -356,6 +356,7 @@ from aro_cli.subcommands.auth import build_auth_parser
 from aro_cli.subcommands.status import build_status_parser
 from aro_cli.subcommands.pause import build_pause_parser
 from aro_cli.subcommands.webhook import build_webhook_parser
+from aro_cli.subcommands.connectors import build_connectors_parser
 from aro_cli.subcommands.hooks import build_hooks_parser
 from aro_cli.subcommands.doctor import build_doctor_parser
 from aro_cli.subcommands.verify import build_verify_parser
@@ -2903,7 +2904,7 @@ _BUILTIN_SUBCOMMANDS = frozenset(
     {
         "acp", "approvals", "auth", "backup", "bundles", "checkpoints", "claw", "codex-runtime", "completion",
         "computer-use",
-        "config", "console", "cron", "curator", "dashboard", "serve", "debug", "doctor",
+        "config", "connectors", "console", "cron", "curator", "dashboard", "serve", "debug", "doctor",
         "dump", "egress", "fallback", "gateway", "hooks", "import", "import-agent", "insights",
         "gui", "desktop", "kanban", "login", "logout", "logs", "lsp", "mcp", "memory", "migrate", "moa",
         "journey", "memory-graph", "learning",
@@ -3502,6 +3503,7 @@ def _build_cli_parser():
     build_cron_parser(subparsers, cmd_cron=cmd_cron)
     build_sync_parser(subparsers, cmd_sync=cmd_sync)
     build_webhook_parser(subparsers, cmd_webhook=cmd_webhook)
+    build_connectors_parser(subparsers)
 
     from aro_cli.subcommands.peer import build_peer_parser
     build_peer_parser(subparsers)
