@@ -15,6 +15,7 @@ Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
 - Fixed project chats losing their folder in the sidebar and composer.
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
+- Fixed quitting the desktop app sometimes leaving a background agent process running.
 
 ## [1.0.0] — 2026-12-22
 
