@@ -100,7 +100,9 @@ jobs:
           $entry = Find-Entry
           if (-not $entry) { throw 'no OLYQA entry in Add/Remove Programs' }
           Write-Host "Installed: $($entry.DisplayName) $($entry.DisplayVersion)"
-          $exe = ($entry.DisplayIcon -split ',')[0].Trim('"')
+          $uninstaller = [regex]::Match($entry.UninstallString, '^"?(.+?\.exe)').Groups[1].Value
+          # DisplayIcon names an .ico file here, not the app.
+          $exe = Join-Path (Split-Path $uninstaller) 'OLYQA.exe'
           $app = Start-Process $exe -PassThru
           $name = [IO.Path]::GetFileNameWithoutExtension($exe)
           $title = $null
@@ -126,7 +128,6 @@ jobs:
           Write-Host "Window: $title"
           Stop-Process -Name $name -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
-          $uninstaller = [regex]::Match($entry.UninstallString, '^"?(.+?\.exe)').Groups[1].Value
           Start-Process $uninstaller -ArgumentList '/S' -Wait
           foreach ($attempt in 1..30) {
             if (-not (Find-Entry) -and -not (Test-Path $exe)) { Write-Host 'Uninstalled'; exit 0 }
