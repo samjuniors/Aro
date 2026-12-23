@@ -28,7 +28,7 @@ import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/titlebar'
-import { $titlebarActionsSlot, $titlebarPanelSlot, $titlebarPanelWidth, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
+import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
@@ -108,7 +108,6 @@ function getInitials(name: string): string {
 // Stable refs: an inline one would null the slot and remount the chat header on every title bar render.
 const setTitleSlot = (node: HTMLElement | null) => $titlebarTitleSlot.set(node)
 const setActionsSlot = (node: HTMLElement | null) => $titlebarActionsSlot.set(node)
-const setPanelSlot = (node: HTMLElement | null) => $titlebarPanelSlot.set(node)
 
 export function AroTitlebar() {
   const { pathname } = useLocation()
@@ -124,9 +123,7 @@ export function AroTitlebar() {
   const currentCwd = useStore($currentCwd)
   const botChatScopes = useStore($botChatScopes)
   const connection = useStore($connection)
-  const panelWidth = useStore($titlebarPanelWidth)
   const view = appViewForPath(pathname)
-  // Overlays cover the panel; pages stand beside it, so its tabs stay.
   const covered = isOverlayView(view)
   const mainChatShown = useStore($paneVisible('workspace')) && view === 'chat'
 
@@ -287,11 +284,9 @@ export function AroTitlebar() {
   return (
     <header
       className="app-titlebar minimal-titlebar"
-      data-panel-tabs={panelWidth > 0 ? '' : undefined}
       style={{
         paddingLeft: controlsPos.left > 14 ? `${controlsPos.left + 8}px` : '10px',
-        paddingRight: titlebarToolsRight,
-        ['--aro-panel-w' as string]: `${panelWidth}px`
+        paddingRight: titlebarToolsRight
       }}
     >
       <CodexWindowToolbar />
@@ -306,7 +301,6 @@ export function AroTitlebar() {
           </div>
         )}
       </div>
-      <div className="aro-titlebar-panel" hidden={covered || panelWidth === 0} ref={setPanelSlot} />
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (

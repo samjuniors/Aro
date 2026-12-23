@@ -1,17 +1,15 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import { $activeTreeGroup, $layoutTree } from '@/components/pane-shell/tree/store'
 import type { HermesReadDirResult } from '@/global'
 import { $visiblePreviewTabs } from '@/store/preview'
 import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, setCurrentCwd } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
 
-import { $titlebarPanelSlot } from '../shell/titlebar-slots'
-
 import { resetProjectTreeState } from './files/use-project-tree'
 import { $rightSidebarSection, openWorkspaceTab, setRightSidebarSection } from './store'
+import { $terminals } from './terminal/terminals'
 
 import { RightSidebarPane } from './index'
 
@@ -25,6 +23,12 @@ function installBridge() {
     git: { repoStatus },
     readDir
   }
+}
+
+async function openRefresh() {
+  fireEvent.keyDown(await screen.findByRole('button', { name: 'Panel options' }), { key: 'Enter' })
+
+  return screen.findByRole('menuitem', { name: 'Refresh workspace' })
 }
 
 describe('RightSidebarPane', () => {
@@ -55,7 +59,7 @@ describe('RightSidebarPane', () => {
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
-    const refresh = await screen.findByRole('button', { name: 'Refresh workspace' })
+    const refresh = await openRefresh()
 
     readDir.mockClear()
     fireEvent.click(refresh)
@@ -94,7 +98,7 @@ describe('RightSidebarPane', () => {
     expect(await screen.findByRole('button', { name: 'Open folder' })).toBeTruthy()
 
     act(() => setCurrentCwd('/repo'))
-    expect(await screen.findByRole('button', { name: 'Refresh workspace' })).toBeTruthy()
+    expect(await screen.findByPlaceholderText('Filter files in workspace…')).toBeTruthy()
 
     act(() => setCurrentCwd(''))
     expect(await screen.findByRole('button', { name: 'Open folder' })).toBeTruthy()
@@ -117,7 +121,7 @@ describe('RightSidebarPane', () => {
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
-    const refresh = await screen.findByRole('button', { name: 'Refresh workspace' })
+    const refresh = await openRefresh()
     readDir.mockClear()
     repoStatus.mockClear()
     fireEvent.click(refresh)
@@ -145,7 +149,7 @@ describe('RightSidebarPane', () => {
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
-    const refresh = await screen.findByRole('button', { name: 'Refresh workspace' })
+    const refresh = await openRefresh()
     readDir.mockClear()
     repoStatus.mockClear()
     fireEvent.click(refresh)
@@ -174,54 +178,6 @@ describe('RightSidebarPane', () => {
     expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()
   })
 
-  it('moves its tabs into the title bar only while the panel stands under it at the right edge', () => {
-    const header = document.body.appendChild(document.createElement('header'))
-    const slot = header.appendChild(document.createElement('div'))
-    header.style.paddingRight = '144px'
-    let panelWidth = 500
-    let panelLeft = window.innerWidth - panelWidth
-
-    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      return this === header ? new DOMRect(0, 0, window.innerWidth, 44) : new DOMRect(panelLeft, 44, panelWidth, 600)
-    })
-
-    $titlebarPanelSlot.set(slot)
-
-    const panel = (shown: boolean) => (
-      <PaneVisibleContext.Provider value={shown}>
-        <RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />
-      </PaneVisibleContext.Provider>
-    )
-
-    const { rerender } = render(panel(true))
-    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
-
-    // Parked behind the Browser: same box, but not on screen.
-    rerender(panel(false))
-    expect(slot.childElementCount).toBe(0)
-    rerender(panel(true))
-    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
-
-    // Too narrow to fit a tab beside the window buttons.
-    panelWidth = 300
-    panelLeft = window.innerWidth - panelWidth
-    act(() => void window.dispatchEvent(new Event('resize')))
-    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(false)
-
-    panelWidth = 500
-    panelLeft = window.innerWidth - panelWidth
-    act(() => void window.dispatchEvent(new Event('resize')))
-    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
-
-    panelLeft = 0
-    act(() => void window.dispatchEvent(new Event('resize')))
-    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(false)
-
-    rect.mockRestore()
-    $titlebarPanelSlot.set(null)
-    header.remove()
-  })
-
   it('renders FleetSection when section is fleet', async () => {
     act(() => setRightSidebarSection('fleet'))
 
@@ -239,5 +195,18 @@ describe('RightSidebarPane', () => {
 
     expect($visiblePreviewTabs.get().some(tab => tab.target.kind === 'url')).toBe(true)
     expect($rightSidebarSection.get()).toBe('files')
+  })
+
+  it('adds another shell when Terminal is added while its tab is open', async () => {
+    $terminals.set([])
+    act(() => openWorkspaceTab('terminal'))
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+    expect($terminals.get()).toHaveLength(1)
+
+    fireEvent.keyDown(document.querySelector('[data-aro-add-tab]')!, { key: 'Enter' })
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Terminal' }))
+
+    expect($terminals.get()).toHaveLength(2)
+    $terminals.set([])
   })
 })

@@ -23,7 +23,7 @@ async function boot() {
     ['sessions', 'left'],
     ['workspace', 'main'],
     ['files', 'right'],
-    ['review', 'right'],
+    ['notes', 'right'],
     ['terminal', 'bottom']
   ] as const) {
     registry.register({ id, area: 'panes', data: { placement }, render: () => null })
@@ -120,7 +120,7 @@ it('restores independently customized modes through real pane bindings and reloa
     groupId: model.findGroupOfPane(tree.$layoutTree.get()!, 'workspace')!.id,
     pos: 'center'
   })
-  tree.dismissTreePane('review')
+  tree.dismissTreePane('notes')
   const root = tree.$layoutTree.get()!
 
   if (root.type !== 'split') {
@@ -154,7 +154,7 @@ it.each(['advanced', 'simple'] as const)(
 
     const legacyTree = split(
       'row',
-      [group(['sessions', 'bots']), group(['workspace']), group(['files', 'review', 'terminal'])],
+      [group(['sessions', 'bots']), group(['workspace']), group(['files', 'notes', 'terminal'])],
       [2, 8, 3]
     )
 

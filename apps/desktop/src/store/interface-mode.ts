@@ -85,7 +85,6 @@ export interface ModePolicy {
   hideCodeDiffs: boolean
   profileRailVisible: boolean
   reasoningCollapsedByDefault: boolean
-  reviewOpen: boolean
   sidebarRowMeta: SidebarRowMeta[]
   statusbarVisible: boolean
   terminalOpen: boolean
@@ -108,7 +107,6 @@ const SIMPLE_POLICY: PolicyTable = {
   profileRailVisible: context => context.profileCount > 1 || context.connectionCount > 1,
   // A quiet "Thought for Ns" row instead of a live reasoning stream.
   reasoningCollapsedByDefault: true,
-  reviewOpen: false,
   // What was said and when — cost, tokens, PR and profile chips are readouts.
   sidebarRowMeta: ['preview', 'updated'],
   statusbarVisible: false,

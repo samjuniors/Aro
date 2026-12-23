@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { $rightSidebarSection } from '@/app/right-sidebar/store'
+import { $rightSidebarSection, $workspaceOpenTabs } from '@/app/right-sidebar/store'
 import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
 import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import type * as LayoutStore from '@/store/layout'
@@ -25,6 +25,7 @@ describe('SessionHeader', () => {
     cleanup()
     vi.clearAllMocks()
     $fileBrowserOpen.set(false)
+    $workspaceOpenTabs.set([])
     $rightSidebarSection.set('files')
     $sessions.set([])
   })
@@ -74,7 +75,7 @@ describe('SessionHeader', () => {
 
     fireEvent.click(screen.getByLabelText(/New tab/i))
 
-    expect($rightSidebarSection.get()).toBe('launchpad')
+    expect($rightSidebarSection.get()).toBe('terminal')
     expect(toggleRightSide).toHaveBeenCalledTimes(1)
     expect($sessions.get()).toEqual([])
   })
@@ -97,7 +98,7 @@ describe('SessionHeader', () => {
 
     const openBtn = screen.getByLabelText(/New tab/i)
     fireEvent.click(openBtn)
-    expect($rightSidebarSection.get()).toBe('launchpad')
+    expect($rightSidebarSection.get()).toBe('terminal')
     expect(toggleRightSide).toHaveBeenCalledTimes(1)
 
     // Simulate panel opened in store

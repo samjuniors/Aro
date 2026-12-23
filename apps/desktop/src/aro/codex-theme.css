@@ -361,13 +361,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   background: var(--aro-hover);
 }
 
-/* Eliminate duplicate workspace panel close button inside the workspace toolbar in Codex theme
-   so there is only ONE toggle for workspace panel across the screen (in the header) */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip [aria-label*="Close workspace panel"],
-:root[data-aro-shell='codex'] .workspace-tabstrip [aria-label*="Close workspace panel"] {
-  display: none !important;
-}
-
 /* Titlebar styling in Codex theme: high contrast crisp chrome */
 :root[data-aro-shell='codex'] .app-titlebar,
 :root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar {

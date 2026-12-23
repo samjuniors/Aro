@@ -4030,8 +4030,6 @@ export const esOverrides = {
     newTabTip: 'Nueva pestaña · Abrir herramientas',
     newTabLaunchpad: 'Nueva pestaña · Abrir Launchpad',
     refreshWorkspace: 'Actualizar espacio de trabajo',
-    closeWorkspaceTip: 'Cerrar panel del espacio de trabajo · ⌘J',
-    closeWorkspace: 'Cerrar panel del espacio de trabajo',
     filterFiles: 'Filtrar archivos del espacio de trabajo…',
     working: 'Trabajando',
     searchHistory: 'Buscar en el historial de chats',

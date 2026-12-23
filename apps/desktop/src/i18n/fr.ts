@@ -4050,8 +4050,6 @@ export const frOverrides = {
     newTabTip: 'Nouvel onglet · Ouvrir les outils',
     newTabLaunchpad: 'Nouvel onglet · Ouvrir le Launchpad',
     refreshWorkspace: 'Actualiser l’espace de travail',
-    closeWorkspaceTip: 'Fermer le panneau de l’espace de travail · ⌘J',
-    closeWorkspace: 'Fermer le panneau de l’espace de travail',
     filterFiles: 'Filtrer les fichiers de l’espace de travail…',
     working: 'En cours',
     searchHistory: 'Rechercher dans l’historique des conversations',

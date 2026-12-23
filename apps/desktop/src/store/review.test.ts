@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setRightSidebarSection } from '@/app/right-sidebar/store'
 import type { ClientSessionState } from '@/app/types'
 import type { HermesReviewFile, HermesReviewShipInfo } from '@/global'
 
+import { $fileBrowserOpen } from './layout'
 import {
   $reviewCommitDefault,
   $reviewCommitMsgBusy,
@@ -32,7 +34,6 @@ import {
   refreshReview,
   refreshShipInfo,
   requestRevert,
-  revealReview,
   revertReviewFile,
   selectReviewFile,
   stageReviewFile,
@@ -69,6 +70,11 @@ function deferred<T>() {
   return { promise, reject, resolve }
 }
 
+const showChanges = (open: boolean) => {
+  setRightSidebarSection(open ? 'changes' : 'launchpad')
+  $fileBrowserOpen.set(open)
+}
+
 type ReviewStub = Record<string, ReturnType<typeof vi.fn>>
 
 // Install a review bridge on window.hermesDesktop. Any op not supplied defaults
@@ -101,7 +107,7 @@ beforeEach(() => {
   requestOneShot.mockClear()
   requestOneShot.mockResolvedValue('generated message')
   // Reset stores touched across tests.
-  $reviewOpen.set(false)
+  showChanges(false)
   $reviewFiles.set([])
   $reviewLoading.set(false)
   $reviewIsRepo.set(true)
@@ -130,7 +136,7 @@ afterEach(() => {
 describe('refreshReview', () => {
   it('is a no-op that clears state when the pane is closed', async () => {
     const review = stubReview()
-    $reviewOpen.set(false)
+    showChanges(false)
     $reviewFiles.set([file('a.ts')])
 
     await refreshReview()
@@ -142,7 +148,7 @@ describe('refreshReview', () => {
 
   it('flags not-a-repo (and clears loading) when there is no bridge/cwd', async () => {
     delete (window as unknown as { hermesDesktop?: unknown }).hermesDesktop
-    $reviewOpen.set(true)
+    showChanges(true)
     $reviewLoading.set(true)
 
     await refreshReview()
@@ -153,7 +159,7 @@ describe('refreshReview', () => {
 
   it('populates the changed-file list from the bridge', async () => {
     stubReview({ list: vi.fn(async () => ({ files: [file('a.ts'), file('b.ts')] })) })
-    $reviewOpen.set(true)
+    showChanges(true)
 
     await refreshReview()
 
@@ -164,7 +170,7 @@ describe('refreshReview', () => {
 
   it('filters excluded paths (node_modules et al.) out of the list', async () => {
     stubReview({ list: vi.fn(async () => ({ files: [file('src/a.ts'), file('node_modules/x/index.js')] })) })
-    $reviewOpen.set(true)
+    showChanges(true)
 
     await refreshReview()
 
@@ -173,7 +179,7 @@ describe('refreshReview', () => {
 
   it('drops a selection whose file vanished from the new list', async () => {
     stubReview({ list: vi.fn(async () => ({ files: [file('kept.ts')] })) })
-    $reviewOpen.set(true)
+    showChanges(true)
     $reviewSelectedPath.set('gone.ts')
     $reviewDiff.set('old diff')
 
@@ -189,7 +195,7 @@ describe('refreshReview', () => {
         throw new Error('git failed')
       })
     })
-    $reviewOpen.set(true)
+    showChanges(true)
     $reviewFiles.set([file('stale.ts')])
 
     await refreshReview()
@@ -209,7 +215,7 @@ describe('refreshReview', () => {
       list: vi.fn((cwd: string) => (cwd === '/repo-a' ? repoA.promise : repoB.promise))
     })
 
-    $reviewOpen.set(true)
+    showChanges(true)
     $currentCwd.set('/repo-a')
 
     const staleRefresh = refreshReview()
@@ -238,7 +244,7 @@ describe('refreshReview', () => {
   it('does not let an older list response clear a newer direct selection', async () => {
     const pendingList = deferred<{ files: HermesReviewFile[] }>()
     stubReview({ list: vi.fn(() => pendingList.promise), diff: vi.fn(async () => 'new diff') })
-    $reviewOpen.set(true)
+    showChanges(true)
 
     const staleRefresh = refreshReview()
     await selectReviewFile(file('b.ts'))
@@ -255,7 +261,7 @@ describe('refreshReview', () => {
     const second = deferred<{ files: HermesReviewFile[] }>()
     let call = 0
     stubReview({ list: vi.fn(() => (++call === 1 ? first.promise : second.promise)) })
-    $reviewOpen.set(true)
+    showChanges(true)
 
     const staleRefresh = refreshReview()
     const currentRefresh = refreshReview()
@@ -383,11 +389,11 @@ describe('view state', () => {
     expect(review.list).toHaveBeenCalledWith('/tile-worktree', 'uncommitted', null)
   })
 
-  it('revealReview re-homes the origin when the repo stays the same', () => {
+  it('openReview re-homes the origin when the repo stays the same', () => {
     stubReview()
     openReview('/tile-worktree', 'tile:project-a')
 
-    revealReview('/tile-worktree', 'tile:project-b')
+    openReview('/tile-worktree', 'tile:project-b')
 
     expect($reviewScopeTarget.get()).toBe('tile:project-b')
   })
@@ -415,7 +421,7 @@ describe('view state', () => {
 
   it('closeReview closes the pane, clears selection, and drops scope', () => {
     stubReview()
-    $reviewOpen.set(true)
+    showChanges(true)
     $reviewScopeCwd.set('/tile-worktree')
     $reviewSelectedPath.set('a.ts')
     $reviewDiff.set('x')
@@ -452,7 +458,7 @@ describe('view state', () => {
     vi.useFakeTimers()
     const directList = deferred<{ files: HermesReviewFile[] }>()
     const review = stubReview({ list: vi.fn(() => directList.promise), diff: vi.fn(async () => 'target diff') })
-    $reviewOpen.set(true)
+    showChanges(true)
 
     // A repository move arms the debounce before the direct file-open intent.
     $currentCwd.set('/repo-next')
@@ -474,7 +480,7 @@ describe('view state', () => {
 describe('mutations', () => {
   it('stageReviewFile forwards the path and re-syncs', async () => {
     const review = stubReview()
-    $reviewOpen.set(true) // afterMutation's refreshReview only lists when the pane is open
+    showChanges(true) // afterMutation's refreshReview only lists when the pane is open
     await stageReviewFile('a.ts')
     expect(review.stage).toHaveBeenCalledWith('/repo', 'a.ts')
     expect(review.list).toHaveBeenCalled()

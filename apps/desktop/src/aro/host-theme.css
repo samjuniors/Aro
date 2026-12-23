@@ -2943,38 +2943,6 @@
   }
 }
 
-/* The rail can be resized independently of the window. Adapt its tabs to the
-   rail width so the fixed tool controls never sit on top of the selected tab. */
-@container aro-workspace-rail (max-width: 440px) {
-  .aro-workspace-sidebar .workspace-tabstrip {
-    gap: 2px;
-    padding-inline: 5px;
-  }
-
-  .aro-workspace-sidebar .workspace-tab-title {
-    display: none;
-  }
-
-  .aro-workspace-sidebar .workspace-tab {
-    max-width: 48px;
-    padding-inline: 1px;
-  }
-
-  .aro-workspace-sidebar .workspace-tab-main {
-    gap: 4px;
-    padding-inline: 4px;
-  }
-
-  .aro-workspace-sidebar .workspace-tab-close {
-    width: 16px;
-    margin-inline: 0;
-  }
-
-  .aro-workspace-sidebar .workspace-panel-external-ide {
-    display: none;
-  }
-}
-
 @container aro-workspace-rail (max-width: 340px) {
   .aro-workspace-sidebar .workspace-tabstrip {
     gap: 1px;

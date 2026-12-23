@@ -99,69 +99,6 @@
 :root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:first-child > div:first-child > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 :root[data-aro-shell='codex'] .aro-workspace-sidebar .codex-changes-files-sidebar { width: 40%; min-width: 180px; max-width: 250px; }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tabstrip {
-  height: 40px;
-  min-height: 40px;
-  padding: 4px 8px;
-  background: var(--codex-canvas);
-  border-color: var(--aro-line-soft);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab {
-  height: 32px;
-  max-width: 240px;
-  border-radius: var(--aro-radius-control);
-  transition: background-color 130ms ease, color 130ms ease, transform 80ms ease;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab:not(.is-active):hover {
-  background: var(--aro-hover);
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab:active {
-  background: var(--aro-active);
-  transform: scale(0.98);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active {
-  background: var(--aro-active);
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close {
-  border-radius: var(--aro-radius-control);
-  transition: opacity 130ms, background-color 120ms, transform 80ms;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close:hover {
-  background: var(--aro-hover);
-  color: var(--aro-ink);
-  opacity: 1;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close:active {
-  background: var(--aro-active);
-  transform: scale(0.9);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar) {
-  border-radius: var(--aro-radius-control);
-  transition: background-color 130ms ease, color 130ms ease, transform 80ms ease;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar):hover {
-  background: var(--aro-hover);
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar):active {
-  background: var(--aro-active);
-  transform: scale(0.95);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-main { font-size: var(--aro-text-sm); font-weight: 400; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-main svg { color: var(--aro-ink-3); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-body { background: var(--codex-canvas); }
 
 @keyframes aro-codex-workspace-enter {

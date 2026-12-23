@@ -35,6 +35,7 @@ import { coerceRemoteUrlScheme } from '@/lib/remote-url'
 import { selectableCardClass } from '@/lib/selectable-card'
 import { cn } from '@/lib/utils'
 import { $aroCloudEnabled } from '@/store/aro-cloud-flag'
+import { $newConnectionKind } from '@/store/connection-registry-state'
 import {
   $activeConnectionId,
   $connectionsRegistry,
@@ -331,7 +332,11 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
   const acceptSavedConfig = (config: GatewaySettingsState): void => {
     const normalized = normalizeGatewaySettingsState(config)
 
-    setState(normalized)
+    // The composer's "Cloud" row lands on the Cloud card, whose sign-in finds the account's machines.
+    const wantsCloud = $newConnectionKind.get() === 'cloud' && !normalized.envOverride
+
+    setState(wantsCloud ? { ...normalized, mode: 'cloud' } : normalized)
+    $newConnectionKind.set(null)
     remote.reset({
       url: normalized.remoteUrl,
       authMode: normalized.remoteAuthMode,

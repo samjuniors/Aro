@@ -1,8 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import { SIDEBAR_COLLAPSE_MEDIA_QUERY } from '@/app/layout-constants'
-import { $rightSidebarSection, closeWorkspaceTab, setRightSidebarSection } from '@/app/right-sidebar/store'
-import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
+import { $rightSidebarSection, setRightSidebarSection } from '@/app/right-sidebar/store'
 import { isPaneVisible, revealTreePane } from '@/components/pane-shell/tree/store'
 import type { HermesReviewFile, HermesReviewScope, HermesReviewShipInfo } from '@/global'
 import { matchesQuery } from '@/hooks/use-media-query'
@@ -10,11 +9,10 @@ import { desktopGit } from '@/lib/desktop-git'
 import { isExcludedPath } from '@/lib/excluded-paths'
 import { requestOneShot } from '@/lib/oneshot'
 import { Codecs, persistentAtom } from '@/lib/persisted'
-import { modeBound } from '@/store/interface-mode'
 
 import { refreshRepoStatus, repoStatusForCwd } from './coding-status'
 import { noteAreaClosed, recordFeatureUse } from './desktop-metrics'
-import { $fileBrowserOpen } from './layout'
+import { $fileBrowserOpen, setFileBrowserOpen, toggleFileBrowserOpen } from './layout'
 import { stampSessionPrBranch } from './pull-requests'
 import { $busy, $currentCwd, $selectedStoredSessionId, $sessions } from './session'
 import { $sessionStates } from './session-states'
@@ -30,11 +28,6 @@ import { $workspaceChangeTick } from './workspace-events'
 // since the current turn began, driven by the $reviewTurnBase HEAD capture).
 // Mutations and the commit/PR ship bar are uncommitted-only.
 
-// Must match the review <Pane id> in desktop-controller (the forced-reveal
-// event is addressed by pane id).
-export const REVIEW_PANE_ID = 'review'
-
-const OPEN_KEY = 'hermes.desktop.reviewOpen'
 const COMMIT_DEFAULT_KEY = 'hermes.desktop.reviewCommitDefault'
 const TREE_MODE_KEY = 'hermes.desktop.reviewTreeMode'
 const SCOPE_KEY = 'hermes.desktop.reviewScope'
@@ -42,12 +35,11 @@ const SELECTED_KEY = 'hermes.desktop.reviewSelectedPath'
 const REVIEW_REFRESH_DEBOUNCE_MS = 100
 const SHIP_INFO_STALE_MS = 30_000
 
-// Persisted so the pane stays open across reloads (like the other rail panes).
-// Simple mode rests it closed without touching the preference; ⌘G still opens
-// it for the session.
-const $reviewOpenPref = persistentAtom(OPEN_KEY, false, Codecs.bool)
-
-export const $reviewOpen = modeBound('reviewOpen', $reviewOpenPref, open => $reviewOpenPref.set(open))
+/** The diff's one home is the side panel's Changes tab, so "open" is read off the panel, never stored. */
+export const $reviewOpen = computed(
+  [$fileBrowserOpen, $rightSidebarSection],
+  (panelOpen, section) => panelOpen && section === 'changes'
+)
 
 // The split-button's remembered default action ('commit' | 'commitPush').
 export type CommitAction = 'commit' | 'commitPush'
@@ -163,9 +155,9 @@ export const reviewRepoCwd = (): null | string => $reviewScopeCwd.get()?.trim() 
 
 const repoCwd = reviewRepoCwd
 
-// The same reader serves the dedicated review pane and the workspace Changes
-// and Overview tabs. Neither surface should have to reveal the other to load its data.
-const reviewIsVisible = () => $reviewOpen.get() || ((isPaneVisible('files') || $fileBrowserOpen.get()) && ['changes', 'overview'].includes($rightSidebarSection.get()))
+// The same reader serves the Changes and Overview tabs.
+const reviewIsVisible = () =>
+  (isPaneVisible('files') || $fileBrowserOpen.get()) && ['changes', 'overview'].includes($rightSidebarSection.get())
 
 type ReviewBridge = NonNullable<NonNullable<NonNullable<Window['hermesDesktop']>['git']>['review']>
 let reviewRefreshSeq = 0
@@ -375,89 +367,66 @@ function refreshShipInfoIfStale(): void {
   }
 }
 
-/** Open the pane scoped to `scopeCwd` (a tile's worktree), or to the active
- *  session's cwd when null — see `$reviewScopeCwd`. Keep the originating
- *  composer target alongside it for agent-ship actions. */
-export function openReview(scopeCwd: null | string = null, scopeTarget = 'main'): void {
-  $reviewScopeCwd.set(scopeCwd?.trim() || null)
-  $reviewScopeTarget.set(scopeTarget.trim() || 'main')
-  $reviewOpen.set(true)
+/** Point the diff at `scopeCwd` (a tile's worktree), or at the active session's
+ *  cwd when null — see `$reviewScopeCwd`. Keep the originating composer target
+ *  alongside it for agent-ship actions. False when it already points there. */
+function setReviewOrigin(scopeCwd: null | string, scopeTarget: string): boolean {
+  const cwd = scopeCwd?.trim() || null
+  const target = scopeTarget.trim() || 'main'
+  const changed = $reviewScopeCwd.get() !== cwd || $reviewScopeTarget.get() !== target
+
+  $reviewScopeCwd.set(cwd)
+  $reviewScopeTarget.set(target)
+
+  return changed
+}
+
+function showReview(scopeCwd: null | string, scopeTarget: string): void {
+  setReviewOrigin(scopeCwd, scopeTarget)
   setRightSidebarSection('changes')
+  setFileBrowserOpen(true)
+
+  // Narrow width: the panel is an overlay that setFileBrowserOpen just slid in.
+  if (!matchesQuery(SIDEBAR_COLLAPSE_MEDIA_QUERY)) {
+    revealTreePane('files')
+  }
+
   recordFeatureUse('review_pane')
-  void refreshReview()
   void refreshShipInfo()
+}
+
+/** Open the side panel on its Changes tab, in front of whatever shares its zone. Never closes an open one. */
+export function openReview(scopeCwd: null | string = null, scopeTarget = 'main'): void {
+  showReview(scopeCwd, scopeTarget)
+  void refreshReview()
 }
 
 export function closeReview(): void {
   noteAreaClosed('review_pane')
-  $reviewOpen.set(false)
-  $reviewScopeCwd.set(null)
-  $reviewScopeTarget.set('main')
+  setFileBrowserOpen(false)
+  setReviewOrigin(null, 'main')
   clearReviewSelection()
-  closeWorkspaceTab('changes')
 }
 
 export function toggleReview(scopeCwd: null | string = null, scopeTarget = 'main'): void {
-  // Narrow width: the pane is a collapsed overlay (like the sidebar under ⌘B).
-  // Make sure its data is loaded, then slide it in/out via the forced-reveal pin
-  // — never the docked open state, which a 0px track would render invisibly.
+  // Narrow width: the store stays open while the overlay is slid away, so the toggle belongs to the overlay.
   if (matchesQuery(SIDEBAR_COLLAPSE_MEDIA_QUERY)) {
-    const target = scopeTarget.trim() || 'main'
-
-    const originChanged =
-      ($reviewScopeCwd.get() ?? null) !== (scopeCwd?.trim() || null) || $reviewScopeTarget.get() !== target
-
-    if (!$reviewOpen.get() || originChanged) {
-      openReview(scopeCwd, target)
+    if ($reviewOpen.get() && !setReviewOrigin(scopeCwd, scopeTarget)) {
+      toggleFileBrowserOpen()
+    } else {
+      openReview(scopeCwd, scopeTarget)
     }
-
-    window.dispatchEvent(new CustomEvent(PANE_TOGGLE_REVEAL_EVENT, { detail: { id: REVIEW_PANE_ID } }))
 
     return
   }
 
-  // Ask the TREE, not `$reviewOpen`. The store stays true while the pane sits
-  // behind a sibling tab in the right column or inside a minimized zone, so a
-  // boolean flip spent the press re-asserting a value it already held and ⌘G
-  // read as a dead key. `revealReview` fronts and un-minimizes; only close when
-  // the diff is genuinely the thing on screen.
-  if (isPaneVisible(REVIEW_PANE_ID)) {
+  // Ask the TREE, not `$reviewOpen`: the store stays true while the panel sits
+  // behind a sibling tab or inside a minimized zone, and ⌘G must front it then.
+  if (isPaneVisible('files') && $rightSidebarSection.get() === 'changes') {
     closeReview()
   } else {
-    revealReview(scopeCwd, scopeTarget)
+    openReview(scopeCwd, scopeTarget)
   }
-}
-
-/**
- * Open the review pane and bring it into view. Unlike `toggleReview` this never
- * closes an already-open pane — it's the "take me to the diff" entry point used
- * by the transcript's changed-files card.
- */
-export function revealReview(scopeCwd: null | string = null, scopeTarget = 'main'): void {
-  const wasOpen = $reviewOpen.get()
-  const target = scopeTarget.trim() || 'main'
-
-  if (!wasOpen) {
-    openReview(scopeCwd, target)
-  } else if (($reviewScopeCwd.get() ?? null) !== (scopeCwd?.trim() || null) || $reviewScopeTarget.get() !== target) {
-    // Already open but on another worktree's diff — re-home it. The scope
-    // subscription below clears the stale list and re-probes. Keep the
-    // originating composer target alongside the cwd for the agent-ship action.
-    $reviewScopeCwd.set(scopeCwd?.trim() || null)
-    $reviewScopeTarget.set(target)
-  }
-
-  if (matchesQuery(SIDEBAR_COLLAPSE_MEDIA_QUERY)) {
-    // The reveal pin is a toggle, so only fire it when the overlay isn't
-    // already slid in — otherwise "show me the diff" would hide the pane.
-    if (!wasOpen) {
-      window.dispatchEvent(new CustomEvent(PANE_TOGGLE_REVEAL_EVENT, { detail: { id: REVIEW_PANE_ID } }))
-    }
-
-    return
-  }
-
-  revealTreePane(REVIEW_PANE_ID)
 }
 
 /** The changed file matching a tool-reported path (absolute or repo-relative). */
@@ -476,7 +445,7 @@ function matchReviewFile(files: readonly HermesReviewFile[], path: string): Herm
 }
 
 /**
- * Open the review pane on one file's diff. The path comes from a tool call, so
+ * Open the Changes tab on one file's diff. The path comes from a tool call, so
  * it may be absolute while git reports repo-relative — match on the tail.
  */
 export async function openReviewForPath(
@@ -484,7 +453,7 @@ export async function openReviewForPath(
   scopeCwd: null | string = null,
   scopeTarget = 'main'
 ): Promise<void> {
-  revealReview(scopeCwd, scopeTarget)
+  showReview(scopeCwd, scopeTarget)
   const cwd = repoCwd()
   const refreshed = await refreshReview()
 

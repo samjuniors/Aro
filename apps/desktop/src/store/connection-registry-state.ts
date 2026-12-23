@@ -6,6 +6,9 @@ import type { DesktopConnectionKind, DesktopConnectionsRegistry } from '@/global
  * published a registry, profile names are source-local and are not owners. */
 export const $connectionsRegistry = atom<DesktopConnectionsRegistry | null>(null)
 
+/** A connection form Settings should open with, asked for from elsewhere; the Settings section clears it. */
+export const $newConnectionKind = atom<DesktopConnectionKind | null>(null)
+
 export function registryConnectionKind(connectionId: string): DesktopConnectionKind | undefined {
   return $connectionsRegistry.get()?.connections.find(entry => entry.id === connectionId)?.kind
 }

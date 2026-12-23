@@ -430,7 +430,7 @@ export function TreeSplit({
           const px = plan.sizes[index]
 
           const isWorkspacePanel = (track.allPaneIds ?? track.paneIds).some(
-            id => id === 'files' || id === 'file-browser' || id === 'review'
+            id => id === 'files' || id === 'file-browser'
           )
 
           if (isWorkspacePanel) {
@@ -526,7 +526,7 @@ export function TreeSplit({
           const workspaceSnapTrack = sashTracks.find(
             (track, index) =>
               (track.allPaneIds ?? track.paneIds).some(
-                id => id === 'files' || id === 'file-browser' || id === 'review'
+                id => id === 'files' || id === 'file-browser'
               ) &&
               track.initial > SNAP_CLOSE_AT &&
               lastPlan!.sizes[index] <= SNAP_CLOSE_AT

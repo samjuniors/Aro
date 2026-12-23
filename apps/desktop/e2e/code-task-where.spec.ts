@@ -6,10 +6,12 @@ import { setupMockBackend, waitForAppReady } from './fixtures'
 import { answerFolderDialog } from './folder-dialog'
 import { expect, test } from './test'
 
-test('a code task names its folder, branch and worktree, and starts the side panel empty', async () => {
+test('a code task names its folder, branch and worktree, and opens the side panel on one Terminal tab', async () => {
   const repo = test.info().outputPath('shop-api')
+
   const git = (...args: string[]) =>
     execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: repo })
+
   fs.mkdirSync(repo, { recursive: true })
   git('init', '-b', 'main')
   fs.writeFileSync(path.join(repo, 'README.md'), '# Shop\n')
@@ -39,7 +41,7 @@ test('a code task names its folder, branch and worktree, and starts the side pan
 
     await page.locator('[data-aro-panel-toggle]').first().click()
     await expect(page.locator('[data-workspace-tab]')).toHaveCount(1)
-    await expect(page.locator('[data-workspace-tab="launchpad"]')).toBeVisible()
+    await expect(page.locator('[data-workspace-tab="terminal"]')).toBeVisible()
   } finally {
     await fixture.cleanup()
   }

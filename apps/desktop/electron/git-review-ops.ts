@@ -6,6 +6,7 @@
 
 import { execFile } from 'node:child_process'
 import fs from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 
 import simpleGit from 'simple-git'
@@ -54,6 +55,28 @@ function runGh(args, cwd, ghBin): Promise<{ ok: boolean; stdout: string; stderr:
         resolve({ ok: !err, stdout: String(stdout || ''), stderr: String(err?.stderr ?? stderr ?? '') })
     )
   })
+}
+
+// Every GitHub repository the signed-in `gh` account can reach, latest push first. `ready: false` = gh missing or
+// signed out; a failed request throws, so "offline" is never shown as "not connected".
+async function githubRepos(ghBin): Promise<{ ready: boolean; repos: { name: string; url: string }[] }> {
+  const cwd = os.homedir()
+
+  if (!(await runGh(['auth', 'token'], cwd, ghBin)).ok) {
+    return { ready: false, repos: [] }
+  }
+
+  const list = await runGh(
+    ['api', '--paginate', 'user/repos?per_page=100&sort=pushed', '--jq', '.[] | {name: .full_name, url: .clone_url}'],
+    cwd,
+    ghBin
+  )
+
+  if (!list.ok) {
+    throw new Error(list.stderr.trim() || 'GitHub did not answer.')
+  }
+
+  return { ready: true, repos: list.stdout.split('\n').filter(Boolean).map(line => JSON.parse(line)) }
 }
 
 function gitFor(cwd, gitBin) {
@@ -868,6 +891,7 @@ export {
   branchBase,
   fileDiffVsHead,
   gitFor,
+  githubRepos,
   repoStatus,
   resolveRenamePath,
   REVIEW_FILE_CAP,

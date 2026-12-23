@@ -77,4 +77,11 @@ describe('migratePersistedTree', () => {
     const filesGroup = children.find(c => c.id === 'grp-files')
     expect(filesGroup?.tabStrip).toBeUndefined()
   })
+
+  it('drops the retired review pane from a zone it was fronting, so the panel comes back on its tabs', () => {
+    expect(persisted({ active: 'review', id: 'right', panes: ['files', 'review'], type: 'group' })).toMatchObject({
+      active: 'files',
+      panes: ['files']
+    })
+  })
 })

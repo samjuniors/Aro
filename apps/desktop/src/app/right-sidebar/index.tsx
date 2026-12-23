@@ -6,7 +6,6 @@ import {
   useCallback,
   useEffect,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -26,18 +25,17 @@ import {
   IconList,
   IconMaximize,
   IconMinimize,
-  IconPanelRight,
+  IconMore,
   IconPlus,
   IconRefresh,
   IconSearch,
   IconSummary,
   IconTerminal,
+  IconTrash,
   IconX
 } from '@/aro/Icons'
 import { TreeSkeleton } from '@/components/chat/skeletons'
 import { ErrorBoundary } from '@/components/error-boundary'
-import { usePaneVisible } from '@/components/pane-shell/pane-visibility'
-import { isPaneVisible } from '@/components/pane-shell/tree/store'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
@@ -59,7 +57,6 @@ import { $subagentsBySession } from '@/store/subagents'
 import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
 
 import { SidebarPanelLabel } from '../shell/sidebar-label'
-import { $titlebarPanelSlot, $titlebarPanelWidth, TitlebarSlot } from '../shell/titlebar-slots'
 
 import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
@@ -83,10 +80,9 @@ import {
 } from './store'
 import { watchTaskTabs } from './task-tabs'
 import { TerminalSection } from './terminal-section'
+import { clearActiveTerminal } from './terminal/buffer'
+import { createTerminal } from './terminal/terminals'
 import { useWorkspaceFullscreen } from './use-workspace-fullscreen'
-
-/** Title bar room a panel's tab row needs besides the window buttons: the panel toggle, the row's own buttons, one tab. */
-const TITLEBAR_TABS_MIN_PX = 264
 
 interface RightSidebarPaneProps {
   onActivateFile: (path: string) => void
@@ -127,48 +123,6 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const [fullscreen, setFullscreen] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
   useWorkspaceFullscreen(panelRef, fullscreen)
-  // Parked behind a sibling tab (the Browser) the panel keeps its box, so visibility has to be asked for.
-  const paneShown = usePaneVisible()
-  const tabsInTitlebar = useStore($titlebarPanelWidth) > 0
-
-  // The tabs join the title bar only where the panel meets it: at the window's right edge, right underneath.
-  // Any other spot (left side, below a split, full screen, too narrow beside the window buttons) keeps its own tab row.
-  useLayoutEffect(() => {
-    const host = panelRef.current?.parentElement
-
-    if (!host) {
-      return
-    }
-
-    const measure = () => {
-      const header = $titlebarPanelSlot.get()?.closest('header')
-      const bar = header?.getBoundingClientRect()
-      const windowButtons = header ? parseFloat(getComputedStyle(header).paddingRight) || 0 : 0
-      const box = host.getBoundingClientRect()
-
-      const meets =
-        bar &&
-        paneShown &&
-        !fullscreen &&
-        box.width >= windowButtons + TITLEBAR_TABS_MIN_PX &&
-        Math.abs(box.right - window.innerWidth) <= 2 &&
-        Math.abs(box.top - bar.bottom) <= 2
-
-      $titlebarPanelWidth.set(meets ? Math.max(0, Math.round(box.width)) : 0)
-    }
-
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(host)
-    window.addEventListener('resize', measure)
-
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-      $titlebarPanelWidth.set(0)
-    }
-  }, [fullscreen, panesFlipped, paneShown, rightSideOpen])
-
   useEffect(() => {
     if (!rightSideOpen) {
       setFullscreen(false)
@@ -249,14 +203,22 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     return count
   }, [sessionId, bgStatus, subagents])
 
-  const isDedicatedReviewVisible = isPaneVisible('review')
-  useEffect(() => {
-    if (isDedicatedReviewVisible && section === 'changes') {
-      setRightSidebarSection('files')
-    }
-  }, [isDedicatedReviewVisible, section])
-
   const openTabs = useStore($workspaceOpenTabs)
+
+  // The panel holds one Terminal tab, so adding Terminal while it is open means another shell inside it.
+  const addTab = (id: ContextSectionId) => {
+    if (id === 'browser') {
+      openWorkspaceBrowser()
+
+      return
+    }
+
+    if (id === 'terminal' && openTabs.includes('terminal')) {
+      createTerminal()
+    }
+
+    openWorkspaceTab(id)
+  }
 
   const handleCloseTab = (tabId: ContextSectionId, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -281,7 +243,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   // A long tab row scrolls: keep the open tab in sight.
   useEffect(() => {
     document.getElementById(`${panelId}-tab-${section}`)?.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [panelId, section, tabsInTitlebar])
+  }, [panelId, section])
 
   const handleWorkspaceToolKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const currentTab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-workspace-tab]')
@@ -421,7 +383,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                 tabIndex={active ? 0 : -1}
                 type="button"
               >
-                <Icon size={11} />
+                <Icon size={16} />
                 <span className="workspace-tab-title">{config.label}</span>
                 {count !== undefined && count > 0 && (
                   <span className="ml-1 rounded-full bg-aro-hover px-1 text-aro-xs text-aro-ink-3">
@@ -435,7 +397,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                 onClick={e => handleCloseTab(tabId, e)}
                 type="button"
               >
-                <IconX size={10} />
+                <IconX size={14} />
               </button>
             </div>
           )
@@ -474,37 +436,61 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               }}
               type="button"
             >
-              <IconX size={10} />
+              <IconX size={14} />
             </button>
           </div>
         )}
 
       </div>
 
-      {/* Keep Add visible even when the existing tabs need to scroll. */}
-      <div className="flex shrink-0 items-center gap-1 pr-1">
-        {/* Like Claude: "+" adds one of the work tabs; open tabs show in the strip with a close button. */}
-        <DropdownMenu>
-          <Tip label={t.aroShell.newTabTip} side="bottom">
-            <DropdownMenuTrigger asChild>
-              <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
-                <IconPlus size={14} />
-              </button>
-            </DropdownMenuTrigger>
-          </Tip>
-          <DropdownMenuContent align="start" className="aro-add-tab-menu">
-            {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
-              const Icon = SECTION_CONFIG[id].icon
+      {/* Like Claude: "+" sits right after the tabs and stays put when they scroll. */}
+      <DropdownMenu>
+        <Tip label={t.aroShell.newTabTip} side="bottom">
+          <DropdownMenuTrigger asChild>
+            <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
+              <IconPlus size={16} />
+            </button>
+          </DropdownMenuTrigger>
+        </Tip>
+        <DropdownMenuContent align="start" className="aro-add-tab-menu">
+          {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
+            const Icon = SECTION_CONFIG[id].icon
 
-              return (
-                <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => (id === 'browser' ? openWorkspaceBrowser() : openWorkspaceTab(id))}>
-                  <Icon size={16} />
-                  {SECTION_CONFIG[id].label}
-                </DropdownMenuItem>
-              )
-            })}
+            return (
+              <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => addTab(id)}>
+                <Icon size={16} />
+                {SECTION_CONFIG[id].label}
+              </DropdownMenuItem>
+            )
+          })}
+          <DropdownMenuItem data-aro-add-tab-item="launchpad" onSelect={() => openWorkspaceTab('launchpad')}>
+            <IconGrid size={16} />
+            {t.aroLaunchpad.moreTools}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <div className="workspace-tab-tools">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button aria-label={t.aroShell.panelOptions} className="workspace-tab-toolbar" type="button">
+              <IconMore size={16} />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="aro-add-tab-menu">
+            {section === 'terminal' && (
+              <DropdownMenuItem onSelect={() => clearActiveTerminal()}>
+                <IconTrash size={16} />
+                {t.aroPanels.clearTerminal}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={handleRefresh}>
+              <IconRefresh size={16} />
+              {t.aroShell.refreshWorkspace}
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+        <span aria-hidden className="workspace-tab-divider" />
         <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
           <button
             aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
@@ -513,31 +499,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
             onClick={() => setFullscreen(v => !v)}
             type="button"
           >
-            {fullscreen ? <IconMinimize size={12} /> : <IconMaximize size={12} />}
-          </button>
-        </Tip>
-        <Tip label={t.aroShell.refreshWorkspace} side="bottom">
-          <button
-            aria-label={t.aroShell.refreshWorkspace}
-            className="workspace-tab-toolbar"
-            data-aro-refresh-tool=""
-            onClick={handleRefresh}
-            type="button"
-          >
-            <IconRefresh size={12} />
-          </button>
-        </Tip>
-        <Tip label={t.aroShell.closeWorkspaceTip} side="bottom">
-          <button
-            aria-label={t.aroShell.closeWorkspace}
-            className="workspace-tab-toolbar"
-            onClick={() => {
-              setFullscreen(false)
-              toggleRightSide()
-            }}
-            type="button"
-          >
-            <IconPanelRight size={13} />
+            {fullscreen ? <IconMinimize size={16} /> : <IconMaximize size={16} />}
           </button>
         </Tip>
       </div>
@@ -557,7 +519,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       popover={fullscreen ? 'manual' : undefined}
       ref={panelRef}
     >
-      {tabsInTitlebar ? <TitlebarSlot slot={$titlebarPanelSlot}>{tabStrip}</TitlebarSlot> : tabStrip}
+      {tabStrip}
 
       <BranchBar />
 
