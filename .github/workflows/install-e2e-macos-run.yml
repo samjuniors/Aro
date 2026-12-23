@@ -47,6 +47,11 @@ on:
         description: 'Artifact-safe matrix leg id (from generate-e2e-matrix.mjs legId). Names this leg''s logs + player artifacts so the report job can link a row to its zip.'
         required: true
         type: string
+      runner:
+        description: 'Native runner for the CLI installer/update driver. Desktop GUI and bundled app jobs retain their own runner selection.'
+        required: false
+        type: string
+        default: macos-latest
       dmg-url:
         description: 'Bootstrap dmg to install OLD with. Default: the latest published one — what a user downloads today.'
         required: false
@@ -92,7 +97,7 @@ jobs:
       update-ref: ${{ inputs.update-ref }}
       tag-has-desktop: ${{ inputs.tag-has-desktop }}
       leg-id: ${{ inputs.leg-id }}
-      runner: macos-latest
+      runner: ${{ inputs.runner }}
       timeout-minutes: ${{ inputs.timeout-minutes }}
 
   # ---- arm 2: the published dmg, then Playwright drives the app ------------
