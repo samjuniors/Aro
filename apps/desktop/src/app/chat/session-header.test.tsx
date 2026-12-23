@@ -78,7 +78,7 @@ describe('SessionHeader', () => {
     expect($sessions.get()).toEqual([])
   })
 
-  it('renders workspace panel toggle when closed and omits it from chat header when open to prevent sitting before workspace panel', () => {
+  it('opens and closes the side panel of a new task with the same button', () => {
     const { rerender } = render(
       <MemoryRouter>
         <SessionHeader
@@ -116,8 +116,11 @@ describe('SessionHeader', () => {
       </MemoryRouter>
     )
 
-    // When the workspace panel is open, the chat header omits the toggle so the corner toolbar in right-sidebar owns it
-    expect(screen.queryByLabelText(/Toggle side panel|New tab/i)).toBeNull()
+    // The same button closes it: nothing else on screen does.
+    const closeBtn = screen.getByLabelText(/Toggle side panel/i)
+    expect(closeBtn.getAttribute('aria-pressed')).toBe('true')
+    fireEvent.click(closeBtn)
+    expect(toggleRightSide).toHaveBeenCalledTimes(2)
   })
 
   it('opens the summary when a task starts and keeps it pinned after outside interaction', () => {

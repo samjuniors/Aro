@@ -281,25 +281,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   background: var(--aro-bg);
 }
 
-/* Impeccable Polish: Workspace Launchpad in Codex Theme */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad {
-  background: #171719;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad > div:first-child {
-  background: #171719;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input {
-  font-size: var(--aro-text-xs);
-  color: #ffffff;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
-}
-
 /* Hide thread-timeline tick rail in Codex theme so it never displays the hardcoded-looking ≡ ticks */
 :root[data-aro-shell='codex'] [data-slot='thread-timeline'],
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='thread-timeline'] {
@@ -407,9 +388,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   color: var(--aro-ink, #ffffff);
 }
 
-
-
-
 /* OLYQA Signature: match Codex workspace chrome to BOTH three-colour modes.
    No blue brand selections; status-specific colours remain independent. */
 :root[data-aro-ui='true'][data-theme='codex'] .workspace-tab.is-active {
@@ -417,25 +395,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   color: var(--aro-ink);
   border-bottom-color: var(--aro-iris);
   box-shadow: inset 0 0 0 1px var(--aro-line-strong);
-}
-
-:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad,
-:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad > div:first-child {
-  background: var(--aro-bg);
-  border-color: var(--aro-line-soft);
-}
-
-:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad input {
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad input::placeholder {
-  color: var(--aro-ink-4);
-}
-
-:root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-workspace-launchpad .workspace-tab.is-active {
-  color: var(--aro-ink);
-  box-shadow: inset 0 0 0 1px var(--aro-line);
 }
 
 :root[data-aro-ui='true'][data-theme='codex'][data-hermes-mode='light'] .aro-pinned-summary {

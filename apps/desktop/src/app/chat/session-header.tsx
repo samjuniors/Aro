@@ -156,6 +156,11 @@ export function SessionHeader({
       data-aro-session-header-mode={isEmptyDraft ? 'corner-tabs-only' : 'session'}
       data-titlebar-hosted={hostedInTitlebar ? '' : undefined}
     >
+      {isEmptyDraft && hostedInTitlebar && (
+        <TitlebarSlot slot={$titlebarTitleSlot}>
+          <span className="aro-draft-title">{t.aroSidebar.newTask}</span>
+        </TitlebarSlot>
+      )}
       {!isEmptyDraft && (
         <TitlebarSlot slot={$titlebarTitleSlot}>
         <div className="flex min-w-0 items-center gap-1.5" data-aro-chat-title="">
@@ -213,17 +218,18 @@ export function SessionHeader({
           />
         )}
 
-        {/* A fresh draft has no summary, so this is its one way into the side panel.
-            Hidden once the panel is open: the panel's own close button takes over. */}
-        {isEmptyDraft && !fileBrowserOpen && (
+        {/* A fresh draft has no summary, so this is its one way into the side panel and back out. */}
+        {isEmptyDraft && (
           <TitlebarSlot slot={$titlebarActionsSlot}>
           <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.zones.newTab} />} side="bottom">
             <button
               aria-label={`${t.zones.newTab} · ${t.aroSummary.togglePanel}`}
+              aria-pressed={fileBrowserOpen}
               className="aro-header-icon pointer-events-auto"
               data-aro-new-tab-menu=""
+              data-aro-panel-toggle=""
               data-tour="right-pane-toggle"
-              onClick={openWorkspaceNewTab}
+              onClick={fileBrowserOpen ? () => toggleRightSide() : openWorkspaceNewTab}
               type="button"
             >
               <IconPanelRight size={16} />

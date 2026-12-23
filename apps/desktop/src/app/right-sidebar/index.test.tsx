@@ -6,6 +6,8 @@ import type { HermesReadDirResult } from '@/global'
 import { $connection, $selectedStoredSessionId, $sessions, $workspaceCwdOwner, setCurrentCwd } from '@/store/session'
 import { $sessionTiles } from '@/store/session-states'
 
+import { $titlebarPanelSlot } from '../shell/titlebar-slots'
+
 import { resetProjectTreeState } from './files/use-project-tree'
 import { openWorkspaceTab, setRightSidebarSection } from './store'
 
@@ -168,6 +170,28 @@ describe('RightSidebarPane', () => {
     act(() => openWorkspaceTab('fleet'))
     expect(screen.getByRole('button', { name: 'Fleet' })).toBeDefined()
     expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()
+  })
+
+  it('moves its tabs into the title bar only while the panel stands under it at the right edge', () => {
+    const header = document.body.appendChild(document.createElement('header'))
+    const slot = header.appendChild(document.createElement('div'))
+    let panelLeft = window.innerWidth - 500
+
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      return this === header ? new DOMRect(0, 0, window.innerWidth, 44) : new DOMRect(panelLeft, 44, 500, 600)
+    })
+
+    $titlebarPanelSlot.set(slot)
+    render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
+    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(true)
+
+    panelLeft = 0
+    act(() => void window.dispatchEvent(new Event('resize')))
+    expect(slot.contains(screen.getByRole('group', { name: 'Workspace tools' }))).toBe(false)
+
+    rect.mockRestore()
+    $titlebarPanelSlot.set(null)
+    header.remove()
   })
 
   it('renders FleetSection when section is fleet', async () => {

@@ -6,6 +6,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState
@@ -55,6 +56,7 @@ import { $subagentsBySession } from '@/store/subagents'
 import { $retainedTodosBySession, $todosBySession } from '@/store/todos'
 
 import { SidebarPanelLabel } from '../shell/sidebar-label'
+import { $titlebarPanelSlot, $titlebarPanelWidth, TitlebarSlot } from '../shell/titlebar-slots'
 
 import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
@@ -116,6 +118,38 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const [fullscreen, setFullscreen] = useState(false)
   const panelRef = useRef<HTMLElement>(null)
   useWorkspaceFullscreen(panelRef, fullscreen)
+  const tabsInTitlebar = useStore($titlebarPanelWidth) > 0
+
+  // The tabs join the title bar only where the panel meets it: at the window's right edge, right underneath.
+  // Any other spot (left side, below a split, full screen) keeps its own tab row.
+  useLayoutEffect(() => {
+    const host = panelRef.current?.parentElement
+
+    if (!host) {
+      return
+    }
+
+    const measure = () => {
+      const bar = $titlebarPanelSlot.get()?.closest('header')?.getBoundingClientRect()
+      const box = host.getBoundingClientRect()
+
+      const meets =
+        bar && !fullscreen && Math.abs(box.right - window.innerWidth) <= 2 && Math.abs(box.top - bar.bottom) <= 2
+
+      $titlebarPanelWidth.set(meets ? Math.max(0, Math.round(box.width)) : 0)
+    }
+
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(host)
+    window.addEventListener('resize', measure)
+
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', measure)
+      $titlebarPanelWidth.set(0)
+    }
+  }, [fullscreen, panesFlipped, rightSideOpen])
 
   useEffect(() => {
     if (!rightSideOpen) {
@@ -226,6 +260,11 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
   const panelTabId = (tabId: ContextSectionId) => panelId + '-tab-' + tabId
   const workspacePanelId = panelId + '-panel'
 
+  // A long tab row scrolls: keep the open tab in sight.
+  useEffect(() => {
+    document.getElementById(`${panelId}-tab-${section}`)?.parentElement?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
+  }, [panelId, section, tabsInTitlebar])
+
   const handleWorkspaceToolKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const currentTab = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-workspace-tab]')
 
@@ -318,6 +357,174 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
     }
   }
 
+  const tabStrip = (
+    <div
+      aria-label={t.aroShell.workspaceTools}
+      className="workspace-tabstrip"
+      onKeyDown={handleWorkspaceToolKeyDown}
+      role="group"
+    >
+      <div className="workspace-tabs-scroll">
+        {openTabs.map(tabId => {
+          const config = SECTION_CONFIG[tabId]
+
+          if (!config) {
+            return null
+          }
+
+          const active = section === tabId
+          const Icon = config.icon
+
+          const runningSubagents = sessionId
+            ? (subagents[sessionId] ?? []).filter(i => i.status === 'running' || i.status === 'queued').length
+            : 0
+
+          const count =
+            tabId === 'plan'
+              ? (activeTodos > 0 ? activeTodos : undefined)
+              : tabId === 'changes'
+                ? (reviewFiles.length > 0 ? reviewFiles.length : undefined)
+                : tabId === 'git'
+                  ? (dirtyCount > 0 ? dirtyCount : undefined)
+                  : tabId === 'fleet'
+                    ? (runningSubagents > 0 ? runningSubagents : undefined)
+                    : undefined
+
+          return (
+            <div className={cn('workspace-tab', active && 'is-active')} key={tabId} role="presentation">
+              <button
+                aria-controls={workspacePanelId}
+                aria-label={config.label}
+                aria-pressed={active}
+                className="workspace-tab-main"
+                data-workspace-tab={tabId}
+                id={panelTabId(tabId)}
+                onClick={() => setRightSidebarSection(tabId)}
+                tabIndex={active ? 0 : -1}
+                type="button"
+              >
+                <Icon size={11} />
+                <span className="workspace-tab-title">{config.label}</span>
+                {count !== undefined && count > 0 && (
+                  <span className="ml-1 rounded-full bg-aro-hover px-1 font-aro-mono text-aro-xs text-aro-ink-3">
+                    {count}
+                  </span>
+                )}
+              </button>
+              <button
+                aria-label={`Close ${config.label}`}
+                className="workspace-tab-close"
+                onClick={e => handleCloseTab(tabId, e)}
+                type="button"
+              >
+                <IconX size={10} />
+              </button>
+            </div>
+          )
+        })}
+
+        {/* Active Blank Tab Shape when on Launchpad */}
+        {section === 'launchpad' && (
+          <div
+            className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-aro-mid"
+            role="presentation"
+          >
+            <button
+              aria-controls={workspacePanelId}
+              aria-label={t.aroShell.newTab}
+              aria-pressed={true}
+              className="workspace-tab-main"
+              data-workspace-tab="launchpad"
+              id={panelTabId('launchpad')}
+              tabIndex={0}
+              type="button"
+            >
+              <IconPlus className="text-aro-iris-soft" size={11} />
+              <span className="workspace-tab-title">{t.aroShell.newTab}</span>
+            </button>
+            <button
+              aria-label={t.aroShell.closeNewTab}
+              className="workspace-tab-close"
+              onClick={e => {
+                e.stopPropagation()
+
+                if (openTabs.length > 0) {
+                  setRightSidebarSection(openTabs[openTabs.length - 1])
+                } else {
+                  toggleRightSide()
+                }
+              }}
+              type="button"
+            >
+              <IconX size={10} />
+            </button>
+          </div>
+        )}
+
+      </div>
+
+      {/* Keep Add visible even when the existing tabs need to scroll. */}
+      <div className="flex shrink-0 items-center gap-1 pr-1">
+        {/* Like Claude: "+" adds one of the work tabs; open tabs show in the strip with a close button. */}
+        <DropdownMenu>
+          <Tip label={t.aroShell.newTabTip} side="bottom">
+            <DropdownMenuTrigger asChild>
+              <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
+                <IconPlus size={14} />
+              </button>
+            </DropdownMenuTrigger>
+          </Tip>
+          <DropdownMenuContent align="start" className="aro-add-tab-menu">
+            {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
+              const Icon = SECTION_CONFIG[id].icon
+
+              return (
+                <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => openWorkspaceTab(id)}>
+                  <Icon size={16} />
+                  {SECTION_CONFIG[id].label}
+                </DropdownMenuItem>
+              )
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
+          <button
+            aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
+            aria-pressed={fullscreen}
+            className={cn('workspace-panel-full', fullscreen && 'is-on')}
+            onClick={() => setFullscreen(v => !v)}
+            type="button"
+          >
+            {fullscreen ? <IconMinimize size={12} /> : <IconMaximize size={12} />}
+          </button>
+        </Tip>
+        <Tip label={t.aroShell.refreshWorkspace} side="bottom">
+          <button
+            aria-label={t.aroShell.refreshWorkspace}
+            className="workspace-tab-toolbar"
+            onClick={handleRefresh}
+            type="button"
+          >
+            <IconRefresh size={12} />
+          </button>
+        </Tip>
+        <Tip label={t.aroShell.closeWorkspaceTip} side="bottom">
+          <button
+            aria-label={t.aroShell.closeWorkspace}
+            className="workspace-tab-toolbar"
+            onClick={() => {
+              setFullscreen(false)
+              toggleRightSide()
+            }}
+            type="button"
+          >
+            <IconPanelRight size={13} />
+          </button>
+        </Tip>
+      </div>
+    </div>
+  )
+
   return (
     <aside
       aria-label={r.aria}
@@ -331,171 +538,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
       popover={fullscreen ? 'manual' : undefined}
       ref={panelRef}
     >
-      <div
-        aria-label={t.aroShell.workspaceTools}
-        className="workspace-tabstrip"
-        onKeyDown={handleWorkspaceToolKeyDown}
-        role="group"
-      >
-        <div className="workspace-tabs-scroll">
-          {openTabs.map(tabId => {
-            const config = SECTION_CONFIG[tabId]
-
-            if (!config) {
-              return null
-            }
-
-            const active = section === tabId
-            const Icon = config.icon
-
-            const runningSubagents = sessionId
-              ? (subagents[sessionId] ?? []).filter(i => i.status === 'running' || i.status === 'queued').length
-              : 0
-
-            const count =
-              tabId === 'plan'
-                ? (activeTodos > 0 ? activeTodos : undefined)
-                : tabId === 'changes'
-                  ? (reviewFiles.length > 0 ? reviewFiles.length : undefined)
-                  : tabId === 'git'
-                    ? (dirtyCount > 0 ? dirtyCount : undefined)
-                    : tabId === 'fleet'
-                      ? (runningSubagents > 0 ? runningSubagents : undefined)
-                      : undefined
-
-            return (
-              <div className={cn('workspace-tab', active && 'is-active')} key={tabId} role="presentation">
-                <button
-                  aria-controls={workspacePanelId}
-                  aria-label={config.label}
-                  aria-pressed={active}
-                  className="workspace-tab-main"
-                  data-workspace-tab={tabId}
-                  id={panelTabId(tabId)}
-                  onClick={() => setRightSidebarSection(tabId)}
-                  tabIndex={active ? 0 : -1}
-                  type="button"
-                >
-                  <Icon size={11} />
-                  <span className="workspace-tab-title">{config.label}</span>
-                  {count !== undefined && count > 0 && (
-                    <span className="ml-1 rounded-full bg-aro-hover px-1 font-aro-mono text-aro-xs text-aro-ink-3">
-                      {count}
-                    </span>
-                  )}
-                </button>
-                <button
-                  aria-label={`Close ${config.label}`}
-                  className="workspace-tab-close"
-                  onClick={e => handleCloseTab(tabId, e)}
-                  type="button"
-                >
-                  <IconX size={10} />
-                </button>
-              </div>
-            )
-          })}
-
-          {/* Active Blank Tab Shape when on Launchpad */}
-          {section === 'launchpad' && (
-            <div
-              className="workspace-tab is-active animate-in fade-in slide-in-from-left-2 duration-aro-mid"
-              role="presentation"
-            >
-              <button
-                aria-controls={workspacePanelId}
-                aria-label={t.aroShell.newTab}
-                aria-pressed={true}
-                className="workspace-tab-main"
-                data-workspace-tab="launchpad"
-                id={panelTabId('launchpad')}
-                tabIndex={0}
-                type="button"
-              >
-                <IconPlus className="text-aro-iris-soft" size={11} />
-                <span className="workspace-tab-title">{t.aroShell.newTab}</span>
-              </button>
-              <button
-                aria-label={t.aroShell.closeNewTab}
-                className="workspace-tab-close"
-                onClick={e => {
-                  e.stopPropagation()
-
-                  if (openTabs.length > 0) {
-                    setRightSidebarSection(openTabs[openTabs.length - 1])
-                  } else {
-                    toggleRightSide()
-                  }
-                }}
-                type="button"
-              >
-                <IconX size={10} />
-              </button>
-            </div>
-          )}
-
-        </div>
-
-        {/* Keep Add visible even when the existing tabs need to scroll. */}
-        <div className="flex shrink-0 items-center gap-1 pr-1">
-          {/* Like Claude: "+" adds one of the work tabs; open tabs show in the strip with a close button. */}
-          <DropdownMenu>
-            <Tip label={t.aroShell.newTabTip} side="bottom">
-              <DropdownMenuTrigger asChild>
-                <button aria-label={t.aroShell.newTabLaunchpad} className="workspace-tab-new" data-aro-add-tab="" type="button">
-                  <IconPlus size={14} />
-                </button>
-              </DropdownMenuTrigger>
-            </Tip>
-            <DropdownMenuContent align="start" className="aro-add-tab-menu">
-              {(['changes', 'browser', 'files', 'terminal'] as const).map(id => {
-                const Icon = SECTION_CONFIG[id].icon
-
-                return (
-                  <DropdownMenuItem data-aro-add-tab-item={id} key={id} onSelect={() => openWorkspaceTab(id)}>
-                    <Icon size={16} />
-                    {SECTION_CONFIG[id].label}
-                  </DropdownMenuItem>
-                )
-              })}
-            </DropdownMenuContent>
-          </DropdownMenu>
-          <Tip label={fullscreen ? 'Exit full screen · Esc' : 'Full screen workspace tool'} side="bottom">
-            <button
-              aria-label={fullscreen ? 'Exit full screen' : 'Full screen workspace tool'}
-              aria-pressed={fullscreen}
-              className={cn('workspace-panel-full', fullscreen && 'is-on')}
-              onClick={() => setFullscreen(v => !v)}
-              type="button"
-            >
-              {fullscreen ? <IconMinimize size={12} /> : <IconMaximize size={12} />}
-            </button>
-          </Tip>
-          <Tip label={t.aroShell.refreshWorkspace} side="bottom">
-            <button
-              aria-label={t.aroShell.refreshWorkspace}
-              className="workspace-tab-toolbar"
-              onClick={handleRefresh}
-              type="button"
-            >
-              <IconRefresh size={12} />
-            </button>
-          </Tip>
-          <Tip label={t.aroShell.closeWorkspaceTip} side="bottom">
-            <button
-              aria-label={t.aroShell.closeWorkspace}
-              className="workspace-tab-toolbar"
-              onClick={() => {
-                setFullscreen(false)
-                toggleRightSide()
-              }}
-              type="button"
-            >
-              <IconPanelRight size={13} />
-            </button>
-          </Tip>
-        </div>
-      </div>
+      {tabsInTitlebar ? <TitlebarSlot slot={$titlebarPanelSlot}>{tabStrip}</TitlebarSlot> : tabStrip}
 
       <BranchBar />
 

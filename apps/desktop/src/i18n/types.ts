@@ -3049,34 +3049,17 @@ export interface Translations {
   }
   aroLaunchpad: {
     changesLabel: string
-    changesDetail: string
     terminalLabel: string
-    terminalDetail: string
     filesLabel: string
-    filesDetail: string
     sideChatLabel: string
-    sideChatDetail: string
     fleetLabel: string
-    fleetDetail: string
     planLabel: string
-    planDetail: string
     gitLabel: string
-    gitDetail: string
     browserLabel: string
-    browserDetail: string
     overviewLabel: string
-    overviewDetail: string
     contextLabel: string
-    contextDetail: string
     searchLabel: string
-    searchDetail: string
-    back: string
-    forward: string
-    refresh: string
-    searchAria: string
-    searchPlaceholder: string
-    clearSearch: string
-    moreOptions: string
+    moreTools: string
     openPages: string
   }
   aroAgents: {

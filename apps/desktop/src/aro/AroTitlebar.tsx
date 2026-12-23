@@ -27,7 +27,7 @@ import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { appViewForPath, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/titlebar'
-import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
+import { $titlebarActionsSlot, $titlebarPanelSlot, $titlebarPanelWidth, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -106,6 +106,7 @@ function getInitials(name: string): string {
 // Stable refs: an inline one would null the slot and remount the chat header on every title bar render.
 const setTitleSlot = (node: HTMLElement | null) => $titlebarTitleSlot.set(node)
 const setActionsSlot = (node: HTMLElement | null) => $titlebarActionsSlot.set(node)
+const setPanelSlot = (node: HTMLElement | null) => $titlebarPanelSlot.set(node)
 
 export function AroTitlebar() {
   const { pathname } = useLocation()
@@ -121,6 +122,8 @@ export function AroTitlebar() {
   const currentCwd = useStore($currentCwd)
   const botChatScopes = useStore($botChatScopes)
   const connection = useStore($connection)
+  const panelWidth = useStore($titlebarPanelWidth)
+  const onChat = appViewForPath(pathname) === 'chat'
 
   // Hermes Agent/Bot Stores
   const profiles = useStore($profiles)
@@ -279,17 +282,20 @@ export function AroTitlebar() {
   return (
     <header
       className="app-titlebar minimal-titlebar"
+      data-panel-tabs={panelWidth > 0 ? '' : undefined}
       style={{
         paddingLeft: controlsPos.left > 14 ? `${controlsPos.left + 8}px` : '10px',
-        paddingRight: titlebarToolsRight
+        paddingRight: titlebarToolsRight,
+        ['--aro-panel-w' as string]: `${panelWidth}px`
       }}
     >
       <CodexWindowToolbar />
       {/* The open chat's title and buttons, drawn here by SessionHeader so the window has one header row. */}
-      <div className="aro-titlebar-chat" hidden={appViewForPath(pathname) !== 'chat'}>
+      <div className="aro-titlebar-chat" hidden={!onChat}>
         <div className="aro-titlebar-chat-title" ref={setTitleSlot} />
         <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
       </div>
+      <div className="aro-titlebar-panel" hidden={!onChat || panelWidth === 0} ref={setPanelSlot} />
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
