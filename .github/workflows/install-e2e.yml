@@ -489,6 +489,7 @@ jobs:
           WINDOWS: ${{ needs.windows.result }}
           MACOS: ${{ needs.macos.result }}
           MACOS_INTEL: ${{ needs.macos-intel.result }}
+          MACOS_INTEL_MATRIX: ${{ needs.generate-matrix.outputs.macos }}
           LINUX_MATRIX: ${{ needs.generate-matrix.outputs.linux }}
           WINDOWS_MATRIX: ${{ needs.generate-matrix.outputs.windows }}
           MACOS_MATRIX: ${{ needs.generate-matrix.outputs.macos }}
