@@ -4,6 +4,7 @@ import { atom } from 'nanostores'
 import { $rightSidebarSection, $workspaceOpenTabs, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconPanelRight, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
+import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { repoStatusForCwd } from '@/store/coding-status'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
@@ -133,6 +134,7 @@ export function HeaderWorkButtons() {
           {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
         </button>
       )}
+      <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.aroSummary.togglePanel} />} side="bottom">
       <button
         aria-label={t.aroSummary.togglePanel}
         aria-pressed={open}
@@ -150,6 +152,7 @@ export function HeaderWorkButtons() {
       >
         <IconPanelRight size={16} />
       </button>
+      </Tip>
     </>
   )
 }

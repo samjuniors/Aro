@@ -49,8 +49,8 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
-import { IS_MAC } from '@/lib/keybinds/combo'
-import { displayModelName, providerDisplayName } from '@/lib/model-status-label'
+import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
+import { displayModelName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $cronJobs } from '@/store/cron'
@@ -206,9 +206,28 @@ export interface AroSidebarProps {
   onArchiveSession?: (sessionId: string) => void
 }
 
+/** The sidebar is resizable; the title bar and the pages beside it line up with its real edge. 0 while it is closed. */
+function publishSidebarWidth(node: HTMLElement | null) {
+  if (!node || typeof ResizeObserver === 'undefined') {
+    return
+  }
+
+  const root = document.documentElement
+  const observer = new ResizeObserver(() => root.style.setProperty('--aro-sidebar-live-width', `${node.offsetWidth}px`))
+
+  observer.observe(node)
+
+  return () => {
+    observer.disconnect()
+    root.style.removeProperty('--aro-sidebar-live-width')
+  }
+}
+
 export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchiveSession }: AroSidebarProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
+  const newTaskHint = useKeybindHint('session.new')
+  const searchHint = useKeybindHint('session.focusSearch')
   const { resolvedMode, setMode, themeName } = useTheme()
 
   // Real Hermes stores
@@ -1276,6 +1295,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     <aside
       className="codex-sidebar overflow-x-hidden"
       data-search-open={searchOpen || Boolean(search) ? '' : undefined}
+      ref={publishSidebarWidth}
     >
       {/* ── Brand Header: Logo + Mode Switcher + Collapse Button ── */}
       <div className="sidebar-brand">
@@ -1325,7 +1345,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                 <span className="aro-codex-recents-label">{t.aroSidebar.newTask}</span>
               </span>
               <span aria-hidden="true" className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">
-                {IS_MAC ? '⌘N' : 'Ctrl N'}
+                {newTaskHint}
               </span>
             </button>
             <button
@@ -1340,6 +1360,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             >
               <IconSearch size={16} />
               <span className="rail-label">{t.aroComposer.whereSearch}</span>
+              {searchHint && <span aria-hidden="true" className="rail-kbd ml-auto">{searchHint}</span>}
             </button>
             <FeatureTip
               id="autopilot-projects"
@@ -1862,36 +1883,16 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
       {/* ── Codex footer: who is signed in, which model, and Settings (rev3 prototype) ── */}
       <div className="aro-user-card">
-        <CodexProfileMenu variant="card" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-aro-sm font-medium text-aro-ink">
-            {machineUser || profileDisplayName || 'OLYQA'}
-          </span>
-          {modelReady ? (
-            <span className="block truncate text-aro-xs text-aro-ink-3">
-              {(modelReady &&
-                [
-                  currentModel ? displayModelName(currentModel) : '',
-                  currentProvider && !['auto', 'unknown'].includes(currentProvider)
-                    ? providerDisplayName(currentProvider)
-                    : ''
-                ]
-                  .filter(Boolean)
-                  .join(' · ')) ||
-                t.aroSidebar.noModelYet}
-            </span>
-          ) : (
-            <span className="block truncate text-aro-xs text-aro-ink-3">
-              <button
-                className="cursor-pointer font-medium text-aro-mint hover:underline"
-                onClick={() => startManualOnboarding(null)}
-                type="button"
-              >
-                {t.aroSidebar.signIn}
-              </button>
-            </span>
-          )}
-        </span>
+        <CodexProfileMenu
+          detail={modelReady ? (currentModel ? displayModelName(currentModel) : t.aroSidebar.noModelYet) : undefined}
+          name={machineUser || profileDisplayName || 'OLYQA'}
+          variant="card"
+        />
+        {!modelReady && (
+          <button className="aro-user-signin" onClick={() => startManualOnboarding(null)} type="button">
+            {t.aroSidebar.signIn}
+          </button>
+        )}
         <Tip label={t.aroSidebar.openSettings}>
           <button
             aria-current={onSettings ? 'page' : undefined}

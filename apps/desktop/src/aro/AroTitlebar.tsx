@@ -21,12 +21,13 @@ import './titlebar.css'
 
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
-import { SETTINGS_ROUTE } from '@/app/routes'
+import { appViewForPath, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/titlebar'
+import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -102,7 +103,12 @@ function getInitials(name: string): string {
   return (clean.slice(0, 2) || 'AR').toUpperCase()
 }
 
+// Stable refs: an inline one would null the slot and remount the chat header on every title bar render.
+const setTitleSlot = (node: HTMLElement | null) => $titlebarTitleSlot.set(node)
+const setActionsSlot = (node: HTMLElement | null) => $titlebarActionsSlot.set(node)
+
 export function AroTitlebar() {
+  const { pathname } = useLocation()
   const { t } = useI18n()
   const navigate = useNavigate()
 
@@ -279,6 +285,11 @@ export function AroTitlebar() {
       }}
     >
       <CodexWindowToolbar />
+      {/* The open chat's title and buttons, drawn here by SessionHeader so the window has one header row. */}
+      <div className="aro-titlebar-chat" hidden={appViewForPath(pathname) !== 'chat'}>
+        <div className="aro-titlebar-chat-title" ref={setTitleSlot} />
+        <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
+      </div>
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (

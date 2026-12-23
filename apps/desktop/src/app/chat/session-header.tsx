@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
 import { openWorkspaceTab } from '@/app/right-sidebar/store'
+import { $titlebarActionsSlot, $titlebarTitleSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
 import {
   IconBranch,
   IconMore,
@@ -9,7 +10,7 @@ import {
 } from '@/aro/Icons'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { Codicon } from '@/components/ui/codicon'
-import { Tip } from '@/components/ui/tooltip'
+import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { NEW_SESSION_TITLE, sessionTitle } from '@/lib/chat-runtime'
 import { isMacPlatform } from '@/lib/platform'
@@ -75,6 +76,7 @@ export function SessionHeader({
   const treeFileBrowserOpen = useStore($paneVisible('files'))
   const fileBrowserOpen = legacyFileBrowserOpen || treeFileBrowserOpen
   const profiles = useStore($profiles)
+  const hostedInTitlebar = Boolean(useStore($titlebarTitleSlot))
   const $repoStatus = repoStatusForCwd(cwd)
   const repoStatus = useStore($repoStatus)
 
@@ -152,9 +154,11 @@ export function SessionHeader({
       )}
       data-aro-session-header=""
       data-aro-session-header-mode={isEmptyDraft ? 'corner-tabs-only' : 'session'}
+      data-titlebar-hosted={hostedInTitlebar ? '' : undefined}
     >
       {!isEmptyDraft && (
-        <div className="flex min-w-0 items-center gap-1.5">
+        <TitlebarSlot slot={$titlebarTitleSlot}>
+        <div className="flex min-w-0 items-center gap-1.5" data-aro-chat-title="">
           {showProfileTag && <ProfileTag className="mr-1 shrink-0" profile={activeStoredSession?.profile} />}
 
           {/* Codex-style title: the task, then its project. Switching tasks lives in the sidebar. */}
@@ -193,6 +197,7 @@ export function SessionHeader({
             </span>
           )}
         </div>
+        </TitlebarSlot>
       )}
 
       <div className="flex shrink-0 items-center gap-1.5 ml-auto" data-slot="chat-header-actions">
@@ -211,7 +216,8 @@ export function SessionHeader({
         {/* A fresh draft has no summary, so this is its one way into the side panel.
             Hidden once the panel is open: the panel's own close button takes over. */}
         {isEmptyDraft && !fileBrowserOpen && (
-          <Tip label={`${t.zones.newTab} · ⌘J`} side="bottom">
+          <TitlebarSlot slot={$titlebarActionsSlot}>
+          <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.zones.newTab} />} side="bottom">
             <button
               aria-label={`${t.zones.newTab} · ${t.aroSummary.togglePanel}`}
               className="aro-header-icon pointer-events-auto"
@@ -223,6 +229,7 @@ export function SessionHeader({
               <IconPanelRight size={16} />
             </button>
           </Tip>
+          </TitlebarSlot>
         )}
       </div>
     </header>

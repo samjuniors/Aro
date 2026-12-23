@@ -3,6 +3,7 @@ import { atom, map } from 'nanostores'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
+import { $titlebarActionsSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
 import {
   IconChevronDown,
   IconGit,
@@ -372,6 +373,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
   return (
     <div className="aro-pinned-summary-anchor" data-rail={rail || undefined} ref={anchorRef}>
+      <TitlebarSlot slot={$titlebarActionsSlot}>
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}
@@ -387,6 +389,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
         </Button>
       </Tip>
       <HeaderWorkButtons />
+      </TitlebarSlot>
       <aside
         aria-hidden={!open}
         aria-label={t.aroSummary.taskSummary}

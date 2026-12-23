@@ -1,5 +1,6 @@
 import { useStore } from '@nanostores/react'
 import {
+  IconChevronDown,
   IconCoin,
   IconHelpCircle,
   IconKeyboard,
@@ -19,7 +20,14 @@ import { $currentProvider } from '@/store/session'
 
 const ARO_HELP_URL = 'https://github.com/samjuniors/OLYQA/issues'
 
-export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'card' }) {
+interface CodexProfileMenuProps {
+  /** Card only: the quiet text after the name, e.g. the model in use. */
+  detail?: string
+  name?: string
+  variant?: 'card' | 'rail'
+}
+
+export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfileMenuProps) {
   const { t } = useI18n()
 
   const navigate = useNavigate()
@@ -83,10 +91,19 @@ export function CodexProfileMenu({ variant = 'rail' }: { variant?: 'rail' | 'car
       trigger={
         <button
           aria-label={`Open profile menu: ${label}`}
-          className={variant === 'card' ? 'aro-user-avatar' : 'aro-codex-rail-profile'}
+          className={variant === 'card' ? 'aro-user-button' : 'aro-codex-rail-profile'}
           type="button"
         >
-          {variant === 'card' ? label.slice(0, 1).toUpperCase() : label.slice(0, 2).toUpperCase()}
+          {variant === 'card' ? (
+            <>
+              <span aria-hidden="true" className="aro-user-avatar">{(name || label).slice(0, 1).toUpperCase()}</span>
+              <span className="aro-user-name">{name || label}</span>
+              {detail && <span className="aro-user-detail">· {detail}</span>}
+              <IconChevronDown aria-hidden="true" className="aro-user-chevron" size={14} stroke={1.6} />
+            </>
+          ) : (
+            label.slice(0, 2).toUpperCase()
+          )}
         </button>
       }
     />

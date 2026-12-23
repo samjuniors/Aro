@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $rightSidebarSection } from '@/app/right-sidebar/store'
+import { $titlebarActionsSlot, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
 import type * as LayoutStore from '@/store/layout'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
 import { $sessions } from '@/store/session'
@@ -153,5 +154,31 @@ describe('SessionHeader', () => {
     expect(screen.queryByRole('complementary')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Show pinned summary' }))
     expect(screen.getByRole('complementary')).toBeDefined()
+  })
+
+  it('hands its title and buttons to the title bar and keeps the summary in the chat', () => {
+    const title = document.body.appendChild(document.createElement('div'))
+    const actions = document.body.appendChild(document.createElement('div'))
+    $titlebarTitleSlot.set(title)
+    $titlebarActionsSlot.set(actions)
+
+    try {
+      const { container } = render(
+        <MemoryRouter>
+          <SessionHeader activeSessionId="hosted" busy cwd={null} isRoutedSessionView
+            messagesEmpty={false} onDeleteSelectedSession={vi.fn()} onToggleSelectedPin={vi.fn()} selectedSessionId="hosted" />
+        </MemoryRouter>
+      )
+
+      expect(title.querySelector('[data-aro-chat-title]')).not.toBeNull()
+      expect(actions.querySelectorAll('button').length).toBeGreaterThan(0)
+      expect(container.querySelector('[data-aro-chat-title]')).toBeNull()
+      expect(container.querySelector('aside.aro-pinned-summary')).not.toBeNull()
+    } finally {
+      $titlebarTitleSlot.set(null)
+      $titlebarActionsSlot.set(null)
+      title.remove()
+      actions.remove()
+    }
   })
 })
