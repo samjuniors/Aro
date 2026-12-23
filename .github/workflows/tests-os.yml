@@ -82,6 +82,17 @@ jobs:
             runner: macos-latest
             marker: macos
             slice: 2/2
+          # Intel Macs remain a supported CLI/core target. Keep native
+          # x86_64 coverage separate from Apple Silicon so architecture-
+          # specific wheel and runtime regressions cannot hide on arm64.
+          - name: macOS Intel-only tests (1/2)
+            runner: macos-15-intel
+            marker: macos
+            slice: 1/2
+          - name: macOS Intel-only tests (2/2)
+            runner: macos-15-intel
+            marker: macos
+            slice: 2/2
           - name: Windows-only tests
             runner: windows-latest
             marker: windows
