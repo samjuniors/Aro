@@ -7,6 +7,7 @@ import type { GatewayClient } from '../gatewayClient.js'
 import type {
   SessionActiveItem,
   SessionActiveListResponse,
+  SessionArchiveResponse,
   SessionCloseResponse,
   SessionDeleteResponse
 } from '../gatewayTypes.js'
@@ -105,6 +106,8 @@ export const resumeRowContextHintSegments = (): OrchestratorHintSegment[] => {
     { role: 'text', text: ' ' },
     { role: 'hotkey', text: 'Enter' },
     { role: 'text', text: h.resume },
+    { role: 'hotkey', text: 'a' },
+    { role: 'text', text: h.archive },
     { role: 'hotkey', text: 'd' },
     { role: 'text', text: h.delete }
   ]
@@ -329,6 +332,7 @@ export function ActiveSessionSwitcher({
   // different session. Any other key cancels the prompt.
   const [confirmDelete, setConfirmDelete] = useState<null | string>(null)
   const [deleting, setDeleting] = useState(false)
+  const [archiving, setArchiving] = useState(false)
   const T = useT()
   const S = T.pickers.session
   const C = T.pickers.common
@@ -555,6 +559,37 @@ export function ActiveSessionSwitcher({
     [deleting, gw, history, items.length]
   )
 
+  // Archive is reversible (desktop sidebar / `olyqa sessions`), so one press, no confirm.
+  const performArchive = useCallback(
+    (id: string) => {
+      const target = history.find(h => h.id === id)
+
+      if (!target || archiving || deleting) {
+        return
+      }
+
+      setArchiving(true)
+      gw.request<SessionArchiveResponse>('session.archive', { archived: true, session_id: target.id })
+        .then(raw => {
+          const r = asRpcResult<SessionArchiveResponse>(raw)
+
+          if (!r || r.archived !== true) {
+            setErr(messages().pickers.common.invalidResponse('session.archive'))
+
+            return
+          }
+
+          rawHistoryRef.current = rawHistoryRef.current.filter(h => h.id !== target.id)
+          setHistory(prev => prev.filter(h => h.id !== target.id))
+          setSel(s => Math.max(0, Math.min(s, items.length + history.length - 1)))
+          setErr('')
+        })
+        .catch((e: unknown) => setErr(rpcErrorMessage(e)))
+        .finally(() => setArchiving(false))
+    },
+    [archiving, deleting, gw, history, items.length]
+  )
+
   const handleRowClick = useCallback(
     (index: number) => (event: { stopImmediatePropagation?: () => void }) => {
       event.stopImmediatePropagation?.()
@@ -585,7 +620,7 @@ export function ActiveSessionSwitcher({
   const draftHasText = Boolean(draft.trim())
 
   useInput((ch, key) => {
-    if (pickingModel || deleting) {
+    if (pickingModel || deleting || archiving) {
       return
     }
 
@@ -640,6 +675,16 @@ export function ActiveSessionSwitcher({
     // captured by the prompt's TextInput, so it never reaches here.)
     if (lower === 'd' && !key.ctrl && selectedKind === 'history') {
       setConfirmDelete(history[sel - 1 - items.length]?.id ?? null)
+
+      return
+    }
+
+    if (lower === 'a' && !key.ctrl && selectedKind === 'history') {
+      const id = history[sel - 1 - items.length]?.id
+
+      if (id) {
+        performArchive(id)
+      }
 
       return
     }

@@ -219,6 +219,11 @@ export interface SessionActivateResponse {
   status?: LiveSessionStatus
 }
 
+export interface SessionArchiveResponse {
+  archived: boolean
+  session_key: string
+}
+
 export interface SessionDeleteResponse {
   deleted: string
 }
