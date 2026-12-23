@@ -16,7 +16,7 @@ OLYQA releases use free tooling only, so nothing is signed with a paid Apple or 
 
 | App | Windows 10 / 11 (x86_64, arm64) | macOS | Linux / [WSL2](../user-guide/windows-wsl-quickstart.md) (x86_64, arm64) |
 | --- | --- | --- | --- |
-| Command line and terminal UI (`olyqa`, `olyqa --tui`) | [`install.ps1`](./installation.md) | [`install.sh`](./installation.md) | [`install.sh`](./installation.md) |
+| Command line and terminal UI (`olyqa`, `olyqa --tui`) | [`install.ps1`](./installation.md) | [`install.sh`](./installation.md) (Apple Silicon arm64 and Intel x86_64) | [`install.sh`](./installation.md) |
 | Desktop app | [Installer](https://github.com/samjuniors/OLYQA/releases), not code-signed yet | Not released | Preview: unsigned AppImage attached to releases |
 
 Optional dependencies on Windows have [architecture limits](../user-guide/windows-native.md). On Linux we test on the latest Ubuntu and WSL2; a distro with glibc and systemd that follows the Filesystem Hierarchy Standard will likely work.
