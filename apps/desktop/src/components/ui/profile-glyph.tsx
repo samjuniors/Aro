@@ -32,7 +32,7 @@ export function ProfileGlyph({
   return (
     <span
       className={cn(
-        'grid size-4 shrink-0 place-items-center rounded-control text-[var(--aro-text-2xs,10px)] font-semibold uppercase leading-none',
+        'grid size-4 shrink-0 place-items-center rounded-control text-aro-2xs font-semibold uppercase leading-none',
         className
       )}
       style={{ backgroundColor: profileColorSoft(color ?? 'var(--ui-text-quaternary)', 22), color: color ?? undefined }}

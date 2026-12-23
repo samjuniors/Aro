@@ -197,19 +197,16 @@ export function Badge({
   children,
   className,
   dot,
-  mono,
 }: {
   tone?: Tone
   children: ReactNode
   className?: string
   dot?: boolean
-  mono?: boolean
 }) {
   return (
     <span
       className={cn(
         'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-[2px] text-aro-xs font-medium',
-        mono && 'font-aro-mono text-aro-xs',
         toneBg[tone],
         className,
       )}
@@ -224,7 +221,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={cn(
-        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 font-aro-mono text-aro-xs leading-none font-medium text-aro-ink-3',
+        'inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-control border border-aro-line-strong/80 bg-aro-well px-1 text-aro-xs leading-none font-medium text-aro-ink-3',
         className,
       )}
     >
@@ -245,7 +242,7 @@ export function Panel({ className, children, ...rest }: HTMLAttributes<HTMLDivEl
 export function SectionLabel({ children, className, right }: { children: ReactNode; className?: string; right?: ReactNode }) {
   return (
     <div className={cn('flex items-center justify-between gap-2 px-2.5 pt-2.5 pb-1.5', className)}>
-      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">{children}</span>
+      <span className="text-aro-xs font-medium text-aro-ink-4">{children}</span>
       {right}
     </div>
   )
@@ -371,13 +368,13 @@ export function MenuItem({
         </UiMenuItemIcon>
       )}
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {hint && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{hint}</span>}
+      {hint && <span className="shrink-0 text-aro-xs text-aro-ink-4">{hint}</span>}
     </UiMenuItem>
   )
 }
 
 export function MenuLabel({ children }: { children: ReactNode }) {
-  return <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs tracking-[.14em] text-aro-ink-4 uppercase">{children}</div>
+  return <div className="px-2 pt-2 pb-1 text-aro-xs text-aro-ink-4">{children}</div>
 }
 
 export function MenuSep() {
@@ -450,7 +447,7 @@ export function Select({
               value={o.value}
             >
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
-              {o.hint && <span className="shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">{o.hint}</span>}
+              {o.hint && <span className="shrink-0 text-aro-xs text-aro-ink-4">{o.hint}</span>}
               <UiSelectItemIndicator className="flex shrink-0 items-center text-aro-iris-soft">
                 <IconCheck size={12} />
               </UiSelectItemIndicator>
@@ -596,7 +593,7 @@ export function Tabs<T extends string>({
               <span className="flex items-center gap-1.5">
                 {it.label}
                 {it.count !== undefined && (
-                  <span className={cn('rounded-full px-1.5 font-aro-mono text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-fg' : 'bg-aro-hover text-aro-ink-4')}>
+                  <span className={cn('rounded-full px-1.5 text-aro-xs', on ? 'bg-aro-iris-tint text-aro-iris-fg' : 'bg-aro-hover text-aro-ink-4')}>
                     {it.count}
                   </span>
                 )}
@@ -718,9 +715,9 @@ export function Stat({
 }) {
   return (
     <div className="flex flex-col gap-1 rounded-panel border border-aro-line-soft bg-aro-raise p-3">
-      <span className="font-aro-mono text-aro-xs font-semibold tracking-[.12em] text-aro-ink-4 uppercase">{label}</span>
+      <span className="text-aro-xs font-medium text-aro-ink-4">{label}</span>
       <div className="flex items-end justify-between gap-2">
-        <span className={cn('text-aro-xl leading-none font-semibold tracking-tight', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
+        <span className={cn('text-aro-xl leading-none font-semibold ', tone === 'neutral' ? 'text-aro-ink' : toneText[tone])}>{value}</span>
         {chart && <Sparkline data={chart} h={18} w={54} />}
       </div>
       {sub && <span className="text-aro-xs text-aro-ink-3">{sub}</span>}
@@ -811,7 +808,7 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-4 rounded-t-overlay border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
           <div>
-            <UiDialogTitle className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">
+            <UiDialogTitle className="text-aro-lg font-semibold text-aro-ink">
               {title}
             </UiDialogTitle>
             {sub && (
@@ -1128,7 +1125,7 @@ export function ConfirmDialog({
         style={{ width: 420, maxWidth: '94vw' }}
       >
         <div className="flex items-start justify-between gap-4 border-b border-aro-line-soft bg-aro-raise/60 px-4 py-3">
-          <UiAlertDialogTitle className="font-aro-display text-aro-lg font-semibold tracking-[-.015em] text-aro-ink">
+          <UiAlertDialogTitle className="text-aro-lg font-semibold text-aro-ink">
             {title}
           </UiAlertDialogTitle>
           <UiAlertDialogClose

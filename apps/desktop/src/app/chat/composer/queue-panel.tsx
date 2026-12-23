@@ -74,7 +74,7 @@ export function QueuePanel({
         parked ? (
           <Tip label={c.queueResumeTip}>
             <Button
-              className="text-muted-foreground/75 hover:text-foreground/90"
+              className="text-muted-foreground hover:text-foreground"
               onClick={onResume}
               size="micro"
               type="button"
@@ -85,7 +85,7 @@ export function QueuePanel({
           </Tip>
         ) : undefined
       }
-      icon={<Codicon className="text-muted-foreground/70" name={parked ? 'debug-pause' : 'layers'} size="0.8rem" />}
+      icon={<Codicon className="text-muted-foreground" name={parked ? 'debug-pause' : 'layers'} size="0.8rem" />}
       label={parked ? c.queuedPaused(entries.length) : c.queued(entries.length)}
     >
       {entries.map(entry => {
@@ -106,7 +106,7 @@ export function QueuePanel({
             )}
             dismiss={{ label: c.queueDelete, onDismiss: () => onDelete(entry.id) }}
             key={entry.id}
-            leading={<Codicon className="text-muted-foreground/70" name="comment" size="0.8rem" />}
+            leading={<Codicon className="text-muted-foreground" name="comment" size="0.8rem" />}
             trailing={
               <>
                 {canExpand && (
@@ -176,14 +176,14 @@ export function QueuePanel({
             <div className="min-w-0 flex-1">
               <p
                 className={cn(
-                  'text-aro-sm leading-4 text-foreground/92',
+                  'text-aro-sm leading-4 text-foreground',
                   isExpanded ? 'max-h-40 overflow-y-auto whitespace-pre-wrap pr-1' : 'line-clamp-2 break-words'
                 )}
               >
                 {preview}
               </p>
               {(attachmentsCount > 0 || isEditing) && (
-                <div className="mt-0.5 flex items-center gap-1.5 text-aro-xs text-muted-foreground/75">
+                <div className="mt-0.5 flex items-center gap-1.5 text-aro-xs text-muted-foreground">
                   {attachmentsCount > 0 && <span>{c.attachments(attachmentsCount)}</span>}
                   {isEditing && (
                     <span className="text-[color-mix(in_srgb,var(--dt-composer-ring)_78%,var(--muted-foreground))]">

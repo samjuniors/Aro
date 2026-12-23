@@ -73,9 +73,9 @@ export function DiffView({
       <div className="flex items-center justify-between gap-2 border-b border-aro-line-soft bg-aro-well px-2.5 py-1.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <IconFile className="shrink-0 text-aro-ink-4" size={11} />
-          <span className="truncate font-aro-mono text-aro-xs text-aro-ink-2">{file.path}</span>
+          <span className="truncate text-aro-xs text-aro-ink-2">{file.path}</span>
         </div>
-        <div className="flex shrink-0 items-center gap-2 font-aro-mono text-aro-xs">
+        <div className="flex shrink-0 items-center gap-2 text-aro-xs">
           <span className="text-aro-mint">+{file.adds}</span>
           <span className="text-aro-rose">−{file.dels}</span>
           {showToggle && (

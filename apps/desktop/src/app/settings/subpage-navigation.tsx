@@ -32,7 +32,7 @@ export function SettingsSubpageHeader({
           <ChevronRight aria-hidden className="size-3 shrink-0" />
         </nav>
       )}
-      <h2 className="text-2xl leading-tight font-semibold tracking-tight text-pretty wrap-anywhere text-foreground">
+      <h2 className="text-aro-xl font-semibold text-pretty wrap-anywhere text-foreground">
         {child?.label ?? group.label}
       </h2>
     </header>

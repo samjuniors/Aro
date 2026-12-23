@@ -90,7 +90,7 @@ function ListingCard({ listing }: { listing: Listing }) {
         {meta && <span className={cn(META_CLASS, 'mt-0.5 block tabular-nums text-muted-foreground')}>{meta}</span>}
 
         {listing.note && (
-          <span className={cn(TEXT_CLASS, 'mt-1.5 block leading-relaxed text-foreground/80')}>{listing.note}</span>
+          <span className={cn(TEXT_CLASS, 'mt-1.5 block leading-relaxed text-(--ui-text-secondary)')}>{listing.note}</span>
         )}
 
         {listing.catches.length > 0 && (

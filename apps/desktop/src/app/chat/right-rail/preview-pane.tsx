@@ -231,7 +231,7 @@ function PreviewLoadError({
       body={
         <>
           <a
-            className="pointer-events-auto block font-mono text-muted-foreground/90 underline decoration-current/20 underline-offset-4 transition-colors hover:text-foreground"
+            className="pointer-events-auto block font-mono text-muted-foreground underline decoration-current/20 underline-offset-4 transition-colors hover:text-foreground"
             href={error.url}
             onClick={event => {
               event.preventDefault()
@@ -241,9 +241,9 @@ function PreviewLoadError({
             {compactUrl(error.url)}
             {error.code ? ` (${error.code})` : ''}
           </a>
-          <div className="mt-1 text-aro-xs text-muted-foreground/70">{error.description}</div>
+          <div className="mt-1 text-aro-xs text-muted-foreground">{error.description}</div>
           {isRemoteLoopbackUrl(error.url) && (
-            <div className="mt-2 text-aro-xs leading-relaxed text-muted-foreground/70">{copy.remoteLoopback}</div>
+            <div className="mt-2 text-aro-xs leading-relaxed text-muted-foreground">{copy.remoteLoopback}</div>
           )}
         </>
       }

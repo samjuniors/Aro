@@ -1424,7 +1424,7 @@ export function ChatBar({
       {nextStep && !hasComposerPayload ? (
         <kbd
           aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 font-aro-mono text-aro-xs text-aro-ink-4"
+          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 text-aro-xs text-aro-ink-4"
           data-aro-next-step=""
         >
           {t.aroCompose.tabKey}
@@ -1717,7 +1717,7 @@ export function ChatBar({
                   <VoicePlaybackActivity />
                   {queueEdit && editingQueuedPrompt && (
                     <div className="flex items-center justify-between gap-2 rounded-panel border border-[color-mix(in_srgb,var(--dt-composer-ring)_32%,transparent)] bg-accent/18 px-2 py-1">
-                      <div className="min-w-0 text-aro-xs text-muted-foreground/88">
+                      <div className="min-w-0 text-aro-xs text-muted-foreground">
                         {t.composer.editingQueuedInComposer}
                       </div>
                       <div className="flex shrink-0 items-center gap-1">

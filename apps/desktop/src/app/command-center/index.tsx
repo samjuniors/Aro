@@ -133,9 +133,9 @@ function EmptyPanel({ action, description, title }: { action?: ReactNode; descri
     <div className="grid min-h-48 place-items-center px-6 text-center">
       <div>
         {title && (
-          <div className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">{title}</div>
+          <div className="text-aro-sm font-medium text-foreground">{title}</div>
         )}
-        <div className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+        <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
           {description}
         </div>
         {action && <div className="mt-3 flex justify-center">{action}</div>}
@@ -422,10 +422,10 @@ export function CommandCenterView({
                               onClick={() => onOpenSession(session.id, session)}
                               type="button"
                             >
-                              <div className="truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+                              <div className="truncate text-aro-sm font-medium text-foreground">
                                 {sessionTitle(session)}
                               </div>
-                              <div className="truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                              <div className="truncate text-aro-xs text-(--ui-text-tertiary)">
                                 {formatTimestamp(session.last_active || session.started_at)}
                               </div>
                             </button>
@@ -492,11 +492,11 @@ export function CommandCenterView({
                                 status.gateway_running ? 'bg-emerald-500' : 'bg-amber-500'
                               )}
                             />
-                            <span className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+                            <span className="text-aro-sm font-medium text-foreground">
                               {status.gateway_running ? cc.gatewayRunning : cc.gatewayStopped}
                             </span>
                           </div>
-                          <div className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
                             {cc.hermesActiveSessions(status.version, status.active_sessions)}
                           </div>
                         </div>
@@ -510,7 +510,7 @@ export function CommandCenterView({
                         </div>
                       </div>
                       {systemAction && (
-                        <div className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                        <div className="text-aro-xs text-(--ui-text-tertiary)">
                           {systemAction.name} ·{' '}
                           {systemAction.running
                             ? cc.actionRunning
@@ -527,7 +527,7 @@ export function CommandCenterView({
 
                 <div className="flex min-h-0 flex-col pt-2">
                   <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-                    <span className="text-aro-xs font-medium uppercase tracking-[0.08em] text-(--ui-text-tertiary)">
+                    <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">
                       {cc.recentLogs}
                     </span>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -555,7 +555,7 @@ export function CommandCenterView({
                       />
                     </div>
                     {systemError && (
-                      <span className="inline-flex items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-destructive">
+                      <span className="inline-flex items-center gap-1 text-aro-xs text-destructive">
                         <AlertCircle className="size-3.5" />
                         {systemError}
                       </span>
@@ -636,7 +636,7 @@ function UsagePanel({ error, loading, onRefresh, period, usage }: UsagePanelProp
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
       {error && (
-        <span className="inline-flex items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-destructive">
+        <span className="inline-flex items-center gap-1 text-aro-xs text-destructive">
           <AlertCircle className="size-3.5" />
           {error}
         </span>
@@ -653,7 +653,7 @@ function UsagePanel({ error, loading, onRefresh, period, usage }: UsagePanelProp
 
       <section>
         <div className="mb-2 flex items-baseline justify-between">
-          <span className="text-aro-xs font-medium uppercase tracking-[0.08em] text-(--ui-text-tertiary)">
+          <span className="text-aro-xs font-medium text-(--ui-text-tertiary)">
             {cc.dailyTokens}
           </span>
           <span className="flex items-center gap-3 text-aro-xs text-(--ui-text-tertiary)">
@@ -666,7 +666,7 @@ function UsagePanel({ error, loading, onRefresh, period, usage }: UsagePanelProp
           </span>
         </div>
         {daily.length === 0 ? (
-          <div className="grid h-24 place-items-center text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <div className="grid h-24 place-items-center text-aro-xs text-(--ui-text-tertiary)">
             {cc.noDailyActivity}
           </div>
         ) : (
@@ -737,11 +737,11 @@ function UsageList({
 }) {
   return (
     <section className="min-w-0">
-      <div className="mb-1.5 text-aro-xs font-medium uppercase tracking-[0.08em] text-(--ui-text-tertiary)">
+      <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
         {title}
       </div>
       {rows.length === 0 ? (
-        <div className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <div className="text-aro-xs text-(--ui-text-tertiary)">
           {emptyLabel}
         </div>
       ) : (
@@ -761,8 +761,8 @@ function UsageList({
 function UsageStat({ hint, label, value }: { hint?: string; label: string; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-aro-xs font-medium uppercase tracking-[0.12em] text-(--ui-text-tertiary)">{label}</div>
-      <div className="mt-1 truncate text-base font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="text-aro-xs font-medium text-(--ui-text-tertiary)">{label}</div>
+      <div className="mt-1 truncate text-base font-semibold text-foreground">{value}</div>
       {hint && <div className="mt-0.5 truncate text-aro-xs text-(--ui-text-tertiary)">{hint}</div>}
     </div>
   )

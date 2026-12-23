@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react'
 import {
   IconCheck,
   IconChevronDown,
-  IconLayers,
   IconTerminal,
   IconWarning
 } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
+import { EmptyState } from '@/components/ui/empty-state'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
 import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
@@ -64,15 +64,12 @@ export function FleetSection() {
 
   if (subagents.length === 0) {
     return (
-      <div className="flex h-full min-h-[260px] flex-col items-center justify-center p-6 text-center">
-        <div className="flex size-11 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
-          <IconLayers size={20} />
-        </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noSubagents}</h3>
-        <p className="mt-1 max-w-[240px] text-aro-sm leading-relaxed text-aro-ink-3">
-          When the agent delegates work to subagents or background workers, they will appear here live with execution progress and activity streams.
-        </p>
-      </div>
+      <EmptyState
+        className="h-full"
+        description="When the agent delegates work to subagents or background workers, they will appear here live with execution progress and activity streams."
+        icon="layers"
+        title={t.aroPanels.noSubagents}
+      />
     )
   }
 
@@ -80,15 +77,15 @@ export function FleetSection() {
     <div className="space-y-3 p-3 overflow-y-auto">
       <Panel className="p-3">
         <div className="flex items-center justify-between">
-          <span className="font-aro-display text-aro-sm font-semibold text-aro-ink">{t.aroPanels.fleetSubagents}</span>
+          <span className="text-aro-sm font-semibold text-aro-ink">{t.aroPanels.fleetSubagents}</span>
           <div className="flex items-center gap-1.5">
             {runningCount > 0 && (
-              <Badge className="text-aro-xs tabular-nums flex items-center gap-1" mono tone="mint">
+              <Badge className="text-aro-xs tabular-nums flex items-center gap-1" tone="mint">
                 <span className="h-1.5 w-1.5 rounded-full bg-aro-mint animate-pulse" />
                 {runningCount} running
               </Badge>
             )}
-            <Badge className="text-aro-xs tabular-nums" mono tone="neutral">
+            <Badge className="text-aro-xs tabular-nums" tone="neutral">
               {subagents.length} total
             </Badge>
           </div>
@@ -136,7 +133,7 @@ export function FleetSection() {
             Done ({completedCount})
           </button>
           {failedCount > 0 && (
-            <span className="ml-auto text-aro-xs tabular-nums text-aro-rose font-aro-mono">
+            <span className="ml-auto text-aro-xs tabular-nums text-aro-rose">
               {failedCount} failed
             </span>
           )}
@@ -199,7 +196,7 @@ export function FleetSection() {
                     />
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-3">
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-aro-xs text-aro-ink-3">
                     {agent.model && (
                       <span className="rounded-control bg-aro-hover px-1 py-0.2 text-aro-xs text-aro-ink-2">
                         {agent.model}
@@ -225,7 +222,7 @@ export function FleetSection() {
                 <div className="border-t border-aro-line-soft/50 bg-aro-sunken/40 px-3 py-2.5 text-aro-sm space-y-2">
                   {agent.summary && (
                     <div>
-                      <div className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-4 mb-0.5">
+                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-0.5">
                         Summary
                       </div>
                       <p className="text-aro-ink-2 leading-relaxed text-aro-sm">
@@ -236,12 +233,12 @@ export function FleetSection() {
 
                   {agent.filesWritten && agent.filesWritten.length > 0 && (
                     <div>
-                      <div className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-4 mb-0.5">
+                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-0.5">
                         Files Modified ({agent.filesWritten.length})
                       </div>
                       <div className="space-y-0.5">
                         {agent.filesWritten.map(f => (
-                          <div className="font-aro-mono text-aro-xs text-aro-mint truncate" key={f}>
+                          <div className="text-aro-xs text-aro-mint truncate" key={f}>
                             + {f}
                           </div>
                         ))}
@@ -251,7 +248,7 @@ export function FleetSection() {
 
                   {agent.stream && agent.stream.length > 0 && (
                     <div>
-                      <div className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-4 mb-1">
+                      <div className="text-aro-xs font-medium text-aro-ink-4 mb-1">
                         Recent Activity Stream
                       </div>
                       <div className="max-h-36 overflow-y-auto space-y-1 rounded-control bg-aro-sunken p-2 font-aro-mono text-aro-xs">

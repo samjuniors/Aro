@@ -155,15 +155,15 @@ describe('RightSidebarPane', () => {
     })
   })
 
-  it('renders active New Tab tab shape when on launchpad and morphs when an option is selected', async () => {
+  it('renders active New tab tab shape when on launchpad and morphs when an option is selected', async () => {
     act(() => setRightSidebarSection('launchpad'))
 
     render(<RightSidebarPane onActivateFile={vi.fn()} onActivateFolder={vi.fn()} />)
 
-    // Should display the active New Tab tab shape in tabstrip
-    const newTabButton = screen.getByRole('button', { name: 'New Tab' })
+    // Should display the active New tab tab shape in tabstrip
+    const newTabButton = screen.getByRole('button', { name: 'New tab' })
     expect(newTabButton).toBeDefined()
-    expect(screen.getByRole('button', { name: 'Close New Tab' })).toBeDefined()
+    expect(screen.getByRole('button', { name: 'Close new tab' })).toBeDefined()
 
     // The '+' add-tab menu is always offered, launchpad or not
     expect(screen.getByRole('button', { name: 'New tab · Open Launchpad' })).toBeDefined()

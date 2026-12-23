@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Input } from '@/components/ui/input'
 import { Progress } from '@/components/ui/progress'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Check, ChevronLeft, ChevronRight, KeyRound, Loader2 } from '@/lib/icons'
@@ -557,7 +558,7 @@ function FreeTierReadyPanel({
         )}
       >
         <div className="flex items-center gap-2">
-          <span className="font-mono text-aro-xs uppercase tracking-[0.2em] text-muted-foreground">
+          <span className="text-aro-xs text-muted-foreground">
             {t.onboarding.defaultModel}
           </span>
           <Badge size="xs" variant="success">
@@ -1032,11 +1033,9 @@ export function ApiKeyForm({
           <h1>{t.onboarding.keyTitle}</h1>
           <p>{t.onboarding.keyDescription}</p>
           <div className="aro-setup-provider-control">
-            <select
-              aria-label={t.onboarding.providerSelect}
-              className="aro-setup-provider-select"
-              onChange={e => {
-                const next = options.find(o => o.envKey === e.target.value)
+            <Select
+              onValueChange={key => {
+                const next = options.find(o => o.envKey === key)
 
                 if (next) {
                   pick(next)
@@ -1044,12 +1043,17 @@ export function ApiKeyForm({
               }}
               value={option.envKey}
             >
-              {options.map(o => (
-                <option key={o.envKey} value={o.envKey}>
-                  {o.name}
-                </option>
-              ))}
-            </select>
+              <SelectTrigger aria-label={t.onboarding.providerSelect} className="aro-setup-provider-select">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="z-(--z-onboarding-popover)">
+                {options.map(o => (
+                  <SelectItem key={o.envKey} value={o.envKey}>
+                    {o.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
         <div className="aro-setup-key-entry" data-local={isLocal || undefined} ref={entryRef}>

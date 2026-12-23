@@ -18,7 +18,7 @@ export function LocalModelsHardwareSection({ hardware }: LocalModelsHardwareSect
   return (
     <SettingsSection icon={Monitor} title={copy.hardwareTitle}>
       {hardware ? (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-1 text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 py-1 text-aro-xs text-muted-foreground">
           {hardware.gpu_name && (
             <span className="inline-flex items-center gap-1.5">
               <Zap className="size-3.5" />
@@ -39,7 +39,7 @@ export function LocalModelsHardwareSection({ hardware }: LocalModelsHardwareSect
           {hardware.uma && <Pill>{copy.unifiedMemory}</Pill>}
         </div>
       ) : (
-        <p className="py-1 text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
+        <p className="py-1 text-aro-xs text-muted-foreground">
           {copy.hardwareLoading}
         </p>
       )}

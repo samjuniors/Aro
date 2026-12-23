@@ -58,7 +58,8 @@ test('onboarding (custom endpoint) then first chat renders exactly once', async 
 
       await expect(openKeyForm).toHaveCount(1, { timeout: 180_000 })
       await openKeyForm.click()
-      await setup.getByRole('combobox', { name: 'Provider' }).selectOption('OPENAI_BASE_URL')
+      await setup.getByRole('combobox', { name: 'Provider' }).click()
+      await page.getByRole('option', { name: 'Local / custom endpoint', exact: true }).click()
 
       // The endpoint URL is the local form's first plain-text input (API keys are password inputs).
       await setup.locator('[data-local] input[type="text"]').first().fill(provider.url)

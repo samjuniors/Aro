@@ -42,7 +42,7 @@ export function FeaturedProviderRow({
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <img alt="" className="size-5 shrink-0 rounded-control" src={assetPath('apple-touch-icon.png')} />
-          <span className="text-[length:var(--conversation-text-font-size)] font-semibold">
+          <span className="text-aro-sm font-semibold">
             {freeTier ? t.freeTier.providerRowTitle : providerTitle(provider)}
           </span>
           {freeTier ? (
@@ -50,7 +50,7 @@ export function FeaturedProviderRow({
           ) : loggedIn ? (
             <ConnectedTag />
           ) : (
-            <span className="inline-flex items-center rounded-control bg-primary px-2 py-0.5 text-aro-xs font-semibold uppercase tracking-wider text-primary-foreground">
+            <span className="inline-flex items-center rounded-control bg-primary px-2 py-0.5 text-aro-xs font-medium text-primary-foreground">
               {t.onboarding.recommended}
             </span>
           )}
@@ -94,7 +94,7 @@ export function KeyProviderRow({ onClick, pitch, title }: { onClick: () => void;
   return (
     <RowButton className={PROVIDER_ROW_CLASS} onClick={onClick}>
       <div className="min-w-0">
-        <span className="text-[length:var(--conversation-text-font-size)] font-semibold">{title}</span>
+        <span className="text-aro-sm font-semibold">{title}</span>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{pitch}</p>
       </div>
       <ChevronRight className="size-4 text-muted-foreground transition group-hover:text-foreground" />
@@ -140,7 +140,7 @@ export function ProviderRow({
     <RowButton className={PROVIDER_ROW_CLASS} onClick={() => onSelect(provider)}>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="text-[length:var(--conversation-text-font-size)] font-semibold">
+          <span className="text-aro-sm font-semibold">
             {freeTier ? t.freeTier.providerRowTitle : providerTitle(provider)}
           </span>
           {freeTier ? <FreeTierTag /> : loggedIn ? <ConnectedTag /> : null}

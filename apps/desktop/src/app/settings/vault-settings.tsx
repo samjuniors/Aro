@@ -408,7 +408,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
             page
             title={v.title}
           />
-          <p className="mb-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">
             {v.blurb}
           </p>
 
@@ -471,7 +471,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
           <div className={subpage === undefined ? 'mt-6' : undefined}>
             <SectionHeading icon={KeyRound} page title={v.sources.title} />
           </div>
-          <p className="mb-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <p className="mb-2 text-aro-xs text-(--ui-text-tertiary)">
             {v.sources.blurb}
           </p>
           {externalSources.map(source => (

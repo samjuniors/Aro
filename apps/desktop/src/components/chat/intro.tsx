@@ -1,13 +1,13 @@
 import './intro.css'
 
 import { useStore } from '@nanostores/react'
-import { IconPrompt, IconRosette } from '@tabler/icons-react'
+import { Seal, Terminal } from '@phosphor-icons/react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { $autopilotDraft, $autopilotProject } from '@/aro/autopilot/autopilot'
 import { AutopilotHome } from '@/aro/autopilot/AutopilotHome'
-import { IconCloudDown, IconFolder, IconList, IconPulse, IconSpark, LogoMark } from '@/aro/Icons'
+import { IconCloudDown, IconFolder, IconLayout, IconList, IconPulse, LogoMark } from '@/aro/Icons'
 import { startTaskInFolder } from '@/aro/new-task-folder'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -210,7 +210,7 @@ const ARO_FRESH_IDEAS = [
       'Plan a refactor of this module so flushes are throttled and the state machine is cleanly separated. Start with a plan, no edits yet.',
   },
   {
-    icon: IconSpark,
+    icon: IconLayout,
     label: 'Build a landing page',
     prompt:
       'Draft and build a minimal, well-typographed landing page for a developer tool — one hero, three feature cards, no clutter.',
@@ -253,12 +253,12 @@ export function Intro({ personality, seed }: IntroProps) {
             {noProjects || autopilot ? <div aria-hidden="true" className="aro-fresh-mark">
               {charcoal ? (
                 <span className="charcoal-welcome-mark">
-                  <IconRosette size={56} stroke={1.25} />
-                  <IconPrompt size={27} stroke={2} />
+                  <Seal size={56} weight="light" />
+                  <Terminal size={24} />
                 </span>
               ) : <LogoMark size={44} />}
             </div> : null}
-            <h1 className="m-0 font-display text-3xl font-medium tracking-tight text-balance wrap-anywhere text-aro-ink">
+            <h1 className="m-0 font-display text-3xl font-medium text-balance wrap-anywhere text-aro-ink">
               {autopilot ? autopilotProject?.name || t.aroAutopilot.leadTitle : noProjects ? t.aroHome.startTitle : t.aroHome.greeting('')}
             </h1>
             {autopilot ? (
@@ -293,7 +293,7 @@ export function Intro({ personality, seed }: IntroProps) {
         ) : (
           <>
             <Wordmark className="mb-1" text={WORDMARK} />
-            <p className="m-0 text-center leading-normal tracking-tight">{body}</p>
+            <p className="m-0 text-center leading-normal">{body}</p>
           </>
         )}
       </div>
@@ -322,7 +322,7 @@ export function Intro({ personality, seed }: IntroProps) {
                 style={{ animationDelay: `${120 + index * 70}ms` }}
                 type="button"
               >
-                <Icon size={12} />
+                <Icon size={14} />
                 <span>{idea.label}</span>
               </button>
             )

@@ -30,7 +30,7 @@ export const HUD_ITEM = 'gap-2 px-2 py-1'
 // tightly tracked — plain text, no sticky chrome bar. Targets the cmdk group
 // heading via the universal-descendant variant.
 export const HUD_HEADING =
-  '**:[[cmdk-group-heading]]:static **:[[cmdk-group-heading]]:bg-transparent **:[[cmdk-group-heading]]:px-2.5 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:pt-2.5 **:[[cmdk-group-heading]]:text-aro-xs **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:uppercase **:[[cmdk-group-heading]]:tracking-[0.16em] **:[[cmdk-group-heading]]:text-(--theme-primary)'
+  '**:[[cmdk-group-heading]]:static **:[[cmdk-group-heading]]:bg-transparent **:[[cmdk-group-heading]]:px-2.5 **:[[cmdk-group-heading]]:pb-1 **:[[cmdk-group-heading]]:pt-2.5 **:[[cmdk-group-heading]]:text-aro-xs **:[[cmdk-group-heading]]:font-semibold **:[[cmdk-group-heading]]:text-(--theme-primary)'
 
 // A short note trailing a row's label — a version, a count, a live state. Sits
 // closer than the row's icon-to-label `gap-2` because it reads as a suffix of
@@ -48,6 +48,6 @@ export const HUD_NOTE = '-ml-1'
 // offset to 2px keeps it inside the box; dropping truncate costs nothing
 // because these notes are one word.
 export const HUD_NOTE_VARIANT = {
-  muted: 'truncate text-muted-foreground/80',
+  muted: 'truncate text-muted-foreground',
   state: 'shrink-0 underline decoration-current/50 underline-offset-2'
 } as const

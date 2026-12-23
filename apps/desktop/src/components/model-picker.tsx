@@ -391,7 +391,7 @@ function ModelResults({
                     </span>
                   )}
                   {locked && (
-                    <span className="shrink-0 text-aro-xs uppercase tracking-wide opacity-80">{copy.pro}</span>
+                    <span className="shrink-0 text-aro-xs opacity-80">{copy.pro}</span>
                   )}
                   <ModelPrice isCurrent={isCurrent} price={price} />
                 </CommandItem>
@@ -518,7 +518,7 @@ function ModelPrice({ price, isCurrent }: { price?: ModelPricing; isCurrent: boo
         ) : null}
         <span
           className={cn(
-            'shrink-0 rounded-control px-1 py-0.5 text-aro-xs font-semibold uppercase tracking-wide',
+            'shrink-0 rounded-control px-1 py-0.5 text-aro-xs font-medium',
             isCurrent ? 'bg-primary-foreground/20' : 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
           )}
         >
@@ -555,7 +555,7 @@ function ModelPrice({ price, isCurrent }: { price?: ModelPricing; isCurrent: boo
         <span
           className={cn(
             'line-through decoration-from-font opacity-70',
-            isCurrent ? 'text-primary-foreground/60' : 'text-muted-foreground/80'
+            isCurrent ? 'text-primary-foreground/60' : 'text-muted-foreground'
           )}
         >
           {copy.wasPrice} {price.was_input || '?'} / {price.was_output || '?'}
@@ -587,11 +587,11 @@ function ProviderHeading({ provider }: { provider: ModelOptionProvider }) {
   // route by name — the label is copy.
   const tierBadge =
     provider.free_tier === true || provider.free_tier_row === true ? (
-      <span className="rounded-control bg-emerald-500/15 px-1 py-0.5 text-aro-xs font-semibold uppercase tracking-wide text-emerald-600 dark:text-emerald-400">
+      <span className="rounded-control bg-emerald-500/15 px-1 py-0.5 text-aro-xs font-medium text-emerald-600 dark:text-emerald-400">
         {copy.freeTier}
       </span>
     ) : provider.free_tier === false ? (
-      <span className="rounded-control bg-primary/15 px-1 py-0.5 text-aro-xs font-semibold uppercase tracking-wide text-primary">
+      <span className="rounded-control bg-primary/15 px-1 py-0.5 text-aro-xs font-medium text-primary">
         {copy.pro}
       </span>
     ) : null

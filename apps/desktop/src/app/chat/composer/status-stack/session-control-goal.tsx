@@ -157,7 +157,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
     goal.last_verdict === 'blocked'
       ? 'text-red-500'
       : visibleState === 'done'
-        ? 'text-muted-foreground/70'
+        ? 'text-muted-foreground'
         : visibleState === 'active'
           ? 'text-emerald-500'
           : 'text-amber-500'
@@ -297,7 +297,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                       <Button
                         aria-haspopup="menu"
                         aria-label={ctrl.goalActions}
-                        className="size-6 rounded-control text-muted-foreground/70 hover:text-foreground/90"
+                        className="size-6 rounded-control text-muted-foreground hover:text-foreground"
                         disabled={isBusy}
                         onClick={event => {
                           // Radix opens pointer interactions from pointerdown. Keyboard,
@@ -329,7 +329,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
               label={headerLabel}
             >
               <div>
-                <StatusControlRow className="text-aro-sm leading-4 text-foreground/92 break-words" icon="flag">
+                <StatusControlRow className="text-aro-sm leading-4 text-foreground break-words" icon="flag">
                   {goal.title}
                 </StatusControlRow>
                 {!detailsOpen && goal.wait_barrier && (
@@ -346,7 +346,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                 {hasDetails && (
                   <StatusControlRow icon="eye">
                     <Button
-                      className="text-aro-xs text-muted-foreground/75 hover:text-foreground/90"
+                      className="text-aro-xs text-muted-foreground hover:text-foreground"
                       onClick={() => setDetailsOpen(true)}
                       size="inline"
                       type="button"
@@ -360,11 +360,11 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                 {/* Criteria subsection */}
                 <div className="mt-1.5 border-t border-(--ui-stroke-tertiary)/40 pt-1.5">
                   <StatusRow
-                    className="text-aro-xs font-medium text-muted-foreground/75"
+                    className="text-aro-xs font-medium text-muted-foreground"
                     leading={
                       <span
                         aria-hidden="true"
-                        className="inline-flex text-muted-foreground/70"
+                        className="inline-flex text-muted-foreground"
                         data-slot="criteria-state-marker"
                       >
                         <Codicon name="checklist" size="0.8rem" />
@@ -373,7 +373,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                     trailing={
                       <div className="flex items-center gap-1">
                         <Button
-                          className="text-aro-xs text-muted-foreground/75 hover:text-foreground/90"
+                          className="text-aro-xs text-muted-foreground hover:text-foreground"
                           disabled={isBusy}
                           onClick={openAddCriterion}
                           size="micro"
@@ -384,7 +384,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                         </Button>
                         {goal.subgoals.length > 0 && (
                           <Button
-                            className="text-aro-xs text-muted-foreground/60 hover:text-destructive"
+                            className="text-aro-xs text-muted-foreground hover:text-destructive"
                             disabled={isBusy}
                             onClick={confirmClearCriteria}
                             size="micro"
@@ -408,7 +408,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
 
                         return (
                           <StatusRow
-                            className="text-xs leading-4 text-foreground/85"
+                            className="text-xs leading-4 text-foreground"
                             depth={1}
                             key={`${index}-${subgoal}`}
                             leading={<StatusPendingIcon />}
@@ -417,7 +417,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                                 <Tip label={ctrl.copyCriterion(index)}>
                                   <Button
                                     aria-label={ctrl.copyCriterion(index)}
-                                    className="size-6 rounded-control text-muted-foreground/60 hover:text-foreground/90"
+                                    className="size-6 rounded-control text-muted-foreground hover:text-foreground"
                                     onClick={() => void copyCriterionText(subgoal)}
                                     size="icon-xs"
                                     type="button"
@@ -428,7 +428,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                                 </Tip>
                                 <Button
                                   aria-label={ctrl.removeCriterion(index)}
-                                  className="size-6 rounded-control text-muted-foreground/60 hover:text-destructive"
+                                  className="size-6 rounded-control text-muted-foreground hover:text-destructive"
                                   disabled={isBusy}
                                   onClick={() => confirmRemoveCriterion(index)}
                                   size="icon-xs"
@@ -492,7 +492,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
               <textarea
                 aria-label={ctrl.criterionLabel}
                 autoFocus
-                className="w-full rounded-control border border-(--ui-stroke-secondary) bg-transparent p-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary"
+                className="w-full rounded-control border border-(--ui-stroke-secondary) bg-transparent p-2 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary"
                 disabled={isBusy}
                 onChange={e => setNewCriterionText(e.target.value)}
                 placeholder={ctrl.addCriterionPlaceholder}
@@ -525,7 +525,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
           </DialogHeader>
           <div className="space-y-3 py-2 text-xs">
             <div>
-              <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+              <div className="font-medium text-muted-foreground text-aro-xs">
                 {ctrl.objectiveLabel}
               </div>
               <div className="mt-0.5 text-foreground leading-relaxed break-words">{goal.title}</div>
@@ -534,58 +534,58 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
             {/* Contract fields */}
             {goal.contract.outcome && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.contractOutcome}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">{goal.contract.outcome}</div>
+                <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.outcome}</div>
               </div>
             )}
             {goal.contract.verification && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.contractVerification}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">{goal.contract.verification}</div>
+                <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.verification}</div>
               </div>
             )}
             {goal.contract.constraints && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.contractConstraints}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">{goal.contract.constraints}</div>
+                <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.constraints}</div>
               </div>
             )}
             {goal.contract.boundaries && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.contractBoundaries}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">{goal.contract.boundaries}</div>
+                <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.boundaries}</div>
               </div>
             )}
             {goal.contract.stop_when && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.contractStopWhen}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">{goal.contract.stop_when}</div>
+                <div className="mt-0.5 text-foreground leading-relaxed">{goal.contract.stop_when}</div>
               </div>
             )}
 
             {/* Wait Barrier */}
             {goal.wait_barrier && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.waitBarrierTitle}
                 </div>
-                <div className="mt-0.5 text-foreground/90 leading-relaxed">
+                <div className="mt-0.5 text-foreground leading-relaxed">
                   {goal.wait_barrier.type === 'until' &&
                     ctrl.waitUntil(new Date(goal.wait_barrier.until_at * 1000).toLocaleTimeString())}
                   {goal.wait_barrier.type === 'session' && ctrl.waitSession(goal.wait_barrier.target)}
                   {goal.wait_barrier.type === 'pid' && ctrl.waitPid(goal.wait_barrier.target)}
                   {goal.wait_barrier.reason && (
-                    <div className="italic text-muted-foreground/80 mt-0.5">{goal.wait_barrier.reason}</div>
+                    <div className="italic text-muted-foreground mt-0.5">{goal.wait_barrier.reason}</div>
                   )}
                 </div>
               </div>
@@ -594,7 +594,7 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
             {/* Quality Gates */}
             {goal.gates.length > 0 && (
               <div>
-                <div className="font-semibold text-muted-foreground/75 uppercase tracking-wider text-aro-xs">
+                <div className="font-medium text-muted-foreground text-aro-xs">
                   {ctrl.qualityGatesTitle}
                 </div>
                 <div className="mt-1 space-y-1.5">
@@ -603,12 +603,12 @@ export const SessionControlGoalSection = memo(function SessionControlGoalSection
                       className="rounded-control border border-(--ui-stroke-tertiary)/60 bg-(--ui-control-active-background)/20 p-2"
                       key={`${i}-${gate.command}`}
                     >
-                      <div className="font-mono text-aro-xs text-foreground/95">{gate.command}</div>
-                      <div className="mt-1 flex items-center gap-2 text-aro-xs text-muted-foreground/80">
+                      <div className="font-mono text-aro-xs text-foreground">{gate.command}</div>
+                      <div className="mt-1 flex items-center gap-2 text-aro-xs text-muted-foreground">
                         <span>{ctrl.gateAttempts(gate.attempts, gate.max_retries)}</span>
-                        <span className="text-muted-foreground/40">·</span>
+                        <span className="text-muted-foreground">·</span>
                         <span>{ctrl.gateTimeout(gate.timeout_seconds)}</span>
-                        <span className="text-muted-foreground/40">·</span>
+                        <span className="text-muted-foreground">·</span>
                         <span>{ctrl.gateLastExit(gate.last_exit_code)}</span>
                       </div>
                     </div>

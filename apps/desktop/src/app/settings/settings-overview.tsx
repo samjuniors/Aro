@@ -26,7 +26,7 @@ import { $activeGatewayProfile } from '@/store/profile'
 import { $currentModel, $currentProvider } from '@/store/session'
 
 import { MinimalThemeModeToggle } from './minimal-theme-mode-toggle'
-import { ListRow, SettingsContent, SettingsGroup } from './primitives'
+import { SettingsContent, SettingsGroup } from './primitives'
 import type { SettingsView } from './types'
 
 interface OverviewDestination {
@@ -47,27 +47,20 @@ function OverviewRows({
   return (
     <>
       {items.map(item => (
-        <ListRow
-          action={
-            <button
-              aria-label={`Open ${item.label}`}
-              className="inline-flex min-h-8 items-center gap-1 rounded-control px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-(--chrome-action-hover) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
-              onClick={() => onOpen(item.view, item.page)}
-              type="button"
-            >
-              Open
-              <ChevronRight aria-hidden className="size-3.5" />
-            </button>
-          }
-          description={item.description}
+        <button
+          aria-label={`Open ${item.label}`}
+          className="-mx-4 flex w-[calc(100%+2rem)] items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-(--ui-row-hover-background) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring motion-reduce:transition-none"
           key={item.view + (item.page ?? '')}
-          title={
-            <span className="inline-flex items-center gap-2">
-              <item.icon aria-hidden className="size-4 text-(--ui-text-secondary)" />
-              {item.label}
-            </span>
-          }
-        />
+          onClick={() => onOpen(item.view, item.page)}
+          type="button"
+        >
+          <item.icon aria-hidden className="size-4 shrink-0 text-(--ui-text-secondary)" />
+          <span className="min-w-0 flex-1">
+            <span className="block text-aro-md text-foreground">{item.label}</span>
+            <span className="block text-aro-sm wrap-anywhere text-(--ui-text-tertiary)">{item.description}</span>
+          </span>
+          <ChevronRight aria-hidden className="size-4 shrink-0 text-(--ui-text-tertiary)" />
+        </button>
       ))}
     </>
   )
@@ -201,7 +194,7 @@ export function SettingsOverview({ onOpen }: { onOpen: (view: SettingsView, page
   return (
     <SettingsContent>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm leading-relaxed text-(--ui-text-secondary)">
+        <p className="text-(--ui-text-secondary)">
           Manage your workspace, preferences, and connections.
         </p>
         <MinimalThemeModeToggle />

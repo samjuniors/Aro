@@ -81,7 +81,7 @@ function TreeThumbnail({ node, resting }: { node: LayoutNode; resting: ReadonlyS
 /** Small-caps section heading — the app's SidebarPanelLabel voice. */
 function PickerSectionLabel({ children }: { children: ReactNode }) {
   return (
-    <span className="text-aro-xs font-semibold uppercase tracking-[0.16em] text-(--ui-text-quaternary)">
+    <span className="text-aro-xs font-medium text-(--ui-text-quaternary)">
       {children}
     </span>
   )
@@ -109,7 +109,7 @@ function PresetCard({ preset }: { preset: Contribution }) {
           <TreeThumbnail node={tree} resting={layoutPresetResting(preset.id)} />
         </div>
         <span
-          className={cn('truncate text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}
+          className={cn('truncate text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground')}
         >
           {preset.title ?? preset.id}
         </span>
@@ -150,7 +150,7 @@ function ModeCard({ mode }: { mode: InterfaceMode }) {
       onClick={() => setInterfaceMode(mode)}
       type="button"
     >
-      <span className={cn('text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground/80')}>
+      <span className={cn('text-aro-xs font-medium', active ? 'text-foreground' : 'text-muted-foreground')}>
         {copy.label}
       </span>
       <span className="text-aro-xs leading-snug text-(--ui-text-tertiary)">{copy.description}</span>

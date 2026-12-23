@@ -82,10 +82,10 @@ export function TreeEditBar() {
       >
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-foreground">{t.zones.editTitle}</h2>
-          <p className="text-xs text-muted-foreground/80">
+          <p className="text-xs text-muted-foreground">
             {t.zones.editHint}{' '}
             {toggleCombo && (
-              <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 font-mono text-[var(--aro-text-2xs,10px)]">
+              <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 font-mono text-aro-2xs">
                 {formatCombo(toggleCombo)}
               </kbd>
             )}

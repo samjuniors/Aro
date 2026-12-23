@@ -72,7 +72,7 @@ function DowngradeConfirm({ flow, tier }: { flow: DowngradeFlow; tier: BillingPl
   }
 
   const { phase } = active
-  const captionCn = 'text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)'
+  const captionCn = 'text-aro-xs text-(--ui-text-tertiary)'
   const refusal = phase.kind === 'previewFailed' || phase.kind === 'scheduleFailed' ? phase.refusal : null
   const busy = phase.kind === 'previewing' || phase.kind === 'scheduling'
   const message = previewMessage(phase, tier.name, t.settings.billing)
@@ -147,17 +147,17 @@ function PlanCard({ flow, tier }: { flow: DowngradeFlow; tier: BillingPlanTierVi
       <div className="flex min-w-0 items-center gap-3">
         <TierArt name={tier.name} />
         <div className="min-w-0">
-          <div className="truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <div className="truncate text-aro-sm font-medium text-foreground">
             {tier.name}
           </div>
-          <div className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <div className="text-aro-xs text-(--ui-text-tertiary)">
             {t.settings.billing.perMonth(tier.priceDisplay)}
           </div>
         </div>
       </div>
 
       {tier.creditsDisplay && (
-        <div className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <div className="text-aro-xs text-(--ui-text-tertiary)">
           {tier.creditsDisplay}
         </div>
       )}
@@ -208,7 +208,7 @@ export function BillingPlansView({ onBack, tiers }: { onBack: () => void; tiers:
 
   return (
     <div className="@container">
-      <div className="mb-2.5 flex items-center gap-2 pt-2 text-[length:var(--conversation-text-font-size)] font-medium">
+      <div className="mb-2.5 flex items-center gap-2 pt-2 text-aro-sm font-medium">
         <Button
           aria-label={bp.backAria}
           className="size-7 p-0 text-(--ui-text-tertiary)"
@@ -230,7 +230,7 @@ export function BillingPlansView({ onBack, tiers }: { onBack: () => void; tiers:
           ))}
         </div>
       ) : (
-        <div className="rounded-overlay bg-(--ui-bg-quaternary) p-4 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <div className="rounded-overlay bg-(--ui-bg-quaternary) p-4 text-aro-xs text-(--ui-text-tertiary)">
           {bp.empty}
         </div>
       )}

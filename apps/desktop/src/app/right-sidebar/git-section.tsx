@@ -1,8 +1,9 @@
 import { useStore } from '@nanostores/react'
 import { useCallback } from 'react'
 
-import { IconBranch, IconGit, IconPlus } from '@/aro/Icons'
+import { IconBranch, IconPlus } from '@/aro/Icons'
 import { Badge, Button, Panel } from '@/aro/ui'
+import { EmptyState } from '@/components/ui/empty-state'
 import { useI18n } from '@/i18n'
 import { samePath } from '@/lib/same-path'
 import { cn } from '@/lib/utils'
@@ -26,15 +27,12 @@ export function GitSection() {
 
   if (!status) {
     return (
-      <div className="flex h-full min-h-[240px] flex-col items-center justify-center p-6 text-center">
-        <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
-          <IconGit size={18} />
-        </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noRepo}</h3>
-        <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
-          Open a folder containing a Git repository to view branches, worktrees, and working tree changes.
-        </p>
-      </div>
+      <EmptyState
+        className="h-full"
+        description="Open a folder containing a Git repository to view branches, worktrees, and working tree changes."
+        icon="git-branch"
+        title={t.aroPanels.noRepo}
+      />
     )
   }
 
@@ -48,11 +46,11 @@ export function GitSection() {
       {/* Current branch status */}
       <Panel className="p-3">
         <div className="flex items-center gap-2">
-          <IconBranch className="text-aro-iris-soft" size={13} />
-          <span className="truncate font-aro-mono text-aro-sm font-medium text-aro-iris-soft">
+          <IconBranch className="text-aro-ink-2" size={13} />
+          <span className="truncate text-aro-sm font-medium text-aro-ink-2">
             {branchName}
           </span>
-          <span className="ml-auto font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+          <span className="ml-auto text-aro-xs tabular-nums text-aro-ink-4">
             ↑{ahead} · ↓{behind}
           </span>
         </div>
@@ -85,17 +83,17 @@ export function GitSection() {
       {/* Worktrees list */}
       <Panel>
         <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
-          <span className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+          <span className="text-aro-xs font-medium text-aro-ink-4">
             Worktrees
           </span>
-          <Badge className="text-aro-xs tabular-nums" mono tone="neutral">
+          <Badge className="text-aro-xs tabular-nums" tone="neutral">
             {worktrees.length} total
           </Badge>
         </div>
 
         <div className="space-y-0.5 p-1">
           {worktrees.length === 0 ? (
-            <div className="p-2 text-center font-aro-mono text-aro-xs text-aro-ink-4">
+            <div className="p-2 text-center text-aro-xs text-aro-ink-4">
               Single checkout (main worktree)
             </div>
           ) : (
@@ -107,22 +105,22 @@ export function GitSection() {
                 <div
                   className={cn(
                     'flex items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-aro-sm transition-colors',
-                    isCurrent ? 'bg-aro-iris-tint/60 text-aro-ink' : 'text-aro-ink-2 hover:bg-aro-hover/60'
+                    isCurrent ? 'bg-aro-hover text-aro-ink' : 'text-aro-ink-2 hover:bg-aro-hover/60'
                   )}
                   key={wt.path}
                 >
                   <IconBranch
-                    className={cn('shrink-0', isCurrent ? 'text-aro-iris-soft' : 'text-aro-ink-4')}
+                    className={cn('shrink-0', isCurrent ? 'text-aro-ink-2' : 'text-aro-ink-4')}
                     size={11}
                   />
                   <div className="min-w-0 flex-1 truncate">
-                    <span className="font-aro-mono font-medium">{wtBranch}</span>
+                    <span className="font-medium">{wtBranch}</span>
                     {wt.isMain && (
-                      <span className="ml-1.5 font-aro-mono text-aro-xs text-aro-ink-4">(main)</span>
+                      <span className="ml-1.5 text-aro-xs text-aro-ink-4">(main)</span>
                     )}
                   </div>
                   {isCurrent ? (
-                    <Badge className="text-aro-xs" mono tone="iris">
+                    <Badge className="text-aro-xs">
                       current
                     </Badge>
                   ) : (

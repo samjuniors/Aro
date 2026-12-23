@@ -88,7 +88,7 @@ function ConsoleRow({ copyText, log, onSend, onToggleSelect, selected }: Console
       <Tip label={selected ? copy.deselect : copy.select}>
         <button
           className={cn(
-            'mt-0.5 text-left uppercase opacity-70 transition-colors hover:opacity-100',
+            'mt-0.5 text-left opacity-70 transition-colors hover:opacity-100',
             consoleLevelClass[log.level] ?? consoleLevelClass[0]
           )}
           onClick={onToggleSelect}
@@ -102,7 +102,7 @@ function ConsoleRow({ copyText, log, onSend, onToggleSelect, selected }: Console
           {log.message}
         </span>
         {log.source && (
-          <span className="block truncate text-muted-foreground/60">
+          <span className="block truncate text-muted-foreground">
             {compactUrl(log.source)}
             {log.line ? `:${log.line}` : ''}
           </span>
@@ -271,7 +271,7 @@ export function PreviewConsolePanel({
             )
           })
         ) : (
-          <div className="py-2 text-muted-foreground/70">{copy.empty}</div>
+          <div className="py-2 text-muted-foreground">{copy.empty}</div>
         )}
       </div>
     </div>

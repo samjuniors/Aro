@@ -66,7 +66,7 @@ vi.mock('./Icons', () => ({
   IconSearch: () => <span data-testid="icon-search" />,
   IconSettings: () => <span data-testid="icon-settings" />,
   IconSliders: () => <span data-testid="icon-sliders" />,
-  IconSpark: () => <span data-testid="icon-spark" />,
+  IconPuzzle: () => <span data-testid="icon-puzzle" />,
   IconSun: () => <span data-testid="icon-sun" />,
   IconTrash: () => <span data-testid="icon-trash" />,
   IconUnpin: () => <span data-testid="icon-unpin" />,

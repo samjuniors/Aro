@@ -206,7 +206,7 @@ export function ProfileSwitcher({
                 type="button"
               >
                 <span
-                  className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-[var(--aro-text-2xs,10px)] font-bold text-white shadow-(--aro-shadow-e1)"
+                  className="relative flex size-6 shrink-0 items-center justify-center rounded-full text-aro-2xs font-semibold text-white shadow-(--aro-shadow-e1)"
                   style={{ backgroundColor: resolveProfileColor(active?.name ?? 'default', colors) ?? undefined }}
                 >
                   {pendingRoute !== null ? (
@@ -220,7 +220,7 @@ export function ProfileSwitcher({
                   <span className="block truncate font-medium text-foreground leading-tight text-aro-sm">
                     {triggerLabel}
                   </span>
-                  <span className="block truncate text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary) leading-tight">
+                  <span className="block truncate text-aro-2xs text-(--ui-text-tertiary) leading-tight">
                     {active?.is_default ? 'Personal · local' : `${active?.name ?? 'user'}@local`}
                   </span>
                 </span>
@@ -249,7 +249,7 @@ export function ProfileSwitcher({
                   ) : (
                     <ProfileGlyph
                       aria-hidden="true"
-                      className="size-3 text-[var(--aro-text-2xs,10px)]"
+                      className="size-3 text-aro-2xs"
                       color={resolveProfileColor(active.name, colors)}
                       isDefault={active.is_default}
                       name={active.name}

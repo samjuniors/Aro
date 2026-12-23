@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { ChatCircle } from '@phosphor-icons/react'
 import { type ComponentType, useState } from 'react'
 
 import {
@@ -10,9 +11,8 @@ import {
   IconGlobe,
   IconGrid,
   IconLayers,
-  IconList,
   IconSearch,
-  IconSpark,
+  IconSummary,
   IconTerminal
 } from '@/aro/Icons'
 import { findGroupOfPane } from '@/components/pane-shell/tree/model'
@@ -112,14 +112,14 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
     section('browser', t.aroLaunchpad.browserLabel, IconGlobe, 'view.showBrowser'),
     section('files', t.aroLaunchpad.filesLabel, IconFolder, 'view.showFiles'),
     section('terminal', t.aroLaunchpad.terminalLabel, IconTerminal, 'view.showTerminal'),
-    ...(sideChat ? [{ action: sideChat, icon: IconSpark, id: 'side-chat', label: t.aroLaunchpad.sideChatLabel }] : []),
+    ...(sideChat ? [{ action: sideChat, icon: ChatCircle, id: 'side-chat', label: t.aroLaunchpad.sideChatLabel }] : []),
     section('fleet', t.aroLaunchpad.fleetLabel, IconLayers)
   ]
 
   const moreActions: ActionItem[] = [
-    section('plan', t.aroLaunchpad.planLabel, IconList),
+    section('plan', t.aroLaunchpad.planLabel, IconSummary),
     section('git', t.aroLaunchpad.gitLabel, IconBranch),
-    section('overview', t.aroLaunchpad.overviewLabel, IconSpark),
+    section('overview', t.aroLaunchpad.overviewLabel, IconGrid),
     section('context', t.aroLaunchpad.contextLabel, IconBrain),
     section('search', t.aroLaunchpad.searchLabel, IconSearch)
   ]

@@ -232,12 +232,12 @@ function ProfileDetail({ profile }: { profile: ProfileInfo }) {
       <header className="space-y-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-sm font-semibold tracking-tight text-foreground">{profileLabel(profile)}</h3>
+            <h3 className="text-sm font-semibold text-foreground">{profileLabel(profile)}</h3>
             {profile.is_default && <PanelPill tone="muted">{p.defaultBadge}</PanelPill>}
             {profile.has_env && <PanelPill tone="muted">.env</PanelPill>}
           </div>
           <p
-            className="mt-1 truncate font-mono text-[var(--aro-text-2xs,10px)] text-muted-foreground/55"
+            className="mt-1 truncate font-mono text-aro-2xs text-muted-foreground"
             title={displayPath(profile.path)}
           >
             {displayPath(profile.path)}
@@ -251,10 +251,10 @@ function ProfileDetail({ profile }: { profile: ProfileInfo }) {
               value: profile.model ? (
                 <span className="font-mono">
                   {profile.model}
-                  {profile.provider ? <span className="text-muted-foreground/55"> · {profile.provider}</span> : null}
+                  {profile.provider ? <span className="text-muted-foreground"> · {profile.provider}</span> : null}
                 </span>
               ) : (
-                <span className="text-muted-foreground/55">{p.notSet}</span>
+                <span className="text-muted-foreground">{p.notSet}</span>
               )
             },
             { label: p.skillsLabel, value: profile.skill_count }
@@ -333,7 +333,7 @@ function SoulEditor({ profileName }: { profileName: string }) {
           <PanelSectionLabel className="text-aro-xs">SOUL.md</PanelSectionLabel>
           <p className="text-xs text-muted-foreground">{missing ? p.soulMissing : p.soulDesc}</p>
         </div>
-        {dirty && <span className="text-[var(--aro-text-2xs,10px)] text-muted-foreground">{p.unsavedChanges}</span>}
+        {dirty && <span className="text-aro-2xs text-muted-foreground">{p.unsavedChanges}</span>}
       </div>
 
       {loading ? (

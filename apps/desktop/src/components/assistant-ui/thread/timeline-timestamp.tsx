@@ -58,7 +58,7 @@ export const TimelineTimestamp: FC<{
   return (
     <span
       // The same meta ink as the tool rows' stamps (SCAFFOLD_META_CLASS).
-      // `text-muted-foreground/55` doubled an alpha: muted-foreground is
+      // `text-muted-foreground` doubled an alpha: muted-foreground is
       // already a 54% mix of the base ink, so the stamp landed near 30% —
       // faint over a dark chrome and fainter over a light one.
       className={cn('text-aro-xs leading-4 tabular-nums text-(--conversation-scaffold-meta)', className)}

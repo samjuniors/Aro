@@ -42,7 +42,7 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
       trailing={
         <>
           <Button
-            className="text-foreground/90 hover:text-foreground"
+            className="text-foreground hover:text-foreground"
             onClick={() => runBillingRecovery(block)}
             size="micro"
             type="button"
@@ -52,7 +52,7 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
           </Button>
           <Button
             aria-label={copy.dismiss}
-            className="size-4 rounded-control text-muted-foreground/60 hover:text-foreground/90"
+            className="size-4 rounded-control text-muted-foreground hover:text-foreground"
             onClick={() => {
               recordFriction('notice_dismissed', 'billing_banner')
               clearBillingBlock(sessionId)
@@ -67,9 +67,9 @@ export function BillingBanner({ sessionId }: { sessionId: null | string }) {
       }
       trailingVisible
     >
-      <span className="min-w-0 truncate text-aro-sm leading-4 text-foreground/92">
+      <span className="min-w-0 truncate text-aro-sm leading-4 text-foreground">
         <span className="font-medium">{title}</span>
-        {message && <span className="text-muted-foreground/80"> · {message}</span>}
+        {message && <span className="text-muted-foreground"> · {message}</span>}
       </span>
     </StatusRow>
   )

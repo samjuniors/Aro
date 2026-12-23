@@ -1274,7 +1274,7 @@ export function RoutinesPane() {
               <span className="shrink-0 font-mono text-aro-xs text-(--ui-text-quaternary)">{`@${botHandle(bot)}`}</span>
             ) : null}
           </div>
-          <div className="text-aro-xs uppercase tracking-wider text-(--ui-text-quaternary)">{c.title}</div>
+          <div className="text-aro-xs text-(--ui-text-quaternary)">{c.title}</div>
         </div>
         <Tip label={c.newCron}>
           <Button aria-label={c.newCron} onClick={openCreate} size="icon-xs" variant="ghost">

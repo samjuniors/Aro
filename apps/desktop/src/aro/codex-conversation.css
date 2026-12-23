@@ -125,11 +125,8 @@
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active {
-  background: var(--codex-context);
-  border: 1px solid var(--aro-line-strong);
-  box-shadow: none;
+  background: var(--aro-active);
   color: var(--aro-ink);
-  font-weight: 500;
 }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close {

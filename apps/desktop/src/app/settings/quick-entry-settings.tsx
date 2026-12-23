@@ -90,8 +90,8 @@ export function QuickEntrySettings() {
             <div
               className={
                 state.error
-                  ? 'mt-1 text-[length:var(--conversation-caption-font-size)] text-amber-500/90'
-                  : 'mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)'
+                  ? 'mt-1 text-aro-xs text-amber-500/90'
+                  : 'mt-1 text-aro-xs text-(--ui-text-tertiary)'
               }
             >
               {status}

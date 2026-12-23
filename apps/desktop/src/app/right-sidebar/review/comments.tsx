@@ -116,7 +116,7 @@ export function ReviewCommentTray() {
             className="aro-review-tray-item group flex min-w-0 items-start gap-2 rounded-(--aro-radius-control) px-1.5 py-1 text-aro-xs hover:bg-aro-hover"
             key={comment.id}
           >
-            <span className="shrink-0 font-aro-mono text-aro-ink-4 tabular-nums">
+            <span className="shrink-0 text-aro-ink-4 tabular-nums">
               {`${comment.path.split(/[\\/]/).pop() || comment.path}:${comment.line}`}
             </span>
             <span className="min-w-0 flex-1 truncate text-aro-ink-2">{comment.body}</span>

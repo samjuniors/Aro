@@ -138,7 +138,7 @@ function KindBadge({ kind }: { kind: PackageKind }) {
   const p = t.skills.plugins
 
   return (
-    <span className="inline-flex items-center gap-1 rounded-control border border-(--ui-stroke-tertiary) px-1.5 py-px text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
+    <span className="inline-flex items-center gap-1 rounded-control border border-(--ui-stroke-tertiary) px-1.5 py-px text-aro-2xs text-(--ui-text-tertiary)">
       {kind !== 'desktop' && <Package aria-hidden className="size-3" />}
       {kind !== 'agent' && <Monitor aria-hidden className="size-3" />}
       {kind === 'both' ? p.kindBoth : kind === 'agent' ? p.kindAgent : p.kindDesktop}
@@ -317,7 +317,7 @@ function PackageRow({
       >
         <div className="flex min-w-0 flex-1 items-start gap-2" role="cell">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2 text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-aro-sm font-medium text-foreground">
               <span>{pkg.name}</span>
               {agent?.version && <span className="text-(--ui-text-quaternary)">v{agent.version}</span>}
               <KindBadge kind={pkg.kind} />
@@ -333,7 +333,7 @@ function PackageRow({
             {(desktop?.status === 'error' ? desktop.error : pkg.description) && (
               <div
                 className={cn(
-                  'mt-0.5 text-[length:var(--conversation-caption-font-size)] break-words',
+                  'mt-0.5 text-aro-xs break-words',
                   desktop?.status === 'error' ? 'text-(--ui-danger,#f87171)' : 'text-(--ui-text-tertiary)'
                 )}
               >
@@ -343,7 +343,7 @@ function PackageRow({
             {unavailableServers.map(server =>
               server.sentence ? (
                 <div
-                  className="mt-0.5 text-[length:var(--conversation-caption-font-size)] break-words text-(--ui-text-secondary)"
+                  className="mt-0.5 text-aro-xs break-words text-(--ui-text-secondary)"
                   key={server.name}
                 >
                   {server.sentence}
@@ -430,7 +430,7 @@ function PackageRow({
             />
           ) : pkg.desktopMissing ? (
             <Tip label={remoteBackend ? p.desktopHalfRemoteTip : p.desktopHalfPendingTip}>
-              <span className="text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
+              <span className="text-aro-2xs text-(--ui-text-tertiary)">
                 {remoteBackend ? p.desktopHalfRemote : p.desktopHalfPending}
               </span>
             </Tip>
@@ -444,7 +444,7 @@ function PackageRow({
             <>
               {agent.update_available && (
                 <Button
-                  className="h-5 px-1.5 text-[var(--aro-text-2xs,10px)]"
+                  className="h-5 px-1.5 text-aro-2xs"
                   disabled={busy}
                   onClick={() => onAgentUpdate(agent)}
                   size="xs"
@@ -473,7 +473,7 @@ function PackageRow({
             <Tip label={desktop.packageOrigin?.repo ? p.installAgentHereTip(scopeLabel) : p.installAgentHereNoOrigin}>
               <span>
                 <Button
-                  className="h-5 px-1.5 text-[var(--aro-text-2xs,10px)]"
+                  className="h-5 px-1.5 text-aro-2xs"
                   disabled={!desktop.packageOrigin?.repo}
                   onClick={() => installAgentHalfHere(desktop, scope)}
                   size="xs"
@@ -566,7 +566,7 @@ export const PluginsTab = memo(function PluginsTab({
         {/* Header: what the two columns mean, and the controls that act on
             the whole page (install, folder, rescan). */}
         <div className="flex flex-wrap items-start justify-between gap-3 px-3 pt-3 pb-2">
-          <p className="min-w-0 flex-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <p className="min-w-0 flex-1 text-aro-xs text-(--ui-text-tertiary)">
             {p.pageBlurb}
           </p>
           <div className="flex shrink-0 items-center gap-1">
@@ -618,7 +618,7 @@ export const PluginsTab = memo(function PluginsTab({
             title={p.loadFailed}
           />
         ) : packages.length === 0 && status === 'ready' ? (
-          <p className="px-3 py-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <p className="px-3 py-3 text-aro-xs text-(--ui-text-tertiary)">
             {p.emptyAll} {p.emptyHint}
           </p>
         ) : (
@@ -627,7 +627,7 @@ export const PluginsTab = memo(function PluginsTab({
                 aligned with the cells below. The profile selector sits INSIDE
                 the Agent header so it visibly governs only that column. */}
             <div
-              className="flex items-center gap-3 border-y border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-1.5 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)"
+              className="flex items-center gap-3 border-y border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-1.5 text-aro-2xs text-(--ui-text-tertiary)"
               role="row"
             >
               <div className="min-w-0 flex-1" role="columnheader" />

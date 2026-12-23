@@ -376,7 +376,7 @@ export function SourceBadge({
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-mint-fg uppercase leading-none shrink-0 select-none',
+          'inline-flex items-center rounded-full border border-aro-mint/30 bg-aro-mint-tint text-aro-xs font-medium text-aro-mint-fg leading-none shrink-0 select-none',
           isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
           className
         )}
@@ -391,7 +391,7 @@ export function SourceBadge({
     return (
       <span
         className={cn(
-          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-iris-fg uppercase leading-none shrink-0 select-none',
+          'inline-flex cursor-help items-center rounded-full border border-aro-iris/30 bg-aro-iris-tint text-aro-xs font-medium text-aro-iris-fg leading-none shrink-0 select-none',
           isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
           className
         )}
@@ -406,7 +406,7 @@ export function SourceBadge({
   return (
     <span
       className={cn(
-        'inline-flex cursor-help items-center rounded-full border border-aro-line-soft bg-aro-raise font-aro-mono text-aro-xs font-semibold tracking-wider text-aro-ink-3 uppercase leading-none shrink-0 select-none',
+        'inline-flex cursor-help items-center rounded-full border border-aro-line-soft bg-aro-raise text-aro-xs font-medium text-aro-ink-3 leading-none shrink-0 select-none',
         isXs ? 'gap-1 px-1.5 py-0.5' : 'gap-1.5 px-2 py-0.5',
         className
       )}
@@ -779,7 +779,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
       <UiPopover onOpenChange={setOpen} open={open}>
         <UiPopoverTrigger
           aria-label={t.aroLive.switchSession}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-aro-line bg-aro-raise px-2.5 py-1 text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-line-strong hover:text-aro-ink focus-visible:aro-ring-focus focus-visible:outline-none"
         >
           <span className="size-[5px] rounded-full bg-aro-iris" />
           sessions
@@ -795,7 +795,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
             <input
               aria-label={t.aroLive.searchSessions}
               autoFocus
-              className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 font-aro-mono text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
+              className="h-[26px] w-full rounded-control border border-aro-line-soft bg-aro-well px-2 text-aro-xs text-aro-ink-2 outline-none placeholder:text-aro-ink-4 focus:border-aro-iris/50"
               onChange={e => setQ(e.target.value)}
               placeholder={t.aroLive.searchSessionsPh}
               value={q}
@@ -819,7 +819,7 @@ export function SessionPicker({ sessions, activeStoredId }: { sessions: SessionI
                   type="button"
                 >
                   <span className="truncate text-aro-xs text-aro-ink">{s.title?.trim() || 'Untitled session'}</span>
-                  <span className="flex items-center gap-2 font-aro-mono text-aro-xs text-aro-ink-4">
+                  <span className="flex items-center gap-2 text-aro-xs text-aro-ink-4">
                     <span className={cn('size-[5px] rounded-full', s.ended_at ? 'bg-aro-line-strong' : 'bg-aro-mint')} />
                     {relativeTime(s.ended_at ?? s.started_at)}
                     {s.model ? <span className="truncate">{s.model}</span> : null}

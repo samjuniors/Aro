@@ -5,11 +5,12 @@ import { Input } from '@/components/ui/input'
 import { translateNow, useI18n } from '@/i18n'
 import { Check, ChevronDown, ExternalLink, Loader2, Save, Trash2 } from '@/lib/icons'
 import { isSubmitEnter } from '@/lib/ime'
+import { capitalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import type { EnvVarInfo } from '@/types/hermes'
 
 import { CONTROL_TEXT } from './constants'
-import { credentialPreview, prettyName, withoutKey } from './helpers'
+import { credentialPreview, withoutKey } from './helpers'
 import { LIST_ROW_COLUMNS, ListRow } from './primitives'
 import type { EnvRowProps } from './types'
 import { useWindowsProviderVault, WindowsVaultKeyControl } from './windows-provider-vault'
@@ -20,20 +21,25 @@ export type KeyRowProps = Omit<EnvRowProps, 'info' | 'varKey'>
 export const CREDENTIAL_CONTROL_CLASS = cn('h-8', CONTROL_TEXT)
 
 // Resting credential field: chrome stripped so it reads as plain subtext.
-// Stacked (<@2xl) it collapses to zero box (flush under its label); at @2xl it
+// Stacked (<@lg) it collapses to zero box (flush under its label); at @lg it
 // keeps the full control metrics (h-8 + px-2.5/py-1.5) so it centres on the
 // label and nothing shifts when focus/expand adds the border. `!` beats the
 // unlayered chrome CSS and the shared control sizing.
-const CRED_BARE = 'border-0! bg-transparent! shadow-none! h-auto! p-0! @2xl:h-8! @2xl:px-2.5! @2xl:py-1.5!'
+const CRED_BARE = 'border-0! bg-transparent! shadow-none! h-auto! p-0! @lg:h-8! @lg:px-2.5! @lg:py-1.5!'
 
 export const isKeyVar = (key: string, info: EnvVarInfo) => info.is_password || /(?:_API_KEY|_TOKEN|_KEY)$/.test(key)
 
-export const friendlyFieldLabel = (key: string, info: EnvVarInfo) =>
-  info.description?.trim() ||
+const ACRONYMS = /^(ai|api|aws|brv|gmi|id|jwt|llm|mcp|sms|ssh|tts|stt|uri|url|xai)$/
+
+/** `BRAVE_SEARCH_URL` → `Brave Search URL`. */
+const envVarWords = (key: string) =>
   key
-    .replace(/_/g, ' ')
     .toLowerCase()
-    .replace(/\b\w/g, c => c.toUpperCase())
+    .split('_')
+    .map(word => (ACRONYMS.test(word) ? word.toUpperCase() : capitalize(word)))
+    .join(' ')
+
+export const friendlyFieldLabel = (key: string, info: EnvVarInfo) => info.description?.trim() || envVarWords(key)
 
 export const credentialPlaceholder = (key: string, info: EnvVarInfo, label: string): string =>
   isKeyVar(key, info)
@@ -161,7 +167,7 @@ function CredentialDocsLink({ href }: { href: string }) {
 
   return (
     <a
-      className="inline-flex w-fit items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary) underline-offset-4 transition-colors hover:text-foreground hover:underline"
+      className="inline-flex w-fit items-center gap-1 text-aro-xs text-(--ui-text-tertiary) underline-offset-4 transition-colors hover:text-foreground hover:underline"
       href={href}
       onClick={e => e.stopPropagation()}
       rel="noreferrer"
@@ -183,7 +189,7 @@ function CredentialStatusIndicator({ isSet, label }: { isSet: boolean; label?: s
         'inline-flex size-3.5 shrink-0 items-center justify-center rounded-full text-aro-xs transition-colors',
         isSet
           ? 'bg-primary/20 text-primary ring-1 ring-primary/40'
-          : 'bg-(--ui-stroke-secondary)/40 text-muted-foreground/60'
+          : 'bg-(--ui-stroke-secondary)/40 text-muted-foreground'
       )}
       role="status"
       title={`${label ? `${label}: ` : ''}${statusLabel}`}
@@ -242,14 +248,14 @@ export function CredentialKeyCard({
       role={expandable ? 'button' : undefined}
       tabIndex={expandable ? 0 : undefined}
     >
-      {/* One CSS grid: 1 col stacked, 2 cols at @2xl. p-3 card padding = gap-3
+      {/* One CSS grid: 1 col stacked, 2 cols at @lg. p-3 card padding = gap-3
           row/col gaps, everything top-left aligned (items-start), no indents.
           The label row is h-8 to line up with the input row beside it. */}
-      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @2xl:gap-y-3', LIST_ROW_COLUMNS)}>
+      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', LIST_ROW_COLUMNS)}>
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={info.is_set} label={label} />
 
-          <span className="min-w-0 truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">
             {label}
           </span>
 
@@ -276,9 +282,9 @@ export function CredentialKeyCard({
         </div>
 
         {expandable && expanded && (
-          <div className="grid gap-3 @2xl:col-span-2" onClick={e => e.stopPropagation()}>
+          <div className="grid gap-3 @lg:col-span-2" onClick={e => e.stopPropagation()}>
             {description && (
-              <p className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+              <p className="text-aro-xs text-(--ui-text-tertiary)">
                 {description}
               </p>
             )}
@@ -327,13 +333,13 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
       role={expandable ? 'button' : undefined}
       tabIndex={expandable ? 0 : undefined}
     >
-      {/* Same grid as CredentialKeyCard: 1 col stacked, 2 cols at @2xl, p-3 =
+      {/* Same grid as CredentialKeyCard: 1 col stacked, 2 cols at @lg, p-3 =
           gap-3, items-start, label row h-8 to line up with the input row. */}
-      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @2xl:gap-y-3', LIST_ROW_COLUMNS)}>
+      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', LIST_ROW_COLUMNS)}>
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={group.hasAnySet} label={group.name} />
 
-          <span className="min-w-0 truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <span className="min-w-0 truncate text-aro-sm font-medium text-foreground">
             {group.name}
           </span>
 
@@ -367,16 +373,16 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
         </div>
 
         {expandable && expanded && (
-          <div className="grid gap-3 @2xl:col-span-2" onClick={e => e.stopPropagation()}>
+          <div className="grid gap-3 @lg:col-span-2" onClick={e => e.stopPropagation()}>
             {description && (
-              <p className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+              <p className="text-aro-xs text-(--ui-text-tertiary)">
                 {description}
               </p>
             )}
 
             {group.advanced.map(([key, info]) => {
               const fieldLabel = isKeyVar(key, info)
-                ? prettyName(key.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
+                ? envVarWords(key.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
                 : friendlyFieldLabel(key, info)
 
               return (
@@ -407,10 +413,10 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
 
 export function credentialRowLabel(varKey: string, info: EnvVarInfo): string {
   if (isKeyVar(varKey, info)) {
-    return prettyName(varKey.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
+    return envVarWords(varKey.replace(/(?:_API_KEY|_TOKEN|_KEY)$/i, ''))
   }
 
-  return prettyName(varKey)
+  return envVarWords(varKey)
 }
 
 interface CredentialKeyCardProps {

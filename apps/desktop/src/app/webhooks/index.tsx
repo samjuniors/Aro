@@ -67,7 +67,7 @@ interface CreatedWebhook {
 function CopyValueRow({ copyLabel, mono = true, value }: { copyLabel: string; mono?: boolean; value: string }) {
   return (
     <div className="flex items-center gap-1 rounded-control bg-foreground/5 px-2.5 py-1.5 text-aro-xs">
-      <span className={cn('min-w-0 flex-1 truncate text-foreground/80', mono && 'font-mono')}>{value}</span>
+      <span className={cn('min-w-0 flex-1 truncate text-(--ui-text-secondary)', mono && 'font-mono')}>{value}</span>
       <CopyButton appearance="icon" buttonSize="icon-sm" label={copyLabel} text={value} />
     </div>
   )
@@ -353,6 +353,7 @@ export function WebhooksView({ onClose }: WebhooksViewProps) {
         <PageLoader label={w.loading} />
       ) : subscriptions.length === 0 ? (
         <>
+          <PanelHeader title={w.subscriptions(0)} />
           {banners}
           <PanelEmpty
             action={
@@ -553,7 +554,7 @@ function WebhookDetail({ sub }: { sub: WebhookRoute }) {
     <PanelDetail>
       <header className="space-y-3">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h3 className="text-aro-lg font-semibold tracking-tight text-foreground">{sub.name}</h3>
+          <h3 className="text-aro-lg font-semibold text-foreground">{sub.name}</h3>
           {sub.deliver_only && <PanelPill tone="warn">{w.deliverOnly}</PanelPill>}
         </div>
 
@@ -596,7 +597,7 @@ function WebhookDetail({ sub }: { sub: WebhookRoute }) {
       {sub.description ? (
         <div className="space-y-1.5">
           <PanelSectionLabel>{w.fieldDescription}</PanelSectionLabel>
-          <p className="text-xs leading-relaxed text-foreground/80">{sub.description}</p>
+          <p className="text-xs leading-relaxed text-(--ui-text-secondary)">{sub.description}</p>
         </div>
       ) : null}
 

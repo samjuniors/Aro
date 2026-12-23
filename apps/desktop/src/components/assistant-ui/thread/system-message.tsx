@@ -7,7 +7,6 @@ import { MessageTimelineTimestamp } from '@/components/assistant-ui/thread/timel
 import { SCAFFOLD_GLYPH_CLASS, SCAFFOLD_LABEL_CLASS, ScaffoldRow } from '@/components/chat/scaffold-row'
 import { Codicon } from '@/components/ui/codicon'
 import { LogView } from '@/components/ui/log-view'
-import { ToolIcon } from '@/components/ui/tool-icon'
 import { LinkifiedText } from '@/lib/external-link'
 import { cn } from '@/lib/utils'
 
@@ -42,7 +41,7 @@ export const BackgroundResult: FC<BackgroundResultProps> = ({ text, report, proc
         >
           {process && (
             <span className={SCAFFOLD_GLYPH_CLASS}>
-              <ToolIcon className="text-(--ui-text-tertiary)" name="terminal" size="0.875rem" />
+              <Codicon className="text-(--ui-text-tertiary)" name="terminal" size="0.875rem" />
             </span>
           )}
           <span className={cn(SCAFFOLD_LABEL_CLASS, 'min-w-0 truncate')}>{text}</span>
@@ -101,7 +100,7 @@ export const SystemMessage: FC = () => {
         data-slot="aui_system-message-root"
       >
         <span className="tool-memory-legendary-glyph flex h-(--conversation-line-height) w-3.5 shrink-0 items-center justify-center">
-          <ToolIcon className="text-(--tool-memory-legendary-icon)" name="brain" size="0.875rem" />
+          <Codicon className="text-(--tool-memory-legendary-icon)" name="brain" size="0.875rem" />
         </span>
         <span className={cn(SCAFFOLD_LABEL_CLASS, 'tool-memory-legendary-title shrink-0 text-transparent')}>
           {reviewNote.groups.label.trim()}
@@ -118,13 +117,13 @@ export const SystemMessage: FC = () => {
   if (steerNote?.groups) {
     return (
       <MessagePrimitive.Root
-        className="flex max-w-[min(86%,44rem)] items-center gap-1.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground/60"
+        className="flex max-w-[min(86%,44rem)] items-center gap-1.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground"
         data-role="system"
         data-slot="aui_system-message-root"
       >
-        <Codicon className="text-muted-foreground/55" name="compass" size="0.75rem" />
-        <span className="text-muted-foreground/55">steered</span>
-        <span className="text-muted-foreground/35">·</span>
+        <Codicon className="text-muted-foreground" name="compass" size="0.75rem" />
+        <span className="text-muted-foreground">steered</span>
+        <span className="text-muted-foreground">·</span>
         <span className="whitespace-pre-wrap">{steerNote.groups.text.trim()}</span> <MessageTimelineTimestamp />
       </MessagePrimitive.Root>
     )
@@ -142,18 +141,18 @@ export const SystemMessage: FC = () => {
     return (
       <MessagePrimitive.Root
         className={cn(
-          'w-[60%] max-w-[44rem] self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground/60',
+          'w-[60%] max-w-[44rem] self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground',
           multiline ? 'text-left' : 'text-center'
         )}
         data-role="system"
         data-slot="aui_system-message-root"
       >
-        <span className="font-mono text-muted-foreground/55">{slashStatus.groups.command}</span>
+        <span className="font-mono text-muted-foreground">{slashStatus.groups.command}</span>
         {multiline ? (
           <LinkifiedText className="mt-0.5 block whitespace-pre-wrap" explicitOnly pretty={false} text={output} />
         ) : (
           <>
-            <span className="mx-1.5 text-muted-foreground/35">·</span>
+            <span className="mx-1.5 text-muted-foreground">·</span>
             <LinkifiedText className="whitespace-pre-wrap" explicitOnly pretty={false} text={output} />
           </>
         )}{' '}
@@ -167,7 +166,7 @@ export const SystemMessage: FC = () => {
   return (
     <MessagePrimitive.Root
       className={cn(
-        'w-[60%] max-w-[44rem] self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground/55',
+        'w-[60%] max-w-[44rem] self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground',
         multiline ? 'text-left' : 'text-center'
       )}
       data-role="system"

@@ -94,7 +94,7 @@
   --thread-viewport-height: max(0px, calc(100% - var(--composer-measured-height)));
 }
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin) {
-  scrollbar-width: auto; scrollbar-color: auto; overscroll-behavior: contain;
+  overscroll-behavior: contain;
 }
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar { width: 8px; height: 8px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar-track { background: transparent; }
@@ -146,8 +146,4 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-section-title { min-height: 28px; padding-inline: 8px; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-2); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row { min-height: 32px; padding-inline: 8px; gap: 10px; font-size: var(--aro-text-md); color: var(--aro-ink); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row .codicon { font-size: var(--aro-text-lg); }
-/* Chat scroller like Claude: always visible when content overflows, theme colour (light + dark). Standard props win over ::-webkit-scrollbar in Chromium 121+. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']),
-:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']):is(:hover, :focus-within) {
-  scrollbar-width: thin; scrollbar-color: var(--codex-scroll-thumb) transparent; scrollbar-gutter: stable;
-}
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']) { scrollbar-gutter: stable; }

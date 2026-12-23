@@ -1,4 +1,4 @@
-import { Settings2 } from '@/lib/icons'
+import { MoreHorizontal } from '@/lib/icons'
 
 import type { OverlayNavGroup } from '../overlays/overlay-split-layout'
 
@@ -47,7 +47,7 @@ export function contextualSettingsNavigation(
       id: 'more-settings',
       label: moreLabel,
       active: false,
-      icon: Settings2,
+      icon: MoreHorizontal,
       gapBefore: true,
       onSelect: onExpand,
       children: optional.map(group => ({

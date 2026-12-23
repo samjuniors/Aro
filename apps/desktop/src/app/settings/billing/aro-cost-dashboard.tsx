@@ -78,7 +78,7 @@ export function AroCostDashboard() {
 
   const statusTone =
     status === 'normal'
-      ? 'text-aro-mint-fg'
+      ? 'text-foreground'
       : status === 'caution'
         ? 'text-(--ui-yellow)'
         : 'text-destructive'
@@ -88,7 +88,7 @@ export function AroCostDashboard() {
       icon={IconCoin as unknown as IconComponent}
       title={t.aroBilling.costTitle}
     >
-      <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary) p-4">
+      <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-card) p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
@@ -116,30 +116,30 @@ export function AroCostDashboard() {
 
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
-            <div className={cn('mt-1 text-lg font-bold tabular-nums', statusTone)}>
+            <div className={cn('mt-1 text-lg font-semibold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.totalTokens}</span>
-            <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
+            <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
             <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
               {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-secondary) p-3">
+          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.promptCacheHit}</span>
-            <div className="mt-1 text-lg font-bold tabular-nums text-foreground">
+            <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
             </div>
           </div>

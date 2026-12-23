@@ -257,7 +257,6 @@ export function AroBrowserPreview({
       <div className={cn('flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-xs', className)}>
         <header className="flex flex-wrap items-center gap-3 border-b border-aro-line-soft bg-aro-sunken/60 px-4 py-2.5">
           <div className="min-w-0">
-            <div className="font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">web preview · viewport</div>
             <h1 className="text-aro-sm font-semibold text-aro-ink">{tr.aroBrowser.browserPreview}</h1>
           </div>
           <div className="ml-auto flex items-center gap-2">
@@ -267,7 +266,7 @@ export function AroBrowserPreview({
         <div className="aro-scroll-thin flex flex-1 items-center justify-center overflow-y-auto p-6">
           <div className="max-w-[440px] space-y-3 text-center">
             <InlineHint>
-              In-App Browser Preview is currently disabled by feature flag (<span className="font-aro-mono text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in OLYQA settings or feature flags.
+              In-App Browser Preview is currently disabled by feature flag (<span className="text-aro-xs text-aro-iris">inAppBrowserPreview</span>). Enable it in OLYQA settings or feature flags.
             </InlineHint>
           </div>
         </div>
@@ -339,7 +338,7 @@ export function AroBrowserPreview({
       <div className="flex flex-wrap shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/40 px-3 py-1.5">
         <input
           aria-label={tr.aroBrowser.previewUrl}
-          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring placeholder:text-aro-ink-4"
+          className="h-[26px] min-w-[140px] flex-1 rounded-control border border-aro-line-soft bg-aro-sunken px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring placeholder:text-aro-ink-4"
           onChange={(e) => setInputVal(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
@@ -364,7 +363,7 @@ export function AroBrowserPreview({
           {DEV_SERVER_PRESETS.map((preset) => (
             <Tip key={preset.url} label={`${preset.url} (${preset.hint})`}>
               <button
-                className="rounded-control border border-aro-line-soft bg-aro-sunken/80 px-1.5 py-0.5 font-aro-mono text-aro-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+                className="rounded-control border border-aro-line-soft bg-aro-sunken/80 px-1.5 py-0.5 text-aro-xs text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
                 onClick={() => {
                   setInputVal(preset.url)
                   handleOpenUrl(preset.url)
@@ -437,7 +436,7 @@ export function AroBrowserPreview({
       </div>
 
       {error && (
-        <div className="shrink-0 bg-aro-rose/10 px-3 py-1 font-aro-mono text-aro-xs text-aro-rose-fg" role="alert">
+        <div className="shrink-0 bg-aro-rose/10 px-3 py-1 text-aro-xs text-aro-rose-fg" role="alert">
           {error}
         </div>
       )}
@@ -479,14 +478,14 @@ export function AroBrowserPreview({
             <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
               <IconEye size={18} />
             </div>
-            <h3 className="mt-3 font-aro-display text-aro-sm font-semibold text-aro-ink">{tr.aroBrowser.noPageOpen}</h3>
+            <h3 className="mt-3 text-aro-sm font-semibold text-aro-ink">{tr.aroBrowser.noPageOpen}</h3>
             <p className="mt-1 max-w-[260px] text-aro-xs leading-relaxed text-aro-ink-3">
               Enter a URL above or pick a local dev-server preset to launch responsive preview.
             </p>
             <div className="mt-4 flex flex-wrap justify-center gap-1.5">
               {DEV_SERVER_PRESETS.map((preset) => (
                 <button
-                  className="rounded-control border border-aro-line-soft bg-aro-raise px-2 py-1 font-aro-mono text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-iris/60 hover:text-aro-ink"
+                  className="rounded-control border border-aro-line-soft bg-aro-raise px-2 py-1 text-aro-xs text-aro-ink-2 transition-colors hover:border-aro-iris/60 hover:text-aro-ink"
                   key={preset.url}
                   onClick={() => {
                     setInputVal(preset.url)

@@ -509,7 +509,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
               <>
                 {state.log.map((entry, i) =>
                   isSetupLogLineShown(entry.line) ? (
-                    <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground/70')} key={i}>
+                    <div className={cn(entry.stream === 'stderr' && 'text-muted-foreground')} key={i}>
                       {entry.line}
                     </div>
                   ) : null

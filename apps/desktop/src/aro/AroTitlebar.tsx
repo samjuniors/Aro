@@ -317,7 +317,7 @@ export function AroTitlebar() {
 
         <div className="flex items-center gap-1.5 px-1 select-none">
           <LogoMark size={18} />
-          <span className="font-semibold text-aro-xs tracking-tight text-aro-ink font-aro-display">
+          <span className="font-semibold text-aro-xs text-aro-ink">
             OLYQA
           </span>
         </div>
@@ -336,7 +336,7 @@ export function AroTitlebar() {
             }}
             title={product === 'bots' ? `Bot: ${botName}` : `Project: ${projectName}`}
           />
-          <span className="text-aro-xs font-semibold tracking-tight text-aro-ink max-w-[280px] truncate">
+          <span className="text-aro-xs font-semibold text-aro-ink max-w-[280px] truncate">
             {product === 'bots' ? botName : projectName}
           </span>
           {sessionName && !isDraftSession && (
@@ -391,7 +391,7 @@ export function AroTitlebar() {
             {/* Identity Card */}
             <div className="flex items-center gap-2.5 rounded-panel bg-aro-sunken p-2">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-aro-xs font-bold text-white shadow-(--aro-shadow-e1)"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-aro-xs font-semibold text-white shadow-(--aro-shadow-e1)"
                 style={{ backgroundColor: botAvatarColor }}
               >
                 {botInitials}
@@ -401,7 +401,7 @@ export function AroTitlebar() {
                   <span className="truncate text-aro-sm font-semibold text-aro-ink">
                     {profileDisplayName || botName}
                   </span>
-                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-iris uppercase">
+                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 text-aro-xs font-medium text-aro-iris">
                     Agent
                   </span>
                 </div>
@@ -414,7 +414,7 @@ export function AroTitlebar() {
             {/* Profile / Bot Roster */}
             {profiles.length > 0 && (
               <>
-                <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+                <div className="px-2 pt-2 pb-1 text-aro-xs font-medium text-aro-ink-4">
                   Switch Bot Profile
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
@@ -473,7 +473,7 @@ export function AroTitlebar() {
             side="bottom"
             sideOffset={6}
           >
-            <div className="px-2 pt-1 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+            <div className="px-2 pt-1 pb-1 text-aro-xs font-medium text-aro-ink-4">
               Themes
             </div>
 
@@ -498,7 +498,7 @@ export function AroTitlebar() {
             <button className="quick-toggle-row" onClick={() => toggleRightSide()} type="button">
               <span className="quick-toggle-box">{fileBrowserOpen && <IconCheck size={9} />}</span>
               <span className="flex-1">{t.aroTitlebar.workspacePanel}</span>
-              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌘L</span>
+              <span className="text-aro-xs text-aro-ink-4">⌘L</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleTerminal} type="button">
@@ -506,7 +506,7 @@ export function AroTitlebar() {
                 <IconTerminal size={9} />
               </span>
               <span className="flex-1">{t.aroTitlebar.terminal}</span>
-              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌃`</span>
+              <span className="text-aro-xs text-aro-ink-4">⌃`</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleStatusbar} type="button">

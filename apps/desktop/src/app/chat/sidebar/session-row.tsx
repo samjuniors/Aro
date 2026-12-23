@@ -519,7 +519,7 @@ function SidebarSessionRowImpl({
               handoffSource && handoffLabel ? (
                 <Tip label={r.handoffOrigin(handoffLabel)}>
                   <PlatformAvatar
-                    className="-mt-px size-4 shrink-0 rounded-control text-[var(--aro-text-2xs,10px)] [&_svg]:size-2.5"
+                    className="-mt-px size-4 shrink-0 rounded-control text-aro-2xs [&_svg]:size-2.5"
                     platformId={handoffSource}
                     platformName={handoffLabel}
                   />
@@ -562,7 +562,7 @@ function SidebarSessionRowImpl({
                     <RowButton className="block w-full text-left">
                       <OverflowTip label={title} placement="row">
                         <SidebarRowLabel
-                          className="hover-marquee block font-normal group-hover:text-foreground group-data-[working=true]:text-foreground/90"
+                          className="hover-marquee block font-normal group-hover:text-foreground group-data-[working=true]:text-foreground"
                           onPointerEnter={armMarquee}
                           onPointerLeave={disarmMarquee}
                         >

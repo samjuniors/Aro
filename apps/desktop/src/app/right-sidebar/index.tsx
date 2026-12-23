@@ -15,11 +15,13 @@ import {
 import { BranchBar } from '@/app/chat/work-chips'
 import { ThreadsSection } from '@/aro/autopilot/ThreadsSection'
 import {
+  IconBook,
   IconBrain,
   IconBranch,
   IconFolder,
   IconGit,
   IconGlobe,
+  IconGrid,
   IconLayers,
   IconList,
   IconMaximize,
@@ -28,7 +30,7 @@ import {
   IconPlus,
   IconRefresh,
   IconSearch,
-  IconSpark,
+  IconSummary,
   IconTerminal,
   IconX
 } from '@/aro/Icons'
@@ -95,19 +97,19 @@ const SECTION_CONFIG: Record<
   ContextSectionId,
   { id: ContextSectionId; label: string; icon: ComponentType<{ size?: number; className?: string }> }
 > = {
-  overview: { id: 'overview', label: 'Overview', icon: IconSpark },
+  overview: { id: 'overview', label: 'Overview', icon: IconGrid },
   changes: { id: 'changes', label: 'Changes', icon: IconGit },
   terminal: { id: 'terminal', label: 'Terminal', icon: IconTerminal },
   files: { id: 'files', label: 'Files', icon: IconFolder },
   search: { id: 'search', label: 'Search', icon: IconSearch },
   browser: { id: 'browser', label: 'Browser', icon: IconGlobe },
-  plan: { id: 'plan', label: 'Plan', icon: IconList },
+  plan: { id: 'plan', label: 'Plan', icon: IconSummary },
   context: { id: 'context', label: 'Context', icon: IconBrain },
-  sources: { id: 'sources', label: 'Sources', icon: IconFolder },
+  sources: { id: 'sources', label: 'Sources', icon: IconBook },
   git: { id: 'git', label: 'Git', icon: IconBranch },
   fleet: { id: 'fleet', label: 'Fleet', icon: IconLayers },
   threads: { id: 'threads', label: 'Threads', icon: IconList },
-  launchpad: { id: 'launchpad', label: 'New Tab', icon: IconPlus }
+  launchpad: { id: 'launchpad', label: 'New tab', icon: IconPlus }
 }
 
 export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSidebarPaneProps) {
@@ -422,7 +424,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
                 <Icon size={11} />
                 <span className="workspace-tab-title">{config.label}</span>
                 {count !== undefined && count > 0 && (
-                  <span className="ml-1 rounded-full bg-aro-hover px-1 font-aro-mono text-aro-xs text-aro-ink-3">
+                  <span className="ml-1 rounded-full bg-aro-hover px-1 text-aro-xs text-aro-ink-3">
                     {count}
                   </span>
                 )}
@@ -455,7 +457,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
               tabIndex={0}
               type="button"
             >
-              <IconPlus className="text-aro-iris-soft" size={11} />
+              <IconPlus size={14} />
               <span className="workspace-tab-title">{t.aroShell.newTab}</span>
             </button>
             <button
@@ -518,6 +520,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
           <button
             aria-label={t.aroShell.refreshWorkspace}
             className="workspace-tab-toolbar"
+            data-aro-refresh-tool=""
             onClick={handleRefresh}
             type="button"
           >
@@ -679,7 +682,7 @@ function FilesystemTab({
     <div className="flex min-h-0 flex-1 flex-col">
       <RightSidebarSectionHeader>
         <div className="flex min-w-0 flex-1">
-          <SidebarPanelLabel>{cwdName}</SidebarPanelLabel>
+          <span className="min-w-0 truncate text-aro-sm font-medium text-(--ui-text-secondary)">{cwdName}</span>
         </div>
         <Tip label={showIgnored ? r.hideIgnored : r.showIgnored}>
           <Button
@@ -874,10 +877,8 @@ export function PaneEmptyState({ label }: { label: string }) {
 export function EmptyState({ body, title }: { body: string; title?: string }) {
   return (
     <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-1 px-4 text-center">
-      {title && (
-        <div className="text-aro-xs font-semibold uppercase tracking-[0.07em] text-muted-foreground/75">{title}</div>
-      )}
-      <div className="text-aro-xs leading-relaxed text-muted-foreground/65">{body}</div>
+      {title && <div className="text-aro-md font-medium text-foreground">{title}</div>}
+      <div className="text-aro-sm text-pretty text-muted-foreground">{body}</div>
     </div>
   )
 }

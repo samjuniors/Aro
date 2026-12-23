@@ -36,7 +36,7 @@ export interface TabDropdownItem {
 }
 
 function TabDropdownIcon({ icon: Icon, indent }: { icon: IconComponent; indent?: boolean }) {
-  return <Icon className={cn('shrink-0 text-muted-foreground/80', indent ? 'size-3.5' : 'size-4')} />
+  return <Icon className={cn('shrink-0 text-muted-foreground', indent ? 'size-3.5' : 'size-4')} />
 }
 
 /** The Capabilities tab dropdown: a borderless "Label ⌄" trigger and a menu of
@@ -57,7 +57,7 @@ export function TabDropdown({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className="flex h-7 cursor-pointer items-center gap-1.5 px-1 text-[length:var(--conversation-caption-font-size)] font-medium text-foreground [-webkit-app-region:no-drag]"
+          className="flex h-7 cursor-pointer items-center gap-1.5 px-1 text-aro-xs font-medium text-foreground [-webkit-app-region:no-drag]"
           type="button"
         >
           {active?.icon && <TabDropdownIcon icon={active.icon} indent={active.indent} />}

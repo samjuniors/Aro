@@ -54,6 +54,9 @@
 /* A page that covers the panel (Capabilities, Doctor) covers its tabs too. */
 :root[data-aro-ui='true'][data-aro-shell='codex']:has([data-slot='workspace-page']) .app-titlebar > :is(.aro-titlebar-chat, .aro-titlebar-panel) { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-panel > .workspace-tabstrip { display: flex; border: 0; background: transparent; height: 100%; min-width: 0; align-items: center; gap: 4px; padding-inline: 8px 4px; }
+/* In a narrow panel the open tab's name matters more than the refresh button. */
+.aro-titlebar-panel { container-type: inline-size; }
+@container (max-width: 380px) { .aro-titlebar-panel .workspace-tab-toolbar[data-aro-refresh-tool] { display: none; } }
 .aro-titlebar-panel .workspace-tabs-scroll { display: flex; align-items: center; gap: 4px; }
 .aro-titlebar-panel .workspace-tab { display: flex; align-items: center; }
 .aro-titlebar-panel .workspace-tab-main { display: flex; align-items: center; height: 100%; cursor: pointer; }
@@ -159,7 +162,7 @@
 /* ── Menus and tooltips ── */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] { padding: 6px; border-color: var(--aro-line-strong); border-radius: var(--aro-radius-overlay); background: var(--codex-composer); backdrop-filter: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) { min-height: 28px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] { margin: 4px 10px; background: var(--aro-line-strong); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] { margin: 4px 10px; background: var(--aro-line-soft); }
 .aro-codex-toolbar-menu { min-width: 200px; }
 .aro-menu-hint { margin-inline-start: auto; padding-inline-start: 24px; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .tooltip-bubble { padding: 3px 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-sm); font-weight: 400; }

@@ -31,7 +31,7 @@ function statusGlyph(status: SubagentStatus, a: Translations['agents']): ReactNo
     return (
       <GlyphSpinner
         ariaLabel={a.running}
-        className="size-3.5 shrink-0 text-sm text-muted-foreground/80"
+        className="size-3.5 shrink-0 text-sm text-muted-foreground"
         spinner="breathe"
       />
     )
@@ -45,10 +45,10 @@ function statusGlyph(status: SubagentStatus, a: Translations['agents']): ReactNo
 }
 
 const STREAM_TONE: Record<SubagentStreamEntry['kind'], string> = {
-  progress: 'text-muted-foreground/75',
-  summary: 'text-foreground/85',
-  thinking: 'text-muted-foreground/80',
-  tool: 'text-foreground/85'
+  progress: 'text-muted-foreground',
+  summary: 'text-foreground',
+  thinking: 'text-muted-foreground',
+  tool: 'text-foreground'
 }
 
 function streamGlyph(entry: SubagentStreamEntry): ReactNode {
@@ -68,7 +68,7 @@ function streamGlyph(entry: SubagentStreamEntry): ReactNode {
 
   if (entry.kind === 'thinking') {
     return (
-      <span aria-hidden className="font-mono text-[var(--aro-text-2xs,10px)] leading-none text-muted-foreground/70">
+      <span aria-hidden className="font-mono text-aro-2xs leading-none text-muted-foreground">
         …
       </span>
     )
@@ -240,9 +240,9 @@ function SubagentTree({ tree }: { tree: SubagentNode[] }) {
   if (tree.length === 0) {
     return (
       <div className="grid place-items-center gap-3 py-12 text-center">
-        <Codicon className="text-muted-foreground/60" name="hubot" size="1.5rem" />
-        <p className="text-sm font-medium text-foreground/90">{t.agents.emptyTitle}</p>
-        <p className="max-w-md text-xs leading-relaxed text-muted-foreground/75">{t.agents.emptyDesc}</p>
+        <Codicon className="text-muted-foreground" name="hubot" size="1.5rem" />
+        <p className="text-sm font-medium text-foreground">{t.agents.emptyTitle}</p>
+        <p className="max-w-md text-xs leading-relaxed text-muted-foreground">{t.agents.emptyDesc}</p>
       </div>
     )
   }
@@ -261,7 +261,7 @@ function SubagentTree({ tree }: { tree: SubagentNode[] }) {
 
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-hidden">
-      <p className="shrink-0 text-[var(--aro-text-2xs,10px)] text-muted-foreground/70">
+      <p className="shrink-0 text-aro-2xs text-muted-foreground">
         {summary.map((part, index) => (
           <Fragment key={part}>
             {index > 0 ? ' · ' : null}
@@ -291,9 +291,9 @@ function DelegationGroup({ group, nowMs }: { group: RootGroup; nowMs: number }) 
 
   return (
     <section className="grid min-w-0 gap-3">
-      <p className="text-[var(--aro-text-2xs,10px)] font-medium uppercase tracking-wider text-muted-foreground/70">
+      <p className="text-aro-2xs font-medium text-muted-foreground">
         {group.delegationIndex > 0 ? t.agents.delegation(group.delegationIndex) : ''}{' '}
-        <span className="text-muted-foreground/50">·</span> {t.agents.workers(group.nodes.length)}
+        <span className="text-muted-foreground">·</span> {t.agents.workers(group.nodes.length)}
         {activeWorkers > 0 ? <span className="text-primary/85"> · {t.agents.workersActive(activeWorkers)}</span> : null}
       </p>
       <div className="grid min-w-0 gap-4">
@@ -325,12 +325,12 @@ function StreamLine({
   return (
     <div className="flex min-w-0 items-baseline gap-2 text-xs leading-relaxed" ref={enterRef}>
       {glyph ? <span className="flex h-[0.95rem] shrink-0 items-center">{glyph}</span> : null}
-      <span className={cn('min-w-0 flex-1 wrap-anywhere', tone, isMono && 'font-mono text-[var(--aro-text-2xs,10px)]')}>
+      <span className={cn('min-w-0 flex-1 wrap-anywhere', tone, isMono && 'font-mono text-aro-2xs')}>
         {entry.text}
         {active ? (
           <GlyphSpinner
             ariaLabel={t.agents.streaming}
-            className="ml-1 inline-block size-2.5 align-middle text-muted-foreground/70"
+            className="ml-1 inline-block size-2.5 align-middle text-muted-foreground"
             spinner="breathe"
           />
         ) : null}
@@ -379,19 +379,19 @@ export function SubagentRow({ node, depth = 0, nowMs }: { node: SubagentNode; de
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span
             className={cn(
-              'wrap-anywhere text-xs font-medium leading-[1.1rem] text-foreground/90 transition-colors group-hover:text-foreground',
-              running && 'shimmer text-foreground/65'
+              'wrap-anywhere text-xs font-medium leading-[1.1rem] text-foreground transition-colors group-hover:text-foreground',
+              running && 'shimmer text-(--ui-text-secondary)'
             )}
           >
             {node.goal}
           </span>
           {subtitle.length > 0 ? (
-            <FadeText className="text-[var(--aro-text-2xs,10px)] leading-[1.05rem] text-muted-foreground/65">
+            <FadeText className="text-aro-2xs leading-[1.05rem] text-muted-foreground">
               {subtitle.join(' · ')}
             </FadeText>
           ) : null}
         </span>
-        {running ? <ActivityTimerText className="mt-1 shrink-0 text-[var(--aro-text-2xs,10px)]" seconds={durationSeconds} /> : null}
+        {running ? <ActivityTimerText className="mt-1 shrink-0 text-aro-2xs" seconds={durationSeconds} /> : null}
       </button>
 
       {visibleRows.length > 0 ? (
@@ -410,16 +410,16 @@ export function SubagentRow({ node, depth = 0, nowMs }: { node: SubagentNode; de
 
       {open && fileLines.length > 0 ? (
         <div className="grid min-w-0 gap-0.5 pl-6" data-selectable-text="true">
-          <p className="text-[var(--aro-text-2xs,10px)] font-medium tracking-wider text-muted-foreground/60 uppercase">
+          <p className="text-aro-2xs font-medium text-muted-foreground">
             {t.agents.files}
           </p>
           {fileLines.slice(0, 8).map(line => (
-            <p className="wrap-break-word font-mono text-[var(--aro-text-2xs,10px)] leading-relaxed text-muted-foreground/80" key={line}>
+            <p className="wrap-break-word font-mono text-aro-2xs leading-relaxed text-muted-foreground" key={line}>
               {line}
             </p>
           ))}
           {fileLines.length > 8 ? (
-            <p className="font-mono text-[var(--aro-text-2xs,10px)] leading-relaxed text-muted-foreground/65">
+            <p className="font-mono text-aro-2xs leading-relaxed text-muted-foreground">
               {t.agents.moreFiles(fileLines.length - 8)}
             </p>
           ) : null}

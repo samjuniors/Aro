@@ -1,8 +1,9 @@
 import { useStore } from '@nanostores/react'
+import { Robot } from '@phosphor-icons/react'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { useEffect } from 'react'
 
-import { IconPlus, IconSpark, IconTerminal, IconTrash, IconX } from '@/aro/Icons'
+import { IconPlus, IconTerminal, IconTrash, IconX } from '@/aro/Icons'
 import { Button } from '@/aro/ui'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
@@ -86,7 +87,7 @@ export function TerminalSection() {
                     value={term.id}
                   >
                     {term.kind === 'agent' ? (
-                      <IconSpark className="shrink-0 text-aro-iris-soft" size={11} />
+                      <Robot className="shrink-0 text-aro-ink-3" size={13} />
                     ) : (
                       <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
                     )}
@@ -120,7 +121,7 @@ export function TerminalSection() {
         <div className="flex shrink-0 items-center gap-1">
           {cwdLabel && (
             <span
-              className="hidden max-w-[112px] truncate font-aro-mono text-aro-xs text-aro-ink-4 sm:inline"
+              className="hidden max-w-[112px] truncate text-aro-xs text-aro-ink-4 sm:inline"
               title={activeCwd}
             >
               {cwdLabel}

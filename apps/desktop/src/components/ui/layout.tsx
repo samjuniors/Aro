@@ -113,7 +113,7 @@ export function PageHeader({
           {renderIcon()}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="min-w-0 break-words text-aro-xl font-semibold tracking-tight text-foreground">
+              <h1 className="min-w-0 break-words text-aro-xl font-semibold text-foreground">
                 {title}
               </h1>
               {meta}
@@ -189,7 +189,7 @@ export function Section({
           <div className="flex min-w-0 items-center gap-2">
             {renderIcon()}
             {title && (
-              <span className="text-sm font-medium tracking-tight text-foreground">
+              <span className="text-sm font-medium text-foreground">
                 {title}
               </span>
             )}
@@ -268,7 +268,7 @@ export function FormRow({
           </p>
         )}
         {hint && !error && (
-          <p className="mt-0.5 text-aro-xs text-muted-foreground/80 leading-normal">
+          <p className="mt-0.5 text-aro-xs text-muted-foreground leading-normal">
             {hint}
           </p>
         )}

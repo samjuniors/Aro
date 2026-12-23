@@ -483,7 +483,7 @@ export function DialogTemplate({
     >
       <div className="flex items-start justify-between border-b border-(--ui-stroke-tertiary)/60 p-4">
         <div>
-          <h2 className="text-base font-semibold text-foreground tracking-tight">
+          <h2 className="text-base font-semibold text-foreground">
             {title}
           </h2>
           {description && (

@@ -39,7 +39,7 @@ export function DraftGrid({
 
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-center justify-between text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <div className="flex items-center justify-between text-aro-xs text-(--ui-text-tertiary)">
         <span className={cn(generating && 'shimmer shimmer-color-primary opacity-40', !generating && 'invisible')}>
           {copy.generating}
         </span>

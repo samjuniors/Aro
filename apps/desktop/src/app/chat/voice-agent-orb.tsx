@@ -377,8 +377,8 @@ export function VoiceAgentOrb({
             onPointerMove={moveDrag}
             onPointerUp={endDrag}
           >
-            <span className="text-xs font-semibold tracking-tight text-aro-ink">OLYQA</span> {/* i18n-allow: brand */}
-            <span className={cn('flex items-center gap-1 font-aro-mono text-[var(--aro-text-2xs,10px)]', tone)}>
+            <span className="text-xs font-semibold text-aro-ink">OLYQA</span> {/* i18n-allow: brand */}
+            <span className={cn('flex items-center gap-1 text-aro-2xs', tone)}>
               <i className="size-[5px] rounded-full bg-current" />
               {status.label.toLowerCase()}
             </span>
@@ -406,7 +406,7 @@ export function VoiceAgentOrb({
             <p className={cn('mt-2 text-xs font-medium', tone)}>{status.hint}</p>
             <p className="mt-1 min-h-[34px] max-w-[280px] text-center text-xs leading-[1.45] text-aro-ink-2">
               {transcript ? (
-                <span className="font-aro-mono text-aro-ink-4">
+                <span className="text-aro-ink-4">
                   {transcript}
                   {voiceStatus === 'transcribing' ? ' · transcribing…' : ''}
                 </span>
@@ -487,7 +487,7 @@ export function VoiceAgentOrb({
           </button>
           <span
             className={cn(
-              'pointer-events-none absolute top-1/2 right-[62px] -translate-y-1/2 rounded-full border border-aro-line-strong bg-aro-overlay/90 px-2.5 py-1 font-aro-mono text-[var(--aro-text-2xs,10px)] whitespace-nowrap shadow-aro-e2 backdrop-blur-md transition-[opacity,transform] duration-aro-slow',
+              'pointer-events-none absolute top-1/2 right-[62px] -translate-y-1/2 rounded-full border border-aro-line-strong bg-aro-overlay/90 px-2.5 py-1 text-aro-2xs whitespace-nowrap shadow-aro-e2 backdrop-blur-md transition-[opacity,transform] duration-aro-slow',
               orbState === 'idle'
                 ? 'translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
                 : 'opacity-100',

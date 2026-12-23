@@ -179,7 +179,7 @@ export function ComputerUsePanel({ onConfiguredChange }: ComputerUsePanelProps) 
           ) : (
             <p className="text-aro-sm text-muted-foreground">{PLATFORM_NOTE[status.platform] ?? ''}</p>
           )}
-          {status.version && <p className="text-aro-xs text-muted-foreground/80">{status.version}</p>}
+          {status.version && <p className="text-aro-xs text-muted-foreground">{status.version}</p>}
         </div>
         <Button onClick={() => void refresh()} size="sm" variant="text">
           <RefreshCw className="size-3.5" />

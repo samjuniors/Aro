@@ -407,9 +407,9 @@ export function ZoneEditor() {
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-aro-md font-semibold text-foreground">{t.zones.zoneEditorTitle}</h2>
-          <p className="text-aro-sm text-muted-foreground/80">
+          <p className="text-aro-sm text-muted-foreground">
             {t.zones.editorHintPre}
-            <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 font-aro-mono text-aro-xs">
+            <kbd className="rounded-control border border-(--ui-stroke-secondary) bg-foreground/5 px-1 text-aro-xs">
               ⇧
             </kbd>
             {t.zones.editorHintPost}
@@ -469,7 +469,7 @@ export function ZoneEditor() {
             >
               {/* Quiet zone tag — the app's small-caps label voice, not a
                   billboard number. */}
-              <span className="select-none text-aro-xs font-semibold uppercase tracking-[0.16em] text-(--ui-text-tertiary)">
+              <span className="select-none text-aro-xs font-medium text-(--ui-text-tertiary)">
                 {t.zones.zoneTag(zone.index + 1)}
               </span>
             </div>
@@ -586,8 +586,8 @@ export function ZoneEditor() {
         <Button onClick={() => $zoneEditorOpen.set(false)} size="sm" variant="ghost">
           {t.common.cancel}
         </Button>
-        {!treeExpressible && <span className="text-xs text-muted-foreground/80">{t.zones.notExpressible}</span>}
-        <span className="ml-auto text-xs text-muted-foreground/60">{t.zones.zoneCount(zones.length)}</span>
+        {!treeExpressible && <span className="text-xs text-muted-foreground">{t.zones.notExpressible}</span>}
+        <span className="ml-auto text-xs text-muted-foreground">{t.zones.zoneCount(zones.length)}</span>
       </div>
     </div>
   )

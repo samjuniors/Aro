@@ -226,7 +226,7 @@ export function AroRepoBar({
         <DropdownMenuContent align="start" className="w-[280px] p-1.5" side="top" sideOffset={8}>
           {creatingBranch ? (
             <div className="p-2 space-y-2">
-              <div className="text-aro-xs font-semibold text-aro-ink-4 uppercase tracking-wider">{t.aroRepo.createBranchHeading}</div>
+              <div className="text-aro-xs font-medium text-aro-ink-4">{t.aroRepo.createBranchHeading}</div>
               <form
                 className="space-y-2"
                 onSubmit={e => {
@@ -236,7 +236,7 @@ export function AroRepoBar({
               >
                 <input
                   autoFocus
-                  className="w-full h-[28px] rounded-control border border-aro-line bg-aro-sunken/60 px-2 font-aro-mono text-aro-sm text-aro-ink focus:border-aro-iris focus:outline-none"
+                  className="w-full h-[28px] rounded-control border border-aro-line bg-aro-sunken/60 px-2 text-aro-sm text-aro-ink focus:border-aro-iris focus:outline-none"
                   onChange={e => setNewBranchName(e.target.value)}
                   placeholder="e.g. feature/my-update"
                   value={newBranchName}
@@ -261,7 +261,7 @@ export function AroRepoBar({
             </div>
           ) : (
             <>
-              <div className="px-2 py-1 text-aro-xs font-semibold tracking-wider uppercase text-aro-ink-4">
+              <div className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
                 Branches
               </div>
 
@@ -283,7 +283,7 @@ export function AroRepoBar({
                   <div className="px-2 py-2 text-center text-aro-xs text-aro-ink-4">{t.aroRepo.noMatchingBranches}</div>
                 ) : filteredBranches.length === 0 ? (
                   <DropdownMenuItem
-                    className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm font-aro-mono bg-aro-hover text-aro-ink"
+                    className="flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm bg-aro-hover text-aro-ink"
                     disabled
                   >
                     <IconBranch className="shrink-0 text-aro-iris-soft" size={12} />
@@ -297,7 +297,7 @@ export function AroRepoBar({
                     return (
                       <DropdownMenuItem
                         className={cn(
-                          'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm font-aro-mono transition-colors',
+                          'flex cursor-pointer items-center gap-2 rounded-control px-2 py-1.5 text-aro-sm transition-colors',
                           isActive ? 'bg-aro-hover text-aro-ink font-medium' : 'hover:bg-aro-hover/60 text-aro-ink-2'
                         )}
                         key={b.name}

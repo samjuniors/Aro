@@ -18,7 +18,7 @@ export function ErrorBanner({ children, className }: { children: ReactNode; clas
   return (
     <div
       className={cn(
-        'flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-destructive',
+        'flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2 text-aro-xs text-destructive',
         className
       )}
     >
@@ -50,7 +50,7 @@ export function ErrorState({ children, className, description, icon, title }: Er
         {icon ?? <ErrorIcon />}
 
         {typeof title === 'string' ? (
-          <h2 className="text-center text-xl font-semibold tracking-tight">{title}</h2>
+          <h2 className="text-center text-xl font-semibold">{title}</h2>
         ) : (
           title
         )}

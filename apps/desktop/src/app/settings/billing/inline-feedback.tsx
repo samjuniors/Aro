@@ -59,7 +59,7 @@ export function BillingRefusalInline({ refusal }: { refusal: BillingRefusal | nu
   const portalUrl = resolved.action.type === 'portal' ? resolved.action.url : undefined
 
   return (
-    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-aro-xs text-(--ui-text-tertiary)">
       <span>
         <span className="font-medium text-foreground">{resolved.title}:</span> {resolved.message}
       </span>

@@ -28,7 +28,7 @@ export function ScopeChip({ active, label, onSelect }: { active: boolean; label:
   return (
     <button
       className={cn(
-        'rounded-full border px-3 py-1 text-[length:var(--conversation-caption-font-size)] transition',
+        'rounded-full border px-3 py-1 text-aro-xs transition',
         active
           ? 'border-(--ui-stroke-secondary) bg-(--ui-bg-tertiary) text-(--ui-text-primary)'
           : 'border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover)'
@@ -72,7 +72,7 @@ export function SettingsProfileScope({ className }: { className?: string }) {
 
   return (
     <div className={cn('grid gap-2', className)}>
-      <div className="text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-secondary)">
+      <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
         {scope.appliesTo}
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -93,7 +93,7 @@ export function SettingsProfileScope({ className }: { className?: string }) {
       {override !== null || editingNonDefault ? (
         <p
           className={cn(
-            'text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height)',
+            'text-aro-xs',
             editingNonDefault ? 'font-medium text-(--ui-accent)' : 'text-(--ui-text-tertiary)'
           )}
           data-scope-loud={editingNonDefault ? 'true' : undefined}
@@ -125,7 +125,7 @@ export function ActiveProfileNote({ className }: { className?: string }) {
   return (
     <p
       className={cn(
-        'text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)',
+        'text-aro-xs text-(--ui-text-tertiary)',
         className
       )}
       role="status"

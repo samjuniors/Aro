@@ -187,8 +187,7 @@
   border-radius: var(--aro-radius-pill) !important;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-family: var(--font-display, 'Space Grotesk', var(--font-sans)); font-size: var(--aro-text-3xl); font-weight: 400; line-height: 1.3; letter-spacing: -0.02em; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] { transform: translateY(-40px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-family: var(--font-display, 'Space Grotesk', var(--font-sans)); font-size: var(--aro-text-3xl); font-weight: 500; line-height: var(--aro-text-3xl-lh); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] .aro-fresh-mark { color: var(--aro-ink-4); margin-block-end: 28px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] :is(p:not(.aro-start-body), [data-slot='fresh-suggestions']) { display: none; }
 
@@ -208,7 +207,7 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar { border-inline-end: 1px solid var(--aro-line-soft); }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand { gap: 2px; padding-inline: 8px 6px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-brand { gap: 8px; font-size: var(--aro-text-lg); font-weight: 600; letter-spacing: -0.01em; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-brand { gap: 8px; font-size: var(--aro-text-lg); font-weight: 600; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-brand .aro-codex-sidebar-search { margin-inline-start: auto; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar {
@@ -305,8 +304,8 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  width: min(760px, 100%);
-  margin: 24px auto 0;
+  width: 100%;
+  margin: 28px auto 0;
   text-align: left;
 }
 .aro-start-card {
@@ -325,7 +324,7 @@
 .aro-start-card:hover { border-color: var(--aro-line-strong); background: var(--aro-hover); }
 .aro-start-card > svg { color: var(--aro-iris); }
 .aro-start-card-title { font-size: var(--aro-text-md); font-weight: 600; color: var(--aro-ink); }
-.aro-start-card-body { font-size: var(--aro-text-sm); line-height: 1.5; color: var(--aro-ink-3); }
+.aro-start-card-body { font-size: var(--aro-text-sm); line-height: var(--aro-text-sm-lh); color: var(--aro-ink-3); }
 
 .aro-waiting { display: none; }
 :root[data-aro-ui='true'] [data-aro-fresh-chat] .aro-waiting {
@@ -357,13 +356,6 @@
 .aro-waiting-name { max-width: 100%; overflow: hidden; font-size: var(--aro-text-md); color: var(--aro-ink); text-overflow: ellipsis; white-space: nowrap; }
 .aro-waiting-sub { max-width: 100%; overflow: hidden; font-size: var(--aro-text-xs); color: var(--aro-ink-3); text-overflow: ellipsis; white-space: nowrap; }
 .aro-start-body { color: var(--aro-ink-2); }
-/* With no project yet, the two start cards sit between the heading and the composer,
-   which follows 24px under them (rev3). Both are bottom-anchored, so fixed offsets keep
-   the gap and keep the heading clear of the title bar on short windows. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='aui_intro'] { transform: translateY(-60px); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) [data-slot='composer-dock']:not([data-popped-out]) { bottom: 235px; }
-/* Rev3 heading weight and a top-weighted home: heading, composer, then what waits on you. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_intro'] h1 { font-weight: 500; }
 
 /* Routines, Settings and other pages open in the work area beside the sidebar, not over it. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-overlay-surface], [data-slot='workspace-page']) { inset: 45px 0 0 0; }
@@ -542,3 +534,17 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], [data-aro-autopilot-home], .aro-routines, .session-list-row) { animation: none; }
 }
+
+/* Pages open under the task bar, so their header needs its own air, not the titlebar's height. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .page-shell-header { padding-top: 16px; }
+
+/* The empty chat: heading (and start cards) sit a fixed gap above the composer, at any window height.
+   The dock is pinned to --aro-start-dock; the thread viewport already ends above the composer's height. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] { --aro-start-dock: 34vh; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat]:has(.aro-start-cards) { --aro-start-dock: 26vh; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] [data-slot='composer-dock']:not([data-popped-out]) { bottom: var(--aro-start-dock); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] [data-slot='aui_thread-viewport'] { scrollbar-gutter: auto; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] [data-slot='aui_thread-content'] { padding-block: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] [data-slot='aui_thread-content'] > .grid { gap: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] div:has(> [data-slot='aui_intro']) { justify-content: flex-end; padding: 16px 0 calc(var(--aro-start-dock) + 24px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-fresh-chat] [data-slot='aui_intro'][data-slot] { padding-block: 0; transform: none; }

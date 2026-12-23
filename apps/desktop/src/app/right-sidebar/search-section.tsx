@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adapters, type SearchHit } from '@/adapters'
 import { IconFolder, IconSearch, IconX } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
+import { EmptyState } from '@/components/ui/empty-state'
 import { useI18n } from '@/i18n'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 
@@ -102,15 +103,12 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
 
   if (!cwd) {
     return (
-      <div className="flex h-full min-h-[240px] flex-col items-center justify-center p-6 text-center">
-        <div className="flex size-10 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
-          <IconSearch size={18} />
-        </div>
-        <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{t.aroPanels.noWorkspace}</h3>
-        <p className="mt-1 max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
-          Open a project or folder to search text and code across workspace files.
-        </p>
-      </div>
+      <EmptyState
+        className="h-full"
+        description="Open a project or folder to search text and code across workspace files."
+        icon="search"
+        title={t.aroPanels.noWorkspace}
+      />
     )
   }
 
@@ -121,7 +119,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
         <IconSearch className="shrink-0 text-aro-ink-4" size={13} />
         <input
           aria-label={t.aroPanels.searchFilesAria}
-          className="h-[24px] min-w-0 flex-1 bg-transparent font-aro-mono text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
+          className="h-[24px] min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
           onChange={e => setQuery(e.target.value)}
           placeholder={t.aroPanels.searchFilesPh}
           type="text"
@@ -138,14 +136,14 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
           </button>
         )}
         {query.trim().length >= 2 && (
-          <Badge className="shrink-0 text-aro-xs tabular-nums" mono tone={hits.length > 0 ? 'iris' : 'neutral'}>
+          <Badge className="shrink-0 text-aro-xs tabular-nums" tone={hits.length > 0 ? 'iris' : 'neutral'}>
             {hits.length} hit{hits.length === 1 ? '' : 's'}
           </Badge>
         )}
       </div>
 
       {/* Scope / Status Note */}
-      <div className="flex shrink-0 items-center justify-between border-b border-aro-line-soft bg-aro-sunken/40 px-3 py-1 font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+      <div className="flex shrink-0 items-center justify-between border-b border-aro-line-soft bg-aro-sunken/40 px-3 py-1 text-aro-xs tabular-nums text-aro-ink-4">
         <span>Local scan · {scannedFiles} files checked{truncated ? ' (cap reached)' : ''}</span>
         {searching && <span className="animate-pulse text-aro-iris-soft">Scanning…</span>}
       </div>
@@ -162,7 +160,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
             </p>
           </div>
         ) : hits.length === 0 && !searching ? (
-          <div className="flex h-full min-h-[180px] flex-col items-center justify-center p-6 text-center font-aro-mono text-aro-sm text-aro-ink-4">
+          <div className="flex h-full min-h-[180px] flex-col items-center justify-center p-6 text-center text-aro-sm text-aro-ink-4">
             no matches for “{query.trim()}”
           </div>
         ) : (
@@ -176,10 +174,10 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
                   type="button"
                 >
                   <IconFolder className="shrink-0 text-aro-ink-4" size={11} />
-                  <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-sm font-medium text-aro-ink-2">
+                  <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-aro-ink-2">
                     {formatDisplayPath(filePath)}
                   </span>
-                  <span className="font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+                  <span className="text-aro-xs tabular-nums text-aro-ink-4">
                     {fileHits.length}
                   </span>
                 </button>
@@ -192,7 +190,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
                       onClick={() => onPreviewFile?.(hit.path)}
                       type="button"
                     >
-                      <span className="w-6 shrink-0 text-right font-aro-mono text-aro-xs tabular-nums text-aro-ink-4 group-hover:text-aro-ink-2">
+                      <span className="w-6 shrink-0 text-right text-aro-xs tabular-nums text-aro-ink-4 group-hover:text-aro-ink-2">
                         {hit.line || '·'}
                       </span>
                       <code className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3 group-hover:text-aro-ink">

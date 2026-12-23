@@ -68,7 +68,7 @@ export function ThreadsSetup() {
       <div className="flex size-11 items-center justify-center rounded-overlay border border-aro-line-soft bg-aro-raise text-aro-ink-3 shadow-aro-e1">
         <IconLayers size={20} />
       </div>
-      <h3 className="mt-3 font-aro-display text-aro-md font-semibold text-aro-ink">{a.setupTitle}</h3>
+      <h3 className="mt-3 text-aro-md font-semibold text-aro-ink">{a.setupTitle}</h3>
       <p className="mt-1 max-w-[260px] text-aro-sm leading-relaxed text-aro-ink-3">{a.setupText}</p>
       <button
         className="mt-4 rounded-control bg-aro-ink px-3 py-1.5 text-aro-sm font-medium text-aro-bg disabled:opacity-60"

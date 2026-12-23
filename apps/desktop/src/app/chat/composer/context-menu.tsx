@@ -64,7 +64,7 @@ export function ContextMenu({
           </DropdownMenuTrigger>
         </Tip>
         <DropdownMenuContent align="start" className={cn('w-60', composerPanelCard)} side="top" sideOffset={6}>
-          <DropdownMenuLabel className="px-2 pb-0.5 pt-0.5 text-aro-xs font-semibold uppercase tracking-wider text-(--ui-text-tertiary)">
+          <DropdownMenuLabel className="px-2 pb-0.5 pt-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
             {c.attachLabel}
           </DropdownMenuLabel>
           <ContextMenuItem disabled={!onPickFiles} icon={FileText} onSelect={onPickFiles}>
@@ -107,7 +107,7 @@ export function ContextMenu({
 
           <DropdownMenuSeparator />
 
-          <div className="px-2 py-1 text-aro-xs text-muted-foreground/80">
+          <div className="px-2 py-1 text-aro-xs text-muted-foreground">
             {c.tipPre}
             <Kbd size="sm">@</Kbd>
             {c.tipPost}

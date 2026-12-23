@@ -50,7 +50,7 @@ const ROW_CLASS = [
 ].join(' ')
 
 const GROUP_HEADER_CLASS =
-  'select-none px-2 pb-0.5 text-aro-xs font-semibold uppercase tracking-wider text-(--ui-text-tertiary)'
+  'select-none px-2 pb-0.5 text-aro-xs font-medium text-(--ui-text-tertiary)'
 
 interface ComposerTriggerPopoverProps {
   activeIndex: number
@@ -164,23 +164,23 @@ export function ComposerTriggerPopover({
       {items.length === 0 ? (
         loading ? (
           <div className="flex items-center gap-2 px-2 py-1.5 text-(--ui-text-tertiary)">
-            <GlyphSpinner ariaLabel={copy.lookupLoading} className="text-foreground/70" spinner="braille" />
+            <GlyphSpinner ariaLabel={copy.lookupLoading} className="text-(--ui-text-secondary)" spinner="braille" />
             <span>{copy.lookupLoading}</span>
           </div>
         ) : (
           <CompletionDrawerEmpty title={copy.lookupNoMatches}>
             {kind === '@' ? (
               <>
-                {copy.lookupTry} <span className="font-mono text-foreground/80">@file:</span> {copy.lookupOr}{' '}
-                <span className="font-mono text-foreground/80">@folder:</span>.
+                {copy.lookupTry} <span className="font-mono text-(--ui-text-secondary)">@file:</span> {copy.lookupOr}{' '}
+                <span className="font-mono text-(--ui-text-secondary)">@folder:</span>.
               </>
             ) : isEmoji ? (
               <>
-                {copy.lookupTry} <span className="font-mono text-foreground/80">:joy:</span>.
+                {copy.lookupTry} <span className="font-mono text-(--ui-text-secondary)">:joy:</span>.
               </>
             ) : (
               <>
-                {copy.lookupTry} <span className="font-mono text-foreground/80">/help</span>.
+                {copy.lookupTry} <span className="font-mono text-(--ui-text-secondary)">/help</span>.
               </>
             )}
           </CompletionDrawerEmpty>

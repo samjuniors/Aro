@@ -25,11 +25,11 @@ export function ContextFilesPanel({ files }: { files: readonly ContextFileSource
   return (
     <Panel data-slot="context-files-panel">
       <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
-        <span className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+        <span className="flex items-center gap-1.5 text-aro-xs font-medium text-aro-ink-4">
           <IconFile size={10} /> {copy.title}
         </span>
         {files.length > 0 && (
-          <Badge className="text-aro-xs tabular-nums" mono tone={loaded > 0 ? 'mint' : 'neutral'}>
+          <Badge className="text-aro-xs tabular-nums" tone={loaded > 0 ? 'mint' : 'neutral'}>
             {copy.loadedCount(loaded, files.length)}
           </Badge>
         )}
@@ -46,11 +46,11 @@ export function ContextFilesPanel({ files }: { files: readonly ContextFileSource
                 <li className="flex flex-col gap-0.5" data-status={file.status} key={file.path} title={file.path}>
                   <span className="flex items-center gap-1.5">
                     <i className={cn('size-[5px] shrink-0 rounded-full', toneDot[STATUS_TONE[file.status] ?? 'neutral'])} />
-                    <span className={cn('truncate font-aro-mono text-aro-xs', file.loaded ? 'text-aro-ink-2' : 'text-aro-ink-4')}>
+                    <span className={cn('truncate text-aro-xs', file.loaded ? 'text-aro-ink-2' : 'text-aro-ink-4')}>
                       {file.label}
                     </span>
                     {file.loaded && (
-                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+                      <span className="ml-auto shrink-0 text-aro-xs tabular-nums text-aro-ink-4">
                         ~{compactNumber(file.est_tokens)}
                       </span>
                     )}

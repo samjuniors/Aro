@@ -73,7 +73,7 @@ export function SectionHeading({
   }
 
   return (
-    <div className="mb-2.5 flex items-center gap-2 pt-2 text-[length:var(--conversation-text-font-size)] font-medium">
+    <div className="mb-2.5 flex items-center gap-2 pt-2 text-aro-md font-medium">
       {showTitle && (
         <>
           <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
@@ -164,7 +164,7 @@ export function NavLink({
   return (
     <Button
       className={cn(
-        'flex min-h-7 w-full justify-start gap-2 rounded-control px-2 text-left text-[length:var(--conversation-text-font-size)] transition',
+        'flex min-h-7 w-full justify-start gap-2 rounded-control px-2 text-left text-aro-sm transition',
         active
           ? 'bg-(--ui-bg-tertiary) text-foreground'
           : 'text-(--ui-text-secondary) hover:bg-(--chrome-action-hover) hover:text-foreground'
@@ -183,7 +183,7 @@ export function NavLink({
 // The label/control split every settings-style row keys on. Rows that cannot
 // be a ListRow (expandable credential cards, the billing plan card with its
 // tier art) still lay out on these exact columns so their controls line up.
-export const LIST_ROW_COLUMNS = '@2xl:grid-cols-[minmax(0,1fr)_minmax(15rem,22rem)]'
+export const LIST_ROW_COLUMNS = '@lg:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)]'
 
 // The one settings row. `action` is the row's control: beside the label on a
 // wide pane, under the description on a narrow one — the row owns that
@@ -217,22 +217,22 @@ export function ListRow({
     // the row's own pane width, so a narrow detail column (messaging, split
     // views) stacks instead of squishing the label against minmax(15rem,…).
     <div className={cn('@container', className)} data-slot="settings-row" data-tour={dataTour} id={id}>
-      <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@2xl:items-center'])}>
+      <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@lg:items-center'])}>
         <div className="min-w-0">
-          <div className="flex items-center justify-between gap-3 text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <div className="flex items-center justify-between gap-3 text-aro-md text-foreground">
             <span className="min-w-0 wrap-anywhere">{title}</span>
             {wide && action && <div className="flex shrink-0 items-center gap-2">{action}</div>}
           </div>
           {description && (
-            <div className="mt-1 max-w-prose text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) wrap-anywhere text-(--ui-text-tertiary)">
+            <div className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-(--ui-text-tertiary)">
               {description}
             </div>
           )}
-          {hint && <div className="mt-1 block font-mono text-aro-xs text-muted-foreground/45">{hint}</div>}
+          {hint && <div className="mt-1 block text-aro-xs text-muted-foreground">{hint}</div>}
           {below}
         </div>
         {!wide && action && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 @2xl:justify-self-end @2xl:justify-end">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @lg:justify-self-end @lg:justify-end">
             {action}
           </div>
         )}
@@ -324,12 +324,12 @@ export function SectionHeadingSkeleton() {
 export function ListRowSkeleton({ wide = false }: { wide?: boolean }) {
   return (
     <div className="@container">
-      <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@2xl:items-center'])}>
+      <div className={cn('grid gap-3 py-3', !wide && [LIST_ROW_COLUMNS, '@lg:items-center'])}>
         <div className="min-w-0 space-y-1.5">
           <Skeleton className="h-3.5 w-40 max-w-full" />
           <Skeleton className="h-3 w-64 max-w-full" />
         </div>
-        {!wide && <Skeleton className="h-8 w-full @2xl:w-72 @2xl:justify-self-end" />}
+        {!wide && <Skeleton className="h-8 w-full @lg:w-72 @lg:justify-self-end" />}
       </div>
     </div>
   )

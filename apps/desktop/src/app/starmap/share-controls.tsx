@@ -101,7 +101,7 @@ export function ShareControls({ imported = false, onImport, onResetMap, shareCod
           <div className="group/code relative">
             <textarea
               aria-label={t.starmap.shareTitle}
-              className="h-24 w-full resize-none rounded-control bg-foreground/5 p-2.5 pr-9 font-mono text-xs leading-relaxed break-all text-muted-foreground/90 outline-none transition placeholder:text-muted-foreground/50 focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40"
+              className="h-24 w-full resize-none rounded-control bg-foreground/5 p-2.5 pr-9 font-mono text-xs leading-relaxed break-all text-muted-foreground outline-none transition placeholder:text-muted-foreground focus-visible:text-foreground focus-visible:ring-1 focus-visible:ring-ring/40"
               onChange={e => {
                 setValue(e.target.value)
                 setError(null)
@@ -122,7 +122,7 @@ export function ShareControls({ imported = false, onImport, onResetMap, shareCod
             )}
           </div>
 
-          {error && <p className="text-[var(--aro-text-2xs,10px)] text-destructive">{error}</p>}
+          {error && <p className="text-aro-2xs text-destructive">{error}</p>}
 
           <Button className="w-full" disabled={!canLoad} onClick={load} type="button">
             {t.starmap.importBtn}

@@ -37,14 +37,14 @@ export function SharedMetricsConsentStrip() {
   return (
     <StatusRow leading={<Codicon aria-hidden className="text-(--ui-text-tertiary)" name="graph" size="0.8rem" />}>
       <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-x-2 gap-y-1">
-        <span className="min-w-0 flex-[1_1_16rem] text-aro-sm leading-4 text-foreground/92">
+        <span className="min-w-0 flex-[1_1_16rem] text-aro-sm leading-4 text-foreground">
           <span className="font-medium">{copy.consentTitle}</span>
-          <span className="text-muted-foreground/80"> {copy.stripBody}</span>
+          <span className="text-muted-foreground"> {copy.stripBody}</span>
         </span>
         <div className="flex min-w-0 flex-wrap items-center gap-0.5">
           {CHOICES.map(choice => (
             <Button
-              className="text-foreground/90 hover:text-foreground"
+              className="text-foreground hover:text-foreground"
               disabled={saving}
               key={choice}
               onClick={() => void choose(choice)}
@@ -56,7 +56,7 @@ export function SharedMetricsConsentStrip() {
             </Button>
           ))}
           <Button
-            className="text-muted-foreground/75 hover:text-foreground/90"
+            className="text-muted-foreground hover:text-foreground"
             onClick={() => $sharedMetricsDetailsOpen.set(true)}
             size="micro"
             type="button"

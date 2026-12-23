@@ -15,7 +15,7 @@ export const PANE_TAB_STRIP_LINE_RIGHT = 'shadow-tab-strip-r'
 // Surface tokens become transparent under glass; the body owns the tint.
 // The close-button fade masks the label, so it needs no second surface fill.
 const TAB =
-  'group/tab relative flex shrink-0 items-center border-transparent bg-(--tab-bg) text-aro-xs font-medium [-webkit-app-region:no-drag]'
+  'group/tab relative flex shrink-0 items-center border-transparent bg-(--tab-bg) text-aro-sm [-webkit-app-region:no-drag]'
 
 // Full height: with the strip's rule removed there is no last-pixel row to
 // leave uncovered, so tabs fill the bar and no sliver of gutter shows through.
@@ -30,9 +30,9 @@ const TAB_VERTICAL =
 
 const TAB_ACTIVE = 'h-full text-foreground [--tab-bg:var(--pane-tab-active-bg,var(--ui-editor-surface-background))]'
 
-// Horizontal only: the active tab is the sole seam on the strip — a
-// theme-primary underline drawn as an inset shadow in its own last pixel row,
-// so it costs no layout and can't shift the tab.
+// Horizontal only: the active tab's underline, an inset shadow in its own last
+// pixel row, so it costs no layout and can't shift the tab. The OLYQA shell
+// draws a filled pill instead (host-theme.css, "One tab look").
 const TAB_ACTIVE_UNDERLINE = 'shadow-tab-active'
 
 // Inactive = gutter, defaulting to the shared chrome surface so a strip that
@@ -223,7 +223,7 @@ export const PaneTabLabel = React.forwardRef<HTMLElement, PaneTabLabelProps>(fun
     >
       <span
         className={cn(
-          'block min-w-0 truncate font-medium tracking-wide uppercase group-data-[closeable]/tab:text-clip',
+          'block min-w-0 truncate font-medium group-data-[closeable]/tab:text-clip',
           className
         )}
       >

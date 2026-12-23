@@ -27,6 +27,25 @@
   font-size: var(--titlebar-icon-size);
 }
 
+/* A codicon drawn with the app's own icon set (ui/codicon.tsx): keep the box and the size, drop the font glyph. */
+.codicon[data-drawn] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  vertical-align: -0.125em;
+}
+.codicon[data-drawn]::before {
+  content: none;
+}
+.codicon[data-drawn] > svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+.codicon[data-drawn][class*='text-aro-'] {
+  font-size: revert-layer;
+}
+
 /* v4 gates hover: on @media (hover: hover). Some Windows hosts with a
    digitizer answer false even with a mouse, so hover-reveal controls stay
    opacity-0 (clickable, invisible). Trust :hover itself. */
@@ -227,20 +246,42 @@
   --radius-panel: var(--aro-radius-panel, 10px);
   --radius-overlay: var(--aro-radius-overlay, 14px);
 
-  /* Type ladder utilities (text-aro-xs … text-aro-mono) backed by --aro-text-*
-     in aro/tokens.css, with fallbacks for windows that do not load the OLYQA
-     theme. Font-size only, no line-height, so existing leading is inherited
-     and nothing reflows when a hand-picked size is replaced. Add new names to
-     lib/utils.ts (tailwind-merge) in the same change. */
-  --text-aro-2xs: var(--aro-text-2xs, 0.625rem);
+  /* The one type ladder (DESIGN.md 3.6): every size carries its line height, and an explicit
+     `leading-*` still wins. Tailwind's stock names land on the same steps, so no call site can
+     bring its own size. The fallbacks serve windows that do not load the OLYQA theme. Add new
+     names to lib/utils.ts (tailwind-merge) in the same change. */
+  --text-aro-2xs: var(--aro-text-2xs, 0.6875rem);
+  --text-aro-2xs--line-height: var(--aro-text-2xs-lh, 0.875rem);
   --text-aro-xs: var(--aro-text-xs, 0.75rem);
+  --text-aro-xs--line-height: var(--aro-text-xs-lh, 1.125rem);
   --text-aro-sm: var(--aro-text-sm, 0.8125rem);
+  --text-aro-sm--line-height: var(--aro-text-sm-lh, 1.25rem);
   --text-aro-md: var(--aro-text-md, 0.875rem);
+  --text-aro-md--line-height: var(--aro-text-md-lh, 1.3125rem);
   --text-aro-lg: var(--aro-text-lg, 1rem);
+  --text-aro-lg--line-height: var(--aro-text-lg-lh, 1.5rem);
   --text-aro-xl: var(--aro-text-xl, 1.125rem);
+  --text-aro-xl--line-height: var(--aro-text-xl-lh, 1.5rem);
   --text-aro-2xl: var(--aro-text-2xl, 1.5rem);
+  --text-aro-2xl--line-height: var(--aro-text-2xl-lh, 2rem);
   --text-aro-3xl: var(--aro-text-3xl, 1.75rem);
+  --text-aro-3xl--line-height: var(--aro-text-3xl-lh, 2.25rem);
   --text-aro-mono: var(--aro-text-mono, 12.5px);
+  --text-aro-mono--line-height: var(--aro-text-mono-lh, 18px);
+  --text-xs: var(--text-aro-xs);
+  --text-xs--line-height: var(--text-aro-xs--line-height);
+  --text-sm: var(--text-aro-md);
+  --text-sm--line-height: var(--text-aro-md--line-height);
+  --text-base: var(--text-aro-lg);
+  --text-base--line-height: var(--text-aro-lg--line-height);
+  --text-lg: var(--text-aro-xl);
+  --text-lg--line-height: var(--text-aro-xl--line-height);
+  --text-xl: var(--text-aro-xl);
+  --text-xl--line-height: var(--text-aro-xl--line-height);
+  --text-2xl: var(--text-aro-2xl);
+  --text-2xl--line-height: var(--text-aro-2xl--line-height);
+  --text-3xl: var(--text-aro-3xl);
+  --text-3xl--line-height: var(--text-aro-3xl--line-height);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -535,14 +576,14 @@
     --dt-input: var(--ui-stroke-primary);
     /* THE single knob for input-field borders: the resting alpha (% of the ring
        color). Hover doubles it; focus/open go full. 0% = invisible at rest. */
-    --dt-input-border: 7%;
+    --dt-input-border: 14%;
     /* Knob for input-field background fill: alpha (% of --dt-card) across all
        states. 100% = fully opaque, lower = translucent over the blurred chrome. */
     --dt-input-bg: 0%;
     /* Classic recessed "inset" — a crisp 1px inner shadow at the TOP edge.
        :root.dark bumps the alpha since a dark card swallows shadow. Removed on
        focus (the focus border carries the state). */
-    --dt-input-inset: inset 0 1px 1px color-mix(in srgb, #000 10%, transparent);
+    --dt-input-inset: none;
     /* Hovered inactive tab: deepen it AWAY from the lighter active surface, so
        hover can never be mistaken for selected. Dark mode needs more — black
        over a dark gutter shows less. */
@@ -706,10 +747,10 @@
     --composer-ring-strength: 1.3;
     --backdrop-invert-mul: 0;
     /* Dark mode: a dark card needs a stronger black inset to show the recess. */
-    --dt-input-inset: inset 0 1px 1px color-mix(in srgb, #000 38%, transparent);
+    --dt-input-inset: none;
     --ui-tab-hover-darken: 6%;
     /* Dark needs a lighter resting border than light mode. */
-    --dt-input-border: 4%;
+    --dt-input-border: 14%;
 
     --ui-inline-code-background: color-mix(in srgb, #ffffff 7%, transparent);
     --ui-inline-code-foreground: color-mix(in srgb, #ffffff 88%, transparent);
@@ -1167,10 +1208,36 @@
   [data-tab-key-hint] + .tab-key-hint-icon {
     visibility: hidden;
   }
+}
 
-  [class*='rounded-full'],
-  [class*=':rounded-full'] {
-    border-radius: calc(var(--radius-scalar) * 9999rem); /* design-allow: legacy scalar pill */
+/* Tailwind's own `rounded-full` is `calc(infinity * 1px)`. The minifier writes that as 3.4e38px,
+   which Chromium paints as 0: every dot and pill came out square in the built app. */
+@utility rounded-full {
+  border-radius: var(--aro-radius-pill, 9999px); /* design-allow: the pill token itself */
+}
+
+/* Native disclosures get the app's chevron instead of the browser's triangle. */
+@layer base {
+  summary {
+    list-style: none;
+  }
+  summary::before {
+    content: '';
+    display: inline-block;
+    width: 0.4em;
+    height: 0.4em;
+    margin-inline: 0.15em 0.6em;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    vertical-align: 0.15em;
+    transform: rotate(-45deg);
+    transition: transform var(--aro-dur-fast) var(--aro-ease-standard);
+  }
+  details[open] > summary::before {
+    transform: rotate(45deg);
+  }
+  summary:is(.list-none, .aro-setup-disclosure)::before {
+    content: none;
   }
 }
 

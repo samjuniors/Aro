@@ -542,7 +542,7 @@ export function BootFailureOverlay() {
           <ErrorIcon className="mt-0.5" size="1.25rem" />
           <div>
             <DialogPrimitive.Title asChild>
-              <h2 className="text-aro-lg font-semibold tracking-tight">
+              <h2 className="text-aro-lg font-semibold">
                 {remoteReauth ? copy.remoteTitle : cloudDown ? copy.cloudDownTitle : copy.title}
               </h2>
             </DialogPrimitive.Title>
@@ -556,7 +556,7 @@ export function BootFailureOverlay() {
           <div className="rounded-overlay border border-destructive/30 bg-destructive/10 px-4 py-3 text-xs text-destructive">
             <div className="font-semibold">{failureCopy.headline}</div>
             {failureCopy.nextAction ? (
-              <div className="mt-1 text-foreground/80">{failureCopy.nextAction}</div>
+              <div className="mt-1 text-(--ui-text-secondary)">{failureCopy.nextAction}</div>
             ) : null}
             {failureCopy.rawDetail ? (
               <details className="mt-2 text-muted-foreground">

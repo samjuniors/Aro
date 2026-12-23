@@ -96,7 +96,7 @@ export function ManagedUpdatesSection() {
   return (
     <section className={hasBreadcrumb ? undefined : 'mt-8'}>
       <SectionHeading icon={Download} page title={m.title} />
-      <p className="mb-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+      <p className="mb-1 text-aro-xs text-(--ui-text-tertiary)">
         {m.intro}
       </p>
 
@@ -124,7 +124,7 @@ export function ManagedUpdatesSection() {
               }
               below={
                 state && (updating || state.message || receipt || state.scopes.length > 0) ? (
-                  <div className="mt-1 grid gap-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <div className="mt-1 grid gap-1 text-aro-xs text-(--ui-text-tertiary)">
                     {updating ? <p>{m.progress}</p> : null}
                     {!updating && state.message ? <p>{state.message}</p> : null}
                     {receipt ? <p className="font-mono text-aro-xs">{receipt}</p> : null}

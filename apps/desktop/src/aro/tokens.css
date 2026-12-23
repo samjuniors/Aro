@@ -255,16 +255,16 @@
   --aro-dist-xl: 28px;
 
   /* Typography scale per Codex consistency & DESIGN.md §3.6 */
-  --aro-text-2xs: 10px;
+  --aro-text-2xs: 11px;
   --aro-text-2xs-lh: 14px;
   --aro-text-xs: 12px;
-  --aro-text-xs-lh: 16px;
+  --aro-text-xs-lh: 18px;
   --aro-text-sm: 13px;
-  --aro-text-sm-lh: 18px;
+  --aro-text-sm-lh: 20px;
   --aro-text-md: 14px;
-  --aro-text-md-lh: 20px;
+  --aro-text-md-lh: 21px;
   --aro-text-lg: 16px;
-  --aro-text-lg-lh: 22px;
+  --aro-text-lg-lh: 24px;
   --aro-text-xl: 18px;
   --aro-text-xl-lh: 24px;
   --aro-text-2xl: 24px;
@@ -292,7 +292,7 @@
   --aro-focus-ring: 0 0 0 1.5px color-mix(in srgb, var(--aro-iris) 76%, transparent),
     0 0 0 4px color-mix(in srgb, var(--aro-iris) 18%, transparent);
   --aro-shadow-panel: 0 12px 30px -18px var(--aro-shadow-c), 0 1px 0 color-mix(in srgb, var(--aro-ink) 4%, transparent) inset;
-  --aro-shadow-menu: 0 18px 44px -18px var(--aro-shadow-d), 0 1px 0 color-mix(in srgb, var(--aro-ink) 5%, transparent) inset;
+  --aro-shadow-menu: 0 8px 24px -8px var(--aro-shadow-c), 0 2px 6px -2px var(--aro-shadow-a);
   --aro-shadow-composer: 0 18px 40px -24px var(--aro-shadow-d), 0 1px 0 color-mix(in srgb, var(--aro-ink) 4%, transparent) inset;
 
   /* Layout measures and heights per LAYOUT-UX.md §2, §4 (Phase 9 UX-ASM) */
@@ -778,8 +778,6 @@ html[data-motion='reduced'] *::after {
 
 /* Thin scrollbars tinted by the active theme's hairline. */
 @utility aro-scroll-thin {
-  scrollbar-width: thin;
-  scrollbar-color: var(--aro-line-strong) transparent;
   &::-webkit-scrollbar { width: 9px; height: 9px; }
   &::-webkit-scrollbar-track { background: transparent; }
   &::-webkit-scrollbar-thumb {

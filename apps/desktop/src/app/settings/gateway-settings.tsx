@@ -148,7 +148,7 @@ function ModeCard({
     >
       <div className="flex items-center gap-1.5">
         <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-        <span className="min-w-0 text-[length:var(--conversation-text-font-size)] font-medium">{title}</span>
+        <span className="min-w-0 text-aro-sm font-medium">{title}</span>
         {hint ? (
           <Tip label={hint}>
             <span
@@ -161,7 +161,7 @@ function ModeCard({
         ) : null}
         {active ? <Check className="ml-auto size-3.5 shrink-0 text-primary" /> : null}
       </div>
-      <p className="mt-1.5 flex-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+      <p className="mt-1.5 flex-1 text-aro-xs text-(--ui-text-tertiary)">
         {description}
       </p>
     </button>
@@ -1058,19 +1058,19 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
     <SettingsContent bare={embedded}>
       {embedded || standalone ? null : (
         <div className="mb-5">
-          <div className="flex items-center gap-2 text-[length:var(--conversation-text-font-size)] font-medium">
+          <div className="flex items-center gap-2 text-aro-sm font-medium">
             <Globe className="size-4 text-muted-foreground" />
             {g.title}
             {state.envOverride ? <Pill tone="primary">{g.envOverride}</Pill> : null}
           </div>
-          <p className="mt-2 max-w-2xl text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <p className="mt-2 max-w-2xl text-aro-xs text-(--ui-text-tertiary)">
             {g.intro}
           </p>
         </div>
       )}
 
       {state.envOverride ? (
-        <div className="mb-5 flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-[length:var(--conversation-caption-font-size)] text-destructive">
+        <div className="mb-5 flex items-start gap-2 rounded-overlay border border-destructive/30 bg-destructive/10 px-3 py-2.5 text-aro-xs text-destructive">
           <AlertCircle className="mt-0.5 size-4 shrink-0" />
           <div>
             <div className="font-medium">{g.envOverrideTitle}</div>
@@ -1080,7 +1080,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
       ) : null}
 
       <div className="mb-5 grid gap-2" id={settingElementId(SETTING_IDS.gateway.connectionMode)}>
-        <div className="text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-secondary)">
+        <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
           {g.modeTitle}
         </div>
         <div className="grid auto-rows-fr grid-cols-1 gap-2 sm:grid-cols-2 min-[72rem]:grid-cols-4">
@@ -1128,7 +1128,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         <div className="mt-5 grid gap-1">
           {savedCloudConnections.length > 0 ? (
             <div className="mb-4 grid gap-1">
-              <div className="text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-secondary)">
+              <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
                 {g.cloudSavedTitle}
               </div>
               <p className="mb-2 text-xs text-muted-foreground">{g.cloudSavedDesc}</p>
@@ -1189,7 +1189,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               // instead of the agent list. Selecting one re-runs discovery
               // scoped to it.
               <div className="mt-3">
-                <div className="mb-2 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-secondary)">
+                <div className="mb-2 text-aro-xs font-medium text-(--ui-text-secondary)">
                   {g.cloudOrgPickerTitle}
                 </div>
                 <div className="grid gap-1">
@@ -1210,7 +1210,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
             ) : (
               <div className="mt-3">
                 <div className="mb-2 flex items-center justify-between">
-                  <div className="text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-secondary)">
+                  <div className="text-aro-xs font-medium text-(--ui-text-secondary)">
                     {g.cloudAgentsTitle}
                   </div>
                   <div className="flex items-center gap-2">
@@ -1239,12 +1239,12 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
                 </div>
 
                 {cloudDiscover === 'loading' ? (
-                  <div className="flex items-center gap-2 py-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <div className="flex items-center gap-2 py-3 text-aro-xs text-(--ui-text-tertiary)">
                     <Loader2 className="size-4 animate-spin" />
                     {g.cloudLoadingAgents}
                   </div>
                 ) : cloudAgents.length === 0 ? (
-                  <div className="flex items-start gap-2 py-3 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <div className="flex items-start gap-2 py-3 text-aro-xs text-(--ui-text-tertiary)">
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     <span>
                       {g.cloudNoAgents.before}
