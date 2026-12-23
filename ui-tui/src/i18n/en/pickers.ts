@@ -135,6 +135,7 @@ export const pickersEn = {
       hint: {
         resumableLabel: 'Resumable:',
         resume: ' resume · ',
+        archive: ' archive · ',
         delete: ' delete',
         newRowLabel: 'New row:',
         typePrompt: ' type prompt · ',

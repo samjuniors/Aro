@@ -9,6 +9,7 @@ Planned as 1.0.1.
 - Desktop: the right sidebar has a single Threads and Context tab row, and project details moved into Context.
 - Desktop: the agent's reasoning is collapsed by default and opens on click. Files read and commands run stay visible.
 - Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.
+- Terminal UI: press `a` on a past session in the session picker to archive it, as the desktop app already allows.
 - Fixed project chats losing their folder in the sidebar and composer.
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
