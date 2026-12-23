@@ -1,43 +1,33 @@
-# OLYQA First-Run & Onboarding Guide
+# Your first session
 
-Welcome to **OLYQA**! This guide walks you through setting up your first project and conducting your initial pair-programming session.
+This guide assumes OLYQA is installed. If it isn't, start with [INSTALL.md](../../INSTALL.md).
 
----
+## 1. Connect a model
 
-## 1. Quick Onboarding Strip
-When you open OLYQA for the first time, you will see the **Get OLYQA Running** banner at the top of your workspace:
-- **Runtime Check**: OLYQA verifies that a Python execution environment is reachable.
-- **Provider Connection**: Click to connect your preferred LLM provider (or select a local model via Ollama).
-- **Workspace Selection**: Open your project repository.
+- **Terminal:** run `olyqa setup`, choose a provider, and enter your API key.
+- **Desktop app:** choose a provider when the app asks on first launch, or later in Settings.
 
----
+To use a local model such as Ollama, choose a custom endpoint and enter its address, for example `http://localhost:11434/v1`.
 
-## 2. Configuring an LLM Provider
-OLYQA supports standard cloud API providers as well as local models:
-1. Open **Settings** (`Cmd/Ctrl+,`).
-2. Go to **Model Providers**.
-3. Select your provider:
-   - **OpenAI**: Enter your OpenAI API key (`sk-...`).
-   - **Anthropic**: Enter your Anthropic key (`sk-ant-...`).
-   - **Google Gemini**: Enter your Gemini API key (`AIzaSy...`).
-   - **Local / Ollama**: Select local runner with `http://localhost:11434`.
-4. Your API keys are stored locally on your machine in `~/.aro/.env` with strict operating-system permissions (0600). They are never transmitted to any third party.
+Your keys stay on your computer and are sent only to the provider they belong to. On Windows they are encrypted for your Windows account. On macOS and Linux they are stored in `~/.aro/.env`.
 
----
+## 2. Open a project
 
-## 3. Creating or Opening a Workspace
-1. In the sidebar, click the **+** button next to **Projects**.
-2. Select **Choose a local folder** to pick an existing git repository or project directory on your drive.
-3. Choose a color label and click **Create project**.
-4. OLYQA inspects your repo's file structure and initializes an offline index.
+- **Terminal:** `cd` into your project folder and run `olyqa`, or `olyqa --tui` for the full-screen version.
+- **Desktop app:** add a project in the sidebar and choose its folder.
 
----
+## 3. Give it a first task
 
-## 4. Your First Task
-1. Type a natural language task into the chat composer:
-   ```
-   "Review this repository and explain the main entry points."
-   ```
-2. Press **Enter** to submit.
-3. Observe OLYQA's real-time streaming response, tool timeline, and visual file previews.
-4. If OLYQA proposes modifying files, you can inspect each change using the **Diff Review** tab before approving.
+Start with something that changes nothing:
+
+```text
+Review this repository and explain the main entry points.
+```
+
+Then try a small change, such as fixing one bug or adding one test. By default OLYQA asks before it edits a file or runs a risky command, so read each request before you approve it.
+
+## 4. Review the result
+
+Check the changes with `git diff` before you commit them. To plan without changing anything, type `/approvals plan`.
+
+Next: the [README](../../README.md#power-users) covers models, approvals, skills, MCP servers and automation.

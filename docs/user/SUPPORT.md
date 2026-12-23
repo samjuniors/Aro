@@ -1,33 +1,27 @@
-# OLYQA Support & Community Instructions
+# Get help with OLYQA
 
-Thank you for testing the OLYQA Beta! Here is how to get help, report issues, and interact with the maintainers.
+1. Run `olyqa doctor`. It checks your setup and lists what to fix.
+2. Look through the [installation troubleshooting](../../INSTALL.md#troubleshooting) and [known issues](KNOWN-ISSUES.md).
+3. Search the [existing issues](https://github.com/samjuniors/OLYQA/issues?q=is%3Aissue).
+4. Still stuck? [Open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose) and choose the bug, setup help or feature form.
 
----
+OLYQA is maintained by one person, so replies can take a while.
 
-## 1. Where to Get Help
-- **GitHub Discussions**: For general questions, setup discussions, feature requests, and community assistance:
-  👉 [github.com/samjuniors/SamAgent/discussions](https://github.com/samjuniors/SamAgent/discussions)
-- **GitHub Issues**: For bug reports, reproducible crashes, and security notifications:
-  👉 [github.com/samjuniors/SamAgent/issues](https://github.com/samjuniors/SamAgent/issues)
+## What to include in a bug report
 
----
+- The output of `olyqa --version`, and your operating system.
+- The steps that cause the problem.
+- What you expected, and what happened instead.
+- The relevant part of `olyqa logs errors`, or the output of `olyqa dump`.
 
-## 2. Filing a High-Quality Bug Report
-When filing a bug on GitHub Issues, please include:
-1. **OLYQA Version**: Open **Settings → Updates & About** and copy the Version and Commit hash (e.g. `v0.1.0-beta.1 (660df25)`).
-2. **Operating System**: Windows 11, macOS Sequoia, Ubuntu 24.04, etc.
-3. **Reproduction Steps**: Concise step-by-step actions that trigger the defect.
-4. **Expected vs Actual Behavior**: What you expected to see vs what occurred.
-5. **Logs / Diagnostics**: Run `hermes logs` or export a sanitized session trace.
+To share a session, export it with secrets masked:
 
----
+```bash
+olyqa sessions export --redact
+```
 
-## 3. Exporting Sanitized Diagnostics
-If an issue involves backend execution or process failures:
-1. Open the terminal or command palette.
-2. Run:
-   ```bash
-   hermes sessions export --redact
-   ```
-3. This creates a sanitized JSONL trace where all API keys, session tokens, and secrets are replaced with `<redacted>`.
-4. Attach the sanitized file to your issue.
+Read any file before you post it. Masking can miss things, so remove remaining keys, private paths and personal data yourself.
+
+## Security problems
+
+Don't open a public issue. Follow [SECURITY.md](../../SECURITY.md) to report it privately.

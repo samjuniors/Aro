@@ -1,4 +1,4 @@
-# OLYQA Privacy Policy & Terms of Service (Draft)
+# OLYQA Privacy
 
 **Last updated**: October 21, 2026
 
@@ -21,14 +21,14 @@ When you use OLYQA, your data only leaves your machine when you explicitly confi
 ---
 
 ## 3. Data Storage & Security
-- All conversations, subagent work-graphs, settings, and memory are stored locally in your user profile directory (`~/.aro`).
-- Secrets and API keys are stored in a local environment file (`~/.aro/.env`) protected with operating system file permissions.
-- You can clear all local data at any time by deleting the `~/.aro` folder.
+- All conversations, subagent work-graphs, settings, and memory are stored locally in your user profile directory (`~/.aro`, or `%LOCALAPPDATA%\aro` on Windows).
+- On Windows, API keys are encrypted for your Windows account. On macOS and Linux they are stored in `~/.aro/.env`, protected by file permissions.
+- You can clear all local data at any time by deleting that folder.
 
 ---
 
 ## 4. Diagnostics & Support
 If you encounter a defect and wish to file an issue:
-- You may export an encrypted diagnostics bundle manually.
-- All secrets, API keys, and session tokens are redacted automatically before the bundle is created on disk.
-- You have full inspection capability over any diagnostic file before deciding to share it with our support team.
+- You may export a session or setup summary manually. Exports are not encrypted.
+- `olyqa sessions export --redact` masks the secrets it recognizes. Masking can miss things, so check the file yourself.
+- Nothing is shared until you choose to share it.

@@ -6,10 +6,11 @@
 </p>
 
 <p align="center">
-  <strong>A local-first AI coding agent for your terminal. Bring any model.</strong>
+  <strong>A local-first AI coding agent for your terminal and Windows desktop. Bring any model.</strong>
 </p>
 
 <p align="center">
+  <a href="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml"><img alt="CI" src="https://github.com/samjuniors/OLYQA/actions/workflows/ci.yaml/badge.svg?branch=OLYQA"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB.svg">
   <img alt="Windows, macOS, Linux" src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey.svg">
@@ -20,10 +21,9 @@
   <a href="#quickstart">Quickstart</a> ·
   <a href="#why-olyqa">Why OLYQA</a> ·
   <a href="#power-users">Power users</a> ·
-  <a href="CHANGELOG.md">Changelog</a> ·
   <a href="#safety">Safety</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
-  <a href="https://github.com/samjuniors/OLYQA/issues">Support</a>
+  <a href="docs/user/SUPPORT.md">Support</a>
 </p>
 
 ---
@@ -48,7 +48,6 @@ $ olyqa
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
-
 ## Install
 
 **You need:** Windows 10 or 11, macOS, or Linux; [Git](https://git-scm.com/downloads); and an API key for a model provider, or a local model server. The setup script downloads its own pinned Python and Node, so you don't need to install them first.
@@ -56,7 +55,7 @@ $ olyqa
 ### Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git
+git clone -b main https://github.com/samjuniors/OLYQA.git
 cd OLYQA
 .\setup-olyqa.ps1
 .\activate.ps1
@@ -65,13 +64,13 @@ cd OLYQA
 ### macOS and Linux
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git
+git clone -b main https://github.com/samjuniors/OLYQA.git
 cd OLYQA
 bash ./setup-olyqa.sh
 source ./activate
 ```
 
-Setup puts the `olyqa` command on your PATH. To check that everything is ready, run `olyqa doctor`. If something goes wrong, see [INSTALL.md](INSTALL.md).
+The `main` branch holds released versions. Setup puts the `olyqa` command on your PATH. To check that everything is ready, run `olyqa doctor`. If something goes wrong, see [INSTALL.md](INSTALL.md).
 
 ## Quickstart
 
@@ -206,9 +205,15 @@ The installer is not code-signed yet, so Windows shows a **"Windows protected yo
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 
+## Help and support
+
+- [Install guide](INSTALL.md) and [known issues](docs/user/KNOWN-ISSUES.md)
+- [How to get help or report a bug](docs/user/SUPPORT.md)
+- [Privacy](docs/user/PRIVACY.md) and [security policy](SECURITY.md)
+
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Development happens on the `OLYQA` branch, and every change goes through review and CI.
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md). Development happens on the `OLYQA` branch; `main` holds released versions.
 
 | Folder | Contents |
 | --- | --- |

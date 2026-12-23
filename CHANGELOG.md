@@ -2,9 +2,20 @@
 
 This file records notable, user-facing changes to OLYQA.
 
+## [Unreleased]
+
+Planned as 1.0.1.
+
+- Desktop: the right sidebar has a single Threads and Context tab row, and project details moved into Context.
+- Desktop: the agent's reasoning is collapsed by default and opens on click. Files read and commands run stay visible.
+- Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.
+- Fixed project chats losing their folder in the sidebar and composer.
+- Fixed new Nous free accounts starting on a model that is no longer available.
+- Fixed a crash when several agents sent their first request at the same time.
+
 ## [1.0.0] — 2026-12-22
 
-The first stable OLYQA release.
+The first stable OLYQA release. Its Windows installer has been withdrawn; the next release will replace it.
 
 - Released the OLYQA CLI and full-screen terminal UI.
 - Published the native Windows desktop application and x64 installer.
@@ -15,7 +26,7 @@ The first stable OLYQA release.
 - Improved local credential handling and sensitive-value masking in supported workflows.
 - Documented installer signing status and checksum verification for Windows users.
 
-See the [1.0.0 release notes](docs/releases/v1.0.0.md) and [GitHub release](https://github.com/samjuniors/OLYQA/releases/tag/v1.0.0).
+See the [1.0.0 release notes](docs/releases/v1.0.0.md).
 
 ## Earlier pre-release history
 
