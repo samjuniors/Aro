@@ -135,3 +135,5 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] > svg { width: 14px; height: 14px; flex: none; margin: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .tooltip-bubble [data-slot='tooltip-arrow'] { visibility: hidden; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] + [role='group']:empty + [role='separator'] { display: none; }
+/* The global paragraph colour would paint this tip dark grey on blue in light mode. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='feature-tip'] p { color: #fff; }
