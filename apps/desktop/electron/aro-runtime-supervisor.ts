@@ -165,6 +165,8 @@ export interface AroRuntimeSupervisor {
   start(profile?: string): Promise<AroRuntimeDiagnostics>
   stop(profile?: string): Promise<void>
   stopAll(): Promise<void>
+  /** Stop every worker for app quit; no later request can start one again. */
+  shutdown(): Promise<void>
   restart(profile?: string): Promise<AroRuntimeDiagnostics>
   request<T = unknown>(
     method: string,
@@ -219,6 +221,7 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
   const crashWindowMs = options.crashWindowMs ?? DEFAULT_CRASH_WINDOW_MS
   const restartBackoffMs = options.restartBackoffMs ?? DEFAULT_RESTART_BACKOFF_MS
   const shutdownGraceMs = options.shutdownGraceMs ?? DEFAULT_SHUTDOWN_GRACE_MS
+  let shuttingDown = false
   const maxStdoutBufferBytes = options.maxStdoutBufferBytes ?? DEFAULT_MAX_STDOUT_BUFFER_BYTES
   const forceKillTree = options.forceKillProcessTree ?? defaultForceKillProcessTree
   const log = (msg: string) => options.rememberLog?.(`[aro-runtime] ${msg}`)
@@ -595,6 +598,10 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
   }
 
   function startWorker(worker: ManagedWorker): Promise<AroRuntimeDiagnostics> {
+    if (shuttingDown) {
+      return Promise.reject(new AroRuntimeWorkerError('OLYQA is quitting.', 'ARO_WORKER_STOPPED'))
+    }
+
     if (worker.stopPromise) {
       return Promise.reject(new AroRuntimeWorkerError(
         'Cannot start a worker while its stop operation is still in progress.',
@@ -964,6 +971,10 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
     return stopPromise
   }
 
+  async function stopAll(): Promise<void> {
+    await Promise.all([...workers.values()].map(worker => stopWorker(worker)))
+  }
+
   return {
     start(profile?: string) {
       try {
@@ -979,8 +990,12 @@ export function createAroRuntimeSupervisor(options: AroRuntimeSupervisorOptions)
         return Promise.reject(err)
       }
     },
-    async stopAll() {
-      await Promise.all([...workers.values()].map(worker => stopWorker(worker)))
+    stopAll,
+    shutdown() {
+      // The renderer stays alive during a deferred quit and keeps sending requests.
+      shuttingDown = true
+
+      return stopAll()
     },
     async restart(profile?: string) {
       const worker = getOrCreateWorker(profile)

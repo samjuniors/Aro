@@ -15,6 +15,7 @@ describe('registerAroRuntimeIpc', () => {
       start: vi.fn(async () => ({ state: 'ready' }) as AroRuntimeDiagnostics),
       stop: vi.fn(async () => undefined),
       stopAll: vi.fn(async () => undefined),
+      shutdown: vi.fn(async () => undefined),
       restart: vi.fn(async () => ({ state: 'ready' }) as AroRuntimeDiagnostics),
       request: vi.fn(async (method: string) => ({ echoed: method }) as never),
       respondToServerRequest: vi.fn(() => true),
