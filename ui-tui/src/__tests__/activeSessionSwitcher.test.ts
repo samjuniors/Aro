@@ -16,6 +16,7 @@ import {
   orchestratorVisibleRowIndexes,
   relativeSessionAge,
   resumableHistory,
+  resumeRowContextHintSegments,
   sessionRowKindAt,
   sessionStatusLabel
 } from '../components/activeSessionSwitcher.js'
@@ -156,5 +157,13 @@ describe('unified Sessions overlay helpers', () => {
     }
 
     expect(sessionStatusLabel('working')).toBe('working')
+  })
+
+  it('offers archive and delete on a resumable row', () => {
+    const hotkeys = resumeRowContextHintSegments()
+      .filter(segment => segment.role === 'hotkey')
+      .map(segment => segment.text)
+
+    expect(hotkeys).toEqual(expect.arrayContaining(['a', 'd']))
   })
 })
