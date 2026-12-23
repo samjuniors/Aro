@@ -72,7 +72,6 @@ import {
   Shield as PhShield,
   SidebarSimple as PhSidebarSimple,
   SlidersHorizontal as PhSlidersHorizontal,
-  Sparkle as PhSparkle,
   SquaresFour as PhSquaresFour,
   SquareSplitHorizontal as PhSquareSplitHorizontal,
   SquareSplitVertical as PhSquareSplitVertical,
@@ -205,7 +204,7 @@ export function IdeMark({ kind, size = 16, className }: MarkProps & { kind: stri
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-control font-aro-mono font-bold',
+        'inline-flex shrink-0 items-center justify-center rounded-control font-semibold',
         className
       )}
       style={{
@@ -298,7 +297,6 @@ export const IconX = ph(PhX)
 export const IconFile = ph(PhFile)
 export const IconFolder = ph(PhFolder)
 export const IconFolderOpen = ph(PhFolderOpen)
-export const IconSpark = ph(PhSparkle)
 export const IconBrain = ph(PhBrain)
 export const IconShield = ph(PhShield)
 export const IconClock = ph(PhClock)

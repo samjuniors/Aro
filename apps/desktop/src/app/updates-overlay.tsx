@@ -230,7 +230,7 @@ function IdleView({
       <div className="grid gap-4 px-6 pb-6 pt-1 pr-8">
         <VersionHero
           renderHeading={heading => (
-            <DialogTitle className="text-lg font-semibold tracking-tight">{heading}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>
           )}
           version={version}
         />
@@ -256,7 +256,7 @@ function IdleView({
       <div className="grid gap-4 px-6 pb-6 pt-1 pr-8">
         <VersionHero
           renderHeading={heading => (
-            <DialogTitle className="text-lg font-semibold tracking-tight">{heading}</DialogTitle>
+            <DialogTitle className="text-lg font-semibold">{heading}</DialogTitle>
           )}
           version={version}
         />
@@ -315,7 +315,7 @@ function IdleView({
                 <CopyButton
                   appearance="icon"
                   buttonSize="icon-xs"
-                  className="-my-1 size-5 shrink-0 text-muted-foreground/70 hover:text-foreground"
+                  className="-my-1 size-5 shrink-0 text-muted-foreground hover:text-foreground"
                   iconClassName="size-3"
                   label={u.copyFullLog}
                   side="left"
@@ -543,7 +543,7 @@ function ErrorView({ message, onDismiss, onRetry }: { message: string; onDismiss
           {message || u.errorBody}
         </DialogDescription>
       }
-      title={<DialogTitle className="text-center text-xl font-semibold tracking-tight">{u.errorTitle}</DialogTitle>}
+      title={<DialogTitle className="text-center text-xl font-semibold">{u.errorTitle}</DialogTitle>}
     >
       <Button className="font-semibold" onClick={onRetry} size="lg">
         {u.tryAgain}

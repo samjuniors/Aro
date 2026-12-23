@@ -24,7 +24,7 @@ vi.mock('@/aro/Icons', () => ({
   IconList: () => <span data-testid="icon-list" />,
   IconMcp: () => <span data-testid="icon-mcp" />,
   IconSearch: () => <span data-testid="icon-search" />,
-  IconSpark: () => <span data-testid="icon-spark" />,
+  IconPencil: () => <span data-testid="icon-pencil" />,
   IconTerminal: () => <span data-testid="icon-terminal" />,
   IconX: () => <span data-testid="icon-x" />
 }))

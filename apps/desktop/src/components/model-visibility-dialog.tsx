@@ -127,7 +127,7 @@ export function ModelVisibilityDialog({
         </DialogHeader>
 
         <div className="flex items-center gap-1.5 px-3 py-1.5">
-          <Search className="pointer-events-none size-3.5 shrink-0 text-muted-foreground/70" />
+          <Search className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" />
           <input
             autoFocus
             className="h-5 w-full bg-transparent text-xs text-foreground placeholder:text-(--ui-text-tertiary) focus:outline-none"
@@ -165,7 +165,7 @@ export function ModelVisibilityDialog({
                 <div className="py-0.5" key={provider.slug}>
                   <div className="flex items-center gap-2 px-3 pb-0.5 pt-1">
                     <button
-                      className="group/label flex w-full items-center gap-1 pb-0.5 pt-0.5 text-left text-aro-xs font-semibold uppercase tracking-wider text-(--ui-text-tertiary) hover:bg-transparent"
+                      className="group/label flex w-full items-center gap-1 pb-0.5 pt-0.5 text-left text-aro-xs font-medium text-(--ui-text-tertiary) hover:bg-transparent"
                       onClick={() => toggleCollapsedProvider(provider.slug)}
                       type="button"
                     >
@@ -226,7 +226,7 @@ export function ModelVisibilityDialog({
           )}
           {customSlug && providers.length > 0 && (
             <div className="py-0.5">
-              <div className="px-3 pb-0.5 pt-1 text-aro-xs font-semibold uppercase tracking-wider text-(--ui-text-tertiary)">
+              <div className="px-3 pb-0.5 pt-1 text-aro-xs font-medium text-(--ui-text-tertiary)">
                 {copy.addCustomModel}
               </div>
               {providers.map(provider => (

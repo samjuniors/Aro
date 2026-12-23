@@ -177,7 +177,7 @@ export function VersionHero({
         {renderHeading ? (
           renderHeading(u.appName)
         ) : (
-          <h2 className="font-sans text-aro-lg font-semibold tracking-tight text-aro-ink">{u.appName}</h2>
+          <h2 className="font-sans text-aro-lg font-semibold text-aro-ink">{u.appName}</h2>
         )}
         <p className="mt-1 font-sans text-aro-xs text-aro-ink-3">
           {version?.appVersion ? u.version(shortVersion(version.appVersion)) : u.versionUnavailable}

@@ -164,7 +164,7 @@ export function ReviewShipBar() {
           the whole bar; px-7 reserves the icon's width on both sides. */}
       <div className="relative flex min-w-0 items-center">
         <Button
-          className="min-w-0 flex-1 justify-center px-7 text-aro-xs text-muted-foreground/85 hover:text-foreground"
+          className="min-w-0 flex-1 justify-center px-7 text-aro-xs text-muted-foreground hover:text-foreground"
           disabled={!hasFiles}
           onClick={() => {
             if (!requestComposerSubmit(c.agentShipPrompt, { target: scopeTarget })) {
@@ -178,7 +178,7 @@ export function ReviewShipBar() {
         </Button>
         {ship.pr?.url && (
           <Button
-            className="mr-7 shrink-0 px-2 text-aro-xs text-muted-foreground/85 hover:text-foreground"
+            className="mr-7 shrink-0 px-2 text-aro-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
               if (!requestComposerSubmit(t.aroReviewPane.mergePrompt, { target: scopeTarget })) {
                 notifyError(new Error(c.agentShipUnavailable), t.aroReviewPane.mergeWhenReady)
@@ -194,7 +194,7 @@ export function ReviewShipBar() {
           <span className="absolute inset-y-0 right-0 flex items-center">
             <Button
               aria-label={prLabel}
-              className="size-7 text-muted-foreground/80 hover:text-foreground"
+              className="size-7 text-muted-foreground hover:text-foreground"
               disabled={!ship.ghReady || busy}
               onClick={() => void createOrOpenPr().catch(err => notifyError(err, prLabel))}
               size="icon-xs"

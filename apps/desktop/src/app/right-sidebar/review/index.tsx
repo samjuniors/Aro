@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { requestComposerSubmit } from '@/app/chat/composer/focus'
 import {
@@ -17,7 +17,7 @@ import {
   IconX
 } from '@/aro/Icons'
 import { ToastHost, useToasts } from '@/aro/toasts'
-import { diffLineCommentKey, FileDiffPanel } from '@/components/chat/diff-lines'
+import { diffLineCommentKey, FileDiffPanel, PREVIEW_LINE_PX } from '@/components/chat/diff-lines'
 import { DiffSkeleton } from '@/components/chat/skeletons'
 import { Codicon } from '@/components/ui/codicon'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -68,7 +68,7 @@ function getFileIcon(path: string) {
 
   if (ext === 'tsx' || ext === 'ts') {
     return (
-      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-sky-fg shrink-0">
+      <span className="rounded-control bg-aro-sky-tint border border-aro-sky/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-sky-fg shrink-0">
         TS
       </span>
     )
@@ -76,7 +76,7 @@ function getFileIcon(path: string) {
 
   if (ext === 'jsx' || ext === 'js') {
     return (
-      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-amber-fg shrink-0">
+      <span className="rounded-control bg-aro-amber-tint border border-aro-amber/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-amber-fg shrink-0">
         JS
       </span>
     )
@@ -84,7 +84,7 @@ function getFileIcon(path: string) {
 
   if (ext === 'md') {
     return (
-      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-mint-fg shrink-0">
+      <span className="rounded-control bg-aro-mint-tint border border-aro-mint/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-mint-fg shrink-0">
         MD
       </span>
     )
@@ -92,7 +92,7 @@ function getFileIcon(path: string) {
 
   if (ext === 'css' || ext === 'scss') {
     return (
-      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
+      <span className="rounded-control bg-aro-cyan-tint border border-aro-cyan/30 px-1 py-0.5 text-aro-xs font-semibold text-aro-cyan-fg shrink-0">
         CSS
       </span>
     )
@@ -141,6 +141,18 @@ export function ReviewPane() {
   const activePath = selectedPath ?? (files.length > 0 ? files[0].path : null)
   const selectedFile = files.find(file => file.path === activePath)
   const hasFiles = files.length > 0
+  const firstFile = files[0]
+
+  // Rows drawn, plus one for padding: the Git header above the first @@ is not shown.
+  const diffRows = diff ? diff.slice(Math.max(0, diff.indexOf('@@'))).split('\n').length + 1 : 0
+
+  // The first file is drawn open, so load its diff instead of saying there is none.
+  useEffect(() => {
+    if (!selectedPath && firstFile) {
+      void selectReviewFile(firstFile)
+    }
+  }, [firstFile, selectedPath])
+
   const revertingAll = revertTarget?.path == null
   const showDiffSkeleton = useDelayedTrue(diffLoading)
 
@@ -219,7 +231,7 @@ export function ReviewPane() {
           </DropdownMenu>
 
           {/* Churn summary badge (+added -removed) */}
-          <div className="flex items-center gap-1.5 font-aro-mono text-aro-xs tabular-nums font-medium ml-1">
+          <div className="flex items-center gap-1.5 text-aro-xs tabular-nums font-medium ml-1">
             <span className="text-aro-mint font-semibold">+{totalAdded.toLocaleString()}</span>
             <span className="text-aro-rose font-semibold">−{totalRemoved.toLocaleString()}</span>
           </div>
@@ -392,7 +404,7 @@ export function ReviewPane() {
               aria-pressed={showRightFiles}
               className={cn(
                 'codex-changes-action-icon rounded-control border border-transparent transition-colors',
-                showRightFiles && 'border-aro-mint/40 bg-aro-mint-tint text-aro-mint-fg'
+                showRightFiles && 'bg-(--aro-active) text-aro-ink'
               )}
               onClick={() => setShowRightFiles(v => !v)}
               type="button"
@@ -435,13 +447,13 @@ export function ReviewPane() {
                       onClick={() => void selectReviewFile(file)}
                       type="button"
                     >
-                      <div className="flex items-center gap-2 font-aro-mono text-aro-sm text-aro-ink-3 group-hover:text-aro-ink min-w-0">
+                      <div className="flex items-center gap-2 text-aro-sm text-aro-ink-3 group-hover:text-aro-ink min-w-0">
                         {getFileIcon(file.path)}
                         <span className="truncate text-aro-ink-2 font-medium">
                           {parentDir ? `.../${fileName}` : fileName}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 font-aro-mono text-aro-xs tabular-nums shrink-0">
+                      <div className="flex items-center gap-2 text-aro-xs tabular-nums shrink-0">
                         <span className="text-aro-mint font-medium">+{file.added}</span>
                         <span className="text-aro-rose font-medium">−{file.removed}</span>
                         <IconMore className="text-aro-ink-4 opacity-50 group-hover:opacity-100" size={12} />
@@ -454,7 +466,7 @@ export function ReviewPane() {
                   <div className="flex min-h-0 flex-1 flex-col" data-slot="review-file-detail" key={file.path}>
                     {/* Active file header bar */}
                     <div className="flex items-center justify-between border-b border-aro-line-soft px-3 py-2 bg-aro-raise/40">
-                      <div className="flex items-center gap-2 font-aro-mono text-aro-sm text-aro-ink font-medium min-w-0">
+                      <div className="flex items-center gap-2 text-aro-sm text-aro-ink font-medium min-w-0">
                         {getFileIcon(file.path)}
                         <span className="font-semibold text-aro-ink shrink-0">{fileName}</span>
                         <span
@@ -464,7 +476,7 @@ export function ReviewPane() {
                           {parentDir}
                         </span>
                       </div>
-                      <div className="flex items-center gap-2 font-aro-mono text-aro-xs tabular-nums shrink-0">
+                      <div className="flex items-center gap-2 text-aro-xs tabular-nums shrink-0">
                         <span className="text-aro-mint font-semibold">+{file.added}</span>
                         <span className="text-aro-rose font-semibold">−{file.removed}</span>
                         {isUncommitted && (
@@ -497,7 +509,11 @@ export function ReviewPane() {
                     </div>
 
                     {/* Diff viewer */}
-                    <div className="min-h-0 flex-1 overflow-auto p-2">
+                    <div
+                      className="flex-1 overflow-auto p-2"
+                      // The diff scrolls itself, so it has no height of its own: a short one shows whole, a long one scrolls.
+                      style={{ minHeight: `min(50vh, ${diffRows * PREVIEW_LINE_PX}px)` }}
+                    >
                       {diffLoading ? (
                         showDiffSkeleton ? (
                           <DiffSkeleton />
@@ -524,7 +540,7 @@ export function ReviewPane() {
                           showLineNumbers
                         />
                       ) : (
-                        <div className="py-6 text-center text-aro-xs text-muted-foreground/60">{c.noDiff}</div>
+                        <div className="py-6 text-center text-aro-xs text-muted-foreground">{c.noDiff}</div>
                       )}
                     </div>
                     <ReviewCommentBox path={file.path} />
@@ -572,7 +588,7 @@ export function ReviewPane() {
               <span className="text-aro-ink-4 tabular-nums">{files.length} changed</span>
               {isUncommitted && (
                 <button
-                  className="text-aro-sm font-medium text-aro-iris-soft hover:underline cursor-pointer"
+                  className="text-aro-sm font-medium text-aro-ink-2 hover:text-aro-ink cursor-pointer"
                   onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
                   type="button"
                 >
@@ -595,7 +611,7 @@ export function ReviewPane() {
             {revertingAll ? c.revertAllConfirm : c.revertConfirm}
             {!revertingAll && revertTarget?.path && (
               <span
-                className="mt-2 block truncate font-aro-mono text-aro-xs text-(--ui-text-secondary)"
+                className="mt-2 block truncate text-aro-xs text-(--ui-text-secondary)"
                 title={displayPath(revertTarget.path)}
               >
                 {displayPath(revertTarget.path)}

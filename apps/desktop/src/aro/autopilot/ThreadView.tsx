@@ -323,7 +323,7 @@ function BranchBar({ branch, onAsk }: { branch: string; onAsk: (text: string) =>
       data-aro-thread-branch=""
     >
       <IconBranch className="shrink-0 text-aro-ink-3" size={13} />
-      <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-2">{branch}</span>
+      <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-2">{branch}</span>
       <div className="flex shrink-0 overflow-hidden rounded-control border border-aro-line">
         <button
           className="px-2 py-1 text-aro-xs font-medium text-aro-ink hover:bg-aro-hover"

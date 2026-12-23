@@ -1,7 +1,7 @@
 import { atom, computed } from 'nanostores'
 
 import { SIDEBAR_COLLAPSE_MEDIA_QUERY } from '@/app/layout-constants'
-import { $rightSidebarSection, setRightSidebarSection } from '@/app/right-sidebar/store'
+import { $rightSidebarSection, closeWorkspaceTab, setRightSidebarSection } from '@/app/right-sidebar/store'
 import { PANE_TOGGLE_REVEAL_EVENT } from '@/components/pane-shell'
 import { isPaneVisible, revealTreePane } from '@/components/pane-shell/tree/store'
 import type { HermesReviewFile, HermesReviewScope, HermesReviewShipInfo } from '@/global'
@@ -164,8 +164,8 @@ export const reviewRepoCwd = (): null | string => $reviewScopeCwd.get()?.trim() 
 const repoCwd = reviewRepoCwd
 
 // The same reader serves the dedicated review pane and the workspace Changes
-// tab. Neither surface should have to reveal the other to load its data.
-const reviewIsVisible = () => $reviewOpen.get() || ((isPaneVisible('files') || $fileBrowserOpen.get()) && $rightSidebarSection.get() === 'changes')
+// and Overview tabs. Neither surface should have to reveal the other to load its data.
+const reviewIsVisible = () => $reviewOpen.get() || ((isPaneVisible('files') || $fileBrowserOpen.get()) && ['changes', 'overview'].includes($rightSidebarSection.get()))
 
 type ReviewBridge = NonNullable<NonNullable<NonNullable<Window['hermesDesktop']>['git']>['review']>
 let reviewRefreshSeq = 0
@@ -394,7 +394,7 @@ export function closeReview(): void {
   $reviewScopeCwd.set(null)
   $reviewScopeTarget.set('main')
   clearReviewSelection()
-  setRightSidebarSection('files')
+  closeWorkspaceTab('changes')
 }
 
 export function toggleReview(scopeCwd: null | string = null, scopeTarget = 'main'): void {

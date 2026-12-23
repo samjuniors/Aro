@@ -193,8 +193,8 @@ export function VoiceActivity({ state }: { state: VoiceActivityState }) {
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate font-medium text-foreground/85">{title}</span>
-        <span aria-hidden="true" className="font-mono text-aro-xs text-muted-foreground/85">
+        <span className="truncate font-medium text-foreground">{title}</span>
+        <span aria-hidden="true" className="font-mono text-aro-xs text-muted-foreground">
           {formatElapsed(state.elapsedSeconds)}
         </span>
       </div>
@@ -234,7 +234,7 @@ export function VoicePlaybackActivity() {
       </div>
 
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <span className="truncate font-medium text-foreground/85">{title}</span>
+        <span className="truncate font-medium text-foreground">{title}</span>
         {!preparing && <PlaybackWaveform audioElement={playback.audioElement} />}
       </div>
 

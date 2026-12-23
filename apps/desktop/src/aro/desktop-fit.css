@@ -1,0 +1,176 @@
+/* Proportions, fills and states measured on Claude's desktop app (Code view, dark, 100% scale), in OLYQA's own palette.
+   Loaded last: later rules win over the older codex-*.css layers. */
+
+/* ── Dark layers: the sidebar sits one step above the canvas, controls one step above that ── */
+:root[data-aro-ui='true'][data-theme='codex']:not([data-hermes-mode='light']) {
+  --codex-chrome: #1F1F23;
+  --codex-composer: #2E2E33;
+  --aro-fit-card: #27272A;
+  --aro-fit-line: #3F3F46;
+  --aro-fit-hover-canvas: #2A2A2E;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] {
+  --aro-sidebar-w: var(--aro-sidebar-live-width, 0px);
+  --aro-chat-sidebar-width: 288px;
+  --d-composer-radius: var(--aro-radius-overlay);
+}
+
+/* ── One header row: app menu, sidebar and history over the sidebar; the chat's title and buttons over the chat ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar {
+  --aro-bar-line: var(--aro-line);
+  position: relative; gap: 0; border: 0;
+  background:
+    linear-gradient(var(--aro-bar-line), var(--aro-bar-line)) right bottom / calc(100% - var(--aro-sidebar-w) + 1px) 1px no-repeat,
+    linear-gradient(to right, var(--codex-chrome) calc(var(--aro-sidebar-w) - 1px), var(--aro-bar-line) 0 var(--aro-sidebar-w), var(--codex-canvas) 0);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar + div { border-block-start: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar { flex: none; gap: 4px; color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar button { width: 28px; padding: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-codex-window-toolbar button:is(:hover, [data-state='open']) { background: var(--aro-hover); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > .aro-titlebar-chat {
+  position: absolute; inset-block: 0;
+  /* 140px: the four toolbar buttons and their gaps, for when the sidebar is closed. */
+  inset-inline: max(var(--aro-sidebar-w), calc(var(--titlebar-controls-left, 14px) + 140px)) calc(var(--titlebar-tools-right, 12px) + 8px);
+  display: flex; min-width: 0; align-items: center; gap: 12px; padding-inline-start: 10px;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > .aro-titlebar-chat[hidden] { display: none; }
+.aro-titlebar-chat-title { min-width: 0; }
+.aro-titlebar-chat-actions { display: flex; flex: none; align-items: center; gap: 4px; margin-inline-start: auto; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat .aro-session-title { gap: 8px; padding-inline: 8px 2px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat .aro-session-title > span { font-size: var(--aro-text-md); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat :is([data-slot='chat-actions-trigger'], .aro-header-icon, [data-aro-pinned-summary-trigger]) {
+  width: 28px; height: 28px; border-radius: var(--aro-radius-control); color: var(--aro-ink);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-chat :is([data-slot='chat-actions-trigger'], .aro-header-icon, [data-aro-pinned-summary-trigger]):is(:hover, [data-state='open'], [aria-pressed='true'], [aria-expanded='true']) {
+  background: var(--aro-fit-hover-canvas, var(--aro-hover));
+}
+/* An open side panel owns the bar above it: its tabs sit there and the chat's row ends where it starts. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar[data-panel-tabs] > .aro-titlebar-chat { inset-inline-end: calc(var(--aro-panel-w) + 8px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > .aro-titlebar-panel {
+  display: block; position: absolute; inset-block: 0; inset-inline-end: 0; width: var(--aro-panel-w);
+  padding-inline-end: calc(var(--titlebar-tools-right, 12px) + 40px); border-inline-start: 1px solid var(--aro-line);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar > .aro-titlebar-panel[hidden] { display: none; }
+/* A page that covers the panel (Capabilities, Doctor) covers its tabs too. */
+:root[data-aro-ui='true'][data-aro-shell='codex']:has([data-slot='workspace-page']) .app-titlebar > :is(.aro-titlebar-chat, .aro-titlebar-panel) { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-panel > .workspace-tabstrip { display: flex; border: 0; background: transparent; height: 100%; min-width: 0; align-items: center; gap: 4px; padding-inline: 8px 4px; }
+/* In a narrow panel the open tab's name matters more than the refresh button. */
+.aro-titlebar-panel { container-type: inline-size; }
+@container (max-width: 380px) { .aro-titlebar-panel .workspace-tab-toolbar[data-aro-refresh-tool] { display: none; } }
+.aro-titlebar-panel .workspace-tabs-scroll { display: flex; align-items: center; gap: 4px; }
+.aro-titlebar-panel .workspace-tab { display: flex; align-items: center; }
+.aro-titlebar-panel .workspace-tab-main { display: flex; align-items: center; height: 100%; cursor: pointer; }
+.aro-titlebar-panel :is(.workspace-tab-close, .workspace-tab-new, .workspace-tab-toolbar, .workspace-panel-full) { display: grid; flex: none; place-items: center; border-radius: var(--aro-radius-control); cursor: pointer; }
+.aro-titlebar-panel .workspace-tab-close { width: 20px; height: 20px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-titlebar-panel :is(.workspace-tab-new, .workspace-tab-toolbar, .workspace-panel-full) { width: 28px; height: 28px; color: var(--aro-ink); }
+.aro-titlebar-panel :is(.workspace-tab-close, .workspace-tab-new, .workspace-tab-toolbar, .workspace-panel-full):is(:hover, [data-state='open']) { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
+/* The one panel toggle keeps its place at the window's edge, so opening and closing never moves it. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .app-titlebar[data-panel-tabs] .aro-titlebar-chat [data-aro-panel-toggle] {
+  position: absolute; z-index: 1; inset-block-start: 8px; inset-inline-end: calc(var(--titlebar-tools-right, 12px) - var(--aro-panel-w));
+}
+.aro-draft-title { padding-inline: 8px; font-size: var(--aro-text-md); color: var(--aro-ink-3); }
+/* The chat screen keeps only the summary's anchor. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header][data-titlebar-hosted] {
+  position: absolute; inset: 0 0 auto; height: 0; min-height: 0; padding: 0; border: 0; background: none;
+}
+/* Pages beside the sidebar follow its real edge, so a resized sidebar never hides or uncovers a strip of them. */
+:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) { inset-block-start: 44px; inset-inline: var(--aro-sidebar-w) var(--aro-sidebar-live-right, 0px); }
+
+/* ── Sidebar: 34px rows, 8px radius, a clear hover and a stronger selected fill ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar { border-inline-end-color: var(--aro-line); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions { padding: 7px 8px 12px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.new-session-action, .sidebar-navigation-row) {
+  --aro-new-task-bg: transparent;
+  min-height: 34px; max-height: 34px; border-radius: var(--aro-radius-control);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .sidebar-navigation-row:is(:hover, [aria-current='page']) { background: var(--aro-hover); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .new-session-action:is(:hover, [data-home]) { --aro-new-task-bg: var(--aro-hover); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.new-session-action, .sidebar-navigation-row) > svg { color: var(--aro-ink); }
+/* Shortcuts show on hover and keyboard focus. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions .rail-kbd { font-family: var(--font-sans); font-size: var(--aro-text-sm); color: var(--aro-ink-3); opacity: 0; transition: opacity var(--aro-dur-fast) var(--aro-ease-standard); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions button:is(:hover, :focus-visible) .rail-kbd { opacity: 1; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row { min-height: 34px; border-radius: var(--aro-radius-control); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row:not(.selected):is(:hover, :focus-within) { background: var(--aro-hover); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row.selected { background: var(--aro-active); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row.selected .aro-session-quick-actions { --aro-row-fill: var(--aro-active); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row > button:first-of-type { font-weight: 400; }
+/* A group label is a full-width row: it fills on hover, and its actions wait until then. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading { min-height: 32px; margin-block-start: 4px; border-radius: var(--aro-radius-control); padding-inline-end: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading:is(:hover, :focus-within) { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading:is(:hover, :focus-within) .aro-project-toggle .rail-label { color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-toggle:hover { background: transparent; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading > button:not(.aro-project-toggle), :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading .session-row-more { width: 24px; height: 24px; color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading:not(:hover, :focus-within) .session-row-more:not([aria-expanded='true']) { opacity: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-chats { padding-block-end: 12px; }
+
+/* Account row: one line, the whole row opens the menu. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-user-card { gap: 4px; min-height: 45px; padding: 6px 8px; border-block-start-color: var(--aro-line); }
+.aro-user-button { display: flex; min-width: 0; flex: 1; align-items: center; gap: 8px; height: 32px; padding-inline: 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); color: var(--aro-ink); cursor: pointer; }
+.aro-user-button:is(:hover, [data-state='open']) { background: var(--aro-hover); }
+.aro-user-button .aro-user-avatar { width: 20px; height: 20px; border-radius: 50%; font-size: var(--aro-text-2xs); }
+.aro-user-name { flex: none; max-width: 60%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aro-user-detail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+.aro-user-chevron { flex: none; margin-inline-start: auto; color: var(--aro-ink-3); }
+.aro-user-signin { flex: none; height: 28px; padding-inline: 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-sm); color: var(--aro-mint); cursor: pointer; }
+.aro-user-signin:hover { background: var(--aro-hover); }
+
+/* ── Transcript: 14/21 text, quiet one-line steps ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-slot='aui_assistant-message-content'] { line-height: 21px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message { --aro-ask-pad: 11px 16px; --aro-ask-radius: var(--aro-radius-overlay); line-height: 21px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] > div > :is(button, div):first-child { padding-inline-start: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] > div > :is(button, div):first-child > span:nth-child(-n + 2) { color: var(--aro-ink-3); font-size: var(--aro-text-md); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] > div > :is(button, div):first-child > span[title] { font-family: var(--font-sans); font-size: var(--aro-text-md); color: var(--aro-ink-4); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] > div > button:hover { background: transparent; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] > div > button:hover > span { color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] :is(span, p) { font-size: var(--aro-text-md); }
+
+/* ── Work strip: its own card, 8px above the composer ── */
+.aro-work-strip { min-height: 48px; margin-block-end: 2px; padding-inline: 22px 12px; border-radius: var(--aro-radius-overlay); background: var(--aro-fit-card, var(--aro-well)); }
+.aro-work-strip-actions { gap: 2px; }
+.aro-work-strip-actions > button { height: 28px; padding-inline: 8px; border-radius: var(--aro-radius-control); color: var(--aro-ink); }
+
+/* ── Composer: one 44px line until the text needs more ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-slot='composer-dock']:not([data-popped-out]) { width: min(768px, calc(100% - var(--aro-rail-w, 0px) - 24px)); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] { --composer-width: min(768px, calc(100% - 24px)); }
+/* A new task starts narrower, as a prompt rather than a dock. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen][data-aro-fresh-chat] { --composer-width: min(656px, calc(100% - 24px)); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen][data-aro-fresh-chat] [data-slot='composer-dock']:not([data-popped-out]) { width: min(656px, calc(100% - 24px)); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='composer-surface'] { border-color: var(--aro-fit-line, var(--aro-line)); border-radius: var(--aro-radius-overlay); box-shadow: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:not([data-aro-fresh-chat]) [data-slot='composer-fade'] { padding: 5px 8px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-slot='composer-surface'] .aro-run-key { width: 28px; height: 28px; border-radius: var(--aro-radius-control); }
+:root[data-aro-ui='true'] .aro-chiprow { margin-top: 4px; padding-inline: 8px; }
+:root[data-aro-ui='true'] .aro-chiprow :is([data-aro-project-control], [data-aro-project-control] button, [data-aro-env-pill], button[data-aro-approval-mode], button[data-aro-model-control]) { color: var(--aro-ink); }
+:root[data-aro-ui='true'] .aro-chiprow :is([data-aro-project-control], [data-aro-env-pill], button[data-aro-approval-mode], button[data-aro-model-control]):hover { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
+
+/* ── Environment column: 320px, full height, 32px rows ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-rail] .aro-pinned-summary { inset-block: 0; width: 320px; padding: 8px; border-inline-start-color: var(--aro-line); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:has(.aro-pinned-summary-anchor[data-rail] .aro-pinned-summary[aria-hidden='false']) { --aro-rail-w: 320px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-section-title { min-height: 32px; color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row { gap: 12px; border-radius: var(--aro-radius-control); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row > svg { width: 16px; height: 16px; color: var(--aro-ink-2); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row:hover { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
+
+/* ── Side panel with nothing open: one centred list ── */
+.aro-launch-list { width: min(272px, 100%); margin: auto; padding: 16px 0; }
+.aro-launch-row { display: flex; width: 100%; min-width: 0; height: 40px; align-items: center; gap: 8px; padding-inline: 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); color: var(--aro-ink); text-align: start; cursor: pointer; }
+.aro-launch-row > svg { flex: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad .aro-launch-row:is(:hover, [data-state='open']) { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
+.aro-launch-row:focus-visible { outline: 2px solid var(--aro-iris-soft); outline-offset: -2px; }
+.aro-launch-hint { flex: none; margin-inline-start: auto; font-family: var(--font-sans); font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+.aro-launch-stat { font-size: var(--aro-text-md); }
+
+/* ── Menus and tooltips ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] { padding: 6px; border-color: var(--aro-line-strong); border-radius: var(--aro-radius-overlay); background: var(--codex-composer); backdrop-filter: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] :is([role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio']) { min-height: 28px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-md); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] { margin: 4px 10px; background: var(--aro-line-soft); }
+.aro-codex-toolbar-menu { min-width: 200px; }
+.aro-menu-hint { margin-inline-start: auto; padding-inline-start: 24px; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .tooltip-bubble { padding: 3px 8px; border-radius: var(--aro-radius-control); font-size: var(--aro-text-sm); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.codex-sidebar .session-row-more, .aro-titlebar-chat [data-slot='chat-actions-trigger']) > svg { width: 16px; height: 16px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] { min-width: 208px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] { gap: 10px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='menuitem'] > svg { width: 14px; height: 14px; flex: none; margin: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .tooltip-bubble [data-slot='tooltip-arrow'] { visibility: hidden; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [role='menu'] [role='separator'] + [role='group']:empty + [role='separator'] { display: none; }
+/* The global paragraph colour would paint this tip dark grey on blue in light mode. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='feature-tip'] p { color: #fff; }

@@ -197,7 +197,7 @@ export function WindowsVaultKeyControl({
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <span className="text-[length:var(--conversation-caption-font-size)] text-muted-foreground">
+      <span className="text-aro-xs text-muted-foreground">
         {vault.configured ? 'Configured in Windows Vault' : 'Not configured (Windows Vault)'}
       </span>
       <div className="flex items-center gap-1">

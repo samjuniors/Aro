@@ -25,7 +25,7 @@
 import './sidebar.css'
 
 import { useStore } from '@nanostores/react'
-import { IconEdit } from '@tabler/icons-react'
+import { NotePencil } from '@phosphor-icons/react'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -49,8 +49,8 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
-import { IS_MAC } from '@/lib/keybinds/combo'
-import { displayModelName, providerDisplayName } from '@/lib/model-status-label'
+import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
+import { displayModelName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
 import { $connectionsRegistry } from '@/store/connection-registry-state'
 import { $cronJobs } from '@/store/cron'
@@ -122,10 +122,10 @@ import {
   IconPin,
   IconPlug,
   IconPlus,
+  IconPuzzle,
   IconSearch,
   IconSettings,
   IconSliders,
-  IconSpark,
   IconSun,
   IconTrash,
   IconUnpin,
@@ -141,6 +141,7 @@ import {
   setAroDraftProject,
   unassignSessionFromProject
 } from './project-session-map'
+import { publishSidebarWidth } from './sidebar-width'
 import { Button, IconButton, Input, Kbd, Menu, MenuItem, MenuLabel, MenuSep, Modal, Tip } from './ui'
 import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
@@ -151,7 +152,7 @@ const TASKS_SHOWN = 5
 
 export const NAV_ITEMS = [
   { id: 'projects' as ViewId, label: 'Projects', icon: IconFolder, key: '1' },
-  { id: 'skills' as ViewId, label: 'Skills', icon: IconSpark, key: '2' },
+  { id: 'skills' as ViewId, label: 'Skills', icon: IconPuzzle, key: '2' },
   { id: 'connectors' as ViewId, label: 'Connectors', icon: IconPlug, key: '3' }
 ]
 
@@ -209,6 +210,8 @@ export interface AroSidebarProps {
 export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchiveSession }: AroSidebarProps) {
   const navigate = useNavigate()
   const { t } = useI18n()
+  const newTaskHint = useKeybindHint('session.new')
+  const searchHint = useKeybindHint('session.focusSearch')
   const { resolvedMode, setMode, themeName } = useTheme()
 
   // Real Hermes stores
@@ -1117,7 +1120,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             <span className="rail-label truncate text-aro-sm font-medium text-aro-ink-2">{project.name}</span>
             {remote && <IconCloud className="aro-project-cloud shrink-0 text-aro-ink-3" size={14} />}
             {isPinned && <IconPin className="text-aro-amber-soft shrink-0" size={10} />}
-            <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100">
+            <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4 opacity-0 transition-opacity group-hover:opacity-100">
               {items.length || ''}
             </span>
           </button>
@@ -1242,7 +1245,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     <div className="sidebar-audit-section">
       <button className="sidebar-audit-header" onClick={() => setAuditDrawerOpen(!auditDrawerOpen)} type="button">
         <span>{auditDrawerOpen ? 'Fewer workspace tools' : 'More workspace tools'}</span>
-        <span className="font-aro-mono text-aro-xs text-aro-ink-4">
+        <span className="text-aro-xs text-aro-ink-4">
           {cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)} items
         </span>
       </button>
@@ -1251,21 +1254,21 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         <div className="sidebar-audit-content">
           <div className="sidebar-audit-item">
             <span>{t.aroSidebar.cronTasks}</span>
-            <span className="font-aro-mono text-aro-xs">{cronJobs.length} scheduled</span>
+            <span className="text-aro-xs">{cronJobs.length} scheduled</span>
           </div>
           <div className="sidebar-audit-item">
             <span>{t.aroSidebar.messagingGateways}</span>
-            <span className="font-aro-mono text-aro-xs">{messagingOpenIds.length} open</span>
+            <span className="text-aro-xs">{messagingOpenIds.length} open</span>
           </div>
           <div className="sidebar-audit-item">
             <span>{t.aroSidebar.remoteConnections}</span>
-            <span className="font-aro-mono text-aro-xs">
+            <span className="text-aro-xs">
               {connectionsRegistry?.connections?.length || 1} registered
             </span>
           </div>
           <div className="sidebar-audit-item">
             <span>{t.aroUi.prBranchFilters}</span>
-            <span className="font-aro-mono text-aro-xs">{filtersActive ? 'Active' : 'Idle'}</span>
+            <span className="text-aro-xs">{filtersActive ? 'Active' : 'Idle'}</span>
           </div>
         </div>
       )}
@@ -1276,6 +1279,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     <aside
       className="codex-sidebar overflow-x-hidden"
       data-search-open={searchOpen || Boolean(search) ? '' : undefined}
+      ref={publishSidebarWidth}
     >
       {/* ── Brand Header: Logo + Mode Switcher + Collapse Button ── */}
       <div className="sidebar-brand">
@@ -1319,13 +1323,13 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               onClick={() => handleNewSession()}
               type="button"
             >
-              {themeName === 'charcoal' ? <IconEdit size={14} stroke={1.7} /> : <IconPlus size={16} />}
+              {themeName === 'charcoal' ? <NotePencil size={16} /> : <IconPlus size={16} />}
               <span className="rail-label">
                 <span className="aro-default-recents-label">{t.aroSidebar.newSession}</span>
                 <span className="aro-codex-recents-label">{t.aroSidebar.newTask}</span>
               </span>
               <span aria-hidden="true" className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">
-                {IS_MAC ? '⌘N' : 'Ctrl N'}
+                {newTaskHint}
               </span>
             </button>
             <button
@@ -1340,6 +1344,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             >
               <IconSearch size={16} />
               <span className="rail-label">{t.aroComposer.whereSearch}</span>
+              {searchHint && <span aria-hidden="true" className="rail-kbd ml-auto">{searchHint}</span>}
             </button>
             <FeatureTip
               id="autopilot-projects"
@@ -1411,7 +1416,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               </svg>
               <span className="rail-label">{t.aroSidebar.autopilot}</span>
               {autopilotOn > 0 ? (
-                <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">
+                <span className="ml-auto text-aro-xs text-aro-ink-4">
                   {t.aroSidebar.autopilotOn(autopilotOn)}
                 </span>
               ) : null}
@@ -1559,7 +1564,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   <div className="mb-2" data-sidebar-needs-you>
                     <div className="sidebar-projects-heading">
                       <span className="rail-label text-aro-amber-soft">{t.aroSidebar.needsYou}</span>
-                      <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">
+                      <span className="ml-auto text-aro-xs text-aro-ink-4">
                         {needsYouSessions.length}
                       </span>
                     </div>
@@ -1590,10 +1595,10 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                         size={12}
                       />
                       <IconPin className="shrink-0 text-aro-amber-soft" size={12} />
-                      <span className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
+                      <span className="text-aro-xs font-medium text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
                         Pinned
                       </span>
-                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">
+                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">
                         {totalPinnedCount}
                       </span>
                     </button>
@@ -1632,10 +1637,10 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                         )}
                         size={12}
                       />
-                      <span className="text-aro-xs font-semibold uppercase tracking-wider text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
+                      <span className="text-aro-xs font-medium text-aro-ink-3 group-hover/section:text-aro-ink transition-colors">
                         Projects
                       </span>
-                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs text-aro-ink-4">
+                      <span className="ml-auto shrink-0 text-aro-xs text-aro-ink-4">
                         {effectiveProjects.length}
                       </span>
                     </button>
@@ -1749,7 +1754,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           {/* Primary Action: New Bot Chat (⌘N) + Search Bots */}
           <div className="sidebar-primary-actions">
             <button className="new-session-action" onClick={() => handleNewSession()} type="button">
-              <IconSpark size={15} />
+              <NotePencil size={16} />
               <span className="rail-label">{t.aroSidebar.newBotChat}</span>
               <span className="rail-kbd ml-auto text-aro-xs text-aro-ink-4">⌘N</span>
             </button>
@@ -1774,7 +1779,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             {/* Bot Roster Heading */}
             <div className="sidebar-projects-heading">
               <span className="rail-label">Bot Roster (Agents)</span>
-              <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">
+              <span className="ml-auto text-aro-xs text-aro-ink-4">
                 {profiles.length} {profiles.length === 1 ? 'bot' : 'bots'}
               </span>
             </div>
@@ -1815,7 +1820,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                           {pLabel}
                         </span>
                         {isActive && (
-                          <span className="rounded-control bg-aro-mint/15 px-1 py-0.2 text-aro-xs font-semibold uppercase tracking-wider text-aro-mint">
+                          <span className="rounded-control bg-aro-mint/15 px-1 py-0.2 text-aro-xs font-medium text-aro-mint">
                             Active
                           </span>
                         )}
@@ -1833,7 +1838,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
             {/* Bot Conversations Heading */}
             <div className="sidebar-projects-heading">
               <span className="rail-label">{t.aroSidebar.botConversations}</span>
-              <span className="ml-auto font-aro-mono text-aro-xs text-aro-ink-4">{botSessions.length}</span>
+              <span className="ml-auto text-aro-xs text-aro-ink-4">{botSessions.length}</span>
             </div>
 
             {/* Bot Sessions */}
@@ -1848,7 +1853,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
                   onClick={() => handleNewSession()}
                   type="button"
                 >
-                  <IconSpark size={13} />
+                  <NotePencil size={14} />
                   <span>{t.aroSidebar.startBotChat}</span>
                 </button>
               </div>
@@ -1862,36 +1867,16 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
       {/* ── Codex footer: who is signed in, which model, and Settings (rev3 prototype) ── */}
       <div className="aro-user-card">
-        <CodexProfileMenu variant="card" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-aro-sm font-medium text-aro-ink">
-            {machineUser || profileDisplayName || 'OLYQA'}
-          </span>
-          {modelReady ? (
-            <span className="block truncate text-aro-xs text-aro-ink-3">
-              {(modelReady &&
-                [
-                  currentModel ? displayModelName(currentModel) : '',
-                  currentProvider && !['auto', 'unknown'].includes(currentProvider)
-                    ? providerDisplayName(currentProvider)
-                    : ''
-                ]
-                  .filter(Boolean)
-                  .join(' · ')) ||
-                t.aroSidebar.noModelYet}
-            </span>
-          ) : (
-            <span className="block truncate text-aro-xs text-aro-ink-3">
-              <button
-                className="cursor-pointer font-medium text-aro-mint hover:underline"
-                onClick={() => startManualOnboarding(null)}
-                type="button"
-              >
-                {t.aroSidebar.signIn}
-              </button>
-            </span>
-          )}
-        </span>
+        <CodexProfileMenu
+          detail={modelReady ? (currentModel ? displayModelName(currentModel) : t.aroSidebar.noModelYet) : undefined}
+          name={machineUser || profileDisplayName || 'OLYQA'}
+          variant="card"
+        />
+        {!modelReady && (
+          <button className="aro-user-signin" onClick={() => startManualOnboarding(null)} type="button">
+            {t.aroSidebar.signIn}
+          </button>
+        )}
         <Tip label={t.aroSidebar.openSettings}>
           <button
             aria-current={onSettings ? 'page' : undefined}

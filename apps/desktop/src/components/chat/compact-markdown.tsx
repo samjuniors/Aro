@@ -11,18 +11,18 @@ import { cn } from '@/lib/utils'
 // instead of being dumped as raw text.
 
 const TAG_CLASSES = {
-  blockquote: 'mt-2 mb-2 border-l-2 border-(--ui-stroke-tertiary) pl-2.5 italic text-muted-foreground/85',
-  h1: 'mt-3 mb-1.5 text-sm font-semibold tracking-tight text-foreground first:mt-0',
-  h2: 'mt-3 mb-1.5 text-aro-md font-semibold tracking-tight text-foreground first:mt-0',
+  blockquote: 'mt-2 mb-2 border-l-2 border-(--ui-stroke-tertiary) pl-2.5 italic text-muted-foreground',
+  h1: 'mt-3 mb-1.5 text-sm font-semibold text-foreground first:mt-0',
+  h2: 'mt-3 mb-1.5 text-aro-md font-semibold text-foreground first:mt-0',
   h3: 'mt-2.5 mb-1 text-aro-sm font-semibold text-foreground first:mt-0',
   h4: 'mt-2 mb-1 text-aro-sm font-semibold text-foreground first:mt-0',
   hr: 'my-2 border-(--ui-stroke-tertiary)',
-  li: 'marker:text-muted-foreground/60',
+  li: 'marker:text-muted-foreground',
   ol: 'mb-2 list-decimal pl-5 last:mb-0',
   p: 'mb-1.5 leading-relaxed last:mb-0',
   pre: 'mb-2 overflow-x-hidden whitespace-pre-wrap wrap-anywhere rounded-control border border-(--ui-stroke-tertiary) bg-background/70 p-2 font-mono text-aro-xs leading-[1.55] last:mb-0 [&>code]:block [&>code]:rounded-none [&>code]:bg-transparent [&>code]:p-0',
   td: 'px-2 py-1 align-top leading-snug',
-  th: 'px-2 py-1 text-left text-aro-xs font-semibold uppercase tracking-[0.08em] whitespace-nowrap text-muted-foreground/80',
+  th: 'px-2 py-1 text-left text-aro-xs font-medium whitespace-nowrap text-muted-foreground',
   thead: 'bg-muted/40',
   ul: 'mb-2 list-disc pl-5 last:mb-0'
 } as const
@@ -106,7 +106,7 @@ export const CompactMarkdown = memo(function CompactMarkdown({
   text: string
 }) {
   return (
-    <div className={cn('max-w-full text-xs leading-relaxed text-muted-foreground/90 wrap-anywhere', className)}>
+    <div className={cn('max-w-full text-xs leading-relaxed text-muted-foreground wrap-anywhere', className)}>
       <Streamdown components={COMPONENTS} controls={false} mode="static" parseIncompleteMarkdown={false}>
         {text}
       </Streamdown>

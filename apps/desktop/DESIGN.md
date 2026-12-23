@@ -271,20 +271,25 @@ CSS is authoritative). Every CSS `font-size` must be `var(--aro-text-*)`;
 
 | Token | Size / line height | Use |
 | --- | --- | --- |
-| `--aro-text-2xs` | 10 / 14 | Uppercase mono labels, tiny badges only |
-| `--aro-text-xs` | 12 / 16 | Secondary text, metadata, tips, kbd |
-| `--aro-text-sm` | 13 / 18 | Default UI text, rows, menus |
-| `--aro-text-md` | 14 / 20 | Emphasised UI text, chat base |
-| `--aro-text-lg` | 16 / 22 | Section headings, dialog titles |
+| `--aro-text-2xs` | 11 / 14 | Key hints and count badges only |
+| `--aro-text-xs` | 12 / 18 | Secondary text, metadata, tips, kbd |
+| `--aro-text-sm` | 13 / 20 | Default UI text, rows, menus |
+| `--aro-text-md` | 14 / 21 | Emphasised UI text, chat base |
+| `--aro-text-lg` | 16 / 24 | Section headings, dialog titles |
 | `--aro-text-xl` | 18 / 24 | Page headings |
 | `--aro-text-2xl` / `-3xl` | 24 / 32, 28 / 36 | Hero and onboarding headings |
-| `--aro-text-mono` | 12.5 / 18 | Logs, code, paths |
+| `--aro-text-mono` | 12.5 / 18 | Logs, code, diffs |
 
-Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` (font-size only, so existing
-leading is inherited; set `leading-*` explicitly where a row needs the
-`--aro-text-*-lh` value). Every new radius, text or shadow theme key must also
+Tailwind utilities: `text-aro-xs|sm|md|lg|xl|mono` set the size and
+its paired line height, and the stock `text-xs … text-3xl` names map onto the
+same ladder; add `leading-*` only to override it. Every new radius, text or shadow theme key must also
 be added to the `extendTailwindMerge` theme in `src/lib/utils.ts`, otherwise
 `cn()` mis-merges it (a size class next to a color class silently disappears).
+
+Labels are sentence case in the UI face: no uppercase, no letter-spacing, no
+monospace. Monospace is for things you could paste into an editor or terminal
+(code, diffs, logs, commands, hashes); branch and file names, badges, counts and
+menu rows use the UI face.
 
 Numbers that change (counts, timers, diffs) use `tabular-nums`. Chat text size
 is governed by *Chat typography* (section 10) and the UI Scale zoom; do not
@@ -451,6 +456,8 @@ Control-role exception; migrate to control radius only via ADR).
   input; hidden when the list is empty.
 - `SegmentedControl`: small mutually exclusive sets (replaces radio piles and
   pill rows). Selected thumb slides with `--aro-dur-base` / `--aro-ease-out`.
+- Tabs (`PaneTab`, `TextTab`, work-panel tabs) share one look: 13px regular,
+  neutral `--aro-active` fill when selected, no underline, border or shadow.
 - `Switch` (`size="xs"`): bare with `aria-label`, no bordered wrapper.
 - `ComboboxInput`: typed fields with suggestions; never `<input list>` +
   `<datalist>`.
@@ -519,9 +526,9 @@ Live reference fidelity remains unverified.
 ### 6.8 Brand and icons
 
 `BrandMark` for hero/brand moments only (theme-aware fixed tile). Icons:
-**Tabler** for chrome (via `src/lib/icons.ts`, `iconSize` scale), **Codicon**
-for editor/tool/status vocabulary. Never a third set, never mix styles in one
-control group, no sparkle/star decoration. Icons align optically to the first
+one outline set, **Phosphor**, reached through `src/lib/icons.ts` (components)
+or `<Codicon name>` (names shared with tools and plugins). Never import a second
+set, never mix filled and outline glyphs in one control group, no sparkle/star decoration. Icons align optically to the first
 text line.
 
 ---

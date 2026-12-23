@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { ActionsContextMenu, ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
+import { EmptyState } from '@/components/ui/empty-state'
 import { RowButton } from '@/components/ui/row-button'
 import { SearchField } from '@/components/ui/search-field'
 import { Tip } from '@/components/ui/tooltip'
@@ -73,7 +74,7 @@ export function PanelHeader({ actions, subtitle, title }: PanelHeaderProps) {
     // the right whenever actions are present.
     <header className={cn('mb-4 flex shrink-0 flex-wrap items-start justify-between gap-x-3 gap-y-2', actions ? 'pe-8' : undefined)}>
       <div className="min-w-0">
-        <h2 className="text-aro-xl font-semibold tracking-tight wrap-anywhere text-foreground">{title}</h2>
+        <h2 className="text-aro-xl font-semibold wrap-anywhere text-foreground">{title}</h2>
         {subtitle ? <p className="mt-0.5 max-w-prose text-aro-sm wrap-anywhere text-muted-foreground">{subtitle}</p> : null}
       </div>
       {actions ? <div className="flex min-w-0 flex-wrap items-center gap-1.5">{actions}</div> : null}
@@ -196,11 +197,11 @@ export function PanelListRow({
           (dotClassName ? (
             <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', dotClassName)} />
           ) : icon ? (
-            <Codicon className="shrink-0 text-muted-foreground/55" name={icon} size="0.85rem" />
+            <Codicon className="shrink-0 text-muted-foreground" name={icon} size="0.85rem" />
           ) : null)}
-        <span className="min-w-0 flex-1 truncate font-medium text-foreground/85">{title}</span>
+        <span className="min-w-0 flex-1 truncate font-medium text-foreground">{title}</span>
       </RowButton>
-      {meta ? <span className="shrink-0 pr-2 text-[var(--aro-text-2xs,10px)] tabular-nums text-muted-foreground/45">{meta}</span> : null}
+      {meta ? <span className="shrink-0 pr-2 text-aro-2xs tabular-nums text-muted-foreground">{meta}</span> : null}
       {menuItems ? (
         <div className="shrink-0 pr-1">
           <PanelRowMenu items={menuItems} label={menuLabel} />
@@ -292,19 +293,8 @@ interface PanelEmptyProps {
   title?: ReactNode
 }
 
-export function PanelEmpty({ action, description, icon = 'inbox', title }: PanelEmptyProps) {
-  return (
-    <div className="grid flex-1 place-items-center px-6 py-10 text-center">
-      <div className="flex flex-col items-center gap-2">
-        <Codicon className="text-muted-foreground/50" name={icon} size="1.25rem" />
-        {title ? <p className="text-sm font-medium text-foreground/90">{title}</p> : null}
-        {description ? (
-          <p className="max-w-sm text-xs leading-relaxed text-muted-foreground/70">{description}</p>
-        ) : null}
-        {action ? <div className="mt-2">{action}</div> : null}
-      </div>
-    </div>
-  )
+export function PanelEmpty({ icon = 'inbox', ...props }: PanelEmptyProps) {
+  return <EmptyState {...props} className="flex-1" icon={icon} />
 }
 
 export function PanelSectionLabel({ children, className }: { children: ReactNode; className?: string }) {
@@ -326,8 +316,8 @@ export function PanelMeta({ className, rows }: { className?: string; rows: Panel
     <dl className={cn('grid grid-cols-[5rem_1fr] gap-x-2 gap-y-1 text-xs', className)}>
       {rows.map((row, i) => (
         <div className="contents" key={typeof row.label === 'string' ? row.label : i}>
-          <dt className="truncate text-muted-foreground/55">{row.label}</dt>
-          <dd className="min-w-0 break-words text-foreground/85">{row.value}</dd>
+          <dt className="truncate text-muted-foreground">{row.label}</dt>
+          <dd className="min-w-0 break-words text-foreground">{row.value}</dd>
         </div>
       ))}
     </dl>
@@ -340,7 +330,7 @@ export function PanelBlock({ children, className }: { children: ReactNode; class
   return (
     <pre
       className={cn(
-        'max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-foreground/5 p-2.5 text-xs leading-relaxed text-foreground/80',
+        'max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-foreground/5 p-2.5 text-xs leading-relaxed text-(--ui-text-secondary)',
         className
       )}
     >
@@ -362,7 +352,7 @@ export function PanelPill({ children, tone = 'muted' }: { children: ReactNode; t
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-1.5 py-0.5 text-[var(--aro-text-2xs,10px)] font-medium capitalize',
+        'inline-flex items-center rounded-full px-1.5 py-0.5 text-aro-2xs font-medium capitalize',
         PILL_TONE[tone]
       )}
     >
@@ -386,7 +376,7 @@ export function PanelAddButton({
     <Tip label={label}>
       <Button
         aria-label={label}
-        className="h-7 w-full shrink-0 justify-center text-muted-foreground/70 hover:bg-(--ui-row-hover-background) hover:text-foreground"
+        className="h-7 w-full shrink-0 justify-center text-muted-foreground hover:bg-(--ui-row-hover-background) hover:text-foreground"
         onClick={onClick}
         size="sm"
         variant="ghost"

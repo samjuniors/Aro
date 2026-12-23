@@ -122,7 +122,7 @@ function Header({ card, titleRef, ...rest }: PartProps & { titleRef: RefObject<H
             {card.name}
           </DialogTitle>
 
-          <span className="shrink-0 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">{connectorKindWord(card, copy)}</span>
+          <span className="shrink-0 text-aro-2xs text-(--ui-text-tertiary)">{connectorKindWord(card, copy)}</span>
 
           {showsCatalogMark(card) ? <CatalogMark /> : null}
 
@@ -360,7 +360,7 @@ function LocalFoot({ advanced, cost }: PartProps) {
   return (
     <div className="grid shrink-0 gap-3 border-t border-(--ui-stroke-tertiary) px-3.5 py-2.5">
       {metrics ? (
-        <p className="text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
+        <p className="text-aro-2xs text-(--ui-text-tertiary)">
           {[
             cost?.usesPerMonth ? `${cost.usesPerMonth} ${copy.usesPerMonth}` : null,
             cost?.tokensPerCall ? `${cost.tokensPerCall} ${copy.tokensPerCall}` : null
@@ -390,7 +390,7 @@ function LocalFoot({ advanced, cost }: PartProps) {
 
 function FootLine({ children }: { children: string }) {
   return (
-    <p className="shrink-0 border-t border-(--ui-stroke-tertiary) px-3.5 py-2 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
+    <p className="shrink-0 border-t border-(--ui-stroke-tertiary) px-3.5 py-2 text-aro-2xs text-(--ui-text-tertiary)">
       {children}
     </p>
   )
@@ -406,7 +406,7 @@ function OrgNote({ count, onOpenAdmin }: { count: number; onOpenAdmin?: () => vo
 
   return (
     <div className="grid gap-1 rounded-control bg-(--ui-orange)/8 p-2.5">
-      <p className="text-[var(--aro-text-2xs,10px)] text-(--ui-text-secondary)">{copy.orgNote(count)}</p>
+      <p className="text-aro-2xs text-(--ui-text-secondary)">{copy.orgNote(count)}</p>
       {onOpenAdmin ? (
         <Button className="justify-self-start" onClick={onOpenAdmin} size="inline" variant="textStrong">
           {copy.orgLink}

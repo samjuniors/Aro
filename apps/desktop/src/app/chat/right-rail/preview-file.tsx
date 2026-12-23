@@ -68,7 +68,7 @@ type EmptyStateTone = 'neutral' | 'warning'
 
 const TONE_STYLES: Record<EmptyStateTone, { cube: string; primary: string }> = {
   neutral: {
-    cube: 'text-muted-foreground/35',
+    cube: 'text-muted-foreground',
     primary: 'border-border bg-background text-foreground hover:bg-accent'
   },
   warning: {
@@ -147,7 +147,7 @@ export function PreviewEmptyState({
             )}
             {secondaryAction && (
               <button
-                className="text-aro-xs font-medium text-muted-foreground underline decoration-current/20 underline-offset-4 transition-colors hover:text-foreground disabled:cursor-default disabled:text-muted-foreground/55 disabled:no-underline"
+                className="text-aro-xs font-medium text-muted-foreground underline decoration-current/20 underline-offset-4 transition-colors hover:text-foreground disabled:cursor-default disabled:text-muted-foreground disabled:no-underline"
                 disabled={secondaryAction.disabled}
                 onClick={secondaryAction.onClick}
                 type="button"
@@ -325,13 +325,13 @@ async function readTextPreview(filePath: string) {
 // our components keep typography simple and route fenced code through Shiki
 // without the library's copy/download/fullscreen chrome.
 const MD_TAG_CLASSES = {
-  h1: 'mb-3 mt-6 text-3xl font-bold leading-tight tracking-tight first:mt-0',
-  h2: 'mb-2.5 mt-5 text-2xl font-semibold leading-snug tracking-tight first:mt-0',
+  h1: 'mb-3 mt-6 text-3xl font-semibold leading-tight first:mt-0',
+  h2: 'mb-2.5 mt-5 text-2xl font-semibold leading-snug first:mt-0',
   h3: 'mb-2 mt-4 text-xl font-semibold leading-snug first:mt-0',
   h4: 'mb-2 mt-3 text-base font-semibold leading-snug first:mt-0',
   p: 'mb-4 leading-relaxed text-foreground last:mb-0',
-  ul: 'mb-4 list-disc pl-6 marker:text-muted-foreground/70 last:mb-0',
-  ol: 'mb-4 list-decimal pl-6 marker:text-muted-foreground/70 last:mb-0',
+  ul: 'mb-4 list-disc pl-6 marker:text-muted-foreground last:mb-0',
+  ol: 'mb-4 list-decimal pl-6 marker:text-muted-foreground last:mb-0',
   li: 'mt-1 leading-relaxed',
   blockquote: 'mb-4 border-l-2 border-border pl-3 text-muted-foreground italic last:mb-0',
   pre: 'mb-4 overflow-hidden rounded-panel border border-border bg-card font-mono text-xs leading-relaxed last:mb-0 [&_pre]:m-0 [&_pre]:overflow-x-auto [&_pre]:bg-transparent! [&_pre]:p-3 [&_pre]:font-mono',
@@ -545,15 +545,16 @@ export function PreviewModeSwitcher({
   return (
     // Fixed height so the header is byte-identical between read and edit modes —
     // swapping the trailing controls must never move the body below it.
-    <div className="flex h-7 shrink-0 items-center justify-end gap-3 border-b border-border/40 px-3">
+    <div className="flex h-9 shrink-0 items-center justify-end gap-1 border-b border-(--ui-stroke-tertiary) px-2">
       {showModes &&
         modes.map(mode => (
           <button
+            aria-pressed={mode === active}
             className={cn(
-              'text-aro-xs font-bold underline-offset-4 transition-colors',
+              'h-6 rounded-control px-2 text-aro-sm font-medium transition-colors',
               mode === active
-                ? 'text-foreground underline decoration-current/30'
-                : 'text-muted-foreground hover:text-foreground'
+                ? 'bg-(--aro-active) text-foreground'
+                : 'text-muted-foreground hover:bg-(--ui-row-hover-background) hover:text-foreground'
             )}
             key={mode}
             onClick={() => onSelect(mode)}
@@ -585,7 +586,7 @@ function EditControls({
   return (
     <>
       <button
-        className="flex items-center gap-1 rounded-control px-1.5 text-aro-xs font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+        className="flex items-center gap-1 rounded-control px-1.5 text-aro-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
         onClick={onCancel}
         type="button"
       >
@@ -593,7 +594,7 @@ function EditControls({
         {t.common.cancel}
       </button>
       <button
-        className="flex items-center gap-1 rounded-control bg-primary px-2 py-0.5 text-aro-xs font-bold text-primary-foreground shadow-xs transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="flex items-center gap-1 rounded-control bg-primary px-2 py-0.5 text-aro-sm font-medium text-primary-foreground shadow-xs transition-opacity hover:opacity-90 disabled:opacity-50"
         disabled={!dirty || saving}
         onClick={onSave}
         type="button"
@@ -707,7 +708,7 @@ export function SourceView({ filePath, language, text }: { filePath?: string; la
         {beforeRows > 0 && <div aria-hidden className="col-span-2" style={{ height: beforeRows * SOURCE_LINE_PX }} />}
         {visibleChunks.map(chunk => (
           <Fragment key={chunk.start}>
-            <div className="select-none text-right text-muted-foreground/55">
+            <div className="select-none text-right text-muted-foreground">
               {chunk.lines.map((_lineText, offset) => {
                 const line = chunk.start + offset + 1
                 const selected = inSelection(line)
@@ -1104,14 +1105,14 @@ export function LocalFilePreview({
             <div className="mt-0.5 leading-relaxed">{t.preview.diskChangedBody}</div>
             <div className="mt-1.5 flex gap-3">
               <button
-                className="font-bold underline underline-offset-4 transition-opacity hover:opacity-80"
+                className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-80"
                 onClick={() => void saveEdit(true)}
                 type="button"
               >
                 {t.preview.overwrite}
               </button>
               <button
-                className="font-bold underline underline-offset-4 transition-opacity hover:opacity-80"
+                className="font-semibold underline underline-offset-4 transition-opacity hover:opacity-80"
                 onClick={discardAndReload}
                 type="button"
               >
@@ -1263,7 +1264,7 @@ export function LocalFilePreview({
             canEdit ? (
               <Tip label={`${t.preview.edit} (e)`}>
                 <button
-                  className="flex items-center gap-1 text-aro-xs font-bold text-muted-foreground underline-offset-4 transition-colors hover:text-foreground"
+                  className="flex items-center gap-1 text-aro-sm font-medium text-muted-foreground underline-offset-4 transition-colors hover:text-foreground"
                   onClick={beginEdit}
                   type="button"
                 >

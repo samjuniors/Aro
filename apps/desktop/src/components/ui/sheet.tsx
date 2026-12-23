@@ -53,7 +53,7 @@ function SheetContent({
       <SheetOverlay />
       <SheetPrimitive.Content
         className={cn(
-          'fixed z-50 flex min-h-0 flex-col gap-3 overflow-y-auto border-(--ui-stroke-secondary) bg-(--ui-sidebar-surface-background) text-[length:var(--conversation-text-font-size)] shadow-(--aro-shadow-e3) ease-(--aro-ease-out) data-[state=closed]:animate-out data-[state=closed]:duration-(--aro-dur-fast) data-[state=open]:animate-in data-[state=open]:duration-(--aro-dur-base) motion-reduce:animate-none',
+          'fixed z-50 flex min-h-0 flex-col gap-3 overflow-y-auto border-(--ui-stroke-secondary) bg-(--ui-sidebar-surface-background) text-aro-sm shadow-(--aro-shadow-e3) ease-(--aro-ease-out) data-[state=closed]:animate-out data-[state=closed]:duration-(--aro-dur-fast) data-[state=open]:animate-in data-[state=open]:duration-(--aro-dur-base) motion-reduce:animate-none',
           side === 'right' &&
             'inset-y-0 right-0 h-full w-3/4 border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-sm',
           side === 'left' &&
@@ -104,7 +104,7 @@ function SheetDescription({ className, ...props }: React.ComponentProps<typeof S
   return (
     <SheetPrimitive.Description
       className={cn(
-        'text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)',
+        'text-aro-xs text-(--ui-text-tertiary)',
         className
       )}
       data-slot="sheet-description"

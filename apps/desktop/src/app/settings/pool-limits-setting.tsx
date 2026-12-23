@@ -106,7 +106,7 @@ export function PoolLimitsSetting() {
               type="number"
               value={idleDraft}
             />
-            <span className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">ms</span>
+            <span className="text-aro-xs text-(--ui-text-tertiary)">ms</span>
           </div>
         }
         description="How long an unused bot backend stays warm before it is shut down. Raise this so bots you revisit every few minutes never pay a cold start."

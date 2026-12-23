@@ -21,12 +21,15 @@ import './titlebar.css'
 
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 
+import { PanelToggle } from '@/app/chat/work-chips'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
-import { SETTINGS_ROUTE } from '@/app/routes'
+import { appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
 import { titlebarControlsPosition, titlebarToolsRightCss } from '@/app/shell/titlebar'
+import { $titlebarActionsSlot, $titlebarPanelSlot, $titlebarPanelWidth, $titlebarTitleSlot } from '@/app/shell/titlebar-slots'
+import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { $workspaceOwnerLabels } from '@/components/pane-shell/workspace-scope'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tip } from '@/components/ui/tooltip'
@@ -102,7 +105,13 @@ function getInitials(name: string): string {
   return (clean.slice(0, 2) || 'AR').toUpperCase()
 }
 
+// Stable refs: an inline one would null the slot and remount the chat header on every title bar render.
+const setTitleSlot = (node: HTMLElement | null) => $titlebarTitleSlot.set(node)
+const setActionsSlot = (node: HTMLElement | null) => $titlebarActionsSlot.set(node)
+const setPanelSlot = (node: HTMLElement | null) => $titlebarPanelSlot.set(node)
+
 export function AroTitlebar() {
+  const { pathname } = useLocation()
   const { t } = useI18n()
   const navigate = useNavigate()
 
@@ -115,6 +124,11 @@ export function AroTitlebar() {
   const currentCwd = useStore($currentCwd)
   const botChatScopes = useStore($botChatScopes)
   const connection = useStore($connection)
+  const panelWidth = useStore($titlebarPanelWidth)
+  const view = appViewForPath(pathname)
+  // Overlays cover the panel; pages stand beside it, so its tabs stay.
+  const covered = isOverlayView(view)
+  const mainChatShown = useStore($paneVisible('workspace')) && view === 'chat'
 
   // Hermes Agent/Bot Stores
   const profiles = useStore($profiles)
@@ -273,12 +287,26 @@ export function AroTitlebar() {
   return (
     <header
       className="app-titlebar minimal-titlebar"
+      data-panel-tabs={panelWidth > 0 ? '' : undefined}
       style={{
         paddingLeft: controlsPos.left > 14 ? `${controlsPos.left + 8}px` : '10px',
-        paddingRight: titlebarToolsRight
+        paddingRight: titlebarToolsRight,
+        ['--aro-panel-w' as string]: `${panelWidth}px`
       }}
     >
       <CodexWindowToolbar />
+      {/* The open chat's title and buttons, drawn here by SessionHeader so the window has one header row. */}
+      <div className="aro-titlebar-chat" hidden={covered}>
+        <div className="aro-titlebar-chat-title" ref={setTitleSlot} />
+        <div className="aro-titlebar-chat-actions" ref={setActionsSlot} />
+        {/* A page or another chat tab is in front: no chat header fills the bar, so it keeps the panel's toggle itself. */}
+        {!mainChatShown && (
+          <div className="aro-titlebar-chat-actions">
+            <PanelToggle />
+          </div>
+        )}
+      </div>
+      <div className="aro-titlebar-panel" hidden={covered || panelWidth === 0} ref={setPanelSlot} />
       {/* ── Left Area: Sidebar toggle + Clean OLYQA Branding ── */}
       <div className="flex items-center gap-2 shrink-0" data-no-drag>
         {!leftSideOpen && (
@@ -289,7 +317,7 @@ export function AroTitlebar() {
 
         <div className="flex items-center gap-1.5 px-1 select-none">
           <LogoMark size={18} />
-          <span className="font-semibold text-aro-xs tracking-tight text-aro-ink font-aro-display">
+          <span className="font-semibold text-aro-xs text-aro-ink">
             OLYQA
           </span>
         </div>
@@ -308,7 +336,7 @@ export function AroTitlebar() {
             }}
             title={product === 'bots' ? `Bot: ${botName}` : `Project: ${projectName}`}
           />
-          <span className="text-aro-xs font-semibold tracking-tight text-aro-ink max-w-[280px] truncate">
+          <span className="text-aro-xs font-semibold text-aro-ink max-w-[280px] truncate">
             {product === 'bots' ? botName : projectName}
           </span>
           {sessionName && !isDraftSession && (
@@ -363,7 +391,7 @@ export function AroTitlebar() {
             {/* Identity Card */}
             <div className="flex items-center gap-2.5 rounded-panel bg-aro-sunken p-2">
               <span
-                className="flex size-8 shrink-0 items-center justify-center rounded-full text-aro-xs font-bold text-white shadow-(--aro-shadow-e1)"
+                className="flex size-8 shrink-0 items-center justify-center rounded-full text-aro-xs font-semibold text-white shadow-(--aro-shadow-e1)"
                 style={{ backgroundColor: botAvatarColor }}
               >
                 {botInitials}
@@ -373,7 +401,7 @@ export function AroTitlebar() {
                   <span className="truncate text-aro-sm font-semibold text-aro-ink">
                     {profileDisplayName || botName}
                   </span>
-                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 font-aro-mono text-aro-xs font-semibold text-aro-iris uppercase">
+                  <span className="rounded-control bg-aro-iris-soft/15 px-1 py-0.5 text-aro-xs font-medium text-aro-iris">
                     Agent
                   </span>
                 </div>
@@ -386,7 +414,7 @@ export function AroTitlebar() {
             {/* Profile / Bot Roster */}
             {profiles.length > 0 && (
               <>
-                <div className="px-2 pt-2 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+                <div className="px-2 pt-2 pb-1 text-aro-xs font-medium text-aro-ink-4">
                   Switch Bot Profile
                 </div>
                 <div className="max-h-48 overflow-y-auto space-y-0.5">
@@ -445,7 +473,7 @@ export function AroTitlebar() {
             side="bottom"
             sideOffset={6}
           >
-            <div className="px-2 pt-1 pb-1 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+            <div className="px-2 pt-1 pb-1 text-aro-xs font-medium text-aro-ink-4">
               Themes
             </div>
 
@@ -470,7 +498,7 @@ export function AroTitlebar() {
             <button className="quick-toggle-row" onClick={() => toggleRightSide()} type="button">
               <span className="quick-toggle-box">{fileBrowserOpen && <IconCheck size={9} />}</span>
               <span className="flex-1">{t.aroTitlebar.workspacePanel}</span>
-              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌘L</span>
+              <span className="text-aro-xs text-aro-ink-4">⌘L</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleTerminal} type="button">
@@ -478,7 +506,7 @@ export function AroTitlebar() {
                 <IconTerminal size={9} />
               </span>
               <span className="flex-1">{t.aroTitlebar.terminal}</span>
-              <span className="font-aro-mono text-aro-xs text-aro-ink-4">⌃`</span>
+              <span className="text-aro-xs text-aro-ink-4">⌃`</span>
             </button>
 
             <button className="quick-toggle-row" onClick={handleToggleStatusbar} type="button">

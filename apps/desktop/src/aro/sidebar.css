@@ -85,10 +85,8 @@
 }
 
 .sidebar-mode-badge {
-  font-family: var(--font-mono, monospace);
   font-size: var(--aro-text-2xs, 10px);
   line-height: var(--aro-lh-tight, 14px);
-  text-transform: uppercase;
   padding: 1px 4px;
   border-radius: var(--aro-radius-detail);
   background: var(--color-iris-tint, var(--aro-iris-tint, rgba(124, 107, 255, 0.12)));
@@ -221,8 +219,6 @@
   font-size: var(--aro-text-xs);
   line-height: var(--aro-text-xs-lh);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 /* Project Group */
@@ -341,8 +337,6 @@
   font-size: var(--aro-text-xs);
   line-height: var(--aro-text-xs-lh);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
 }
 
 /* Footer */
@@ -391,7 +385,6 @@
   justify-content: space-between;
   padding: 6px 8px;
   font-size: var(--aro-text-2xs);
-  font-family: var(--font-mono, monospace);
   color: var(--color-ink-4, var(--aro-ink-4, #6b7280));
   background: transparent;
   border: none;

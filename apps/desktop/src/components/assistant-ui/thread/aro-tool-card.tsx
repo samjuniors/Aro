@@ -10,8 +10,8 @@ import {
   IconFile,
   IconList,
   IconMcp,
+  IconPencil,
   IconSearch,
-  IconSpark,
   IconTerminal,
   IconX
 } from '@/aro/Icons'
@@ -69,11 +69,11 @@ const ARO_TOOL_META: Record<string, { icon: AroToolIcon; label: string; tone: st
   browser_take_screenshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   browser_type: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   cronjob: { icon: IconList, label: 'Routine', tone: 'text-aro-amber' },
-  edit_file: { icon: IconSpark, label: 'Edited', tone: 'text-aro-iris-soft' },
+  edit_file: { icon: IconPencil, label: 'Edited', tone: 'text-aro-iris-soft' },
   execute_code: { icon: IconTerminal, label: 'Ran code', tone: 'text-aro-cyan' },
   list_files: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
   memory: { icon: IconMcp, label: 'Memory', tone: 'text-aro-mint' },
-  patch: { icon: IconSpark, label: 'Edited', tone: 'text-aro-iris-soft' },
+  patch: { icon: IconPencil, label: 'Edited', tone: 'text-aro-iris-soft' },
   read_file: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
   search_files: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
   session_search_recall: { icon: IconSearch, label: 'Recalled', tone: 'text-aro-plum' },
@@ -82,7 +82,7 @@ const ARO_TOOL_META: Record<string, { icon: AroToolIcon; label: string; tone: st
   vision_analyze: { icon: IconEye, label: 'Looked at', tone: 'text-aro-sky' },
   web_extract: { icon: IconEye, label: 'Read page', tone: 'text-aro-sky' },
   web_search: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
-  write_file: { icon: IconSpark, label: 'Wrote', tone: 'text-aro-iris-soft' }
+  write_file: { icon: IconPencil, label: 'Wrote', tone: 'text-aro-iris-soft' }
 }
 
 // Unknown tools fall back on the host view model's tone classification so
@@ -138,11 +138,11 @@ function hasCardBody(
 
 const statusBadge = (status: ToolStatus): ReactNode => {
   if (status === 'error') {
-    return <Badge mono tone="rose">failed</Badge>
+    return <Badge tone="rose">failed</Badge>
   }
 
   if (status === 'warning') {
-    return <Badge mono tone="amber">warning</Badge>
+    return <Badge tone="amber">warning</Badge>
   }
 
   return null
@@ -267,7 +267,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             </span>
             <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
             {target && (
-              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3" title={target}>
+              <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
@@ -278,13 +278,13 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
               </span>
             )}
             {!isPending && diffStats && (
-              <span className="flex shrink-0 items-center gap-1 font-aro-mono text-aro-xs tabular-nums">
+              <span className="flex shrink-0 items-center gap-1 text-aro-xs tabular-nums">
                 {diffStats.added > 0 && <span className="text-aro-mint">+{diffStats.added}</span>}
                 {diffStats.removed > 0 && <span className="text-aro-rose">−{diffStats.removed}</span>}
               </span>
             )}
             {!isPending && !diffStats && view.durationLabel && (
-              <span className="shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] tabular-nums text-aro-ink-4">
+              <span className="shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">
                 {view.durationLabel}
               </span>
             )}
@@ -304,7 +304,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             </span>
             <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
             {target && (
-              <span className="min-w-0 flex-1 truncate font-aro-mono text-aro-xs text-aro-ink-3" title={target}>
+              <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
@@ -315,7 +315,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
               </span>
             )}
             {!isPending && view.durationLabel && (
-              <span className="ml-auto shrink-0 font-aro-mono text-[var(--aro-text-2xs,10px)] tabular-nums text-aro-ink-4">
+              <span className="ml-auto shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">
                 {view.durationLabel}
               </span>
             )}

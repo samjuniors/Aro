@@ -39,7 +39,7 @@ export function ChatDropOverlay({ kind }: { kind: DragKind }) {
         )}
       />
       {shown && (
-        <span className="relative text-[var(--aro-text-2xs,10px)] font-medium uppercase tracking-wide text-foreground">
+        <span className="relative text-aro-2xs font-medium text-foreground">
           {shown === 'session' ? t.composer.dropSession : t.composer.dropFiles}
         </span>
       )}

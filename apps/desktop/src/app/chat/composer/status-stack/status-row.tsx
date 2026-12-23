@@ -17,7 +17,7 @@ const toolLabel = (name: string) => name.split('_').filter(Boolean).map(capitali
 // is still open (pending), codicons once it resolves, a live spinner only on
 // the in-progress item.
 const TODO_GLYPHS: Record<Exclude<TodoStatus, 'in_progress' | 'pending'>, { icon: string; tone: string }> = {
-  cancelled: { icon: 'circle-slash', tone: 'text-muted-foreground/45' },
+  cancelled: { icon: 'circle-slash', tone: 'text-muted-foreground' },
   completed: { icon: 'pass-filled', tone: 'text-emerald-500/80' }
 }
 
@@ -26,7 +26,7 @@ const TODO_GLYPHS: Record<Exclude<TodoStatus, 'in_progress' | 'pending'>, { icon
 function leadingGlyph(item: ComposerStatusItem, s: Translations['statusStack'], historical = false): ReactNode {
   if (item.type === 'goal') {
     if (item.goalStatus === 'paused') {
-      return <Codicon className="text-muted-foreground/60" name="debug-pause" size="0.8rem" />
+      return <Codicon className="text-muted-foreground" name="debug-pause" size="0.8rem" />
     }
 
     if (item.goalStatus === 'done') {
@@ -56,7 +56,7 @@ function leadingGlyph(item: ComposerStatusItem, s: Translations['statusStack'], 
     return (
       <GlyphSpinner
         ariaLabel={s.running}
-        className="text-aro-md leading-none text-muted-foreground/80"
+        className="text-aro-md leading-none text-muted-foreground"
         spinner="braille"
       />
     )
@@ -122,7 +122,7 @@ export const StatusItemRow = memo(function StatusItemRow({
         onActivate={onActivate}
         trailing={
           canOpen ? (
-            <Codicon aria-hidden className="text-muted-foreground/55" name="link-external" size="0.85rem" />
+            <Codicon aria-hidden className="text-muted-foreground" name="link-external" size="0.85rem" />
           ) : undefined
         }
       >
@@ -132,19 +132,19 @@ export const StatusItemRow = memo(function StatusItemRow({
             failed
               ? 'text-destructive/90'
               : item.todoStatus && item.todoStatus !== 'in_progress'
-                ? 'text-muted-foreground/75'
-                : 'text-foreground/92'
+                ? 'text-muted-foreground'
+                : 'text-foreground'
           )}
         >
           {item.title}
         </span>
         {item.type === 'subagent' && item.currentTool && (
-          <span className="shrink-0 truncate text-aro-xs leading-4 text-muted-foreground/70">
+          <span className="shrink-0 truncate text-aro-xs leading-4 text-muted-foreground">
             {toolLabel(item.currentTool)}
           </span>
         )}
         {item.type === 'goal' && item.currentTool && (
-          <span className="shrink-0 truncate text-aro-xs leading-4 text-muted-foreground/70">
+          <span className="shrink-0 truncate text-aro-xs leading-4 text-muted-foreground">
             {item.currentTool}
           </span>
         )}

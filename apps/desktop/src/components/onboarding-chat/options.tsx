@@ -154,7 +154,7 @@ function MiniWindowButtons() {
   }
 
   return (
-    <span aria-hidden className="flex items-center justify-end gap-1.5 text-foreground/40">
+    <span aria-hidden className="flex items-center justify-end gap-1.5 text-(--ui-text-secondary)">
       <span className="h-px w-1.5 bg-current" />
       <span className="size-1.5 border border-current" />
       <span className="relative size-1.5">
@@ -188,7 +188,7 @@ export function LayoutPreviewCard({
       </span>
       <span className="flex flex-col items-center gap-0.5">
         <span className={cn('text-xs', active ? 'text-foreground' : 'text-muted-foreground')}>{name}</span>
-        {description && <span className="text-[var(--aro-text-2xs,10px)] text-muted-foreground/70">{description}</span>}
+        {description && <span className="text-aro-2xs text-muted-foreground">{description}</span>}
       </span>
     </button>
   )

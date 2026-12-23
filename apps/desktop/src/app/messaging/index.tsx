@@ -683,7 +683,7 @@ function PlatformRow({
     >
       <PlatformAvatar platformId={platform.id} platformName={platform.name} />
       <span className="flex min-w-0 flex-1 items-center justify-between gap-2">
-        <span className="truncate text-[length:var(--conversation-text-font-size)] font-normal">{platform.name}</span>
+        <span className="truncate text-aro-sm font-normal">{platform.name}</span>
         <span className="flex shrink-0 items-center gap-1.5">
           {/* Someone is waiting to be let in — the only way this page tells
               you so before you open the platform. */}
@@ -691,7 +691,7 @@ function PlatformRow({
             <span
               aria-label={t.messaging.pendingAria(pendingCount)}
               className={cn(
-                'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-[var(--aro-text-2xs,10px)] font-medium tabular-nums',
+                'inline-flex min-w-4 items-center justify-center rounded-full px-1 text-aro-2xs font-medium tabular-nums',
                 PILL_TONE.warn
               )}
             >
@@ -747,7 +747,7 @@ function PlatformDetail({
         <PlatformAvatar platformId={platform.id} platformName={platform.name} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h3 className="min-w-0 truncate text-sm font-semibold tracking-tight">{platform.name}</h3>
+            <h3 className="min-w-0 truncate text-sm font-semibold">{platform.name}</h3>
             <StatePill tone={platformStatusTone(platform)}>{stateLabel(platform.state, m)}</StatePill>
             {/* Resting states earn no pill — only actionable ones. */}
             {!platform.configured && <SetupPill active={false}>{m.needsSetup}</SetupPill>}
@@ -757,7 +757,7 @@ function PlatformDetail({
               <SetupPill active={false}>{m.gatewayStopped}</SetupPill>
             )}
           </div>
-          <p className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
             {platform.description}
           </p>
           <PlatformHint platform={platform} />
@@ -837,7 +837,7 @@ function PlatformDetail({
 
       <section>
         <SectionTitle>{m.getCredentials}</SectionTitle>
-        <p className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+        <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
           {introCopy(platform, m)}
         </p>
         {platform.docs_url && (
@@ -882,7 +882,7 @@ function PlatformDetail({
               />
             ))
           ) : (
-            <p className="text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+            <p className="text-aro-xs text-(--ui-text-tertiary)">
               {m.noTokenNeeded}
             </p>
           )}
@@ -910,7 +910,7 @@ function PlatformDetail({
       {hiddenCount > 0 && (
         <section>
           <button
-            className="flex w-full items-center justify-between gap-2 py-0.5 text-left text-[var(--aro-text-2xs,10px)] font-semibold uppercase tracking-[0.14em] text-muted-foreground transition-colors hover:text-foreground"
+            className="flex w-full items-center justify-between gap-2 py-0.5 text-left text-aro-2xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             onClick={() => setShowAdvanced(value => !value)}
             type="button"
           >
@@ -1075,7 +1075,7 @@ function MessagingField({
       title={
         <span className="flex flex-wrap items-center gap-2">
           <label htmlFor={fieldId}>{copy.label}</label>
-          {field.is_set && <span className="text-[var(--aro-text-2xs,10px)] font-medium text-primary">{m.saved}</span>}
+          {field.is_set && <span className="text-aro-2xs font-medium text-primary">{m.saved}</span>}
         </span>
       }
     />
@@ -1083,7 +1083,7 @@ function MessagingField({
 }
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h4 className="text-[var(--aro-text-2xs,10px)] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{children}</h4>
+  return <h4 className="text-aro-2xs font-medium text-muted-foreground">{children}</h4>
 }
 
 function PlatformHint({ platform }: { platform: MessagingPlatformInfo }) {
@@ -1120,7 +1120,7 @@ function StatePill({ children, tone }: { children: string; tone: StatusTone }) {
   return (
     <span
       className={cn(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-[var(--aro-text-2xs,10px)] font-medium',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-0.5 text-aro-2xs font-medium',
         PILL_TONE[tone]
       )}
     >
@@ -1134,7 +1134,7 @@ function SetupPill({ active, children }: { active: boolean; children: string }) 
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full px-2 py-0.5 text-[var(--aro-text-2xs,10px)] font-medium',
+        'inline-flex items-center rounded-full px-2 py-0.5 text-aro-2xs font-medium',
         PILL_TONE[active ? 'good' : 'muted']
       )}
     >

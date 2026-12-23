@@ -104,7 +104,7 @@ export function BotChatEmpty({ sessionId }: { sessionId: string }) {
 
         <Wordmark className="mb-1" text={name} width="calc(80% - 1rem)" />
 
-        <p className="m-0 text-center leading-normal tracking-tight">{b.bot.chatEmpty}</p>
+        <p className="m-0 text-center leading-normal">{b.bot.chatEmpty}</p>
       </div>
     </div>
   )

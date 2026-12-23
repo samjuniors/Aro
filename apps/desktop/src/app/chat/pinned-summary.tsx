@@ -3,6 +3,7 @@ import { atom, map } from 'nanostores'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
+import { $titlebarActionsSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
 import {
   IconChevronDown,
   IconGit,
@@ -372,6 +373,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
 
   return (
     <div className="aro-pinned-summary-anchor" data-rail={rail || undefined} ref={anchorRef}>
+      <TitlebarSlot slot={$titlebarActionsSlot}>
       <Tip label={open ? t.aroSummary.hide : t.aroSummary.show} side="bottom">
         <Button
           aria-controls={panelId}
@@ -387,6 +389,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
         </Button>
       </Tip>
       <HeaderWorkButtons />
+      </TitlebarSlot>
       <aside
         aria-hidden={!open}
         aria-label={t.aroSummary.taskSummary}
@@ -412,7 +415,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
             />
             <span className="truncate font-semibold text-aro-ink text-aro-sm font-aro-sans">{title || 'OLYQA'}</span>
             {isCollapsed && (running > 0 || added > 0 || removed > 0) && (
-              <span className="flex items-center gap-1 ml-auto text-aro-xs font-aro-mono text-aro-ink-3 pr-1">
+              <span className="flex items-center gap-1 ml-auto text-aro-xs text-aro-ink-3 pr-1">
                 {running > 0 && <span className="h-1.5 w-1.5 rounded-full bg-aro-mint animate-pulse" />}
                 {added > 0 && <span className="text-aro-mint">+{added}</span>}
                 {removed > 0 && <span className="text-aro-rose">−{removed}</span>}
@@ -439,7 +442,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
                   <IconGlobe size={16} />{t.aroSummary.viewContext}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
-                <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-semibold tracking-wider uppercase text-aro-ink-4">
+                <DropdownMenuLabel className="px-2 py-1 text-aro-xs font-medium text-aro-ink-4">
                   {t.aroSummary.visibleInSummary}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator className="my-1 bg-aro-line-soft/60" />

@@ -87,12 +87,12 @@ export function ContextSection() {
       <Panel className="p-3">
         <div className="flex items-center gap-3">
           <Ring size={54} stroke={5} tone="var(--aro-iris)" value={usagePercent}>
-            <span className="font-aro-mono text-aro-sm tabular-nums font-semibold text-aro-ink">{usagePercent}%</span>
+            <span className="text-aro-sm tabular-nums font-semibold text-aro-ink">{usagePercent}%</span>
           </Ring>
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-baseline justify-between">
               <span className="text-aro-sm font-medium text-aro-ink-2">{t.aroUi.contextWindow}</span>
-              <span className="font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+              <span className="text-aro-xs tabular-nums text-aro-ink-4">
                 {compactNumber(totalTokens)} / {compactNumber(maxTokens)}
               </span>
             </div>
@@ -104,7 +104,7 @@ export function ContextSection() {
                   <div className="flex items-center gap-2" key={c.id}>
                     <span className="w-[84px] shrink-0 truncate text-aro-xs text-aro-ink-3">{c.label}</span>
                     <Bar height={3} tone="iris" value={percent} />
-                    <span className="w-8 text-right font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+                    <span className="w-8 text-right text-aro-xs tabular-nums text-aro-ink-4">
                       {compactNumber(c.tokens)}
                     </span>
                   </div>
@@ -125,16 +125,16 @@ export function ContextSection() {
       {/* MCP Connectors */}
       <Panel>
         <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
-          <span className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+          <span className="flex items-center gap-1.5 text-aro-xs font-medium text-aro-ink-4">
             <IconMcp size={10} /> MCP Connectors
           </span>
-          <Badge className="text-aro-xs tabular-nums" mono tone={mcpServers.length > 0 ? 'mint' : 'neutral'}>
+          <Badge className="text-aro-xs tabular-nums" tone={mcpServers.length > 0 ? 'mint' : 'neutral'}>
             {mcpServers.filter(s => s.enabled).length} live
           </Badge>
         </div>
         <div className="p-2">
           {mcpServers.length === 0 ? (
-            <div className="py-2 text-center font-aro-mono text-aro-xs text-aro-ink-4">
+            <div className="py-2 text-center text-aro-xs text-aro-ink-4">
               {mcpLoading ? 'Querying connectors…' : 'No MCP servers configured'}
             </div>
           ) : (
@@ -150,10 +150,10 @@ export function ContextSection() {
                           s.enabled ? 'bg-aro-mint' : 'bg-aro-line-strong'
                         )}
                       />
-                      <span className="truncate font-aro-mono text-aro-xs text-aro-ink-2" title={s.name}>
+                      <span className="truncate text-aro-xs text-aro-ink-2" title={s.name}>
                         {s.name}
                       </span>
-                      <span className="ml-auto shrink-0 font-aro-mono text-aro-xs tabular-nums text-aro-ink-4">
+                      <span className="ml-auto shrink-0 text-aro-xs tabular-nums text-aro-ink-4">
                         {toolCount}t
                       </span>
                     </div>
@@ -168,7 +168,7 @@ export function ContextSection() {
       {/* Memory & context notes */}
       <Panel>
         <div className="flex items-center justify-between border-b border-aro-line-soft px-2.5 py-2">
-          <span className="flex items-center gap-1.5 font-aro-mono text-aro-xs font-semibold tracking-[.14em] text-aro-ink-4 uppercase">
+          <span className="flex items-center gap-1.5 text-aro-xs font-medium text-aro-ink-4">
             <IconBrain className="text-aro-mint" size={10} /> Agent Memory
           </span>
         </div>

@@ -102,7 +102,7 @@ export function ProviderConfigModal({
           </DialogDescription>
           {config.docs_url && (
             <a
-              className="inline-flex w-fit items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-accent-secondary) underline-offset-4 transition-colors hover:underline"
+              className="inline-flex w-fit items-center gap-1 text-aro-xs text-(--ui-accent-secondary) underline-offset-4 transition-colors hover:underline"
               href={config.docs_url}
               onClick={event => {
                 event.preventDefault()
@@ -120,7 +120,7 @@ export function ProviderConfigModal({
         <div className="min-w-0">
           {groupFields(config.fields).map(([group, fields]) => (
             <section className="mt-6 first:mt-2" key={group}>
-              <h3 className="border-b border-(--ui-accent-secondary)/30 pb-1.5 font-mono text-aro-xs uppercase tracking-wide text-(--ui-accent-secondary)">
+              <h3 className="border-b border-(--ui-accent-secondary)/30 pb-1.5 text-aro-xs text-(--ui-accent-secondary)">
                 {group}
               </h3>
               <div className="pl-1">

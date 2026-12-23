@@ -58,6 +58,8 @@ if (isOutsideElectron) {
     profile: { set: async () => {} },
     themes: { list: async () => [], setNativeTheme: () => {}, setTitleBarTheme: () => {} },
     touchBackend: async () => {},
+    // A browser tab has no window buttons to paint, and none are reserved in the title bar.
+    windowControls: { custom: false }
   } as any
 
   // `?gateway=3101` points the renderer at e2e/design/fake-gateway.mjs instead of the null connection.

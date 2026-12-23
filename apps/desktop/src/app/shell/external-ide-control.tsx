@@ -82,7 +82,7 @@ export function ExternalIdeControl({ compact = false }: { compact?: boolean }) {
           </button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-44" side="top">
-          <DropdownMenuLabel className="text-aro-xs uppercase tracking-wider text-(--ui-text-quaternary)">
+          <DropdownMenuLabel className="text-aro-xs text-(--ui-text-quaternary)">
             Connected IDEs
           </DropdownMenuLabel>
           {EDITOR_CATALOG.map(ide => (

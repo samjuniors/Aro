@@ -336,10 +336,10 @@ export function AroProjectDialog() {
               <IconShield size={18} />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-aro-xs font-medium text-aro-ink-3 uppercase tracking-wider">
+              <span className="block text-aro-xs font-medium text-aro-ink-3">
                 Target Directory
               </span>
-              <span className="block truncate font-aro-mono text-aro-sm text-aro-ink" title={pendingTrustFolder}>
+              <span className="block truncate text-aro-sm text-aro-ink" title={pendingTrustFolder}>
                 {pendingTrustFolder}
               </span>
             </div>
@@ -483,7 +483,7 @@ export function AroProjectDialog() {
                               <span className="block truncate text-aro-xs font-medium text-aro-ink">
                                 {base}
                               </span>
-                              <span className="block truncate font-aro-mono text-aro-xs text-aro-ink-4">
+                              <span className="block truncate text-aro-xs text-aro-ink-4">
                                 {folder}
                               </span>
                             </div>
@@ -527,7 +527,7 @@ export function AroProjectDialog() {
                           <IconGit className="mr-2 shrink-0 text-aro-ink-3" size={13} />
                           <input
                             autoComplete="off"
-                            className="h-full min-w-0 flex-1 bg-transparent font-aro-mono text-aro-xs text-aro-ink placeholder:text-aro-ink-4 focus:outline-none focus-visible:shadow-none!"
+                            className="h-full min-w-0 flex-1 bg-transparent text-aro-xs text-aro-ink placeholder:text-aro-ink-4 focus:outline-none focus-visible:shadow-none!"
                             disabled={submitting || cloning}
                             id={repoInputId}
                             onChange={e => {

@@ -21,8 +21,8 @@ import {
   treePanesWithPrefix
 } from '@/components/pane-shell/tree/store'
 import { type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
+import { Codicon } from '@/components/ui/codicon'
 import { FileTypeIcon } from '@/components/ui/file-type-icon'
-import { ToolIcon } from '@/components/ui/tool-icon'
 import { translateNow, useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
 import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
@@ -209,11 +209,11 @@ function PreviewTabLead({ tabId }: { tabId: string }) {
   }
 
   if (target.kind === 'artifact') {
-    return <ToolIcon className="opacity-70" name="sparkle" size="0.6875rem" />
+    return <Codicon className="opacity-70" name="browser" size="0.6875rem" />
   }
 
   if (target.kind === 'url') {
-    return <ToolIcon className="opacity-70" name="globe" size="0.6875rem" />
+    return <Codicon className="opacity-70" name="globe" size="0.6875rem" />
   }
 
   return <FileTypeIcon className="opacity-70" path={target.path || target.url} size="0.6875rem" />

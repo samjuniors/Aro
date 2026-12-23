@@ -1526,7 +1526,7 @@ export function ChatSidebar({
         <div className="flex h-[38px] shrink-0 items-center justify-between border-b border-aro-line-soft px-1 pb-1 pt-1.5">
           <div className="flex items-center gap-2">
             <LogoMark size={20} />
-            <span className="font-display text-base font-semibold tracking-tight text-aro-ink">
+            <span className="font-display text-base font-semibold text-aro-ink">
               OLYQA{/* i18n-allow: brand */}
             </span>
           </div>
@@ -2034,7 +2034,7 @@ export function ChatSidebar({
         >
           <Codicon className="size-3.5 text-(--ui-text-tertiary) shrink-0" name="settings-gear" />
           <span className="flex-1 text-left font-medium">{t.aroUi.settings}</span>
-          <kbd className="font-mono text-[var(--aro-text-2xs,10px)] text-(--ui-text-quaternary)">⌘,</kbd>
+          <kbd className="font-mono text-aro-2xs text-(--ui-text-quaternary)">⌘,</kbd>
         </button>
         <p className="px-2 pt-0.5 text-aro-xs text-(--ui-text-quaternary) select-none">
           Code workspace · saved on this device

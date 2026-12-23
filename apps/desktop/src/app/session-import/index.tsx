@@ -133,10 +133,10 @@ export function SessionImportView({ owner, onClose, onOpenSession }: SessionImpo
       }
     >
       <section aria-label={copy.title} className="session-import flex h-full min-h-0 flex-col">
-        <header className="px-8 pb-6 pt-12">
-          <h1 className="text-3xl font-semibold tracking-tight text-(--ui-text-primary)">{copy.title}</h1>
-          <p className="mt-2 text-sm text-(--ui-text-secondary)">{copy.subtitle}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-(--ui-text-secondary)">
+        <header className="px-6 pb-5 pt-12">
+          <h1 className="text-aro-xl font-semibold text-(--ui-text-primary)">{copy.title}</h1>
+          <p className="mt-1 text-aro-sm text-(--ui-text-secondary)">{copy.subtitle}</p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-(--ui-text-secondary)">
             <span className="inline-flex items-center gap-2">
               <Codicon name="device-desktop" />
               {copy.readingFrom} {host ?? copy.connectedComputer}
@@ -264,7 +264,7 @@ export function SessionImportView({ owner, onClose, onOpenSession }: SessionImpo
                       {t.common.back}
                     </Button>
                   </div>
-                  <h2 className="text-xl font-medium leading-7 tracking-tight">{current.title}</h2>
+                  <h2 className="text-aro-lg font-semibold">{current.title}</h2>
                   <p className="mt-2 text-xs text-(--ui-text-secondary)">
                     {current.label} · {current.turn_count} {copy.messages}
                   </p>

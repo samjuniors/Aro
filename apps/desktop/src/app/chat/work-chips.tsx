@@ -4,6 +4,7 @@ import { atom } from 'nanostores'
 import { $rightSidebarSection, $workspaceOpenTabs, type ContextSectionId, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { IconBranch, IconFolder, IconGit, IconGlobe, IconList, IconPanelRight, IconTerminal } from '@/aro/Icons'
 import { $paneVisible, isPaneVisible } from '@/components/pane-shell/tree/store'
+import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { repoStatusForCwd } from '@/store/coding-status'
 import { $fileBrowserOpen, toggleRightSide } from '@/store/layout'
@@ -109,9 +110,6 @@ export function WorkChips({ inPane = false }: { inPane?: boolean }) {
 export function HeaderWorkButtons() {
   const { t } = useI18n()
   const { added, removed } = useStore($workChipData)
-  const treeOpen = useStore($paneVisible('files'))
-  const legacyOpen = useStore($fileBrowserOpen)
-  const open = treeOpen || legacyOpen
 
   return (
     <>
@@ -133,14 +131,29 @@ export function HeaderWorkButtons() {
           {removed > 0 && <span className="aro-work-chip-del">−{removed}</span>}
         </button>
       )}
+      <PanelToggle />
+    </>
+  )
+}
+
+/** The side panel's one toggle. The title bar draws it itself wherever no main chat header is on screen. */
+export function PanelToggle() {
+  const { t } = useI18n()
+  const treeOpen = useStore($paneVisible('files'))
+  const legacyOpen = useStore($fileBrowserOpen)
+  const open = treeOpen || legacyOpen
+  const { added, removed } = useStore($workChipData)
+
+  return (
+    <Tip label={<TipKeybindLabel actionId="view.toggleRightSidebar" text={t.aroSummary.togglePanel} />} side="bottom">
       <button
         aria-label={t.aroSummary.togglePanel}
         aria-pressed={open}
         className="aro-header-icon"
         data-aro-panel-toggle=""
         onClick={() => {
-          // Opening with no tabs lands on Changes rather than an empty "new tab" page.
-          if (!open && !$workspaceOpenTabs.get().length) {
+          // With no tabs yet, open on the task's changes if it has any, else on the launch list.
+          if (!open && !$workspaceOpenTabs.get().length && (added > 0 || removed > 0)) {
             openWorkspaceTab('changes')
           }
 
@@ -150,7 +163,7 @@ export function HeaderWorkButtons() {
       >
         <IconPanelRight size={16} />
       </button>
-    </>
+    </Tip>
   )
 }
 

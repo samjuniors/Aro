@@ -52,7 +52,7 @@ export function PetEggHatch({ subtitle, onCancel, cancelLabel }: PetEggHatchProp
       </div>
 
       {subtitle && (
-        <p className="shimmer shimmer-color-primary whitespace-nowrap text-center text-[length:var(--conversation-caption-font-size)] leading-snug text-(--ui-text-tertiary)">
+        <p className="shimmer shimmer-color-primary whitespace-nowrap text-center text-aro-xs leading-snug text-(--ui-text-tertiary)">
           {subtitle}
         </p>
       )}

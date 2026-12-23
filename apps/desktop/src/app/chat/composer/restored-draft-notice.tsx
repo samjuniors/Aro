@@ -34,7 +34,7 @@ export function RestoredDraftNotice({ freshDraft, onUndone, readLiveText }: Rest
       data-slot="composer-restored-draft"
       role="status"
     >
-      <div className="min-w-0 text-aro-xs text-muted-foreground/88">{t.composer.restoredDraftNotice}</div>
+      <div className="min-w-0 text-aro-xs text-muted-foreground">{t.composer.restoredDraftNotice}</div>
       <div className="flex shrink-0 items-center gap-1">
         <Button
           className="h-6 rounded-control px-2 text-aro-xs"

@@ -261,7 +261,7 @@ function MarketplaceThemeResults({
   }
 
   const header = (
-    <p className="mb-2 mt-4 text-[length:var(--conversation-caption-font-size)] font-medium text-(--ui-text-tertiary)">
+    <p className="mb-2 mt-4 text-aro-xs font-medium text-(--ui-text-tertiary)">
       From the VS Code Marketplace
     </p>
   )
@@ -270,7 +270,7 @@ function MarketplaceThemeResults({
     return (
       <>
         {header}
-        <p className="flex items-center gap-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <p className="flex items-center gap-2 text-aro-xs text-(--ui-text-tertiary)">
           <Loader2 className="size-3.5 animate-spin" />
           {copy.loading}
         </p>
@@ -282,7 +282,7 @@ function MarketplaceThemeResults({
     return (
       <>
         {header}
-        <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-red)">{copy.error}</p>
+        <p className="text-aro-xs text-(--ui-red)">{copy.error}</p>
       </>
     )
   }
@@ -293,7 +293,7 @@ function MarketplaceThemeResults({
     return (
       <>
         {header}
-        <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">{copy.empty}</p>
+        <p className="text-aro-xs text-(--ui-text-tertiary)">{copy.empty}</p>
       </>
     )
   }
@@ -301,7 +301,7 @@ function MarketplaceThemeResults({
   return (
     <>
       {header}
-      {error && <p className="mb-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-red)">{error}</p>}
+      {error && <p className="mb-2 text-aro-xs text-(--ui-red)">{error}</p>}
       <div className="grid gap-2 sm:grid-cols-2">
         {results.map(item => {
           const busy = installingId === item.extensionId
@@ -320,10 +320,10 @@ function MarketplaceThemeResults({
             >
               <Palette className="size-4 shrink-0 text-(--ui-text-tertiary)" />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[length:var(--conversation-text-font-size)] font-medium">
+                <span className="block truncate text-aro-sm font-medium">
                   {item.displayName}
                 </span>
-                <span className="block truncate text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                <span className="block truncate text-aro-xs text-(--ui-text-tertiary)">
                   {item.publisher}
                   {item.installs > 0 ? ` · ${copy.installs(compactNumber.format(item.installs))}` : ''}
                 </span>
@@ -396,7 +396,7 @@ function TranslucencySlider({ label, onChange, value }: TranslucencySliderProps)
         step={TRANSLUCENCY_STEP}
         value={value}
       />
-      <span className="w-9 text-right text-[length:var(--conversation-caption-font-size)] tabular-nums text-(--ui-text-tertiary)">
+      <span className="w-9 text-right text-aro-xs tabular-nums text-(--ui-text-tertiary)">
         {value}%
       </span>
     </>
@@ -412,7 +412,7 @@ interface GlassRowProps {
 function GlassRow({ children, label }: GlassRowProps) {
   return (
     <div className="flex items-center gap-3">
-      <span className="w-12 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <span className="w-12 text-aro-xs text-(--ui-text-tertiary)">
         {label}
       </span>
       {children}
@@ -570,7 +570,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
         {subpage === undefined && (
           <>
             <SectionHeading icon={Palette} title={a.title} />
-            <p className="max-w-2xl text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+            <p className="max-w-2xl text-aro-xs text-(--ui-text-tertiary)">
               {a.intro}
             </p>
           </>
@@ -651,7 +651,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                       <div className={cn('mt-3', subpage === undefined && 'max-h-96 overflow-y-auto pr-1')}>
                         {filteredThemes.length === 0 ? (
                           needle ? (
-                            <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                            <p className="text-aro-xs text-(--ui-text-tertiary)">
                               No installed themes match "{query.trim()}".
                             </p>
                           ) : null
@@ -676,10 +676,10 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                                   >
                                     <ThemePreview mode={resolvedMode} name={theme.name} />
                                     <div className="mt-3 px-1">
-                                      <div className="truncate text-[length:var(--conversation-text-font-size)] font-medium">
+                                      <div className="truncate text-aro-sm font-medium">
                                         {theme.label}
                                       </div>
-                                      <div className="mt-0.5 line-clamp-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+                                      <div className="mt-0.5 line-clamp-2 text-aro-xs text-(--ui-text-tertiary)">
                                         {theme.description}
                                       </div>
                                     </div>
@@ -711,7 +711,7 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                     </div>
                   </details>
                   {showProfileNote && (
-                    <p className="mt-3 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+                    <p className="mt-3 text-aro-xs text-(--ui-text-tertiary)">
                       {a.themeProfileNote(activeProfileName)}
                     </p>
                   )}

@@ -204,7 +204,7 @@ export function CapabilityScopeSelector({
       )}
     >
       {!compact && (
-        <span className="text-[var(--aro-text-2xs,10px)] font-medium text-(--ui-text-tertiary)">{t.skills.configuringProfile}</span>
+        <span className="text-aro-2xs font-medium text-(--ui-text-tertiary)">{t.skills.configuringProfile}</span>
       )}
       <Select onValueChange={scope.onChange} value={scope.value}>
         <SelectTrigger

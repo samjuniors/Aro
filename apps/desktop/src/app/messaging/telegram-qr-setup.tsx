@@ -252,10 +252,10 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[length:var(--conversation-text-font-size)] font-medium">{q.quickSetup}</span>
+            <span className="text-aro-sm font-medium">{q.quickSetup}</span>
             <Badge variant="success">{q.recommended}</Badge>
           </div>
-          <p className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+          <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
             {q.quickHelp}
           </p>
         </div>
@@ -280,7 +280,7 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
       )}
 
       {platform.configured && phase === 'idle' && !connectedBot && (
-        <p className="mt-2 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-muted-foreground">
+        <p className="mt-2 text-aro-xs text-muted-foreground">
           {q.replaceWarning}
         </p>
       )}
@@ -306,7 +306,7 @@ export function TelegramQrSetup({ onApplied, platform, scopeProfile }: TelegramQ
 
                 <div className="grid gap-2">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[var(--aro-text-2xs,10px)] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+                    <span className="text-aro-2xs font-medium text-muted-foreground">
                       {q.allowedUsers}
                     </span>
                     {detectedOwnerId && allowedIds.includes(detectedOwnerId) && (

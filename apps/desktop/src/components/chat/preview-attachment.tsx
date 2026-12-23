@@ -227,10 +227,10 @@ export function PreviewAttachment({ target }: { target: string }) {
         className="flex w-full max-w-160 items-center gap-2 rounded-panel border border-(--ui-stroke-tertiary) bg-card/55 px-2.5 py-1.5 text-sm"
         data-slot="preview-attachment"
       >
-        <span className="grid size-6 shrink-0 place-items-center rounded-control bg-muted/55 text-muted-foreground/85">
+        <span className="grid size-6 shrink-0 place-items-center rounded-control bg-muted/55 text-muted-foreground">
           <MonitorPlay className="size-3.5" />
         </span>
-        <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-foreground/90" title={target}>
+        <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-foreground" title={target}>
           {name}
         </span>
         <button
@@ -251,10 +251,10 @@ export function PreviewAttachment({ target }: { target: string }) {
       className="flex w-full max-w-160 items-center gap-2 rounded-panel border border-(--ui-stroke-tertiary) bg-card/55 px-2.5 py-1.5 text-sm"
       data-slot="preview-attachment"
     >
-      <span className="grid size-6 shrink-0 place-items-center rounded-control bg-muted/55 text-muted-foreground/85">
+      <span className="grid size-6 shrink-0 place-items-center rounded-control bg-muted/55 text-muted-foreground">
         <MonitorPlay className="size-3.5" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-foreground/90" title={target}>
+      <span className="min-w-0 flex-1 truncate text-aro-sm font-medium text-foreground" title={target}>
         {name}
       </span>
       {localTarget?.type === 'file' ? (

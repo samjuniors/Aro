@@ -65,7 +65,7 @@ export function StickyHumanMessageContainer({
         {/* Prototype grammar: 28px monogram avatar, left-aligned row. */}
         <div
           aria-hidden
-          className="flex size-7 shrink-0 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-hover font-aro-mono text-aro-xs font-bold text-aro-ink-2 shadow-aro-e1 [-webkit-app-region:no-drag]"
+          className="flex size-7 shrink-0 items-center justify-center rounded-panel border border-aro-line-soft bg-aro-hover text-aro-xs font-semibold text-aro-ink-2 shadow-aro-e1 [-webkit-app-region:no-drag]"
           data-slot="message-avatar"
         >
           Y
@@ -220,7 +220,7 @@ const AgentMessageNote: FC<{ text: string }> = ({ text }) => {
   // message, so the exchange still reads in order.
   return (
     <div
-      className="flex max-w-[min(86%,44rem)] flex-col gap-0.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground/60"
+      className="flex max-w-[min(86%,44rem)] flex-col gap-0.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground"
       data-slot="aui_agent-message-note"
     >
       <span className="flex items-center justify-center gap-1.5">
@@ -235,10 +235,10 @@ const AgentMessageNote: FC<{ text: string }> = ({ text }) => {
       </span>
       {body && (
         <details className="self-center">
-          <summary className="cursor-pointer select-none text-center text-muted-foreground/45 hover:text-muted-foreground/70">
+          <summary className="cursor-pointer select-none text-center text-muted-foreground hover:text-foreground">
             show message
           </summary>
-          <div className="mt-1 max-w-[36rem] rounded-panel border border-(--ui-stroke-tertiary) px-3 py-2 text-left text-aro-sm leading-5 text-foreground/85">
+          <div className="mt-1 max-w-[36rem] rounded-panel border border-(--ui-stroke-tertiary) px-3 py-2 text-left text-aro-sm leading-5 text-foreground">
             <UserMessageText text={body} />
           </div>
         </details>
@@ -388,7 +388,7 @@ export const UserMessage: FC<{
 
   const bubbleClassName = cn(
     USER_BUBBLE_BASE_CLASS,
-    'cursor-pointer pr-9 text-[length:var(--conversation-text-font-size)] leading-(--dt-line-height) text-foreground/95 transition-colors',
+    'cursor-pointer pr-9 text-[length:var(--conversation-text-font-size)] leading-(--dt-line-height) text-foreground transition-colors',
     'border-(--ui-stroke-tertiary) hover:border-(--ui-stroke-secondary)'
   )
 

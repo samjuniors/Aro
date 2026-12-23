@@ -30,7 +30,7 @@ export function OverlayBreadcrumbHeader({ child, group, rootLabel, trailing }: O
             </>
           )}
         </nav>
-        <h2 className="text-aro-xl font-semibold tracking-tight wrap-anywhere text-foreground">{child?.label ?? group.label}</h2>
+        <h2 className="text-aro-xl font-semibold wrap-anywhere text-foreground">{child?.label ?? group.label}</h2>
       </header>
       {trailing && <div className="flex shrink-0 items-center">{trailing}</div>}
     </div>

@@ -310,7 +310,7 @@ function ProjectTreeRow({
       className={cn(
         'group/row row-hover flex h-full select-none items-center gap-1 border border-transparent px-3 text-aro-sm font-normal leading-(--file-tree-row-height) text-(--ui-text-secondary) hover:text-foreground',
         node.isSelected && 'bg-(--ui-row-active-background) text-foreground',
-        isPlaceholder && 'pointer-events-none italic text-muted-foreground/70'
+        isPlaceholder && 'pointer-events-none italic text-muted-foreground'
       )}
       draggable={!isPlaceholder && !editing}
       onClick={event => {
@@ -333,14 +333,12 @@ function ProjectTreeRow({
           node.toggle()
         } else {
           node.select()
+          onPreviewFile?.(node.data.id)
         }
       }}
       onDoubleClick={event => {
+        // The first click already opened the file.
         event.stopPropagation()
-
-        if (!isFolder && !isPlaceholder && $renamingPath.get() !== node.data.id) {
-          onPreviewFile?.(node.data.id)
-        }
       }}
       onDragStart={event => {
         if (isPlaceholder || $renamingPath.get() === node.data.id) {

@@ -113,7 +113,7 @@ export function ArtifactCard({ code, detection, streaming = false }: ArtifactCar
         <span
           className={cn(
             'block truncate text-[length:var(--conversation-text-font-size)] font-medium text-foreground',
-            streaming && 'shimmer text-foreground/55'
+            streaming && 'shimmer text-(--ui-text-secondary)'
           )}
         >
           {title}

@@ -106,7 +106,7 @@ export function ConnectorRowCard({
             <span className="sr-only">{` — ${copy.open(card.name)}`}</span>
           </button>
 
-          <span className="shrink-0 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">{connectorKindWord(card, copy)}</span>
+          <span className="shrink-0 text-aro-2xs text-(--ui-text-tertiary)">{connectorKindWord(card, copy)}</span>
 
           {showsCatalogMark(card) ? <CatalogMark /> : null}
 
@@ -154,7 +154,7 @@ function CardLane({
 
   return (
     <div className="relative z-10 flex w-[7.75rem] shrink-0 flex-col items-end gap-1">
-      <span className="flex items-center gap-1.5 text-[var(--aro-text-2xs,10px)] text-(--ui-text-secondary)">
+      <span className="flex items-center gap-1.5 text-aro-2xs text-(--ui-text-secondary)">
         {withDot ? (
           <span aria-hidden className={cn('size-[5px] shrink-0 rounded-full', STATE_DOT[card.state])} />
         ) : null}
@@ -183,7 +183,7 @@ function CardLane({
       ) : null}
 
       {card.verb === undefined && fact !== null ? (
-        <span className="truncate text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">{fact}</span>
+        <span className="truncate text-aro-2xs text-(--ui-text-tertiary)">{fact}</span>
       ) : null}
     </div>
   )

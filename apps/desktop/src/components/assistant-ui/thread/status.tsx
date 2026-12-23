@@ -3,7 +3,6 @@ import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
-import { IconSpark } from '@/aro/Icons'
 import { activitySignature, toolNarratesWait, TURN_QUIET_S } from '@/components/assistant-ui/thread/turn-activity'
 import { toolPresentVerb } from '@/components/assistant-ui/tool/run-summary'
 import { useElapsedSeconds } from '@/components/chat/activity-timer'
@@ -55,23 +54,13 @@ const HintText: FC<{ children: ReactNode }> = ({ children }) => (
   <span className={cn(SCAFFOLD_LABEL_CLASS, 'shimmer min-w-0 flex-1 truncate')}>{children}</span>
 )
 
-/** The OLYQA stream tile (prototype StreamingRow grammar): 26px iris tile with
- *  a breathing bolt + three staggered breathing dots. Pure presentation over
- *  the REAL wait signal — the label/timer/hint logic beside it is untouched. */
+/** Three quiet dots beside the real wait label and timer. */
 const AroStreamPulse: FC = () => (
-  <>
-    <span
-      aria-hidden="true"
-      className="flex size-[26px] shrink-0 items-center justify-center rounded-control border border-aro-iris/30 bg-aro-iris-tint text-aro-iris-fg"
-    >
-      <IconSpark className="size-3 animate-aro-breathe" />
-    </span>
-    <span aria-hidden="true" className="flex shrink-0 items-center gap-[3px] pl-1">
-      {[0, 1, 2].map(index => (
-        <span className="size-1 animate-aro-breathe rounded-full bg-aro-iris-soft" key={index} style={{ animationDelay: `${index * 0.16}s` }} />
-      ))}
-    </span>
-  </>
+  <span aria-hidden="true" className="flex h-5 shrink-0 items-center gap-1">
+    {[0, 1, 2].map(index => (
+      <span className="size-1.5 animate-aro-breathe rounded-full bg-aro-ink-3" key={index} style={{ animationDelay: `${index * 0.16}s` }} />
+    ))}
+  </span>
 )
 
 /** Renderer-side load synthesis: poll the local-models status while a turn

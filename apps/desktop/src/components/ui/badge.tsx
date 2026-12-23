@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils'
 // Small status/metadata tag. App radius (not a full pill); tones map to the
 // shared accent/muted/destructive surfaces so badges read consistently.
 const badgeVariants = cva(
-  'inline-flex w-fit shrink-0 items-center gap-1 rounded-(--radius-aro-xs) font-medium leading-none whitespace-nowrap [&_svg]:pointer-events-none',
+  'inline-flex w-fit shrink-0 items-center gap-1 rounded-control font-medium leading-none whitespace-nowrap [&_svg]:pointer-events-none',
   {
     variants: {
       variant: {
@@ -27,7 +27,7 @@ const badgeVariants = cva(
         default: 'px-1.5 py-0.5 text-aro-xs [&_svg]:size-3',
         xs: 'px-1 py-px text-aro-xs [&_svg]:size-2.5',
         // Count badge overlay uses rounded-full per DESIGN.md §3.1
-        overlay: 'h-2 min-w-2 justify-center rounded-full px-px text-[var(--aro-text-2xs,10px)] font-semibold tabular-nums'
+        overlay: 'h-2 min-w-2 justify-center rounded-full px-px text-aro-2xs font-semibold tabular-nums'
       }
     },
     defaultVariants: { variant: 'default', size: 'default' }

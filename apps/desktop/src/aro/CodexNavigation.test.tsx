@@ -16,11 +16,17 @@ it('opens the application menu with the keyboard and dispatches fullscreen to th
 
   try {
     render(<MemoryRouter><CodexWindowToolbar /></MemoryRouter>)
-    const view = screen.getByRole('menuitem', { name: 'View' })
-    await act(async () => {
-      view.focus()
-      fireEvent.keyDown(view, { key: 'ArrowDown' })
-    })
+
+    const press = async (name: string, key: string) => {
+      const item = await screen.findByRole('menuitem', { name })
+      await act(async () => {
+        item.focus()
+        fireEvent.keyDown(item, { key })
+      })
+    }
+
+    await press('Application menu', 'ArrowDown')
+    await press('View', 'ArrowRight')
     const fullscreen = await screen.findByRole('menuitem', { name: 'Toggle full screen' })
     fireEvent.click(fullscreen)
     expect(toggleFullscreen).toHaveBeenCalledOnce()

@@ -61,7 +61,7 @@ export function CompanionPresentationSettings({
   return (
     <section aria-label={t.aroCompanion.preferences} className="mb-5 space-y-2">
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold tracking-tight text-foreground">{t.aroCompanion.title}</h3>
+        <h3 className="text-sm font-semibold text-foreground">{t.aroCompanion.title}</h3>
         <p className="text-xs leading-relaxed text-(--ui-text-tertiary)">
           One optional presence for agent activity, voice and a selected pet appearance. Voice capture only starts when
           you explicitly choose to talk. Voice providers remain configurable in Voice settings.

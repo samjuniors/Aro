@@ -2,7 +2,6 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router'
 
-import { codiconIcon } from '@/components/ui/codicon'
 import { KbdCombo } from '@/components/ui/kbd'
 import { Tip } from '@/components/ui/tooltip'
 import { getHermesConfigDefaults, getHermesConfigRecord, saveHermesConfig } from '@/hermes'
@@ -18,11 +17,13 @@ import {
   Info,
   Keyboard,
   KeyRound,
+  LayoutDashboard,
   RefreshCw,
   Search,
   Settings2,
   ShieldLock,
   Upload,
+  Users,
   Wrench,
   Zap
 } from '@/lib/icons'
@@ -253,7 +254,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         [
           {
             active: activeView === 'overview',
-            icon: Settings2,
+            icon: LayoutDashboard,
             id: 'overview',
             label: t.settings.nav.overview,
             onSelect: () => setActiveView('overview')
@@ -321,7 +322,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
             children: [
               {
                 active: activeView === 'providers' && providerView === 'accounts',
-                icon: codiconIcon('account'),
+                icon: Users,
                 id: 'pview:accounts',
                 label: t.settings.nav.providerAccounts,
                 onSelect: () => openProviderView('accounts')

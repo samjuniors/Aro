@@ -195,7 +195,7 @@ export function MaintenancePanel() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pb-2">
       {error && (
-        <span className="inline-flex items-center gap-1 text-[length:var(--conversation-caption-font-size)] text-destructive">
+        <span className="inline-flex items-center gap-1 text-aro-xs text-destructive">
           <AlertCircle className="size-3.5" />
           {error}
         </span>
@@ -230,7 +230,7 @@ export function MaintenancePanel() {
 
         {share && Object.keys(share.urls).length > 0 && (
           <div className="mt-2 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3">
-            <div className="mb-1.5 text-aro-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="mb-1.5 text-aro-xs font-medium text-muted-foreground">
               {mm.debugShareLinks}
             </div>
             {Object.entries(share.urls).map(([key, url]) => (
@@ -255,7 +255,7 @@ export function MaintenancePanel() {
 
         {actionStatus && (
           <div className="mt-2">
-            <div className="mb-1.5 flex items-center gap-2 text-aro-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+            <div className="mb-1.5 flex items-center gap-2 text-aro-xs font-medium text-muted-foreground">
               {mm.viewLog}
               {actionStatus.running && <span className="normal-case tracking-normal">{mm.running}</span>}
             </div>
@@ -277,7 +277,7 @@ export function MaintenancePanel() {
           <div className="flex items-center justify-between gap-3 py-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <span className="text-[length:var(--conversation-text-font-size)] font-medium">{mm.curator}</span>
+                <span className="text-aro-sm font-medium">{mm.curator}</span>
                 <Badge
                   className={cn(
                     !curator.enabled
@@ -290,7 +290,7 @@ export function MaintenancePanel() {
                   {!curator.enabled ? mm.curatorDisabled : curator.paused ? mm.curatorPaused : mm.curatorActive}
                 </Badge>
               </div>
-              <div className="mt-0.5 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+              <div className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
                 {mm.curatorDesc}
                 {' · '}
                 {curator.last_run_at ? mm.curatorLastRun(curator.last_run_at) : mm.curatorNeverRan}
@@ -321,7 +321,7 @@ export function MaintenancePanel() {
           <PageLoader className="min-h-16" label={mm.memoryData} />
         ) : (
           <div>
-            <div className="py-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+            <div className="py-1 text-aro-xs text-(--ui-text-tertiary)">
               {mm.memoryDataDesc}
               {' · '}
               {mm.memoryProvider(memory.active || mm.builtinMemory)}
@@ -351,7 +351,7 @@ export function MaintenancePanel() {
 
 function SectionLabel({ children }: { children: string }) {
   return (
-    <div className="mb-1.5 text-aro-xs font-medium uppercase tracking-[0.08em] text-(--ui-text-tertiary)">
+    <div className="mb-1.5 text-aro-xs font-medium text-(--ui-text-tertiary)">
       {children}
     </div>
   )
@@ -371,8 +371,8 @@ function OpRow({
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
-        <div className="text-[length:var(--conversation-text-font-size)] font-medium">{label}</div>
-        <div className="mt-0.5 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <div className="text-aro-sm font-medium">{label}</div>
+        <div className="mt-0.5 text-aro-xs text-(--ui-text-tertiary)">
           {description}
         </div>
       </div>
@@ -401,8 +401,8 @@ function MemoryFileRow({
   return (
     <div className="flex items-center justify-between gap-3 py-2">
       <div className="min-w-0">
-        <span className="text-[length:var(--conversation-text-font-size)] font-medium">{label}</span>
-        <span className="ml-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+        <span className="text-aro-sm font-medium">{label}</span>
+        <span className="ml-2 text-aro-xs text-(--ui-text-tertiary)">
           {sizeLabel}
         </span>
       </div>

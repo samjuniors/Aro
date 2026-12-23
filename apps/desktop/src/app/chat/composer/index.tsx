@@ -1343,6 +1343,8 @@ export function ChatBar({
           'min-h-[1.625rem] min-h-(--composer-input-min-height) max-h-(--composer-input-max-height) cursor-text overflow-y-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere] bg-transparent pb-1 pr-1 pt-1 leading-normal text-foreground outline-none disabled:cursor-not-allowed',
           '**:data-ref-text:cursor-default',
           stacked && 'pl-3',
+          // Room for the Tab hint, so the suggested step never runs under it.
+          nextStep && !hasComposerPayload && 'pr-11',
           inputWidthClass,
           // Inside the native Wayland HUD drag region: a drag region swallows
           // the page's mouse input whole, so the input must opt back out or it
@@ -1422,7 +1424,7 @@ export function ChatBar({
       {nextStep && !hasComposerPayload ? (
         <kbd
           aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 font-aro-mono text-aro-xs text-aro-ink-4"
+          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 text-aro-xs text-aro-ink-4"
           data-aro-next-step=""
         >
           {t.aroCompose.tabKey}
@@ -1715,7 +1717,7 @@ export function ChatBar({
                   <VoicePlaybackActivity />
                   {queueEdit && editingQueuedPrompt && (
                     <div className="flex items-center justify-between gap-2 rounded-panel border border-[color-mix(in_srgb,var(--dt-composer-ring)_32%,transparent)] bg-accent/18 px-2 py-1">
-                      <div className="min-w-0 text-aro-xs text-muted-foreground/88">
+                      <div className="min-w-0 text-aro-xs text-muted-foreground">
                         {t.composer.editingQueuedInComposer}
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
@@ -1760,7 +1762,7 @@ export function ChatBar({
           {isAro && !hudMode && (
             // Under the card, like Claude: where OLYQA works on the left, model and effort on the right.
             <div className="aro-chiprow" data-slot="composer-rail">
-              <AroProjectPicker disabled={inputDisabled} sessionId={sessionId} />
+              <AroProjectPicker cwd={cwd} disabled={inputDisabled} sessionId={sessionId} />
               <AroRunsOn disabled={inputDisabled} />
               {cwd ? (
                 <EnvPill

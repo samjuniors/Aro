@@ -172,7 +172,7 @@ function AttachmentPill({ attachment, onRemove }: { attachment: ComposerAttachme
               )}
               {isUploading && (
                 <span className="absolute inset-0 grid place-items-center bg-background/60 backdrop-blur-[1px]">
-                  <Loader2 className="size-3.5 animate-spin text-foreground/75" />
+                  <Loader2 className="size-3.5 animate-spin text-(--ui-text-secondary)" />
                 </span>
               )}
               {hasUploadError && (
@@ -182,14 +182,14 @@ function AttachmentPill({ attachment, onRemove }: { attachment: ComposerAttachme
               )}
             </span>
             <span className="min-w-0">
-              <span className="block truncate text-aro-sm font-medium leading-4 text-foreground/90">
+              <span className="block truncate text-aro-sm font-medium leading-4 text-foreground">
                 {attachment.label}
               </span>
               {detail && (
                 <span
                   className={cn(
                     'block truncate text-aro-xs leading-3.5',
-                    hasUploadError ? 'text-destructive/80' : 'text-muted-foreground/65'
+                    hasUploadError ? 'text-destructive/80' : 'text-muted-foreground'
                   )}
                 >
                   {detail}

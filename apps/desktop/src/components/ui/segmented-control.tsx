@@ -18,8 +18,8 @@ interface SegmentedControlProps<T extends string> {
 
 /**
  * Grouped one-row toggle used for small mutually-exclusive choices
- * (color mode, tool-call display, usage period, etc.). Flat by design —
- * no per-option borders, just a tinted track with a raised active pill.
+ * (color mode, tool-call display, usage period, etc.). A tinted track
+ * with a raised tile on the active option (`.inline-grid.auto-cols-fr` in host-theme.css).
  */
 export function SegmentedControl<T extends string>({
   className,
@@ -31,7 +31,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       className={cn(
-        'inline-grid w-fit auto-cols-fr grid-flow-col gap-0.5 rounded-control bg-(--ui-bg-tertiary) p-0.5',
+        'inline-grid w-fit auto-cols-fr grid-flow-col gap-0.5 rounded-control p-0.5',
         disabled && 'opacity-50',
         className
       )}
@@ -43,15 +43,15 @@ export function SegmentedControl<T extends string>({
           <button
             aria-pressed={active}
             className={cn(
-              'flex min-w-0 items-center justify-center gap-1 rounded-control px-2.5 py-0.5 text-aro-xs font-medium transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) disabled:cursor-default',
-              active ? 'bg-background text-foreground shadow-aro-e1' : 'text-muted-foreground hover:text-foreground'
+              'flex min-w-0 items-center justify-center gap-1.5 px-2.5 font-medium whitespace-nowrap transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) disabled:cursor-default',
+              active ? 'text-foreground' : 'text-(--ui-text-secondary) hover:text-foreground'
             )}
             disabled={disabled}
             key={id}
             onClick={() => onChange(id)}
             type="button"
           >
-            {Icon && <Icon aria-hidden className="size-3 shrink-0" />}
+            {Icon && <Icon aria-hidden className="size-3.5 shrink-0" />}
             {label}
           </button>
         )

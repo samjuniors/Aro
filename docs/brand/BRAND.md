@@ -64,7 +64,7 @@ green is reserved for active signals, focus and primary actions.
 | --- | --- | --- |
 | Heading / display | Space Grotesk 700 | Tighten letter-spacing slightly (-0.02em) |
 | Body & product UI | Inter 400/500 (brand kit) | The desktop app still ships Geist Sans as its UI face (decision D2, 2026-11-28) until a switch is decided |
-| Code, CLI, status tags | JetBrains Mono 500 | Paths, commands and statuses are mono by default |
+| Code, CLI, status tags | JetBrains Mono 500 | In the desktop app: code, diffs, logs and commands only (`apps/desktop/DESIGN.md` 3.6) |
 
 All three brand faces are free Google Fonts.
 

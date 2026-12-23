@@ -3,11 +3,11 @@ import { atom } from 'nanostores'
 import { pluginRest } from '@/api/plugins'
 import { renameSession } from '@/api/sessions'
 import { setToolsetEnabled } from '@/api/toolsets'
-import { $workspaceOpenTabs, openWorkspaceTab, WORKSPACE_OPEN_TABS_STORAGE_KEY } from '@/app/right-sidebar/store'
+import { leadWithWorkspaceTabs } from '@/app/right-sidebar/store'
 import { NEW_CHAT_ROUTE, sessionRoute } from '@/app/routes'
 import { startTaskInFolder } from '@/aro/new-task-folder'
 import { $pluginDecisions, pluginActive, setPluginEnabled } from '@/contrib/plugins-store'
-import { readJson, readKey, writeJson, writeKey } from '@/lib/storage'
+import { readJson, readKey, writeJson } from '@/lib/storage'
 import { setFileBrowserOpen } from '@/store/layout'
 import { $selectedStoredSessionId } from '@/store/session'
 
@@ -135,13 +135,9 @@ export async function openAutopilotProject(navigate: (to: string) => void, proje
   writeJson(PROJECT_KEY, project)
 
   setFileBrowserOpen(true)
-  // Threads and Context go first in the tab strip so they are never scrolled out of view.
-  const tabs = [...new Set(['threads' as const, 'context' as const, ...$workspaceOpenTabs.get()])]
-  $workspaceOpenTabs.set(tabs)
-  writeKey(WORKSPACE_OPEN_TABS_STORAGE_KEY, JSON.stringify(tabs))
-  openWorkspaceTab('threads')
-
   const lead = leadSessionId()
+  // Threads and Context go first in the tab strip so they are never scrolled out of view.
+  leadWithWorkspaceTabs(lead, ['threads', 'context'])
 
   // shortcut: trusts the remembered id; if that chat was deleted the session view shows its own not-found state.
   if (lead) {

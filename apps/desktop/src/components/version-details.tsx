@@ -52,7 +52,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
           : null
 
   return (
-    <dl className="grid gap-2 rounded-panel border border-aro-line-soft bg-aro-well/40 px-3 py-3 font-sans text-aro-sm text-aro-ink">
+    <dl className="mt-3 grid gap-2 rounded-panel border border-aro-line-soft bg-aro-well/40 px-3 py-3 font-sans text-aro-sm text-aro-ink">
       <div className="flex justify-between gap-4">
         <dt className="text-aro-ink-3">{u.versionDetailsVersion}</dt>
         <dd className="font-medium text-aro-ink">
@@ -65,7 +65,7 @@ export function VersionDetails({ version }: { version: DesktopVersionInfo }) {
           <dt className="text-aro-ink-3">{u.versionDetailsCommit}</dt>
           <dd className="break-all text-right">
             <ExternalLink
-              className="break-all font-aro-mono text-aro-xs text-aro-iris hover:underline"
+              className="break-all font-aro-mono text-aro-xs text-aro-ink-2 hover:underline"
               href={`https://github.com/NousResearch/hermes-agent/commit/${version.commit}`}
               native
             >

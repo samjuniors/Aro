@@ -587,10 +587,10 @@ export function ConnectionsRegistrySection() {
   return (
     <div className={hasBreadcrumb ? undefined : 'mt-8 border-t border-border/60 pt-6'}>
       <SectionHeading icon={Globe} page title={s.title} />
-      <p className="mb-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">{s.intro}</p>
+      <p className="mb-1 text-aro-xs text-(--ui-text-tertiary)">{s.intro}</p>
       {/* Source selection lives in Sessions. Primary is the registry fallback,
           not an immediate workspace switch. */}
-      <p className="mb-4 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <p className="mb-4 text-aro-xs text-(--ui-text-tertiary)">
         {s.stagedNote}
       </p>
 
@@ -694,7 +694,7 @@ export function ConnectionsRegistrySection() {
 
       {editor ? (
         <div className="mt-4 space-y-3 rounded-panel border border-border/60 p-4">
-          <div className="grid grid-cols-2 gap-2 @2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 @lg:grid-cols-4">
             {/* Kind is fixed once created (buttons disable on edit). On create
                 every kind is offered; Local is disabled while the managed
                 local entry exists (the registry holds at most one). */}

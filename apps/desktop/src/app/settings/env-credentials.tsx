@@ -32,7 +32,7 @@ export function filterEnv(info: EnvVarInfo, key: string, q: string, cat: string,
 
 export function SettingsCategoryHeading({ count, icon: Icon, title }: CategoryHeadingProps) {
   return (
-    <div className="mb-3 flex items-center gap-2 text-[length:var(--conversation-text-font-size)] font-medium">
+    <div className="mb-3 flex items-center gap-2 text-aro-sm font-medium">
       <Icon className="size-4 text-muted-foreground" />
       <span>{title}</span>
       {count && <Pill>{count}</Pill>}

@@ -61,7 +61,7 @@ export function AskDirective({ attrs, streaming }: { attrs: Record<string, strin
                 picked === option
                   ? 'border-primary bg-primary text-primary-foreground'
                   : closed
-                    ? 'border-border/60 text-muted-foreground/50'
+                    ? 'border-border/60 text-muted-foreground'
                     : 'border-border bg-card hover:border-primary/50 hover:bg-primary/10'
               )}
               disabled={closed || streaming}

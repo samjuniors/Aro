@@ -149,11 +149,10 @@
 
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] [data-tour^='sidebar-nav-'] {
   font-size: var(--aro-text-xs);
-  letter-spacing: 0.01em;
 }
 
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] [data-tour='sidebar-nav-new-session'] {
-  font-weight: 650;
+  font-weight: 500;
 }
 
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] input {
@@ -169,8 +168,6 @@
 }
 
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] [data-sessions-mode] {
-  scrollbar-color: var(--aro-line) transparent;
-  scrollbar-width: thin;
   overflow-x: hidden;
 }
 
@@ -314,7 +311,6 @@
   font-family: var(--font-sans);
   font-size: var(--aro-text-sm, 13px);
   font-weight: 600;
-  letter-spacing: -0.01em;
 }
 
 :root[data-aro-ui='true'] [data-aro-session-header] [data-profile-tag] {
@@ -342,8 +338,7 @@
 
 :root[data-aro-ui='true'] [data-aro-context-pane] [data-pane-self-label],
 :root[data-aro-ui='true'] [data-aro-context-pane] [data-suppress-pane-reveal-side] {
-  font-family: var(--font-mono);
-  letter-spacing: .08em;
+  font-family: var(--font-sans);
 }
 
 :root[data-aro-ui='true'] [data-aro-context-pane] button:hover {
@@ -388,10 +383,6 @@
   background: transparent;
 }
 
-:root[data-aro-ui='true'] [data-aro-surface='thread'] [data-slot='aui_thread-viewport'] {
-  scrollbar-color: var(--aro-line) transparent;
-  scrollbar-width: thin;
-}
 
 :root[data-aro-ui='true'] [data-aro-surface='thread'] [data-slot='aui_thread-content'] {
   max-width: 790px;
@@ -606,9 +597,6 @@
   cursor: default;
 }
 
-:root[data-aro-ui='true'] [data-slot='composer-dock'] [data-slot='composer-floating-strip'] {
-  font-family: var(--dt-font-mono);
-}
 
 /* ── Phase 1: Trigger Popovers (/ slash & @ mentions) ──────────────── */
 :root[data-aro-ui='true'] [data-slot='composer-completion-drawer'] {
@@ -659,7 +647,7 @@
   padding: 0.5rem 1rem;
   font-family: var(--dt-font-sans);
   font-size: var(--aro-text-sm);
-  font-weight: 550;
+  font-weight: 500;
   color: var(--aro-iris-soft);
   box-shadow: 0 10px 28px rgb(0 0 0 / 28%);
 }
@@ -717,8 +705,6 @@
 }
 
 :root[data-aro-ui='true'] [data-aro-transcript] {
-  scrollbar-width: thin;
-  scrollbar-color: var(--aro-line) transparent;
   background: transparent;
 }
 
@@ -908,7 +894,7 @@
   border: none;
   background: transparent;
   font-size: var(--aro-text-xs);
-  font-weight: 550;
+  font-weight: 500;
   color: var(--aro-ink-3);
   box-shadow: none;
 }
@@ -928,7 +914,6 @@
   border: none;
   background: transparent;
   font-size: var(--aro-text-xs);
-  font-family: var(--font-mono);
   font-weight: 500;
   color: var(--aro-ink-3);
   box-shadow: none;
@@ -1214,8 +1199,8 @@
 :root[data-aro-ui='true'] .repo-chooser-row.selected { background: var(--aro-hover); }
 :root[data-aro-ui='true'] .repo-chooser-main { min-width: 0; flex: 1; }
 :root[data-aro-ui='true'] .repo-chooser-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-xs); color: var(--aro-ink-2); }
-:root[data-aro-ui='true'] .repo-chooser-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-mono, monospace); font-size: var(--aro-text-2xs); color: var(--aro-ink-4); margin-top: 1px; }
-:root[data-aro-ui='true'] .repo-chooser-demo { font-family: var(--font-mono, monospace); font-size: var(--aro-text-2xs, 10px); font-weight: 700; color: var(--aro-iris-soft); background: var(--aro-iris-tint); padding: 1px 4px; border-radius: var(--aro-radius-detail); }
+:root[data-aro-ui='true'] .repo-chooser-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--aro-text-2xs); color: var(--aro-ink-4); margin-top: 1px; }
+:root[data-aro-ui='true'] .repo-chooser-demo { font-family: var(--font-mono, monospace); font-size: var(--aro-text-2xs, 10px); font-weight: 600; color: var(--aro-iris-soft); background: var(--aro-iris-tint); padding: 1px 4px; border-radius: var(--aro-radius-detail); }
 :root[data-aro-ui='true'] .repo-chooser-check { color: var(--aro-ink); flex-shrink: 0; }
 :root[data-aro-ui='true'] .repo-chooser-empty { padding: 14px 8px; text-align: center; font-size: var(--aro-text-xs); color: var(--aro-ink-4); }
 :root[data-aro-ui='true'] .repo-chooser-add { display: flex; width: 100%; align-items: center; gap: 8px; border-top: 1px solid var(--aro-line-soft); padding: 9px 11px 7px; font-size: var(--aro-text-xs); color: var(--aro-ink-2); cursor: pointer; transition: background 120ms; }
@@ -1236,7 +1221,7 @@
 
 /* ── OLYQA tool cards (prototype .tool-card) ────────────────────────────
    The real DisclosureRow keeps its behavior; these give it the prototype's
-   card grammar: bordered well, icon tile, mono uppercase label, live status. */
+   card grammar: bordered well, icon tile, label, live status. */
 :root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]) {
   border: 1px solid var(--aro-line-soft);
   border-radius: var(--aro-radius-panel);
@@ -1245,10 +1230,6 @@
 
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='disclosure-row'] {
   padding-block: 0.5rem;
-}
-
-:root[data-aro-ui='true'] [data-slot='tool-block'] [role='button'] {
-  font-family: var(--font-aro-mono);
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='tool-glyph'] {
@@ -1517,7 +1498,7 @@
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] [data-slot='sidebar-menu-button'][data-active='true'] {
   background: var(--aro-hover);
   color: var(--aro-ink);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 /* Session rows in sidebar */
@@ -1731,11 +1712,8 @@
 
 :root[data-aro-ui='true'] [data-slot='tool-block'] [data-slot='scaffold-label'],
 :root[data-aro-ui='true'] [data-slot='tool-block'] [class*='SCAFFOLD_LABEL'] {
-  font-family: var(--font-mono) !important;
-  font-size: var(--aro-text-2xs, 10px) !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.12em !important;
-  text-transform: uppercase !important;
+  font-size: var(--aro-text-xs) !important;
+  font-weight: 500 !important;
   color: var(--aro-ink-4) !important;
 }
 
@@ -1789,8 +1767,6 @@
   padding: 4px 6px 4px 11px;
   font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
   color: var(--aro-ink-4);
   background: color-mix(in srgb, var(--aro-code) 85%, var(--aro-well));
 }
@@ -1870,7 +1846,7 @@
   padding: 1px 4px;
   font-family: var(--font-mono);
   font-size: var(--aro-text-sm);
-  color: var(--aro-cyan);
+  color: var(--aro-ink);
 }
 
 /* Unordered list bullets in prose */
@@ -2014,11 +1990,8 @@
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab.is-active {
   flex: 0 0 auto;
-  background: var(--aro-raise);
+  background: var(--aro-active);
   color: var(--aro-ink);
-  font-weight: 600;
-  border-color: var(--aro-line-strong);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15), inset 0 0 0 1px var(--aro-line-strong);
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-main {
@@ -2031,9 +2004,8 @@
   border: 0;
   cursor: pointer;
   color: inherit;
-  font-size: var(--aro-text-xs);
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: var(--aro-text-sm);
+  font-weight: 400;
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-main svg {
@@ -2047,7 +2019,7 @@
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-main svg {
-  color: var(--aro-iris-soft);
+  color: var(--aro-ink-2);
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-title {
@@ -2120,8 +2092,8 @@
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-full.is-on {
-  color: var(--aro-iris-soft);
-  background: color-mix(in srgb, var(--aro-iris) 18%, transparent);
+  color: var(--aro-ink);
+  background: var(--aro-active);
 }
 
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-body {
@@ -2223,7 +2195,6 @@
 }
 
 :root[data-aro-ui='true'] .codex-branch-target {
-  font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
 }
 
@@ -2315,7 +2286,7 @@
   border: 1px solid var(--aro-line);
   color: var(--aro-ink);
   font-size: var(--aro-text-sm);
-  font-weight: 550;
+  font-weight: 500;
   cursor: pointer;
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
 }
@@ -2334,8 +2305,6 @@
   font-size: var(--aro-text-2xs);
   font-weight: 600;
   color: var(--aro-ink-3);
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
 }
 
 :root[data-aro-ui='true'] .codex-drawer-empty-hint {
@@ -2506,9 +2475,8 @@
 }
 
 :root[data-aro-ui='true'] .codex-file-status-letter {
-  font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
-  font-weight: 700;
+  font-weight: 600;
   width: 12px;
   text-align: center;
   flex-shrink: 0;
@@ -2517,13 +2485,11 @@
 :root[data-aro-ui='true'] .codex-file-row-name {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono);
   font-size: var(--aro-text-xs);
 }
 
 :root[data-aro-ui='true'] .codex-file-row-diff {
   font-size: var(--aro-text-2xs);
-  font-family: var(--font-mono);
   flex-shrink: 0;
 }
 
@@ -2533,7 +2499,6 @@
   justify-content: space-between;
   padding: 6px 10px;
   border-top: 1px solid var(--aro-line-soft);
-  font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
 }
 
@@ -2558,7 +2523,7 @@
   gap: 7px;
   border-radius: var(--aro-radius-control);
   padding: 3px 6px 3px 4px;
-  font-weight: 550;
+  font-weight: 500;
   color: var(--aro-ink-2);
   transition: background 140ms, color 140ms;
   cursor: pointer;
@@ -2583,9 +2548,8 @@
 }
 
 :root[data-aro-ui='true'] .repo-dock-demo {
-  font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: .08em;
   color: var(--aro-iris-soft);
   background: var(--aro-iris-tint);
@@ -2608,7 +2572,6 @@
   gap: 5px;
   border-radius: var(--aro-radius-control);
   padding: 4px 6px;
-  font-family: var(--font-mono);
   font-size: var(--aro-text-2xs);
   color: var(--aro-ink-3);
   transition: background 140ms, color 140ms;
@@ -2628,7 +2591,6 @@
   gap: 6px;
   border-radius: var(--aro-radius-control);
   padding: 4px 7px;
-  font-family: var(--font-mono);
   font-size: var(--aro-text-xs);
   transition: background 140ms;
   cursor: pointer;
@@ -2677,7 +2639,7 @@
   background: var(--aro-raise);
   padding: 0 10px;
   font-size: var(--aro-text-xs);
-  font-weight: 550;
+  font-weight: 500;
   color: var(--aro-ink-2);
   transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
   cursor: pointer;
@@ -2795,10 +2757,6 @@
   background: color-mix(in srgb, var(--aro-iris) 28%, transparent);
 }
 
-:root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane]) {
-  scrollbar-color: var(--aro-line-strong) transparent;
-  scrollbar-width: thin;
-}
 
 :root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane])::-webkit-scrollbar {
   width: 9px;
@@ -3084,7 +3042,6 @@
   font-family: var(--font-sans);
   font-size: var(--aro-text-xl, 18px);
   font-weight: 600;
-  letter-spacing: -0.02em;
   color: var(--aro-ink);
 }
 
@@ -3111,35 +3068,20 @@
 
 
 
-/* Segmented Controls (Prototype smooth pill track) */
+/* Segmented controls: a tinted track, the active option a raised tile. */
 :root[data-aro-ui='true'] .inline-grid.auto-cols-fr {
   border-radius: var(--aro-radius-control);
-  border: 1px solid var(--aro-line);
-  background: var(--aro-sunken);
-  padding: 2px;
-  gap: 2px;
+  background: var(--aro-hover);
 }
 
 :root[data-aro-ui='true'] .inline-grid.auto-cols-fr button {
+  height: 26px;
   border-radius: var(--aro-radius-control);
-  font-size: var(--aro-text-sm);
-  font-weight: 500;
-  padding: 4px 10px;
-  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
 }
 
 :root[data-aro-ui='true'] .inline-grid.auto-cols-fr button[aria-pressed='true'] {
-  background: var(--aro-raise) !important;
-  color: var(--aro-ink) !important;
-  box-shadow: var(--shadow-e1) !important;
-}
-
-:root[data-aro-ui='true'] .inline-grid.auto-cols-fr button[aria-pressed='false'] {
-  color: var(--aro-ink-3) !important;
-}
-
-:root[data-aro-ui='true'] .inline-grid.auto-cols-fr button[aria-pressed='false']:hover {
-  color: var(--aro-ink-2) !important;
+  background: var(--aro-raise);
+  box-shadow: 0 0 0 1px var(--aro-line-soft), 0 1px 2px rgb(0 0 0 / 8%);
 }
 
 /* Settings Inputs & Selects */
@@ -3158,16 +3100,37 @@
   box-shadow: var(--aro-focus-ring);
 }
 
+/* One tab look: file previews, the browser strip and the work panel all use the same filled pill. */
+:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical]) {
+  align-self: center;
+  height: 28px;
+  margin-inline: 2px;
+  border: 0;
+  border-radius: var(--aro-radius-control);
+  background: transparent;
+  box-shadow: none;
+}
+
+:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical]):hover {
+  background: var(--aro-hover);
+}
+
+:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab'][data-active='true']:not([data-vertical]) {
+  background: var(--aro-active);
+}
+
+/* The shared search field draws no box, wherever it sits. */
+:root[data-aro-ui='true'] [data-slot='search-field'][data-slot] input:not([type='checkbox']):not([type='radio']) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 /* ============================================================================
    ARO TYPOGRAPHY & TYPESETTING SYSTEM
    ----------------------------------------------------------------------------
-   - File Tree / Tabs: Geist Sans, 400 (Regular), 12px, -0.01em
-   - Buttons & Badges: Geist Sans, 500 (Medium), 12px / 13px, 0
-   - Form Inputs / Labels: Geist Sans, 400 / 500, 13px, 0
-   - Code Editor Workspace: JetBrains Mono, 400, 14px, 0 (Line-height: 1.5)
-   - Terminal Output: JetBrains Mono, 400, 12px, 0
-   - Agent Chat Text: Geist Sans, 400, 14px, -0.005em
-   - Agent Code Blocks: JetBrains Mono, 400, 13px, 0
+   Sizes, line heights and weights: DESIGN.md 3.6.
    ============================================================================ */
 
 /* 1. File Tree / Workspace Tabs */
@@ -3178,9 +3141,8 @@
 :root[data-aro-ui='true'] .file-tree-item,
 :root[data-aro-ui='true'] [data-slot='file-tree-row'] {
   font-family: var(--font-sans);
-  font-size: var(--aro-text-xs, 12px);
+  font-size: var(--aro-text-sm, 13px);
   font-weight: 400;
-  letter-spacing: -0.01em;
 }
 
 :root[data-aro-ui='true'] .workspace-tabstrip,
@@ -3192,9 +3154,8 @@
 :root[data-aro-ui='true'] .pane-tab,
 :root[data-aro-ui='true'] [data-slot='pane-tab'] {
   font-family: var(--font-sans);
-  font-size: var(--aro-text-xs, 12px);
+  font-size: var(--aro-text-sm, 13px);
   font-weight: 400;
-  letter-spacing: -0.01em;
 }
 
 /* 2. Buttons & Badges */
@@ -3204,7 +3165,6 @@
 :root[data-aro-ui='true'] [data-slot='button'] {
   font-family: var(--font-sans);
   font-size: var(--aro-text-sm, 13px);
-  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -3235,7 +3195,6 @@
 :root[data-aro-ui='true'] [data-slot='label'] {
   font-family: var(--font-sans);
   font-size: var(--aro-text-sm, 13px);
-  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -3271,16 +3230,14 @@
   font-family: var(--font-sans);
   font-size: var(--aro-text-md, 14px);
   font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.62;
+  line-height: 1.6;
 }
 
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md p {
   font-family: var(--font-sans);
   font-size: var(--aro-text-md, 14px);
   font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.62;
+  line-height: 1.6;
   margin-top: 0.75rem;
   margin-bottom: 0.75rem;
 }
@@ -3303,8 +3260,7 @@
   font-family: var(--font-sans);
   font-size: var(--aro-text-md, 14px);
   font-weight: 400;
-  letter-spacing: -0.005em;
-  line-height: 1.58;
+  line-height: 1.6;
   margin-top: 0.25rem;
   margin-bottom: 0.25rem;
 }
@@ -3312,7 +3268,6 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md blockquote {
   font-family: var(--font-sans);
   font-size: var(--aro-text-md, 14px);
-  letter-spacing: -0.005em;
   line-height: 1.6;
   border-left: 1px solid var(--aro-hairline-bright);
   background: color-mix(in srgb, var(--aro-well) 35%, transparent);
@@ -3325,7 +3280,6 @@
 :root[data-aro-ui='true'] [data-slot='aui_assistant-message-content'] .aui-md :where(h1, h2, h3, h4) {
   font-family: var(--font-sans);
   font-weight: 600;
-  letter-spacing: -0.015em;
   color: var(--aro-ink);
   margin-top: 1.25rem;
   margin-bottom: 0.45rem;
@@ -3392,52 +3346,19 @@
 }
 
 /* ============================================================================
-   8. Universal Typography Standardization — Body, Paragraphs & Explanatory Text
+   8. Text defaults. In the base layer, so a component's own size, colour and
+      spacing always win; rich text (.aui-md) sets its paragraph rhythm above.
    ============================================================================ */
-:root[data-aro-ui='true'] :is(
-  p,
-  .p,
-  .aui-md p,
-  .settings-view p,
-  [data-slot='overlay-main'] p,
-  [data-slot='workspace-page'] p,
-  .capabilities-view p,
-  .master-detail p,
-  [role='dialog'] p,
-  .popover-content p,
-  [data-slot='settings-content'] p,
-  .aro-settings-page p,
-  .settings-group p,
-  [data-slot='review-file-detail'] p
-) {
-  font-family: var(--font-sans) !important;
-  font-size: var(--aro-text-sm, 13px);
-  line-height: 1.55;
-  letter-spacing: -0.005em;
-  color: var(--aro-ink-2);
-  margin-block-start: 0;
-  margin-block-end: 0.75em;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-}
+@layer base {
+  :root[data-aro-ui='true'] :where(p) {
+    font-size: var(--aro-text-sm);
+    line-height: var(--aro-text-sm-lh);
+    color: var(--aro-ink-2);
+  }
 
-:root[data-aro-ui='true'] :is(
-  p,
-  .p,
-  .aui-md p,
-  .settings-view p,
-  [data-slot='overlay-main'] p,
-  [data-slot='workspace-page'] p,
-  .capabilities-view p,
-  .master-detail p,
-  [role='dialog'] p,
-  .popover-content p,
-  [data-slot='settings-content'] p,
-  .aro-settings-page p,
-  .settings-group p
-):last-child {
-  margin-block-end: 0;
+  :root[data-aro-ui='true'] :where(label) {
+    font-weight: 500;
+  }
 }
 
 /* ============================================================================
@@ -3468,14 +3389,14 @@
 }
 
 /* Segmented controls / toggle groups */
-:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button {
+:root[data-aro-ui='true'] :is([role='radiogroup'], [role='group']:has(> button)) button {
   border-radius: var(--aro-radius-control, 6px);
 }
-:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button[aria-pressed='false']:hover,
-:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button[data-state='unchecked']:hover {
+:root[data-aro-ui='true'] :is([role='radiogroup'], [role='group']:has(> button)) button[aria-pressed='false']:hover,
+:root[data-aro-ui='true'] :is([role='radiogroup'], [role='group']:has(> button)) button[data-state='unchecked']:hover {
   background: var(--aro-hover);
 }
-:root[data-aro-ui='true'] :is(.inline-grid.auto-cols-fr, [role='radiogroup'], [role='group']:has(> button)) button:active {
+:root[data-aro-ui='true'] :is([role='radiogroup'], [role='group']:has(> button)) button:active {
   background: var(--aro-active);
   transform: scale(0.97);
 }

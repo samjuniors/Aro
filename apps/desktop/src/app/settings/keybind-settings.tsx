@@ -216,7 +216,7 @@ function CategoryHeader({ label, onToggle, open }: { label: string; onToggle: ()
       onClick={onToggle}
       type="button"
     >
-      <span className="min-w-0 truncate text-aro-xs font-semibold uppercase tracking-[0.12em] text-muted-foreground/70">
+      <span className="min-w-0 truncate text-aro-xs font-medium text-muted-foreground">
         {label}
       </span>
       <DisclosureCaret
@@ -248,7 +248,7 @@ function KeybindRow({ action }: { action: KeybindActionMeta }) {
 
   return (
     <div className="group flex items-center gap-2.5 rounded-panel px-2.5 py-1 transition-colors hover:bg-(--chrome-action-hover)">
-      <span className="min-w-0 flex-1 truncate text-aro-md text-foreground/90">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-aro-md text-foreground">{label}</span>
 
       {conflict && (
         <span className="flex size-4 items-center justify-center text-amber-500/90" title={k.conflictWith(conflict)}>
@@ -318,7 +318,7 @@ function ReadonlyRow({ shortcut }: { shortcut: KeybindReadonly }) {
 
   return (
     <div className="flex items-center gap-2.5 rounded-panel px-2.5 py-1">
-      <span className="min-w-0 flex-1 truncate text-aro-md text-foreground/75">{label}</span>
+      <span className="min-w-0 flex-1 truncate text-aro-md text-(--ui-text-secondary)">{label}</span>
       <div className="flex shrink-0 items-center gap-1">
         {shortcut.keys.map(key => (
           <KbdCombo combo={key} key={key} />

@@ -65,6 +65,7 @@ export function SearchField({
         'inline-flex min-w-0 max-w-full items-center gap-1.5 border-b border-transparent px-0.5 transition-colors duration-(--aro-dur-fast) ease-(--aro-ease-standard) focus-within:border-ring',
         containerClassName
       )}
+      data-slot="search-field"
     >
       <Search aria-hidden className="pointer-events-none size-3.5 shrink-0 text-muted-foreground" />
       <input

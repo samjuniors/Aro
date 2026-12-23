@@ -358,7 +358,7 @@ const PaletteRow = memo(function PaletteRow({
       value={paletteValue(item)}
     >
       <Icon className="size-3.5 shrink-0 text-muted-foreground" />
-      <span className={cn('truncate', modPreview && 'text-muted-foreground/80')}>
+      <span className={cn('truncate', modPreview && 'text-muted-foreground')}>
         {modPreview ? (
           item.modLabel
         ) : (
@@ -373,7 +373,7 @@ const PaletteRow = memo(function PaletteRow({
       {combo && (
         <KbdCombo className={cn('ml-auto', modPreview ? 'opacity-90' : 'opacity-55')} combo={combo} size="sm" />
       )}
-      {item.to && <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground/70', !combo && 'ml-auto')} />}
+      {item.to && <ChevronRight className={cn('size-3.5 shrink-0 text-muted-foreground', !combo && 'ml-auto')} />}
       {item.active && <Check className={cn('size-3.5 shrink-0 text-primary', !combo && !item.to && 'ml-auto')} />}
     </CommandItem>
   )
@@ -1621,7 +1621,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
             >
               <ChevronLeft className="size-3.5" />
               <span>{t.commandCenter.back}</span>
-              <span className="text-muted-foreground/50">/</span>
+              <span className="text-muted-foreground">/</span>
               <span className="font-medium text-foreground">{activePage.title}</span>
             </button>
           )}

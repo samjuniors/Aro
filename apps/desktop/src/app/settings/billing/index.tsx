@@ -69,7 +69,7 @@ type BillingFixtureSelection = 'live' | BillingDevFixtureName
 function SummaryCard({ label, value, tone }: { label: string; tone?: 'muted' | 'primary'; value: string }) {
   return (
     <div className="min-w-0">
-      <div className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">{label}</div>
+      <div className="text-aro-xs text-(--ui-text-tertiary)">{label}</div>
       <div
         className={cn(
           'mt-1 min-w-0 truncate text-lg font-semibold tabular-nums',
@@ -89,13 +89,13 @@ function NoticeCard({ notice }: { notice: BillingNoticeView }) {
     <div className={cn('mb-6 rounded-overlay p-4', warn ? 'bg-(--ui-yellow)/10' : 'bg-(--ui-bg-quaternary)')}>
       <div
         className={cn(
-          'text-[length:var(--conversation-text-font-size)] font-medium',
+          'text-aro-sm font-medium',
           warn ? 'text-(--ui-yellow)' : 'text-foreground'
         )}
       >
         {notice.title}
       </div>
-      <div className="mt-1 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-(--ui-text-tertiary)">
+      <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
         {notice.message}
       </div>
       {notice.action &&
@@ -127,7 +127,7 @@ function PaymentMethodAside({ row }: { row: BillingAccountRowView }) {
   return (
     <div className="flex min-w-0 items-center gap-2.5">
       {row.value && (
-        <span className="min-w-0 truncate text-[length:var(--conversation-caption-font-size)] font-normal text-(--ui-text-tertiary)">
+        <span className="min-w-0 truncate text-aro-xs font-normal text-(--ui-text-tertiary)">
           {row.value}
         </span>
       )}
@@ -160,7 +160,7 @@ function AccountRow({ billing, row }: { billing?: BillingStateResponse; row: Bil
       action={<RowValue row={row} />}
       below={
         row.caption ? (
-          <div className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
             {row.caption}
           </div>
         ) : undefined
@@ -277,7 +277,7 @@ function BuyCreditsOutcome({
 
   if (busy) {
     return (
-      <div className="mt-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <div className="mt-2 text-aro-xs text-(--ui-text-tertiary)">
         {b.buyCredits.processing}
       </div>
     )
@@ -289,7 +289,7 @@ function BuyCreditsOutcome({
 
   if (outcome.kind === 'success') {
     return (
-      <div className="mt-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <div className="mt-2 text-aro-xs text-(--ui-text-tertiary)">
         {b.buyCredits.added(formatMoney(outcome.amountUsd ?? amount))}
       </div>
     )
@@ -297,7 +297,7 @@ function BuyCreditsOutcome({
 
   if (outcome.kind === 'ambiguous') {
     return (
-      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+      <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-aro-xs text-(--ui-text-tertiary)">
         <span>
           {outcome.title}: {outcome.message}
         </span>
@@ -314,7 +314,7 @@ function BuyCreditsOutcome({
   const portalUrl = outcome.action?.type === 'portal' ? outcome.action.url : undefined
 
   return (
-    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+    <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 text-aro-xs text-(--ui-text-tertiary)">
       <span>
         {outcome.title}: {outcome.message}
       </span>
@@ -364,12 +364,12 @@ function UsageBar({ bar, fallbackLabel }: { bar?: BillingUsageRowView['bar']; fa
 function UsageRow({ row }: { row: BillingUsageRowView }) {
   return (
     <div className="@container">
-      <div className="grid min-w-0 gap-2 py-3 @2xl:grid-cols-[minmax(0,180px)_minmax(0,1fr)_220px] @2xl:items-center @2xl:gap-4">
+      <div className="grid min-w-0 gap-2 py-3 @lg:grid-cols-[minmax(0,180px)_minmax(0,1fr)_220px] @lg:items-center @lg:gap-4">
         <div className="min-w-0">
-          <div className="text-[length:var(--conversation-text-font-size)] font-medium text-foreground">
+          <div className="text-aro-sm font-medium text-foreground">
             {row.title}
           </div>
-          <div className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+          <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
             {row.caption}
           </div>
         </div>
@@ -378,7 +378,7 @@ function UsageRow({ row }: { row: BillingUsageRowView }) {
         </div>
         <div
           className={cn(
-            'min-w-0 whitespace-nowrap text-[length:var(--conversation-text-font-size)] font-medium tabular-nums @2xl:w-[220px] @2xl:flex-none @2xl:text-right',
+            'min-w-0 whitespace-nowrap text-aro-sm font-medium tabular-nums @lg:w-[220px] @lg:flex-none @lg:text-right',
             row.bar?.state === 'danger' ? 'text-destructive' : 'text-foreground'
           )}
         >
@@ -457,7 +457,7 @@ function BillingSkeleton() {
   return (
     <>
       <div className="@container mb-6">
-        <div className="grid gap-3 @2xl:grid-cols-3">
+        <div className="grid gap-3 @lg:grid-cols-3">
           {[0, 1, 2].map(i => (
             <div className="min-w-0 space-y-2" key={i}>
               <Skeleton className="h-3 w-24" />
@@ -561,7 +561,7 @@ export function NousProviderBillingPanel({
       {view.notice && <NoticeCard notice={view.notice} />}
 
       <div className="@container mb-6">
-        <div className="grid gap-3 @2xl:grid-cols-3">
+        <div className="grid gap-3 @lg:grid-cols-3">
           {view.summary.map(item => (
             <SummaryCard key={item.label} label={item.label} tone={item.tone} value={item.value} />
           ))}
@@ -572,7 +572,7 @@ export function NousProviderBillingPanel({
         <SettingsSection icon={Package} title={b.sections.plan}>
           <CurrentPlanCard onViewPlans={() => setSubView('plans')} plan={view.plan} />
           {view.planFootnote && (
-            <div className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+            <div className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
               {view.planFootnote}
             </div>
           )}

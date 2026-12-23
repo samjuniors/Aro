@@ -19,7 +19,7 @@ import {
   setDensity,
   setMotion
 } from './design-axes'
-import { IconPalette, IconSpark } from './Icons'
+import { IconPalette } from './Icons'
 
 export function AroAppearanceSettings() {
   const { t } = useI18n()
@@ -64,7 +64,7 @@ export function AroAppearanceSettings() {
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <IconPalette className="text-primary" size={18} />
-          <h3 className="text-aro-sm font-semibold tracking-[-0.01em] text-foreground">{t.settings.appearance.title}</h3>
+          <h3 className="text-aro-sm font-semibold text-foreground">{t.settings.appearance.title}</h3>
         </div>
         <p className="text-aro-xs text-muted-foreground">{t.settings.appearance.intro}</p>
       </div>
@@ -138,7 +138,7 @@ export function AroAppearanceSettings() {
         <div className="flex flex-wrap items-center justify-between gap-4 p-4">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
-              <IconSpark className="text-primary" size={14} />
+              <IconPalette className="text-primary" size={14} />
               <span className="text-aro-xs font-medium text-foreground">{t.aroAppearance.ambientLayer}</span>
             </div>
             <p className="text-aro-xs text-muted-foreground">

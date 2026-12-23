@@ -76,11 +76,11 @@ export function TipBubble({ action, anchor, keybind, onClose, side, text, title 
       >
         <div className="flex items-start gap-2">
           <div className="min-w-0 flex-1">
-            {title && <p className="text-[length:var(--conversation-caption-font-size)] font-semibold">{title}</p>}
+            {title && <p className="text-aro-xs font-semibold">{title}</p>}
             {/* Held off full strength so the title still leads. Everything here
                 is currentColor-relative, so it follows whatever the accent's
                 foreground is rather than pinning a grey that only works on glass. */}
-            <p className="mt-0.5 text-[length:var(--conversation-caption-font-size)] leading-(--conversation-caption-line-height) text-current/85">
+            <p className="mt-0.5 text-aro-xs text-current/85">
               {text}
             </p>
             {combo && <KbdCombo className="mt-2" combo={combo} size="sm" variant="inverted" />}
@@ -90,7 +90,7 @@ export function TipBubble({ action, anchor, keybind, onClose, side, text, title 
               // fill against the accent surface, same currentColor discipline
               // as the rest of the bubble.
               <button
-                className="mt-2.5 inline-flex cursor-pointer items-center rounded-control bg-current/15 px-2.5 py-1 text-[length:var(--conversation-caption-font-size)] font-semibold transition-colors hover:bg-current/25"
+                className="mt-2.5 inline-flex cursor-pointer items-center rounded-control bg-current/15 px-2.5 py-1 text-aro-xs font-semibold transition-colors hover:bg-current/25"
                 onClick={action.onSelect}
                 type="button"
               >

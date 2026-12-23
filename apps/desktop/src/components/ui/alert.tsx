@@ -29,7 +29,7 @@ function Alert({ className, variant, ...props }: React.ComponentProps<'div'> & V
 function AlertTitle({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('col-start-2 line-clamp-1 min-h-4 font-medium tracking-tight text-foreground', className)}
+      className={cn('col-start-2 line-clamp-1 min-h-4 font-medium text-foreground', className)}
       data-slot="alert-title"
       {...props}
     />

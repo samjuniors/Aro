@@ -57,7 +57,7 @@ export function TerminalOutput({ className, text }: TerminalOutputProps) {
       data-selectable-text="true"
       ref={ref}
     >
-      <pre className="w-max min-w-full font-mono text-aro-xs leading-[0.85rem] whitespace-pre text-muted-foreground/70">
+      <pre className="w-max min-w-full font-mono text-aro-xs leading-[0.85rem] whitespace-pre text-muted-foreground">
         {text}
       </pre>
     </div>

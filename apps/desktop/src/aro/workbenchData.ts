@@ -24,7 +24,7 @@ export type Step =
   | { type: 'user'; text: string; at: string; attachments?: string[] }
   | { type: 'text'; text: string; agentId: string }
   | { type: 'thinking'; text: string; ms: number }
-  | { type: 'tool'; tool: ToolName; target?: string; status: 'running' | 'done' | 'error'; ms?: number; lines?: string[]; output?: string[]; diff?: DiffFile }
+  | { type: 'tool'; tool: ToolName; name?: string; target?: string; status: 'running' | 'done' | 'error'; ms?: number; lines?: string[]; output?: string[]; diff?: DiffFile }
   | { type: 'approval'; command: string; reason: string; risk: 'low' | 'medium' | 'high'; state: 'open' | 'allowed' | 'denied' }
   | { type: 'checkpoint'; hash: string; label: string }
 

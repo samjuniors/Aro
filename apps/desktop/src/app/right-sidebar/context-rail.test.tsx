@@ -13,7 +13,7 @@ import {
 } from '@/store/session'
 import { $todosBySession } from '@/store/todos'
 
-import { $rightSidebarSection, $workspaceOpenTabs, setRightSidebarSection } from './store'
+import { $rightSidebarSection, $workspaceOpenTabs, CHAT_TABS_STORAGE_KEY, setRightSidebarSection } from './store'
 
 import { RightSidebarPane } from './index'
 
@@ -31,13 +31,14 @@ function getWorkspaceTab(section: string) {
 
 describe('Right Context Rail', () => {
   beforeEach(() => {
-    $workspaceOpenTabs.set(['files', 'changes', 'terminal', 'search', 'browser', 'plan', 'context', 'git'])
-    setRightSidebarSection('files')
     $todosBySession.set({})
     $activeSessionId.set('test-session')
     $selectedStoredSessionId.set('test-session')
     $workspaceCwdOwner.set('test-session')
     setCurrentCwd('')
+    // Tabs belong to the chat, so select it first.
+    $workspaceOpenTabs.set(['files', 'changes', 'terminal', 'search', 'browser', 'plan', 'context', 'git'])
+    setRightSidebarSection('files')
   })
 
   afterEach(() => {
@@ -189,6 +190,7 @@ describe('Right Context Rail', () => {
       parts: [{ type: 'text', text: 'Review this file.' }],
       attachmentRefs: ['@file:/repo/notes.md']
     }
+
     $workspaceOpenTabs.set(['sources'])
     setRightSidebarSection('sources')
     render(
@@ -224,6 +226,7 @@ describe('Right Context Rail', () => {
     fireEvent.click(searchBtn)
 
     expect($rightSidebarSection.get()).toBe('search')
-    expect(window.localStorage.getItem('conductor.workspace.panel.section')).toBe('search')
+    const saved = JSON.parse(window.localStorage.getItem(CHAT_TABS_STORAGE_KEY) ?? '{}')
+    expect(saved['test-session'].section).toBe('search')
   })
 })

@@ -169,16 +169,16 @@ export const AssistantMessage: FC<AssistantMessageProps> = props => {
 /** The compact stand-in a settled inter-agent reply collapses to (Grok-bots
  *  parity — the transcript shows the event; the text is one click away). */
 const InterAgentCollapsedNotice: FC<{ sender: string }> = ({ sender }) => (
-  <div className="flex max-w-[min(86%,44rem)] flex-col gap-0.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground/60">
+  <div className="flex max-w-[min(86%,44rem)] flex-col gap-0.5 self-center px-2 py-0.5 text-aro-xs leading-5 text-muted-foreground">
     <span className="flex items-center justify-center gap-1.5">
-      <Codicon className="shrink-0 text-muted-foreground/55" name="arrow-small-right" size="0.8125rem" />
+      <Codicon className="shrink-0 text-muted-foreground" name="arrow-small-right" size="0.8125rem" />
       <span className="wrap-anywhere">Replied to {sender}</span>
     </span>
     <details className="self-center">
-      <summary className="cursor-pointer select-none text-center text-muted-foreground/45 hover:text-muted-foreground/70">
+      <summary className="cursor-pointer select-none text-center text-muted-foreground hover:text-foreground">
         show reply
       </summary>
-      <div className="mt-1 max-w-[36rem] rounded-panel border border-(--ui-stroke-tertiary) px-3 py-2 text-left text-aro-sm leading-5 text-foreground/85">
+      <div className="mt-1 max-w-[36rem] rounded-panel border border-(--ui-stroke-tertiary) px-3 py-2 text-left text-aro-sm leading-5 text-foreground">
         {MESSAGE_PARTS}
       </div>
     </details>
@@ -315,7 +315,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
               live session state, same source the model pill reads. */}
           <div
             aria-hidden
-            className="aro-assistant-avatar flex size-7 shrink-0 items-center justify-center rounded-panel font-aro-mono text-[var(--aro-text-2xs,10px)] font-bold text-aro-on-iris shadow-aro-e1"
+            className="aro-assistant-avatar flex size-7 shrink-0 items-center justify-center rounded-panel text-aro-2xs font-semibold text-aro-on-iris shadow-aro-e1"
             data-slot="message-avatar"
           >
             {sessionProvider?.trim().charAt(0).toUpperCase() || 'A'}
@@ -325,7 +325,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
             <div className="mb-1.5 flex flex-wrap items-center gap-2" data-slot="message-attribution">
               <span className="text-aro-sm font-semibold text-aro-ink">{ASSISTANT_PERSONA_NAME}</span>
               {sessionModel ? (
-                <span className="inline-flex items-center rounded-full bg-aro-iris-tint px-2 py-px font-aro-mono text-aro-xs font-medium text-aro-iris-fg">
+                <span className="inline-flex items-center rounded-full bg-aro-iris-tint px-2 py-px text-aro-xs font-medium text-aro-iris-fg">
                   {sessionModel}
                 </span>
               ) : null}

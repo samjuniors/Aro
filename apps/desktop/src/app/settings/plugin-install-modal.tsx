@@ -398,21 +398,21 @@ export function PluginInstallModal() {
         {request?.repo && (
           <div className="space-y-4">
             <div>
-              <div className="mb-1 text-[length:var(--conversation-caption-font-size)] font-medium text-foreground">
+              <div className="mb-1 text-aro-xs font-medium text-foreground">
                 {m.repoLabel}
               </div>
-              <div className="rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2 font-mono text-[length:var(--conversation-caption-font-size)] break-all text-foreground">
+              <div className="rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2 font-mono text-aro-xs break-all text-foreground">
                 {request.repo}
               </div>
               {request.catalogName && (
-                <p className="mt-1 text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                <p className="mt-1 text-aro-xs text-(--ui-text-tertiary)">
                   {m.catalogPinned(request.catalogName, request.sha?.slice(0, 8) ?? '')}
                 </p>
               )}
             </div>
 
             <div className="space-y-3 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-3 py-2.5">
-              <div className="space-y-2 text-[length:var(--conversation-caption-font-size)]">
+              <div className="space-y-2 text-aro-xs">
                 <div className="font-medium text-foreground">
                   {request.catalogName ? m.reviewedHeading : m.securityHeading}
                 </div>
@@ -424,7 +424,7 @@ export function PluginInstallModal() {
                   <div className="font-medium text-foreground">{m.sourceHeading}</div>
                   {sourceLinks.browseUrl && (
                     <ExternalLink
-                      className="text-[length:var(--conversation-caption-font-size)]"
+                      className="text-aro-xs"
                       href={sourceLinks.browseUrl}
                       showExternalIcon
                     >
@@ -442,20 +442,20 @@ export function PluginInstallModal() {
             </div>
 
             {phase === 'probing' && (
-              <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+              <p className="text-aro-xs text-(--ui-text-tertiary)">
                 {m.probing}
               </p>
             )}
 
             {phase === 'error' && probe?.error && (
-              <p className="rounded-panel border border-destructive/30 bg-destructive/10 px-3 py-2 text-[length:var(--conversation-caption-font-size)] text-destructive">
+              <p className="rounded-panel border border-destructive/30 bg-destructive/10 px-3 py-2 text-aro-xs text-destructive">
                 {probe.error}
               </p>
             )}
 
             {phase === 'ready' && probe && (
               <div className="space-y-3">
-                <div className="text-[length:var(--conversation-caption-font-size)] font-medium text-foreground">
+                <div className="text-aro-xs font-medium text-foreground">
                   {m.includesHeading}
                 </div>
 
@@ -469,14 +469,14 @@ export function PluginInstallModal() {
                       />
                       <span className="min-w-0">
                         <span className="block font-medium text-foreground">{m.agentLabel}</span>
-                        <span className="block text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                        <span className="block text-aro-xs text-(--ui-text-tertiary)">
                           {agentTargetHint}
                           {probe.agentName ? ` · ${probe.agentName}` : ''}
                         </span>
                       </span>
                     </label>
                     <label className="block space-y-1 pl-7">
-                      <span className="text-[length:var(--conversation-caption-font-size)] text-foreground">
+                      <span className="text-aro-xs text-foreground">
                         {m.profileLabel}
                       </span>
                       <Select disabled={busy || !installAgent} onValueChange={setTargetProfile} value={targetProfile}>
@@ -504,7 +504,7 @@ export function PluginInstallModal() {
                     />
                     <span className="min-w-0">
                       <span className="block font-medium text-foreground">{m.desktopLabel}</span>
-                      <span className="block text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                      <span className="block text-aro-xs text-(--ui-text-tertiary)">
                         {desktopHalfFromPackage ? m.desktopTargetFromPackage : m.desktopTarget}
                         {desktopHalfFromPackage ? '' : probe.desktopName ? ` · ${probe.desktopName}` : ''}
                       </span>
@@ -513,13 +513,13 @@ export function PluginInstallModal() {
                 )}
 
                 {probe.desktop && !probe.agent && (
-                  <p className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary)">
+                  <p className="text-aro-xs text-(--ui-text-tertiary)">
                     {m.desktopOnlyNote}
                   </p>
                 )}
 
                 {(probe.insecure || (probe.warnings?.length ?? 0) > 0) && (
-                  <div className="flex items-start gap-2 rounded-panel border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[length:var(--conversation-caption-font-size)] text-foreground">
+                  <div className="flex items-start gap-2 rounded-panel border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-aro-xs text-foreground">
                     <AlertTriangle
                       aria-hidden
                       className="mt-0.5 size-3.5 shrink-0 text-amber-600 dark:text-amber-400"
@@ -534,7 +534,7 @@ export function PluginInstallModal() {
 
                 {probe.agent && (
                   <label className="flex items-center justify-between gap-3">
-                    <span className="text-[length:var(--conversation-caption-font-size)] text-foreground">
+                    <span className="text-aro-xs text-foreground">
                       {m.enableAgent}
                     </span>
                     <Switch checked={enableAgent} disabled={busy || !installAgent} onCheckedChange={setEnableAgent} />
@@ -543,7 +543,7 @@ export function PluginInstallModal() {
 
                 {!request.catalogName && (
                   <label className="flex items-center justify-between gap-3">
-                    <span className="text-[length:var(--conversation-caption-font-size)] text-foreground">
+                    <span className="text-aro-xs text-foreground">
                       {m.forceReinstall}
                     </span>
                     <Switch checked={forceReinstall} disabled={busy} onCheckedChange={setForceReinstall} />
@@ -552,7 +552,7 @@ export function PluginInstallModal() {
 
                 {!request.catalogName && probe.agent && (
                   <label className="block space-y-1">
-                    <span className="text-[length:var(--conversation-caption-font-size)] text-foreground">
+                    <span className="text-aro-xs text-foreground">
                       {m.pinToCommit}
                     </span>
                     <Input
@@ -565,7 +565,7 @@ export function PluginInstallModal() {
                       value={pinRef}
                     />
                     <span
-                      className={`block text-[length:var(--conversation-caption-font-size)] ${pinRefInvalid ? 'text-destructive' : 'text-(--ui-text-tertiary)'}`}
+                      className={`block text-aro-xs ${pinRefInvalid ? 'text-destructive' : 'text-(--ui-text-tertiary)'}`}
                     >
                       {pinRefInvalid ? m.pinToCommitInvalid : m.pinToCommitHint}
                     </span>
@@ -575,13 +575,13 @@ export function PluginInstallModal() {
             )}
 
             {installError && (
-              <p className="rounded-panel border border-destructive/30 bg-destructive/10 px-3 py-2 whitespace-pre-wrap text-[length:var(--conversation-caption-font-size)] text-destructive">
+              <p className="rounded-panel border border-destructive/30 bg-destructive/10 px-3 py-2 whitespace-pre-wrap text-aro-xs text-destructive">
                 {installError}
               </p>
             )}
             {installUncertain && (
               <p
-                className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-secondary)"
+                className="text-aro-xs text-(--ui-text-secondary)"
                 role="status"
               >
                 {m.installUncertain}

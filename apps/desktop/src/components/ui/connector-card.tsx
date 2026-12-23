@@ -34,7 +34,7 @@ export interface ConnectorRowProps {
   markLabel: string
 }
 
-const SHELL_CLASS = `${WIDGET_SHELL_CLASS} text-[length:var(--conversation-text-font-size)] text-(--ui-text-primary)`
+const SHELL_CLASS = `${WIDGET_SHELL_CLASS} text-aro-sm text-(--ui-text-primary)`
 
 const MARKS = {
   connected: { Icon: Check, className: 'text-emerald-600 dark:text-emerald-400' },

@@ -15,8 +15,8 @@ interface StatusControlRowProps {
 export function StatusControlRow({ children, className, icon }: StatusControlRowProps) {
   return (
     <StatusRow
-      className={cn('status-control-row text-aro-xs text-muted-foreground/80', className)}
-      leading={icon ? <Codicon className="text-muted-foreground/70" name={icon} size="0.8rem" /> : undefined}
+      className={cn('status-control-row text-aro-xs text-muted-foreground', className)}
+      leading={icon ? <Codicon className="text-muted-foreground" name={icon} size="0.8rem" /> : undefined}
     >
       {children}
     </StatusRow>

@@ -1,6 +1,6 @@
 /* One line above the composer: state, cost and elapsed on the left, the checking panes on the right. */
 .aro-work-strip {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 12px;
   width: 100%; min-height: 28px; padding-inline: 12px 8px;
   font-size: var(--aro-text-sm); color: var(--aro-ink-3);
 }

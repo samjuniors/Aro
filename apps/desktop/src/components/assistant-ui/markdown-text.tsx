@@ -513,8 +513,8 @@ interface MarkdownTextSurfaceProps {
 // Headings shrink to chat scale rather than the prose default (h1≈xl). Kept
 // table-driven so adding/tweaking levels is one row.
 const HEADING_SIZES: Record<'h1' | 'h2' | 'h3' | 'h4', string> = {
-  h1: 'text-[length:calc(1rem*var(--conversation-text-scale,1))] tracking-tight',
-  h2: 'text-[length:calc(0.9375rem*var(--conversation-text-scale,1))] tracking-tight',
+  h1: 'text-[length:calc(1rem*var(--conversation-text-scale,1))] ',
+  h2: 'text-[length:calc(0.9375rem*var(--conversation-text-scale,1))] ',
   h3: 'text-[length:calc(0.875rem*var(--conversation-text-scale,1))]',
   h4: 'text-[length:var(--conversation-text-font-size)]'
 }
@@ -530,7 +530,7 @@ const MARKDOWN_CONTAINER_CLASS_NAME = cn(
   // Suspense fallback, budget-exceeded blocks): unreadable in light mode.
   'prose-pre:text-foreground',
   'prose-a:break-words prose-p:[overflow-wrap:anywhere]',
-  'prose-li:marker:text-muted-foreground/70',
+  'prose-li:marker:text-muted-foreground',
   'prose-code:rounded-control prose-code:px-[0.1875rem] prose-code:py-px prose-code:font-mono prose-code:text-[0.9em] prose-code:font-normal prose-code:before:content-none prose-code:after:content-none',
   '[&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&>*+*]:mt-(--paragraph-gap)'
 )
@@ -543,7 +543,7 @@ function HugeTextFallback({ containerClassName, text }: { containerClassName?: s
   return (
     <div
       className={cn(
-        'aui-md w-full max-w-none overflow-hidden rounded-panel border border-(--ui-stroke-tertiary) font-mono text-aro-xs leading-relaxed text-foreground/90',
+        'aui-md w-full max-w-none overflow-hidden rounded-panel border border-(--ui-stroke-tertiary) font-mono text-aro-xs leading-relaxed text-foreground',
         containerClassName
       )}
     >

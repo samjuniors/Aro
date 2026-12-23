@@ -178,7 +178,7 @@ export function DetailColumn({
         <div className="mx-auto max-w-2xl space-y-5 px-5 py-4">{children}</div>
       </div>
       {footer && (
-        <div className="mx-auto w-full max-w-2xl shrink-0 px-5 pb-3 pt-1.5 text-right text-aro-xs text-muted-foreground/50">
+        <div className="mx-auto w-full max-w-2xl shrink-0 px-5 pb-3 pt-1.5 text-right text-aro-xs text-muted-foreground">
           {footer}
         </div>
       )}
@@ -211,7 +211,7 @@ const DETAIL_PANE_COLLAPSED_PX = 4
 // finding 6), without changing how the button looks or lays out. The 2.5.5
 // enhanced 44px target is deliberately not met here.
 export const ICON_BUTTON =
-  "size-5 relative cursor-pointer rounded-control text-muted-foreground/70 before:absolute before:-inset-0.5 before:content-[''] hover:bg-(--ui-control-active-background) hover:text-foreground"
+  "size-5 relative cursor-pointer rounded-control text-muted-foreground before:absolute before:-inset-0.5 before:content-[''] hover:bg-(--ui-control-active-background) hover:text-foreground"
 
 export function DetailPane({
   actions,
@@ -410,7 +410,7 @@ export function ListStripButton({
     <button
       className={cn(
         'cursor-pointer text-aro-xs font-medium transition-colors disabled:opacity-40',
-        active ? 'text-foreground' : 'text-muted-foreground/70 hover:text-foreground'
+        active ? 'text-foreground' : 'text-muted-foreground hover:text-foreground'
       )}
       disabled={disabled}
       onClick={onClick}
@@ -475,13 +475,13 @@ export function CapRow({
           <span
             className={cn(
               'block truncate text-aro-sm',
-              enabled ? 'font-medium text-foreground/85' : 'font-normal text-muted-foreground/60'
+              enabled ? 'font-medium text-foreground' : 'font-normal text-muted-foreground'
             )}
           >
             {title}
           </span>
           {subtitle != null && (
-            <span className="flex min-w-0 items-center gap-1 text-aro-xs text-muted-foreground/50">
+            <span className="flex min-w-0 items-center gap-1 text-aro-xs text-muted-foreground">
               {typeof subtitle === 'string' ? <span className="truncate">{subtitle}</span> : subtitle}
             </span>
           )}

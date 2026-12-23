@@ -5,6 +5,7 @@ import { memo, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRe
 import { $aroRuntimeStatus } from '@/adapters/runtime'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tip } from '@/components/ui/tooltip'
 import {
   getOfficialSkills, getSkillHubSources, prepareSkillHubMutation,
@@ -271,7 +272,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
           dragging ? 'bg-(--ui-stroke-secondary)' : 'group-hover/hubsash:bg-(--ui-stroke-secondary)')} />
       </div>
       <div className="flex shrink-0 items-center justify-between px-3 py-1.5">
-        <span className="text-[var(--aro-text-2xs,10px)] font-medium text-(--ui-text-tertiary)">
+        <span className="text-aro-2xs font-medium text-(--ui-text-tertiary)">
           {h.pickerTitle} · OLYQA
         </span>
         <div className="flex items-center gap-1">
@@ -294,15 +295,17 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
             <Input aria-label={t.aroHub.searchAria} className="min-w-32 flex-1"
               onChange={event => setSearchText(event.target.value)} placeholder={t.aroHub.searchPlaceholder}
               size="sm" type="search" value={searchText} />
-            <select aria-label={t.aroHub.sourceAria}
-              className="h-8 max-w-40 rounded-control border border-(--ui-stroke-secondary) bg-(--ui-bg-quinary) px-2 text-[var(--aro-text-xs,12px)] text-foreground"
-              onChange={event => { setSourceFilter(event.target.value); setSelectedId(null); setScanId(null) }}
-              value={sourceFilter}>
-              <option value="all">{t.aroHub.allSources}</option>
-              {(sourcesQuery.data?.sources ?? []).filter(item => item.searchable !== false).map(item => (
-                <option key={item.id} value={item.id}>{item.label}</option>
-              ))}
-            </select>
+            <Select onValueChange={value => { setSourceFilter(value); setSelectedId(null); setScanId(null) }} value={sourceFilter}>
+              <SelectTrigger aria-label={t.aroHub.sourceAria} className="w-40" size="sm">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">{t.aroHub.allSources}</SelectItem>
+                {(sourcesQuery.data?.sources ?? []).filter(item => item.searchable !== false).map(item => (
+                  <SelectItem key={item.id} value={item.id}>{item.label}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <Button aria-label={t.aroHub.refreshAria} onClick={() => {
               void sourcesQuery.refetch()
               void officialQuery.refetch()
@@ -311,7 +314,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
           </div>
           <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-panel border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
             <div aria-label={t.aroHub.resultsAria} className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r">
-              <div className="sticky top-0 border-b border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-2 py-1 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">
+              <div className="sticky top-0 border-b border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-2 py-1 text-aro-2xs text-(--ui-text-tertiary)">
                 {debouncedText ? 'Search results' : 'Bundled & featured'}
                 {searchQuery.data?.timed_out.length ? ' · some sources timed out' : ''}
               </div>
@@ -337,23 +340,23 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                     setMutationPlan(null)
                     setMutationError(null)
                   }} type="button">
-                  <span className="flex w-full items-center justify-between gap-2 text-[var(--aro-text-xs,12px)] font-medium">
+                  <span className="flex w-full items-center justify-between gap-2 text-aro-xs font-medium">
                     <span className="truncate">{item.name}</span>
-                    <span className="shrink-0 text-[var(--aro-text-2xs,10px)] font-normal text-(--ui-text-tertiary)">
+                    <span className="shrink-0 text-aro-2xs font-normal text-(--ui-text-tertiary)">
                       {installedNames.has(item.name) || Boolean(sourcesQuery.data?.installed[item.identifier]) ? 'Installed' : item.source}
                     </span>
                   </span>
-                  <span className="line-clamp-2 text-[var(--aro-text-2xs,10px)] text-(--ui-text-tertiary)">{item.description}</span>
+                  <span className="line-clamp-2 text-aro-2xs text-(--ui-text-tertiary)">{item.description}</span>
                 </button>
               ))}
             </div>
-            <div className="min-h-0 overflow-y-auto p-3 text-[var(--aro-text-xs,12px)]">
+            <div className="min-h-0 overflow-y-auto p-3 text-aro-xs">
               {selected ? (
                 <>
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{selected.name}</p>
-                      <p className="break-all text-[var(--aro-text-2xs,10px)] text-muted-foreground">
+                      <p className="break-all text-aro-2xs text-muted-foreground">
                         {selected.identifier} · {selected.trust_level}
                       </p>
                     </div>
@@ -414,7 +417,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                     </div>
                   )}
                   {scanId !== selected.identifier && (
-                    <p className="mt-2 text-[var(--aro-text-2xs,10px)] text-muted-foreground">
+                    <p className="mt-2 text-aro-2xs text-muted-foreground">
                       Run a security check before installing a skill.
                     </p>
                   )}
@@ -449,11 +452,11 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
                       <p className="text-destructive">{errorText(previewQuery.error)}</p>
                     ) : (
                       <>
-                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-(--ui-bg-quinary) p-2 font-mono text-[var(--aro-text-mono,12.5px)] text-(--ui-text-secondary)">
+                        <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded-control bg-(--ui-bg-quinary) p-2 font-mono text-aro-mono text-(--ui-text-secondary)">
                           {previewQuery.data?.skill_md || selected.description || 'No SKILL.md content returned.'}
                         </pre>
                         {previewQuery.data?.files.length ? (
-                          <p className="mt-1 text-[var(--aro-text-2xs,10px)] text-muted-foreground">
+                          <p className="mt-1 text-aro-2xs text-muted-foreground">
                             {previewQuery.data.files.length} file(s) in bundle
                           </p>
                         ) : null}
@@ -466,7 +469,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
               )}
             </div>
           </div>
-          <p className="shrink-0 px-1 text-[var(--aro-text-2xs,10px)] leading-4 text-(--ui-text-quaternary)">
+          <p className="shrink-0 px-1 text-aro-2xs leading-4 text-(--ui-text-quaternary)">
             Results come from bundled skills and configured public registries. Installing requires a successful scan.
           </p>
         </div>

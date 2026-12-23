@@ -495,51 +495,53 @@ export function AroModelMenuPanel({ children, ...props }: ModelMenuHostProps & {
   return (
     <div data-aro-model-menu="" data-view="quick">
       <div className="aro-pick-label">{c.modelHeading}</div>
-      <div aria-label={c.modelHeading} className="aro-pick-list" role="menu">
-        {shortList.map(row => (
-          <ModelRowButton current={isCurrent(row)} key={row.key} onPick={pick} row={row} />
-        ))}
+      <div aria-label={c.modelHeading} role="menu">
+        <div className="aro-pick-list">
+          {shortList.map(row => (
+            <ModelRowButton current={isCurrent(row)} key={row.key} onPick={pick} row={row} />
+          ))}
+        </div>
+        {stop ? (
+          <>
+            <div aria-hidden className="aro-pick-rule" />
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="aro-pick-all">
+                <span className="flex-1">{c.effort}</span>
+                <span className="aro-pick-value">{c.levels[stop]}</span>
+              </DropdownMenuSubTrigger>
+              <DropdownMenuSubContent className="aro-pick-pop min-w-[180px] p-1">
+                {ladder.map(level => (
+                  <DropdownMenuItem
+                    className="aro-pick-row"
+                    data-current={level === stop ? '' : undefined}
+                    key={level}
+                    onSelect={event => {
+                      event.preventDefault()
+                      engine.setEffort(level)
+                    }}
+                  >
+                    <span className="aro-pick-name flex-1">{c.levels[level]}</span>
+                    {level === stop ? <CheckGlyph /> : null}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuSubContent>
+            </DropdownMenuSub>
+          </>
+        ) : null}
+        <div aria-hidden className="aro-pick-rule" />
+        <DropdownMenuItem
+          className="aro-pick-all"
+          onSelect={event => {
+            event.preventDefault()
+            setView('all')
+          }}
+        >
+          <span>{c.allModels}</span>
+          <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
+            <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
+          </svg>
+        </DropdownMenuItem>
       </div>
-      {stop ? (
-        <>
-          <div aria-hidden className="aro-pick-rule" />
-          <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="aro-pick-all">
-              <span className="flex-1">{c.effort}</span>
-              <span className="aro-pick-value">{c.levels[stop]}</span>
-            </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="aro-pick-pop min-w-[180px] p-1">
-              {ladder.map(level => (
-                <DropdownMenuItem
-                  className="aro-pick-row"
-                  data-current={level === stop ? '' : undefined}
-                  key={level}
-                  onSelect={event => {
-                    event.preventDefault()
-                    engine.setEffort(level)
-                  }}
-                >
-                  <span className="aro-pick-name flex-1">{c.levels[level]}</span>
-                  {level === stop ? <CheckGlyph /> : null}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuSubContent>
-          </DropdownMenuSub>
-        </>
-      ) : null}
-      <div aria-hidden className="aro-pick-rule" />
-      <DropdownMenuItem
-        className="aro-pick-all"
-        onSelect={event => {
-          event.preventDefault()
-          setView('all')
-        }}
-      >
-        <span>{c.allModels}</span>
-        <svg aria-hidden="true" height="12" viewBox="0 0 12 12" width="12">
-          <path d="M4.5 2.5 8 6 4.5 9.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeWidth="1.6" />
-        </svg>
-      </DropdownMenuItem>
       {engine.fastControl.kind !== 'none' ? (
         <>
           <div aria-hidden className="aro-pick-rule" />

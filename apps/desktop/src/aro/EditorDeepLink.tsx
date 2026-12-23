@@ -186,7 +186,7 @@ export function AroIdeHandoffButton({
     <Tip label={`Deep-link to ${filePath}${line !== undefined ? `:${line}` : ''} in ${ideMeta.name}`}>
       <Button
         aria-label={displayLabel}
-        className={cn('gap-1.5 font-aro-mono text-aro-xs', className)}
+        className={cn('gap-1.5 text-aro-xs', className)}
         onClick={handleClick}
         size={size}
         variant={variant}
@@ -229,7 +229,7 @@ export function AroIdeSelector({ forceEnabled, onSelect, className }: AroIdeSele
             aria-checked={isSelected}
             aria-label={item.name}
             className={cn(
-              'flex items-center gap-1.5 rounded-control px-2 py-1 font-aro-mono text-aro-xs transition-colors',
+              'flex items-center gap-1.5 rounded-control px-2 py-1 text-aro-xs transition-colors',
               isSelected
                 ? 'bg-aro-raise font-medium text-aro-ink shadow-aro-e1 border border-aro-line'
                 : 'text-aro-ink-3 hover:text-aro-ink hover:bg-aro-hover/60',
@@ -293,7 +293,7 @@ export function AroIdeHandoffPanel({
       <div className="flex flex-wrap items-center gap-2 rounded-control border border-aro-line-soft bg-aro-sunken p-2">
         <input
           aria-label={t.aroIde.targetPath}
-          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+          className="h-[26px] min-w-[200px] flex-1 rounded-control border border-aro-line-soft bg-aro-bg px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
           onChange={(e) => setTestPath(e.target.value)}
           placeholder={t.aroIde.pathPh}
           type="text"
@@ -301,7 +301,7 @@ export function AroIdeHandoffPanel({
         />
         <input
           aria-label={t.aroIde.targetLine}
-          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 font-aro-mono text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+          className="h-[26px] w-20 rounded-control border border-aro-line-soft bg-aro-bg px-2 text-aro-xs text-aro-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
           onChange={(e) => {
             const val = parseInt(e.target.value, 10)
             setTestLine(isNaN(val) ? undefined : val)
@@ -329,7 +329,7 @@ export function AroIdeHandoffPanel({
         />
       </div>
 
-      <div className="flex items-center gap-2 truncate font-aro-mono text-aro-xs text-aro-ink-3">
+      <div className="flex items-center gap-2 truncate text-aro-xs text-aro-ink-3">
         <span className="shrink-0 text-aro-iris-soft">Generated Link:</span>
         <span className="truncate text-aro-ink-2 select-all">{activeLink}</span>
       </div>
