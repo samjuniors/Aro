@@ -1,10 +1,10 @@
 /**
- * A1 nav-stubs closure (D-0031/D-0035) — the sidebar's Skills and Connectors
+ * A1 nav-stubs closure — the sidebar's Skills and Connectors
  * rows must NAVIGATE to the capabilities page on their own tab instead of
  * toggling a highlight, and the active row must be derived from the current
  * route so `aria-current="page"` is truthful. The Projects row keeps its
  * highlight toggle (its destination is the in-sidebar projects tree, not a
- * routed view — D-0035), and the Settings row gains the same route-derived
+ * routed view), and the Settings row gains the same route-derived
  * active contract.
  *
  * The sidebar is rendered for real inside a MemoryRouter; only the IO-bearing
@@ -108,7 +108,7 @@ afterEach(() => {
   cleanup()
 })
 
-describe('AroSidebar main navigation (D-0031 closure)', () => {
+describe('AroSidebar main navigation', () => {
   it('starts a controller-owned fresh draft without inserting a phantom session row', () => {
     renderSidebarAt('/settings')
     const request = $freshSessionRequest.get()
@@ -198,8 +198,11 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     expect($pinnedSessionIds.get()).toEqual([])
     $sessions.set([])
   })
-  it('renders Pinned section header with down arrow toggle and handles expand/collapse', () => {
+  it('shows the Pinned section only once something is pinned, and it folds', () => {
+    $sessions.set([{ id: 's-pin', title: 'Fix login bug' }] as any)
     renderSidebarAt('/')
+    expect(screen.queryByRole('button', { name: 'Collapse Pinned' })).toBeNull()
+    act(() => $pinnedSessionIds.set(['s-pin']))
 
     // Pinned section button defaults to expanded ("Collapse Pinned")
     const pinnedHeader = screen.getByRole('button', { name: 'Collapse Pinned' })
@@ -213,6 +216,18 @@ describe('AroSidebar Pinned & Projects collapsible sections', () => {
     // Clicking again expands it
     fireEvent.click(screen.getByRole('button', { name: 'Expand Pinned' }))
     expect(screen.getByRole('button', { name: 'Collapse Pinned' })).toBeDefined()
+    $pinnedSessionIds.set([])
+    $sessions.set([])
+  })
+
+  it('folds the tasks outside any project', () => {
+    $sessions.set([{ id: 's-loose', title: 'Fix login bug' }] as any)
+    renderSidebarAt('/')
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks' }))
+    expect(screen.queryByRole('button', { name: 'Fix login bug' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Tasks' }))
+    expect(screen.getByRole('button', { name: 'Fix login bug' })).toBeDefined()
+    $sessions.set([])
   })
 
   it('renders Projects section header with down arrow toggle and handles expand/collapse', () => {

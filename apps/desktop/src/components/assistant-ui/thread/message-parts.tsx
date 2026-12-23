@@ -204,8 +204,8 @@ const ThinkingDisclosure: FC<{
 }> = ({ children, completedAt, messageRunning = false, pending = false, timestamp, timerKey }) => {
   const { t } = useI18n()
   const reasoningCollapsedByDefault = useStore($reasoningCollapsedByDefault)
-  // `null` = no explicit user toggle yet. Live reasoning remains visible by
-  // default, unless the user opts into the low-jitter collapsed presentation.
+  // `null` = no explicit user toggle yet. Reasoning rests collapsed unless the
+  // user turned that preference off, which restores the live preview.
   const [userOpen, setUserOpen] = useState<boolean | null>(null)
   const elapsed = useElapsedSeconds(pending, timerKey)
   const thoughtFor = useMeasuredDuration(pending, timerKey)
@@ -307,10 +307,7 @@ const ThinkingDisclosure: FC<{
         type="button"
       >
         <IconBrain className="shrink-0 text-aro-plum" size={12} />
-        <span className="font-aro-sans text-aro-xs font-semibold tracking-wider text-aro-ink-4 uppercase">
-          reasoning
-        </span>
-        <span className={cn('min-w-0 flex-1 truncate font-aro-sans text-aro-sm text-aro-ink-3 italic', pending && 'animate-pulse')}>
+        <span className={cn('min-w-0 flex-1 truncate font-aro-sans text-aro-sm text-aro-ink-3', pending && 'animate-pulse')}>
           {thoughtLabel}
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs tabular-nums text-aro-ink-4">

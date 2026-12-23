@@ -7,10 +7,6 @@
   backdrop-filter: none;
 }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:has(.aro-pinned-summary) [data-slot='composer-bounds'] {
-  margin-inline-end: 0;
-}
-
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] > [data-slot='aui_thread-content'] {
   width: min(736px, calc(100% - 32px));
   max-width: 736px;

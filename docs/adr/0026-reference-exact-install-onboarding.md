@@ -8,4 +8,4 @@ The Windows EXE uses the existing Electron package and NSIS install engine. Its 
 
 The app uses the reference's compact native welcome frame and bottom actions. Sign in opens Aro's account-provider list. The API key path also offers deferral. Nous is one optional provider. Existing runtime choices and configured-return behavior retain their owners. Post-connection display preferences use Aro's existing settings. The reference's funding screen maps to Aro's real model selection and readiness.
 
-Reference screenshots and source measurements are documented in [research46](../research/46-reference-exact-install-onboarding.md). The Aro wordmark uses Aro geometry. Montserrat is distributed with its SIL OFL license under Desktop's public licenses directory.
+Reference screenshots and source measurements were recorded during the design study. The Aro wordmark uses Aro geometry. Montserrat is distributed with its SIL OFL license under Desktop's public licenses directory.

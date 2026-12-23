@@ -22,7 +22,7 @@ Pick whichever fits the moment. They share state, so you can start a session in 
 
 ## Install
 
-Download the app from the [OLYQA Desktop product page](https://github.com/samjuniors/Aro/releases), or follow the [installation instructions for OLYQA Desktop](../getting-started/installation.md).
+Download the app from the [OLYQA Desktop product page](https://github.com/samjuniors/OLYQA/releases), or follow the [installation instructions for OLYQA Desktop](../getting-started/installation.md).
 
 If you already have OLYQA installed, simply run
 

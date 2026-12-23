@@ -121,7 +121,7 @@ Windows user, administrators, a debugger, in-process plugins, or OS-level memory
 Node and Python strings cannot promise timely zeroization. Do not include credential
 payloads in crash data, HTTP logging, support bundles, command arguments, or subprocess
 environments. See the [architecture proposal](../architecture/0033-windows-provider-key-vault.md)
-and [release gate](public_release_security_audit.md) for integration requirements.
+and [release process](../RELEASING.md) for integration requirements.
 
 ## Rules (enforced by review and by the tests listed)
 

@@ -26,7 +26,7 @@ _ORPHAN_RESCUE_REF_MAX_AGE_DAYS = 30
 _GIT_TEXT_KW = dict(capture_output=True, text=True, encoding="utf-8", errors="replace",
                    creationflags=windows_hide_flags())
 _BAR = "=" * 68
-_UPSTREAM_ADD_CMD = "git remote add upstream https://github.com/samjuniors/Aro.git"
+_UPSTREAM_ADD_CMD = "git remote add upstream https://github.com/samjuniors/OLYQA.git"
 
 
 def _git_ok(git_cmd, args, cwd, **kw) -> bool:
@@ -240,10 +240,10 @@ def _print_parked_branch_kept_notice(current_branch: str, target_branch: str, un
 OFFICIAL_REPO_URLS = {
     f"{prefix}{repo}{suffix}"
     for prefix in ("https://github.com/", "git@github.com:")
-    for repo in ("samjuniors/Aro", "samjuniors/aro")
+    for repo in ("samjuniors/OLYQA", "samjuniors/aro")
     for suffix in (".git", "")
 }
-OFFICIAL_REPO_URL = "https://github.com/samjuniors/Aro.git"
+OFFICIAL_REPO_URL = "https://github.com/samjuniors/OLYQA.git"
 SKIP_UPSTREAM_PROMPT_FILE = ".skip_upstream_prompt"
 
 
@@ -308,7 +308,7 @@ def _offer_upstream_remote(git_cmd: list[str], cwd: Path, *, assume_yes: bool, i
     from aro_cli.update_cmd import _add_upstream_remote, _mark_skip_upstream_prompt
     print(
         "\nℹ Your fork is not tracking the official OLYQA repository.\n"
-        "  This means you may miss updates from samjuniors/Aro.\n"
+        "  This means you may miss updates from samjuniors/OLYQA.\n"
     )
     if assume_yes or (input_fn is None and not (sys.stdin.isatty() and sys.stdout.isatty())):
         print(f"  Skipping upstream setup (non-interactive run).\n  Add it later with: {_UPSTREAM_ADD_CMD}")
@@ -414,7 +414,7 @@ _FETCH_FAILURE_RULES = (
     # key (or lack of one) was the cause (#82169).
     (lambda s: "Permission denied (publickey)" in s or "Host key verification failed" in s,
      "✗ SSH authentication failed — check your SSH key is added to GitHub, or switch"
-     " `origin` to HTTPS: `git remote set-url origin https://github.com/samjuniors/Aro.git`."),
+     " `origin` to HTTPS: `git remote set-url origin https://github.com/samjuniors/OLYQA.git`."),
 )
 
 

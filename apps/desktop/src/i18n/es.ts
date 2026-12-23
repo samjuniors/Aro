@@ -4115,7 +4115,17 @@ export const esOverrides = {
     changes: 'Cambios',
     fleet: 'Flota',
     viewSources: 'Ver fuentes',
-    noActivity: 'Aún no hay actividad en esta sesión'
+    addConnector: 'Añadir un conector'
+  },
+  aroWorkStrip: {
+    ready: 'Listo',
+    working: 'Trabajando',
+    waiting: 'Esperándote',
+    offline: 'Sin conexión',
+    cost: 'Costo de la sesión',
+    review: 'Revisar',
+    audit: 'Auditoría',
+    details: 'Detalles'
   },
   aroHub: {
     hubAria: 'Centro de habilidades de OLYQA',
@@ -4438,6 +4448,7 @@ export const esOverrides = {
     replay: 'Repetir el recorrido'
   },
   aroSidebar: {
+    noFolder: 'Sin carpeta',
     runningTurn: 'Turno en curso',
     sessionError: 'Error de sesión',
     archiveChat: 'Archivar chat',
@@ -4465,7 +4476,6 @@ export const esOverrides = {
     activeSessions: 'Sesiones activas',
     newProject: 'Nuevo proyecto',
     createProject: 'Crear proyecto',
-    unassignedSessions: 'Sesiones sin asignar',
     recents: 'Recientes',
     newBotChat: 'Nuevo chat de bot',
     searchBots: 'Buscar bots y chats',
@@ -6317,6 +6327,7 @@ export const esOverrides = {
       attachingFile: 'Adjuntando…'
     },
     approval: {
+      sentLabel: 'Lo que envió OLYQA',
       gatewayDisconnected:
         'OLYQA está sin conexión ahora mismo. El comando sigue esperando tu respuesta (hasta que se agote el tiempo de aprobación). Reconéctate y vuelve a enviarla.',
       sendFailed: 'No se pudo enviar tu respuesta',

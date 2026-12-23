@@ -11,4 +11,4 @@ The renderer owns ephemeral zoom presentation, viewport presets and menu state. 
 
 Alternatives: restyling the whole shell would exceed this request; a second browser implementation would duplicate the existing pane; changing Python packages would not fix the reproduced ABI mismatch. The existing production preview pane is extended instead.
 
-Unfinished acceptance: exact visual/motion equivalence, native guest interaction and the unimplemented find/print/data/extension management options. Device presets constrain maximum width rather than emulate hardware. Current Computer Use permission denials prevent a visual finish pass. See [research47](../research/47-teardown-browser-panel.md).
+Unfinished acceptance: exact visual/motion equivalence, native guest interaction and the unimplemented find/print/data/extension management options. Device presets constrain maximum width rather than emulate hardware. Current Computer Use permission denials prevent a visual finish pass.

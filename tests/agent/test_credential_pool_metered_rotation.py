@@ -1,4 +1,4 @@
-"""CW-14: a subscription (OAuth) credential that hits its limit must not move the chat onto a metered API key
+"""a subscription (OAuth) credential that hits its limit must not move the chat onto a metered API key
 silently. By default the rotation still happens but the turn carries a visible billing notice; with
 ``credential_pool_allow_metered_rotation: false`` in the profile's config.yaml the pool never selects the key.
 Real pool, real recovery helper, real config loader against the test's temp HERMES_HOME."""

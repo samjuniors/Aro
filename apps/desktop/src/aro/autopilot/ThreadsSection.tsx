@@ -4,13 +4,11 @@ import { useState } from 'react'
 
 import { pluginRest } from '@/api/plugins'
 import {
-  IconBook,
   IconCheck,
   IconChevronDown,
   IconChevronRight,
   IconFolder,
   IconLayers,
-  IconList,
   IconSearch,
   IconSpinner
 } from '@/aro/Icons'
@@ -42,7 +40,7 @@ export function ThreadsSection() {
     return <ThreadsSetup />
   }
 
-  return openId ? <ThreadView id={openId} /> : <ProjectPanel />
+  return openId ? <ThreadView id={openId} /> : <ThreadList />
 }
 
 export function ThreadsSetup() {
@@ -80,39 +78,6 @@ export function ThreadsSetup() {
       >
         {busy ? a.enabling : a.enable}
       </button>
-    </div>
-  )
-}
-
-type PanelTab = 'context' | 'threads'
-
-/** Threads | Context, like the side panel of a Claude project. */
-function ProjectPanel() {
-  const { t } = useI18n()
-  const p = t.aroAutopilot.panel
-  const [tab, setTab] = useState<PanelTab>('threads')
-
-  return (
-    <div className="flex h-full min-h-0 flex-col" data-aro-project-panel="">
-      <div className="flex items-center gap-1 px-3 pt-3" role="tablist">
-        {(['threads', 'context'] as const).map(id => (
-          <button
-            aria-selected={tab === id}
-            className={cn(
-              'flex items-center gap-1.5 rounded-control px-2.5 py-1 text-aro-sm duration-aro-fast',
-              tab === id ? 'bg-aro-hover font-medium text-aro-ink' : 'text-aro-ink-3 hover:text-aro-ink'
-            )}
-            key={id}
-            onClick={() => setTab(id)}
-            role="tab"
-            type="button"
-          >
-            {id === 'threads' ? <IconList size={14} /> : <IconBook size={14} />}
-            {p[id]}
-          </button>
-        ))}
-      </div>
-      {tab === 'threads' ? <ThreadList /> : <ProjectContext />}
     </div>
   )
 }
@@ -242,8 +207,8 @@ function ThreadList() {
   )
 }
 
-/** The project's Instructions (sent to the lead chat) and its folder. */
-function ProjectContext() {
+/** The project's Instructions (sent to the lead chat) and its folder, shown at the top of the Context tab. */
+export function ProjectContext() {
   const { t } = useI18n()
   const p = t.aroAutopilot.panel
   const project = useStore($autopilotProject)
@@ -251,7 +216,7 @@ function ProjectContext() {
   const [saving, setSaving] = useState(false)
 
   if (!project) {
-    return <p className="p-4 text-aro-sm text-aro-ink-3">{p.noProject}</p>
+    return null
   }
 
   const save = async () => {
@@ -268,7 +233,7 @@ function ProjectContext() {
   }
 
   return (
-    <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-3" data-aro-project-context="">
+    <div className="space-y-3" data-aro-project-context="">
       <section className="rounded-panel border border-aro-line-soft bg-aro-raise p-3">
         <h4 className="text-aro-sm font-medium text-aro-ink">{p.instructions}</h4>
         {draft === null ? (

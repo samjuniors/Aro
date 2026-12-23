@@ -499,7 +499,7 @@ def _(rid, params: dict) -> dict:
 
 _ARO_NO_DIAGNOSTICS_UPLOAD = (
     "OLYQA does not upload diagnostics. Run `olyqa debug share --local` and attach the output to an issue at "
-    "https://github.com/samjuniors/Aro/issues."
+    "https://github.com/samjuniors/OLYQA/issues."
 )
 
 

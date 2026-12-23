@@ -95,7 +95,7 @@ metadata:
 - If the description contains a `:`, wrap it in double quotes or YAML parses it as a mapping and the docs generator crashes. Quotes don't count toward the 60.
 
 Good: `Track named companies for material news with cited digests.`
-Bad: `Use when a user asks to monitor named competitors or companies for product launches, pricing changes, funding, ...` (240 chars — rejected in review)
+Bad: `Use when a user asks to monitor named organizations for product launches, pricing changes, funding, ...` (240 chars — rejected in review)
 
 ### `author` rules
 

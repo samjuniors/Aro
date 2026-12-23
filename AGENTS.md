@@ -6,8 +6,7 @@
 > place: the `aro` command (an old name for `olyqa`), `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
 > the `com.samjuniors.aro*` app ids and the desktop userData folder
 > (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
-> env vars are unchanged too. See `docs/research/04-rebrand-log.md`. For focused
-> session reading per task, consult `.agent/aro-program/CONTEXT-MAP.md`.
+> env vars are unchanged too. See `docs/brand/BRAND.md` and `NOTICE` for identity and attribution guidance.
 
 Instructions for AI coding assistants and developers working on the OLYQA codebase.
 This root file holds only what applies everywhere. Each area has its own `AGENTS.md` (aim for
@@ -53,7 +52,7 @@ grow: expansive at the edges, conservative at the waist.
 
 ### What we want
 
-- **Fix real bugs, well.** Reproduce the symptom on current `AroMain`, point to the exact line
+- **Fix real bugs, well.** Reproduce the symptom on current `OLYQA`, point to the exact line
   where it manifests, and fix the whole bug class — sibling call paths included.
 - **Expand reach at the edges.** New adapters, channels, providers, models, desktop/TUI/
   dashboard features land routinely, including large ones — as long as they integrate with
@@ -113,7 +112,7 @@ grow: expansive at the edges, conservative at the waist.
 ### Before you call it a bug — verify the premise (and when NOT to close)
 
 Verify the claim AND the intent against the codebase before writing or merging a fix: a
-reproduction on current `AroMain` plus the exact line where the bug manifests. Isolation,
+reproduction on current `OLYQA` plus the exact line where the bug manifests. Isolation,
 absences and closed directions are often deliberate; when unsure, leave the PR open and ask.
 Patterns and real examples (read when reviewing or triaging a PR): `docs/engineering/agents/contribution-reference.md`.
 
@@ -295,8 +294,8 @@ quarantine and plugin rules, before touching dependencies: `docs/engineering/age
 ## Commits, Merges, PRs
 
 - **Review the actual change against the current target before merging.** For a PR targeting
-  `AroMain`, fetch it with `git fetch origin AroMain`. From a clean checkout of the PR branch,
-  rebase unpublished commits onto `origin/AroMain`, or merge `origin/AroMain` into a published PR
+  `OLYQA`, fetch it with `git fetch origin OLYQA`. From a clean checkout of the PR branch,
+  rebase unpublished commits onto `origin/OLYQA`, or merge `origin/OLYQA` into a published PR
   branch to avoid rewriting its history. For a stacked PR, use its actual base branch instead.
   Resolve conflicts deliberately, rerun applicable checks, and inspect the landed diff for
   unintended changes.
@@ -418,7 +417,7 @@ extract, not to regex around it.
 | `cron/`, kanban (`hermes_cli/kanban*.py`, `tools/kanban_tools.py`, `plugins/kanban/`) | `cron/AGENTS.md` | Scheduler invariants, job fields, kanban board/dispatcher |
 | `gateway/platforms/` new adapter | `gateway/platforms/ADDING_A_PLATFORM.md` | Step-by-step adapter guide |
 | profiles / multiplex / secret scope (any area) | `gateway/AGENTS.md` § Profile scope, `website/docs/user-guide/multi-profile-gateways.md` § What is isolated per profile | which execution points bind scope, what is isolated per profile |
-| Prototype → Desktop UI mapping (`prototype/` → `apps/desktop/`) | `docs/engineering/agents/ui-mapping-master.md` (**mandatory** before changing `apps/desktop` for that work) | Semantic mapping, Hermes functional authority, no fake state, definition of done |
+| Design prototype → Desktop UI mapping (`apps/desktop/`) | `docs/engineering/agents/ui-mapping-master.md` (**mandatory** before changing `apps/desktop` for that work) | Semantic mapping, Hermes functional authority, no fake state, definition of done |
 | Reviewing/triaging a PR, security reports, dependency changes | `docs/engineering/agents/contribution-reference.md` | Premise checks and real close examples, `SECURITY.md` routing, full pinning policy |
 
 Long-form background lives in `website/docs/developer-guide/` (agent-loop, prompt-assembly,

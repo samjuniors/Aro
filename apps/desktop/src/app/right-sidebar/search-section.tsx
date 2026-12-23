@@ -15,7 +15,7 @@ interface SearchSectionProps {
  * CODE SEARCH SECTION — workspace grep-over-files tab.
  *
  * Contract refs:
- * - Feature id: `code-search` (port/FEATURE_MAP.md — local).
+ * - Feature id: `code-search` (local).
  * - Surfaces `adapters.codeSearch` (src/adapters/code-search.ts) as a right-rail panel tab.
  * - Honest local-only scanning via renderer fs bridge (readDesktopDir/readDesktopFileText).
  * - BACKEND-TODO(code-search): [D-10, research/11 §2] grep over workspace via future search RPC.

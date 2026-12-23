@@ -1,9 +1,8 @@
 # ADR 0038: Billing-class guard on credential-pool rotation
 Status: proposed
-Date / Author: 2026-12-18 / scheduled competitor watch (CW-14), awaiting founder review
+Date / Author: 2026-12-18 / OLYQA engineering review
 
-Context: Claude Code 2.1.348 (2026-12-15) stops before continuing a chat on another account. Step 1 of CW-14
-checked Aro: when a pool holds a subscription (OAuth) credential and an API key for the same provider (the key is
+Context: When a pool holds a subscription (OAuth) credential and an API key for the same provider (the key is
 often auto-seeded from an environment variable), a 429/402 on the subscription rotates the live session onto the
 key in `agent/agent_runtime_helpers.py::recover_with_credential_pool` with only a log line — the user moves from
 subscription to metered billing without being told. A new session started while the subscription is benched also
@@ -27,7 +26,7 @@ signal the agent layer does not have today. (d) An env var — rejected (AGENTS.
 Impact: no new tool, no system-prompt change, no RPC/IPC change. One config read per pool selection, only when the
 pool holds an OAuth entry. Notice text is English, as are the existing fallback notices.
 
-Roadmap slot: P17 backlog CW-14 (competitor watch 2026-12-16).
+Roadmap slot: P17 engineering backlog.
 
 Acceptance: `tests/agent/test_credential_pool_metered_rotation.py` (notice on OAuth→key, none on key→key; with the
 flag false neither rotation nor a fresh selection picks the key) — red on base, green with the change; the existing

@@ -8,7 +8,7 @@ Summarize affected modules and any compatibility or migration impact.
 
 ## Verification
 
-- [ ] Target branch is `AroMain`.
+- [ ] Target branch is `OLYQA`.
 - [ ] Focused tests and relevant quality checks pass (include commands and results).
 - [ ] UI changes include screenshots and keyboard/accessibility checks, if applicable.
 - [ ] Packaging changes include native install/update/uninstall evidence.
@@ -23,4 +23,4 @@ Describe failure modes, potential data migration, and how to revert safely.
 
 Link CI runs, screenshots, and test artifacts. Do not share credentials.
 
-For security vulnerabilities use [private advisories](https://github.com/samjuniors/Aro/security/advisories/new), not a public pull request.
+For security vulnerabilities use [private advisories](https://github.com/samjuniors/OLYQA/security/advisories/new), not a public pull request.

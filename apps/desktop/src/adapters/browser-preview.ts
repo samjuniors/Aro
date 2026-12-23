@@ -2,13 +2,12 @@
  * BROWSER PREVIEW ADAPTER (local) — the prototype's in-app preview tabs.
  *
  * Contract refs:
- * - Feature id: `browser-preview` (port/FEATURE_MAP.md — local).
+ * - Feature id: `browser-preview` (local).
  * - Glossary row: BrowserView (iframe tabs) — deliberately NOT merged with
- *   the Hermes right-rail browser + `preview.*` (D-0017: the Hermes browser
+ *   the Hermes right-rail browser + `preview.*` (the Hermes browser
  *   is a richer, agent-adjacent surface; this is the prototype's tabbed
  *   viewport preview — kept separate).
- * - Backend-todo shape: tabs/viewports over future `preview.*`
- *   (port/FEATURE_MAP.md `browser-preview` row).
+ * - Backend-todo shape: tabs/viewports over future `preview.*`.
  *
  * Interface = prototype names (`BrowserTab`, `ViewportId` — prototype
  * `views2.tsx` `BrowserView`). The prototype kept tabs in React state; the
@@ -97,7 +96,7 @@ export function normalizePreviewUrl(input: string): null | string {
 }
 
 // BACKEND-TODO(browser-preview): [D-10, research/11 §3] local tab strip only — the future
-// backend surface is the `preview.*` event family (see port/FEATURE_MAP.md).
+// backend surface is the `preview.*` event family.
 export const localBrowserPreviewAdapter: BrowserPreviewAdapter = {
   listTabs() {
     const tabs = $previewTabs.get()

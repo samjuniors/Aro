@@ -11,7 +11,7 @@ This is a source-backed design finding, not a claim that process exclusion is im
 - `apps/desktop/electron/provider-key-profile-identity.mjs` binds a vault record to a canonical directory identity. It proves a directory identity, not the identity, version or liveness of a process using that directory.
 - `apps/desktop/electron/provider-key-pipe.ts` and `tui_gateway/provider_key_pipe.py` implement a private pipe protocol, but normal Desktop startup does not enable the capability. The Python migration helper's `migrate_legacy_provider_keys()` has no production caller in the source inventory; only its helper definition and test fixtures are present.
 - `aro_cli/profile_env_transaction.py` explicitly coordinates cooperating writers only. It does not stop or identify readers and independent processes.
-- `docs/security/public_release_security_audit.md` already classifies pre-transition workers, independent workers and mixed-version processes as A4 blockers.
+- Release activation remains gated on process ownership, transition exclusion, and safe rollback; this document records the relevant source findings.
 
 ## Why a process-list preflight alone is unsafe
 

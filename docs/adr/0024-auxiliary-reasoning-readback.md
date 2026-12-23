@@ -34,5 +34,5 @@ Off stays Off when editing a provider/model. Run mandatory backend tests, affect
 types/lint and an isolated Electron journey as appropriate. No live provider required.
 
 Roadmap slot: existing P17.1 PR-C Settings continuation. Owner approved with continue
-after the audit/proposal. Evidence: ../../.agent/aro-program/evidence/auxiliary-readback-2026-11-03.md.
+after the audit/proposal.
 PROGRAM section12 requires an ADR before changing Hermes core Python.

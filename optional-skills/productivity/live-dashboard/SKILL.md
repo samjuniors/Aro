@@ -9,7 +9,7 @@ metadata:
   hermes:
     tags: [dashboards, monitoring, status, automation, reporting]
     category: productivity
-    related_skills: [product-price-monitor, competitor-news-monitor, email-inbox-triage, google-workspace]
+    related_skills: [product-price-monitor, email-inbox-triage, google-workspace]
     blueprint:
       schedule: "0 8 * * *"
       prompt: "Load the live-dashboard skill and run the refresh tick for every dashboard.json under the OLYQA home directory's dashboards/ folder. Mark failed reads stale without overwriting last-known-good values, regenerate each index.html from its state file, and deliver a short summary ONLY on material change or new needs-attention items — otherwise respond with [SILENT]."
@@ -29,7 +29,7 @@ Setup runs once in the foreground; the recurring refresh runs as a `cronjob` tic
 - "Show me the <slug> dashboard." (re-render/preview an existing one)
 - A cron tick fires for an existing dashboard (steps 5-7).
 
-Don't use for: one-off status questions (answer directly), price/availability thresholds on a single item (use `product-price-monitor`), or company news tracking (use `competitor-news-monitor`).
+Don't use for: one-off status questions (answer directly), price/availability thresholds on a single item (use `product-price-monitor`).
 
 ## Prerequisites
 

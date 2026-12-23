@@ -581,7 +581,7 @@ With `terminal(background=true, notify_on_complete=true)` the finished process s
 
 - **Server monitoring** — "/bg Check the health of all services and alert me if anything is down"
 - **Long builds** — "/bg Build and deploy the staging environment" while you continue chatting
-- **Research tasks** — "/bg Research competitor pricing and summarize in a table"
+- **Research tasks** — "/bg Research vendor pricing and summarize in a table"
 - **File operations** — "/bg Organize the photos in ~/Downloads by date into folders"
 
 :::tip

@@ -490,6 +490,9 @@ apply_windows_utf8_bootstrap()
 enable_windows_vt()
 suppress_platform_ver_console()
 install_never_free_environ()
+# Build the OpenAI SDK's models under the import lock: its default builds them on first use, and that
+# rebuild is not thread-safe, so a title call racing the main reply could crash the turn.
+os.environ.setdefault("DEFER_PYDANTIC_BUILD", "false")
 
 # Every entry point imports this module before its dependency graph.
 from pathlib import Path

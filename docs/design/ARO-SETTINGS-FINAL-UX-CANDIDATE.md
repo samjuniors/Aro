@@ -15,7 +15,7 @@
 
 ## What stays protected
 
-OLYQA product identity; silver ribbon brand mark; existing Codex-style workspace shell; source-of-truth backend schema; per-profile config routes; credentials/vault separation; sandbox/approval restrictions; optional Petdex gallery and STT/TTS backends; existing AroMain branch. Hermes stays a separate upstream/backend integration and is not the OLYQA brand. Palette remains *deferred* until founder acceptance.
+OLYQA product identity; silver ribbon brand mark; existing Codex-style workspace shell; source-of-truth backend schema; per-profile config routes; credentials/vault separation; sandbox/approval restrictions; optional Petdex gallery and STT/TTS backends; existing OLYQA branch. Hermes stays a separate upstream/backend integration and is not the OLYQA brand. Palette remains *deferred* until founder acceptance.
 
 ## UX rules encoded
 
@@ -31,7 +31,7 @@ OLYQA product identity; silver ribbon brand mark; existing Codex-style workspace
 - Code committed remotely in a separate branch with `contextual-navigation.test.ts` and extended `companion-presentation-settings.test.tsx`. These tests and the full typecheck/lint/Playwright suites are **written but not executed** on the target app.
 - The interactive single-file **HTML design preview** delivered with the user response is an approximation of the final interaction hierarchy. It does **not** connect to OLYQA's API, load actual provider availability, persist account settings, or prove rendered Windows fidelity. No screenshot of the real application was captured because the connected PCs are offline.
 - Remaining required native checks: keyboard and screen-reader, narrow window, 100/125/150% Windows scaling, dark/light, real microphone consent and TTS, Petdex pop-out/focus/drag, config import/export, legacy links, provider authentication, actual backend policy and CI.
-- CI initial runner-start failures are tracked separately in [OLYQA QA #25](https://github.com/samjuniors/Aro/issues/25); do not interpret these as passing tests or compilation failures.
+- CI initial runner-start failures are tracked separately in [OLYQA QA #25](https://github.com/samjuniors/OLYQA/issues/25); do not interpret these as passing tests or compilation failures.
 - S0 source consumer map, S1 true backend policy origins/revisions, S5 bundle/token footprint measurement and S6 live Windows acceptance still require additional verification; do not remove underlying optional engines for cosmetic simplicity.
 
-**Next gate:** review this candidate against the HTML preview, address any founder UI feedback on this branch, rerun the integrated suite when CI or Windows is available, then merge only approved tested source PRs into AroMain. After that, resume the canonical OLYQA main roadmap.
+**Next gate:** review this candidate against the HTML preview, address any founder UI feedback on this branch, rerun the integrated suite when CI or Windows is available, then merge only approved tested source PRs into OLYQA. After that, resume the canonical OLYQA main roadmap.

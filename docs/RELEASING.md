@@ -1,16 +1,23 @@
-# OLYQA release policy
+# OLYQA release procedure
 
-**Release owner:** samjuniors. **Source of truth:** `AroMain`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
+**Release owner:** samjuniors. **Source of truth:** `OLYQA`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
 
-## Current finding (November 17, 2026)
+## Release requirements
 
-OLYQA Desktop `v1.0.0-beta.1` exists as a published GitHub prerelease, but it contains an asset named `Aro-0.0.0-x64-setup.exe` and its update feed is named `latest.yml`. The package version and beta channel behavior must be inspected in the installed app and update client. This prerelease is not established as a stable production build.
+Before creating a release:
 
-The `0.0.0` values in the source manifests are **intentional development placeholders** in the inherited release system. Production packaging must inject the exact release version at build time. Simply editing those placeholders would risk breaking the existing lockfile and release contracts.
+1. Prepare the release from the `OLYQA` release branch and confirm the working tree is clean.
+2. Review the user-visible changes and update `CHANGELOG.md`. Do not include internal engineering notes or unpublished work.
+3. Run the required CI checks on the exact commit intended for release.
+4. Create and push an annotated version tag for the approved commit; the controlled builder verifies the remote tag before packaging.
+5. Build platform artifacts using the repository's controlled build process. For Windows desktop, use `scripts/ci/aro_beta_release_pack.mjs`; despite its historical filename, it supports stable `vX.Y.Z` tags as well as beta tags.
+6. Verify installer identity, version, signature status, SHA-256, update metadata, and blockmap.
+7. Perform native install, first-run, upgrade, rollback, and uninstall acceptance on supported release platforms. Record any limitations in the release notes.
+8. Obtain release-owner approval before publishing assets.
 
-## Release checklist
+## Windows stable release
 
-1. Create a reviewed release-preparation branch from `AroMain`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
+1. Create a reviewed release-preparation branch from `OLYQA`, confirm a clean tree, and complete a software bill of materials / dependency and license review.
 2. Confirm the correct OLYQA product identity in the Windows executable, installer name, Add/Remove Programs entry, About panel, and update metadata. No unrelated upstream project may appear in user-facing paths or links.
 3. Build using the repository's controlled native builder, not an ad hoc `npm run dist` publish. Validate build provenance and that packaged version matches the proposed tag exactly.
 4. Run Windows clean install, first run, onboarding, provider configuration, agent execution, browser/tool permissions, update, rollback, and uninstall tests. Exercise a non-production profile and disposable credentials.
@@ -28,6 +35,15 @@ python scripts/ci/aro_release_readiness.py release --tag v1.0.0-beta.2 --asset A
 ```
 
 The published-release check also accepts `--event path/to/github-release-event.json` to validate an actual release payload. The guard intentionally rejects installers with `0.0.0`, mismatched versions, or upstream branding. This is a **necessary but not sufficient** release gate: it cannot authenticate code signatures or prove functional acceptance.
+
+After uploading assets to an already-published release, rerun the hosted asset audit against that release tag:
+
+```powershell
+gh workflow run aro-release-readiness.yml --ref OLYQA -f tag=v1.0.0
+gh run watch
+```
+
+The dispatch fetches the release's actual GitHub asset list; it does not build or upload binaries. `gh release create --generate-notes` creates release metadata only and must not be treated as a desktop build or asset publication step.
 
 ## Repairing the first beta
 
@@ -49,7 +65,7 @@ OLYQA may selectively reuse backend improvements from upstream, subject to licen
 The beta line is **not** a stable release. Native prerelease packaging must use the exact version in the tag **and** a distinct beta update channel and user data identity.
 
 First have the release owner approve the release commit, then push its Git
-tag to `samjuniors/Aro`. This is distinct from publishing installer assets.
+tag to `samjuniors/OLYQA`. This is distinct from publishing installer assets.
 On Windows, check out that exact tag in a clean clone, install the locked
 workspace dependencies, and use the repository-managed Node/npm toolchain
 (see `pm/lock.json`):
@@ -57,38 +73,28 @@ workspace dependencies, and use the repository-managed Node/npm toolchain
 ```powershell
 node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --dry-run
 node --test scripts/ci/aro_beta_release_contract.test.mjs scripts/ci/aro_beta_release_pack.test.mjs
-node scripts/ci/aro_beta_release_pack.mjs --tag v1.0.0-beta.2 --build
+node scripts/ci/aro_beta_release_pack.mjs --tag vX.Y.Z --build
+python scripts/ci/aro_release_readiness.py release --tag vX.Y.Z --asset OLYQA-X.Y.Z-x64-setup.exe
 ```
 
-The controlled builder sets `HERMES_PAYLOAD_TAG` to the beta tag and passes an explicit `extraMetadata.version` override, without changing the source manifest's `0.0.0` development placeholder. It writes an isolated candidate directory under `apps/desktop/build/`. The beta identity uses a dedicated application ID, `AroBeta` data folder and `beta` feed, not the stable `latest` feed.
+Use `--allow-unsigned` only when an unsigned installer is explicitly approved. If used, state clearly in the release notes that the installer is unsigned and that Windows SmartScreen may display a warning.
 
-Add `--allow-unsigned` only when the owner has chosen to ship an unsigned beta. It skips the
-Authenticode check and nothing else; say in the release notes that the Windows installer is
-unsigned and that SmartScreen will warn on install.
+The controlled builder validates the installer version, package identity, update feed, installer digest, file size, and blockmap. These checks do not replace native installation and upgrade testing.
 
 `--dry-run` prints the commands without contacting GitHub. `--build`
-requires `samjuniors/Aro` to advertise the exact source tag at the checked-out
+requires `samjuniors/OLYQA` to advertise the exact source tag at the checked-out
 commit, then packages with publishing disabled. It checks that the packaged
 install stamp points to that commit, so first run can fetch it.
 
-The builder rejects a missing or empty blockmap, a feed whose installer path,
-version, size, or digest disagrees with the file, stable `latest*.yml` feeds,
-an updater pointing away from the public beta feed, and an invalid Windows
-Authenticode signature. These are packaging checks, not native acceptance.
-Verify the signing publisher and test clean install, first run, provider
-configuration, agent execution, update, rollback, uninstall, and credential
-separation on a disposable Windows machine.
+After CI, native acceptance, and approval pass:
 
-**Do not create the GitHub Release or move the release tag or `main` before
-these checks and CI pass.** Never reissue `v1.0.0-beta.1` with replaced bytes.
-After acceptance and owner approval, publish the prerelease against the existing
-tag with the versioned installer, blockmap, matching beta feed, checksum,
-known issues, and upgrade instructions.
+1. Create the GitHub Release for that tag and attach the versioned installer, matching blockmap, update feed, and SHA-256 checksum file.
+2. Verify the uploaded assets and compare the downloaded installer checksum with the locally built artifact.
+3. Confirm release notes link to the changelog, installation guide, support channel, and security reporting instructions.
 
-Require green hosted CI on the exact commit you tag, and native acceptance of
-the signed installer built from that tag. Local tests do not replace either gate.
+Do not replace an existing release tag or silently overwrite published installer assets. Publish a new patch version to correct a release.
 
-## Windows stable `vX.Y.Z` candidate procedure
+## Release asset audit
 
 The same controlled builder packages a stable tag. A stable tag (`v1.0.0`) builds the regular
 OLYQA identity: app id `com.samjuniors.aro`, the existing `Aro` data folder, and the stable
@@ -111,8 +117,13 @@ before the GitHub Release is published.
 
 ## Release branch (from beta.2)
 
-`samjuniors/Aro` is public, and users install from it directly. There is no separate mirror.
-`AroMain` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
+`samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
+
+`AroMain` is frozen at the 1.0.0 commit (`fddd3527`). OLYQA 1.0.0 desktop builds download
+their runtime from that branch by name during first-run setup, so keep it: never merge into it,
+move it or delete it.
+
+`OLYQA` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
 ships code to users, so move it only to a commit that has passed the gates above, at the same time
 as you push the release tag:
@@ -127,8 +138,9 @@ Never move `main` backward to repair a release; ship a new version instead.
 CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 
 ```powershell
-irm https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.ps1 | iex
+irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1 | iex
 ```
+
 ```bash
-curl -fsSL https://raw.githubusercontent.com/samjuniors/Aro/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash
 ```

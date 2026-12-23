@@ -3205,7 +3205,7 @@ export interface Translations {
     changes: string
     fleet: string
     viewSources: string
-    noActivity: string
+    addConnector: string
     openChanges: string
     openPlan: string
     workPane: string
@@ -3214,6 +3214,16 @@ export interface Translations {
     plan: string
     planProgress: (done: number, total: number) => string
     contextUsed: (used: number, max: number, percent: number) => string
+  }
+  aroWorkStrip: {
+    ready: string
+    working: string
+    waiting: string
+    offline: string
+    cost: string
+    review: string
+    audit: string
+    details: string
   }
   aroHub: {
     hubAria: string
@@ -3611,8 +3621,6 @@ export interface Translations {
   }
   aroAutopilot: {
     panel: {
-      threads: string
-      context: string
       search: string
       noMatch: string
       instructions: string
@@ -3623,7 +3631,6 @@ export interface Translations {
       saveFailed: string
       folder: string
       noFolder: string
-      noProject: string
     }
     nav: string
     leadTitle: string
@@ -3702,6 +3709,7 @@ export interface Translations {
     }
   }
   aroSidebar: {
+    noFolder: string
     autopilot: string
     plugins: string
     autopilotOn: (count: number) => string
@@ -3717,7 +3725,6 @@ export interface Translations {
     noModelYet: string
     signIn: string
     nothingArchived: string
-    noPinned: string
     noMatchingSessions: string
     noBotProfiles: string
     tasks: string
@@ -3750,7 +3757,6 @@ export interface Translations {
     activeSessions: string
     newProject: string
     createProject: string
-    unassignedSessions: string
     recents: string
     newBotChat: string
     searchBots: string
@@ -5292,6 +5298,7 @@ export interface Translations {
       attachingFile: string
     }
     approval: {
+      sentLabel: string
       gatewayDisconnected: string
       sendFailed: string
       reconnect: string

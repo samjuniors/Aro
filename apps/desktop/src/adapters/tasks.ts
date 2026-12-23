@@ -2,13 +2,12 @@
  * TASKS ADAPTER (local) — the prototype's user tasks per project.
  *
  * Contract refs:
- * - Feature ids: `aro-tasks` (port/FEATURE_MAP.md — partial: board renders
+ * - Feature ids: `aro-tasks` (partial: board renders
  *   live agent todos + demo seeds; THIS adapter owns the user-task half).
  * - Glossary rows: Task (user task per project) — deliberately NOT merged
- *   with Hermes todos (D-0009: the agent's todo_list is the agent's plan;
+ *   with Hermes todos (the agent's todo_list is the agent's plan;
  *   user tasks are the user's checklist — different owners, kept separate).
- * - Backend-todo shape: `tasks.list/create/update` per project
- *   (port/FEATURE_MAP.md, `aro-tasks` row).
+ * - Backend-todo shape: `tasks.list/create/update` per project.
  *
  * Interface = prototype names (`WorkspaceTask`, statuses todo/doing/done —
  * prototype `lib/workspace.tsx`). Persistence = the prototype's own storage
@@ -90,7 +89,7 @@ function makeTaskId(): string {
 }
 
 // BACKEND-TODO(tasks): [D-10, research/11 §6] local persistence only — the future backend call is
-// `tasks.create` per project (see port/FEATURE_MAP.md `aro-tasks`).
+// `tasks.create` per project.
 export const localTasksAdapter: TasksAdapter = {
   list() {
     return $userTasks.get()

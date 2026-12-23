@@ -39,10 +39,11 @@ const APPROVAL_MODES = [
     tone: 'text-aro-amber'
   },
   {
-    // rev3 prototype: "Ask before edits" is a blue shield.
+    // The default, safe mode stays neutral: the brand kit keeps colour for
+    // active signals, and a blue shield read as an off-palette link.
     icon: IconShield,
     id: 'manual' as ApprovalMode,
-    tone: 'text-aro-sky-fg'
+    tone: 'text-aro-ink-2'
   },
   {
     icon: IconBolt,
@@ -53,7 +54,7 @@ const APPROVAL_MODES = [
 
 /**
  * Approval-mode pill — the prototype's `permission-control`, plus the Hermes
- * YOLO bypass surfaced as a fourth, session-scoped row (D-0015 / D-0033 / D-0039).
+ * YOLO bypass surfaced as a fourth, session-scoped row.
  *
  * The three radio rows write the profile-scoped `approvals.mode` config key
  * (domain on the backend is exactly manual|smart|off|plan|accept_edits — `aro_cli/approval_mode.py`

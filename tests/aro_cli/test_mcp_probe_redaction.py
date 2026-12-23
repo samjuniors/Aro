@@ -477,7 +477,7 @@ class TestSiblingProbeConsumersRedact:
 
 
 class TestCliTransportDisplayRedaction:
-    """CW-8: URL query/userinfo credentials in an MCP server's transport never reach CLI output,
+    """URL query/userinfo credentials in an MCP server's transport never reach CLI output,
     while the host stays visible and config.yaml keeps the real value."""
 
     URL = f"https://user:{OPAQUE_API_KEY}@mcp.example/mcp?api_key={SYNTHETIC}&region=eu"

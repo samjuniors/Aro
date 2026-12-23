@@ -654,3 +654,18 @@ class TestNeverFreeEnviron:
             grown = tracemalloc.get_traced_memory()[0] - before
             assert grown < 64 * 1024, f"20k set/del of 4 names grew the heap by {grown} bytes"
         """)], check=True, cwd=str(Path(__file__).resolve().parents[1]), timeout=120)
+
+
+def test_openai_models_are_complete_before_threads_can_share_them():
+    """Two first replies streaming at once raced pydantic's lazy, non-thread-safe model rebuild and
+    failed the turn with "has no attribute '__pydantic_core_schema__'"; a complete model never rebuilds."""
+    env = {k: v for k, v in os.environ.items() if k != "DEFER_PYDANTIC_BUILD"}
+    subprocess.run([sys.executable, "-c", textwrap.dedent("""
+        import hermes_bootstrap
+        from typing import get_args
+        from openai.types.chat import ChatCompletion, ChatCompletionChunk
+        from openai.types.responses import ResponseStreamEvent
+        models = [ChatCompletion, ChatCompletionChunk, *get_args(get_args(ResponseStreamEvent)[0])]
+        lazy = [m.__name__ for m in models if not m.__pydantic_complete__]
+        assert len(models) > 2 and not lazy, f"still built on first use: {lazy}"
+    """)], check=True, cwd=str(Path(__file__).resolve().parents[1]), env=env, timeout=120)

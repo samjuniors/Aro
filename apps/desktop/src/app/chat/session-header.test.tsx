@@ -45,7 +45,7 @@ describe('SessionHeader', () => {
 
     // In a blank session with no messages and agent not busy:
     expect(screen.queryByLabelText(/^Overview$/i)).toBeNull()
-    expect(screen.getByLabelText(/Toggle workspace panel/i)).toBeDefined()
+    expect(screen.getByLabelText(/Toggle side panel/i)).toBeDefined()
     // A new-user draft has no title/session bar. Its corner tab menu stays in
     // the chat pane, while session-only actions stay hidden.
     expect(document.querySelector('[data-aro-session-header-mode="corner-tabs-only"]')).not.toBeNull()
@@ -116,7 +116,7 @@ describe('SessionHeader', () => {
     )
 
     // When the workspace panel is open, the chat header omits the toggle so the corner toolbar in right-sidebar owns it
-    expect(screen.queryByLabelText(/Toggle workspace panel|New tab/i)).toBeNull()
+    expect(screen.queryByLabelText(/Toggle side panel|New tab/i)).toBeNull()
   })
 
   it('opens the summary when a task starts and keeps it pinned after outside interaction', () => {

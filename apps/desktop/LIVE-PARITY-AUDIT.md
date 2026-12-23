@@ -1,8 +1,8 @@
 # OLYQA live desktop parity audit
 
-Updated: 2026-10-27. Branch: `codex/chatgpt-live-parity`, based on `AroMain`
+Updated: 2026-10-27. Branch: `codex/chatgpt-live-parity`, based on `OLYQA`
 (`6bad477664`). The requested `ARomain` spelling corresponds to the existing
-`AroMain` branch; `main` was not used. Existing staged and unstaged work was
+`OLYQA` branch; `main` was not used. Existing staged and unstaged work was
 retained. This report is a coverage ledger, not a claim of complete parity.
 
 ## Reference and architecture

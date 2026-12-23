@@ -232,7 +232,7 @@ jobs:
           HERMES_TEST_SLICE: ${{ matrix.slice || '' }}
           # Same per-file cap as the Linux lane (tests.yml). Several Windows files
           # spawn a cold PowerShell per test; at 16 workers on a 4-core runner
-          # tests/pm/test_windows_build_deps.py alone ran 254s and 298s on AroMain
+          # tests/pm/test_windows_build_deps.py alone ran 254s and 298s on OLYQA
           # and was killed at the default 300s (a kill is not retried).
           HERMES_TEST_FILE_TIMEOUT: '600'
           # Belt-and-suspenders with tests/conftest.py's env blanking: no

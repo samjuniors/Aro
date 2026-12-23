@@ -84,10 +84,10 @@ Keep existing deep-link routes (`?tab=billing`, `?tab=providers`, `?tab=config:m
 
 ## Migration & Rollback Strategy
 
-1. **Stage 1 (Docs & Contracts):** Land ADR-0028, dead-code/billing audit (`docs/research/48-aro-billing-unit-economics-and-dead-code-audit.md`), and pricing/unit-economics proposal.
+1. **Stage 1 (Docs & Contracts):** Land ADR-0028, dead-code and billing audit, and pricing/unit-economics proposal.
 2. **Stage 2 (Direct Runtime Supervisor):** Ship `AroRuntimeSupervisor` (`aro-direct-stdio`) alongside `aro-hermes-serve` behind transport selection (`ARO_RUNTIME_TRANSPORT=direct-stdio|hermes-serve`). Default local compatibility remains `hermes-serve` for legacy HTTP `/api/*` callers while `aro-direct-stdio` handles direct JSON-RPC/stdio agent execution, diagnostics, crash recovery, and transport switching.
 3. **Stage 3 (Aro Billing & BYOK UI):** Replace default Billing UI with Aro Plan (Free Beta) + Usage & Costs + Provider Billing Links, isolate Nous provider billing, fix `billing-banner.tsx` and `portal.ts`, remove Nous featured-provider promotion, and preserve existing RPC compatibility.
-4. **Stage 4 (Verification & Gradual Cutover):** Record verification evidence and independent review (`docs/research/49-aro-independent-runtime-verification-and-review.md`). Once every remaining `/api/*` endpoint used by desktop is migrated to direct IPC/stdio and passes all 10 Windows acceptance scenarios, switch default local transport to `direct-stdio` and keep `hermes-serve` strictly for optional remote/web modes.
+4. **Stage 4 (Verification & Gradual Cutover):** Record verification evidence and independent review. Once every remaining `/api/*` endpoint used by desktop is migrated to direct IPC/stdio and passes all 10 Windows acceptance scenarios, switch default local transport to `direct-stdio` and keep `hermes-serve` strictly for optional remote/web modes.
 5. **Rollback:** At any point prior to cutover, setting `ARO_RUNTIME_TRANSPORT=hermes-serve` reverts local execution to the verified `hermes serve` path with zero schema or user-data migration needed.
 
 ## Consequences

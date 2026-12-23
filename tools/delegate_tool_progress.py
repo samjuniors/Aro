@@ -68,7 +68,7 @@ def format_subagent_failure_line(
     """One clean, human-readable line describing a failed subagent, rendered directly to the user (CLI spinner
     echo, gateway platform notice). Says what happened and what to do next; never the raw exception when the
     child loop classified the failure, e.g.
-    ``⚠️ Subagent failed — "research competitor pricing" after 12s: the model it was given was not found at the
+    ``⚠️ Subagent failed — "research vendor pricing" after 12s: the model it was given was not found at the
     AI model service. Details: /agents, or ask me to retry with a smaller task.``"""
     goal_label = (goal or "").strip().replace("\n", " ")
     if len(goal_label) > 60:

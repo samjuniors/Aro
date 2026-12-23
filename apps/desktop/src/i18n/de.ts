@@ -4123,7 +4123,17 @@ export const deOverrides = {
     changes: 'Änderungen',
     fleet: 'Flotte',
     viewSources: 'Quellen anzeigen',
-    noActivity: 'Noch keine Aktivität in dieser Sitzung'
+    addConnector: 'Connector hinzufügen'
+  },
+  aroWorkStrip: {
+    ready: 'Bereit',
+    working: 'Arbeitet',
+    waiting: 'Wartet auf dich',
+    offline: 'Offline',
+    cost: 'Sitzungskosten',
+    review: 'Prüfen',
+    audit: 'Audit',
+    details: 'Details'
   },
   aroHub: {
     hubAria: 'OLYQA-Skills-Hub',
@@ -4446,6 +4456,7 @@ export const deOverrides = {
     replay: 'Tour wiederholen'
   },
   aroSidebar: {
+    noFolder: 'Kein Ordner',
     runningTurn: 'Durchlauf läuft',
     sessionError: 'Sitzungsfehler',
     archiveChat: 'Chat archivieren',
@@ -4473,7 +4484,6 @@ export const deOverrides = {
     activeSessions: 'Aktive Sitzungen',
     newProject: 'Neues Projekt',
     createProject: 'Projekt erstellen',
-    unassignedSessions: 'Nicht zugewiesene Sitzungen',
     recents: 'Zuletzt',
     newBotChat: 'Neuer Bot-Chat',
     searchBots: 'Bots und Chats suchen',
@@ -6326,6 +6336,7 @@ export const deOverrides = {
       attachingFile: 'Hängt an…'
     },
     approval: {
+      sentLabel: 'Was OLYQA gesendet hat',
       gatewayDisconnected: 'OLYQA-Gateway ist nicht verbunden',
       sendFailed: 'Genehmigungsantwort konnte nicht gesendet werden',
       reconnect: 'Neu verbinden',

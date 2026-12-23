@@ -90,6 +90,10 @@ const RPC = {
   'free_tier.status': () => ({ has_guest: false, enabled: false, available: false, notice_pending: false }),
   'shared_metrics.status': () => ({ decided: true, enabled: false, send: false }),
   'plugins.manage': () => ({ plugins: [] }),
+  'connectors.list': () => ({
+    available: true,
+    connectors: ['github', 'gmail'].map(connector => ({ connector, connected: true, enabled: true }))
+  }),
   'vault.list': () => ({ items: [] }),
   'vault.sources': () => ({ sources: [] })
 }
@@ -115,6 +119,9 @@ const REST = {
 
     return { default_preset: 'default', active_preset: 'default', presets: { default: preset }, ...preset }
   },
+  '/api/mcp/servers': () => ({
+    servers: ['context7', 'playwright'].map(name => ({ name, transport: 'stdio', command: name, args: [], url: null, enabled: true, tools: null }))
+  }),
   '/api/skills': () => [],
   '/api/tools/toolsets': () => [],
   '/api/config/schema': () => ({ fields: {}, category_order: [] }),

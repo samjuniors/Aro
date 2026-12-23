@@ -31,7 +31,7 @@ on:
         default: false
   pull_request:
   push:
-    branches: [main, AroMain]
+    branches: [main, OLYQA]
 
 permissions:
   contents: read
@@ -224,12 +224,6 @@ jobs:
     if: needs.detect.outputs.event_name == 'pull_request'
     uses: ./.github/workflows/history-check.yml
 
-  contributor-check:
-    name: Check contributors
-    needs: detect
-    if: needs.detect.outputs.python == 'true'
-    uses: ./.github/workflows/contributor-check.yml
-
   uv-lockfile:
     name: Check uv.lock
     needs: detect
@@ -319,7 +313,6 @@ jobs:
       - e2e-desktop-update
       - docs-site
       - history-check
-      - contributor-check
       - uv-lockfile
       - infographic-check
       - case-collision-check

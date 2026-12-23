@@ -1,13 +1,11 @@
 import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
 
 import { openWorkspaceTab } from '@/app/right-sidebar/store'
-import { NEW_CHAT_ROUTE } from '@/app/routes'
 import {
   IconBranch,
   IconMore,
-  IconPlus
+  IconPanelRight
 } from '@/aro/Icons'
 import { $paneVisible } from '@/components/pane-shell/tree/store'
 import { Codicon } from '@/components/ui/codicon'
@@ -69,7 +67,6 @@ export function SessionHeader({
   onToggleSelectedPin,
   selectedSessionId
 }: SessionHeaderProps) {
-  const navigate = useNavigate()
   const { t } = useI18n()
   const { themeName } = useTheme()
   const sessions = useStore($sessions)
@@ -169,6 +166,26 @@ export function SessionHeader({
             </div>
           )}
 
+          <SessionActionsMenu
+            align="start"
+            onDelete={selectedSessionId ? onDeleteSelectedSession : undefined}
+            onPin={selectedSessionId ? onToggleSelectedPin : undefined}
+            pinned={selectedIsPinned}
+            profile={activeStoredSession?.profile}
+            sessionId={selectedSessionId || activeSessionId || ''}
+            sideOffset={8}
+            title={title}
+          >
+            <button
+              aria-label={t.aroShell.sessionActions}
+              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+              data-slot="chat-actions-trigger"
+              type="button"
+            >
+              <IconMore size={13} />
+            </button>
+          </SessionActionsMenu>
+
           {branch && (
             <span className="aro-session-branch hidden items-center gap-1 font-aro-mono text-aro-xs text-aro-ink-4 lg:flex">
               <IconBranch size={10} />
@@ -191,54 +208,19 @@ export function SessionHeader({
           />
         )}
 
-        {!isEmptyDraft && (
-          <SessionActionsMenu
-            align="end"
-            onDelete={selectedSessionId ? onDeleteSelectedSession : undefined}
-            onPin={selectedSessionId ? onToggleSelectedPin : undefined}
-            pinned={selectedIsPinned}
-            profile={activeStoredSession?.profile}
-            sessionId={selectedSessionId || activeSessionId || ''}
-            sideOffset={8}
-            title={title}
-          >
+        {/* A fresh draft has no summary, so this is its one way into the side panel.
+            Hidden once the panel is open: the panel's own close button takes over. */}
+        {isEmptyDraft && !fileBrowserOpen && (
+          <Tip label={`${t.zones.newTab} · ⌘J`} side="bottom">
             <button
-              aria-label={t.aroShell.sessionActions}
-              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
-              data-slot="chat-actions-trigger"
-              type="button"
-            >
-              <IconMore size={13} />
-            </button>
-          </SessionActionsMenu>
-        )}
-
-        {/* New Tab corner button — single '+' always present when workspace panel is closed.
-            Opens launchpad + toggles the panel (blank draft) or navigates to new chat (active session).
-            When panel is open, the panel toolbar's own close button handles dismissal. */}
-        {!fileBrowserOpen && (
-          <Tip
-            label={isEmptyDraft ? `${t.zones.newTab} · ⌘J` : 'New chat · ⌘N'}
-            side="bottom"
-          >
-            <button
-              aria-label={isEmptyDraft ? `New tab · Toggle workspace panel` : 'New chat'}
-              className="pointer-events-auto flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink"
+              aria-label={`${t.zones.newTab} · ${t.aroSummary.togglePanel}`}
+              className="aro-header-icon pointer-events-auto"
               data-aro-new-tab-menu=""
-              // On a fresh draft this button IS the workspace toggle (the tour points at it);
-              // once a session has started it means "New chat", so it carries no handle.
-              data-tour={isEmptyDraft ? 'right-pane-toggle' : undefined}
-              onClick={() => {
-                if (isEmptyDraft) {
-                  openWorkspaceTab('launchpad')
-                  toggleRightSide()
-                } else {
-                  navigate(NEW_CHAT_ROUTE)
-                }
-              }}
+              data-tour="right-pane-toggle"
+              onClick={openWorkspaceNewTab}
               type="button"
             >
-              <IconPlus size={13} />
+              <IconPanelRight size={16} />
             </button>
           </Tip>
         )}

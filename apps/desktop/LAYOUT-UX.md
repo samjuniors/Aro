@@ -120,8 +120,7 @@ to rail, then secondary toolbar items to a menu).
 
 ## 6. Friction audit method (used in the roadmap)
 
-For each screen, walk its real tasks live and record in
-`.agent/aro-ux-assembly/FRICTION.md`: steps to complete (clicks plus
+For each screen, walk its real tasks live and record: steps to complete (clicks plus
 keystrokes), dead ends, layout shift, focus or scroll loss, flashes,
 unclear labels, inconsistent placement, missing empty/loading/error state,
 mouse-only paths, slow response.

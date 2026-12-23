@@ -2,7 +2,7 @@
 Status: proposed
 Date / Author: 2026-12-16 / scheduled competitor watch (CW-11), awaiting founder review
 Context: CW-11 asked what resume does when a chat's stored model/provider is no longer available
-(Antigravity 2.40 and Kimi Code 2.7.3 fixed the same class). Verified 2026-12-16 on AroMain 75deda86 by
+(Antigravity 2.40 and Kimi Code 2.7.3 fixed the same class). Verified 2026-12-16 on OLYQA 75deda86 by
 calling `_stored_session_runtime_overrides` + `_resolve_agent_model_runtime` against a temp HERMES_HOME
 (profile default `openrouter`):
 (a) a known provider with no credentials (`anthropic`) hard-fails with `AuthError` unless a fallback
@@ -24,6 +24,6 @@ Impact: `tui_gateway/server.py` only (TUI + Desktop resume and rebuild). No RPC,
 or system-prompt change; no cache break (the notice is a status line, not a message). Transient
 rate-limit `AuthError`s also fall back with the same visible notice, as the fallback chain already does.
 CLI `--resume` (`aro_cli/cli_model_switch_mixin.py`) not changed in this step — follow-up if wanted.
-Roadmap slot: P17 Backlog CW-11.
+Roadmap slot: P17 engineering backlog.
 Acceptance: `tests/tui_gateway/test_resume_unavailable_model.py` (red on base, green here) and the
 updated `test_custom_provider_session_persistence.py::...test_unrecoverable_provider_keeps_name_drops_stale_route`.

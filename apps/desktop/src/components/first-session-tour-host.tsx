@@ -6,11 +6,13 @@ import { $desktopOnboarding } from '@/store/onboarding'
 import { $gatewayState } from '@/store/session'
 
 const START_DELAY_MS = 1500
+const FEATURE_TIP_SELECTOR = '[data-slot="feature-tip"]'
 
 /**
  * Starts the first-session tour once, after setup is finished and the app is
  * connected. It never moves focus or navigates (the engine only highlights), and
- * it waits while any setup overlay is up.
+ * it waits while any setup overlay is up or a "New" feature tip is still open,
+ * so the two never cover the same screen.
  */
 export function FirstSessionTourHost() {
   const gateway = useStore($gatewayState)
@@ -22,9 +24,16 @@ export function FirstSessionTourHost() {
       return
     }
 
-    const timer = window.setTimeout(() => void showFirstSessionTour(), START_DELAY_MS)
+    const timer = window.setInterval(() => {
+      if (document.querySelector(FEATURE_TIP_SELECTOR)) {
+        return
+      }
 
-    return () => window.clearTimeout(timer)
+      window.clearInterval(timer)
+      void showFirstSessionTour()
+    }, START_DELAY_MS)
+
+    return () => window.clearInterval(timer)
   }, [ready])
 
   return null

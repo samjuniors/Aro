@@ -60,10 +60,7 @@ export const PendingApprovalStack: FC = () => {
     <motion.section
       animate={{ paddingBlock: requests.length ? 8 : 0 }}
       aria-label={t.assistant.approval.jumpToApproval}
-      className={cn(
-        'min-w-0',
-        placement === 'floating' ? 'sticky bottom-4 z-10 mt-auto w-full max-w-xl self-center' : 'w-full max-w-xl'
-      )}
+      className={cn('min-w-0', placement === 'floating' ? 'sticky bottom-4 z-10 mt-auto w-full self-center' : 'w-full')}
       data-approval-placement={placement}
       data-approval-stack=""
       data-session-id={sessionId ?? undefined}
@@ -213,9 +210,8 @@ export function ApprovalQueue({
             notifyError(error, t.assistant.approval.sendFailed)
           })
       }}
-      // rev3 prototype: an amber outline all round marks "needs you".
       surfaceClassName={cn(
-        'rounded-panel border border-aro-amber/45 bg-aro-raise overflow-hidden',
+        'rounded-panel border border-aro-line bg-aro-raise overflow-hidden',
         floating ? 'shadow-aro-e3' : 'shadow-aro-e2'
       )}
       swipeDirections={['left']}
@@ -342,7 +338,7 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
     >
       <div className="flex items-center gap-2 px-3.5 pt-3 text-aro-sm" data-slot="tool-approval-title">
         <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-aro-amber" />
-        <span className="font-semibold text-aro-amber-fg">
+        <span className="font-semibold text-aro-ink">
           {request.smartDenied
             ? copy.smartDenied
             : isDiff
@@ -358,33 +354,30 @@ const ApprovalCard: FC<ApprovalCardProps> = ({ request, total, position, stack }
         )}
       </div>
       {details.length > 0 && (
-        <pre
-          className={cn(
-            'aro-scroll-thin m-2.5 overflow-auto whitespace-pre-wrap break-words rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-aro-sm leading-relaxed text-aro-ink-2',
-            isDiff ? 'max-h-80' : 'max-h-40'
-          )}
-          data-slot={isDiff ? 'tool-approval-diff' : undefined}
-        >
-          {isDiff
-            ? details.split('\n').map((line, i) => (
-                <span className={cn('block', diffLineTone(line))} key={i}>
-                  {line || ' '}
-                </span>
-              ))
-            : details}
-        </pre>
+        <>
+          <p className="px-3.5 pt-2 text-aro-sm text-aro-ink-3">{copy.sentLabel}</p>
+          <pre
+            className={cn(
+              'aro-scroll-thin m-2.5 overflow-auto whitespace-pre-wrap break-words rounded-control border border-aro-line-soft bg-aro-code px-2.5 py-2 font-aro-mono text-aro-sm leading-relaxed text-aro-ink-2',
+              isDiff ? 'max-h-80' : 'max-h-40'
+            )}
+            data-slot={isDiff ? 'tool-approval-diff' : undefined}
+          >
+            {isDiff
+              ? details.split('\n').map((line, i) => (
+                  <span className={cn('block', diffLineTone(line))} key={i}>
+                    {line || ' '}
+                  </span>
+                ))
+              : details}
+          </pre>
+        </>
       )}
       {!showsDescription && request.description.trim() && request.description.trim() !== details && (
         <p className="px-3.5 pb-1 text-aro-sm text-aro-ink-3">{request.description.trim()}</p>
       )}
-      <div
-        className="flex flex-row-reverse items-center justify-end gap-1.5 px-3 pb-3 pt-1.5"
-        data-slot="tool-approval-actions"
-      >
-        {/* rev3 prototype reads left to right Allow once / Always allow / Deny;
-            DOM order stays Deny-first (row-reversed) so tab order is unchanged. The 4-choice wire semantics (once / session
-            / always / deny), the confirm-dialog gate on "always", and the
-            data-approval-* hooks for the Enter-drain keybind are unchanged. */}
+      <div className="flex items-center justify-end gap-1.5 px-3 pb-3 pt-1.5" data-slot="tool-approval-actions">
+        {/* Deny first, Allow once last: tab order matches what is on screen. */}
         <AroButton data-approval-deny="" disabled={busy} onClick={() => void respond('deny')} size="sm" variant="ghost">
           {submitting === 'deny' ? <Loader2 className="size-3 animate-spin" /> : copy.reject}
         </AroButton>

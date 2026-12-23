@@ -293,9 +293,9 @@ Create a daily funding report → attach "ai-funding-daily-report" skill
 Jobs can also attach a Python script via the `script` field. The script runs *before* each agent turn, and its stdout is injected into the prompt as context. This enables data collection and change detection patterns:
 
 ```python
-# ~/.aro/scripts/check_competitors.py
+# ~/.aro/scripts/check_company_news.py
 import requests, json
-# Fetch competitor release notes, diff against last run
+# Fetch organization news releases, compare with the previous run
 # Print summary to stdout — agent analyzes and reports
 ```
 

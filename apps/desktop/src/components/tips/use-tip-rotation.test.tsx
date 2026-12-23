@@ -3,7 +3,10 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
+import { $firstRunSetupVisible } from '@/store/first-run'
 import { $localModelsEnabled } from '@/store/local-models-flag'
+import { $desktopOnboarding } from '@/store/onboarding'
+import { $onboardingSurfaces } from '@/store/onboarding-presence'
 import { $awaitingResponse, $busy, $connection } from '@/store/session'
 import { $activeTip, $nextTipAt, $retiredTips, $tipsEnabled, $tipShownAt } from '@/store/tips'
 
@@ -45,6 +48,9 @@ beforeEach(() => {
   vi.spyOn(globalThis.document, 'hasFocus').mockReturnValue(true)
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 160, 32))
   $connection.set({ mode: 'local' } as never)
+  $firstRunSetupVisible.set(false)
+  $onboardingSurfaces.set(new Set())
+  $desktopOnboarding.set({ ...$desktopOnboarding.get(), configured: true, freeTierReady: false, manual: false })
   $localModelsEnabled.set(true)
   $tipsEnabled.set(true)
   $activeTip.set(null)
@@ -71,6 +77,16 @@ it('offers the update at the first quiet moment despite tutorial settling and co
   expect($activeTip.get()?.action?.label).toBe('Update now')
   expect(offerLocalSetupTip).not.toHaveBeenCalled()
   expect(api.mock.calls.some(([request]) => 'method' in request && request.method === 'POST')).toBe(false)
+})
+
+it('stays quiet while the setup screen is up', async () => {
+  $nextTipAt.set(Date.now() + 6 * 60 * 60_000)
+  $firstRunSetupVisible.set(true)
+  mount()
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(2_000)
+  })
+  expect($activeTip.get()).toBeNull()
 })
 
 it('does not turn the quiet-moment check into constant backend polling', async () => {

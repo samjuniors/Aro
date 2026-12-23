@@ -51,3 +51,13 @@ def test_rows_report_last_active_and_reject_unknown_archived_mode(db):
     # last_active is the newest message's time (the fixture's message is at ts=1000).
     assert row["last_active"] == 1000
     assert "error" in srv._methods["session.list"](1, {"archived": "bogus"})
+
+
+def test_rows_carry_the_session_folder(db):
+    """Without ``cwd`` the desktop sidebar and composer show a project chat with no folder."""
+    with db._lock:
+        db._conn.execute("UPDATE sessions SET cwd = ?, git_repo_root = ? WHERE id = 'live'",
+                         ("/work/hi", "/work/hi"))
+    row = _ids({})["live"]
+    assert (row["cwd"], row["git_repo_root"]) == ("/work/hi", "/work/hi")
+    assert "git_branch" not in row
