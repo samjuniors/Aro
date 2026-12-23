@@ -16,9 +16,8 @@ import { DatabaseSync } from 'node:sqlite'
 
 import { _electron, type ElectronApplication, expect, type Page } from '@playwright/test'
 
-import { answerFolderDialog } from '../folder-dialog'
-
 import { resolveElectronBinary } from '../electron-binary'
+import { answerFolderDialog } from '../folder-dialog'
 
 export const DESKTOP_ROOT = path.resolve(import.meta.dirname, '..', '..')
 export const REPO_ROOT = path.resolve(DESKTOP_ROOT, '..', '..')
@@ -234,7 +233,29 @@ function readProc(pid: number): null | { environ: string; cmdline: string; ppid:
   }
 }
 
-/** Every live process whose environment carries this sandbox's HERMES_HOME (orphans included). */
+/**
+ * Electron 44 blanks /proc/<pid>/environ of its processes when a D-Bus address is set (the sandbox sets one).
+ * Such a process is ours when its command line or an open file is under `home`.
+ */
+function blankedProcUses(pid: number, cmdline: string, home: string): boolean {
+  if (cmdline.includes(home + path.sep)) {
+    return true
+  }
+
+  try {
+    return fs.readdirSync(`/proc/${pid}/fd`).some(fd => {
+      try {
+        return fs.readlinkSync(`/proc/${pid}/fd/${fd}`).startsWith(home + path.sep)
+      } catch {
+        return false
+      }
+    })
+  } catch {
+    return false
+  }
+}
+
+/** Every live process that carries this sandbox's HERMES_HOME (orphans included). */
 export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
   const needle = `HERMES_HOME=${sandbox.hermesHome}\0`
   const out: ProcInfo[] = []
@@ -248,7 +269,17 @@ export function sandboxProcesses(sandbox: CoreSandbox): ProcInfo[] {
 
     const info = readProc(pid)
 
-    if (!info || !(info.environ + '\0').includes(needle)) {
+    if (!info) {
+      continue
+    }
+
+    // Chromium's own title text can spill into the blanked area, so test for a missing HOME, not for all NULs.
+    const blanked = !/(^|\0)HOME=/.test(info.environ)
+
+    if (
+      !(info.environ + '\0').includes(needle) &&
+      !(blanked && blankedProcUses(pid, info.cmdline, sandbox.hermesHome))
+    ) {
       continue
     }
 
