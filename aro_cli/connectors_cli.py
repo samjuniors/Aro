@@ -63,6 +63,7 @@ def _target_line(target) -> str:  # noqa: ANN001
 def cmd_connect(args, *, available: Optional[Callable[[], bool]] = None, open_url: Optional[Callable[[str], bool]] = None,
                 sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic) -> int:  # noqa: ANN001
     from tools.connectors import account, connectors_available
+    from tools.connectors.contract import TargetState
 
     if not (available or connectors_available)():
         return _unavailable()
@@ -71,17 +72,29 @@ def cmd_connect(args, *, available: Optional[Callable[[], bool]] = None, open_ur
                                             profile_home=None)
     operation = start.operation
     try:
-        if start.started and not account.wait_for_prepare(start):
-            print("The connector service did not answer in time. Try again.", file=sys.stderr)
-            return 1
-        if start.failed:
-            print("Connector request failed. Try again.", file=sys.stderr)
-            return 1
+        if start.started:
+            # Preparation (list, then mint) can outlast this wait; the loop below keeps polling until it lands.
+            account.wait_for_prepare(start)
+        elif any(t is not None and t.state in (TargetState.failed, TargetState.expired)
+                 for t in (operation.target(name) for name in names)):
+            # A stale link in a still-open operation gets a fresh one, as the desktop does.
+            from tools.connectors.run import reissue
+
+            reason = reissue(operation, names)
+            if reason is not None:
+                print(f"Could not get a new link ({reason.replace('_', ' ')}). Try again.", file=sys.stderr)
+                return 1
         opened: set[str] = set()
         deadline = clock() + _CONNECT_TIMEOUT_SECONDS
         while True:
+            if start.failed:
+                print("Connector request failed. Try again.", file=sys.stderr)
+                return 1
             targets = [t for t in (operation.target(name) for name in names) if t is not None]
             if not targets:
+                if start.started and not start.done.is_set() and clock() < deadline:
+                    sleep(_POLL_SECONDS)
+                    continue
                 print("The connector service returned no connection for those names.", file=sys.stderr)
                 return 1
             for target in targets:
