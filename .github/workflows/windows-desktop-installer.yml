@@ -88,6 +88,8 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
+          # The toolchain setup exports these; a user's first launch has neither.
+          Remove-Item Env:HERMES_HOME, Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
           function Find-Entry {
             Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
               Where-Object { $_.DisplayName -like 'OLYQA*' } | Select-Object -First 1
@@ -109,7 +111,18 @@ jobs:
             if ($title) { break }
             if ($app.HasExited) { throw "app exited early with $($app.ExitCode)" }
           }
-          if (-not $title) { throw 'no window after 120 seconds' }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = [Drawing.Bitmap]::new($area.Width, $area.Height)
+          [Drawing.Graphics]::FromImage($shot).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+          $shot.Save("$PWD\launch.png")
+          if (-not $title) {
+            Get-Process | Where-Object { $_.Path -like "$(Split-Path $exe)*" -or $_.MainWindowTitle } |
+              Format-Table Id, Name, MainWindowHandle, MainWindowTitle, Path -AutoSize | Out-String -Width 250 | Write-Host
+            Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE -Filter desktop.log -Recurse -Force -ErrorAction SilentlyContinue |
+              Select-Object -Unique -ExpandProperty FullName | ForEach-Object { Write-Host "== $_"; Get-Content $_ -Tail 80 }
+            throw 'no window after 120 seconds'
+          }
           Write-Host "Window: $title"
           Stop-Process -Name $name -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
@@ -125,4 +138,12 @@ jobs:
         with:
           name: olyqa-windows-installer
           path: dist/*
+          retention-days: 14
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-windows-launch-screenshot
+          path: launch.png
+          if-no-files-found: ignore
           retention-days: 14
