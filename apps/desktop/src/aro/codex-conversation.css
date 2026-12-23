@@ -1,0 +1,333 @@
+/* The active conversation uses the same material and measure as fresh chat. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-session-header-mode='session'] {
+  height: 52px;
+  min-height: 52px;
+  background: var(--codex-canvas);
+  border: none;
+  backdrop-filter: none;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:has(.aro-pinned-summary) [data-slot='composer-bounds'] {
+  margin-inline-end: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-transcript] > [data-slot='aui_thread-content'] {
+  width: min(736px, calc(100% - 32px));
+  max-width: 736px;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen]:not([data-aro-fresh-chat]) [data-slot='aui_thread-content'] { padding-top: 24px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] :is([data-slot='message-avatar'], [data-slot='message-attribution']) {
+  display: none;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-slot='aui_user-message-root'] {
+  position: relative;
+  top: auto;
+  z-index: auto;
+  width: 100%;
+  margin-inline: 0;
+  padding-inline: 0;
+  justify-content: flex-end;
+  padding-bottom: 16px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .sticky-human-clamp { max-height: none; mask-image: none; -webkit-mask-image: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-sticky-prompt-clip] { clip-path: none; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_user-message-root'] > div:last-child {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 70%;
+}
+
+/* Workbench bubbles have an !important skin; override that skin only here. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] .composer-human-message {
+  width: var(--aro-ask-width, fit-content);
+  min-width: 40px;
+  margin-inline-start: var(--aro-ask-start, auto);
+  padding: var(--aro-ask-pad, 10px 16px) !important;
+  border: var(--aro-ask-border, none) !important;
+  border-radius: var(--aro-ask-radius, var(--aro-radius-overlay)) !important;
+  background: var(--aro-ask-bg, var(--codex-user-bubble)) !important;
+  color: var(--codex-on-user-bubble);
+  box-shadow: none;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-md);
+  line-height: 1.55;
+  letter-spacing: -0.005em;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_user-message-root'] .composer-human-message * {
+  color: inherit;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-message-row { gap: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-role='assistant'] { padding-inline: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] :is([data-tool-row], [data-conversation-scaffold]) { margin-inline-start: 0; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
+  inset-inline-end: 8px;
+  top: calc(100% + 6px);
+  width: min(300px, calc(100% - 16px));
+  padding: 16px;
+  border: none;
+  border-radius: var(--aro-radius-overlay);
+  background: var(--codex-panel);
+  box-shadow: none;
+  scale: 1;
+  translate: 0 0;
+  transition: opacity 160ms ease-out, translate 160ms ease-out, visibility 160ms;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row { min-height: 32px; padding-inline: 4px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {
+  background: var(--codex-canvas);
+  animation: aro-codex-workspace-enter 160ms ease-out;
+}
+
+/* A long changed-file list must scroll rather than squeeze its active diff. */
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-stack'] { flex: none; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-stack'] > button { flex-shrink: 0; min-height: 36px; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] { flex: none; min-height: 160px; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:first-child { flex-shrink: 0; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:last-child { max-height: 50vh; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar [data-slot='review-file-detail'] > div:first-child > div:first-child > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:root[data-aro-shell='codex'] .aro-workspace-sidebar .codex-changes-files-sidebar { width: 40%; min-width: 180px; max-width: 250px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tabstrip {
+  height: 40px;
+  min-height: 40px;
+  padding: 4px 8px;
+  background: var(--codex-canvas);
+  border-color: var(--aro-line-soft);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab {
+  height: 32px;
+  max-width: 240px;
+  border-radius: var(--aro-radius-control);
+  transition: background-color 130ms ease, color 130ms ease, transform 80ms ease;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab:not(.is-active):hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab:active {
+  background: var(--aro-active);
+  transform: scale(0.98);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active {
+  background: var(--codex-context);
+  border: 1px solid var(--aro-line-strong);
+  box-shadow: none;
+  color: var(--aro-ink);
+  font-weight: 500;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close {
+  border-radius: var(--aro-radius-control);
+  transition: opacity 130ms, background-color 120ms, transform 80ms;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close:hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-close:active {
+  background: var(--aro-active);
+  transform: scale(0.9);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar) {
+  border-radius: var(--aro-radius-control);
+  transition: background-color 130ms ease, color 130ms ease, transform 80ms ease;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar):hover {
+  background: var(--aro-hover);
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar):active {
+  background: var(--aro-active);
+  transform: scale(0.95);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab-main { font-size: var(--aro-text-sm); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-main svg { color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar :is(.workspace-body, .aro-workspace-launchpad) { background: var(--codex-canvas); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad > div:first-child { min-height: 48px; background: var(--codex-canvas); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input { font-size: var(--aro-text-sm); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad input::placeholder { color: var(--codex-muted); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad button { min-height: 32px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad [data-slot='workspace-launch-action'] { min-height: 40px; background: var(--codex-context); margin-block-end: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-launchpad [data-slot='workspace-launch-action'] > div > span:first-child { font-size: var(--aro-text-sm); font-weight: 400; }
+
+@keyframes aro-codex-workspace-enter {
+  from { opacity: 0; translate: 6px 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+/* Phase 6: Thread rhythm & component spacing */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] > [data-slot='aui_assistant-message-content'] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'] {
+  margin-block: 6px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
+  margin-block: 6px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] {
+  margin-block: 8px;
+  border-color: var(--aro-line-soft);
+  background: var(--codex-panel, var(--aro-well));
+  border-radius: var(--aro-radius-panel);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='preview-attachment'] {
+  border-color: var(--aro-line-soft);
+  background: var(--codex-panel, var(--aro-well));
+  border-radius: var(--aro-radius-panel);
+}
+
+/* Accessible focus indicators for keyboard navigation */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'] button:focus-visible,
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] button:focus-visible {
+  outline: 1.5px solid var(--codex-action, var(--aro-brand-accent, #7c6bff));
+  outline-offset: -1px;
+}
+
+/* Phase 6: Reduced motion guarantees for chat stream & tool cards */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar,
+  :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary,
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='aui_thinking-disclosure'],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'],
+  :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='assistant-footer'] * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-workspace-sidebar,
+:root[data-aro-shell='codex'][data-motion='reduced'] .aro-pinned-summary,
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-aro-tool-card],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='aui_thinking-disclosure'],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='code-card'],
+:root[data-aro-shell='codex'][data-motion='reduced'] [data-slot='assistant-footer'] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Every user turn, the first one included, is a right-aligned bubble; agent
+   replies are plain text, so who said what reads at a glance. */
+
+/* Chat polish (Claude Code / Codex reading): body text first, chrome recedes. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aui-md, .markdown-text, .aui-prose) :not(pre) > code {
+  border: none;
+  border-radius: var(--aro-radius-detail);
+  background: var(--aro-hover);
+  padding: 0.1em 0.35em;
+  font-size: 0.86em;
+  color: var(--aro-ink);
+}
+
+/* One code surface, not a box inside a box. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] pre {
+  border: none;
+  background: transparent;
+}
+
+/* The card header already names the file and its +/-: retire the host row's own header. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row] > div:first-child {
+  display: none;
+}
+
+/* Time and message actions appear on hover or keyboard focus, like Claude and Codex. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-slot='assistant-footer'] {
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant']:is(:hover, :focus-within) [data-slot='assistant-footer'] {
+  opacity: 1;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] {
+  margin-block: 2px;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] [data-tool-group] {
+  margin-inline-start: 0;
+}
+
+/* Code header: a quiet language label, not mono caps. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='code-card'] > div:first-child {
+  background: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--aro-text-xs);
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--aro-ink-3);
+}
+
+/* A closed card shows only its own header; the host row underneath has nothing to add. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-tool-card] [data-tool-row]:not([data-tool-open]) {
+  display: none;
+}
+
+/* ── Tool runs, Claude-style: a quiet grey line ("Ran 3 commands ›") that
+   opens into one light bordered list, one row per call. ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] :is(span, p) {
+  font-size: var(--aro-text-sm);
+  color: var(--aro-ink-3);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary]:hover :is(span, p) {
+  color: var(--aro-ink);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-summary] > * {
+  background: transparent;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div {
+  gap: 0;
+  margin-block-start: 4px;
+  border: 1px solid var(--aro-line);
+  border-radius: var(--aro-radius-panel);
+  background: var(--aro-raise);
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div [data-aro-tool-card] {
+  margin: 0;
+  border-width: 0 0 1px;
+  border-color: var(--aro-line-soft);
+  border-radius: 0;
+}
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > :last-child [data-aro-tool-card],
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-tool-group] > [data-tool-summary] ~ div > [data-aro-tool-card]:last-child {
+  border-bottom-width: 0;
+}

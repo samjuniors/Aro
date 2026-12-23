@@ -1,0 +1,127 @@
+{
+  "version": 2,
+  "description": "Per-file ratchet baseline for raw visual values in apps/desktop/src. Counts only shrink; lower them with UPDATE_RATCHET=1 npx vitest run no-raw-visuals.",
+  "generated": true,
+  "files": {
+    "adapters/agents.ts": {
+      "hexLiterals": 16
+    },
+    "app/capabilities/plugins/plugins-tab.tsx": {
+      "hexLiterals": 3
+    },
+    "app/chat/orb.tsx": {
+      "hexLiterals": 12
+    },
+    "app/messaging/platform-icon.tsx": {
+      "hexLiterals": 17
+    },
+    "app/quick-entry/quick-entry-app.tsx": {
+      "hexLiterals": 3
+    },
+    "app/right-sidebar/terminal/selection.ts": {
+      "hexLiterals": 42
+    },
+    "app/right-sidebar/terminal/use-agent-terminal.ts": {
+      "hexLiterals": 1
+    },
+    "app/right-sidebar/terminal/use-terminal-session.ts": {
+      "hexLiterals": 1
+    },
+    "app/settings/billing/tier-art.tsx": {
+      "hexLiterals": 1
+    },
+    "app/settings/gateway-settings.tsx": {
+      "hexLiterals": 1
+    },
+    "app/settings/vault-settings.tsx": {
+      "hexLiterals": 1
+    },
+    "app/shell/wslg-window-controls.tsx": {
+      "hexLiterals": 3
+    },
+    "app/starmap/color.ts": {
+      "hexLiterals": 1
+    },
+    "aro/AroProjectDialog.tsx": {
+      "hexLiterals": 6
+    },
+    "aro/AroSidebar.tsx": {
+      "hexLiterals": 17
+    },
+    "aro/AroTitlebar.tsx": {
+      "hexLiterals": 22
+    },
+    "aro/Icons.tsx": {
+      "hexLiterals": 9
+    },
+    "aro/workbenchData.ts": {
+      "hexLiterals": 10
+    },
+    "components/assistant-ui/thread/assistant-message.tsx": {
+      "hexLiterals": 1
+    },
+    "components/chat/code-editor-theme.ts": {
+      "hexLiterals": 18
+    },
+    "components/chat/shiki-config.ts": {
+      "hexLiterals": 2
+    },
+    "components/chat/vibe-hearts.tsx": {
+      "hexLiterals": 1
+    },
+    "components/onboarding-chat/options.tsx": {
+      "hexLiterals": 12
+    },
+    "components/pane-shell/tree/renderer/tree-group.tsx": {
+      "hexLiterals": 1
+    },
+    "components/pane-shell/tree/zones-engine.ts": {
+      "hexLiterals": 4
+    },
+    "components/pet/pet-star-shower.tsx": {
+      "hexLiterals": 3
+    },
+    "components/ui/confirm-dialog.tsx": {
+      "hexLiterals": 1
+    },
+    "debug/perf-live.ts": {
+      "hexLiterals": 3
+    },
+    "lib/mcp-brands.tsx": {
+      "hexLiterals": 38
+    },
+    "lib/preview-act/watch-in-page.ts": {
+      "hexLiterals": 4
+    },
+    "lib/preview-annotate/in-page.ts": {
+      "hexLiterals": 1
+    },
+    "lib/preview-annotate/tokens.ts": {
+      "hexLiterals": 4
+    },
+    "plugins/hermes-bots/avatar.tsx": {
+      "hexLiterals": 1
+    },
+    "plugins/hermes-bots/roster-pane-toolbar.tsx": {
+      "hexLiterals": 1
+    },
+    "plugins/kanban/drawer.tsx": {
+      "hexLiterals": 1
+    },
+    "plugins/kanban/types.ts": {
+      "hexLiterals": 8
+    },
+    "themes/color.ts": {
+      "hexLiterals": 3
+    },
+    "themes/context.tsx": {
+      "hexLiterals": 20
+    },
+    "themes/skin.ts": {
+      "hexLiterals": 7
+    },
+    "themes/vscode.ts": {
+      "hexLiterals": 7
+    }
+  }
+}

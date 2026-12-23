@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "hermes",
+      "repository": "NousResearch/hermes-agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "default_branch": "main",
+      "license": "MIT",
+      "last_inspected_sha": "679ec082c8ae88ce3c369ada7af7786894121c4d",
+      "review_role": "backend and cross-surface improvements",
+      "owner_decision": "RESEARCH"
+    },
+    {
+      "id": "deepseek-harness",
+      "repository": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "default_branch": "master",
+      "license": "MIT",
+      "last_inspected_sha": "00d541438b9beabb4d876a14371aea69f58c397a",
+      "review_role": "plugin and service lifecycle patterns",
+      "owner_decision": "RESEARCH"
+    },
+    {
+      "id": "harness2",
+      "repository": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2",
+      "default_branch": "main",
+      "license": "Apache-2.0",
+      "last_inspected_sha": "2152977a21c4021f84fb44ab37c622aad9b538dd",
+      "review_role": "controlled offline evaluation patterns",
+      "owner_decision": "RESEARCH"
+    }
+  ]
+}

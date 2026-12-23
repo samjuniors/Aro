@@ -1,0 +1,1527 @@
+{
+  "snapshot_version": 2,
+  "repository": "deepseek-ai/deepseek-harness",
+  "sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+  "subject": "release(dsh): 0.2.2-alpha.2 (#7437)",
+  "files": [
+    {
+      "filename": "apps/cli/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "apps/desktop-host/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "apps/desktop/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "apps/plugin-market-generator/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "apps/web/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/acp/acp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/account-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/gateway/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/job-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/remote-access/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/remotes/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/session-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/settings-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/terminal-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/workspace-controller/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/api/workspace-files/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/attachment/attachment-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/attachment/attachment/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/app-boot/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/cmdline/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/config-editor/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/hmr/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/plugin-manager/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/boot/plugin-market/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/browser-use/browser-use/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/acp-app/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/base/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/headless/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/sdk-app/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/sdk-minimal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/bundle/web-app/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/connection/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/file-upload/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/hmr/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/locale/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/modules/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/product-analytics/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/resources/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/shortcuts/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/store/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-agent-preset/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-approval/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-attachment/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-brand-official/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-chat/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-commands/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-conversation/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-deliverables/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-directory-picker-browse/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-directory-picker-native/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-dockkit/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-entry-customization/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-file-drag/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-goal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-input-trigger/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-jobs/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-layout/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-message-feedback/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-model-selection/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-open-in-app/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-permission-presets/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-plan/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-plugin-manager/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-plugin-market/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-primitives/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-reference/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-renderer/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-schedule/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-secret-mask/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-session/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-account/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-agent-loop/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-general/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-models/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-plugin-inventory/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-plugins/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-session-log/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-shell/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-subagent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings-web-search/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-settings/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-shortcuts/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar-browser/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar-documentpreview/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar-files/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar-right/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar-terminal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-sidebar/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-skill/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-slots/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-subagent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-theme/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-tool/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-trajectory/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-user-questions/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-workflow-run/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/ui-workspace/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/client/web/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/compaction/command-compact/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/compaction/compaction-basic/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/compaction/compaction-image-offload/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/compaction/compaction-tool-result-pruner/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/compaction/compaction/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/computer-use/computer-use/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/agent-instructions/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/file-reference-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/file-reference/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/harness-dev-context/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/session-reference/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/time-context/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/context/tmux-context/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/agent-default-model/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/agent-loop/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/agent-tool-presentation/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/agent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/scope/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/session/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/system-prompt/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/tool-executor-native/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/tool-executor-ptc/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/core/tools/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/credentials/authorization/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/credentials/credentials-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/credentials/credentials/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/credentials/deepseek-account-platform/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/credentials/deepseek-account/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/deliverables/deliverable-file-references/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/deliverables/tool-present/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/deliverables/workspace-changes/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/document/office-to-pdf/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/action-cards/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/agent-team-profile/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/agent-team/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/api-speech-to-text/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/auto-review/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/badge-skill-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/browser-use-chrome-devtools-mcp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/browser-use-playwright-mcp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/browser-use-runtime/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/browser-use-stagehand-native/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/claude-code-mods/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-action-cards/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-agent-team/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-claude-code-mods/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-cot-translation/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-creation-recommendations/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-forge/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-plugin-recommendations/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-stats/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/client-ui-voice-input/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/computer-use-cua-driver-mcp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/computer-use-cua-driver-native/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/cot-translation-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/creation-recommendations/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/cua-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/cua-macos/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/cua/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/forge-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/forge-github/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/forge-session/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/forge/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/hook-protocol/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/hooks-claude-code/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/hooks-codex/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/inspector-profile/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/inspector/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/liveshare-protocol/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/liveshare/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/personalized-recommendations/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/plugin-market-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/plugin-recommendations/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/ptc-runtime-python/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/ralph-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/session-inspector/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/session-search/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/session-title-all-prompts-llm/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/session-titles-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/skill-badge/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/speech-to-text-sensevoice/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/speech-to-text/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/subagent-oar/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/terminal-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-agent-team/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-ralph/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-session-query/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-subagent-oar/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-terminal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/tool-worktree/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/translator/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/voice-input-bundle/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/webhook-github/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/webhook/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/webworker-packer/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/webworker-runtime/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/experimental/worktree/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/extensions/cordis-client-runner/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/extensions/cordis-host-runner/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/extensions/tool-cordis/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/extensions/ui-cordis/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/feedback/command-feedback/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/feedback/message-feedback/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/fs-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/fs-observation-policy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/fs-sandbox/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/fs/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/tool-fs-search/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/tool-fs/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/fs/tool-str-replace-editor/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/goal/command-goal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/goal/goal-round-driver/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/goal/goal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/goal/tool-goal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/guard/repeat-tool-reminder/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/guard/timeout-policy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/directory-picker-auto/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/directory-picker-browse/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/directory-picker-native/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/directory-picker/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/frontend-static/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/open-in-app/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/plugin-inventory/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/product-telemetry-otel/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/host/webserver/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/identity/anonymous-user-id/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/interaction/commands/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/interaction/permission-presets/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/interaction/tool-ask-user/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/interaction/user-approval/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/interaction/user-questions/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/jobs/jobs-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/jobs/jobs/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/jobs/tool-jobs/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/deepseek-llm-api-extensions/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm-deepseek-account/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm-deepseek-api-key/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm-deepseek/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm-pi-ai/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm-retry/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/llm/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/plugin-package-inventory-deepseek/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/llm/token-meter/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/lsp/lsp-stdio/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/lsp/lsp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/lsp/tool-lsp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/mcp/mcp-client/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/mcp/mcp-resources/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/plan/plan-mode/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/preset/agent-preset-registry/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/preset/agent-preset/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/preset/persona/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ptc-runtime/ptc-runtime-node/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ptc-runtime/ptc-runtime/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sandbox/sandbox-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sandbox/sandbox-policy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sandbox/sandbox-windows-acl/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sandbox/sandbox/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/schedule/schedule/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/schedule/tool-schedule/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sdk/client/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sdk/protocol/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/sdk/server/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session-query/session-log-export/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session-query/session-query-sqlite/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session-query/session-query/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/message-quotes/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-checkpoint-policy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format-catalog/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format-v0-to-v1/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format-v1-to-v2/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format-v2-to-v3/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format-v3-to-v4/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-format/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-log-deepseek/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-persistence-jsonl/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-persistence/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-projection-cache/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-projection/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-stats/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-telemetry-otel/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-telemetry/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-title-first-prompt-llm/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-title-llm/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-title/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/session-turn-outline/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/tool-working-directory/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/session/working-directory/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/settings/settings/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/bash-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/bash-sandbox/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/pwsh-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/pwsh-sandbox/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/shell-env/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/shell/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/tool-bash-persistent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/tool-bash/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/tool-pwsh-persistent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/shell/tool-pwsh/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/skill/skill-filesystem/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/skill/skill-office/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/skill/skill/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/skill/tool-skill/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/skill/tool-workspace-dependencies/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/spill/spill-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/spill/spill-policy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/spill/spill/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ssh/fs-ssh/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ssh/sandbox-ssh/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ssh/ssh-helper-runtime/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ssh/ssh/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/ssh/subprocess-ssh/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/storage/storage-domain/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/storage/storage-json/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/storage/storage-sqlite/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/storage/storage/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-acp/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-claude-code/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-codex/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-dsh-sdk/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-fork-in-process/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent-spawn-in-process/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/subagent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/tool-subagent-control/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subagent/tool-subagent/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subprocess/subprocess-local/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subprocess/subprocess/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/subprocess/win32-process/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/telemetry/otel/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/terminal/terminal-bash/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/terminal/terminal/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/agent-loop-testkit/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/client-runtime/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/llm-mock-server/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/llm-replay/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/loader-smoke/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/remote-mock/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/session-snapshot/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/test-support/tool-testkit/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/todo/tool-todo/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/typert/generator/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/typert/loader/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/typert/protocol/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/typert/registry/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/atomic-write/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/brand/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/chunked-list/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/code-language/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/crypto/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/deque/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/file-drag/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/home-paths/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/http-proxy/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/launch-environment/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/lazy-require/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/native-command/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/official-bundles/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/output-retention/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/package-manifest/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/plugin-detail/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/plugin-market-index/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/time/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/timeout/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/values/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/util/workspace-path/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/tool-web/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web-deepseek-api/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web-fetch-http/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web-search-deepseek/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web-search-exa/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web-search-perplexity/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/web/web/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/workflow/tool-workflow/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/workflow/workflow-ptc/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/workflow/workflow/package.json",
+      "status": "modified"
+    },
+    {
+      "filename": "packages/workspace/workspace/package.json",
+      "status": "modified"
+    }
+  ],
+  "files_complete": true,
+  "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+  "history": {
+    "mode": "comparison",
+    "base_sha": "00d541438b9beabb4d876a14371aea69f58c397a",
+    "limit": 20,
+    "commits": [
+      {
+        "sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+        "subject": "release(dsh): 0.2.2-alpha.2 (#7437)"
+      }
+    ],
+    "truncated": false,
+    "order": "oldest-first",
+    "status": "ahead",
+    "total_commits": 1,
+    "comparison_files": [],
+    "comparison_files_complete": true
+  }
+}

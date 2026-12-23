@@ -1,0 +1,12 @@
+{
+  "repository": "google-research/harness2",
+  "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+  "subject": "Fix arXiv link",
+  "files": [
+    {
+      "filename": "README.md",
+      "status": "modified"
+    }
+  ],
+  "coverage": "pinned-commit-first-response-only"
+}

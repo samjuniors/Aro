@@ -1,0 +1,41 @@
+name: History Check
+
+# Check the actual PR head against its target branch, not legacy main or
+# GitHub's synthetic merge checkout (which already includes the target).
+
+on:
+  workflow_call:
+    outputs:
+      review_status:
+        description: "JSON array of review_status objects for the synthesizer."
+        value: ${{ jobs.check-common-ancestor.outputs.review_status }}
+
+permissions:
+  contents: read
+
+jobs:
+  check-common-ancestor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      review_status: ${{ steps.merge-base-check.outputs.review_status }}
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          fetch-depth: 0 # compare both sides with their complete history
+          persist-credentials: false
+
+      - id: merge-base-check
+        name: Reject PRs with no common ancestor with their target branch
+        run: python3 scripts/ci/check_pr_history.py "$GITHUB_EVENT_PATH"
+
+      - name: Upload review status artifact
+        if: always() && steps.merge-base-check.outcome != 'skipped'
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: review-status-history-check
+          path: review-status.json
+          retention-days: 1
+          overwrite: true
+          if-no-files-found: ignore

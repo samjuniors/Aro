@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs><clipPath id="icon-silhouette"><rect x="0.0" y="0.0" width="1024.0" height="1024.0" rx="245.0" /></clipPath></defs>
+  <ns0:rect xmlns:ns0="http://www.w3.org/2000/svg" x="0" y="0" width="1024" height="1024" rx="245" fill="#18181B" />
+  <g clip-path="url(#icon-silhouette)"><svg x="0.0" y="0.0" width="1024.0" height="1024.0" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet">
+    <ns0:path xmlns:ns0="http://www.w3.org/2000/svg" fill="#FFFFFF" d="M41.54 52.11 L41.54 77.36 L58.32 87.45 L59.41 88 L60.23 87.59 L81.66 74.49 L81.66 52.11 L61.73 63.99 Z M38.54 25.78 L18.34 37.79 L18.34 63.44 L37.99 75.31 L38.27 75.31 L38.27 49.93 L58.32 37.79 Z M60.92 12 L41.68 23.73 L61.73 35.88 L61.73 60.03 L81.66 48.02 L81.66 24.28 L69.51 17.18 L61.73 12.27 Z" />
+<ns0:path xmlns:ns0="http://www.w3.org/2000/svg" fill="#4ADE80" d="M40.71 50.04 L60.30 38.18 L60.30 61.56 Z" />
+
+  </svg></g>
+</svg>

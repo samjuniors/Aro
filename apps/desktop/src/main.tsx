@@ -1,0 +1,231 @@
+import './styles.css'
+// Side-effect: reports in-flight turns to the main process for the quit guard.
+import './store/active-work'
+// Side-effect: mirrors the machine's AC/battery state for poll demotion.
+import './store/power'
+// Side-effect: applies the persisted window translucency on load.
+import './store/translucency'
+// Side-effect: applies the persisted user-bubble transparency on load.
+import './store/user-bubble-transparency'
+// Side-effect: restores chat typography before the first conversation paints.
+import './store/chat-text-scale'
+// Registers functional OLYQA pages and workspace appearance preferences.
+import './aro/register'
+// Dev-only render/state churn counters. MUST precede the `react-dom` import
+// below: react-dom captures the devtools hook at module init, so bippy has to
+// install during THIS import's evaluation or every commit goes unseen
+// (verified — a late install reports renderers=0, commits=0). `vite.config.ts`
+// aliases this specifier to a no-op module for non-dev builds, so neither the
+// counters nor bippy reach a shipped renderer.
+import '@/debug/dev-only'
+
+import { QueryClientProvider } from '@tanstack/react-query'
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { HashRouter } from 'react-router'
+
+import App from './app'
+import { applyDesignAxes } from './aro/design-axes'
+import { RootErrorBoundary } from './components/error-boundary'
+import { HapticsProvider } from './components/haptics-provider'
+import { RootTooltipProvider } from './components/ui/tooltip'
+import { ProfileI18nProvider as I18nProvider } from './i18n/profile-provider'
+import { installClipboardShim } from './lib/clipboard'
+import { withInertBridge } from './lib/design-mode-bridge'
+import { queryClient } from './lib/query-client'
+import { installRendererAnimationPauseState } from './lib/renderer-loop-pause'
+import { installSelectionCopyColorGuard } from './lib/selection-copy-colors'
+import { ThemeProvider } from './themes/context'
+
+const isOutsideElectron =
+  typeof window !== 'undefined' && (!window.hermesDesktop || window.location.port === '3000')
+
+if (isOutsideElectron) {
+  // Standalone browser mode: safe stub for ambient listeners outside Electron shell
+  window.hermesDesktop = {
+    api: async () => ({}),
+    desktopMetrics: { setEnabled: () => {} },
+    getAgentRoster: async () => null,
+    getConnection: async () => null,
+    getConnectionConfig: async () => null,
+    getConnectionFor: async () => null,
+    getMachineProfile: async () => null,
+    hud: { onChanged: () => () => {}, open: () => {}, resetLayout: () => {}, setSession: () => {} },
+    notify: () => {},
+    onFoundInPage: () => () => {},
+    onOpenFindBarRequested: () => () => {},
+    platform: 'win32',
+    profile: { set: async () => {} },
+    themes: { list: async () => [], setNativeTheme: () => {}, setTitleBarTheme: () => {} },
+    touchBackend: async () => {},
+  } as any
+
+  // `?gateway=3101` points the renderer at e2e/design/fake-gateway.mjs instead of the null connection.
+  const fakeGatewayPort = new URLSearchParams(window.location.search).get('gateway')
+
+  if (fakeGatewayPort) {
+    const base = `http://127.0.0.1:${fakeGatewayPort}`
+
+    const connection = {
+      authMode: 'token',
+      baseUrl: base,
+      isFullscreen: false,
+      logs: [],
+      mode: 'local',
+      nativeOverlayWidth: 0,
+      source: 'local',
+      token: 'design',
+      wsUrl: `ws://127.0.0.1:${fakeGatewayPort}/api/ws?token=design`
+    }
+
+    Object.assign(window.hermesDesktop as object, {
+      api: async (request: { body?: unknown; method?: string; path: string }) =>
+        (
+          await fetch(base + request.path, {
+            body: request.body === undefined ? undefined : JSON.stringify(request.body),
+            headers: { 'content-type': 'application/json' },
+            method: request.method ?? 'GET'
+          })
+        ).json(),
+      getConnection: async () => connection,
+      getConnectionFor: async () => connection
+    })
+  }
+
+  window.hermesDesktop = withInertBridge(window.hermesDesktop)
+
+  // No backend will ever report boot progress here, so settle the boot store
+  // as finished; otherwise the connecting splash covers the shell forever.
+  void import('./store/boot').then(({ applyDesktopBootProgress }) =>
+    applyDesktopBootProgress({
+      error: null,
+      fakeMode: true,
+      message: 'Design mode',
+      phase: 'design',
+      progress: 100,
+      running: false,
+      timestamp: Date.now()
+    })
+  )
+
+  // `?seed=1` (add `&approval=1`) drops a fake session in front of the shell.
+  const designParams = new URLSearchParams(window.location.search)
+
+  if (designParams.get('onboarding') === '1') {
+    window.setTimeout(
+      () => void import('./lib/design-mode-seed').then(({ seedDesignModeOnboarding }) => seedDesignModeOnboarding()),
+      8000
+    )
+  }
+
+  if (designParams.get('seed') === '1') {
+    void import('./lib/design-mode-seed').then(({ seedDesignModeSession }) => {
+      window.location.hash = seedDesignModeSession(designParams.get('approval') === '1')
+    })
+  }
+}
+
+
+installClipboardShim()
+// Chromium serializes selection copies (Cmd+C, right-click Copy) with the
+// theme's computed colors inlined; without this guard a dark-theme selection
+// pastes as near-white text into light-background targets.
+installSelectionCopyColorGuard()
+
+
+// The perf probe ships in dev, and in a production build ONLY when explicitly
+// opted in (VITE_PERF_PROBE=1) — this lets the perf harness measure a real,
+// minified production renderer for representative absolute numbers. Normal
+// `npm run build` leaves the flag unset, so the probe never reaches users.
+if (import.meta.env.MODE !== 'production' || import.meta.env.VITE_PERF_PROBE === '1') {
+  import('./app/chat/perf-probe')
+}
+
+const winParam = new URLSearchParams(window.location.search).get('win')
+
+// The OLYQA Workbench prototype is the visual source of truth. Keep the real
+// Hermes renderer/state/RPC stack. The detached Browser uses the same tokens
+// as the docked pane so it follows the user's OLYQA appearance preferences.
+if (!winParam || winParam === 'browser') {
+  document.documentElement.dataset.aroUi = 'true'
+  document.documentElement.dataset.aroShell = 'codex'
+  const savedAroTheme = (typeof window !== 'undefined' && localStorage.getItem('aro.theme')) || 'codex'
+  document.documentElement.dataset.theme = savedAroTheme
+  const isLight = savedAroTheme === 'daylight' || savedAroTheme === 'paper'
+  document.documentElement.classList.toggle('dark', !isLight)
+  document.documentElement.style.setProperty('color-scheme', isLight ? 'light' : 'dark')
+  // The layout is always Codex; density and reduced motion remain independent.
+  applyDesignAxes()
+}
+
+if (winParam === 'hud') {
+  document.title = 'OLYQA HUD'
+}
+
+// The `?win=` kinds whose Electron window is `transparent: true` and so paints
+// nothing but its own surface over the user's desktop. `secondary` (a session
+// window) and `browser` are ordinary opaque windows and are deliberately not
+// in here. index.html's pre-paint script skips exactly this list — keep the
+// two in step.
+const TRANSPARENT_WINDOWS = new Set(['hud', 'overlay', 'quick', 'wake'])
+
+// Each transparent root used to force its host layers see-through when it
+// MOUNTED. That is far too late: `styles.css` above paints the theme's opaque
+// `--background` as soon as it lands, and the root behind it is a dynamic
+// import — a couple of seconds of module fetches under the dev server. The gap
+// rendered as a full-screen near-white rectangle. Claim it here instead, in the
+// same task as the stylesheet, so no window ever paints a background it does
+// not want.
+if (winParam && TRANSPARENT_WINDOWS.has(winParam)) {
+  const transparent = document.createElement('style')
+
+  transparent.textContent = 'html,body,#root{background:transparent !important;}'
+  document.head.appendChild(transparent)
+}
+
+if (winParam === 'overlay') {
+  void import('./app/pet-overlay/overlay-root').then(({ mountPetOverlay }) => mountPetOverlay())
+} else if (winParam === 'quick') {
+  void import('./app/quick-entry/quick-entry-root').then(({ mountQuickEntry }) => mountQuickEntry())
+} else if (winParam === 'wake') {
+  void import('./app/wake-indicator/wake-indicator-root').then(({ mountWakeIndicator }) => mountWakeIndicator())
+} else {
+  // CSS animations do not inherit Chromium's JS-loop pause policy. Mirror the
+  // main window's visibility state to :root so decorative infinite
+  // animations stop producing frames when nobody can see them.
+  installRendererAnimationPauseState()
+
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <RootErrorBoundary>
+          <QueryClientProvider client={queryClient}>
+            <I18nProvider>
+              <ThemeProvider>
+                <HapticsProvider>
+                  {/* ONE tooltip provider for the whole app. Every `Tip` used to
+                      carry its own, and with ~107 call sites those subtrees
+                      dominated unrelated interactions (52,784 TooltipProvider
+                      renders in a single sash drag). Radix's provider holds only
+                      refs and stable callbacks, so hoisting is what it's for. */}
+                  <RootTooltipProvider>
+                    {/* useTransitions={false}: react-router v7's HashRouter wraps every
+                      route state update in React.startTransition() by default. In
+                      React 19's concurrent renderer, transitions are non-urgent — React
+                      can yield mid-render and resume later. When the app is under load
+                      (streaming token deltas, gateway events, store updates), those
+                      higher-priority updates keep interrupting the transition, starving
+                      the route change commit. The session sidebar highlight + main pane
+                      both freeze for seconds despite the main thread being free.
+                      Disabling transitions makes navigate() commit at default priority. */}
+                    <HashRouter useTransitions={false}>
+                      <App />
+                    </HashRouter>
+                  </RootTooltipProvider>
+                </HapticsProvider>
+              </ThemeProvider>
+            </I18nProvider>
+          </QueryClientProvider>
+        </RootErrorBoundary>
+      </StrictMode>
+    )
+}

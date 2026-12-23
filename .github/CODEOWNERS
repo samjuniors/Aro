@@ -1,0 +1,66 @@
+# OLYQA critical paths for repository-owner review.
+# GitHub honors CODEOWNERS only when the branch's required-review rules
+# are configured separately. Do not assume this file alone blocks merges.
+#
+# Last match wins; every rule below has the same owner, so order is moot.
+# Patterns without a leading slash match at any depth.
+
+# Workflows, composite actions, and this file: they decide what CI executes
+# and what the autofix job pushes to main. The scripts the workflows run get the
+# same review for the same reason.
+/.github/                       @samjuniors
+/scripts/ci/                    @samjuniors
+
+# eslint configs can define custom ``fix`` functions that run arbitrary code.
+eslint.config.*                 @samjuniors
+/.prettierrc                    @samjuniors
+
+# MCP catalog entries define local commands users later install into
+# ``mcp_servers``; the installer decides how they are fetched and run.
+/optional-mcps/                 @samjuniors
+/aro_cli/mcp_catalog.py         @samjuniors
+
+# Files that execute at pip-install or interpreter startup.
+/setup.py                       @samjuniors
+/setup.cfg                      @samjuniors
+/sitecustomize.py               @samjuniors
+/usercustomize.py               @samjuniors
+*.pth                           @samjuniors
+
+# Dependency manifests, resolved pins, and image builds: an edit here changes
+# what gets installed and run without touching any reviewed source.
+pyproject.toml                  @samjuniors
+package.json                    @samjuniors
+uv.lock                         @samjuniors
+Cargo.toml                      @samjuniors
+Cargo.lock                      @samjuniors
+*package-lock.json              @samjuniors
+/flake.lock                     @samjuniors
+/pm/lock.json                   @samjuniors
+*Dockerfile                     @samjuniors
+
+# The npm supply-chain quarantine (min-release-age) lives here.
+.npmrc                          @samjuniors
+
+# Where PM fetches artifacts from.
+/pm/artifact-mirror.json        @samjuniors
+
+# The installers users pipe into a shell, and the generator for the pins they carry.
+/scripts/install.sh             @samjuniors
+/scripts/install.ps1            @samjuniors
+/scripts/install.cmd            @samjuniors
+/scripts/gen-bootstrap-pins.py  @samjuniors
+
+# Native release packaging, signing, and updater inputs.
+/scripts/build/                 @samjuniors
+/scripts/desktop-update/        @samjuniors
+/scripts/release/               @samjuniors
+/apps/bootstrap-installer/src-tauri/ @samjuniors
+/apps/desktop/electron-builder.config.cjs @samjuniors
+/apps/desktop/scripts/          @samjuniors
+
+# The trust model and the scope authority for security reports.
+/SECURITY.md                    @samjuniors
+
+# Each entry pins a third-party repo by sha; editing it changes what users install.
+/plugin-catalog/                @samjuniors

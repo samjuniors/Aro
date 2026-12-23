@@ -1,0 +1,51 @@
+name: Bug report
+description: Report something broken in OLYQA.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Search [existing OLYQA issues](https://github.com/samjuniors/Aro/issues) before filing.
+        Do not include secrets, API keys, private documents, or unredacted logs.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected OLYQA component
+      options:
+        - Desktop UI / settings
+        - Browser / computer tools
+        - Agent runtime / tools
+        - Models / providers
+        - CLI
+        - Installer / updates
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give the smallest reproducible sequence and affected version or commit.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Provide redacted logs or screenshots only.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Windows 11, OLYQA vX.Y.Z or commit SHA
+    validations:
+      required: true

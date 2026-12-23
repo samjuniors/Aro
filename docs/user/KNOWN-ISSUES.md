@@ -1,0 +1,19 @@
+# Known issues
+
+Known limitations of the current OLYQA beta, with workarounds. Report anything else on [GitHub Issues](https://github.com/samjuniors/Aro/issues).
+
+## Install and data
+
+- **OLYQA uses `~/.aro`, not `~/.hermes`.** OLYQA never reads an existing Hermes Agent install. To use data from the first OLYQA beta, set `ARO_HOME` to the old folder or copy its contents into `~/.aro`.
+- **Some internal names still say Hermes,** for example the `hermes-gateway` service name and some environment variables (`HERMES_*`). They work as expected and will be renamed over time.
+
+## Keys and safety
+
+- **Encrypted API keys on Windows only open on the same Windows account and PC.** After restoring a backup on another PC, enter your keys again. Programs running under your own account can still read them, so use keys with spending limits. To keep keys in plain `.env` instead, set `ARO_SECRET_STORAGE=plaintext`.
+- **The command guard is a safety net, not a sandbox.** Review what you approve, and run untrusted code in a container or VM.
+- **One-shot mode (`olyqa -z`) skips approval prompts.** Run it only where the agent is allowed to act.
+
+## Desktop app
+
+- **The Windows installer for the desktop app (from beta.3) is not code-signed yet.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
+- **OLYQA Cloud sign-in is not included.**

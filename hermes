@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""
+Hermes Agent backward compatibility CLI launcher (delegates to aro_cli).
+"""
+
+if __name__ == "__main__":
+    from aro_cli.main import main
+    main()

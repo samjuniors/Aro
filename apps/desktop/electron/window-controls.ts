@@ -1,0 +1,94 @@
+export type WindowControlAction = 'close' | 'minimize' | 'toggle-maximize' | 'toggle-fullscreen'
+
+interface CustomWindowControlsOptions {
+  env?: NodeJS.ProcessEnv
+  kernelRelease?: string | null
+  platform?: NodeJS.Platform
+}
+
+// WSL detection kept fs-free on purpose: this module is bundled into the
+// sandboxed preload (sandbox: true), where importing node:fs — even
+// transitively via bootstrap-platform — throws when the preload module loads
+// and tears down the whole `window.hermesDesktop` bridge. The preload only
+// needs the env-var signal (WSLg always sets WSL_INTEROP/WSL_DISTRO_NAME), and
+// the authoritative flag still reaches the renderer through the main process's
+// getWindowState (IS_WSL, which keeps the /proc kernel-release fallback). The
+// kernelRelease branch mirrors bootstrap-platform's isWslEnvironment so tests
+// and the main process agree; window-controls.test.ts guards that parity.
+export function customWindowControlsEnabled(options: CustomWindowControlsOptions = {}): boolean {
+  const platform = options.platform ?? process.platform
+
+  if (platform !== 'linux') {
+    return false
+  }
+
+  const env = options.env ?? process.env
+
+  if (env.WSL_DISTRO_NAME || env.WSL_INTEROP) {
+    return true
+  }
+
+  return options.kernelRelease ? /microsoft|wsl/i.test(options.kernelRelease) : false
+}
+
+interface ControllableWindow {
+  close?: () => void
+  focus?: () => void
+  isDestroyed?: () => boolean
+  isMaximized?: () => boolean
+  isFullScreen?: () => boolean
+  maximize?: () => void
+  minimize?: () => void
+  setFullScreen?: (fullscreen: boolean) => void
+  unmaximize?: () => void
+}
+
+export function performWindowControl(win: ControllableWindow | null | undefined, action: string): boolean {
+  if (!win || win.isDestroyed?.()) {
+    return false
+  }
+
+  const handlers: Partial<Record<WindowControlAction, () => void>> = {
+    close: win.close && (() => win.close!()),
+    minimize: win.minimize && (() => win.minimize!()),
+    'toggle-maximize': win.maximize && win.unmaximize && (() => {
+      if (win.isMaximized?.()) { win.unmaximize!() } else { win.maximize!() }
+      // Reassert keyboard focus after the native host changes window geometry.
+      win.focus?.()
+    }),
+    'toggle-fullscreen': win.setFullScreen && win.isFullScreen && (() => {
+      win.setFullScreen!(!win.isFullScreen!())
+      win.focus?.()
+    })
+  }
+
+  const handler = Object.hasOwn(handlers, action) ? handlers[action as WindowControlAction] : undefined
+
+  if (!handler) { return false }
+  handler()
+
+  return true
+}
+
+export function windowControlState(win: ControllableWindow | null | undefined, customWindowControls: boolean) {
+  return {
+    customWindowControls,
+    isMaximized: Boolean(win && !win.isDestroyed?.() && win.isMaximized?.())
+  }
+}
+
+interface WindowControlIpc {
+  on(channel: string, listener: (event: { sender: Electron.WebContents }, action: unknown) => void): unknown
+}
+
+// Registers the renderer → main channel that the WSLg window-control buttons
+// send on. Kept here (not inline in main.ts) so the registration + dispatch is
+// unit-testable without importing the electron entry module.
+export function registerWindowControlIpc(
+  ipcMain: WindowControlIpc,
+  resolveWindow: (sender: Electron.WebContents) => ControllableWindow | null | undefined
+): void {
+  ipcMain.on('hermes:window-control', (event, action) => {
+    performWindowControl(resolveWindow(event.sender), typeof action === 'string' ? action : '')
+  })
+}

@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "sources": [
+    {
+      "id": "hermes",
+      "repository": "NousResearch/hermes-agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "default_branch": "main",
+      "license": "MIT",
+      "last_inspected_sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+      "review_role": "backend and cross-surface improvements",
+      "owner_decision": "RESEARCH",
+      "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test",
+      "priority_hint": "maintenance-review",
+      "areas": {
+        "tests-or-CI": 1
+      },
+      "paths": [
+        "tests/hermes_cli/test_gateway_client_rpc.py"
+      ],
+      "reported_file_count": 1,
+      "paths_truncated": false,
+      "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+      "files_complete": true,
+      "history": {
+        "mode": "comparison",
+        "base_sha": "679ec082c8ae88ce3c369ada7af7786894121c4d",
+        "limit": 20,
+        "commits": [
+          {
+            "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+            "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test"
+          }
+        ],
+        "truncated": false,
+        "order": "oldest-first",
+        "status": "ahead",
+        "total_commits": 1,
+        "comparison_files": [
+          {
+            "filename": "tests/hermes_cli/test_gateway_client_rpc.py",
+            "status": "modified"
+          }
+        ],
+        "comparison_files_complete": true
+      },
+      "snapshot_sha256": "014f871a9cb4cee00bf93a57dcc85ed74e8a60a2ea1d79a9851218f423c54292"
+    },
+    {
+      "id": "deepseek-harness",
+      "repository": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "default_branch": "master",
+      "license": "MIT",
+      "last_inspected_sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+      "review_role": "plugin and service lifecycle patterns",
+      "owner_decision": "RESEARCH",
+      "subject": "release(dsh): 0.2.2-alpha.2 (#7437)",
+      "priority_hint": "maintenance-review",
+      "areas": {
+        "front-end-review-protect-Aro-UI": 1,
+        "shared-infrastructure-review": 374
+      },
+      "paths": [
+        "apps/cli/package.json",
+        "apps/desktop-host/package.json",
+        "apps/desktop/package.json",
+        "apps/plugin-market-generator/package.json",
+        "apps/web/package.json",
+        "package.json",
+        "packages/acp/acp/package.json",
+        "packages/api/account-controller/package.json",
+        "packages/api/gateway/package.json",
+        "packages/api/job-controller/package.json",
+        "packages/api/remote-access/package.json",
+        "packages/api/remotes/package.json",
+        "packages/api/session-controller/package.json",
+        "packages/api/settings-controller/package.json",
+        "packages/api/terminal-controller/package.json",
+        "packages/api/workspace-controller/package.json",
+        "packages/api/workspace-files/package.json",
+        "packages/attachment/attachment-local/package.json",
+        "packages/attachment/attachment/package.json",
+        "packages/boot/app-boot/package.json",
+        "packages/boot/cmdline/package.json",
+        "packages/boot/config-editor/package.json",
+        "packages/boot/hmr/package.json",
+        "packages/boot/plugin-manager/package.json",
+        "packages/boot/plugin-market/package.json",
+        "packages/browser-use/browser-use/package.json",
+        "packages/bundle/acp-app/package.json",
+        "packages/bundle/base/package.json",
+        "packages/bundle/headless/package.json",
+        "packages/bundle/sdk-app/package.json",
+        "packages/bundle/sdk-minimal/package.json",
+        "packages/bundle/web-app/package.json",
+        "packages/client/connection/package.json",
+        "packages/client/file-upload/package.json",
+        "packages/client/hmr/package.json",
+        "packages/client/locale/package.json",
+        "packages/client/modules/package.json",
+        "packages/client/product-analytics/package.json",
+        "packages/client/resources/package.json",
+        "packages/client/shortcuts/package.json"
+      ],
+      "reported_file_count": 375,
+      "paths_truncated": true,
+      "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+      "files_complete": true,
+      "history": {
+        "mode": "comparison",
+        "base_sha": "00d541438b9beabb4d876a14371aea69f58c397a",
+        "limit": 20,
+        "commits": [
+          {
+            "sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+            "subject": "release(dsh): 0.2.2-alpha.2 (#7437)"
+          }
+        ],
+        "truncated": false,
+        "order": "oldest-first",
+        "status": "ahead",
+        "total_commits": 1,
+        "comparison_files": [],
+        "comparison_files_complete": true
+      },
+      "snapshot_sha256": "0ab84bd41ea06ee44786b2c320e9a723065363360fdbf9bb0c2685f36d171433"
+    },
+    {
+      "id": "harness2",
+      "repository": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2",
+      "default_branch": "main",
+      "license": "Apache-2.0",
+      "last_inspected_sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+      "review_role": "controlled offline evaluation patterns",
+      "owner_decision": "RESEARCH",
+      "subject": "Fix arXiv link",
+      "priority_hint": "bugfix-review",
+      "areas": {
+        "shared-infrastructure-review": 1
+      },
+      "paths": [
+        "README.md"
+      ],
+      "reported_file_count": 1,
+      "paths_truncated": false,
+      "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+      "files_complete": true,
+      "history": {
+        "mode": "comparison",
+        "base_sha": "2152977a21c4021f84fb44ab37c622aad9b538dd",
+        "limit": 20,
+        "commits": [
+          {
+            "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+            "subject": "Fix arXiv link"
+          }
+        ],
+        "truncated": false,
+        "order": "oldest-first",
+        "status": "ahead",
+        "total_commits": 1,
+        "comparison_files": [
+          {
+            "filename": "README.md",
+            "status": "modified"
+          }
+        ],
+        "comparison_files_complete": true
+      },
+      "snapshot_sha256": "c082ea7322905e28bf8235cf471caa384b74a7281f88823787479ee186509de8"
+    }
+  ],
+  "automatic_adoption": false
+}

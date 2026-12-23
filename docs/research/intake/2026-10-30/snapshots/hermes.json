@@ -1,0 +1,103 @@
+{
+  "snapshot_version": 2,
+  "repository": "NousResearch/hermes-agent",
+  "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+  "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test",
+  "files": [
+    {
+      "filename": "tests/hermes_cli/test_gateway_client_rpc.py",
+      "status": "modified"
+    }
+  ],
+  "files_complete": true,
+  "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+  "history": {
+    "mode": "recent-history",
+    "base_sha": null,
+    "limit": 20,
+    "commits": [
+      {
+        "sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+        "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test"
+      },
+      {
+        "sha": "679ec082c8ae88ce3c369ada7af7786894121c4d",
+        "subject": "refactor(cli): one builder for a turn the owner never saw; pin the unretrieved-future fix"
+      },
+      {
+        "sha": "d72b65595e42054524b0afdad3a7b38740566f5b",
+        "subject": "fix(cli): a closing socket refuses before the send, and an unsent prompt keeps its turn"
+      },
+      {
+        "sha": "7303b01fd6adea2fb3e00ab1955f0f6c5bdcfd5d",
+        "subject": "fix(cli): a request after the gateway socket closed is reported as not sent"
+      },
+      {
+        "sha": "2a5aa2a4062464fd0b7ed093de92e07084489ef9",
+        "subject": "refactor(cli): one copy of the gateway-disconnected text"
+      },
+      {
+        "sha": "7e7d9a043db052bde11e6333c4534a21815b1183",
+        "subject": "fix(cli): a send on a dead gateway socket no longer kills the spinner thread"
+      },
+      {
+        "sha": "ef75bc708867e3884cb40a91363be6dc6fddc034",
+        "subject": "fix(plugins): quoted /proc redirects stay writes; own-module from-imports stop warning"
+      },
+      {
+        "sha": "04cd9ac3fa669706667f26899f0c5acd2a9e5e17",
+        "subject": "fix(plugins): bound the /proc write check, see r+/rb+/O_WRONLY writes, drop the raw env copy"
+      },
+      {
+        "sha": "0040f02b5c457afef5fe0a4811985d04e8434020",
+        "subject": "fix(plugins): clear catalog sweep 1028 scanner false positives and close three validator gaps"
+      },
+      {
+        "sha": "1bb5b3d67bbece12e8f4a1168414e989ff39a810",
+        "subject": "fix(plugins): allow read-only /proc/self/cgroup and mountinfo in plugin guard"
+      },
+      {
+        "sha": "2f5c7e89b7f4a46fc66b2af4b23834fb182033c5",
+        "subject": "test(codex): the full-picker case leaves no background usage refresh for a later case to record"
+      },
+      {
+        "sha": "6dcf8d2fb3b2c51fac06c7d416f7f884538b7c3c",
+        "subject": "docs(providers): pin the Modular plugin to 6a80b25"
+      },
+      {
+        "sha": "7d6877ddb95444ccab4fd5dd0287cc35375b1920",
+        "subject": "docs(providers): add Modular model-provider plugin to catalog"
+      },
+      {
+        "sha": "acaf16c4cee2fb653e0ae56529bf15300c5078d7",
+        "subject": "chore: map contributor email for dbrosnan"
+      },
+      {
+        "sha": "30d33275ce31d139d7f1ddb68e70a97e4951ce59",
+        "subject": "feat(plugin-catalog): pin signal-notify to v1.0.0 release"
+      },
+      {
+        "sha": "b776dee3ba268a4daab6d6d5d41aec0d59aae28c",
+        "subject": "feat(plugin-catalog): add signal-notify"
+      },
+      {
+        "sha": "8ac58efc2a6d384cf208d486739ef3c1505da7f7",
+        "subject": "chore: map contributor email for lgc2333"
+      },
+      {
+        "sha": "40f28097c36ebe43dcaf2bd8239b6c32e15f3880",
+        "subject": "chore(catalog): review disclosure for transcription-dashscope"
+      },
+      {
+        "sha": "13fa2ff02a773d251d72d1dfa4c691a0a6e2503f",
+        "subject": "feat(plugin-catalog): add transcription-dashscope"
+      },
+      {
+        "sha": "294a8f1ab48f35e799bf384a666d006ce825b47a",
+        "subject": "chore: map contributor email for shuruheel"
+      }
+    ],
+    "truncated": true,
+    "order": "newest-first"
+  }
+}

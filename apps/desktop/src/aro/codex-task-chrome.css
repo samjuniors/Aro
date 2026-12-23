@@ -1,0 +1,176 @@
+.aro-session-project-icon, .aro-session-quick-actions { display: none; }
+.aro-session-working, .aro-session-running { display: inline-flex; align-items: center; flex-shrink: 0; color: var(--aro-ink-3); }
+.aro-session-working .codicon, .aro-session-running .codicon { font-size: var(--aro-text-md); }
+
+.aro-summary-content { display: flex; flex-direction: column; gap: 4px; }
+.aro-summary-row { display: flex; align-items: center; }
+.aro-summary-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+.aro-summary-added { color: var(--aro-mint); font-variant-numeric: tabular-nums; }
+.aro-summary-removed { color: var(--aro-rose); font-variant-numeric: tabular-nums; }
+.aro-summary-section { margin-block-start: 12px; }
+.aro-summary-section-heading { display: flex; align-items: center; justify-content: space-between; }
+.aro-summary-section-title { display: flex; align-items: center; gap: 6px; min-height: 28px; color: var(--aro-ink-3); font-size: var(--aro-text-xs); text-align: start; }
+.aro-summary-section-title .codicon { font-size: var(--aro-text-xs); transition: transform 180ms ease-out; }
+.aro-summary-icon { display: grid; place-items: center; width: 24px; height: 24px; color: var(--aro-ink-3); border-radius: var(--aro-radius-control); }
+.aro-summary-icon:hover { color: var(--aro-ink); background: var(--aro-hover); }
+.aro-summary-empty { color: var(--aro-ink-3); padding-block: 8px; font-size: var(--aro-text-xs); }
+.aro-summary-muted { color: var(--aro-ink-3); }
+.aro-summary-disclosure { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 180ms ease-out, opacity 140ms ease-out; }
+.aro-summary-disclosure[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
+.aro-summary-disclosure > div { min-height: 0; overflow: hidden; }
+.aro-summary-spin { animation: aro-summary-spin 1s linear infinite; }
+.aro-pinned-summary { opacity: 1; visibility: visible; pointer-events: auto; translate: 0 0; }
+.aro-pinned-summary[aria-hidden='true'] { opacity: 0; visibility: hidden; pointer-events: none; translate: 0 -6px; }
+@keyframes aro-summary-spin { to { rotate: 360deg; } }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-project-icon { display: inline-flex; flex-shrink: 0; font-size: var(--aro-text-lg); color: var(--codex-muted); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is(.aro-session-status-dot, .aro-session-switcher-chevron, .aro-session-branch) { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-title { gap: 16px; padding-inline: 8px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-title > span { font-size: var(--aro-text-sm); font-weight: 600; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='chat-header-actions'] { gap: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='chat-actions-trigger'] { order: 1; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor { order: 2; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-new-tab-menu] { order: 3; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='chat-header-actions'] > button { width: 28px; height: 28px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
+  padding: 12px;
+  width: min(300px, calc(100% - 16px));
+  border-radius: var(--aro-radius-overlay);
+  transition: opacity 180ms cubic-bezier(.16,1,.3,1), translate 180ms cubic-bezier(.16,1,.3,1), visibility 180ms;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -6px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child { padding: 0 4px 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child > button { min-height: 24px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child > button > span:first-of-type { font-size: var(--aro-text-xs); font-weight: 400; color: var(--codex-muted); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row { width: 100%; gap: 8px; min-height: 30px; padding: 4px 8px; font-family: var(--font-sans); font-size: var(--aro-text-sm); border-radius: var(--aro-radius-control); background: transparent; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row:hover { background: var(--codex-context); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row .codicon { flex-shrink: 0; font-size: var(--aro-text-lg); color: var(--codex-muted); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row:focus-visible { outline: 2px solid var(--aro-focus-ring); outline-offset: -2px; }
+
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row { gap: 4px; border-radius: var(--aro-radius-control); padding-inline: 8px 4px; box-shadow: none; min-height: 31px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected { background: var(--ui-row-active-background, var(--aro-active)); box-shadow: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions { display: flex; position: absolute; inset-inline-end: 28px; align-items: center; opacity: 0; pointer-events: none; --aro-row-fill: var(--aro-hover); padding-inline-start: 20px; background: linear-gradient(to right, transparent, var(--aro-row-fill) 18px); border-radius: var(--aro-radius-control); transition: opacity 120ms ease-out; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected .aro-session-quick-actions { --aro-row-fill: var(--ui-row-active-background, var(--aro-active)); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:is(:hover, :focus-within) .aro-session-quick-actions,
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions[data-pinned='true'] { opacity: 1; pointer-events: auto; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:not(:hover, :focus-within) .aro-session-quick-actions[data-pinned='true'] button[aria-label^='Archive'] { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions button { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; padding: 3px; color: var(--codex-muted); border-radius: var(--aro-radius-control); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions button:hover { background: var(--aro-hover); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-pinned-marker { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-project-group { margin-bottom: 6px; padding-inline: 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-project-group.is-pinned { box-shadow: none; background: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aro-summary-disclosure, .aro-summary-section-title .codicon { transition: none; }
+  .aro-summary-spin { animation: none; }
+  :root[data-aro-shell='codex'] .aro-pinned-summary { transition: none; }
+}
+:root[data-motion='reduced'] :is(.aro-summary-disclosure, .aro-pinned-summary) { transition: none; }
+:root[data-motion='reduced'] .aro-summary-spin { animation: none; }
+
+/* Section labels share the reference's baseline and reveal utilities on hover. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading] {
+  min-height: 32px; gap: 6px; padding: 4px 8px; color: var(--codex-muted);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading] > span:first-of-type {
+  order: 0; font-size: var(--aro-text-sm); font-weight: 600; text-transform: none; letter-spacing: normal;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading] > svg:first-child { order: 1; width: 12px; height: 12px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading] > svg:nth-child(2) { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading] > span:last-child:not(:first-of-type) { order: 2; opacity: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-sidebar-section-heading]:is(:hover, :focus-visible) > span:last-child { opacity: 1; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-heading { min-height: 31px; padding-block: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-toggle { position: relative; min-height: 31px; gap: 6px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-toggle .rail-label { font-size: var(--aro-text-sm); font-weight: 400; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-chevron { position: absolute; inset-inline-start: -10px; opacity: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-heading:is(:hover, :focus-within) .aro-project-chevron { opacity: 1; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-folder { width: 16px; height: 16px; color: var(--codex-muted) !important; fill: none !important; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-project-chats { padding-inline-start: 14px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .sidebar-section-label { padding-inline-start: 8px; font-weight: 600; }
+
+/* Keep the scrollbar beside the reading area, ending above the composer. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-chat-surface] {
+  --thread-viewport-height: max(0px, calc(100% - var(--composer-measured-height)));
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin) {
+  scrollbar-width: auto; scrollbar-color: auto; overscroll-behavior: contain;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar { width: 8px; height: 8px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar-track { background: transparent; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar-thumb { background: var(--codex-scroll-thumb); border: 2px solid transparent; background-clip: padding-box; border-radius: var(--aro-radius-control); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], .aro-pinned-summary, .codex-sidebar .aro-scroll-thin)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section > div:first-child > div { opacity: 0; transition: opacity 120ms ease-out; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-projects-section:is(:hover, :focus-within) > div:first-child > div { opacity: 1; }
+
+/* Docked summary: when the chat pane is too narrow for the card to sit in the
+   gutters beside the reading column, it attaches to the header edge as a
+   full-width sheet instead of floating over messages. Presentation only. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-docked] .aro-pinned-summary {
+  inset-inline: 0;
+  width: auto;
+  max-height: min(45vh, 360px);
+  overflow-y: auto;
+  top: 52px;
+  border-radius: 0 0 var(--aro-radius-panel) var(--aro-radius-panel);
+  border-inline: none;
+  border-block-start: 1px solid var(--aro-line-soft);
+  translate: 0 0;
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary-anchor[data-docked] .aro-pinned-summary[aria-hidden='true'] {
+  translate: 0 calc(-1 * var(--aro-dist-sm));
+}
+
+/* Push-down: the header (box-sizing: border-box) grows by the measured sheet
+   height; its own content stays centered in the first 52px. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-chat-screen] [data-aro-session-header-mode='session']:has(.aro-pinned-summary-anchor[data-docked]) {
+  height: calc(52px + var(--aro-summary-dock-h, 0px));
+  padding-block-end: var(--aro-summary-dock-h, 0px);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:not(:hover, :focus-within, .selected) .aro-session-quick-actions { --aro-row-fill: var(--codex-chrome); }
+
+/* ── Sidebar, Claude desktop proportions: 14px rows, 16px line icons, quiet 13px group labels ── */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-brand { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions { padding: 10px 8px 8px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.new-session-action, .sidebar-navigation-row) {
+  height: 34px; gap: 10px; padding-inline: 10px; margin: 0; font-size: var(--aro-text-md);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.new-session-action, .sidebar-navigation-row) .rail-label { font-size: var(--aro-text-md); font-weight: 400; color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-primary-actions :is(.new-session-action, .sidebar-navigation-row) > svg { width: 16px; height: 16px; color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .new-session-action .rail-kbd { opacity: 0; transition: opacity var(--aro-dur-fast) var(--aro-ease-standard); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .new-session-action:hover .rail-kbd { opacity: 0.6; }
+
+/* Section and project-group labels: "Pinned >", "OLYQA v" */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar :is([data-sidebar-section-heading], .sidebar-section-label, .aro-project-toggle) {
+  min-height: 30px; padding-inline: 10px; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-3);
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar [data-sidebar-section-heading] > span:first-of-type,
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-toggle .rail-label { flex: none; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-section-label { margin: 0; padding-block: 12px 2px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-heading { margin-block-start: 6px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-folder { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-chevron { position: static; order: 2; opacity: 1; width: 12px; height: 12px; color: var(--aro-ink-3); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-toggle .rail-label { order: 1; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-toggle > :not(.rail-label, .aro-project-chevron) { order: 3; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .aro-project-chats { padding-inline-start: 0; }
+
+/* Task rows: 14px titles in full ink, no dot or age unless the task is live or waiting */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row { min-height: 34px; padding-inline: 10px 4px; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .session-list-row > button:first-of-type { font-size: var(--aro-text-md); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar :is(.aro-task-dot, .aro-task-meta)[data-tone='idle'] { display: none; }
+
+/* Summary popover, Claude's: shadowed card, 13px section labels, 14px rows with 16px icons */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
+  width: 300px; padding: 8px; border: 1px solid var(--aro-line-soft); background: var(--codex-panel, var(--aro-raise)); box-shadow: var(--aro-shadow-e3, 0 8px 28px rgb(0 0 0 / 0.28));
+}
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary > div:first-child { display: none; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-section-title { min-height: 28px; padding-inline: 8px; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-2); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row { min-height: 32px; padding-inline: 8px; gap: 10px; font-size: var(--aro-text-md); color: var(--aro-ink); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-row .codicon { font-size: var(--aro-text-lg); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-connectors { margin-block: 4px; border-block: 1px solid var(--aro-line-soft); border-radius: 0; font-size: var(--aro-text-sm); font-weight: 500; color: var(--aro-ink-2); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-empty { padding: 4px 8px 6px; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
+/* Chat scroller like Claude: always visible when content overflows, theme colour (light + dark). Standard props win over ::-webkit-scrollbar in Chromium 121+. */
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']),
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-aro-transcript], [data-slot='aui_thread-viewport']):is(:hover, :focus-within) {
+  scrollbar-width: thin; scrollbar-color: var(--codex-scroll-thumb) transparent; scrollbar-gutter: stable;
+}

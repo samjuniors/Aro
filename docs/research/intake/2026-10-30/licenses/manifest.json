@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "purpose": "Pinned license evidence, not code-adoption approval",
+  "sources": [
+    {
+      "id": "hermes",
+      "repository": "NousResearch/hermes-agent",
+      "revision": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+      "registry_license": "MIT",
+      "tree_sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+      "tree_response_sha256": "1e9ff12151f74a44e2d7bae3549881eed628f5cd6d0a947ea1af3974abe6af83",
+      "tree_entries": 23073,
+      "tree_truncated": false,
+      "root_notice_present": false,
+      "documents": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/LICENSE",
+          "git_blob_sha": "75410e73319c72cd3e991a501c5455eb78f38375",
+          "bytes": 1070,
+          "sha256": "821556e6336796450ab852d375117b48a4887e71d255794fd6318d99982a5ab6"
+        },
+        {
+          "path": "apps/desktop/src/plugins/hermes-bots/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/apps/desktop/src/plugins/hermes-bots/LICENSE",
+          "git_blob_sha": "5700b997827973cb0eb6d84a2782bb08a5872434",
+          "bytes": 1070,
+          "sha256": "5f79d321c17de8ef6e5f34967dc5b484afebeeefd87180890d9741941f6b815f"
+        },
+        {
+          "path": "optional-skills/creative/ai-presenter-video/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/ai-presenter-video/LICENSE",
+          "git_blob_sha": "f5be3d70a1274e873026c32c0b1d0052ceb48f0a",
+          "bytes": 1063,
+          "sha256": "5ee4e300085ba144aae1ec5b72774ef5408bd933c1f02f429359313a4251bfad"
+        },
+        {
+          "path": "optional-skills/creative/anatomy/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/anatomy/LICENSE.txt",
+          "git_blob_sha": "aa20733917ffc919b6b04834e6a6e22909df7c76",
+          "bytes": 1061,
+          "sha256": "87c078ab9d90a3044f359e6b563d4e6afea7aa060897cf4f21618687b3856796"
+        },
+        {
+          "path": "optional-skills/creative/auteur/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/auteur/LICENSE",
+          "git_blob_sha": "6c92f892af27263b2ac8389d12dd1eb00df509a7",
+          "bytes": 1372,
+          "sha256": "bf05f978d8f8023c8eca67afdcac26fdbaf793fbe3b742a06a74d04c793d9cf2"
+        },
+        {
+          "path": "optional-skills/creative/dream-loop/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/dream-loop/LICENSE.txt",
+          "git_blob_sha": "dd54a3e60d5fe9e2296c4745c5b826d74158c852",
+          "bytes": 1070,
+          "sha256": "1607e9149a254c619d0ceb4119ed9346e13048c28c1d437d80ff2837e40159da"
+        },
+        {
+          "path": "optional-skills/creative/ip-as-logo/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/ip-as-logo/LICENSE",
+          "git_blob_sha": "20d6f05be31d096b17614c1a22b3f2caf3577a48",
+          "bytes": 1366,
+          "sha256": "ff717ba18c263ade5fdaf25a9e7545a34796af984fadcb8f01e91672abe4229e"
+        },
+        {
+          "path": "optional-skills/creative/mono-color/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/mono-color/LICENSE.txt",
+          "git_blob_sha": "435602ebc03972a554ea6780a527f57ffaa173ac",
+          "bytes": 1064,
+          "sha256": "2025880f6441e121c76c01bc5996e84a7498d9d5aa7222a10400d303bdd043cb"
+        },
+        {
+          "path": "optional-skills/creative/system-atlas/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/creative/system-atlas/LICENSE.txt",
+          "git_blob_sha": "3d7770daf10008ac8579f0d5d5135ccb7aeb015c",
+          "bytes": 1069,
+          "sha256": "28d538f4ce6d517ea6f04a67fc4a2bf60f69254f696ba21fa1946cc668c21767"
+        },
+        {
+          "path": "optional-skills/software-development/ast-grep/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/software-development/ast-grep/LICENSE",
+          "git_blob_sha": "09aac3c3b7f6e26e8520b362eb048d4d8f9165c3",
+          "bytes": 1068,
+          "sha256": "b083425948376611de9b92b0aeb7377e604505756ea427e541a34d9b030d4dc1"
+        },
+        {
+          "path": "optional-skills/software-development/pr-lens/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/software-development/pr-lens/LICENSE.txt",
+          "git_blob_sha": "c0a0960d0175a19f9a017b0065bf89522b37f381",
+          "bytes": 1067,
+          "sha256": "f95e90af396c71c9a94648bd58e4f5bb2dcab4f6ac3ab7d3d2ca3f4e4f4a1ae7"
+        },
+        {
+          "path": "optional-skills/web-development/scrollcraft/LICENSE.txt",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/optional-skills/web-development/scrollcraft/LICENSE.txt",
+          "git_blob_sha": "d24ab435093a0c0dd35f31f68224ee276c9cc2ef",
+          "bytes": 1066,
+          "sha256": "dd471a27eca72488a53e6ea6fbe9392d81aa3f01e950e63fe328affb2ddfa6e3"
+        },
+        {
+          "path": "plugins/hermes-achievements/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/plugins/hermes-achievements/LICENSE",
+          "git_blob_sha": "2312b9235214767563d8618156d68ca78e23b766",
+          "bytes": 1089,
+          "sha256": "5c6bbd852eeff017e73830408977d26e4379c5f9bb6edb03fce171f81db5fe43"
+        },
+        {
+          "path": "plugins/security-guidance/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/plugins/security-guidance/LICENSE",
+          "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "plugins/security-guidance/NOTICE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/plugins/security-guidance/NOTICE",
+          "git_blob_sha": "cb5067c3d085089aec61cdc06d8f29c274df410f",
+          "bytes": 1234,
+          "sha256": "adc3dd09b90dd9240f56d5b9c782986028a312ab150c84a208de1a5d2b948227"
+        },
+        {
+          "path": "skills/creative/humanizer/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/skills/creative/humanizer/LICENSE",
+          "git_blob_sha": "625297fb778f32eb39d3a5b97e3e3b611b7304d6",
+          "bytes": 1066,
+          "sha256": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96"
+        },
+        {
+          "path": "skills/productivity/microsoft-office/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/skills/productivity/microsoft-office/LICENSE",
+          "git_blob_sha": "0dddbf167070de3fd2f48f192feb198ac98d1f63",
+          "bytes": 1070,
+          "sha256": "8aa3c7717d57a68490c31eef4b57b6887e892f0566ff866078ebd76113d357e2"
+        },
+        {
+          "path": "skills/productivity/pdf/LICENSE",
+          "url": "https://raw.githubusercontent.com/NousResearch/hermes-agent/f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf/skills/productivity/pdf/LICENSE",
+          "git_blob_sha": "0dddbf167070de3fd2f48f192feb198ac98d1f63",
+          "bytes": 1070,
+          "sha256": "8aa3c7717d57a68490c31eef4b57b6887e892f0566ff866078ebd76113d357e2"
+        }
+      ]
+    },
+    {
+      "id": "deepseek-harness",
+      "repository": "deepseek-ai/deepseek-harness",
+      "revision": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+      "registry_license": "MIT",
+      "tree_sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+      "tree_response_sha256": "148ebe66eaed162009b638a30ced4bb2d8038d74b594b0ba1b386b7f6ab69408",
+      "tree_entries": 22639,
+      "tree_truncated": false,
+      "root_notice_present": false,
+      "documents": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/LICENSE",
+          "git_blob_sha": "c1f7a78e89e4e4dc7b86664c3b3c76eb5eee1785",
+          "bytes": 1065,
+          "sha256": "ebb4f09972aee8608be255debaf78451a68e95c290f55c240dec2ecfa16ea6be"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/THIRD_PARTY_NOTICES.md",
+          "git_blob_sha": "a1a13b220012785fd8713ab4e3c59418712f2d0a",
+          "bytes": 26477,
+          "sha256": "f2bb2d12757eab74445aff547b86b68245aaa6d0bdb36ec00392fd52edd17d05"
+        },
+        {
+          "path": "native/system/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/native/system/LICENSE",
+          "git_blob_sha": "8187059c9a2f14902c3eb5ab18d207906794f3b3",
+          "bytes": 1523,
+          "sha256": "fed2134d7f6af959ff9fbf2c0a35ea747db10e21d1b5d2d1ac58be88ce43ad90"
+        },
+        {
+          "path": "native/system/packages/darwin-arm64/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/native/system/packages/darwin-arm64/LICENSE",
+          "git_blob_sha": "8187059c9a2f14902c3eb5ab18d207906794f3b3",
+          "bytes": 1523,
+          "sha256": "fed2134d7f6af959ff9fbf2c0a35ea747db10e21d1b5d2d1ac58be88ce43ad90"
+        },
+        {
+          "path": "native/system/packages/darwin-x64/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/native/system/packages/darwin-x64/LICENSE",
+          "git_blob_sha": "8187059c9a2f14902c3eb5ab18d207906794f3b3",
+          "bytes": 1523,
+          "sha256": "fed2134d7f6af959ff9fbf2c0a35ea747db10e21d1b5d2d1ac58be88ce43ad90"
+        },
+        {
+          "path": "native/system/packages/linux-arm64/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/native/system/packages/linux-arm64/LICENSE",
+          "git_blob_sha": "8187059c9a2f14902c3eb5ab18d207906794f3b3",
+          "bytes": 1523,
+          "sha256": "fed2134d7f6af959ff9fbf2c0a35ea747db10e21d1b5d2d1ac58be88ce43ad90"
+        },
+        {
+          "path": "native/system/packages/linux-x64/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/native/system/packages/linux-x64/LICENSE",
+          "git_blob_sha": "8187059c9a2f14902c3eb5ab18d207906794f3b3",
+          "bytes": 1523,
+          "sha256": "fed2134d7f6af959ff9fbf2c0a35ea747db10e21d1b5d2d1ac58be88ce43ad90"
+        },
+        {
+          "path": "packages/boot/hmr/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/packages/boot/hmr/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "packages/experimental/cua-macos/native/LICENSE.cua-driver",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/packages/experimental/cua-macos/native/LICENSE.cua-driver",
+          "git_blob_sha": "b8b198ce3ebaa22c9f59588a80f9f1875d85b34a",
+          "bytes": 1069,
+          "sha256": "c0779290c1d4783169aa3dbfb55feb505e563ef8a004bbf55298ceffcfbda8d9"
+        },
+        {
+          "path": "packages/experimental/inspector/assets/devtools/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/packages/experimental/inspector/assets/devtools/LICENSE",
+          "git_blob_sha": "513e8a6a0a1d9a42818b02fd46b31fe88c653400",
+          "bytes": 1537,
+          "sha256": "ff11d445fb41a1087c7630e120ab15f1a2cb67c1b707173cb494141805fca35e"
+        },
+        {
+          "path": "packages/experimental/subagent-oar/LICENSE-OAR",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/packages/experimental/subagent-oar/LICENSE-OAR",
+          "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "vendor/cordis/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/cordis/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/cosmokit/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/cosmokit/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/group/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/group/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/hmr/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/hmr/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/include/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/include/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/loader/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/loader/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/logger-console/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/logger-console/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/schemastery/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/schemastery/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        },
+        {
+          "path": "vendor/timer/LICENSE",
+          "url": "https://raw.githubusercontent.com/deepseek-ai/deepseek-harness/f3803c96974ad4a94195fb97e5c637e9c2a3afe3/vendor/timer/LICENSE",
+          "git_blob_sha": "9fdec8c979b135b9433ad31949828f42a8eaa8a6",
+          "bytes": 1071,
+          "sha256": "034fb52b1d57360ecbae6cb1632a88f86fd7c3d3f5631a5f082710203dda0be7"
+        }
+      ]
+    },
+    {
+      "id": "harness2",
+      "repository": "google-research/harness2",
+      "revision": "1cfe254e8d25b15f37048c3730134686abe60335",
+      "registry_license": "Apache-2.0",
+      "tree_sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+      "tree_response_sha256": "47227e71fc30f77c5e2194247208440087ef02970855d2c0992139eb46e5f224",
+      "tree_entries": 152,
+      "tree_truncated": false,
+      "root_notice_present": false,
+      "documents": [
+        {
+          "path": "LICENSE",
+          "url": "https://raw.githubusercontent.com/google-research/harness2/1cfe254e8d25b15f37048c3730134686abe60335/LICENSE",
+          "git_blob_sha": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        {
+          "path": "third_party/jb_runner/LICENSE",
+          "url": "https://raw.githubusercontent.com/google-research/harness2/1cfe254e8d25b15f37048c3730134686abe60335/third_party/jb_runner/LICENSE",
+          "git_blob_sha": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+          "bytes": 11357,
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+        },
+        {
+          "path": "third_party/lab_runner/LICENSE",
+          "url": "https://raw.githubusercontent.com/google-research/harness2/1cfe254e8d25b15f37048c3730134686abe60335/third_party/lab_runner/LICENSE",
+          "git_blob_sha": "e04042669602230e08975f78d470c4f72ce2d027",
+          "bytes": 1066,
+          "sha256": "f92627d2ebe80fc0add3b171b2d7eee5e28a98dd0d0a4a5ee5829314243bb3b9"
+        },
+        {
+          "path": "third_party/wb_runner/LICENSE",
+          "url": "https://raw.githubusercontent.com/google-research/harness2/1cfe254e8d25b15f37048c3730134686abe60335/third_party/wb_runner/LICENSE",
+          "git_blob_sha": "d3644c78e0b06f49aad4157bbcc89798e2fdde6a",
+          "bytes": 10277,
+          "sha256": "b466fc7a63acc5cac4275fc4b0f1e22f332ad188ea600b217076ea3a8e040956"
+        }
+      ]
+    }
+  ]
+}

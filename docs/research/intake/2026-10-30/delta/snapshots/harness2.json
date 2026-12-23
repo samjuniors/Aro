@@ -1,0 +1,36 @@
+{
+  "snapshot_version": 2,
+  "repository": "google-research/harness2",
+  "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+  "subject": "Fix arXiv link",
+  "files": [
+    {
+      "filename": "README.md",
+      "status": "modified"
+    }
+  ],
+  "files_complete": true,
+  "coverage": "pinned-commit-paginated; GitHub API limit 3000 files",
+  "history": {
+    "mode": "comparison",
+    "base_sha": "2152977a21c4021f84fb44ab37c622aad9b538dd",
+    "limit": 20,
+    "commits": [
+      {
+        "sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+        "subject": "Fix arXiv link"
+      }
+    ],
+    "truncated": false,
+    "order": "oldest-first",
+    "status": "ahead",
+    "total_commits": 1,
+    "comparison_files": [
+      {
+        "filename": "README.md",
+        "status": "modified"
+      }
+    ],
+    "comparison_files_complete": true
+  }
+}

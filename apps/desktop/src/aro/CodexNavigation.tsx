@@ -1,0 +1,158 @@
+import { useStore } from '@nanostores/react'
+import {
+  IconArrowLeft,
+  IconArrowRight,
+  IconBooks,
+  IconClock,
+  IconDots,
+  IconFiles,
+  IconHome,
+  IconHomeFilled,
+  IconLayoutSidebar,
+  IconMessage2,
+  IconMessageChatbot,
+  IconMessages,
+  IconPuzzle,
+  IconSettings
+} from '@tabler/icons-react'
+import { Menubar } from 'radix-ui'
+import { useEffect } from 'react'
+import { useLocation, useNavigate } from 'react-router'
+
+import { appViewForPath, ARTIFACTS_ROUTE, CAPABILITIES_ROUTE, COMMAND_CENTER_ROUTE, CRON_ROUTE, MESSAGING_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, PROFILES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import { prepareDefaultNewSession } from '@/app/session/new-session-route'
+import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } from '@/components/ui/menu'
+import { useI18n } from '@/i18n'
+import { showFirstSessionTour } from '@/lib/first-session-tour'
+import { openCommandPalette } from '@/store/command-palette'
+import { requestFreshSession } from '@/store/profile'
+import { $toolViewMode, setToolViewMode } from '@/store/tool-view'
+import { useTheme } from '@/themes'
+
+import { CodexProfileMenu } from './CodexProfileMenu'
+import { toggleAroSidebar } from './mode'
+import { useCodexCompactWorkspace } from './use-codex-compact-workspace'
+import { WorkspaceModeMenu } from './WorkspaceModeMenu'
+
+const destinations = [
+  { icon: IconHome, charcoalIcon: IconHomeFilled, id: 'home', path: NEW_CHAT_ROUTE },
+  { icon: IconMessage2, charcoalIcon: IconMessages, id: 'chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
+  { icon: IconClock, id: 'scheduledTasks', path: CRON_ROUTE },
+  { icon: IconMessageChatbot, id: 'chatBots', path: MESSAGING_ROUTE },
+  { icon: IconPuzzle, charcoalIcon: IconBooks, id: 'skillsAndConnectors', path: CAPABILITIES_ROUTE },
+  { icon: IconFiles, id: 'artifacts', path: ARTIFACTS_ROUTE }
+] as const
+
+export function CodexNavigation() {
+  const { t } = useI18n()
+  useCodexCompactWorkspace()
+  const { themeName } = useTheme()
+  useEffect(() => {
+    const toggleFullscreen = (event: KeyboardEvent) => {
+      if (event.key !== 'F11' || event.repeat || !window.hermesDesktop?.windowControls.toggleFullscreen) { return }
+      event.preventDefault()
+      window.hermesDesktop.windowControls.toggleFullscreen()
+    }
+
+    window.addEventListener('keydown', toggleFullscreen)
+
+    return () => window.removeEventListener('keydown', toggleFullscreen)
+  }, [])
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  return (
+    <nav aria-label={t.aroNav.appNavigation} className="aro-codex-rail">
+      {destinations.map(item => {
+        const IconComponent = themeName === 'charcoal' && 'charcoalIcon' in item ? item.charcoalIcon : item.icon
+
+        const isCurrent = item.path === NEW_CHAT_ROUTE
+          ? appViewForPath(pathname) === 'chat'
+          : pathname === item.path.split('?')[0]
+
+        return (
+          <button
+            aria-current={isCurrent ? 'page' : undefined}
+            aria-label={t.aroNav[item.id]}
+            key={item.path}
+            onClick={() => {
+              if (item.path === NEW_CHAT_ROUTE) { prepareDefaultNewSession(); requestFreshSession() }
+              navigateToWorkspacePage(navigate, item.path)
+            }}
+            type="button"
+          >
+            <IconComponent size={18} stroke={1.6} />
+          </button>
+        )
+      })}
+      <button aria-label={t.aroNav.searchCommands} onClick={event => openCommandPalette(event.currentTarget)} type="button">
+        <IconDots size={18} stroke={1.6} />
+      </button>
+      <WorkspaceModeMenu variant="rail" />
+      <button aria-label={t.aroNav.settings} className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
+        <IconSettings size={18} stroke={1.6} />
+      </button>
+      <CodexProfileMenu />
+    </nav>
+  )
+}
+
+export function CodexWindowToolbar() {
+  const { t } = useI18n()
+  const navigate = useNavigate()
+  const showToolDetails = useStore($toolViewMode) === 'technical'
+
+  const menus = [
+    { label: t.aroNav.menuFile, actions: [
+      { label: t.aroNav.newChat, run: () => { prepareDefaultNewSession(); requestFreshSession(); navigate(NEW_CHAT_ROUTE) } },
+      { label: t.aroNav.manageProfiles, run: () => navigate(PROFILES_ROUTE) }
+    ] },
+    { label: t.aroNav.menuEdit, actions: [
+      { label: t.aroNav.searchCommands, run: () => openCommandPalette() },
+      { label: t.aroNav.keyboardShortcuts, run: () => navigate(`${SETTINGS_ROUTE}?tab=keybinds`) }
+    ] },
+    { label: t.aroNav.menuView, actions: [
+      { label: t.aroNav.toggleSidebar, run: toggleAroSidebar },
+      { label: showToolDetails ? t.aroNav.hideToolDetails : t.aroNav.showToolDetails, run: () => setToolViewMode(showToolDetails ? 'product' : 'technical') },
+      { label: t.aroNav.toggleFullScreen, run: () => window.hermesDesktop?.windowControls.toggleFullscreen?.() },
+      { label: t.aroNav.appearance, run: () => navigate(`${SETTINGS_ROUTE}?tab=config:appearance`) }
+    ] },
+    { label: t.aroNav.menuHelp, actions: [
+      { label: t.aroTour.replay, run: () => void showFirstSessionTour({ force: true }) },
+      { label: t.aroNav.aboutAro, run: () => navigate(`${SETTINGS_ROUTE}?tab=about`) },
+      { label: t.aroNav.settings, run: () => navigate(SETTINGS_ROUTE) }
+    ] }
+  ]
+
+  return (
+    <div className="aro-codex-window-toolbar" data-no-drag="">
+      <button aria-label={t.aroNav.back} onClick={() => navigate(-1)} type="button">
+        <IconArrowLeft size={16} stroke={1.6} />
+      </button>
+      <button aria-label={t.aroNav.forward} onClick={() => navigate(1)} type="button">
+        <IconArrowRight size={16} stroke={1.6} />
+      </button>
+      <button aria-label={t.aroNav.toggleSidebar} onClick={toggleAroSidebar} type="button">
+        <IconLayoutSidebar size={16} stroke={1.6} />
+      </button>
+      <Menubar.Root aria-label={t.aroNav.applicationMenu} className="flex items-center gap-1">
+        {menus.map(menu => (
+          <Menubar.Menu key={menu.label}>
+            <Menubar.Trigger className="px-2 py-1 text-aro-xs text-(--codex-muted) hover:text-(--aro-ink) rounded-control transition-[background-color,color] hover:bg-(--codex-context) cursor-pointer select-none">
+              {menu.label}
+            </Menubar.Trigger>
+            <Menubar.Portal>
+              <Menubar.Content align="start" className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
+                {menu.actions.map(action => (
+                  <Menubar.Item className={`${menuItemClass} ${menuItemFocusClass}`} key={action.label} onSelect={action.run}>
+                    {action.label}
+                  </Menubar.Item>
+                ))}
+              </Menubar.Content>
+            </Menubar.Portal>
+          </Menubar.Menu>
+        ))}
+      </Menubar.Root>
+    </div>
+  )
+}

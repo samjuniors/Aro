@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "hermes",
+      "repository": "NousResearch/hermes-agent",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "default_branch": "main",
+      "license": "MIT",
+      "last_inspected_sha": "f398ff59b8e7da5e404bc4efc8eff9a8e6f430bf",
+      "review_role": "backend and cross-surface improvements",
+      "owner_decision": "RESEARCH",
+      "subject": "test(cli): pin the reader-first ordering in the unretrieved-future test",
+      "priority_hint": "maintenance-review",
+      "areas": {
+        "tests-or-CI": 1
+      },
+      "paths": [
+        "tests/hermes_cli/test_gateway_client_rpc.py"
+      ],
+      "reported_file_count": 1,
+      "paths_truncated": false,
+      "coverage": "pinned-commit-first-response-only; not a history or capability audit",
+      "snapshot_sha256": "70db77bed02b9dc62074e588704a6fc6da990ef612459032186a47b600e5d053"
+    },
+    {
+      "id": "deepseek-harness",
+      "repository": "deepseek-ai/deepseek-harness",
+      "url": "https://github.com/deepseek-ai/deepseek-harness",
+      "default_branch": "master",
+      "license": "MIT",
+      "last_inspected_sha": "f3803c96974ad4a94195fb97e5c637e9c2a3afe3",
+      "review_role": "plugin and service lifecycle patterns",
+      "owner_decision": "RESEARCH",
+      "subject": "release(dsh): 0.2.2-alpha.2 (#7437)",
+      "priority_hint": "maintenance-review",
+      "areas": {
+        "front-end-review-protect-Aro-UI": 1,
+        "shared-infrastructure-review": 299
+      },
+      "paths": [
+        "apps/cli/package.json",
+        "apps/desktop-host/package.json",
+        "apps/desktop/package.json",
+        "apps/plugin-market-generator/package.json",
+        "apps/web/package.json",
+        "package.json",
+        "packages/acp/acp/package.json",
+        "packages/api/account-controller/package.json",
+        "packages/api/gateway/package.json",
+        "packages/api/job-controller/package.json",
+        "packages/api/remote-access/package.json",
+        "packages/api/remotes/package.json",
+        "packages/api/session-controller/package.json",
+        "packages/api/settings-controller/package.json",
+        "packages/api/terminal-controller/package.json",
+        "packages/api/workspace-controller/package.json",
+        "packages/api/workspace-files/package.json",
+        "packages/attachment/attachment-local/package.json",
+        "packages/attachment/attachment/package.json",
+        "packages/boot/app-boot/package.json",
+        "packages/boot/cmdline/package.json",
+        "packages/boot/config-editor/package.json",
+        "packages/boot/hmr/package.json",
+        "packages/boot/plugin-manager/package.json",
+        "packages/boot/plugin-market/package.json",
+        "packages/browser-use/browser-use/package.json",
+        "packages/bundle/acp-app/package.json",
+        "packages/bundle/base/package.json",
+        "packages/bundle/headless/package.json",
+        "packages/bundle/sdk-app/package.json",
+        "packages/bundle/sdk-minimal/package.json",
+        "packages/bundle/web-app/package.json",
+        "packages/client/connection/package.json",
+        "packages/client/file-upload/package.json",
+        "packages/client/hmr/package.json",
+        "packages/client/locale/package.json",
+        "packages/client/modules/package.json",
+        "packages/client/product-analytics/package.json",
+        "packages/client/resources/package.json",
+        "packages/client/shortcuts/package.json"
+      ],
+      "reported_file_count": 300,
+      "paths_truncated": true,
+      "coverage": "pinned-commit-first-response-only; not a history or capability audit",
+      "snapshot_sha256": "3fd7846c4d8d22f18f3c67a079c84e7a8e32a5d06e4dfba6674aa06056aa4a10"
+    },
+    {
+      "id": "harness2",
+      "repository": "google-research/harness2",
+      "url": "https://github.com/google-research/harness2",
+      "default_branch": "main",
+      "license": "Apache-2.0",
+      "last_inspected_sha": "1cfe254e8d25b15f37048c3730134686abe60335",
+      "review_role": "controlled offline evaluation patterns",
+      "owner_decision": "RESEARCH",
+      "subject": "Fix arXiv link",
+      "priority_hint": "bugfix-review",
+      "areas": {
+        "shared-infrastructure-review": 1
+      },
+      "paths": [
+        "README.md"
+      ],
+      "reported_file_count": 1,
+      "paths_truncated": false,
+      "coverage": "pinned-commit-first-response-only; not a history or capability audit",
+      "snapshot_sha256": "34f4d4b42d9d8a570942b5545487efc22a04e9db42d93a315c023a2579901c33"
+    }
+  ],
+  "automatic_adoption": false
+}

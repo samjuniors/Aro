@@ -1,0 +1,40 @@
+name: Setup and installation help
+description: Get help installing or configuring OLYQA.
+title: "[Setup]: "
+labels: ["setup"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [installation guidance](https://github.com/samjuniors/Aro/blob/AroMain/INSTALL.md) and [release status](https://github.com/samjuniors/Aro#current-release-status).
+        Never share API keys, tokens, or unredacted debug bundles.
+  - type: dropdown
+    id: install_method
+    attributes:
+      label: Installation method
+      options:
+        - GitHub prerelease installer
+        - OLYQA source checkout
+        - Desktop development
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: OS and OLYQA version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you run?
+      description: Include exact commands without passwords or private paths.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true

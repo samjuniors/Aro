@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an improvement to OLYQA.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check [existing OLYQA requests](https://github.com/samjuniors/Aro/issues). Prefer extensible skills or plugins over unnecessary core dependencies.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and use case
+      description: Describe the user workflow and what is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe UI, tools, permissions, and expected interactions if relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and compatibility
+      description: What existing features could be reused?

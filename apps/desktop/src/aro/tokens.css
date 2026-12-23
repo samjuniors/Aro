@@ -1,0 +1,868 @@
+/* ============================================================================
+   ARO DESIGN SYSTEM — TOKEN LAYER (additive desktop port)
+   ----------------------------------------------------------------------------
+   Ported from the OLYQA Workbench prototype (src/app/globals.css) into the
+   desktop renderer as a strictly ADDITIVE layer:
+
+   · Every token is namespaced (`--color-aro-*`, `--radius-aro-*`,
+     `--animate-aro-*`, raw vars `--aro-*`) so nothing can collide with the
+     host's own theme (`--dt-*` / `--color-background` family).
+   · Raw theme values live ONLY under `[data-theme="…"]` selectors, so the
+     whole layer is INERT until an element opts in by carrying a data-theme
+     attribute. Existing desktop screens never set one — they are untouched.
+   · The prototype's `@layer base` block (global body/border/selection
+     restyle) is deliberately NOT ported: that is the piece that would have
+     leaked into existing screens.
+   · The bridge block below uses `@theme inline` (same technique as the host
+     stylesheet's own `--dt-*` bridge) so generated utilities resolve the
+     raw vars at the ELEMENT inside the themed wrapper, never at :root.
+     That is what lets the reference page theme on a WRAPPER while the
+     document root keeps the app theme.
+   Usage: the `/aro-design` reference page sets `data-theme` on its root
+   wrapper and consumes `bg-aro-*` / `text-aro-*` / `border-aro-*`
+   utilities. Switching the wrapper's attribute hot-swaps all five themes.
+   ============================================================================ */
+
+/* Canonical typography roles. Font faces are declared once in styles.css. */
+:root {
+  --aro-font-ui: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Geist Sans', ui-sans-serif, system-ui, sans-serif;
+  --aro-font-code: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --aro-font-display: var(--aro-font-ui);
+  --f-grotesk: 'Space Grotesk';
+  --f-geist: 'Geist Sans';
+  --f-jbmono: 'JetBrains Mono';
+  /* Retained profile aliases resolve to the canonical roles. */
+  --f-inter: var(--aro-font-ui);
+  --f-newsreader: var(--aro-font-display);
+  --f-dmsans: var(--aro-font-ui);
+  --f-cascadia: var(--aro-font-code);
+  --f-monaspace: var(--aro-font-code);
+}
+
+/* ============================================================================
+   1 · TAILWIND THEME BRIDGE — namespaced tokens over raw OLYQA variables
+   ============================================================================ */
+@theme inline {
+  /* ---- surfaces (prototype `base` is ported as `bg`) ---------------------- */
+  --color-aro-void: var(--aro-void);         /* app chrome, gutters          */
+  --color-aro-sunken: var(--aro-sunken);     /* inputs, wells                */
+  --color-aro-bg: var(--aro-bg);             /* panels, modals               */
+  --color-aro-raise: var(--aro-raise);       /* cards, bars, rows            */
+  --color-aro-hover: var(--aro-hover);       /* hover target                 */
+  --color-aro-active: var(--aro-active);     /* active / click target        */
+  --color-aro-overlay: var(--aro-overlay);   /* menus, popovers              */
+  --color-aro-well: var(--aro-well);         /* sunken content wells         */
+  --color-aro-code: var(--aro-code);        /* code surfaces                */
+  --color-aro-track: var(--aro-track);       /* progress tracks              */
+
+  /* ---- hairlines ---------------------------------------------------------- */
+  --color-aro-line: var(--aro-line);
+  --color-aro-line-soft: var(--aro-line-soft);
+  --color-aro-line-strong: var(--aro-line-strong);
+
+  /* ---- ink (text hierarchy) ---------------------------------------------- */
+  --color-aro-ink: var(--aro-ink);
+  --color-aro-ink-2: var(--aro-ink-2);
+  --color-aro-ink-3: var(--aro-ink-3-aa, var(--aro-ink-3));
+  --color-aro-ink-4: var(--aro-ink-4-aa, var(--aro-ink-4));
+  --color-aro-amber-fg: var(--aro-amber-fg, var(--aro-amber));
+  --color-aro-mint-fg: var(--aro-mint-fg, var(--aro-mint));
+  --color-aro-rose-fg: var(--aro-rose-fg, var(--aro-rose));
+  --color-aro-cyan-fg: var(--aro-cyan-fg, var(--aro-cyan));
+  --color-aro-sky-fg: var(--aro-sky-fg, var(--aro-sky));
+  --color-aro-iris-fg: var(--aro-iris-fg, var(--aro-iris));
+  --color-aro-plum-fg: var(--aro-plum-fg, var(--aro-plum));
+
+  /* ---- signal: iris (brand / primary / agent) ----------------------------- */
+  --color-aro-iris: var(--aro-iris);
+  --color-aro-iris-soft: var(--aro-iris-soft);
+  --color-aro-iris-deep: var(--aro-iris-deep);
+  --color-aro-iris-tint: color-mix(in srgb, var(--aro-iris) 14%, var(--aro-bg));
+  --color-aro-on-iris: var(--aro-on-iris);
+
+  /* ---- signal: status hues (tints derive per-theme via color-mix) -------- */
+  --color-aro-cyan: var(--aro-cyan);
+  --color-aro-cyan-tint: color-mix(in srgb, var(--aro-cyan) 12%, var(--aro-bg));
+  --color-aro-mint: var(--aro-mint);
+  --color-aro-mint-tint: color-mix(in srgb, var(--aro-mint) 12%, var(--aro-bg));
+  --color-aro-amber: var(--aro-amber);
+  --color-aro-amber-tint: color-mix(in srgb, var(--aro-amber) 13%, var(--aro-bg));
+  --color-aro-rose: var(--aro-rose);
+  --color-aro-rose-tint: color-mix(in srgb, var(--aro-rose) 12%, var(--aro-bg));
+  --color-aro-sky: var(--aro-sky);
+  --color-aro-sky-tint: color-mix(in srgb, var(--aro-sky) 12%, var(--aro-bg));
+  /* Feature tips ("New" popovers): a deep blue that keeps white text readable in every theme. */
+  --color-aro-tip: color-mix(in srgb, var(--aro-sky) 72%, black);
+  --color-aro-plum: var(--aro-plum);
+  --color-aro-plum-tint: color-mix(in srgb, var(--aro-plum) 12%, var(--aro-bg));
+
+  /* ---- OLYQA brand accent: the Electric Mint of the OLYQA mark ---------------
+     Static hex (a brand constant — identical in every theme) so the mark can
+     be used even where only a themed surface, not a full theme, is present.
+     The token keeps its historical `emerald` name so existing utilities resolve. */
+  --color-aro-emerald: #4ade80;
+  --color-aro-emerald-soft: #86efac;
+  --color-aro-emerald-tint: color-mix(in srgb, #4ade80 12%, var(--aro-bg));
+
+  /* ---- type ---------------------------------------------------------------
+     The desktop renderer ships JetBrains Mono already; the display/sans faces
+     degrade to the host's system stack when the webfonts are absent.       */
+  --font-aro-display: var(--aro-font-display);
+  --font-aro-sans: var(--aro-font-ui);
+  --font-aro-mono: var(--aro-font-code);
+
+  /* ---- radius ladder ------------------------------------------------------ */
+  --radius-aro-xs: 3px;   /* kbd, tiny chips           */
+  --radius-aro-sm: 5px;   /* badges, small buttons     */
+  --radius-aro-md: 7px;   /* buttons, inputs           */
+  --radius-aro-lg: 10px;  /* cards, panels             */
+  --radius-aro-xl: 14px;  /* modals, popovers          */
+  --radius-aro-2xl: 18px; /* hero surfaces             */
+
+  /* ---- elevation (shadow tints re-tuned per theme via --aro-shadow-*) ----- */
+  --shadow-aro-e1: 0 1px 2px var(--aro-shadow-a);
+  --shadow-aro-e2: 0 2px 8px -2px var(--aro-shadow-b);
+  --shadow-aro-e3: 0 12px 32px -8px var(--aro-shadow-c);
+  --shadow-aro-e4: 0 32px 80px -24px var(--aro-shadow-d);
+  --shadow-aro-glow: 0 0 0 1px color-mix(in srgb, var(--aro-iris) 40%, transparent),
+    0 8px 30px -10px color-mix(in srgb, var(--aro-iris) 55%, transparent);
+
+  /* ---- motion (keyframes are aro-* namespaced below) ---------------------- */
+  --animate-aro-rise: aro-rise 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aro-fade: aro-fade 0.22s ease both;
+  --animate-aro-pop: aro-pop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-aro-shimmer: aro-shimmer 2.2s linear infinite;
+  --animate-aro-breathe: aro-breathe 2.6s ease-in-out infinite;
+  --animate-aro-slide-down: aro-slide-down 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aro-slide-up: aro-slide-up 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aro-caret: aro-caret 1.1s steps(1) infinite;
+  --animate-aro-sweep: aro-sweep 1.6s ease-in-out infinite;
+  --animate-aro-sheet: aro-sheet-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-aro-drawer: aro-drawer-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  --duration-aro-instant: var(--aro-dur-instant);
+  --duration-aro-fast: var(--aro-dur-fast);
+  --duration-aro-mid: var(--aro-dur-mid);
+  --duration-aro-base: var(--aro-dur-base);
+  --duration-aro-slow: var(--aro-dur-slow);
+  --duration-aro-panel: var(--aro-dur-panel);
+  --duration-aro-hero: var(--aro-dur-hero);
+  --duration-aro-ambient: var(--aro-dur-ambient);
+
+  --ease-aro-standard: var(--aro-ease-standard);
+  --ease-aro-out: var(--aro-ease-out);
+  --ease-aro-in: var(--aro-ease-in);
+  --ease-aro-out-quint: var(--aro-ease-out-quint);
+  --ease-aro-spring: var(--aro-ease-spring);
+
+  /* ---- layout measures & heights (Phase 9 UX-ASM) ----------------------- */
+  --width-aro-chat: var(--aro-measure-chat);
+  --width-aro-form: var(--aro-measure-form);
+  --width-aro-overlay: var(--aro-measure-overlay);
+  --width-aro-sidebar: var(--aro-measure-sidebar);
+  --width-aro-nav: var(--aro-measure-nav);
+  --height-aro-titlebar: var(--aro-height-titlebar);
+  --height-aro-statusbar: var(--aro-height-statusbar);
+  --height-aro-header: var(--aro-height-header);
+  --height-aro-control: var(--aro-height-control);
+  --height-aro-row: var(--aro-height-row);
+}
+
+/* ============================================================================
+   2 · KEYFRAMES — every name aro- prefixed (no clash with host keyframes)
+   ============================================================================ */
+@keyframes aro-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aro-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes aro-pop {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes aro-shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes aro-breathe {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.86); }
+}
+@keyframes aro-slide-down {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aro-slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes aro-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+@keyframes aro-sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes aro-sheet-in {
+  from { opacity: 0; transform: translateX(28px); }
+  to { opacity: 1; transform: none; }
+}
+/* drawerIn equivalent — right-hand drawer entering from the edge */
+@keyframes aro-drawer-in {
+  from { opacity: 0; transform: translateX(-28px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ============================================================================
+   3 · THEMES — gated behind [data-theme], inert everywhere else
+   ----------------------------------------------------------------------------
+   `html[data-theme="…"]` matches a future R2+ that themes the document root;
+   the bare `[data-theme="…"]` half lets the reference page theme on a WRAPPER
+   so the rest of the window keeps the host theme. Raw values only — no
+   element styling, no base layer, nothing that can reach existing screens.
+   ============================================================================ */
+
+/* Theme-independent constants carried by whatever element opts in. */
+:root,
+[data-theme] {
+  --aro-ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --aro-ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --aro-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --aro-ease-in-quit: cubic-bezier(0.4, 0, 1, 1);
+  --aro-ease-inout: cubic-bezier(0.4, 0, 0.2, 1);
+  /* Standard duration & easing steps per DESIGN.md §3.7 */
+  --aro-dur-instant: 0ms;
+  --aro-dur-fast: 100ms;
+  --aro-dur-mid: 150ms;
+  --aro-dur-base: 160ms;
+  --aro-dur-slow: 220ms;
+  --aro-dur-panel: 260ms;
+  --aro-dur-hero: 450ms;
+  --aro-dur-ambient: 2200ms;
+  --aro-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --aro-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --aro-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Spatial distance tokens per Phase 14 Step 2 */
+  --aro-dist-xs: 2px;
+  --aro-dist-sm: 4px;
+  --aro-dist-md: 8px;
+  --aro-dist-lg: 16px;
+  --aro-dist-xl: 28px;
+
+  /* Typography scale per Codex consistency & DESIGN.md §3.6 */
+  --aro-text-2xs: 10px;
+  --aro-text-2xs-lh: 14px;
+  --aro-text-xs: 12px;
+  --aro-text-xs-lh: 16px;
+  --aro-text-sm: 13px;
+  --aro-text-sm-lh: 18px;
+  --aro-text-md: 14px;
+  --aro-text-md-lh: 20px;
+  --aro-text-lg: 16px;
+  --aro-text-lg-lh: 22px;
+  --aro-text-xl: 18px;
+  --aro-text-xl-lh: 24px;
+  --aro-text-2xl: 24px;
+  --aro-text-2xl-lh: 32px;
+  --aro-text-3xl: 28px;
+  --aro-text-3xl-lh: 36px;
+  --aro-text-mono: 12.5px;
+  --aro-text-mono-lh: 18px;
+
+  /* Status roles mapped to theme signals per DESIGN.md §3.4 */
+  --aro-status-success: var(--aro-mint);
+  --aro-status-warn: var(--aro-amber);
+  --aro-status-danger: var(--aro-rose);
+  --aro-status-info: var(--aro-cyan);
+
+  /* Shared interaction + elevation contract. Keep these derived from the
+     active theme so every shell surface gets the same focus language and
+     depth without repeating shadows in feature CSS. */
+  --aro-radius-control: 7px;
+  --aro-radius-panel: 10px;
+  --aro-radius-overlay: 14px;
+  --aro-radius-composer: 20px; /* the OLYQA composer card */
+  --aro-radius-detail: 4px;   /* inline marks: kbd, code chips, thumbs, tags */
+  --aro-radius-pill: 9999px;  /* dots, counts, switch thumbs, avatars */
+  --aro-focus-ring: 0 0 0 1.5px color-mix(in srgb, var(--aro-iris) 76%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--aro-iris) 18%, transparent);
+  --aro-shadow-panel: 0 12px 30px -18px var(--aro-shadow-c), 0 1px 0 color-mix(in srgb, var(--aro-ink) 4%, transparent) inset;
+  --aro-shadow-menu: 0 18px 44px -18px var(--aro-shadow-d), 0 1px 0 color-mix(in srgb, var(--aro-ink) 5%, transparent) inset;
+  --aro-shadow-composer: 0 18px 40px -24px var(--aro-shadow-d), 0 1px 0 color-mix(in srgb, var(--aro-ink) 4%, transparent) inset;
+
+  /* Layout measures and heights per LAYOUT-UX.md §2, §4 (Phase 9 UX-ASM) */
+  --aro-measure-chat: 72ch;
+  --aro-measure-form: 40rem;
+  --aro-measure-overlay: 75rem;
+  --aro-measure-sidebar: 237px;
+  --aro-measure-sidebar-min: 200px;
+  --aro-measure-sidebar-max: 360px;
+  --aro-measure-nav: 240px;
+  --aro-height-titlebar: 34px;
+  --aro-height-statusbar: 20px;
+  --aro-height-header: 40px;
+  --aro-height-control: 32px;
+  --aro-height-row: 36px;
+  --aro-switch-thumb: #ffffff;
+  --aro-shadow-thumb: 0 1px 3px var(--aro-shadow-c);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme] {
+    --aro-dur-instant: 0ms;
+    --aro-dur-fast: 0ms;
+    --aro-dur-mid: 0ms;
+    --aro-dur-base: 0ms;
+    --aro-dur-slow: 0ms;
+    --aro-dur-panel: 0ms;
+    --aro-dur-hero: 0ms;
+    --aro-dur-ambient: 0ms;
+    --aro-ease-standard: linear;
+    --aro-ease-out: linear;
+    --aro-ease-in: linear;
+    --aro-ease-out-quint: linear;
+    --aro-ease-spring: linear;
+    --aro-ease-out-expo: linear;
+    --aro-ease-in-quit: linear;
+    --aro-ease-inout: linear;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+
+/* ---- obsidian · deep neutral dark, violet accent (default) ---------------- */
+/* NOTE: no `:root[data-aro-ui='true']` selector here — that compound would
+   out-specify every sibling theme block's `html[data-theme='…']` (0,2,0 vs
+   0,1,1) and freeze the root on obsidian. `:root` alone already covers the
+   always-on default; sibling themes override it by cascade order. */
+:root,
+html[data-theme='obsidian'],
+[data-theme='obsidian'] {
+  color-scheme: dark;
+  --aro-void: #06070a;
+  --aro-sunken: #090b10;
+  --aro-bg: #0c0e14;
+  --aro-raise: #12151d;
+  --aro-hover: #1a1e29;
+  --aro-active: #232838;
+  --aro-overlay: #1b202b;
+  --aro-well: #0f1218;
+  --aro-code: #07080b;
+  --aro-track: #191d26;
+  --aro-line: #1f232f;
+  --aro-line-soft: #171a22;
+  --aro-line-strong: #2b3040;
+  --aro-ink: #eaecf3;
+  --aro-ink-2: #a3acbe;
+  --aro-ink-3: #727c94;
+  --aro-ink-4: #4e5768;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #7d869d;
+  --aro-ink-4-aa: #5c6475;
+  --aro-iris-solid: #7060f0;
+  --aro-amber-fg: #f2b33d;
+  --aro-mint-fg: #46d68f;
+  --aro-rose-fg: #ff6b7a;
+  --aro-cyan-fg: #35d6c4;
+  --aro-sky-fg: #5ba8ff;
+  --aro-iris-fg: #a89cff;
+  --aro-plum-fg: #e879c8;
+  --aro-iris: #7c6bff;
+  --aro-iris-soft: #a89cff;
+  --aro-iris-deep: #4a3ec2;
+  --aro-on-iris: #ffffff;
+  --aro-cyan: #35d6c4;
+  --aro-mint: #46d68f;
+  --aro-amber: #f2b33d;
+  --aro-rose: #ff6b7a;
+  --aro-sky: #5ba8ff;
+  --aro-plum: #e879c8;
+  --aro-shadow-a: rgba(0, 0, 0, 0.4);
+  --aro-shadow-b: rgba(0, 0, 0, 0.55);
+  --aro-shadow-c: rgba(0, 0, 0, 0.7);
+  --aro-shadow-d: rgba(0, 0, 0, 0.85);
+
+  /* Prototype alias variables */
+  --t-void: var(--aro-void);
+  --t-sunken: var(--aro-sunken);
+  --t-base: var(--aro-bg);
+  --t-raise: var(--aro-raise);
+  --t-hover: var(--aro-hover);
+  --t-overlay: var(--aro-overlay);
+  --t-well: var(--aro-well);
+  --t-code: var(--aro-code);
+  --t-track: var(--aro-track);
+  --t-line: var(--aro-line);
+  --t-line-soft: var(--aro-line-soft);
+  --t-line-strong: var(--aro-line-strong);
+  --t-ink: var(--aro-ink);
+  --t-ink-2: var(--aro-ink-2);
+  --t-ink-3: var(--aro-ink-3);
+  --t-ink-4: var(--aro-ink-4);
+  --t-iris: var(--aro-iris);
+  --t-iris-soft: var(--aro-iris-soft);
+  --t-iris-deep: var(--aro-iris-deep);
+  --t-on-iris: var(--aro-on-iris);
+  --t-cyan: var(--aro-cyan);
+  --t-mint: var(--aro-mint);
+  --t-amber: var(--aro-amber);
+  --t-rose: var(--aro-rose);
+  --t-sky: var(--aro-sky);
+  --t-plum: var(--aro-plum);
+  --t-shadow-a: var(--aro-shadow-a);
+  --t-shadow-b: var(--aro-shadow-b);
+  --t-shadow-c: var(--aro-shadow-c);
+  --t-shadow-d: var(--aro-shadow-d);
+
+  --color-base: var(--aro-bg);
+  --color-ink: var(--aro-ink);
+  --color-ink-2: var(--aro-ink-2);
+  --color-ink-3: var(--aro-ink-3);
+  --color-ink-4: var(--aro-ink-4);
+  --color-void: var(--aro-void);
+  --color-sunken: var(--aro-sunken);
+  --color-raise: var(--aro-raise);
+  --color-hover: var(--aro-hover);
+  --color-overlay: var(--aro-overlay);
+  --color-well: var(--aro-well);
+  --color-line: var(--aro-line);
+  --color-line-soft: var(--aro-line-soft);
+  --color-line-strong: var(--aro-line-strong);
+  --color-iris: var(--aro-iris);
+  --color-iris-soft: var(--aro-iris-soft);
+  --color-iris-deep: var(--aro-iris-deep);
+  --color-iris-tint: color-mix(in srgb, var(--aro-iris) 14%, var(--aro-bg));
+  --color-cyan: var(--aro-cyan);
+  --color-cyan-tint: color-mix(in srgb, var(--aro-cyan) 12%, var(--aro-bg));
+  --color-mint: var(--aro-mint);
+  --color-mint-tint: color-mix(in srgb, var(--aro-mint) 12%, var(--aro-bg));
+  --color-amber: var(--aro-amber);
+  --color-amber-tint: color-mix(in srgb, var(--aro-amber) 13%, var(--aro-bg));
+  --color-rose: var(--aro-rose);
+  --color-rose-tint: color-mix(in srgb, var(--aro-rose) 12%, var(--aro-bg));
+  --color-sky: var(--aro-sky);
+  --color-sky-tint: color-mix(in srgb, var(--aro-sky) 12%, var(--aro-bg));
+
+  --shadow-e1: 0 1px 2px var(--aro-shadow-a);
+  --shadow-e2: 0 2px 8px -2px var(--aro-shadow-b);
+  --shadow-e3: 0 12px 32px -8px var(--aro-shadow-c);
+  --shadow-e4: 0 32px 80px -24px var(--aro-shadow-d);
+  --shadow-glow-iris: 0 0 0 1px color-mix(in srgb, var(--aro-iris) 40%, transparent), 0 8px 30px -10px color-mix(in srgb, var(--aro-iris) 55%, transparent);
+}
+
+/* ---- daylight · clean light, high legibility ------------------------------- */
+html[data-theme='daylight'],
+[data-theme='daylight'] {
+  color-scheme: light;
+  --aro-void: #eef0f4;
+  --aro-sunken: #f4f5f8;
+  --aro-bg: #ffffff;
+  --aro-raise: #f7f8fb;
+  --aro-hover: #eceef3;
+  --aro-active: #dfe2ea;
+  --aro-overlay: #ffffff;
+  --aro-well: #f3f4f8;
+  --aro-code: #f6f7fa;
+  --aro-track: #e4e7ee;
+  --aro-line: #dfe3ea;
+  --aro-line-soft: #e9ecf1;
+  --aro-line-strong: #c9cfda;
+  --aro-ink: #15181f;
+  --aro-ink-2: #3f4655;
+  --aro-ink-3: #6b7383;
+  --aro-ink-4: #9aa1b0;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #646c7b;
+  --aro-ink-4-aa: #898f9d;
+  --aro-iris-solid: #5b4ce6;
+  --aro-amber-fg: #90620f;
+  --aro-mint-fg: #1c7b4e;
+  --aro-rose-fg: #be3846;
+  --aro-cyan-fg: #0b796d;
+  --aro-sky-fg: #2468c1;
+  --aro-iris-fg: #4e3fd6;
+  --aro-plum-fg: #ae3e94;
+  --aro-iris: #5b4ce6;
+  --aro-iris-soft: #4e3fd6;
+  --aro-iris-deep: #3f33b8;
+  --aro-on-iris: #ffffff;
+  --aro-cyan: #0f9f90;
+  --aro-mint: #1f9f5f;
+  --aro-amber: #b7790a;
+  --aro-rose: #d8404f;
+  --aro-sky: #2874d6;
+  --aro-plum: #b23f97;
+  --aro-shadow-a: rgba(20, 24, 40, 0.06);
+  --aro-shadow-b: rgba(20, 24, 40, 0.08);
+  --aro-shadow-c: rgba(20, 24, 40, 0.14);
+  --aro-shadow-d: rgba(20, 24, 40, 0.22);
+}
+
+/* ---- nord · arctic blue-grey, frost accent -------------------------------- */
+html[data-theme='nord'],
+[data-theme='nord'] {
+  color-scheme: dark;
+  --aro-void: #1f232c;
+  --aro-sunken: #242933;
+  --aro-bg: #2a303b;
+  --aro-raise: #313845;
+  --aro-hover: #3a4252;
+  --aro-active: #434c5e;
+  --aro-overlay: #333b49;
+  --aro-well: #2d3440;
+  --aro-code: #232832;
+  --aro-track: #3a4252;
+  --aro-line: #3b4354;
+  --aro-line-soft: #343c4a;
+  --aro-line-strong: #4a5468;
+  --aro-ink: #eceff4;
+  --aro-ink-2: #c8cfdb;
+  --aro-ink-3: #8d97a8;
+  --aro-ink-4: #667184;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #a7afbd;
+  --aro-ink-4-aa: #798394;
+  --aro-iris-solid: #88c0d0;
+  --aro-amber-fg: #ebcb8b;
+  --aro-mint-fg: #a3be8c;
+  --aro-rose-fg: #d29097;
+  --aro-cyan-fg: #8fbcbb;
+  --aro-sky-fg: #8eaac7;
+  --aro-iris-fg: #a3d2df;
+  --aro-plum-fg: #bd9cb7;
+  --aro-iris: #88c0d0;
+  --aro-iris-soft: #a3d2df;
+  --aro-iris-deep: #5e81ac;
+  --aro-on-iris: #1f232c;
+  --aro-cyan: #8fbcbb;
+  --aro-mint: #a3be8c;
+  --aro-amber: #ebcb8b;
+  --aro-rose: #bf616a;
+  --aro-sky: #81a1c1;
+  --aro-plum: #b48ead;
+  --aro-shadow-a: rgba(0, 0, 0, 0.3);
+  --aro-shadow-b: rgba(0, 0, 0, 0.4);
+  --aro-shadow-c: rgba(0, 0, 0, 0.55);
+  --aro-shadow-d: rgba(0, 0, 0, 0.7);
+}
+
+/* ---- ember · warm charcoal, copper accent ---------------------------------- */
+html[data-theme='ember'],
+[data-theme='ember'] {
+  color-scheme: dark;
+  --aro-void: #0e0a09;
+  --aro-sunken: #130e0c;
+  --aro-bg: #171210;
+  --aro-raise: #1f1815;
+  --aro-hover: #2a211d;
+  --aro-active: #382c26;
+  --aro-overlay: #2a211d;
+  --aro-well: #1b1512;
+  --aro-code: #100c0a;
+  --aro-track: #2a211d;
+  --aro-line: #2e2521;
+  --aro-line-soft: #241d19;
+  --aro-line-strong: #3f332d;
+  --aro-ink: #f5ece4;
+  --aro-ink-2: #c9b9ad;
+  --aro-ink-3: #8f8074;
+  --aro-ink-4: #62564d;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #96887c;
+  --aro-ink-4-aa: #6f645b;
+  --aro-iris-solid: #ff8a4c;
+  --aro-amber-fg: #f5c05a;
+  --aro-mint-fg: #7bd389;
+  --aro-rose-fg: #ff6b6b;
+  --aro-cyan-fg: #4fd1b5;
+  --aro-sky-fg: #6cb4ff;
+  --aro-iris-fg: #ffab7d;
+  --aro-plum-fg: #e48fd0;
+  --aro-iris: #ff8a4c;
+  --aro-iris-soft: #ffab7d;
+  --aro-iris-deep: #c85f26;
+  --aro-on-iris: #1a0f08;
+  --aro-cyan: #4fd1b5;
+  --aro-mint: #7bd389;
+  --aro-amber: #f5c05a;
+  --aro-rose: #ff6b6b;
+  --aro-sky: #6cb4ff;
+  --aro-plum: #e48fd0;
+  --aro-shadow-a: rgba(0, 0, 0, 0.4);
+  --aro-shadow-b: rgba(0, 0, 0, 0.55);
+  --aro-shadow-c: rgba(0, 0, 0, 0.7);
+  --aro-shadow-d: rgba(0, 0, 0, 0.85);
+}
+
+/* ---- paper · warm light, ink on paper -------------------------------------- */
+html[data-theme='paper'],
+[data-theme='paper'] {
+  color-scheme: light;
+  --aro-void: #ece7dc;
+  --aro-sunken: #f1ede3;
+  --aro-bg: #faf7f0;
+  --aro-raise: #f4f0e6;
+  --aro-hover: #e9e3d5;
+  --aro-active: #ded5c2;
+  --aro-overlay: #fbf9f3;
+  --aro-well: #f0ebe0;
+  --aro-code: #f3efe5;
+  --aro-track: #e0d9ca;
+  --aro-line: #dcd4c3;
+  --aro-line-soft: #e6dfd0;
+  --aro-line-strong: #c6bca6;
+  --aro-ink: #23201a;
+  --aro-ink-2: #4b463c;
+  --aro-ink-3: #7a7262;
+  --aro-ink-4: #a59c88;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #6b6456;
+  --aro-ink-4-aa: #928978;
+  --aro-iris-solid: #8557f1;
+  --aro-amber-fg: #8b5d0e;
+  --aro-mint-fg: #387536;
+  --aro-rose-fg: #b33e39;
+  --aro-cyan-fg: #0c756e;
+  --aro-sky-fg: #2966b2;
+  --aro-iris-fg: #714bca;
+  --aro-plum-fg: #a13d89;
+  --aro-iris: #8a5cf6;
+  --aro-iris-soft: #7748e8;
+  --aro-iris-deep: #5f36c9;
+  --aro-on-iris: #ffffff;
+  --aro-cyan: #0f8f86;
+  --aro-mint: #3e8f3e;
+  --aro-amber: #a86e0a;
+  --aro-rose: #c7453f;
+  --aro-sky: #2d6fc2;
+  --aro-plum: #a8408f;
+  --aro-shadow-a: rgba(60, 45, 20, 0.06);
+  --aro-shadow-b: rgba(60, 45, 20, 0.09);
+  --aro-shadow-c: rgba(60, 45, 20, 0.15);
+  --aro-shadow-d: rgba(60, 45, 20, 0.22);
+}
+
+/* ---- ink · editorial dark variant — warm near-black paper, ember signal ----
+   The prototype's editorial (serif) dark counterpart to `paper`. Values
+   verbatim from prototype globals.css `html[data-theme="ink"]`. */
+html[data-theme='ink'],
+[data-theme='ink'] {
+  color-scheme: dark;
+  --aro-void: #100d0a;
+  --aro-sunken: #16120e;
+  --aro-bg: #1a1611;
+  --aro-raise: #221d17;
+  --aro-hover: #2b241c;
+  --aro-active: #382e23;
+  --aro-overlay: #241e18;
+  --aro-well: #1e1913;
+  --aro-code: #0c0a07;
+  --aro-track: #302820;
+  --aro-line: #3a3128;
+  --aro-line-soft: #2c251c;
+  --aro-line-strong: #e8e2d6;
+  --aro-ink: #f0ead9;
+  --aro-ink-2: #c3b8a3;
+  --aro-ink-3: #8d8271;
+  --aro-ink-4: #6a6152;
+  /* AA text tokens (added; the original ink/iris values above are unchanged) */
+  --aro-ink-3-aa: #968b7a;
+  --aro-ink-4-aa: #716859;
+  --aro-iris-solid: #e8663a;
+  --aro-amber-fg: #d9a441;
+  --aro-mint-fg: #7bbf7a;
+  --aro-rose-fg: #dd6a5c;
+  --aro-cyan-fg: #5cb8a8;
+  --aro-sky-fg: #7ba4d4;
+  --aro-iris-fg: #f08c62;
+  --aro-plum-fg: #b882ab;
+  --aro-iris: #e8663a;
+  --aro-iris-soft: #f08c62;
+  --aro-iris-deep: #b8411c;
+  --aro-on-iris: #100d0a;
+  --aro-cyan: #5cb8a8;
+  --aro-mint: #7bbf7a;
+  --aro-amber: #d9a441;
+  --aro-rose: #dd6a5c;
+  --aro-sky: #7ba4d4;
+  --aro-plum: #b882ab;
+  --aro-shadow-a: rgba(0, 0, 0, 0.5);
+  --aro-shadow-b: rgba(0, 0, 0, 0.6);
+  --aro-shadow-c: rgba(0, 0, 0, 0.7);
+  --aro-shadow-d: rgba(0, 0, 0, 0.85);
+}
+
+/* ============================================================================
+   3b · CODEX LAYOUT — density (`data-density`),
+   motion (`data-motion`). Presentation-only (FEATURE_MAP `design-profiles`).
+   `AppearanceSettings.tsx`; values verbatim — the two dead `--d-*` constants
+   previously carried in the obsidian block are superseded by the olyqa profile
+   (they had zero consumers; `--d-chrome-height` here is the prototype's 46px).
+   Applied by `src/aro/design-axes.ts` on the primary window's opt-in root.
+   ============================================================================ */
+
+/* ---- aro · the default profile (also the bare-html fallback) -------------- */
+html,
+html[data-design='codex'] {
+  --d-font-display: var(--aro-font-display);
+  --d-font-sans: var(--aro-font-ui);
+  --d-radius-card: 8px; --d-radius-panel: 8px; --d-radius-control: 6px;
+  --d-sidebar-size: 292px; --d-context-size: 400px; --d-chrome-height: 44px;
+  --d-border-opacity: .86; --d-panel-shadow: 0 1px 3px rgba(0,0,0,.28); --d-panel-padding: 10px;
+  --d-type-scale: .98; --d-rule-weight: 1px;
+  --d-row-height: 27px; --d-control-height: 28px; --d-page-gutter: 20px; --d-composer-radius: 12px; --d-content-max: 800px;
+}
+
+/* ---- typography scale — every profile gets real px steps ----------------- */
+html[data-design='codex'] { --d-size-display: 20px; --d-size-title: 13px; --d-size-body: 13px; --d-size-meta: 11.5px; --d-size-mono: 11px; --d-leading: 1.6; }
+
+/* Typography hooks (prototype grammar — page titles read through .font-display). */
+html[data-design] .ds-display { font-size: var(--d-size-display); }
+html[data-design] .ds-body { font-size: var(--d-size-body); line-height: var(--d-leading); }
+html[data-design] .ds-meta { font-size: var(--d-size-meta); }
+html[data-design] .ds-mono { font-size: var(--d-size-mono); }
+html[data-design] .font-display { font-family: var(--d-font-display); }
+
+/* ---- density axis — compact tightens the port's OLYQA chrome rows ----------- */
+html[data-density='compact'] .sidebar-navigation-row,
+html[data-density='compact'] .bot-roster-row {
+  min-height: 28px;
+}
+html[data-density='compact'][data-aro-ui='true'] [data-aro-transcript] > [data-slot='aui_thread-content'] {
+  padding-top: 1.25rem;
+  padding-bottom: 1rem;
+}
+html[data-density='compact'][data-aro-ui='true'] [data-aro-transcript] [data-role='user'] {
+  margin-block: 0.25rem 0.5rem;
+}
+html[data-density='compact'][data-aro-ui='true'] [data-aro-transcript] .composer-human-message {
+  padding: 0.5rem 0.7rem;
+}
+
+/* ---- motion axis — reduced kills decorative animation globally ----------- */
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-aro-gallery][data-motion='reduced'] *,
+[data-aro-gallery][data-motion='reduced'] *::before,
+[data-aro-gallery][data-motion='reduced'] *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+/* ============================================================================
+   4 · UTILITY SET — aro- prefixed (the prototype's @utility layer)
+   ============================================================================ */
+
+/* Thin scrollbars tinted by the active theme's hairline. */
+@utility aro-scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--aro-line-strong) transparent;
+  &::-webkit-scrollbar { width: 9px; height: 9px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb {
+    background: var(--aro-line-strong);
+    border: 3px solid transparent;
+    background-clip: content-box;
+    border-radius: 99px;
+  }
+}
+
+@utility aro-no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Inset top hairline for depth on sunken surfaces. */
+@utility aro-inset-line {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--aro-ink) 5%, transparent);
+}
+
+/* Blueprint grid + dot textures for empty/hero surfaces. */
+@utility aro-grid-bg {
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--aro-ink) 4%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--aro-ink) 4%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+@utility aro-dot-bg {
+  background-image: radial-gradient(color-mix(in srgb, var(--aro-ink) 8%, transparent) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Ambient depth behind working surfaces — subtle, never a blob. */
+@utility aro-ambient {
+  background-image:
+    radial-gradient(820px 380px at 50% 112%, color-mix(in srgb, var(--aro-iris) 8%, transparent), transparent 68%),
+    radial-gradient(560px 280px at 8% -12%, color-mix(in srgb, var(--aro-cyan) 5%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--aro-ink) 1.6%, transparent), transparent 220px);
+}
+
+/* Top hairline highlight on raised chrome. */
+@utility aro-hairline {
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--aro-ink) 6%, transparent);
+}
+
+@utility aro-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Iris→cyan brand text gradient. */
+@utility aro-text-gradient {
+  background: linear-gradient(100deg, var(--aro-ink) 10%, var(--aro-iris-soft) 55%, var(--aro-cyan) 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Shimmering skeleton block. */
+@utility aro-skeleton {
+  background: linear-gradient(90deg, var(--aro-raise) 0%, var(--aro-hover) 40%, var(--aro-raise) 80%);
+  background-size: 200% 100%;
+  animation: aro-shimmer 2.2s linear infinite;
+}
+
+/* Keyboard focus ring (iris). */
+@utility aro-ring-focus {
+  outline: none;
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--aro-iris) 70%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--aro-iris) 14%, transparent);
+}
+
+/* Diff gutters. */
+@utility aro-diff-add {
+  background: color-mix(in srgb, var(--aro-mint) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--aro-mint);
+}
+@utility aro-diff-del {
+  background: color-mix(in srgb, var(--aro-rose) 10%, transparent);
+  box-shadow: inset 2px 0 0 var(--aro-rose);
+}
+
+/* Panes entering from the right (the prototype's drawerIn). */
+@utility aro-drawer-in {
+  animation: aro-drawer-in 0.24s var(--aro-ease-out-quint) both;
+}
