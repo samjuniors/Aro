@@ -15,8 +15,8 @@ import {
   orchestratorRowClickAction,
   orchestratorVisibleRowIndexes,
   relativeSessionAge,
-  resumeRowContextHintSegments,
   resumableHistory,
+  resumeRowContextHintSegments,
   sessionRowKindAt,
   sessionStatusLabel
 } from '../components/activeSessionSwitcher.js'
