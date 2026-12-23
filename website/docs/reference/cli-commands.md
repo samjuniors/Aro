@@ -71,6 +71,7 @@ The install also ships `hermes-agent`, a minimal runner that sends one query and
 | `olyqa pause` / `olyqa resume` | Global emergency stop: no new cron fires (built-in ticker, managed-cron webhook, misfire catch-up), kanban dispatch or gateway turns start until resumed; in-flight work is never killed. |
 | `olyqa kanban` | Multi-profile collaboration board (tasks, links, dispatcher). |
 | `olyqa project` | Manage named, multi-folder workspaces (projects). Anchors desktop session grouping and, when bound to a kanban board, gives tasks a deterministic worktree + branch convention. State is per-profile. |
+| `olyqa connectors` | List, connect and remove the Nous account apps (connectors) the desktop app also manages. |
 | `olyqa webhook` | Manage dynamic webhook subscriptions for event-driven activation. |
 | `olyqa hooks` | Inspect, approve, or remove shell-script hooks declared in `config.yaml`. |
 | `olyqa doctor` | Diagnose config and dependency issues. |
@@ -971,6 +972,21 @@ olyqa webhook subscribe <name> [options]
 | `--route-profile` | Bind the route to a multiplexed profile: it is then reachable only at `/p/<profile>/webhooks/<name>` and the agent runs as that profile. Validated against existing profiles; kept on update when omitted. Not the same as the global `-p/--profile`, which selects the gateway whose subscriptions file is written. See [Multi-profile gateways](../user-guide/multi-profile-gateways.md). |
 
 Subscriptions persist to `~/.aro/webhook_subscriptions.json` and are hot-reloaded by the webhook adapter without a gateway restart. Re-running `subscribe` for an existing name keeps its secret and profile binding unless you pass `--secret` / `--route-profile`.
+
+## `olyqa connectors`
+
+```bash
+olyqa connectors [list|accounts [connector]|connect <name>... [--reconnect] [--no-browser]|remove <connection-id> [-y]]
+```
+
+Manage the apps your Nous account connects to OLYQA, the same connectors the desktop app's Capabilities page manages. Needs a Nous account sign-in (`olyqa auth`).
+
+| Subcommand | Description |
+|------------|-------------|
+| `list` (default) | Show the connectors offered to this account and whether each is connected. |
+| `accounts` | Show connected accounts and their ids, optionally for one connector. |
+| `connect` | Open the connect link in the browser (or print it with `--no-browser`) and wait until it finishes. `--reconnect` repairs connections that stopped working and leaves working ones alone. |
+| `remove` | Remove a connected account by id. Asks first unless `-y` is given. |
 
 ## `olyqa doctor`
 

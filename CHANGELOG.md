@@ -12,6 +12,7 @@ Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
 - Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.
 - Terminal UI: press `a` on a past session in the session picker to archive it, as the desktop app already allows.
 - Security: the desktop app moved from Electron 40, which no longer gets security fixes, to Electron 44, and Python and JavaScript packages with known vulnerabilities were updated.
+- Command line: `olyqa connectors` lists, connects and removes Nous account connectors, which only the desktop app could manage before.
 - Fixed project chats losing their folder in the sidebar and composer.
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
