@@ -18553,8 +18553,8 @@ ipcMain.handle('hermes:git:cloneRepository', async (_event, rawUrl: unknown) => 
   return { path: destination, repositoryName }
 })
 
-ipcMain.handle('hermes:writeClipboard', (_event, text) => {
-  clipboard.writeText(String(text || ''))
+ipcMain.handle('hermes:writeClipboard', async (_event, text) => {
+  await clipboard.writeText(String(text || ''))
 
   return true
 })
@@ -18666,10 +18666,12 @@ ipcMain.handle('hermes:savePastedText', async (_event, payload) => {
 })
 
 ipcMain.handle('hermes:saveClipboardImage', async () => {
-  const image = clipboard.readImage()
+  const imageItem = (await clipboard.read()).find(item => item.types.includes('image/png'))
 
-  if (image && !image.isEmpty()) {
-    return writeComposerImage(image.toPNG(), '.png')
+  if (imageItem) {
+    const png = await imageItem.getType('image/png')
+
+    return writeComposerImage(Buffer.from(await png.arrayBuffer()), '.png')
   }
 
   // WSL2/WSLg doesn't bridge clipboard *images* from the Windows host to the
