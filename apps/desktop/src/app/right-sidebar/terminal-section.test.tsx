@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { en } from '@/i18n/en'
@@ -7,7 +7,7 @@ import { $currentCwd } from '@/store/session'
 import { $terminalInjection, $terminalTakeover, setTerminalTakeover } from './store'
 import { TerminalSection } from './terminal-section'
 import { registerTerminalClearer, setActiveTerminalId } from './terminal/buffer'
-import { $activeTerminalId, $terminals } from './terminal/terminals'
+import { $activeTerminalId, $terminals, closeTerminal, createTerminal } from './terminal/terminals'
 
 describe('TerminalSection', () => {
   beforeEach(() => {
@@ -35,11 +35,13 @@ describe('TerminalSection', () => {
     expect($terminals.get()).toHaveLength(1)
     expect($terminalTakeover.get()).toBe(false)
     expect(document.querySelector('[data-terminal-slot]')).not.toBeNull()
-    expect(screen.getByText('aro')).toBeDefined()
+    // One shell: no second tab row under the panel's own.
+    expect(screen.queryByRole('tab')).toBeNull()
   })
 
   it('clears the active terminal buffer directly without injecting a shell command', () => {
     render(<TerminalSection />)
+    act(() => void createTerminal())
 
     const activeId = $activeTerminalId.get()!
     const clearer = vi.fn()
@@ -62,7 +64,7 @@ describe('TerminalSection', () => {
 
     const firstId = $activeTerminalId.get()!
 
-    fireEvent.click(screen.getByRole('button', { name: en.rightSidebar.terminalNew }))
+    act(() => void createTerminal())
     expect($terminals.get()).toHaveLength(2)
 
     const secondId = $activeTerminalId.get()!
@@ -79,7 +81,7 @@ describe('TerminalSection', () => {
     fireEvent.click(closeButtons[0])
     expect($terminals.get()).toHaveLength(1)
 
-    fireEvent.click(screen.getByRole('button', { name: /^Close / }))
+    act(() => closeTerminal($activeTerminalId.get()!))
     expect($terminals.get()).toHaveLength(0)
     expect(document.querySelector('[data-terminal-slot]')).toBeNull()
     expect(screen.getByText('No active terminal')).toBeDefined()
@@ -93,7 +95,7 @@ describe('TerminalSection', () => {
 
   it('navigates tabs from one tab stop without replacing the persistent terminal slot', () => {
     render(<TerminalSection />)
-    fireEvent.click(screen.getByRole('button', { name: en.rightSidebar.terminalNew }))
+    act(() => void createTerminal())
     fireEvent.click(screen.getByRole('button', { name: en.rightSidebar.terminalNew }))
 
     const tabs = screen.getAllByRole('tab')

@@ -552,7 +552,7 @@ export function ReviewPane() {
         </div>
 
         {/* Right column: Partitioned files drawer */}
-        <div className={cn('codex-changes-files-sidebar', !showRightFiles && 'is-hidden')}>
+        <div className={cn('codex-changes-files-sidebar', !(showRightFiles && hasFiles) && 'is-hidden')}>
           <div className="codex-changes-filter-box">
             <IconSearch className="text-aro-ink-4 shrink-0" size={12} />
             <input

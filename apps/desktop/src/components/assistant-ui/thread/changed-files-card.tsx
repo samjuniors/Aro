@@ -12,7 +12,7 @@ import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { displayPath } from '@/lib/display-path'
 import { cn } from '@/lib/utils'
-import { openReviewForPath, revealReview } from '@/store/review'
+import { openReview, openReviewForPath } from '@/store/review'
 
 // ~8 rows (a small project's files all show). A turn that rewrites twenty files
 // still reads as one card, not a wall the user has to scroll past.
@@ -50,7 +50,7 @@ export const ChangedFilesCard: FC<{ parts: readonly unknown[] }> = ({ parts }) =
         <span className="min-w-0 flex-1 truncate text-(--ui-text-primary)">{copy.filesChanged(files.length)}</span>
         <button
           className="shrink-0 cursor-pointer text-(--ui-text-tertiary) transition-colors hover:text-(--ui-text-primary)"
-          onClick={() => revealReview(scopeCwd, composerScope.target)}
+          onClick={() => openReview(scopeCwd, composerScope.target)}
           type="button"
         >
           {copy.reviewChanges}

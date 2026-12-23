@@ -606,39 +606,27 @@ export function setSplitWeights(root: LayoutNode, splitId: string, weights: numb
  * A stored `false` is dropped for the same reason in reverse: most were written
  * by the layout's own repair paths, not by anyone choosing to see a strip.
  */
-function collectTreePanes(node: LayoutNode, out: string[] = []): string[] {
-  if (node.type === 'group') {
-    out.push(...node.panes)
-  } else {
-    for (const child of node.children) {
-      collectTreePanes(child, out)
-    }
-  }
-  return out
-}
-
 export function migratePersistedTree(node: LayoutNode): LayoutNode {
   if (node.type === 'group') {
-    const { headerHidden, ...rest } = node as GroupNode & { headerHidden?: unknown }
+    const { headerHidden, ...saved } = node as GroupNode & { headerHidden?: unknown }
+    // The standalone review pane is gone: its diff is the Changes tab of `files`.
+    const panes = saved.panes.filter(pane => pane !== 'review')
+    const rest = panes.length === saved.panes.length ? saved : { ...saved, active: saved.active === 'review' ? panes[0] : saved.active, panes }
     const isFilesGroup = rest.panes.includes('files')
     const rawTabStrip = isFilesGroup && rest.tabStrip === 'always' ? undefined : rest.tabStrip
     const tabStrip = rawTabStrip === 'always' || rawTabStrip === 'never' ? rawTabStrip : undefined
 
-    return headerHidden === undefined && rest.tabStrip === tabStrip ? node : { ...rest, tabStrip }
+    return headerHidden === undefined && rest === saved && rest.tabStrip === tabStrip ? node : { ...rest, tabStrip }
   }
-
-  const allPanes = collectTreePanes(node)
-  const hasFiles = allPanes.includes('files')
 
   const children: LayoutNode[] = []
   const weights: number[] = []
 
   node.children.forEach((child, i) => {
-    // If the layout has the unified 'files' companion panel, prune legacy standalone 'review'
-    // group to prevent duplicate side-by-side Review surfaces.
-    if (hasFiles && child.type === 'group' && child.panes.length === 1 && child.panes[0] === 'review') {
+    if (child.type === 'group' && child.panes.length > 0 && child.panes.every(pane => pane === 'review')) {
       return
     }
+
     children.push(migratePersistedTree(child))
     weights.push(node.weights[i] ?? 1)
   })

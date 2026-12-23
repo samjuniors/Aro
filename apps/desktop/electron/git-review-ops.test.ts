@@ -9,6 +9,7 @@ import { afterEach, test, vi } from 'vitest'
 
 import {
   gitFor,
+  githubRepos,
   repoStatus,
   resolveRenamePath,
   REVIEW_FILE_CAP,
@@ -229,4 +230,26 @@ test('reviewCreatePr falls back to the generic message when gh reports no stderr
   failGh('')
 
   await assert.rejects(reviewCreatePr(dir, 'git', 'gh'), /is gh installed and authenticated\?/)
+})
+
+test('githubRepos tells "signed out" apart from "GitHub did not answer"', async () => {
+  const answers: Record<string, { err: Error | null; out: string }> = {
+    api: { err: null, out: '{"name":"me/app","url":"https://github.com/me/app.git"}\n' },
+    auth: { err: null, out: 'secret\n' }
+  }
+
+  mockExecFile.mockImplementation(((_bin: string, args: string[], _opts: unknown, done: (...a: unknown[]) => void) => {
+    done(answers[args[0]].err, answers[args[0]].out, 'offline')
+  }) as never)
+
+  assert.deepEqual(await githubRepos('gh'), {
+    ready: true,
+    repos: [{ name: 'me/app', url: 'https://github.com/me/app.git' }]
+  })
+
+  answers.api.err = new Error('exit 1')
+  await assert.rejects(githubRepos('gh'), /offline/)
+
+  answers.auth.err = new Error('exit 1')
+  assert.deepEqual(await githubRepos('gh'), { ready: false, repos: [] })
 })

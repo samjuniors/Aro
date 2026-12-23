@@ -413,15 +413,6 @@
 [data-overlay-surface]:has(.aro-routines) [data-slot='overlay-page'] > div:first-child > div:last-child { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar .sidebar-navigation-row .font-aro-mono { font-family: var(--font-sans); }
 
-/* ── rev3 work pane tabs: compact segments (Threads, Changes, Terminal, Plan…), close only on hover ── */
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tabstrip { height: 52px; min-height: 52px; gap: 2px; padding: 10px 12px; background: var(--aro-sunken); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab { min-width: 0; height: 32px; padding-inline: 4px; border: 1px solid transparent; font-size: var(--aro-text-sm); color: var(--aro-ink-3); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active { border-color: transparent; background: var(--aro-hover); color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main { gap: 7px; padding-inline: 8px 4px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main > svg { width: 14px; height: 14px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-close { width: 0; opacity: 0; overflow: hidden; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab:is(:hover, :focus-within) .workspace-tab-close { width: 18px; opacity: 0.7; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--aro-sunken); }
 
 /* ── rev3 task header: Changes · Terminal · Plan as one segmented control ── */
 .aro-work-segments { display: inline-flex; align-items: center; gap: 2px; margin-inline-end: 6px; padding: 0; border: 0; background: transparent; }
@@ -481,18 +472,8 @@
 .aro-ap-context-list li { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--aro-text-sm); color: var(--aro-ink-2); }
 .aro-ap-actions { display: flex; justify-content: flex-end; gap: 8px; }
 .aro-ap-cancel { height: 30px; padding-inline: 12px; border-radius: var(--aro-radius-control); background: var(--aro-hover); font-size: var(--aro-text-md); color: var(--aro-ink); cursor: pointer; }
-/* Right panel tabs, like Claude: only open tabs, each "icon Label ×", then "+" to add Changes / Browser / Files / Terminal. */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab { min-width: 0; height: 30px; border-radius: var(--aro-radius-control); background: transparent; border: 0; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab.is-active { background: var(--aro-active); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab:not(.is-active):hover { background: var(--aro-hover); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab-main { gap: 7px; padding-inline: 10px 4px; font-size: var(--aro-text-md); color: var(--aro-ink-2); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab.is-active .workspace-tab-main { color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab-main svg { width: 16px; height: 16px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab-close { opacity: 1; margin-inline-end: 4px; color: var(--aro-ink-3); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .workspace-tabstrip .workspace-tab-new { width: 28px; height: 28px; color: var(--aro-ink-3); }
 .aro-add-tab-menu { min-width: 200px; }
 .aro-add-tab-menu [role='menuitem'] { gap: 10px; height: 30px; font-size: var(--aro-text-md); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-close { width: 18px; opacity: 0.7; }
 
 /* Autopilot row: "+" opens New project (Claude's sidebar row action) */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-nav-row-wrap { position: relative; }

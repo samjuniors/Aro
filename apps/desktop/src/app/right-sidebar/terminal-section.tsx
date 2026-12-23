@@ -52,14 +52,15 @@ export function TerminalSection() {
       onValueChange={value => { if (value) { selectTerminal(value) } }}
       value={activeId}
     >
-      <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
+      {/* One shell needs no second tab row, like Claude; the row appears once there is a choice. */}
+      {terminals.length > 1 && <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
         <TabsList
           aria-label={t.rightSidebar.terminalsAria}
           className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {terminals.length > 0 ? (
-            terminals.map((term, index) => {
+          {terminals.map((term, index) => {
               const isActive = term.id === activeId
+
               const title = terminals.some(other => other.id !== term.id && other.title === term.title)
                 ? `${term.title} (${index + 1})`
                 : term.title
@@ -110,12 +111,7 @@ export function TerminalSection() {
                 </div>
               )
             })
-          ) : (
-            <div className="flex items-center gap-1.5 px-1 text-aro-xs font-medium text-aro-ink-3">
-              <IconTerminal className="text-aro-ink-4" size={12} />
-              <span>{t.aroPanels.terminal}</span>
-            </div>
-          )}
+          }
         </TabsList>
 
         <div className="flex shrink-0 items-center gap-1">
@@ -149,7 +145,7 @@ export function TerminalSection() {
             </button>
           </Tip>
         </div>
-      </div>
+      </div>}
 
       {activeId ? (
         <TabsPanel className="relative min-h-0 flex-1 overflow-hidden bg-(--ui-terminal-surface-background) focus-visible:aro-ring-focus" value={activeId}>

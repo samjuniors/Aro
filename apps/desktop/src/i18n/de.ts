@@ -4038,8 +4038,6 @@ export const deOverrides = {
     newTabTip: 'Neuer Tab · Tools öffnen',
     newTabLaunchpad: 'Neuer Tab · Launchpad öffnen',
     refreshWorkspace: 'Arbeitsbereich aktualisieren',
-    closeWorkspaceTip: 'Arbeitsbereich-Panel schließen · ⌘J',
-    closeWorkspace: 'Arbeitsbereich-Panel schließen',
     filterFiles: 'Dateien im Arbeitsbereich filtern…',
     working: 'Arbeitet',
     searchHistory: 'Chatverlauf durchsuchen',

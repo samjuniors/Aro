@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useMemo, useState } from 'react'
 
-import { openWorkspaceTab } from '@/app/right-sidebar/store'
+import { $workspaceOpenTabs, openWorkspaceTab } from '@/app/right-sidebar/store'
 import { $titlebarActionsSlot, $titlebarTitleSlot, TitlebarSlot } from '@/app/shell/titlebar-slots'
 import {
   IconBranch,
@@ -137,7 +137,10 @@ export function SessionHeader({
   const branch = repoStatus?.branch
 
   const openWorkspaceNewTab = () => {
-    openWorkspaceTab('launchpad')
+    // Like Claude's new session: the panel never opens on a blank tab.
+    if (!$workspaceOpenTabs.get().length) {
+      openWorkspaceTab('terminal')
+    }
 
     if (!fileBrowserOpen) {
       toggleRightSide()

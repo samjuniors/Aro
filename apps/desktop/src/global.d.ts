@@ -329,6 +329,8 @@ declare global {
       selectPaths: (options?: HermesSelectPathsOptions) => Promise<string[]>
       /** Clone a remote Git repository into a user-selected local parent directory. */
       cloneRepository?: (repositoryUrl: string) => Promise<null | { path: string; repositoryName: string }>
+      /** GitHub repositories the signed-in `gh` CLI can reach. `ready` is false when gh is missing or signed out. */
+      githubRepos?: () => Promise<{ ready: boolean; repos: { name: string; url: string }[] }>
       /** Native save dialog; returns the chosen path or null on cancel. */
       selectSavePath?: (options?: {
         defaultPath?: string

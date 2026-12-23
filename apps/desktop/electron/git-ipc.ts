@@ -8,6 +8,7 @@ import { ipcMain } from 'electron'
 import { scanGitRepos } from './git-repo-scan'
 import {
   fileDiffVsHead,
+  githubRepos,
   repoStatus,
   reviewCommit,
   reviewCommitContext,
@@ -97,6 +98,7 @@ export function registerGitIpc({ resolveGitBinary, resolveGhBinary }: GitIpcDeps
   )
   ipcMain.handle('hermes:git:review:push', async (_event, repoPath) => reviewPush(repoPath, resolveGitBinary()))
   ipcMain.handle('hermes:git:review:shipInfo', async (_event, repoPath) => reviewShipInfo(repoPath, resolveGhBinary()))
+  ipcMain.handle('hermes:git:githubRepos', async () => githubRepos(resolveGhBinary()))
   ipcMain.handle('hermes:git:review:prList', async (_event, repoPath, branches, numbers) =>
     reviewPrList(repoPath, resolveGhBinary(), branches, numbers)
   )

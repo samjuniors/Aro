@@ -3087,9 +3087,8 @@ export interface Translations {
     closeNewTab: string
     newTabTip: string
     newTabLaunchpad: string
+    panelOptions: string
     refreshWorkspace: string
-    closeWorkspaceTip: string
-    closeWorkspace: string
     filterFiles: string
     working: string
     searchHistory: string
@@ -3228,12 +3227,23 @@ export interface Translations {
   aroComposer: {
     whereChoose: string
     whereSearch: string
+    whereSearchPlaces: string
     whereRecent: string
     whereFolders: string
     whereRepos: string
     whereClone: string
     whereOpen: string
     whereNone: string
+    whereSearchRepos: string
+    whereRefresh: string
+    whereGithub: string
+    whereConnectGithub: string
+    whereGithubAccess: string
+    whereCloning: (name: string) => string
+    whereLoading: string
+    whereRepoFailed: string
+    whereCloneFailed: string
+    runsCloud: string
     runsOn: string
     runsAddSsh: string
     runsOther: string

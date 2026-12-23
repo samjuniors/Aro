@@ -21,6 +21,7 @@ import {
 } from '@/lib/connection-display'
 import { triggerHaptic } from '@/lib/haptics'
 import { Cloud, Globe, Loader2, Monitor, Pencil, Plus, RefreshCw, SearchIcon, Terminal, Trash2 } from '@/lib/icons'
+import { $newConnectionKind } from '@/store/connection-registry-state'
 import { $activeConnectionId, setConnectionsRegistry } from '@/store/connections'
 import { refreshFleetRoster } from '@/store/fleet-roster'
 import { notify, notifyError } from '@/store/notifications'
@@ -308,6 +309,17 @@ export function ConnectionsRegistrySection() {
     })
     setEditor(next)
   }
+
+  // "Cloud" / "Add SSH connection" in the composer land here with the form already open.
+  const requestedKind = useStore($newConnectionKind)
+
+  useEffect(() => {
+    if (requestedKind) {
+      $newConnectionKind.set(null)
+      openEditor(emptyEditor(requestedKind))
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one-shot request, not a sync of openEditor
+  }, [requestedKind])
 
   const save = useCallback(
     async (allowPlainTextToken: boolean = false): Promise<void> => {

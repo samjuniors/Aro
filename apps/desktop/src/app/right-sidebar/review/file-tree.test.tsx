@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { setRightSidebarSection } from '@/app/right-sidebar/store'
 import type { HermesReviewFile } from '@/global'
 import { I18nProvider } from '@/i18n'
-import { $sidebarWorkspaceNodeOpen } from '@/store/layout'
-import { $reviewFiles, $reviewOpen } from '@/store/review'
+import { $fileBrowserOpen, $sidebarWorkspaceNodeOpen } from '@/store/layout'
+import { $reviewFiles } from '@/store/review'
 
 import { ReviewFileTree } from './file-tree'
 
@@ -39,7 +40,8 @@ function renderTree() {
 
 describe('ReviewFileTree', () => {
   beforeEach(() => {
-    $reviewOpen.set(true)
+    setRightSidebarSection('changes')
+    $fileBrowserOpen.set(true)
     $reviewFiles.set([])
     $sidebarWorkspaceNodeOpen.set({})
 
@@ -78,7 +80,7 @@ describe('ReviewFileTree', () => {
     vi.restoreAllMocks()
     $reviewFiles.set([])
     $sidebarWorkspaceNodeOpen.set({})
-    $reviewOpen.set(false)
+    $fileBrowserOpen.set(false)
   })
 
   it('virtualizes heavy trees: only the visible window is mounted', () => {

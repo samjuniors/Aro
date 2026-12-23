@@ -45,10 +45,10 @@ test('uses native workspace tabs, project labels, command focus and browser navi
 
     await page.getByRole('button', { name: /Toggle side panel/ }).click()
     const tools = page.getByRole('group', { name: 'Workspace tools', exact: true })
-    // A new task has no tabs yet: the panel opens on its launch list.
-    await page.locator('[data-launch-action="terminal"]').click()
+    // A new task's panel opens on its Terminal tab; adding Terminal again starts a second shell.
+    await tools.locator('[data-aro-add-tab]').click()
+    await page.locator('[data-aro-add-tab-item="terminal"]').click()
     const terminals = page.getByRole('tablist', { name: 'Terminals', exact: true })
-    await page.getByRole('button', { name: 'New terminal', exact: true }).click()
     const tabs = terminals.getByRole('tab')
     await expect(tabs).toHaveCount(2)
     // Selecting a terminal hands focus to its shell, so check the selection.
@@ -62,8 +62,6 @@ test('uses native workspace tabs, project labels, command focus and browser navi
     await add.click()
     await page.getByRole('menuitem', { name: 'Browser', exact: true }).click()
     await page.getByRole('button', { name: 'Not now', exact: true }).click()
-    // Behind the Browser page the panel is hidden, so its tabs leave the title bar.
-    await expect(page.locator('.app-titlebar [data-aro-add-tab]')).toHaveCount(0)
     const toolbar = page.getByRole('toolbar').filter({ has: page.locator('input') }).last()
     const browserAddress = toolbar.getByRole('textbox').first()
     await browserAddress.fill(`${url}/`)

@@ -364,6 +364,7 @@ const desktopBridge = {
   readPluginSource: (filePath: string) => ipcRenderer.invoke('hermes:readPluginSource', filePath),
   selectPaths: options => ipcRenderer.invoke('hermes:selectPaths', options),
   cloneRepository: repositoryUrl => ipcRenderer.invoke('hermes:git:cloneRepository', repositoryUrl),
+  githubRepos: () => ipcRenderer.invoke('hermes:git:githubRepos'),
   selectSavePath: options => ipcRenderer.invoke('hermes:selectSavePath', options),
   writeClipboard: text => ipcRenderer.invoke('hermes:writeClipboard', text),
   readClipboard: () => ipcRenderer.invoke('hermes:readClipboard'),
@@ -802,6 +803,7 @@ const desktopBridge = {
     onStreamChunk: (callback: (data: { streamId: string; chunk?: string; done?: boolean; error?: string }) => void) => {
       const listener = (_e: any, data: any) => callback(data)
       ipcRenderer.on('aro:gateway:stream-chunk', listener)
+
       return () => ipcRenderer.removeListener('aro:gateway:stream-chunk', listener)
     }
   }
