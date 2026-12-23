@@ -48,6 +48,15 @@ $ olyqa
 - **Extensible.** Add skills (reusable instructions and scripts), plugins, shell hooks and scheduled jobs.
 - **Open source.** MIT licensed. Read the code, change it, run it anywhere.
 
+## Supported platforms
+
+| App | Windows 10 and 11 | macOS | Linux |
+| --- | --- | --- | --- |
+| Command line and terminal UI (`olyqa`, `olyqa --tui`) | Yes | Yes | Yes |
+| Desktop app | Yes (installer not code-signed yet) | Not released | Preview (unsigned AppImage) |
+
+A web app and mobile apps are planned for later. Releases use free tooling only, so there are no paid Apple or Windows signing certificates yet.
+
 ## Install
 
 **You need:** Windows 10 or 11, macOS, or Linux; [Git](https://git-scm.com/downloads); and an API key for a model provider, or a local model server. The setup script downloads its own pinned Python and Node, so you don't need to install them first.

@@ -1,3 +1,7 @@
+# OLYQA: not used. This inherited pipeline needs Apple signing, Microsoft Store and R2
+# secrets that OLYQA does not have. OLYQA releases the Windows desktop app unsigned with
+# scripts/ci/aro_beta_release_pack.mjs; see docs/RELEASING.md (Supported platforms).
+
 name: Bootstrap installer build
 
 # Hand-dispatched, signed builds of the Tauri bootstrap installer

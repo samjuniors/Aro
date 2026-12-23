@@ -14,28 +14,17 @@ platform-gated features are supported), see **[Platform Support](./platform-supp
 :::
 
 ## Quick Install
-### Desktop packages on macOS or Windows
+### Desktop app on Windows
 
-Download the package for your platform from the
-[OLYQA releases page](https://github.com/samjuniors/OLYQA/releases).
+Download the Windows installer from the
+[OLYQA releases page](https://github.com/samjuniors/OLYQA/releases) and run it.
+The installer is not code-signed yet, so Windows shows a "Windows protected your
+PC" warning: check that the file came from that page, then choose **More info**
+and **Run anyway**.
 
-- **Windows:** open the `.appinstaller` download with Windows App Installer.
-  It installs the signed MSIX bundle and records its update source.
-  Microsoft Store packages have separate Store ownership.
-- **macOS:** open the DMG, then copy `OLYQA.app` to Applications. The ZIP
-  artifact carries the signed app used by the automatic updater.
-
-Bundled packages contain the agent, Python, supported dependencies, and prebuilt
-interfaces. First launch does not build that base runtime. Provider access and
-optional integrations can still require network access.
-
-A `Hermes-Setup` bootstrap installer is different: it downloads a source
-installation and builds the desktop app. Light is a remote-only build variant,
-not a bundled local runtime. See [OLYQA Desktop](../user-guide/desktop.md).
-
-:::note
-The macOS installer is **Apple Silicon only**. macOS on x86 (Intel) processors is [not a supported platform](./platform-support.md#unsupported).
-:::
+On Linux, a preview of the desktop app is attached to each release as an
+unsigned AppImage: mark it executable (`chmod +x`) and run it. On macOS the
+desktop app is not released; install the command line and terminal UI below.
 
 ### Without OLYQA Desktop:
 For a command-line only install without OLYQA Desktop, run:
