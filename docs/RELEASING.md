@@ -2,6 +2,16 @@
 
 **Release owner:** samjuniors. **Source of truth:** `OLYQA`. Publish only after founder approval and native acceptance evidence. Do not republish, rewrite, or delete existing release tags to repair a broken asset.
 
+## Supported platforms
+
+OLYQA uses free tooling only: there is no paid Apple developer account and no Windows code-signing certificate.
+
+- **Command line and terminal UI:** Windows, macOS and Linux, installed from source with `install.ps1` / `install.sh`.
+- **Desktop app:** Windows, as an unsigned installer built with `scripts/ci/aro_beta_release_pack.mjs --allow-unsigned`; Linux, as an unsigned preview AppImage that `.github/workflows/linux-desktop-preview.yml` builds, launch-checks and attaches when a release is published. macOS desktop builds work from source but are not released.
+- **Web and mobile:** planned for later. The web dashboard code stays in the repository but is not released.
+
+The inherited CI release pipelines (`stable-release.yml`, `canary-release.yml`, `stable-release-publication.yml`, `desktop-bundled-release.yml`, `bootstrap-installer-build.yml`) are not used. They need Apple signing, Microsoft Store and R2 storage secrets that OLYQA does not have, and they only run when started by hand. Their code is kept for later rather than deleted.
+
 ## Release requirements
 
 Before creating a release:

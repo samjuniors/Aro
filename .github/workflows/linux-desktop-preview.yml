@@ -1,0 +1,126 @@
+name: Linux Desktop Preview
+
+# Builds the OLYQA desktop app as a Linux AppImage (unsigned preview) and checks
+# that it starts and opens a window. On a published release it attaches the
+# AppImage to that release. Nothing here needs a paid signing certificate.
+#
+# Like the Windows installer, the AppImage is the app shell: first run installs
+# the OLYQA runtime with install.sh from the commit stamped into the package,
+# and later updates use the same checkout hand-off as `olyqa update`.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'apps/desktop/**'
+      - 'apps/shared/**'
+      - 'package-lock.json'
+      - '.github/workflows/linux-desktop-preview.yml'
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-desktop-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  appimage:
+    name: Build and launch the Linux AppImage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+
+      - name: Install system dependencies for Electron
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            xvfb x11-utils \
+            libgtk-3-0 libnotify4 libnss3 libxss1 libxtst6 \
+            xdg-utils libatspi2.0-0 libdrm2 libgbm1 libasound2t64
+
+      - name: Set up the locked desktop toolchain
+        uses: ./.github/actions/setup-pm
+        with:
+          toolchain: node
+
+      - uses: ./.github/actions/retry
+        with:
+          command: npm ci
+
+      - name: Choose the version
+        id: version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # A release builds its tag's version; every other run is a 0.0.0 preview.
+          if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
+            echo "version=${BASH_REMATCH[1]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build the AppImage
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
+        run: |
+          npm run build --workspace apps/desktop
+          npm run builder --workspace apps/desktop -- --linux AppImage --x64 --publish never \
+            "-c.extraMetadata.version=$VERSION" -c.directories.output=build/linux-preview
+          ls -l apps/desktop/build/linux-preview
+
+      - name: Launch the AppImage and wait for its window
+        run: |
+          set -euo pipefail
+          appimage=$(ls apps/desktop/build/linux-preview/*.AppImage | head -n1)
+          chmod +x "$appimage"
+          export HOME="$RUNNER_TEMP/olyqa-home" APPIMAGE_EXTRACT_AND_RUN=1
+          mkdir -p "$HOME"
+          xvfb-run -a --server-args="-screen 0 1280x1024x24" bash -c '
+            "$0" --no-sandbox > "$RUNNER_TEMP/app.log" 2>&1 &
+            pid=$!
+            for _ in $(seq 1 60); do
+              if xwininfo -root -tree | grep -qiE "\"(OLYQA|Aro)[^\"]*\""; then
+                echo "window found"; xwininfo -root -tree | grep -iE "olyqa|aro" | head -n5
+                kill "$pid" || true; exit 0
+              fi
+              kill -0 "$pid" 2>/dev/null || { echo "app exited early"; exit 1; }
+              sleep 2
+            done
+            echo "no window after 120 seconds"; kill "$pid" || true; exit 1
+          ' "$appimage" || { tail -n 80 "$RUNNER_TEMP/app.log"; exit 1; }
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-linux-appimage
+          path: apps/desktop/build/linux-preview/*.AppImage
+          retention-days: 14
+
+  attach:
+    name: Attach the AppImage to the release
+    if: github.event_name == 'release'
+    needs: appimage
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - name: Download the AppImage from this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" -n olyqa-linux-appimage -D dist
+      - name: Upload to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          # Never --clobber: a published asset is not replaced (docs/RELEASING.md).
+          f=$(ls dist/*.AppImage | head -n1)
+          name="OLYQA-${TAG#v}-x86_64-linux-preview.AppImage"
+          mv "$f" "dist/$name"
+          (cd dist && sha256sum "$name" > "$name.sha256")
+          gh release upload "$TAG" "dist/$name" "dist/$name.sha256" --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,81 @@
+name: macOS app screenshot
+
+# Boots the desktop app on a macOS runner (a test build from this checkout,
+# not a release: Mac desktop releases stay off) and uploads pictures of its
+# window as the `macos-app-screenshots` artifact.
+#
+# Runner: pick the pool from the Run workflow button. macos-15-intel (x64) is
+# the default because GitHub's Apple-silicon pool was often out of capacity;
+# macos-15 tests on Apple silicon. Push and pull_request runs use Intel.
+
+on:
+  push:
+    branches: [OLYQA]
+  pull_request:
+    paths:
+      - .github/workflows/macos-app-screenshot.yml
+      - apps/desktop/e2e/macos-screenshot/**
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: macOS runner pool
+        type: choice
+        default: macos-15-intel
+        options:
+          - macos-15-intel
+          - macos-15
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-app-screenshot-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshot:
+    name: Desktop app screenshot (macOS)
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+
+      - name: Prepare locked Desktop build and test toolchain
+        id: pm
+        uses: ./.github/actions/setup-pm
+        with:
+          toolchain: all
+          extras: '[]'
+          test-environment: 'true'
+
+      # Full npm ci: electron's postinstall downloads the binary we launch.
+      - uses: ./.github/actions/retry
+        with:
+          command: npm ci
+
+      - name: Build the desktop app
+        working-directory: apps/desktop
+        run: npm run build
+
+      - name: Launch the app and take screenshots
+        working-directory: apps/desktop
+        run: npx playwright test -c e2e/macos-screenshot/playwright.config.ts
+        env:
+          CI: 'true'
+          HERMES_E2E_PYTHON: ${{ steps.pm.outputs.python-path }}
+          SCREENSHOT_DIR: ${{ github.workspace }}/screenshots
+          OPENROUTER_API_KEY: ''
+          OPENAI_API_KEY: ''
+          NOUS_API_KEY: ''
+          ANTHROPIC_API_KEY: ''
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: macos-app-screenshots
+          path: |
+            screenshots/
+            apps/desktop/test-results/macos-screenshot
+          retention-days: 14
+          if-no-files-found: warn

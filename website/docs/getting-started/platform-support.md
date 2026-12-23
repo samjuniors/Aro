@@ -10,43 +10,32 @@ OLYQA maintains support for many platforms and distribution methods, but we can'
 
 ---
 
-## Tier 1
+## Supported
 
-We strive to never break installations and updates for these. Issues & regressions in Tier 1 are our first priority and take precedence over other platforms.
+OLYQA releases use free tooling only, so nothing is signed with a paid Apple or Windows certificate yet.
 
-| OS / Architecture                                                             | Installation methods                                                                                                           | Notes                                                                                                                                                     |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **macOS** (Apple Silicon)                                                     | [OLYQA Desktop](https://github.com/samjuniors/OLYQA/releases), [`install.sh`](./installation.md) |
-| [**Windows 10 / 11**](../user-guide/windows-native.md) (x86_64, aarch64) | [`install.ps1`](./installation.md), [MSIX desktop](../user-guide/windows-native.md) | The MSIX package requires Windows 11 22H2 or later. Optional dependencies have [architecture limits](../user-guide/windows-native.md). |
-| **Linux / [WSL2](../user-guide/windows-wsl-quickstart.md)** (x86_64, aarch64) | [`install.sh`](./installation.md)                                                           | We test on the latest Ubuntu and WSL2. If your distro has glibc, systemd, and follows the Filesystem Hierarchy Standard, it's likely to work pretty well. |
-| [**Docker Container**](../user-guide/docker.md) (x86_64, aarch64) | [`docker pull`](../user-guide/docker.md)                                                                           | Docker installs do not support `olyqa update`. Updating is done by running a new image.                                                                  |
+| App | Windows 10 / 11 (x86_64, arm64) | macOS | Linux / [WSL2](../user-guide/windows-wsl-quickstart.md) (x86_64, arm64) |
+| --- | --- | --- | --- |
+| Command line and terminal UI (`olyqa`, `olyqa --tui`) | [`install.ps1`](./installation.md) | [`install.sh`](./installation.md) | [`install.sh`](./installation.md) |
+| Desktop app | [Installer](https://github.com/samjuniors/OLYQA/releases), not code-signed yet | Not released | Preview: unsigned AppImage attached to releases |
 
----
+Optional dependencies on Windows have [architecture limits](../user-guide/windows-native.md). On Linux we test on the latest Ubuntu and WSL2; a distro with glibc and systemd that follows the Filesystem Hierarchy Standard will likely work.
 
-## Tier 2
+## Planned
 
-These platforms are maintained in-tree only as a best effort.
-Releases may break them, and we can't promise we'll fix them promptly when they break.
+- A web app.
+- Mobile apps.
 
-PRs will be accepted to fix issues with them, but they will take precedence below fixing issues with Tier 1 platforms.
+## Best effort
 
-| OS / Architecture              | Installation methods                                                 | Notes                                                                        |
-| ------------------------------ | -------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| **Nix** (macOS, Linux, NixOS) | [Nix flake and modules](./nix-setup.md) | Nix owns runtime installation and updates. |
-| **Android / [Termux](./termux.md)** (aarch64) | [Signed APT repository](./termux.md), then `pkg install hermes-agent` | Prerelease package with Python, Node, and TUI. Run the gateway in a Termux session; Android can terminate background processes. |
+These still exist in the code but are not released or tested for OLYQA. PRs that fix them are welcome.
 
-### Build targets and support priority
-
-The native bundle pipeline includes Intel macOS (`x64`) as well as Apple Silicon.
-It also defines signed-package update acceptance for both architectures.
-That coverage does not change the Tier 1 priority assigned to Apple Silicon.
-The `Hermes-Setup.dmg` bootstrap installer is the exception: it is built for
-Apple Silicon (`arm64`) only, so on an Intel Mac it reports "not supported on
-this Mac". Intel Macs use the `darwin-x64` desktop bundle instead, or install
-the [CLI](./installation.md#linux--macos--wsl2--android-termux) and run
-`olyqa desktop`.
-Linux desktop packaging is disabled in the release workflow, although local
-AppImage builds and native Linux PM bundle checks exist.
+| Platform | Notes |
+| --- | --- |
+| [Docker](../user-guide/docker.md) | Docker installs do not support `olyqa update`; run a new image instead. |
+| [Nix](./nix-setup.md) (macOS, Linux, NixOS) | Nix owns runtime installation and updates. |
+| Desktop app built from source on macOS | `olyqa desktop` builds and opens it from a source install. Not released. |
+| Android / [Termux](./termux.md) (aarch64) | Inherited prerelease path, not an OLYQA mobile app. |
 
 ## Unsupported
 

@@ -6,6 +6,7 @@ This file records notable, user-facing changes to OLYQA.
 
 Planned as 1.0.1.
 
+- Supported platforms are now stated in the README and docs: the command line and terminal UI on Windows, macOS and Linux, and the desktop app on Windows (unsigned) with a Linux preview. Web and mobile apps are planned.
 - Desktop: the right sidebar has a single Threads and Context tab row, and project details moved into Context.
 - Desktop: the agent's reasoning is collapsed by default and opens on click. Files read and commands run stay visible.
 - Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.

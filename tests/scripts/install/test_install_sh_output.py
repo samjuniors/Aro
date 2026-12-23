@@ -2,8 +2,10 @@
 import os
 from pathlib import Path
 import re
+import select
 import shlex
 import subprocess
+import time
 
 import pytest
 
@@ -31,16 +33,19 @@ def _on_terminal(tmp_path: Path, code: int) -> tuple[str, str]:
     controller, terminal = pty.openpty()
     proc = subprocess.Popen(["bash", "-c", _script(code)], stdin=terminal, stdout=terminal, stderr=terminal,
                             env=_env(tmp_path), close_fds=True)
-    os.close(terminal)
+    # Keep our copy of the terminal open until the child exits: on macOS, output
+    # still buffered when the last terminal fd closes is discarded, so a fast
+    # child left an empty transcript.
     chunks = []
-    while True:
-        try:
-            chunk = os.read(controller, 4096)
-        except OSError:  # EIO: the child closed the terminal
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        exited = proc.poll() is not None
+        ready, _, _ = select.select([controller], [], [], 0.05)
+        if ready:
+            chunks.append(os.read(controller, 4096))
+        elif exited:
             break
-        if not chunk:
-            break
-        chunks.append(chunk)
+    os.close(terminal)
     os.close(controller)
     assert proc.wait(timeout=30) == 0
     raw = b"".join(chunks).decode("utf-8", "replace").replace("\r\n", "\n")
