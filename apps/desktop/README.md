@@ -92,8 +92,10 @@ npm run pack         # unpacked app under release/ (no installer)
 
 These are ordinary packaging commands, not complete tagged payload builds.
 Use [BUILDING.md](BUILDING.md) for the native bundled builder, Azure/Apple
-signing, R2 artifact publication, and release gates. The current release matrix
-publishes Windows and macOS packages; Linux desktop legs are disabled.
+signing, R2 artifact publication, and release gates. OLYQA does not use that
+pipeline: it releases the desktop app for Windows only, unsigned, built with
+`scripts/ci/aro_beta_release_pack.mjs` (see `docs/RELEASING.md`). macOS and
+Linux desktop builds still work from source but are not released.
 
 ### How it works
 
