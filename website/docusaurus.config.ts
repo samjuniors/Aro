@@ -5,7 +5,7 @@ import relativeDocLinks from './src/remark/relativeDocLinks';
 
 const config: Config = {
   title: 'OLYQA',
-  tagline: 'The self-improving AI agent',
+  tagline: 'A local-first AI coding agent. Bring any model.',
   favicon: 'img/favicon.ico',
 
   url: 'https://samjuniors.github.io',

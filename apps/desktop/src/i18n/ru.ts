@@ -1401,7 +1401,7 @@ export const ru = defineLocale({
       sshErrHostKey:
         'Ключ хоста ИЗМЕНИЛСЯ с последнего подключения. Убедитесь, что это ожидаемо, затем выполните ssh-keygen -R <host> и переподключитесь.',
       sshErrNotInstalled:
-        'OLYQA не установлен на удалённой машине. Установите его там (curl -fsSL https://hermes-agent.nousresearch.com/install.sh | sh) или задайте путь к OLYQA.',
+        'OLYQA не установлен на удалённой машине. Установите его там (curl -fsSL https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.sh | bash) или задайте путь к OLYQA.',
       sshErrPlatform:
         'Неподдерживаемая удалённая платформа. SSH-режим OLYQA Desktop поддерживает удалённые хосты Linux, macOS и Windows.',
       sshErrTimeout: 'SSH-соединение истекло. Хост может быть недоступен или «спит».',

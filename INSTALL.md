@@ -14,7 +14,7 @@ You don't need to install Python or Node yourself. The setup script downloads pi
 ## Windows (PowerShell)
 
 ```powershell
-git clone https://github.com/samjuniors/OLYQA.git
+git clone -b main https://github.com/samjuniors/OLYQA.git
 cd OLYQA
 .\setup-olyqa.ps1
 .\activate.ps1
@@ -33,7 +33,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ## macOS and Linux
 
 ```bash
-git clone https://github.com/samjuniors/OLYQA.git
+git clone -b main https://github.com/samjuniors/OLYQA.git
 cd OLYQA
 bash ./setup-olyqa.sh
 source ./activate
@@ -51,6 +51,8 @@ Setup publishes the `olyqa` command in `~/.local/bin`. If your shell can't find 
 
 ## Update
 
+If you made your own branch inside the OLYQA folder, run `git checkout main` there first.
+
 ```bash
 olyqa update
 ```
@@ -67,7 +69,7 @@ Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete tha
 
 | Problem | What to try |
 | --- | --- |
-| `aro: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the OLYQA folder. |
+| `olyqa: command not found` | Open a new terminal, or run `source ./activate` (PowerShell: `.\activate.ps1`) from the OLYQA folder. |
 | Setup fails while downloading | Check your network or proxy, then run the setup script again. |
 | The model doesn't answer | Run `olyqa doctor`, then `olyqa model` to check the provider, model name and key. |
 | Something else | Run `olyqa logs errors` and `olyqa dump`, then [open an issue](https://github.com/samjuniors/OLYQA/issues/new/choose) with the output. Remove any keys or private paths first. |

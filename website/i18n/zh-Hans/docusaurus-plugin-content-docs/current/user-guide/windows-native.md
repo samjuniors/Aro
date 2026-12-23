@@ -28,7 +28,7 @@ git clone https://github.com/samjuniors/OLYQA.git; cd OLYQA; .\setup-olyqa.ps1
 **安装程序选项：**
 
 ```powershell
-& ([scriptblock]::Create((irm https://hermes-agent.nousresearch.com/install.ps1))) -NonInteractive -Branch main
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/samjuniors/OLYQA/main/scripts/install.ps1))) -NonInteractive -Branch main
 ```
 
 | 参数 | 用途 |

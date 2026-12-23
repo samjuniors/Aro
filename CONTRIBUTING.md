@@ -1,6 +1,6 @@
 # Contributing to OLYQA
 
-OLYQA is an independently maintained AI agent and desktop workspace. Thanks for helping improve its reliability, design, documentation, and extensibility.
+OLYQA is an independently maintained AI agent and desktop workspace. Thanks for helping improve its reliability, design, documentation, and extensibility. By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Before starting
 
@@ -20,17 +20,11 @@ npm ci
 
 Use `npm run dev:desktop` for the desktop UI, and `olyqa --help` for the CLI. Refer to [INSTALL.md](INSTALL.md) and [Desktop build notes](apps/desktop/BUILDING.md) for setup-specific requirements.
 
-Create a branch from `OLYQA` (not the legacy `main` branch). Write focused tests for behavior changes and run applicable local checks. Add screenshots for UI changes and native installer evidence for release-related changes.
+Create a branch from `OLYQA`, the development branch. `main` holds released versions and is updated only by the [release process](docs/RELEASING.md). Write focused tests for behavior changes and run applicable local checks. Add screenshots for UI changes and native installer evidence for release-related changes.
 
 ## Pull requests
 
 Include the user problem, affected modules, changes, reproducible verification, limitations, and rollback strategy. Separate backend compatibility migrations from branding/documentation cleanup. Keep all PRs directed at `OLYQA`.
-
-Configure `OLYQA` to require pull requests, the **All required checks pass**
-job from **CI**, and code-owner review, and to block force pushes and deletion.
-[`.github/CODEOWNERS`](.github/CODEOWNERS) does not enforce reviews by itself.
-Make sure an eligible reviewer can approve owner-authored changes before
-requiring code-owner review.
 
 - Do not commit credentials, environment files, compiled application artifacts, local state, or downloaded dependencies.
 - Do not claim feature or release readiness without validation.

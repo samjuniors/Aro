@@ -303,8 +303,7 @@ When you ask OLYQA to review a PR in a repository that has `.agents/checks/`, te
 
 ## Community
 
-- **Discord**: [discord.gg/NousResearch](https://discord.gg/NousResearch)
-- **GitHub Discussions**: For design proposals and architecture discussions
+- **GitHub Issues**: For design proposals and architecture questions
 - **Skills Hub**: Upload specialized skills and share with the community
 
 ## License

@@ -119,9 +119,10 @@ before the GitHub Release is published.
 
 `samjuniors/OLYQA` is public, and users install from it directly. There is no separate mirror.
 
-`AroMain` is frozen at the 1.0.0 commit (`fddd3527`). OLYQA 1.0.0 desktop builds download
-their runtime from that branch by name during first-run setup, so keep it: never merge into it,
-move it or delete it.
+The repository history was replaced on 23 December 2026, and the `AroMain` branch is gone. The
+withdrawn 1.0.0 desktop installer looks for its original commit on that branch, so it can no longer
+complete a new installation. Do not republish it; ship a new version. Installs that already finished
+setup keep updating from `main`. Pull requests from the old history must be recreated on `OLYQA`.
 
 `OLYQA` is the development branch. `main` is the **release branch**: the installers, `olyqa update`,
 the model catalog and the desktop first-run installer all read `main`. Moving `main` is what
@@ -133,7 +134,15 @@ git push origin <release-commit>:refs/tags/vX.Y.Z-beta.N
 git push origin <release-commit>:main
 ```
 
-Never move `main` backward to repair a release; ship a new version instead.
+Never move `main` backward to repair a release; ship a new version instead. The push must be a
+fast-forward: never squash `OLYQA` into `main`, because that makes the two branches diverge.
+
+### Branch protection
+
+Configure `OLYQA` to require pull requests, the **All required checks pass** job from **CI**, and
+code-owner review, and block force pushes and deletion on both `OLYQA` and `main`.
+[`.github/CODEOWNERS`](../.github/CODEOWNERS) does not enforce reviews by itself. Make sure an
+eligible reviewer can approve owner-authored changes before requiring code-owner review.
 
 CLI and TUI (`olyqa`, `olyqa --tui`) then install with:
 

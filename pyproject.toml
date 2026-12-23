@@ -5,7 +5,7 @@
 [project]
 name = "hermes-agent"
 version = "0.0.0"
-description = "The self-improving AI agent — creates skills from experience, improves them during use, and runs anywhere"
+description = "OLYQA: a local-first AI coding agent for your terminal and Windows desktop"
 readme = "README.md"
 # 3.14 is the newest python we know we have wheels for.
 # we *only* support 3.14, BUT we need to allow old hermes installs on <3.14
@@ -214,6 +214,11 @@ dependencies = [
   # devices can still slip through; they get the same resolution failure as
   # before, worked around by installing with `--no-deps` or an older release.
   "nemo-relay>=0.9,<0.10; ((sys_platform == 'darwin' and platform_machine == 'arm64') or (sys_platform == 'linux' and platform_machine == 'x86_64' and 'android' not in platform_release) or (sys_platform == 'linux' and platform_machine == 'aarch64' and 'android' not in platform_release) or (sys_platform == 'win32' and platform_machine == 'AMD64') or (sys_platform == 'win32' and platform_machine == 'ARM64')) and python_version >= '3.14'",]
+
+[project.urls]
+Homepage = "https://github.com/samjuniors/OLYQA"
+Issues = "https://github.com/samjuniors/OLYQA/issues"
+Changelog = "https://github.com/samjuniors/OLYQA/blob/OLYQA/CHANGELOG.md"
 
 [project.optional-dependencies]
 # High-performance event loop — uvloop replaces the stdlib asyncio loop with
