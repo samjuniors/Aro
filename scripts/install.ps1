@@ -561,10 +561,12 @@ function Get-HostGit {
 # install never switches), then a compatible Git for Windows already on the
 # machine, else the pinned pm/lock.json artifact into the same store slot
 # (<store>\git-<version>-<target>\) pm uses. Returns the git.exe path, or
-# $null when neither exists and no pinned artifact exists for this target.
+# $null when no pinned artifact exists for this target.
 function Get-PinnedGit {
     $target = "win32-$(Get-WindowsArch)"
     $pin = $script:GitPinFiles[$target]
+    # An unsupported target fails closed, even with a Git on PATH.
+    if (-not $pin) { return $null }
     $entry = Join-Path (Get-PmStoreRoot) "git-$($script:GitPinVersion)-$target"
     $gitExe = Join-Path $entry "cmd\git.exe"
     if (Test-Path $gitExe) { return $gitExe }
@@ -573,7 +575,6 @@ function Get-PinnedGit {
         if (-not $script:HostGitLogged) { Log "using Git already on this machine ($hostGit)"; $script:HostGitLogged = $true }
         return $hostGit
     }
-    if (-not $pin) { return $null }
     Log "installing git $($script:GitPinVersion) ($target)"
     $tmpDir = Join-Path ([IO.Path]::GetTempPath()) "hermes-git-bootstrap-$PID"
     try {
