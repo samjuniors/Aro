@@ -62,6 +62,7 @@ def main() -> int:
     args = parser.parse_args()
     root = args.root.resolve()
     os.environ["HERMES_RUNTIME_DIR"] = str(root / "tools")
+    os.environ["OLYQA_BUNDLED_TOOLS"] = "1"  # the payload ships: never the builder's own tools
     if args.phase == "prepare-tools":
         if args.source_tools is None:
             parser.error("prepare-tools requires --source-tools")

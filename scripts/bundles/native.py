@@ -117,6 +117,8 @@ def stage_native(args) -> int:
         env = {**base_env, "HOME": work, "USERPROFILE": work,
                "HERMES_HOME": str(Path(work) / ".hermes"),
                "HERMES_RUNTIME_DIR": str(out / "tools"),
+               # A payload ships to other machines: never this builder's own tools.
+               "OLYQA_BUNDLED_TOOLS": "1",
                "HERMES_PYTHON_SRC_ROOT": str(root),
                "XDG_CACHE_HOME": str(Path(work) / "cache"),
                "XDG_CONFIG_HOME": str(Path(work) / "config"),
