@@ -100,7 +100,12 @@ async function acquirePackagingTools({ source, out, cache, target, formats, buil
   if (formats.includes('nsis')) {
     const nsis = await load('toolsets/nsis.js')
     const compiler = await nsis.getMakeNsisPath(config.toolsets?.nsis, resourcesDir)
-    toolsets.nsis = copyTool(compiler.env?.NSISDIR || path.dirname(compiler.path), path.join(out, 'nsis'))
+    const bundle = compiler.env?.NSISDIR || path.dirname(compiler.path)
+    // Without makensis.cmd electron-builder runs Bin/makensis.exe itself. cross-spawn 7.1 quotes
+    // batch-file arguments in a way makensis rejects ("unterminated string").
+    const direct = compiler.path.endsWith('.cmd')
+    toolsets.nsis = copyTool(direct ? path.join(bundle, 'windows') : bundle, path.join(out, 'nsis'))
+    if (direct) fs.copyFileSync(path.join(bundle, 'elevate.exe'), path.join(toolsets.nsis, 'elevate.exe'))
   }
   if (process.platform === 'win32') {
     const builder = await load('toolsets/winCodeSign.js')

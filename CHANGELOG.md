@@ -4,17 +4,19 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
-Planned as 1.0.1.
+Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
 
 - Supported platforms are now stated in the README and docs: the command line and terminal UI on Windows, macOS and Linux, and the desktop app on Windows (unsigned) with a Linux preview. Web and mobile apps are planned.
 - Desktop: the right sidebar has a single Threads and Context tab row, and project details moved into Context.
 - Desktop: the agent's reasoning is collapsed by default and opens on click. Files read and commands run stay visible.
 - Desktop: refreshed the chat panel and sidebar layout, and fixed the setup logo, title bar mark and overlapping hints.
 - Terminal UI: press `a` on a past session in the session picker to archive it, as the desktop app already allows.
+- Security: the desktop app moved from Electron 40, which no longer gets security fixes, to Electron 44, and Python and JavaScript packages with known vulnerabilities were updated.
 - Command line: `olyqa connectors` lists, connects and removes Nous account connectors, which only the desktop app could manage before.
 - Fixed project chats losing their folder in the sidebar and composer.
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
+- Fixed quitting the desktop app sometimes leaving a background agent process running.
 
 ## [1.0.0] — 2026-12-22
 

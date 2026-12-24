@@ -201,7 +201,10 @@ test('transcript oracle holds across every transition', async () => {
     await routePrimaryWebSocket(app, backendPort, proxy.port)
 
     await test.step('reload: hydrated transcript equals persisted', async () => {
+      const beforeReload = [...ws.sockets]
       await page.reload()
+      // The reload ends the old document's sockets, but Electron 44's Chromium sends Playwright no close event for them.
+      beforeReload.forEach(socket => (socket.closed = true))
       await waitForInteractive(app, page)
       await installDuplicateSampler(page)
       await expect.poll(() => proxy.connections()).toBeGreaterThan(0)

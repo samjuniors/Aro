@@ -1,0 +1,150 @@
+name: Windows Desktop Installer
+
+# Builds the unsigned OLYQA Windows installer and checks that it installs, opens
+# a window and uninstalls. It never publishes anything: the release owner tests
+# the uploaded files and attaches them to the release (docs/RELEASING.md).
+#
+# Started by hand with a tag, it runs the controlled builder on that tag, so the
+# artifact is the release candidate. Without a tag it builds a 0.0.0 preview.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Pushed release tag to package (for example v1.0.1). Empty builds a 0.0.0 preview.'
+        required: false
+        type: string
+        default: ''
+  pull_request:
+    paths:
+      - 'apps/desktop/**'
+      - 'apps/shared/**'
+      - 'package-lock.json'
+      - 'scripts/ci/aro_beta_release_pack.mjs'
+      - '.github/workflows/windows-desktop-installer.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-desktop-installer-${{ inputs.tag || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  installer:
+    name: Build, install and launch the Windows app
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || '' }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up the locked desktop toolchain
+        uses: ./.github/actions/setup-pm
+        with:
+          toolchain: node
+
+      - uses: ./.github/actions/retry
+        with:
+          command: npm ci
+
+      - name: Build the release candidate
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+        run: node scripts/ci/aro_beta_release_pack.mjs --tag "$TAG" --build --allow-unsigned
+
+      - name: Build the preview
+        if: inputs.tag == ''
+        shell: bash
+        # The controlled builder's own commands, minus its check that the tag is public.
+        env:
+          HERMES_PAYLOAD_TAG: v0.0.0
+          HERMES_PAYLOAD_VERSION: 0.0.0
+          ARO_STABLE_NSIS_ONLY: '1'
+          ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
+        run: |
+          npm run build --workspace apps/desktop
+          npm run builder --workspace apps/desktop -- --win nsis --x64 \
+            -c.extraMetadata.version=0.0.0 -c.directories.output=build/release-0.0.0
+          node scripts/ci/aro_beta_release_pack.mjs --tag v0.0.0 --verify --allow-unsigned
+
+      - name: Collect the installer, blockmap, feed and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp apps/desktop/build/release-*/OLYQA-*-x64-setup.exe{,.blockmap} apps/desktop/build/release-*/*.yml dist/
+          rm -f dist/builder-*.yml
+          cd dist
+          sha256sum OLYQA-*-x64-setup.exe | tee "$(ls OLYQA-*-x64-setup.exe).sha256"
+          ls -l
+
+      - name: Install, launch and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # The toolchain setup exports these; a user's first launch has neither.
+          Remove-Item Env:HERMES_HOME, Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
+          function Find-Entry {
+            Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+              Where-Object { $_.DisplayName -like 'OLYQA*' } | Select-Object -First 1
+          }
+          $setup = Get-Item dist\OLYQA-*-x64-setup.exe
+          $install = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "installer exited $($install.ExitCode)" }
+          $entry = Find-Entry
+          if (-not $entry) { throw 'no OLYQA entry in Add/Remove Programs' }
+          Write-Host "Installed: $($entry.DisplayName) $($entry.DisplayVersion)"
+          $uninstaller = [regex]::Match($entry.UninstallString, '^"?(.+?\.exe)').Groups[1].Value
+          # DisplayIcon names an .ico file here, not the app.
+          $exe = Join-Path (Split-Path $uninstaller) 'OLYQA.exe'
+          $app = Start-Process $exe -PassThru
+          $name = [IO.Path]::GetFileNameWithoutExtension($exe)
+          $title = $null
+          foreach ($attempt in 1..60) {
+            Start-Sleep -Seconds 2
+            $title = (Get-Process $name -ErrorAction SilentlyContinue |
+              Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle
+            if ($title) { break }
+            if ($app.HasExited) { throw "app exited early with $($app.ExitCode)" }
+          }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = [Drawing.Bitmap]::new($area.Width, $area.Height)
+          [Drawing.Graphics]::FromImage($shot).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+          $shot.Save("$PWD\launch.png")
+          if (-not $title) {
+            Get-Process | Where-Object { $_.Path -like "$(Split-Path $exe)*" -or $_.MainWindowTitle } |
+              Format-Table Id, Name, MainWindowHandle, MainWindowTitle, Path -AutoSize | Out-String -Width 250 | Write-Host
+            Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE -Filter desktop.log -Recurse -Force -ErrorAction SilentlyContinue |
+              Select-Object -Unique -ExpandProperty FullName | ForEach-Object { Write-Host "== $_"; Get-Content $_ -Tail 80 }
+            throw 'no window after 120 seconds'
+          }
+          Write-Host "Window: $title"
+          Stop-Process -Name $name -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          Start-Process $uninstaller -ArgumentList '/S' -Wait
+          foreach ($attempt in 1..30) {
+            if (-not (Find-Entry) -and -not (Test-Path $exe)) { Write-Host 'Uninstalled'; exit 0 }
+            Start-Sleep -Seconds 2
+          }
+          throw 'uninstall left the app behind'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-windows-installer
+          path: dist/*
+          retention-days: 14
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-windows-launch-screenshot
+          path: launch.png
+          if-no-files-found: ignore
+          retention-days: 14

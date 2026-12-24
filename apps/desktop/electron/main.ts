@@ -18553,8 +18553,8 @@ ipcMain.handle('hermes:git:cloneRepository', async (_event, rawUrl: unknown) => 
   return { path: destination, repositoryName }
 })
 
-ipcMain.handle('hermes:writeClipboard', (_event, text) => {
-  clipboard.writeText(String(text || ''))
+ipcMain.handle('hermes:writeClipboard', async (_event, text) => {
+  await clipboard.writeText(String(text || ''))
 
   return true
 })
@@ -18666,10 +18666,12 @@ ipcMain.handle('hermes:savePastedText', async (_event, payload) => {
 })
 
 ipcMain.handle('hermes:saveClipboardImage', async () => {
-  const image = clipboard.readImage()
+  const imageItem = (await clipboard.read()).find(item => item.types.includes('image/png'))
 
-  if (image && !image.isEmpty()) {
-    return writeComposerImage(image.toPNG(), '.png')
+  if (imageItem) {
+    const png = await imageItem.getType('image/png')
+
+    return writeComposerImage(Buffer.from(await png.arrayBuffer()), '.png')
   }
 
   // WSL2/WSLg doesn't bridge clipboard *images* from the Windows host to the
@@ -18816,7 +18818,7 @@ app.on('before-quit', () => {
 // Close the pooled keep-alive sockets on quit so lingering connections can't
 // hold the event loop open or leak FDs past app teardown.
 app.on('will-quit', () => {
-  void aroRuntimeSupervisor.stopAll().catch(() => undefined)
+  void aroRuntimeSupervisor.shutdown().catch(() => undefined)
   killTimedGitChildren()
   sshIsolatedKeepalives.stopAll()
   destroyKeepaliveAgents()
@@ -20754,7 +20756,7 @@ app.on('before-quit', event => {
   const teardownTasks: QuitTeardownTask[] = [
     { run: (): Promise<void> => backendShutdown.run(), waitForCompletion: backendNeedsWait },
     {
-      run: (): Promise<void> => aroRuntimeSupervisor.stopAll(),
+      run: (): Promise<void> => aroRuntimeSupervisor.shutdown(),
       waitForCompletion: aroRuntimeSupervisor.getActivePids().length > 0
     }
   ]

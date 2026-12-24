@@ -15,6 +15,7 @@
     "node": "^22.22.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
+    "postinstall": "node scripts/install-electron.mjs",
     "clean": "npm run clean:e2e && npm run clean:renderer && npm run clean:electron",
     "clean:e2e": "tsc --build tsconfig.e2e.json --clean",
     "clean:renderer": "tsc --build tsconfig.json --clean ",
@@ -123,7 +124,7 @@
     "d3-force": "3.0.0",
     "dbus-native": "0.15.2",
     "dnd-core": "14.0.1",
-    "dompurify": "3.4.13",
+    "dompurify": "3.5.1",
     "driver.js": "1.8.0",
     "electron-updater": "6.8.9",
     "emojibase-data": "16.0.3",
@@ -145,12 +146,12 @@
     "react-arborist": "3.13.2",
     "react-dnd-html5-backend": "14.1.0",
     "react-dom": "19.2.7",
-    "react-router": "8.3.0",
+    "react-router": "8.5.3",
     "react-shiki": "0.9.3",
     "remark-math": "6.0.0",
     "remend": "1.3.0",
     "shiki": "4.3.1",
-    "simple-git": "3.36.0",
+    "simple-git": "4.2.2",
     "streamdown": "2.5.0",
     "tailwind-merge": "3.6.0",
     "tailwindcss": "4.3.3",
@@ -161,7 +162,7 @@
     "use-stick-to-bottom": "1.1.6",
     "vfile": "6.0.3",
     "web-haptics": "0.0.6",
-    "yaml": "2.8.1"
+    "yaml": "2.9.1"
   },
   "optionalDependencies": {
     "get-windows": "9.3.0"
@@ -190,7 +191,7 @@
     "bippy": "0.5.43",
     "concurrently": "10.0.4",
     "cross-env": "10.1.0",
-    "electron": "40.10.2",
+    "electron": "44.12.2",
     "electron-builder": "27.0.0-alpha.6",
     "esbuild": "0.28.1",
     "jsdom": "29.1.1",
@@ -198,9 +199,9 @@
     "rcedit": "5.0.2",
     "tsx": "4.23.1",
     "typescript": "6.0.3",
-    "vite": "8.2.0",
+    "vite": "8.2.6",
     "vitest": "4.1.10",
     "wait-on": "9.0.10",
-    "ws": "8.21.1"
+    "ws": "8.23.1"
   }
 }

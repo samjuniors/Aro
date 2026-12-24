@@ -20,10 +20,11 @@ Before creating a release:
 2. Review the user-visible changes and update `CHANGELOG.md`. Do not include internal engineering notes or unpublished work.
 3. Run the required CI checks on the exact commit intended for release.
 4. Create and push an annotated version tag for the approved commit; the controlled builder verifies the remote tag before packaging.
-5. Build platform artifacts using the repository's controlled build process. For Windows desktop, use `scripts/ci/aro_beta_release_pack.mjs`; despite its historical filename, it supports stable `vX.Y.Z` tags as well as beta tags.
-6. Verify installer identity, version, signature status, SHA-256, update metadata, and blockmap.
-7. Perform native install, first-run, upgrade, rollback, and uninstall acceptance on supported release platforms. Record any limitations in the release notes.
-8. Obtain release-owner approval before publishing assets.
+5. Set `__release_date__` in `aro_cli/__init__.py` to the release date, which `olyqa --version` prints, before tagging.
+6. Build platform artifacts using the repository's controlled build process. For Windows desktop, run the **Windows Desktop Installer** workflow with the tag, which builds the candidate and checks that it installs, opens and uninstalls, or use `scripts/ci/aro_beta_release_pack.mjs`; despite its historical filename, it supports stable `vX.Y.Z` tags as well as beta tags.
+7. Verify installer identity, version, signature status, SHA-256, update metadata, and blockmap.
+8. Perform native install, first-run, upgrade, rollback, and uninstall acceptance on supported release platforms. Record any limitations in the release notes.
+9. Obtain release-owner approval before publishing assets.
 
 ## Windows stable release
 

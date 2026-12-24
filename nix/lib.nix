@@ -194,6 +194,8 @@ let
     [
       (repoRoot + "/package.json")
       (repoRoot + "/package-lock.json")
+      # npm ci runs every member's install script; this is the only one we own.
+      (repoRoot + "/apps/desktop/scripts/install-electron.mjs")
     ]
     ++ map (d: repoRoot + "/${d}/package.json") workspaceMemberDirs
   );

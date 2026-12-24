@@ -86,6 +86,27 @@ function createFakeChild(pid = 4242): FakeChild {
 }
 
 describe('AroRuntimeSupervisor (direct stdio worker)', () => {
+  it('starts no worker for a request that arrives after shutdown', async () => {
+    let spawns = 0
+
+    const supervisor = createAroRuntimeSupervisor({
+      resolveWorkerSpec: () => ({ command: 'python', cwd: '/' }),
+      spawnChild: () => {
+        spawns += 1
+        const fake = createFakeChild(1000 + spawns)
+        queueMicrotask(() => fake.emitLine({ jsonrpc: '2.0', method: 'event', params: { type: 'gateway.ready' } }))
+
+        return fake as unknown as ChildProcess
+      }
+    })
+
+    await supervisor.start('default')
+    await supervisor.shutdown()
+    await assert.rejects(supervisor.request('session.list'), { code: 'ARO_WORKER_STOPPED' })
+    await assert.rejects(supervisor.start('other'), { code: 'ARO_WORKER_STOPPED' })
+    assert.equal(spawns, 1)
+  })
+
   it('starts a direct stdio worker, handles gateway.ready, RPC round-trips, streaming events, and server approvals', async () => {
     const fake = createFakeChild(1001)
     let capturedArgs: string[] = []
