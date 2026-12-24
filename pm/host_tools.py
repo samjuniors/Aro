@@ -109,7 +109,7 @@ FFMPEG_FLOOR = (6, 0)
 # missing any of them would fail later at the point of use, so it does not qualify.
 FFMPEG_ENCODERS = ("libopus", "aac")
 FFMPEG_MUXERS = ("ogg", "wav", "s16le", "ipod", "mp4")
-FFMPEG_DEVICES = {"linux": ("x11grab",), "darwin": ("avfoundation", "audiotoolbox")}
+FFMPEG_DEVICES = {"linux": ("x11grab",), "darwin": ("avfoundation", "audiotoolbox"), "win32": ("gdigrab",)}
 
 
 # Dirs every launch already has on PATH; prepending one would reorder the user's PATH.

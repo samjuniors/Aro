@@ -226,6 +226,8 @@ def test_ffmpeg_rule_needs_platform_grab_device_and_ffprobe(tmp_path, monkeypatc
     monkeypatch.setenv("PATH", str(bindir))
     assert host_tools._ffmpeg("linux-x64") is None  # no x11grab
     assert host_tools._ffmpeg("darwin-arm64") is not None
+    (bindir / "ffprobe.exe").write_text("", encoding="utf-8")
+    assert host_tools._ffmpeg("win32-x64") is None  # no gdigrab
     (bindir / "ffprobe").unlink()
     _fake_ffmpeg(bindir, FFMPEG_OK, ffprobe=False)
     assert host_tools._ffmpeg("linux-x64") is None  # Linux pin ships ffprobe
