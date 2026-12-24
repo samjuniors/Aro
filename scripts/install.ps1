@@ -1196,10 +1196,22 @@ function New-DesktopShortcuts {
             $iconLocation = "$TargetExe,0"
         }
 
-        $targets = @(
-            (Join-Path ([Environment]::GetFolderPath('Programs')) 'Hermes.lnk'),
-            (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hermes.lnk')
-        )
+        $folders = @([Environment]::GetFolderPath('Programs'), [Environment]::GetFolderPath('Desktop'))
+        $targets = @($folders | ForEach-Object { Join-Path $_ 'OLYQA.lnk' })
+
+        # Earlier OLYQA builds wrote Hermes.lnk. Remove one only when it points at THIS
+        # install's exe: a separate Hermes Agent install owns its own Hermes.lnk.
+        foreach ($folder in $folders) {
+            $old = Join-Path $folder 'Hermes.lnk'
+            try {
+                if ((Test-Path -LiteralPath $old) -and ($shell.CreateShortcut($old).TargetPath -eq $TargetExe)) {
+                    Remove-Item -LiteralPath $old -Force
+                    Log "Removed old shortcut $old"
+                }
+            } catch {
+                Write-Warn "Could not check old shortcut $old : $($_.Exception.Message)"
+            }
+        }
 
         foreach ($lnkPath in $targets) {
             try {
@@ -1211,7 +1223,7 @@ function New-DesktopShortcuts {
                 $sc.TargetPath = $TargetExe
                 $sc.WorkingDirectory = $workDir
                 $sc.IconLocation = $iconLocation
-                $sc.Description = 'Hermes Agent'
+                $sc.Description = 'OLYQA'
                 $sc.Save()
                 Write-Ok "Shortcut created: $lnkPath"
             } catch {
@@ -1222,7 +1234,7 @@ function New-DesktopShortcuts {
         # Bust the Windows shell icon cache so the desktop/Start-Menu shortcut
         # repaints with the (possibly newly-stamped) icon instead of a stale
         # cached bitmap. Critical on the --update path: the exe was re-stamped
-        # with the Hermes icon, but without this the shortcut can keep drawing
+        # with the OLYQA icon, but without this the shortcut can keep drawing
         # the old Electron icon until the user manually refreshes / reboots.
         # Best-effort and silent -- never fail the install over a cosmetic cache.
         try {

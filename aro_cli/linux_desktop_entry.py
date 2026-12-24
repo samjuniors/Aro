@@ -29,6 +29,9 @@ from typing import Callable, Mapping, Optional
 # "hermes.desktop" name a packaged launch matches neither rung and lands on the placeholder icon.
 APP_ID = "com.samjuniors.aro"  # matches apps/desktop/product-identity.cjs (StartupWMClass)
 DESKTOP_ENTRY_NAME = f"{APP_ID}.desktop"
+# Themed icon name (Icon=) and the hicolor file stem. Named after the app id, never "hermes":
+# a separate Hermes Agent install owns ~/.local/share/icons/hicolor/*/apps/hermes.png.
+ICON_NAME = APP_ID
 
 # Entry name written before the app-id rename; a successful install converts it into a hidden
 # alias (NoDisplay=true) so pre-rename taskbar pins keep resolving (see _alias_legacy_desktop_entry).
@@ -507,16 +510,17 @@ def _known_wrapper_candidates():
     """Durable installed-launcher locations, most likely first.
 
     Mirrors the installer's ``get_command_link_dir()`` layouts: Termux (``$PREFIX/bin``), root FHS
-    (``/usr/local/bin``), and user (``~/.local/bin``). The wrapper is always named ``olyqa``.
+    (``/usr/local/bin``), and user (``~/.local/bin``). The wrapper is named ``olyqa`` (``aro`` is
+    its old name); a ``hermes`` there belongs to a separate Hermes Agent install.
     """
-    candidates = []
+    dirs = []
     prefix = os.environ.get("PREFIX")
     if prefix:
-        candidates.append(Path(prefix) / "bin" / "hermes")
+        dirs.append(Path(prefix) / "bin")
     if hasattr(os, "geteuid") and os.geteuid() == 0:
-        candidates.append(Path("/usr/local/bin/hermes"))
-    candidates.append(Path.home() / ".local" / "bin" / "hermes")
-    return candidates
+        dirs.append(Path("/usr/local/bin"))
+    dirs.append(Path.home() / ".local" / "bin")
+    return [d / name for d in dirs for name in ("olyqa", "aro")]
 
 
 def _project_root() -> Path:
@@ -665,7 +669,7 @@ def _hicolor_subdir(dimensions: Optional[tuple[int, int]]) -> str:
 
 
 def _hicolor_icon_dest(subdir: str) -> Path:
-    return _xdg_data_home() / "icons" / "hicolor" / subdir / "apps" / "hermes.png"
+    return _xdg_data_home() / "icons" / "hicolor" / subdir / "apps" / f"{ICON_NAME}.png"
 
 
 def _remove_stale_scalable_icon() -> bool:
@@ -725,7 +729,7 @@ def _write_hicolor_pngs(files: dict[str, bytes]) -> bool:
 
 
 def _install_icon_to_hicolor(icon: Path) -> bool:
-    """Install the app icon into the user's hicolor tree so ``Icon=hermes`` resolves without an
+    """Install the app icon into the user's hicolor tree so ``Icon=<ICON_NAME>`` resolves without an
     absolute checkout path. Raster PNGs go to indexed fixed-size dirs, never ``scalable``."""
     try:
         raw = icon.read_bytes()
@@ -769,6 +773,18 @@ def _launcher_entry_management_enabled() -> bool:
         return True
 
 
+def _entry_text_names_this_app(text: str) -> bool:
+    return any(line.strip() in ("Name=OLYQA", "Name=Aro") for line in text.splitlines())
+
+
+def legacy_entry_is_ours(path: Path) -> bool:
+    """A legacy-named entry (``hermes.desktop``…) that this app wrote, not a Hermes Agent's own."""
+    try:
+        return _entry_text_names_this_app(path.read_text(encoding="utf-8-sig"))
+    except OSError:
+        return False
+
+
 def _alias_legacy_desktop_entry(applications_dir: Path, exec_command: str, icon: str) -> bool:
     """Keep the pre-rename ``hermes.desktop`` as a hidden alias of the app-id entry.
 
@@ -785,7 +801,7 @@ def _alias_legacy_desktop_entry(applications_dir: Path, exec_command: str, icon:
             text = legacy.read_text(encoding="utf-8-sig")
         except OSError:
             continue
-        if not any(line.strip() in ("Name=OLYQA", "Name=Aro") for line in text.splitlines()):
+        if not _entry_text_names_this_app(text):
             continue
         alias_contents = _render_legacy_alias_entry(exec_command, icon)
         if text == alias_contents:
@@ -832,9 +848,9 @@ def install_desktop_entry(project_root: Path) -> Optional[Path]:
     # Prefer the themed name: the icon is COPIED into the hicolor tree, so the entry outlives the
     # checkout (an absolute Icon= path breaks when the checkout moves). Absolute path only when
     # the copy is impossible (read-only tree); themed name when the checkout has no icon at all.
-    icon_value = str(icon) if icon.is_file() else "hermes"
+    icon_value = str(icon) if icon.is_file() else ICON_NAME
     if icon.is_file() and _install_icon_to_hicolor(icon):
-        icon_value = "hermes"
+        icon_value = ICON_NAME
     contents = render_desktop_entry(exec_command, icon_value)
 
     try:

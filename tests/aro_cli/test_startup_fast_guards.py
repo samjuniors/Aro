@@ -225,3 +225,19 @@ def test_termux_chat_shortcut_leaves_subcommands_to_dispatch(monkeypatch, argv):
     monkeypatch.delenv("HERMES_TERMUX_DISABLE_FAST_CLI", raising=False)
     monkeypatch.setattr(sys, "argv", ["hermes", *argv])
     assert main._try_termux_fast_cli_launch() is False
+
+
+@pytest.mark.parametrize("platform", ["linux", "darwin", "win32"])
+def test_fast_default_home_matches_canonical_default(platform, tmp_path, monkeypatch):
+    """The stdlib fast-path default home is OLYQA's own, never ~/.hermes."""
+    import aro_constants
+    from aro_cli import _startup_fast
+
+    monkeypatch.setattr(sys, "platform", platform)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    monkeypatch.delenv("ARO_DATA_DIR_SUFFIX", raising=False)
+    monkeypatch.delenv("HERMES_DATA_DIR_SUFFIX", raising=False)
+    fast = _startup_fast.default_home_str()
+    assert fast == str(aro_constants._get_platform_default_hermes_home())
+    assert ".hermes" not in fast

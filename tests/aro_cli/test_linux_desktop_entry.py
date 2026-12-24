@@ -113,12 +113,12 @@ def test_install_prefers_themed_icon_from_hicolor(tmp_path, xdg_home, monkeypatc
     entry = lde.install_desktop_entry(root)
 
     values = _parse(entry.read_text(encoding="utf-8"))
-    assert values["Icon"] == "hermes"
+    assert values["Icon"] == "com.samjuniors.aro"
 
     # And the icon really landed in the hicolor tree: the fixture icon is
     # a fake PNG (no valid IHDR), so the size is unknown and the icon
     # lands under 256x256/ (indexed; never scalable, which is SVG-only).
-    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "hermes.png"
+    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "com.samjuniors.aro.png"
     assert dest.is_file()
     assert dest.read_bytes() == lde.icon_path(root).read_bytes()
 
@@ -396,7 +396,7 @@ def test_exec_uses_known_wrapper_when_path_lookup_misses(
     # Realistic installer shim: execs this checkout's venv python on the
     # checkout's hermes script (the aidiyet check requires it to target
     # the writing checkout).
-    known_wrapper = tmp_path / "known-home" / ".local" / "bin" / "hermes"
+    known_wrapper = tmp_path / "known-home" / ".local" / "bin" / "olyqa"
     known_wrapper.parent.mkdir(parents=True)
     known_wrapper.write_text(
         f'#!/usr/bin/env bash\nexec {root / "venv" / "bin" / "python"} {root / "hermes"} "$@"\n',
@@ -443,7 +443,7 @@ def test_exec_never_persists_a_checkout_internal_path_hit(tmp_path, xdg_home, mo
     venv_script.write_text("#!/usr/bin/env bash\nexec true\n", encoding="utf-8")
     venv_script.chmod(0o755)
 
-    known_wrapper = tmp_path / "path-home" / ".local" / "bin" / "hermes"
+    known_wrapper = tmp_path / "path-home" / ".local" / "bin" / "olyqa"
     known_wrapper.parent.mkdir(parents=True)
     known_wrapper.write_text(
         f'#!/usr/bin/env bash\nexec {root / "venv" / "bin" / "python"} {root / "hermes"} "$@"\n',
@@ -499,7 +499,7 @@ def test_exec_skips_managed_environment_cli_without_desktop(
     managed.write_text("#!/usr/bin/env bash\nexec true\n", encoding="utf-8")
     managed.chmod(0o755)
 
-    known_wrapper = tmp_path / ".local" / "bin" / "hermes"
+    known_wrapper = tmp_path / ".local" / "bin" / "olyqa"
     known_wrapper.parent.mkdir(parents=True)
     known_wrapper.write_text(
         f'#!/usr/bin/env bash\nexec {root / "venv" / "bin" / "python"} {root / "hermes"} "$@"\n',
@@ -540,7 +540,7 @@ def test_exec_finds_known_wrapper_when_resolver_has_no_candidate(
     """
     root = _make_project(tmp_path)
 
-    known_wrapper = tmp_path / "cold-home" / ".local" / "bin" / "hermes"
+    known_wrapper = tmp_path / "cold-home" / ".local" / "bin" / "olyqa"
     known_wrapper.parent.mkdir(parents=True)
     known_wrapper.write_text(
         f'#!/usr/bin/env bash\nexec {root / "venv" / "bin" / "python"} {root / "hermes"} "$@"\n',
@@ -593,7 +593,7 @@ def test_exec_rejects_known_wrapper_from_another_checkout(
     # A shim belonging to a DIFFERENT checkout.
     other_root = tmp_path / "other-install"
     other_root.mkdir()
-    foreign_wrapper = tmp_path / "known-home" / ".local" / "bin" / "hermes"
+    foreign_wrapper = tmp_path / "known-home" / ".local" / "bin" / "olyqa"
     foreign_wrapper.parent.mkdir(parents=True)
     foreign_wrapper.write_text(
         f"#!/usr/bin/env bash\nexec {other_root / 'venv' / 'bin' / 'python'} "
@@ -626,25 +626,25 @@ def test_exec_rejects_known_wrapper_from_another_checkout(
         pytest.param(
             "user",
             {},
-            "HOME-SET-BY-TEST/.local/bin/hermes",
+            "HOME-SET-BY-TEST/.local/bin/olyqa",
             id="user-layout",
         ),
         pytest.param(
             "termux",
             {"PREFIX": "PREFIX-SET-BY-TEST"},
-            "PREFIX-SET-BY-TEST/bin/hermes",
+            "PREFIX-SET-BY-TEST/bin/olyqa",
             id="termux-prefix-first",
         ),
         pytest.param(
             "root-fhs",
             {"__EUID0__": "1"},
-            "/usr/local/bin/hermes",
+            "/usr/local/bin/olyqa",
             id="root-fhs",
         ),
         pytest.param(
             "non-root-no-fhs",
             {"__EUID0__": "0"},
-            "HOME-SET-BY-TEST/.local/bin/hermes",
+            "HOME-SET-BY-TEST/.local/bin/olyqa",
             id="non-root-excludes-fhs",
         ),
     ],
@@ -677,12 +677,14 @@ def test_known_wrapper_candidates_cover_installer_layouts(
         assert candidates[0] == expected_resolved
     if layout == "root-fhs":
         # Root FHS outranks the user layout.
-        assert candidates.index("/usr/local/bin/hermes") < candidates.index(
-            f"{sentinel_home}/.local/bin/hermes"
+        assert candidates.index("/usr/local/bin/olyqa") < candidates.index(
+            f"{sentinel_home}/.local/bin/olyqa"
         )
     if layout == "non-root-no-fhs":
         # Non-root euid: /usr/local/bin must be excluded outright.
-        assert "/usr/local/bin/hermes" not in candidates
+        assert "/usr/local/bin/olyqa" not in candidates
+    # A ``hermes`` command belongs to a separate Hermes Agent install, never ours.
+    assert not any(c.endswith("/hermes") for c in candidates)
 
 
 def test_installed_entry_carries_the_window_app_id(tmp_path, xdg_home, monkeypatch):
@@ -837,7 +839,7 @@ def test_install_without_source_icon_uses_themed_name(tmp_path, xdg_home, monkey
 
     # A broken absolute path renders as no icon. The themed name resolves
     # when Hermes is installed some other way.
-    assert _parse(entry.read_text(encoding="utf-8"))["Icon"] == "hermes"
+    assert _parse(entry.read_text(encoding="utf-8"))["Icon"] == "com.samjuniors.aro"
 
 
 @pytest.mark.platforms("macos")
@@ -1027,7 +1029,7 @@ def test_wrapper_ownership_accepts_shim_via_symlinked_home(tmp_path, monkeypatch
     lexical_checkout = home_link / "hermes-agent"
     (home_real / "hermes-agent").mkdir()
 
-    shim = home_link / ".local" / "bin" / "hermes"
+    shim = home_link / ".local" / "bin" / "olyqa"
     shim.parent.mkdir(parents=True)
     shim.write_text(
         f"#!/usr/bin/env bash\n"
@@ -1150,7 +1152,7 @@ def test_probe_skips_wrapper_with_escaping_python_shebang(
     repo_script.chmod(0o755)
 
     # A wrapper that targets this checkout but cannot run itself.
-    broken_wrapper = xdg_home / ".local" / "bin" / "hermes"
+    broken_wrapper = xdg_home / ".local" / "bin" / "olyqa"
     broken_wrapper.parent.mkdir(parents=True)
     broken_wrapper.write_text(
         f"#!/usr/bin/env python3\n# launcher for {root}\nimport hermes_cli\n",
@@ -1183,7 +1185,7 @@ def test_probe_accepts_shell_launcher_wrapper(tmp_path, xdg_home, monkeypatch):
     )
     repo_script.chmod(0o755)
 
-    good_wrapper = xdg_home / ".local" / "bin" / "hermes"
+    good_wrapper = xdg_home / ".local" / "bin" / "olyqa"
     good_wrapper.parent.mkdir(parents=True)
     good_wrapper.write_text(
         f"#!/usr/bin/env bash\nexec {root / 'venv' / 'bin' / 'python'} "
@@ -1226,8 +1228,8 @@ def test_install_icon_handles_truncated_png_header(tmp_path, xdg_home, monkeypat
     entry = lde.install_desktop_entry(root)
 
     values = _parse(entry.read_text(encoding="utf-8"))
-    assert values["Icon"] == "hermes"
-    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "hermes.png"
+    assert values["Icon"] == "com.samjuniors.aro"
+    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "com.samjuniors.aro.png"
     assert dest.is_file()
 
 
@@ -1254,9 +1256,9 @@ def test_install_places_1024_png_in_256x256_not_scalable(
     entry = lde.install_desktop_entry(root)
     values = _parse(entry.read_text(encoding="utf-8"))
 
-    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "hermes.png"
-    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "hermes.png"
-    assert values["Icon"] == "hermes"
+    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "com.samjuniors.aro.png"
+    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "com.samjuniors.aro.png"
+    assert values["Icon"] == "com.samjuniors.aro"
     assert dest.is_file()
     assert dest.read_bytes() == lde.icon_path(root).read_bytes()
     assert not stale.exists()
@@ -1269,13 +1271,13 @@ def test_install_removes_stale_scalable_png(tmp_path, xdg_home, monkeypatch):
     lde.icon_path(root).write_bytes(_png_ihdr(1024, 1024))
     _stub_install(tmp_path, monkeypatch)
 
-    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "hermes.png"
+    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "com.samjuniors.aro.png"
     stale.parent.mkdir(parents=True)
     stale.write_bytes(b"old scalable png")
 
     lde.install_desktop_entry(root)
 
-    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "hermes.png"
+    dest = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "com.samjuniors.aro.png"
     assert dest.is_file()
     assert not stale.exists()
 
@@ -1287,10 +1289,10 @@ def test_install_exact_48_png_uses_48x48_dir(tmp_path, xdg_home, monkeypatch):
 
     lde.install_desktop_entry(root)
 
-    dest = xdg_home / "icons" / "hicolor" / "48x48" / "apps" / "hermes.png"
+    dest = xdg_home / "icons" / "hicolor" / "48x48" / "apps" / "com.samjuniors.aro.png"
     assert dest.is_file()
     assert not (
-        xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "hermes.png"
+        xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "com.samjuniors.aro.png"
     ).exists()
 
 
@@ -1312,9 +1314,9 @@ def test_install_resizes_decodable_png_to_panel_sizes(
 
     lde.install_desktop_entry(root)
 
-    dest_24 = xdg_home / "icons" / "hicolor" / "24x24" / "apps" / "hermes.png"
-    dest_256 = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "hermes.png"
-    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "hermes.png"
+    dest_24 = xdg_home / "icons" / "hicolor" / "24x24" / "apps" / "com.samjuniors.aro.png"
+    dest_256 = xdg_home / "icons" / "hicolor" / "256x256" / "apps" / "com.samjuniors.aro.png"
+    stale = xdg_home / "icons" / "hicolor" / "scalable" / "apps" / "com.samjuniors.aro.png"
     assert dest_24.is_file()
     assert dest_256.is_file()
     assert not stale.exists()
@@ -1412,7 +1414,7 @@ def test_resolver_skips_incapable_primary_for_wrapper(tmp_path, xdg_home):
     env_tree = _env_shaped_tree(tmp_path)
     checkout = _full_tree(tmp_path, "checkout")
     wrapper = _write_script(
-        tmp_path / ".local" / "bin" / "hermes",
+        tmp_path / ".local" / "bin" / "olyqa",
         f'#!/usr/bin/env bash\nexec "{checkout}/venv/bin/hermes" "$@"\n',
     )
     resolution = lde._resolve_hermes_bin_for_desktop_entry(
@@ -1471,7 +1473,7 @@ def test_install_through_wrapper_when_primary_is_incapable(tmp_path, xdg_home, m
     (root / "apps" / "desktop" / "assets" / "icon.png").write_bytes(b"\x89PNG fake")
     env_tree = _env_shaped_tree(tmp_path)
     wrapper = _write_script(
-        tmp_path / ".local" / "bin" / "hermes",
+        tmp_path / ".local" / "bin" / "olyqa",
         f'#!/usr/bin/env bash\nexec "{root}/venv/bin/hermes" "$@"\n',
     )
     monkeypatch.setattr(lde, "_launcher_entry_management_enabled", lambda: True)

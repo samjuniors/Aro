@@ -63,7 +63,10 @@ def test_uninstall_removes_launcher_entry_and_refreshes_cache(tmp_path, monkeypa
     # The pre-rename entry lives on as a hidden alias of the app-id entry (#124492);
     # a GUI uninstall must take it with the real one.
     legacy_alias = entry.with_name(lde.LEGACY_DESKTOP_ENTRY_NAME)
-    legacy_alias.write_text("x", encoding="utf-8")
+    legacy_alias.write_text("[Desktop Entry]\nName=OLYQA\nNoDisplay=true\n", encoding="utf-8")
+    # A Hermes Agent install's own entry under the other legacy name is not ours to remove.
+    foreign = entry.with_name("com.nousresearch.hermes.desktop")
+    foreign.write_text("[Desktop Entry]\nName=Hermes\n", encoding="utf-8")
 
     refreshed: list[Path] = []
     monkeypatch.setattr(
@@ -81,6 +84,7 @@ def test_uninstall_removes_launcher_entry_and_refreshes_cache(tmp_path, monkeypa
 
     assert entry in removed and not entry.exists()
     assert legacy_alias in removed and not legacy_alias.exists()
+    assert foreign.exists() and foreign not in removed
     assert refreshed == [entry.parent]
     # The icon lives in the checkout. A GUI uninstall must not delete it.
     assert lde.icon_path(hermes_home / "hermes-agent").exists()
@@ -113,3 +117,14 @@ def test_uninstall_args_namespace_mode_mapping():
     full = uninstall._UninstallArgs(mode="full")
     assert full.gui is False and full.full is True and full.yes is True
 
+
+
+@pytest.mark.parametrize("platform", ["darwin", "win32", "linux"])
+def test_packaged_paths_never_name_a_hermes_agent_install(platform, tmp_path, monkeypatch):
+    """GUI uninstall must not reach a separate Hermes Agent's app, folder, entry or icon."""
+    monkeypatch.setattr(gu.sys, "platform", platform)
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    paths = [str(p).lower() for p in gu.packaged_gui_app_paths()]
+    assert paths
+    assert not any("hermes" in Path(p).name for p in paths), paths
