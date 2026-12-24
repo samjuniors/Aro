@@ -114,7 +114,7 @@ def test_which_ignores_pm_store_copies(pm_env, host_reuse, monkeypatch):
     store_bin = paths.store_root() / "faketool-1.0-x" / "bin"
     store_bin.mkdir(parents=True)
     tool = store_bin / ("rg.exe" if os.name == "nt" else "rg")
-    tool.write_text("x")
+    tool.write_text("x", encoding="utf-8")
     tool.chmod(0o755)
     monkeypatch.setenv("PATH", str(store_bin))
     assert host_tools._which("rg") is None
@@ -185,12 +185,12 @@ def test_git_rule_is_windows_only(host_reuse):
 def test_git_for_windows_root_needs_bash_layout(tmp_path):
     root = tmp_path / "Git"
     (root / "cmd").mkdir(parents=True)
-    (root / "cmd" / "git.exe").write_text("x")
+    (root / "cmd" / "git.exe").write_text("x", encoding="utf-8")
     (root / "mingw64" / "bin").mkdir(parents=True)
-    (root / "mingw64" / "bin" / "git.exe").write_text("x")
+    (root / "mingw64" / "bin" / "git.exe").write_text("x", encoding="utf-8")
     assert host_tools.git_for_windows_root(root / "cmd" / "git.exe") is None  # no usr/bin/bash.exe
     (root / "usr" / "bin").mkdir(parents=True)
-    (root / "usr" / "bin" / "bash.exe").write_text("x")
+    (root / "usr" / "bin" / "bash.exe").write_text("x", encoding="utf-8")
     assert host_tools.git_for_windows_root(root / "cmd" / "git.exe") == root
     assert host_tools.git_for_windows_root(root / "mingw64" / "bin" / "git.exe") == root
 
