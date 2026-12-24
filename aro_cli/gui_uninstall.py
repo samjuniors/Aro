@@ -61,24 +61,29 @@ def packaged_gui_app_paths() -> "list[Path]":
     electron-builder output locations for the "OLYQA" product (and its pre-rename "Aro" name)."""
     home = Path.home()
     if sys.platform == "darwin":
-        return [Path("/Applications/Hermes.app"), home / "Applications" / "OLYQA.app", home / "Applications" / "Aro.app"]
+        # Never /Applications/Hermes.app: that is a separate Hermes Agent install.
+        return [Path("/Applications/OLYQA.app"), Path("/Applications/Aro.app"),
+                home / "Applications" / "OLYQA.app", home / "Applications" / "Aro.app"]
     if sys.platform == "win32":
         local_base = _env_dir("LOCALAPPDATA", home / "AppData" / "Local")
-        # NSIS per-user install (perMachine=false), an older/alternate layout, NSIS per-machine (needs admin).
+        # NSIS per-user install (perMachine=false) and NSIS per-machine (needs admin). Never
+        # %LOCALAPPDATA%\hermes-desktop: that belongs to a separate Hermes Agent install.
         program_files = os.environ.get("ProgramFiles")
-        return [local_base / "Programs" / "OLYQA", local_base / "Programs" / "Aro", local_base / "hermes-desktop"] + (
+        return [local_base / "Programs" / "OLYQA", local_base / "Programs" / "Aro"] + (
             [Path(program_files) / "OLYQA", Path(program_files) / "Aro"] if program_files else [])
     # Linux: an AppImage lives wherever the user put it and deb/rpm files belong to the package manager
     # (see the hint in ``uninstall_gui``), so only the desktop entry + hicolor icons are cleaned here.
-    from aro_cli.linux_desktop_entry import LEGACY_DESKTOP_ENTRY_NAMES, desktop_entry_path
+    from aro_cli.linux_desktop_entry import (
+        ICON_NAME, LEGACY_DESKTOP_ENTRY_NAMES, desktop_entry_path, legacy_entry_is_ours)
     data_base = _env_dir("XDG_DATA_HOME", home / ".local" / "share")
     icons = data_base / "icons" / "hicolor"
     # "scalable" plus every fixed-size dir the installer may have written (panel sizes + older native copies).
-    # The legacy entry is a hidden alias of the app-id entry since #124492 — remove it with the real one.
-    return [desktop_entry_path(),
-            *(data_base / "applications" / name for name in LEGACY_DESKTOP_ENTRY_NAMES),
-            data_base / "applications" / "Aro.desktop"] + [
-        icons / size / "apps" / "hermes.png"
+    # The legacy entry is a hidden alias of the app-id entry since #124492 — remove it with the real one,
+    # but only when it names this app: a Hermes Agent install owns its own hermes.desktop and icons.
+    legacy = [path for name in LEGACY_DESKTOP_ENTRY_NAMES
+              if legacy_entry_is_ours(path := data_base / "applications" / name)]
+    return [desktop_entry_path(), *legacy, data_base / "applications" / "Aro.desktop"] + [
+        icons / size / "apps" / f"{ICON_NAME}.png"
         for size in ("scalable", "24x24", "32x32", "48x48", "256x256", "512x512", "1024x1024")]
 
 
@@ -171,7 +176,7 @@ def uninstall_gui(hermes_home: "Path | None" = None, *, remove_userdata: bool = 
                     log_success(f"Refreshed the application menu cache ({tool})")
         except Exception as e:
             log_warn(f"Could not refresh the application menu cache: {e}")
-        log_info("If you installed the desktop via a .deb / .rpm package, remove it with your package manager "
-                 "(e.g. 'sudo apt remove hermes' or 'sudo dnf remove hermes'). AppImage builds are a single "
-                 "file you can delete from wherever you saved it.")
+        # Never suggest removing a `hermes` package: that is a separate Hermes Agent install.
+        log_info("OLYQA's Linux desktop ships as an AppImage: a single file you can delete from wherever you "
+                 "saved it.")
     return removed

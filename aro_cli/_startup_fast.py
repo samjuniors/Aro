@@ -28,7 +28,7 @@ import os
 import sys
 
 __all__ = [
-    "project_root_str", "normalize_hermes_home_env",
+    "project_root_str", "normalize_hermes_home_env", "default_home_str",
     "ensure_project_root_on_path",
     "is_global_fast_version_argv",
     "is_container_startup_environment",
@@ -127,12 +127,26 @@ def active_profile_may_override_home(hermes_root: str) -> bool:
     return bool(active and active != "default")
 
 
-def _default_home() -> str:
-    return os.path.join(os.path.expanduser("~"), ".hermes")
+def default_home_str() -> str:
+    """The platform default OLYQA home (``~/.aro``, ``%LOCALAPPDATA%\\aro`` on Windows).
+
+    Stdlib-only twin of ``aro_constants._get_platform_default_hermes_home`` (a parity test keeps
+    them equal). Never ``~/.hermes``: that is a separate upstream Hermes Agent install.
+    """
+    suffix = os.environ.get("ARO_DATA_DIR_SUFFIX") or os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
+    if sys.platform == "win32":
+        base = os.environ.get("LOCALAPPDATA", "").strip() or os.path.join(
+            os.path.expanduser("~"), "AppData", "Local")
+        return os.path.join(base, "aro" + suffix)
+    return os.path.join(os.path.expanduser("~"), ".aro" + suffix)
+
+
+_default_home = default_home_str
 
 
 def _resolved_home() -> str:
-    return os.environ.get("HERMES_HOME", "").strip() or _default_home()
+    return (os.environ.get("ARO_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
+            or _default_home())
 
 
 def container_mode_may_be_active() -> bool:
