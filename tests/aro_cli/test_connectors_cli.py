@@ -102,3 +102,59 @@ def test_reconnect_repairs_only_broken_connections(monkeypatch):
     assert code == 0
     assert gateway.mints == [(("notion",), True)]
     assert opened == ["https://connect.example/notion"]
+
+
+def test_connect_reissues_a_stale_link_in_an_open_operation(monkeypatch):
+    """An expired link in a still-open operation gets a fresh one instead of failing, as on the desktop."""
+    from tools.connectors import run
+
+    operation = ConnectionOperation([Target("gmail", "connector", "connect")])
+    target = operation.targets[0]
+    target.state = TargetState.expired
+    monkeypatch.setattr(account, "find_or_start_operation",
+                        lambda names, **_: account.AccountOperationStart(operation=operation, started=False))
+    reissued = []
+
+    def fake_reissue(op, names):
+        reissued.append(list(names))
+        target.state, target.connect_url = TargetState.initiated, "https://example.test/fresh"
+
+    monkeypatch.setattr(run, "reissue", fake_reissue)
+    opened = []
+
+    def sleep(_seconds):
+        target.state = TargetState.connected
+
+    code = connectors_cli.cmd_connect(
+        Namespace(names=["gmail"], reconnect=False, no_browser=False),
+        available=lambda: True, open_url=opened.append, sleep=sleep)
+
+    assert code == 0
+    assert reissued == [["gmail"]]
+    assert opened == ["https://example.test/fresh"]
+
+
+def test_connect_keeps_waiting_when_preparation_outlasts_the_first_wait(monkeypatch):
+    """A slow list-then-mint must not end the command before the link exists."""
+    operation = ConnectionOperation([])
+    start = account.AccountOperationStart(operation=operation, started=True)
+    monkeypatch.setattr(account, "find_or_start_operation", lambda names, **_: start)
+    monkeypatch.setattr(account, "wait_for_prepare", lambda _start: False)
+    opened, polls = [], []
+
+    def sleep(_seconds):
+        polls.append(1)
+        if len(polls) == 2:  # preparation lands late
+            target = Target("gmail", "connector", "connect")
+            target.state, target.connect_url = TargetState.initiated, "https://example.test/late"
+            operation.targets.append(target)
+            start.done.set()
+        elif len(polls) == 3:
+            operation.targets[0].state = TargetState.connected
+
+    code = connectors_cli.cmd_connect(
+        Namespace(names=["gmail"], reconnect=False, no_browser=False),
+        available=lambda: True, open_url=opened.append, sleep=sleep)
+
+    assert code == 0
+    assert opened == ["https://example.test/late"]
