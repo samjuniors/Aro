@@ -92,7 +92,8 @@ def _installed_location(package: Package, lockfile: Lockfile, target: str, *,
         facts = _facts() if root == paths.store_root() else Facts(root / "facts.json")
         fact = facts.get(package.name)
         if fact and "host" in fact:
-            if host_tools.still_usable(fact, target):
+            # A deliberate install re-runs the probe; startup keeps the cheap check.
+            if host_tools.still_usable(fact, target) and (not verify or host_tools.unchanged(package.name, fact, target)):
                 return facts, store
             continue
         if not fact or not facts.installed(package.name, None, root):
@@ -436,9 +437,15 @@ def _install(
             facts.reload()
         previous = facts.get(package.name) if facts is not None else None
         if previous is not None and "host" in previous:
-            if host_tools.still_usable(previous, target):
-                return Path(previous["host"]).parent
-            # The machine's tool is gone: fall back to the pinned download.
+            # Install time re-runs the full probe: a package manager may have
+            # swapped the binary in place for one too old or missing a feature.
+            host = host_tools.probe(package.name, target) if host_tools.still_usable(previous, target) else None
+            if host is not None and str(host.binary) == previous["host"]:
+                if host.version != previous.get("version") or host.env != previous.get("env"):
+                    facts.record_host(package.name, binary=host.binary, host_version=host.version,
+                                      env=host.env, target=target)
+                return host.binary.parent
+            # The machine's tool is gone or no longer qualifies: fall back to the pinned download.
             previous = None
         elif previous is None and facts is not None and copy_from is None and not _fresh_copy \
                 and not sealed():

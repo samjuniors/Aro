@@ -85,6 +85,28 @@ def test_machine_tool_removed_falls_back_to_pinned_download(host_faketool, pm_en
     assert pm.installed_package("faketool").binary.read_bytes() == b"#!x"
 
 
+def test_machine_tool_that_no_longer_qualifies_falls_back_to_pin(host_faketool, pm_env, monkeypatch):
+    """A package manager replaced the binary in place with one below the floor."""
+    ensure("faketool", explicit=True)
+    monkeypatch.setitem(host_tools.RULES, "faketool", lambda target: None)
+
+    ensure("faketool", explicit=True)
+
+    fact = Facts(paths.facts_path()).get("faketool")
+    assert "host" not in fact and fact["entry"] in _store_entries()
+
+
+def test_machine_tool_upgraded_in_place_refreshes_version(host_faketool, pm_env, monkeypatch):
+    ensure("faketool", explicit=True)
+    monkeypatch.setitem(host_tools.RULES, "faketool",
+                        lambda target: host_tools.HostTool(host_faketool, "10.1", {}))
+
+    ensure("faketool", explicit=True)
+
+    fact = Facts(paths.facts_path()).get("faketool")
+    assert fact["host"] == str(host_faketool) and fact["version"] == "10.1"
+
+
 @pytest.mark.parametrize("opt_out", ["OLYQA_BUNDLED_TOOLS", "CI"])
 def test_opt_out_always_downloads_the_pin(host_faketool, pm_env, monkeypatch, opt_out):
     monkeypatch.setenv(opt_out, "1")

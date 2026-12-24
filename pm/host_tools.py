@@ -228,3 +228,10 @@ def still_usable(fact: dict, target: str) -> bool:
     and the user has not since asked for pinned tools (then the next install downloads them)."""
     host = fact.get("host")
     return bool(host) and not disabled() and fact.get("target") == target and Path(host).is_file()
+
+
+def unchanged(name: str, fact: dict, target: str) -> bool:
+    """The full probe still picks the recorded binary at the recorded version."""
+    host = probe(name, target)
+    return host is not None and str(host.binary) == fact.get("host") \
+        and host.version == fact.get("version") and host.env == fact.get("env")
