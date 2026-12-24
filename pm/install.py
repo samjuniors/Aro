@@ -445,9 +445,10 @@ def _install(
                     facts.record_host(package.name, binary=host.binary, host_version=host.version,
                                       env=host.env, target=target)
                 return host.binary.parent
-            # The machine's tool is gone or no longer qualifies: fall back to the pinned download.
+            # The machine's tool is gone, changed or opted out: check the
+            # machine again below, else download the pin.
             previous = None
-        elif previous is None and facts is not None and copy_from is None and not _fresh_copy \
+        if previous is None and facts is not None and copy_from is None and not _fresh_copy \
                 and not sealed():
             # Nothing installed for this package yet: reuse a compatible tool the
             # machine already has before downloading. An existing pinned

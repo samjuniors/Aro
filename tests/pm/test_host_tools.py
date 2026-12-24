@@ -52,7 +52,8 @@ def test_fresh_install_reuses_machine_tool_without_download(host_faketool, pm_en
     ensure("faketool", explicit=True)
 
     fact = Facts(paths.facts_path()).get("faketool")
-    assert fact == {"host": str(host_faketool), "version": "9.9", "target": current_target(), "env": {}}
+    assert fact == {"host": str(host_faketool), "version": "9.9", "target": current_target(), "env": {},
+                    "stamp": host_tools.stamp(host_faketool)}
     assert _store_entries() == []
     assert is_installed("faketool") and check() == []
     installed = pm.installed_package("faketool")
@@ -126,6 +127,30 @@ def test_opt_out_after_reuse_switches_back_to_the_pin(host_faketool, pm_env, mon
 
     fact = Facts(paths.facts_path()).get("faketool")
     assert "host" not in fact and fact["entry"] in _store_entries()
+
+
+def test_ci_blocks_new_reuse_but_keeps_recorded_tools(host_faketool, pm_env, monkeypatch):
+    """OLYQA's own build children run with CI=1; they must still see this install's tools."""
+    ensure("faketool", explicit=True)
+    monkeypatch.setenv("CI", "1")
+    assert is_installed("faketool")
+    assert pm.installed_package("faketool").binary == host_faketool
+
+
+def test_changed_machine_tool_is_checked_again(host_faketool, pm_env, monkeypatch):
+    ensure("faketool", explicit=True)
+    host_faketool.write_text("#!host-upgraded, longer", encoding="utf-8")
+    assert not is_installed("faketool")  # file changed since it was checked
+
+    ensure("faketool", explicit=True)  # still qualifies: recorded again, no download
+    fact = Facts(paths.facts_path()).get("faketool")
+    assert fact["host"] == str(host_faketool) and fact["stamp"] == host_tools.stamp(host_faketool)
+    assert _store_entries() == []
+
+    host_faketool.write_text("#!host-downgraded", encoding="utf-8")
+    monkeypatch.setitem(host_tools.RULES, "faketool", lambda target: None)  # no longer qualifies
+    ensure("faketool", explicit=True)
+    assert "entry" in Facts(paths.facts_path()).get("faketool")
 
 
 def test_cross_target_stage_never_uses_machine_tool(host_faketool, pm_env):
@@ -261,8 +286,65 @@ def test_git_for_windows_root_needs_bash_layout(tmp_path):
     assert host_tools.git_for_windows_root(root / "mingw64" / "bin" / "git.exe") == root
 
 
+def test_engines_mirror_package_json():
+    import json
+
+    engines = json.loads((paths.repo_root() / "package.json").read_text(encoding="utf-8-sig"))["engines"]
+    assert engines == {"node": host_tools.NODE_ENGINES, "npm": host_tools.NPM_ENGINES}
+
+
+@pytest.mark.parametrize("version, ok", [
+    ((22, 22), True), ((22, 21), False), ((23, 5), False), ((24, 11), True), ((24, 10), False),
+    ((25, 9), False), ((26, 0), True), ((27, 1), True), ((20, 18), False),
+])
+def test_node_engines(version, ok):
+    assert host_tools.node_engines_ok(*version) is ok
+
+
+@pytest.mark.parametrize("version, ok", [((10, 9), True), ((11, 9), True), ((11, 10), False),
+                                         ((11, 16), False), ((11, 17), True), ((12, 0), True)])
+def test_npm_engines(version, ok):
+    assert host_tools.npm_engines_ok(*version) is ok
+
+
+def _fake_node(bindir: Path, node_version: str, npm_version: str | None) -> None:
+    _script(bindir / "node", f'echo "v{node_version}"\n')
+    if npm_version is not None:
+        _script(bindir / "npm", f'echo "{npm_version}"\n')
+
+
+@posix_only
+@pytest.mark.parametrize("node_version, npm_version, ok", [
+    ("24.12.0", "11.6.2", True),
+    ("22.22.1", "10.9.4", True),
+    ("22.12.0", "10.9.0", False),   # below engines
+    ("24.12.0", "11.12.0", False),  # npm in the excluded band
+    ("24.12.0", None, False),       # no npm beside node
+])
+def test_node_rule_needs_engines_and_npm_beside_it(tmp_path, monkeypatch, host_reuse,
+                                                   node_version, npm_version, ok):
+    bindir = tmp_path / "nvm" / "bin"
+    _fake_node(bindir, node_version, npm_version)
+    monkeypatch.setenv("PATH", str(bindir))
+    found = host_tools._node("linux-x64")
+    assert (found is not None) is ok
+    if ok:
+        assert found.version == node_version and found.env == {"PATH": [str(bindir)]}
+
+
+@posix_only
+def test_npm_rule_only_beside_recorded_host_node(pm_env, tmp_path, monkeypatch, host_reuse):
+    bindir = tmp_path / "nvm" / "bin"
+    _fake_node(bindir, "24.12.0", "11.6.2")
+    monkeypatch.setenv("PATH", str(bindir))
+    assert host_tools._npm("linux-x64") is None  # PM's node is not this host node
+    Facts(paths.facts_path()).record_host("node", binary=bindir / "node", host_version="24.12.0",
+                                          env={}, target="linux-x64")
+    assert host_tools._npm("linux-x64").binary == bindir / "npm"
+
+
 def test_probe_skips_unlisted_packages_and_other_targets(host_reuse):
-    assert host_tools.probe("node", current_target()) is None
+    assert host_tools.probe("uv", current_target()) is None
     assert host_tools.probe("python", current_target()) is None
     assert host_tools.probe("ripgrep", "linux-arm64-bionic" if current_target() != "linux-arm64-bionic"
                             else "linux-x64") is None

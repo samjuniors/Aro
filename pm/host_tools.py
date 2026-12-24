@@ -3,15 +3,17 @@
 Only tools whose host build is a drop-in qualify: same command line, a version
 floor, and the features OLYQA calls probed up front. Everything else stays
 pinned on purpose: python and uv (uv.lock and the venv need the exact
-interpreter), node/npm (native modules built against one node ABI break when
-the user upgrades their system node), chromium (revision-locked to
-agent-browser) and the rest (no host equivalent).
+interpreter), chromium (revision-locked to agent-browser) and the rest (no
+host equivalent). Node and npm qualify only together, within package.json's
+engines; OLYQA's node_modules use N-API binaries and node-deps.mjs reinstalls
+them whenever the node version changes.
 
 A host tool is recorded as a ``host`` fact with no store ``entry``, so no store
 cleanup, repair or digest path can ever touch the user's own files. It is used
 only for a package PM has not installed yet: an existing pinned install keeps
 its pinned updates. When the host tool later disappears or stops qualifying,
-the next install or update downloads the pin as before.
+the next install or update checks the machine again, then downloads the pin.
+A recorded tool whose file changed (an upgrade) is re-checked the same way.
 
 Set ``OLYQA_BUNDLED_TOOLS=1`` to always download the pinned tools. CI and
 sealed bundles never reuse host tools: they build payloads other machines run.
@@ -41,11 +43,25 @@ class HostTool:
     env: dict
 
 
+def _truthy(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in _TRUTHY
+
+
+def opted_out() -> bool:
+    """The user asked for pinned tools: recorded host tools stop counting too."""
+    return _truthy(OPT_OUT_ENV) or _truthy("HERMES_BUNDLED_TOOLS")
+
+
 def disabled() -> bool:
-    for name in (OPT_OUT_ENV, "HERMES_BUNDLED_TOOLS", "CI"):
-        if os.environ.get(name, "").strip().lower() in _TRUTHY:
-            return True
-    return False
+    """No new host-tool reuse. CI only blocks new reuse: OLYQA's own build
+    children run with CI=1 and must still see the tools this install recorded."""
+    return opted_out() or _truthy("CI")
+
+
+def stamp(binary: Path) -> list[int]:
+    """Cheap change marker (size, mtime) of the file behind ``binary``."""
+    st = binary.stat()
+    return [st.st_size, st.st_mtime_ns]
 
 
 def _run(binary: Path, *args: str) -> str:
@@ -199,11 +215,70 @@ def _git(target: str) -> Optional[HostTool]:
     return HostTool(git_exe, found[2], {"PATH": [str(root / "cmd"), str(root / "usr" / "bin")]})
 
 
+# Mirrors package.json "engines" (engine-strict=true makes them a hard gate);
+# tests/pm/test_host_tools.py keeps the two in step.
+NODE_ENGINES = "^22.22.0 || ^24.11.0 || >=26.0.0"
+NPM_ENGINES = "<11.10.0 || >=11.17.0"
+
+
+def node_engines_ok(major: int, minor: int) -> bool:
+    return (major == 22 and minor >= 22) or (major == 24 and minor >= 11) or major >= 26
+
+
+def npm_engines_ok(major: int, minor: int) -> bool:
+    return (major, minor) < (11, 10) or (major, minor) >= (11, 17)
+
+
+def _node_pair(target: str) -> Optional[tuple[HostTool, HostTool]]:
+    """Host node and the npm installed beside it, both within engines, or None.
+    Never one without the other: PM's npm self-installs through node's bundled
+    npm, and a store npm over a host node (or the reverse) is a half toolchain."""
+    node = _which("node")
+    if node is None:
+        return None
+    found = _version(_run(node, "--version"), r"v(\d+)\.(\d+)\.\d+")
+    if found is None or not node_engines_ok(found[0], found[1]):
+        return None
+    npm = node.parent / ("npm.cmd" if target.startswith("win32") else "npm")
+    if not npm.is_file():
+        return None
+    npm_found = _version(_run(npm, "--version"), r"(\d+)\.(\d+)\.\d+")
+    if npm_found is None or not npm_engines_ok(npm_found[0], npm_found[1]):
+        return None
+    # A version manager's bin dir (nvm, fnm, Homebrew) may be missing from a
+    # GUI-launched app's PATH, so carry it like PM's own node entry does.
+    env = _path_env(node)
+    return (HostTool(node, found[2].lstrip("v"), env), HostTool(npm, npm_found[2], env))
+
+
+def _node(target: str) -> Optional[HostTool]:
+    pair = _node_pair(target)
+    return pair[0] if pair else None
+
+
+def _npm(target: str) -> Optional[HostTool]:
+    pair = _node_pair(target)
+    if pair is None:
+        return None
+    try:
+        from pm.install import _facts
+
+        node_fact = _facts().get("node") or {}
+    except Exception:
+        return None
+    # Only beside the same host node PM recorded; never over a pinned node.
+    if node_fact.get("host") != str(pair[0].binary):
+        return None
+    return pair[1]
+
+
 RULES: dict[str, Callable[[str], Optional[HostTool]]] = {
     "ffmpeg": _ffmpeg,
     "ripgrep": _ripgrep,
     "gh": _gh,
     "git": _git,
+    "node": _node,
+    "npm": _npm,
 }
 
 
@@ -224,10 +299,17 @@ def probe(name: str, target: str) -> Optional[HostTool]:
 
 
 def still_usable(fact: dict, target: str) -> bool:
-    """Cheap startup check for a recorded host tool: same target, file still there,
-    and the user has not since asked for pinned tools (then the next install downloads them)."""
+    """Cheap startup check for a recorded host tool: same target, the file is
+    still there and unchanged, and the user has not since asked for pinned
+    tools. Otherwise the next install checks the machine again or downloads."""
     host = fact.get("host")
-    return bool(host) and not disabled() and fact.get("target") == target and Path(host).is_file()
+    if not host or opted_out() or fact.get("target") != target:
+        return False
+    try:
+        current = stamp(Path(host))
+    except OSError:
+        return False
+    return "stamp" not in fact or fact["stamp"] == current
 
 
 def unchanged(name: str, fact: dict, target: str) -> bool:

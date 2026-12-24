@@ -574,7 +574,9 @@ class Npm(BinaryPackage):
         node_fact = facts.get("node")
         if node_fact is None:
             raise InstallError(self.name, "npm extends node, which is not installed")
-        node_bin = node.binary(store.entry(node_fact["entry"]), target)
+        # A node already on the machine (pm/host_tools.py) has no store entry.
+        node_bin = (Path(node_fact["host"]) if "host" in node_fact
+                    else node.binary(store.entry(node_fact["entry"]), target))
         if node_bin is None or not node_bin.is_file():
             raise InstallError(self.name, "node's entry is missing its binary")
         win = target.startswith("win32")
