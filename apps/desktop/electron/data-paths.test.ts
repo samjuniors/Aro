@@ -55,7 +55,7 @@ test('explicit homes and userData retain precedence, and suffixed Windows homes 
 
   const windowsHome: string = 'C:\\Users\\test'
   const windowsEnv: NodeJS.ProcessEnv = { HERMES_DATA_DIR_SUFFIX: 'magic-test' }
-  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'aromagic-test')
+  const expected: string = path.win32.join(windowsHome, 'AppData', 'Local', 'olyqamagic-test')
 
   assert.equal(
     resolveDesktopHermesHome({
@@ -83,7 +83,7 @@ test('a separate Hermes Agent install in ~/.hermes is never adopted as the OLYQA
 
   assert.equal(
     resolveDesktopHermesHome({ home: windowsHome, env, platform: 'win32', directoryExists: (dir: string): boolean => dir.endsWith('.hermes') }),
-    'C:\\Users\\test\\AppData\\Local\\aro'
+    'C:\\Users\\test\\AppData\\Local\\olyqa'
   )
 })
 
