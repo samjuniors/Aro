@@ -25,3 +25,11 @@ def isolated_machine_home(request, tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("HERMES_HOME", str(home))
+
+
+@pytest.fixture(autouse=True)
+def pinned_tools_only(monkeypatch):
+    """PM tests exercise the pinned download path: a dev machine's own ffmpeg or
+    rg must not turn a store install into a host-tool fact (pm/host_tools.py).
+    Host-reuse tests clear this themselves."""
+    monkeypatch.setenv("OLYQA_BUNDLED_TOOLS", "1")

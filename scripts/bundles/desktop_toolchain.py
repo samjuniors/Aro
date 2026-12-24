@@ -47,6 +47,8 @@ def bootstrap_environment(source: Path, work: Path, cache: Path,
         "APPDATA": str(home / "AppData/Roaming"),
         "HERMES_HOME": str(work / "hermes-home"),
         "HERMES_RUNTIME_DIR": str(cache / "tools"),
+        # Build-owned tools ship in the app: never this builder's own copies.
+        "OLYQA_BUNDLED_TOOLS": "1",
         "HERMES_PYTHON_SRC_ROOT": str(source),
         "XDG_CONFIG_HOME": str(home / "config"), "XDG_CACHE_HOME": str(home / "cache"),
         "XDG_DATA_HOME": str(home / "data"), "XDG_STATE_HOME": str(home / "state"),

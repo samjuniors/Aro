@@ -63,3 +63,29 @@ def test_stage_processes_restore_pinned_git_and_never_fall_back(tmp_path):
     refused = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                               "-Command", probe], env=env, capture_output=True, text=True, timeout=240)
     assert refused.returncode == 0, refused.stdout + refused.stderr
+
+
+@pytest.mark.platforms("windows")
+def test_bootstrap_reuses_git_for_windows_already_on_the_machine(tmp_path):
+    """A qualifying Git for Windows on PATH replaces the PortableGit download;
+    OLYQA_BUNDLED_TOOLS=1 keeps the pinned copy (pm/host_tools.py applies the same rule)."""
+    powershell = shutil.which("powershell.exe")
+    assert powershell
+    store = tmp_path / "tools"
+    env = {k: v for k, v in os.environ.items() if k not in ("CI", "OLYQA_BUNDLED_TOOLS", "HERMES_BUNDLED_TOOLS")}
+    env.update(HERMES_HOME=str(tmp_path / "home"), HERMES_RUNTIME_DIR=str(store))
+
+    def run(script, extra=None):
+        result = subprocess.run([powershell, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                                 "-Command", f". '{INSTALLER}'; {script}"],
+                                env=dict(env, **(extra or {})), capture_output=True, text=True, timeout=240)
+        assert result.returncode == 0, result.stdout + result.stderr
+        return [line.strip() for line in result.stdout.splitlines() if line.strip()]
+
+    host = run("Write-Output ('HOST=' + (Get-HostGit))")[-1].removeprefix("HOST=")
+    if not host:
+        pytest.skip("no Git for Windows >= 2.45 with usr\\bin\\bash.exe on this runner")
+    assert Path(host).is_file() and Path(host).parent.name == "cmd"
+    assert run("Write-Output ('GIT=' + (Get-PinnedGit))")[-1] == f"GIT={host}"
+    assert not list(store.glob("git-*")), "host Git must not trigger the PortableGit download"
+    assert run("Write-Output ('HOST=' + (Get-HostGit))", {"OLYQA_BUNDLED_TOOLS": "1"})[-1] == "HOST="

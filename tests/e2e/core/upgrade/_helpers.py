@@ -113,6 +113,8 @@ def isolated_env(
         PYTHONUNBUFFERED="1",
         PYTHONHASHSEED="0",
         HERMES_DISABLE_LAZY_INSTALLS="1",
+        # These cells exercise PM's pinned downloads; the runner's own rg/ffmpeg must not stand in.
+        OLYQA_BUNDLED_TOOLS="1",
         TIRITH_ENABLED="false",
         GIT_TERMINAL_PROMPT="0",
         GIT_CONFIG_NOSYSTEM="1",
