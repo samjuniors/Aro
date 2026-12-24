@@ -104,11 +104,11 @@ def _floor_ok(found: Optional[tuple[int, int, str]], floor: tuple[int, int]) -> 
 # --- per-tool rules ---------------------------------------------------------
 
 FFMPEG_FLOOR = (6, 0)
-# What OLYQA's own ffmpeg calls use (voice: opus/aac/wav/ogg/raw pcm; screen
-# capture: the platform grab device). A host build missing any of them would
-# fail later at the point of use, so it does not qualify.
+# What OLYQA's own ffmpeg calls use (voice: opus/aac/wav/ogg/raw pcm/.m4a via
+# the ipod muxer; screen capture: the platform grab device). A host build
+# missing any of them would fail later at the point of use, so it does not qualify.
 FFMPEG_ENCODERS = ("libopus", "aac")
-FFMPEG_MUXERS = ("ogg", "wav", "s16le")
+FFMPEG_MUXERS = ("ogg", "wav", "s16le", "ipod", "mp4")
 FFMPEG_DEVICES = {"linux": ("x11grab",), "darwin": ("avfoundation", "audiotoolbox")}
 
 

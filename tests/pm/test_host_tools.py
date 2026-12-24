@@ -15,7 +15,7 @@ from pm.lock import Facts
 from pm.store import current_target
 from tests.pm.test_pm_authority import core_env, pm_env, served  # noqa: F401
 
-posix_only = pytest.mark.skipif(os.name == "nt", reason="fake tools are shell scripts")
+posix_only = pytest.mark.platforms("posix")  # the fake tools are shell scripts
 
 
 def _script(path: Path, body: str) -> Path:
@@ -137,7 +137,7 @@ def test_which_ignores_pm_store_copies(pm_env, host_reuse, monkeypatch):
 FFMPEG_OK = {
     "-version": "ffmpeg version 7.1.1 Copyright (c) 2000-2025",
     "-encoders": " A....D aac   AAC\n A....D libopus   Opus\n",
-    "-muxers": "  E ogg  Ogg\n  E s16le PCM\n  E wav  WAV\n",
+    "-muxers": "  E ipod iPod\n  E mp4  MP4\n  E ogg  Ogg\n  E s16le PCM\n  E wav  WAV\n",
     "-devices": " D  x11grab  X11\n D  avfoundation AVF\n  E audiotoolbox AT\n",
 }
 
@@ -156,6 +156,7 @@ def _fake_ffmpeg(bindir: Path, answers: dict, ffprobe: bool = True) -> None:
     ({"-version": "ffmpeg version N-118000-gdeadbeef"}, False),
     ({"-encoders": " A....D aac   AAC\n"}, False),
     ({"-muxers": "  E wav  WAV\n"}, False),
+    ({"-muxers": "  E ogg  Ogg\n  E s16le PCM\n  E wav  WAV\n"}, False),  # no .m4a muxer
 ])
 def test_ffmpeg_rule_needs_floor_and_features(tmp_path, monkeypatch, host_reuse, change, ok):
     bindir = tmp_path / "bin"
