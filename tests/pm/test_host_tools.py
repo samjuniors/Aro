@@ -94,6 +94,18 @@ def test_opt_out_always_downloads_the_pin(host_faketool, pm_env, monkeypatch, op
     assert "entry" in Facts(paths.facts_path()).get("faketool")
 
 
+def test_opt_out_after_reuse_switches_back_to_the_pin(host_faketool, pm_env, monkeypatch):
+    ensure("faketool", explicit=True)
+    assert "host" in Facts(paths.facts_path()).get("faketool")
+    monkeypatch.setenv("OLYQA_BUNDLED_TOOLS", "1")
+    assert not is_installed("faketool")
+
+    ensure("faketool", explicit=True)
+
+    fact = Facts(paths.facts_path()).get("faketool")
+    assert "host" not in fact and fact["entry"] in _store_entries()
+
+
 def test_cross_target_stage_never_uses_machine_tool(host_faketool, pm_env):
     from pm.install import stage_only
 

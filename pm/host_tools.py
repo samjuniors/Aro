@@ -213,6 +213,7 @@ def probe(name: str, target: str) -> Optional[HostTool]:
 
 
 def still_usable(fact: dict, target: str) -> bool:
-    """Cheap startup check for a recorded host tool: same target, file still there."""
+    """Cheap startup check for a recorded host tool: same target, file still there,
+    and the user has not since asked for pinned tools (then the next install downloads them)."""
     host = fact.get("host")
-    return bool(host) and fact.get("target") == target and Path(host).is_file()
+    return bool(host) and not disabled() and fact.get("target") == target and Path(host).is_file()
