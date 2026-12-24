@@ -67,7 +67,7 @@ a live gateway is how a fleet of agents ends up in the refusal above, so they no
 and refuse while another process holds the database:
 
 ```text
-Refusing `olyqa sessions optimize-storage`: another process is using ~/.aro/state.db.
+Refusing `olyqa sessions optimize-storage`: another process is using ~/.olyqa/state.db.
   PID 41230 (olyqa gateway run): state.db, state.db-shm, state.db-wal
   PID 41355 (olyqa serve --profile work): state.db-wal
 Rewriting the database under a live writer is how every agent ends up refusing turns with the
@@ -97,7 +97,7 @@ gateway still refuses to write when you start it, the file itself may be damaged
 everything again and inspect without writing:
 
 ```bash
-olyqa sessions recover --source ~/.aro/state.db --inspect-only
+olyqa sessions recover --source ~/.olyqa/state.db --inspect-only
 ```
 
 `--inspect-only` never modifies the file. If it reports the store as recoverable, follow the

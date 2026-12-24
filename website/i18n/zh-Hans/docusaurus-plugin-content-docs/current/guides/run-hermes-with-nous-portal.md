@@ -31,8 +31,8 @@ olyqa setup --portal
 这条命令会完成五件事：
 
 1. 打开浏览器跳转至 portal.nousresearch.com 进行 OAuth 登录
-2. 将 refresh token 存储至 `~/.aro/auth.json`
-3. 在 `~/.aro/config.yaml` 中设置 `model.provider: nous`
+2. 将 refresh token 存储至 `~/.olyqa/auth.json`
+3. 在 `~/.olyqa/config.yaml` 中设置 `model.provider: nous`
 4. 选择一个默认的 agentic 模型（`anthropic/claude-sonnet-4.6` 或类似模型）
 5. 为网页搜索、图像生成、TTS 和浏览器自动化开启 Tool Gateway
 
@@ -171,7 +171,7 @@ olyqa cron add "Daily AI news summary" "every day at 9am" \
 
 如果你使用 [OLYQA profiles](../user-guide/profiles.md)（例如每个项目单独一套配置），每个 profile 都是独立的凭证孤岛：从未登录过 Portal 的 profile 会直接失败，而不会采用其他 profile 的会话。请在每个 profile 上用 `olyqa -p <name> portal` 登录一次——如果机器上已有共享的 Portal 会话，它会提示导入且无需再走浏览器流程；此后共享 token 存储会让该 profile 的令牌保持最新。参见 [Profile 配置](../integrations/nous-portal.md#profile-setup)。
 
-对于多人共用一台机器的团队场景，每个人有自己的 Portal 账号 → 每个 home 目录保存各自的 `~/.aro/auth.json` → 用户之间不共享 token。这是正确的边界划分。
+对于多人共用一台机器的团队场景，每个人有自己的 Portal 账号 → 每个 home 目录保存各自的 `~/.olyqa/auth.json` → 用户之间不共享 token。这是正确的边界划分。
 
 ## 故障排查
 

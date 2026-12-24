@@ -96,9 +96,9 @@ If every package manager fails:
 # 2. Download and extract:
 VERSION=0.45.0
 TRIPLE=aarch64-apple-darwin
-curl -fsSL "https://github.com/ast-grep/ast-grep/releases/download/${VERSION}/app-${TRIPLE}.zip" -o ~/.aro/cache/scratch/ast-grep.zip
-unzip ~/.aro/cache/scratch/ast-grep.zip -d ~/.aro/cache/scratch/ast-grep
-sudo mv ~/.aro/cache/scratch/ast-grep/ast-grep /usr/local/bin/sg
+curl -fsSL "https://github.com/ast-grep/ast-grep/releases/download/${VERSION}/app-${TRIPLE}.zip" -o ~/.olyqa/cache/scratch/ast-grep.zip
+unzip ~/.olyqa/cache/scratch/ast-grep.zip -d ~/.olyqa/cache/scratch/ast-grep
+sudo mv ~/.olyqa/cache/scratch/ast-grep/ast-grep /usr/local/bin/sg
 sudo chmod +x /usr/local/bin/sg
 
 # 3. Verify:

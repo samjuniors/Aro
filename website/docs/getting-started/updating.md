@@ -133,8 +133,8 @@ one, or when markers were lost. `olyqa update` marks those packs and retries the
 an installer rerun marks them before it fetches. An install whose own updater predates that fix
 can't fetch it: rerun the installer, or mark the packs by hand (with OLYQA closed) and update again.
 
-The checkout is `hermes-agent` under your OLYQA home (`~/.aro`, or `HERMES_HOME` when set;
-on Windows `%LOCALAPPDATA%\aro` unless `HERMES_HOME` is set).
+The checkout is `hermes-agent` under your OLYQA home (`~/.olyqa`, or `HERMES_HOME` when set;
+on Windows `%LOCALAPPDATA%\olyqa` unless `HERMES_HOME` is set).
 
 ```bash
 # macOS / Linux
@@ -219,7 +219,7 @@ The autostash only ever covers *source-tree* changes. On a **flat install** — 
 When the update runs **without a terminal** — from the desktop/chat app's "Update" button or a gateway-triggered update — there's no prompt to answer. The `updates.non_interactive_local_changes` setting decides what happens to your stashed changes:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 updates:
   non_interactive_local_changes: stash   # default: keep + auto-restore
   # non_interactive_local_changes: discard  # throw local source edits away
@@ -233,7 +233,7 @@ In the desktop app this is **Settings → Advanced → In-App Update Local Chang
 **Desktop updates never auto-restore.** The desktop updater invokes `olyqa update --keep-stash`: local source edits are still stashed so the update can proceed, but they are **not** re-applied afterward — they stay parked in `git stash` and the update log prints the exact `git stash apply <ref>` command to bring them back. This prevents local edits from silently riding along across desktop updates and breaking the freshly updated install. (`non_interactive_local_changes: discard` still wins if you've opted into discarding.) To restore parked changes manually:
 
 ```bash
-cd ~/.aro/hermes-agent   # or your install root
+cd ~/.olyqa/hermes-agent   # or your install root
 git stash list --format='%gd %H %s'   # find the hermes-update-autostash entry
 git stash apply stash@{0}
 ```
@@ -251,11 +251,11 @@ Package-owned installs report their external update method.
 
 Before updating a machine that runs several profiles or services, run `olyqa update --plan`. It prints the install kind, running OLYQA services across profiles, their supervisors and running code versions, and the restart mechanism for each service. Manually launched `olyqa serve` / `olyqa dashboard` backends appear with their recorded bind endpoint, but restart is deferred to their owner; the updater does not stop or relaunch them. Image- or package-managed installs report the external update command instead. The plan is read-only and safe on a live fleet.
 
-The same inventory is embedded in every real update's receipt (`~/.aro/logs/update_receipts/`), so after an update you can compare what the updater saw against what it did.
+The same inventory is embedded in every real update's receipt (`~/.olyqa/logs/update_receipts/`), so after an update you can compare what the updater saw against what it did.
 
 ### Update receipts and the fleet version check
 
-Every `olyqa update` run writes a machine-readable receipt to `~/.aro/logs/update_receipts/` (last 20 kept, `latest.json` always points at the most recent): the pre-update fleet plan, each step taken, anything skipped and why, the gateway restart outcome, and the final fleet version matrix. The SQLite runtime repair is one of those steps (`sqlite_runtime_repair`): a failed repair records the actual reason (for example the `uv sync` error) and the SQLite version pair, a deferred or not-applicable repair lands in the skips with its reason. After the restart phase the updater compares each live gateway's running code against the freshly updated checkout and prints a per-profile matrix — a gateway still serving pre-update code is reported loudly with the exact restart command, and the update exits non-zero so automation never treats a mixed-version fleet as healthy. Both `--plan` and the fleet check ask each running gateway directly over its local control socket (`gateway.sock` in the profile's data directory, a named pipe on Windows) when available, so version and supervisor information comes from the gateway itself; gateways from older versions are still discovered through their state files as before.
+Every `olyqa update` run writes a machine-readable receipt to `~/.olyqa/logs/update_receipts/` (last 20 kept, `latest.json` always points at the most recent): the pre-update fleet plan, each step taken, anything skipped and why, the gateway restart outcome, and the final fleet version matrix. The SQLite runtime repair is one of those steps (`sqlite_runtime_repair`): a failed repair records the actual reason (for example the `uv sync` error) and the SQLite version pair, a deferred or not-applicable repair lands in the skips with its reason. After the restart phase the updater compares each live gateway's running code against the freshly updated checkout and prints a per-profile matrix — a gateway still serving pre-update code is reported loudly with the exact restart command, and the update exits non-zero so automation never treats a mixed-version fleet as healthy. Both `--plan` and the fleet check ask each running gateway directly over its local control socket (`gateway.sock` in the profile's data directory, a named pipe on Windows) when available, so version and supervisor information comes from the gateway itself; gateways from older versions are still discovered through their state files as before.
 
 A multiplexed default gateway is one process serving several profiles, so it appears once in the matrix and vouches for every profile in its `served_profiles` record. The same coverage clears the "A previous `olyqa update` pulled new code but did not restart running gateways" hint: once that gateway (or, after a manual `git pull`, every gateway an update restarted) runs the current code, `olyqa gateway restart` is enough — the hint no longer waits for the next `olyqa update` to write a fresh receipt. The same is true of the restart obligation left by an update that died before recording which gateways it owed (or by an older updater that never recorded them): once every live gateway runs the current checkout, the obligation is retired and the hint stops. On a host that runs no gateway at all (the Desktop app alone), it is retired once no profile has a gateway that went away without a clean stop and every running backend is restarted by its own supervisor or has its own reminder. That obligation is recorded once per HOST, in the cross-profile rendezvous directory (`$HERMES_GATEWAY_LOCK_DIR`, else `$XDG_STATE_HOME/hermes/gateway-locks`) as `host-update-restart.json`, so every profile's CLI sees the same one: `olyqa -p coder update` and `olyqa -p writer update` restart the shared multiplexed gateway once between them, not once each. An obligation left behind by an older per-profile updater (`fleet_restart_pending` in one profile's OLYQA home) is still read and cleared. An update whose pre-update plan found no gateway at all owes nothing and leaves no breadcrumb. A backend supervised by Desktop, systemd or launchd is restarted by its supervisor and never blocks this settlement; only a manual backend whose reminder could not be saved keeps the obligation open.
 
@@ -302,7 +302,7 @@ olyqa update --backup
 Or make it the default for every run:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 updates:
   pre_update_backup: full
 ```
@@ -355,10 +355,10 @@ If `git status --short` shows unexpected changes after `olyqa update`, stop and 
 `olyqa update` protects itself against accidental terminal loss:
 
 - The update ignores `SIGHUP`, so closing your SSH session or terminal window no longer kills it mid-install. `pip` and `git` child processes inherit this protection, so the Python environment cannot be left half-installed by a dropped connection.
-- All output is mirrored to `~/.aro/logs/update.log` while the update runs. If your terminal disappears, reconnect and inspect the log to see whether the update finished and whether the gateway restart succeeded:
+- All output is mirrored to `~/.olyqa/logs/update.log` while the update runs. If your terminal disappears, reconnect and inspect the log to see whether the update finished and whether the gateway restart succeeded:
 
 ```bash
-tail -f ~/.aro/logs/update.log
+tail -f ~/.olyqa/logs/update.log
 ```
 
 - `Ctrl-C` (SIGINT) and system shutdown (SIGTERM) are still honored — those are deliberate cancellations, not accidents.
@@ -482,7 +482,7 @@ See [`olyqa backup` vs `olyqa profile export`](../reference/faq.md#hermes-backup
 ```bash
 rm -f ~/.local/bin/hermes
 rm -rf /path/to/hermes-agent
-rm -rf ~/.aro            # Optional — keep if you plan to reinstall
+rm -rf ~/.olyqa            # Optional — keep if you plan to reinstall
 ```
 
 :::info

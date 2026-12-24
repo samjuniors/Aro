@@ -39,7 +39,7 @@ OLYQA 使用两类模型槽位：
 
 在过滤框中输入提供商名称、slug 或模型 ID 进行筛选。
 
-选择模型后点击 **Switch**，OLYQA 会将其写入 `~/.aro/config.yaml` 的 `model` 部分。**此操作仅对新会话生效** — 已打开的聊天标签页将继续使用启动时的模型。如需在当前聊天中热切换，请在聊天内使用 `/model` 斜杠命令。
+选择模型后点击 **Switch**，OLYQA 会将其写入 `~/.olyqa/config.yaml` 的 `model` 部分。**此操作仅对新会话生效** — 已打开的聊天标签页将继续使用启动时的模型。如需在当前聊天中热切换，请在聊天内使用 `/model` 斜杠命令。
 
 ## 设置辅助模型
 
@@ -85,7 +85,7 @@ OLYQA 使用两类模型槽位：
 
 ## 写入 `config.yaml` 的内容
 
-通过仪表板保存时，OLYQA 写入 `~/.aro/config.yaml`：
+通过仪表板保存时，OLYQA 写入 `~/.olyqa/config.yaml`：
 
 **主模型：**
 ```yaml
@@ -169,7 +169,7 @@ OLYQA 仅列出具有有效凭据的提供商。检查侧边栏中的 **Keys** �
 为常用模型定义短名称，然后在 CLI 或任意消息平台中使用 `/model <alias>`：
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 model_aliases:
   fav:
     model: claude-sonnet-4.6
@@ -194,7 +194,7 @@ olyqa config set model.aliases.grok x-ai/grok-4
 olyqa model            # 交互式提供商 + 模型选择器（切换默认值的标准方式）
 ```
 
-`olyqa model` 引导你选择提供商、完成认证（OAuth 流程会打开浏览器；API key 提供商会提示输入密钥），然后从该提供商的精选目录中选择具体模型。选择结果写入 `~/.aro/config.yaml` 的 `model.provider` 和 `model.model` 字段。保存新模型后会紧接一步推理强度选择（`minimal` … `ultra`、**Disable reasoning**，或 **Skip** 保留当前值），写入 `agent.reasoning_effort`；目录标记为无推理控制的模型会跳过该步。提供商列表中还有 **Reasoning effort for the current model...** 一行，可只更改推理强度。
+`olyqa model` 引导你选择提供商、完成认证（OAuth 流程会打开浏览器；API key 提供商会提示输入密钥），然后从该提供商的精选目录中选择具体模型。选择结果写入 `~/.olyqa/config.yaml` 的 `model.provider` 和 `model.model` 字段。保存新模型后会紧接一步推理强度选择（`minimal` … `ultra`、**Disable reasoning**，或 **Skip** 保留当前值），写入 `agent.reasoning_effort`；目录标记为无推理控制的模型会跳过该步。提供商列表中还有 **Reasoning effort for the current model...** 一行，可只更改推理强度。
 
 **Configure auxiliary models...** 打开各辅助任务（视觉、压缩、审批、委派等）的侧模型选择器。每个任务在选完提供商 → 模型后同样会进入推理强度步骤，存为 `auxiliary.<task>.reasoning_effort`（或 `delegation.reasoning_effort`），并多一行 **Provider default** 把强度交给提供商决定。设计上没有 `reasoning_effort` 键的任务（MoA 槽位、记忆查询改写）会跳过该步。
 
@@ -202,7 +202,7 @@ olyqa model            # 交互式提供商 + 模型选择器（切换默认值�
 
 ### 直接编辑配置文件
 
-编辑 `~/.aro/config.yaml` 后重启相关服务。完整 schema 请见[配置参考](./configuration.md)。
+编辑 `~/.olyqa/config.yaml` 后重启相关服务。完整 schema 请见[配置参考](./configuration.md)。
 
 ### REST API
 

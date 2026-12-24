@@ -302,7 +302,7 @@ OLYQA automatically discovers credentials from multiple sources and seeds the po
 | Numbered env siblings | `OPENROUTER_API_KEY_2`, `OPENROUTER_API_KEY_3`, … | Yes (see below) |
 | OAuth tokens (auth.json) | Codex device code, Nous device code | Yes |
 | Claude Code credentials | `~/.claude/.credentials.json` | Yes (Anthropic) |
-| OLYQA PKCE OAuth | `~/.aro/auth.json` | Yes (Anthropic) |
+| OLYQA PKCE OAuth | `~/.olyqa/auth.json` | Yes (Anthropic) |
 | Custom endpoint config | `model.api_key` in config.yaml | Yes (custom endpoints) |
 | Manual entries | Added via `olyqa auth add` | Persisted in auth.json |
 
@@ -348,7 +348,7 @@ The credential pool integrates at the provider resolution layer:
 
 ## Storage
 
-Pool state is stored in `~/.aro/auth.json` under the `credential_pool` key:
+Pool state is stored in `~/.olyqa/auth.json` under the `credential_pool` key:
 
 ```json
 {

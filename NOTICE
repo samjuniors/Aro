@@ -9,8 +9,8 @@ LICENSE).
 All user-facing surfaces of this fork are branded "OLYQA"; internal
 identifiers and upstream architecture remain derived from Hermes Agent. Some
 pre-rebrand "Aro" spellings stay for compatibility: `aro` still works as an
-old name for the `olyqa` command, and existing installs keep the `~/.aro`
-data folder.
+old name for the `olyqa` command. The data folder is `~/.olyqa` since 1.0.0;
+the installers copy an earlier `~/.aro` folder over once and leave it in place.
 
 "Hermes" and associated marks belong to their respective owners and are used
 here only to identify the upstream project. All upstream notices and

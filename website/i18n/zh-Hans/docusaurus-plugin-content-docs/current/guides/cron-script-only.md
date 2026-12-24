@@ -28,7 +28,7 @@ OLYQA 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 - **无 LLM 调用。** 零 token，零 agent 循环，零模型费用。
 - **脚本即任务。** 由脚本决定是否告警。有输出 → 发送消息；无输出 → 静默执行。
-- **Bash 或 Python。** `.sh` / `.bash` 文件在 `/bin/bash` 下运行；其他扩展名在当前 Python 解释器下运行。`~/.aro/scripts/` 中的任何文件均可接受。
+- **Bash 或 Python。** `.sh` / `.bash` 文件在 `/bin/bash` 下运行；其他扩展名在当前 Python 解释器下运行。`~/.olyqa/scripts/` 中的任何文件均可接受。
 - **同一调度器。** 与 LLM 任务共存于 `cronjob` 中——暂停、恢复、列出、日志和投递目标的操作方式完全相同。
 
 ## 适用场景
@@ -51,7 +51,7 @@ OLYQA 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 
 > **你：** 每 5 分钟检查一次，如果内存超过 85% 就在 telegram 通知我
 >
-> **OLYQA：** *（写入 `~/.aro/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）*
+> **OLYQA：** *（写入 `~/.olyqa/scripts/memory-watchdog.sh`，然后以 `no_agent=true` 调用 `cronjob(...)`）*
 >
 > 已设置。每 5 分钟运行一次，仅在内存超过 85% 时告警 Telegram。脚本：`memory-watchdog.sh`。任务 ID：`abc123`。
 
@@ -60,7 +60,7 @@ OLYQA 将此称为**无 agent 模式**。这是去掉 LLM 的 cron 系统。
 ```python
 # 1. 写入检查脚本
 write_file(
-    path="~/.aro/scripts/memory-watchdog.sh",
+    path="~/.olyqa/scripts/memory-watchdog.sh",
     content='''#!/usr/bin/env bash
 ram_pct=$(free | awk '/^Mem:/ {printf "%d", $3 * 100 / $2}')
 if [ "$ram_pct" -ge 85 ]; then
@@ -111,7 +111,7 @@ agent 可以用与创建任务相同的方式暂停、恢复、编辑和删除�
 
 ```bash
 # 1. 编写脚本
-cat > ~/.aro/scripts/memory-watchdog.sh <<'EOF'
+cat > ~/.olyqa/scripts/memory-watchdog.sh <<'EOF'
 #!/usr/bin/env bash
 # Alert when RAM usage is over 85%. Silent otherwise.
 RAM_PCT=$(free | awk '/^Mem:/ {printf "%d", $3 * 100 / $2}')
@@ -120,7 +120,7 @@ if [ "$RAM_PCT" -ge 85 ]; then
 fi
 # Empty stdout = silent run; no message sent.
 EOF
-chmod +x ~/.aro/scripts/memory-watchdog.sh
+chmod +x ~/.olyqa/scripts/memory-watchdog.sh
 
 # 2. 调度任务
 olyqa cron create "every 5m" \
@@ -151,7 +151,7 @@ olyqa cron run <job_id>    # 触发一次以测试
 
 ## 脚本规则
 
-脚本必须位于 `~/.aro/scripts/`。这在任务创建时和运行时均会强制检查——绝对路径、`~/` 展开以及路径穿越模式（`../`）均会被拒绝。该目录与 LLM 任务使用的预检脚本门控共享。
+脚本必须位于 `~/.olyqa/scripts/`。这在任务创建时和运行时均会强制检查——绝对路径、`~/` 展开以及路径穿越模式（`../`）均会被拒绝。该目录与 LLM 任务使用的预检脚本门控共享。
 
 解释器由文件扩展名决定：
 
@@ -217,10 +217,10 @@ olyqa cron create "30m"             # 单次：30 分钟后运行一次
 --deliver discord:#ops
 --deliver slack:#engineering
 --deliver signal:+15551234567
---deliver local                          # 仅保存到 ~/.aro/cron/output/
+--deliver local                          # 仅保存到 ~/.olyqa/cron/output/
 ```
 
-对于使用 bot token 的平台（Telegram、Discord、Slack、Signal、SMS、WhatsApp），脚本运行时无需运行中的 gateway——工具直接使用 `~/.aro/.env` / `~/.aro/config.yaml` 中已有的凭据调用各平台的 REST 端点。
+对于使用 bot token 的平台（Telegram、Discord、Slack、Signal、SMS、WhatsApp），脚本运行时无需运行中的 gateway——工具直接使用 `~/.olyqa/.env` / `~/.olyqa/config.yaml` 中已有的凭据调用各平台的 REST 端点。
 
 ## 编辑与生命周期
 
@@ -239,7 +239,7 @@ olyqa cron remove <job_id>                         # 删除任务
 ## 实战示例：磁盘空间告警
 
 ```bash
-cat > ~/.aro/scripts/disk-alert.sh <<'EOF'
+cat > ~/.olyqa/scripts/disk-alert.sh <<'EOF'
 #!/usr/bin/env bash
 # Alert when / or /home is over 90% full.
 THRESHOLD=90
@@ -249,7 +249,7 @@ df -h / /home 2>/dev/null | awk -v t="$THRESHOLD" '
   }
 '
 EOF
-chmod +x ~/.aro/scripts/disk-alert.sh
+chmod +x ~/.olyqa/scripts/disk-alert.sh
 
 olyqa cron create "*/15 * * * *" \
   --no-agent \

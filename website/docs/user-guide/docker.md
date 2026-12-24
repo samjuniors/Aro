@@ -38,7 +38,7 @@ Some VPS providers (Hetzner Cloud, and several others) offer a browser-based
 console for managing hosts. These consoles transmit special characters
 incorrectly — `:` may arrive as `;`, `@` may be mis-rendered, and non-English
 keyboard layouts fare worse — which silently corrupts `docker run` arguments
-like `-v ~/.aro:/opt/data`, `-e KEY=value`, and pasted API keys / tokens.
+like `-v ~/.olyqa:/opt/data`, `-e KEY=value`, and pasted API keys / tokens.
 
 **Connect over SSH instead** (`ssh root@<host>`) for copy-paste-safe command
 entry. If you must use the browser console, type the commands manually
@@ -47,16 +47,16 @@ result before hitting Enter.
 :::
 
 ```sh
-mkdir -p ~/.aro
+mkdir -p ~/.olyqa
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent setup
 ```
 
-This drops you into the setup wizard, which will prompt you for your API keys and write them to `~/.aro/.env`. You only need to do this once. It is highly recommended to set up a chat system for the gateway to work with at this point.
+This drops you into the setup wizard, which will prompt you for your API keys and write them to `~/.olyqa/.env`. You only need to do this once. It is highly recommended to set up a chat system for the gateway to work with at this point.
 
 :::tip
-Inside the container, run `olyqa setup --portal` once — the refresh token persists in the mounted `~/.aro` volume. See [Nous Portal](../integrations/nous-portal.md).
+Inside the container, run `olyqa setup --portal` once — the refresh token persists in the mounted `~/.olyqa` volume. See [Nous Portal](../integrations/nous-portal.md).
 :::
 
 ## Running in gateway mode
@@ -67,7 +67,7 @@ Once configured, run the container in the background as a persistent gateway (Te
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   nousresearch/hermes-agent gateway run
 ```
@@ -101,7 +101,7 @@ Note: the API server is gated on `API_SERVER_ENABLED=true`. To expose it beyond 
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
@@ -120,7 +120,7 @@ The built-in web dashboard runs as a supervised s6-rc service alongside the gate
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
@@ -183,7 +183,7 @@ To open an interactive chat session against a running data directory:
 
 ```sh
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent
 ```
 
@@ -195,7 +195,7 @@ Or if you have already opened a terminal in your running container (via Docker D
 
 ## Persistent volumes
 
-The `/opt/data` volume is the single source of truth for all OLYQA state. It maps to your host's `~/.aro/` directory and contains:
+The `/opt/data` volume is the single source of truth for all OLYQA state. It maps to your host's `~/.olyqa/` directory and contains:
 
 | Path | Contents |
 |------|----------|
@@ -242,7 +242,7 @@ Never run two OLYQA **gateway** containers against the same data directory simul
 
 ## Multi-profile support
 
-OLYQA supports [multiple profiles](../reference/profile-commands.md) — separate `~/.aro/` subdirectories that let you run independent agents (different SOUL, skills, memory, sessions, credentials) from a single installation. **Inside the official Docker image, the s6 supervision tree treats each profile as a first-class supervised service**, so the recommended deployment is **one container hosting all profiles**.
+OLYQA supports [multiple profiles](../reference/profile-commands.md) — separate `~/.olyqa/` subdirectories that let you run independent agents (different SOUL, skills, memory, sessions, credentials) from a single installation. **Inside the official Docker image, the s6 supervision tree treats each profile as a first-class supervised service**, so the recommended deployment is **one container hosting all profiles**.
 
 Each profile created with `olyqa profile create <name>` gets:
 
@@ -251,7 +251,7 @@ Each profile created with `olyqa profile create <name>` gets:
 - Per-profile rotated logs at `${HERMES_HOME}/logs/gateways/<name>/current` (10 archives × 1 MB each).
 - State persistence across container restarts: the boot-time reconciler reads `gateway_state.json` from each profile directory and brings the slot back up only for profiles whose last recorded state was `running`. Only a gateway you explicitly stopped (`olyqa gateway stop`) stays down across a restart — a container restart, image upgrade, or unexpected exit leaves the recorded state as `running`, so the gateway auto-starts on the next boot.
 
-A profile created from the **host** against a bind-mounted `~/.aro` gets its directory but no slot (the host process cannot reach the container's `/run/service`). Inside the container, `olyqa -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real profile directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered profile and a mistyped `-p` name still fail with `✗ no such gateway`.
+A profile created from the **host** against a bind-mounted `~/.olyqa` gets its directory but no slot (the host process cannot reach the container's `/run/service`). Inside the container, `olyqa -p <name> gateway start` registers the missing slot on demand and starts it — no `docker restart` needed. Only `start` does this, and only for a real profile directory (one carrying `SOUL.md`); `stop`/`restart` on an unregistered profile and a mistyped `-p` name still fail with `✗ no such gateway`.
 
 The lifecycle commands you'd run on the host work the same way from inside the container:
 
@@ -307,7 +307,7 @@ Before the s6 migration, "one container per profile" was the recommended pattern
 | Profile creation | `docker exec ... olyqa profile create <name>` (seconds) | New `docker run` invocation + port allocation + bind-mount config |
 | Per-profile crash recovery | `s6-supervise` auto-restart | Docker's `--restart unless-stopped` (slower, kills sibling work) |
 | Logs | Per-profile rotated file via `s6-log`, plus container-boot audit log | `docker logs <name>` per container — no built-in rotation |
-| Backup | One `~/.aro` directory | N directories to coordinate |
+| Backup | One `~/.olyqa` directory | N directories to coordinate |
 
 The default profile (`default`) is always registered on first boot, so a fresh container ships with one supervised gateway out of the box. Additional profiles are pure runtime adds.
 
@@ -345,7 +345,7 @@ services:
       - ~/.hermes-personal:/opt/data
 ```
 
-The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.aro` directory simultaneously. The s6 supervisor inside each container manages its own profile set; cross-container sharing of a data volume corrupts session files and memory stores.
+The warning from [Persistent volumes](#persistent-volumes) still applies: never point two containers at the same `~/.olyqa` directory simultaneously. The s6 supervisor inside each container manages its own profile set; cross-container sharing of a data volume corrupts session files and memory stores.
 
 ## Where the logs go
 
@@ -353,15 +353,15 @@ The s6 container has four distinct log surfaces, and "why isn't my gateway showi
 
 | Source | Where it lands | How to read it |
 |---|---|---|
-| **Per-profile gateway** (`olyqa gateway run` and per-profile gateways under s6) | Tee'd to two places: `docker logs <container>` (real time, no extra prefix) **and** `${HERMES_HOME}/logs/gateways/<profile>/current` (rotated, ISO-8601 timestamped, 10 archives × 1 MB each) | `docker logs -f hermes` or `tail -F ~/.aro/logs/gateways/default/current` on the host |
+| **Per-profile gateway** (`olyqa gateway run` and per-profile gateways under s6) | Tee'd to two places: `docker logs <container>` (real time, no extra prefix) **and** `${HERMES_HOME}/logs/gateways/<profile>/current` (rotated, ISO-8601 timestamped, 10 archives × 1 MB each) | `docker logs -f hermes` or `tail -F ~/.olyqa/logs/gateways/default/current` on the host |
 | **Dashboard** (when `HERMES_DASHBOARD=1`) | `docker logs <container>` (no prefix) | `docker logs -f hermes` — interleaved with gateway lines |
-| **Boot reconciler** (records which profile gateways were restored on each container start) | `${HERMES_HOME}/logs/container-boot.log` (append-only audit log) | `tail -F ~/.aro/logs/container-boot.log` |
+| **Boot reconciler** (records which profile gateways were restored on each container start) | `${HERMES_HOME}/logs/container-boot.log` (append-only audit log) | `tail -F ~/.olyqa/logs/container-boot.log` |
 | **Generic OLYQA logs** (`agent.log`, `errors.log`) | `${HERMES_HOME}/logs/` (profile-aware) | `docker exec hermes olyqa logs --follow [--level WARNING] [--session <id>]` |
 
 Two practical consequences worth knowing:
 
 - The file copy at `logs/gateways/<profile>/current` is what survives container restarts. `docker logs` only retains output from the current container's lifetime (and is wiped on `docker rm`); the rotated files persist on the bind-mounted volume.
-- The boot reconciler's audit line shape is `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>`, so a quick `grep profile=coder ~/.aro/logs/container-boot.log` reveals when a given profile was last restored and whether s6 auto-started it.
+- The boot reconciler's audit line shape is `<iso-timestamp> profile=<name> prior_state=<state> action=<registered|started>`, so a quick `grep profile=coder ~/.olyqa/logs/container-boot.log` reveals when a given profile was last restored and whether s6 auto-started it.
 
 ## Environment variable forwarding
 
@@ -369,7 +369,7 @@ API keys are read from `/opt/data/.env` inside the container. You can also pass 
 
 ```sh
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   nousresearch/hermes-agent
@@ -396,7 +396,7 @@ services:
       - "8642:8642"   # gateway API
       - "9119:9119"   # dashboard (only reached when HERMES_DASHBOARD=1)
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # Uncomment to forward specific env vars instead of using .env file:
@@ -464,7 +464,7 @@ services:
     restart: unless-stopped
     command: gateway run
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
       - /run/user/${HERMES_UID}/pulse:/run/user/${HERMES_UID}/pulse
       # no-tmp: ok — path inside the container
       - ~/.config/pulse/cookie:/tmp/pulse-cookie:ro
@@ -511,7 +511,7 @@ docker run -d \
   --name hermes \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -632,7 +632,7 @@ docker rm -f hermes
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -648,7 +648,7 @@ persisted config manually before letting the new image rewrite it.
 
 ## Skills and credential files
 
-When using Docker as the execution environment (not the methods above, but when the agent runs commands inside a Docker sandbox — see [Configuration → Docker Backend](./configuration.md#docker-backend)), OLYQA reuses a single long-lived container for all tool calls and automatically bind-mounts the skills directory (`~/.aro/skills/`) and any credential files declared by skills into that container as read-only volumes. Skill scripts, templates, and references are available inside the sandbox without manual configuration, and because the container persists for the life of the OLYQA process, any dependencies you install or files you write stay around for the next tool call.
+When using Docker as the execution environment (not the methods above, but when the agent runs commands inside a Docker sandbox — see [Configuration → Docker Backend](./configuration.md#docker-backend)), OLYQA reuses a single long-lived container for all tool calls and automatically bind-mounts the skills directory (`~/.olyqa/skills/`) and any credential files declared by skills into that container as read-only volumes. Skill scripts, templates, and references are available inside the sandbox without manual configuration, and because the container persists for the life of the OLYQA process, any dependencies you install or files you write stay around for the next tool call.
 
 The same syncing happens for SSH and Modal backends — skills and credential files are uploaded via rsync or the Modal mount API before each command.
 
@@ -693,7 +693,7 @@ docker build -t my-hermes:latest .
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   my-hermes:latest gateway run
 ```
@@ -714,7 +714,7 @@ services:
     ports:
       - "8642:8642"
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     networks:
       - hermes-net
 
@@ -772,7 +772,7 @@ services:
     ports:
       - "8642:8642"
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     networks:
       - hermes-net
 
@@ -781,7 +781,7 @@ networks:
     driver: bridge
 ```
 
-Then in your `~/.aro/config.yaml`, use the **container name** as the hostname:
+Then in your `~/.olyqa/config.yaml`, use the **container name** as the hostname:
 
 ```yaml
 model:
@@ -807,7 +807,7 @@ If your inference server runs directly on the host (not in Docker), use `host.do
 ```sh
 docker run -d \
   --name hermes \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   nousresearch/hermes-agent gateway run
 ```
@@ -827,7 +827,7 @@ model:
 docker run -d \
   --name hermes \
   --network host \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -879,7 +879,7 @@ Check logs: `docker logs hermes`. Common causes:
 
 ### "Permission denied" errors
 
-The container's stage2 hook drops privileges to the non-root `olyqa` user (UID 10000) via `s6-setuidgid` inside each supervised service. If your host `~/.aro/` is owned by a different UID, set `HERMES_UID`/`HERMES_GID` — or their `PUID`/`PGID` aliases, for parity with LinuxServer.io and NAS images — to match your host user, or ensure the data directory is writable:
+The container's stage2 hook drops privileges to the non-root `olyqa` user (UID 10000) via `s6-setuidgid` inside each supervised service. If your host `~/.olyqa/` is owned by a different UID, set `HERMES_UID`/`HERMES_GID` — or their `PUID`/`PGID` aliases, for parity with LinuxServer.io and NAS images — to match your host user, or ensure the data directory is writable:
 
 Do not make the whole data tree world-readable. It contains credentials.
 Match the container UID/GID to the bind mount's owner instead.
@@ -922,7 +922,7 @@ Playwright needs shared memory. Add `--shm-size=1g` to your Docker run command:
 docker run -d \
   --name hermes \
   --shm-size=1g \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 

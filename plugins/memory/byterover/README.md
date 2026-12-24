@@ -21,7 +21,7 @@ Or manually:
 ```bash
 olyqa config set memory.provider byterover
 # Optional cloud sync:
-echo "BRV_API_KEY=your-key" >> ~/.aro/.env
+echo "BRV_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
 ## Config

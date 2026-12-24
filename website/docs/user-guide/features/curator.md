@@ -8,9 +8,9 @@ description: "Background maintenance for agent-created skills — usage tracking
 
 The curator is a background maintenance pass for **agent-created skills**. It tracks how often each skill is viewed, used, and patched, moves long-unused skills through `active → stale → archived` states, and periodically spawns a short auxiliary-model review that proposes consolidations or patches drift.
 
-It exists so that skills created via the [self-improvement loop](./skills.md#agent-managed-skills-skill_manage-tool) don't pile up forever. Every time the agent solves a novel problem and saves a skill, that skill lands in `~/.aro/skills/`. Without maintenance, you end up with dozens of narrow near-duplicates that pollute the catalog and waste tokens.
+It exists so that skills created via the [self-improvement loop](./skills.md#agent-managed-skills-skill_manage-tool) don't pile up forever. Every time the agent solves a novel problem and saves a skill, that skill lands in `~/.olyqa/skills/`. Without maintenance, you end up with dozens of narrow near-duplicates that pollute the catalog and waste tokens.
 
-By default the curator manages only agent-created skills. With `curator.prune_builtins: true` it can also archive **unused bundled built-in skills** (shipped with the repo) after `archive_after_days` of non-use; this is opt-in because shipped skills silently disappearing from `skills_list` is easy to mistake for a broken install. Hub-installed skills (from [agentskills.io](https://agentskills.io)) are always off-limits. The curator also **never auto-deletes** — the worst outcome is archival into `~/.aro/skills/.archive/`, which is recoverable.
+By default the curator manages only agent-created skills. With `curator.prune_builtins: true` it can also archive **unused bundled built-in skills** (shipped with the repo) after `archive_after_days` of non-use; this is opt-in because shipped skills silently disappearing from `skills_list` is easy to mistake for a broken install. Hub-installed skills (from [agentskills.io](https://agentskills.io)) are always off-limits. The curator also **never auto-deletes** — the worst outcome is archival into `~/.olyqa/skills/.archive/`, which is recoverable.
 
 Tracks [issue #7816](https://github.com/NousResearch/hermes-agent/issues/7816).
 
@@ -35,7 +35,7 @@ If you want to see what the curator *would* do before it runs for real, run `oly
 
 A run has two phases:
 
-1. **Automatic transitions** (deterministic, no LLM). Skills unused for `stale_after_days` (14) become `stale`; skills unused for `archive_after_days` (30) are moved to `~/.aro/skills/.archive/`. This is the always-on pruning behavior — it runs whenever the curator is enabled, with no aux-model cost.
+1. **Automatic transitions** (deterministic, no LLM). Skills unused for `stale_after_days` (14) become `stale`; skills unused for `archive_after_days` (30) are moved to `~/.olyqa/skills/.archive/`. This is the always-on pruning behavior — it runs whenever the curator is enabled, with no aux-model cost.
    - **Pinned skills** and **skills referenced by any cron job** (including paused/disabled jobs) are skipped entirely — treated like pin for auto-transitions so a slow or paused schedule cannot archive a skill out from under a job. Consolidation also rewrites cron skill references when it merges umbrellas.
    - **Never-used skills** (`use_count == 0`) get a grace floor: they are not archived until they are at least `stale_after_days` old. Zero uses is absence of evidence, not proof the skill is disposable.
 2. **LLM consolidation** (single aux-model pass with a high iteration ceiling — a full curation sweep typically takes 50–100 API calls) — **OFF by default**. When `curator.consolidate: true`, the forked agent surveys the agent-created skills, can read any of them with `skill_view`, and decides per-skill whether to keep, patch (via `skill_manage`), consolidate overlapping ones into class-level umbrellas, or archive (via `skill_manage action=delete` with an `absorbed_into` target — the pass has no terminal). The candidate list it is given contains only skills it can actually read and write: bundled built-ins (even with `prune_builtins: true`, which only affects the deterministic archival pass) and skills in `skills.disabled` (which `skill_view` refuses) are never offered to it, so the pass cannot burn its tool budget on refused reads or writes. Consolidation treats a skill as a full package: if a skill has `references/`, `templates/`, `scripts/`, `assets/`, or relative links to those paths, the curator must either keep it standalone, re-home the needed support files and rewrite paths, or archive the entire package unchanged — not flatten only `SKILL.md` into another skill's `references/` file.
@@ -100,7 +100,7 @@ olyqa curator run            # trigger a run now (blocks until done). Prune-only
 olyqa curator run --consolidate # force the LLM consolidation pass on for this run, overriding the config default
 olyqa curator run --background  # fire-and-forget: start the run in a background thread
 olyqa curator run --dry-run  # preview only — report without any mutations
-olyqa curator backup         # take a manual snapshot of ~/.aro/skills/
+olyqa curator backup         # take a manual snapshot of ~/.olyqa/skills/
 olyqa curator rollback       # restore from the newest snapshot
 olyqa curator rollback --list     # list available snapshots
 olyqa curator rollback --id <ts>  # restore a specific snapshot
@@ -113,7 +113,7 @@ olyqa curator adopt <skill>    # hand an unmanaged skill to the curator
 olyqa curator adopt --all-unmanaged   # hand over every unmanaged skill
 olyqa curator list-unmanaged   # itemize skills with no provenance marker
 olyqa curator restore <skill>  # move an archived skill back to active
-olyqa curator list-archived    # list skills currently in ~/.aro/skills/.archive/
+olyqa curator list-archived    # list skills currently in ~/.olyqa/skills/.archive/
 olyqa curator archive <skill>  # manually archive a single skill now
 olyqa curator prune [--days N] # bulk-archive agent-created skills idle >= N days (default: `archive_after_days`, 30)
 olyqa curator ledger           # list the per-mutation audit ledger (all actors)
@@ -124,7 +124,7 @@ olyqa curator purge [--days N] [--dry-run]  # delete archived skills older than 
 
 ## Backups and rollback
 
-Before a consolidation pass (`consolidate: true`, the only pass that rewrites skill content in place), OLYQA takes a tar.gz snapshot of `~/.aro/skills/` at `~/.aro/skills/.curator_backups/<utc-iso>/skills.tar.gz`. The snapshot covers the live skill tree only: `.archive/`, the audit ledger, `.hub/`, and the backups themselves are never rolled in, and a rollback never rewinds them (an older copy would lose archived skills or ledger entries). If a pass archives or consolidates something you didn't want touched, you can undo the whole run with one command:
+Before a consolidation pass (`consolidate: true`, the only pass that rewrites skill content in place), OLYQA takes a tar.gz snapshot of `~/.olyqa/skills/` at `~/.olyqa/skills/.curator_backups/<utc-iso>/skills.tar.gz`. The snapshot covers the live skill tree only: `.archive/`, the audit ledger, `.hub/`, and the backups themselves are never rolled in, and a rollback never rewinds them (an older copy would lose archived skills or ledger entries). If a pass archives or consolidates something you didn't want touched, you can undo the whole run with one command:
 
 ```bash
 olyqa curator rollback        # restore newest snapshot (with confirmation)
@@ -153,12 +153,12 @@ The same subcommands are available as the `/curator` slash command inside a runn
 
 ## Audit ledger and single-edit rollback
 
-Whole-run snapshots answer "undo everything the last curator pass did" — but sometimes you want to know *who changed what* and undo exactly one mutation. Every skill mutation — curator auto-transitions, agent `skill_manage` calls, and your own CLI archive/restore/purge — appends one entry to the append-only JSONL ledger at `~/.aro/skills/.curator_ledger.jsonl`:
+Whole-run snapshots answer "undo everything the last curator pass did" — but sometimes you want to know *who changed what* and undo exactly one mutation. Every skill mutation — curator auto-transitions, agent `skill_manage` calls, and your own CLI archive/restore/purge — appends one entry to the append-only JSONL ledger at `~/.olyqa/skills/.curator_ledger.jsonl`:
 
 - **actor** — `curator` (background review fork / auto-transitions), `agent` (foreground agent tool calls), or `user` (CLI commands)
 - **action** — `create`, `edit`, `patch`, `delete`, `write_file`, `remove_file`, `archive`, `restore`, `purge`, `rollback`
 - **evidence** — delete intent (`absorbed_into` for consolidations, empty for prunes, and whether the recoverable-archive path handled it), triggering session id when available
-- **before/after** — per-file `{path, sha256}` manifests. File contents are stored content-addressed (deduped by hash) under `~/.aro/.curator_backups/blobs/`, so a hundred entries touching the same unchanged file cost one blob.
+- **before/after** — per-file `{path, sha256}` manifests. File contents are stored content-addressed (deduped by hash) under `~/.olyqa/.curator_backups/blobs/`, so a hundred entries touching the same unchanged file cost one blob.
 
 ```bash
 olyqa curator ledger                  # newest 20 entries
@@ -184,7 +184,7 @@ skills:
 
 ## Archive TTL purge
 
-Archived skills are kept forever by default. If you want `~/.aro/skills/.archive/` bounded, set a TTL and purge explicitly — purging never runs automatically, and every purged skill is captured into the ledger (with blobs) first, so even a purge leaves an auditable, recoverable trail:
+Archived skills are kept forever by default. If you want `~/.olyqa/skills/.archive/` bounded, set a TTL and purge explicitly — purging never runs automatically, and every purged skill is captured into the ledger (with blobs) first, so even a purge leaves an auditable, recoverable trail:
 
 ```yaml
 curator:
@@ -200,11 +200,11 @@ olyqa curator purge --days 90   # one-off TTL override
 ## What "agent-created" means
 
 The curator only manages skills explicitly marked as **agent-created** in
-`~/.aro/skills/.usage.json`. A skill qualifies when ALL of the following
+`~/.olyqa/skills/.usage.json`. A skill qualifies when ALL of the following
 are true:
 
-1. Its name is **not** in `~/.aro/skills/.bundled_manifest` (bundled skills shipped with the repo).
-2. Its name is **not** in `~/.aro/skills/.hub/lock.json` (hub-installed skills).
+1. Its name is **not** in `~/.olyqa/skills/.bundled_manifest` (bundled skills shipped with the repo).
+2. Its name is **not** in `~/.olyqa/skills/.hub/lock.json` (hub-installed skills).
 3. Its `.usage.json` entry has `"created_by": "agent"` or `"agent_created": true`.
 
 Currently, only the **background self-improvement review fork** sets this marker
@@ -324,7 +324,7 @@ olyqa curator pin <skill>
 olyqa curator unpin <skill>
 ```
 
-The flag is stored as `"pinned": true` on the skill's entry in `~/.aro/skills/.usage.json`, so it survives across sessions.
+The flag is stored as `"pinned": true` on the skill's entry in `~/.olyqa/skills/.usage.json`, so it survives across sessions.
 
 Skills named in any cron job's `skills:` list are protected the same way for **auto-transitions** (the curator never stales/archives them while the reference remains), even when the job is paused or disabled. Prefer an explicit pin when you also want `skill_manage delete` blocked.
 
@@ -332,11 +332,11 @@ Only **agent-created** skills can be pinned — `olyqa curator pin` refuses on b
 
 A small set of **protected built-ins** can be hardcoded as never-archivable and never-consolidatable, regardless of `curator.prune_builtins`, pin state, or LLM judgment. These back load-bearing UX, so silently archiving one would turn its slash command into an "Unknown command" error with no signal to you. (The set is currently empty — `plan`, its original member, graduated to a built-in `/plan` command with no skill on disk.) Protected built-ins are filtered out of the curator's candidate list entirely, so the consolidation pass never sees them.
 
-If you want a stronger guarantee than "no deletion" — for instance, freezing a skill's content entirely while the agent still reads it — edit `~/.aro/skills/<name>/SKILL.md` directly with your editor. The pin guards tool-driven deletion, not your own filesystem access.
+If you want a stronger guarantee than "no deletion" — for instance, freezing a skill's content entirely while the agent still reads it — edit `~/.olyqa/skills/<name>/SKILL.md` directly with your editor. The pin guards tool-driven deletion, not your own filesystem access.
 
 ## Usage telemetry
 
-The curator maintains a sidecar at `~/.aro/skills/.usage.json` with one entry per skill:
+The curator maintains a sidecar at `~/.olyqa/skills/.usage.json` with one entry per skill:
 
 ```json
 {
@@ -365,10 +365,10 @@ Bundled and hub-installed skills are explicitly excluded from telemetry writes.
 
 ## Per-run reports
 
-Every curator run writes a timestamped directory under `~/.aro/logs/curator/`:
+Every curator run writes a timestamped directory under `~/.olyqa/logs/curator/`:
 
 ```
-~/.aro/logs/curator/
+~/.olyqa/logs/curator/
 └── 20260429-111512/
     ├── run.json      # machine-readable: full fidelity, stats, LLM output
     └── REPORT.md     # human-readable summary
@@ -397,13 +397,13 @@ If the curator archived something you still want:
 olyqa curator restore <skill-name>
 ```
 
-This moves the skill back from `~/.aro/skills/.archive/` to the active tree and resets its state to `active`. The restore refuses if a bundled or hub-installed skill has since been installed under the same name (would shadow upstream).
+This moves the skill back from `~/.olyqa/skills/.archive/` to the active tree and resets its state to `active`. The restore refuses if a bundled or hub-installed skill has since been installed under the same name (would shadow upstream).
 
 ## Disabling per environment
 
 The curator is on by default. To turn it off:
 
-- **For one profile only:** edit `~/.aro/config.yaml` (or the active profile's config) and set `curator.enabled: false`.
+- **For one profile only:** edit `~/.olyqa/config.yaml` (or the active profile's config) and set `curator.enabled: false`.
 - **For just one run:** `olyqa curator pause` — the pause persists across sessions; use `resume` to re-enable.
 
 The curator also refuses to run if `min_idle_hours` hasn't elapsed, so on an active dev machine it naturally only runs during quiet stretches.

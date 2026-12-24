@@ -37,7 +37,7 @@ olyqa config set API_SERVER_ENABLED true
 olyqa config set API_SERVER_KEY your-secret-key
 ```
 
-`olyqa config set` auto-routes the flag to `config.yaml` and the secret to `~/.aro/.env`. If the gateway is already running, restart it so the change takes effect:
+`olyqa config set` auto-routes the flag to `config.yaml` and the secret to `~/.olyqa/.env`. If the gateway is already running, restart it so the change takes effect:
 
 ```bash
 olyqa gateway stop && olyqa gateway
@@ -241,14 +241,14 @@ To run separate OLYQA instances per user — each with their own config, memory,
 
 ```bash
 olyqa profile create alice
-cat >> ~/.aro/profiles/alice/.env <<EOF
+cat >> ~/.olyqa/profiles/alice/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8650
 API_SERVER_KEY=alice-secret
 EOF
 
 olyqa profile create bob
-cat >> ~/.aro/profiles/bob/.env <<EOF
+cat >> ~/.olyqa/profiles/bob/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8651
 API_SERVER_KEY=bob-secret

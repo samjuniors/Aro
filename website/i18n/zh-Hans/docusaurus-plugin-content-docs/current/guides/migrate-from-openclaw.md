@@ -33,7 +33,7 @@ olyqa claw migrate --preset full --migrate-secrets --yes
 | `--preset <name>` | `full`（所有兼容设置）或 `user-data`（排除基础设施配置）。两种预设默认均不导入密钥——需显式传入 `--migrate-secrets`。 |
 | `--overwrite` | 冲突时覆盖已有 OLYQA 文件（默认：计划存在冲突时拒绝执行）。 |
 | `--migrate-secrets` | 包含 API 密钥。即使使用 `--preset full` 也需要显式指定——没有任何预设会静默导入密钥。 |
-| `--no-backup` | 跳过迁移前对 `~/.aro/` 的 zip 快照备份（默认在执行前写入单个还原点归档，位于 `~/.aro/backups/pre-migration-*.zip`；可通过 `olyqa import` 还原）。 |
+| `--no-backup` | 跳过迁移前对 `~/.olyqa/` 的 zip 快照备份（默认在执行前写入单个还原点归档，位于 `~/.olyqa/backups/pre-migration-*.zip`；可通过 `olyqa import` 还原）。 |
 | `--source <path>` | 自定义 OpenClaw 目录。 |
 | `--workspace-target <path>` | `AGENTS.md` 的放置位置。 |
 | `--skill-conflict <mode>` | `skip`（默认）、`overwrite` 或 `rename`。 |
@@ -45,11 +45,11 @@ olyqa claw migrate --preset full --migrate-secrets --yes
 
 | 内容 | OpenClaw 来源 | OLYQA 目标 | 备注 |
 |------|----------------|-------------------|-------|
-| Persona | `workspace/SOUL.md` | `~/.aro/SOUL.md` | 直接复制 |
+| Persona | `workspace/SOUL.md` | `~/.olyqa/SOUL.md` | 直接复制 |
 | 工作区指令 | `workspace/AGENTS.md` | `--workspace-target` 中的 `AGENTS.md` | 需要 `--workspace-target` 标志 |
-| 长期记忆 | `workspace/MEMORY.md` | `~/.aro/memories/MEMORY.md` | 解析为条目，与现有内容合并并去重，使用 `§` 分隔符 |
-| 用户档案 | `workspace/USER.md` | `~/.aro/memories/USER.md` | 与记忆相同的条目合并逻辑 |
-| 每日记忆文件 | `workspace/memory/*.md` | `~/.aro/memories/MEMORY.md` | 所有每日文件合并至主记忆 |
+| 长期记忆 | `workspace/MEMORY.md` | `~/.olyqa/memories/MEMORY.md` | 解析为条目，与现有内容合并并去重，使用 `§` 分隔符 |
+| 用户档案 | `workspace/USER.md` | `~/.olyqa/memories/USER.md` | 与记忆相同的条目合并逻辑 |
+| 每日记忆文件 | `workspace/memory/*.md` | `~/.olyqa/memories/MEMORY.md` | 所有每日文件合并至主记忆 |
 
 工作区文件还会在 `workspace.default/` 和 `workspace-main/` 作为备用路径进行检测（OpenClaw 在近期版本中将 `workspace/` 重命名为 `workspace-main/`，多 Agent 配置下使用 `workspace-{agentId}`）。
 
@@ -57,10 +57,10 @@ olyqa claw migrate --preset full --migrate-secrets --yes
 
 | 来源 | OpenClaw 位置 | OLYQA 目标 |
 |--------|------------------|-------------------|
-| 工作区 skills | `workspace/skills/` | `~/.aro/skills/openclaw-imports/` |
-| 托管/共享 skills | `~/.openclaw/skills/` | `~/.aro/skills/openclaw-imports/` |
-| 个人跨项目 skills | `~/.agents/skills/` | `~/.aro/skills/openclaw-imports/` |
-| 项目级共享 skills | `workspace/.agents/skills/` | `~/.aro/skills/openclaw-imports/` |
+| 工作区 skills | `workspace/skills/` | `~/.olyqa/skills/openclaw-imports/` |
+| 托管/共享 skills | `~/.openclaw/skills/` | `~/.olyqa/skills/openclaw-imports/` |
+| 个人跨项目 skills | `~/.agents/skills/` | `~/.olyqa/skills/openclaw-imports/` |
+| 项目级共享 skills | `workspace/.agents/skills/` | `~/.olyqa/skills/openclaw-imports/` |
 
 Skill 冲突由 `--skill-conflict` 处理：`skip` 保留现有 OLYQA skill，`overwrite` 替换，`rename` 创建带 `-imported` 后缀的副本。
 
@@ -70,7 +70,7 @@ Skill 冲突由 `--skill-conflict` 处理：`skip` 保留现有 OLYQA skill，`o
 |------|---------------------|-------------------|-------|
 | 默认模型 | `agents.defaults.model` | `config.yaml` → `model` | 可为字符串或 `{primary, fallbacks}` 对象 |
 | 自定义 providers | `models.providers.*` | `config.yaml` → `custom_providers` | 映射 `baseUrl`、`apiType`/`api`——同时处理短格式（"openai"、"anthropic"）和带连字符格式（"openai-completions"、"anthropic-messages"、"google-generative-ai"） |
-| Provider API 密钥 | `models.providers.*.apiKey` | `~/.aro/.env` | 需要 `--migrate-secrets`。参见下方 [API 密钥解析](#api-key-resolution) |
+| Provider API 密钥 | `models.providers.*.apiKey` | `~/.olyqa/.env` | 需要 `--migrate-secrets`。参见下方 [API 密钥解析](#api-key-resolution) |
 
 ### Agent 行为
 
@@ -120,7 +120,7 @@ TTS 设置从 OpenClaw 配置的**两个**位置读取，优先级如下：
 | OpenAI 模型 | `config.yaml` → `tts.openai.model` |
 | OpenAI 语音 | `config.yaml` → `tts.openai.voice` |
 | Edge TTS 语音 | `config.yaml` → `tts.edge.voice`（OpenClaw 将 "edge" 重命名为 "microsoft"——两者均可识别） |
-| TTS 资源文件 | `~/.aro/tts/`（文件复制） |
+| TTS 资源文件 | `~/.olyqa/tts/`（文件复制） |
 
 ### 消息平台
 
@@ -154,7 +154,7 @@ TTS 设置从 OpenClaw 配置的**两个**位置读取，优先级如下：
 
 ### 已归档（无对应 OLYQA 等效项）
 
-以下内容保存至 `~/.aro/migration/openclaw/<timestamp>/archive/` 供人工审查：
+以下内容保存至 `~/.olyqa/migration/openclaw/<timestamp>/archive/` 供人工审查：
 
 | 内容 | 归档文件 | 在 OLYQA 中的重建方式 |
 |------|-------------|--------------------------|
@@ -211,7 +211,7 @@ OpenClaw 配置中 token 和 API 密钥的值支持三种格式：
 
 1. **检查迁移报告** — 完成后打印，包含已迁移、已跳过和冲突项的计数。
 
-2. **审查归档文件** — `~/.aro/migration/openclaw/<timestamp>/archive/` 中的所有内容需要人工处理。
+2. **审查归档文件** — `~/.olyqa/migration/openclaw/<timestamp>/archive/` 中的所有内容需要人工处理。
 
 3. **开启新会话** — 导入的 skills 和记忆条目在新会话中生效，当前会话不受影响。
 
@@ -237,7 +237,7 @@ OpenClaw 配置中 token 和 API 密钥的值支持三种格式：
 
 ### 迁移后 skills 未出现
 
-导入的 skills 位于 `~/.aro/skills/openclaw-imports/`。开启新会话后生效，或运行 `/skills` 验证是否已加载。
+导入的 skills 位于 `~/.olyqa/skills/openclaw-imports/`。开启新会话后生效，或运行 `/skills` 验证是否已加载。
 
 ### TTS 语音未迁移
 

@@ -57,7 +57,7 @@ Copy the `https://...` URL — you'll set it as the webhook URL below. **Leave t
 
 ## Step 3: Configure OLYQA
 
-Add to `~/.aro/.env`:
+Add to `~/.olyqa/.env`:
 
 ```env
 LINE_CHANNEL_ACCESS_TOKEN=YOUR_LONG_LIVED_TOKEN
@@ -73,7 +73,7 @@ LINE_ALLOWED_ROOMS=R1234567890abcdef...           # optional room IDs
 LINE_PUBLIC_URL=https://my-tunnel.example.com
 ```
 
-Then in `~/.aro/config.yaml`:
+Then in `~/.olyqa/config.yaml`:
 
 ```yaml
 gateway:
@@ -136,7 +136,7 @@ LINE_SLOW_RESPONSE_THRESHOLD=0
 For the postback flow to fire reliably, suppress chatter that would consume the reply token before the threshold:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   interim_assistant_messages: false
   platforms:
@@ -183,7 +183,7 @@ Cron jobs with `deliver: line` route to `LINE_HOME_CHANNEL`. The adapter ships a
 
 **"invalid signature" on webhook verify.** The `Channel secret` was copied wrong, or your tunnel rewrote the request body. Verify with `curl -i https://<tunnel>/line/webhook/health` first — that should return `{"status":"ok","platform":"line"}`.
 
-**Bot receives nothing in groups.** Check `LINE_ALLOWED_GROUPS` includes the `C...` group ID. To find a group ID, send a test message and grep `~/.aro/logs/gateway.log` for `LINE: rejecting unauthorized source` — the rejected source dict has the IDs.
+**Bot receives nothing in groups.** Check `LINE_ALLOWED_GROUPS` includes the `C...` group ID. To find a group ID, send a test message and grep `~/.olyqa/logs/gateway.log` for `LINE: rejecting unauthorized source` — the rejected source dict has the IDs.
 
 **`send_image` fails with "LINE_PUBLIC_URL must be set".** LINE's Messaging API does not accept binary uploads — images, audio, and video must be reachable HTTPS URLs. Set `LINE_PUBLIC_URL` to the tunnel's public hostname and the adapter will serve files from `/line/media/<token>/<filename>` automatically.
 

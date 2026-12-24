@@ -50,18 +50,18 @@ This skill is a gateway to two open-source bioinformatics skill libraries. Inste
 2. Clone the relevant repo (shallow clone to save time):
    ```bash
    # bioSkills (reference material)
-   git clone --depth 1 https://github.com/GPTomics/bioSkills.git ~/.aro/cache/scratch/bioSkills
+   git clone --depth 1 https://github.com/GPTomics/bioSkills.git ~/.olyqa/cache/scratch/bioSkills
 
    # ClawBio (runnable pipelines)
-   git clone --depth 1 https://github.com/ClawBio/ClawBio.git ~/.aro/cache/scratch/ClawBio
+   git clone --depth 1 https://github.com/ClawBio/ClawBio.git ~/.olyqa/cache/scratch/ClawBio
    ```
 3. Read the specific skill:
    ```bash
    # bioSkills — each skill is at: <category>/<skill-name>/SKILL.md
-   cat ~/.aro/cache/scratch/bioSkills/variant-calling/gatk-variant-calling/SKILL.md
+   cat ~/.olyqa/cache/scratch/bioSkills/variant-calling/gatk-variant-calling/SKILL.md
 
    # ClawBio — each skill is at: skills/<skill-name>/
-   cat ~/.aro/cache/scratch/ClawBio/skills/pharmgx-reporter/README.md
+   cat ~/.olyqa/cache/scratch/ClawBio/skills/pharmgx-reporter/README.md
    ```
 4. Follow the fetched skill as reference material. These are NOT Hermes-format skills — treat them as expert domain guides. They contain correct parameters, proper tool flags, and validated pipelines.
 

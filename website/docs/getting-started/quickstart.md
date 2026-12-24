@@ -166,8 +166,8 @@ You can switch providers at any time with `olyqa model` — no lock-in. For a fu
 
 OLYQA separates secrets from normal config:
 
-- **Secrets and tokens** → `~/.aro/.env`
-- **Non-secret settings** → `~/.aro/config.yaml`
+- **Secrets and tokens** → `~/.olyqa/.env`
+- **Non-secret settings** → `~/.olyqa/config.yaml`
 
 The easiest way to set values correctly is through the CLI:
 
@@ -294,7 +294,7 @@ is not available on every architecture. See [Voice Mode](../user-guide/features/
 
 Skills are on-demand instruction documents that teach OLYQA how to do a specific task — deploy to Kubernetes, open a GitHub PR, fine-tune a model, search for GIFs. Each is a `SKILL.md` file with a name, a description, and a step-by-step procedure. The agent reads the short descriptions for free and only loads a skill's full content when a task actually calls for it, so adding skills doesn't bloat every request.
 
-OLYQA ships with a catalog of bundled skills already installed in `~/.aro/skills/`. You can add more from the Skills Hub, or write your own.
+OLYQA ships with a catalog of bundled skills already installed in `~/.olyqa/skills/`. You can add more from the Skills Hub, or write your own.
 
 **Browse and install from the hub:**
 
@@ -320,7 +320,7 @@ See [Skills System](../user-guide/features/skills.md) for writing your own, exte
 ### MCP servers
 
 ```yaml
-# Add to ~/.aro/config.yaml
+# Add to ~/.olyqa/config.yaml
 mcp_servers:
   github:
     command: npx
@@ -337,7 +337,7 @@ ACP support ships with the standard `[all]` extras, so the curl installer alread
 olyqa acp
 ```
 
-(If you installed without `[all]`, run `cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
+(If you installed without `[all]`, run `cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"` first.)
 
 See [ACP Editor Integration](../user-guide/features/acp.md).
 

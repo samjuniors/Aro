@@ -233,7 +233,7 @@ The continuation prompt is a plain user-role message appended to history. It doe
 
 ## Configuration
 
-Add to `~/.aro/config.yaml`:
+Add to `~/.olyqa/config.yaml`:
 
 ```yaml
 goals:
@@ -261,31 +261,31 @@ The judge call is small (~200 output tokens) and runs once per turn, so a cheap 
 ## Example walkthrough
 
 ```
-You: /goal Create four files ~/.aro/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
+You: /goal Create four files ~/.olyqa/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
-  ⊙ Goal set (20-turn budget): Create four files ~/.aro/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
+  ⊙ Goal set (20-turn budget): Create four files ~/.olyqa/cache/scratch/note_{1..4}.txt, one per turn, each containing its number as text
 
-OLYQA: Creating ~/.aro/cache/scratch/note_1.txt now.
-  💻 echo "1" > ~/.aro/cache/scratch/note_1.txt   (0.1s)
-  I've created ~/.aro/cache/scratch/note_1.txt with the content "1". I'll continue with the remaining files on the next turn as you specified.
+OLYQA: Creating ~/.olyqa/cache/scratch/note_1.txt now.
+  💻 echo "1" > ~/.olyqa/cache/scratch/note_1.txt   (0.1s)
+  I've created ~/.olyqa/cache/scratch/note_1.txt with the content "1". I'll continue with the remaining files on the next turn as you specified.
 
   ↻ Continuing toward goal (1/20): Only 1 of 4 files has been created; 3 files remain.
 
 OLYQA: [Continuing toward your standing goal]
-  💻 echo "2" > ~/.aro/cache/scratch/note_2.txt   (0.1s)
-  Created ~/.aro/cache/scratch/note_2.txt. Two more to go.
+  💻 echo "2" > ~/.olyqa/cache/scratch/note_2.txt   (0.1s)
+  Created ~/.olyqa/cache/scratch/note_2.txt. Two more to go.
 
   ↻ Continuing toward goal (2/20): 2 of 4 files created; 2 remain.
 
 OLYQA: [Continuing toward your standing goal]
-  💻 echo "3" > ~/.aro/cache/scratch/note_3.txt   (0.1s)
-  Created ~/.aro/cache/scratch/note_3.txt.
+  💻 echo "3" > ~/.olyqa/cache/scratch/note_3.txt   (0.1s)
+  Created ~/.olyqa/cache/scratch/note_3.txt.
 
   ↻ Continuing toward goal (3/20): 3 of 4 files created; 1 remains.
 
 OLYQA: [Continuing toward your standing goal]
-  💻 echo "4" > ~/.aro/cache/scratch/note_4.txt   (0.1s)
-  All four files have been created: ~/.aro/cache/scratch/note_1.txt through ~/.aro/cache/scratch/note_4.txt, each containing its number.
+  💻 echo "4" > ~/.olyqa/cache/scratch/note_4.txt   (0.1s)
+  All four files have been created: ~/.olyqa/cache/scratch/note_1.txt through ~/.olyqa/cache/scratch/note_4.txt, each containing its number.
 
   ✓ Goal achieved: All four files were created with the specified content, completing the goal.
 

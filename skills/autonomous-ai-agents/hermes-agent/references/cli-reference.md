@@ -147,5 +147,5 @@ Plugin- and provider-supplied subcommands (e.g. `hermes photon setup`) only appe
 | Skills catalog | `olyqa skills browse` · [Skills catalog](https://hermes-agent.nousresearch.com/docs/reference/skills-catalog) |
 | Provider setup | `olyqa model` · [Providers guide](https://hermes-agent.nousresearch.com/docs/integrations/providers) |
 | Env variables | `olyqa config env-path` · [Env vars reference](https://hermes-agent.nousresearch.com/docs/reference/environment-variables) |
-| Gateway logs | `~/.aro/logs/gateway.log` (or `olyqa logs`) |
+| Gateway logs | `~/.olyqa/logs/gateway.log` (or `olyqa logs`) |
 | Sessions | `olyqa sessions browse` (reads state.db) |

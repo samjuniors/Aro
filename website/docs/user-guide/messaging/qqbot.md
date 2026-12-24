@@ -39,7 +39,7 @@ Select **QQ Bot** from the platform list and follow the prompts.
 
 ### Manual configuration
 
-Set the required environment variables in `~/.aro/.env`:
+Set the required environment variables in `~/.olyqa/.env`:
 
 ```bash
 QQ_APP_ID=your-app-id
@@ -64,7 +64,7 @@ QQ_CLIENT_SECRET=your-app-secret
 
 ## Advanced Configuration
 
-For fine-grained control, add platform settings to `~/.aro/config.yaml`:
+For fine-grained control, add platform settings to `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:

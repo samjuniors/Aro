@@ -54,12 +54,12 @@ functionality is covered by the `nearby` command below, with the same
 
 Python 3.8+ (stdlib only — no pip installs needed).
 
-Script path: `~/.aro/skills/maps/scripts/maps_client.py`
+Script path: `~/.olyqa/skills/maps/scripts/maps_client.py`
 
 ## Commands
 
 ```bash
-MAPS=~/.aro/skills/maps/scripts/maps_client.py
+MAPS=~/.olyqa/skills/maps/scripts/maps_client.py
 ```
 
 ### search — Geocode a place name
@@ -202,9 +202,9 @@ current.
 ## Verification
 
 ```bash
-python ~/.aro/skills/maps/scripts/maps_client.py search "Statue of Liberty"
+python ~/.olyqa/skills/maps/scripts/maps_client.py search "Statue of Liberty"
 # Should return lat ~40.689, lon ~-74.044
 
-python ~/.aro/skills/maps/scripts/maps_client.py nearby --near "Times Square" --category restaurant --limit 3
+python ~/.olyqa/skills/maps/scripts/maps_client.py nearby --near "Times Square" --category restaurant --limit 3
 # Should return a list of restaurants within ~500m of Times Square
 ```

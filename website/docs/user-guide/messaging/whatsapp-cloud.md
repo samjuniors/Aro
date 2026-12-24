@@ -84,7 +84,7 @@ Temporary access tokens expire after **24 hours**, which means a token generated
    - `whatsapp_business_messaging`
    - `whatsapp_business_management`
 5. Set **token expiration: Never**.
-6. Copy the token → update `WHATSAPP_CLOUD_ACCESS_TOKEN` in `~/.aro/.env` → restart the gateway.
+6. Copy the token → update `WHATSAPP_CLOUD_ACCESS_TOKEN` in `~/.olyqa/.env` → restart the gateway.
 
 System User tokens don't expire unless you explicitly revoke them.
 
@@ -146,7 +146,7 @@ Once your tunnel is running:
    ```bash
    python -c "import secrets; print(secrets.token_urlsafe(32))"
    ```
-   Save it as `WHATSAPP_CLOUD_VERIFY_TOKEN` in `~/.aro/.env`.
+   Save it as `WHATSAPP_CLOUD_VERIFY_TOKEN` in `~/.olyqa/.env`.
 3. Start the OLYQA gateway: `olyqa gateway`.
 4. In the Meta App Dashboard → **WhatsApp → Configuration** (or **Use cases → Customize → Configuration** depending on UI version) → click **Edit** on the Webhook section.
 5. Fill in:
@@ -184,7 +184,7 @@ Up to 5 numbers in dev mode.  Going to App Review removes this limit.
 
 ## Allowlist (Hermes-side)
 
-In addition to Meta's recipient whitelist, OLYQA has its own per-platform allowlist that controls **which incoming messages the agent processes**.  Add to `~/.aro/.env`:
+In addition to Meta's recipient whitelist, OLYQA has its own per-platform allowlist that controls **which incoming messages the agent processes**.  Add to `~/.olyqa/.env`:
 
 ```bash
 # Comma-separated phone numbers, country code, no '+' / spaces / dashes
@@ -217,7 +217,7 @@ The `olyqa whatsapp-cloud` wizard prints these links at the end of setup. None o
 
 ## Configuration reference
 
-All settings live in `~/.aro/.env`.  Required values are in **bold**.
+All settings live in `~/.olyqa/.env`.  Required values are in **bold**.
 
 | Variable | Default | Description |
 |---|---|---|
@@ -332,7 +332,7 @@ Meta's default throughput is **80 messages/second per business phone number**, w
 Almost always one of:
 
 - **Tunnel URL is wrong or stale** — cloudflared quick tunnels rotate.  Get a fresh URL and update both `.env` and Meta's dashboard.
-- **Verify token mismatch** — the token in `~/.aro/.env`'s `WHATSAPP_CLOUD_VERIFY_TOKEN` must match exactly what you typed into Meta's dashboard.  Run the curl probe above to confirm the gateway's verify handshake works locally first.
+- **Verify token mismatch** — the token in `~/.olyqa/.env`'s `WHATSAPP_CLOUD_VERIFY_TOKEN` must match exactly what you typed into Meta's dashboard.  Run the curl probe above to confirm the gateway's verify handshake works locally first.
 - **Gateway not running** — check `olyqa gateway` is up.
 - **App Secret not set** — without it, OLYQA refuses inbound POSTs with 503.  Meta interprets that as "can't validate."
 

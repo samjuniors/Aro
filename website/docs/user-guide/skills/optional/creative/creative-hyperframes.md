@@ -71,7 +71,7 @@ Full CLI reference: [references/cli.md](https://github.com/samjuniors/OLYQA/blob
 ## Setup (one-time)
 
 ```bash
-bash "$(dirname "$(find ~/.aro/skills -path '*/hyperframes/SKILL.md' 2>/dev/null | head -1)")/scripts/setup.sh"
+bash "$(dirname "$(find ~/.olyqa/skills -path '*/hyperframes/SKILL.md' 2>/dev/null | head -1)")/scripts/setup.sh"
 ```
 
 The script:

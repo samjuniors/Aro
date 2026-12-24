@@ -3,10 +3,12 @@
 > **Fork note (samjuniors):** user-facing surfaces of this fork are branded
 > **OLYQA** (previously Aro; see `NOTICE`, `docs/brand/BRAND.md`). Install
 > identifiers keep their Aro spelling on purpose so existing installs update in
-> place: the `aro` command (an old name for `olyqa`), `~/.aro` user data, `ARO_*` env vars, `aro_*` modules,
+> place: the `aro` command (an old name for `olyqa`), `ARO_*` env vars, `aro_*` modules,
 > the `com.samjuniors.aro*` app ids and the desktop userData folder
 > (`apps/desktop/product-identity.cjs`). Internal `hermes_*` shims and `HERMES_*`
-> env vars are unchanged too. See `docs/brand/BRAND.md` and `NOTICE` for identity and attribution guidance.
+> env vars are unchanged too. User data lives in `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows) since
+> 1.0.0; the installers copy a pre-1.0.0 `~/.aro` over once (`aro_migration.py`). See `docs/brand/BRAND.md`
+> and `NOTICE` for identity and attribution guidance.
 
 Instructions for AI coding assistants and developers working on the OLYQA codebase.
 This root file holds only what applies everywhere. Each area has its own `AGENTS.md` (aim for

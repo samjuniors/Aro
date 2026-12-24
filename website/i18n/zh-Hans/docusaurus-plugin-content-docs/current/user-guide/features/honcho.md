@@ -39,13 +39,13 @@ olyqa memory setup    # 从 provider 列表中选择 "honcho"
 或手动配置：
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 memory:
   provider: honcho
 ```
 
 ```bash
-echo 'HONCHO_API_KEY=***' >> ~/.aro/.env
+echo 'HONCHO_API_KEY=***' >> ~/.olyqa/.env
 ```
 
 在 [honcho.dev](https://honcho.dev) 获取 API key。

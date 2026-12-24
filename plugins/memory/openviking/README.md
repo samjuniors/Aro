@@ -42,8 +42,8 @@ olyqa config set memory.provider openviking
 ```
 
 Add the connection settings to the active profile's `.env` file. For the
-default profile that is `~/.aro/.env`; for a named profile use
-`~/.aro/profiles/<profile>/.env`.
+default profile that is `~/.olyqa/.env`; for a named profile use
+`~/.olyqa/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933

@@ -16,7 +16,7 @@ olyqa memory setup    # select "retaindb"
 Or manually:
 ```bash
 olyqa config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.aro/.env
+echo "RETAINDB_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
 ## Config

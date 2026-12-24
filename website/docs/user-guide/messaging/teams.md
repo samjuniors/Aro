@@ -93,7 +93,7 @@ The CLI outputs your `CLIENT_ID`, `CLIENT_SECRET`, and `TENANT_ID`, plus an inst
 
 ## Step 4: Configure Environment Variables
 
-Add to `~/.aro/.env`:
+Add to `~/.olyqa/.env`:
 
 ```bash
 # Required
@@ -117,7 +117,7 @@ cd /path/to/hermes-agent
 HERMES_UID=$(id -u) HERMES_GID=$(id -g) docker compose up -d gateway
 ```
 
-**Native / systemd install** (typical `olyqa` one-liner installer under `~/.aro/hermes-agent`):
+**Native / systemd install** (typical `olyqa` one-liner installer under `~/.olyqa/hermes-agent`):
 
 ```bash
 olyqa gateway restart
@@ -178,7 +178,7 @@ Open the printed link in your browser — it opens directly in the Teams client.
 
 ### config.yaml
 
-Alternatively, configure via `~/.aro/config.yaml`:
+Alternatively, configure via `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -270,7 +270,7 @@ Make sure the public HTTPS endpoint is reachable from the internet and uses a va
 | Logs show `"UNKNOWN / HTTP/1.0" 400` when Teams sends a message | The tunnel or reverse proxy is forwarding HTTPS to OLYQA's plain HTTP listener. Terminate TLS at the proxy and forward HTTP to port `3978` |
 | `KeyError: 'teams'` in logs | Restart the container — this is fixed in the current version |
 | Bot responds with auth errors | Verify `TEAMS_CLIENT_ID`, `TEAMS_CLIENT_SECRET`, and `TEAMS_TENANT_ID` are all set correctly |
-| `No inference provider configured` | Check that `ANTHROPIC_API_KEY` (or another provider key) is set in `~/.aro/.env` |
+| `No inference provider configured` | Check that `ANTHROPIC_API_KEY` (or another provider key) is set in `~/.olyqa/.env` |
 | Bot receives messages but ignores them | Your AAD object ID may not be in `TEAMS_ALLOWED_USERS`. Run `teams status --verbose` to find it |
 | Tunnel URL changes on restart | devtunnel URLs are persistent if you use a named tunnel (`devtunnel create hermes-bot`). ngrok and cloudflared generate a new URL each run unless you have a paid plan — update the bot endpoint with `teams app update` when it changes |
 | Teams shows "This bot is not responding" | The webhook returned an error. Check `docker logs hermes` / `olyqa gateway status -l` for tracebacks |
@@ -286,7 +286,7 @@ Make sure the public HTTPS endpoint is reachable from the internet and uses a va
 Treat `TEAMS_CLIENT_SECRET` like a password — rotate it periodically via the Azure portal or Teams CLI.
 :::
 
-- Store credentials in `~/.aro/.env` with permissions `600` (`chmod 600 ~/.aro/.env`)
+- Store credentials in `~/.olyqa/.env` with permissions `600` (`chmod 600 ~/.olyqa/.env`)
 - The bot only accepts messages from users in `TEAMS_ALLOWED_USERS`; unauthorized messages are silently dropped
 - Your public endpoint (`/api/messages`) is authenticated by the Teams Bot Framework — requests without valid JWTs are rejected
 

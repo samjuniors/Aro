@@ -133,7 +133,7 @@ In the desktop app, hover the microphone in the composer and click the ear
 that fans out of it. The ear is solid when the wake word is listening.
 
 The toggle IS the setting: turning the wake word on or off — via `/wake` or the
-desktop ear button — also writes `wake_word.enabled` to `~/.aro/config.yaml`,
+desktop ear button — also writes `wake_word.enabled` to `~/.olyqa/config.yaml`,
 so your choice persists across sessions. You can also flip it by hand:
 
 ```yaml
@@ -302,10 +302,10 @@ wake_word:
   provider: porcupine
   phrase: "hey hermes"
   porcupine:
-    keyword: ~/.aro/wakewords/hey_hermes.ppn
+    keyword: ~/.olyqa/wakewords/hey_hermes.ppn
 ```
 
-Set your access key in `~/.aro/.env`:
+Set your access key in `~/.olyqa/.env`:
 
 ```bash
 PORCUPINE_ACCESS_KEY=your-key-here

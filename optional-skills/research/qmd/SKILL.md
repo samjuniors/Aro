@@ -226,7 +226,7 @@ without needing to load this skill.
 
 ### Option A: Stdio Mode (Simple)
 
-Add to `~/.aro/config.yaml`:
+Add to `~/.olyqa/config.yaml`:
 
 ```yaml
 mcp_servers:

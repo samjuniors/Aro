@@ -13,8 +13,8 @@ User data normally lives outside the application:
 
 | Host | Default data location |
 |---|---|
-| Linux, macOS, WSL, Termux | `~/.aro/` |
-| Native Windows | `%LOCALAPPDATA%\aro\` |
+| Linux, macOS, WSL, Termux | `~/.olyqa/` |
+| Native Windows | `%LOCALAPPDATA%\olyqa\` |
 | Official Docker container | `/opt/data/`, mapped to host storage |
 
 `HERMES_HOME` and the selected profile can override these defaults. Record the

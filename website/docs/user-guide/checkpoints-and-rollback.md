@@ -15,14 +15,14 @@ Enable checkpoints per-session with `--checkpoints`:
 olyqa chat --checkpoints
 ```
 
-Or enable globally in `~/.aro/config.yaml`:
+Or enable globally in `~/.olyqa/config.yaml`:
 
 ```yaml
 checkpoints:
   enabled: true
 ```
 
-This safety net is powered by an internal **Checkpoint Manager** that keeps a single shared shadow git repository under `~/.aro/checkpoints/store/` — your real project `.git` is never touched. Every project the agent works in shares the same store, so git's content-addressable object DB deduplicates across projects and across turns.
+This safety net is powered by an internal **Checkpoint Manager** that keeps a single shared shadow git repository under `~/.olyqa/checkpoints/store/` — your real project `.git` is never touched. Every project the agent works in shares the same store, so git's content-addressable object DB deduplicates across projects and across turns.
 
 ## What Triggers a Checkpoint
 
@@ -63,7 +63,7 @@ At a high level:
 - OLYQA detects when tools are about to **modify files** in your working tree.
 - Once per conversation turn (per directory), it:
   - Resolves a reasonable project root for the file.
-  - Initialises or reuses the **single shared shadow store** at `~/.aro/checkpoints/store/`.
+  - Initialises or reuses the **single shared shadow store** at `~/.olyqa/checkpoints/store/`.
   - Stages into a per-project index, builds a tree, and commits to a per-project ref (`refs/hermes/<project-hash>`).
 - These per-project refs form a checkpoint history that you can inspect and restore via `/rollback`.
 
@@ -73,7 +73,7 @@ flowchart LR
   agent["AIAgent\n(run_agent.py)"]
   tools["File & terminal tools"]
   cpMgr["CheckpointManager"]
-  store["Shared shadow store\n~/.aro/checkpoints/store/"]
+  store["Shared shadow store\n~/.olyqa/checkpoints/store/"]
 
   user --> agent
   agent -->|"tool call"| tools
@@ -85,7 +85,7 @@ flowchart LR
 
 ## Configuration
 
-Configure in `~/.aro/config.yaml`:
+Configure in `~/.olyqa/config.yaml`:
 
 ```yaml
 checkpoints:
@@ -94,7 +94,7 @@ checkpoints:
   max_total_size_mb: 500      # hard cap on total store size; oldest commits dropped
   max_file_size_mb: 10        # skip any single file larger than this
 
-  # Auto-maintenance (on by default): sweep ~/.aro/checkpoints/ in the
+  # Auto-maintenance (on by default): sweep ~/.olyqa/checkpoints/ in the
   # background — the CLI on a helper thread right after launch, the gateway
   # on its housekeeping tick — and delete project entries whose last_touch is
   # older than retention_days. Runs at most once per min_interval_hours,
@@ -268,7 +268,7 @@ With a container terminal backend (`docker`, `singularity`, `modal`, `daytona`, 
 ## Where Checkpoints Live
 
 ```text
-~/.aro/checkpoints/
+~/.olyqa/checkpoints/
   ├── store/                 # single shared bare git repo
   │   ├── HEAD, objects/     # git internals (shared across projects)
   │   ├── refs/hermes/<hash> # per-project branch tip
@@ -286,9 +286,9 @@ The sibling `.checkpoints.lock` coordinates processes and survives a store clear
 
 ### Migration from v1
 
-Before the v2 rewrite, each working directory got its own complete shadow git repo directly under `~/.aro/checkpoints/<hash>/`. That layout couldn't dedup objects across projects and had a documented no-op pruner — the store would grow without bound.
+Before the v2 rewrite, each working directory got its own complete shadow git repo directly under `~/.olyqa/checkpoints/<hash>/`. That layout couldn't dedup objects across projects and had a documented no-op pruner — the store would grow without bound.
 
-On first v2 run, any pre-v2 shadow repos are moved into `~/.aro/checkpoints/legacy-<timestamp>/` so the new single-store layout starts clean. Old `/rollback` history is still reachable by manually inspecting the legacy archive with `git`; once you're confident you don't need it, run:
+On first v2 run, any pre-v2 shadow repos are moved into `~/.olyqa/checkpoints/legacy-<timestamp>/` so the new single-store layout starts clean. Old `/rollback` history is still reachable by manually inspecting the legacy archive with `git`; once you're confident you don't need it, run:
 
 ```bash
 olyqa checkpoints clear-legacy

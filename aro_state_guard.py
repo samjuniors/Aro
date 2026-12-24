@@ -31,9 +31,9 @@ def _real_platform_state_root() -> Optional[Path]:
         home = Path(os.path.expanduser("~"))
         if sys.platform == "win32":
             base = os.environ.get("LOCALAPPDATA", "").strip()
-            root = Path(base) / "aro" if base else home / "AppData" / "Local" / "aro"
+            root = Path(base) / "olyqa" if base else home / "AppData" / "Local" / "olyqa"
         else:
-            root = home / ".aro"
+            root = home / ".olyqa"
         return root.resolve()
     except Exception:
         return None

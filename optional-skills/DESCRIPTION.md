@@ -3,13 +3,13 @@
 Official skills maintained by Nous Research that are **not activated by default**.
 
 These skills ship with the hermes-agent repository but are not copied to
-`~/.aro/skills/` during setup. They are discoverable via the Skills Hub:
+`~/.olyqa/skills/` during setup. They are discoverable via the Skills Hub:
 
 ```bash
 olyqa skills browse               # browse all skills, official shown first
 olyqa skills browse --source official  # browse only official optional skills
 olyqa skills search <query>       # finds optional skills labeled "official"
-olyqa skills install <identifier> # copies to ~/.aro/skills/ and activates
+olyqa skills install <identifier> # copies to ~/.olyqa/skills/ and activates
 ```
 
 ## Why optional?

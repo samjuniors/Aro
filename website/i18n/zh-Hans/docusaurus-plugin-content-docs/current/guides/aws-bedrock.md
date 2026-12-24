@@ -18,7 +18,7 @@ OLYQA 通过 **Converse API** 原生支持 Amazon Bedrock——而非 OpenAI 兼
   - `AWS_ACCESS_KEY_ID` + `AWS_SECRET_ACCESS_KEY` 环境变量
   - `AWS_PROFILE`（用于 SSO 或命名配置文件）
   - `aws configure`（用于本地开发）
-- **boto3** — 通过 `cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"` 安装
+- **boto3** — 通过 `cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"` 安装
 - **IAM 权限** — 至少需要：
   - `bedrock:InvokeModel` 和 `bedrock:InvokeModelWithResponseStream`（用于推理）
   - `bedrock:ListFoundationModels` 和 `bedrock:ListInferenceProfiles`（用于模型发现）
@@ -31,7 +31,7 @@ OLYQA 通过 **Converse API** 原生支持 Amazon Bedrock——而非 OpenAI 兼
 
 ```bash
 # 安装并启用 Bedrock 支持
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['bedrock'], explicit=True)"
 
 # 选择 Bedrock 作为提供商
 olyqa model
@@ -44,7 +44,7 @@ olyqa chat
 
 ## 配置
 
-运行 `olyqa model` 后，你的 `~/.aro/config.yaml` 将包含以下内容：
+运行 `olyqa model` 后，你的 `~/.olyqa/config.yaml` 将包含以下内容：
 
 ```yaml
 model:

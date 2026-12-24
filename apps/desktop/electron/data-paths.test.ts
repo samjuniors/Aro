@@ -24,7 +24,7 @@ test('default data roots append the suffix literally on each platform', (): void
     const home: string = platform === 'win32' ? 'C:\\Users\\test' : '/home/test'
     const local: string = paths.join(home, 'AppData', 'Local')
     const userData: string = paths.join(home, 'app-data', 'Hermes')
-    const base: string = platform === 'win32' ? paths.join(local, 'aro') : paths.join(home, '.aro')
+    const base: string = platform === 'win32' ? paths.join(local, 'olyqa') : paths.join(home, '.olyqa')
 
     for (const suffix of ['', '-asdfasdf', 'magic-test', ' spaced ']) {
       const env: NodeJS.ProcessEnv = { LOCALAPPDATA: local, HERMES_DATA_DIR_SUFFIX: suffix }
@@ -98,4 +98,14 @@ test('a home whose runtime is an upstream Hermes checkout is foreign; an OLYQA o
   assert.equal(isForeignHermesHome(home, target => aro.has(target)), false)
   assert.equal(isForeignHermesHome(home, () => false), false)
   assert.equal(isForeignHermesHome(undefined, () => true), false)
+})
+
+test('an updated pre-1.0.0 install keeps ~/.aro until ~/.olyqa exists', (): void => {
+  const home = '/home/test'
+  const legacyOnly = (candidate: string): boolean => candidate === '/home/test/.aro/config.yaml'
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', legacyOnly), '/home/test/.aro')
+
+  const both = (candidate: string): boolean => legacyOnly(candidate) || candidate === '/home/test/.olyqa'
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', both), '/home/test/.olyqa')
+  assert.equal(platformDefaultHermesHome(home, {}, 'linux', (): boolean => false), '/home/test/.olyqa')
 })

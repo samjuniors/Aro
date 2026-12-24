@@ -14,7 +14,7 @@ OLYQA automatically saves every conversation as a session. Sessions enable conve
 
 Every conversation — whether from the CLI, Telegram, Discord, Slack, WhatsApp, Signal, Matrix, Teams, or any other messaging platform — is stored as a session with full message history. Sessions are tracked in:
 
-1. **SQLite database** (`~/.aro/state.db`) — structured session metadata with FTS5 full-text search, plus full message history
+1. **SQLite database** (`~/.olyqa/state.db`) — structured session metadata with FTS5 full-text search, plus full message history
 
 The SQLite database stores:
 - Session ID, source platform, user ID
@@ -125,7 +125,7 @@ This looks up the most recent `cli` session from the SQLite database and loads i
 
 #### Per-Terminal Continue
 
-A bare `-c` is terminal-aware: each CLI session drops a small breadcrumb file under `~/.aro/terminal-sessions/` keyed by the terminal it runs in (tty device, tmux pane, kitty window, wezterm pane, Zellij pane, Windows Terminal session, ...). When you run `olyqa -c` again in the *same* terminal, OLYQA resumes that terminal's own session — so two panes side by side each continue their own conversation instead of both grabbing the globally most-recent one. If there's no breadcrumb for the terminal (first use, deleted session, or a stale breadcrumb older than 30 days), `-c` falls back to the most-recent-session behavior. `-c "name"` and `--resume` are unaffected. Disable with `session.terminal_continue: false` in `config.yaml`.
+A bare `-c` is terminal-aware: each CLI session drops a small breadcrumb file under `~/.olyqa/terminal-sessions/` keyed by the terminal it runs in (tty device, tmux pane, kitty window, wezterm pane, Zellij pane, Windows Terminal session, ...). When you run `olyqa -c` again in the *same* terminal, OLYQA resumes that terminal's own session — so two panes side by side each continue their own conversation instead of both grabbing the globally most-recent one. If there's no breadcrumb for the terminal (first use, deleted session, or a stale breadcrumb older than 30 days), `-c` falls back to the most-recent-session behavior. `-c "name"` and `--resume` are unaffected. Disable with `session.terminal_continue: false` in `config.yaml`.
 
 ### Resume by Name
 
@@ -211,7 +211,7 @@ The recap:
 - **Caps** at the last 10 exchanges with a "... N earlier messages ..." indicator
 - Uses **dim styling** to distinguish from the active conversation
 
-To disable the recap and keep the minimal one-liner behavior, set in `~/.aro/config.yaml`:
+To disable the recap and keep the minimal one-liner behavior, set in `~/.olyqa/config.yaml`:
 
 ```yaml
 display:
@@ -436,7 +436,7 @@ Trace exports are secret-redacted by default (they're meant to leave the machine
 
 #### Markdown / QMD
 
-Pass `--format md` or `--format qmd` when you want a readable, file-based archive before hiding or deleting old sessions. Markdown/QMD exports write one file per session into a directory (default: `~/.aro/session-exports`).
+Pass `--format md` or `--format qmd` when you want a readable, file-based archive before hiding or deleting old sessions. Markdown/QMD exports write one file per session into a directory (default: `~/.olyqa/session-exports`).
 
 ```bash
 # Export one session to Markdown
@@ -673,7 +673,7 @@ Repair is deliberately **not automatic**: if the chat has since built up a
 second history, choosing which thread it continues is your call. The stranded
 conversation stays readable via `/resume` and session search either way —
 routing is the only thing the repair changes. Back up first
-(`cp ~/.aro/state.db ~/.aro/state.db.bak`).
+(`cp ~/.olyqa/state.db ~/.olyqa/state.db.bak`).
 
 ### Repair Degraded Stored Prompts
 
@@ -783,7 +783,7 @@ did not apply. The self-service conversion is:
 # stop every process using the profile's store first (gateway, dashboard, CLIs, cron)
 olyqa sessions set-journal-mode delete     # WAL -> rollback journal
 olyqa sessions set-journal-mode wal        # back to WAL
-olyqa sessions set-journal-mode delete --db ~/.aro/kanban.db   # another OLYQA store
+olyqa sessions set-journal-mode delete --db ~/.olyqa/kanban.db   # another OLYQA store
 ```
 
 The command refuses — naming each PID and command — while any process still
@@ -1026,16 +1026,16 @@ holds across gateway crashes, restarts, and updates:
 
 | What | Path | Description |
 |------|------|-------------|
-| SQLite database | `~/.aro/state.db` | All session metadata + messages with FTS5 |
-| Gateway messages    | `~/.aro/state.db`   | SQLite — canonical store for all session messages |
-| Gateway routing index | `gateway_routing` table in `~/.aro/state.db` | Maps session keys to active session IDs (origin metadata, expiry flags) |
-| Legacy routing mirror | `~/.aro/sessions/sessions.json` | Backward-compat mirror of the routing index, written when `gateway.write_sessions_json: true` (the default) |
+| SQLite database | `~/.olyqa/state.db` | All session metadata + messages with FTS5 |
+| Gateway messages    | `~/.olyqa/state.db`   | SQLite — canonical store for all session messages |
+| Gateway routing index | `gateway_routing` table in `~/.olyqa/state.db` | Maps session keys to active session IDs (origin metadata, expiry flags) |
+| Legacy routing mirror | `~/.olyqa/sessions/sessions.json` | Backward-compat mirror of the routing index, written when `gateway.write_sessions_json: true` (the default) |
 
 The SQLite database uses WAL mode for concurrent readers and a single writer, which suits the gateway's multi-platform architecture well.
 
 :::warning `sessions.json` is not the session list
 The gateway routing index lives in the `gateway_routing` table inside
-`state.db`; `~/.aro/sessions/sessions.json` is a **legacy mirror** of it,
+`state.db`; `~/.olyqa/sessions/sessions.json` is a **legacy mirror** of it,
 kept for backward compatibility (disable with
 `gateway.write_sessions_json: false`). It maps messaging session keys
 (`agent:main:<platform>:...`) to active session IDs.
@@ -1045,7 +1045,7 @@ platform you'll see only those (e.g. `agent:main:whatsapp:dm:...`).
 This is **expected** and does **not** mean your CLI sessions are missing.
 `olyqa sessions list`, `/sessions`, and the dashboard all read `state.db`,
 which holds **every** session (CLI, TUI, and gateway). The `/save` snapshots
-under `~/.aro/sessions/saved/*.json` are convenience exports, not the index.
+under `~/.olyqa/sessions/saved/*.json` are convenience exports, not the index.
 
 If CLI sessions genuinely don't appear in `olyqa sessions list`, the cause is
 `state.db` not receiving them — run `olyqa sessions repair` and watch for a
@@ -1055,7 +1055,7 @@ persistence failed for that run.
 
 :::note Legacy JSONL transcripts
 Sessions created before state.db became canonical may have leftover
-`*.jsonl` files in `~/.aro/sessions/`. They are no longer written or
+`*.jsonl` files in `~/.olyqa/sessions/`. They are no longer written or
 read by OLYQA. Safe to delete after verifying the corresponding session
 exists in state.db.
 :::
@@ -1079,7 +1079,7 @@ Key tables in `state.db`:
 - After a prune that actually removed rows, `state.db` is `VACUUM`ed to reclaim disk space only when **both** gates pass: at least `sessions.min_vacuum_interval_days` (default 30) have elapsed since the last successful `VACUUM`, **and** more than 25% of the file's pages are reclaimable (`PRAGMA freelist_count / page_count`). A dense database never pays for a full rewrite to reclaim a few MB (SQLite does not shrink the file on plain DELETE)
 - Pruning runs at most once per `sessions.min_interval_hours` (default 24); the last-run timestamp is tracked inside `state.db` itself so it's shared across every OLYQA process in the same `HERMES_HOME`
 
-Without pruning, `state.db` grows without bound — multi-GB files within weeks were reported on gateway + cron installs. If you would rather keep every ended session forever (the pre-#54189 behavior), turn it off in `~/.aro/config.yaml`:
+Without pruning, `state.db` grows without bound — multi-GB files within weeks were reported on gateway + cron installs. If you would rather keep every ended session forever (the pre-#54189 behavior), turn it off in `~/.olyqa/config.yaml`:
 
 ```yaml
 sessions:

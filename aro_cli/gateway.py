@@ -3093,8 +3093,8 @@ def _hermes_home_for_target_user(target_home_dir: str) -> str:
     current_hermes_raw = os.environ.get("HERMES_HOME", "").strip()
     current_hermes = Path(current_hermes_raw).expanduser() if current_hermes_raw else get_hermes_home()
     # Keep paths lexical: resolving a non-existent path can bake a different HERMES_HOME into the unit.
-    current_default = Path.home() / ".aro"
-    target_default = Path(target_home_dir) / ".aro"
+    current_default = Path.home() / ".olyqa"
+    target_default = Path(target_home_dir) / ".olyqa"
     try:
         # Default ~/.hermes or a profile/subdir of it → preserve the relative structure under the target.
         return str(target_default / current_hermes.relative_to(current_default))
@@ -3260,8 +3260,8 @@ def generate_systemd_unit(system: bool = False, run_as_user: str | None = None) 
     if system:
         username, group_name, home_dir, uid = _system_service_identity(run_as_user)
         hermes_home = _hermes_home_for_target_user(home_dir)
-        # Profile arg relative to the TARGET user's ~/.aro when hermes_home lives under it.
-        target_root = Path(home_dir) / ".aro"
+        # Profile arg relative to the TARGET user's ~/.olyqa when hermes_home lives under it.
+        target_root = Path(home_dir) / ".olyqa"
         try:
             Path(hermes_home).resolve().relative_to(target_root.resolve())
             profile_arg = _profile_arg(hermes_home, default_root=target_root)

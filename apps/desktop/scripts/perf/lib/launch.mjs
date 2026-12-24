@@ -60,7 +60,7 @@ function userHome() {
     return env
   }
 
-  const dirs = [join(homedir(), '.aro'), join(homedir(), '.hermes')]
+  const dirs = [join(homedir(), '.olyqa'), join(homedir(), '.aro'), join(homedir(), '.hermes')]
 
   return dirs.find(dir => existsSync(join(dir, 'config.yaml'))) ?? dirs[1]
 }

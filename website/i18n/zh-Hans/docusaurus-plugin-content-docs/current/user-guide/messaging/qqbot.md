@@ -38,7 +38,7 @@ olyqa gateway setup
 
 ### 手动配置
 
-在 `~/.aro/.env` 中设置所需环境变量：
+在 `~/.olyqa/.env` 中设置所需环境变量：
 
 ```bash
 QQ_APP_ID=your-app-id
@@ -63,7 +63,7 @@ QQ_CLIENT_SECRET=your-app-secret
 
 ## 高级配置
 
-如需精细控制，可在 `~/.aro/config.yaml` 中添加平台设置：
+如需精细控制，可在 `~/.olyqa/config.yaml` 中添加平台设置：
 
 ```yaml
 platforms:
