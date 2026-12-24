@@ -307,10 +307,14 @@ def test_npm_engines(version, ok):
     assert host_tools.npm_engines_ok(*version) is ok
 
 
-def _fake_node(bindir: Path, node_version: str, npm_version: str | None) -> None:
+def _fake_node(bindir: Path, node_version: str, npm_version: str | None, bundled_cli: bool = True) -> None:
     _script(bindir / "node", f'echo "v{node_version}"\n')
     if npm_version is not None:
         _script(bindir / "npm", f'echo "{npm_version}"\n')
+    if bundled_cli:
+        cli = bindir.parent / "lib" / "node_modules" / "npm" / "bin" / "npm-cli.js"
+        cli.parent.mkdir(parents=True, exist_ok=True)
+        cli.write_text("// npm", encoding="utf-8")
 
 
 @posix_only
@@ -343,6 +347,23 @@ def test_npm_rule_only_beside_recorded_host_node(pm_env, tmp_path, monkeypatch, 
     Facts(paths.facts_path()).record_host("node", binary=bindir / "node", host_version="24.12.0",
                                           env={}, target="linux-x64")
     assert host_tools._npm("linux-x64").binary == bindir / "npm"
+
+
+@posix_only
+def test_node_without_bundled_npm_cli_keeps_the_pin(tmp_path, monkeypatch, host_reuse):
+    """A distro node whose npm lives elsewhere could not stage PM's pinned npm later."""
+    bindir = tmp_path / "usr" / "bin"
+    _fake_node(bindir, "24.12.0", "11.6.2", bundled_cli=False)
+    monkeypatch.setenv("PATH", str(bindir))
+    assert host_tools._node_pair("linux-x64") is None
+
+
+def test_ci_still_confirms_recorded_tools_on_explicit_install(host_faketool, pm_env, monkeypatch):
+    ensure("faketool", explicit=True)
+    monkeypatch.setenv("CI", "1")
+    ensure("faketool", explicit=True)
+    assert "host" in Facts(paths.facts_path()).get("faketool")
+    assert _store_entries() == []
 
 
 def test_unstamped_host_fact_is_rechecked(tmp_path, host_reuse):

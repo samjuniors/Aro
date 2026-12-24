@@ -439,7 +439,7 @@ def _install(
         if previous is not None and "host" in previous:
             # Install time re-runs the full probe: a package manager may have
             # swapped the binary in place for one too old or missing a feature.
-            host = host_tools.probe(package.name, target) if host_tools.still_usable(previous, target) else None
+            host = host_tools.recheck(package.name, target) if host_tools.still_usable(previous, target) else None
             if host is not None and str(host.binary) == previous["host"]:
                 if host.version != previous.get("version") or host.env != previous.get("env"):
                     facts.record_host(package.name, binary=host.binary, host_version=host.version,

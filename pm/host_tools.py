@@ -245,7 +245,10 @@ def _node_pair(target: str) -> Optional[tuple[HostTool, HostTool]]:
     if found is None or not node_engines_ok(found[0], found[1]):
         return None
     npm = node.parent / "npm"
-    if not npm.is_file():
+    # Npm.unpack stages a pinned npm with node's bundled CLI; a distro node
+    # without it there could never fall back to the pin, so keep the pin.
+    bundled_cli = node.parent.parent / "lib" / "node_modules" / "npm" / "bin" / "npm-cli.js"
+    if not npm.is_file() or not bundled_cli.is_file():
         return None
     npm_found = _version(_run(npm, "--version"), r"(?m)^(\d+)\.(\d+)\.\d+$")
     if npm_found is None or not npm_engines_ok(npm_found[0], npm_found[1]):
@@ -290,8 +293,14 @@ RULES: dict[str, Callable[[str], Optional[HostTool]]] = {
 def probe(name: str, target: str) -> Optional[HostTool]:
     """A compatible tool already on this machine for package ``name``, or None
     (not reusable, opted out, not found, too old, or missing a feature)."""
+    return None if disabled() else recheck(name, target)
+
+
+def recheck(name: str, target: str) -> Optional[HostTool]:
+    """probe() for a tool this install already recorded: CI blocks only new
+    reuse, so it may still confirm a recorded tool; an opt-out still wins."""
     rule = RULES.get(name)
-    if rule is None or disabled():
+    if rule is None or opted_out():
         return None
     from pm.store import current_target
 
@@ -332,6 +341,6 @@ def still_usable(fact: dict, target: str) -> bool:
 
 def unchanged(name: str, fact: dict, target: str) -> bool:
     """The full probe still picks the recorded binary at the recorded version."""
-    host = probe(name, target)
+    host = recheck(name, target)
     return host is not None and str(host.binary) == fact.get("host") \
         and host.version == fact.get("version") and host.env == fact.get("env")
