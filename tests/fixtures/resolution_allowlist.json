@@ -430,6 +430,11 @@
     "kind": "bare_which"
   },
   {
+    "path": "pm/host_tools.py",
+    "symbol": "_which",
+    "kind": "bare_which"
+  },
+  {
     "path": "pm/native_build.py",
     "symbol": "prepare_windows_environment",
     "kind": "bare_which"
