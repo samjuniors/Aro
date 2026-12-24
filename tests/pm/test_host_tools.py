@@ -320,6 +320,8 @@ def _fake_node(bindir: Path, node_version: str, npm_version: str | None) -> None
     ("22.12.0", "10.9.0", False),   # below engines
     ("24.12.0", "11.12.0", False),  # npm in the excluded band
     ("24.12.0", None, False),       # no npm beside node
+    ("24.11.0-rc.1", "11.6.2", False),  # prerelease is outside ^24.11.0
+    ("24.12.0", "11.17.0-pre.0", False),
 ])
 def test_node_rule_needs_engines_and_npm_beside_it(tmp_path, monkeypatch, host_reuse,
                                                    node_version, npm_version, ok):
@@ -341,6 +343,29 @@ def test_npm_rule_only_beside_recorded_host_node(pm_env, tmp_path, monkeypatch, 
     Facts(paths.facts_path()).record_host("node", binary=bindir / "node", host_version="24.12.0",
                                           env={}, target="linux-x64")
     assert host_tools._npm("linux-x64").binary == bindir / "npm"
+
+
+def test_unstamped_host_fact_is_rechecked(tmp_path, host_reuse):
+    binary = tmp_path / "rg"
+    binary.write_text("#!host", encoding="utf-8")
+    fact = {"host": str(binary), "version": "14.1.0", "target": "linux-x64", "env": {}}
+    assert host_tools.still_usable(fact, "linux-x64") is False  # an older PM wrote it
+    fact["stamp"] = host_tools.stamp(binary)
+    assert host_tools.still_usable(fact, "linux-x64") is True
+
+
+@posix_only
+def test_host_npm_falls_with_its_host_node(pm_env, tmp_path, host_reuse):
+    bindir = tmp_path / "nvm" / "bin"
+    _fake_node(bindir, "24.12.0", "11.6.2")
+    facts = Facts(paths.facts_path())
+    facts.record_host("npm", binary=bindir / "npm", host_version="11.6.2", env={}, target="linux-x64")
+    npm_fact = facts.get("npm")
+    assert host_tools.still_usable(npm_fact, "linux-x64") is False  # node is not the host node
+    facts.record_host("node", binary=bindir / "node", host_version="24.12.0", env={}, target="linux-x64")
+    assert host_tools.still_usable(npm_fact, "linux-x64") is True
+    _script(bindir / "node", 'echo "v20.0.0"\n')  # node swapped in place; npm script unchanged
+    assert host_tools.still_usable(npm_fact, "linux-x64") is False
 
 
 def test_probe_skips_unlisted_packages_and_other_targets(host_reuse):

@@ -240,13 +240,14 @@ def _node_pair(target: str) -> Optional[tuple[HostTool, HostTool]]:
     node = _which("node")
     if node is None:
         return None
-    found = _version(_run(node, "--version"), r"v(\d+)\.(\d+)\.\d+")
+    # Whole line only: a prerelease (v24.11.0-rc.1) is outside the engines range.
+    found = _version(_run(node, "--version"), r"(?m)^v(\d+)\.(\d+)\.\d+$")
     if found is None or not node_engines_ok(found[0], found[1]):
         return None
     npm = node.parent / "npm"
     if not npm.is_file():
         return None
-    npm_found = _version(_run(npm, "--version"), r"(\d+)\.(\d+)\.\d+")
+    npm_found = _version(_run(npm, "--version"), r"(?m)^(\d+)\.(\d+)\.\d+$")
     if npm_found is None or not npm_engines_ok(npm_found[0], npm_found[1]):
         return None
     # A version manager's bin dir (nvm, fnm, Homebrew) may be missing from a
@@ -313,7 +314,20 @@ def still_usable(fact: dict, target: str) -> bool:
         current = stamp(Path(host))
     except OSError:
         return False
-    return "stamp" not in fact or fact["stamp"] == current
+    # No stamp: recorded by an older PM; let the next install probe it again.
+    if fact.get("stamp") != current:
+        return False
+    if Path(host).name == "npm":
+        # Host npm runs whatever node sits beside it, so it stands or falls with
+        # the recorded host node; a pinned node under host npm is a half toolchain.
+        try:
+            from pm.install import _facts
+
+            node_fact = _facts().get("node") or {}
+        except Exception:
+            return False
+        return node_fact.get("host") == str(Path(host).parent / "node") and still_usable(node_fact, target)
+    return True
 
 
 def unchanged(name: str, fact: dict, target: str) -> bool:
