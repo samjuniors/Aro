@@ -1075,9 +1075,9 @@ const AssistantActionBar: FC<MessageActionProps & { durationS?: number }> = ({
           // assistant message's footer by this bar's height and shifts the
           // whole conversation when the turn resolves. The bar is already
           // invisible by default (opacity-0 + pointer-events-none, reveals on
-          // hover), so keeping it mounted reserves stable layout height with
-          // no visual change during streaming.
-          'relative flex flex-row items-center justify-end gap-1.5 py-1.5 opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:opacity-100 focus-within:pointer-events-auto focus-within:opacity-100 transition-opacity duration-(--aro-dur-fast) ease-(--aro-ease-standard)'
+          // hover or focus with a 2px rise), so keeping it mounted reserves
+          // stable layout height with no visual change during streaming.
+          'relative flex translate-y-0.5 flex-row items-center justify-end gap-1.5 py-1.5 opacity-0 pointer-events-none group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 transition-[opacity,translate] duration-(--aro-dur-fast) ease-(--aro-ease-standard)'
         }
         data-slot="aui_msg-actions"
       >

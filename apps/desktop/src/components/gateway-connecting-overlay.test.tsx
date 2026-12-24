@@ -271,6 +271,17 @@ describe('AroStartupMark', () => {
     expect(maskedGroup?.contains(shimmerRect)).toBe(true)
   })
 
+  it('fills the bands with the satin silver gradient and settles in when animated', () => {
+    const { container } = render(<AroStartupMark animated={true} />)
+
+    const gradient = container.querySelector('linearGradient[id^="olyqa-silver-"]')
+    expect(gradient?.querySelectorAll('stop').length).toBe(5)
+    expect(container.querySelector('path.olyqa-mark-bands')?.getAttribute('style')).toContain(
+      `url(#${gradient?.getAttribute('id')})`
+    )
+    expect(container.querySelector('svg[data-slot="aro-startup-mark"]')?.hasAttribute('data-animated')).toBe(true)
+  })
+
   it('omits shimmer animation layer when animated is false', () => {
     const { container } = render(<AroStartupMark animated={false} />)
 

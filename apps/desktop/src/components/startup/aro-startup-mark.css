@@ -9,6 +9,27 @@
   fill: light-dark(#16a34a, #4ade80); /* design-allow: OLYQA brand mark signal */
 }
 
+/* Satin silver bands (dark) / brushed graphite (light). The flat ink above is
+   the fallback where the gradient can't resolve. */
+.olyqa-silver-0 { stop-color: light-dark(#64748b, #f8fafc); } /* design-allow: OLYQA silver finish */
+.olyqa-silver-1 { stop-color: light-dark(#334155, #cbd5e1); } /* design-allow: OLYQA silver finish */
+.olyqa-silver-2 { stop-color: light-dark(#94a3b8, #f1f5f9); } /* design-allow: OLYQA silver finish */
+.olyqa-silver-3 { stop-color: light-dark(#1e293b, #94a3b8); } /* design-allow: OLYQA silver finish */
+.olyqa-silver-4 { stop-color: light-dark(#475569, #e2e8f0); } /* design-allow: OLYQA silver finish */
+
+/* The mark settles in: a short rise in scale and opacity, then the sweep. */
+@keyframes aro-startup-settle {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.aro-startup-mark[data-animated] {
+  transform-origin: center;
+  animation: aro-startup-settle var(--aro-dur-hero) var(--aro-ease-out-quint) both;
+}
+
 /* Restrained light sweep across the mark */
 @keyframes aro-ribbon-shimmer-sweep {
   0% {
@@ -23,12 +44,16 @@
 .aro-startup-mark-shimmer {
   transform-box: fill-box;
   transform-origin: center;
-  animation: aro-ribbon-shimmer-sweep 2.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: aro-ribbon-shimmer-sweep 2.3s cubic-bezier(0.4, 0, 0.2, 1) var(--aro-dur-hero) infinite backwards;
   mix-blend-mode: screen;
   pointer-events: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .aro-startup-mark[data-animated] {
+    animation: none;
+  }
+
   .aro-startup-mark-shimmer {
     animation: none;
     display: none;

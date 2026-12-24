@@ -240,17 +240,15 @@
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row { min-height: 32px; gap: 10px; padding-inline: 10px; border-radius: var(--aro-radius-panel); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row > button:first-of-type { color: var(--aro-ink); }
-.aro-task-dot { display: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot { display: block; flex: none; width: 7px; height: 7px; border-radius: var(--aro-radius-pill); background: var(--aro-ink-4); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='needs'] { background: var(--aro-task-needs); box-shadow: 0 0 0 3px color-mix(in srgb, var(--aro-task-needs) 22%, transparent); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='running'] { background: var(--aro-task-running); animation: aro-task-pulse 1.6s ease-in-out infinite; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot[data-tone='review'] { background: var(--aro-task-review); }
-@keyframes aro-task-pulse { 50% { opacity: 0.35; } }
+.aro-task-dot, .aro-task-dot.aro-status-dot { display: none; }
+/* Tones, colours and motion live in status-indicators.css (TaskStatusDot). */
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-dot { display: block; }
 .aro-task-meta { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta { display: inline; flex: none; font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='needs'] { color: var(--aro-task-needs); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='running'] { color: var(--aro-task-running); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='review'] { color: var(--aro-task-review); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-task-meta[data-tone='failed'] { color: var(--aro-rose-fg, var(--aro-rose)); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row .aro-session-running { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:is(:hover, :focus-within) .aro-task-meta { display: none; }
 

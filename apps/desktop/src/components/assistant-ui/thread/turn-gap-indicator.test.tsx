@@ -196,4 +196,46 @@ describe('the turn timer covers the gaps, not just the streaming', () => {
 
     expect(container.querySelector('[data-slot="aui_turn-activity"]')).not.toBeNull()
   })
+  it('shows the writing glyph, alone and unannounced, while prose streams', () => {
+    const { container } = render(
+      <Harness messages={[userMessage('u1', 'explain'), assistant('a1', [{ type: 'text', text: 'Here is' }], true)]} />
+    )
+
+    const phase = container.querySelector('[data-slot="aui_turn-phase"]')
+    expect(phase?.getAttribute('data-phase')).toBe('writing')
+    expect(phase?.getAttribute('aria-hidden')).toBe('true')
+    expect(container.querySelector('[data-slot="aui_turn-activity"]')).toBeNull()
+  })
+
+  it('shows the running glyph under a tool call in flight without a second timer', () => {
+    const { container } = render(
+      <Harness messages={[userMessage('u1', 'run it'), assistant('a1', [toolCall('terminal', false)], true)]} />
+    )
+
+    act(() => vi.advanceTimersByTime(9_000))
+
+    expect(container.querySelector('[data-slot="aui_turn-phase"]')?.getAttribute('data-phase')).toBe('running')
+    expect(container.querySelector('[data-slot="aui_turn-activity"]')).toBeNull()
+  })
+
+  it('labels a quiet gap as thinking', () => {
+    const { container } = render(
+      <Harness messages={[userMessage('u1', 'read it'), assistant('a1', [toolCall('read_file', true)], true)]} />
+    )
+
+    act(() => vi.advanceTimersByTime(9_000))
+
+    expect(container.querySelector('[data-slot="aui_agent-phase"]')?.getAttribute('data-phase')).toBe('thinking')
+    expect(container.querySelector('[data-slot="aui_turn-phase"]')).toBeNull()
+  })
+
+  it('shows no glyph once the session stops working', () => {
+    $busy.set(false)
+
+    const { container } = render(
+      <Harness messages={[userMessage('u1', 'do the thing'), assistant('a1', [{ type: 'text', text: 'Done.' }], false)]} />
+    )
+
+    expect(container.querySelector('[data-slot="aro-phase-glyph"]')).toBeNull()
+  })
 })

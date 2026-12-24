@@ -17,9 +17,10 @@ export interface AroStartupMarkProps extends React.SVGProps<SVGSVGElement> {
 /**
  * OLYQA startup mark.
  *
- * Crisp white bands with an Electric Mint triangle in dark mode, Deep Charcoal with
- * Signal Green in light mode (docs/brand/BRAND.md). An optional restrained light sweep
- * is masked to the bands and honours prefers-reduced-motion.
+ * Satin silver bands with an Electric Mint triangle in dark mode, brushed graphite with
+ * Signal Green in light mode (docs/brand/BRAND.md: silver and charcoal carry the mark,
+ * the signal colour is the 10%). When animated it settles in, then a restrained light
+ * sweep masked to the bands passes over it; both honour prefers-reduced-motion.
  */
 export function AroStartupMark({
   animated = true,
@@ -32,6 +33,7 @@ export function AroStartupMark({
   const id = rawId.replace(/[^a-zA-Z0-9-_]/g, '')
   const maskId = `olyqa-mask-${id}`
   const shimmerId = `olyqa-shimmer-${id}`
+  const silverId = `olyqa-silver-${id}`
 
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)')
   const shouldAnimate = animated && !reducedMotion
@@ -39,7 +41,8 @@ export function AroStartupMark({
   return (
     <svg
       aria-hidden="true"
-      className={cn('inline-block select-none overflow-visible', className)}
+      className={cn('aro-startup-mark inline-block select-none overflow-visible', className)}
+      data-animated={shouldAnimate ? '' : undefined}
       data-slot="aro-startup-mark"
       focusable="false"
       height={size}
@@ -67,13 +70,23 @@ export function AroStartupMark({
           <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" /> {/* design-allow: specular highlight light sweep stops */}
         </linearGradient>
 
+        {/* Satin silver: a diagonal run of light and shade, so the bands read as
+            brushed metal. Stop colours come from CSS so light mode gets graphite. */}
+        <linearGradient gradientUnits="userSpaceOnUse" id={silverId} x1="18" x2="82" y1="12" y2="88">
+          <stop className="olyqa-silver-0" offset="0%" />
+          <stop className="olyqa-silver-1" offset="34%" />
+          <stop className="olyqa-silver-2" offset="52%" />
+          <stop className="olyqa-silver-3" offset="74%" />
+          <stop className="olyqa-silver-4" offset="100%" />
+        </linearGradient>
+
         {/* Silhouette mask limiting the sweep to the mark's bands */}
         <mask id={maskId}>
           <path d={OLYQA_MARK_BANDS_PATH} fill="#FFFFFF" /> {/* design-allow: SVG luminance mask fill */}
         </mask>
       </defs>
 
-      <path className="olyqa-mark-bands" d={OLYQA_MARK_BANDS_PATH} />
+      <path className="olyqa-mark-bands" d={OLYQA_MARK_BANDS_PATH} style={{ fill: `url(#${silverId})` }} />
       <path className="olyqa-mark-signal" d={OLYQA_MARK_SIGNAL_PATH} />
 
       {shouldAnimate && (

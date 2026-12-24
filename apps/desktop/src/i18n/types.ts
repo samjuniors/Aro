@@ -3714,6 +3714,23 @@ export interface Translations {
     taskWaiting: string
     taskRunning: string
     taskReview: string
+    taskBackground: string
+    taskFailed: string
+    /** Hover and screen-reader text for each task status dot tone. */
+    taskTone: Record<
+      | 'background'
+      | 'failed'
+      | 'idle'
+      | 'needs'
+      | 'pr-closed'
+      | 'pr-draft'
+      | 'pr-merged'
+      | 'pr-open'
+      | 'quiet'
+      | 'review'
+      | 'running',
+      string
+    >
     addProject: string
     projectFolder: string
     noModelYet: string
