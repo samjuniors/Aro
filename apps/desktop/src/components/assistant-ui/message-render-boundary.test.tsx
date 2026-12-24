@@ -1,3 +1,11 @@
+import {
+  AssistantRuntimeProvider,
+  MessagePrimitive,
+  ThreadPrimitive,
+  useExternalStoreRuntime,
+  useMessagePartReasoning,
+  useMessagePartText
+} from '@assistant-ui/react'
 import { act, cleanup, render, screen } from '@testing-library/react'
 import { Component, type ReactNode } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -133,6 +141,61 @@ describe('MessageRenderBoundary', () => {
 
     // Recovered through the retry timer alone; resetKey never changed.
     expect(screen.getByText('turn content')).toBeTruthy()
+    spy.mockRestore()
+  })
+
+  it.each([
+    ['text', useMessagePartText],
+    ['reasoning', useMessagePartReasoning]
+  ])('recovers when a %s reader is caught on a part that became a tool call', async (_label, useStalePart) => {
+    // The library's real error, not a copied string: the reader runs inside a
+    // tool-call part, as it does when the part at its index changes type.
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+
+    let stale = true
+
+    function StaleReader() {
+      useStalePart()
+
+      return null
+    }
+
+    const components = {
+      Message: () => (
+        <MessagePrimitive.Parts
+          components={{ tools: { Fallback: () => (stale ? <StaleReader /> : <div>tool row</div>) } }}
+        />
+      )
+    }
+
+    function Chat() {
+      const runtime = useExternalStoreRuntime({
+        convertMessage: message => message,
+        messages: [
+          {
+            content: [{ args: {}, toolCallId: 'c1', toolName: 'memory', type: 'tool-call' as const }],
+            id: 'a1',
+            role: 'assistant' as const
+          }
+        ],
+        onNew: async () => {}
+      })
+
+      return (
+        <AssistantRuntimeProvider runtime={runtime}>
+          <MessageRenderBoundary resetKey="a">
+            <ThreadPrimitive.MessageByIndex components={components} index={0} />
+          </MessageRenderBoundary>
+        </AssistantRuntimeProvider>
+      )
+    }
+
+    render(<Chat />)
+    expect(screen.queryByText('tool row')).toBeNull()
+
+    stale = false
+
+    expect(await screen.findByText('tool row')).toBeTruthy()
     spy.mockRestore()
   })
 
