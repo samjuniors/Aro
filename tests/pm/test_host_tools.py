@@ -121,6 +121,35 @@ def test_doctor_reports_machine_tool(host_faketool, pm_env, capsys):
     assert f"faketool 9.9 (already on this machine: {host_faketool})" in capsys.readouterr().out
 
 
+def test_doctor_requires_the_pin_after_opt_out(host_faketool, pm_env, monkeypatch, capsys):
+    from pm.cli import cmd_doctor
+
+    ensure("faketool", explicit=True)
+    monkeypatch.setenv("OLYQA_BUNDLED_TOOLS", "1")
+    cmd_doctor(None)
+    out = capsys.readouterr().out
+    assert "faketool: pinned tools required" in out and "already on this machine" not in out
+
+
+def test_reused_tool_dir_goes_on_path(pm_env, host_reuse, tmp_path, monkeypatch):
+    """A desktop or service launch can start with a reduced PATH; the recorded dir keeps the tool findable."""
+    from pm.install import store_first_path
+
+    binary = tmp_path / "opt-bin" / "faketool"
+    binary.parent.mkdir()
+    binary.write_text("#!host", encoding="utf-8")
+    monkeypatch.setitem(host_tools.RULES, "faketool",
+                        lambda target: host_tools.HostTool(binary, "9.9", host_tools._path_env(binary)))
+    ensure("faketool", explicit=True)
+
+    assert str(binary.parent) in store_first_path("/usr/bin").split(os.pathsep)
+
+
+def test_system_bin_dirs_are_not_prepended():
+    assert host_tools._path_env(Path("/usr/bin/ffmpeg")) == {}
+    assert host_tools._path_env(Path("/opt/ff/bin/ffmpeg")) == {"PATH": [str(Path("/opt/ff/bin"))]}
+
+
 def test_which_ignores_pm_store_copies(pm_env, host_reuse, monkeypatch):
     """activate() puts store dirs first on PATH; those are PM's own, never 'host'."""
     store_bin = paths.store_root() / "faketool-1.0-x" / "bin"

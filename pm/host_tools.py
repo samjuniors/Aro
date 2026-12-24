@@ -112,6 +112,17 @@ FFMPEG_MUXERS = ("ogg", "wav", "s16le", "ipod", "mp4")
 FFMPEG_DEVICES = {"linux": ("x11grab",), "darwin": ("avfoundation", "audiotoolbox")}
 
 
+# Dirs every launch already has on PATH; prepending one would reorder the user's PATH.
+_SYSTEM_BIN_DIRS = {"/bin", "/usr/bin", "/usr/local/bin", "/sbin", "/usr/sbin"}
+
+
+def _path_env(binary: Path) -> dict:
+    """PATH entry for a reused tool, so ``shutil.which`` finds it even when OLYQA
+    starts with a reduced PATH (desktop or service launch)."""
+    bindir = str(binary.parent)
+    return {} if bindir in _SYSTEM_BIN_DIRS else {"PATH": [bindir]}
+
+
 def _listed(text: str, name: str) -> bool:
     return re.search(rf"^\s*[A-Z.]+\s+{re.escape(name)}\s", text, re.MULTILINE) is not None
 
@@ -139,7 +150,7 @@ def _ffmpeg(target: str) -> Optional[HostTool]:
         devices = _run(binary, "-hide_banner", "-devices")
         if not all(_listed(devices, d) for d in devices_needed):
             return None
-    return HostTool(binary, found[2], {})
+    return HostTool(binary, found[2], _path_env(binary))
 
 
 def _ripgrep(target: str) -> Optional[HostTool]:
@@ -147,7 +158,7 @@ def _ripgrep(target: str) -> Optional[HostTool]:
     if binary is None:
         return None
     found = _version(_run(binary, "--version"), r"ripgrep (\d+)\.(\d+)\S*")
-    return HostTool(binary, found[2], {}) if _floor_ok(found, (14, 0)) else None
+    return HostTool(binary, found[2], _path_env(binary)) if _floor_ok(found, (14, 0)) else None
 
 
 def _gh(target: str) -> Optional[HostTool]:
@@ -155,7 +166,7 @@ def _gh(target: str) -> Optional[HostTool]:
     if binary is None:
         return None
     found = _version(_run(binary, "--version"), r"gh version (\d+)\.(\d+)\S*")
-    return HostTool(binary, found[2], {}) if _floor_ok(found, (2, 40)) else None
+    return HostTool(binary, found[2], _path_env(binary)) if _floor_ok(found, (2, 40)) else None
 
 
 GIT_FLOOR = (2, 45)

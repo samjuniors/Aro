@@ -10,7 +10,7 @@ import sys
 import time
 from pathlib import Path
 
-from pm import termux_libs
+from pm import host_tools, termux_libs
 from pm.install import _facts, _lockfile, _reclaim_set_aside, _store, ensure, installed_on_machine, stage_only
 from pm.operations import lock_project
 from pm.package import InstallError
@@ -440,8 +440,10 @@ def cmd_doctor(args) -> int:
         if fact is not None and "host" in fact:
             # A tool the machine already had: PM vouches for the probe it ran at
             # install time, not for bytes it never published.
-            if Path(fact["host"]).is_file():
+            if host_tools.still_usable(fact, target):
                 print(f"✓ {name} {fact['version']} (already on this machine: {fact['host']})")
+            elif host_tools.disabled():
+                print(f"{'?' if soft else '✗'} {name}: pinned tools required; run `olyqa pm install {name}`")
             else:
                 print(f"{'?' if soft else '✗'} {name}: {fact['host']} is gone; run `olyqa pm install {name}`")
                 bad += 0 if soft else 1
