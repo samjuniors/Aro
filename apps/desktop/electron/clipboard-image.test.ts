@@ -9,7 +9,7 @@ const item = (type: string, bytes: Buffer) => ({
   getType: async (t: string) => {
     assert.equal(t, type)
 
-    return { arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) }
+    return new Blob([new Uint8Array(bytes)])
   }
 })
 

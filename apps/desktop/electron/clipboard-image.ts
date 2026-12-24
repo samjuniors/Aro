@@ -3,9 +3,10 @@
 // through toPng, as the old synchronous readImage() did. Returns null when the
 // clipboard holds no image or the conversion yields nothing.
 
+// Electron's ClipboardItem; getType resolves to a Blob for image types.
 type ClipboardItemLike = {
-  types: readonly string[]
-  getType: (type: string) => Promise<{ arrayBuffer: () => Promise<ArrayBuffer> }>
+  readonly types: readonly string[]
+  getType(type: string): Promise<unknown>
 }
 
 async function readClipboardImagePng(
@@ -20,7 +21,13 @@ async function readClipboardImagePng(
         continue
       }
 
-      const bytes = Buffer.from(await (await item.getType(type)).arrayBuffer())
+      const data = await item.getType(type)
+
+      if (!(data instanceof Blob)) {
+        continue
+      }
+
+      const bytes = Buffer.from(await data.arrayBuffer())
       const png = type === 'image/png' ? bytes : toPng(bytes)
 
       if (png && png.length > 0) {
