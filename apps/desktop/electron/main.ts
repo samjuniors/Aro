@@ -22,6 +22,7 @@ import {
   type IpcMainInvokeEvent,
   Menu,
   type MenuItemConstructorOptions,
+  nativeImage,
   nativeTheme,
   powerMonitor,
   powerSaveBlocker,
@@ -136,6 +137,7 @@ import { createBundleSkewChecker } from './bundle-skew'
 import { detectBundleSwap, readBundleSwapStamp } from './bundle-swap'
 import { registerChatOnboardingWindow } from './chat-onboarding-window'
 import { provisionCliLinks } from './cli-provision'
+import { readClipboardImagePng } from './clipboard-image'
 import { closeStopFailureMessage, finishWindowsCloseStop, type RuntimeLock } from './close-stop-kill'
 import { shouldAttemptCloudBootCascade } from './cloud-boot-cascade'
 import { discoverWithTeamFallback } from './cloud-discovery'
@@ -18666,12 +18668,14 @@ ipcMain.handle('hermes:savePastedText', async (_event, payload) => {
 })
 
 ipcMain.handle('hermes:saveClipboardImage', async () => {
-  const imageItem = (await clipboard.read()).find(item => item.types.includes('image/png'))
+  const png = await readClipboardImagePng(await clipboard.read(), bytes => {
+    const image = nativeImage.createFromBuffer(bytes)
 
-  if (imageItem) {
-    const png = await imageItem.getType('image/png')
+    return image.isEmpty() ? null : image.toPNG()
+  })
 
-    return writeComposerImage(Buffer.from(await png.arrayBuffer()), '.png')
+  if (png) {
+    return writeComposerImage(png, '.png')
   }
 
   // WSL2/WSLg doesn't bridge clipboard *images* from the Windows host to the

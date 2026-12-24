@@ -83,3 +83,20 @@ it('renders known receipts as footnotes, without suppressing a red job', async (
   const passed = renderMarkdownResults([{ name: name + ' / e2e', conclusion: 'success' }])
   expect(passed).toContain('1 passed, 0 failed, 0 known failures')
 })
+
+it('links Intel macOS legs to their own logs, and Apple-chip legs to theirs', async () => {
+  const modulePath = new URL('../scripts/sandbox/generate-e2e-matrix.mjs', import.meta.url).href
+  const { renderMarkdownResults, legId } = await import(/* @vite-ignore */ modulePath)
+  const name = 'macos: installer-script -> hermes-update (v2026.3.12 -> HEAD)'
+  const artifacts = new Map([
+    [`install-e2e-logs-${legId(name)}-intel-abc123`, 7],
+    [`install-e2e-logs-${legId(name)}-abc123`, 8],
+    ['playback.html', 9]
+  ])
+  const intel = renderMarkdownResults([{ name: `${name} / Intel / e2e`, conclusion: 'failure' }], [], artifacts)
+  expect(intel).toContain('/artifacts/7)')
+  expect(intel).not.toContain('/artifacts/8)')
+  const arm = renderMarkdownResults([{ name: `${name} / e2e`, conclusion: 'failure' }], [], artifacts)
+  expect(arm).toContain('/artifacts/8)')
+  expect(arm).not.toContain('/artifacts/7)')
+})

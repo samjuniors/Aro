@@ -450,10 +450,14 @@ export function renderMarkdownResults(jobs, tagAnnotations = [], artifactById = 
     if (!tags.includes(tag)) tags.push(tag);
     if (!rows.has(combo)) rows.set(combo, new Map());
     const cell = (() => {
-    const legId2 = legId(`${m[1]}: ${m[2]} -> ${m[3]} (${m[4]} -> ${m[5]})`);
+    // The Intel macOS legs (job name `<leg> / Intel / ...`) upload under
+    // `<leg_id>-intel`; keep each arch on its own artifacts.
+    const intel = job.name.slice(m[0].length).startsWith(' Intel /');
+    const legId2 = legId(`${m[1]}: ${m[2]} -> ${m[3]} (${m[4]} -> ${m[5]})`) + (intel ? '-intel' : '');
     // Logs artifacts: `install-e2e-logs-<leg_id>` (windows) or with a
     // trailing `-<sha>` (posix arms append it at upload). Match by prefix.
-    const logsName = [...artifactById.keys()].find((n) => n.startsWith(`install-e2e-logs-${legId2}`));
+    const logsName = [...artifactById.keys()].find((n) =>
+      n.startsWith(`install-e2e-logs-${legId2}`) && (intel || !n.startsWith(`install-e2e-logs-${legId2}-intel`)));
     // Player artifacts: the single per-run leg-player upload; archive:
     // false names it after the FILE (playback.html), ignoring `name:`.
     const playerName = [...artifactById.keys()].find((n) => n === 'playback.html');
