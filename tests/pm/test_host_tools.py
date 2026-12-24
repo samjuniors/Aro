@@ -348,3 +348,8 @@ def test_probe_skips_unlisted_packages_and_other_targets(host_reuse):
     assert host_tools.probe("python", current_target()) is None
     assert host_tools.probe("ripgrep", "linux-arm64-bionic" if current_target() != "linux-arm64-bionic"
                             else "linux-x64") is None
+
+
+def test_node_is_never_reused_on_windows(host_reuse):
+    assert host_tools.probe("node", "win32-x64") is None
+    assert host_tools._node_pair("win32-x64") is None

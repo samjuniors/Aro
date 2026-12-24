@@ -233,13 +233,17 @@ def _node_pair(target: str) -> Optional[tuple[HostTool, HostTool]]:
     """Host node and the npm installed beside it, both within engines, or None.
     Never one without the other: PM's npm self-installs through node's bundled
     npm, and a store npm over a host node (or the reverse) is a half toolchain."""
+    if target.startswith("win32"):
+        # shortcut: Windows CI saw the runner's node crash (0xC0000409) building
+        # the web UI from a non-ASCII profile; keep the pin there until tested on a PC.
+        return None
     node = _which("node")
     if node is None:
         return None
     found = _version(_run(node, "--version"), r"v(\d+)\.(\d+)\.\d+")
     if found is None or not node_engines_ok(found[0], found[1]):
         return None
-    npm = node.parent / ("npm.cmd" if target.startswith("win32") else "npm")
+    npm = node.parent / "npm"
     if not npm.is_file():
         return None
     npm_found = _version(_run(npm, "--version"), r"(\d+)\.(\d+)\.\d+")
