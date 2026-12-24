@@ -529,16 +529,51 @@ function Get-Uv {
     return $uvExe
 }
 
-# Provision git for this host from the pinned pm/lock.json artifact, into
-# the same store slot (<store>\git-<version>-<target>\) pm uses. Returns the
-# git.exe path, or $null when no pinned artifact exists for this target.
+# Git for Windows already on this machine, when it is new enough and has the
+# layout OLYQA's shell needs (cmd\git.exe + usr\bin\bash.exe): the same rule
+# pm/host_tools.py applies, so pm reuses it too instead of downloading
+# PortableGit. OLYQA_BUNDLED_TOOLS=1 (and CI) always use the pinned copy.
+function Get-HostGit {
+    foreach ($optOut in @($env:OLYQA_BUNDLED_TOOLS, $env:HERMES_BUNDLED_TOOLS, $env:CI)) {
+        if (@('1', 'true', 'yes', 'on') -contains "$optOut".Trim().ToLower()) { return $null }
+    }
+    $cmd = Get-Command git.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if (-not $cmd) { return $null }
+    $dir = Split-Path -Parent $cmd.Source
+    $root = $null
+    foreach ($candidate in @($dir, (Split-Path -Parent $dir), (Split-Path -Parent (Split-Path -Parent $dir)))) {
+        if ($candidate -and (Test-Path (Join-Path $candidate "cmd\git.exe")) -and
+            (Test-Path (Join-Path $candidate "usr\bin\bash.exe"))) { $root = $candidate; break }
+    }
+    if (-not $root) { return $null }
+    # Never mistake an OLYQA store copy for the user's own install.
+    if ($root.StartsWith((Get-PmStoreRoot), [StringComparison]::OrdinalIgnoreCase)) { return $null }
+    $gitExe = Join-Path $root "cmd\git.exe"
+    $global:LASTEXITCODE = 0
+    $out = Invoke-Native { & $gitExe --version 2>$null }
+    if ($LASTEXITCODE -or -not ("$out" -match 'git version (\d+)\.(\d+)')) { return $null }
+    $major = [int]$Matches[1]; $minor = [int]$Matches[2]
+    if ($major -lt 2 -or ($major -eq 2 -and $minor -lt 45)) { return $null }
+    return $gitExe
+}
+
+# Provision git for this host: an existing pinned store copy first (an
+# install never switches), then a compatible Git for Windows already on the
+# machine, else the pinned pm/lock.json artifact into the same store slot
+# (<store>\git-<version>-<target>\) pm uses. Returns the git.exe path, or
+# $null when neither exists and no pinned artifact exists for this target.
 function Get-PinnedGit {
     $target = "win32-$(Get-WindowsArch)"
     $pin = $script:GitPinFiles[$target]
-    if (-not $pin) { return $null }
     $entry = Join-Path (Get-PmStoreRoot) "git-$($script:GitPinVersion)-$target"
     $gitExe = Join-Path $entry "cmd\git.exe"
     if (Test-Path $gitExe) { return $gitExe }
+    $hostGit = Get-HostGit
+    if ($hostGit) {
+        if (-not $script:HostGitLogged) { Log "using Git already on this machine ($hostGit)"; $script:HostGitLogged = $true }
+        return $hostGit
+    }
+    if (-not $pin) { return $null }
     Log "installing git $($script:GitPinVersion) ($target)"
     $tmpDir = Join-Path ([IO.Path]::GetTempPath()) "hermes-git-bootstrap-$PID"
     try {

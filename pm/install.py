@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
 
-from pm import paths
+from pm import host_tools, paths
 from pm.downloader import DownloadPaused, ProgressFn
 from pm.filesystem import remove_tree
 from pm.lock import Facts, Lockfile
@@ -91,6 +91,10 @@ def _installed_location(package: Package, lockfile: Lockfile, target: str, *,
         store = Store(root)
         facts = _facts() if root == paths.store_root() else Facts(root / "facts.json")
         fact = facts.get(package.name)
+        if fact and "host" in fact:
+            if host_tools.still_usable(fact, target):
+                return facts, store
+            continue
         if not fact or not facts.installed(package.name, None, root):
             continue
         binary = package.binary(store.entry(fact["entry"]), target)
@@ -127,8 +131,18 @@ def installed_package(name: str, *, allow_outdated: bool = False) -> InstalledPa
         return None
     facts, store = location
     fact = facts.get(name)
+    if "host" in fact:
+        binary = Path(fact["host"])
+        return InstalledPackage(binary.parent, fact["version"], binary)
     entry = store.entry(fact["entry"])
     return InstalledPackage(entry, fact["version"], package.binary(entry, target))
+
+
+def installed_on_machine(name: str) -> str:
+    """'<binary> <version>' when ``name`` is served by a tool the machine
+    already had (pm/host_tools.py), else ''."""
+    fact = _facts().get(name)
+    return f"{fact['host']} {fact.get('version', '')}".strip() if fact and "host" in fact else ""
 
 
 def uv_launcher(name: str) -> Path | None:
@@ -421,6 +435,22 @@ def _install(
         if facts is not None:
             facts.reload()
         previous = facts.get(package.name) if facts is not None else None
+        if previous is not None and "host" in previous:
+            if host_tools.still_usable(previous, target):
+                return Path(previous["host"]).parent
+            # The machine's tool is gone: fall back to the pinned download.
+            previous = None
+        elif previous is None and facts is not None and copy_from is None and not _fresh_copy \
+                and not sealed():
+            # Nothing installed for this package yet: reuse a compatible tool the
+            # machine already has before downloading. An existing pinned
+            # install never switches; it keeps taking pinned updates.
+            host = host_tools.probe(package.name, target)
+            if host is not None:
+                facts.record_host(package.name, binary=host.binary, host_version=host.version,
+                                  env=host.env, target=target)
+                LOG.info("%s: using %s %s already on this machine", package.name, host.binary, host.version)
+                return host.binary.parent
         previous_entry = store.entry(f".previous-{'stage-' if facts is None else ''}{entry_name}")
         _settle_previous_entry(package, store, entry, previous_entry, previous, target)
         _reclaim_set_aside(store)

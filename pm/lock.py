@@ -202,6 +202,13 @@ class Facts:
         a fact written before identity existed all count as NOT installed
         and force a reinstall. ``None`` keeps the version+path check."""
         fact = self._packages.get(name)
+        if fact and "host" in fact:
+            # A compatible tool the machine already had (pm/host_tools.py). It
+            # carries no pinned artifacts, so lock identity does not apply; the
+            # recorded target must still match.
+            if expected_identity is not None and fact.get("target") != expected_identity[0]:
+                return False
+            return Path(fact["host"]).is_file()
         if not fact or "entry" not in fact:
             # State facts (``record_state``: venv stamp + extras) share this
             # file with tool facts but own no store entry.
@@ -259,6 +266,18 @@ class Facts:
         if digest is not None:
             fact["digest"] = digest
         self._merge_and_write(name, fact)
+
+    def record_host(self, name: str, *, binary: Path, host_version: str, env: dict,
+                    target: str) -> None:
+        """Record a compatible tool already on this machine in place of a store
+        entry. No ``entry`` key on purpose: every store cleanup, repair and
+        digest path keys on ``entry``, so none can touch the user's files."""
+        self._merge_and_write(name, {
+            "host": str(binary),
+            "version": host_version,
+            "target": target,
+            "env": dict(env),
+        })
 
     def record_state(
         self, name: str, stamp: str, extras: list[str], *,

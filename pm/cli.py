@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 from pm import termux_libs
-from pm.install import _facts, _lockfile, _reclaim_set_aside, _store, ensure, stage_only
+from pm.install import _facts, _lockfile, _reclaim_set_aside, _store, ensure, installed_on_machine, stage_only
 from pm.operations import lock_project
 from pm.package import InstallError
 from pm.paths import repo_root
@@ -254,7 +254,8 @@ def _install_names(names: list[str], target: str | None = None, *, verify: bool 
 
                         publish_launchers(repo_root(), create=False)
                     progress.finish()
-                    print(f"✓ {name}", flush=True)
+                    host = installed_on_machine(name)
+                    print(f"✓ {name}" + (f" (already on this machine: {host})" if host else ""), flush=True)
             except InstallError as e:
                 progress.finish()
                 print(f"✗ {e}", flush=True)
@@ -436,6 +437,15 @@ def cmd_doctor(args) -> int:
         facts, store = _installed_location(package, lockfile, target) or (_facts(), _store())
         fact = facts.get(name)
         soft = package.optional or package.internal
+        if fact is not None and "host" in fact:
+            # A tool the machine already had: PM vouches for the probe it ran at
+            # install time, not for bytes it never published.
+            if Path(fact["host"]).is_file():
+                print(f"✓ {name} {fact['version']} (already on this machine: {fact['host']})")
+            else:
+                print(f"{'?' if soft else '✗'} {name}: {fact['host']} is gone; run `olyqa pm install {name}`")
+                bad += 0 if soft else 1
+            continue
         identity = _identity(lockfile, name, target)
         if (
             fact is not None
