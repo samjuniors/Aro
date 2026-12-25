@@ -36,13 +36,14 @@ export function FeatureTip({
       <PopoverPrimitive.Anchor asChild>{children}</PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
-          className="z-50 w-[17rem] rounded-panel bg-aro-tip p-4 text-aro-sm text-white shadow-aro-e2"
+          className="z-50 w-(--radix-popover-trigger-width) min-w-56 max-w-[17rem] rounded-panel bg-aro-tip p-4 text-aro-sm text-white shadow-aro-e2"
           collisionPadding={8}
           data-slot="feature-tip"
           onInteractOutside={event => event.preventDefault()}
           onOpenAutoFocus={event => event.preventDefault()}
-          side="right"
-          sideOffset={10}
+          // Below its own row: to the right it would cover the chat.
+          side="bottom"
+          sideOffset={6}
         >
           <div className="flex items-start gap-3">
             <p className="flex-1 font-semibold leading-snug">{title}</p>

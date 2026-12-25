@@ -10,7 +10,6 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, type FC, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { ThreadLink } from '@/aro/autopilot/ThreadLink'
-import { IconBrain, IconChevronDown } from '@/aro/Icons'
 import { CatalogInstallTool } from '@/components/assistant-ui/catalog-install-tool'
 import { ClarifyTool } from '@/components/assistant-ui/clarify'
 import { ConnectorExecution, ConnectorTool } from '@/components/assistant-ui/connector-tool'
@@ -22,10 +21,9 @@ import { TimelineTimestamp } from '@/components/assistant-ui/thread/timeline-tim
 import { DelegateTool } from '@/components/assistant-ui/tool/delegate'
 import { ToolGroupSlot } from '@/components/assistant-ui/tool/fallback'
 import { parseMaybeObject, toolCallFailed } from '@/components/assistant-ui/tool/fallback-model'
-import { formatElapsed, useElapsedSeconds, useMeasuredDuration } from '@/components/chat/activity-timer'
-import { ActivityTimerText } from '@/components/chat/activity-timer-text'
+import { formatElapsed, useMeasuredDuration } from '@/components/chat/activity-timer'
 import { GeneratedImage } from '@/components/chat/generated-image-result'
-import { SCAFFOLD_META_CLASS } from '@/components/chat/scaffold-row'
+import { SCAFFOLD_LABEL_CLASS, SCAFFOLD_META_CLASS, ScaffoldRow } from '@/components/chat/scaffold-row'
 import { useOnboardingChatActive } from '@/components/onboarding-chat/assembly'
 import { useI18n } from '@/i18n'
 import { mcpTargets, toolLabels } from '@/lib/connector-tools'
@@ -207,7 +205,6 @@ const ThinkingDisclosure: FC<{
   // `null` = no explicit user toggle yet. Reasoning rests collapsed unless the
   // user turned that preference off, which restores the live preview.
   const [userOpen, setUserOpen] = useState<boolean | null>(null)
-  const elapsed = useElapsedSeconds(pending, timerKey)
   const thoughtFor = useMeasuredDuration(pending, timerKey)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const contentRef = useRef<HTMLDivElement | null>(null)
@@ -294,38 +291,20 @@ const ThinkingDisclosure: FC<{
   }, [isPreview, open])
 
   return (
-    <div
-      className="my-2 overflow-hidden rounded-panel border border-dashed border-aro-line bg-aro-well/60"
-      data-conversation-scaffold=""
-      data-slot="aui_thinking-disclosure"
-      ref={enterRef}
-    >
-      <button
-        aria-expanded={open}
-        className="flex w-full cursor-pointer items-center gap-2 px-2.5 py-[7px] text-left transition-colors hover:bg-aro-hover/50 focus-visible:outline-none focus-visible:ring-1.5 focus-visible:ring-aro-iris focus-visible:ring-inset"
-        onClick={() => setUserOpen(!open)}
-        type="button"
-      >
-        <IconBrain className="shrink-0 text-aro-plum" size={12} />
-        <span className={cn('min-w-0 flex-1 truncate font-aro-sans text-aro-sm text-aro-ink-3', pending && 'animate-pulse')}>
-          {thoughtLabel}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs tabular-nums text-aro-ink-4">
+    <div data-conversation-scaffold="" data-slot="aui_thinking-disclosure" ref={enterRef}>
+      <ScaffoldRow
+        onToggle={() => setUserOpen(!open)}
+        open={open}
+        trailing={
           <TimelineTimestamp className={SCAFFOLD_META_CLASS} completedAt={completedAt} timestamp={timestamp} />
-          {pending && <ActivityTimerText className={SCAFFOLD_META_CLASS} seconds={elapsed} />}
-        </span>
-        <IconChevronDown
-          className={cn(
-            'shrink-0 text-aro-ink-4 transition-transform duration-(--aro-dur-fast) ease-(--aro-ease-standard)',
-            open && 'rotate-180'
-          )}
-          size={12}
-        />
-      </button>
+        }
+      >
+        <span className={cn(SCAFFOLD_LABEL_CLASS, 'truncate', pending && 'shimmer')}>{thoughtLabel}</span>
+      </ScaffoldRow>
       {open && (
         <div
           className={cn(
-            'border-t border-dashed border-aro-line px-3 py-2.5 font-sans text-aro-sm leading-[1.65] text-aro-ink-3 italic overflow-auto overscroll-x-contain overscroll-y-auto wrap-anywhere',
+            'mt-1.5 border-l border-aro-line pl-3 font-sans text-aro-sm leading-[1.65] text-aro-ink-3 overflow-auto overscroll-x-contain overscroll-y-auto wrap-anywhere',
             isPreview && 'max-h-48'
           )}
           data-slot="aui_thinking-body"

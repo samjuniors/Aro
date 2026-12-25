@@ -4,6 +4,9 @@ import type { ToolCallLike } from './run-summary'
 export const isApprovalActivity = (tool: ToolCallLike): boolean =>
   tool.toolName === 'terminal' || tool.toolName === 'execute_code'
 
+export const isSettledCall = (tool: Pick<ToolCallLike, 'completedAt' | 'result'>): boolean =>
+  tool.result !== undefined || tool.completedAt !== undefined
+
 export function isCurrentTurnMessage(messages: readonly { id: string; role: string }[], messageId: string): boolean {
   for (let index = messages.length - 1; index >= 0; index--) {
     const message = messages[index]

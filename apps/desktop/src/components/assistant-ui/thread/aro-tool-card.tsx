@@ -61,7 +61,15 @@ type AroToolCardProps = ToolCallMessagePartProps & {
 
 type AroToolIcon = FC<{ size?: number; className?: string }>
 
-const ARO_TOOL_META: Record<string, { icon: AroToolIcon; label: string; tone: string }> = {
+interface AroToolMeta {
+  icon: AroToolIcon
+  label: string
+  /** The label while the call is still going; absent when the label names a place, not an action. */
+  live?: string
+  tone: string
+}
+
+const ARO_TOOL_META: Record<string, AroToolMeta> = {
   browser_click: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   browser_fill: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   browser_navigate: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
@@ -69,32 +77,32 @@ const ARO_TOOL_META: Record<string, { icon: AroToolIcon; label: string; tone: st
   browser_take_screenshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   browser_type: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   cronjob: { icon: IconList, label: 'Routine', tone: 'text-aro-amber' },
-  edit_file: { icon: IconPencil, label: 'Edited', tone: 'text-aro-iris-soft' },
-  execute_code: { icon: IconTerminal, label: 'Ran code', tone: 'text-aro-cyan' },
-  list_files: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
+  edit_file: { icon: IconPencil, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
+  execute_code: { icon: IconTerminal, label: 'Ran code', live: 'Running code', tone: 'text-aro-cyan' },
+  list_files: { icon: IconFile, label: 'Read', live: 'Reading', tone: 'text-aro-sky' },
   memory: { icon: IconMcp, label: 'Memory', tone: 'text-aro-mint' },
-  patch: { icon: IconPencil, label: 'Edited', tone: 'text-aro-iris-soft' },
-  read_file: { icon: IconFile, label: 'Read', tone: 'text-aro-sky' },
-  search_files: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
-  session_search_recall: { icon: IconSearch, label: 'Recalled', tone: 'text-aro-plum' },
-  terminal: { icon: IconTerminal, label: 'Ran', tone: 'text-aro-cyan' },
+  patch: { icon: IconPencil, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
+  read_file: { icon: IconFile, label: 'Read', live: 'Reading', tone: 'text-aro-sky' },
+  search_files: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' },
+  session_search_recall: { icon: IconSearch, label: 'Recalled', live: 'Recalling', tone: 'text-aro-plum' },
+  terminal: { icon: IconTerminal, label: 'Ran', live: 'Running', tone: 'text-aro-cyan' },
   todo: { icon: IconList, label: 'Plan', tone: 'text-aro-amber' },
-  vision_analyze: { icon: IconEye, label: 'Looked at', tone: 'text-aro-sky' },
-  web_extract: { icon: IconEye, label: 'Read page', tone: 'text-aro-sky' },
-  web_search: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' },
-  write_file: { icon: IconPencil, label: 'Wrote', tone: 'text-aro-iris-soft' }
+  vision_analyze: { icon: IconEye, label: 'Looked at', live: 'Looking at', tone: 'text-aro-sky' },
+  web_extract: { icon: IconEye, label: 'Read page', live: 'Reading page', tone: 'text-aro-sky' },
+  web_search: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' },
+  write_file: { icon: IconPencil, label: 'Wrote', live: 'Writing', tone: 'text-aro-iris-soft' }
 }
 
 // Unknown tools fall back on the host view model's tone classification so
 // every real tool name (incl. new backend tools) still gets a tile.
-const TONE_FALLBACK: Record<ToolTone, { icon: AroToolIcon; label: string; tone: string }> = {
+const TONE_FALLBACK: Record<ToolTone, AroToolMeta> = {
   agent: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
   browser: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
   default: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
   file: { icon: IconFile, label: 'File', tone: 'text-aro-sky' },
   image: { icon: IconEye, label: 'Image', tone: 'text-aro-sky' },
-  terminal: { icon: IconTerminal, label: 'Ran', tone: 'text-aro-cyan' },
-  web: { icon: IconSearch, label: 'Searched', tone: 'text-aro-plum' }
+  terminal: { icon: IconTerminal, label: 'Ran', live: 'Running', tone: 'text-aro-cyan' },
+  web: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' }
 }
 
 /** Mirror of the host ToolEntry's expandable-content gate (fallback.tsx),
@@ -210,7 +218,7 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
   const expandable = hasCardBody(view, { hideCodeDiffs, isFileEdit, toolViewMode })
   const canDismiss = !isPending
 
-  const meta = ARO_TOOL_META[toolName] ?? {
+  const meta: AroToolMeta = ARO_TOOL_META[toolName] ?? {
     icon: TONE_FALLBACK[view.tone].icon,
     label: toolName,
     tone: TONE_FALLBACK[view.tone].tone
@@ -237,7 +245,21 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
 
   const badge = statusBadge(view.status)
 
-  const headerClass = 'flex w-full items-center gap-2 py-1.5 pl-2 pr-7 text-left'
+  // A live verb already says the call is going; only a label without one spells it out.
+  const labelNode = (
+    <span className={cn('shrink-0 text-aro-sm font-medium text-aro-ink-2', isPending && 'shimmer')}>
+      {(isPending && meta.live) || meta.label}{' '}
+    </span>
+  )
+
+  const pendingNode = isPending && (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs text-aro-ink-3">
+      <i aria-hidden="true" className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />
+      {!meta.live && 'running'}
+    </span>
+  )
+
+  const headerClass = 'flex w-full items-center gap-2 py-1 pl-2 pr-7 text-left'
 
   return (
     <div
@@ -265,18 +287,13 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-aro-ink-4">
               <Icon size={13} />
             </span>
-            <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
+            {labelNode}
             {target && (
               <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
-            {isPending && (
-              <span className="flex shrink-0 items-center gap-1.5 text-aro-xs text-aro-ink-3">
-                <i aria-hidden="true" className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />
-                running
-              </span>
-            )}
+            {pendingNode}
             {!isPending && diffStats && (
               <span className="flex shrink-0 items-center gap-1 text-aro-xs tabular-nums">
                 {diffStats.added > 0 && <span className="text-aro-mint">+{diffStats.added}</span>}
@@ -302,18 +319,13 @@ export const AroToolCard: FC<AroToolCardProps> = props => {
             <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-aro-ink-4">
               <Icon size={13} />
             </span>
-            <span className="shrink-0 text-aro-sm font-medium text-aro-ink-2">{meta.label}</span>
+            {labelNode}
             {target && (
               <span className="min-w-0 flex-1 truncate text-aro-xs text-aro-ink-3" title={target}>
                 {target}
               </span>
             )}
-            {isPending && (
-              <span className="ml-auto flex shrink-0 items-center gap-1.5 text-aro-xs text-aro-ink-3">
-                <i aria-hidden="true" className="size-[5px] animate-aro-breathe rounded-full bg-aro-cyan" />
-                running
-              </span>
-            )}
+            {pendingNode}
             {!isPending && view.durationLabel && (
               <span className="ml-auto shrink-0 text-aro-2xs tabular-nums text-aro-ink-4">
                 {view.durationLabel}

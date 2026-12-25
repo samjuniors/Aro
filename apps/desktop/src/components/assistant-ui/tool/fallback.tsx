@@ -59,7 +59,7 @@ import {
   setToolDisclosureOpen
 } from '@/store/tool-view'
 
-import { isApprovalActivity, isCurrentTurnMessage } from './approval-activity'
+import { isApprovalActivity, isCurrentTurnMessage, isSettledCall } from './approval-activity'
 import {
   buildToolView,
   clampForDisplay,
@@ -882,13 +882,16 @@ function ToolRunHeader({
 }
 
 interface ToolRunState {
-  approvalActivity: boolean
+  /** Every call is an unstarted command, so a pending approval card speaks for the run. */
+  awaitingOnly: boolean
   completedAt?: number
   count: number
   /** Disclosure id of each row in the run, so the run can tell when one is open. */
   entryIds: readonly string[]
   key: string
   live: boolean
+  /** What has actually finished, for while the turn waits on the user. */
+  settledSummary: string
   startedAt?: number
   summary: string
 }
@@ -954,7 +957,7 @@ function useToolRun(startIndex: number, endIndex: number): ToolRunState {
             undefined
           ),
           count: tools.length,
-          approvalActivity: tools.length > 0 && tools.every(isApprovalActivity),
+          awaitingOnly: tools.length > 0 && tools.every(tool => isApprovalActivity(tool) && !isSettledCall(tool)),
           entryIds: tools.map(tool => toolEntryDisclosureId(state.message.id, tool)),
           key: `${state.message.id}:${tools[0]?.toolCallId ?? ''}`,
           live,
@@ -967,6 +970,7 @@ function useToolRun(startIndex: number, endIndex: number): ToolRunState {
                   : Math.min(earliest, tool.timestamp),
             undefined
           ),
+          settledSummary: summarizeToolRun(tools.filter(isSettledCall), false),
           summary: summarizeToolRun(tools, live)
         }
       }
@@ -997,7 +1001,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
 }) => {
   const messageRunning = useAuiState(selectMessageRunning)
 
-  const { completedAt, count, entryIds, key, live, startedAt, summary, approvalActivity } = useToolRun(
+  const { completedAt, count, entryIds, key, live, settledSummary, startedAt, summary, awaitingOnly } = useToolRun(
     startIndex,
     endIndex
   )
@@ -1009,7 +1013,8 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
   const persistedOpen = useStore($toolDisclosureOpen(disclosureId))
   const rowOpen = useStore(useMemo(() => $anyToolDisclosureOpen(entryIds), [entryIds]))
   const enterRef = useEnterAnimation(messageRunning, `tool-run:${key}`)
-  const representedByApproval = !!approval && currentTurn && approvalActivity
+  const waiting = !!approval && currentTurn && live
+  const representedByApproval = !!approval && currentTurn && awaitingOnly
   const expanded = count < 2 || (persistedOpen ?? rowOpen)
   const collapsed = representedByApproval && !rowOpen && !persistedOpen
   const reduced = useMotionReduced()
@@ -1026,21 +1031,21 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
         data-slot="tool-block"
         data-tool-group=""
         inert={collapsed}
-        initial={currentTurn && approvalActivity && messageRunning && !reduced ? { height: 0 } : false}
+        initial={currentTurn && awaitingOnly && messageRunning && !reduced ? { height: 0 } : false}
         ref={enterRef}
         transition={{ duration: reduced ? 0 : 0.22, ease: 'easeInOut' }}
       >
         {count > 1 && !representedByApproval && (
           <ToolRunHeader
             completedAt={completedAt}
-            live={live}
+            live={live && !waiting}
             onToggle={() => setToolDisclosureOpen(disclosureId, !expanded)}
             open={expanded}
             startedAt={startedAt}
-            summary={summary}
+            summary={waiting && settledSummary ? settledSummary : summary}
           />
         )}
-        {count > 1 && live && !expanded && <ToolRunTicker>{children}</ToolRunTicker>}
+        {count > 1 && live && !waiting && !expanded && <ToolRunTicker>{children}</ToolRunTicker>}
         {expanded && <div className="grid min-w-0 max-w-full gap-(--tool-row-gap)">{children}</div>}
       </motion.div>
     </ToolRunDisclosureContext.Provider>
