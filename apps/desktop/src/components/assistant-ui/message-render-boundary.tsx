@@ -9,8 +9,15 @@ import { Component, type ReactNode } from 'react'
 // The throw is transient and self-heals on the next consistent snapshot, but
 // without a local boundary it unwinds to the root and blanks the whole app.
 // Upstream-tracked: assistant-ui/assistant-ui#4051, #3652.
+//
+// Same race, same length: when the part at an index changes type (text → tool
+// call as an interim answer is sealed), the outgoing text renderer's selector
+// re-reads the slot before it unmounts and the strict part hooks throw.
 const isTransientLookupError = (error: unknown): boolean =>
-  error instanceof Error && /(useClientLookup|tapClient(Lookup|Resource)).*out of bounds/.test(error.message)
+  error instanceof Error &&
+  /(useClientLookup|tapClient(Lookup|Resource)).*out of bounds|MessagePart(Text|Reasoning) can only be used inside/.test(
+    error.message
+  )
 
 // Consecutive transient retries before giving up and waiting for a structural
 // resetKey change (the pre-retry behavior). The race heals on the next
