@@ -10,6 +10,7 @@ import { useStore } from '@nanostores/react'
 import { type ComponentProps, type FC, type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { ThreadLink } from '@/aro/autopilot/ThreadLink'
+import { IconClock } from '@/aro/Icons'
 import { CatalogInstallTool } from '@/components/assistant-ui/catalog-install-tool'
 import { ClarifyTool } from '@/components/assistant-ui/clarify'
 import { ConnectorExecution, ConnectorTool } from '@/components/assistant-ui/connector-tool'
@@ -299,6 +300,7 @@ const ThinkingDisclosure: FC<{
           <TimelineTimestamp className={SCAFFOLD_META_CLASS} completedAt={completedAt} timestamp={timestamp} />
         }
       >
+        <IconClock className="shrink-0" size={14} />
         <span className={cn(SCAFFOLD_LABEL_CLASS, 'truncate', pending && 'shimmer')}>{thoughtLabel}</span>
       </ScaffoldRow>
       {open && (

@@ -17,18 +17,6 @@ vi.mock('@/components/assistant-ui/tool/fallback', () => ({
   ToolFallback: () => <div data-testid="mock-tool-fallback">Fallback Body</div>
 }))
 
-vi.mock('@/aro/Icons', () => ({
-  IconChevronDown: () => <span data-testid="icon-chevron" />,
-  IconEye: () => <span data-testid="icon-eye" />,
-  IconFile: () => <span data-testid="icon-file" />,
-  IconList: () => <span data-testid="icon-list" />,
-  IconMcp: () => <span data-testid="icon-mcp" />,
-  IconSearch: () => <span data-testid="icon-search" />,
-  IconPencil: () => <span data-testid="icon-pencil" />,
-  IconTerminal: () => <span data-testid="icon-terminal" />,
-  IconX: () => <span data-testid="icon-x" />
-}))
-
 afterEach(() => {
   cleanup()
   vi.clearAllMocks()

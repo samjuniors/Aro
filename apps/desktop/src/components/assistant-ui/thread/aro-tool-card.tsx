@@ -6,11 +6,12 @@ import { type FC, type ReactNode, useMemo } from 'react'
 
 import {
   IconChevronDown,
+  IconCode,
   IconEye,
   IconFile,
+  IconGlobe,
   IconList,
   IconMcp,
-  IconPencil,
   IconSearch,
   IconTerminal,
   IconX
@@ -70,39 +71,39 @@ interface AroToolMeta {
 }
 
 const ARO_TOOL_META: Record<string, AroToolMeta> = {
-  browser_click: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
-  browser_fill: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
-  browser_navigate: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
-  browser_snapshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
-  browser_take_screenshot: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
-  browser_type: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser_click: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
+  browser_fill: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
+  browser_navigate: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
+  browser_snapshot: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
+  browser_take_screenshot: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
+  browser_type: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
   cronjob: { icon: IconList, label: 'Routine', tone: 'text-aro-amber' },
-  edit_file: { icon: IconPencil, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
+  edit_file: { icon: IconCode, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
   execute_code: { icon: IconTerminal, label: 'Ran code', live: 'Running code', tone: 'text-aro-cyan' },
   list_files: { icon: IconFile, label: 'Read', live: 'Reading', tone: 'text-aro-sky' },
   memory: { icon: IconMcp, label: 'Memory', tone: 'text-aro-mint' },
-  patch: { icon: IconPencil, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
+  patch: { icon: IconCode, label: 'Edited', live: 'Editing', tone: 'text-aro-iris-soft' },
   read_file: { icon: IconFile, label: 'Read', live: 'Reading', tone: 'text-aro-sky' },
   search_files: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' },
   session_search_recall: { icon: IconSearch, label: 'Recalled', live: 'Recalling', tone: 'text-aro-plum' },
   terminal: { icon: IconTerminal, label: 'Ran', live: 'Running', tone: 'text-aro-cyan' },
   todo: { icon: IconList, label: 'Plan', tone: 'text-aro-amber' },
   vision_analyze: { icon: IconEye, label: 'Looked at', live: 'Looking at', tone: 'text-aro-sky' },
-  web_extract: { icon: IconEye, label: 'Read page', live: 'Reading page', tone: 'text-aro-sky' },
-  web_search: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' },
-  write_file: { icon: IconPencil, label: 'Wrote', live: 'Writing', tone: 'text-aro-iris-soft' }
+  web_extract: { icon: IconGlobe, label: 'Read page', live: 'Reading page', tone: 'text-aro-sky' },
+  web_search: { icon: IconGlobe, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' },
+  write_file: { icon: IconCode, label: 'Wrote', live: 'Writing', tone: 'text-aro-iris-soft' }
 }
 
 // Unknown tools fall back on the host view model's tone classification so
 // every real tool name (incl. new backend tools) still gets a tile.
 const TONE_FALLBACK: Record<ToolTone, AroToolMeta> = {
   agent: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
-  browser: { icon: IconEye, label: 'Browser', tone: 'text-aro-sky' },
+  browser: { icon: IconGlobe, label: 'Browser', tone: 'text-aro-sky' },
   default: { icon: IconMcp, label: 'Tool', tone: 'text-aro-mint' },
   file: { icon: IconFile, label: 'File', tone: 'text-aro-sky' },
   image: { icon: IconEye, label: 'Image', tone: 'text-aro-sky' },
   terminal: { icon: IconTerminal, label: 'Ran', live: 'Running', tone: 'text-aro-cyan' },
-  web: { icon: IconSearch, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' }
+  web: { icon: IconGlobe, label: 'Searched', live: 'Searching', tone: 'text-aro-plum' }
 }
 
 /** Mirror of the host ToolEntry's expandable-content gate (fallback.tsx),

@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { atom } from 'nanostores'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PRIMARY_SESSION_VIEW, type SessionView, SessionViewProvider } from '@/app/chat/session-view'
 import { $rightSidebarSection } from '@/app/right-sidebar/store'
+import type { ChatMessage } from '@/lib/chat-messages'
+import { $backgroundStatusBySession } from '@/store/composer-status'
 import { $currentUsage, $gatewayState } from '@/store/session'
 
 import { WorkStrip } from './work-strip'
@@ -51,6 +53,37 @@ describe('WorkStrip', () => {
     expect(screen.getByRole('status').textContent).toBe('Working')
     expect(screen.getByText('$1.23')).toBeDefined()
     expect(document.querySelector('[data-aro-work-strip]')?.textContent).toMatch(/0:0\d/)
+  })
+
+  it('says what the turn is doing, and falls back to thinking between steps', () => {
+    const call = (toolName: string, result?: unknown) => ({
+      args: {}, argsText: '{}', result, toolCallId: toolName, toolName, type: 'tool-call' as const
+    })
+
+    const $messages = atom<ChatMessage[]>([])
+    const mood = () => window.document.querySelector('.aro-work-mood')
+    const show = (parts: unknown[]) => act(() => $messages.set([{ id: 'a1', parts, role: 'assistant' } as ChatMessage]))
+
+    mount(view({ $busy: atom(true), $messages }))
+    expect(mood()?.textContent).toBe('Thinking…')
+    show([call('web_search')])
+    expect(mood()?.textContent).toBe('Browsing the web…')
+    show([call('web_search', 'ok'), call('terminal')])
+    expect(mood()?.textContent).toBe('Running a command…')
+    show([call('terminal', 'ok')])
+    expect(mood()?.textContent).toBe('Thinking…')
+    show([call('terminal', 'ok'), { text: 'Done', type: 'text' }])
+    expect(mood()?.textContent).toBe('Writing…')
+  })
+
+  it('counts running tasks and opens the pane that shows them', () => {
+    const task = { id: 'p1', state: 'running' as const, title: 'npm run dev', type: 'background' as const }
+    $backgroundStatusBySession.set({ r1: [task, { ...task, id: 'p2', state: 'done' }] })
+    mount(view({ $busy: atom(true), $runtimeId: atom<null | string>('r1') }))
+
+    fireEvent.click(screen.getByRole('button', { name: '1 running task' }))
+    expect($rightSidebarSection.get()).toBe('terminal')
+    $backgroundStatusBySession.set({})
   })
 
   it('opens the real panes, and stays out of an empty draft and of tiles', () => {

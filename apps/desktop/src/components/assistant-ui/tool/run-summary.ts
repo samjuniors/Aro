@@ -31,7 +31,7 @@ export function isToolCallPart<T extends { type: string }>(part: T): part is Ext
   return part.type === 'tool-call'
 }
 
-type RunCategory =
+export type RunCategory =
   'analyze' | 'browse' | 'delegate' | 'edit' | 'explore' | 'interact' | 'other' | 'read' | 'run' | 'search'
 
 // Clause order is fixed so the same run always reads the same way, whichever
@@ -79,7 +79,7 @@ const TOOL_CATEGORY: Record<string, RunCategory> = {
   web_search: 'search'
 }
 
-function toolCategory(toolName: string): RunCategory {
+export function toolCategory(toolName: string): RunCategory {
   if (isFileEditTool(toolName)) {
     return 'edit'
   }
@@ -117,6 +117,21 @@ export function toolPresentVerb(toolName: string): string {
   }
 
   return CATEGORY_COPY[toolCategory(toolName)].present
+}
+
+// Which call narrates in the present tense: normally the outstanding one, but
+// sequential calls leave gaps where the run is still going and nothing is
+// pending. The most recent call covers these, and it's the one the ticker is
+// showing anyway.
+const narratingCall = <T extends ToolCallLike>(tools: readonly T[]): T | undefined =>
+  tools.find(isPending) ?? tools.at(-1)
+
+/** The tool a run's summary line speaks for first: the live one, else the one its first clause names. */
+export function runLeadTool(tools: readonly ToolCallLike[], live: boolean): string {
+  const rank = (tool: ToolCallLike) => CATEGORY_ORDER.indexOf(toolCategory(tool.toolName))
+  const lead = live ? narratingCall(tools) : [...tools].sort((a, b) => rank(a) - rank(b))[0]
+
+  return lead?.toolName ?? ''
 }
 
 /** The thing a tool acted on, as the header should name it. */
@@ -190,11 +205,7 @@ function lowerFirst(text: string): string {
  * diff to report here; each edit carries its own +N/−M on its card.
  */
 export function summarizeToolRun(tools: readonly ToolCallLike[], live: boolean): string {
-  // Which clause narrates in the present tense: normally the outstanding call,
-  // but sequential calls leave gaps where the run is still going and nothing is
-  // pending. The most recent call covers these, and it's the one the ticker is
-  // showing anyway.
-  const narrating = live ? (tools.find(isPending) ?? tools.at(-1)) : undefined
+  const narrating = live ? narratingCall(tools) : undefined
   const liveCategory = narrating ? toolCategory(narrating.toolName) : null
 
   const byCategory = new Map<RunCategory, ToolCallLike[]>()

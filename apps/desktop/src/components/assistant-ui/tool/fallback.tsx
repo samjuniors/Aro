@@ -59,6 +59,7 @@ import {
   setToolDisclosureOpen
 } from '@/store/tool-view'
 
+import { activityIcon } from './activity'
 import { isApprovalActivity, isCurrentTurnMessage, isSettledCall } from './approval-activity'
 import {
   buildToolView,
@@ -80,7 +81,7 @@ import {
   type ToolTitleAction
 } from './fallback-model'
 import { FoldToolBodiesContext } from './fold-context'
-import { isToolCallPart, summarizeToolRun } from './run-summary'
+import { isToolCallPart, runLeadTool, summarizeToolRun } from './run-summary'
 import { ToolRunTicker } from './run-ticker'
 
 // `true` when a ToolEntry is rendered inside an embedding wrapper that owns
@@ -853,6 +854,7 @@ export function splitRunItems(toolNames: readonly string[]): RunItem[] {
 // ticker by default; its toggle can reveal the activity before it settles.
 function ToolRunHeader({
   completedAt,
+  leadTool,
   live,
   onToggle,
   open,
@@ -860,12 +862,15 @@ function ToolRunHeader({
   summary
 }: {
   completedAt?: number
+  leadTool: string
   live: boolean
   onToggle?: () => void
   open: boolean
   startedAt?: number
   summary: string
 }) {
+  const Icon = activityIcon(leadTool)
+
   return (
     <div data-conversation-scaffold="" data-tool-summary="">
       <ScaffoldRow
@@ -873,6 +878,7 @@ function ToolRunHeader({
         open={open}
         trailing={<TimelineTimestamp completedAt={completedAt} timestamp={startedAt} />}
       >
+        <Icon className="shrink-0" size={14} />
         <FadeText className={cn(SCAFFOLD_LABEL_CLASS, 'truncate')}>
           {live ? <span className="shimmer">{summary}</span> : summary}
         </FadeText>
@@ -889,6 +895,8 @@ interface ToolRunState {
   /** Disclosure id of each row in the run, so the run can tell when one is open. */
   entryIds: readonly string[]
   key: string
+  /** The tool the summary line speaks for first, which picks its icon. */
+  leadTool: string
   live: boolean
   /** What has actually finished, for while the turn waits on the user. */
   settledSummary: string
@@ -960,6 +968,7 @@ function useToolRun(startIndex: number, endIndex: number): ToolRunState {
           awaitingOnly: tools.length > 0 && tools.every(tool => isApprovalActivity(tool) && !isSettledCall(tool)),
           entryIds: tools.map(tool => toolEntryDisclosureId(state.message.id, tool)),
           key: `${state.message.id}:${tools[0]?.toolCallId ?? ''}`,
+          leadTool: runLeadTool(tools, live),
           live,
           startedAt: timelineTools.reduce<number | undefined>(
             (earliest, tool) =>
@@ -1001,7 +1010,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
 }) => {
   const messageRunning = useAuiState(selectMessageRunning)
 
-  const { completedAt, count, entryIds, key, live, settledSummary, startedAt, summary, awaitingOnly } = useToolRun(
+  const { completedAt, count, entryIds, key, leadTool, live, settledSummary, startedAt, summary, awaitingOnly } = useToolRun(
     startIndex,
     endIndex
   )
@@ -1038,6 +1047,7 @@ const ToolRun: FC<PropsWithChildren<{ endIndex: number; startIndex: number }>> =
         {count > 1 && !representedByApproval && (
           <ToolRunHeader
             completedAt={completedAt}
+            leadTool={leadTool}
             live={live && !waiting}
             onToggle={() => setToolDisclosureOpen(disclosureId, !expanded)}
             open={expanded}

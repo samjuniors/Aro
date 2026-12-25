@@ -4090,7 +4090,19 @@ export const frOverrides = {
     cost: 'Coût de la session',
     review: 'Vérifier',
     audit: 'Audit',
-    details: 'Détails'
+    details: 'Détails',
+    activity: {
+      code: 'Modification du code',
+      delegate: 'Délégation du travail',
+      files: 'Recherche',
+      image: 'Analyse d’une image',
+      run: 'Exécution d’une commande',
+      tool: 'Utilisation d’un outil',
+      web: 'Navigation sur le web',
+      writing: 'Rédaction'
+    },
+    moods: ['Réflexion', 'Bricolage', 'Esquisse', 'Démêlage', 'Fouille', 'Tissage', 'Polissage'],
+    runningTasks: count => `${count} ${count === 1 ? 'tâche en cours' : 'tâches en cours'}`
   },
   aroHub: {
     hubAria: 'Hub de compétences OLYQA',

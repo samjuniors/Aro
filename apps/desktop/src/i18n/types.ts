@@ -3178,6 +3178,9 @@ export interface Translations {
     review: string
     audit: string
     details: string
+    activity: Record<'code' | 'delegate' | 'files' | 'image' | 'run' | 'tool' | 'web' | 'writing', string>
+    moods: readonly string[]
+    runningTasks: (count: number) => string
   }
   aroHub: {
     hubAria: string
