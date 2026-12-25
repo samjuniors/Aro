@@ -1,4 +1,4 @@
-# Hermes TUI (ui-tui) strings — Deutsch
+# OLYQA TUI (ui-tui) strings — Deutsch
 # Flat dotted keys; every key from locales/_keys.tui.json. Function-valued en entries use
 # positional {0}, {1} placeholders.
 
@@ -66,7 +66,7 @@ billing.overview.monthlyLimit: "Monatslimit"
 billing.overview.needsBillingPermissions: "Abrechnungsaktionen erfordern jemanden mit Abrechnungsrechten (Owner, Admin oder Finance-Admin)."
 billing.overview.noCardHint: "Keine Karte hinterlegt — „Guthaben hinzufügen“ führt Sie durch das Hinzufügen."
 billing.overview.org: "Org: {0}"
-billing.overview.remoteSpendingOff: "Remote Spending ist für diese Org deaktiviert — ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren."
+billing.overview.remoteSpendingOff: "Remote Spending ist für diese Org deaktiviert — ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren."
 billing.overview.title: "Aufladen · Guthaben {0}"
 billing.stepUp.allow: "Remote Spending erlauben"
 billing.stepUp.allowedResuming: "✓ Remote Spending erlaubt — Ihr Kauf wird fortgesetzt."
@@ -1043,7 +1043,7 @@ slashCmd.topup.error.noPaymentMethod: "💳 Noch keine Karte für Terminal-Abbuc
 slashCmd.topup.error.orgAccessDenied: "Dieses Token ist an keine Org gebunden, die Sie verwalten können. Melden Sie sich mit der richtigen Org an oder verwalten Sie dies im Portal."
 slashCmd.topup.error.portal: "Portal: {0}"
 slashCmd.topup.error.rateLimited: "🟡 Gerade zu viele Abbuchungen{0}. Das ist kein Zahlungsfehler."
-slashCmd.topup.error.remoteSpendingDisabled: "Remote Spending ist für dieses Konto deaktiviert — ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren."
+slashCmd.topup.error.remoteSpendingDisabled: "Remote Spending ist für dieses Konto deaktiviert — ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren."
 slashCmd.topup.error.retryIn: " (in ~{0} Min. erneut versuchen)"
 slashCmd.topup.error.revokedByAdmin: "Ein Admin hat Remote Spending für dieses Terminal gestoppt."
 slashCmd.topup.error.revokedByYou: "Sie haben Remote Spending für dieses Terminal gestoppt."
@@ -1224,7 +1224,7 @@ userMessages.rpc.sessionNotFound: "Dieser Chat ist nicht mehr mit dem Backend ve
 userMessages.rpc.slashCrashed: "/{0} wurde nicht abgeschlossen: Der Befehls-Helfer ist abgestürzt. Versuchen Sie es erneut; /logs zeigt den Trace."
 userMessages.rpc.slashTimedOut: "/{0} wurde nicht abgeschlossen: Zeitüberschreitung beim Befehls-Helfer. Versuchen Sie es erneut; falls es wiederholt passiert, geben Sie /logs ein und melden Sie die letzten Zeilen."
 userMessages.rpc.timedOut: "OLYQA hat nicht innerhalb von {0}s geantwortet. Versuchen Sie es erneut; falls es wiederholt passiert, geben Sie /logs ein und melden Sie die letzten Zeilen."
-userMessages.rpc.versionSkew: "Terminal-UI und Hermes-Backend passen nicht zusammen (unterschiedliche Versionen). Führen Sie /update aus, oder beenden Sie, führen Sie `olyqa update` aus und starten Sie die TUI erneut."
+userMessages.rpc.versionSkew: "Terminal-UI und OLYQA-Backend passen nicht zusammen (unterschiedliche Versionen). Führen Sie /update aus, oder beenden Sie, führen Sie `olyqa update` aus und starten Sie die TUI erneut."
 userMessages.skills.noneInstalled: "Noch keine Skills installiert. Geben Sie /skills browse ein, um den Katalog zu sehen, oder /skills install <name>."
 userMessages.turn.code.auth.hint: "Schlüssel mit /model korrigieren, dann /retry."
 userMessages.turn.code.auth.title: "Der Modellanbieter hat den API-Schlüssel abgelehnt"

@@ -1,4 +1,4 @@
-# Hermes TUI (ui-tui) strings — Afrikaans
+# OLYQA TUI (ui-tui) strings — Afrikaans
 # Flat dotted keys; every key from locales/_keys.tui.json. Function-valued en entries use
 # positional {0}, {1} placeholders.
 
@@ -1224,7 +1224,7 @@ userMessages.rpc.sessionNotFound: "Hierdie klets is nie meer aan die agterkant g
 userMessages.rpc.slashCrashed: "/{0} is nie voltooi nie: die opdraghelper het omgeval. Probeer weer; tik /logs vir die spoor."
 userMessages.rpc.slashTimedOut: "/{0} is nie voltooi nie: die opdraghelper het uitgetel. Probeer weer; as dit aanhou gebeur, tik /logs en rapporteer die laaste reëls."
 userMessages.rpc.timedOut: "OLYQA het nie binne {0}s geantwoord nie. Probeer weer; as dit aanhou gebeur, tik /logs en rapporteer die laaste reëls."
-userMessages.rpc.versionSkew: "Die terminaal-UI en die Hermes-agterkant is nie gesinchroniseer nie (verskillende weergawes). Voer /update uit, of verlaat en voer `olyqa update` uit, en begin dan die TUI weer."
+userMessages.rpc.versionSkew: "Die terminaal-UI en die OLYQA-agterkant is nie gesinchroniseer nie (verskillende weergawes). Voer /update uit, of verlaat en voer `olyqa update` uit, en begin dan die TUI weer."
 userMessages.skills.noneInstalled: "Nog geen vaardighede geïnstalleer nie. Tik /skills browse om die katalogus te sien, of /skills install <naam>."
 userMessages.turn.code.auth.hint: "Maak die sleutel reg met /model, dan /retry."
 userMessages.turn.code.auth.title: "Die modelverskaffer het die API-sleutel verwerp"

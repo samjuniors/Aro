@@ -59,7 +59,7 @@ import { planGatewayRecovery } from './gatewayRecovery.js'
 import { applyGoalSnapshot } from './goalStatus.js'
 import { getInputSelection } from './inputSelectionStore.js'
 import { type GatewayRpc, type StateSetter, type TranscriptRow } from './interfaces.js'
-import { $overlayState, hasSensitivePrompt, patchOverlayState } from './overlayStore.js'
+import { $overlayState, getOverlayState, hasSensitivePrompt, patchOverlayState } from './overlayStore.js'
 import { $goodVibesTick } from './petFlashStore.js'
 import { applyProcessSnapshot, type ProcessEntry } from './processRoster.js'
 import { scrollWithSelectionBy } from './scroll.js'
@@ -780,12 +780,21 @@ export function useMainApp(gw: GatewayClient) {
         return
       }
 
+      if (clarify.questions.every(q => q.qid === qid || q.qid in (clarify.answers ?? {}))) {
+        patchOverlayState({ clarify: { ...clarify, settling: true } })
+      }
+
       rpc<ClarifyLockResponse>('clarify.lock', {
         answer: answer.trim() ? answer : null,
         question_id: qid,
         request_id: clarify.requestId
       }).then(r => {
         if (!r) {
+          // The answer never landed: this question can be answered, or time out, again.
+          if (getOverlayState().clarify?.requestId === clarify.requestId) {
+            patchOverlayState({ clarify })
+          }
+
           return
         }
 

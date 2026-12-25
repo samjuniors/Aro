@@ -494,7 +494,7 @@ gateway:
     not_your_session: "Esa sesión no pertenece a este usuario de Telegram."
     already_linked: "Esa sesión ya está vinculada a otro topic de Telegram."
     restored: "Sesión restaurada: {title}"
-    restored_last_message: "\n\nÚltimo mensaje de Hermes:\n{text}"
+    restored_last_message: "\n\nÚltimo mensaje de OLYQA:\n{text}"
   undo:
     nothing: "Nada que deshacer."
     removed: "↩️ {turns} turno(s) deshecho(s) ({count} mensaje(s)).\nRespaldado en: \"{preview}\"\nCopia/edita el texto de arriba y envíalo para volver a preguntar desde aquí."
@@ -1163,9 +1163,9 @@ platform:
     security:
       unauthorized_slash_alert: "⚠️ Intento de comando slash de Discord no autorizado\nUsuario: {user_name} ({user_id})\nCanal: {chan_id} (servidor {guild_id})\nComando: {command_text}\nMotivo: {reason}"
     thread:
-      seed_message: "🧵 Hilo creado por Hermes: **{name}**"
+      seed_message: "🧵 Hilo creado por OLYQA: **{name}**"
       default_name: "OLYQA"
-      handoff_seed: "🧵 Traspaso de Hermes: **{name}**"
+      handoff_seed: "🧵 Traspaso de OLYQA: **{name}**"
       auto_create_failed: "⚠️ OLYQA no pudo crear un hilo de Discord para este mensaje, así que la solicitud no se procesó. Vuelve a intentarlo."
       auto_create_failed_generic: "La solicitud no se procesó. Vuelve a intentarlo."
     media:
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  Superficie:    {surface}"
     label_new_session: "  Nueva sesión:  {value}"
     mic_silent_warning: "⚠ El micrófono solo entrega silencio — el detector no puede oír nada."
-    mic_silent_macos_hint: "En macOS: Configuración del Sistema > Privacidad y seguridad > Micrófono — permite tu terminal/Hermes y luego /wake off + /wake on."
+    mic_silent_macos_hint: "En macOS: Configuración del Sistema > Privacidad y seguridad > Micrófono — permite tu terminal/OLYQA y luego /wake off + /wake on."
     wake_enable_hint: "Activa con /wake on"
     enable_first_hint: "Activa primero el modo de voz: /voice on"
     tts_no_provider: "Advertencia: no hay ningún proveedor TTS disponible. Instala edge-tts o configura las claves de API."

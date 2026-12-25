@@ -494,7 +494,7 @@ gateway:
     not_your_session: "Этот сеанс не принадлежит данному пользователю Telegram."
     already_linked: "Этот сеанс уже привязан к другому топику Telegram."
     restored: "Сеанс восстановлен: {title}"
-    restored_last_message: "\n\nПоследнее сообщение Hermes:\n{text}"
+    restored_last_message: "\n\nПоследнее сообщение OLYQA:\n{text}"
   undo:
     nothing: "Нечего отменять."
     removed: "↩️ Отменено ходов: {turns} (сообщений: {count}).\nРезервная копия: «{preview}»\nСкопируйте/отредактируйте текст выше и отправьте его, чтобы запросить заново отсюда."
@@ -1163,9 +1163,9 @@ platform:
     security:
       unauthorized_slash_alert: "⚠️ Попытка вызова слеш-команды Discord без доступа\nПользователь: {user_name} ({user_id})\nКанал: {chan_id} (сервер {guild_id})\nКоманда: {command_text}\nПричина: {reason}"
     thread:
-      seed_message: "🧵 Тред создан Hermes: **{name}**"
+      seed_message: "🧵 Тред создан OLYQA: **{name}**"
       default_name: "OLYQA"
-      handoff_seed: "🧵 Передача Hermes: **{name}**"
+      handoff_seed: "🧵 Передача OLYQA: **{name}**"
       auto_create_failed: "⚠️ OLYQA не смог создать тред Discord для этого сообщения, поэтому запрос не обработан. Пожалуйста, повторите."
       auto_create_failed_generic: "Запрос не обработан. Пожалуйста, повторите."
     media:
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  Поверхность: {surface}"
     label_new_session: "  Новый сеанс: {value}"
     mic_silent_warning: "⚠ Микрофон передаёт только тишину — слушатель ничего не слышит."
-    mic_silent_macos_hint: "На macOS: Системные настройки > Конфиденциальность и безопасность > Микрофон — разрешите доступ терминалу/Hermes, затем /wake off + /wake on."
+    mic_silent_macos_hint: "На macOS: Системные настройки > Конфиденциальность и безопасность > Микрофон — разрешите доступ терминалу/OLYQA, затем /wake off + /wake on."
     wake_enable_hint: "Включите командой /wake on"
     enable_first_hint: "Сначала включите голосовой режим: /voice on"
     tts_no_provider: "Предупреждение: нет доступного TTS-провайдера. Установите edge-tts или задайте API-ключи."

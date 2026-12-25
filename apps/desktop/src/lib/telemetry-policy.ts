@@ -3,7 +3,7 @@
  *
  * The upload endpoints the app inherited belong to the upstream project (Nous),
  * not to OLYQA, so every path that would send data off the machine is closed in
- * this build: the consent strip/dialog are not offered, "Send diagnostics" is
+ * this build: "Send diagnostics" is
  * hidden and ignored, and saving metric preferences can never turn `send` on.
  * Local counters and local logs (copy details, open logs) are unaffected.
  *

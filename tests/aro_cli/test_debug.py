@@ -939,7 +939,7 @@ class TestDebugShareNousRemoved:
 
 
 class TestDebugSlashCommand:
-    """`/debug [nous|local]` parsing in the CLI/TUI handler.
+    """`/debug [local]` parsing in the CLI/TUI handler.
 
     The classic CLI and the TUI slash worker both dispatch through
     ``HermesCLI.process_command`` → ``_handle_debug_command(cmd_original)``,
@@ -967,15 +967,16 @@ class TestDebugSlashCommand:
 
     def test_bare_debug_defaults_to_paste(self):
         c = self._captured("/debug")
-        assert c["nous"] is False and c["local"] is False
+        assert c["local"] is False
         # The slash command IS the consent action → skip the [y/N] prompt
         # (input() would hang inside prompt_toolkit's event loop).
         assert c["yes"] is True
 
 
-    def test_word_parsing_is_case_insensitive(self):
-        c = self._captured("/debug NOUS")
-        assert c["nous"] is True
+    @pytest.mark.parametrize("command", ["/debug LOCAL", "/debug nous"])
+    def test_private_words_never_upload(self, command):
+        """``nous`` once meant a private upload; that is gone, so it must not fall back to a public paste."""
+        assert self._captured(command)["local"] is True
 
 
 

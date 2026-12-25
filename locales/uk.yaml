@@ -494,7 +494,7 @@ gateway:
     not_your_session: "Цей сеанс не належить цьому користувачеві Telegram."
     already_linked: "Цей сеанс уже прив'язано до іншого topic у Telegram."
     restored: "Сеанс відновлено: {title}"
-    restored_last_message: "\n\nОстаннє повідомлення Hermes:\n{text}"
+    restored_last_message: "\n\nОстаннє повідомлення OLYQA:\n{text}"
   undo:
     nothing: "Немає чого скасовувати."
     removed: "↩️ Скасовано ходів: {turns} (повідомлень: {count}).\nРезервна копія: «{preview}»\nСкопіюйте/відредагуйте текст вище та надішліть його, щоб запитати знову звідси."
@@ -1163,9 +1163,9 @@ platform:
     security:
       unauthorized_slash_alert: "⚠️ Неавторизована спроба slash-команди в Discord\nКористувач: {user_name} ({user_id})\nКанал: {chan_id} (сервер {guild_id})\nКоманда: {command_text}\nПричина: {reason}"
     thread:
-      seed_message: "🧵 Тред створено Hermes: **{name}**"
+      seed_message: "🧵 Тред створено OLYQA: **{name}**"
       default_name: "OLYQA"
-      handoff_seed: "🧵 Передача від Hermes: **{name}**"
+      handoff_seed: "🧵 Передача від OLYQA: **{name}**"
       auto_create_failed: "⚠️ OLYQA не вдалося створити тред Discord для цього повідомлення, тому запит не оброблено. Спробуйте ще раз."
       auto_create_failed_generic: "Запит не оброблено. Спробуйте ще раз."
     media:
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  Інтерфейс:   {surface}"
     label_new_session: "  Новий сеанс: {value}"
     mic_silent_warning: "⚠ Мікрофон передає лише тишу — слухач нічого не чує."
-    mic_silent_macos_hint: "На macOS: System Settings > Privacy & Security > Microphone — дозвольте доступ вашому терміналу/Hermes, а потім виконайте /wake off + /wake on."
+    mic_silent_macos_hint: "На macOS: System Settings > Privacy & Security > Microphone — дозвольте доступ вашому терміналу/OLYQA, а потім виконайте /wake off + /wake on."
     wake_enable_hint: "Увімкнути: /wake on"
     enable_first_hint: "Спочатку увімкніть голосовий режим: /voice on"
     tts_no_provider: "Попередження: немає доступного TTS-провайдера. Встановіть edge-tts або задайте API-ключі."

@@ -537,7 +537,7 @@ def _browser_connect(cli, cdp_url: str) -> None:
             "Your browser_navigate, browser_snapshot, browser_click, and other browser tools now "
             "control that CDP browser. The command itself is a signal that using browser tools for "
             "their current browser-related request is expected; do not wait for separate permission "
-            "just because CDP is connected. This is typically a Hermes-managed isolated debug "
+            "just because CDP is connected. This is typically an OLYQA-managed isolated debug "
             "profile, not the user's main everyday browser. It is still user-visible and may contain "
             "pages, logged-in sessions, or cookies in that debug profile, so avoid destructive actions, "
             "closing tabs, or navigating away unless the user's task calls for it.]")
@@ -2663,16 +2663,16 @@ class CLICommandsMixin:
 
     # ---- /debug, /update, /voice, /wake ---------------------------------------------------
     def _handle_debug_command(self, cmd_original: str = ""):
-        """Handle /debug [nous|local] — upload debug report + logs and print share URLs.
-        Default: public paste service; ``nous``: Nous-internal (staff-only); ``local``: render to
-        stdout, no upload. ``local`` wins if both are given (never touches the network)."""
+        """Handle /debug [local] — upload debug report + logs to a public paste service and print
+        share URLs; ``local`` renders to stdout, no upload. ``nous`` once meant a private upload that no
+        longer exists, so it renders locally too rather than posting publicly."""
         from aro_cli.debug import run_debug_share
         from types import SimpleNamespace
         words = {w.lower() for w in cmd_original.split()[1:]}
-        local = "local" in words
+        local = not words.isdisjoint({"local", "nous"})
         # Typing /debug is the upload consent (yes=True); input() would hang in prompt_toolkit anyway.
         run_debug_share(SimpleNamespace(
-            lines=200, expire=7, local=local, nous="nous" in words and not local, yes=True))
+            lines=200, expire=7, local=local, yes=True))
 
     def _handle_update_command(self) -> bool:
         """Handle /update — exit the session and relaunch as ``olyqa update``. Returns True when
