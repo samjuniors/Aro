@@ -46,6 +46,7 @@ import {
   FolderOpen as PhFolderOpen,
   GearSix as PhGearSix,
   GitBranch as PhGitBranch,
+  GitPullRequest as PhGitPullRequest,
   Globe as PhGlobe,
   type Icon as PhIcon,
   Keyboard as PhKeyboard,
@@ -303,6 +304,7 @@ export const IconShield = ph(PhShield)
 export const IconClock = ph(PhClock)
 export const IconCoin = ph(PhCoins)
 export const IconBranch = ph(PhGitBranch)
+export const IconPullRequest = ph(PhGitPullRequest)
 export const IconPlay = ph(PhPlay)
 export const IconPause = ph(PhPause)
 export const IconStop = ph(PhStop)

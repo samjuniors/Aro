@@ -64,3 +64,34 @@
   0%, 60%, 100% { opacity: 0.45; transform: translate(var(--x), 0); }
   30% { opacity: 1; transform: translate(var(--x), -4px); }
 }
+
+/* ── The branch's pull request: number, state of its checks, and the list behind it ── */
+.aro-work-tasks[data-aro-pr] { margin-inline: 0; }
+.aro-pr-state { display: inline-flex; width: 12px; flex: none; color: var(--aro-ink-4); }
+.aro-pr-state[data-state='fail'] { color: var(--aro-rose-fg); }
+.aro-pr-state[data-state='pending'] { color: var(--aro-amber); }
+.aro-pr-state[data-state='pass'] { color: var(--ui-green); }
+.aro-pr-card { width: 320px; padding: 4px; font-size: var(--aro-text-sm); }
+.aro-pr-card ul { max-height: 260px; margin: 4px 0 0; padding: 4px 0 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--aro-line-soft); }
+.aro-pr-row {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 28px; padding: 4px 8px;
+  border-radius: var(--aro-radius-control); color: var(--aro-ink-2); background: transparent; text-align: start; cursor: pointer;
+}
+.aro-pr-row:is(:hover, :focus-visible):not(:disabled) { background: var(--aro-hover); color: var(--aro-ink); }
+.aro-pr-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aro-pr-name > :is(strong, small) { display: block; overflow: hidden; text-overflow: ellipsis; }
+.aro-pr-name > strong { font-weight: 500; color: var(--aro-ink); }
+.aro-pr-name > small { font-size: var(--aro-text-xs); color: var(--aro-ink-3); }
+
+/* ── The suggested next message: ghost text with a small button to take it ── */
+.aro-next-step {
+  position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none;
+  color: var(--ui-text-tertiary); font-size: var(--aro-text-md); line-height: 1.5;
+}
+.aro-next-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.aro-next-step > button {
+  display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 20px;
+  margin-inline: 8px; border: 1px solid var(--aro-line-strong); border-radius: 999px;
+  color: var(--aro-ink-3); background: transparent; pointer-events: auto; cursor: pointer;
+}
+.aro-next-step > button:is(:hover, :focus-visible) { background: var(--aro-hover); color: var(--aro-ink); }

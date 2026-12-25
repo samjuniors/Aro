@@ -2,6 +2,7 @@ import type {
   HermesGitBaseBranch,
   HermesGitBranch,
   HermesGitWorktree,
+  HermesPrChecks,
   HermesRepoPullRequests,
   HermesRepoStatus,
   HermesReviewList,
@@ -93,6 +94,8 @@ const remoteGit: GitBridge = {
     push: repoPath => gitPost('review/push', { path: repoPath }),
 
     shipInfo: repoPath => gitGet<HermesReviewShipInfo>('review/ship-info', { path: repoPath }),
+
+    prChecks: repoPath => gitGet<HermesPrChecks | null>('review/pr-checks', { path: repoPath }),
 
     prList: (repoPath, branches, numbers) =>
       gitPost<HermesRepoPullRequests>('review/pr-list', { branches, numbers: numbers ?? [], path: repoPath }),

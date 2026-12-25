@@ -26,7 +26,9 @@ export const clearNextStep = (sessionId: string) => {
 
 const INSTRUCTIONS =
   'You suggest the next message a developer would most likely send to their coding agent, given the last ' +
-  'exchange. Write it as the user, imperative, under 12 words, no quotes. If nothing useful comes next, reply NONE.'
+  'exchange and the state of the work. If the agent asked a question or offered something, answer it the way the ' +
+  'user most likely would. Otherwise pick the next useful step: failing checks first, then unfinished plan steps. ' +
+  'Write it as the user, in their language, under 12 words, no quotes. If nothing useful comes next, reply NONE.'
 
 /** First line, no wrapping quotes or bullets, at most 90 characters; '' for NONE. */
 export function cleanSuggestion(raw: string): string {
@@ -40,15 +42,25 @@ export function cleanSuggestion(raw: string): string {
   return text
 }
 
-/** Asks the auxiliary model for a next step. Failures leave no suggestion. */
-export async function requestNextStep(sessionId: string, lastUser: string, lastAssistant: string): Promise<void> {
+/** Asks the auxiliary model for a next step. `state` is what the exchange doesn't say: open plan steps, the pull
+ *  request's checks. Failures leave no suggestion. */
+export async function requestNextStep(
+  sessionId: string,
+  lastUser: string,
+  lastAssistant: string,
+  state = ''
+): Promise<void> {
   const mine = bump(sessionId)
 
   try {
     const text = await requestOneShot({
-      input: `User: ${lastUser.slice(-1500)}\n\nAgent: ${lastAssistant.slice(-2500)}`,
+      input:
+        `User: ${lastUser.slice(-1500)}\n\nAgent: ${lastAssistant.slice(-2500)}` +
+        (state && `\n\nState of the work:\n${state}`),
       instructions: INSTRUCTIONS,
-      maxTokens: 40,
+      // Room for a model that thinks anyway; a normal answer stops long before this.
+      maxTokens: 512,
+      reasoning: false,
       // The cheap auxiliary backend, not the session's own model.
       sessionId: null,
       task: 'title_generation',

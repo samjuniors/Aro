@@ -18692,6 +18692,18 @@
             "default": null,
             "title": "Max Tokens"
           },
+          "reasoning": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Reasoning"
+          },
           "session_id": {
             "anyOf": [
               {

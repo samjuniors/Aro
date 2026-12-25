@@ -18,7 +18,7 @@ import { useHudComposerDrag } from '@/app/hud/composer-drag'
 import { AroRepoBar } from '@/aro/AroRepoBar'
 import { $autopilotDraft } from '@/aro/autopilot/autopilot'
 import { AroProjectPicker, AroRunsOn } from '@/aro/composer-where'
-import { IconBranch, IconCheck, IconChevronDown, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
+import { IconBranch, IconCheck, IconChevronDown, IconChevronRight, IconFolder, IconPlus, IconSearch, IconX } from '@/aro/Icons'
 import { ensureNewTaskFolder } from '@/aro/new-task-folder'
 import {
   $aroDraftProjectId,
@@ -35,6 +35,7 @@ import { $chatOnboardingSolo, $chatOnboardingThreadIds } from '@/components/onbo
 import { OnboardingSkip } from '@/components/onboarding-chat/skip'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
+import { Tip } from '@/components/ui/tooltip'
 import { Slot as ContribSlot } from '@/contrib/react/slot'
 import { useI18n } from '@/i18n'
 import { chatMessageText } from '@/lib/chat-messages'
@@ -299,7 +300,7 @@ export function ChatBar({
   // renders them as the pill strip at the top of the overlay lane.
   useComposerMicroActions(statusSessionId, busy)
 
-  const suggestedNextStep = useNextStep(statusSessionId, busy, scope.$messages)
+  const suggestedNextStep = useNextStep(statusSessionId, busy, scope.$messages, cwd ?? '')
 
   const composerRef = useRef<HTMLFormElement | null>(null)
   // The dock wraps the strips + status stack + composer; the thread's bottom
@@ -482,6 +483,12 @@ export function ChatBar({
   const hasComposerPayload = hasText || attachments.length > 0
   // Shown as ghost text only while the box can take input.
   const nextStep = disabled || reconnecting ? '' : suggestedNextStep
+
+  const takeNextStep = () => {
+    insertText(nextStep)
+    clearNextStep(statusSessionId ?? '')
+  }
+
   const canSubmit = busy || hasComposerPayload
 
   // Steer only makes sense mid-turn, text-only (the gateway can't carry images
@@ -766,11 +773,10 @@ export function ChatBar({
       return
     }
 
-    // Tab on an empty box takes the suggested next step (the ghost text).
+    // Tab on an empty box takes the suggested next step (the ghost text), like its button.
     if (event.key === 'Tab' && !event.shiftKey && nextStep && !liveComposerDraft(editorRef.current, draftRef.current).trim()) {
       event.preventDefault()
-      insertText(nextStep)
-      clearNextStep(statusSessionId ?? '')
+      takeNextStep()
 
       return
     }
@@ -1343,8 +1349,6 @@ export function ChatBar({
           'min-h-[1.625rem] min-h-(--composer-input-min-height) max-h-(--composer-input-max-height) cursor-text overflow-y-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere] bg-transparent pb-1 pr-1 pt-1 leading-normal text-foreground outline-none disabled:cursor-not-allowed',
           '**:data-ref-text:cursor-default',
           stacked && 'pl-3',
-          // Room for the Tab hint, so the suggested step never runs under it.
-          nextStep && !hasComposerPayload && 'pr-11',
           inputWidthClass,
           // Inside the native Wayland HUD drag region: a drag region swallows
           // the page's mouse input whole, so the input must opt back out or it
@@ -1354,7 +1358,7 @@ export function ChatBar({
         contentEditable={!inputDisabled}
         data-placeholder={
           nextStep
-            ? nextStep
+            ? ''
             : isAro && !sessionId && !disabled && !reconnecting
               ? autopilotDraft ? t.aroAutopilot.leadPlaceholder : 'Describe a change, a bug or a feature…'
               : placeholder
@@ -1422,13 +1426,14 @@ export function ChatBar({
       />
       <ComposerDirectiveActions editorRef={editorRef} />
       {nextStep && !hasComposerPayload ? (
-        <kbd
-          aria-hidden="true"
-          className="pointer-events-none absolute top-1.5 right-1 rounded-control border border-aro-line-soft px-1 text-aro-xs text-aro-ink-4"
-          data-aro-next-step=""
-        >
-          {t.aroCompose.tabKey}
-        </kbd>
+        <div className={cn('aro-next-step', stacked && 'pl-3')} data-aro-next-step="">
+          <span>{nextStep}</span>
+          <Tip label={`${t.aroCompose.useNextStep} (${t.aroCompose.tabKey})`}>
+            <button aria-label={`${t.aroCompose.useNextStep}: ${nextStep}`} onClick={takeNextStep} type="button">
+              <IconChevronRight size={12} />
+            </button>
+          </Tip>
+        </div>
       ) : null}
       {/* assistant-ui requires ComposerPrimitive.Input somewhere in the tree
         so the composer-state binding (text + IME + paste + form-submit hookup)

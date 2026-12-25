@@ -4083,6 +4083,16 @@ export const frOverrides = {
     addConnector: 'Ajouter un connecteur'
   },
   aroWorkStrip: {
+    pr: number => `Pull request n° ${number}`,
+    checks: {
+      cancel: count => `${count} annulées`,
+      fail: count => `${count} en échec`,
+      pass: count => `${count} réussies`,
+      pending: count => `${count} en cours`,
+      skipping: count => `${count} ignorées`
+    },
+    noChecks: "Aucune vérification n'a été lancée sur cette pull request.",
+    openPr: 'Ouvrir sur GitHub',
     ready: 'Prêt',
     working: 'En cours',
     waiting: 'En attente de vous',

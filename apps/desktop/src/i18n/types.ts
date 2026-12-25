@@ -3002,6 +3002,7 @@ export interface Translations {
   aroCompose: {
     chooseModel: string
     tabKey: string
+    useNextStep: string
     thinking: string
     thinkingLabel: (level: string) => string
     levels: Record<'none' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra', string>
@@ -3170,6 +3171,10 @@ export interface Translations {
     contextUsed: (used: number, max: number, percent: number) => string
   }
   aroWorkStrip: {
+    pr: (number: number) => string
+    checks: Record<'cancel' | 'fail' | 'pass' | 'pending' | 'skipping', (count: number) => string>
+    noChecks: string
+    openPr: string
     ready: string
     working: string
     waiting: string

@@ -22,6 +22,8 @@ export interface OneShotRequest {
   task?: string
   maxTokens?: number
   temperature?: number
+  /** False = answer without thinking, for a call that wants one short line. */
+  reasoning?: boolean
   /**
    * Session whose model to inherit. Defaults to the active session so output
    * matches the model the user is coding with; pass null to force the
@@ -47,6 +49,7 @@ export async function requestOneShot(req: OneShotRequest): Promise<string> {
     input: req.input,
     instructions: req.instructions,
     max_tokens: req.maxTokens,
+    reasoning: req.reasoning,
     session_id: sessionId ?? undefined,
     task: req.task,
     temperature: req.temperature,

@@ -3563,6 +3563,7 @@ export const en: Translations = {
   aroCompose: {
     chooseModel: 'Choose model',
     tabKey: 'Tab',
+    useNextStep: 'Use this suggestion',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {
@@ -3756,6 +3757,16 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroWorkStrip: {
+    pr: (number: number) => `Pull request #${number}`,
+    checks: {
+      cancel: (count: number) => `${count} canceled`,
+      fail: (count: number) => `${count} failed`,
+      pass: (count: number) => `${count} passed`,
+      pending: (count: number) => `${count} running`,
+      skipping: (count: number) => `${count} skipped`
+    },
+    noChecks: 'No checks have run on this pull request.',
+    openPr: 'Open on GitHub',
     ready: 'Ready',
     working: 'Working',
     waiting: 'Waiting for you',
