@@ -92,6 +92,7 @@ import {
   $gatewayState,
   $selectedStoredSessionId,
   $sessions,
+  $sessionsLoading,
   sessionPinId,
   setActiveSessionId,
   setCurrentCwd,
@@ -216,6 +217,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
 
   // Real Hermes stores
   const sessions = useStore($sessions)
+  const sessionsLoading = useStore($sessionsLoading)
+  // The first load only: refreshing an empty list reports loading again.
+  const [sessionsListed, setSessionsListed] = useState(false)
+
+  if (!sessionsLoading && !sessionsListed) {
+    setSessionsListed(true)
+  }
+
   const selectedSessionId = useStore($selectedStoredSessionId)
   const activeSessionId = useStore($activeSessionId)
   const pinnedIds = useStore($pinnedSessionIds)
@@ -1347,6 +1356,8 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               {searchHint && <span aria-hidden="true" className="rail-kbd ml-auto">{searchHint}</span>}
             </button>
             <FeatureTip
+              // It opens over the chat list, so only while that list is empty.
+              hidden={!sessionsListed || sessions.length > 0}
               id="autopilot-projects"
               text={t.aroFeatureTip.autopilotText}
               title={t.aroFeatureTip.autopilotTitle}

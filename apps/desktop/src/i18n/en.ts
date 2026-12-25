@@ -3763,7 +3763,19 @@ export const en: Translations = {
     cost: 'Session cost',
     review: 'Review',
     audit: 'Audit',
-    details: 'Details'
+    details: 'Details',
+    activity: {
+      code: 'Editing code',
+      delegate: 'Handing off work',
+      files: 'Searching',
+      image: 'Looking at an image',
+      run: 'Running a command',
+      tool: 'Using a tool',
+      web: 'Browsing the web',
+      writing: 'Writing'
+    },
+    moods: ['Thinking', 'Tinkering', 'Sketching', 'Untangling', 'Digging', 'Weaving', 'Polishing'],
+    runningTasks: (count: number) => `${count} running ${count === 1 ? 'task' : 'tasks'}`
   },
   aroHub: {
     hubAria: 'OLYQA Skills Hub',

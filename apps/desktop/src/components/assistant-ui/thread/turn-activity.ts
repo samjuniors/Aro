@@ -13,6 +13,7 @@ export const TURN_QUIET_S = 2
 export interface ActivityPart {
   completedAt?: number
   result?: unknown
+  status?: { type: string }
   text?: unknown
   toolName?: string
   type: string
@@ -59,4 +60,16 @@ export function activitySignature(content: readonly ActivityPart[]): string {
  */
 export function toolNarratesWait(content: readonly ActivityPart[]): boolean {
   return content.some(part => part.type === 'tool-call' && !settled(part) && !isSilentTool(part.toolName ?? ''))
+}
+
+/** Whether a live "Thinking" line is on screen, which already says the turn is going. */
+export function thinkingNarratesWait(content: readonly ActivityPart[]): boolean {
+  const last = content.at(-1)
+
+  return (
+    last?.type === 'reasoning' &&
+    last.status?.type !== 'complete' &&
+    typeof last.text === 'string' &&
+    last.text.trim().length > 0
+  )
 }

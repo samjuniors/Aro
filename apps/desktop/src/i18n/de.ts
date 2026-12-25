@@ -4079,7 +4079,19 @@ export const deOverrides = {
     cost: 'Sitzungskosten',
     review: 'Prüfen',
     audit: 'Audit',
-    details: 'Details'
+    details: 'Details',
+    activity: {
+      code: 'Bearbeitet Code',
+      delegate: 'Gibt Arbeit weiter',
+      files: 'Sucht',
+      image: 'Betrachtet ein Bild',
+      run: 'Führt einen Befehl aus',
+      tool: 'Nutzt ein Werkzeug',
+      web: 'Durchsucht das Web',
+      writing: 'Schreibt'
+    },
+    moods: ['Denkt nach', 'Tüftelt', 'Skizziert', 'Entwirrt', 'Gräbt', 'Webt', 'Poliert'],
+    runningTasks: count => `${count} laufende ${count === 1 ? 'Aufgabe' : 'Aufgaben'}`
   },
   aroHub: {
     hubAria: 'OLYQA-Skills-Hub',
