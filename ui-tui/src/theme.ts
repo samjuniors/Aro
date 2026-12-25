@@ -24,7 +24,7 @@ export interface ThemeColors {
   /** Reasoning/thinking body text. Defaults to `muted`. */
   thinking: string
 
-  /** Code-block syntax highlight. Default to accent/text/border/muted. */
+  /** Code-block syntax highlight. Default to accent/text/shellDollar/muted. */
   syntaxString: string
   syntaxNumber: string
   syntaxKeyword: string
@@ -252,13 +252,13 @@ export function themeToneHex(tone: string): string {
 // ── Defaults ─────────────────────────────────────────────────────────
 
 const BRAND: ThemeBrand = {
-  name: 'Hermes Agent',
-  icon: '☤',
+  name: 'OLYQA Agent',
+  icon: '◆',
   prompt: '❯',
   welcome: 'Type your message or /help for commands.',
-  goodbye: 'Goodbye! ☤',
+  goodbye: 'Goodbye!',
   tool: '┊',
-  helpHeader: '(^_^)? Commands'
+  helpHeader: 'Commands'
 }
 
 const cleanPromptSymbol = (s: string | undefined, fallback: string) => {
@@ -284,6 +284,8 @@ export interface ThemeSeeds {
   bg: string
   border?: string
   error: string
+  /** Identity tone override: field labels (derived when omitted). */
+  label?: string
   /** Identity tone override: muted/dim text (derived when omitted). */
   muted?: string
   ok: string
@@ -302,18 +304,19 @@ export interface ThemeSeeds {
   warn: string
 }
 
-const DIFF_DARK = {
-  diffAdded: 'rgb(220,255,220)',
-  diffRemoved: 'rgb(255,220,220)',
-  diffAddedWord: 'rgb(36,138,61)',
-  diffRemovedWord: 'rgb(207,34,46)'
-}
+/** Diff rows are the theme's own ok/error tinted into its background, so a
+ *  colour-blind or monochrome theme gets matching diffs without extra keys. */
+const diffTones = ({ bg, error, ok }: ThemeSeeds, isLight: boolean) => {
+  const tint = isLight ? 0.14 : 0.18
+  const diffAdded = mix(bg, ok, tint)
+  const diffRemoved = mix(bg, error, tint)
 
-const DIFF_LIGHT = {
-  diffAdded: 'rgb(200,240,200)',
-  diffRemoved: 'rgb(240,200,200)',
-  diffAddedWord: 'rgb(27,94,32)',
-  diffRemovedWord: 'rgb(183,28,28)'
+  return {
+    diffAdded,
+    diffRemoved,
+    diffAddedWord: ensureContrast(ok, diffAdded, 4.5),
+    diffRemovedWord: ensureContrast(error, diffRemoved, 4.5)
+  }
 }
 
 export function buildPalette(seeds: ThemeSeeds, isLight: boolean): ThemeColors {
@@ -333,7 +336,7 @@ export function buildPalette(seeds: ThemeSeeds, isLight: boolean): ThemeColors {
     completionMetaBg: surface,
     completionMetaCurrentBg: activeRow,
 
-    label: tones.label,
+    label: seeds.label ?? tones.label,
     ok: seeds.ok,
     error: seeds.error,
     warn: seeds.warn,
@@ -343,11 +346,11 @@ export function buildPalette(seeds: ThemeSeeds, isLight: boolean): ThemeColors {
     tool: seeds.accent,
     thinking: muted,
 
-    // Code-syntax tokens default to brand tokens (unchanged highlighting)
+    // Code-syntax tokens default to brand tokens
     // but are independently skinnable.
     syntaxString: seeds.accent,
     syntaxNumber: seeds.text,
-    syntaxKeyword: seeds.border ?? tones.border,
+    syntaxKeyword: seeds.shellDollar,
     syntaxComment: muted,
 
     prompt: seeds.prompt ?? seeds.text,
@@ -364,57 +367,56 @@ export function buildPalette(seeds: ThemeSeeds, isLight: boolean): ThemeColors {
     statusCritical: seeds.statusCritical,
     selectionBg: seeds.selection ?? tones.selection,
 
-    ...(isLight ? DIFF_LIGHT : DIFF_DARK),
+    ...diffTones(seeds, isLight),
     shellDollar: seeds.shellDollar
   }
 }
 
+// The default look: charcoal neutrals carry the hierarchy, one mint accent marks
+// the prompt, the cursor and live state (docs/brand/BRAND.md §4). Keep in step
+// with the `default` skin in aro_cli/skin_engine.py.
 export const DARK_SEEDS: ThemeSeeds = {
-  accent: '#FFBF00',
-  // The classic Hermes navy surfaces are IDENTITY, not derivation drift —
-  // keep them as explicit fill seeds (the ladder derives them for skins
-  // that don't care).
-  activeRow: '#333355',
+  accent: '#4ADE80',
+  activeRow: '#303036',
   bg: '#101014',
-  border: '#CD7F32',
-  error: '#ef5350',
-  ok: '#4caf50',
-  primary: '#FFD700',
-  prompt: '#FFF8DC',
-  selection: '#3a3a55',
-  shellDollar: '#4dabf7',
-  statusBad: '#FF8C00',
-  statusCritical: '#FF6B6B',
-  statusGood: '#8FBC8F',
-  statusWarn: '#FFD700',
-  surface: '#1a1a2e',
-  text: '#FFF8DC',
-  warn: '#ffa726'
+  border: '#63636C',
+  error: '#F87171',
+  label: '#D4D4D8',
+  muted: '#8F8F98',
+  ok: '#4ADE80',
+  primary: '#FFFFFF',
+  prompt: '#4ADE80',
+  selection: '#3F3F46',
+  shellDollar: '#60A5FA',
+  statusBad: '#FBBF24',
+  statusCritical: '#F87171',
+  statusGood: '#4ADE80',
+  statusWarn: '#FBBF24',
+  surface: '#18181B',
+  text: '#E4E4E7',
+  warn: '#FBBF24'
 }
 
-// Light-terminal seeds: darker golds/ambers that stay legible on white.
-// The classic light-mode Hermes look was never hand-authored: for years the
-// TUI emitted the DARK golds and hosts with xterm's minimumContrastRatio
-// (Cursor defaults to 4.5) lifted them against white — hue and saturation
-// kept, luminance clamped. These seeds are those exact lifts
-// (liftForContrast(dark, '#ffffff', 4.5)), so hosts WITHOUT a contrast pass
-// render the same thing Cursor always showed. Text/prompt stay ink — body
-// copy historically rendered in the terminal's default near-black fg.
 export const LIGHT_SEEDS: ThemeSeeds = {
-  accent: '#956E00',
+  accent: '#15803D',
+  activeRow: '#DEDEE2',
   bg: '#ffffff',
-  border: '#A56628',
-  error: '#C14240',
-  ok: '#367E39',
-  primary: '#867000',
-  prompt: '#2B2014',
-  shellDollar: '#377BB3',
-  statusBad: '#A65A00',
-  statusCritical: '#B94D4D',
-  statusGood: '#5C7A5C',
-  statusWarn: '#867000',
-  text: '#3D2F13',
-  warn: '#956115'
+  border: '#A1A1AA',
+  error: '#B91C1C',
+  label: '#3F3F46',
+  muted: '#6B6B74',
+  ok: '#15803D',
+  primary: '#121214',
+  prompt: '#15803D',
+  selection: '#D4D4D8',
+  shellDollar: '#1D4ED8',
+  statusBad: '#B45309',
+  statusCritical: '#B91C1C',
+  statusGood: '#15803D',
+  statusWarn: '#B45309',
+  surface: '#F4F4F5',
+  text: '#27272A',
+  warn: '#B45309'
 }
 
 export const DARK_THEME: Theme = {
@@ -606,9 +608,8 @@ export interface ThemeTones {
  * white, 4.5) — what xterm's minimumContrastRatio showed on light hosts
  * for years — not hand-picked browns (those read as desaturated mud).
  *
- * The classic dark navy fills (#1a1a2e/#333355/#3a3a55) are IRREDUCIBLE from
- * gold seeds — the search bottoms out at gray, err 10–17 — so they remain
- * explicit identity seeds on DARK_SEEDS rather than pretending to be math.
+ * The default palette is neutral grey with one accent, which an accent-derived
+ * ladder cannot produce, so DARK_SEEDS / LIGHT_SEEDS author those tones.
  */
 export function deriveTones(seeds: {
   accent: string
@@ -859,12 +860,18 @@ export function fromSkin(
   const hasSkinColors = Object.keys(colors).length > 0
 
   // 1. Seeds: the skin's identity. Anything it doesn't define comes from the
-  //    base seeds for this polarity. The base's IDENTITY FILLS (Hermes navy
-  //    surfaces, gold muted) only carry over for the skinless default — a
+  //    base seeds for this polarity. The base's IDENTITY FILLS (charcoal
+  //    surfaces, neutral greys) only carry over for the skinless default — a
   //    skin with its own identity derives its fills from its own seeds.
   const identityFills: Partial<ThemeSeeds> = hasSkinColors
     ? {}
-    : { activeRow: base.activeRow, muted: base.muted, selection: base.selection, surface: base.surface }
+    : {
+        activeRow: base.activeRow,
+        label: base.label,
+        muted: base.muted,
+        selection: base.selection,
+        surface: base.surface
+      }
 
   const seeds: ThemeSeeds = {
     ...identityFills,
@@ -897,7 +904,7 @@ export function fromSkin(
   const surface = c('completion_menu_bg') ?? c('background') ?? derived.completionBg
 
   // Re-mix the chip only when the skin authored its own surface; otherwise
-  // the derived value already carries the identity seeds (e.g. Hermes navy).
+  // the derived value already carries the identity seeds.
   const activeRow =
     c('completion_menu_current_bg') ??
     (c('completion_menu_bg') ? mix(surface, seeds.accent, 0.22) : derived.completionCurrentBg)

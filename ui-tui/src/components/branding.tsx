@@ -1,9 +1,9 @@
-import { Box, Text, useStdout } from '@hermes/ink'
+import { Box, stringWidth, Text, useStdout } from '@hermes/ink'
 import { mix } from '@hermes/shared/color'
 import { useEffect, useState } from 'react'
 import unicodeSpinners from 'unicode-animations'
 
-import { artWidth, caduceus, CADUCEUS_WIDTH, logo, LOGO_WIDTH } from '../banner.js'
+import { artWidth, parseRichMarkup, WORDMARK, WORDMARK_WIDTH } from '../banner.js'
 import { useT } from '../i18n/useT.js'
 import { flat } from '../lib/text.js'
 import type { Theme } from '../theme.js'
@@ -11,7 +11,6 @@ import type { PanelSection, SessionInfo } from '../types.js'
 
 import { Accordion } from './accordion.js'
 import { ShimmerRows } from './loaders.js'
-import { WidgetGrid } from './widgetGrid.js'
 
 const LOADER_TICK_MS = 120
 
@@ -50,145 +49,44 @@ export function ArtLines({ lines }: { lines: [string, string][] }) {
   )
 }
 
-// Responsive Banner: full art → compact rule → text → hidden.
-//
-// Terminals can't scale glyphs, so "responsive" means picking a layout that
-// fits the available columns. Thresholds are picked so each tier reads
-// comfortably without forcing wrap or truncation drift on box-drawing edges.
-// Taglines live in the catalog (chatBits.branding.tagFull/tagMid); the tiny
-// tier is the bare brand name and stays untranslated.
-const TAG_TINY = 'Nous Research'
-const HIDE_BELOW = 34
-const COMPACT_FROM = 58
-
-const clip = (s: string, w: number) => (w <= 0 ? '' : s.length > w ? `${s.slice(0, Math.max(0, w - 1))}…` : s)
-
-const centerIn = (s: string, w: number) => {
-  const f = clip(s, w)
-  const slack = Math.max(0, w - f.length)
-  const left = slack >> 1
-
-  return `${' '.repeat(left)}${f}${' '.repeat(slack - left)}`
-}
-
-const ruleIn = (label: string, w: number) => {
-  const f = clip(label, Math.max(1, w - 4))
-  const slack = Math.max(0, w - f.length - 2)
-  const left = slack >> 1
-
-  return `${'─'.repeat(left)} ${f} ${'─'.repeat(slack - left)}`
-}
-
-function CompactBanner({ cols, t }: { cols: number; t: Theme }) {
-  const T = useT().chatBits.branding
-  // -4 keeps a margin so exact-edge rows don't trip terminal pending-wrap.
-  const w = Math.max(28, cols - 4)
-
-  // No `opaque` (see ArtLines): the dashed rules are glyphs and the tagline's
-  // centering spaces carry the text's own fg style, so every cell paints with
-  // a real see-through background. The opaque fill was writing default-bg
-  // spaces that a transparent terminal renders as black bars.
-  // NOT bold: on Cursor's transparent-background terminal, a full-width run
-  // of BOLD box-drawing dashes renders with an opaque black cell background
-  // (the plain-dash rule right below renders clean — pixel-diffed live; the
-  // only stylistic delta was bold). Bold on short label runs is fine; bold on
-  // full-width box-drawing rows is what triggers the slab.
-  return (
-    <Box flexDirection="column" height={3} marginBottom={1} width={w}>
-      <Text color={t.color.primary}>{ruleIn(t.brand.name, w)}</Text>
-      <Text color={t.color.muted}>{centerIn(T.tagFull, w)}</Text>
-      <Text color={t.color.primary}>{'─'.repeat(w)}</Text>
-    </Box>
-  )
-}
-
+/** Skin logo if it fits, else the OLYQA wordmark, else the bare name. */
 export function Banner({ maxWidth, t }: { maxWidth?: number; t: Theme }) {
   const T = useT().chatBits.branding
   const term = useStdout().stdout?.columns ?? 80
   const cols = Math.max(1, Math.min(term, maxWidth ?? term))
+  const custom = t.bannerLogo ? parseRichMarkup(t.bannerLogo) : null
 
-  if (cols < HIDE_BELOW) {
-    return null
-  }
-
-  const logoLines = logo(t.color, t.bannerLogo || undefined)
-  const logoW = t.bannerLogo ? artWidth(logoLines) : LOGO_WIDTH
-
-  // Each tier renders its rows through a single-column WidgetGrid sized to
-  // the available columns — same visual output as the old plain flex column
-  // (cells clip where truncate-end used to), but the banner is now a
-  // layout-engine surface.
-  if (cols >= logoW + 2) {
+  if (custom && cols >= artWidth(custom) + 2) {
     return (
-      <Box flexDirection="column" marginBottom={1}>
-        <WidgetGrid
-          cols={cols}
-          columns={1}
-          gap={0}
-          paddingX={0}
-          paddingY={0}
-          rowGap={0}
-          widgets={[
-            { children: <ArtLines lines={logoLines} />, id: 'banner-art' },
-            {
-              children: (
-                <Text color={t.color.muted} wrap="truncate-end">
-                  {t.brand.icon} {T.tagFull}
-                </Text>
-              ),
-              id: 'banner-tagline'
-            }
-          ]}
-        />
+      <Box marginBottom={1}>
+        <ArtLines lines={custom} />
       </Box>
     )
   }
 
-  if (cols >= COMPACT_FROM) {
+  if (custom || cols < WORDMARK_WIDTH + 2) {
     return (
-      <WidgetGrid
-        cols={cols}
-        columns={1}
-        gap={0}
-        paddingX={0}
-        paddingY={0}
-        rowGap={0}
-        widgets={[{ children: <CompactBanner cols={cols} t={t} />, id: 'banner-compact' }]}
-      />
+      <Box marginBottom={1}>
+        <Text wrap="truncate-end">
+          <Text color={t.color.accent}>{t.brand.icon} </Text>
+          <Text bold color={t.color.primary}>
+            {t.brand.name}
+          </Text>
+        </Text>
+      </Box>
     )
   }
 
-  const name = cols >= 52 ? t.brand.name : (t.brand.name.split(' ')[0] ?? t.brand.name)
-  const tag = cols >= 64 ? T.tagFull : cols >= 46 ? T.tagMid : TAG_TINY
-
   return (
     <Box flexDirection="column" marginBottom={1}>
-      <WidgetGrid
-        cols={cols}
-        columns={1}
-        gap={0}
-        paddingX={0}
-        paddingY={0}
-        rowGap={0}
-        widgets={[
-          {
-            children: (
-              <Text bold color={t.color.primary} wrap="truncate-end">
-                {t.brand.icon} {name}
-              </Text>
-            ),
-            id: 'banner-name'
-          },
-          {
-            children: (
-              <Text color={t.color.muted} wrap="truncate-end">
-                {t.brand.icon} {tag}
-              </Text>
-            ),
-            id: 'banner-tag'
-          }
-        ]}
-      />
+      {WORDMARK.map(([mark, letters]) => (
+        <Text key={letters}>
+          <Text color={t.color.accent}>{mark}</Text>
+          {'  '}
+          <Text color={t.color.primary}>{letters}</Text>
+        </Text>
+      ))}
+      <Text color={t.color.muted}>{T.tagline}</Text>
     </Box>
   )
 }
@@ -216,11 +114,8 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
   const T = useT().chatBits.branding
   const term = useStdout().stdout?.columns ?? 100
   const cols = Math.max(20, Math.min(term, maxWidth ?? term))
-  const heroLines = caduceus(t.color, t.bannerHero || undefined)
-  const leftW = Math.min((artWidth(heroLines) || CADUCEUS_WIDTH) + 4, Math.floor(cols * 0.4))
-  const wide = cols >= 90 && leftW + 40 < cols
-  const w = Math.max(20, wide ? cols - leftW - 14 : cols - 12)
-  const lineBudget = Math.max(12, w - 2)
+  const heroLines = t.bannerHero ? parseRichMarkup(t.bannerHero) : null
+  const lineBudget = Math.max(12, cols - 6)
   const strip = (s: string) => (s.endsWith('_tools') ? s.slice(0, -6) : s)
 
   // Hierarchy: labels lead in the label tone; member lists recede in the
@@ -230,7 +125,7 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
   const listFade = mix(t.color.muted, t.color.text, 0.5)
 
   // ── Local collapse state for each section ──
-  const [toolsOpen, setToolsOpen] = useState(true)
+  const [toolsOpen, setToolsOpen] = useState(false)
   const [skillsOpen, setSkillsOpen] = useState(false)
   const [systemOpen, setSystemOpen] = useState(false)
   const [mcpOpen, setMcpOpen] = useState(false)
@@ -359,75 +254,53 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
     return <Text color={t.color.muted}>{info.system_prompt}</Text>
   }
 
-  // The wide layout is a real two-column grid: a fixed-width hero track and a
-  // flexible info track (grid-template-columns: <leftW> 1fr, gap 2) — the
-  // terminal equivalent of the desktop pane shell's fixed-vs-flex tracks.
-  // Narrow drops to a single flexible track. Track math reproduces the old
-  // hand-rolled widths exactly: usable = (leftW + 2 + w) - gap = leftW + w.
-  const heroColumn = wide ? (
-    <Box flexDirection="column" width="100%">
-      <ArtLines lines={heroLines} />
-      <Text />
+  // Lazy boot: never print "(0)" while counts load.
+  const loadedCount = (n: number) => (info.lazy && !n ? undefined : n)
 
-      <Text color={t.color.accent}>
-        {(info.model ?? '').split('/').pop()}
-        <Text color={t.color.muted}> · Nous Research</Text>
-      </Text>
+  const facts: [string, string][] = [
+    [T.modelLabel, (info.model ?? '').split('/').pop() ?? ''],
+    [T.folderLabel, info.cwd || process.cwd()],
+    [T.sessionLabel, sid ?? '']
+  ]
 
-      <Text color={t.color.muted} wrap="truncate-end">
-        {info.cwd || process.cwd()}
-      </Text>
+  const factW = Math.max(...facts.map(([label]) => stringWidth(label))) + 2
 
-      {sid && (
-        <Text>
-          <Text color={t.color.sessionLabel}>{T.sessionLabel}</Text>
-          <Text color={t.color.sessionBorder}>{sid}</Text>
-        </Text>
-      )}
-    </Box>
-  ) : null
-
-  const infoColumn = (
-    <Box flexDirection="column" width="100%">
-      {wide ? (
-        <Box justifyContent="center" marginBottom={1}>
-          <Text bold color={t.color.primary}>
-            {t.brand.name}
-            {info.version ? ` v${info.version}` : ''}
-            {info.release_date ? ` (${info.release_date})` : ''}
-          </Text>
+  return (
+    <Box flexDirection="column" marginBottom={1} width={cols}>
+      {heroLines && cols >= artWidth(heroLines) ? (
+        <Box marginBottom={1}>
+          <ArtLines lines={heroLines} />
         </Box>
-      ) : (
-        // Narrow layout hides the hero column; surface model/cwd/session
-        // here so they aren't lost.
-        <Box flexDirection="column" marginBottom={1}>
-          <Text color={t.color.accent} wrap="truncate-end">
-            {(info.model ?? '').split('/').pop()}
-            <Text color={t.color.muted}> · Nous Research</Text>
-          </Text>
-          <Text color={t.color.muted} wrap="truncate-end">
-            {info.cwd || process.cwd()}
-          </Text>
-          {sid && (
-            <Text wrap="truncate-end">
-              <Text color={t.color.sessionLabel}>{T.sessionLabel}</Text>
-              <Text color={t.color.sessionBorder}>{sid}</Text>
+      ) : null}
+
+      {facts.map(([label, value]) =>
+        value ? (
+          <Box key={label}>
+            <Box flexShrink={0} width={factW}>
+              <Text color={t.color.muted}>{label}</Text>
+            </Box>
+            <Text color={t.color.text} wrap="truncate-middle">
+              {value}
             </Text>
-          )}
-        </Box>
+          </Box>
+        ) : null
       )}
 
-      {/* ── Tools (expanded by default) ── */}
-      <Box flexDirection="column" marginTop={1}>
-        <Accordion onToggle={() => setToolsOpen(v => !v)} open={toolsOpen} t={t} title={T.availableTools}>
-          {toolsBody()}
-        </Accordion>
-      </Box>
-
-      {/* ── Skills (collapsed by default) ── */}
       <Box flexDirection="column" marginTop={1}>
         <Accordion
-          count={skillsTotal}
+          count={loadedCount(toolsTotal)}
+          onToggle={() => setToolsOpen(v => !v)}
+          open={toolsOpen}
+          t={t}
+          title={T.availableTools}
+        >
+          <Box flexDirection="column" paddingLeft={2}>
+            {toolsBody()}
+          </Box>
+        </Accordion>
+
+        <Accordion
+          count={loadedCount(skillsTotal)}
           onToggle={() => setSkillsOpen(v => !v)}
           open={skillsOpen}
           suffix={
@@ -440,28 +313,12 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
           t={t}
           title={T.availableSkills}
         >
-          {skillsBody()}
+          <Box flexDirection="column" paddingLeft={2}>
+            {skillsBody()}
+          </Box>
         </Accordion>
-      </Box>
 
-      {/* ── System Prompt (collapsed by default) ── */}
-      {sysPromptLen > 0 && (
-        <Box flexDirection="column" marginTop={1}>
-          <Accordion
-            onToggle={() => setSystemOpen(v => !v)}
-            open={systemOpen}
-            suffix={T.charsSuffix(sysPromptLen.toLocaleString())}
-            t={t}
-            title={T.systemPrompt}
-          >
-            {systemBody()}
-          </Accordion>
-        </Box>
-      )}
-
-      {/* ── MCP Servers (collapsed by default) ── */}
-      {mcpServers.length > 0 && (
-        <Box flexDirection="column" marginTop={1}>
+        {mcpServers.length > 0 && (
           <Accordion
             count={mcpConnected}
             onToggle={() => setMcpOpen(v => !v)}
@@ -472,20 +329,28 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
           >
             {mcpBody()}
           </Accordion>
-        </Box>
-      )}
+        )}
 
-      <Text />
+        {sysPromptLen > 0 && (
+          <Accordion
+            onToggle={() => setSystemOpen(v => !v)}
+            open={systemOpen}
+            suffix={T.charsSuffix(sysPromptLen.toLocaleString())}
+            t={t}
+            title={T.systemPrompt}
+          >
+            <Box paddingLeft={2}>{systemBody()}</Box>
+          </Accordion>
+        )}
+      </Box>
 
-      <Text color={t.color.text}>
-        {/* Lazy boot: never print "0 tools · 0 skills" while counts load. */}
-        {T.toolsSummary(info.lazy && !toolsTotal ? '…' : toolsTotal)}
-        {' · '}
-        {T.skillsSummary(info.lazy && !skillsTotal ? '…' : skillsTotal)}
-        {mcpConnected ? ` · ${T.mcpSummary(mcpConnected)}` : ''}
-        {' · '}
-        <Text color={t.color.muted}>{T.helpHint}</Text>
-      </Text>
+      <Box marginTop={1}>
+        <Text color={t.color.muted} wrap="truncate-end">
+          {[T.helpHint, info.version && info.version !== 'unknown' ? `v${info.version}` : '', info.release_date]
+            .filter(Boolean)
+            .join(' · ')}
+        </Text>
+      </Box>
 
       {typeof info.update_behind === 'number' && info.update_behind > 0 && (
         <Text bold color={t.color.warn}>
@@ -509,33 +374,12 @@ export function SessionPanel({ info, maxWidth, sid, t }: SessionPanelProps) {
       )}
     </Box>
   )
-
-  return (
-    <Box borderColor={t.color.border} borderStyle="round" marginBottom={1} paddingX={2} paddingY={1}>
-      <WidgetGrid
-        cols={wide ? leftW + 2 + w : w}
-        columns={wide ? [leftW, { fr: 1 }] : 1}
-        gap={2}
-        paddingX={0}
-        paddingY={0}
-        rowGap={0}
-        widgets={
-          wide
-            ? [
-                { children: heroColumn, id: 'session-hero' },
-                { children: infoColumn, id: 'session-info' }
-              ]
-            : [{ children: infoColumn, id: 'session-info' }]
-        }
-      />
-    </Box>
-  )
 }
 
 export function Panel({ sections, t, title }: PanelProps) {
   return (
     <Box borderColor={t.color.border} borderStyle="round" flexDirection="column" paddingX={2} paddingY={1}>
-      <Box justifyContent="center" marginBottom={1}>
+      <Box marginBottom={1}>
         <Text bold color={t.color.primary}>
           {title}
         </Text>
@@ -544,7 +388,7 @@ export function Panel({ sections, t, title }: PanelProps) {
       {sections.map((sec, si) => (
         <Box flexDirection="column" key={si} marginTop={si > 0 ? 1 : 0}>
           {sec.title && (
-            <Text bold color={t.color.accent}>
+            <Text bold color={t.color.label}>
               {sec.title}
             </Text>
           )}

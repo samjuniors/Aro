@@ -571,7 +571,7 @@ def _run_import_agent_command(args, hermes_home: Path) -> None:
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.MAGENTA))
-    print(color("│          ☤ OLYQA — Import From Another Agent          │", Colors.MAGENTA))
+    print(color("│          ◆ OLYQA — Import From Another Agent          │", Colors.MAGENTA))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.MAGENTA))
     if not source_dir.is_dir():
         print()

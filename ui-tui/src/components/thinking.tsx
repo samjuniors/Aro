@@ -251,7 +251,7 @@ function Chevron({
 
   return (
     <Box onClick={(e: any) => onClick(!!e?.shiftKey || !!e?.ctrlKey)}>
-      <Text color={color} dim={tone === 'dim'}>
+      <Text color={color}>
         <Text color={t.color.accent}>{open ? '▾ ' : '▸ '}</Text>
         {title}
         {typeof count === 'number' ? ` (${count})` : ''}
@@ -932,6 +932,7 @@ export const ToolTrail = memo(function ToolTrail({
   // ── Derived ────────────────────────────────────────────────────
 
   const hasTools = groups.length > 0
+  const soleTool = groups.length === 1 ? groups[0]! : null
   const hasSubagents = subagents.length > 0
   const hasMeta = meta.length > 0
   const hasThinking = !!cot || reasoningActive || reasoningStreaming
@@ -940,14 +941,11 @@ export const ToolTrail = memo(function ToolTrail({
   const tokenCount =
     reasoningTokens && reasoningTokens > 0 ? reasoningTokens : reasoning ? estimateTokensRough(reasoning) : 0
 
-  const toolTokenCount = toolTokens ?? 0
-  const totalTokenCount = tokenCount + toolTokenCount
   const thinkingTokensLabel = tokenCount > 0 ? T.approxTokens(compactNumber(tokenCount)) : null
 
   const toolTokensLabel =
     toolTokens !== undefined && toolTokens > 0 ? T.approxTokens(compactNumber(toolTokens)) : undefined
 
-  const totalTokensLabel = tokenCount > 0 && toolTokenCount > 0 ? T.approxTotal(compactNumber(totalTokenCount)) : null
   const delegateGroups = groups.filter(g => g.label.startsWith('Delegate Task'))
   const inlineDelegateKey = hasSubagents && delegateGroups.length === 1 ? delegateGroups[0]!.key : null
 
@@ -965,6 +963,21 @@ export const ToolTrail = memo(function ToolTrail({
       group.content
     )
   }
+
+  const toolRow = (group: Group) => (
+    <>
+      <Text color={group.color === t.color.error ? t.color.error : t.color.tool}>● </Text>
+      {toolLabel(group)}
+      {/* Shown the moment a delegate group appears, before any subagent has
+          registered, so users can open the live monitor immediately. */}
+      {group.label.startsWith('Delegate Task') ? (
+        <Text color={t.color.statusFg} dim>
+          {'  '}
+          {T.agentsToMonitor}
+        </Text>
+      ) : null}
+    </>
+  )
 
   // ── Backstop: floating alerts when every panel is hidden ─────────
   //
@@ -1061,16 +1074,14 @@ export const ToolTrail = memo(function ToolTrail({
             }
           }}
         >
-          <Text color={t.color.muted} dim={!thinkingLive}>
+          <Text color={t.color.muted}>
             <Text color={t.color.accent}>{openThinking ? '▾ ' : '▸ '}</Text>
             {thinkingLive ? (
               <Text bold color={t.color.text}>
                 {T.thinking}
               </Text>
             ) : (
-              <Text color={t.color.muted} dim>
-                {T.thinking}
-              </Text>
+              <Text color={t.color.muted}>{T.thinking}</Text>
             )}
             {thinkingTokensLabel ? (
               <Text color={t.color.statusFg} dim>
@@ -1099,7 +1110,12 @@ export const ToolTrail = memo(function ToolTrail({
 
   if (hasTools && visible.tools !== 'hidden') {
     panels.push({
-      header: (
+      // One call needs no "Tool calls (1)" header: the call is the header.
+      header: soleTool ? (
+        <Box onClick={(e: any) => (e?.shiftKey || e?.ctrlKey ? expandAll() : setOpenTools(v => !v))}>
+          <Text color={soleTool.color}>{toolRow(soleTool)}</Text>
+        </Box>
+      ) : (
         <Chevron
           count={groups.length}
           onClick={shift => {
@@ -1121,33 +1137,14 @@ export const ToolTrail = memo(function ToolTrail({
         <Box flexDirection="column">
           {groups.map((group, index) => {
             const branch: TreeBranch = index === groups.length - 1 ? 'last' : 'mid'
-            const childRails = nextTreeRails(rails, branch)
+            const childRails = soleTool ? rails : nextTreeRails(rails, branch)
             const hasInlineSubagents = inlineDelegateKey === group.key
-            // Surface the /agents hint the moment a delegate group appears —
-            // while it's still in-flight and before any subagent has
-            // registered — so users can open the live monitor immediately.
-            const isDelegateGroup = group.label.startsWith('Delegate Task')
 
             return (
               <Box flexDirection="column" key={group.key}>
-                <TreeTextRow
-                  branch={branch}
-                  color={group.color}
-                  content={
-                    <>
-                      <Text color={t.color.tool}>● </Text>
-                      {toolLabel(group)}
-                      {isDelegateGroup ? (
-                        <Text color={t.color.statusFg} dim>
-                          {'  '}
-                          {T.agentsToMonitor}
-                        </Text>
-                      ) : null}
-                    </>
-                  }
-                  rails={rails}
-                  t={t}
-                />
+                {soleTool ? null : (
+                  <TreeTextRow branch={branch} color={group.color} content={toolRow(group)} rails={rails} t={t} />
+                )}
                 {group.details.map((detail, detailIndex) => (
                   <Detail
                     {...detail}
@@ -1236,35 +1233,14 @@ export const ToolTrail = memo(function ToolTrail({
     })
   }
 
-  const topCount = panels.length + (totalTokensLabel ? 1 : 0)
-
   return (
     <Box flexDirection="column">
-      {panels.map((panel, index) => (
-        <TreeNode
-          branch={index === topCount - 1 ? 'last' : 'mid'}
-          header={panel.header}
-          key={panel.key}
-          open={panel.open}
-          t={t}
-        >
-          {panel.render}
-        </TreeNode>
+      {panels.map(panel => (
+        <Box flexDirection="column" key={panel.key}>
+          {panel.header}
+          {panel.open ? <Box paddingLeft={2}>{panel.render([])}</Box> : null}
+        </Box>
       ))}
-      {totalTokensLabel ? (
-        <TreeTextRow
-          branch="last"
-          color={t.color.statusFg}
-          content={
-            <>
-              <Text color={t.color.accent}>Σ </Text>
-              {totalTokensLabel}
-            </>
-          }
-          dimColor
-          t={t}
-        />
-      ) : null}
       {outcome ? (
         <Box marginTop={1}>
           <Text color={t.color.muted} dim>

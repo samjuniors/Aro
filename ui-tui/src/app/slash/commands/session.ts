@@ -453,24 +453,38 @@ export const sessionCommands: SlashCommand[] = [
   },
 
   {
-    help: 'pin light/dark mode or trust auto-detection (usage: /theme [auto|light|dark])',
+    help: 'pick a color theme with live preview, or pin light/dark mode',
     name: 'theme',
-    usage: '/theme [auto|light|dark]',
+    usage: '/theme [name|auto|light|dark]',
     run: (arg, ctx) => {
       const value = arg.trim().toLowerCase()
 
       if (!value) {
-        return ctx.gateway
-          .rpc<ConfigGetValueResponse>('config.get', { key: 'theme' })
-          .then(
-            ctx.guarded<ConfigGetValueResponse>(r =>
-              ctx.transcript.sys(t('slashCmd.session.theme.current', r.value || 'auto'))
-            )
-          )
+        return patchOverlayState({ themePicker: true })
       }
 
       if (!['auto', 'light', 'dark'].includes(value)) {
-        return ctx.transcript.sys(t('slashCmd.session.theme.usage'))
+        return ctx.gateway
+          .rpc<ConfigGetValueResponse>('config.get', { key: 'skins' })
+          .then(
+            ctx.guarded<ConfigGetValueResponse>(r => {
+              const names = (r.skins ?? []).map(s => s.name ?? '')
+
+              if (!names.includes(value)) {
+                return ctx.transcript.sys(t('slashCmd.session.theme.usage', names.join(', ')))
+              }
+
+              // The backend broadcasts skin.changed, which repaints.
+              return ctx.gateway
+                .rpc<ConfigSetResponse>('config.set', { key: 'skin', value })
+                .then(
+                  ctx.guarded<ConfigSetResponse>(
+                    done => done.value && ctx.transcript.sys(t('slashCmd.session.theme.switched', done.value))
+                  )
+                )
+            })
+          )
+          .catch(ctx.guardedErr)
       }
 
       // Apply only after the write is confirmed (mirrors /indicator): a
@@ -518,7 +532,7 @@ export const sessionCommands: SlashCommand[] = [
   },
 
   {
-    help: 'pick the busy indicator: kaomoji (default), emoji, unicode (braille), or ascii',
+    help: 'pick the busy indicator: unicode (default), emoji, kaomoji, or ascii',
     name: 'indicator',
     usage: `/indicator [${INDICATOR_STYLES.join('|')}]`,
     run: (arg, ctx) => {

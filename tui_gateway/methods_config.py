@@ -255,6 +255,13 @@ def _cfg_get_mtime(params):
     return {"mtime": mtime, "mcp_rev": _compute_mcp_rev()}
 
 
+def _cfg_get_skins(params):
+    """Active skin name + every installed skin resolved, so the TUI picker previews without a write."""
+    from hermes_cli.skin_engine import list_skins, load_skin
+    return {"value": _display_raw().get("skin", "default"),
+            "skins": [{**_skin_payload(load_skin(s["name"])), "description": s["description"]} for s in list_skins()]}
+
+
 # key -> getter(params); bind_module rebinds the table's functions onto server.py's globals.
 _CONFIG_GETTERS = {
     "provider": _cfg_get_provider,
@@ -263,6 +270,7 @@ _CONFIG_GETTERS = {
     "full": lambda params: {"config": _load_cfg()},
     "prompt": lambda params: {"prompt": _load_cfg().get("custom_prompt", "")},
     "skin": lambda params: {"value": _display_raw().get("skin", "default")},
+    "skins": _cfg_get_skins,
     # Normalised like the TUI renders it (frontend falls back to the default for the same inputs).
     "indicator": lambda params: {
         "value": _display_word("tui_status_indicator", DEFAULT_INDICATOR_STYLE, INDICATOR_STYLES)},
@@ -276,7 +284,7 @@ _CONFIG_GETTERS = {
     "thinking_mode": _cfg_get_thinking_mode,
     "density": lambda params: {"value": "on" if bool(_display_raw().get("tui_compact", False)) else "off"},
     "theme": lambda params: {"value": _display_word("tui_theme", "auto", {"auto", "light", "dark"})},
-    "statusbar": lambda params: {"value": _coerce_statusbar(_display_cfg().get("tui_statusbar", "top"))},
+    "statusbar": lambda params: {"value": _coerce_statusbar(_display_cfg().get("tui_statusbar", "bottom"))},
     "focus": lambda params: {"value": "on" if bool(_display_cfg().get("focus_view", False)) else "off",
                              "tool_progress": _load_tool_progress_mode()},
     "mouse": lambda params: {"value": _display_mouse_tracking(_load_cfg().get("display"))},

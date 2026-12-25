@@ -70,48 +70,18 @@ def _skin_color(key: str, fallback: str) -> str:
 from aro_cli import __release_date__ as RELEASE_DATE
 from aro_cli.version_info import get_version_info
 
-ARO_AGENT_LOGO = """[bold #6EE7B7]    ╱╲    [/]
-[#34D399]   ╱  ╲   [/]
-[#34D399]  ╱    ╲  [/]
-[#10B981] ╱ ──── ╲ [/]
-[#10B981]╱        ╲[/]
-[bold #10B981]    olyqa[/] [dim]· agent by samjuniors[/]"""
+# Same wordmark as ui-tui/src/banner.ts: (play-triangle row, letters row).
+_WORDMARK = (
+    ("█▄  ", "█▀▀█ █    ▀▄ ▄▀ █▀▀█  █▀▀█"),
+    ("███▄", "█  █ █      █   █ ▄█  █▄▄█"),
+    ("█▀  ", "▀▀▀▀ ▀▀▀▀   ▀   ▀▀▀▀▀ ▀  ▀"))
 
-HERMES_AGENT_LOGO = """[bold #FFD700]██╗  ██╗███████╗██████╗ ███╗   ███╗███████╗███████╗       █████╗  ██████╗ ███████╗███╗   ██╗████████╗[/]
-[bold #FFD700]██║  ██║██╔════╝██╔══██╗████╗ ████║██╔════╝██╔════╝      ██╔══██╗██╔════╝ ██╔════╝████╗  ██║╚══██╔══╝[/]
-[#FFBF00]███████║█████╗  ██████╔╝██╔████╔██║█████╗  ███████╗█████╗███████║██║  ███╗█████╗  ██╔██╗ ██║   ██║[/]
-[#FFBF00]██╔══██║██╔══╝  ██╔══██╗██║╚██╔╝██║██╔══╝  ╚════██║╚════╝██╔══██║██║   ██║██╔══╝  ██║╚██╗██║   ██║[/]
-[#CD7F32]██║  ██║███████╗██║  ██║██║ ╚═╝ ██║███████╗███████║      ██║  ██║╚██████╔╝███████╗██║ ╚████║   ██║[/]
-[#CD7F32]╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝╚══════╝      ╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝[/]"""
 
-ARO_HERO = """[#6EE7B7]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▲⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#6EE7B7]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╱ ╲⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#34D399]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╱⠀⠀ ╲⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#34D399]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀ ╲⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#34D399]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀⠀⠀ ╲⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#10B981]⠀⠀⠀⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀⠀⠀⠀⠀⠀ ╲⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#10B981]⠀⠀⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╲⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#10B981]⠀⠀⠀⠀⠀⠀⠀╱⠀⠀─────⠀⠀⠀⠀⠀⠀╲⠀⠀⠀⠀⠀⠀⠀[/]
-[#059669]⠀⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╲⠀⠀⠀⠀⠀⠀⠀[/]
-[#059669]⠀⠀⠀⠀⠀⠀╱⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀╲⠀⠀⠀⠀⠀⠀[/]
-[#059669]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#059669]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+def _wordmark() -> str:
+    """OLYQA wordmark in the active skin's colors (Rich markup)."""
+    mark, ink = _skin_color("banner_accent", "#4ADE80"), _skin_color("banner_title", "#FFFFFF")
+    return "\n".join(f"[{mark}]{tri}[/]  [{ink}]{letters}[/]" for tri, letters in _WORDMARK)
 
-HERMES_CADUCEUS = """[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⡀⠀⣀⣀⠀⢀⣀⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#CD7F32]⠀⠀⠀⠀⠀⠀⢀⣠⣴⣾⣿⣿⣇⠸⣿⣿⠇⣸⣿⣿⣷⣦⣄⡀⠀⠀⠀⠀⠀⠀[/]
-[#FFBF00]⠀⢀⣠⣴⣶⠿⠋⣩⡿⣿⡿⠻⣿⡇⢠⡄⢸⣿⠟⢿⣿⢿⣍⠙⠿⣶⣦⣄⡀⠀[/]
-[#FFBF00]⠀⠀⠉⠉⠁⠶⠟⠋⠀⠉⠀⢀⣈⣁⡈⢁⣈⣁⡀⠀⠉⠀⠙⠻⠶⠈⠉⠉⠀⠀[/]
-[#FFD700]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣴⣿⡿⠛⢁⡈⠛⢿⣿⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#FFD700]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠿⣿⣦⣤⣈⠁⢠⣴⣿⠿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#FFBF00]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠉⠻⢿⣿⣦⡉⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#FFBF00]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠘⢷⣦⣈⠛⠃⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢠⣴⠦⠈⠙⠿⣦⡄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#CD7F32]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠸⣿⣤⡈⠁⢤⣿⠇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠉⠛⠷⠄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠑⢶⣄⡀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⣿⠁⢰⡆⠈⡿⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⠈⣡⠞⠁⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
-[#B8860B]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
 
 # === Skills scanning ===
 
@@ -517,17 +487,17 @@ def _mcp_server_line(srv: dict, *, dim: str, text: str) -> str:
     """One banner line for an MCP server status entry."""
     name, transport = srv["name"], srv["transport"]
     if srv["connected"]:
-        return f"[dim {dim}]{name}[/] [{text}]({transport})[/] [dim {dim}]—[/] [{text}]{srv['tools']} tool(s)[/]"
+        return f"[{dim}]{name}[/] [{text}]({transport})[/] [{dim}]—[/] [{text}]{srv['tools']} tool(s)[/]"
     # Needs srv['tools'], so it cannot live in the suffix dict below. A registered but unspawned
     # server has callable tools; falling through to the red "failed" line misreports a working setup.
     if srv.get("status") == "lazy":
-        return (f"[dim {dim}]{name}[/] [{text}]({transport})[/] [dim {dim}]—[/] "
-                f"[{text}]{srv['tools']} tool(s)[/] [dim {dim}](lazy, starts on first use)[/]")
+        return (f"[{dim}]{name}[/] [{text}]({transport})[/] [{dim}]—[/] "
+                f"[{text}]{srv['tools']} tool(s)[/] [{dim}](lazy, starts on first use)[/]")
     status = "disabled" if srv.get("disabled") else srv.get("status")
-    suffix = {"disabled": f"[dim {dim}]— disabled[/]", "connecting": "[yellow]— connecting[/]",
-              "configured": f"[dim {dim}]— configured[/]"}.get(status)
+    suffix = {"disabled": f"[{dim}]— disabled[/]", "connecting": "[yellow]— connecting[/]",
+              "configured": f"[{dim}]— configured[/]"}.get(status)
     if suffix is not None:
-        return f"[dim {dim}]{name}[/] [dim]({transport})[/] {suffix}"
+        return f"[{dim}]{name}[/] [dim]({transport})[/] {suffix}"
     return _mcp_failed_line(name, transport, srv.get("error"))
 
 
@@ -631,11 +601,10 @@ def _banner_left_lines(model: str, cwd: str, session_id, context_length, provide
     """Model / cwd / session lines under the hero art. ``context_pinned`` marks a
     ``model.context_length`` pin so the user can tell it apart from provider metadata (#66168)."""
     def _dim_sep(label: str) -> str:
-        return f" [dim {dim}]·[/] [dim {dim}]{label}[/]"
+        return f" [{dim}]·[/] [{dim}]{label}[/]"
     lines = []
     pin = " (pinned)" if context_pinned else ""
     ctx_str = _dim_sep(f"{_format_context_length(context_length)} context{pin}") if context_length else ""
-    nous_str = _dim_sep("Nous Research")
     if not (model or "").strip():
         # Credentials resolve lazily on the first message; the banner prints first. Ask the route
         # the same question so a fresh free-tier install shows its model, not a red "unconfigured".
@@ -644,18 +613,18 @@ def _banner_left_lines(model: str, cwd: str, session_id, context_length, provide
         # MoA virtual provider: ``model`` is a preset name; show it with its aggregator.
         agg_label = _quiet(lambda: _moa_aggregator_label(model), "")
         agg_str = _dim_sep(f"agg {agg_label}") if agg_label else ""
-        lines.append(f"[{accent}]MoA: {_short_label(model)}[/]{agg_str}{ctx_str}{nous_str}")
+        lines.append(f"[{accent}]MoA: {_short_label(model)}[/]{agg_str}{ctx_str}")
     elif not (model or "").strip() or (model or "").strip().lower() == "unknown":
         # Unconfigured install: the clearest place to say what is wrong and how to fix it.
-        lines.append(f"[bold red]no model configured[/] [dim {dim}]— run /model or olyqa setup[/]")
+        lines.append(f"[bold red]no model configured[/] [{dim}]— run /model or olyqa setup[/]")
     else:
         model_short = model.split("/")[-1].removesuffix(".gguf")
-        lines.append(f"[{accent}]{_short_label(model_short)}[/]{ctx_str}{nous_str}")
+        lines.append(f"[{accent}]{_short_label(model_short)}[/]{ctx_str}")
     if os.getenv("HERMES_YOLO_MODE"):
-        lines.append(f"[bold red]⚠ YOLO mode[/] [dim {dim}]— all approval prompts bypassed[/]")
-    lines.append(f"[dim {dim}]{cwd}[/]")
+        lines.append(f"[bold red]⚠ YOLO mode[/] [{dim}]— all approval prompts bypassed[/]")
+    lines.append(f"[{dim}]{cwd}[/]")
     if session_id:
-        lines.append(f"[dim {_skin_color('session_border', '#8B8682')}]Session: {session_id}[/]")
+        lines.append(f"[{_skin_color('session_border', '#8B8682')}]Session: {session_id}[/]")
     return lines
 
 
@@ -683,24 +652,24 @@ def _banner_tool_lines(
     sorted_toolsets = sorted(toolsets_dict.keys())
     for toolset in sorted_toolsets[:8]:
         tool_names = _truncate_tool_names(sorted(toolsets_dict[toolset]))
-        lines.append(f"[dim {dim}]{toolset}:[/] {', '.join(_color_tool(n) for n in tool_names)}")
+        lines.append(f"[{dim}]{toolset}:[/] {', '.join(_color_tool(n) for n in tool_names)}")
     if len(sorted_toolsets) > 8:
-        lines.append(f"[dim {dim}](and {len(sorted_toolsets) - 8} more toolsets...)[/]")
+        lines.append(f"[{dim}](and {len(sorted_toolsets) - 8} more toolsets...)[/]")
     return lines
 
 
 def _banner_skill_lines(skills_by_category: Dict[str, List[str]], skills_enabled: bool, *, dim: str, text: str) -> list:
     """"Available Skills" body, sized to ~60% of the terminal width (the right grid column)."""
     if not skills_enabled:
-        return [f"[dim {dim}]Skills toolset disabled[/]"]
+        return [f"[{dim}]Skills toolset disabled[/]"]
     if not skills_by_category:
-        return [f"[dim {dim}]No skills installed[/]"]
+        return [f"[{dim}]No skills installed[/]"]
     right_col_width = max(int(shutil.get_terminal_size().columns * 0.6) - 10, 30)
     lines = []
     for category in sorted(skills_by_category.keys()):
         # Account for the "category: " prefix.
         skills_str = _pack_skill_names(sorted(skills_by_category[category]), max(right_col_width - len(category) - 2, 20))
-        lines.append(f"[dim {dim}]{category}:[/] [{text}]{skills_str}[/]")
+        lines.append(f"[{dim}]{category}:[/] [{text}]{skills_str}[/]")
     return lines
 
 
@@ -710,7 +679,7 @@ def build_welcome_banner(
     availability: Dict[str, Any] = None, skills_by_category: Dict[str, List[str]] = None,
     context_pinned: bool = False,
 ):
-    """Build and print a welcome banner with caduceus on left and info on right.
+    """Build and print a welcome banner: model/folder (under any skin hero art) left, tools and skills right.
 
     When ``provider == "moa"``, ``model`` is a MoA preset name and the aggregator is rendered.
     Passing a precomputed ``availability`` together with ``get_toolset_for_tool`` avoids any
@@ -726,12 +695,12 @@ def build_welcome_banner(
         availability = compute_toolset_availability(enabled_toolsets)
     _enabled_ts = {str(t) for t in enabled_toolsets}
     # Resolve skin colors once for the entire banner
-    accent = _skin_color("banner_accent", "#34D399")
-    dim = _skin_color("banner_dim", "#0D9488")
-    text = _skin_color("banner_text", "#ECFDF5")
-    # Use skin's custom caduceus art if provided
+    accent = _skin_color("banner_accent", "#4ADE80")
+    dim = _skin_color("banner_dim", "#8F8F98")
+    text = _skin_color("banner_text", "#E4E4E7")
     _bskin = _quiet(_active_skin)
-    left_lines = ["", getattr(_bskin, "banner_hero", None) or ARO_HERO or HERMES_CADUCEUS, ""]
+    hero = getattr(_bskin, "banner_hero", None)
+    left_lines = ["", hero, ""] if hero else []
     left_lines += _banner_left_lines(model, cwd, session_id, context_length, provider, accent=accent, dim=dim,
                                      context_pinned=context_pinned)
     right_lines = _banner_tool_lines(
@@ -764,12 +733,12 @@ def build_welcome_banner(
     # reachable (codex builds its own tool list inside the spawned subprocess).
     if _quiet(_codex_runtime_active, False):
         right_lines.append(f"[bold {accent}]Runtime:[/] [{text}]codex app-server[/] "
-                           f"[dim {dim}](terminal/file ops/MCP run inside codex)[/]")
+                           f"[{dim}](terminal/file ops/MCP run inside codex)[/]")
     # Show active profile name when not 'default'. Never break the banner over a profiles.py bug.
     _profile_name = _quiet(_active_profile_name)
     if _profile_name and _profile_name != "default":
         right_lines.append(f"[bold {accent}]Profile:[/] [{text}]{_profile_name}[/]")
-    right_lines.append(f"[dim {dim}]{' · '.join(summary_parts)}[/]")
+    right_lines.append(f"[{dim}]{' · '.join(summary_parts)}[/]")
     # Update check — NEVER block the banner on it: the prefetch does git/network work that rarely
     # finishes before render, so a blocking wait adds its full timeout to every startup. If not
     # ready, a daemon thread prints the same notice above the prompt when it lands.
@@ -789,10 +758,10 @@ def build_welcome_banner(
     if release_info:
         version_label = f"[link={release_info[1]}]{version_label}[/link]"
     outer_panel = Panel(
-        layout_table, title=f"[bold {_skin_color('banner_title', '#10B981')}]{version_label}[/]",
-        border_style=_skin_color("banner_border", "#059669"), padding=(0, 2))
+        layout_table, title=f"[bold {_skin_color('banner_title', '#FFFFFF')}]{version_label}[/]",
+        border_style=_skin_color("banner_border", "#63636C"), padding=(0, 2))
     console.print()
     if shutil.get_terminal_size().columns >= 95:
-        console.print(getattr(_bskin, "banner_logo", None) or ARO_AGENT_LOGO or HERMES_AGENT_LOGO)
+        console.print(getattr(_bskin, "banner_logo", None) or _wordmark())
         console.print()
     console.print(outer_panel)

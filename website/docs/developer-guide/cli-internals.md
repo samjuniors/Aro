@@ -61,7 +61,7 @@ subcommand. Rules:
 | Tool output prefix / per-tool emojis | `tool_prefix`, `tool_emojis` | `display.py` → `get_tool_emoji()` |
 | Agent name / welcome / response label / prompt symbol | `branding.agent_name`, `welcome`, `response_label`, `prompt_symbol` | `banner.py`, `cli.py` |
 
-Built-in skins (`_BUILTIN_SKINS` in `hermes_cli/skin_engine.py`): `default` (classic gold/kawaii),
+Built-in skins (`_BUILTIN_SKINS` in `hermes_cli/skin_engine.py`): `default` (charcoal neutrals with a mint accent), `tokyo-night`, `rose-pine`, `solarized`, `colorblind`, `classic` (the original gold),
 `ares` (crimson/bronze with custom spinner wings), `mono` (grayscale), `slate` (cool blue). Add a
 built-in as a dict entry `{"name", "description", "colors", "spinner", "branding", "tool_prefix"}`.
 User skins are `~/.aro/skins/<name>.yaml` with the same keys, activated with `/skin <name>` or

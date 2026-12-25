@@ -42,7 +42,8 @@ class ConfigProviderRef(OpenModel):
 class ConfigGetResult(Result):
     """Union of every getter's payload: ``value`` for the simple words, ``config`` for ``full``,
     ``mtime`` / ``mcp_rev`` for the poller, ``model`` / ``provider`` / ``providers`` for ``provider``,
-    ``home`` / ``display`` for ``profile``, ``cwd`` / ``branch`` for ``project``, ``prompt``."""
+    ``home`` / ``display`` for ``profile``, ``cwd`` / ``branch`` for ``project``, ``prompt``,
+    ``skins`` (every installed skin, resolved) for the theme picker."""
 
     value: str | None = None
     display: str | None = None
@@ -57,6 +58,7 @@ class ConfigGetResult(Result):
     prompt: str | None = None
     mtime: float | None = None
     mcp_rev: str | None = None
+    skins: list[dict[str, JsonValue]] | None = None
 
 
 method("config.get", params=ConfigGetParams, result=ConfigGetResult,

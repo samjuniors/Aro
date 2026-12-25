@@ -282,6 +282,10 @@ export function useInputHandlers(ctx: InputHandlerContext): InputHandlerResult {
       return patchOverlayState({ modelPicker: false })
     }
 
+    if (overlay.themePicker) {
+      return patchOverlayState({ themePicker: false })
+    }
+
     if (overlay.petPicker) {
       return patchOverlayState({ petPicker: false })
     }
