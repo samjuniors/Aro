@@ -621,14 +621,14 @@ export const coreCommands: SlashCommand[] = [
     name: 'statusbar',
     run: (arg, ctx) => {
       const mode = arg.trim().toLowerCase()
-      const toggle: StatusBarMode = ctx.ui.statusBar === 'off' ? 'top' : 'off'
+      const toggle: StatusBarMode = ctx.ui.statusBar === 'off' ? 'bottom' : 'off'
 
       const next: null | StatusBarMode =
         !mode || mode === 'toggle'
           ? toggle
-          : mode === 'on' || mode === 'top'
-            ? 'top'
-            : mode === 'off' || mode === 'bottom'
+          : mode === 'on' || mode === 'bottom'
+            ? 'bottom'
+            : mode === 'off' || mode === 'top'
               ? mode
               : null
 

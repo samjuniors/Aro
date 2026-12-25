@@ -17,7 +17,8 @@ _AT_DIRECTIVE_HINTS = [
 _SLASH_EXTRAS = [
     ("/density", "Toggle compact display mode"), ("/details", "Control agent detail visibility"),
     ("/logs", "Show recent gateway log lines"),
-    ("/mouse", "Set mouse tracking preset [on|off|toggle|wheel|buttons|all]")]
+    ("/mouse", "Set mouse tracking preset [on|off|toggle|wheel|buttons|all]"),
+    ("/theme", "Pick a color theme with live preview [name|auto|light|dark]")]
 
 
 def _item(text: str, meta: str, display: str | None = None) -> dict:
@@ -323,9 +324,13 @@ def _(rid, params: dict) -> dict:
     else:
         items = items[:_SLASH_COMPLETION_LIMIT]
     text_lower = text.lower()
-    for extra_text, extra_meta in _SLASH_EXTRAS:
-        if extra_text.startswith(text_lower) and not any(item["text"] == extra_text for item in items):
-            items.append({**_item(extra_text, extra_meta), "kind": "command"})
+    # Extras match by name, so they go ahead of rows the fuzzy stage matched only by description:
+    # Enter accepts the first row, and "/theme" must not run "/export (… theme)".
+    names = [item["text"].lstrip("/").lower() for item in items]
+    at = sum(name.startswith(text_lower.lstrip("/")) for name in names)
+    extras = [{**_item(extra_text, extra_meta), "kind": "command"} for extra_text, extra_meta in _SLASH_EXTRAS
+              if extra_text.startswith(text_lower) and extra_text[1:] not in names]
+    items[at:at] = extras
     if (details_items := _details_completions(text)) is not None:
         return _ok(rid, {"items": details_items, "replace_from": text.rfind(" ") + 1 if " " in text else len(text)})
     return _ok(rid, {"items": items, "replace_from": text.rfind(" ") + 1 if " " in text else 1})

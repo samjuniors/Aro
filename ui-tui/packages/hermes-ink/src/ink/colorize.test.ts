@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 
-import { richEightBitColorNumber, shouldUseRichEightBitDowngradeForLegacyAppleTerminal } from './colorize.js'
+import {
+  eightBitFillNumber,
+  richEightBitColorNumber,
+  shouldUseRichEightBitDowngradeForLegacyAppleTerminal
+} from './colorize.js'
 
 describe('shouldUseRichEightBitDowngradeForLegacyAppleTerminal', () => {
   it('uses Rich-compatible 256-color downgrade on legacy Apple Terminal', () => {
@@ -47,5 +51,16 @@ describe('richEightBitColorNumber', () => {
     expect(richEightBitColorNumber(0xcd, 0x7f, 0x32)).toBe(173)
     expect(richEightBitColorNumber(0xb8, 0x86, 0x0b)).toBe(136)
     expect(richEightBitColorNumber(0xff, 0xf8, 0xdc)).toBe(230)
+  })
+})
+
+describe('eightBitFillNumber', () => {
+  it('keeps red and green diff tints apart on dark and light 256-color terminals', () => {
+    expect(eightBitFillNumber(0x3a, 0x22, 0x25)).not.toBe(eightBitFillNumber(0x1a, 0x35, 0x28))
+    expect(eightBitFillNumber(0xf5, 0xdf, 0xdf)).not.toBe(eightBitFillNumber(0xde, 0xed, 0xe4))
+  })
+
+  it('puts near-neutral fills on the gray ramp', () => {
+    expect(eightBitFillNumber(0x30, 0x30, 0x36)).toBeGreaterThanOrEqual(232)
   })
 })

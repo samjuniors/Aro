@@ -1447,6 +1447,19 @@ def test_command_dispatch_stacked_split_keeps_unknown_tokens_as_instruction(serv
     assert "/not-a-skill-command but /model is a registry command" in result["message"]
 
 
+def test_theme_picker_gets_every_skin_resolved_and_its_command_wins_completion(server):
+    """/theme previews from ``config.get skins``; Enter accepts the first completion row, so a
+    description-only match ("/export … theme") must not outrank the command itself."""
+    from hermes_cli.skin_engine import list_skins
+
+    got = server.handle_request({"id": "r1", "method": "config.get", "params": {"key": "skins"}})["result"]
+    assert [s["name"] for s in got["skins"]] == [s["name"] for s in list_skins()]
+    assert all(s["colors"].get("ui_accent") for s in got["skins"])
+
+    typed = server.handle_request({"id": "r2", "method": "complete.slash", "params": {"text": "/theme"}})
+    assert typed["result"]["items"][0]["text"] == "/theme"
+
+
 def test_sessionless_slash_palette_follows_profile_param(server, tmp_path, monkeypatch):
     """A Desktop draft has no session yet: ``commands.catalog`` / ``complete.slash`` must scan the
     named ``profile``'s home, not the launch profile's — A→B→A under multiplexing (#124651). The

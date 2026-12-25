@@ -191,6 +191,9 @@ export function transcriptBodyWidth(totalCols: number, role: Role, userPrompt: s
   return Math.max(20, available)
 }
 
+/** Border + padding, both sides, of the composer box. */
+export const COMPOSER_FRAME_WIDTH = 4
+
 export function stableComposerColumns(totalCols: number, promptWidth: number, termuxMode = false): number {
   // Physical render/wrap width. Always reserve outer composer padding and
   // prompt prefix. Only reserve the transcript scrollbar gutter when the

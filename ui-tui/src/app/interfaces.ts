@@ -76,7 +76,7 @@ export interface Notice {
 // validation + usage hint) both import it.
 export const INDICATOR_STYLES = ['ascii', 'emoji', 'kaomoji', 'unicode'] as const
 export type IndicatorStyle = (typeof INDICATOR_STYLES)[number]
-export const DEFAULT_INDICATOR_STYLE: IndicatorStyle = 'kaomoji'
+export const DEFAULT_INDICATOR_STYLE: IndicatorStyle = 'unicode'
 
 export interface SelectionApi {
   captureScrolledRows: (firstRow: number, lastRow: number, side: 'above' | 'below') => void
@@ -312,6 +312,7 @@ export interface OverlayState {
   skillsHub: boolean
   subscription: SubscriptionOverlayState | null
   sudo: null | SudoReq
+  themePicker: boolean
 }
 
 export interface PagerState {

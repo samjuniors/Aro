@@ -397,7 +397,7 @@ const renderTable = (k: number, rows: string[][], t: Theme, cols?: number) => {
       <Box flexDirection="column" key={k} paddingLeft={TABLE_PADDING_LEFT}>
         {normalizedRows.map((row, ri) => (
           <Fragment key={ri}>
-            <Text bold={ri === 0} color={ri === 0 ? t.color.accent : undefined} wrap="truncate-end">
+            <Text bold={ri === 0} color={ri === 0 ? t.color.primary : undefined} wrap="truncate-end">
               {buildRowString(row)}
             </Text>
             {ri === 0 && normalizedRows.length > 1 ? (
@@ -472,7 +472,7 @@ const renderTable = (k: number, rows: string[][], t: Theme, cols?: number) => {
     if (normalizedRows.length <= 1) {
       return (
         <Box flexDirection="column" key={k} paddingLeft={TABLE_PADDING_LEFT}>
-          <Text bold color={t.color.accent} wrap="wrap-trim">
+          <Text bold color={t.color.primary} wrap="wrap-trim">
             {normalizedRows[0]!.map(h => stripInlineMarkup(h)).join(' · ')}
           </Text>
         </Box>
@@ -498,7 +498,7 @@ const renderTable = (k: number, rows: string[][], t: Theme, cols?: number) => {
 
               return (
                 <Text key={ci} wrap="wrap-trim">
-                  <Text bold color={t.color.accent}>
+                  <Text bold color={t.color.primary}>
                     {label}:
                   </Text>{' '}
                   {stripInlineMarkup(cell)}
@@ -517,7 +517,7 @@ const renderTable = (k: number, rows: string[][], t: Theme, cols?: number) => {
       {allEntries.map((entry, i) => (
         <Text
           bold={entry.kind === 'header'}
-          color={entry.kind === 'header' ? t.color.accent : entry.kind === 'separator' ? t.color.muted : undefined}
+          color={entry.kind === 'header' ? t.color.primary : entry.kind === 'separator' ? t.color.muted : undefined}
           dimColor={entry.kind === 'separator'}
           key={i}
           wrap="truncate-end"
@@ -922,7 +922,7 @@ function MdImpl({ cols, compact, t, text }: MdProps) {
       if (heading) {
         start('heading')
         nodes.push(
-          <Text bold color={t.color.accent} key={key} wrap="wrap-trim">
+          <Text bold color={t.color.primary} key={key} wrap="wrap-trim">
             <MdInline t={t} text={heading} />
           </Text>
         )
@@ -934,7 +934,7 @@ function MdImpl({ cols, compact, t, text }: MdProps) {
       if (i + 1 < lines.length && SETEXT_RE.test(lines[i + 1]!)) {
         start('heading')
         nodes.push(
-          <Text bold color={t.color.accent} key={key} wrap="wrap-trim">
+          <Text bold color={t.color.primary} key={key} wrap="wrap-trim">
             <MdInline t={t} text={line.trim()} />
           </Text>
         )

@@ -16,6 +16,7 @@ import { placeholder } from '../content/placeholders.js'
 import { prevRenderedMsg } from '../domain/blockLayout.js'
 import { useT } from '../i18n/useT.js'
 import {
+  COMPOSER_FRAME_WIDTH,
   COMPOSER_PROMPT_GAP_WIDTH,
   composerPromptWidth,
   inputVisualHeight,
@@ -208,7 +209,7 @@ const TranscriptPane = memo(function TranscriptPane({
                 {row.msg.info && (
                   <SessionPanel
                     info={row.msg.info}
-                    maxWidth={Math.max(1, composer.cols - 2)}
+                    maxWidth={Math.max(1, composer.cols - 3)}
                     sid={ui.sid}
                     t={ui.theme}
                   />
@@ -318,7 +319,10 @@ const ComposerPane = memo(function ComposerPane({
 
   const promptWidth = composerPromptWidth(promptText)
   const promptBlank = ' '.repeat(promptWidth)
-  const inputColumns = stableComposerColumns(composer.cols, promptWidth, TERMUX_TUI_MODE)
+  // Narrow and native (inline) panes keep every column for text.
+  const framed = !nativeMode && !TERMUX_TUI_MODE && composer.cols >= 48
+  const frameWidth = framed ? COMPOSER_FRAME_WIDTH : 0
+  const inputColumns = stableComposerColumns(composer.cols - frameWidth, promptWidth, TERMUX_TUI_MODE)
   const inputHeight = inputVisualHeight(composer.input, inputColumns)
   const inputMouseRef = useRef<null | TextInputMouseApi>(null)
 
@@ -351,7 +355,7 @@ const ComposerPane = memo(function ComposerPane({
     }
 
     e.stopImmediatePropagation?.()
-    inputMouseRef.current?.dragAt(0, (e.localCol ?? 0) - promptWidth)
+    inputMouseRef.current?.dragAt(0, (e.localCol ?? 0) - promptWidth - frameWidth / 2)
   }
 
   const endInputDrag = () => inputMouseRef.current?.end()
@@ -411,7 +415,7 @@ const ComposerPane = memo(function ComposerPane({
 
       <Box
         flexDirection="column"
-        marginTop={nativeMode || ui.statusBar === 'top' ? 0 : 1}
+        marginTop={nativeMode || framed || ui.statusBar === 'top' ? 0 : 1}
         position={nativeMode ? undefined : 'relative'}
       >
         {!nativeMode && <FloatingOverlays {...floatingOverlayProps} />}
@@ -419,7 +423,17 @@ const ComposerPane = memo(function ComposerPane({
         {!nativeMode && composer.input === '?' && !composer.inputBuf.length && <HelpHint t={ui.theme} />}
 
         {!isBlocked && (
-          <>
+          <Box
+            flexDirection="column"
+            {...(framed
+              ? {
+                  borderColor: sh ? ui.theme.color.shellDollar : ui.theme.color.border,
+                  borderStyle: 'round' as const,
+                  paddingX: 1,
+                  width: Math.max(1, composer.cols - 2)
+                }
+              : {})}
+          >
             {composer.inputBuf.map((line, i) => (
               <Box key={i}>
                 <Box width={promptWidth}>
@@ -439,7 +453,7 @@ const ComposerPane = memo(function ComposerPane({
               onMouseDrag={dragFromPromptRow}
               onMouseUp={endInputDrag}
               position="relative"
-              width={Math.max(1, composer.cols - 2)}
+              width={Math.max(1, composer.cols - 2 - frameWidth)}
             >
               <Box width={promptWidth}>
                 {sh ? (
@@ -478,7 +492,7 @@ const ComposerPane = memo(function ComposerPane({
                 <GoodVibesHeart t={ui.theme} tick={status.goodVibesTick} />
               </Box>
             </Box>
-          </>
+          </Box>
         )}
       </Box>
 
@@ -486,7 +500,7 @@ const ComposerPane = memo(function ComposerPane({
 
       {nativeMode && composer.input === '?' && !composer.inputBuf.length && <HelpHint nativeMode t={ui.theme} />}
 
-      {!composer.empty && !ui.sid && <Text color={ui.theme.color.muted}>☤ {ui.status}</Text>}
+      {!composer.empty && !ui.sid && <Text color={ui.theme.color.muted}>{ui.status}</Text>}
 
       <AmbientDock placement="dock-bottom" />
       <StatusRulePane at="bottom" composer={composer} nativeMode={nativeMode} status={status} />
