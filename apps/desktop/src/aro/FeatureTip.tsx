@@ -14,11 +14,13 @@ export function FeatureTip({
   id,
   title,
   text,
+  hidden = false,
   children
 }: {
   id: string
   title: string
   text: string
+  hidden?: boolean
   children: ReactNode
 }) {
   const { t } = useI18n()
@@ -32,7 +34,7 @@ export function FeatureTip({
   }
 
   return (
-    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={open && settled}>
+    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={open && settled && !hidden}>
       <PopoverPrimitive.Anchor asChild>{children}</PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content

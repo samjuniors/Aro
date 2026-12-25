@@ -34,6 +34,19 @@ describe('FeatureTip', () => {
     expect(screen.queryByText('Tip title')).not.toBeNull()
   })
 
+  it('gets out of the way without counting as seen', () => {
+    const hideable = (hidden: boolean) => (
+      <FeatureTip hidden={hidden} id="test" text="Body" title="Tip title">
+        <button type="button">anchor</button>
+      </FeatureTip>
+    )
+
+    const { rerender } = render(hideable(true))
+    expect(screen.queryByText('Tip title')).toBeNull()
+    rerender(hideable(false))
+    expect(screen.queryByText('Tip title')).not.toBeNull()
+  })
+
   it('stays hidden while no provider is configured', () => {
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), configured: false, firstRunSkipped: false })
     render(tip())
