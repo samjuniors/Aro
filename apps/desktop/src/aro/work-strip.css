@@ -91,7 +91,7 @@
 .aro-next-step > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .aro-next-step > button {
   display: inline-flex; align-items: center; justify-content: center; flex: none; width: 32px; height: 20px;
-  margin-inline: 8px; border: 1px solid var(--aro-line-strong); border-radius: 999px;
+  margin-inline: 8px; border: 1px solid var(--aro-line-strong); border-radius: var(--aro-radius-pill);
   color: var(--aro-ink-3); background: transparent; pointer-events: auto; cursor: pointer;
 }
 .aro-next-step > button:is(:hover, :focus-visible) { background: var(--aro-hover); color: var(--aro-ink); }
