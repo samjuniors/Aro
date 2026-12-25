@@ -73,6 +73,11 @@ export interface ScriptedProvider {
   close: () => Promise<void>
 }
 
+// The composer's suggested next message quotes the last exchange, marker included. It is not that turn, so it
+// must not replay its scripted reply; NONE is the model's own "nothing to suggest".
+const isSuggestionRequest = (messages: any[]) =>
+  messages.some(m => m?.role === 'system' && textOf(m.content).startsWith('You suggest the next message'))
+
 const MARKER_RE = /\bU\d+-[a-z0-9]+\b/
 
 function textOf(content: unknown): string {
@@ -278,13 +283,14 @@ export function startScriptedProvider(): Promise<ScriptedProvider> {
       }
 
       const messages: any[] = Array.isArray(body.messages) ? body.messages : []
-      const { marker, prompt, step: stepIndex } = turnPosition(messages)
+      const suggestion = isSuggestionRequest(messages)
+      const { marker, prompt, step: stepIndex } = suggestion ? turnPosition([]) : turnPosition(messages)
       const byPrompt = marker ? undefined : promptScripts.find(entry => prompt.includes(entry.needle))
       const key = marker ?? byPrompt?.label ?? null
       const steps = marker ? scripts.get(marker) : byPrompt?.steps
       // Unscripted traffic (auxiliary calls, a marker-less prompt) gets a
       // fixed short answer; it is recorded, never matched to a scenario.
-      const step: Step = steps?.[Math.min(stepIndex, steps.length - 1)] ?? { text: ['ok'] }
+      const step: Step = steps?.[Math.min(stepIndex, steps.length - 1)] ?? { text: [suggestion ? 'NONE' : 'ok'] }
       const model = typeof body.model === 'string' ? body.model : 'mock-model'
 
       const rec: RecordedCompletion = {
