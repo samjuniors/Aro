@@ -1,7 +1,8 @@
 import { useStore } from '@nanostores/react'
 import { Popover as PopoverPrimitive } from 'radix-ui'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
+import { BLOCKING_SURFACES } from '@/components/tips/blocking-surfaces'
 import { useI18n } from '@/i18n'
 import { readKey, writeKey } from '@/lib/storage'
 import { $onboardingSettled } from '@/store/onboarding-settled'
@@ -28,13 +29,38 @@ export function FeatureTip({
   // The sidebar mounts behind the setup and sign-in screens; never tip over them.
   const settled = useStore($onboardingSettled)
 
+  const wanted = open && settled && !hidden
+  const [clear, setClear] = useState(false)
+
+  // Never open above a menu or dialog: the tip would take the Escape meant for it.
+  useEffect(() => {
+    if (!wanted) {
+      return
+    }
+
+    const check = () => {
+      if (!document.querySelector(BLOCKING_SURFACES)) {
+        window.clearInterval(timer)
+        setClear(true)
+      }
+    }
+
+    const timer = window.setInterval(check, 500)
+    check()
+
+    return () => {
+      window.clearInterval(timer)
+      setClear(false)
+    }
+  }, [wanted])
+
   const close = () => {
     writeKey(seenKey(id), '1')
     setOpen(false)
   }
 
   return (
-    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={open && settled && !hidden}>
+    <PopoverPrimitive.Root onOpenChange={next => !next && close()} open={wanted && clear}>
       <PopoverPrimitive.Anchor asChild>{children}</PopoverPrimitive.Anchor>
       <PopoverPrimitive.Portal>
         <PopoverPrimitive.Content
