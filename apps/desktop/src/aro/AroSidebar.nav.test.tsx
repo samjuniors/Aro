@@ -20,9 +20,10 @@ import { MemoryRouter, useLocation } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $pinnedSessionIds } from '@/store/layout'
+import { $desktopOnboarding } from '@/store/onboarding'
 import { $freshSessionRequest } from '@/store/profile'
 import { $projects } from '@/store/projects'
-import { $sessions } from '@/store/session'
+import { $sessions, $sessionsLoading } from '@/store/session'
 import { $attentionSessionIds } from '@/store/session-states'
 
 import { AroSidebar } from './AroSidebar'
@@ -106,6 +107,29 @@ const rowNamed = (label: string) => screen.getByRole('button', { name: label })
 
 afterEach(() => {
   cleanup()
+})
+
+describe('AroSidebar Autopilot tip', () => {
+  it('waits for the first chat list, survives a refresh, and leaves once there are chats', () => {
+    const tip = () => document.querySelector('[data-slot="feature-tip"]')
+    $desktopOnboarding.set({ ...$desktopOnboarding.get(), configured: true, manual: false, freeTierReady: false })
+    $sessionsLoading.set(true)
+    renderSidebarAt('/')
+    expect(tip()).toBeNull()
+
+    act(() => $sessionsLoading.set(false))
+    const shown = tip()
+    expect(shown).not.toBeNull()
+
+    // Reopening would put it above an open menu, where it takes that menu's Escape.
+    act(() => $sessionsLoading.set(true))
+    act(() => $sessionsLoading.set(false))
+    expect(tip()).toBe(shown)
+
+    act(() => $sessions.set([{ id: 's-1', title: 'Fix login bug' }] as any))
+    expect(tip()).toBeNull()
+    act(() => $sessions.set([]))
+  })
 })
 
 describe('AroSidebar main navigation', () => {
