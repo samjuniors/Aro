@@ -494,7 +494,7 @@ gateway:
     not_your_session: "Essa sessão não pertence a este usuário do Telegram."
     already_linked: "Essa sessão já está vinculada a outro tópico do Telegram."
     restored: "Sessão restaurada: {title}"
-    restored_last_message: "\n\nÚltima mensagem do Hermes:\n{text}"
+    restored_last_message: "\n\nÚltima mensagem do OLYQA:\n{text}"
   undo:
     nothing: "Nada para anular."
     removed: "↩️ {turns} turno(s) anulado(s) ({count} mensagem(ns)).\nGuardado em: \"{preview}\"\nCopia/edita o texto acima e envia-o para voltar a perguntar a partir daqui."
@@ -1163,9 +1163,9 @@ platform:
     security:
       unauthorized_slash_alert: "⚠️ Tentativa não autorizada de comando slash no Discord\nUsuário: {user_name} ({user_id})\nCanal: {chan_id} (guild {guild_id})\nComando: {command_text}\nMotivo: {reason}"
     thread:
-      seed_message: "🧵 Tópico criado pelo Hermes: **{name}**"
+      seed_message: "🧵 Tópico criado pelo OLYQA: **{name}**"
       default_name: "OLYQA"
-      handoff_seed: "🧵 Transferência do Hermes: **{name}**"
+      handoff_seed: "🧵 Transferência do OLYQA: **{name}**"
       auto_create_failed: "⚠️ O OLYQA não conseguiu criar um tópico do Discord para esta mensagem, então a solicitação não foi processada. Tente novamente."
       auto_create_failed_generic: "A solicitação não foi processada. Tente novamente."
     media:
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  Superfície:  {surface}"
     label_new_session: "  Nova sessão: {value}"
     mic_silent_warning: "⚠ O microfone só entrega silêncio — o ouvinte não consegue ouvir nada."
-    mic_silent_macos_hint: "No macOS: Ajustes do Sistema > Privacidade e Segurança > Microfone — permita seu terminal/Hermes e depois /wake off + /wake on."
+    mic_silent_macos_hint: "No macOS: Ajustes do Sistema > Privacidade e Segurança > Microfone — permita seu terminal/OLYQA e depois /wake off + /wake on."
     wake_enable_hint: "Ative com /wake on"
     enable_first_hint: "Ative o modo de voz primeiro: /voice on"
     tts_no_provider: "Aviso: nenhum fornecedor de TTS disponível. Instale edge-tts ou defina chaves de API."

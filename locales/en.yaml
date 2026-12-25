@@ -1168,7 +1168,7 @@ platform:
         description: "Deny a pending dangerous command"
         arg_scope: "Optional: 'all' to deny all pending commands"
       thread:
-        description: "Create a new thread and start a OLYQA session in it"
+        description: "Create a new thread and start an OLYQA session in it"
         arg_name: "Thread name"
         arg_message: "Optional first message to send to OLYQA in the thread"
         arg_auto_archive: "Auto-archive in minutes (60, 1440, 4320, 10080)"
@@ -1193,7 +1193,7 @@ platform:
         arg_question: "The side question to answer without interrupting"
         followup: "Side question dispatched~"
       skill:
-        description: "Run a OLYQA skill"
+        description: "Run an OLYQA skill"
         arg_name: "Which skill to run"
         arg_args: "Optional arguments for the skill"
         unknown: "Unknown skill: `{name}`. Start typing for autocomplete suggestions."
@@ -3971,7 +3971,7 @@ tips:
   t378: "Session IDs are timestamp-prefixed (20250305_091523_abcd) so sorting works naturally in ls and jq."
   t379: "API_SERVER_MODEL_NAME customizes the model name on /v1/models — essential for multi-profile Open WebUI setups."
   t380: "Dashboard plugins are served from /dashboard-plugins/<name>/ — drop files into ~/.hermes/dashboard-plugins/."
-  # Empty-composer example prompts (TUI). Generic on purpose: Hermes is not coding-only.
+  # Empty-composer example prompts (TUI). Generic on purpose: OLYQA is not coding-only.
   placeholder:
     p01: "Ask anything, or type / for commands…"
     p02: "Summarize what's in this folder"

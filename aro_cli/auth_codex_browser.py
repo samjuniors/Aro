@@ -130,7 +130,7 @@ def _codex_browser_login(
     print("Signing in to OpenAI Codex (browser authorization)...")
     print("(OLYQA creates its own session — won't affect Codex CLI or VS Code)")
     print()
-    print(f"Open this URL to authorize Hermes:\n  {auth_url}\n")
+    print(f"Open this URL to authorize OLYQA:\n  {auth_url}\n")
     _print_loopback_ssh_hint(redirect_uri)
     if open_browser and _can_open_graphical_browser():
         try:

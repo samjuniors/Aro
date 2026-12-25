@@ -494,7 +494,7 @@ gateway:
     not_your_session: "該工作階段不屬於此 Telegram 使用者。"
     already_linked: "該工作階段已連結至另一個 Telegram 話題。"
     restored: "已恢復工作階段：{title}"
-    restored_last_message: "\n\nHermes 的最後一則訊息：\n{text}"
+    restored_last_message: "\n\nOLYQA 的最後一則訊息：\n{text}"
   undo:
     nothing: "沒有可復原的內容。"
     removed: "↩️ 已復原 {turns} 個回合（{count} 則訊息）。\n已備份至：「{preview}」\n複製/編輯上方的文字並傳送，即可從此處重新提問。"

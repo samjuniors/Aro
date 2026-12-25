@@ -322,7 +322,7 @@ class _ProcessRelayPluginConfiguration:
             if _is_relay_host_conflict(exc):
                 logger.warning(
                     "A process-global Relay plugin configuration is already active outside OLYQA native "
-                    "ownership; leaving it unchanged and disabling Hermes-managed Relay middleware for this process"
+                    "ownership; leaving it unchanged and disabling OLYQA-managed Relay middleware for this process"
                 )
                 return _RelayPluginConfigurationState.FOREIGN
             logger.warning("OLYQA Relay plugin initialization failed: %s", exc, exc_info=True)

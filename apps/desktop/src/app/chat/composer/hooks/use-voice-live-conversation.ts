@@ -447,7 +447,7 @@ export function useVoiceLiveConversation({
       ) {
         // Turn settled without a speakable reply (tool-only, error, interrupted).
         if (spokenLengthRef.current === 0) {
-          session.think(delegationId, 'Hermes finished that request without a spoken result.')
+          session.think(delegationId, 'OLYQA finished that request without a spoken result.')
         }
 
         setDelegation(null)

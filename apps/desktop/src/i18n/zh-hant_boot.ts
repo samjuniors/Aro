@@ -215,7 +215,7 @@ export const zhHantBoot = {
     remoteSetupTitle: '連線到現有 OLYQA',
     remoteSetupDesc: '輸入閘道 URL。OLYQA Desktop 會偵測需要權杖還是瀏覽器登入。',
     remoteUrlTitle: '閘道 URL',
-    remoteUrlDesc: '使用 Hermes 閘道的基礎 URL；遠端位址請包含 https://。',
+    remoteUrlDesc: '使用 OLYQA 閘道的基礎 URL；遠端位址請包含 https://。',
     remoteUrlPlaceholder: 'https://gateway.example.com/aro',
     probing: '正在偵測閘道驗證方式...',
     probeError: '無法連線到該 OLYQA 閘道。',

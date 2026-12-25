@@ -937,7 +937,7 @@ def _shared_metrics_state(config: dict) -> tuple[bool, bool]:
 def _shared_metrics_menu_label(config: dict) -> str:
     """Menu row for shared metrics, showing both consent states."""
     enabled, send = _shared_metrics_state(config)
-    state = "off" if not enabled else ("collecting + sending to Nous" if send else "collecting locally")
+    state = "off" if not enabled else ("collecting + sending to your endpoint" if send else "collecting locally")
     return f"Configure shared metrics  ({state})"
 
 
@@ -1092,7 +1092,7 @@ def tools_command(args=None, first_install: bool = False, config: dict = None):
     print(color("◆ OLYQA Tool Configuration", Colors.CYAN, Colors.BOLD))
     print(color("  Enable or disable tools per platform.", Colors.DIM))
     print(color("  Tools that need API keys will be configured when enabled.", Colors.DIM))
-    print(color("  Guide: https://hermes-agent.nousresearch.com/docs/user-guide/features/tools", Colors.DIM))
+    print(color("  Guide: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/tools.md", Colors.DIM))
     print()
     if first_install:
         _first_install_flow(config, enabled_platforms)

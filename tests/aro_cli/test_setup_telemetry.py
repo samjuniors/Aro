@@ -84,7 +84,7 @@ def test_setup_parser_accepts_telemetry_section():
 
 def test_no_answer_survives_the_callers_later_config_save(monkeypatch):
     """A "no" equals the shipped defaults; saved only through ``save_config`` it was stripped, so
-    the profile read undecided and every surface (Desktop strip, CLI offer) asked again."""
+    the choice vanished from the file."""
     from hermes_cli.config import load_config, read_raw_config, save_config
 
     monkeypatch.setattr("hermes_cli.setup.prompt_yes_no", lambda _question, default: False)
@@ -95,21 +95,12 @@ def test_no_answer_survives_the_callers_later_config_save(monkeypatch):
     assert read_raw_config()["telemetry"]["shared_metrics"] == {"enabled": False, "send": False}
 
 
-def test_chat_offer_asks_an_undecided_profile_once(monkeypatch):
-    from hermes_cli.config import read_raw_config
-    from hermes_cli.observability import shared_metrics_consent as consent
-
+def test_setup_never_offers_to_send(monkeypatch):
+    """OLYQA has no telemetry service: setup asks one question, about counting on this machine."""
     asked = []
-    monkeypatch.setattr("hermes_cli.curses_ui.curses_radiolist", lambda *a, **k: asked.append(a) or 1)
-    monkeypatch.setattr("sys.stdin.isatty", lambda: True)
-    monkeypatch.setattr("sys.stdout.isatty", lambda: True)
-    monkeypatch.delenv("HERMES_DESKTOP", raising=False)
-    monkeypatch.delenv("HERMES_NONINTERACTIVE", raising=False)
-
-    consent.offer_consent_before_chat(argparse.Namespace(query="hi"))  # no person to ask
-    assert asked == []
-    consent.offer_consent_before_chat(argparse.Namespace())
-    consent.offer_consent_before_chat(argparse.Namespace())
+    monkeypatch.setattr("hermes_cli.setup.prompt_yes_no", lambda question, default: asked.append(question) or True)
+    config = {}
+    setup_telemetry(config)
 
     assert len(asked) == 1
-    assert consent.consent_state(read_raw_config()) == {"enabled": True, "send": False, "decided": True}
+    assert config["telemetry"]["shared_metrics"] == {"enabled": True, "send": False}

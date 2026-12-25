@@ -160,7 +160,7 @@ gateway:
     header: "**Debug-Bericht hochgeladen:**"
     auto_delete: "⏱ Pastes werden in 6 Stunden automatisch gelöscht."
     full_logs_hint: "Für vollständige Log-Uploads verwenden Sie `olyqa debug share` aus der CLI."
-    share_hint: "Teilen Sie diese Links mit dem Hermes-Team, um Unterstützung zu erhalten."
+    share_hint: "Teilen Sie diese Links mit dem OLYQA-Team, um Unterstützung zu erhalten."
     report_label: "Bericht"
   deny:
     stale: "❌ Befehl abgelehnt (Genehmigung war veraltet)."
@@ -203,7 +203,7 @@ gateway:
     set: "⊙ Ziel gesetzt ({budget}-Zug-Budget): {goal}\nIch arbeite weiter, bis das Ziel erreicht ist, Sie es pausieren/löschen oder das Budget aufgebraucht ist.\nSteuerung: /goal status · /goal pause · /goal resume · /goal clear"
     gate_add_admin_only: "⛔ /goal gate add erfordert einen explizit konfigurierten Gateway-Admin (allow_admin_from für Direktnachrichten, group_allow_admin_from für Gruppen)."
   help:
-    header: "📖 **Hermes-Befehle**\n"
+    header: "📖 **OLYQA-Befehle**\n"
     skill_header: "\n⚡ **Skill-Befehle** ({count} aktiv):"
     more_use_commands: "\n... und {count} weitere. Verwenden Sie `/commands` für die vollständige paginierte Liste."
   insights:
@@ -422,7 +422,7 @@ gateway:
     source_line: "Quelle: {source}; Kategoriewerte sind lokale Schätzungen."
     hint_all: "Verwenden Sie /context all für Kosten pro Skill und pro Toolset."
   status:
-    header: "📊 **Hermes-Gateway-Status**"
+    header: "📊 **OLYQA-Gateway-Status**"
     matrix_scope_header: "**Matrix-Geltungsbereich:**"
     matrix_scope_room: "  room: {room}"
     matrix_scope_room_id: "  room_id: {room_id}"
@@ -466,24 +466,24 @@ gateway:
     topics_user_disallowed: "Telegram-Topics sind aktiviert, aber Benutzer dürfen keine Topics erstellen.\n\nÖffnen Sie @BotFather → wählen Sie Ihren Bot → Bot Settings → Threads Settings, und deaktivieren Sie dann 'Disallow users to create new threads'.\n\nDann senden Sie /topic erneut."
     enable_failed: "Telegram-Topic-Modus konnte nicht aktiviert werden: {error}"
     bound_status: "Dieses Topic ist verknüpft mit:\nSitzung: {label}\nID: {session_id}\n\nVerwenden Sie /new, um dieses Topic durch eine neue Sitzung zu ersetzen.\nFür parallele Arbeit öffnen Sie All Messages und senden Sie dort eine Nachricht, um ein weiteres Topic zu erstellen."
-    thread_ready: "Telegram-Multi-Session-Topics sind aktiviert.\n\nDieses Topic wird als unabhängige Hermes-Sitzung verwendet. Verwenden Sie /new, um die aktuelle Sitzung dieses Topics zu ersetzen. Für parallele Arbeit öffnen Sie All Messages und senden Sie dort eine Nachricht, um ein weiteres Topic zu erstellen."
+    thread_ready: "Telegram-Multi-Session-Topics sind aktiviert.\n\nDieses Topic wird als unabhängige OLYQA-Sitzung verwendet. Verwenden Sie /new, um die aktuelle Sitzung dieses Topics zu ersetzen. Für parallele Arbeit öffnen Sie All Messages und senden Sie dort eine Nachricht, um ein weiteres Topic zu erstellen."
     untitled_session: "Unbenannte Sitzung"
     restore_step_1: "1. Erstellen oder öffnen Sie ein Thema. Für ein neues öffnen Sie „Alle Nachrichten“ und senden dort eine beliebige Nachricht."
     restore_step_2: "2. Senden Sie /topic <session-id> in diesem Thema."
     default_title: "OLYQA Chat"
-    root_lobby: "Dieser Hauptchat ist für Systembefehle reserviert.\n\nUm einen neuen Hermes-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche das Thema „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt für diese Nachricht ein neues Thema; jedes Thema ist eine eigenständige Hermes-Sitzung."
-    root_new: "Um einen neuen parallelen Hermes-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche das Thema „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt dafür ein neues Thema.\n\nJedes Thema ist eine eigenständige Hermes-Sitzung. Verwenden Sie /new in einem bestehenden Thema nur, wenn Sie dessen aktuelle Sitzung ersetzen möchten."
-    new_header: "Neue Hermes-Sitzung in diesem Thema gestartet.\n\nTipp: Für paralleles Arbeiten öffnen Sie „Alle Nachrichten“ und senden dort eine Nachricht, um ein separates Thema zu erstellen, statt hier /new zu verwenden. /new ersetzt die an das aktuelle Thema gebundene Sitzung."
-    help: "/topic — Multi-Sitzungs-Modus für Direktnachrichten aktivieren (ein Bot, viele parallele Chats)\n\nVerwendung:\n  /topic             Themenmodus aktivieren oder Status anzeigen, falls bereits an\n  /topic help        Diese Nachricht anzeigen\n  /topic off         Themenmodus deaktivieren und Themen-Bindungen löschen\n  /topic <id>        In einem Thema: frühere Sitzung per ID wiederherstellen\n\nSo funktioniert es:\n1. Führen Sie /topic einmal in dieser Direktnachricht aus — OLYQA prüft, ob die\n   BotFather-Threads-Einstellungen aktiviert sind, und schaltet den Multi-Sitzungs-Modus ein.\n2. Tippen Sie oben im Bot auf „Alle Nachrichten“ und senden Sie eine beliebige Nachricht.\n   Telegram erstellt dafür ein neues Thema; jedes Thema ist eine\n   eigenständige Hermes-Sitzung (neuer Verlauf, neuer Kontext).\n3. Die Haupt-Direktnachricht wird zur System-Lobby — senden Sie dort /topic, /status,\n   /help, /usage. Normale Prompts gehören in ein Thema.\n4. /new in einem Thema setzt nur die Sitzung dieses Themas zurück.\n5. /topic <id> in einem Thema stellt dort eine alte Sitzung wieder her."
+    root_lobby: "Dieser Hauptchat ist für Systembefehle reserviert.\n\nUm einen neuen OLYQA-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche das Thema „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt für diese Nachricht ein neues Thema; jedes Thema ist eine eigenständige OLYQA-Sitzung."
+    root_new: "Um einen neuen parallelen OLYQA-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche das Thema „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt dafür ein neues Thema.\n\nJedes Thema ist eine eigenständige OLYQA-Sitzung. Verwenden Sie /new in einem bestehenden Thema nur, wenn Sie dessen aktuelle Sitzung ersetzen möchten."
+    new_header: "Neue OLYQA-Sitzung in diesem Thema gestartet.\n\nTipp: Für paralleles Arbeiten öffnen Sie „Alle Nachrichten“ und senden dort eine Nachricht, um ein separates Thema zu erstellen, statt hier /new zu verwenden. /new ersetzt die an das aktuelle Thema gebundene Sitzung."
+    help: "/topic — Multi-Sitzungs-Modus für Direktnachrichten aktivieren (ein Bot, viele parallele Chats)\n\nVerwendung:\n  /topic             Themenmodus aktivieren oder Status anzeigen, falls bereits an\n  /topic help        Diese Nachricht anzeigen\n  /topic off         Themenmodus deaktivieren und Themen-Bindungen löschen\n  /topic <id>        In einem Thema: frühere Sitzung per ID wiederherstellen\n\nSo funktioniert es:\n1. Führen Sie /topic einmal in dieser Direktnachricht aus — OLYQA prüft, ob die\n   BotFather-Threads-Einstellungen aktiviert sind, und schaltet den Multi-Sitzungs-Modus ein.\n2. Tippen Sie oben im Bot auf „Alle Nachrichten“ und senden Sie eine beliebige Nachricht.\n   Telegram erstellt dafür ein neues Thema; jedes Thema ist eine\n   eigenständige OLYQA-Sitzung (neuer Verlauf, neuer Kontext).\n3. Die Haupt-Direktnachricht wird zur System-Lobby — senden Sie dort /topic, /status,\n   /help, /usage. Normale Prompts gehören in ein Thema.\n4. /new in einem Thema setzt nur die Sitzung dieses Themas zurück.\n5. /topic <id> in einem Thema stellt dort eine alte Sitzung wieder her."
     system_topic_name: "System"
-    system_topic_intro: "System-Thema für Hermes-Befehle und Status."
+    system_topic_intro: "System-Thema für OLYQA-Befehle und Status."
     setup_image_caption: "BotFather → Bot Settings → Threads Settings"
     no_chat_id: "Chat-ID konnte nicht ermittelt werden."
     mode_not_enabled: "Der Multi-Sitzungs-Themenmodus ist für diesen Chat derzeit nicht aktiviert."
     disable_failed: "Themenmodus konnte nicht deaktiviert werden: {error}"
-    mode_disabled: "Der Multi-Sitzungs-Themenmodus ist für diesen Chat jetzt AUS.\n\nBestehende Themen in Telegram werden nicht entfernt — sie werden nur nicht mehr als eigenständige Sitzungen behandelt. Die Haupt-Direktnachricht funktioniert wieder als normaler Hermes-Chat. Führen Sie /topic aus, um ihn später wieder zu aktivieren."
+    mode_disabled: "Der Multi-Sitzungs-Themenmodus ist für diesen Chat jetzt AUS.\n\nBestehende Themen in Telegram werden nicht entfernt — sie werden nur nicht mehr als eigenständige Sitzungen behandelt. Die Haupt-Direktnachricht funktioniert wieder als normaler OLYQA-Chat. Führen Sie /topic aus, um ihn später wieder zu aktivieren."
     status_enabled: "Telegram-Multi-Sitzungs-Themen sind aktiviert."
-    status_how_to: "Um einen neuen Hermes-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt dafür ein neues Thema."
+    status_how_to: "Um einen neuen OLYQA-Chat zu starten, öffnen Sie oben in dieser Bot-Oberfläche „Alle Nachrichten“ und senden dort eine beliebige Nachricht. Telegram erstellt dafür ein neues Thema."
     previous_unlinked: "Frühere nicht verknüpfte Sitzungen:"
     restore_one: "So stellen Sie eine wieder her:"
     restore_example: "Beispiel: Senden Sie /topic {session_id} in einem Thema."
@@ -494,7 +494,7 @@ gateway:
     not_your_session: "Diese Sitzung gehört nicht zu diesem Telegram-Benutzer."
     already_linked: "Diese Sitzung ist bereits mit einem anderen Telegram-Thema verknüpft."
     restored: "Sitzung wiederhergestellt: {title}"
-    restored_last_message: "\n\nLetzte Hermes-Nachricht:\n{text}"
+    restored_last_message: "\n\nLetzte OLYQA-Nachricht:\n{text}"
   undo:
     nothing: "Nichts zum Rückgängigmachen."
     removed: "↩️ {turns} Zug/Züge rückgängig gemacht ({count} Nachricht(en)).\nGesichert nach: \"{preview}\"\nKopieren/bearbeiten Sie den obigen Text und senden Sie ihn, um von hier aus erneut zu fragen."
@@ -504,15 +504,15 @@ gateway:
     not_git_repo: "✗ Kein Git-Repository — Update nicht möglich."
     hermes_cmd_not_found: "✗ Der Befehl `hermes` konnte nicht gefunden werden. OLYQA läuft, aber der Update-Befehl konnte das ausführbare Programm weder im PATH noch über den aktuellen Python-Interpreter finden. Versuchen Sie, `olyqa update` manuell im Terminal auszuführen."
     start_failed: "✗ Update konnte nicht gestartet werden: {error}"
-    starting: "☤ Hermes-Update wird gestartet… Ich streame den Fortschritt hier."
+    starting: "☤ OLYQA-Update wird gestartet… Ich streame den Fortschritt hier."
     reply_failed: "✗ Antwort an den Update-Prozess konnte nicht gesendet werden: {error}"
     reply_sent: "✓ `{label}` an den Update-Prozess gesendet."
-    failed_notice: "❌ Hermes-Update fehlgeschlagen; die vorherige Version läuft weiterhin. Führen Sie `olyqa update` auf dem Host aus, um den vollständigen Fehler zu sehen, oder versuchen Sie /update später erneut."
+    failed_notice: "❌ OLYQA-Update fehlgeschlagen; die vorherige Version läuft weiterhin. Führen Sie `olyqa update` auf dem Host aus, um den vollständigen Fehler zu sehen, oder versuchen Sie /update später erneut."
     prompt_default: " (Standard: {default})"
     prompt: "☤ **Das Update braucht Ihre Eingabe:**\n\n{prompt}{default_hint}\n\nAntworten Sie mit `{prefix}approve` (ja) oder `{prefix}deny` (nein), oder geben Sie Ihre Antwort direkt ein."
-    finished: "✅ Hermes-Update abgeschlossen."
-    timed_out: "❌ Zeitüberschreitung des Hermes-Updates nach 30 Minuten."
-    finished_success: "✅ Hermes-Update erfolgreich abgeschlossen."
+    finished: "✅ OLYQA-Update abgeschlossen."
+    timed_out: "❌ Zeitüberschreitung des OLYQA-Updates nach 30 Minuten."
+    finished_success: "✅ OLYQA-Update erfolgreich abgeschlossen."
     last_lines: "{msg}\n\nLetzte Zeilen:\n```\n{tail}\n```"
     managed_action: "OLYQA aktualisieren"
     not_applicable: "✗ `olyqa update` gilt nicht für diese Installation ({method}).\nAktualisieren Sie mit: {command}"
@@ -1049,7 +1049,7 @@ platform:
         description: "Eine neue Konversation starten"
         followup: "Neue Konversation gestartet~"
       reset:
-        description: "Ihre Hermes-Sitzung zurücksetzen"
+        description: "Ihre OLYQA-Sitzung zurücksetzen"
         followup: "Sitzung zurückgesetzt~"
       model:
         description: "Modell anzeigen oder wechseln"
@@ -1071,10 +1071,10 @@ platform:
       undo:
         description: "Den letzten Austausch entfernen"
       status:
-        description: "Status der Hermes-Sitzung anzeigen"
+        description: "Status der OLYQA-Sitzung anzeigen"
         followup: "Status gesendet~"
       stop:
-        description: "Den laufenden Hermes-Agenten stoppen"
+        description: "Den laufenden OLYQA-Agenten stoppen"
         followup: "Stopp angefordert~"
       steer:
         description: "Eine Nachricht nach dem nächsten Tool-Aufruf einfügen (ohne Unterbrechung)"
@@ -1110,7 +1110,7 @@ platform:
       update:
         followup: "Update eingeleitet~"
       restart:
-        description: "Das Hermes-Gateway kontrolliert neu starten"
+        description: "Das OLYQA-Gateway kontrolliert neu starten"
         followup: "Neustart angefordert~"
       approve:
         arg_scope: "Optional: 'all', 'session', 'always', 'all session' oder 'all always'"
@@ -1118,7 +1118,7 @@ platform:
         description: "Einen ausstehenden gefährlichen Befehl ablehnen"
         arg_scope: "Optional: 'all', um alle ausstehenden Befehle abzulehnen"
       thread:
-        description: "Einen neuen Thread erstellen und darin eine Hermes-Sitzung starten"
+        description: "Einen neuen Thread erstellen und darin eine OLYQA-Sitzung starten"
         arg_name: "Thread-Name"
         arg_message: "Optionale erste Nachricht an OLYQA im Thread"
         arg_auto_archive: "Automatisch archivieren nach Minuten (60, 1440, 4320, 10080)"
@@ -1143,7 +1143,7 @@ platform:
         arg_question: "Die Nebenfrage, die ohne Unterbrechung beantwortet werden soll"
         followup: "Nebenfrage abgeschickt~"
       skill:
-        description: "Einen Hermes-Skill ausführen"
+        description: "Einen OLYQA-Skill ausführen"
         arg_name: "Welcher Skill ausgeführt werden soll"
         arg_args: "Optionale Argumente für den Skill"
         unknown: "Unbekannter Skill: `{name}`. Tippen Sie los, um Vorschläge zur Vervollständigung zu erhalten."
@@ -1165,7 +1165,7 @@ platform:
     thread:
       seed_message: "🧵 Von OLYQA erstellter Thread: **{name}**"
       default_name: "OLYQA"
-      handoff_seed: "🧵 Hermes-Übergabe: **{name}**"
+      handoff_seed: "🧵 OLYQA-Übergabe: **{name}**"
       auto_create_failed: "⚠️ OLYQA konnte für diese Nachricht keinen Discord-Thread erstellen, daher wurde die Anfrage nicht verarbeitet. Bitte versuchen Sie es erneut."
       auto_create_failed_generic: "Die Anfrage wurde nicht verarbeitet. Bitte versuchen Sie es erneut."
     media:
@@ -1318,10 +1318,10 @@ platform:
       reply_truncated: "\n\n_[Antwort gekürzt: {count} weitere Teil(e) haben Slacks Limit für flüchtige Antworten überschritten.]_"
       running: "Führe `/{command}` aus…"
     handoff:
-      seed: ":thread: Hermes-Übergabe — *{name}*"
+      seed: ":thread: OLYQA-Übergabe — *{name}*"
   matrix:
     handoff:
-      default_name: "Hermes-Sitzung"
+      default_name: "OLYQA-Sitzung"
     media:
       image_download_failed: "Ich konnte das Bild nicht herunterladen und zu Matrix hochladen. Die Quell-URL wird nicht angezeigt, da sie private Tokens enthalten könnte."
     approval:
@@ -1522,7 +1522,7 @@ slash:
   rollback:
     description: "Dateisystem-Checkpoints auflisten oder wiederherstellen (Ihre manuellen Änderungen bleiben erhalten; --all überschreibt)"
   snapshot:
-    description: "Zustands-Schnappschüsse der Hermes-Konfiguration/des Zustands erstellen oder wiederherstellen"
+    description: "Zustands-Schnappschüsse der OLYQA-Konfiguration/des Zustands erstellen oder wiederherstellen"
   export:
     description: "Ein Profil (Konfiguration, Skills, Theme) in ein teilbares Archiv exportieren"
   import:
@@ -1676,7 +1676,7 @@ slash:
   image:
     description: "Lokale Bilddatei für Ihren nächsten Prompt anhängen"
   version:
-    description: "Hermes-Agent-Version anzeigen"
+    description: "OLYQA-Version anzeigen"
   debug:
     description: "Debug-Bericht hochladen (Systeminfo + Logs) und teilbare Links erhalten"
   quit:
@@ -1734,8 +1734,8 @@ cli:
     no_saved_card_add_funds_hint: "Keine Karte hinterlegt — „Guthaben hinzufügen“ führt Sie durch das Hinzufügen."
     actions_require_admin: "Abrechnungsaktionen erfordern einen Org-Admin/-Besitzer."
     remote_spending_off_for_org: "Remote Spending ist für diese Org deaktiviert."
-    killswitch_reason_overview: "Ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren, damit hier Guthaben hinzugefügt werden kann."
-    killswitch_reason_buy: "Ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren, bevor Guthaben hinzugefügt wird."
+    killswitch_reason_overview: "Ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren, damit hier Guthaben hinzugefügt werden kann."
+    killswitch_reason_buy: "Ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren, bevor Guthaben hinzugefügt wird."
     add_funds_now_hint: "Jetzt Guthaben hinzufügen — eine einmalige Abbuchung, heute Ihrem Guthaben gutgeschrieben."
     refill_when_low_amounts: "Bei niedrigem Stand nachladen — bucht automatisch {reload_to} ab, wenn Ihr Guthaben unter {threshold} fällt."
     refill_when_low_generic: "Bei niedrigem Stand nachladen — belastet Ihre Karte automatisch, wenn Ihr Guthaben unter den festgelegten Betrag fällt."
@@ -1791,7 +1791,7 @@ cli:
     charge_failed_card_declined: "🔴 Ihre Karte wurde abgelehnt. Versuchen Sie im Portal eine andere Karte."
     charge_failed_generic: "🔴 Die Abbuchung ist nicht durchgegangen ({reason})."
     charge_error_no_payment_method: "💳 Keine Karte hinterlegt — laden Sie auf und verwalten Sie die Abrechnung im Portal."
-    charge_error_remote_spending_disabled: "Remote Spending ist für dieses Konto deaktiviert — ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren."
+    charge_error_remote_spending_disabled: "Remote Spending ist für dieses Konto deaktiviert — ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren."
     charge_error_role_required: "Guthaben hinzufügen erfordert einen Org-Admin/-Besitzer. Fragen Sie einen Admin oder verwalten Sie es im Portal."
     charge_error_idempotency_conflict: "🔴 Dieser Abbuchungsschlüssel wurde bereits für einen anderen Betrag verwendet. Starten Sie eine neue Aufladung."
     revoked_by_admin: "Ein Admin hat die Ausgaben dieses Terminals gestoppt."
@@ -1808,7 +1808,7 @@ cli:
     charge_stepup_noninteractive: "Führen Sie `olyqa portal` aus, erlauben Sie Remote Spending und versuchen Sie es dann erneut."
     charge_stepup_declined: "Keine Abbuchung erfolgt. Führen Sie /topup aus, wenn Sie Remote Spending erlauben möchten."
     charge_stepup_not_granted: "Remote Spending konnte nicht erlaubt werden — ein Org-Admin oder -Besitzer muss es genehmigen. Ihre Karte wurde nicht belastet."
-    allowed_but_org_off: "Remote Spending ist für dieses Terminal erlaubt, für diese Org aber weiterhin deaktiviert. Ein Abrechnungs-Admin kann es auf der Hermes-Agent-Seite des Portals aktivieren; führen Sie danach /topup erneut aus."
+    allowed_but_org_off: "Remote Spending ist für dieses Terminal erlaubt, für diese Org aber weiterhin deaktiviert. Ein Abrechnungs-Admin kann es auf der OLYQA-Seite des Portals aktivieren; führen Sie danach /topup erneut aus."
     allowed_no_card: "Remote Spending erlaubt — aber es ist noch keine Karte hinterlegt."
     topup_on_portal_to_continue: "Laden Sie auf und verwalten Sie die Abrechnung im Portal, um fortzufahren."
     allowed_run_topup: "Remote Spending erlaubt. Führen Sie /topup aus, um fortzufahren."
@@ -1964,7 +1964,7 @@ cli:
     usage_switch_provider: "Anbieter wechseln"
     usage_refresh: "Live-Modelllisten neu abrufen"
     choice_switch_anyway: "Trotzdem wechseln"
-    desc_switch_anyway: "Dieses Modell für die aktuelle Hermes-Sitzung verwenden."
+    desc_switch_anyway: "Dieses Modell für die aktuelle OLYQA-Sitzung verwenden."
     choice_cancel: "Abbrechen"
     desc_keep_current_model: "Das aktuelle Modell beibehalten."
     switch_cancelled: "Modellwechsel abgebrochen."
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  Oberfläche:  {surface}"
     label_new_session: "  Neue Sitzung: {value}"
     mic_silent_warning: "⚠ Das Mikrofon liefert nur Stille — der Listener hört nichts."
-    mic_silent_macos_hint: "Unter macOS: Systemeinstellungen > Datenschutz & Sicherheit > Mikrofon — Terminal/Hermes erlauben, dann /wake off + /wake on."
+    mic_silent_macos_hint: "Unter macOS: Systemeinstellungen > Datenschutz & Sicherheit > Mikrofon — Terminal/OLYQA erlauben, dann /wake off + /wake on."
     wake_enable_hint: "Aktivieren mit /wake on"
     enable_first_hint: "Aktivieren Sie zuerst den Sprachmodus: /voice on"
     tts_no_provider: "Warnung: Kein TTS-Anbieter verfügbar. Installieren Sie edge-tts oder setzen Sie API-Schlüssel."
@@ -3014,7 +3014,7 @@ cli:
       prompt_required: "Verwendung: /heartbeat every <interval> <prompt> — der Prompt ist erforderlich."
       invalid_label: "Ungültiger Heartbeat"
       set: "♥ Heartbeat gesetzt (alle {interval}): {prompt}"
-      set_note: "Läuft als normaler Zug, sobald die Sitzung inaktiv ist und das Intervall abgelaufen ist. Verwaltung über /heartbeat pause | resume | clear; gilt nur, solange dieser Hermes-Prozess läuft — verwenden Sie `olyqa cron` für dauerhafte Zeitpläne."
+      set_note: "Läuft als normaler Zug, sobald die Sitzung inaktiv ist und das Intervall abgelaufen ist. Verwaltung über /heartbeat pause | resume | clear; gilt nur, solange dieser OLYQA-Prozess läuft — verwenden Sie `olyqa cron` für dauerhafte Zeitpläne."
     refine:
       nothing_yet: "Noch nichts zu verfeinern — senden Sie zuerst eine Nachricht."
       empty: "Noch nichts zu verfeinern — die Konversation ist leer."
@@ -3460,15 +3460,15 @@ explainer:
   persistence:
     compression: "der Zug wurde beendet, weil ein anderer Prozess diese Sitzung gerade komprimiert hat. Ihre Nachricht sollte bereits gespeichert sein — bitte senden Sie sie erneut, sobald die Komprimierung abgeschlossen ist."
     compression_closed: "der Zug wurde beendet, weil diese Sitzung durch Kontextkomprimierung rotiert wurde und ihre laufende Fortsetzung nicht übernommen werden konnte. Der Speicher selbst ist in Ordnung — laden Sie den Client neu (oder starten Sie einen neuen Zug), damit er die neue Sitzungs-ID übernimmt, und senden Sie Ihre Nachricht dann erneut."
-    turn_lease: "der Zug wurde beendet, weil ein anderer Hermes-Prozess diese Sitzung übernommen hat. Ihre Antwort wurde nicht gespeichert — warten Sie, bis der andere Prozess fertig ist, und senden Sie Ihre Nachricht dann erneut."
+    turn_lease: "der Zug wurde beendet, weil ein anderer OLYQA-Prozess diese Sitzung übernommen hat. Ihre Antwort wurde nicht gespeichert — warten Sie, bis der andere Prozess fertig ist, und senden Sie Ihre Nachricht dann erneut."
     session_row_missing: "diese Sitzung wurde aus dem Speicher gelöscht, während der Chat noch geöffnet war, und OLYQA konnte sie nicht neu anlegen, daher wurde diese Nachricht nicht gespeichert. Senden Sie Ihre Nachricht erneut; falls es weiterhin fehlschlägt, führen Sie `hermes {profile_arg}doctor` aus."
-    locked: "der Zug wurde beendet, weil der Sitzungsspeicher belegt war (ein anderer Hermes-Prozess hat in die Zustandsdatenbank geschrieben). Ihre Nachricht sollte bereits gespeichert sein — bitte senden Sie sie gleich noch einmal."
+    locked: "der Zug wurde beendet, weil der Sitzungsspeicher belegt war (ein anderer OLYQA-Prozess hat in die Zustandsdatenbank geschrieben). Ihre Nachricht sollte bereits gespeichert sein — bitte senden Sie sie gleich noch einmal."
     replaced: "die Sitzungsdatenbank-Datei wurde ersetzt, während OLYQA lief, daher wurde diese Nachricht nicht gespeichert (eine Kopie liegt unter {home}/sessions/). Stoppen Sie OLYQA (`hermes {profile_arg}gateway stop`), führen Sie `hermes {profile_arg}doctor` aus — nicht `hermes {profile_arg}doctor --fix`, das würde die falsche Datei an Ort und Stelle reparieren —, starten Sie es dann neu und senden Sie Ihre Nachricht noch einmal. Erweiterte Wiederherstellungsschritte stehen im Log."
-    deleted_wal: "ein anderer Hermes-Prozess hält noch eine alte Kopie des Write-Ahead-Logs der Sitzungsdatenbank, daher hat OLYQA das Schreiben eingestellt, um die Datei zu schützen, und diese Nachricht wurde nicht gespeichert (eine Kopie liegt unter {home}/sessions/). Nichts ist verloren. Beenden Sie jeden Hermes-Prozess dieses Profils (Desktop-App, `hermes {profile_arg}gateway stop`, Dashboard, Cron), führen Sie `hermes {profile_arg}doctor` aus — es nennt jeden Prozess, der das Log noch hält —, starten Sie OLYQA dann neu und senden Sie Ihre Nachricht noch einmal. Führen Sie nicht `doctor --fix` aus und löschen Sie keine state.db-Dateien, während sie laufen. Anleitung: {recovery_docs}"
+    deleted_wal: "ein anderer OLYQA-Prozess hält noch eine alte Kopie des Write-Ahead-Logs der Sitzungsdatenbank, daher hat OLYQA das Schreiben eingestellt, um die Datei zu schützen, und diese Nachricht wurde nicht gespeichert (eine Kopie liegt unter {home}/sessions/). Nichts ist verloren. Beenden Sie jeden OLYQA-Prozess dieses Profils (Desktop-App, `hermes {profile_arg}gateway stop`, Dashboard, Cron), führen Sie `hermes {profile_arg}doctor` aus — es nennt jeden Prozess, der das Log noch hält —, starten Sie OLYQA dann neu und senden Sie Ihre Nachricht noch einmal. Führen Sie nicht `doctor --fix` aus und löschen Sie keine state.db-Dateien, während sie laufen. Anleitung: {recovery_docs}"
     corrupt: "der Zug wurde beendet, weil die Zustandsdatenbank strukturelle Beschädigung gemeldet hat (das Transkript wäre beim Neustart verloren gegangen). Speicherplatz freizugeben hilft hier nicht. Wiederherstellungsoptionen:\n1. Führen Sie `hermes {profile_arg}doctor --fix` aus\n2. Stoppen Sie das Gateway und stellen Sie dann wieder her mit:\n   hermes {profile_arg}sessions recover --source {db_path} --inspect-only\n   (falls als wiederherstellbar gemeldet) hermes {profile_arg}sessions recover --source {db_path} --output recovered-state.db\n   — die Wiederherstellung erstellt zuerst einen Schnappschuss der beschädigten Datei; führen Sie NICHT `sqlite3 ... \".recover\"` gegen die laufende state.db aus, eine verwundbare sqlite3-CLI kann sie weiter beschädigen\n3. Stellen Sie ein Backup aus {backups_dir}/ wieder her\nSenden Sie dann Ihre Nachricht erneut."
     fts_index: "der Zug wurde beendet, weil der Sitzungs-Suchindex (FTS5) beschädigt ist und nicht abgetrennt werden konnte, daher wurde diese Nachricht nicht gespeichert. Der Nachrichtenspeicher selbst ist nicht beschädigt: Führen Sie keine Wiederherstellungstools aus und stellen Sie kein Backup wieder her. Führen Sie `hermes {profile_arg}doctor --fix` aus (oder starten Sie OLYQA neu, was den Index beim Öffnen repariert), und senden Sie Ihre Nachricht dann erneut."
     disk: "OLYQA konnte diese Konversation nicht auf die Festplatte speichern und hat daher angehalten, statt Ihre Nachrichten zu verlieren. Die Festplatte ist wahrscheinlich voll: Geben Sie Speicherplatz frei (oder korrigieren Sie die Berechtigungen von {home}/state.db) und senden Sie Ihre Nachricht dann erneut."
-    default: "OLYQA konnte diese Konversation nicht speichern und hat daher angehalten, statt Ihre Nachrichten zu verlieren. Mögliche Ursachen: Das Laufwerk ist voll oder ein anderer Hermes-Prozess hält die Datenbank. Schließen Sie andere Hermes-Fenster, führen Sie `hermes {profile_arg}doctor` aus, um den Speicher zu prüfen, und senden Sie Ihre Nachricht dann erneut."
+    default: "OLYQA konnte diese Konversation nicht speichern und hat daher angehalten, statt Ihre Nachrichten zu verlieren. Mögliche Ursachen: Das Laufwerk ist voll oder ein anderer OLYQA-Prozess hält die Datenbank. Schließen Sie andere OLYQA-Fenster, führen Sie `hermes {profile_arg}doctor` aus, um den Speicher zu prüfen, und senden Sie Ihre Nachricht dann erneut."
   file_mutation:
     header: "⚠️ Dateiänderungs-Prüfer: {count} Dateiänderung(en) sind in diesem Zug FEHLGESCHLAGEN, auch wenn die Formulierungen oben etwas anderes nahelegen. Führen Sie `git status` oder `read_file` aus, um zu prüfen, was tatsächlich angekommen ist."
     entry: "  • `{path}` — [{tool}] {preview}"
@@ -3552,7 +3552,7 @@ tips:
   t073: "olyqa auth add lässt Sie mehrere API-Schlüssel für die Rotation im Zugangsdaten-Pool hinzufügen."
   t074: "olyqa completion bash >> ~/.bashrc aktiviert die Tab-Vervollständigung für alle Befehle und Profile."
   t075: "olyqa logs -f folgt agent.log in Echtzeit. --level WARNING --since 1h filtert die Ausgabe."
-  t076: "olyqa backup erstellt eine Zip-Sicherung Ihres gesamten Hermes-Stammverzeichnisses."
+  t076: "olyqa backup erstellt eine Zip-Sicherung Ihres gesamten OLYQA-Stammverzeichnisses."
   t077: "olyqa profile create coder erstellt ein isoliertes Profil, das zu einem eigenen Befehl wird."
   t078: "olyqa profile create work --clone kopiert Ihre aktuelle Konfiguration und Ihre Schlüssel in ein neues Profil."
   t079: "olyqa update synchronisiert neue mitgelieferte Skills automatisch in ALLE Profile."
@@ -3583,7 +3583,7 @@ tips:
   t104: "Schnellbefehle in config.yaml führen Shell-Befehle sofort und ohne Token-Verbrauch aus."
   t105: "Eigene Persönlichkeiten können in config.yaml unter agent.personalities definiert werden."
   t106: "provider_routing steuert bei OpenRouter die Sortierung der Anbieter sowie Whitelists und Blacklists."
-  t107: "execute_code führt Python-Skripte aus, die Hermes-Tools programmatisch aufrufen — die Ergebnisse bleiben außerhalb des Kontexts."
+  t107: "execute_code führt Python-Skripte aus, die OLYQA-Tools programmatisch aufrufen — die Ergebnisse bleiben außerhalb des Kontexts."
   t108: "delegate_task startet standardmäßig bis zu 10 gleichzeitige Sub-Agenten (delegation.max_concurrent_children) mit isolierten Kontexten für parallele Arbeit."
   t109: "web_extract funktioniert mit PDF-URLs — übergeben Sie einen beliebigen PDF-Link, und er wird in Markdown umgewandelt."
   t110: "search_files basiert auf ripgrep und ist schneller als grep — verwenden Sie es statt grep im terminal."
@@ -3721,7 +3721,7 @@ tips:
   t242: "Jede Website kann Skills über /.well-known/skills/index.json bereitstellen — der Skills-Hub entdeckt sie automatisch."
   t243: "Das Skills-Audit-Log unter ~/.hermes/skills/.hub/audit.log protokolliert jede Installation und Entfernung."
   t244: "Veraltete Git-Worktrees werden beim Start automatisch bereinigt: saubere, vollständig gemergte Trees werden entfernt; ungespeicherte oder nicht gepushte Arbeit bleibt immer erhalten."
-  t245: "Profile begrenzen den Hermes-Zustand über HERMES_HOME; Host-Tool-Unterprozesse behalten Ihr echtes HOME, sofern terminal.home_mode nicht auf profile steht."
+  t245: "Profile begrenzen den OLYQA-Zustand über HERMES_HOME; Host-Tool-Unterprozesse behalten Ihr echtes HOME, sofern terminal.home_mode nicht auf profile steht."
   t246: "Die Umgebungsvariable HERMES_HOME_MODE (oktal, z. B. 0701) setzt eigene Verzeichnisrechte für den Zugriff durch Webserver."
   t247: "Container-Modus: Legen Sie .container-mode in HERMES_HOME ab, und die Host-CLI wechselt automatisch per exec in den Container."
   t248: "Ctrl+C hat 5 Prioritätsstufen: Aufnahme abbrechen → Eingabeaufforderungen abbrechen → Auswahl abbrechen → Agent unterbrechen → beenden."
@@ -3762,7 +3762,7 @@ tips:
   t283: "Die Skills-Quarantäne unter ~/.hermes/skills/.hub/quarantine/ hält Skills vor, die auf eine Sicherheitsprüfung warten."
   t284: "/steer <prompt> fügt nach dem nächsten Tool-Aufruf eine Notiz ein — Richtung mitten in der Aufgabe anpassen, ohne zu unterbrechen."
   t285: "/goal <text> setzt ein dauerhaftes Ralph-Loop-Ziel — OLYQA setzt Zug um Zug automatisch fort, bis ein Judge es als erledigt bewertet."
-  t286: "/snapshot create [label] speichert einen vollständigen Schnappschuss der Hermes-Konfiguration; /snapshot restore <id> stellt ihn später wieder her."
+  t286: "/snapshot create [label] speichert einen vollständigen Schnappschuss der OLYQA-Konfiguration; /snapshot restore <id> stellt ihn später wieder her."
   t287: "/copy [N] kopiert die letzte Antwort des Assistenten in Ihre Zwischenablage, oder mit einer Zahl die N-te von hinten."
   t288: "/redraw erzwingt ein vollständiges Neuzeichnen der UI und behebt Terminal-Verschiebungen nach tmux-Größenänderungen oder Artefakten durch Mausauswahl."
   t289: "/agents (Alias /tasks) zeigt aktive Agenten und laufende Hintergrund-Aufgaben in der aktuellen Sitzung."
@@ -3792,7 +3792,7 @@ tips:
   t313: "Ctrl+G oder Ctrl+X Ctrl+E öffnet in der TUI den Eingabepuffer in $EDITOR für lange mehrzeilige Prompts."
   t314: "Die TUI rendert LaTeX inline — aus $E=mc^2$ wird Unicode-Mathematik statt rohem TeX."
   t315: "olyqa dashboard startet eine lokale Web-UI unter 127.0.0.1:9119 — keine Daten verlassen localhost."
-  t316: "olyqa dashboard bettet die vollständige Hermes-TUI über xterm.js und ein WebSocket-PTY in Ihren Browser ein."
+  t316: "olyqa dashboard bettet die vollständige OLYQA-TUI über xterm.js und ein WebSocket-PTY in Ihren Browser ein."
   t317: "Legen Sie eine YAML-Datei mit zwei Palettenfarben in ~/.hermes/dashboard-themes/ ab, um das gesamte Dashboard neu einzukleiden."
   t318: "Dashboard-Plugins sind Drop-in: manifest.json + JS-Bundle in ~/.hermes/dashboard-plugins/ — kein npm-Build erforderlich."
   t319: "layoutVariant: cockpit in einem Dashboard-Theme fügt eine 260px breite linke Leiste hinzu, die Plugins über den sidebar-Slot befüllen können."
@@ -3830,7 +3830,7 @@ tips:
   t351: "olyqa chat --source tool markiert programmatische Chats, damit sie die Liste von olyqa sessions list nicht überladen."
   t352: "olyqa dump --show-keys enthält geschwärzte Fingerabdrücke der API-Keys für tieferes Support-Debugging."
   t353: "olyqa sessions rename <ID> \"neuer Titel\" benennt jede frühere Sitzung um; olyqa sessions delete <ID> entfernt eine."
-  t354: "olyqa import stellt ein vollständiges Hermes-Backup-Zip wieder her; Sitzungs-Exporte als JSON/JSONL importieren Sie über die Seite „Sessions“ im Dashboard."
+  t354: "olyqa import stellt ein vollständiges OLYQA-Backup-Zip wieder her; Sitzungs-Exporte als JSON/JSONL importieren Sie über die Seite „Sessions“ im Dashboard."
   t355: "olyqa fallback verwaltet die fallback_model-Kette interaktiv — kein manuelles Editieren von config.yaml nötig."
   t356: "olyqa pairing rotiert den Kopplungs-Token für Direktnachrichten — wer nach der Rotation zuerst schreibt, erhält Zugriff auf den Bot."
   t357: "olyqa setup führt neue Nutzer in einem interaktiven Ablauf durch Anbieter, Keys und Plattform-Anbindung."

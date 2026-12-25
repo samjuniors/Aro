@@ -86,10 +86,10 @@ async function stampExeIdentity(
   const options = {
     icon,
     'version-string': {
-      ProductName: 'Hermes',
-      FileDescription: 'Hermes',
-      CompanyName: 'Nous Research',
-      LegalCopyright: 'Copyright (c) 2026 Nous Research'
+      ProductName: 'OLYQA',
+      FileDescription: 'OLYQA',
+      CompanyName: 'samjuniors',
+      LegalCopyright: 'Copyright (c) 2026 samjuniors. Based on Hermes Agent by Nous Research (MIT).'
     }
   }
 

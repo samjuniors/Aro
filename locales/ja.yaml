@@ -494,7 +494,7 @@ gateway:
     not_your_session: "そのセッションはこの Telegram ユーザーのものではありません。"
     already_linked: "そのセッションはすでに別の Telegram トピックに紐づいています。"
     restored: "セッションを復元しました: {title}"
-    restored_last_message: "\n\nHermes の最後のメッセージ:\n{text}"
+    restored_last_message: "\n\nOLYQA の最後のメッセージ:\n{text}"
   undo:
     nothing: "元に戻せる操作がありません。"
     removed: "↩️ {turns} ターンを取り消しました（{count} 件のメッセージ）。\nバックアップ先: 「{preview}」\n上のテキストをコピー／編集して送信すると、ここから再入力できます。"
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  サーフェス:     {surface}"
     label_new_session: "  新規セッション: {value}"
     mic_silent_warning: "⚠ マイクから無音しか届いていません — リスナーには何も聞こえていません。"
-    mic_silent_macos_hint: "macOS の場合: システム設定 > プライバシーとセキュリティ > マイク — ターミナル/Hermes を許可してから、/wake off と /wake on を実行してください。"
+    mic_silent_macos_hint: "macOS の場合: システム設定 > プライバシーとセキュリティ > マイク — ターミナル/OLYQA を許可してから、/wake off と /wake on を実行してください。"
     wake_enable_hint: "/wake on で有効化"
     enable_first_hint: "まず音声モードを有効にしてください: /voice on"
     tts_no_provider: "警告: 利用可能な TTS プロバイダーがありません。edge-tts をインストールするか、API キーを設定してください。"

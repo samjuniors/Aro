@@ -494,7 +494,7 @@ gateway:
     not_your_session: "该会话不属于此 Telegram 用户。"
     already_linked: "该会话已绑定到另一个 Telegram 话题。"
     restored: "会话已恢复：{title}"
-    restored_last_message: "\n\nHermes 的最后一条消息：\n{text}"
+    restored_last_message: "\n\nOLYQA 的最后一条消息：\n{text}"
   undo:
     nothing: "没有可撤销的内容。"
     removed: "↩️ 已撤销 {turns} 个回合（{count} 条消息）。\n已备份到：「{preview}」\n复制/编辑上面的文本并发送，即可从此处重新提问。"
@@ -2178,7 +2178,7 @@ cli:
     label_surface: "  界面：     {surface}"
     label_new_session: "  新建会话： {value}"
     mic_silent_warning: "⚠ 麦克风只输入了静音 — 监听器什么都听不到。"
-    mic_silent_macos_hint: "macOS 上：系统设置 > 隐私与安全性 > 麦克风 — 允许你的终端/Hermes，然后执行 /wake off + /wake on。"
+    mic_silent_macos_hint: "macOS 上：系统设置 > 隐私与安全性 > 麦克风 — 允许你的终端/OLYQA，然后执行 /wake off + /wake on。"
     wake_enable_hint: "使用 /wake on 启用"
     enable_first_hint: "请先启用语音模式：/voice on"
     tts_no_provider: "警告：没有可用的 TTS 提供方。请安装 edge-tts 或设置 API 密钥。"

@@ -1450,7 +1450,7 @@ export const GROUP_CHAT_MAX_MEMBERS = 6
  *  ($lastRoster is empty until the Bots pane mounts; the owning connection
  *  may be gone) still resolves through the route-keyed meta and the profile
  *  segment — a keyed caller never renders the raw key. */
-export function groupSpeakerLabel(name?: null | string, group?: null | string, defaultName = 'Hermes') {
+export function groupSpeakerLabel(name?: null | string, group?: null | string, defaultName = 'OLYQA') {
   const trimmed = (name || '').trim()
 
   if (!trimmed) {

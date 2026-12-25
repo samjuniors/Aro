@@ -2451,7 +2451,7 @@ cli:
     label_surface: "  Surface :     {surface}"
     label_new_session: "  Nouvelle session : {value}"
     mic_silent_warning: "⚠ Le microphone ne transmet que du silence — l'écouteur n'entend rien."
-    mic_silent_macos_hint: "Sur macOS : Réglages Système > Confidentialité et sécurité > Microphone — autorisez votre terminal/Hermes, puis /wake off + /wake on."
+    mic_silent_macos_hint: "Sur macOS : Réglages Système > Confidentialité et sécurité > Microphone — autorisez votre terminal/OLYQA, puis /wake off + /wake on."
     wake_enable_hint: "Activez avec /wake on"
     enable_first_hint: "Activez d'abord le mode vocal : /voice on"
     tts_no_provider: "Avertissement : aucun fournisseur TTS disponible. Installez edge-tts ou définissez des clés API."
