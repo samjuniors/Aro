@@ -61,15 +61,3 @@ export function filteredToolsets(
         toolsetDisplayLabel(a).localeCompare(toolsetDisplayLabel(b))
     )
 }
-
-export const visibleToolsetCount = (toolsets: ToolsetInfo[]) =>
-  toolsets.filter(ts => isDesktopToolsetVisible(ts.name)).length
-
-/** Tool names for the search field's rotating placeholder nudges — they teach
- *  that search understands tool names, not just titles. */
-export function toolsetSearchTerms(toolsets: ToolsetInfo[]): string[] {
-  return toolsets
-    .filter(ts => isDesktopToolsetVisible(ts.name) && toolNames(ts).length > 0)
-    .slice(0, 5)
-    .map(ts => toolNames(ts)[0])
-}

@@ -471,7 +471,7 @@ hermes://plugin/install?catalog=<name>             # reviewed catalog entry at i
 
 The `catalog=<name>` form is what the **Open in OLYQA Desktop** button on
 every [Plugin Catalog](./plugin-catalog.md) card uses. Desktop resolves the
-name against the live catalog (the same feed the **Capabilities → Plugins**
+name against the live catalog (the same feed the **Plugins → Yours**
 picker shows) and opens the same **reviewed catalog entry** dialog an in-app
 pick does: the agent half installs at the catalog's pinned commit, never the
 branch tip. The link carries no repo URL, and a name that is not in the
@@ -489,8 +489,8 @@ deep links never auto-install, and agent-plugin installs go through the same
 `olyqa plugins install`.
 
 Hybrid repos (agent + desktop halves in one repo) use one link and one
-dialog. The same modal is reachable without a link via **Capabilities →
-Plugins → Install from Git**. Legacy `hermes://plugin-agent/…` and
+dialog. The same modal is reachable without a link via **Plugins →
+Add your own → Plugin from Git**. Legacy `hermes://plugin-agent/…` and
 `hermes://plugin-desktop/…` URLs route into the same dialog. In dev builds
 (`npm run dev`) the scheme is `hermes-dev://`.
 

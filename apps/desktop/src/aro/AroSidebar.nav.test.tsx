@@ -161,8 +161,8 @@ describe('AroSidebar main navigation', () => {
     expect(screen.getByTestId('location').textContent).toBe('/capabilities?tab=connectors')
   })
 
-  it('derives the Skills row active state from the route (default tab is skills)', () => {
-    renderSidebarAt('/capabilities')
+  it('derives the Skills row active state from the route ', () => {
+    renderSidebarAt('/capabilities?tab=skills')
 
     const skills = rowNamed('Skills')
     expect(skills.getAttribute('aria-current')).toBe('page')

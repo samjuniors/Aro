@@ -11,8 +11,6 @@ export const zhHantCapabilities = {
       noResults: '技能中心沒有符合的技能。',
       installed: '已安裝',
       installStarted: name => `正在安裝「${name}」…`,
-      pickerBrowse: '瀏覽完整技能中心',
-      pickerHide: '隱藏技能中心瀏覽器',
       pickerHint: '按下任一技能的「+ Add to this Agent」，即可安裝並顯示在上方清單中。'
     },
     tabSkills: '技能',
@@ -67,8 +65,6 @@ export const zhHantCapabilities = {
     archive: '封存',
     skillArchivedTitle: '技能已封存',
     skillArchivedMessage: '可透過 hermes curator restore 還原。',
-    officialCatalog: '可安裝',
-    officialPill: '官方'
   },
 
   starmap: {

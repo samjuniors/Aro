@@ -33,11 +33,12 @@ import { persistBoolean, storedBoolean } from '@/lib/storage'
 import { cn } from '@/lib/utils'
 import { $commandPaletteOpen, openCommandPalettePage } from '@/store/command-palette'
 import { confirm } from '@/store/confirm'
-import { $activeConnectionId } from '@/store/connections'
+import { $activeConnectionId, $hasMultipleConnections } from '@/store/connections'
 import { recordFeatureUse, settingsArea } from '@/store/desktop-metrics'
 import { bindingsFor } from '@/store/keybinds'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { notify, notifyError } from '@/store/notifications'
+import { $connection } from '@/store/session'
 import { $settingsRequestProfile, $settingsScopeProfile } from '@/store/settings-scope'
 
 import { useRouteEnumParam } from '../hooks/use-route-enum-param'
@@ -54,6 +55,7 @@ import { SECTIONS } from './constants'
 import { contextualSettingsNavigation } from './contextual-navigation'
 import { groupCredentialNavigation } from './credential-navigation'
 import { GatewaySettings } from './gateway-settings'
+import { hideUnusedSettings } from './hidden-settings'
 import { KeybindSettings } from './keybind-settings'
 import { KEYS_VIEWS, KeysSettings, type KeysView } from './keys-settings'
 import { movedSettingsTabRedirect } from './moved-tabs'
@@ -89,6 +91,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const requestProfile = useStore($settingsRequestProfile)
   const localModelsEnabled = useStore($localModelsEnabled)
   const activeConnectionId = useStore($activeConnectionId)
+  const hasMultipleConnections = useStore($hasMultipleConnections)
+  const remoteInUse = useStore($connection)?.mode === 'remote' || hasMultipleConnections
   const { t } = useI18n()
   const navigate = useNavigate()
   const { hash, pathname, search } = useLocation()
@@ -167,7 +171,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   // sub-view is deep-linkable and survives a refresh.
   const [providerView, setProviderView] = useRouteEnumParam<ProviderView>('pview', PROVIDER_VIEWS, 'accounts')
   const [keysView] = useRouteEnumParam<KeysView>('kview', KEYS_VIEWS, 'tools')
-  const [billingView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
+  const [billingView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'usage')
 
   // Jump to a section + its sub-view in one navigate. Two sequential setters
   // would each read the same stale `search` and the second would clobber the
@@ -346,14 +350,14 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
                 icon: BarChart3,
                 id: 'bview:overview',
                 label: 'OLYQA Plan',
-                onSelect: () => openSubView('billing', 'bview', 'overview', 'overview')
+                onSelect: () => openSubView('billing', 'bview', 'overview', 'usage')
               },
               {
                 active: activeView === 'billing' && billingView === 'usage',
                 icon: BarChart3,
                 id: 'bview:usage',
                 label: 'Usage & Costs',
-                onSelect: () => openSubView('billing', 'bview', 'usage', 'overview')
+                onSelect: () => openSubView('billing', 'bview', 'usage', 'usage')
               }
             ],
             icon: BarChart3,
@@ -493,7 +497,10 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     ]
   )
 
-  const credentialGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+  const credentialGroups = groupCredentialNavigation(
+    hideUnusedSettings(routeNavGroups, { remoteInUse, screenCapture: Boolean(window.hermesDesktop?.screenshot) }),
+    t.settings.nav
+  )
 
   const navGroups = contextualSettingsNavigation(
     credentialGroups,

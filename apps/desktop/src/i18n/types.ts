@@ -198,7 +198,6 @@ export interface Translations {
       freeTierNote: string
       signInLine: string
       signIn: string
-      managedUnavailable: string
       writeFailed: string
       refreshFailed: string
       disconnectNoAccount: string
@@ -2166,8 +2165,6 @@ export interface Translations {
         secretStoredAs: (env: string) => string
       }
     }
-    officialCatalog: string
-    officialPill: string
     hub: {
       searchPlaceholder: string
       search: string
@@ -2211,9 +2208,6 @@ export interface Translations {
       openLog: string
       actionLog: string
       alreadyInstalled: (name: string) => string
-      pickerTitle: string
-      pickerBrowse: string
-      pickerHide: string
       pickerHint: string
       loadFailed: string
       previewFailed: string
@@ -3198,21 +3192,91 @@ export interface Translations {
     moods: readonly string[]
     runningTasks: (count: number) => string
   }
-  aroHub: {
-    hubAria: string
-    searchAria: string
+  pluginsPage: {
+    title: string
     searchPlaceholder: string
+    browseAria: string
+    everything: string
+    yours: string
+    tools: string
+    jobs: {
+      code: string
+      design: string
+      documents: string
+      research: string
+      work: string
+      deploy: string
+      data: string
+      ai: string
+      life: string
+    }
+    kind: { connector: string; plugin: string; skill: string }
+    kinds: { connector: string; plugin: string; skill: string }
+    addOwn: string
+    addOwnConnector: string
+    addOwnPlugin: string
+    ready: string
+    other: string
+    community: string
+    communityFailed: string
+    showAll: (count: number) => string
+    bestFor: string
+    alsoUseful: string
+    closest: string
+    addSkills: (count: number) => string
+    startTask: string
+    noMatch: (query: string) => string
+    noMatchBody: string
+    clearSearch: string
+    searchEverything: string
+    emptyJob: (job: string) => string
+    nothingYet: string
+    partlyFailed: string
+    add: (name: string) => string
+    addPlain: string
+    addAndSignIn: string
+    adding: string
+    added: (name: string) => string
+    tryIt: string
+    tryItem: (name: string) => string
+    toggle: (name: string) => string
+    manage: string
+    details: string
+    tryAsking: string
+    addFirst: string
+    beforeAdding: string
+    about: string
+    factType: string
+    factNeeds: string
+    factSource: string
+    factSecurity: string
+    needsNothing: string
+    needsSignIn: string
+    needsKey: string
+    securityPending: string
+    securityPassed: string
+    securityBlocked: string
+    securityFailed: string
+    cancelFailed: string
+    planMismatch: string
+    planExpired: string
+    confirmRemoveTitle: (name: string) => string
+    confirmUpdateTitle: (name: string) => string
+    confirmBody: string
+    confirmRemove: string
+    confirmUpdate: string
+    keep: string
+    removed: (name: string) => string
+    updated: (name: string) => string
+    updatedAll: string
+    recoveryKept: string
+  }
+  aroHub: {
     sourceAria: string
     allSources: string
-    refreshAria: string
-    refresh: string
-    resultsAria: string
     reviewUpdate: string
     reviewRemoval: string
     cancelTitle: string
-    blocked: string
-    selectPrompt: string
-    bulkUnavailable: string
   }
   aroComposer: {
     whereChoose: string

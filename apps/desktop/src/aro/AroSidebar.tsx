@@ -265,7 +265,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       return null
     }
 
-    return new URLSearchParams(location.search).get('tab') ?? 'skills'
+    return new URLSearchParams(location.search).get('tab') ?? 'browse'
   })()
 
   const onSettings = location.pathname === SETTINGS_ROUTE
@@ -1454,7 +1454,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
               aria-current={location.pathname === CAPABILITIES_ROUTE ? 'page' : undefined}
               className="sidebar-navigation-row"
               data-aro-plugins=""
-              onClick={() => navigate(`${CAPABILITIES_ROUTE}?tab=plugins`)}
+              onClick={() => navigate(CAPABILITIES_ROUTE)}
               type="button"
             >
               <IconPlug size={16} />

@@ -1,4 +1,5 @@
 import { useStore } from '@nanostores/react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { Pill } from '@/app/settings/primitives'
@@ -7,7 +8,7 @@ import { triggerHaptic } from '@/lib/haptics'
 import { ChevronRight } from '@/lib/icons'
 import { cn } from '@/lib/utils'
 
-import { $aroFeatures, ARO_FEATURE_METADATA, type AroFeatureFlags, setAroFeature } from './flags'
+import { $aroFeatures, ARO_FEATURE_METADATA, aroExperimentsChanged, type AroFeatureFlags, setAroFeature } from './flags'
 import { ARO_DOCTOR_ROUTE } from './register'
 
 /**
@@ -17,10 +18,12 @@ import { ARO_DOCTOR_ROUTE } from './register'
 export function AroDeveloperSettings() {
   const navigate = useNavigate()
   const features = useStore($aroFeatures)
+  // Decided on opening so the row does not vanish under the switch that restores the default.
+  const [showExperiments] = useState(aroExperimentsChanged)
 
   return (
     <div className="mt-5 space-y-4">
-      <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
+      {showExperiments && <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
         <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.experimentalFeatures)}>
           Experimental OLYQA capabilities
         </summary>
@@ -62,7 +65,7 @@ export function AroDeveloperSettings() {
             )
           })}
         </div>
-      </details>
+      </details>}
 
       <details className="rounded-panel border border-(--ui-border-soft) bg-card/30 p-4">
         <summary className="cursor-pointer text-aro-sm font-medium text-foreground" id={settingElementId(SETTING_IDS.advanced.aroTools)}>

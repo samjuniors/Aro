@@ -283,153 +283,99 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     expect(await screen.findByText(/Deep research steps/)).toBeTruthy()
   })
 
-  it('uses native Skills Hub controls and prevents reinstalling an installed skill', async () => {
-    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'research', description: 'Browse the web', identifier: 'official/research/web-research',
-      installed: false, name: 'web-research', tags: []
-    }] })
+  // The catalogue: what can be added, and what adding is allowed to do.
+  const reviewer = {
+    category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
+    installed: false, name: 'reviewer', tags: []
+  }
 
-    await act(async () => {
-      render(<QueryClientProvider client={queryClient}>
-        <EmbeddedHubPicker installedNames={new Set(['web-research'])} profile={null} />
-      </QueryClientProvider>)
-    })
-
-    expect(screen.getByRole('region', { name: 'OLYQA Skills Hub' })).toBeTruthy()
-    expect(document.querySelector('iframe')).toBeNull()
-    fireEvent.click(await screen.findByRole('button', { name: /web-research/i }))
-    const installed = await screen.findByRole('button', { name: 'Installed' })
-    expect(installed.hasAttribute('disabled')).toBe(true)
+  const verdict = (overrides = {}) => ({
+    identifier: reviewer.identifier, name: 'reviewer', policy: 'allow', verdict: 'clean',
+    findings: [], severity_counts: {}, ...overrides
   })
 
-  it('requires an explicit native security scan before enabling an install', async () => {
-    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    const { installHubSkill } = await import('@/store/hub-actions')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
-      installed: false, name: 'reviewer', tags: []
-    }] })
-    previewSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      skill_md: '# Reviewer', files: ['SKILL.md']
-    })
-    scanSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      policy: 'allow', verdict: 'clean', findings: [], severity_counts: {}
-    })
-    await act(async () => {
-      render(
-        <QueryClientProvider client={queryClient}>
-          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
-        </QueryClientProvider>
-      )
-    })
-    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
-    const install = screen.getByRole('button', { name: /^Install$/i })
-    expect(install.hasAttribute('disabled')).toBe(true)
-
-    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
-    await waitFor(() => expect(scanSkillHub).toHaveBeenCalledWith('official/development/reviewer', 'researcher'))
-    await waitFor(() => expect(install.hasAttribute('disabled')).toBe(false))
-    fireEvent.click(install)
-    await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(
-      'official/development/reviewer', 'researcher'
-    ))
-  })
-
-  it('never enables installation when the scanner rejects a bundle', async () => {
-    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    getOfficialSkills.mockResolvedValue({ skills: [{
-      category: 'development', description: 'Review code', identifier: 'official/development/reviewer',
-      installed: false, name: 'reviewer', tags: []
-    }] })
-    scanSkillHub.mockResolvedValue({
-      identifier: 'official/development/reviewer', name: 'reviewer',
-      policy: 'block', verdict: 'dangerous', findings: [],
-      policy_reason: 'Unsafe script', severity_counts: {}
-    })
-    await act(async () => {
-      render(
-        <QueryClientProvider client={queryClient}>
-          <EmbeddedHubPicker installedNames={new Set()} profile="researcher" />
-        </QueryClientProvider>
-      )
-    })
-    fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
-    fireEvent.click(screen.getByRole('button', { name: /Check security/i }))
-    await waitFor(() => expect(screen.getByText(/Unsafe script/)).toBeTruthy())
-    expect(screen.getByRole('button', { name: /^Install$/i }).hasAttribute('disabled')).toBe(true)
-  })
-
-  it('requires separate review and explicit confirmation for native skill removal', async () => {
-    const { $preferredLocalTransport } = await import('@/store/aro-transport')
-    const { EmbeddedHubPicker } = await import('./skills/embedded-hub-picker')
-    const { runConfirmedHubMutation } = await import('@/store/hub-actions')
-    $preferredLocalTransport.set('direct-stdio')
-
-    try {
-      getSkillHubSources.mockResolvedValue({
-        sources: [], featured: [], index_available: false,
-        installed: {
-          'official/development/reviewer': {
-            name: 'reviewer', trust_level: 'builtin', scan_verdict: 'clean'
-          }
-        }
-      })
-      await act(async () => {
-        render(
-          <QueryClientProvider client={queryClient}>
-            <EmbeddedHubPicker installedNames={new Set(['reviewer'])} profile="researcher" />
-          </QueryClientProvider>
-        )
-      })
-      fireEvent.click(await screen.findByRole('button', { name: /reviewer/i }))
-      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
-      expect(await screen.findByText(/Confirm archiving reviewer/)).toBeTruthy()
-      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
-      fireEvent.click(screen.getByRole('button', { name: 'Keep unchanged' }))
-      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
-
-      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
-      fireEvent.click(await screen.findByRole('button', { name: 'Confirm archive' }))
-      await waitFor(() => expect(runConfirmedHubMutation).toHaveBeenCalledWith(
-        'official/development/reviewer', 'uninstall', 'safe-plan', 'researcher'
-      ))
-    } finally {
-      $preferredLocalTransport.set('hermes-serve')
-    }
-  })
-
-  it('mounts the native hub lazily and keeps it hidden across tab switches', async () => {
-    // On a non-Skills tab the native Hub must not mount eagerly.
-    await renderSkills() // ?tab=toolsets
-    await screen.findByRole('switch', { name: 'Turn Web Search toolset off' })
-    expect(screen.queryByRole('region', { name: 'OLYQA Skills Hub' })).toBeNull()
-    cleanup()
-
-    // Embedded mode drives tabs through local state (the route hooks are
-    // mocked here), starting on Skills: the picker mounts with the tab.
-    await act(async () => {
+  const renderCatalog = () =>
+    act(async () => {
       render(
         <QueryClientProvider client={queryClient}>
           <MemoryRouter initialEntries={['/capabilities']}>
-            <CapabilitiesView embedded />
+            <CapabilitiesView embedded fixedProfile="researcher" />
           </MemoryRouter>
         </QueryClientProvider>
       )
     })
 
-    const hub = screen.getByRole('region', { name: 'OLYQA Skills Hub' })
-    expect(hub.classList.contains('hidden')).toBe(false)
-    expect(document.querySelector('iframe')).toBeNull()
+  it('adds a skill in one click, but only after its security check passes', async () => {
+    const { installHubSkill } = await import('@/store/hub-actions')
+    getOfficialSkills.mockResolvedValue({ skills: [reviewer] })
+    let finishScan: (value: unknown) => void = () => undefined
+    scanSkillHub.mockReturnValue(new Promise(resolve => (finishScan = resolve)))
+    await renderCatalog()
 
-    // Switch to Tools → the native Hub remains mounted but hidden.
-    await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: /Tools/ }))
-    })
-    const kept = screen.getByRole('region', { name: 'OLYQA Skills Hub', hidden: true })
-    expect(kept.classList.contains('hidden')).toBe(true)
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Reviewer' }))
+    await waitFor(() => expect(scanSkillHub).toHaveBeenCalledWith(reviewer.identifier, 'researcher'))
+    expect(vi.mocked(installHubSkill)).not.toHaveBeenCalled()
+
+    await act(async () => finishScan(verdict()))
+    await waitFor(() => expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith(reviewer.identifier, 'researcher'))
+  })
+
+  it.each([
+    ['is blocked', verdict({ policy: 'block', policy_reason: 'Unsafe script', verdict: 'dangerous' }), /Unsafe script/],
+    ['needs a decision', verdict({ policy: 'ask', policy_reason: 'Runs a shell' }), /Runs a shell/],
+    ['answers for another skill', verdict({ identifier: 'official/other/skill' }), /security check stopped it/]
+  ])('never adds a skill whose security check %s, and says why', async (_case, scan, reason) => {
+    const { installHubSkill } = await import('@/store/hub-actions')
+    getOfficialSkills.mockResolvedValue({ skills: [reviewer] })
+    scanSkillHub.mockResolvedValue(scan)
+    await renderCatalog()
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Add Reviewer' }))
+
+    expect(await screen.findByText(reason)).toBeTruthy()
+    expect(vi.mocked(installHubSkill)).not.toHaveBeenCalled()
+  })
+
+  it('never offers to add a skill that is already installed', async () => {
+    getSkills.mockResolvedValue([
+      { name: 'reviewer', description: 'Mine', category: 'development', enabled: true, usage: 0, provenance: 'bundled' }
+    ])
+    getOfficialSkills.mockResolvedValue({ skills: [reviewer, { ...reviewer, identifier: 'official/x/planner', name: 'planner' }] })
+    await renderCatalog()
+
+    expect(await screen.findByRole('button', { name: 'Add Planner' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Add Reviewer' })).toBeNull()
+  })
+
+  it('archives a hub skill only after a reviewed plan is confirmed', async () => {
+    const { $preferredLocalTransport } = await import('@/store/aro-transport')
+    const { runConfirmedHubMutation } = await import('@/store/hub-actions')
+    $preferredLocalTransport.set('direct-stdio')
+
+    try {
+      getSkills.mockResolvedValue([
+        { name: 'reviewer', description: 'Mine', category: 'development', enabled: true, usage: 0, provenance: 'hub' }
+      ])
+      getSkillHubSources.mockResolvedValue({
+        sources: [], featured: [], index_available: false,
+        installed: { [reviewer.identifier]: { name: 'reviewer', trust_level: 'builtin', scan_verdict: 'clean' } }
+      })
+      await renderCatalog()
+
+      fireEvent.click((await screen.findAllByRole('button', { name: 'Reviewer' }))[0])
+      fireEvent.click(await screen.findByRole('button', { name: 'Review removal' }))
+      expect(await screen.findByText('Archive Reviewer?')).toBeTruthy()
+      fireEvent.click(screen.getByRole('button', { name: 'Keep as is' }))
+      expect(runConfirmedHubMutation).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Review removal' }))
+      fireEvent.click(await screen.findByRole('button', { name: 'Archive' }))
+      await waitFor(() => expect(runConfirmedHubMutation).toHaveBeenCalledWith(
+        reviewer.identifier, 'uninstall', 'safe-plan', 'researcher'
+      ))
+    } finally {
+      $preferredLocalTransport.set('hermes-serve')
+    }
   })
 
   it('shows a vision explainer that deep-links to Settings → Models', async () => {
@@ -529,80 +475,5 @@ describe('CapabilitiesView toolset management', { timeout: 60_000 }, () => {
     } finally {
       delete (window as { hermesDesktop?: unknown }).hermesDesktop
     }
-  })
-
-  it('lists the built-in optional-skills catalog with Install buttons that route through the hub pipeline', async () => {
-    // The full official catalog renders BELOW the installed list; each row
-    // carries an Install button (no toggle until installed) that routes
-    // through the standard hub action pipeline scoped to the Capabilities
-    // profile. Already-installed catalog entries are filtered out.
-    const { installHubSkill } = await import('@/store/hub-actions')
-
-    getSkills.mockResolvedValue([
-      {
-        name: 'web-research',
-        description: 'Research the web',
-        category: 'research',
-        enabled: true,
-        usage: 3,
-        provenance: 'bundled'
-      }
-    ])
-    getOfficialSkills.mockResolvedValue({
-      skills: [
-        {
-          name: 'gif-search',
-          description: 'Search GIFs',
-          identifier: 'official/gifs/gif-search',
-          category: 'gifs',
-          installed: false,
-          tags: ['gifs']
-        },
-        {
-          name: 'web-research',
-          description: 'already here under a different source',
-          identifier: 'official/research/web-research',
-          category: 'research',
-          installed: false,
-          tags: []
-        },
-        {
-          name: 'ascii-art',
-          description: 'ASCII art',
-          identifier: 'official/creative/ascii-art',
-          category: 'creative',
-          installed: true,
-          tags: []
-        }
-      ]
-    })
-
-    await act(async () => {
-      render(
-        <QueryClientProvider client={queryClient}>
-          <MemoryRouter initialEntries={['/capabilities?tab=skills']}>
-            <CapabilitiesView />
-          </MemoryRouter>
-        </QueryClientProvider>
-      )
-    })
-
-    // Catalog section header + the one genuinely-available row. Rows already
-    // installed (lock flag OR name collision with the installed list) are gone.
-    expect(await screen.findByText('gif-search')).toBeTruthy()
-    expect(screen.queryByText('ascii-art')).toBeNull()
-
-    // The installed skill still shows its toggle; the catalog row shows
-    // Install instead of a switch.
-    expect(screen.getByRole('switch', { name: 'web-research' })).toBeTruthy()
-    const install = screen.getByRole('button', { name: 'Install' })
-
-    await act(async () => {
-      fireEvent.click(install)
-    })
-
-    await waitFor(() =>
-      expect(vi.mocked(installHubSkill)).toHaveBeenCalledWith('official/gifs/gif-search', expect.anything())
-    )
   })
 })

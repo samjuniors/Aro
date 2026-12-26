@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { getSkills, type ProfileScope, profileScopeKey } from '@/hermes'
+import { getSkills, type ProfileScope, profileScopeKey, setSkillEnabled } from '@/hermes'
+import { queryClient } from '@/lib/query-client'
+import { invalidateSlashCompletions } from '@/lib/slash-completion-cache'
 import { normalize } from '@/lib/text'
-import type { OfficialSkillInfo, SkillInfo } from '@/types/hermes'
+import type { SkillInfo } from '@/types/hermes'
 
 import { asText, includesQuery } from '../../settings/helpers'
 
@@ -31,22 +33,6 @@ export const usageOf = (skill: SkillInfo): number => (typeof skill.usage === 'nu
 
 export const categoryFor = (skill: SkillInfo): string => asText(skill.category) || 'general'
 
-// Catalog rows have no usage yet — plain A–Z, with tags as searchable metadata.
-export function filteredOfficial(skills: OfficialSkillInfo[], query: string): OfficialSkillInfo[] {
-  const q = normalize(query)
-
-  return skills
-    .filter(
-      skill =>
-        !q ||
-        includesQuery(skill.name, q) ||
-        includesQuery(skill.description, q) ||
-        includesQuery(skill.category, q) ||
-        skill.tags.some(tag => includesQuery(tag, q))
-    )
-    .sort((a, b) => asText(a.name).localeCompare(asText(b.name)))
-}
-
 export function filteredSkills(skills: SkillInfo[], query: string, desc: boolean): SkillInfo[] {
   const q = normalize(query)
   const sign = desc ? 1 : -1
@@ -59,18 +45,22 @@ export function filteredSkills(skills: SkillInfo[], query: string, desc: boolean
     .sort((a, b) => sign * (usageOf(b) - usageOf(a)) || asText(a.name).localeCompare(asText(b.name)))
 }
 
-/** The user's busiest categories, for the search field's rotating placeholder
- *  nudges — they teach that search understands categories, not just titles. */
-export function skillSearchTerms(skills: SkillInfo[]): string[] {
-  const counts = new Map<string, number>()
+/** Optimistic: the row repaints at once and reverts when the write fails (the caller reports it). */
+export async function toggleSkill(skill: SkillInfo, enabled: boolean, profile: ProfileScope): Promise<void> {
+  const paint = (value: boolean) =>
+    queryClient.setQueryData<SkillInfo[]>(skillsQueryKey(profile), current =>
+      current?.map(row => (row.name === skill.name ? { ...row, enabled: value } : row))
+    )
 
-  for (const skill of skills) {
-    const key = categoryFor(skill)
-    counts.set(key, (counts.get(key) || 0) + 1)
+  paint(enabled)
+
+  try {
+    await setSkillEnabled(skill.name, enabled, profile)
+    // A disabled skill loses its `/name` command, so the composer's cached
+    // `/` list has to be dropped along with the row repaint.
+    invalidateSlashCompletions()
+  } catch (err) {
+    paint(!enabled)
+    throw err
   }
-
-  return [...counts.entries()]
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, 5)
-    .map(([category]) => category.toLowerCase())
 }

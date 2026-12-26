@@ -979,7 +979,7 @@ Subscriptions persist to `~/.olyqa/webhook_subscriptions.json` and are hot-reloa
 olyqa connectors [list|accounts [connector]|connect <name>... [--reconnect] [--no-browser]|remove <connection-id> [-y]]
 ```
 
-Manage the apps your Nous account connects to OLYQA, the same connectors the desktop app's Capabilities page manages. Needs a Nous account sign-in (`olyqa auth`).
+Manage the apps your Nous account connects to OLYQA, the same connectors the desktop app's Plugins page manages. Needs a Nous account sign-in (`olyqa auth`).
 
 | Subcommand | Description |
 |------------|-------------|

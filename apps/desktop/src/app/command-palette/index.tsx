@@ -1161,7 +1161,7 @@ function CommandPaletteBody({ onExited }: { onExited: () => void }) {
           icon: Package,
           id: 'cap-plugins',
           keywords: ['plugins', 'extensions', 'desktop plugins', 'agent plugins', 'catalog', 'addon', 'add-on'],
-          label: `${capLabel}: ${t.skills.tabPlugins}`,
+          label: `${capLabel}: ${t.pluginsPage.manage}`,
           run: go(`${CAPABILITIES_ROUTE}?tab=plugins`)
         }
       ]

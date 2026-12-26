@@ -2,19 +2,16 @@ import { useStore } from '@nanostores/react'
 import {
   memo,
   type ReactNode,
-  useEffect,
-  useMemo,
   useState
 } from 'react'
 
 import { setEnvVar } from '@/api/config'
 import { getToolsets, setToolsetEnabled } from '@/api/toolsets'
-import { useGatewayRequest } from '@/app/gateway/hooks/use-gateway-request'
 import { Button } from '@/components/ui/button'
 import { Codicon } from '@/components/ui/codicon'
 import { Switch } from '@/components/ui/switch'
 import { Tip } from '@/components/ui/tooltip'
-import { $pluginRecords, type PluginRecord, setPluginEnabled } from '@/contrib/plugins-store'
+import { type PluginRecord, setPluginEnabled } from '@/contrib/plugins-store'
 import { discoverRuntimePlugins, uninstallDiskPlugin } from '@/contrib/runtime-loader'
 import type { ProfileScope } from '@/hermes'
 import { useI18n } from '@/i18n'
@@ -25,14 +22,11 @@ import { queryClient } from '@/lib/query-client'
 import { cn } from '@/lib/utils'
 import {
   $agentPluginBusy,
-  $agentPlugins,
   $agentPluginsError,
-  $agentPluginsStatus,
   type AgentPluginRow,
   type AgentPluginServerState,
   type AgentPluginUpdateOutcome,
   type GatewayRequest,
-  isDesktopRelevantPlugin,
   loadAgentPlugins,
   removeAgentPlugin,
   saveAgentPluginSettings,
@@ -49,8 +43,9 @@ import { Pill } from '../../settings/primitives'
 import { useDeepLinkHighlight } from '../../settings/use-deep-link-highlight'
 import { TOOLSETS_QUERY_KEY } from '../toolsets/toolsets-data'
 
-import { mergePluginPackages, type PackageKind, type PluginPackage } from './plugin-packages'
+import type { PackageKind, PluginPackage } from './plugin-packages'
 import { PluginSettingsForm } from './plugin-settings-form'
+import { usePluginPackages } from './use-plugin-packages'
 
 // The hosted plugin catalog is not embedded: it is another product's site and the
 // app CSP blocks frames. Plugins install from Git; catalog deep links still work.
@@ -58,15 +53,6 @@ import { PluginSettingsForm } from './plugin-settings-form'
 /** Deep-link anchor for a package row (`/capabilities?tab=plugins&plugin=<key>`).
  *  Accepts the agent key, the agent name, or the desktop record id. */
 export const pluginElementId = (target: string) => `plugin-${target}`
-
-/** Derive the bare profile name a `plugins.manage` call should target. */
-function profileParam(scope: ProfileScope): null | string {
-  if (!scope) {
-    return null
-  }
-
-  return typeof scope === 'string' ? scope : (scope.profile ?? null)
-}
 
 function reveal(file: string) {
   void window.hermesDesktop?.revealPath?.(file)?.catch(() => undefined)
@@ -541,33 +527,11 @@ export const PluginsTab = memo(function PluginsTab({
   const { t } = useI18n()
   const p = t.skills.plugins
   const d = t.settings.plugins
-  const { requestGateway } = useGatewayRequest()
-
-  const desktopRecords = useStore($pluginRecords)
-  const agentRows = useStore($agentPlugins)
-  const status = useStore($agentPluginsStatus)
+  const { packages, requestGateway, scope, status } = usePluginPackages(profile)
   const error = useStore($agentPluginsError)
   const busyKey = useStore($agentPluginBusy)
 
-  const scope = profileParam(profile)
   const label = scopeLabel ?? scope ?? t.skills.plugins.defaultProfile
-
-  useEffect(() => {
-    void loadAgentPlugins(requestGateway, scope)
-  }, [requestGateway, scope])
-
-  const packages = useMemo(
-    () => {
-      // Unread agent rows are unknown, not absent: never offer to install a half that may be there.
-      const merged = mergePluginPackages(
-        Object.values(desktopRecords),
-        status === 'error' ? [] : agentRows.filter(isDesktopRelevantPlugin)
-      )
-
-      return status === 'ready' ? merged : merged.map(pkg => ({ ...pkg, agentMissingInProfile: false }))
-    },
-    [agentRows, desktopRecords, status]
-  )
 
   useDeepLinkHighlight({ param: 'plugin', ready: () => true, elementId: pluginElementId })
 
