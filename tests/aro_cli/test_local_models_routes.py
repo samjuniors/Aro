@@ -525,7 +525,8 @@ def _serve_plan(monkeypatch, dl_server, tmp_partials, bodies):
     from hermes_cli.web_routers import local_models as lm
 
     RangeHandler.chunk = 128 * 1024
-    RangeHandler.slow_per_chunk = 0.2
+    # 8 MiB over 8 parallel ranges must outlast the pause request on a loaded runner.
+    RangeHandler.slow_per_chunk = 1.0
     RangeHandler.payloads = {}
     plan = []
     for name, body in bodies.items():
