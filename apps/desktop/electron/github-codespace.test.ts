@@ -34,7 +34,7 @@ afterEach(() => {
 
 const script = (name: string, body: string) => {
   const file = path.join(tmp, name)
-  fs.writeFileSync(file, `#!/bin/bash\n${body}\n`, { mode: 0o755 })
+  fs.writeFileSync(file, `#!/usr/bin/env bash\n${body}\n`, { mode: 0o755 })
 
   return file
 }
