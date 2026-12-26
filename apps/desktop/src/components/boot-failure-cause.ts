@@ -33,7 +33,7 @@ export interface CauseResolution {
 export const DEFAULT_CAUSE_RESOLUTIONS: Record<LocalBootCause, CauseResolution> = {
   ipcBridge: {
     headline: "OLYQA's desktop app couldn't reach its background service.",
-    nextAction: 'Click Restart runtime. If it keeps happening, quit and reopen OLYQA, then copy diagnostics.'
+    nextAction: 'Click Try again. If it keeps happening, quit and reopen OLYQA, then copy diagnostics.'
   },
   windowsStoreAlias: {
     headline: 'Windows App Execution Alias intercepted Python (exit code 9009).',

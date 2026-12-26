@@ -32,12 +32,8 @@ export function GenerateUnavailable({ onSetup }: GenerateUnavailableProps) {
       </Button>
       <p className="flex flex-wrap items-center justify-center gap-x-1.5 text-aro-xs text-(--ui-text-tertiary)">
         <span>{t.aroUi.grabKeyFrom}</span>
-        <ExternalLink href="https://portal.nousresearch.com" showExternalIcon={false}>
-          Nous Portal
-        </ExternalLink>
-        <span>·</span>
         <ExternalLink
-          className="opacity-40 transition-opacity hover:opacity-100"
+          className="opacity-70 transition-opacity hover:opacity-100"
           href="https://openrouter.ai/keys"
           showExternalIcon={false}
         >
@@ -45,7 +41,7 @@ export function GenerateUnavailable({ onSetup }: GenerateUnavailableProps) {
         </ExternalLink>
         <span>·</span>
         <ExternalLink
-          className="opacity-40 transition-opacity hover:opacity-100"
+          className="opacity-70 transition-opacity hover:opacity-100"
           href="https://platform.openai.com/api-keys"
           showExternalIcon={false}
         >

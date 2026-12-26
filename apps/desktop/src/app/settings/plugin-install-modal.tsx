@@ -185,7 +185,7 @@ export function PluginInstallModal() {
       ? m.agentTargetRemote(targetProfileLabel)
       : m.agentTargetLocal(
           targetProfileLabel,
-          targetProfile === 'default' ? '~/.hermes/plugins/' : `~/.hermes/profiles/${targetProfile}/plugins/`
+          targetProfile === 'default' ? '~/.olyqa/plugins/' : `~/.olyqa/profiles/${targetProfile}/plugins/`
         )
 
   // A unified package installed into a local backend carries its own desktop
@@ -331,8 +331,8 @@ export function PluginInstallModal() {
         }
 
         closePluginInstallRequest()
-        // Catalog picks come from Capabilities → Plugins; land back there.
-        navigate(request.catalogName ? '/capabilities?tab=plugins' : '/settings?tab=plugins')
+        // Both catalog and direct Git installs land back on Capabilities → Plugins.
+        navigate('/capabilities?tab=plugins')
 
         return
       }
