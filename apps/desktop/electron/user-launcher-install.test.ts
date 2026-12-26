@@ -87,3 +87,34 @@ test('a user-bin launcher is ignored when it reports no Hermes source tree', ():
     fs.rmSync(base, { recursive: true, force: true })
   }
 })
+
+test('discovers OLYQA-published olyqa launcher in user-bin without a hermes launcher', (): void => {
+  const base: string = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'user-launcher-olyqa-')))
+
+  try {
+    const home: string = path.join(base, 'home')
+    const hermesHome: string = path.join(home, '.olyqa')
+    const root: string = path.join(base, 'olyqa-src')
+    fs.mkdirSync(path.join(root, 'aro_cli'), { recursive: true })
+    fs.mkdirSync(path.join(root, 'pm'))
+    fs.writeFileSync(path.join(root, 'aro_cli', 'main.py'), '')
+    fs.writeFileSync(path.join(root, 'aro_cli', '_launchers.py'), '')
+
+    const binDir: string = path.join(hermesHome, 'bin')
+    fs.mkdirSync(binDir, { recursive: true })
+    const launcher: string = path.join(binDir, process.platform === 'win32' ? 'olyqa.cmd' : 'olyqa')
+    const body: string =
+      process.platform === 'win32'
+        ? `@echo off\r\necho Install directory: ${root}\r\n`
+        : `#!/bin/sh\nprintf '%s\\n' 'Install directory: ${root}'\n`
+    fs.writeFileSync(launcher, body, { mode: 0o755 })
+
+    vi.stubEnv('HOME', home)
+    vi.stubEnv('USERPROFILE', home)
+    vi.stubEnv('LOCALAPPDATA', path.join(home, 'AppData', 'Local'))
+
+    assert.deepEqual(userLauncherInstallRoot(process.platform === 'win32', hermesHome), { launcher, root })
+  } finally {
+    fs.rmSync(base, { recursive: true, force: true })
+  }
+})
