@@ -4,7 +4,8 @@ import { useInRouterContext, useNavigate } from 'react-router'
 
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
 import { SETTINGS_ROUTE } from '@/app/routes'
-import { $githubRepos, $openingCloud, connectGithub, type GithubRepos, startCloudTask } from '@/aro/github-connect'
+import { $openingCloud, startCloudTask } from '@/aro/cloud-task'
+import { $githubRepos, connectGithub, type GithubRepos } from '@/aro/github-connect'
 import {
   IconBook,
   IconBranch,
