@@ -122,7 +122,7 @@ def test_401_diagnostics_follow_request_identity_on_welcome_host(tier, capsys, m
     _print_nous_401_diagnostics(agent_for(make_jwt(account_tier=tier), WELCOME), Exception("unauthorized"))
     output = capsys.readouterr().out
     assert ("OLYQA couldn't start a new one" in output) == (tier == "anonymous")
-    assert ("olyqa auth add nous" in output) == (tier != "anonymous")
+    assert ("olyqa auth add <provider>" in output) == (tier != "anonymous")
 
 
 def test_anonymous_claim_does_not_classify_other_providers_as_nous():
