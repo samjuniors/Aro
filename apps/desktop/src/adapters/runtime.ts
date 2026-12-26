@@ -105,8 +105,10 @@ export const $aroRuntimeStatus = computed(
   (gatewayState, boot, connection, profile, preferredTransport, directReady, directError): AroRuntimeStatus => {
     const offlineMode = Boolean(boot.offlineMode)
     const connectionMode = connection?.mode === 'local' ? 'local' : connection?.mode === 'remote' ? 'remote' : 'none'
+
     const usingDirect =
       preferredTransport === 'direct-stdio' && connectionIsLocal(connection) && !activeProfileIsRemote(profile)
+
     const transport: AroRuntimeTransportId = usingDirect ? 'aro-direct-stdio' : 'aro-hermes-serve'
 
     let state: AroRuntimeState

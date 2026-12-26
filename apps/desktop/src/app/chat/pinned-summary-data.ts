@@ -5,12 +5,14 @@ import { referenceRe, unquoteReferenceValue } from '@/components/assistant-ui/re
 import type { ChatMessage } from '@/lib/chat-messages'
 import type { TodoItem } from '@/lib/todos'
 import { useStoreSelector } from '@/lib/use-session-slice'
+import { $artifactRegistry, type ArtifactRecord } from '@/store/artifacts'
 import { $statusItemsBySession, type ComposerStatusItem } from '@/store/composer-status'
 import { $prBranchBySession, $pullRequestsByBranch, sessionPrKey } from '@/store/pull-requests'
 import { $sessions } from '@/store/session'
 import { $sessionStates } from '@/store/session-states'
 import { $todosBySession } from '@/store/todos'
 
+import { transcriptItems } from './pinned-summary-transcript'
 import { useSessionView } from './session-view'
 
 export interface SummarySource {
@@ -18,7 +20,11 @@ export interface SummarySource {
   label: string
   path: string
   kind: string
+  /** Attached to a message, rather than named inside its text. */
+  attached: boolean
 }
+
+const EMPTY_ARTIFACTS: ArtifactRecord[] = []
 const EMPTY_MESSAGES: ChatMessage[] = []
 const EMPTY_ITEMS: ComposerStatusItem[] = []
 const EMPTY_TODOS: TodoItem[] = []
@@ -32,7 +38,8 @@ export function summarySources(messages: readonly ChatMessage[]): SummarySource[
     }
 
     // Only explicit references and persisted attachments are evidence of context.
-    const refs = [...(message.attachmentRefs ?? [])]
+    const attached = new Set(message.attachmentRefs)
+    const refs = [...attached]
 
     for (const part of message.parts) {
       if (part.type === 'text') {
@@ -55,7 +62,7 @@ export function summarySources(messages: readonly ChatMessage[]): SummarySource[
         ? 'Attached image'
         : path.replace(/\\/g, '/').split('/').filter(Boolean).at(-1) || path
 
-      sources.set(ref, { id: ref, kind, label, path })
+      sources.set(ref, { attached: attached.has(ref) || Boolean(sources.get(ref)?.attached), id: ref, kind, label, path })
     }
   }
 
@@ -98,15 +105,36 @@ export function usePinnedSummaryData(sessionKey: string) {
     lists => (ownerRuntime && lists[ownerRuntime]) || lists[sessionKey] || EMPTY_TODOS
   )
 
+  // Cards register under the stored id, or the runtime id before the chat is saved.
+  const artifacts = useStoreSelector(
+    $artifactRegistry,
+    registry =>
+      (ownsView && storedId && registry[storedId]) ||
+      (ownerRuntime && registry[ownerRuntime]) ||
+      registry[sessionKey] ||
+      EMPTY_ARTIFACTS
+  )
+
   const sources = useMemo(() => summarySources(messages), [messages])
+  const transcript = useMemo(() => transcriptItems(messages), [messages])
+  const pullRequest = prKey ? pullRequests[prKey] : undefined
 
   return {
+    ...transcript,
+    artifacts,
     cwd: ownsView ? cwd : (session?.cwd ?? ''),
+    // This chat's own pull request leads; the ones it linked to follow, titled when we already know them.
+    pullRequests: [
+      ...(pullRequest ? [{ known: pullRequest, number: pullRequest.number, repo: '', url: pullRequest.url }] : []),
+      ...transcript.pullRequests
+        .filter(pr => pr.url !== pullRequest?.url)
+        .map(pr => ({ ...pr, known: Object.values(pullRequests).find(item => item.url === pr.url) }))
+    ],
     sources,
     todos,
     processes: items.filter(item => item.type === 'background'),
     goal: items.find(item => item.type === 'goal'),
     agents: items.filter(item => item.type === 'subagent'),
-    pullRequest: prKey ? pullRequests[prKey] : undefined
+    pullRequest
   }
 }

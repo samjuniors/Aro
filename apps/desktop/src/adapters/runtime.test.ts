@@ -136,16 +136,22 @@ describe('OLYQA renderer runtime adapter', () => {
 
     const onEventMock = vi.fn((listener) => {
       capturedEventListener = listener
+
       return vi.fn()
     })
+
     const onServerRequestMock = vi.fn((listener) => {
       capturedServerReqListener = listener
+
       return vi.fn()
     })
+
     const onStatusChangeMock = vi.fn((listener) => {
       capturedStatusListener = listener
+
       return vi.fn()
     })
+
     const respondMock = vi.fn().mockResolvedValue(true)
 
     Object.defineProperty(window, 'hermesDesktop', {

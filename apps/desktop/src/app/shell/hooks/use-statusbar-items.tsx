@@ -299,6 +299,7 @@ export function useStatusbarItems({
   const sessions = useStore($sessions)
 
   const effectiveSessionId = focusedStoredSessionId || selectedStoredSessionId
+
   const effectiveSession = effectiveSessionId
     ? sessions.find(s => sessionMatchesStoredId(s, effectiveSessionId))
     : null

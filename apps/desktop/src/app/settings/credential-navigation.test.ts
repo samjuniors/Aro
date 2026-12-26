@@ -98,4 +98,18 @@ describe('credential navigation ownership', () => {
       'pview:keys'
     ])
   })
+
+  it('marks Default model active only on its own page, not on Fallbacks, Auxiliary or MoA', () => {
+    const activeChildren = (active: string) => {
+      const pages = ['config:model:main', 'config:model:fallbacks'].map(id => link(id, id === active))
+
+      return groupCredentialNavigation([{ ...link('config:model', true), children: pages }, link('providers')], copy)
+        .flatMap(group => group.children ?? [])
+        .filter(child => child.active)
+        .map(child => child.label)
+    }
+
+    expect(activeChildren('config:model:fallbacks')).toEqual(['config:model:fallbacks'])
+    expect(activeChildren('config:model:main')).toEqual([copy.defaultModel])
+  })
 })

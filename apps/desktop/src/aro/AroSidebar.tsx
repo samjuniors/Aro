@@ -25,7 +25,6 @@
 import './sidebar.css'
 
 import { useStore } from '@nanostores/react'
-import { NotePencil } from '@phosphor-icons/react'
 import type React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -49,6 +48,7 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { NotePencil } from '@/lib/icons'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { displayModelName } from '@/lib/model-status-label'
@@ -654,9 +654,11 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null
+
       const isInput =
         Boolean(target) &&
         (['INPUT', 'TEXTAREA'].includes(target!.tagName) || Boolean(target!.isContentEditable))
+
       const isSearchInput = e.target === searchInputRef.current
 
       // Cmd+F or Ctrl+F (without Shift/Alt, outside editable fields): Open search and focus input
@@ -698,6 +700,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         searchInputRef.current?.blur()
         setCursorId(visibleSessions[0]?.id ?? null)
 
+        return
+      }
+
+      // A focused button, menu or dialog keeps its own arrows and Enter; only unfocused keys and the list's are ours.
+      const focused = target instanceof HTMLElement && target !== document.body
+      const inRow = focused && Boolean(target.closest('[data-session]'))
+
+      if (e.defaultPrevented || (focused && !inRow && !isSearchInput)) {
         return
       }
 
@@ -1261,6 +1271,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         <span className="text-aro-xs text-aro-ink-4">
           {(() => {
             const count = cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)
+
             return `${count} ${count === 1 ? 'item' : 'items'}`
           })()}
         </span>

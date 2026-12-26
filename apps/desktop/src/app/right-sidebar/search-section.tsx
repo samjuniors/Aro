@@ -1,16 +1,19 @@
 import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { adapters, type SearchHit } from '@/adapters'
-import { IconFolder, IconSearch, IconX } from '@/aro/Icons'
+import { adapters, type CodeSearchResult, type SearchHit } from '@/adapters'
+import { IconFolder, IconSearch } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
 import { EmptyState } from '@/components/ui/empty-state'
+import { SearchField } from '@/components/ui/search-field'
 import { useI18n } from '@/i18n'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 
 interface SearchSectionProps {
-  onPreviewFile?: (path: string) => void
+  onPreviewFile?: (path: string, line?: number) => void
 }
+
+const NO_RESULT: CodeSearchResult = { hits: [], scannedFiles: 0, truncated: false }
 
 /**
  * CODE SEARCH SECTION — workspace grep-over-files tab.
@@ -31,48 +34,44 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
   const [truncated, setTruncated] = useState(false)
 
   // BACKEND-TODO(code-search): [D-10, research/11 §2] renderer-side walk only — future backend call is a `search` RPC
-  const performSearch = useCallback(
-    async (needle: string, rootDir: string) => {
-      const q = needle.trim()
-
-      if (q.length < 2 || !rootDir) {
-        setHits([])
-        setScannedFiles(0)
-        setTruncated(false)
-        setSearching(false)
-
-        return
-      }
-
-      setSearching(true)
-
-      try {
-        const result = await adapters.codeSearch.search({
-          query: q,
-          root: rootDir
-        })
-
-        setHits(result.hits)
-        setScannedFiles(result.scannedFiles)
-        setTruncated(result.truncated)
-      } catch {
-        setHits([])
-        setScannedFiles(0)
-        setTruncated(false)
-      } finally {
-        setSearching(false)
-      }
-    },
-    []
-  )
-
   useEffect(() => {
+    const q = query.trim()
+
+    const show = (result: CodeSearchResult) => {
+      setHits(result.hits)
+      setScannedFiles(result.scannedFiles)
+      setTruncated(result.truncated)
+      setSearching(false)
+    }
+
+    if (q.length < 2 || !cwd) {
+      show(NO_RESULT)
+
+      return
+    }
+
+    // From the keystroke, not the debounce: otherwise "no matches" shows for a search that has not run.
+    setSearching(true)
+    // A newer query aborts this walk, so a slow old search can never replace newer results.
+    const walk = new AbortController()
+
+    const settle = (result: CodeSearchResult) => {
+      if (!walk.signal.aborted) {
+        show(result)
+      }
+    }
+
     const handle = setTimeout(() => {
-      void performSearch(query, cwd)
+      void adapters.codeSearch
+        .search({ query: q, root: cwd, signal: walk.signal })
+        .then(settle, () => settle(NO_RESULT))
     }, 120)
 
-    return () => clearTimeout(handle)
-  }, [query, cwd, performSearch])
+    return () => {
+      clearTimeout(handle)
+      walk.abort()
+    }
+  }, [query, cwd])
 
   const byFile = useMemo(() => {
     const map = new Map<string, SearchHit[]>()
@@ -115,26 +114,16 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-sm">
       {/* Search Bar Header */}
-      <div className="flex shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/50 px-3 py-2">
-        <IconSearch className="shrink-0 text-aro-ink-4" size={13} />
-        <input
+      <div
+        className="flex shrink-0 items-center gap-2 border-b border-aro-line-soft px-2.5 py-1"
+      >
+        <SearchField
           aria-label={t.aroPanels.searchFilesAria}
-          className="h-[24px] min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
-          onChange={e => setQuery(e.target.value)}
+          containerClassName="flex-1"
+          onChange={setQuery}
           placeholder={t.aroPanels.searchFilesPh}
-          type="text"
           value={query}
         />
-        {query.length > 0 && (
-          <button
-            aria-label={t.aroPanels.clearSearch}
-            className="flex size-4 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink"
-            onClick={() => setQuery('')}
-            type="button"
-          >
-            <IconX size={11} />
-          </button>
-        )}
         {query.trim().length >= 2 && (
           <Badge className="shrink-0 text-aro-xs tabular-nums" tone={hits.length > 0 ? 'iris' : 'neutral'}>
             {hits.length} hit{hits.length === 1 ? '' : 's'}
@@ -156,7 +145,7 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
               <IconSearch size={16} />
             </div>
             <p className="max-w-[220px] text-aro-sm leading-relaxed text-aro-ink-3">
-              Ripgrep-style search across workspace files. Matches stream in as you type (minimum 2 characters).
+              Search the text of this project’s files. Type at least 2 characters.
             </p>
           </div>
         ) : hits.length === 0 && !searching ? (
@@ -184,10 +173,10 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
                 <div className="divide-y divide-aro-line-soft/60">
                   {fileHits.map((hit, idx) => (
                     <button
-                      aria-label={`Open line ${hit.line}`}
+                      aria-label={hit.line ? `Open line ${hit.line}` : `Open ${filePath}`}
                       className="group flex w-full items-start gap-2 px-2.5 py-1 text-left transition-colors hover:bg-aro-hover/60"
                       key={`${hit.line}-${idx}`}
-                      onClick={() => onPreviewFile?.(hit.path)}
+                      onClick={() => onPreviewFile?.(hit.path, hit.line || undefined)}
                       type="button"
                     >
                       <span className="w-6 shrink-0 text-right text-aro-xs tabular-nums text-aro-ink-4 group-hover:text-aro-ink-2">

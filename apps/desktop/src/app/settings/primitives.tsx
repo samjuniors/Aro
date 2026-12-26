@@ -19,7 +19,8 @@ export const SettingsBreadcrumbContext = createContext(false)
 export function SettingsContent({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   return (
     <section className="min-h-0 overflow-hidden" data-slot="settings-content">
-      <div className={cn('h-full min-h-0 overflow-y-auto', bare ? 'px-5 pb-6' : cn('pb-20', PAGE_INSET_X))}>
+      {/* `relative` keeps sr-only labels inside this scroller; without it they stretch the page behind it. */}
+      <div className={cn('relative h-full min-h-0 overflow-y-auto', bare ? 'px-5 pb-6' : cn('pb-20', PAGE_INSET_X))}>
         {children}
       </div>
     </section>
@@ -110,10 +111,7 @@ export function SettingsSection({
   )
 }
 
-/**
- * SettingsGroup: Prototype-style grouped card with rounded-panel, hairline borders,
- * optional title header, and internal row dividers.
- */
+/** Related rows under an optional title. Flat like every settings row: hairlines between rows, no box. */
 export function SettingsGroup({
   title,
   description,
@@ -129,13 +127,10 @@ export function SettingsGroup({
 }) {
   return (
     <section
-      className={cn(
-        'settings-group mb-5 overflow-hidden rounded-panel border border-(--ui-stroke-primary) bg-(--ui-bg-card) transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none',
-        className
-      )}
+      className={cn('settings-group mb-6', className)}
     >
       {title && (
-        <div className="flex items-center justify-between border-b border-(--ui-stroke-secondary) px-4 py-3">
+        <div className="flex items-center justify-between pb-1">
           <div className="min-w-0">
             <h3 className="text-aro-md font-medium wrap-anywhere text-(--ui-text-primary)">{title}</h3>
             {description && (
@@ -145,7 +140,7 @@ export function SettingsGroup({
           {aside && <div className="ml-auto flex items-center">{aside}</div>}
         </div>
       )}
-      <div className="divide-y divide-(--ui-stroke-secondary) px-4">{children}</div>
+      <div className="divide-y divide-(--ui-stroke-tertiary)">{children}</div>
     </section>
   )
 }
@@ -180,10 +175,9 @@ export function NavLink({
   )
 }
 
-// The label/control split every settings-style row keys on. Rows that cannot
-// be a ListRow (expandable credential cards, the billing plan card with its
-// tier art) still lay out on these exact columns so their controls line up.
-export const LIST_ROW_COLUMNS = '@lg:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)]'
+// The label/control split every settings-style row keys on: the control takes
+// its own width, so a switch never squeezes the text beside it.
+export const LIST_ROW_COLUMNS = '@lg:grid-cols-[minmax(0,1fr)_auto]'
 
 // The one settings row. `action` is the row's control: beside the label on a
 // wide pane, under the description on a narrow one — the row owns that
@@ -232,7 +226,7 @@ export function ListRow({
           {below}
         </div>
         {!wide && action && (
-          <div className="flex min-w-0 flex-wrap items-center gap-2 @lg:justify-self-end @lg:justify-end">
+          <div className="flex min-w-0 flex-wrap items-center gap-2 @lg:max-w-80 @lg:justify-self-end @lg:justify-end @lg:[&>:is([data-slot=input],[data-slot=input-group],[data-slot=select-trigger],[data-slot=searchable-select-trigger],[data-slot=combobox])]:w-60">
             {action}
           </div>
         )}

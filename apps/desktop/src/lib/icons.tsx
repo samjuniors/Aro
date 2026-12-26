@@ -15,6 +15,7 @@ import {
   Bell as PhBell,
   Book as PhBook,
   BookmarkSimple as PhBookmarkSimple,
+  Books as PhBooks,
   BoxArrowUp as PhBoxArrowUp,
   Brain as PhBrain,
   Browser as PhBrowser,
@@ -27,6 +28,7 @@ import {
   ChatCenteredDots as PhChatCenteredDots,
   ChatCenteredText as PhChatCenteredText,
   ChatCircle as PhChatCircle,
+  Chats as PhChats,
   ChatText as PhChatText,
   Check as PhCheck,
   CheckCircle as PhCheckCircle,
@@ -35,6 +37,7 @@ import {
   Clipboard as PhClipboard,
   Clock as PhClock,
   Cloud as PhCloud,
+  Coins as PhCoins,
   Command as PhCommand,
   Copy as PhCopy,
   Cpu as PhCpu,
@@ -50,6 +53,7 @@ import {
   Envelope as PhEnvelope,
   Eye as PhEye,
   EyeSlash as PhEyeSlash,
+  Files as PhFiles,
   FileText as PhFileText,
   FloppyDisk as PhFloppyDisk,
   FolderOpen as PhFolderOpen,
@@ -60,12 +64,14 @@ import {
   Globe as PhGlobe,
   Graph as PhGraph,
   Hash as PhHash,
+  House as PhHouse,
   Image as PhImage,
   Info as PhInfo,
   Key as PhKey,
   Keyboard as PhKeyboard,
   Lightning as PhLightning,
   Link as PhLink,
+  List as PhList,
   Lock as PhLock,
   MagnifyingGlass as PhMagnifyingGlass,
   MagnifyingGlassMinus as PhMagnifyingGlassMinus,
@@ -77,6 +83,7 @@ import {
   Moon as PhMoon,
   Network as PhNetwork,
   Notebook as PhNotebook,
+  NotePencil as PhNotePencil,
   Package as PhPackage,
   Palette as PhPalette,
   PaperPlaneRight as PhPaperPlaneRight,
@@ -86,15 +93,20 @@ import {
   PencilSimpleLine as PhPencilSimpleLine,
   Play as PhPlay,
   Plug as PhPlug,
+  PlugsConnected as PhPlugsConnected,
   Plus as PhPlus,
   Power as PhPower,
   Pulse as PhPulse,
   PushPin as PhPushPin,
+  PuzzlePiece as PhPuzzlePiece,
   QrCode as PhQrCode,
   Question as PhQuestion,
+  Robot as PhRobot,
+  Seal as PhSeal,
   ShieldCheck as PhShieldCheck,
   SidebarSimple as PhSidebarSimple,
   SignIn as PhSignIn,
+  SlackLogo as PhSlackLogo,
   SlidersHorizontal as PhSlidersHorizontal,
   Smiley as PhSmiley,
   SpeakerHigh as PhSpeakerHigh,
@@ -106,6 +118,7 @@ import {
   SteeringWheel as PhSteeringWheel,
   Stop as PhStop,
   Sun as PhSun,
+  Terminal as PhTerminal,
   TerminalWindow as PhTerminalWindow,
   Trash as PhTrash,
   UploadSimple as PhUploadSimple,
@@ -258,6 +271,19 @@ export const Zap = PhLightning
 export const ZapFilled = filled(PhLightning)
 export const ZoomIn = PhMagnifyingGlassPlus
 export const ZoomOut = PhMagnifyingGlassMinus
+export const Books = PhBooks
+export const Chats = PhChats
+export const Coins = PhCoins
+export const Files = PhFiles
+export const House = PhHouse
+export const List = PhList
+export const NotePencil = PhNotePencil
+export const PlugsConnected = PhPlugsConnected
+export const PuzzlePiece = PhPuzzlePiece
+export const Robot = PhRobot
+export const Seal = PhSeal
+export const SlackLogo = PhSlackLogo
+export const TerminalIcon = PhTerminal
 
 export type { Icon as IconComponent } from '@phosphor-icons/react'
 

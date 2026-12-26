@@ -631,9 +631,9 @@ export function AppearanceSettings({ subpage, onOpenVoiceSettings }: AppearanceS
                     })}
                   </div>
 
-                  <details className="mt-3 rounded-panel border border-(--ui-stroke-primary) bg-(--ui-bg-card) px-3">
-                    <summary className="min-h-9 cursor-pointer py-2 text-xs leading-5 font-medium text-(--ui-text-secondary) marker:text-(--ui-text-tertiary) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
-                      More themes and imports
+                  <details className="mt-3">
+                    <summary className="min-h-9 cursor-pointer py-2 text-aro-sm font-medium text-(--ui-text-secondary) marker:text-(--ui-text-tertiary) hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+                      {t.aroAppearance.moreThemes}
                     </summary>
                     <div className="pb-3">
                       {/* One search box: filters your installed themes (the grid)

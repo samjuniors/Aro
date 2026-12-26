@@ -61,6 +61,8 @@ export interface PreviewTarget {
   label: string
   large?: boolean
   language?: string
+  /** 1-based line to scroll to when the source view opens. A one-time jump, so NOT persisted. */
+  line?: number
   mimeType?: string
   path?: string
   /** `directory`/`missing` are typed non-previewable results from main-process
@@ -240,7 +242,7 @@ function persistTabs() {
     TABS_STORAGE_KEY,
     Object.keys(buckets).length === 0
       ? null
-      : JSON.stringify(buckets, (key, value) => (key === 'dataUrl' ? undefined : value))
+      : JSON.stringify(buckets, (key, value) => (key === 'dataUrl' || key === 'line' ? undefined : value))
   )
 }
 
@@ -1033,12 +1035,21 @@ export function toggleBrowserTab() {
 
 /** Another Browser, always — the strip's "+". */
 export function newBrowserTab() {
+  addBrowserTab(blankPage())
+}
+
+/** A page's own "open in a new tab" link. */
+export function openUrlInNewBrowserTab(url: string) {
+  addBrowserTab({ kind: 'url', label: 'Browser', source: url, url })
+}
+
+function addBrowserTab(target: PreviewTarget) {
   const id = mintBrowserTabId()
 
   recordFeatureUse('browser_pane')
   $previewTabs.set([
     ...$previewTabs.get(),
-    { id, pinned: false, sessionId: currentSessionId($focusedStoredSessionId.get()) ?? undefined, target: blankPage() }
+    { id, pinned: false, sessionId: currentSessionId($focusedStoredSessionId.get()) ?? undefined, target }
   ])
   noteExplicitPreviewOpen(id)
   selectRightRailTab(id)

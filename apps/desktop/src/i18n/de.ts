@@ -2731,7 +2731,6 @@ export const deOverrides = {
           bulletSnapshot: 'Cookies und Anmeldungen werden in einen verwalteten Schnappschuss kopiert.',
           bulletLiveProfile: 'Ihr Live-Browserprofil wird nie direkt geöffnet.',
           bulletLocal: 'Nichts verlässt diesen Computer.',
-          dontShowAgain: 'Nicht mehr anzeigen',
           notNow: 'Jetzt nicht',
           enable: 'Mein Profil verwenden'
         }
@@ -3484,7 +3483,6 @@ export const deOverrides = {
     search: 'Webhooks suchen …',
     loading: 'Webhooks werden geladen …',
     loadFailed: 'Webhooks konnten nicht geladen werden',
-    subscriptions: (count: number) => `Abonnements (${count})`,
     hint: 'Änderungen an Abonnements werden heiß nachgeladen, sobald der Empfänger läuft. Deaktivierte Abonnements lehnen eingehende Events ab.',
     empty: 'Noch keine Webhook-Abonnements vorhanden.',
     disabledTitle: 'Webhook-Empfänger deaktiviert',
@@ -3996,6 +3994,9 @@ export const deOverrides = {
     unregister: 'Adapter abmelden'
   },
   aroShell: {
+    threads: 'Threads',
+    fullScreen: 'Vollbild',
+    exitFullScreen: 'Vollbild beenden · Esc',
     workspaceTools: 'Arbeitsbereich-Tools',
     newTab: 'Neuer Tab',
     closeNewTab: 'Neuen Tab schließen',
@@ -4051,17 +4052,27 @@ export const deOverrides = {
     closeTab: (title: string) => `${title || 'Tab'} schließen`
   },
   aroSummary: {
+    sources: 'Quellen',
+    agents: 'Agenten',
+    modifiedFiles: 'Geänderte Dateien',
+    pullRequests: 'Pull Requests',
+    sideQuestions: 'Nebenfragen',
+    artifacts: 'Artefakte',
+    documents: 'Dokumente',
+    links: 'Links',
+    uploads: 'Uploads',
+    customizeSections: 'Abschnitte anpassen',
+    openFailed: 'Diese Datei konnte nicht geöffnet werden',
+    agentCounts: (running, done) => `${running} laufend · ${done} fertig`,
     hide: 'Angeheftete Zusammenfassung ausblenden',
     show: 'Angeheftete Zusammenfassung anzeigen',
     taskSummary: 'Angeheftete Aufgabenzusammenfassung',
-    customize: 'Sichtbare Elemente der Zusammenfassung anpassen',
     expand: 'Zusammenfassung erweitern',
     collapse: 'Zusammenfassung einklappen',
     openTerminal: 'Terminal öffnen',
     viewContext: 'Sitzungskontext anzeigen',
     visibleInSummary: 'In der Zusammenfassung sichtbar',
     commitsChanges: 'Commits & Änderungen',
-    pullRequest: 'Pull Request',
     sourcesContext: 'Quellen & Kontext',
     backgroundTasks: 'Hintergrundaufgaben',
     goalsPlan: 'Ziele & Plan',
@@ -4069,7 +4080,7 @@ export const deOverrides = {
     changes: 'Änderungen',
     fleet: 'Flotte',
     viewSources: 'Quellen anzeigen',
-    addConnector: 'Connector hinzufügen'
+    empty: 'Noch keine Aktivität in dieser Aufgabe'
   },
   aroWorkStrip: {
     pr: number => `Pull Request #${number}`,
@@ -4284,6 +4295,7 @@ export const deOverrides = {
     searchFilesAria: 'Projektdateien durchsuchen',
     searchFilesPh: 'Projektdateien durchsuchen…',
     clearSearch: 'Suche löschen',
+    noFilterMatches: 'Keine Dateien entsprechen diesem Filter.',
     noRepo: 'Kein Git-Repository',
     treeClean: 'Arbeitsbaum sauber',
     noSubagents: 'Keine aktiven Subagenten',
@@ -4301,6 +4313,14 @@ export const deOverrides = {
     local: 'Lokal'
   },
   aroAppearance: {
+    layoutDensityHint: 'Passt Zeilenhöhe (28 oder 34 px) und Abstände in Seitenleiste und Verlauf an.',
+    animationMotionHint: 'Den Bedienungshilfen des Systems folgen oder unnötige Animationen abschalten.',
+    ambientLayerHint: 'Ziehende Sterne hinter ruhenden Ansichten. Pausiert bei Akkubetrieb, schwacher GPU oder reduzierter Bewegung.',
+    comfortable: 'Komfortabel',
+    compact: 'Kompakt',
+    system: 'System',
+    reduced: 'Reduziert',
+    moreThemes: 'Weitere Designs und Importe',
     layoutDensity: 'Layout-Dichte',
     animationMotion: 'Animationsbewegung',
     ambientLayer: 'Raum-Ambiente-Ebene'
@@ -4352,6 +4372,7 @@ export const deOverrides = {
     bridgeDemoSuffix: ', um mit einem echten Modell zu arbeiten.',
     prBranchFilters: 'PR- und Branch-Filter',
     gitMergeStrategy: 'Bevorzugte Git-Merge-Strategie',
+    gitMergeStrategyHint: 'Standard beim Zusammenführen von Branches. Wird auf diesem Computer gespeichert, nicht im Projekt.',
     aroProfile: 'OLYQA-Profil',
     requestChanges: 'Änderungen anfordern',
     noRejectedHunks: 'Keine abgelehnten Blöcke markiert',
@@ -4393,6 +4414,18 @@ export const deOverrides = {
     embedTitle: (name: string) => `${name}-Einbettung`
   },
   aroSettingsGroups: {
+    accountsHint: 'Modellanbieter (OpenAI, Anthropic, Gemini, OpenRouter, lokal) und API-Schlüssel verbinden.',
+    billingHint: 'Status der kostenlosen OLYQA-Beta, geschätzter lokaler Token-Verbrauch und Links zur Anbieterabrechnung.',
+    workspaceHint: 'Festlegen, wo OLYQA arbeitet und welche Projekte es findet.',
+    appearanceHint: 'Design, Schrift, Kontrast und Bewegung.',
+    petOnHint: 'Gewähltes Haustier, Sprachsteuerung und gemeinsame OLYQA-Präsenz anpassen.',
+    petOffHint: 'Minimale Präsenz oder optionales Haustier wählen; Sprache separat einrichten.',
+    memoryHint: 'Speicherung, Aufbewahrung und Kontext prüfen.',
+    localModelsHint: 'Lokale Modelle auf diesem Gerät einrichten.',
+    advancedHint: 'Entwickleroptionen, Diagnose und optionale Ausführungseinstellungen.',
+    aboutHint: 'OLYQA-Version, Updates und Installation.',
+    intro: 'Arbeitsbereich, Einstellungen und Verbindungen verwalten.',
+    notificationsHint: 'Festlegen, wann OLYQA dich benachrichtigt.',
     startHere: 'Hier starten',
     makeAroYours: 'OLYQA personalisieren',
     exploreWhenNeeded: 'Bei Bedarf erkunden'
@@ -5913,7 +5946,10 @@ export const deOverrides = {
       goForward: 'Vor',
       reload: 'Seite neu laden',
       address: 'Adresse',
-      addressPlaceholder: 'Adresse eingeben',
+      addressPlaceholder: 'Suchen oder URL eingeben',
+      stopLoading: 'Laden abbrechen',
+      devServers: 'Entwicklungsserver',
+      runServer: name => `Starten: ${name}`,
       blankPageBody: 'Geben Sie oben eine Adresse ein, um zu browsen, oder bitten Sie OLYQA, eine Seite zu öffnen.',
       browserOptions: "Browseroptionen",
       showFullUrl: "Vollständige URL anzeigen",

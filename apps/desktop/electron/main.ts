@@ -465,6 +465,7 @@ import { capturePreviewContents } from './preview-capture'
 import { onPreviewWatchOwnerDestroyed, sendPreviewFileChangedToOwner } from './preview-file-watch'
 import { hasClosePreviewFlag, previewGuestInputAction } from './preview-guest-escape'
 import { commandFocusedGuest, notePreviewGuestHidden } from './preview-guest-offscreen'
+import { allowsPreviewPermission } from './preview-permissions'
 import { PreviewReachRegistry } from './preview-reach'
 import { previewHttpUrlTarget } from './preview-url-target'
 import {
@@ -5487,6 +5488,7 @@ async function resolveHermesBackend(backendArgs: string[]): Promise<ResolvedHerm
   //    venv is broken, record the preflight error so rungs 3-5 can still fall
   //    back to a healthy installed runtime before surfacing the preflight error.
   let devPreflightError: StartupPreflightError | null = null
+
   const overrideRoot: string | undefined =
     process.env.HERMES_DESKTOP_HERMES_ROOT && path.resolve(process.env.HERMES_DESKTOP_HERMES_ROOT)
 
@@ -7408,6 +7410,15 @@ function installDownloadHandling() {
 }
 
 function installMediaPermissions() {
+  const previewSession = session.fromPartition('persist:hermes-preview')
+
+  previewSession.setPermissionRequestHandler((_webContents, permission, callback, details) =>
+    callback(allowsPreviewPermission(permission, details.requestingUrl))
+  )
+  previewSession.setPermissionCheckHandler((_webContents, permission, requestingOrigin) =>
+    allowsPreviewPermission(permission, requestingOrigin)
+  )
+
   // Async request handler: the prompt-style path (most platforms).
   // clipboard-sanitized-write is granted ONLY to the exact Skills Hub origins
   // (hub-iframe-policy.ts): the picker's Copy controls write to the clipboard,
@@ -8145,8 +8156,10 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
     encrypt: value => encryptDesktopSecretStrict(value, safeStorage),
     decrypt: secret => {
       if (secret?.encoding !== SAFE_STORAGE_ENCODING || typeof secret.value !== 'string') {return ''}
+
       try {
         if (!safeStorage.isEncryptionAvailable()) {return ''}
+
         return safeStorage.decryptString(Buffer.from(secret.value, 'base64'))
       } catch {
         return ''
@@ -8154,6 +8167,7 @@ function _aroAccountStoreIo(): AroAccountStoreIo {
     },
     readStoreText: () => {
       const p = _aroAccountStorePath()
+
       return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '{}'
     },
     writeStoreText: (text: string) => {
@@ -13568,6 +13582,7 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
               stdio: ['ignore', 'pipe', 'pipe']
             })
           )
+
           hermesProcess = child
 
           // Buffer stdout+stderr from the instant of spawn (#93608): an early
@@ -13669,9 +13684,11 @@ async function runHermesStart({ supervisorRecovery = false }: { supervisorRecove
           child.once('exit', (code, signal) => {
             releaseBackendChild(child)
             const tail = primaryOutputTail.describe()
+
             const exitError = new Error(
               `OLYQA backend exited before it became ready (${signal || code}).${tail} Log: ${DESKTOP_LOG_PATH}\n${recentHermesLog()}`
             )
+
             const willRetry = attempt < maxLocalAttempts && !backendReady && isRetryableStartupError(exitError)
 
             const owned = willRetry
@@ -15557,6 +15574,7 @@ function createWindow() {
   }
 
   const shouldMaximize = savedWindowState ? savedWindowState.isMaximized : true
+
   if (shouldMaximize) {
     mainWindow.maximize()
   }
@@ -15936,6 +15954,7 @@ function createWindow() {
   const startup = nativeLocalConnection(defaultRoute ?? { connectionId: null, profile: primaryProfileKey() }).then(
     native => (native ? undefined : defaultRoute ? connectDesktopProfileRoute(defaultRoute) : startHermes())
   )
+
   startup.catch(error => rememberLog(error.stack || error.message))
 
   mainWindow.webContents.once('did-finish-load', () => {
@@ -16009,6 +16028,7 @@ ipcMain.handle('hermes:connection', async (event, profile, extra) => {
     windowConnectionRoutes.get(event.sender.id),
     primaryProfileKey()
   )
+
   // httpBackend: the caller dials the dashboard HTTP/WS server itself.
   const native = extra?.httpBackend ? null : await nativeLocalConnection(route, event.sender)
 
@@ -19294,6 +19314,7 @@ async function resolveNativeWorkerRuntime(): Promise<null | { python: string; ba
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19372,6 +19393,7 @@ async function resolveLocalAroWorkerEnvironment(
     !IS_PACKAGED ? SOURCE_REPO_ROOT : null,
     ACTIVE_HERMES_ROOT
   ].filter((candidate): candidate is string => Boolean(candidate && fs.existsSync(candidate)))
+
   const runtimeRoot =
     rootCandidates.find(candidate => fs.existsSync(path.join(candidate, 'tui_gateway', 'entry.py'))) ??
     rootCandidates[0] ??
@@ -19408,6 +19430,7 @@ async function resolveLocalAroWorkerEnvironment(
   }
 
   const parentEnv = profileBackendParentEnv({ hermesHome: HERMES_HOME, profile: profileName })
+
   // spawn() uses this env verbatim: without the (profile-scoped) parent env
   // the worker had no SystemRoot/LOCALAPPDATA/USERPROFILE/TEMP, so on Windows
   // it could not find Git Bash and the terminal tool failed for real tasks.
@@ -19416,6 +19439,7 @@ async function resolveLocalAroWorkerEnvironment(
     ...buildDesktopBackendEnv({ currentEnv: parentEnv }),
     HERMES_HOME: profileHome
   }
+
   delete workerEnv.HERMES_PROFILE
   delete workerEnv.HERMES_DASHBOARD_SESSION_TOKEN
   // The worker's process cwd is the runtime root (the install dir); without this
@@ -19510,6 +19534,7 @@ const aroRuntimeSupervisor = createAroRuntimeSupervisor({
     }
 
     const cwd = fs.existsSync(resolved.runtimeRoot) ? resolved.runtimeRoot : app.getPath('home')
+
     const vaultBroker = resolved.canonicalHome
       ? await prepareWindowsWorkerProviderVault({
           userData: app.getPath('userData'),
@@ -19566,9 +19591,11 @@ try {
       const rawCid = String(scope.connectionId ?? '').trim()
       const registry = readDesktopConnectionsRegistry()
       const effectiveCid = rawCid || String(registry?.primary ?? '').trim()
+
       const isLocal = effectiveCid
         ? effectiveCid === 'local'
         : readDesktopConnectionConfig().mode !== 'remote'
+
       const profileName = String(scope.profile || primaryProfileKey() || 'default').trim() || 'default'
 
       if (!isLocal) {
@@ -19636,6 +19663,7 @@ if (ARO_CLOUD_ENABLED) {
       ipcMain,
       openExternal: async url => {
         const res = await openExternalUrl(url)
+
         if (res.ok === false) {
           throw new Error(res.reason === 'failed' && res.message ? res.message : 'Could not open browser')
         }

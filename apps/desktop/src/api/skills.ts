@@ -190,6 +190,7 @@ export function prepareSkillHubMutation(
   profile?: ProfileScope
 ): Promise<SkillHubMutationPlan> {
   const params = new URLSearchParams({ kind, name })
+
   return window.hermesDesktop.api<SkillHubMutationPlan>({
     ...capabilityScoped(profile),
     path: '/api/skills/hub/mutation/plan?' + params.toString(),

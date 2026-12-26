@@ -42,6 +42,7 @@ describe('OLYQA dynamic config settings descriptors', () => {
       },
       schema: {}
     }
+
     const descriptors = aroConfigSettingDescriptors(args)
     expect(visibleAroConfigSettings(descriptors).map(item => item.key)).toContain('tts.edge.voice')
     expect(visibleAroConfigSettings(descriptors).map(item => item.key)).not.toContain('tts.openai.voice')
@@ -55,6 +56,7 @@ describe('OLYQA dynamic config settings descriptors', () => {
 
   it('never includes private config values in searchable metadata or descriptors', () => {
     const secret = 'sensitive-credential-sentinel'
+
     const descriptors = aroConfigSettingDescriptors({
       section: 'workspace',
       config: { terminal: { cwd: '/tmp', env_passthrough: [secret] } },
@@ -72,6 +74,7 @@ describe('OLYQA dynamic config settings descriptors', () => {
       config: { memory: { memory_enabled: true }, compression: { target_ratio: 0.4 } },
       schema: {}
     })
+
     expect(descriptors.map(item => item.key)).toEqual(['compression.target_ratio'])
   })
 })

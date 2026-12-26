@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react'
-import { Robot } from '@phosphor-icons/react'
 import { Tabs, TabsList, TabsPanel, TabsTab } from '@ui-sdk/react/tabs'
 import { useEffect } from 'react'
 
@@ -7,6 +6,7 @@ import { IconPlus, IconTerminal, IconTrash, IconX } from '@/aro/Icons'
 import { Button } from '@/aro/ui'
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
+import { Robot } from '@/lib/icons'
 import { isMetaClose, middleClickHandlers } from '@/lib/middle-click'
 import { cn } from '@/lib/utils'
 
@@ -53,7 +53,7 @@ export function TerminalSection() {
       value={activeId}
     >
       {/* One shell needs no second tab row, like Claude; the row appears once there is a choice. */}
-      {terminals.length > 1 && <div className="flex h-9 shrink-0 items-center gap-1.5 border-b border-aro-line-soft bg-aro-sunken/70 px-2">
+      {terminals.length > 1 && <div className="flex h-10 shrink-0 items-center gap-1.5 border-b border-aro-line-soft px-2">
         <TabsList
           aria-label={t.rightSidebar.terminalsAria}
           className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -67,16 +67,11 @@ export function TerminalSection() {
 
               return (
                 <div
-                  className={cn(
-                    'group/term-tab flex h-7 max-w-[148px] shrink-0 items-center gap-1 rounded-control border pl-2 pr-1 text-aro-xs transition-colors',
-                    isActive
-                      ? 'border-aro-line bg-aro-raise font-medium text-aro-ink'
-                      : 'border-transparent text-aro-ink-3 hover:bg-aro-hover/70 hover:text-aro-ink-2'
-                  )}
+                  className={cn('workspace-tab', isActive && 'is-active')}
                   key={term.id}
                 >
                   <TabsTab
-                    className="flex min-h-6 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-control text-left outline-none focus-visible:aro-ring-focus"
+                    className="workspace-tab-main outline-none focus-visible:aro-ring-focus"
                     {...middleClickHandlers(() => closeTerminal(term.id))}
                     onClick={event => {
                       if (isMetaClose(event)) {
@@ -88,25 +83,22 @@ export function TerminalSection() {
                     value={term.id}
                   >
                     {term.kind === 'agent' ? (
-                      <Robot className="shrink-0 text-aro-ink-3" size={13} />
+                      <Robot size={16} />
                     ) : (
-                      <IconTerminal className={cn('shrink-0', isActive ? 'text-aro-cyan' : 'text-aro-ink-4')} size={11} />
+                      <IconTerminal size={16} />
                     )}
-                    <span className="truncate">{title}</span>
+                    <span className="workspace-tab-title">{title}</span>
                   </TabsTab>
                   <button
-                    aria-label={`Close ${title}`}
-                    className={cn(
-                      'flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus',
-                      !isActive && 'opacity-0 group-hover/term-tab:opacity-100 focus-visible:opacity-100'
-                    )}
+                    aria-label={t.aroBrowser.closeTab(title)}
+                    className="workspace-tab-close focus-visible:aro-ring-focus"
                     onClick={event => {
                       event.stopPropagation()
                       closeTerminal(term.id)
                     }}
                     type="button"
                   >
-                    <IconX size={9} />
+                    <IconX size={14} />
                   </button>
                 </div>
               )
@@ -126,22 +118,22 @@ export function TerminalSection() {
           <Tip label={t.rightSidebar.terminalNew} side="bottom">
             <button
               aria-label={t.rightSidebar.terminalNew}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus"
               onClick={() => createTerminal()}
               type="button"
             >
-              <IconPlus size={12} />
+              <IconPlus size={16} />
             </button>
           </Tip>
           <Tip label={t.aroPanels.clearTerminal} side="bottom">
             <button
               aria-label={t.aroPanels.clearTerminal}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
+              className="flex size-7 cursor-pointer items-center justify-center rounded-control text-aro-ink-3 transition-colors hover:bg-aro-hover hover:text-aro-ink focus-visible:aro-ring-focus disabled:pointer-events-none disabled:opacity-40"
               disabled={terminals.length === 0}
               onClick={() => clearActiveTerminal()}
               type="button"
             >
-              <IconTrash size={11} />
+              <IconTrash size={16} />
             </button>
           </Tip>
         </div>

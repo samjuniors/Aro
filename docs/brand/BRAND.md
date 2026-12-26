@@ -79,6 +79,8 @@ All three brand faces are free Google Fonts.
   - `olyqa-horizontal-{dark,light}-mono.svg` — single colour; the triangle is negative space
   - `olyqa-icon-*.svg` — the same four treatments for the mark alone
 - **Icon-only below 100 px** of width; use the horizontal lockup above that.
+- **Loading screen:** the desktop app shows the mono mark in soft grey with one light
+  sweep, on a faint pastel tint (`apps/desktop/index.html`). The only place the mark moves.
 - **Clear space:** at least the height of the letter O on all four sides.
 - **Never** stretch, rotate, add drop shadows or recolor the emblem.
 - **Canonical sources for generation:** `assets/olyqa-mark.svg` (two-colour mark

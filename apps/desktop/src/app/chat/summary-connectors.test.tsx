@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -49,12 +49,12 @@ describe('SummaryConnectors', () => {
     expect(screen.getByText('Gamma')).toBeDefined()
   })
 
-  it('offers to add one, rather than sample rows, when nothing is connected or the read fails', async () => {
+  it('draws nothing when nothing is connected or the read fails', async () => {
     api.hosted.mockRejectedValue(new Error('signed out'))
     api.local.mockResolvedValue({ servers: [] })
-    mount()
+    const { container } = mount()
 
-    expect(await screen.findByRole('button', { name: 'Add a connector' })).toBeDefined()
-    expect(screen.getAllByRole('button')).toHaveLength(2)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(container.childElementCount).toBe(0)
   })
 })

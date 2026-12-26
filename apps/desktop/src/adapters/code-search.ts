@@ -33,6 +33,8 @@ export interface CodeSearchQuery {
   root: string
   /** Result cap (prototype default 60). */
   maxResults?: number
+  /** Stops the walk early; the caller drops the partial result. */
+  signal?: AbortSignal
 }
 
 export interface CodeSearchResult {
@@ -108,7 +110,7 @@ export function matchFile(
 // BACKEND-TODO(code-search): [D-10, research/11 §2] renderer-side walk only — the
 // future backend call is a `search` RPC over the workspace.
 export const localCodeSearchAdapter: CodeSearchAdapter = {
-  async search({ query, root, maxResults = DEFAULT_MAX_RESULTS }) {
+  async search({ query, root, maxResults = DEFAULT_MAX_RESULTS, signal }) {
     const needle = query.trim()
     const hits: SearchHit[] = []
     let scannedFiles = 0
@@ -120,7 +122,7 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
 
     const queue: string[] = [root]
 
-    while (queue.length > 0 && scannedFiles < MAX_FILES_SCANNED && hits.length < maxResults) {
+    while (!signal?.aborted && queue.length > 0 && scannedFiles < MAX_FILES_SCANNED && hits.length < maxResults) {
       const dir = queue.shift()
 
       if (dir == null) {break}
@@ -134,7 +136,7 @@ export const localCodeSearchAdapter: CodeSearchAdapter = {
       }
 
       for (const entry of entries) {
-        if (hits.length >= maxResults || scannedFiles >= MAX_FILES_SCANNED) {
+        if (signal?.aborted || hits.length >= maxResults || scannedFiles >= MAX_FILES_SCANNED) {
           truncated = true
 
           break

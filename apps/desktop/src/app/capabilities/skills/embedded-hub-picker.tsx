@@ -4,7 +4,7 @@ import { memo, type PointerEvent as ReactPointerEvent, useEffect, useMemo, useRe
 
 import { $aroRuntimeStatus } from '@/adapters/runtime'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { SearchField } from '@/components/ui/search-field'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Tip } from '@/components/ui/tooltip'
 import {
@@ -75,14 +75,18 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
   const [mutationBusy, setMutationBusy] = useState(false)
   const [mutationError, setMutationError] = useState<string | null>(null)
   const updating = useStoreSelector($hubActions, actions => actions[UPDATE_ALL_KEY]?.running ?? false)
+
   const actionKey = useStoreSelector($hubActions, actions =>
     Object.keys(actions).filter(key => actions[key]?.running).sort().join('|')
   )
+
   const inFlight = useMemo(() => new Set(actionKey.split('|').filter(Boolean)), [actionKey])
   const selectedAction = useStoreSelector($hubActions, actions => selectedId ? actions[selectedId] : undefined)
   const runtime = useStore($aroRuntimeStatus)
+
   const remoteOverride = typeof profile === 'object' && profile !== null &&
     Boolean(profile.connectionId && profile.connectionId !== 'local')
+
   const nativeLocal = runtime.transport === 'aro-direct-stdio' && !remoteOverride
 
   // A completed scan on profile A must never authorize installation in B.
@@ -97,6 +101,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   useEffect(() => {
     const handle = window.setTimeout(() => setDebouncedText(searchText.trim()), 350)
+
     return () => window.clearTimeout(handle)
   }, [searchText])
 
@@ -105,11 +110,13 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     queryFn: () => getSkillHubSources(profile),
     staleTime: 60_000, enabled, retry: false
   })
+
   const officialQuery = useQuery({
     queryKey: ['official-skills', scopeKey],
     queryFn: () => getOfficialSkills(profile),
     staleTime: 60_000, enabled, retry: false
   })
+
   const searchQuery = useQuery({
     queryKey: ['skills-hub-native-search', scopeKey, debouncedText, sourceFilter],
     queryFn: () => searchSkillsHub(debouncedText, sourceFilter, 35, profile),
@@ -119,7 +126,9 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   const rows = useMemo<SkillHubResult[]>(() => {
     if (debouncedText) {return searchQuery.data?.results ?? []}
+
     if (sourceFilter !== 'all' && sourceFilter !== 'official') {return []}
+
     const installedHub: SkillHubResult[] = Object.entries(sourcesQuery.data?.installed ?? {})
       .map(([identifier, entry]) => ({
         identifier, name: entry.name || identifier.split('/').pop() || identifier,
@@ -127,41 +136,50 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
         source: identifier.split('/')[0], trust_level: entry.trust_level || 'community',
         repo: null, tags: []
       }))
+
     const bundled: SkillHubResult[] = (officialQuery.data?.skills ?? [])
       .filter(item => !item.installed)
       .map(item => ({
         identifier: item.identifier, name: item.name, description: item.description,
         tags: item.tags, source: 'official', trust_level: 'builtin', repo: null
       }))
+
     const seen = new Set<string>()
+
     return [...installedHub, ...bundled, ...(sourcesQuery.data?.featured ?? [])].filter(item => {
       if (seen.has(item.identifier)) {return false}
       seen.add(item.identifier)
+
       return true
     }).slice(0, 60)
   }, [debouncedText, searchQuery.data, sourceFilter, officialQuery.data, sourcesQuery.data])
 
   const selected = rows.find(item => item.identifier === selectedId) ?? null
   const installedHubEntry = selected ? sourcesQuery.data?.installed?.[selected.identifier] : undefined
+
   const selectedInstalled = selected != null && (
     installedNames.has(selected.name) || installedNames.has(selected.identifier) ||
     Boolean(sourcesQuery.data?.installed[selected.identifier])
   )
+
   const previewQuery = useQuery({
     queryKey: ['skills-hub-native-preview', scopeKey, selected?.identifier],
     queryFn: () => previewSkillHub(selected!.identifier, profile),
     enabled: enabled && selected != null,
     staleTime: 5 * 60_000, retry: false
   })
+
   const scanQuery = useQuery({
     queryKey: ['skills-hub-native-scan', scopeKey, scanId, scanNonce],
     queryFn: () => scanSkillHub(scanId!, profile),
     enabled: enabled && selected != null && scanId === selected.identifier,
     staleTime: 0, retry: false
   })
+
   const scanAllowed = scanId === selected?.identifier && scanQuery.isSuccess &&
     !scanQuery.isFetching && scanQuery.data?.identifier === selected?.identifier &&
     scanQuery.data?.policy === 'allow'
+
   const installing = selected ? inFlight.has(selected.identifier) : false
 
   const startDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -173,15 +191,18 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     const columnMax = column ? column.clientHeight - HUB_LIST_RESERVED_PX : Number.POSITIVE_INFINITY
     const max = Math.max(HUB_MIN_PX, Math.round(Math.min(window.innerHeight * HUB_MAX_VH, columnMax)))
     setDragging(true)
+
     const onMove = (move: globalThis.PointerEvent) => {
       setPaneHeightOverride(HUB_PANE_ID, Math.round(
         Math.min(max, Math.max(HUB_MIN_PX, startHeight + (startY - move.clientY)))
       ))
     }
+
     const onUp = () => {
       window.removeEventListener('pointermove', onMove)
       setDragging(false)
     }
+
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp, { once: true })
   }
@@ -208,12 +229,15 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
     setMutationPlan(null)
     setMutationError(null)
     setMutationBusy(true)
+
     try {
       const plan = await prepareSkillHubMutation(kind, installedHubEntry.name || selected.name, profile)
+
       if (plan.identifier !== selected.identifier || plan.kind !== kind ||
           plan.local_edits !== false || plan.requires_confirmation !== true) {
         throw new Error('Selected skill does not match the verified change plan')
       }
+
       setMutationPlan(plan)
     } catch (err) {
       setMutationError(errorText(err))
@@ -224,15 +248,20 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
 
   const confirmMutation = async () => {
     const plan = mutationPlan
+
     if (!plan || !nativeLocal || mutationBusy || plan.identifier !== selected?.identifier) {return}
+
     if (Date.now() / 1000 >= plan.expires_at) {
       setMutationPlan(null)
       setMutationError('This confirmation expired. Review the skill again.')
+
       return
     }
+
     setMutationPlan(null) // One-time confirmation, even when the RPC fails.
     setMutationError(null)
     setMutationBusy(true)
+
     try {
       await runConfirmedHubMutation(plan.identifier, plan.kind, plan.token, profile)
       notify({
@@ -271,7 +300,7 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
         <div className={cn('absolute inset-x-0 top-1/2 h-px -translate-y-1/2 transition-colors',
           dragging ? 'bg-(--ui-stroke-secondary)' : 'group-hover/hubsash:bg-(--ui-stroke-secondary)')} />
       </div>
-      <div className="flex shrink-0 items-center justify-between px-3 py-1.5">
+      <div className="flex shrink-0 items-center justify-between px-5 py-1.5">
         <span className="text-aro-2xs font-medium text-(--ui-text-tertiary)">
           {h.pickerTitle} · OLYQA
         </span>
@@ -290,11 +319,10 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
         </div>
       </div>
       {open && (
-        <div className="flex min-h-0 flex-col gap-2 px-3 pb-2" style={{ flex: '0 1 ' + height + 'px' }}>
+        <div className="flex min-h-0 flex-col gap-2 px-5 pb-2" style={{ flex: '0 1 ' + height + 'px' }}>
           <div className="flex shrink-0 flex-wrap items-center gap-2">
-            <Input aria-label={t.aroHub.searchAria} className="min-w-32 flex-1"
-              onChange={event => setSearchText(event.target.value)} placeholder={t.aroHub.searchPlaceholder}
-              size="sm" type="search" value={searchText} />
+            <SearchField aria-label={t.aroHub.searchAria} containerClassName="min-w-32 flex-1"
+              onChange={setSearchText} placeholder={t.aroHub.searchPlaceholder} value={searchText} />
             <Select onValueChange={value => { setSourceFilter(value); setSelectedId(null); setScanId(null) }} value={sourceFilter}>
               <SelectTrigger aria-label={t.aroHub.sourceAria} className="w-40" size="sm">
                 <SelectValue />
@@ -309,10 +337,11 @@ export const EmbeddedHubPicker = memo(function EmbeddedHubPicker({
             <Button aria-label={t.aroHub.refreshAria} onClick={() => {
               void sourcesQuery.refetch()
               void officialQuery.refetch()
+
               if (debouncedText) {void searchQuery.refetch()}
             }} size="xs" variant="text">{t.aroHub.refresh}</Button>
           </div>
-          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-panel border border-(--ui-stroke-secondary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
+          <div className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden border-t border-(--ui-stroke-tertiary) md:grid-cols-[minmax(0,0.42fr)_minmax(0,0.58fr)]">
             <div aria-label={t.aroHub.resultsAria} className="min-h-0 overflow-y-auto border-b border-(--ui-stroke-secondary) md:border-b-0 md:border-r">
               <div className="sticky top-0 border-b border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) px-2 py-1 text-aro-2xs text-(--ui-text-tertiary)">
                 {debouncedText ? 'Search results' : 'Bundled & featured'}

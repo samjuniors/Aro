@@ -43,6 +43,22 @@ export interface PaneSizing {
   maxHeight?: string
 }
 
+interface PaneStripZone {
+  /** Front this pane. */
+  activate: () => void
+  /** This pane is the one on screen. */
+  active: boolean
+  /** Front a neighbour, when the panel's last own tab closed. */
+  leave: () => void
+}
+
+export interface PaneStrip {
+  add: (zone: PaneStripZone) => React.ReactNode
+  tabs: (zone: PaneStripZone) => React.ReactNode
+  /** Drawn only while the pane is active. */
+  tools: () => React.ReactNode
+}
+
 /** Chrome behavior flags a pane contributes. Read via `paneChrome`. */
 interface PaneChrome extends PaneSizing {
   /** Leaves the grid on narrow viewports; revealed as an edge overlay. */
@@ -107,6 +123,12 @@ interface PaneChrome extends PaneSizing {
    *  kind (a file peek) leaves it absent and the strip falls back to the chat
    *  "+" if the zone holds session tabs. */
   newTab?: () => void
+  /** A pane that is itself a tabbed panel: its own tabs take the place of its
+   *  one chip, so a zone it shares with other panes still draws a single strip. */
+  strip?: PaneStrip
+  /** Docks into whatever zone it is given: it never turns a sized side panel
+   *  into a flex track, so opening a page there keeps the panel's width. */
+  guest?: boolean
   /** This pane's TAB LABEL, when it changes faster than the contribution
    *  should. A session pane whose draft is being typed renames on every
    *  debounce beat; re-registering `title` that often would re-render the
@@ -271,7 +293,13 @@ export function fixedTrackSize(node: LayoutNode, axis: 'row' | 'column', ctx: Tr
       return null
     }
 
-    if (sizes.length !== declaredSizes.length && ids.some(id => paneChrome(ctx.paneFor(id)).placement === 'main')) {
+    const mainBearing = ids.some(id => {
+      const chrome = paneChrome(ctx.paneFor(id))
+
+      return chrome.placement === 'main' && !chrome.guest
+    })
+
+    if (sizes.length !== declaredSizes.length && mainBearing) {
       return null
     }
 

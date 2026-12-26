@@ -946,6 +946,7 @@ function AroRoutines({
   onTrigger: (job: CronJob) => void
 }) {
   const { t } = useI18n()
+
   const reports = jobs
     .filter(job => job.last_run_at)
     .sort((a, b) => Date.parse(b.last_run_at ?? '') - Date.parse(a.last_run_at ?? ''))
@@ -953,16 +954,16 @@ function AroRoutines({
 
   return (
     <div className="aro-routines">
-      <header className="aro-routines-head">
-        <div className="min-w-0">
-          <h1>{c.title}</h1>
-          <p>{c.aroIntro}</p>
-        </div>
-        <button className="aro-routines-new" onClick={onCreate} type="button">
-          <Codicon name="add" />
-          {c.newCron}
-        </button>
-      </header>
+      <PanelHeader
+        actions={
+          <Button onClick={onCreate} size="sm">
+            <Codicon name="add" />
+            {c.newCron}
+          </Button>
+        }
+        subtitle={c.aroIntro}
+        title={c.title}
+      />
 
       {loadError && jobs.length === 0 ? (
         <PanelEmpty

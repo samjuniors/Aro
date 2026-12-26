@@ -173,6 +173,26 @@ describe('Phase 5: Keyboard Navigation & Selection', () => {
     expect(mockOpenSession).toHaveBeenCalledWith('sess-1', expect.any(Function))
   })
 
+  it('leaves Enter and arrows to a focused control outside the session list', () => {
+    $sessions.set([makeSession({ id: 'sess-1', title: 'First Session' })])
+    mockOpenSession.mockClear()
+
+    render(
+      <MemoryRouter>
+        <AroSidebar />
+        <button>Not now</button>
+      </MemoryRouter>
+    )
+
+    fireEvent.keyDown(window, { key: 'ArrowDown' })
+    const button = screen.getByRole('button', { name: 'Not now' })
+
+    // fireEvent returns false when a handler cancelled the key, which stops the browser's own click.
+    expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
+    expect(fireEvent.keyDown(button, { key: 'ArrowDown' })).toBe(true)
+    expect(mockOpenSession).not.toHaveBeenCalled()
+  })
+
   it('supports Cmd/Ctrl+F to focus search input and Escape to clear/close', () => {
     render(
       <MemoryRouter>

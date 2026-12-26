@@ -43,7 +43,6 @@ import { useOnProfileSwitch } from '../hooks/use-on-profile-switch'
 import { PanelEmpty } from '../overlays/panel'
 
 import { AuxiliaryReasoningField } from './auxiliary-reasoning-field'
-import { CONTROL_TEXT } from './constants'
 import { getNested, setNested } from './helpers'
 import { ModelSelect, withActive } from './model-select'
 import { ListRow, ListRowSkeleton, Pill, SectionHeading, SectionHeadingSkeleton } from './primitives'
@@ -1010,7 +1009,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
           <p className="mb-3 text-xs text-muted-foreground">{m.appliesDesc}</p>
           <div className="flex flex-wrap items-center gap-2">
             <Select onValueChange={setSelectedProvider} value={selectedProviderRow?.slug ?? selectedProvider}>
-              <SelectTrigger aria-label={m.provider} className={cn('min-w-40', CONTROL_TEXT)}>
+              <SelectTrigger aria-label={m.provider} className="w-44">
                 <SelectValue placeholder={m.provider} />
               </SelectTrigger>
               <SelectContent>
@@ -1041,7 +1040,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                   <>
                     <Input
                       autoComplete="off"
-                      className={cn('min-w-60 flex-1', CONTROL_TEXT)}
+                      className="min-w-60 flex-1"
                       onChange={event => setApiKeyDraft(event.target.value)}
                       onKeyDown={event => {
                         if (isSubmitEnter(event)) {
@@ -1071,7 +1070,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
               <>
                 <ModelSelect
                   aria-label={m.model}
-                  className="min-w-60"
+                  className="w-60"
                   models={selectedProviderModels}
                   onValueChange={setSelectedModel}
                   provider={selectedProviderRow}
@@ -1106,7 +1105,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                     onValueChange={value => void writeAgentDefault('agent.reasoning_effort', value)}
                     value={effortValue}
                   >
-                    <SelectTrigger aria-label={m.reasoning} className={cn('min-w-28', CONTROL_TEXT)}>
+                    <SelectTrigger aria-label={m.reasoning} className="w-28">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1229,7 +1228,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                             >
                               <SelectTrigger
                                 aria-label={`${copy.label} provider`}
-                                className={cn('min-w-32', CONTROL_TEXT)}
+                                className="w-44"
                               >
                                 <SelectValue placeholder={m.provider} />
                               </SelectTrigger>
@@ -1243,7 +1242,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                             </Select>
                             <ModelSelect
                               aria-label={`${copy.label} model`}
-                              className="min-w-48"
+                              className="w-60"
                               models={auxDraftProviderModels}
                               onValueChange={value => setAuxDraft(prev => ({ ...prev, model: value }))}
                               provider={findCatalogProvider(providers, auxDraft.provider)}
@@ -1292,7 +1291,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                       </span>
                     }
                     title={
-                      <span className="flex items-baseline gap-2">
+                      <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                         {copy.label}
                         <Pill>{copy.hint}</Pill>
                       </span>
@@ -1310,7 +1309,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
           <p className="mb-2 text-xs text-muted-foreground">{m.moaDescription}</p>
           <div className="mb-2 flex flex-wrap items-center gap-2">
             <Select onValueChange={setSelectedMoaPreset} value={selectedMoaPreset || moa.default_preset}>
-              <SelectTrigger aria-label={m.moaPreset} className={cn('min-w-40', CONTROL_TEXT)}>
+              <SelectTrigger aria-label={m.moaPreset} className="w-44">
                 <SelectValue placeholder={m.moaPreset} />
               </SelectTrigger>
               <SelectContent>
@@ -1321,7 +1320,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                 ))}
               </SelectContent>
             </Select>
-            <label className="flex items-center gap-2 rounded-control border border-border px-2 py-1 text-xs">
+            <label className="flex items-center gap-2 px-2 text-aro-sm">
               {m.moaEnabled}
               <Switch
                 checked={currentMoaPreset.enabled !== false}
@@ -1372,7 +1371,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
               {t.common.delete}
             </Button>
             <Input
-              className={cn('w-40', CONTROL_TEXT)}
+              className="w-40"
               onChange={event => setNewMoaPresetName(event.target.value)}
               placeholder={m.moaNewPresetPlaceholder}
               value={newMoaPresetName}
@@ -1434,7 +1433,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                       }
                       value={slot.provider}
                     >
-                      <SelectTrigger className={cn('min-w-32', CONTROL_TEXT)}>
+                      <SelectTrigger className="w-44">
                         <SelectValue placeholder={m.provider} />
                       </SelectTrigger>
                       <SelectContent>
@@ -1453,7 +1452,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                       </SelectContent>
                     </Select>
                     <ModelSelect
-                      className="min-w-48"
+                      className="w-60"
                       models={modelsForProvider(slot.provider)}
                       onValueChange={value =>
                         updateMoaPreset(prev => ({
@@ -1490,7 +1489,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                 }
                 key={`${selectedMoaPreset}-${index}`}
                 title={
-                  <span className="flex items-baseline gap-2">
+                  <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                     {m.moaReferenceTitle(index + 1)}
                     <Pill>{m.moaReferenceHint}</Pill>
                   </span>
@@ -1498,6 +1497,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
               />
             ))}
             <Button
+              className="justify-self-start"
               disabled={applying}
               onClick={() =>
                 updateMoaPreset(prev => ({
@@ -1506,7 +1506,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                 }))
               }
               size="sm"
-              variant="textStrong"
+              variant="outline"
             >
               {m.moaAddReference}
             </Button>
@@ -1522,7 +1522,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                     }
                     value={currentMoaPreset.aggregator.provider}
                   >
-                    <SelectTrigger className={cn('min-w-32', CONTROL_TEXT)}>
+                    <SelectTrigger className="w-44">
                       <SelectValue placeholder={m.provider} />
                     </SelectTrigger>
                     <SelectContent>
@@ -1541,7 +1541,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                     </SelectContent>
                   </Select>
                   <ModelSelect
-                    className="min-w-48"
+                    className="w-60"
                     models={modelsForProvider(currentMoaPreset.aggregator.provider)}
                     onValueChange={value =>
                       updateMoaPreset(prev => ({
@@ -1561,7 +1561,7 @@ export function ModelSettings({ onMainModelChanged, scopeProfile, subpage }: Mod
                 </span>
               }
               title={
-                <span className="flex items-baseline gap-2">
+                <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   {m.moaAggregator}
                   <Pill>{m.moaAggregatorBilled}</Pill>
                 </span>

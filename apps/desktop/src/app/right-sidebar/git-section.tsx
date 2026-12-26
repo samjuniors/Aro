@@ -42,7 +42,7 @@ export function GitSection() {
   const behind = status.behind ?? 0
 
   return (
-    <div className="space-y-3 p-3">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
       {/* Current branch status */}
       <Panel className="p-3">
         <div className="flex items-center gap-2">

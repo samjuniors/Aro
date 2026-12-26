@@ -38,9 +38,6 @@ interface OverlayNavItemProps {
   /** Stable identity for the row, used as its `data-tour` handle. */
   id?: string
   label: string
-  // Renders as an indented child of another nav item: smaller icon and a
-  // lighter active state so it never competes with the boxed parent item.
-  nested?: boolean
   onClick: () => void
   trailing?: ReactNode
 }
@@ -113,7 +110,6 @@ export const OverlayNavItem = memo(function OverlayNavItem({
   icon: Icon,
   id,
   label,
-  nested,
   onClick,
   trailing
 }: OverlayNavItemProps) {
@@ -121,14 +117,10 @@ export const OverlayNavItem = memo(function OverlayNavItem({
     <button
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'flex min-h-8 w-full items-center justify-start gap-2 rounded-control border px-2 text-start text-aro-md font-normal transition-colors duration-(--aro-dur-fast) motion-reduce:transition-none',
-        nested
-          ? active
-            ? 'border-transparent bg-(--chrome-action-hover) font-medium text-foreground'
-            : 'border-transparent bg-transparent text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-foreground'
-          : active
-            ? 'border-transparent bg-(--ui-bg-tertiary) font-medium text-foreground'
-            : 'border-transparent bg-transparent text-(--ui-text-secondary) hover:bg-(--chrome-action-hover) hover:text-foreground'
+        'flex min-h-7.5 w-full items-center justify-start gap-2 rounded-control px-2 text-start text-aro-sm font-normal transition-colors duration-(--aro-dur-fast) hover:text-foreground motion-reduce:transition-none',
+        active ? 'text-foreground' : 'text-(--ui-text-secondary)',
+        // Only the page on screen is filled; a group holding it just reads darker.
+        current ? 'bg-(--aro-active)' : 'hover:bg-(--chrome-action-hover)'
       )}
       // Names the row by its own id, so a tour can address one link
       // (`[data-tour="nav-models"]`) instead of guessing at nth-child.
@@ -136,13 +128,7 @@ export const OverlayNavItem = memo(function OverlayNavItem({
       onClick={onClick}
       type="button"
     >
-      <Icon
-        className={cn(
-          'shrink-0',
-          nested ? 'size-3.5' : 'size-4',
-          active ? 'text-(--ui-text-secondary)' : 'text-muted-foreground'
-        )}
-      />
+      <Icon className={cn('size-4 shrink-0', active ? 'text-foreground' : 'text-muted-foreground')} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
       {trailing}
     </button>
@@ -264,7 +250,6 @@ export function OverlayNav({ footer, groups, header }: { footer?: ReactNode; gro
                       id={child.id}
                       key={child.id}
                       label={child.label}
-                      nested
                       onClick={child.onSelect}
                     />
                   ))}
@@ -273,7 +258,7 @@ export function OverlayNav({ footer, groups, header }: { footer?: ReactNode; gro
             </Fragment>
           )
         })}
-        {footer && <div className="mt-auto flex items-center gap-1 pt-2">{footer}</div>}
+        {footer && <div className="sticky bottom-0 mt-auto flex items-center gap-1 bg-inherit py-2">{footer}</div>}
       </OverlaySidebar>
 
       {/* Narrow: ride the OverlayView titlebar strip so the dropdown shares the

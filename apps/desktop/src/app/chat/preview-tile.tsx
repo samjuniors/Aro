@@ -25,7 +25,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { translateNow, useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
-import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
+import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab, setFileBrowserOpen } from '@/store/layout'
 import {
   $browserPages,
   $dockedVisiblePreviewTabs,
@@ -45,7 +45,6 @@ import {
 } from '@/store/preview'
 import { explicitOpenBlocksZone, PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { canOpenBrowserWindow } from '@/store/windows'
-import { useTheme } from '@/themes'
 
 import { paneMirror } from './pane-mirror'
 import { PreviewTilePane } from './right-rail/preview'
@@ -185,7 +184,6 @@ export function browserTabLabel(target: PreviewTarget, page?: BrowserPage): stri
  *  without the contribution re-registering (see PaneChrome.tabTitle). */
 function BrowserTabLabel({ tabId }: { tabId: string }) {
   const { t } = useI18n()
-  const { themeName } = useTheme()
   const pages = useStore($browserPages)
   const target = targetFor(tabId)
 
@@ -196,7 +194,7 @@ function BrowserTabLabel({ tabId }: { tabId: string }) {
   const page = pages[tabId]
   const blank = (page?.url || target.url) === 'about:blank'
 
-  return <span data-preview-browser-tab>{themeName === 'charcoal' && blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
+  return <span data-preview-browser-tab>{blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
 }
 
 /** The tab's lead glyph — the same file/tool icon family the file tree and code
@@ -209,14 +207,14 @@ function PreviewTabLead({ tabId }: { tabId: string }) {
   }
 
   if (target.kind === 'artifact') {
-    return <Codicon className="opacity-70" name="browser" size="0.6875rem" />
+    return <Codicon name="browser" size="1rem" />
   }
 
   if (target.kind === 'url') {
-    return <Codicon className="opacity-70" name="globe" size="0.6875rem" />
+    return <Codicon name="globe" size="1rem" />
   }
 
-  return <FileTypeIcon className="opacity-70" path={target.path || target.url} size="0.6875rem" />
+  return <FileTypeIcon path={target.path || target.url} size="1rem" />
 }
 
 const previewPaneId = (tabId: string) => `${PREVIEW_TILE_PREFIX}:${tabId}`
@@ -224,7 +222,7 @@ const previewPaneId = (tabId: string) => `${PREVIEW_TILE_PREFIX}:${tabId}`
 /** The pane a NEW preview tile should stack into: another preview tile already
  *  in the tree, else another open tab adopted earlier in the same pass (a
  *  reload restores every tab at once, before any of them is in the tree).
- *  The first browser can share the visible workspace panel. */
+ *  The first browser shares the side panel, which `reveal` opens. */
 function existingPreviewAnchor(tabId: string): string | undefined {
   const own = previewPaneId(tabId)
   const inTree = treePanesWithPrefix(`${PREVIEW_TILE_PREFIX}:`).find(id => id !== own)
@@ -241,7 +239,7 @@ function existingPreviewAnchor(tabId: string): string | undefined {
 
   const tree = $layoutTree.get()
 
-  if (targetFor(tabId)?.kind === 'url' && $fileBrowserOpen.get() && tree && findGroupOfPane(tree, 'files')) {
+  if (targetFor(tabId)?.kind === 'url' && tree && findGroupOfPane(tree, 'files')) {
     return 'files'
   }
 }
@@ -266,7 +264,15 @@ export function watchPreviewTiles(): void {
     const tabId = $rightRailActiveTabId.get()
 
     if (tabId && targetFor(tabId)) {
-      revealTreePane(`${PREVIEW_TILE_PREFIX}:${tabId}`)
+      const tree = $layoutTree.get()
+
+      // A page shown in the side panel's zone opens the panel too: a new task closes it, and coming back to a chat
+      // with a page would otherwise show the page without the panel's own tabs.
+      if (!$fileBrowserOpen.get() && tree && findGroupOfPane(tree, previewPaneId(tabId))?.panes.includes('files')) {
+        setFileBrowserOpen(true)
+      }
+
+      revealTreePane(previewPaneId(tabId))
     }
   }
 
@@ -369,6 +375,7 @@ const watchPreviewTileMirror = paneMirror<{ id: string }>({
   dir: tab => (existingPreviewAnchor(tab.id) ? 'center' : 'right'),
   anchor: tab => existingPreviewAnchor(tab.id),
   minWidth: '22rem',
+  guest: true,
   title: previewTitle,
   tabLead: tabId => <PreviewTabLead tabId={tabId} />,
   tabTitle: tabId => (targetFor(tabId)?.kind === 'url' ? <BrowserTabLabel tabId={tabId} /> : undefined),

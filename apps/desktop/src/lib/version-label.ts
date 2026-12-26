@@ -8,3 +8,10 @@
 export function shortVersion(version: string): string {
   return version.replace(/^v/, '').replace(/(\+\d+)\.g[0-9a-f]+(?:\.dirty)?$/i, '$1')
 }
+
+/** `v0.21.5`, or the bare `git.<commit>` of a build with no release number. */
+export function versionTag(version: string): string {
+  const short = shortVersion(version)
+
+  return /^\d/.test(short) ? `v${short}` : short
+}

@@ -239,6 +239,7 @@ describe('ThemeProvider highlight preview', () => {
     const root = window.document.documentElement
     const previous = root.dataset.aroUi
     root.dataset.aroUi = 'true'
+
     try {
       renderProbe()
       act(() => ctx.setTheme('codex'))
@@ -389,11 +390,13 @@ describe('NB-001: batch theme attribute mutations with requestAnimationFrame', (
 
   it('batches rapid skin switches so DOM attributes are not re-styled twice per switch', () => {
     let pendingRafs: FrameRequestCallback[] = []
+
     const rafMock = (cb: FrameRequestCallback) => {
       pendingRafs.push(cb)
 
       return pendingRafs.length
     }
+
     vi.stubGlobal('requestAnimationFrame', rafMock)
     Object.defineProperty(window, 'requestAnimationFrame', { configurable: true, value: rafMock })
 
@@ -401,6 +404,7 @@ describe('NB-001: batch theme attribute mutations with requestAnimationFrame', (
       act(() => {
         const rafs = [...pendingRafs]
         pendingRafs = []
+
         for (const cb of rafs) {
           cb(performance.now())
         }
@@ -427,6 +431,7 @@ describe('NB-001: batch theme attribute mutations with requestAnimationFrame', (
 
     const mutations: string[] = []
     const originalSetProperty = document.documentElement.style.setProperty.bind(document.documentElement.style)
+
     const setPropertySpy = vi.spyOn(document.documentElement.style, 'setProperty').mockImplementation((prop, val) => {
       if (prop === 'color-scheme') {
         mutations.push(`color-scheme:${val}`)

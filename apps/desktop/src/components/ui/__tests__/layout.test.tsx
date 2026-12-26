@@ -19,6 +19,7 @@ describe('Layout primitives', () => {
     const { container, rerender } = render(
       <PageShell data-testid="shell">Content</PageShell>
     )
+
     expect(screen.getByTestId('shell')).toBeTruthy()
     expect(container.querySelector('.max-w-\\[75rem\\]')).not.toBeNull()
 
@@ -58,6 +59,7 @@ describe('Layout primitives', () => {
         <div>Section Body</div>
       </Section>
     )
+
     expect(screen.getByText('Profile')).toBeTruthy()
     expect(screen.getByText('Section Body')).toBeTruthy()
     expect(container.querySelector('.rounded-panel')).not.toBeNull()
@@ -96,6 +98,7 @@ describe('Layout primitives', () => {
         <div>B</div>
       </Stack>
     )
+
     const stackEl = stackContainer.firstElementChild as HTMLElement
     expect(stackEl.className).toContain('gap-6')
     expect(stackEl.className).toContain('flex-col')
@@ -106,6 +109,7 @@ describe('Layout primitives', () => {
         <span>Tag 2</span>
       </Inline>
     )
+
     const inlineEl = inlineContainer.firstElementChild as HTMLElement
     expect(inlineEl.className).toContain('gap-2')
     expect(inlineEl.className).toContain('flex-row')

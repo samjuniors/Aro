@@ -1379,6 +1379,7 @@ export async function requestGatewayForProfile<T>(
   // send a local profile's RPCs to a socket its native descriptor cannot dial.
   if (isLocalProfileNative('local', key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
     if (runtime) {
       return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }
@@ -1440,6 +1441,7 @@ export async function requestGatewayForAgent<T>(
   // does), so a remote foreground does not start a pooled serve for it.
   if (isAroDirectStdioActive(connectionId, key) || isLocalProfileNative(connectionId, key)) {
     const runtime = typeof window !== 'undefined' ? window.hermesDesktop?.aroRuntime : undefined
+
     if (runtime) {
       return abortable(runtime.request<T>({ method, params, profile: key, timeoutMs }), signal)
     }

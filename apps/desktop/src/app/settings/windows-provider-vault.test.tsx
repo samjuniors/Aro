@@ -102,6 +102,7 @@ describe('Windows Vault status-only provider controls', () => {
 
   it('reports the vault status as unknown until main answers, and rechecks on demand', async () => {
     let answer: (value: { supported: boolean; managed: boolean; configured: boolean }) => void = () => undefined
+
     const status = vi
       .fn()
       .mockReturnValueOnce(new Promise(resolve => (answer = resolve)))

@@ -166,6 +166,7 @@ describe('OLYQA palette contrast', () => {
 
         if (!fg) {
           problems.push(`${theme}: missing aro-${name}-fg`)
+
           continue
         }
 

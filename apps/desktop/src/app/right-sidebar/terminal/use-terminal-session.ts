@@ -28,6 +28,7 @@ import {
 import { registerTerminalContextMenu } from './terminal-context-menu'
 import { prepareTerminalFontFamily } from './terminal-font'
 import {
+  $activeTerminalId,
   closeTerminal,
   redrawAllTerminals,
   registerWebglRefresh,
@@ -1148,6 +1149,7 @@ export function useTerminalSession({
     }
 
     const unregisterReader = registerTerminalReader(id, makeTerminalReader(term))
+
     const unregisterClearer = registerTerminalClearer(id, () => {
       term.clear()
       term.focus()
@@ -1195,7 +1197,8 @@ export function useTerminalSession({
     return $terminalInjection.subscribe(command => {
       const sessionId = sessionIdRef.current
 
-      if (!command || !sessionId) {
+      // A terminal created for this command is selected before React hides the old one, which may be busy.
+      if (!command || !sessionId || $activeTerminalId.get() !== id) {
         return
       }
 
@@ -1204,7 +1207,7 @@ export function useTerminalSession({
       $terminalInjection.set(null)
       termRef.current?.focus()
     })
-  }, [active, status])
+  }, [active, id, status])
 
   return {
     addSelectionToChat,

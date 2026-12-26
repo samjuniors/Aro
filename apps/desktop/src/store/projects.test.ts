@@ -1345,8 +1345,10 @@ describe('openFolderAsProject', () => {
       if (method === 'projects.tree') {
         return Promise.resolve({ projects: [existingNode], active_id: 'p_existing', scoped_session_ids: [] })
       }
+
       return Promise.resolve({})
     })
+
     activeGateway.mockReturnValue({ connectionState: 'open', request } as never)
     vi.mocked(hermes.hermesApi).mockResolvedValue({ projects: [existingNode], active_id: 'p_existing', scoped_session_ids: [] })
 

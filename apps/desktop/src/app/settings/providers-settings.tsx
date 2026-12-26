@@ -277,13 +277,13 @@ function ConnectedProviderRow({
   const showHint = !canDisconnect && !terminalDisconnect
 
   return (
-    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)">
+    <div className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control transition-colors duration-aro-mid motion-reduce:transition-none hover:bg-(--ui-control-hover-background)">
       <RowButton
-        className="min-w-0 px-3 py-2.5 text-left"
+        className="min-w-0 px-2 py-2 text-left"
         onClick={() => (terminalDisconnect ? onTerminalDisconnect(provider) : onSelect(provider))}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <span className="truncate text-aro-sm font-semibold">{title}</span>
+          <span className="truncate text-aro-sm font-medium">{title}</span>
           <span
             className="inline-flex shrink-0 items-center gap-1 rounded-control bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary ring-1 ring-primary/25"
             role="status"
@@ -369,11 +369,11 @@ function LocalEndpointRow({ onOpen }: { onOpen: (reason: null | string) => void 
 
   return (
     <RowButton
-      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control border border-(--ui-stroke-secondary)/40 px-3 py-2.5 text-left transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none hover:border-(--ui-stroke-secondary) hover:bg-(--ui-control-hover-background)"
+      className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-1 rounded-control mb-2 w-full px-2 py-2 text-left transition-colors duration-aro-mid motion-reduce:transition-none hover:bg-(--ui-control-hover-background)"
       onClick={() => onOpen(null)}
     >
       <div className="flex min-w-0 flex-col gap-0.5">
-        <span className="truncate text-aro-sm font-semibold">{copy.title}</span>
+        <span className="truncate text-aro-sm font-medium">{copy.title}</span>
         <span className="truncate text-aro-xs leading-5 text-muted-foreground">
           {copy.description}
         </span>
@@ -565,7 +565,7 @@ export function ProvidersSettings({
               value={keyQuery}
             />
             {visibleGroups.length > 0 ? (
-              <div className="grid gap-2">
+              <div className="grid gap-0.5">
                 {visibleGroups.map(group => (
                   <div className="scroll-mt-6 rounded-control" id={providerKeyElementId(group.name)} key={group.name}>
                     <ProviderKeyRows
