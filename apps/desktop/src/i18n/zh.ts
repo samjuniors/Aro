@@ -4069,7 +4069,7 @@ export const zh = defineLocale({
     remoteSetupDesc: '输入网关 URL。OLYQA Desktop 会检测需要令牌还是浏览器登录。',
     remoteUrlTitle: '网关 URL',
     remoteUrlDesc: '使用 OLYQA 网关的基础 URL；远程地址请包含 https://。',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: '正在检测网关认证方式...',
     probeError: '无法连接到该 OLYQA 网关。',
     identityProvider: '你的身份提供方',

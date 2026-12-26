@@ -452,23 +452,11 @@ export function BootFailureOverlay() {
     // buttons (not URLs buried in the hint prose) so localized hints can't
     // drift the links.
     actions = [
-      {
-        key: 'portal',
-        label: copy.cloudDownCheckPortal,
-        onClick: () => openExternalLink('https://portal.nousresearch.com'),
-        icon: <ExternalLink />
-      },
       localAction,
       { ...retryAction, variant: 'secondary' },
-      {
-        key: 'discord',
-        label: copy.cloudDownDiscord,
-        onClick: () => openExternalLink('https://discord.gg/NousResearch'),
-        variant: 'ghost'
-      },
       { ...settingsAction, variant: 'ghost' }
     ]
-    hint = copy.cloudDownHint
+    hint = copy.remoteFailureHint
   } else if (remoteFailure) {
     actions = [settingsAction, { ...retryAction, variant: 'secondary' }, localAction]
     hint = copy.remoteFailureHint

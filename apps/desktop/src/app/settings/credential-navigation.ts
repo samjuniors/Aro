@@ -24,10 +24,16 @@ export function groupCredentialNavigation(
     .filter(group => !(mergeModels && group.id === 'providers'))
     .map(group => {
       if (mergeModels && model && providers && group.id === 'config:model') {
+        const extraModelChildren = (model.children ?? []).filter(child => child.id !== 'config:model:main')
+
         return {
           ...providers,
           active: providers.active || model.active,
-          children: [{ ...model, children: undefined, label: copy.defaultModel }, ...(providers.children ?? [])],
+          children: [
+            { ...model, children: undefined, label: copy.defaultModel },
+            ...extraModelChildren,
+            ...(providers.children ?? [])
+          ],
           gapBefore: model.gapBefore,
           icon: model.icon,
           label: copy.models,

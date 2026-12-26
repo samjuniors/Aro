@@ -48,9 +48,9 @@ export const PROVIDER_GROUPS: ProviderPrefix[] = [
   {
     prefix: 'NOUS_',
     name: 'Nous Portal',
-    description: 'Hosted Hermes & Nous-trained models',
+    description: 'Optional external model provider',
     docsUrl: 'https://portal.nousresearch.com',
-    priority: 0
+    priority: 99
   },
   {
     prefix: 'FIREWORKS_',

@@ -5,6 +5,7 @@ import { LogSearchField, useLogSearch } from '@/components/chat/log-search'
 import { LogTail } from '@/components/chat/log-tail'
 import { Button } from '@/components/ui/button'
 import { TextTab } from '@/components/ui/text-tab'
+import type { ProfileScope } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { notifyError } from '@/store/notifications'
 
@@ -55,15 +56,16 @@ export function McpJsonEditor({ controller, highlightServer }: McpJsonEditorProp
 }
 
 export interface McpLogPaneProps {
+  profile?: ProfileScope
   server: null | string
 }
 
-export function McpLogPane({ server }: McpLogPaneProps) {
+export function McpLogPane({ profile, server }: McpLogPaneProps) {
   const { t } = useI18n()
   const m = t.settings.mcp
   const [source, setSource] = useState<McpLogSource>('stdio')
   const [query, setQuery] = useState('')
-  const lines = useMcpLogLines(server, source)
+  const lines = useMcpLogLines(server, source, profile)
   const search = useLogSearch(lines, query)
 
   return (
@@ -104,7 +106,7 @@ export function McpEditorPane({ controller }: { controller: McpServersController
   return (
     <main className="flex min-h-0 flex-col overflow-hidden">
       <McpJsonEditor controller={controller} />
-      <McpLogPane server={saved ? controller.selected : null} />
+      <McpLogPane profile={controller.profile} server={saved ? controller.selected : null} />
     </main>
   )
 }
