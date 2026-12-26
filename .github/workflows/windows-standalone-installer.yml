@@ -12,8 +12,8 @@ name: Windows Standalone Installer
 # firewall, launched and uninstalled, to prove it works offline.
 #
 # GPU llama.cpp engines (CUDA, ROCm, Vulkan: about 800 MB compressed) stay out
-# and download on first use of a local GPU model. Chromium is in unless the run
-# is started with chromium=false; the size report shows what it adds.
+# and download on first use of a local GPU model. Pull requests build the app
+# with and without Chromium so both sizes are measured; a manual run builds one.
 
 on:
   workflow_dispatch:
@@ -42,7 +42,6 @@ env:
   HERMES_PAYLOAD_TAG: v0.0.0
   HERMES_PAYLOAD_VERSION: 0.0.0
   ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
-  OLYQA_BUNDLE_SKIP: ${{ github.event_name == 'workflow_dispatch' && !inputs.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan' }}
   # Partner Center > Product identity. Unset, the MSIX carries placeholders and
   # is a test build only: the Store refuses an identity it did not issue.
   OLYQA_STORE_IDENTITY_NAME: ${{ vars.OLYQA_STORE_IDENTITY_NAME }}
@@ -51,9 +50,15 @@ env:
 
 jobs:
   standalone:
-    name: Build, install offline and launch the standalone app
+    name: Standalone app (Chromium ${{ matrix.chromium && 'bundled' || 'on first use' }})
     runs-on: windows-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        chromium: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.chromium)) || fromJSON('[true, false]') }}
+    env:
+      OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium' }}
     steps:
       - name: Keep Defender off the build folders
         shell: powershell
@@ -191,14 +196,14 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: olyqa-windows-standalone
+          name: olyqa-windows-standalone-${{ matrix.chromium && 'with-chromium' || 'without-chromium' }}
           path: dist/*
           retention-days: 14
 
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: olyqa-windows-standalone-screenshot
+          name: olyqa-windows-standalone-screenshot-${{ matrix.chromium && 'with-chromium' || 'without-chromium' }}
           path: launch-offline.png
           if-no-files-found: ignore
           retention-days: 14
