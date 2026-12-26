@@ -1,3 +1,4 @@
+import os
 import queue
 import threading
 import time
@@ -213,6 +214,22 @@ class TestCliApprovalUi:
 
         # Command got truncated with a marker.
         assert t("cli.tui.approval_command_truncated") in rendered
+
+    def test_approval_display_keeps_a_diff_inside_the_box_and_shows_the_change(self):
+        from prompt_toolkit.utils import get_cwidth
+
+        cli = _make_cli_stub()
+        cli._approval_state = {
+            "command": "--- a/app.py\n+++ b/app.py\n@@ -1 +1 @@\n-old\n+新しい",
+            "description": "Edit app.py",
+            "choices": ["once", "session", "always", "deny", "view"],
+            "selected": 0,
+        }
+        with patch("shutil.get_terminal_size", return_value=os.terminal_size((100, 40))):
+            rows = "".join(text for _, text in cli._get_approval_display_fragments()).splitlines()
+
+        assert len({get_cwidth(row) for row in rows}) == 1
+        assert any("-old" in row for row in rows) and any("+新しい" in row for row in rows)
 
     def test_background_task_registers_thread_local_approval_callbacks(self):
         """Background /btw tasks must use the prompt_toolkit approval UI.

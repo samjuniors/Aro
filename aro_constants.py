@@ -50,7 +50,7 @@ _HERMES_HOME_OVERRIDE: ContextVar[str | object] = ContextVar("_HERMES_HOME_OVERR
 # TUI busy-indicator styles (CLI /indicator, TUI gateway config, /help registry).
 # Keep in sync with INDICATOR_STYLES / DEFAULT_INDICATOR_STYLE in ui-tui/src/app/interfaces.ts.
 INDICATOR_STYLES: tuple[str, ...] = ("ascii", "emoji", "kaomoji", "unicode")
-DEFAULT_INDICATOR_STYLE: str = "kaomoji"
+DEFAULT_INDICATOR_STYLE: str = "unicode"
 
 
 def set_hermes_home_override(path: str | Path | None) -> Token:
@@ -1437,7 +1437,7 @@ def partial_update_hint(exc: BaseException) -> list[str]:
         "and a related one was not.",
         "Re-run the update to bring the whole tree to the same version:",
         "    olyqa update",
-        "If that also fails, reinstall: https://hermes-agent.nousresearch.com",
+        "If that also fails, reinstall: https://github.com/samjuniors/OLYQA",
     ]
 
 

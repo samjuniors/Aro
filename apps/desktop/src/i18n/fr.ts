@@ -4,43 +4,6 @@ import { defineLocale, type TranslationOverrides } from './define-locale'
 import { introFr } from './intro-fr'
 
 export const frOverrides = {
-  sharedMetrics: {
-    consentTitle: 'Aider à améliorer OLYQA ?',
-    consentBody:
-      'Les métriques partagées ne contiennent que des compteurs bornés. Jamais de prompts, fichiers, chemins ni textes d’erreur. La collecte reste locale. Les envoyer à Nous est un consentement distinct.',
-    whatIsCollected: 'Ce qui est collecté',
-    collectedIntro: 'Uniquement des compteurs bornés :',
-    collectedActivity: 'Activité, durée des sessions, résultats et classes d’erreur',
-    collectedModels: 'Routes de modèles et totaux de tokens',
-    collectedNames: 'Noms des outils, commandes et éléments du catalogue intégrés',
-    collectedMilestones: 'Comptes de configuration regroupés',
-    collectedReliability:
-      'Résultats et durée des mises à jour, plantages, vitesse de démarrage et de réponse, état des plateformes de messagerie',
-    collectedUsage:
-      "Comment OLYQA est utilisé : précision et efficacité de l'agent (modifications réussies, boucles, reprises après erreur, jetons et appels d'outils par tâche, ruptures de cache), temps actif par interface et mode Desktop, zones, actions et réglages de l'app utilisés, vite fermés ou désactivés, et résultats de la configuration des fournisseurs",
-    collectedMachine:
-      "Données générales de la machine : plage de RAM, type de GPU, âge et canal de la version de OLYQA, mises à jour en retard, utilisation d'un serveur de modèles local",
-    installId:
-      'L’envoi transmet chaque paquet quotidien au service de télémétrie de Nous. Les paquets portent l’identifiant d’installation de ce profil : un UUID aléatoire stable sans information personnelle, réinitialisé en supprimant le dossier des métriques partagées.',
-    consentWindow:
-      'Seuls les paquets dont toute la période de collecte tombe dans une fenêtre de consentement enregistrée sont envoyés — les données d’avant votre accord, ou de toute période où l’envoi était désactivé, restent sur cette machine. L’envoi peut être désactivé à tout moment.',
-    readDocs: 'Lire tous les détails',
-    share: 'Collecter et envoyer à Nous',
-    local: 'Collecter en local uniquement',
-    off: 'Non merci',
-    changeLater: 'Vous pouvez changer cela à tout moment dans Réglages → Sécurité.',
-    saveFailed: 'Impossible d’enregistrer votre choix',
-    collectLabel: 'Collecter les statistiques d’utilisation',
-    collectDesc:
-      'Compteurs bornés conservés sur cet appareil. Jamais de prompts, fichiers, chemins ni textes d’erreur.',
-    sendLabel: 'Envoyer les statistiques d’utilisation à Nous',
-    sendDesc:
-      'Envoyer chaque paquet quotidien au service de télémétrie de Nous. Seules les données d’une fenêtre de consentement sont envoyées. Nécessite la collecte activée.',
-    unavailable: 'Mettez à jour le backend OLYQA pour modifier ce réglage.',
-    stripBody: 'Uniquement des compteurs bornés, jamais de prompts ni de fichiers.',
-    stripChoices: { share: 'Envoyer à Nous', local: 'Local uniquement', off: 'Non merci' },
-    stripDetails: 'Détails'
-  },
   intro: introFr,
   connectors: {
     title: 'Connectez vos applications',
@@ -649,7 +612,7 @@ export const frOverrides = {
       "Votre paquet a été téléversé de manière privée. Partagez le lien ci-dessous dans votre fil d'assistance afin que l'équipe puisse consulter vos journaux.",
     failedTitle: "Échec de l'envoi",
     failedHint:
-      'Vous pouvez également exécuter `hermes debug share --nous` dans un terminal, ou `hermes debug share --local` pour afficher le rapport sans le téléverser.',
+      'Vous pouvez également exécuter `olyqa debug share --nous` dans un terminal, ou `olyqa debug share --local` pour afficher le rapport sans le téléverser.',
     handoffLead: 'Poursuivez la discussion sur :',
     links: {
       github: 'Issues GitHub',
@@ -4127,7 +4090,19 @@ export const frOverrides = {
     cost: 'Coût de la session',
     review: 'Vérifier',
     audit: 'Audit',
-    details: 'Détails'
+    details: 'Détails',
+    activity: {
+      code: 'Modification du code',
+      delegate: 'Délégation du travail',
+      files: 'Recherche',
+      image: 'Analyse d’une image',
+      run: 'Exécution d’une commande',
+      tool: 'Utilisation d’un outil',
+      web: 'Navigation sur le web',
+      writing: 'Rédaction'
+    },
+    moods: ['Réflexion', 'Bricolage', 'Esquisse', 'Démêlage', 'Fouille', 'Tissage', 'Polissage'],
+    runningTasks: count => `${count} ${count === 1 ? 'tâche en cours' : 'tâches en cours'}`
   },
   aroHub: {
     hubAria: 'Hub de compétences OLYQA',
@@ -5177,9 +5152,9 @@ export const frOverrides = {
     versionDetailsDistributionDesktopMsix: 'Application Desktop (MSIX)',
     versionDetailsDistributionDesktopInstaller: 'Application Desktop (installateur)',
     versionDetailsDistributionSourceInstaller: "Code source (script d'installation)",
-    versionDetailsDistributionSourceInstallerDesktop: "Code source (script d'installation) + hermes desktop",
+    versionDetailsDistributionSourceInstallerDesktop: "Code source (script d'installation) + olyqa desktop",
     versionDetailsDistributionSource: 'Code source',
-    versionDetailsDistributionSourceDesktop: 'Code source + hermes desktop',
+    versionDetailsDistributionSourceDesktop: 'Code source + olyqa desktop',
     versionDetailsDistributionStore: 'Microsoft Store',
     versionDetailsRuntime: "Environnement d'exécution",
     versionDetailsRuntimeEmbedded: "Environnement d'exécution intégré",
@@ -6735,7 +6710,7 @@ export const frOverrides = {
       success: platform => `Transféré vers ${platform}. Reprenez ici à tout moment.`,
       systemNote: platform => `↻ Transféré vers ${platform} — reprenez ici à tout moment.`,
       failed: error => `Échec du transfert : ${error}`,
-      timedOut: "Délai d'expiration en attendant la Gateway. `hermes gateway` est-il en cours d'exécution ?",
+      timedOut: "Délai d'expiration en attendant la Gateway. `olyqa gateway` est-il en cours d'exécution ?",
       startMessaging: 'Démarrer la messagerie'
     }
   },

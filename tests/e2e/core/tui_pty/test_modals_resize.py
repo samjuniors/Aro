@@ -127,11 +127,11 @@ def _scenario(root, victim) -> object:
         # 2. approval card open across resizes, then denied with its quick-pick key.
         cells.phase = "approval"
         tui.submit("remove the dir mq2")
-        tui.wait_for("approval required")
+        tui.wait_for("Approval required")
         for cols in (140, 85):
             tui.resize(cols)
             tui.wait_quiet(1.0)
-        problem = _visible_once(tui, ["approval required", "1. Allow once", "4. Deny"])
+        problem = _visible_once(tui, ["Approval required", "1. Allow once", "4. Deny"])
         if not victim.exists():
             problem += " / the dangerous command ran before anyone answered"
         cells.add("approval_card_survives_resize", problem, tui.dump())

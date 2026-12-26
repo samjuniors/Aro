@@ -293,7 +293,7 @@ def _step_allowlist() -> None:
 def run_whatsapp_cloud_setup() -> int:
     """Interactive wizard for the WhatsApp Cloud API adapter. Returns 0 on success, 1 on abort."""
     _lines(
-        "", "☤ WhatsApp Business Cloud API Setup", "=" * 50, "",
+        "", "◆ WhatsApp Business Cloud API Setup", "=" * 50, "",
         "This wizard configures OLYQA to talk to WhatsApp via Meta's",
         "official Cloud API. It's the production-grade path:", "",
         "  • No QR codes, no Node.js bridge subprocess",
@@ -374,6 +374,6 @@ def run_whatsapp_cloud_setup() -> int:
         "    • Verified badge (the green check):",
         "        Requires Meta's business verification process —",
         "        Business Manager → Security Center → Start Verification.", "",
-        "  Docs: https://hermes-agent.nousresearch.com/docs/user-guide/",
+        "  Docs: https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs/user-guide",
         "        messaging/whatsapp-cloud", "")
     return 0

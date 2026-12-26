@@ -1,7 +1,7 @@
 # OLYQA CLI Reference
 
 Live sources when anything looks stale: `olyqa --help`, `olyqa <command> --help`,
-https://hermes-agent.nousresearch.com/docs/reference/cli-commands
+https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/cli-commands.md
 
 ### Global Flags
 
@@ -79,7 +79,7 @@ olyqa gateway run|install|start|stop|restart|status|setup
 ```
 
 20+ platforms: Telegram, Discord, Slack, WhatsApp (Baileys + Business Cloud API), iMessage (Photon — `hermes photon setup`), Signal, Email, SMS, Matrix, Mattermost, Teams, LINE, SimpleX, ntfy, Google Chat, Home Assistant, DingTalk, Feishu, WeCom, Weixin, API Server, Webhooks. Open WebUI connects via the API Server adapter. Most adapters ship under `plugins/platforms/`.
-Docs: https://hermes-agent.nousresearch.com/docs/user-guide/messaging/
+Docs: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/messaging/index.md
 
 ### Sessions
 
@@ -142,10 +142,10 @@ Plugin- and provider-supplied subcommands (e.g. `hermes photon setup`) only appe
 
 | Looking for... | Location |
 |---|---|
-| Config options | `olyqa config edit` · [Configuration docs](https://hermes-agent.nousresearch.com/docs/user-guide/configuration) |
-| Tools / toolsets | `olyqa tools list` · [Tools reference](https://hermes-agent.nousresearch.com/docs/reference/tools-reference) |
-| Skills catalog | `olyqa skills browse` · [Skills catalog](https://hermes-agent.nousresearch.com/docs/reference/skills-catalog) |
-| Provider setup | `olyqa model` · [Providers guide](https://hermes-agent.nousresearch.com/docs/integrations/providers) |
-| Env variables | `olyqa config env-path` · [Env vars reference](https://hermes-agent.nousresearch.com/docs/reference/environment-variables) |
+| Config options | `olyqa config edit` · [Configuration docs](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/configuration.md) |
+| Tools / toolsets | `olyqa tools list` · [Tools reference](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/tools-reference.md) |
+| Skills catalog | `olyqa skills browse` · [Skills catalog](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/skills-catalog.md) |
+| Provider setup | `olyqa model` · [Providers guide](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/integrations/providers.md) |
+| Env variables | `olyqa config env-path` · [Env vars reference](https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/reference/environment-variables.md) |
 | Gateway logs | `~/.olyqa/logs/gateway.log` (or `olyqa logs`) |
 | Sessions | `olyqa sessions browse` (reads state.db) |

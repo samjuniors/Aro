@@ -34,12 +34,12 @@ class TestMenuLabel:
 
     def test_sending_state_names_the_destination(self):
         label = _shared_metrics_menu_label(_config(enabled=True, send=True))
-        assert "sending to Nous" in label
+        assert "sending to your endpoint" in label
 
 
 class TestToggle:
-    def test_enabling_send_persists(self, monkeypatch):
-        config = _config(enabled=True)
+    def test_a_change_is_saved(self, monkeypatch):
+        config = _config(enabled=False)
         saved = {}
         monkeypatch.setattr(
             "hermes_cli.setup.prompt_yes_no", lambda *_a, **_k: True
@@ -52,7 +52,7 @@ class TestToggle:
             lambda cfg: saved.update({"cfg": cfg}),
         )
         _configure_shared_metrics_interactive(config)
-        assert config["telemetry"]["shared_metrics"]["send"] is True
+        assert config["telemetry"]["shared_metrics"]["enabled"] is True
         assert saved, "a consent change must be written to disk"
 
     def test_no_write_when_nothing_changed(self, monkeypatch):

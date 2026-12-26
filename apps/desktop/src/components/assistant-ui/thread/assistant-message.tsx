@@ -32,7 +32,7 @@ import { threadMessageIndex } from '@/components/assistant-ui/thread/thread-mess
 import { MessageTimelineTimestamp } from '@/components/assistant-ui/thread/timeline-timestamp'
 import { useMessageReactions, useTapbackDoubleClick } from '@/components/assistant-ui/thread/use-message-reactions'
 import { AGENT_MESSAGE_RE } from '@/components/assistant-ui/thread/user-message'
-import { isApprovalActivity, isCurrentTurnMessage } from '@/components/assistant-ui/tool/approval-activity'
+import { isApprovalActivity, isCurrentTurnMessage, isSettledCall } from '@/components/assistant-ui/tool/approval-activity'
 import { TooltipIconButton } from '@/components/assistant-ui/tooltip-icon-button'
 import { formatElapsed } from '@/components/chat/activity-timer'
 import { PreviewAttachment } from '@/components/chat/preview-attachment'
@@ -244,7 +244,7 @@ const AssistantMessageBody: FC<AssistantMessageProps & { collapsedNotice?: null 
       isCurrentTurnMessage(state.thread.messages, state.message.id) &&
       state.message.content.some(part => part.type === 'tool-call' && isApprovalActivity(part)) &&
       state.message.content.every(
-        part => (part.type === 'tool-call' && isApprovalActivity(part)) || (part.type === 'text' && !part.text.trim())
+        part => (part.type === 'tool-call' && isApprovalActivity(part) && !isSettledCall(part)) || (part.type === 'text' && !part.text.trim())
       )
   )
 
@@ -1226,8 +1226,27 @@ const ReadAloudButton: FC<{
 }
 
 const AssistantFooter: FC<MessageActionProps & { durationS?: number }> = ({ durationS, ...props }) => {
+  // Copy and retry belong to a finished answer. While one is being written, the
+  // last bubble only reserves the bar's height so settling never shifts the
+  // text; the turn's earlier, sealed bubbles hold no strip, which would open a
+  // gap mid-run. An answer that already finished keeps its bar when background
+  // work resumes the turn after it.
+  const live = useAuiState(s =>
+    !s.thread.isRunning ||
+    (s.message.status?.type !== 'running' && s.message.metadata?.custom?.interim !== true) ||
+    !isCurrentTurnMessage(s.thread.messages, s.message.id)
+      ? 'settled'
+      : s.message.isLast
+        ? 'reserved'
+        : 'none'
+  )
+
+  if (live === 'none') {
+    return null
+  }
+
   return (
-    <div className="flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)" data-slot="assistant-footer">
+    <div className={cn('flex min-h-6 flex-col items-end gap-1 pr-(--message-text-indent) pl-(--message-text-indent)', live === 'reserved' && 'invisible')} data-slot="assistant-footer">
       <BranchPickerPrimitive.Root
         className="inline-flex h-6 items-center gap-1 text-xs text-muted-foreground"
         hideWhenSingleBranch

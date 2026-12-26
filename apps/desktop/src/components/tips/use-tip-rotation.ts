@@ -34,6 +34,7 @@ import { $awaitingResponse, $busy } from '@/store/session'
 import { $activeTip, $lastTipId, $nextTipAt, $retiredTips, $tipsEnabled, $tipShownAt, showTip } from '@/store/tips'
 import { checkTutorialLifetime } from '@/store/tutorial-lifetime'
 
+import { BLOCKING_SURFACES } from './blocking-surfaces'
 import { offerLocalRuntimeUpdateTip } from './local-runtime-update-offer'
 import { offerLocalSetupTip } from './local-setup-offer'
 
@@ -46,11 +47,6 @@ const SETTLE_MIN_MS = 5 * 60_000
 const SETTLE_SPREAD_MS = 5 * 60_000
 /** Typing is the clearest "I'm busy" signal the renderer gets for free. */
 const TYPING_GRACE_MS = 5_000
-
-/** Anything on screen a tip would be talking over. `.driver-popover` is the
- *  tour: two accent-lit bubbles at once is one too many. */
-const BLOCKING_SURFACES =
-  '[role="dialog"],[role="alertdialog"],[role="menu"],[role="listbox"],[data-overlay-surface],.driver-popover,[data-slot="feature-tip"]'
 
 function appIsQuiet(lastTypedAt: number): boolean {
   if (document.visibilityState !== 'visible' || !document.hasFocus()) {

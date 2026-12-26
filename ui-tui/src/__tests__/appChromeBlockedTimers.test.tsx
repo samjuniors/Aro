@@ -210,6 +210,8 @@ let nowSpy: ReturnType<typeof vi.spyOn<typeof Date, 'now'>>
 beforeEach(() => {
   resetOverlayState()
   resetUiState()
+  // Floating panels grow upward, so only a top rule can be covered.
+  patchUiState({ statusBar: 'top' })
   nowSpy = vi.spyOn(Date, 'now').mockReturnValue(T0)
   intervalSpy = vi.spyOn(globalThis, 'setInterval')
 })

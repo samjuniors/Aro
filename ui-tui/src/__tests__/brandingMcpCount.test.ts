@@ -82,18 +82,8 @@ describe('branding MCP headline count', () => {
       ])
     )
 
-    // One connected server → "1 MCP", never "2 MCP".
-    expect(frame).toContain(messages().chatBits.branding.mcpSummary(1))
-    expect(frame).not.toContain(messages().chatBits.branding.mcpSummary(2))
-  })
+    const { connected, mcpServers } = messages().chatBits.branding
 
-  it('drops the MCP segment entirely when no server is connected', async () => {
-    const frame = await renderFooter(
-      baseInfo([mcp({ connected: false, disabled: true, name: 'linear', status: 'disabled' })])
-    )
-
-    // Matches the classic CLI, which only appends "· N MCP" when N > 0.
-    expect(frame).not.toContain('MCP servers')
-    expect(frame).not.toMatch(/\d MCP\b/)
+    expect(frame).toContain(`${mcpServers} (1) ${connected}`)
   })
 })

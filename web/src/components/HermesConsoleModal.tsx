@@ -403,7 +403,7 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
     setConnectionState("connecting");
     setConsoleProfile(profile || "current");
     hasReadyFrameRef.current = false;
-    writeLine(term, "\x1b[2mConnecting to Hermes Console...\x1b[0m");
+    writeLine(term, "\x1b[2mConnecting to OLYQA Console...\x1b[0m");
 
     void (async () => {
       try {
@@ -444,7 +444,7 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
           console.warn(`[console] websocket closed code=${ev.code}${ev.reason ? ` reason=${ev.reason}` : ""}`);
           const message =
             ev.code === 1006 && !hasReadyFrameRef.current
-              ? "Console could not connect to the dashboard server. Check that `hermes dashboard` is running, then click Reconnect."
+              ? "Console could not connect to the dashboard server. Check that `olyqa dashboard` is running, then click Reconnect."
               : ev.code === 1000
                 ? "Console closed."
                 : "Console disconnected from the dashboard server. Click Reconnect to try again.";
@@ -456,7 +456,7 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
         console.warn(`[console] connect failed: ${errorMessage(err)}`);
         writeLine(
           term,
-          "\x1b[31mConsole could not connect to the dashboard server. Check that `hermes dashboard` is running, then click Reconnect.\x1b[0m",
+          "\x1b[31mConsole could not connect to the dashboard server. Check that `olyqa dashboard` is running, then click Reconnect.\x1b[0m",
         );
       }
     })();
@@ -523,7 +523,7 @@ export function HermesConsoleModal({ open, onClose }: HermesConsoleModalProps) {
               id="hermes-console-title"
               className="font-mondwest text-display text-base tracking-wider"
             >
-              Hermes Console
+              OLYQA Console
             </h2>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Badge tone={statusTone}>{connectionState}</Badge>

@@ -191,7 +191,10 @@ const paintTerminalDefaults = (theme: Theme) => {
   setTerminalForeground(isPaintableHex(background) ? themeToneHex(theme.color.text) : '')
 }
 
-const applySkin = (s: GatewaySkin) => {
+/** The skin on screen — the theme picker previews over it and puts it back. */
+export const currentSkin = () => lastSkin
+
+export const applySkin = (s: GatewaySkin) => {
   lastSkin = s
   const theme = themeForSkin(s)
 
@@ -477,7 +480,7 @@ export function createGatewayEventHandler(ctx: GatewayEventHandlerContext): (ev:
   const flushAbandonedClarify = () => {
     const { clarify } = getOverlayState()
 
-    if (!clarify || persistedAbandonedClarify.has(clarify.requestId)) {
+    if (!clarify || clarify.settling || persistedAbandonedClarify.has(clarify.requestId)) {
       return
     }
 

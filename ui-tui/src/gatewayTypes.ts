@@ -150,6 +150,7 @@ export interface ConfigMtimeResponse {
 export interface ConfigGetValueResponse {
   display?: string
   home?: string
+  skins?: GatewaySkin[]
   value?: string
 }
 

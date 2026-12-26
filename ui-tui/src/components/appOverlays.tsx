@@ -20,6 +20,7 @@ import { PluginsHub } from './pluginsHub.js'
 import { ApprovalPrompt, ClarifyPrompt, ConfirmPrompt } from './prompts.js'
 import { SkillsHub } from './skillsHub.js'
 import { SubscriptionOverlay } from './subscriptionOverlay.js'
+import { ThemePicker } from './themePicker.js'
 import { WidgetGrid, type WidgetGridWidget } from './widgetGrid.js'
 
 const COMPLETION_WINDOW = 16
@@ -318,6 +319,17 @@ export function FloatingOverlays({
     })
   }
 
+  if (overlay.themePicker) {
+    widgets.push({
+      id: 'theme-picker',
+      render: width => (
+        <FloatBox color={theme.color.border}>
+          <ThemePicker gw={gw} maxWidth={width} onClose={() => patchOverlayState({ themePicker: false })} t={theme} />
+        </FloatBox>
+      )
+    })
+  }
+
   if (overlay.petPicker) {
     widgets.push({
       id: 'pet-picker',
@@ -388,7 +400,7 @@ export function FloatingOverlays({
     widgets.push({
       id: 'completions',
       render: () => (
-        <FloatBox color={theme.color.primary}>
+        <FloatBox color={theme.color.border}>
           {/* No painted panel fill: FloatBox is `opaque`, so rows sit on the
               terminal's own background — the one color that is always right
               on a canvas we don't own (a full completionBg fill was the lone
@@ -399,9 +411,8 @@ export function FloatingOverlays({
             {(() => {
               const visible = completions.slice(start, start + viewportSize)
               // Two-column grid: the name track auto-sizes to the widest
-              // visible command, so descriptions align — and wrapped
-              // description lines stay inside their own column instead of
-              // running under the names.
+              // visible command, so descriptions align; one row per entry keeps
+              // the menu height equal to the viewport.
               const nameW = Math.max(...visible.map(item => stringWidth(item.display))) + 2
 
               return visible.map((item, i) => {
@@ -416,7 +427,7 @@ export function FloatingOverlays({
                     width="100%"
                   >
                     <Box flexShrink={0} width={nameW}>
-                      <Text bold color={theme.color.label}>
+                      <Text bold={active} color={active ? theme.color.accent : theme.color.label}>
                         {' '}
                         {item.display}
                       </Text>
@@ -426,7 +437,11 @@ export function FloatingOverlays({
                       // tone — label vs muted are near-twins on some skins,
                       // which made command and description read as one run.
                       // Active row: meta rides the chip, so it uses row ink.
-                      <Text backgroundColor={row.backgroundColor} color={active ? row.color : theme.color.statusFg}>
+                      <Text
+                        backgroundColor={row.backgroundColor}
+                        color={active ? row.color : theme.color.muted}
+                        wrap="truncate-end"
+                      >
                         {item.meta}
                       </Text>
                     ) : null}

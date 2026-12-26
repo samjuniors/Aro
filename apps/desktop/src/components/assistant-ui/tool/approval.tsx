@@ -1,14 +1,12 @@
 'use client'
 
-import { useAuiState } from '@assistant-ui/react'
 import { useStore } from '@nanostores/react'
-import { AnimatePresence, motion } from 'motion/react'
+import { motion } from 'motion/react'
 import { createContext, type FC, useCallback, useContext, useMemo, useRef, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
 import { IconChevronDown as AroChevronDown, IconCheck } from '@/aro/Icons'
 import { Button as AroButton } from '@/aro/ui'
-import { SCAFFOLD_LABEL_CLASS, ScaffoldRow } from '@/components/chat/scaffold-row'
 import { CardStack, type CardStackAction } from '@/components/ui/card-stack'
 import {
   Dialog,
@@ -36,12 +34,6 @@ import {
   sessionApprovalRequests,
   sessionApprovalStackSize
 } from '@/store/prompts'
-import { $showToolActivity } from '@/store/tool-activity'
-import { setToolDisclosureOpen } from '@/store/tool-view'
-
-import { isApprovalActivity } from './approval-activity'
-import { toolEntryDisclosureId } from './fallback-model/targets'
-import { isToolCallPart, summarizeToolRun } from './run-summary'
 
 type ApprovalChoice = 'once' | 'session' | 'always' | 'deny'
 export const ApprovalPlacementContext = createContext<'inline' | 'floating'>('inline')
@@ -68,101 +60,8 @@ export const PendingApprovalStack: FC = () => {
       initial={false}
       transition={reduced || requests.length ? { duration: 0 } : { duration: 0.22, ease: 'easeInOut' }}
     >
-      <ApprovalActivity floating={placement === 'floating'} visible={requests.length > 0} />
       <ApprovalQueue floating={placement === 'floating'} requests={requests} total={total} />
     </motion.section>
-  )
-}
-
-function ApprovalActivity({ floating, visible }: { floating: boolean; visible: boolean }) {
-  const { t } = useI18n()
-  const reduced = useMotionReduced()
-  const showToolActivity = useStore($showToolActivity)
-
-  const summary = useAuiState(state => {
-    if (!visible) {
-      return ''
-    }
-
-    const start = state.thread.messages.findLastIndex(message => message.role === 'user')
-
-    const tools = state.thread.messages
-      .slice(start + 1)
-      .filter(message => message.role === 'assistant')
-      .flatMap(message => message.content.filter(isToolCallPart).filter(isApprovalActivity))
-
-    return tools.length
-      ? summarizeToolRun(
-          tools,
-          tools.some(tool => tool.result === undefined)
-        )
-      : ''
-  })
-
-  const disclosureIds = useAuiState(state => {
-    if (!visible) {
-      return ''
-    }
-
-    const start = state.thread.messages.findLastIndex(message => message.role === 'user')
-
-    return state.thread.messages
-      .slice(start + 1)
-      .filter(message => message.role === 'assistant')
-      .flatMap(message =>
-        message.content
-          .filter(isToolCallPart)
-          .filter(isApprovalActivity)
-          .map(tool => toolEntryDisclosureId(message.id, tool))
-      )
-      .join('\n')
-  })
-
-  // The pending approval stays. The run summary beside it is tool feed and
-  // follows display.tool_progress alongside the other process rows.
-  if (!showToolActivity) {
-    return null
-  }
-
-  return (
-    <AnimatePresence initial={false}>
-      {visible && (
-        <motion.div
-          animate={{ height: 'auto', opacity: 1 }}
-          className="overflow-hidden"
-          exit={{ height: 0, opacity: 0 }}
-          // Enter instantly: the approval controls sit below this row, so a growing
-          // row would shove them while the user reaches for them (DESIGN.md 14.1).
-          initial={{ height: 'auto', opacity: 1 }}
-          key="activity"
-          transition={{ duration: reduced ? 0 : 0.22, ease: 'easeInOut' }}
-        >
-          <div
-            className={cn('mb-1 min-w-0', floating && 'rounded-control bg-(--ui-chat-surface-background)')}
-            data-approval-activity=""
-            data-glass-opaque={floating ? '' : undefined}
-            data-tool-summary=""
-          >
-            <ScaffoldRow
-              onToggle={
-                disclosureIds
-                  ? () => {
-                      for (const id of disclosureIds.split('\n')) {
-                        setToolDisclosureOpen(id, true)
-                      }
-                    }
-                  : undefined
-              }
-              open={false}
-            >
-              <span className={cn(SCAFFOLD_LABEL_CLASS, 'truncate')}>
-                {summary || t.assistant.approval.jumpToApproval}
-              </span>
-            </ScaffoldRow>
-          </div>
-        </motion.div>
-      )}
-    </AnimatePresence>
   )
 }
 

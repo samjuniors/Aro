@@ -4,43 +4,6 @@ import { defineLocale, type TranslationOverrides } from './define-locale'
 import { introEs } from './intro-es'
 
 export const esOverrides = {
-  sharedMetrics: {
-    consentTitle: '¿Nos ayudas a mejorar OLYQA?',
-    consentBody:
-      'Las métricas compartidas solo contienen contadores acotados. Nunca prompts, archivos, rutas ni textos de error. La recopilación es local. Enviarlas a Nous es una aceptación aparte.',
-    whatIsCollected: 'Qué se recopila',
-    collectedIntro: 'Solo contadores acotados:',
-    collectedActivity: 'Actividad, duración de sesiones, resultados y clases de error',
-    collectedModels: 'Rutas de modelo y totales de tokens',
-    collectedNames: 'Nombres de herramientas, comandos y elementos del catálogo integrados',
-    collectedMilestones: 'Recuentos de configuración agrupados',
-    collectedReliability:
-      'Resultados y duración de actualizaciones, fallos, velocidad de inicio y de respuesta, estado de las plataformas de mensajería',
-    collectedUsage:
-      'Cómo se usa OLYQA: precisión y eficiencia del agente (ediciones acertadas, bucles, recuperaciones, tokens y llamadas a herramientas por tarea, cortes de caché), tiempo activo por superficie y modo de Desktop, qué áreas, acciones y ajustes de la app se usan, se cierran enseguida o se desactivan, y resultados de la configuración de proveedores',
-    collectedMachine:
-      'Datos generales del equipo: rango de RAM, tipo de GPU, antigüedad y canal de la versión de OLYQA, actualizaciones pendientes, si se usa un servidor de modelos local',
-    installId:
-      'Al enviar, cada paquete diario se sube al servicio de telemetría de Nous. Los paquetes llevan el ID de instalación de este perfil: un UUID aleatorio y estable sin información personal, que se restablece al borrar el directorio de métricas compartidas.',
-    consentWindow:
-      'Solo se envían los paquetes cuyo periodo de recopilación completo cae dentro de una ventana de consentimiento registrada; los datos de antes de aceptar, o de cualquier intervalo con el envío desactivado, se quedan en este equipo. Puedes volver a desactivar el envío cuando quieras.',
-    readDocs: 'Leer todos los detalles',
-    share: 'Recopilar y enviar a Nous',
-    local: 'Recopilar solo en local',
-    off: 'No, gracias',
-    changeLater: 'Puedes cambiarlo cuando quieras en Ajustes → Seguridad.',
-    saveFailed: 'No se pudo guardar tu elección',
-    collectLabel: 'Recopilar estadísticas de uso',
-    collectDesc:
-      'Contadores acotados guardados en este dispositivo. Nunca prompts, archivos, rutas ni textos de error.',
-    sendLabel: 'Enviar estadísticas de uso a Nous',
-    sendDesc:
-      'Sube cada paquete diario al servicio de telemetría de Nous. Solo se envían datos de una ventana de consentimiento. Requiere la recopilación activada.',
-    unavailable: 'Actualiza el backend de OLYQA para cambiar este ajuste.',
-    stripBody: 'Solo contadores acotados, nunca prompts ni archivos.',
-    stripChoices: { share: 'Enviar a Nous', local: 'Solo local', off: 'No, gracias' },
-    stripDetails: 'Detalles'
-  },
   intro: introEs,
   connectors: {
     title: 'Conecta tus apps',
@@ -650,7 +613,7 @@ export const esOverrides = {
       'Tu paquete se subió de forma privada. Comparte el enlace de abajo en tu hilo de soporte para que el equipo pueda ver tus registros.',
     failedTitle: 'Error al subir',
     failedHint:
-      'También puedes ejecutar `hermes debug share --nous` desde una terminal, o `hermes debug share --local` para mostrar el informe sin subirlo.',
+      'También puedes ejecutar `olyqa debug share --nous` desde una terminal, o `olyqa debug share --local` para mostrar el informe sin subirlo.',
     handoffLead: 'Continúa la conversación en:',
     links: {
       github: 'Issues de GitHub',
@@ -4107,7 +4070,19 @@ export const esOverrides = {
     cost: 'Costo de la sesión',
     review: 'Revisar',
     audit: 'Auditoría',
-    details: 'Detalles'
+    details: 'Detalles',
+    activity: {
+      code: 'Editando código',
+      delegate: 'Delegando trabajo',
+      files: 'Buscando',
+      image: 'Mirando una imagen',
+      run: 'Ejecutando un comando',
+      tool: 'Usando una herramienta',
+      web: 'Navegando por la web',
+      writing: 'Escribiendo'
+    },
+    moods: ['Pensando', 'Ajustando', 'Bosquejando', 'Desenredando', 'Indagando', 'Tejiendo', 'Puliendo'],
+    runningTasks: count => `${count} ${count === 1 ? 'tarea en curso' : 'tareas en curso'}`
   },
   aroHub: {
     hubAria: 'Centro de habilidades de OLYQA',
@@ -5155,9 +5130,9 @@ export const esOverrides = {
     versionDetailsDistributionDesktopMsix: 'Aplicación de escritorio (MSIX)',
     versionDetailsDistributionDesktopInstaller: 'Aplicación de escritorio (instalador)',
     versionDetailsDistributionSourceInstaller: 'Código fuente (script de instalación)',
-    versionDetailsDistributionSourceInstallerDesktop: 'Código fuente (script de instalación) + hermes desktop',
+    versionDetailsDistributionSourceInstallerDesktop: 'Código fuente (script de instalación) + olyqa desktop',
     versionDetailsDistributionSource: 'Código fuente',
-    versionDetailsDistributionSourceDesktop: 'Código fuente + hermes desktop',
+    versionDetailsDistributionSourceDesktop: 'Código fuente + olyqa desktop',
     versionDetailsDistributionStore: 'Microsoft Store',
     versionDetailsRuntime: 'Entorno de ejecución',
     versionDetailsRuntimeEmbedded: 'Entorno de ejecución integrado',

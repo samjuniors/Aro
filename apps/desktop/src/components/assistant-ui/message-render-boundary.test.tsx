@@ -43,11 +43,13 @@ class RecordingBoundary extends Component<{ children: ReactNode }, { error: Erro
 const lookupErrors = [
   ['useClientLookup', lookupError],
   ['tapClientLookup', new Error('tapClientLookup: Index 2 out of bounds (length: 2)')],
-  ['tapClientResource', new Error('tapClientResource: Index 2 out of bounds (length: 2)')]
+  ['tapClientResource', new Error('tapClientResource: Index 2 out of bounds (length: 2)')],
+  ['text part type', new Error('MessagePartText can only be used inside text or reasoning message parts.')],
+  ['reasoning part type', new Error('MessagePartReasoning can only be used inside reasoning message parts.')]
 ] as const
 
 describe('MessageRenderBoundary', () => {
-  it.each(lookupErrors)('swallows the transient %s out-of-bounds store race', (_label, error) => {
+  it.each(lookupErrors)('swallows the transient %s store race', (_label, error) => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
 
     const { container } = render(

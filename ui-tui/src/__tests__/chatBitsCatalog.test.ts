@@ -19,11 +19,11 @@ describe('chatBits catalog', () => {
     applyLocale('xx', {
       lang: 'xx',
       surface: 'tui',
-      messages: { 'chatBits.entry.noTty': 'kein TTY', 'chatBits.branding.mcpSummary': '{0} MCPs' }
+      messages: { 'chatBits.entry.noTty': 'kein TTY', 'chatBits.branding.inCategoriesOther': 'in {0} Kategorien' }
     })
 
     expect(messages().chatBits.entry.noTty).toBe('kein TTY')
-    expect(messages().chatBits.branding.mcpSummary(2)).toBe('2 MCPs')
+    expect(messages().chatBits.branding.inCategoriesOther(2)).toBe('in 2 Kategorien')
     expect(t('chatBits.thinking.thinking')).toBe('Thinking')
 
     resetLocale()

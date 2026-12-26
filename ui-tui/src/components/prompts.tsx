@@ -88,6 +88,15 @@ export function approvalAction(
   return { kind: 'noop' }
 }
 
+const diffLineStyle = (line: string, t: Theme) =>
+  /^(?:\+\+\+|---|@@)/.test(line)
+    ? { color: t.color.muted }
+    : line.startsWith('+')
+      ? { backgroundColor: t.color.diffAdded, color: t.color.diffAddedWord }
+      : line.startsWith('-')
+        ? { backgroundColor: t.color.diffRemoved, color: t.color.diffRemovedWord }
+        : { color: t.color.text }
+
 export function ApprovalPrompt({ cols = 80, onChoice, req, t }: ApprovalPromptProps) {
   const T = useT()
   const [sel, setSel] = useState(0)
@@ -114,16 +123,17 @@ export function ApprovalPrompt({ cols = 80, onChoice, req, t }: ApprovalPromptPr
 
   const shown = rawLines.slice(0, CMD_PREVIEW_LINES)
   const overflow = rawLines.length - shown.length
+  const isDiff = /^@@ /m.test(req.command)
 
   return (
-    <Box borderColor={t.color.warn} borderStyle="double" flexDirection="column" paddingX={1}>
+    <Box borderColor={t.color.warn} borderStyle="round" flexDirection="column" paddingX={1}>
       <Text bold color={t.color.warn}>
         {T.prompt.approval.title} · {req.description}
       </Text>
 
-      <Box flexDirection="column" paddingLeft={1}>
+      <Box flexDirection="column" marginTop={1} paddingLeft={1}>
         {shown.map((line, i) => (
-          <Text color={t.color.text} key={i} wrap="truncate-end">
+          <Text key={i} wrap="truncate-end" {...(isDiff ? diffLineStyle(line, t) : { color: t.color.text })}>
             {line || ' '}
           </Text>
         ))}
@@ -131,18 +141,20 @@ export function ApprovalPrompt({ cols = 80, onChoice, req, t }: ApprovalPromptPr
         {overflow > 0 ? <Text color={t.color.muted}>{T.prompt.approval.moreLines(overflow)}</Text> : null}
       </Box>
 
-      <Text />
-
-      {opts.map((o, i) => (
-        <Text key={o}>
-          <Text color={t.color.muted} {...chipRowProps(t, sel === i)}>
-            {sel === i ? '▸ ' : '  '}
-            {i + 1}. {approvalLabels()[o]}
+      <Box flexDirection="column" marginTop={1}>
+        {opts.map((o, i) => (
+          <Text key={o}>
+            <Text color={t.color.muted} {...chipRowProps(t, sel === i)}>
+              {sel === i ? '▸ ' : '  '}
+              {i + 1}. {approvalLabels()[o]}
+            </Text>
           </Text>
-        </Text>
-      ))}
+        ))}
+      </Box>
 
-      <Text color={t.color.muted}>↑/↓ select · Enter confirm · 1-{opts.length} quick pick · Esc/Ctrl+C deny</Text>
+      <Box marginTop={1}>
+        <Text color={t.color.muted}>↑/↓ select · Enter confirm · 1-{opts.length} quick pick · Esc/Ctrl+C deny</Text>
+      </Box>
     </Box>
   )
 }
@@ -417,9 +429,9 @@ export function ConfirmPrompt({ onCancel, onConfirm, req, t }: ConfirmPromptProp
   ]
 
   return (
-    <Box borderColor={accent} borderStyle="double" flexDirection="column" paddingX={1}>
+    <Box borderColor={accent} borderStyle="round" flexDirection="column" paddingX={1}>
       <Text bold color={accent}>
-        {req.danger ? '⚠' : '?'} {req.title}
+        {req.danger ? '!' : '?'} {req.title}
       </Text>
 
       {req.detail ? (
