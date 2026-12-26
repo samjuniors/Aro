@@ -29,6 +29,7 @@ import {
   hostedCardKey,
   localServerName
 } from './derive'
+import { GithubCard } from './github-card'
 import { HostedConnectorDialog } from './hosted-dialog'
 import { LocalConnectorDialog } from './local-dialog'
 import { RemoveServerConfirm } from './local-slots'
@@ -239,7 +240,12 @@ export function ConnectorsTab({ gateway, profile }: ConnectorsTabProps) {
         filter={filter}
         hostedFailed={hosted.phase === 'failed'}
         loading={(hosted.phase === 'loading' || mcp.configLoading || mcp.catalogLoading) && cards.length === 0}
-        notices={<HostedNotice hasGuest={freeTier?.has_guest === true} phase={hosted.phase} />}
+        notices={
+          <>
+            <GithubCard />
+            <HostedNotice hasGuest={freeTier?.has_guest === true} phase={hosted.phase} />
+          </>
+        }
         onFilterChange={setFilter}
         onOpen={card => setOpenKey(cardKey(card))}
         onPrefetch={card => {

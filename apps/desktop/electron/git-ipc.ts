@@ -32,6 +32,7 @@ import {
   removeWorktree,
   switchBranch
 } from './git-worktree-ops'
+import { finishGithubLogin, githubAccount, openGithubRepo, startGithubLogin } from './github-workspace'
 
 export interface GitIpcDeps {
   resolveGitBinary: () => string
@@ -101,6 +102,12 @@ export function registerGitIpc({ resolveGitBinary, resolveGhBinary }: GitIpcDeps
   ipcMain.handle('hermes:git:review:shipInfo', async (_event, repoPath) => reviewShipInfo(repoPath, resolveGhBinary()))
   ipcMain.handle('hermes:git:review:prChecks', async (_event, repoPath) => reviewPrChecks(repoPath, resolveGhBinary()))
   ipcMain.handle('hermes:git:githubRepos', async () => githubRepos(resolveGhBinary()))
+  ipcMain.handle('hermes:git:openGithubRepo', async (_event, target) =>
+    openGithubRepo(target, resolveGitBinary(), resolveGhBinary())
+  )
+  ipcMain.handle('hermes:git:githubAccount', async () => githubAccount(resolveGhBinary()))
+  ipcMain.handle('hermes:git:githubLogin', async (_event, cloud) => startGithubLogin(resolveGhBinary(), cloud === true))
+  ipcMain.handle('hermes:git:githubLoginDone', async () => finishGithubLogin())
   ipcMain.handle('hermes:git:review:prList', async (_event, repoPath, branches, numbers) =>
     reviewPrList(repoPath, resolveGhBinary(), branches, numbers)
   )

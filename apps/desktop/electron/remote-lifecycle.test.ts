@@ -77,8 +77,8 @@ function ownedLock(over: any = {}) {
     pid: 333,
     port: 40000,
     profile: '',
-    hermesPath: '~/.local/bin/hermes',
-    hermesHome: '~/.hermes',
+    hermesPath: '~/.local/bin/olyqa',
+    hermesHome: '~/.olyqa',
     logPath: spawnLogPath(OWNERSHIP_ID, SPAWN_NONCE),
     tokenFingerprint: fingerprintToken('stored-token'),
     startedAt: '2026-07-14T00:00:00.000Z',
@@ -395,6 +395,15 @@ test('locateHermes falls back to ~/.local/bin/hermes when the login-shell probe 
   ])
 
   assert.equal(await locateHermes(ssh, ''), '~/.local/bin/hermes')
+})
+
+test('locateHermes finds the command the current installer creates, before an older one', async () => {
+  const ssh = fakeSsh([
+    [/command -v olyqa/, ''],
+    [/\[ -x .*\.local\/bin\/(olyqa|hermes)/, 'OK']
+  ])
+
+  assert.equal(await locateHermes(ssh, ''), '~/.local/bin/olyqa')
 })
 
 test('locateHermes tries the conventional venv path last', async () => {

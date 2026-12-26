@@ -225,8 +225,8 @@ async function locateHermes(ssh, remoteHermesPath) {
 
     const err: any = new Error(
       `The OLYQA path you set is not an executable on the remote host: "${remoteHermesPath}". ` +
-        'Check the path (it must be the full path to the `hermes` binary on the remote, e.g. ' +
-        '~/hermes-agent/.venv/bin/hermes), or clear it to auto-detect.'
+        'Check the path (it must be the full path to the `olyqa` command on the remote, e.g. ' +
+        '~/.local/bin/olyqa), or clear it to auto-detect.'
     )
 
     err.kind = 'hermes-not-found'
@@ -236,7 +236,7 @@ async function locateHermes(ssh, remoteHermesPath) {
   const candidates: string[] = []
 
   try {
-    const found = (await ssh.exec(`bash -lc ${shq('command -v hermes')}`)).trim()
+    const found = (await ssh.exec(`bash -lc ${shq('command -v olyqa || command -v hermes')}`)).trim()
 
     if (found) {
       candidates.push(found.split('\n').pop().trim())
@@ -246,7 +246,9 @@ async function locateHermes(ssh, remoteHermesPath) {
   }
 
   // Fallback candidates when the login-shell probe misses: the installer's
-  // command locations (scripts/install.sh) — per-user, root/FHS, legacy venv.
+  // command locations (scripts/install.sh) — per-user, root/FHS — then the names used before 1.0.
+  candidates.push('~/.local/bin/olyqa')
+  candidates.push('/usr/local/bin/olyqa')
   candidates.push('~/.local/bin/hermes')
   candidates.push('/usr/local/bin/hermes')
   candidates.push('~/.hermes/hermes-agent/venv/bin/hermes')
@@ -304,13 +306,17 @@ async function probeRemotePlatform(ssh) {
 }
 
 // The HERMES_HOME the remote dashboard will use (explicit env wins, else
-// ~/.hermes). Recorded in the lockfile so a future reuse can tell it's the same
+// ~/.olyqa, or the folder an install from before that name still uses). Recorded in the lockfile so a future reuse can tell it's the same
 // state store; best-effort.
+const REMOTE_HOME_PROBE =
+  'home=${HERMES_HOME:-}; for d in "$HOME/.olyqa" "$HOME/.aro" "$HOME/.hermes"; do [ -n "$home" ] || { [ -d "$d" ] && home=$d; }; done; ' +
+  'echo "${home:-$HOME/.olyqa}"'
+
 async function probeRemoteHermesHome(ssh) {
   try {
-    const out = (await ssh.exec('echo "${HERMES_HOME:-$HOME/.hermes}"')).trim().split('\n').pop()
+    const out = (await ssh.exec(REMOTE_HOME_PROBE)).trim().split('\n').pop()
 
-    return out || '~/.hermes'
+    return out || '~/.olyqa'
   } catch (cause) {
     const error: any = new Error('Could not resolve the remote OLYQA home.')
     error.kind = 'transient-transport-error'
@@ -1171,10 +1177,10 @@ function buildSpawnCommand(hermesPath, profile, opts: any = {}) {
   const tokenArg = tokenFilePath ? ` --ssh-session-token-file ${expandRemotePath(tokenFilePath)}` : ''
   const ownerArg = opts.spawnNonce ? ` --ssh-owner-nonce ${validateSpawnNonce(opts.spawnNonce)}` : ''
   const subCmd = `serve --isolated --host 127.0.0.1 --port 0${tokenArg}${ownerArg}`
-  const marker = expandRemotePath(`${remoteInstallRoot(opts.hermesHome || '~/.hermes')}/.hermes-update-in-progress`)
+  const marker = expandRemotePath(`${remoteInstallRoot(opts.hermesHome || '~/.olyqa')}/.hermes-update-in-progress`)
 
   const updateMutex = expandRemotePath(
-    `${remoteInstallRoot(opts.hermesHome || '~/.hermes')}/.hermes-update-in-progress.mutex`
+    `${remoteInstallRoot(opts.hermesHome || '~/.olyqa')}/.hermes-update-in-progress.mutex`
   )
 
   // The marker probe, ownership reservation, process creation, and initial
@@ -1307,7 +1313,7 @@ async function spawnRemoteDashboard(
     profile,
     token,
     ownershipId,
-    hermesHome = '~/.hermes',
+    hermesHome = '~/.olyqa',
     guestOnboarding = false,
     assertInstallClear = async () => {}
   }
