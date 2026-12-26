@@ -118,7 +118,7 @@ Each platform's setup page walks through what to do once you're there.
 
 ## Plugins
 
-- **[Plugin System](../user-guide/features/plugins.md)** — Extend OLYQA with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.aro/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
+- **[Plugin System](../user-guide/features/plugins.md)** — Extend OLYQA with custom tools, lifecycle hooks, and CLI commands without modifying core code. Plugins are discovered from `~/.olyqa/plugins/`, project-local `.hermes/plugins/`, and pip-installed entry points.
 - **[Build a Plugin](../developer-guide/plugins/index.md)** — Step-by-step guide for creating OLYQA plugins with tools, hooks, and CLI commands.
 
 ## Training & Evaluation

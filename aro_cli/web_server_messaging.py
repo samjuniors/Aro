@@ -373,8 +373,8 @@ def _restart_gateway_after_whatsapp_onboarding(profile: Optional[str] = None) ->
     return _restart_gateway_after(profile, what="WhatsApp onboarding", label="WhatsApp onboarding")
 
 
-_TELEGRAM_ONBOARDING_DEFAULT_URL = "https://setup.hermes-agent.nousresearch.com"
-_TELEGRAM_ONBOARDING_USER_AGENT = f"HermesDashboard/{get_version_info().base_version}"
+_TELEGRAM_ONBOARDING_DEFAULT_URL = ""
+_TELEGRAM_ONBOARDING_USER_AGENT = f"OlyqaDashboard/{get_version_info().base_version}"
 
 
 @dataclass

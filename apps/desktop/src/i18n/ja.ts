@@ -3150,7 +3150,7 @@ export const ja = defineLocale({
       'ゲートウェイ URL を入力してください。OLYQA Desktop がトークンとブラウザーサインインのどちらが必要かを検出します。',
     remoteUrlTitle: 'ゲートウェイ URL',
     remoteUrlDesc: 'OLYQA ゲートウェイのベース URL を使用します。リモートの場合は https:// を含めてください。',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'ゲートウェイ認証方式を検出中...',
     probeError: 'その OLYQA ゲートウェイに到達できませんでした。',
     identityProvider: 'ID プロバイダー',
@@ -3915,7 +3915,7 @@ export const ja = defineLocale({
       reject: '拒否',
       alwaysTitle: 'このコマンドを常に許可しますか？',
       alwaysDescription: pattern =>
-        `これにより "${pattern}" パターンが永続的な許可リスト (~/.aro/config.yaml) に追加されます。OLYQA はこのセッションや将来のセッションで、このようなコマンドについて再度尋ねません。`,
+        `これにより "${pattern}" パターンが永続的な許可リスト (~/.olyqa/config.yaml) に追加されます。OLYQA はこのセッションや将来のセッションで、このようなコマンドについて再度尋ねません。`,
       alwaysAllow: '常に許可'
     },
     clarify: {

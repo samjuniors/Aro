@@ -68,7 +68,7 @@ Select **WeCom** and follow the prompts. The wizard will guide you through:
 
 #### Option B: Manual Configuration
 
-Add the following to `~/.aro/.env`:
+Add the following to `~/.olyqa/.env`:
 
 ```bash
 WECOM_BOT_ID=your-bot-id

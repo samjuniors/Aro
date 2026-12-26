@@ -291,7 +291,7 @@ display:
 
 ## 工具进度通知
 
-在 `~/.aro/config.yaml` 中控制显示多少工具活动信息：
+在 `~/.olyqa/config.yaml` 中控制显示多少工具活动信息：
 
 ```yaml
 display:
@@ -334,7 +334,7 @@ OLYQA 立即确认：
 
 ### 后台进程通知
 
-当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.aro/config.yaml` 中的 `display.background_process_notifications` 控制：
+当运行后台会话的 agent 使用 `terminal(background=true)` 启动长时间运行的进程（服务器、构建等）时，网关可以向你的聊天推送状态更新。通过 `~/.olyqa/config.yaml` 中的 `display.background_process_notifications` 控制：
 
 ```yaml
 display:
@@ -392,7 +392,7 @@ journalctl -u hermes-gateway -f
 除非你确实有此需要，否则避免同时安装用户和系统网关单元。OLYQA 检测到两者同时存在时会发出警告，因为 start/stop/status 行为会变得不明确。
 
 :::info 多个安装
-如果你在同一台机器上运行多个 OLYQA 安装（使用不同的 `HERMES_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.aro` 使用 `hermes-gateway`；其他安装使用 `hermes-gateway-<hash>`。`olyqa gateway` 命令会自动针对当前 `HERMES_HOME` 对应的正确服务。
+如果你在同一台机器上运行多个 OLYQA 安装（使用不同的 `HERMES_HOME` 目录），每个安装都有自己的 systemd 服务名称。默认的 `~/.olyqa` 使用 `hermes-gateway`；其他安装使用 `hermes-gateway-<hash>`。`olyqa gateway` 命令会自动针对当前 `HERMES_HOME` 对应的正确服务。
 :::
 
 ### macOS（launchd）
@@ -402,7 +402,7 @@ olyqa gateway install               # 安装为 launchd agent
 olyqa gateway start                 # 启动服务
 olyqa gateway stop                  # 停止服务
 olyqa gateway status                # 检查状态
-tail -f ~/.aro/logs/gateway.log   # 查看日志
+tail -f ~/.olyqa/logs/gateway.log   # 查看日志
 ```
 
 生成的 plist 文件位于 `~/Library/LaunchAgents/ai.hermes.gateway.plist`。它包含三个环境变量：
@@ -416,7 +416,7 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 :::
 
 :::info 多个安装
-与 Linux systemd 服务类似，每个 `HERMES_HOME` 目录都有自己的 launchd 标签。默认的 `~/.aro` 使用 `ai.hermes.gateway`；其他安装使用 `ai.hermes.gateway-<suffix>`。
+与 Linux systemd 服务类似，每个 `HERMES_HOME` 目录都有自己的 launchd 标签。默认的 `~/.olyqa` 使用 `ai.hermes.gateway`；其他安装使用 `ai.hermes.gateway-<suffix>`。
 :::
 
 ## 平台专属工具集
@@ -477,7 +477,7 @@ launchd plist 是静态的——如果你在配置网关后安装了新工具（
 
 当适配器暂停时，检查：
 
-1. **网关日志**（`~/.aro/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
+1. **网关日志**（`~/.olyqa/logs/gateway.log` 或 systemd / launchd 单元日志）。搜索平台名称以及 `circuit breaker`、`paused` 或 `disabled`。触发事件包含失败次数和最后一个错误。
 2. **`/platform list`** 输出——显示当前状态和最后原因。
 3. **提供商状态页面**（Telegram bot API 状态、Discord 状态等）。熔断器触发是因为平台不健康；在平台恢复之前不要尝试恢复。
 

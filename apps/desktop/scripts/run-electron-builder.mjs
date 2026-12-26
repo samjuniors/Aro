@@ -54,11 +54,7 @@ export function validatePreparedBuilderArgs(args, inputs) {
       if (!inputs.target.endsWith(`-${arg.slice(2)}`)) throw preparationRequired(`Conflicting package architecture: ${arg}`)
       continue
     }
-    if (arg === '--publish' || arg === '-p') {
-      if (args[++index] !== 'never') throw new Error('Publishing belongs to the release adapter')
-      continue
-    }
-    if (arg === '--dir' || arg === '--publish=never' || arg === '--') continue
+    if (arg === '--dir' || arg === '--') continue
     if (/^(?:-c|--config)\.(?:extraMetadata\.(?:version|shortVersion|shortVersionWindows)|directories\.output|mac\.identity)=/.test(arg)) continue
     if (!arg.startsWith('-') && inputs.formats.includes(arg)) continue
     throw preparationRequired(`Argument is not admitted by prepared packaging: ${arg}`)
@@ -133,10 +129,28 @@ function selectedPlatform(args) {
   return platforms[0] || process.platform
 }
 
+/**
+ * The strict invocation adds its own `--publish never`. A second one makes electron-builder read
+ * ['never', 'never'], which is not 'never', so it publishes outside pull requests.
+ * @param {string[]} args @returns {string[]}
+ */
+function withoutPublishNever(args) {
+  const kept = []
+  for (let index = 0; index < args.length; index++) {
+    const [flag, inline] = args[index].split('=')
+    if (flag !== '--publish' && flag !== '-p') {
+      kept.push(args[index])
+      continue
+    }
+    if ((inline ?? args[++index]) !== 'never') throw new Error('Publishing belongs to the release adapter')
+  }
+  return kept
+}
+
 /** @param {string[]} args @param {{ spawn?: typeof spawnSync }} [options] @returns {number} */
 export function runElectronBuilder(args, { spawn = spawnSync } = {}) {
   const validateOnly = args.includes('--validate-only')
-  args = args.filter(arg => arg !== '--validate-only')
+  args = withoutPublishNever(args.filter(arg => arg !== '--validate-only'))
   const manifest = takeOption(args, '--prepared')
   const nativeDeps = takeOption(args, '--native-deps')
   if (validateOnly && !manifest) throw preparationRequired('--validate-only requires --prepared')

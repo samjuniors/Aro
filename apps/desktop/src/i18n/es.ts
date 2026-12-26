@@ -4063,6 +4063,16 @@ export const esOverrides = {
     addConnector: 'Añadir un conector'
   },
   aroWorkStrip: {
+    pr: number => `Pull request #${number}`,
+    checks: {
+      cancel: count => `${count} canceladas`,
+      fail: count => `${count} fallidas`,
+      pass: count => `${count} correctas`,
+      pending: count => `${count} en curso`,
+      skipping: count => `${count} omitidas`
+    },
+    noChecks: 'No se ha ejecutado ninguna comprobación en este pull request.',
+    openPr: 'Abrir en GitHub',
     ready: 'Listo',
     working: 'Trabajando',
     waiting: 'Esperándote',
@@ -5309,7 +5319,7 @@ export const esOverrides = {
       'Introduce la URL de tu gateway. OLYQA Desktop detectará si necesita un token o iniciar sesión en el navegador.',
     remoteUrlTitle: 'URL del gateway',
     remoteUrlDesc: 'Usa la URL base del gateway de OLYQA e incluye https:// si es remoto.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detectando la autenticación del gateway…',
     probeError:
       'OLYQA no puede llegar a esa dirección. Comprueba la URL y que el otro equipo esté ejecutando OLYQA; las opciones de inicio de sesión aparecen cuando responde.',
@@ -6301,7 +6311,7 @@ export const esOverrides = {
       reject: 'Rechazar',
       alwaysTitle: '¿Permitir siempre este comando?',
       alwaysDescription: pattern =>
-        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.aro/config.yaml). OLYQA no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
+        `Esto añade el patrón “${pattern}” a tu allowlist permanente (~/.olyqa/config.yaml). OLYQA no volverá a preguntar por comandos como este, ni en esta sesión ni en futuras.`,
       alwaysAllow: 'Permitir siempre'
     },
     clarify: {

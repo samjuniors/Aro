@@ -30,13 +30,13 @@ Docker 与 OLYQA 的交集有两种截然不同的方式：
 如果这是你第一次运行 OLYQA，请在宿主机上创建一个数据目录，并以交互方式启动容器以运行设置向导：
 
 ```sh
-mkdir -p ~/.aro
+mkdir -p ~/.olyqa
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent setup
 ```
 
-这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.aro/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
+这将进入设置向导，向导会提示你输入 API 密钥并将其写入 `~/.olyqa/.env`。你只需执行一次。强烈建议此时为 gateway 配置一个聊天系统。
 
 ## 以 gateway 模式运行
 
@@ -46,7 +46,7 @@ docker run -it --rm \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   nousresearch/hermes-agent gateway run
 ```
@@ -59,7 +59,7 @@ docker run -d \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   -e API_SERVER_ENABLED=true \
   -e API_SERVER_HOST=0.0.0.0 \
@@ -78,7 +78,7 @@ docker run -d \
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   -p 9119:9119 \
   -e HERMES_DASHBOARD=1 \
@@ -128,7 +128,7 @@ Dashboard 由 s6 监管：若进程崩溃，`s6-supervise` 会在短暂退避后
 
 ```sh
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent
 ```
 
@@ -140,7 +140,7 @@ docker run -it --rm \
 
 ## 持久化卷
 
-`/opt/data` 卷是所有 OLYQA 状态的唯一数据来源。它映射到宿主机的 `~/.aro/` 目录，包含：
+`/opt/data` 卷是所有 OLYQA 状态的唯一数据来源。它映射到宿主机的 `~/.olyqa/` 目录，包含：
 
 | 路径 | 内容 |
 |------|----------|
@@ -172,7 +172,7 @@ docker run -it --rm \
 
 ## 多 profile 支持
 
-OLYQA 支持[多个 profile](../reference/profile-commands.md)——独立的 `~/.aro/` 子目录，让你可以从单个安装运行独立的 agent（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个 profile 当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个 profile**。
+OLYQA 支持[多个 profile](../reference/profile-commands.md)——独立的 `~/.olyqa/` 子目录，让你可以从单个安装运行独立的 agent（不同的 SOUL、skills、memory、sessions、credentials）。**在官方 Docker 镜像内，s6 监管树把每个 profile 当作一等受监管服务**，因此推荐部署方式是：**一个容器承载多个 profile**。
 
 每个通过 `olyqa profile create <name>` 创建的 profile 都会获得：
 
@@ -204,7 +204,7 @@ API 密钥从容器内的 `/opt/data/.env` 读取。你也可以直接传递环�
 
 ```sh
 docker run -it --rm \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -e ANTHROPIC_API_KEY="sk-ant-..." \
   -e OPENAI_API_KEY="sk-..." \
   nousresearch/hermes-agent
@@ -231,7 +231,7 @@ services:
       - "8642:8642"   # gateway API
       - "9119:9119"   # dashboard（仅在 HERMES_DASHBOARD=1 时生效）
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     environment:
       - HERMES_DASHBOARD=1
       # 取消注释以直接转发特定环境变量而非使用 .env 文件：
@@ -266,7 +266,7 @@ docker run -d \
   --name hermes \
   --restart unless-stopped \
   --memory=4g --cpus=2 \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -338,7 +338,7 @@ docker rm -f hermes
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -351,7 +351,7 @@ docker compose up -d
 
 ## 技能与凭据文件
 
-当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.md#docker-后端)），OLYQA 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.aro/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 OLYQA 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
+当使用 Docker 作为执行环境时（不是上述方法，而是 agent 在 Docker 沙箱内运行命令——参见 [配置 → Docker 后端](./configuration.md#docker-后端)），OLYQA 为所有工具调用复用单个长期运行的容器，并自动将技能目录（`~/.olyqa/skills/`）和技能声明的所有凭据文件以只读卷的形式绑定挂载到该容器中。技能脚本、模板和引用在沙箱内无需手动配置即可使用，由于容器在 OLYQA 进程的整个生命周期内持续存在，你安装的任何依赖或写入的文件都会在下次工具调用时保留。
 
 SSH 和 Modal 后端也会进行相同的同步——技能和凭据文件在每次命令执行前通过 rsync 或 Modal mount API 上传。
 
@@ -392,7 +392,7 @@ docker build -t my-hermes:latest .
 docker run -d \
   --name hermes \
   --restart unless-stopped \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   my-hermes:latest gateway run
 ```
@@ -413,7 +413,7 @@ services:
     ports:
       - "8642:8642"
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     networks:
       - hermes-net
 
@@ -471,7 +471,7 @@ services:
     ports:
       - "8642:8642"
     volumes:
-      - ~/.aro:/opt/data
+      - ~/.olyqa:/opt/data
     networks:
       - hermes-net
 
@@ -480,7 +480,7 @@ networks:
     driver: bridge
 ```
 
-然后在 `~/.aro/config.yaml` 中，使用**容器名称**作为主机名：
+然后在 `~/.olyqa/config.yaml` 中，使用**容器名称**作为主机名：
 
 ```yaml
 model:
@@ -506,7 +506,7 @@ model:
 ```sh
 docker run -d \
   --name hermes \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   -p 8642:8642 \
   nousresearch/hermes-agent gateway run
 ```
@@ -526,7 +526,7 @@ model:
 docker run -d \
   --name hermes \
   --network host \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 
@@ -578,10 +578,10 @@ model:
 
 ### "Permission denied" 错误
 
-容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `olyqa`（UID 10000）。如果宿主机的 `~/.aro/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
+容器的 stage2 hook 通过 `s6-setuidgid` 在每个受监管的服务内将权限降至非 root 用户 `olyqa`（UID 10000）。如果宿主机的 `~/.olyqa/` 由不同 UID 拥有，请设置 `HERMES_UID`/`HERMES_GID` 以匹配宿主机用户，或确保数据目录可写：
 
 ```sh
-chmod -R 755 ~/.aro
+chmod -R 755 ~/.olyqa
 ```
 
 ### 浏览器工具无法使用
@@ -592,7 +592,7 @@ Playwright 需要共享内存。在 Docker run 命令中添加 `--shm-size=1g`�
 docker run -d \
   --name hermes \
   --shm-size=1g \
-  -v ~/.aro:/opt/data \
+  -v ~/.olyqa:/opt/data \
   nousresearch/hermes-agent gateway run
 ```
 

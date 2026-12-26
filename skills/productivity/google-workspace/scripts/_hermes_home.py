@@ -25,7 +25,7 @@ try:
 except (ModuleNotFoundError, ImportError):
 
     def get_hermes_home() -> Path:
-        """Return the Hermes home directory (default: ~/.aro).
+        """Return the Hermes home directory (default: ~/.olyqa).
 
         Mirrors ``hermes_constants.get_hermes_home()``."""
         val = os.environ.get("ARO_HOME", "").strip() or os.environ.get("HERMES_HOME", "").strip()
@@ -33,8 +33,8 @@ except (ModuleNotFoundError, ImportError):
             return Path(val)
         # Same default as aro_constants; never ~/.hermes (a separate Hermes Agent install).
         if os.name == "nt":
-            return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "aro"
-        return Path.home() / ".aro"
+            return Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "olyqa"
+        return Path.home() / ".olyqa"
 
     def display_hermes_home() -> str:
         """Return a user-friendly ``~/``-shortened display string.

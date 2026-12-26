@@ -13,8 +13,8 @@ from typing import Optional
 
 import httpx
 
-# Nous-hosted pairing API; override for PoC/staging with TELEGRAM_ONBOARDING_URL.
-DEFAULT_API_URL = "https://setup.hermes-agent.nousresearch.com"
+# No default external Hermes/Nous pairing service; opt in via TELEGRAM_ONBOARDING_URL.
+DEFAULT_API_URL = ""
 TELEGRAM_ONBOARDING_URL_ENV = "TELEGRAM_ONBOARDING_URL"
 DEFAULT_BOT_NAME = "OLYQA"
 DEFAULT_POLL_TIMEOUT = 180

@@ -22,7 +22,7 @@ olyqa setup
 olyqa doctor
 ```
 
-Setup publishes the `olyqa` command in `%LOCALAPPDATA%\aro\bin` and adds that folder to your user `PATH`.
+Setup publishes the `olyqa` command in `%LOCALAPPDATA%\olyqa\bin` and adds that folder to your user `PATH`.
 
 If PowerShell refuses to run the script, allow local scripts for your user first:
 
@@ -63,7 +63,7 @@ olyqa update
 olyqa uninstall
 ```
 
-Your data stays in `~/.aro` (Windows: `%LOCALAPPDATA%\aro`) until you delete that folder. It holds your settings, sessions and keys.
+Your data stays in `~/.olyqa` (Windows: `%LOCALAPPDATA%\olyqa`) until you delete that folder. It holds your settings, sessions and keys.
 
 ## Troubleshooting
 

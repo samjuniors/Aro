@@ -172,7 +172,7 @@ olyqa config set gateway.multiplex_profiles true
 olyqa gateway restart
 ```
 
-Equivalently, in the default profile's `~/.aro/config.yaml`:
+Equivalently, in the default profile's `~/.olyqa/config.yaml`:
 
 ```yaml
 gateway:
@@ -440,7 +440,7 @@ Authentication follows the profile named in the URL. Unprefixed endpoints keep
 using the default listener's existing credentials.
 
 - `/p/coder/...` API-server requests must use `API_SERVER_KEY` from
-  `~/.aro/profiles/coder/.env`; the default listener key is rejected. Under
+  `~/.olyqa/profiles/coder/.env`; the default listener key is rejected. Under
   the multiplexer that key only authenticates the prefix — it does not turn on a
   second `api_server` listener in the secondary profile, so you do not need to
   pin `platforms.api_server.enabled: false` in the secondary's `config.yaml`.
@@ -959,18 +959,18 @@ Each profile writes to its own log files:
 
 ```bash
 # Default profile
-tail -f ~/.aro/logs/gateway.log
-tail -f ~/.aro/logs/gateway.error.log
+tail -f ~/.olyqa/logs/gateway.log
+tail -f ~/.olyqa/logs/gateway.error.log
 
 # Named profile
-tail -f ~/.aro/profiles/<name>/logs/gateway.log
-tail -f ~/.aro/profiles/<name>/logs/gateway.error.log
+tail -f ~/.olyqa/profiles/<name>/logs/gateway.log
+tail -f ~/.olyqa/profiles/<name>/logs/gateway.error.log
 ```
 
 Stream every profile's log simultaneously:
 
 ```bash
-tail -f ~/.aro/logs/gateway.log ~/.aro/profiles/*/logs/gateway.log
+tail -f ~/.olyqa/logs/gateway.log ~/.olyqa/profiles/*/logs/gateway.log
 ```
 
 The CLI also has a structured log viewer:
@@ -995,13 +995,13 @@ systemctl --user list-units 'hermes-gateway-*'   # Linux — units
 Every profile keeps its config inside its own directory:
 
 ```
-~/.aro/profiles/<name>/
+~/.olyqa/profiles/<name>/
 ├── .env              # API keys, bot tokens (chmod 600)
 ├── config.yaml       # model, provider, toolsets, gateway settings
 └── SOUL.md           # personality / system prompt
 ```
 
-The default profile uses `~/.aro/` directly with the same three files.
+The default profile uses `~/.olyqa/` directly with the same three files.
 
 Edit them with any editor or via the CLI:
 
@@ -1030,7 +1030,7 @@ to sleep when idle. Two patterns:
 ```bash
 caffeinate -dis                    # block display, idle, and system sleep
 caffeinate -dis -t 28800           # same, auto-exit after 8 hours
-caffeinate -i -w $(cat ~/.aro/gateway.pid) &   # awake while default gateway runs
+caffeinate -i -w $(cat ~/.olyqa/gateway.pid) &   # awake while default gateway runs
 
 # Persistent: run in background and forget
 nohup caffeinate -dis >/dev/null 2>&1 &
@@ -1085,7 +1085,7 @@ To audit:
 
 ```bash
 grep -H 'TELEGRAM_BOT_TOKEN\|DISCORD_BOT_TOKEN' \
-     ~/.aro/.env ~/.aro/profiles/*/.env
+     ~/.olyqa/.env ~/.olyqa/profiles/*/.env
 ```
 
 ## Migrating from per-profile gateways
@@ -1200,7 +1200,7 @@ Older clones that still carry them are flagged by `olyqa profile list`.
 
 1. Stops each secondary profile's standalone gateway and uninstalls its
    service (systemd user/system unit or launchd agent). What was removed is
-   recorded in `~/.aro/gateway_migration.json` for rollback.
+   recorded in `~/.olyqa/gateway_migration.json` for rollback.
 2. Sets `gateway.multiplex_profiles: true` in the **default** profile's
    `config.yaml`.
 3. Restarts the default gateway — or installs and starts it on the same service
@@ -1303,7 +1303,7 @@ If a profile's gateway shows `not running` but a process is still alive:
 
 ```bash
 ps -ef | grep "hermes_cli.*-p <profile>"
-cat ~/.aro/profiles/<profile>/gateway.pid
+cat ~/.olyqa/profiles/<profile>/gateway.pid
 kill -TERM <pid>          # graceful
 kill -KILL <pid>          # if that fails after a few seconds
 <profile> gateway start

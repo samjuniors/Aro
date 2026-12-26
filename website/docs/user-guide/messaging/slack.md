@@ -40,7 +40,7 @@ Mode — all at once.
    ```bash
    olyqa slack manifest --agent-view --write
    ```
-   This writes `~/.aro/slack-manifest.json` and prints paste-in
+   This writes `~/.olyqa/slack-manifest.json` and prints paste-in
    instructions. Existing apps that still use Slack's legacy Assistant view
    can omit `--agent-view` until they are ready to migrate.
 
@@ -204,7 +204,7 @@ Member IDs look like `U01ABC2DEF3`. You need your own Member ID at minimum.
 
 ## Step 8: Configure OLYQA
 
-Add the following to your `~/.aro/.env` file:
+Add the following to your `~/.olyqa/.env` file:
 
 ```bash
 # Required
@@ -294,7 +294,7 @@ Then in Slack:
 1. Open [https://api.slack.com/apps](https://api.slack.com/apps) →
    your OLYQA app
 2. **Features → App Manifest → Edit**
-3. Paste the new contents of `~/.aro/slack-manifest.json`
+3. Paste the new contents of `~/.olyqa/slack-manifest.json`
 4. **Save**. Slack will prompt to reinstall the app if scopes or slash
    commands changed.
 
@@ -363,7 +363,7 @@ If you maintain your Slack manifest by hand and just want the slash
 command list:
 
 ```bash
-olyqa slack manifest --slashes-only > ~/.aro/cache/scratch/slashes.json
+olyqa slack manifest --slashes-only > ~/.olyqa/cache/scratch/slashes.json
 ```
 
 Paste that array into the `features.slash_commands` key of your
@@ -389,7 +389,7 @@ In channels, always @mention the bot to start a conversation. Once the bot is ac
 
 ## Configuration Options
 
-Beyond the required environment variables from Step 8, you can customize Slack bot behavior through `~/.aro/config.yaml`.
+Beyond the required environment variables from Step 8, you can customize Slack bot behavior through `~/.olyqa/config.yaml`.
 
 ### Thread & Reply Behavior
 
@@ -962,7 +962,7 @@ SLACK_BOT_TOKEN=xoxb-workspace1-token,xoxb-workspace2-token,xoxb-workspace3-toke
 SLACK_APP_TOKEN=xapp-your-app-token
 ```
 
-Or in `~/.aro/config.yaml`:
+Or in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -975,7 +975,7 @@ platforms:
 In addition to tokens in the environment or config, OLYQA also loads tokens from an **OAuth token file** at:
 
 ```
-~/.aro/slack_tokens.json
+~/.olyqa/slack_tokens.json
 ```
 
 This file is a JSON object mapping team IDs to token entries:
@@ -1094,7 +1094,7 @@ the gateway will **deny all messages** by default as a safety measure. Never sha
 treat them like passwords.
 :::
 
-- Tokens should be stored in `~/.aro/.env` (file permissions `600`)
+- Tokens should be stored in `~/.olyqa/.env` (file permissions `600`)
 - Rotate tokens periodically via the Slack app settings
 - Audit who has access to your OLYQA config directory
 - Socket Mode means no public endpoint is exposed — one less attack surface

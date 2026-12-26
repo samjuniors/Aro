@@ -36,7 +36,7 @@ olyqa send --to telegram "deploy finished"
 echo "RAM 92%" | olyqa send --to telegram:-1001234567890
 
 # Send a file
-olyqa send --to discord:#ops --file ~/.aro/cache/scratch/report.md
+olyqa send --to discord:#ops --file ~/.olyqa/cache/scratch/report.md
 
 # Attach a subject/header line
 olyqa send --to slack:#eng --subject "[CI] build.log" --file build.log
@@ -186,8 +186,8 @@ msg_id=$(olyqa send --to discord:#ops --json "build started" \
 **Usually no.** For any bot-token platform — Telegram, Discord, Slack,
 Signal, SMS, WhatsApp Cloud API, and most others — `olyqa send` calls
 the platform's REST endpoint directly using credentials from
-`~/.aro/.env` and `~/.aro/config.yaml` (or the equivalent files under
-your resolved OLYQA home — `%LOCALAPPDATA%\aro` on Windows, or the profile
+`~/.olyqa/.env` and `~/.olyqa/config.yaml` (or the equivalent files under
+your resolved OLYQA home — `%LOCALAPPDATA%\olyqa` on Windows, or the profile
 directory when `HERMES_HOME` / `-p` is set). It's a standalone subprocess
 that exits as soon as the message is delivered.
 
@@ -225,7 +225,7 @@ olyqa send --list telegram
 olyqa send --list --json
 ```
 
-The listing is built from `~/.aro/channel_directory.json`, which the
+The listing is built from `~/.olyqa/channel_directory.json`, which the
 gateway refreshes every few minutes while it's running. If you see
 "no channels discovered yet", start the gateway once (`olyqa gateway
 start`) so it can populate the cache.

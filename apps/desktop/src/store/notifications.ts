@@ -233,7 +233,7 @@ export function readableError(
   fallback: string
 ): { message: string; detail?: string; action?: NotificationAction; category: ErrorToastCategory } {
   const raw = error instanceof Error ? error.message : typeof error === 'string' ? error : fallback
-  const unwrapped = raw.match(/Error invoking remote method '[^']+': Error: (.+)$/)?.[1] ?? raw
+  const unwrapped = raw.match(/Error invoking remote method '[^']+': (?:[A-Za-z_]\w*Error|Error): (.+)$/)?.[1] ?? raw
   const cleaned = cleanErrorText(unwrapped)
   const detail = cleaned.match(/"detail"\s*:\s*"([^"]+)"/)?.[1] ?? cleaned
   const summary = summarizeErrorMessage(detail, fallback)

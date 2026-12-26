@@ -38,7 +38,7 @@ description: "构建一个自动化每日简报机器人，研究主题、汇总
 - **已配置消息推送**（可选但推荐）— 已设置 [Telegram](../user-guide/messaging/telegram.md) 或 Discord 并配置了 home channel
 
 :::tip 没有消息推送？没关系
-你仍然可以使用 `deliver: "local"` 跟随本教程。简报将保存至 `~/.aro/cron/output/`，你可以随时查阅。
+你仍然可以使用 `deliver: "local"` 跟随本教程。简报将保存至 `~/.olyqa/cron/output/`，你可以随时查阅。
 :::
 
 ## 第一步：手动测试工作流

@@ -97,7 +97,7 @@ Rate-limits aggressively (429) and rotates domains, so iterate:
 
 ```bash
 for d in archive.ph archive.md archive.li archive.is; do
-  curl -sL --max-time 20 "https://$d/newest/{URL}" -o ~/.aro/cache/scratch/page.html \
+  curl -sL --max-time 20 "https://$d/newest/{URL}" -o ~/.olyqa/cache/scratch/page.html \
     -w "%{http_code}" && break
 done
 ```

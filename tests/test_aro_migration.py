@@ -1,4 +1,4 @@
-"""Unit tests for aro_migration.py (P11.6 / ADR 0006)."""
+"""Unit tests for aro_migration.py: the one-time ~/.aro -> ~/.olyqa user-data copy."""
 
 import os
 import stat
@@ -7,8 +7,8 @@ from pathlib import Path
 
 from aro_migration import (
     MIGRATION_MARKER_FILE,
-    get_default_aro_home,
-    migrate_hermes_to_aro,
+    default_home,
+    migrate_home,
 )
 
 
@@ -24,7 +24,7 @@ def test_migrate_fresh_clean(tmp_path: Path):
 
     tgt = tmp_path / ".aro"
 
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
 
     assert result["status"] == "success"
     assert "config.yaml" in result["copied"]
@@ -49,7 +49,7 @@ def test_migration_is_strictly_non_destructive(tmp_path: Path):
 
     tgt = tmp_path / ".aro"
 
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
     assert result["status"] == "success"
 
     # Source MUST remain intact
@@ -67,14 +67,14 @@ def test_migration_is_idempotent(tmp_path: Path):
     (src / "config.yaml").write_text("model: old\n", encoding="utf-8")
 
     tgt = tmp_path / ".aro"
-    res1 = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    res1 = migrate_home(source_home=src, target_home=tgt)
     assert res1["status"] == "success"
 
     # User modifies config in .aro
     (tgt / "config.yaml").write_text("model: new-aro-model\n", encoding="utf-8")
 
     # Second run
-    res2 = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    res2 = migrate_home(source_home=src, target_home=tgt)
     assert res2["status"] == "already_migrated"
     assert res2["copied"] == []
 
@@ -87,7 +87,7 @@ def test_migration_no_source(tmp_path: Path):
     src = tmp_path / "nonexistent-hermes"
     tgt = tmp_path / ".aro"
 
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
     assert result["status"] == "no_source"
     assert not tgt.exists()
 
@@ -103,7 +103,7 @@ def test_migration_with_spaces_in_path(tmp_path: Path):
 
     tgt = space_root / "aro data"
 
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
     assert result["status"] == "success"
     assert (tgt / "config.yaml").read_text(encoding="utf-8") == "spaces: true\n"
 
@@ -119,7 +119,7 @@ def test_migration_with_non_ascii_unicode_path(tmp_path: Path):
 
     tgt = unicode_root / ".aro_данные"
 
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
     assert result["status"] == "success"
     assert (tgt / "config.yaml").read_text(encoding="utf-8") == "unicode: ok\n"
 
@@ -144,7 +144,69 @@ def test_migration_handles_read_only_home(tmp_path: Path, monkeypatch: pytest.Mo
     monkeypatch.setattr(Path, "mkdir", fake_mkdir)
 
     tgt = ro_parent / ".aro"
-    result = migrate_hermes_to_aro(source_home=src, target_home=tgt)
+    result = migrate_home(source_home=src, target_home=tgt)
 
     assert result["status"] == "permission_denied"
     assert "Cannot create target directory" in result["error"]
+
+
+def test_copies_user_data_but_not_install_owned_trees(tmp_path: Path):
+    import sqlite3
+
+    src = tmp_path / ".aro"
+    for rel in ("config.yaml", ".env", "auth.json", "memories/MEMORY.md", "skills/s/SKILL.md",
+                "profiles/coder/config.yaml", "skills/s/models/w.bin",
+                "hermes-agent/aro_cli/x.py", "bin/olyqa", "tools/uv", "logs/install.log",
+                "profiles/coder/cache/x", "skills/s/venv/lib.py", "gateway.pid", "state.db-wal"):
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text(rel, encoding="utf-8")
+    with sqlite3.connect(src / "state.db") as db:
+        db.execute("create table t (v)")
+        db.execute("insert into t values ('kept')")
+
+    tgt = tmp_path / ".olyqa"
+    (tgt / "hermes-agent").mkdir(parents=True)  # the installer's fresh checkout is already there
+    result = migrate_home(source_home=src, target_home=tgt)
+
+    assert result["status"] == "success", result
+    for rel in ("config.yaml", ".env", "auth.json", "memories/MEMORY.md", "skills/s/SKILL.md",
+                "profiles/coder/config.yaml", "skills/s/models/w.bin"):
+        assert (tgt / rel).read_text(encoding="utf-8") == rel
+    for rel in ("hermes-agent/aro_cli/x.py", "bin/olyqa", "tools/uv", "logs/install.log",
+                "profiles/coder/cache/x", "skills/s/venv/lib.py", "gateway.pid", "state.db-wal"):
+        assert not (tgt / rel).exists(), rel
+    with sqlite3.connect(tgt / "state.db") as db:
+        assert db.execute("select v from t").fetchall() == [("kept",)]
+    assert (src / "hermes-agent/aro_cli/x.py").exists()  # source untouched
+
+
+def test_never_overwrites_a_file_already_in_target(tmp_path: Path):
+    src, tgt = tmp_path / ".aro", tmp_path / ".olyqa"
+    src.mkdir()
+    tgt.mkdir()
+    (src / "config.yaml").write_text("old\n", encoding="utf-8")
+    (tgt / "config.yaml").write_text("new\n", encoding="utf-8")
+    migrate_home(source_home=src, target_home=tgt)
+    assert (tgt / "config.yaml").read_text(encoding="utf-8") == "new\n"
+
+
+@pytest.mark.platforms("posix")  # HOME drives Path.home() only on POSIX
+def test_script_migrates_only_into_the_default_home(tmp_path: Path, monkeypatch, capsys):
+    import json
+
+    import aro_migration
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("ARO_DATA_DIR_SUFFIX", raising=False)
+    monkeypatch.delenv("HERMES_DATA_DIR_SUFFIX", raising=False)
+    (tmp_path / ".aro").mkdir()
+    (tmp_path / ".aro" / "config.yaml").write_text("x: 1\n", encoding="utf-8")
+
+    aro_migration.main(["aro_migration.py", str(tmp_path / "custom")])
+    assert json.loads(capsys.readouterr().out)["status"] == "skipped_custom_home"
+    assert not (tmp_path / "custom").exists()
+
+    aro_migration.main(["aro_migration.py", str(tmp_path / ".olyqa")])
+    assert json.loads(capsys.readouterr().out)["status"] == "success"
+    assert (tmp_path / ".olyqa" / "config.yaml").read_text(encoding="utf-8") == "x: 1\n"
+    assert (tmp_path / ".aro" / "config.yaml").exists()

@@ -37,7 +37,7 @@ olyqa config set API_SERVER_ENABLED true
 olyqa config set API_SERVER_KEY your-secret-key
 ```
 
-`olyqa config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.aro/.env`。如果 gateway 已在运行，请重启以使更改生效：
+`olyqa config set` 会自动将标志路由到 `config.yaml`，将密钥路由到 `~/.olyqa/.env`。如果 gateway 已在运行，请重启以使更改生效：
 
 ```bash
 olyqa gateway stop && olyqa gateway
@@ -241,14 +241,14 @@ Open WebUI 在首次启动后会将 OpenAI 兼容连接设置持久化到其自�
 
 ```bash
 olyqa profile create alice
-cat >> ~/.aro/profiles/alice/.env <<EOF
+cat >> ~/.olyqa/profiles/alice/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8650
 API_SERVER_KEY=alice-secret
 EOF
 
 olyqa profile create bob
-cat >> ~/.aro/profiles/bob/.env <<EOF
+cat >> ~/.olyqa/profiles/bob/.env <<EOF
 API_SERVER_ENABLED=true
 API_SERVER_PORT=8651
 API_SERVER_KEY=bob-secret

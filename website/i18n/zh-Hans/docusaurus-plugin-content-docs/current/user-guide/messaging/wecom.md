@@ -65,7 +65,7 @@ olyqa gateway setup
 
 #### 方式 B：手动配置
 
-将以下内容添加到 `~/.aro/.env`：
+将以下内容添加到 `~/.olyqa/.env`：
 
 ```bash
 WECOM_BOT_ID=your-bot-id

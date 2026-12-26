@@ -77,6 +77,7 @@ function readWindowsUserEnvVar(
   try {
     stdout = exec('reg', ['query', 'HKCU\\Environment', '/v', name], {
       encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
       windowsHide: true,
       timeout: 5000
     })

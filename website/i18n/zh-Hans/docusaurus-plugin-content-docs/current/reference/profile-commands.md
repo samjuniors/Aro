@@ -184,7 +184,7 @@ olyqa profile show <name>
 ```bash
 $ olyqa profile show work
 Profile: work
-Path:    ~/.aro/profiles/work
+Path:    ~/.olyqa/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -237,7 +237,7 @@ olyqa profile rename <old-name> <new-name>
 
 ```bash
 olyqa profile rename mybot assistant
-# ~/.aro/profiles/mybot → ~/.aro/profiles/assistant
+# ~/.olyqa/profiles/mybot → ~/.olyqa/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 

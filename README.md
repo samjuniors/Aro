@@ -133,7 +133,7 @@ Inside a session, type `/help` to list slash commands.
 
 ### Configuration
 
-Settings live in `~/.aro/config.yaml`, and secrets in `~/.aro/.env`. On Windows the folder is `%LOCALAPPDATA%\aro`. Set `ARO_HOME` to use another folder.
+Settings live in `~/.olyqa/config.yaml`, and secrets in `~/.olyqa/.env`. On Windows the folder is `%LOCALAPPDATA%\olyqa`. Set `ARO_HOME` to use another folder.
 
 ```bash
 olyqa config                  # show the current configuration
@@ -208,9 +208,9 @@ On Windows, OLYQA stores provider keys encrypted for your Windows account. To re
 
 ## Desktop app
 
-OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). The installer is withdrawn while the next release is prepared and will return to the [Releases page](https://github.com/samjuniors/OLYQA/releases).
+OLYQA Desktop is a native Windows app built from [apps/desktop](apps/desktop/). Download the installer from the [Releases page](https://github.com/samjuniors/OLYQA/releases). It is not code-signed, so SmartScreen warns when you run it.
 
-The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\aro`, the same folder the `olyqa` command uses, and are kept when you update.
+The installer is not code-signed yet, so Windows shows a **"Windows protected your PC"** warning when you open one. Check that you downloaded it from this repository's Releases page, then choose **More info** and **Run anyway**. Your settings and sessions are stored in `%LOCALAPPDATA%\olyqa`, the same folder the `olyqa` command uses, and are kept when you update.
 
 To build the app from source, see [apps/desktop/BUILDING.md](apps/desktop/BUILDING.md).
 

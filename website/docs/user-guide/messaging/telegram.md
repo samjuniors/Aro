@@ -150,7 +150,7 @@ For a suspected late replay, compare both occurrences' bot/profile, chat/topic,
 
 OLYQA registers its command menu automatically when the Telegram gateway starts. The menu is built from the central slash-command registry plus eligible plugin/skill commands, then capped so Telegram accepts the payload reliably. The default cap is 60 commands — enough to keep all built-in commands plus common skill commands visible.
 
-If you have skill, plugin, or built-in commands that should stay visible in Telegram's `/` picker, prioritize them in `~/.aro/config.yaml`:
+If you have skill, plugin, or built-in commands that should stay visible in Telegram's `/` picker, prioritize them in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -265,7 +265,7 @@ Select **Telegram** when prompted. The wizard asks for your bot token and allowe
 
 ### Option B: Manual Configuration
 
-Add the following to `~/.aro/.env`:
+Add the following to `~/.olyqa/.env`:
 
 ```bash
 TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrSTUvwxYZ
@@ -343,7 +343,7 @@ For **cloud deployments** (Fly.io, Railway, Render, etc.), **webhook mode** is m
 
 ### Configuration
 
-Add the following to `~/.aro/.env`:
+Add the following to `~/.olyqa/.env`:
 
 ```bash
 TELEGRAM_WEBHOOK_URL=https://my-app.fly.dev/telegram
@@ -415,7 +415,7 @@ If the fallback IP discovery path is unhealthy on your host, set `HERMES_TELEGRA
 
 Use the `/sethome` command in any Telegram chat (DM or group) to designate it as the **home channel**. Scheduled tasks (cron jobs) deliver their results to this channel.
 
-You can also set it manually in `~/.aro/.env`:
+You can also set it manually in `~/.olyqa/.env`:
 
 ```bash
 TELEGRAM_HOME_CHANNEL=-1001234567890
@@ -448,7 +448,7 @@ Voice messages you send on Telegram are automatically transcribed by OLYQA's con
 
 #### Skipping STT: pass the raw audio file to the agent
 
-If you'd rather have the **agent itself** handle audio — for diarization, a custom transcription tool, or just archiving the recording — set `stt.enabled: false` in `~/.aro/config.yaml`:
+If you'd rather have the **agent itself** handle audio — for diarization, a custom transcription tool, or just archiving the recording — set `stt.enabled: false` in `~/.olyqa/config.yaml`:
 
 ```yaml
 stt:
@@ -553,7 +553,7 @@ curl "http://127.0.0.1:8081/bot<YOUR_BOT_TOKEN>/getMe"
 
 ### Step 4: Point OLYQA at the local server
 
-Add the URLs under `platforms.telegram.extra` in `~/.aro/config.yaml`:
+Add the URLs under `platforms.telegram.extra` in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -579,7 +579,7 @@ Restart the gateway and look for a confirmation log line:
 
 ```bash
 olyqa gateway restart
-grep -E "Using custom Telegram base_url|Using Telegram local_mode" ~/.aro/logs/gateway.log | tail
+grep -E "Using custom Telegram base_url|Using Telegram local_mode" ~/.olyqa/logs/gateway.log | tail
 ```
 
 ### Step 5: `local_mode` — file access on disk
@@ -608,7 +608,7 @@ If you see that, the cap-lift is working but the file-share isn't. Verify `ls -l
 Send the bot a voice note or audio file that's bigger than 20 MB. Tail the gateway log:
 
 ```bash
-tail -f ~/.aro/logs/gateway.log | grep -iE "telegram|cache"
+tail -f ~/.olyqa/logs/gateway.log | grep -iE "telegram|cache"
 ```
 
 You should see a `[Telegram] Cached user voice at /home/<user>/.hermes/cache/audio/...` line and **no** "too large" rejection. Combined with `stt.enabled: false` (above), the path to the original audio file then lands in the agent's inbound message for downstream processing.
@@ -707,7 +707,7 @@ the sender-user allowlist.
 
 ### Example group trigger configuration
 
-Add this to `~/.aro/config.yaml`:
+Add this to `~/.olyqa/config.yaml`:
 
 ```yaml
 telegram:
@@ -757,7 +757,7 @@ Before adding topics to your config, the bot owner must **enable Threaded Mode**
 There is no "Topics" toggle in the DM chat itself — a bot DM is not a group, so the group-forum toggle described in some older guides does not apply here. Without Threaded Mode, OLYQA will log `The chat is not a forum` on startup and skip topic creation. See [Prerequisites](#prerequisites) below for the same steps with more detail.
 :::
 
-Add topics under `platforms.telegram.extra.dm_topics` in `~/.aro/config.yaml`:
+Add topics under `platforms.telegram.extra.dm_topics` in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -952,7 +952,7 @@ Send `/topic off` in the root DM. OLYQA flips the row off for **this profile's**
 If you need to clean up by hand (e.g. a bulk reset across many chats), scope rows by `profile_name` (use `default` for single-profile installs):
 
 ```bash
-sqlite3 ~/.aro/state.db \
+sqlite3 ~/.olyqa/state.db \
   "UPDATE telegram_dm_topic_mode SET enabled = 0
      WHERE profile_name = 'default' AND chat_id = '<your_chat_id>';
    DELETE FROM telegram_dm_topic_bindings
@@ -977,7 +977,7 @@ A team supergroup with forum topics for different workstreams:
 
 ### Configuration
 
-Add topic bindings under `platforms.telegram.extra.group_topics` in `~/.aro/config.yaml`:
+Add topic bindings under `platforms.telegram.extra.group_topics` in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -1045,7 +1045,7 @@ When streaming is enabled (`gateway.streaming.enabled: true`), OLYQA picks one o
 | `edit` | Legacy progressive `editMessageText` polling for every chat type. |
 | `off` | Disable streaming entirely (final reply only, no progressive updates). |
 
-In `~/.aro/config.yaml`:
+In `~/.olyqa/config.yaml`:
 
 ```yaml
 gateway:
@@ -1260,7 +1260,7 @@ In some restricted networks, `api.telegram.org` may resolve to an IP that is unr
 TELEGRAM_FALLBACK_IPS=149.154.167.220,149.154.167.221
 ```
 
-Or in `~/.aro/config.yaml`:
+Or in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -1296,7 +1296,7 @@ export HTTPS_PROXY=http://proxy.example.com:8080
 olyqa gateway
 ```
 
-Or add it to `~/.aro/.env`:
+Or add it to `~/.olyqa/.env`:
 
 ```bash
 HTTPS_PROXY=http://proxy.example.com:8080
@@ -1367,7 +1367,7 @@ Numeric YAML keys are automatically normalized to strings.
 | Bot not responding at all | Verify `TELEGRAM_BOT_TOKEN` is correct. Check `olyqa gateway` logs for errors. |
 | Bot responds with "unauthorized" | Your user ID is not in `TELEGRAM_ALLOWED_USERS`. Double-check with @userinfobot. |
 | Bot ignores group messages | Privacy mode is likely on. Disable it (Step 3) or make the bot a group admin. **Remember to remove and re-add the bot after changing privacy.** |
-| Voice messages not transcribed | Verify STT is available: install `faster-whisper` for local transcription, or set `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` in `~/.aro/.env`. |
+| Voice messages not transcribed | Verify STT is available: install `faster-whisper` for local transcription, or set `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY` in `~/.olyqa/.env`. |
 | Voice replies are files, not bubbles | Install `ffmpeg` (needed for Edge TTS Opus conversion). |
 | Bot token revoked/invalid | Generate a new token via `/revoke` then `/newbot` or `/token` in BotFather. Update your `.env` file. |
 | Webhook not receiving updates | Verify `TELEGRAM_WEBHOOK_URL` is publicly reachable (test with `curl`). Ensure your platform/reverse proxy routes inbound HTTPS traffic from the URL's port to the local listen port configured by `TELEGRAM_WEBHOOK_PORT` (they do not need to be the same number). Ensure SSL/TLS is active — Telegram only sends to HTTPS URLs. Check firewall rules. |
@@ -1391,7 +1391,7 @@ When the agent calls the `clarify` tool — to ask which approach you prefer, ge
 
 Tap a button to answer, or tap **Other** to type a free-form response (the next message you send becomes the answer). Open-ended `clarify` calls (no preset choices) skip the buttons and just capture your next message.
 
-Configure the response timeout via `agent.clarify_timeout` in `~/.aro/config.yaml` (default `3600` seconds). If you don't respond within the timeout, the agent unblocks with `"outcome": "timed_out"` and adapts rather than hanging. Reply `skip` to skip a question.
+Configure the response timeout via `agent.clarify_timeout` in `~/.olyqa/config.yaml` (default `3600` seconds). If you don't respond within the timeout, the agent unblocks with `"outcome": "timed_out"` and adapts rather than hanging. Reply `skip` to skip a question.
 
 If Telegram cannot render the button card (the Bot API rejects it, or the send fails after its 15-second acknowledgement window), OLYQA re-asks the same question as a plain numbered-list message and your typed reply (a number or the option text) is taken as the answer. When even that cannot be delivered, the agent is released at once with `[clarify prompt could not be delivered]` instead of waiting out the timeout and mistaking the silence for you not answering.
 
@@ -1404,7 +1404,7 @@ Telegram fires a push notification on every message the bot sends. For long agen
 | `important` (default) | Only **final responses**, **approval prompts**, and **slash-command confirmations** ring. Tool progress, streaming chunks, and status messages are delivered with `disable_notification=true`. |
 | `all` | Every outgoing message fires a push notification. Legacy behavior; opt in if you genuinely want to hear about every tool call. |
 
-Configure in `~/.aro/config.yaml`:
+Configure in `~/.olyqa/config.yaml`:
 
 ```yaml
 display:

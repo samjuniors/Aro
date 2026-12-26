@@ -84,7 +84,7 @@ cannot spend. Address fills need no confirmation.
 - **CLI**: `olyqa vault list`, `olyqa vault add`, `olyqa vault rm <handle>`,
   `olyqa vault sources`.
 
-Items live encrypted under `~/.aro/vault/` (Fernet key + vault file, both
+Items live encrypted under `~/.olyqa/vault/` (Fernet key + vault file, both
 `0600`), scoped to the profile. Labels, site origins and login identifiers are
 visible metadata; passwords and card values never leave the vault except into
 the page.

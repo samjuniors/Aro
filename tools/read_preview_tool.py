@@ -20,6 +20,6 @@ def read_preview_tool(
         "read_preview is only available in the OLYQA desktop app.",
         "start and count must be integers.",
         "Failed to read the preview pane: ",
-        "No preview tab answered: no page is loaded (call open_preview first), "
+        "No preview tab answered: no page is loaded (call desktop_preview(action='open') first), "
         "or the bridge timed out. If the pane IS open, the desktop app may be older "
         "than this backend — update it and retry."))

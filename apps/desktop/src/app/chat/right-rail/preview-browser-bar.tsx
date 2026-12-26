@@ -155,7 +155,7 @@ export function PreviewBrowserBar({
   // user's mistake to flag.
   const invalid = draft !== null && draft.trim().length > 0 && !normalizePreviewAddress(draft)
   const blank = url === 'about:blank'
-  const fullAddress = pending ?? (themeName === 'charcoal' && blank ? '' : url)
+  const fullAddress = pending ?? (blank ? '' : url)
 
   const displayAddress = !showFullUrl && /^https?:\/\//i.test(fullAddress)
     ? URL.parse(fullAddress)?.host ?? fullAddress
@@ -201,6 +201,7 @@ export function PreviewBrowserBar({
           onSelect={onForward}
         />
         <PaneStripGlyph
+          disabled={blank}
           icon={<Codicon name="refresh" size="0.8125rem" spinning={loading} />}
           label={copy.reload}
           onSelect={onReload}
@@ -264,14 +265,16 @@ export function PreviewBrowserBar({
           spellCheck={false}
           value={shown}
         />
-        <CopyButton
-          appearance="inline"
-          className="absolute right-1 top-1/2 -translate-y-1/2 rounded-control p-1"
-          iconClassName="size-3"
-          label={t.contextMenu.link.copyUrl}
-          showLabel={false}
-          text={draft ?? (fullAddress || url)}
-        />
+        {!blank && (
+          <CopyButton
+            appearance="inline"
+            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-control p-1"
+            iconClassName="size-3"
+            label={t.contextMenu.link.copyUrl}
+            showLabel={false}
+            text={draft ?? (fullAddress || url)}
+          />
+        )}
       </div>
       {onToggleAnnotate ? (
         <Tip label={annotateMode ? copy.annotateOn : copy.annotate} placement="toolbar">

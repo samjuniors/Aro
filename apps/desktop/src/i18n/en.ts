@@ -3401,7 +3401,7 @@ export const en: Translations = {
     deleted: 'Cron deleted',
     created: 'Cron created',
     updated: 'Cron updated',
-    failedLoad: 'Failed to load cron jobs',
+    failedLoad: 'Failed to load routines',
     failedUpdate: 'Failed to update cron job',
     failedTrigger: 'Failed to trigger cron job',
     failedDelete: 'Failed to delete cron job',
@@ -3563,6 +3563,7 @@ export const en: Translations = {
   aroCompose: {
     chooseModel: 'Choose model',
     tabKey: 'Tab',
+    useNextStep: 'Use this suggestion',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {
@@ -3756,6 +3757,16 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroWorkStrip: {
+    pr: (number: number) => `Pull request #${number}`,
+    checks: {
+      cancel: (count: number) => `${count} canceled`,
+      fail: (count: number) => `${count} failed`,
+      pass: (count: number) => `${count} passed`,
+      pending: (count: number) => `${count} running`,
+      skipping: (count: number) => `${count} skipped`
+    },
+    noChecks: 'No checks have run on this pull request.',
+    openPr: 'Open on GitHub',
     ready: 'Ready',
     working: 'Working',
     waiting: 'Waiting for you',
@@ -5212,7 +5223,7 @@ export const en: Translations = {
     remoteSetupDesc: 'Enter your gateway URL. OLYQA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
     remoteUrlDesc: 'Use the base URL of the OLYQA gateway, including https:// when remote.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detecting gateway authentication...',
     probeError:
       "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
@@ -6231,7 +6242,7 @@ export const en: Translations = {
       reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.olyqa/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {

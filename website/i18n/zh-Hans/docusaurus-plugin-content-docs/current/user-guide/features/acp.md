@@ -39,7 +39,7 @@ OLYQA 使用专为编辑器工作流设计的精选 `hermes-acp` 工具集运行
 正常安装 OLYQA 后，从安装检出目录添加 ACP 扩展：
 
 ```bash
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"
 ```
 
 这将安装 `agent-client-protocol` 依赖并启用：
@@ -86,7 +86,7 @@ olyqa acp --setup-browser --yes     # 非交互式接受下载
 
 具体操作：
 
-- 若缺少 Node.js 22 LTS，将其安装到 `~/.aro/node/`
+- 若缺少 Node.js 22 LTS，将其安装到 `~/.olyqa/node/`
 - 将 `npm install -g agent-browser @askjo/camofox-browser` 安装到该前缀（无需 sudo — `npm` 的 `--prefix` 指向用户可写的 OLYQA 管理 Node）
 - 安装 Playwright Chromium，或在检测到系统 Chrome/Chromium 时使用已有版本
 
@@ -205,7 +205,7 @@ Desktop 会在该 agent 的 **Activity log** 中实时渲染生命周期、工�
 
 前提条件：
 
-- 先通过 `olyqa model` 配置 OLYQA provider 凭据，或在 `~/.aro/.env` / `~/.aro/config.yaml` 中设置。
+- 先通过 `olyqa model` 配置 OLYQA provider 凭据，或在 `~/.olyqa/.env` / `~/.olyqa/config.yaml` 中设置。
 
 ### JetBrains
 
@@ -252,10 +252,10 @@ Buzz 在你选择该选项时不会给出任何警告。
 
 ACP 模式使用与 CLI 相同的 OLYQA 配置：
 
-- `~/.aro/.env`
-- `~/.aro/config.yaml`
-- `~/.aro/skills/`
-- `~/.aro/state.db`
+- `~/.olyqa/.env`
+- `~/.olyqa/config.yaml`
+- `~/.olyqa/skills/`
+- `~/.olyqa/state.db`
 
 Provider 解析使用 OLYQA 的正常运行时解析器，因此 ACP 继承当前配置的 provider 和凭据。OLYQA 还为首次运行的 ACP 客户端提供终端认证方法（`--setup`）；这将打开 OLYQA 的交互式模型/provider 设置。
 
@@ -314,7 +314,7 @@ ACP 桥接将这些选项映射到 OLYQA 的内部审批语义——`allow_alway
 
 - 对于手动/本地开发，验证自定义 `agent_servers` 命令是否指向 `olyqa acp`。
 - OLYQA 已安装且在 PATH 中。
-- ACP 扩展已安装（`cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
+- ACP 扩展已安装（`cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['acp'], explicit=True)"`）。
 
 ### ACP 启动后立即报错
 
@@ -335,7 +335,7 @@ ACP 模式使用 OLYQA 现有的 provider 设置。通过以下方式配置凭�
 olyqa model
 ```
 
-或编辑 `~/.aro/.env`。终端认证流程（`olyqa acp --setup`）也可以触发交互式 provider/模型设置。
+或编辑 `~/.olyqa/.env`。终端认证流程（`olyqa acp --setup`）也可以触发交互式 provider/模型设置。
 
 ## 另请参阅
 

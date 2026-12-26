@@ -45,7 +45,7 @@ If you have a paid [Nous Portal](https://portal.nousresearch.com) subscription, 
 To use Browser Use as your cloud browser provider, add:
 
 ```bash
-# Add to ~/.aro/.env
+# Add to ~/.olyqa/.env
 BROWSER_USE_API_KEY=***
 ```
 
@@ -58,7 +58,7 @@ Browser Use Cloud runs managed Chromium with [stealth](https://docs.browser-use.
 To use Browserbase-managed cloud browsers, add:
 
 ```bash
-# Add to ~/.aro/.env
+# Add to ~/.olyqa/.env
 BROWSERBASE_API_KEY=***
 BROWSERBASE_PROJECT_ID=your-project-id-here
 ```
@@ -84,7 +84,7 @@ The mode is a **driver** that composes with your configured browser backend: it 
 To opt out and force the built-in browser tools, use `/browser use off`, or:
 
 ```yaml
-# Add to ~/.aro/config.yaml
+# Add to ~/.olyqa/config.yaml
 browser:
   backend: "off"
 ```
@@ -105,7 +105,7 @@ messaging surface) keep the default browser tools instead.
 To use Firecrawl as your cloud browser provider, add:
 
 ```bash
-# Add to ~/.aro/.env
+# Add to ~/.olyqa/.env
 FIRECRAWL_API_KEY=fc-***
 ```
 
@@ -143,7 +143,7 @@ The feature is **on by default**. To disable it (all URLs go to the configured
 cloud provider, as before):
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 browser:
   cloud_provider: browserbase
   auto_local_for_private_urls: false
@@ -167,7 +167,7 @@ logged into nothing. Turn on **real profile browsing** to let the agent browse
 as *you*, with your existing logins and cookies:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 browser:
   use_real_profile: true
 ```
@@ -175,7 +175,7 @@ browser:
 When enabled, OLYQA copies your default browser's **active** profile — the one
 you actually browse (`Local State → profile.last_used`), with its cookies, saved
 logins, and preferences — into a managed snapshot under
-`~/.aro/browser-profile/<browser>/`, then launches your **real browser
+`~/.olyqa/browser-profile/<browser>/`, then launches your **real browser
 binary** on that snapshot and attaches its browsing engine to it. Launching the
 real binary (instead of a bundled Chromium with mock-keychain switches) is what
 keeps OS-encrypted cookies decryptable — on macOS, Chrome cookies are encrypted
@@ -204,7 +204,7 @@ and you don't want "whichever profile you touched last" deciding the agent's
 identity, pin the snapshot source explicitly:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 browser:
   use_real_profile: true
   real_profile_pin: "Profile 2"   # directory name under the browser's user-data dir
@@ -214,7 +214,7 @@ A pin naming a profile directory that doesn't exist fails closed with a
 fixable message — it never silently falls back to the last-used profile.
 
 When you turn the toggle back off, OLYQA deletes the snapshot store
-(`~/.aro/browser-profile/`) on the next browser use, so the copied
+(`~/.olyqa/browser-profile/`) on the next browser use, so the copied
 credentials don't linger after you revoke consent.
 
 :::note A running browser can block the login/autofill databases
@@ -359,7 +359,7 @@ make down
 # then run the custom docker run command above
 ```
 
-Then set in `~/.aro/.env`:
+Then set in `~/.olyqa/.env`:
 
 ```bash
 CAMOFOX_URL=http://localhost:9377
@@ -368,7 +368,7 @@ CAMOFOX_URL=http://localhost:9377
 If Camofox is running in Docker and you want it to open web apps served from the host machine, enable loopback rewriting. `CAMOFOX_URL` should still point at the host-published control API, but page URLs such as `http://127.0.0.1:3000` must be opened from inside the container as `http://host.docker.internal:3000`:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 browser:
   camofox:
     rewrite_loopback_urls: true
@@ -390,7 +390,7 @@ Camofox is selected like any other browser backend: pick **Camofox** in `olyqa t
 
 #### Persistent browser sessions
 
-By default, each Camofox session gets a random identity — cookies and logins don't survive across agent restarts. To enable persistent browser sessions, add the following to `~/.aro/config.yaml`:
+By default, each Camofox session gets a random identity — cookies and logins don't survive across agent restarts. To enable persistent browser sessions, add the following to `~/.olyqa/config.yaml`:
 
 ```yaml
 browser:
@@ -432,7 +432,7 @@ If step 5 logs you out, the Camofox server isn't honoring the stable `userId`. D
 
 ##### Where state lives
 
-OLYQA derives the stable `userId` from the profile-scoped directory `~/.aro/browser_auth/camofox/` (or the equivalent under `$HERMES_HOME` for non-default profiles). The actual browser profile data lives on the Camofox server side, keyed by that `userId`. To fully reset a persistent profile, clear it on the Camofox server and remove the corresponding OLYQA profile's state directory.
+OLYQA derives the stable `userId` from the profile-scoped directory `~/.olyqa/browser_auth/camofox/` (or the equivalent under `$HERMES_HOME` for non-default profiles). The actual browser profile data lives on the Camofox server side, keyed by that `userId`. To fully reset a persistent profile, clear it on the Camofox server and remove the corresponding OLYQA profile's state directory.
 
 #### Externally managed Camofox sessions
 
@@ -491,7 +491,7 @@ When Camofox runs in headed mode (with a visible browser window), it exposes a V
 Lightpanda is a **local engine** (a browser source, like "Local Browser"), not a cloud provider. Install the binary and put it on your `PATH` (see the [Lightpanda installation guide](https://lightpanda.io/docs/run-locally/installation/one-liner)), then pick **Lightpanda** in `olyqa tools` → Browser Automation, or set:
 
 ```yaml
-# Add to ~/.aro/config.yaml
+# Add to ~/.olyqa/config.yaml
 browser:
   cloud_provider: local
   engine: lightpanda
@@ -508,7 +508,7 @@ The engine works with both browser drivers:
 - **Browser Use mode (the default).** OLYQA launches `lightpanda serve --host 127.0.0.1 --port <free>` itself — one process per `browser_exec` session name (or per task) — and points the Browser Use CLI at it. No Chromium, Playwright or Node.js is needed. The process is reaped after `browser.inactivity_timeout`, on exit, and by the orphan sweep if OLYQA crashes. All of these processes share one on-disk HTTP cache at `$HERMES_HOME/cache/browser-use/lightpanda/http-cache`, so repeat visits skip re-downloading assets. OLYQA passes the cache flag only when the installed Lightpanda supports it (0.3.x+); older binaries simply run without a cache. To clear it, stop your Lightpanda sessions first, then delete that directory. Lightpanda has no graphical renderer, so `capture_screenshot()` is unavailable and the tool description tells the model to work text-first; it also holds one page per session, so the model is told to call `new_tab()` once and `goto_url()` afterwards (tracked upstream in [lightpanda-io/browser#1962](https://github.com/lightpanda-io/browser/issues/1962)).
 - **Built-in browser tools** (`/browser use off`). OLYQA drives Lightpanda through `agent-browser --engine lightpanda` over CDP, the same way it drives local Chrome, with **automatic Chrome fallback**: Lightpanda handles the actions it supports (navigate, snapshot, click, type, scroll, back, press, eval) and OLYQA transparently retries on Chrome for anything it doesn't. Screenshots and `browser_vision` are routed straight to Chrome.
 
-**When the engine is ignored.** `browser.engine` is the lowest-precedence browser setting: a cloud provider (including the Nous subscription browser — and on never-configured setups, any `BROWSERBASE_API_KEY` / `BROWSER_USE_API_KEY` in `~/.aro/.env` auto-selects one), Camofox, a `browser.cdp_url` / `/browser connect` override, or `browser.use_real_profile` all take precedence. Picking Lightpanda in `olyqa tools` writes `cloud_provider: local` for you; `/browser status` and `olyqa doctor` report when the engine is configured but shadowed, and by what.
+**When the engine is ignored.** `browser.engine` is the lowest-precedence browser setting: a cloud provider (including the Nous subscription browser — and on never-configured setups, any `BROWSERBASE_API_KEY` / `BROWSER_USE_API_KEY` in `~/.olyqa/.env` auto-selects one), Camofox, a `browser.cdp_url` / `/browser connect` override, or `browser.use_real_profile` all take precedence. Picking Lightpanda in `olyqa tools` writes `cloud_provider: local` for you; `/browser status` and `olyqa doctor` report when the engine is configured but shadowed, and by what.
 
 ### Local Chromium-family browser via CDP (`/browser connect`)
 
@@ -669,12 +669,12 @@ Get a text-based snapshot of the current page's accessibility tree. Returns inte
 - **`full=false`** (default): Compact view showing only interactive elements
 - **`full=true`**: Complete page content
 
-Snapshots larger than `browser.snapshot_threshold` (default 15,000 characters — the same per-page budget as `web_extract`) are automatically truncated at line boundaries; no LLM summarization is involved. When that happens, the complete snapshot is saved to `~/.aro/cache/web/` and the tool output includes the file path plus a ready-to-use `read_file` call, so the agent can page through the full accessibility tree — including element refs beyond the cut — without re-snapshotting.
+Snapshots larger than `browser.snapshot_threshold` (default 15,000 characters — the same per-page budget as `web_extract`) are automatically truncated at line boundaries; no LLM summarization is involved. When that happens, the complete snapshot is saved to `~/.olyqa/cache/web/` and the tool output includes the file path plus a ready-to-use `read_file` call, so the agent can page through the full accessibility tree — including element refs beyond the cut — without re-snapshotting.
 
 Increase the threshold for long pages where more source content should reach the agent inline:
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 browser:
   snapshot_threshold: 30000
 ```
@@ -733,7 +733,7 @@ The screenshot is saved persistently and the file path is returned alongside the
 What does the chart on this page show?
 ```
 
-Screenshots are stored in `~/.aro/cache/screenshots/` and automatically cleaned up after 24 hours.
+Screenshots are stored in `~/.olyqa/cache/screenshots/` and automatically cleaned up after 24 hours.
 
 ### `browser_console`
 
@@ -865,7 +865,7 @@ browser:
   record_sessions: true  # default: false
 ```
 
-When enabled, recording starts automatically on the first `browser_navigate` and saves to `~/.aro/browser_recordings/` when the session closes. Works in both local and cloud (Browserbase) modes. Recordings older than 72 hours are automatically cleaned up.
+When enabled, recording starts automatically on the first `browser_navigate` and saves to `~/.olyqa/browser_recordings/` when the session closes. Works in both local and cloud (Browserbase) modes. Recordings older than 72 hours are automatically cleaned up.
 
 ## Headed Mode (Visible Browser Window)
 
@@ -911,7 +911,7 @@ If paid features aren't available on your plan, OLYQA automatically falls back �
 ## Limitations
 
 - **Text-based interaction** — relies on accessibility tree, not pixel coordinates
-- **Snapshot size** — large pages are truncated at `browser.snapshot_threshold` (default 15,000 characters, matching `web_extract`; no LLM summarization); the complete snapshot is saved to `~/.aro/cache/web/` and the output points at it for `read_file` paging
+- **Snapshot size** — large pages are truncated at `browser.snapshot_threshold` (default 15,000 characters, matching `web_extract`; no LLM summarization); the complete snapshot is saved to `~/.olyqa/cache/web/` and the output points at it for `read_file` paging
 - **Session timeout** — cloud sessions expire based on your provider's plan settings
 - **Cost** — cloud sessions consume provider credits; sessions are automatically cleaned up when the conversation ends or after inactivity. Use `/browser connect` for free local browsing.
 - **No file downloads** — cannot download files from the browser

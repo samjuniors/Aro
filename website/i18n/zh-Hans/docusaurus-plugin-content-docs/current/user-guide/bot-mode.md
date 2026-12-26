@@ -10,7 +10,7 @@ description: "把你的 OLYQA profile 变成一支具名的 Bot 团队——每�
 Bot 模式**内置于[桌面应用](./desktop)**中，**默认开启**——无需安装。它在左侧边栏中以 **Bots** 标签页的形式出现，紧挨着 Sessions；当 Bots 标签页处于激活状态时，一个 **Routines** 面板会停靠在对话旁边。
 
 :::tip Bot 就是 profile
-这里没有新概念需要学习：Bot **就是** 一个 OLYQA profile——位于 `~/.aro/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。Bot 模式只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`olyqa -p <bot> chat` 打开的是同一个 agent，Bot 的例行任务也会出现在 `olyqa cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
+这里没有新概念需要学习：Bot **就是** 一个 OLYQA profile——位于 `~/.olyqa/profiles/<name>/` 下的独立配置、记忆、技能、凭据和聊天记录。Bot 模式只是这个基本单元之上的一层 UI，所以你在其中做的一切在 CLI 里同样可见：`olyqa -p <bot> chat` 打开的是同一个 agent，Bot 的例行任务也会出现在 `olyqa cron list` 中。没有核心补丁，没有后台守护进程，也不需要额外的存储。
 :::
 
 ## Bots 面板
@@ -166,9 +166,9 @@ Bot 间投递是按次调用的：接收方 Bot 会在它下一次运行时取�
 ```bash
 olyqa peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 olyqa peer list
-olyqa peer dm spark < ~/.aro/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
-olyqa peer dm spark/researcher < ~/.aro/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
-olyqa peer run spark --idempotency-key ticket-123 < ~/.aro/cache/scratch/long-task.txt
+olyqa peer dm spark < ~/.olyqa/cache/scratch/dm.txt        # 消息内容来自一个文件(不经过 shell 解释)
+olyqa peer dm spark/researcher < ~/.olyqa/cache/scratch/dm.txt   # 多路复用 peer 上的指定 profile
+olyqa peer run spark --idempotency-key ticket-123 < ~/.olyqa/cache/scratch/long-task.txt
 olyqa peer status spark run_abc123
 olyqa peer stop spark run_abc123
 ```
@@ -179,7 +179,7 @@ olyqa peer stop spark run_abc123
 
 一旦注册了 peer，教给每个 Bot Chat 的消息协议（`agent.bot_mode_protocol`）就会自动包含 peer 花名册，`message_agent` 也可以直接接受 peer 目标——`message_agent(target="spark/researcher", …)`，或用 `target="spark"` 指向该 peer 的主 agent——这样**你的 Bot 会自己了解到**其他机器上存在队友，以及如何触达它们。注册或移除一个 peer 会在下一条消息时刷新每个 Bot Chat 的协议（能力版本）。
 
-前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.aro/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
+前提条件：peer 所在机器运行 `api_server` gateway 平台，并配置了强密码的 `API_SERVER_KEY`；能否触达取决于你的网络（局域网、Tailscale、VPN）。这个 key 是一项凭据，保存在 `~/.olyqa/.env` 中的 `HERMES_PEER_<NAME>_KEY` 下；peer 的名称/URL 保存在 `config.yaml` 的 `bot_peers` 下。
 
 :::note 单向可达（NAT）
 跨 gateway 的链接是 gateway 到 gateway 的直接连接——Desktop 只是观察者，不是中继。位于家庭 NAT 之后的 gateway 可以向公网 peer 主动拨出（笔记本 → VPS 可行），但反方向没有入站路由（VPS → 家庭会失败），除非你的网络提供了一条。如果你的 Group Chat 跨越了 NAT 边界，请把房间的权威放在每个参与者都能触达的主机上（通常是公网 VPS），或者用 Tailscale/VPN 打通网络。
@@ -239,7 +239,7 @@ Bot 模式是一个内置的桌面插件。在 **Capabilities → Plugins → Bo
 | 在 Bot 模式中 | 在终端中 |
 | --- | --- |
 | 与一个 Bot 对话 | `olyqa -p <bot> chat` |
-| 一个 Bot 的文件、技能、记忆 | `~/.aro/profiles/<bot>/` |
+| 一个 Bot 的文件、技能、记忆 | `~/.olyqa/profiles/<bot>/` |
 | 例行任务 | `olyqa cron list`（任务名为 `[bot:<name>] …`） |
 | 创建 / 查看 profile | `olyqa profile create`、`olyqa profile list` |
 

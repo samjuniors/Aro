@@ -24,7 +24,7 @@ Vertex has **no static API key** for the standard endpoint. Every request needs 
 
 ```bash
 # Option A — service account JSON (recommended for servers / gateways)
-echo "VERTEX_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.aro/.env
+echo "VERTEX_CREDENTIALS_PATH=/path/to/service-account.json" >> ~/.olyqa/.env
 
 # Option B — Application Default Credentials (good for local dev)
 gcloud auth application-default login
@@ -44,10 +44,10 @@ olyqa chat
 
 Vertex splits its settings by sensitivity:
 
-- The **credential path** is a pointer to a secret and lives in `~/.aro/.env`.
-- **Project ID and region** are non-secret routing settings and live in `~/.aro/config.yaml`.
+- The **credential path** is a pointer to a secret and lives in `~/.olyqa/.env`.
+- **Project ID and region** are non-secret routing settings and live in `~/.olyqa/config.yaml`.
 
-`~/.aro/.env`:
+`~/.olyqa/.env`:
 
 ```bash
 # One of these (checked in this order); omit both to use ADC:
@@ -55,7 +55,7 @@ VERTEX_CREDENTIALS_PATH=/path/to/service-account.json
 GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json
 ```
 
-`~/.aro/config.yaml`:
+`~/.olyqa/config.yaml`:
 
 ```yaml
 model:
@@ -126,7 +126,7 @@ The doctor reports whether Vertex credentials can be resolved (service-account p
 
 ### "Vertex AI credentials could not be resolved"
 
-OLYQA found neither a service-account JSON nor working ADC. Either set `VERTEX_CREDENTIALS_PATH` in `~/.aro/.env`, or run `gcloud auth application-default login`. If your project isn't embedded in the credentials, set `vertex.project_id` in `config.yaml`.
+OLYQA found neither a service-account JSON nor working ADC. Either set `VERTEX_CREDENTIALS_PATH` in `~/.olyqa/.env`, or run `gcloud auth application-default login`. If your project isn't embedded in the credentials, set `vertex.project_id` in `config.yaml`.
 
 ### `google-auth` not installed
 

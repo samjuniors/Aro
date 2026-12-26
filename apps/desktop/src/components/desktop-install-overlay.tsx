@@ -328,7 +328,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const localPres = localCardPresentation(state.setupChoice.local)
 
     return (
-      <div className="aro-setup-surface z-(--z-setup)">
+      <div aria-modal="true" className="aro-setup-surface z-(--z-setup)" role="dialog">
         <SetupFrame
           description={localPres.showInstallTo ? copy.setupChoiceDesc : copy.setupChoiceDescLocal}
           hero={
@@ -372,7 +372,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
     const platformLabel = ups.platform === 'darwin' ? 'macOS' : ups.platform === 'linux' ? 'Linux' : ups.platform
 
     return (
-      <div className="aro-setup-surface z-(--z-setup)">
+      <div aria-modal="true" className="aro-setup-surface z-(--z-setup)" role="dialog">
         <SetupFrame description={copy.unsupportedDesc(platformLabel)} stage="runtime" title={copy.oneTimeTitle}>
           <div className="mt-4">
             <div className="mb-1.5 text-aro-xs font-medium text-muted-foreground">{copy.installCommand}</div>
@@ -446,7 +446,7 @@ export function DesktopInstallOverlay({ enabled = true }: DesktopInstallOverlayP
   }
 
   return (
-    <div className="aro-setup-surface z-(--z-setup)">
+    <div aria-modal="true" className="aro-setup-surface z-(--z-setup)" role="dialog">
       <SetupFrame
         description={failed ? failureLead || copy.failedDesc : phase}
         hero={

@@ -97,6 +97,8 @@ describe('keybinds store persist vs late-registered contributed actions', () => 
     setBinding('session.new', ['mod+2'])
     expect(conflictsFor('session.new', 'mod+2')).toContain('profile.switch.2')
     expect(conflictsFor('profile.switch.2', 'mod+2')).toContain('session.new')
+    // Non-canonical spelling (ctrl+2 vs mod+2) is still detected as a conflict off macOS.
+    expect(conflictsFor('session.new', 'ctrl+2')).toContain('profile.switch.2')
   })
 
   it('treats Backspace and Delete during capture as a cleared binding', async () => {

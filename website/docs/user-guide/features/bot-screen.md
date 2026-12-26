@@ -303,7 +303,7 @@ image is a decision: the container is recreated on the next terminal call only
 when you chose the new image, and only once the new image has been pulled (a
 private or misspelled tag, or a registry outage, keeps your current container
 running instead of leaving you with nothing). What a switch means: files under `/root` and
-`/workspace` stay (they are host directories under `~/.aro/sandboxes/`),
+`/workspace` stay (they are host directories under `~/.olyqa/sandboxes/`),
 packages installed inside the container with `apt`/`pip`/`npm -g` are
 reinstalled on demand, and Python 3.11 virtualenvs need a rebuild on 3.13.
 Gateways and cron never decide; they keep the sandbox and log the notice.
@@ -318,7 +318,7 @@ sandbox).
 Runtime state inside the sandbox (X socket, cookie, launcher log) lives under
 `<sandbox tmp>/hermes-bot-desktop/<profile>/`; the host keeps only a marker under
 `<HERMES_HOME>/bot-desktop/`. The browser profile (logins, cookies) lives in the
-desktop user's home inside the sandbox, `~/.aro/bot-desktop/browser-profile`,
+desktop user's home inside the sandbox, `~/.olyqa/bot-desktop/browser-profile`,
 shared by the agent's browser and the dock's **Browser** icon. It follows the
 container's own persistence: kept across stops and restarts of a persisted
 container, gone with an ephemeral one or when you approve an image switch (the

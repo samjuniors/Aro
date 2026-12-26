@@ -100,7 +100,7 @@ They do not require Termux's `python` or `nodejs` packages.
 | --- | --- |
 | Package files | `$PREFIX/lib/hermes-agent/` |
 | Command symlinks | `$PREFIX/bin/hermes`, `$PREFIX/bin/hermes-agent`, `$PREFIX/bin/hermes-acp` |
-| Configuration and user data | `~/.aro/`, or the selected `HERMES_HOME` |
+| Configuration and user data | `~/.olyqa/`, or the selected `HERMES_HOME` |
 
 Update through APT:
 

@@ -53,11 +53,11 @@ Dashboard 终端使用 `pywinpty`/ConPTY，不再是尚未实现的 POSIX-only �
 
 | 安装方式 | 代码 | 命令入口 | 默认数据目录 |
 |---|---|---|---|
-| POSIX 源码脚本 | `~/.aro/hermes-agent/` | `~/.local/bin/hermes` 包装器 | `~/.aro/` |
-| Windows 源码脚本 | `%LOCALAPPDATA%\aro\hermes-agent\` | `%LOCALAPPDATA%\aro\bin\` | `%LOCALAPPDATA%\aro\` |
+| POSIX 源码脚本 | `~/.olyqa/hermes-agent/` | `~/.local/bin/hermes` 包装器 | `~/.olyqa/` |
+| Windows 源码脚本 | `%LOCALAPPDATA%\olyqa\hermes-agent\` | `%LOCALAPPDATA%\olyqa\bin\` | `%LOCALAPPDATA%\olyqa\` |
 | 桌面软件包 | 应用包内部 | 包内启动器；Windows 执行别名 | 平台默认数据目录 |
 | Docker | `/opt/hermes/` | 镜像入口和 `olyqa` | 挂载的 `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.aro/` |
+| Termux APT | `$PREFIX/lib/hermes-agent/` | `$PREFIX/bin/` 符号链接 | `~/.olyqa/` |
 
 `HERMES_HOME` 选择数据目录。POSIX 的 `--dir` 单独选择源码目录。
 以 root 身份运行不再自动选择 `/usr/local/lib` 的 FHS 布局。
@@ -137,4 +137,4 @@ Linux 用户服务需要在注销后继续运行时，由管理员为该用户�
 
 ## 安装方式自动检测
 
-OLYQA 会自动检测安装方式（git 安装程序、Docker 或 NixOS），`olyqa update` 会打印对应路径的更新命令。无需设置任何环境变量——检测基于安装目录结构（`~/.aro/hermes-agent/` 检出、Docker 镜像标记或 Nix store 路径）。`olyqa doctor` 也会在其环境摘要中显示检测到的安装方式。
+OLYQA 会自动检测安装方式（git 安装程序、Docker 或 NixOS），`olyqa update` 会打印对应路径的更新命令。无需设置任何环境变量——检测基于安装目录结构（`~/.olyqa/hermes-agent/` 检出、Docker 镜像标记或 Nix store 路径）。`olyqa doctor` 也会在其环境摘要中显示检测到的安装方式。

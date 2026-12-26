@@ -88,11 +88,13 @@ def run_oneshot(
     temperature: Optional[float] = 0.3,
     timeout: float = 60.0,
     main_runtime: Optional[Dict[str, Any]] = None,
+    reasoning: bool = True,
 ) -> str:
     """Run a single stateless LLM request and return its text (fence-stripped).
 
     Raises RuntimeError when no provider is configured (from :func:`call_llm`),
     KeyError for an unknown template, ValueError when the prompt is empty.
+    ``reasoning=False`` asks the model not to think, and never returns its thinking as the answer.
     """
     if template:
         instructions, user_input = render_template(template, variables)
@@ -108,7 +110,10 @@ def run_oneshot(
         temperature=temperature,
         timeout=timeout,
         main_runtime=main_runtime,
+        reasoning_config=None if reasoning else {"enabled": False},
     )
+    if not reasoning and not (response.choices[0].message.content or "").strip():
+        return ""
     return _strip_code_fence((extract_content_or_reasoning(response) or "").strip())
 
 

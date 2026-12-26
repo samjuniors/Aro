@@ -26,11 +26,11 @@ MCP 让 OLYQA 连接到外部工具服务器，使 agent 能够使用 OLYQA 本�
 1. 安装 MCP 支持（如果你使用了标准安装脚本，已包含在内）：
 
 ```bash
-cd ~/.aro/hermes-agent
+cd ~/.olyqa/hermes-agent
 python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 ```
 
-2. 在 `~/.aro/config.yaml` 中添加一个 MCP 服务器：
+2. 在 `~/.olyqa/config.yaml` 中添加一个 MCP 服务器：
 
 ```yaml
 mcp_servers:
@@ -94,7 +94,7 @@ mcp_servers:
 
 ## 基本配置参考
 
-OLYQA 从 `~/.aro/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
+OLYQA 从 `~/.olyqa/config.yaml` 的 `mcp_servers` 下读取 MCP 配置。
 
 ### 常用字段
 
@@ -410,7 +410,7 @@ Inspect the project root and explain the directory layout.
 
 ```bash
 # 验证 MCP 依赖已安装（标准安装已包含）
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
 
 node --version
 npx --version
@@ -575,7 +575,7 @@ olyqa mcp serve --verbose    # 在 stderr 输出调试日志
 
 ### 工作原理
 
-MCP 服务器直接从 OLYQA 的会话存储（`~/.aro/sessions/sessions.json` 和 SQLite 数据库）读取会话数据。后台线程轮询数据库以获取新消息，并维护一个内存事件队列。发送消息时，使用与 OLYQA agent 本身相同的 `send_message` 基础设施。
+MCP 服务器直接从 OLYQA 的会话存储（`~/.olyqa/sessions/sessions.json` 和 SQLite 数据库）读取会话数据。后台线程轮询数据库以获取新消息，并维护一个内存事件队列。发送消息时，使用与 OLYQA agent 本身相同的 `send_message` 基础设施。
 
 读取操作（列出会话、读取历史、轮询事件）**不需要** gateway 运行。发送操作**需要** gateway 运行，因为平台适配器需要活跃连接。
 

@@ -8,7 +8,7 @@ description: "On-demand knowledge documents — progressive disclosure, agent-ma
 
 Skills are on-demand knowledge documents the agent can load when needed. They follow a **progressive disclosure** pattern to minimize token usage and are compatible with the [agentskills.io](https://agentskills.io/specification) open standard.
 
-All skills live in **`~/.aro/skills/`** — the primary directory and source of truth. On fresh install, bundled skills are copied from the repo. Hub-installed and agent-created skills also go here. The agent can modify or delete any skill.
+All skills live in **`~/.olyqa/skills/`** — the primary directory and source of truth. On fresh install, bundled skills are copied from the repo. Hub-installed and agent-created skills also go here. The agent can modify or delete any skill.
 
 You can also point OLYQA at **external skill directories** — additional folders scanned alongside the local one. See [External Skill Directories](#external-skill-directories) below.
 
@@ -44,7 +44,7 @@ does not recognize the link, expand the card and copy its CLI install command.
 
 By default every profile is seeded with the bundled skill catalog, and each `olyqa update` adds any newly bundled skills. If you want a profile with **no bundled skills** — and that stays empty across updates — you have two paths:
 
-**At install time** (applies to the default `~/.aro` profile): the
+**At install time** (applies to the default `~/.olyqa` profile): the
 installer has no `--no-skills` flag. Its setup stage asks whether to seed the
 bundled catalog when you pick the Blank Slate setup; answering no writes the
 opt-out marker described below. Non-interactive installs seed the catalog, so
@@ -99,7 +99,7 @@ Parsing stops at the first token that isn't an installed skill, so arguments
 that happen to start with `/` (like file paths) are never swallowed:
 
 ```bash
-/ocr-and-documents ~/.aro/cache/scratch/scan.pdf extract the tables   # loads one skill; ~/.aro/cache/scratch/scan.pdf is the argument
+/ocr-and-documents ~/.olyqa/cache/scratch/scan.pdf extract the tables   # loads one skill; ~/.olyqa/cache/scratch/scan.pdf is the argument
 ```
 
 For combinations you use repeatedly, prefer a [skill bundle](#skill-bundles) —
@@ -300,7 +300,7 @@ required_environment_variables:
     required_for: full functionality
 ```
 
-When a missing value is encountered, OLYQA asks for it securely only when the skill is actually loaded in the local CLI. You can skip setup and keep using the skill. Messaging surfaces never ask for secrets in chat — they tell you to use `olyqa setup` or `~/.aro/.env` locally instead.
+When a missing value is encountered, OLYQA asks for it securely only when the skill is actually loaded in the local CLI. You can skip setup and keep using the skill. Messaging surfaces never ask for secrets in chat — they tell you to use `olyqa setup` or `~/.olyqa/.env` locally instead.
 
 Once set, declared env vars are **automatically passed through** to `execute_code` and `terminal` sandboxes — the skill's scripts can use `$TENOR_API_KEY` directly. For non-skill env vars, use the `terminal.env_passthrough` config option. See [Environment Variable Passthrough](../security.md#environment-variable-passthrough) for details.
 
@@ -325,7 +325,7 @@ See [Skill Settings](../configuration.md#skill-settings) and [Creating Skills �
 ## Skill Directory Structure
 
 ```text
-~/.aro/skills/                  # Single source of truth
+~/.olyqa/skills/                  # Single source of truth
 ├── mlops/                         # Category directory
 │   ├── axolotl/
 │   │   ├── SKILL.md               # Main instructions (required)
@@ -397,7 +397,7 @@ its response (`tier1` field) alongside the built-in scanner's verdict.
 
 If you maintain skills outside of OLYQA — for example, a shared `~/.agents/skills/` directory used by multiple AI tools — you can tell OLYQA to scan those directories too.
 
-Add `external_dirs` under the `skills` section in `~/.aro/config.yaml`:
+Add `external_dirs` under the `skills` section in `~/.olyqa/config.yaml`:
 
 ```yaml
 skills:
@@ -411,7 +411,7 @@ Paths support `~` expansion and `${VAR}` environment variable substitution.
 
 ### How it works
 
-- **Create locally, update in place**: New agent-created skills are written to `~/.aro/skills/` (or `skills.create_dir` when configured — see below). Existing skills are modified where they are found, including skills under `external_dirs`, when the agent uses `skill_manage` actions such as `patch` (targeted or full rewrite), `write_file`, `remove_file`, or `delete`.
+- **Create locally, update in place**: New agent-created skills are written to `~/.olyqa/skills/` (or `skills.create_dir` when configured — see below). Existing skills are modified where they are found, including skills under `external_dirs`, when the agent uses `skill_manage` actions such as `patch` (targeted or full rewrite), `write_file`, `remove_file`, or `delete`.
 - **External dirs are not a write-protection boundary**: If an external skill directory is writable by the OLYQA process, agent-managed skill updates can change files in that directory. Use filesystem permissions or a separate profile/toolset setup if shared external skills must stay read-only.
 - **Local precedence**: If the same skill name exists in both the local dir and an external dir, the local version wins.
 - **Full integration**: External skills appear in the system prompt index, `skills_list`, `skill_view`, and as `/skill-name` slash commands — no different from local skills.
@@ -420,7 +420,7 @@ Paths support `~` expansion and `${VAR}` environment variable substitution.
 ### Example
 
 ```text
-~/.aro/skills/               # Local (primary, read-write)
+~/.olyqa/skills/               # Local (primary, read-write)
 ├── devops/deploy-k8s/
 │   └── SKILL.md
 └── mlops/axolotl/
@@ -437,7 +437,7 @@ All four skills appear in your skill index. If you create a new skill called `my
 
 ## Redirecting Skill Creation (`skills.create_dir`)
 
-By default the agent writes new skills to the profile-local `~/.aro/skills/`. If you want agent-created skills to land somewhere else — a shared "brain" directory, a git-tracked repo, or a fleet-wide skills volume — set `create_dir` under the `skills` section:
+By default the agent writes new skills to the profile-local `~/.olyqa/skills/`. If you want agent-created skills to land somewhere else — a shared "brain" directory, a git-tracked repo, or a fleet-wide skills volume — set `create_dir` under the `skills` section:
 
 ```yaml
 skills:
@@ -481,17 +481,17 @@ olyqa skills trust ~/myproject # or explicitly
 olyqa skills untrust           # revoke
 ```
 
-Trusted roots are stored in `skills.trusted_project_dirs` in `~/.aro/config.yaml`. Set `skills.project_discovery: false` to turn the feature off entirely (no scanning, no notices).
+Trusted roots are stored in `skills.trusted_project_dirs` in `~/.olyqa/config.yaml`. Set `skills.project_discovery: false` to turn the feature off entirely (no scanning, no notices).
 
 ### Precedence
 
-Project skills are the **highest-precedence tier**: `project → local (~/.aro/skills/) → external_dirs`. A project skill named `deploy` overrides a same-named profile or bundled skill for sessions inside that repo — that's the point: vendored repo skills win on their home turf, without touching your global profile. Project skills are tagged `[project]` in the agent's skill index so provenance stays visible.
+Project skills are the **highest-precedence tier**: `project → local (~/.olyqa/skills/) → external_dirs`. A project skill named `deploy` overrides a same-named profile or bundled skill for sessions inside that repo — that's the point: vendored repo skills win on their home turf, without touching your global profile. Project skills are tagged `[project]` in the agent's skill index so provenance stays visible.
 
-Like external dirs, project skill directories are treated as repo-owned: autonomous skill maintenance (the curator) never modifies them, and new agent-created skills always go to `~/.aro/skills/`.
+Like external dirs, project skill directories are treated as repo-owned: autonomous skill maintenance (the curator) never modifies them, and new agent-created skills always go to `~/.olyqa/skills/`.
 
 ### Scan-time quarantine
 
-Trust is a repo-level decision, but a repo's skill content changes with every `git pull`. To close that gap, every project skill is scanned with the same security scanner used for Skills Hub installs before it enters the index. A skill whose scan verdict is **dangerous** (prompt-injection directives, credential-exfiltration commands, hidden-text tricks) is quarantined: it does not appear in the skill index, `skills_list`, slash commands, and refuses to load by name with an explanatory error. Scans are content-hash cached under `~/.aro/cache/project_skill_scans/` (never inside your repo) and re-run automatically when the skill's content changes.
+Trust is a repo-level decision, but a repo's skill content changes with every `git pull`. To close that gap, every project skill is scanned with the same security scanner used for Skills Hub installs before it enters the index. A skill whose scan verdict is **dangerous** (prompt-injection directives, credential-exfiltration commands, hidden-text tricks) is quarantined: it does not appear in the skill index, `skills_list`, slash commands, and refuses to load by name with an explanatory error. Scans are content-hash cached under `~/.olyqa/cache/project_skill_scans/` (never inside your repo) and re-run automatically when the skill's content changes.
 
 ### Non-interactive surfaces (cron, API, ACP)
 
@@ -524,7 +524,7 @@ The agent receives all three skills loaded into one user message, with any text 
 
 ### YAML schema
 
-Bundles live in **`~/.aro/skill-bundles/<slug>.yaml`** and look like this:
+Bundles live in **`~/.olyqa/skill-bundles/<slug>.yaml`** and look like this:
 
 ```yaml
 name: backend-dev
@@ -562,7 +562,7 @@ olyqa bundles create backend-dev --skill ... --force
 # Delete a bundle
 olyqa bundles delete backend-dev
 
-# Re-scan ~/.aro/skill-bundles/ and report changes
+# Re-scan ~/.olyqa/skill-bundles/ and report changes
 olyqa bundles reload
 ```
 
@@ -580,9 +580,9 @@ From inside a chat session, `/bundles` lists every installed bundle and its skil
 Use a bundle when:
 - You always pair the same skills for a recurring task (`/backend-dev`, `/release-prep`, `/incident-response`).
 - You want a one-character-shorter mental model than typing several `/skill` invocations in a row.
-- You want to ship a team-wide "task profile" by checking the bundle YAML into a shared dotfiles repo and symlinking it into `~/.aro/skill-bundles/`.
+- You want to ship a team-wide "task profile" by checking the bundle YAML into a shared dotfiles repo and symlinking it into `~/.olyqa/skill-bundles/`.
 
-A bundle is just a YAML alias — it doesn't install skills for you. The skills themselves must already be present (in `~/.aro/skills/` or an external skill directory). Otherwise the bundle invocation just skips the missing ones.
+A bundle is just a YAML alias — it doesn't install skills for you. The skills themselves must already be present (in `~/.olyqa/skills/` or an external skill directory). Otherwise the bundle invocation just skips the missing ones.
 
 ## Agent-Managed Skills (skill_manage tool)
 
@@ -663,7 +663,7 @@ When `write_approval: true`, every `skill_manage` write (create / edit /
 patch / delete / write_file / remove_file) is **staged** instead of committed —
 a SKILL.md is too large to review inline, so staging applies regardless of
 whether the write came from a foreground turn or the background review.
-Staged writes survive restarts under `~/.aro/pending/skills/` and are
+Staged writes survive restarts under `~/.olyqa/pending/skills/` and are
 reviewed with the same familiar approve/deny flow as dangerous commands:
 
 ```
@@ -997,7 +997,7 @@ olyqa skills install my-org/hermes-skills/deploy-runbook
 
 #### Non-default paths
 
-If your skills don't live under `skills/` (common when you're adding a `skills/` subtree to an existing project), edit the tap entry in `~/.aro/skills/.hub/taps.json`:
+If your skills don't live under `skills/` (common when you're adding a `skills/` subtree to an existing project), edit the tap entry in `~/.olyqa/skills/.hub/taps.json`:
 
 ```json
 {
@@ -1039,11 +1039,11 @@ Inside a running session:
 /skills tap remove myorg/skills-repo
 ```
 
-Taps are stored in `~/.aro/skills/.hub/taps.json` (created on demand).
+Taps are stored in `~/.olyqa/skills/.hub/taps.json` (created on demand).
 
 ## Bundled skill updates (`olyqa skills reset`)
 
-OLYQA ships with a set of bundled skills in `skills/` inside the repo. On install and on every `olyqa update`, a sync pass copies those into `~/.aro/skills/` and records a manifest at `~/.aro/skills/.bundled_manifest` mapping each skill name to the content hash at the time it was synced (the **origin hash**).
+OLYQA ships with a set of bundled skills in `skills/` inside the repo. On install and on every `olyqa update`, a sync pass copies those into `~/.olyqa/skills/` and records a manifest at `~/.olyqa/skills/.bundled_manifest` mapping each skill name to the content hash at the time it was synced (the **origin hash**).
 
 On each sync, OLYQA recomputes the hash of your local copy and compares it to the origin hash:
 
@@ -1052,7 +1052,7 @@ On each sync, OLYQA recomputes the hash of your local copy and compares it to th
 
 Generated runtime caches inside a skill (`__pycache__/`, `.pytest_cache/`, `.mypy_cache/`, `.ruff_cache/`, and a `.pyc` sitting next to its `.py`) are not part of the hash, so running a skill's helper script never marks it user-modified or hides it from `olyqa skills list-modified` / `diff`.
 
-The protection is good, but it has one sharp edge. If you edit a bundled skill and then later want to abandon your changes and go back to the bundled version by just copy-pasting from `~/.aro/hermes-agent/skills/`, the manifest still holds the *old* origin hash from whenever the last successful sync ran. Your fresh copy-paste contents (current bundled hash) won't match that stale origin hash, so sync keeps flagging it as user-modified.
+The protection is good, but it has one sharp edge. If you edit a bundled skill and then later want to abandon your changes and go back to the bundled version by just copy-pasting from `~/.olyqa/hermes-agent/skills/`, the manifest still holds the *old* origin hash from whenever the last successful sync ran. Your fresh copy-paste contents (current bundled hash) won't match that stale origin hash, so sync keeps flagging it as user-modified.
 
 `olyqa skills reset` is the escape hatch:
 
