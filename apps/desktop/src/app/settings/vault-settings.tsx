@@ -27,7 +27,6 @@ import { notify, notifyError } from '@/store/notifications'
 import { $gatewayState } from '@/store/session'
 import { $settingsScopeProfile } from '@/store/settings-scope'
 
-import { CONTROL_TEXT } from './constants'
 import { ListRow, Pill, SectionHeading, SettingsContent } from './primitives'
 import { SettingsProfileScope } from './profile-scope'
 
@@ -604,7 +603,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
             <div className="grid items-start gap-4 sm:grid-cols-2">
               <Field htmlFor="vault-kind" label={v.kindField}>
                 <Select onValueChange={value => setForm(f => ({ ...f, kind: value as VaultKind }))} value={form.kind}>
-                  <SelectTrigger className={CONTROL_TEXT} id="vault-kind">
+                  <SelectTrigger id="vault-kind">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -645,7 +644,7 @@ export function VaultSettings({ subpage }: VaultSettingsProps = {}) {
                       onValueChange={value => setForm(f => ({ ...f, identifierType: value as IdentifierType }))}
                       value={form.identifierType}
                     >
-                      <SelectTrigger className={CONTROL_TEXT} id="vault-id-type">
+                      <SelectTrigger id="vault-id-type">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>

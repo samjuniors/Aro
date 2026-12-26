@@ -9,10 +9,11 @@ visual and interaction contract only.
 boxed, motion follows state.** If you reach for a raw color, a one-off shadow,
 a bespoke button, or a hardcoded `px-*` on a control, stop: a primitive exists.
 
-The current desktop typography contract uses **Instrument Sans** for interface,
-chat, forms, menus, tabs and display headings (Geist Sans backs it for glyphs
-outside its Latin subset), and **JetBrains Mono** for editors, terminals, diffs
-and code blocks. The
+The current desktop typography contract uses the **system interface font**
+(Segoe UI on Windows, SF on macOS, Geist Sans as the bundled fallback) for
+interface, chat, forms, menus, tabs and display headings, and **JetBrains Mono**
+for editors, terminals, diffs and code blocks. CSS never repeats a font stack;
+it uses the role variables. The
 three role stacks are `--aro-font-ui`, `--aro-font-code` and
 `--aro-font-display` in `src/aro/tokens.css`. Bundled font faces are declared
 once in `src/styles.css`; built-in themes do not download alternate fonts.
@@ -458,6 +459,13 @@ Control-role exception; migrate to control radius only via ADR).
   pill rows). Selected thumb slides with `--aro-dur-base` / `--aro-ease-out`.
 - Tabs (`PaneTab`, `TextTab`, work-panel tabs) share one look: 13px regular,
   neutral `--aro-active` fill when selected, no underline, border or shadow.
+  The side panel has one strip, `WorkspaceTabStrip` (`src/aro/tabs.css`):
+  sections and open pages sit in it together, and opening a page never hides
+  the section tabs or changes the panel's width.
+- Settings rows are `ListRow`: label and hint left, control right (`w-60` for
+  fields). Groups (`SettingsGroup`) are flat, separated by hairlines; no card
+  around a list of settings. Dashed or tinted boxes are for empty states and
+  warnings only.
 - `Switch` (`size="xs"`): bare with `aria-label`, no bordered wrapper.
 - `ComboboxInput`: typed fields with suggestions; never `<input list>` +
   `<datalist>`.
@@ -527,7 +535,8 @@ Live reference fidelity remains unverified.
 
 `BrandMark` for hero/brand moments only (theme-aware fixed tile). Icons:
 one outline set, **Phosphor**, reached through `src/lib/icons.ts` (components)
-or `<Codicon name>` (names shared with tools and plugins). Never import a second
+or `<Codicon name>` (names shared with tools and plugins). ESLint rejects
+a direct `@phosphor-icons/react` import. Never import a second
 set, never mix filled and outline glyphs in one control group, no sparkle/star decoration. Icons align optically to the first
 text line.
 

@@ -9,6 +9,7 @@ describe('OLYQA configuration import validation', () => {
       checkpoints: { enabled: true },
       installed_extension: { custom: ['one', 'two'] }
     }
+
     expect(parseAroConfigImport(JSON.stringify(input))).toEqual(input)
   })
 
@@ -22,6 +23,7 @@ describe('OLYQA configuration import validation', () => {
     'rejects dangerous nested object keys such as %s', key => {
       const input = JSON.stringify({ voice: { provider: 'edge' } })
         .replace('"provider"', JSON.stringify(key))
+
       expect(() => parseAroConfigImport(input)).toThrow(/forbidden key/)
     }
   )

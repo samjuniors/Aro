@@ -3,9 +3,8 @@ import { useInRouterContext, useNavigate } from 'react-router'
 
 import { type ContextSectionId } from '@/app/right-sidebar/store'
 import { openAgentTerminal } from '@/app/right-sidebar/terminal/terminals'
-import { CAPABILITIES_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
+import { SETTINGS_ROUTE } from '@/app/routes'
 import { Codicon } from '@/components/ui/codicon'
-import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { hostPathLabel, openLink } from '@/lib/external-link'
 import { normalizeOrLocalPreviewTarget } from '@/lib/local-preview'
@@ -14,7 +13,7 @@ import { repoStatusForCwd } from '@/store/coding-status'
 import { $activeConnectionId, $connectionsRegistry } from '@/store/connections'
 import { notifyError } from '@/store/notifications'
 import { openPreview } from '@/store/preview'
-import { openProjectCreate, projectNameForCwd } from '@/store/projects'
+import { projectNameForCwd } from '@/store/projects'
 import { openReviewForPath } from '@/store/review'
 
 import { type SummarySource, usePinnedSummaryData } from './pinned-summary-data'
@@ -119,13 +118,9 @@ export function PinnedSummaryContent({
 
   return (
     <div className="aro-summary-content">
-      <div className="aro-summary-workspace">
-        <Shortcut icon="git-compare" label={s.review} onClick={() => openSection('changes')} />
-        <Shortcut icon="files" label={s.files} onClick={() => openSection('files')} />
-        <Shortcut icon="terminal" label={s.terminal} onClick={() => openSection('terminal')} />
-        <Shortcut icon="globe" label={s.browser} onClick={() => openSection('browser')} />
-        {inRouter && <PluginsShortcut />}
-      </div>
+      {!data.cwd && !summaryHasWork(data, { added, completed, removed, running }) && (
+        <p className="aro-summary-empty">{s.empty}</p>
+      )}
       {inRouter && <EnvironmentSection cwd={data.cwd} openSection={openSection} />}
       {prefs.changes && (added > 0 || removed > 0) && (
         <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
@@ -230,7 +225,7 @@ export function PinnedSummaryContent({
         <SummarySection
           rows={[
             ...[...data.artifacts].reverse().map(artifact => ({
-              icon: 'sparkle',
+              icon: 'preview',
               id: artifact.id,
               label: artifact.title,
               onOpen: () => openArtifact(artifact.id)
@@ -269,29 +264,7 @@ export function PinnedSummaryContent({
   )
 }
 
-function Shortcut({ icon, label, onClick }: { icon: string; label: string; onClick: () => void }) {
-  return (
-    <button className="aro-summary-shortcut" onClick={onClick} type="button">
-      <Codicon name={icon} />
-      <span>{label}</span>
-    </button>
-  )
-}
-
-function PluginsShortcut() {
-  const { t } = useI18n()
-  const navigate = useNavigate()
-
-  return (
-    <Shortcut
-      icon="extensions"
-      label={t.aroSummary.plugins}
-      onClick={() => navigate(`${CAPABILITIES_ROUTE}?tab=plugins`)}
-    />
-  )
-}
-
-/** Claude's "Environment" block: where the task runs, its folder and branch, then Connectors. */
+/** Where the task runs, its folder and branch, each only when it says something. This computer is the unspoken default. */
 function EnvironmentSection({
   cwd,
   openSection
@@ -305,43 +278,39 @@ function EnvironmentSection({
   const activeId = useStore($activeConnectionId)
   const status = useStore(repoStatusForCwd(cwd))
   const active = registry?.connections?.find(c => c.id === activeId)
-  const remote = Boolean(active && active.kind !== 'local')
+  const remote = active && active.kind !== 'local' ? active : null
   const folder = cwd ? projectNameForCwd(cwd) || cwd.replace(/[/\\]+$/, '').split(/[/\\]/).pop() : null
 
   return (
     <>
-      <div className="aro-summary-section">
-        <div className="aro-summary-section-title">{t.aroSummary.environment}</div>
-        <button className="aro-summary-row" onClick={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)} type="button">
-          <Codicon name={remote ? 'cloud' : 'vm'} />
-          <span className="aro-summary-label">{remote ? active?.label : t.settings.connections.kindLocal}</span>
-          <Codicon className="text-aro-ink-3" name="settings-gear" />
-        </button>
-        {folder ? (
-          <div className="aro-summary-repo">
-            <button aria-label={cwd ?? folder} className="aro-summary-row" onClick={() => openSection('files')} type="button">
+      {(remote || folder || status?.branch) && (
+        <div className="aro-summary-section">
+          <div className="aro-summary-section-title">{t.aroSummary.environment}</div>
+          {remote && (
+            <button className="aro-summary-row" onClick={() => navigate(`${SETTINGS_ROUTE}?tab=gateway`)} type="button">
+              <Codicon name="cloud" />
+              <span className="aro-summary-label">{remote.label}</span>
+            </button>
+          )}
+          {folder && (
+            <button
+              aria-label={cwd ?? folder}
+              className="aro-summary-row"
+              onClick={() => openSection('files')}
+              type="button"
+            >
               <Codicon name="repo" />
               <span className="aro-summary-label">{folder}</span>
             </button>
-            <Tip label={t.aroSidebar.newProject}>
-              <button
-                aria-label={t.aroSidebar.newProject}
-                className="aro-summary-icon"
-                onClick={() => openProjectCreate()}
-                type="button"
-              >
-                <Codicon name="add" />
-              </button>
-            </Tip>
-          </div>
-        ) : null}
-        {status?.branch ? (
-          <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
-            <Codicon name="git-branch" />
-            <span className="aro-summary-label">{status.branch}</span>
-          </button>
-        ) : null}
-      </div>
+          )}
+          {status?.branch && (
+            <button className="aro-summary-row" onClick={() => openSection('changes')} type="button">
+              <Codicon name="git-branch" />
+              <span className="aro-summary-label">{status.branch}</span>
+            </button>
+          )}
+        </div>
+      )}
       <SummaryConnectors />
     </>
   )

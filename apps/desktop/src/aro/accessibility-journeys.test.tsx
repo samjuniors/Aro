@@ -197,7 +197,7 @@ describe('WCAG 2.2 AA on 10 Default Journeys (Step 4)', () => {
     const ambientToggle = screen.getByRole('switch', { name: 'Ambient Space Layer' })
     expect(ambientToggle).toBeTruthy()
 
-    const compactBtn = screen.getByRole('button', { name: 'compact' })
+    const compactBtn = screen.getByRole('button', { name: 'Compact' })
     expect(compactBtn).toBeTruthy()
   })
 

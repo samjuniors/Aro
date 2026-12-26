@@ -75,7 +75,7 @@ describe('Right Context Rail', () => {
     const workspace = screen.getByRole('region')
 
     expect(filesTab.tabIndex).toBe(0)
-    expect(workspace.getAttribute('aria-labelledby')).toBe(filesTab.id)
+    expect(workspace.getAttribute('aria-label')).toBe('Files')
 
     filesTab.focus()
     fireEvent.keyDown(filesTab, { key: 'ArrowRight' })

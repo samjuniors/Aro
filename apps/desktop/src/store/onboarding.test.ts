@@ -669,9 +669,11 @@ describe('OAuth onboarding', () => {
       if (path === '/api/model/set') {
         const targetModel = body?.model || ''
         setCalls.push(targetModel)
+
         if (targetModel === staleModel) {
           throw new Error("400: Model 'tencent/hy3:free' was not found in this provider's model listing.")
         }
+
         return { ok: true, provider: 'nous', model: targetModel, gateway_tools: [] }
       }
 
@@ -680,7 +682,9 @@ describe('OAuth onboarding', () => {
 
     const requestGatewayMock = vi.fn(async (method: string) => {
       if (method === 'reload.env') {return {}}
+
       if (method === 'setup.status') {return { provider_configured: true }}
+
       if (method === 'setup.runtime_check') {return { ok: true }}
       throw new Error(`unexpected gateway method: ${method}`)
     })
@@ -706,9 +710,11 @@ describe('OAuth onboarding', () => {
 
     const state = $desktopOnboarding.get()
     expect(state.flow.status).toBe('confirming_model')
+
     if (state.flow.status === 'confirming_model') {
       expect(state.flow.currentModel).toBe(liveRecommended)
     }
+
     expect(setCalls).toContain(liveRecommended)
   })
 })

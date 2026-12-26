@@ -35,6 +35,17 @@ export default [
     }
   },
   {
+    // One icon set: every glyph comes through the shared modules, so a call site cannot bring its own.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.tsx', 'src/plugins/**', 'src/lib/icons.tsx', 'src/aro/Icons.tsx', 'src/components/ui/codicon.tsx'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ message: 'Import icons from @/lib/icons, @/aro/Icons or Codicon.', name: '@phosphor-icons/react' }] }
+      ]
+    }
+  },
+  {
     files: ['**/*.test.tsx'],
     rules: {
       'no-restricted-globals': ['warn', 'document']

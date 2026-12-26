@@ -2741,7 +2741,6 @@ export const frOverrides = {
           bulletSnapshot: 'Les cookies et identifiants de connexion sont copiés dans un instantané géré.',
           bulletLiveProfile: "Votre profil de navigateur actif n'est jamais ouvert directement.",
           bulletLocal: 'Rien ne quitte cet ordinateur.',
-          dontShowAgain: 'Ne plus afficher',
           notNow: 'Pas maintenant',
           enable: 'Utiliser mon profil'
         }
@@ -3495,7 +3494,6 @@ export const frOverrides = {
     search: 'Rechercher des webhooks...',
     loading: 'Chargement des webhooks...',
     loadFailed: 'Échec du chargement des webhooks',
-    subscriptions: (count: number) => `Abonnements (${count})`,
     hint: "Les modifications d'abonnement rechargent à chaud une fois que le récepteur est en cours d'exécution. Les abonnements désactivés rejettent les événements entrants.",
     empty: 'Aucun abonnement webhook pour le moment.',
     disabledTitle: 'Récepteur de webhooks désactivé',
@@ -4007,6 +4005,9 @@ export const frOverrides = {
     unregister: 'Désenregistrer l’adaptateur'
   },
   aroShell: {
+    threads: 'Fils',
+    fullScreen: 'Plein écran',
+    exitFullScreen: 'Quitter le plein écran · Échap',
     workspaceTools: 'Outils de l’espace de travail',
     newTab: 'Nouvel onglet',
     closeNewTab: 'Fermer le nouvel onglet',
@@ -4062,8 +4063,6 @@ export const frOverrides = {
     closeTab: (title: string) => `Fermer ${title || 'l’onglet'}`
   },
   aroSummary: {
-    review: 'Revue',
-    plugins: 'Plugins',
     sources: 'Sources',
     agents: 'Agents',
     modifiedFiles: 'Fichiers modifiés',
@@ -4092,7 +4091,7 @@ export const frOverrides = {
     changes: 'Modifications',
     fleet: 'Flotte',
     viewSources: 'Afficher les sources',
-    addConnector: 'Ajouter un connecteur'
+    empty: 'Aucune activité dans cette tâche pour l’instant'
   },
   aroWorkStrip: {
     pr: number => `Pull request n° ${number}`,
@@ -4325,6 +4324,14 @@ export const frOverrides = {
     local: 'Local'
   },
   aroAppearance: {
+    layoutDensityHint: 'Ajuste la hauteur des lignes (28 ou 34 px) et l’espacement de la barre latérale et de la conversation.',
+    animationMotionHint: 'Suit les préférences d’accessibilité du système ou supprime les animations superflues.',
+    ambientLayerHint: 'Étoiles en mouvement derrière les écrans inactifs. En pause sur batterie, GPU faible ou animations réduites.',
+    comfortable: 'Confortable',
+    compact: 'Compacte',
+    system: 'Système',
+    reduced: 'Réduites',
+    moreThemes: 'Plus de thèmes et importations',
     layoutDensity: 'Densité de la mise en page',
     animationMotion: 'Mouvement des animations',
     ambientLayer: 'Couche spatiale d’ambiance'
@@ -4376,6 +4383,7 @@ export const frOverrides = {
     bridgeDemoSuffix: 'ci-dessus pour utiliser un vrai moteur de modèle.',
     prBranchFilters: 'Filtres PR et branches',
     gitMergeStrategy: 'Stratégie de fusion Git préférée',
+    gitMergeStrategyHint: 'Préférence d’intégration des branches. Enregistrée sur cet ordinateur, pas dans le projet.',
     aroProfile: 'Profil OLYQA',
     requestChanges: 'Demander des modifications',
     noRejectedHunks: 'Aucun bloc rejeté',
@@ -4417,6 +4425,18 @@ export const frOverrides = {
     embedTitle: (name: string) => `Intégration ${name}`
   },
   aroSettingsGroups: {
+    accountsHint: 'Connectez vos fournisseurs de modèles (OpenAI, Anthropic, Gemini, OpenRouter, local) et clés API.',
+    billingHint: 'État de l’offre bêta gratuite d’OLYQA, estimation locale des tokens et liens de facturation.',
+    workspaceHint: 'Choisissez où OLYQA travaille et quels projets il détecte.',
+    appearanceHint: 'Thème, typographie, contraste et animations.',
+    petOnHint: 'Personnalisez votre compagnon, la commande vocale et la présence d’OLYQA.',
+    petOffHint: 'Choisissez la présence minimale ou un compagnon ; la voix se règle à part.',
+    memoryHint: 'Vérifiez la persistance, la conservation et le contexte.',
+    localModelsHint: 'Configurez les modèles locaux de cet appareil.',
+    advancedHint: 'Options de développement, diagnostics et réglages d’exécution facultatifs.',
+    aboutHint: 'Version, mises à jour et installation d’OLYQA.',
+    intro: 'Gérez votre espace de travail, vos préférences et vos connexions.',
+    notificationsHint: 'Choisissez quand OLYQA vous prévient.',
     startHere: 'Commencer ici',
     makeAroYours: 'Personnalisez OLYQA',
     exploreWhenNeeded: 'Explorer au besoin'

@@ -9,16 +9,18 @@ import { capitalize } from '@/lib/text'
 import { cn } from '@/lib/utils'
 import type { EnvVarInfo } from '@/types/hermes'
 
-import { CONTROL_TEXT } from './constants'
 import { credentialPreview, withoutKey } from './helpers'
-import { LIST_ROW_COLUMNS, ListRow } from './primitives'
+import { ListRow } from './primitives'
 import type { EnvRowProps } from './types'
 import { useWindowsProviderVault, WindowsVaultKeyControl } from './windows-provider-vault'
 
 export type KeyRowProps = Omit<EnvRowProps, 'info' | 'varKey'>
 
 /** Matches Advanced / config field controls (ListRow + Input). */
-export const CREDENTIAL_CONTROL_CLASS = cn('h-8', CONTROL_TEXT)
+// Fixed control column: key fields line up from one provider to the next.
+const CREDENTIAL_COLUMNS = '@lg:grid-cols-[minmax(0,1fr)_minmax(12rem,20rem)]'
+
+export const CREDENTIAL_CONTROL_CLASS = 'h-8'
 
 // Resting credential field: chrome stripped so it reads as plain subtext.
 // Stacked (<@lg) it collapses to zero box (flush under its label); at @lg it
@@ -222,10 +224,10 @@ export function CredentialKeyCard({
   return (
     <div
       className={cn(
-        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none',
+        '@container group/card rounded-control px-2 py-1.5',
         expandable && 'cursor-pointer',
-        expandable && !expanded && 'row-hover hover:border-(--ui-stroke-secondary)',
-        expanded && 'bg-(--ui-bg-quaternary) border-(--ui-stroke-secondary) ring-1 ring-(--ui-stroke-secondary)/30'
+        expandable && !expanded && 'row-hover',
+        expanded && 'bg-(--ui-bg-quaternary)'
       )}
       onClick={expandable ? onToggle : undefined}
       onKeyDown={
@@ -251,7 +253,7 @@ export function CredentialKeyCard({
       {/* One CSS grid: 1 col stacked, 2 cols at @lg. p-3 card padding = gap-3
           row/col gaps, everything top-left aligned (items-start), no indents.
           The label row is h-8 to line up with the input row beside it. */}
-      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', LIST_ROW_COLUMNS)}>
+      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', CREDENTIAL_COLUMNS)}>
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={info.is_set} label={label} />
 
@@ -307,10 +309,10 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
   return (
     <div
       className={cn(
-        '@container group/card rounded-control p-3 border border-(--ui-stroke-secondary)/40 transition-[border-color,background-color] duration-aro-mid motion-reduce:transition-none',
+        '@container group/card rounded-control px-2 py-1.5',
         expandable && 'cursor-pointer',
-        expandable && !expanded && 'row-hover hover:border-(--ui-stroke-secondary)',
-        expanded && 'bg-(--ui-bg-quaternary) border-(--ui-stroke-secondary) ring-1 ring-(--ui-stroke-secondary)/30'
+        expandable && !expanded && 'row-hover',
+        expanded && 'bg-(--ui-bg-quaternary)'
       )}
       onClick={expandable ? onToggle : undefined}
       onKeyDown={
@@ -335,7 +337,7 @@ export function ProviderKeyRows({ expanded, group, onExpand, onToggle, rowProps 
     >
       {/* Same grid as CredentialKeyCard: 1 col stacked, 2 cols at @lg, p-3 =
           gap-3, items-start, label row h-8 to line up with the input row. */}
-      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', LIST_ROW_COLUMNS)}>
+      <div className={cn('grid grid-cols-1 items-start gap-x-3 gap-y-1.5 @lg:gap-y-3', CREDENTIAL_COLUMNS)}>
         <div className="flex h-8 min-w-0 items-center gap-2">
           <CredentialStatusIndicator isSet={group.hasAnySet} label={group.name} />
 

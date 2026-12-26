@@ -166,20 +166,25 @@ export function resolveNewSessionCwd(): string {
   // preference, because the user's current scope is the most explicit choice.
   if (scope !== ALL_PROJECTS) {
     const cwd = projectRootCwd(tree.find(node => node.id === scope))
+
     if (cwd) {return cwd}
     const explicit = $projects.get().find(p => p.id === scope)
     const fallback = (explicit?.primary_path || explicit?.folders?.[0]?.path || '').trim()
+
     if (fallback) {return fallback}
   }
 
   // In the overview, inherit the explicitly selected active project before
   // falling back to the configured default directory.
   const activeId = $activeProjectId.get()
+
   if (activeId) {
     const cwd = projectRootCwd(tree.find(node => node.id === activeId))
+
     if (cwd) {return cwd}
     const explicit = $projects.get().find(p => p.id === activeId)
     const fallback = (explicit?.primary_path || explicit?.folders?.[0]?.path || '').trim()
+
     if (fallback) {return fallback}
   }
 
@@ -1657,9 +1662,11 @@ export async function chooseAndSetDefaultWorkspaceDir(): Promise<string | null> 
 
   if (settings?.pickDefaultProjectDir) {
     const picked = await settings.pickDefaultProjectDir()
+
     if (picked.canceled || !picked.dir) {
       return null
     }
+
     const result = await settings.setDefaultProjectDir(picked.dir)
     chosenDir = result.dir
   } else {
@@ -1673,6 +1680,7 @@ export async function chooseAndSetDefaultWorkspaceDir(): Promise<string | null> 
     followEnteredProjectCwd(chosenDir)
 
     const activeSessionId = $selectedStoredSessionId.get()
+
     if (activeSessionId) {
       commitWorkspaceCwdForSelectedSession(chosenDir)
       setSessions(prev => prev.map(s => (s.id === activeSessionId ? { ...s, cwd: chosenDir } : s)))
@@ -1687,9 +1695,11 @@ export async function chooseAndSetDefaultWorkspaceDir(): Promise<string | null> 
 /** Clear the configured default workspace directory. */
 export async function clearConfiguredDefaultWorkspaceDir(): Promise<void> {
   const settings = window.hermesDesktop?.settings
+
   if (settings?.setDefaultProjectDir) {
     await settings.setDefaultProjectDir(null)
   }
+
   applyConfiguredDefaultProjectDir(null)
   await ensureDefaultWorkspaceCwd()
   notify({ durationMs: 4_000, kind: 'info', message: 'Default workspace directory cleared' })

@@ -2389,7 +2389,6 @@ export const en: Translations = {
           bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
           bulletLiveProfile: 'Your live browser profile is never opened directly.',
           bulletLocal: 'Nothing leaves this computer.',
-          dontShowAgain: "Don't show again",
           notNow: 'Not now',
           enable: 'Use my profile'
         }
@@ -3079,7 +3078,6 @@ export const en: Translations = {
     search: 'Search webhooks...',
     loading: 'Loading webhooks...',
     loadFailed: 'Webhooks failed to load',
-    subscriptions: (count: number) => `Subscriptions (${count})`,
     hint: 'Subscription changes hot-reload once the receiver is running. Disabled subscriptions reject incoming events.',
     empty: 'No webhook subscriptions yet.',
     disabledTitle: 'Webhook receiver disabled',
@@ -3639,6 +3637,9 @@ export const en: Translations = {
     unregister: 'Unregister adapter'
   },
   aroShell: {
+    threads: 'Threads',
+    fullScreen: 'Full screen',
+    exitFullScreen: 'Exit full screen · Esc',
     workspaceTools: 'Workspace tools',
     newTab: 'New tab',
     closeNewTab: 'Close new tab',
@@ -3722,8 +3723,6 @@ export const en: Translations = {
     closeTab: (title: string) => `Close ${title || 'tab'}`
   },
   aroSummary: {
-    review: 'Review',
-    plugins: 'Plugins',
     sources: 'Sources',
     agents: 'Agents',
     modifiedFiles: 'Modified files',
@@ -3757,7 +3756,7 @@ export const en: Translations = {
     changes: 'Changes',
     fleet: 'Fleet',
     viewSources: 'View sources',
-    addConnector: 'Add a connector',
+    empty: 'This task has no activity yet',
     openChanges: 'Open changes',
     openPlan: 'Open plan',
     workPane: 'Work pane',
@@ -4065,6 +4064,14 @@ export const en: Translations = {
     local: 'Local'
   },
   aroAppearance: {
+    layoutDensityHint: 'Adjusts sidebar navigation item heights (28px vs 34px), padding, and transcript row spacing.',
+    animationMotionHint: 'Follow system accessibility preferences or suppress non-essential animations.',
+    ambientLayerHint: 'Drifting starfield canvas behind idle screens. Automatically pauses on battery, weak GPU, or reduced motion.',
+    comfortable: 'Comfortable',
+    compact: 'Compact',
+    system: 'System',
+    reduced: 'Reduced',
+    moreThemes: 'More themes and imports',
     layoutDensity: 'Layout Density',
     animationMotion: 'Animation Motion',
     ambientLayer: 'Ambient Space Layer'
@@ -4135,6 +4142,7 @@ export const en: Translations = {
     bridgeDemoSuffix: 'above to run against a real model engine.',
     prBranchFilters: 'PR & Branch Filters',
     gitMergeStrategy: 'Preferred Git merge strategy',
+    gitMergeStrategyHint: 'Default branch integration preference. OLYQA saves this on this computer, not in your project configuration.',
     aroProfile: 'OLYQA profile',
     accountHelp: 'Help and feedback',
     accountProviders: 'Model providers',
@@ -4179,6 +4187,18 @@ export const en: Translations = {
     embedTitle: (name: string) => `${name} embed`
   },
   aroSettingsGroups: {
+    accountsHint: 'Connect BYOK model providers (OpenAI, Anthropic, Gemini, OpenRouter, local) and API keys.',
+    billingHint: 'OLYQA Free Beta plan status, local token usage estimates, and provider billing links.',
+    workspaceHint: 'Choose where OLYQA works and which projects it discovers.',
+    appearanceHint: 'Theme, typography, contrast and motion.',
+    petOnHint: 'Customize your selected pet, voice control and shared OLYQA presence.',
+    petOffHint: 'Choose the minimal presence or an optional pet; configure voice separately.',
+    memoryHint: 'Review persistence, retention and context controls.',
+    localModelsHint: 'Configure local models available on this device.',
+    advancedHint: 'Developer controls, diagnostics and optional execution tuning.',
+    aboutHint: 'OLYQA version, updates and installation controls.',
+    intro: 'Manage your workspace, preferences, and connections.',
+    notificationsHint: 'Tune notifications without changing task behavior.',
     startHere: 'Start here',
     makeAroYours: 'Make OLYQA yours',
     exploreWhenNeeded: 'Explore when needed',

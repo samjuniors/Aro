@@ -2207,7 +2207,6 @@ export const zh = defineLocale({
           bulletSnapshot: 'Cookie 和登录信息会复制到托管快照中。',
           bulletLiveProfile: '绝不会直接打开你的真实浏览器配置文件。',
           bulletLocal: '所有数据都不会离开这台电脑。',
-          dontShowAgain: '不再显示',
           notNow: '暂不',
           enable: '使用我的配置文件'
         }
@@ -2848,7 +2847,6 @@ export const zh = defineLocale({
     search: '搜索 Webhook…',
     loading: '正在加载 Webhook…',
     loadFailed: 'Webhook 加载失败',
-    subscriptions: (count: number) => `订阅（${count}）`,
     hint: '接收器运行后，订阅更改会热重载。已禁用的订阅会拒绝传入事件。',
     empty: '暂无 Webhook 订阅。',
     disabledTitle: 'Webhook 接收器已禁用',

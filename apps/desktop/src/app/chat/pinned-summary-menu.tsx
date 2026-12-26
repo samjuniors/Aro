@@ -32,7 +32,7 @@ export function SummaryMenu({ onViewContext }: { onViewContext: () => void }) {
     ['backgroundTasks', 'terminal', s.backgroundTasks],
     ['fleet', 'agent', s.fleetSubagents],
     ['sideQuestions', 'comment-discussion', s.sideQuestions],
-    ['artifacts', 'sparkle', s.artifacts],
+    ['artifacts', 'preview', s.artifacts],
     ['documents', 'file', s.documents],
     ['links', 'link', s.links],
     ['uploads', 'cloud-upload', s.uploads],

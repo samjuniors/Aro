@@ -83,9 +83,11 @@ export function AroProjectDialog() {
     }
 
     const selectedSessionId = $selectedStoredSessionId.get()
+
     if (selectedSessionId) {
       void assignSessionToProject(selectedSessionId, projectId)
       setSessions(prev => prev.map(session => session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
+
       if (target) {
         commitWorkspaceCwdForSelectedSession(target)
       }
@@ -118,16 +120,19 @@ export function AroProjectDialog() {
     try {
       await addProjectFolder(state.projectId, dir)
       const target = dir.trim()
+
       if (target) {
         setCurrentCwd(target)
         setNewChatWorkspaceTarget(target)
         followEnteredProjectCwd(target)
         const selectedSessionId = $selectedStoredSessionId.get()
+
         if (selectedSessionId) {
           commitWorkspaceCwdForSelectedSession(target)
           setSessions(prev => prev.map(session => session.id === selectedSessionId ? { ...session, cwd: target || null } : session))
         }
       }
+
       closeProjectDialog()
       notify({ kind: 'info', message: 'Folder added to project' })
     } finally {
@@ -149,6 +154,7 @@ export function AroProjectDialog() {
         activateProject(existingId, folder)
         closeProjectDialog()
         notify({ kind: 'info', message: 'Opened existing project' })
+
         return
       }
 
@@ -198,10 +204,12 @@ export function AroProjectDialog() {
       if (mode === 'add-folder' && state?.projectId) {
         if (!isFolderTrusted(dir)) {
           setPendingTrustFolder(dir)
+
           return
         }
 
         await executeAddFolder(dir)
+
         return
       }
 
@@ -296,8 +304,10 @@ export function AroProjectDialog() {
       }
 
       const folder = folders[0]
+
       if (folder && !isFolderTrusted(folder)) {
         setPendingTrustFolder(folder)
+
         return
       }
 

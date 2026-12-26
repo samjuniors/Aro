@@ -16,6 +16,7 @@ describe('OLYQA saved safety overview', () => {
       security: { redact_secrets: false },
       checkpoints: { enabled: false }
     })
+
     expect(disabled.map(item => item.value)).toEqual([
       'Approval prompts configured off',
       'Configured off',
@@ -38,12 +39,14 @@ describe('OLYQA saved safety overview', () => {
 
   it('does not serialize or expose tool allowlists or credentials', () => {
     const secret = 'very-secret-sentinel'
+
     const rows = summarizeSavedAroSafety({
       approvals: { mode: 'manual' },
       command_allowlist: [secret],
       providers: { custom: { api_key: secret } },
       checkpoints: { enabled: true }
     })
+
     expect(JSON.stringify(rows)).not.toContain(secret)
     expect(rows).toHaveLength(3)
   })

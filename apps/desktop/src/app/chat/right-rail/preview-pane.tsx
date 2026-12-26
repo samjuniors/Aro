@@ -10,6 +10,7 @@ import { requestComposerAttachImages, requestComposerFocus, requestComposerInser
 import { openGuestContextMenu } from '@/app/context-menu/store'
 import { PanelEmpty } from '@/app/overlays/panel'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
+import { revealTreePane } from '@/components/pane-shell/tree/store'
 import { writeClipboardText } from '@/components/ui/copy-button'
 import { Tip } from '@/components/ui/tooltip'
 import { type Translations, useI18n } from '@/i18n'
@@ -47,6 +48,7 @@ import {
   type PreviewTarget,
   setPreviewRenderMode
 } from '@/store/preview'
+import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { $selectedStoredSessionId } from '@/store/session'
 import { canOpenBrowserWindow, isBrowserWindow } from '@/store/windows'
 
@@ -813,6 +815,18 @@ export function PreviewPane({
         .catch((error: unknown) => noteLoadRejected(error, url))
     },
     [noteLoadRejected]
+  )
+
+  // Starting a server takes a while and opens the terminal; whatever tab is in front by then, Run ends on the page.
+  const showStartedServer = useCallback(
+    (url: string) => {
+      if (tabId) {
+        revealTreePane(`${PREVIEW_TILE_PREFIX}:${tabId}`)
+      }
+
+      navigateTo(url)
+    },
+    [navigateTo, tabId]
   )
 
   const goBack = useCallback(() => {
@@ -1683,7 +1697,7 @@ export function PreviewPane({
           {isBlankPage && (
             <div className="absolute inset-0 flex bg-background">
               {target.kind === 'url' && !isBrowserWindow() ? (
-                <PreviewStartPage onNavigate={navigateTo} />
+                <PreviewStartPage onNavigate={showStartedServer} />
               ) : (
                 <div className="grid flex-1">
                   <PanelEmpty description={copy.blankPageBody} icon="globe" />

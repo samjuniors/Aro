@@ -2019,7 +2019,6 @@ export interface Translations {
           bulletSnapshot: string
           bulletLiveProfile: string
           bulletLocal: string
-          dontShowAgain: string
           notNow: string
           enable: string
         }
@@ -2572,7 +2571,6 @@ export interface Translations {
     search: string
     loading: string
     loadFailed: string
-    subscriptions: (count: number) => string
     hint: string
     empty: string
     disabledTitle: string
@@ -3054,6 +3052,9 @@ export interface Translations {
     unregister: string
   }
   aroShell: {
+    threads: string
+    fullScreen: string
+    exitFullScreen: string
     workspaceTools: string
     newTab: string
     closeNewTab: string
@@ -3137,8 +3138,6 @@ export interface Translations {
     closeTab: (title: string) => string
   }
   aroSummary: {
-    review: string
-    plugins: string
     sources: string
     agents: string
     modifiedFiles: string
@@ -3172,7 +3171,7 @@ export interface Translations {
     changes: string
     fleet: string
     viewSources: string
-    addConnector: string
+    empty: string
     openChanges: string
     openPlan: string
     workPane: string
@@ -3453,6 +3452,14 @@ export interface Translations {
     local: string
   }
   aroAppearance: {
+    layoutDensityHint: string
+    animationMotionHint: string
+    ambientLayerHint: string
+    comfortable: string
+    compact: string
+    system: string
+    reduced: string
+    moreThemes: string
     layoutDensity: string
     animationMotion: string
     ambientLayer: string
@@ -3515,6 +3522,7 @@ export interface Translations {
     bridgeDemoSuffix: string
     prBranchFilters: string
     gitMergeStrategy: string
+    gitMergeStrategyHint: string
     aroProfile: string
     accountHelp: string
     accountProviders: string
@@ -3559,6 +3567,18 @@ export interface Translations {
     embedTitle: (name: string) => string
   }
   aroSettingsGroups: {
+    accountsHint: string
+    billingHint: string
+    workspaceHint: string
+    appearanceHint: string
+    petOnHint: string
+    petOffHint: string
+    memoryHint: string
+    localModelsHint: string
+    advancedHint: string
+    aboutHint: string
+    intro: string
+    notificationsHint: string
     startHere: string
     makeAroYours: string
     exploreWhenNeeded: string

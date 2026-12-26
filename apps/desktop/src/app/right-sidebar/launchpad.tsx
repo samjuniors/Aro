@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react'
-import { ChatCircle } from '@phosphor-icons/react'
 import { type ComponentType, useState } from 'react'
 
 import {
@@ -19,6 +18,7 @@ import { findGroupOfPane } from '@/components/pane-shell/tree/model'
 import { $layoutTree, $newSideChatAction, moveTreePane } from '@/components/pane-shell/tree/store'
 import { ActionsMenu, type MenuKit, renderActionItem } from '@/components/ui/actions-menu'
 import { useI18n } from '@/i18n'
+import { MessageCircle } from '@/lib/icons'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { cn } from '@/lib/utils'
@@ -103,7 +103,7 @@ export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunc
     section('browser', t.aroLaunchpad.browserLabel, IconGlobe, 'view.showBrowser'),
     section('files', t.aroLaunchpad.filesLabel, IconFolder, 'view.showFiles'),
     section('terminal', t.aroLaunchpad.terminalLabel, IconTerminal, 'view.showTerminal'),
-    ...(sideChat ? [{ action: sideChat, icon: ChatCircle, id: 'side-chat', label: t.aroLaunchpad.sideChatLabel }] : []),
+    ...(sideChat ? [{ action: sideChat, icon: MessageCircle, id: 'side-chat', label: t.aroLaunchpad.sideChatLabel }] : []),
     section('fleet', t.aroLaunchpad.fleetLabel, IconLayers)
   ]
 

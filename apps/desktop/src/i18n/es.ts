@@ -2721,7 +2721,6 @@ export const esOverrides = {
           bulletSnapshot: 'Las cookies y los inicios de sesión se copian en una instantánea administrada.',
           bulletLiveProfile: 'Tu perfil del navegador en uso nunca se abre directamente.',
           bulletLocal: 'Nada sale de este equipo.',
-          dontShowAgain: 'No volver a mostrar',
           notNow: 'Ahora no',
           enable: 'Usar mi perfil'
         }
@@ -3477,7 +3476,6 @@ export const esOverrides = {
     search: 'Buscar webhooks…',
     loading: 'Cargando webhooks…',
     loadFailed: 'No se pudieron cargar los webhooks',
-    subscriptions: count => `Suscripciones (${count})`,
     hint: 'Los cambios en las suscripciones se recargan al instante cuando el receptor está en ejecución. Las suscripciones desactivadas rechazan los eventos entrantes.',
     empty: 'Aún no hay suscripciones de webhook.',
     disabledTitle: 'Receptor de webhooks desactivado',
@@ -3987,6 +3985,9 @@ export const esOverrides = {
     unregister: 'Anular registro del adaptador'
   },
   aroShell: {
+    threads: 'Hilos',
+    fullScreen: 'Pantalla completa',
+    exitFullScreen: 'Salir de pantalla completa · Esc',
     workspaceTools: 'Herramientas del espacio de trabajo',
     newTab: 'Nueva pestaña',
     closeNewTab: 'Cerrar nueva pestaña',
@@ -4042,8 +4043,6 @@ export const esOverrides = {
     closeTab: (title: string) => `Cerrar ${title || 'pestaña'}`
   },
   aroSummary: {
-    review: 'Revisar',
-    plugins: 'Plugins',
     sources: 'Fuentes',
     agents: 'Agentes',
     modifiedFiles: 'Archivos modificados',
@@ -4072,7 +4071,7 @@ export const esOverrides = {
     changes: 'Cambios',
     fleet: 'Flota',
     viewSources: 'Ver fuentes',
-    addConnector: 'Añadir un conector'
+    empty: 'Esta tarea aún no tiene actividad'
   },
   aroWorkStrip: {
     pr: number => `Pull request #${number}`,
@@ -4305,6 +4304,14 @@ export const esOverrides = {
     local: 'Local'
   },
   aroAppearance: {
+    layoutDensityHint: 'Ajusta la altura de las filas (28 o 34 px) y el espaciado de la barra lateral y la conversación.',
+    animationMotionHint: 'Sigue las preferencias de accesibilidad del sistema o quita las animaciones no esenciales.',
+    ambientLayerHint: 'Estrellas en movimiento tras las pantallas inactivas. Se pausa con batería, GPU débil o movimiento reducido.',
+    comfortable: 'Cómoda',
+    compact: 'Compacta',
+    system: 'Sistema',
+    reduced: 'Reducido',
+    moreThemes: 'Más temas e importaciones',
     layoutDensity: 'Densidad del diseño',
     animationMotion: 'Movimiento de animaciones',
     ambientLayer: 'Capa ambiental espacial'
@@ -4356,6 +4363,7 @@ export const esOverrides = {
     bridgeDemoSuffix: 'arriba para usar un motor de modelo real.',
     prBranchFilters: 'Filtros de PR y ramas',
     gitMergeStrategy: 'Estrategia de fusión de Git preferida',
+    gitMergeStrategyHint: 'Preferencia al integrar ramas. Se guarda en este equipo, no en la configuración del proyecto.',
     aroProfile: 'Perfil de OLYQA',
     requestChanges: 'Solicitar cambios',
     noRejectedHunks: 'No hay bloques rechazados',
@@ -4397,6 +4405,18 @@ export const esOverrides = {
     embedTitle: (name: string) => `Inserción de ${name}`
   },
   aroSettingsGroups: {
+    accountsHint: 'Conecta proveedores de modelos (OpenAI, Anthropic, Gemini, OpenRouter, local) y claves API.',
+    billingHint: 'Estado del plan beta gratuito de OLYQA, uso local estimado de tokens y enlaces de facturación.',
+    workspaceHint: 'Elige dónde trabaja OLYQA y qué proyectos detecta.',
+    appearanceHint: 'Tema, tipografía, contraste y movimiento.',
+    petOnHint: 'Personaliza tu mascota, el control por voz y la presencia de OLYQA.',
+    petOffHint: 'Elige la presencia mínima o una mascota opcional; la voz se configura aparte.',
+    memoryHint: 'Revisa la persistencia, la retención y el contexto.',
+    localModelsHint: 'Configura los modelos locales de este dispositivo.',
+    advancedHint: 'Controles de desarrollo, diagnóstico y ajustes de ejecución opcionales.',
+    aboutHint: 'Versión, actualizaciones e instalación de OLYQA.',
+    intro: 'Gestiona tu espacio de trabajo, preferencias y conexiones.',
+    notificationsHint: 'Elige cuándo te avisa OLYQA.',
     startHere: 'Empieza aquí',
     makeAroYours: 'Haz OLYQA tuyo',
     exploreWhenNeeded: 'Explora cuando lo necesites'

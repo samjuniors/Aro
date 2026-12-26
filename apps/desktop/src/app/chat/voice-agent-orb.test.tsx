@@ -159,9 +159,11 @@ describe('VoiceAgentOrb integration and lifecycle', () => {
   it('opens on click but only starts the microphone on an explicit voice action', () => {
     const onStartConversation = vi.fn()
     const onEndConversation = vi.fn()
+
     const { rerender } = render(
       <VoiceAgentOrb onEndConversation={onEndConversation} onStartConversation={onStartConversation} />
     )
+
     fireEvent.click(screen.getByTestId('orb-toggle-button'))
     expect(screen.getByRole('dialog', { name: 'OLYQA Companion' })).toBeTruthy()
     expect(onStartConversation).not.toHaveBeenCalled()

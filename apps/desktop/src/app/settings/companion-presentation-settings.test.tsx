@@ -41,6 +41,7 @@ describe('OLYQA Companion presentation settings', () => {
   it('routes all voice engines through one Companion hub without enabling audio', () => {
     const onOpenVoiceSettings = vi.fn()
     render(<CompanionPresentationSettings onOpenVoiceSettings={onOpenVoiceSettings} />)
+
     for (const [button, page] of [
       ['Conversation', 'conversation'],
       ['Microphone & transcription', 'transcription'],
@@ -49,6 +50,7 @@ describe('OLYQA Companion presentation settings', () => {
       fireEvent.click(screen.getByRole('button', { name: button }))
       expect(onOpenVoiceSettings).toHaveBeenLastCalledWith(page)
     }
+
     expect(localStorage.getItem(VOICE_ORB_KEY)).toBeNull()
   })
 

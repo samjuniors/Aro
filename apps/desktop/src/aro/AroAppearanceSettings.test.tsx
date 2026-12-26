@@ -30,18 +30,19 @@ describe('AroAppearanceSettings', () => {
     for (const retired of ['OLYQA Standard', 'Claude Code Desktop', 'Editorial Reference', 'Cursor 2.x Lineage']) {
       expect(screen.queryByText(retired)).toBeNull()
     }
+
     expect(screen.queryByRole('button', { name: 'Codex Desktop' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Obsidian' })).toBeNull()
 
     // Density
     expect(screen.getByText('Layout Density')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'comfortable' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'compact' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Comfortable' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Compact' })).toBeTruthy()
 
     // Motion
     expect(screen.getByText('Animation Motion')).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'system' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'reduced' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'System' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Reduced' })).toBeTruthy()
 
     // Voice presentation now lives with Petdex in the single Companion page.
     expect(screen.queryByText('Voice Assistant Orb')).toBeNull()
@@ -54,7 +55,7 @@ describe('AroAppearanceSettings', () => {
   it('controls layout density and persists conductor.density', () => {
     render(<AroAppearanceSettings />)
 
-    const compactBtn = screen.getByRole('button', { name: 'compact' })
+    const compactBtn = screen.getByRole('button', { name: 'Compact' })
     act(() => {
       fireEvent.click(compactBtn)
     })
@@ -62,7 +63,7 @@ describe('AroAppearanceSettings', () => {
     expect(window.localStorage.getItem(DESIGN_AXIS_KEYS.density)).toBe('compact')
     expect(document.documentElement.dataset.density).toBe('compact')
 
-    const comfortableBtn = screen.getByRole('button', { name: 'comfortable' })
+    const comfortableBtn = screen.getByRole('button', { name: 'Comfortable' })
     act(() => {
       fireEvent.click(comfortableBtn)
     })
@@ -74,7 +75,7 @@ describe('AroAppearanceSettings', () => {
   it('controls animation motion and persists conductor.motion', () => {
     render(<AroAppearanceSettings />)
 
-    const reducedBtn = screen.getByRole('button', { name: 'reduced' })
+    const reducedBtn = screen.getByRole('button', { name: 'Reduced' })
     act(() => {
       fireEvent.click(reducedBtn)
     })

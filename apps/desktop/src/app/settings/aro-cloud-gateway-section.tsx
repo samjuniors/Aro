@@ -17,6 +17,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   // The worker asks main for the token of ITS profile, so sign-in, session and usage must use the
   // profile these settings edit; the IPC default ('default') would leave a named profile signed out.
   const profileKey = useStore($settingsScopeProfile)
+
   const [account, setAccount] = useState<{
     uid: string
     email: string
@@ -25,10 +26,12 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
     profileKey: string
     expiresAt: number
   } | null>(null)
+
   const [loading, setLoading] = useState(true)
   const [loggingIn, setLoggingIn] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [gatewayStatus, setGatewayStatus] = useState<string | null>(null)
+
   const [usage, setUsage] = useState<{
     day_utc: string
     requests: { used: number; limit: number }
@@ -43,6 +46,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
   const refreshState = useCallback(async () => {
     if (!aroAuth) {
       setLoading(false)
+
       return
     }
 
@@ -50,14 +54,17 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
       setLoading(true)
       setError(null)
       const sessionRes = await aroAuth.getSession(profileKey)
+
       if (sessionRes.ok && sessionRes.account) {
         setAccount(sessionRes.account)
 
         // Resolve effective OLYQA Cloud Gateway URL from main process if not passed via prop
         let effectiveUrl = gatewayUrl
+
         if (!effectiveUrl && aroGateway?.getConfig) {
           try {
             const configRes = await aroGateway.getConfig()
+
             if (configRes.ok && configRes.trustedGatewayUrl) {
               effectiveUrl = configRes.trustedGatewayUrl
             }
@@ -65,6 +72,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
             // fallback
           }
         }
+
         if (effectiveUrl) {
           setDisplayUrl(effectiveUrl)
         }
@@ -76,6 +84,7 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
             setGatewayStatus(readyRes.ok ? 'ready' : readyRes.status || 'offline')
 
             const usageRes = await aroGateway.usage(effectiveUrl, profileKey)
+
             if (usageRes.ok && usageRes.usage) {
               setUsage(usageRes.usage)
             }
@@ -100,10 +109,12 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
 
   const handleLogin = async () => {
     if (!aroAuth) {return}
+
     try {
       setLoggingIn(true)
       setError(null)
       const res = await aroAuth.login(undefined, profileKey)
+
       if (res.ok && res.account) {
         setAccount(res.account)
         void refreshState()
@@ -119,10 +130,12 @@ export function AroCloudGatewaySection({ gatewayUrl }: AroCloudGatewaySectionPro
 
   const handleLogout = async () => {
     if (!aroAuth) {return}
+
     try {
       setLoading(true)
       setError(null)
       const res = await aroAuth.logout(profileKey)
+
       if (res.ok) {
         setAccount(null)
         setUsage(null)

@@ -109,6 +109,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   const [showAllCategories, setShowAllCategories] = useState(() =>
     storedBoolean('aro.settings.showAllCategories', false)
   )
+
   useEffect(() => recordFeatureUse(settingsArea(activeView)), [activeView])
   const params = new URLSearchParams(search)
   const requestedSubpage = params.get('page')
@@ -261,6 +262,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
     if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
       notifyError(new Error('OLYQA configuration exceeds the 4 MiB import limit.'), t.settings.config.invalidJson)
       e.target.value = ''
+
       return
     }
 
@@ -492,6 +494,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
   )
 
   const credentialGroups = groupCredentialNavigation(routeNavGroups, t.settings.nav)
+
   const navGroups = contextualSettingsNavigation(
     credentialGroups,
     showAllCategories,
@@ -627,6 +630,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
         onOpen={(view, page) => {
           if (view === 'providers' && page === 'local') {
             openProviderView('local')
+
             return
           }
 
@@ -677,7 +681,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       closeLabel={t.settings.closeSettings}
       edgeBadge={searchPill}
       onClose={onClose}
-      rootClassName={activeView === 'config:browser' ? 'aro-settings-page aro-browser-settings' : 'aro-settings-page'}
+      rootClassName="aro-settings-page"
     >
       <OverlaySplitLayout>
         <OverlayNav

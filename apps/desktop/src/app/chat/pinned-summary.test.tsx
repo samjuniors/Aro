@@ -418,9 +418,10 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     expect(screen.queryAllByText('Changes').filter(el => !el.closest('.aro-work-segments'))).toHaveLength(0)
     // Subagents section should not be displayed
     expect(screen.queryByText('Fleet & Subagents')).toBeNull()
-    // Workspace shortcuts still available
-    expect(screen.getByText('Files')).toBeDefined()
-    expect(screen.getAllByText('Terminal').length).toBeGreaterThan(0)
+    // The side panel's own tabs are not repeated here
+    fireEvent.click(screen.getByRole('button', { name: 'Show pinned summary' }))
+    expect(screen.getByText('This task has no activity yet')).toBeDefined()
+    expect(screen.queryByRole('button', { name: /^(Review|Files|Terminal|Browser|Plugins)$/ })).toBeNull()
   })
 
   it('wires Subagents click to openSection("fleet")', () => {

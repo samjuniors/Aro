@@ -22,6 +22,7 @@ export function PlanSection() {
     if (!sessionId) {
       return []
     }
+
     return todosMap[sessionId] ?? retainedMap[sessionId] ?? []
   }, [sessionId, todosMap, retainedMap])
 

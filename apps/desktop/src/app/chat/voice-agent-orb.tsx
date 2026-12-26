@@ -145,6 +145,7 @@ export function VoiceAgentOrb({
     conversationStatus,
     voiceStatus
   })
+
   const orbState = status.visual
 
   // A separately popped-out Petdex window is the single Companion when the
@@ -175,6 +176,7 @@ export function VoiceAgentOrb({
 
     if (Date.now() - panelRequestAt > 30_000) {
       consumeCompanionPanelRequest()
+
       return
     }
 
@@ -348,8 +350,10 @@ export function VoiceAgentOrb({
     switch (companionSkin) {
       case 'pet':
         return companionPet(petSize)
+
       case 'wisp':
         return <AroWisp size={orbSize} state={status.label === 'Needs input' ? 'attention' : status.visual} />
+
       case 'orb':
         return <Orb levelRef={micLevel} size={orbSize} state={orbState} />
     }

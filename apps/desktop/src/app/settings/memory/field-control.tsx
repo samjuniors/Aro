@@ -6,10 +6,9 @@ import { Tip } from '@/components/ui/tooltip'
 import { Check, Info } from '@/lib/icons'
 import type { MemoryProviderField } from '@/types/hermes'
 
-import { CONTROL_TEXT } from '../constants'
 
 // Fade the placeholder well below set values so example text never reads as data.
-const FIELD_INPUT = `font-mono ${CONTROL_TEXT} placeholder:text-muted-foreground`
+const FIELD_INPUT = 'font-mono placeholder:text-muted-foreground'
 
 // Field label with an optional info tooltip, shared by the panel and modal rows.
 export function FieldTitle({ field }: { field: MemoryProviderField }) {
@@ -82,7 +81,7 @@ export function FieldControl({
   if (field.kind === 'select') {
     return (
       <Select onValueChange={set} value={value}>
-        <SelectTrigger className={CONTROL_TEXT}>
+        <SelectTrigger>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

@@ -1,0 +1,51 @@
+/* The one tab look (DESIGN.md, "Tabs"): 13px regular, a neutral fill when selected, no underline, border or shadow.
+   The side panel's own tabs and every pane tab (browser pages, files, sessions) share it. */
+:root[data-aro-ui='true'] :is(.workspace-tab, [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical])) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: center;
+  height: 28px;
+  min-width: 0;
+  max-width: 200px;
+  margin-inline: 1px;
+  border: 0;
+  border-radius: var(--aro-radius-control);
+  background: transparent;
+  box-shadow: none;
+  color: var(--aro-ink-2);
+}
+:root[data-aro-ui='true'] :is(.workspace-tab, [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical])):hover { background: var(--aro-hover); color: var(--aro-ink); }
+:root[data-aro-ui='true'] :is(.workspace-tab.is-active, [data-zone-tabstrip] [data-slot='pane-tab'][data-active='true']:not([data-vertical])) { background: var(--aro-active); color: var(--aro-ink); }
+
+.workspace-tab-main { display: flex; align-items: center; gap: 8px; min-width: 0; height: 100%; padding-inline: 10px 4px; }
+.workspace-tab-main > svg { flex: none; }
+.workspace-tab-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.workspace-tab-count { color: var(--aro-ink-3); font-variant-numeric: tabular-nums; }
+.workspace-tab-close { display: grid; flex: none; place-items: center; width: 20px; height: 20px; margin-inline-end: 4px; border-radius: var(--aro-radius-detail); color: var(--aro-ink-3); }
+.workspace-tab-close:hover { background: var(--aro-hover); color: var(--aro-ink); }
+
+/* The side panel's row: 44px on the chat's own canvas, whether the panel draws it alone or a zone draws it with pages in it. */
+:root[data-aro-ui='true'] :is(.workspace-tabstrip, [data-workspace-strip]) {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 8px;
+  border-block-end: 1px solid var(--aro-line);
+  background: var(--codex-canvas, var(--aro-bg));
+}
+:root[data-aro-ui='true'] [data-workspace-strip] { flex: 1 1 0; }
+.workspace-tabs-scroll { display: flex; align-items: center; min-width: 0; }
+:is(.workspace-tabstrip > .workspace-tabs-scroll, [data-workspace-strip] > [role='tablist']) { flex: 0 1 auto; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.workspace-tab-tools { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
+
+/* A page in the panel shows its tab like the panel's own: icon, name, and a close button that is always there. */
+[data-workspace-strip] [data-slot='pane-tab'] .codicon { font-size: var(--aro-text-lg); opacity: 1; }
+[data-workspace-strip] [data-slot='pane-tab'] > span:has(> button) { position: static; opacity: 1; pointer-events: auto; }
+[data-workspace-strip] [data-slot='pane-tab'] > .pane-tab-content { mask-image: none; }
+
+/* The zone's strip already holds the panel's tabs; full screen lifts the panel out of its zone, so it draws its own again. */
+[data-zone-header] .aro-workspace-sidebar:not(.is-fullscreen) > .workspace-tabstrip { display: none !important; }

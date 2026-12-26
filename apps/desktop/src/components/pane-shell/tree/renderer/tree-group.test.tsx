@@ -63,6 +63,34 @@ afterEach(() => {
 })
 
 describe('TreeGroup', () => {
+  it("draws a tabbed panel's own tabs beside its docked pages, in one strip", () => {
+    stubResizeObserver()
+
+    const disposers = [
+      registry.register({
+        area: 'panes',
+        id: 'files',
+        title: 'Panel',
+        data: {
+          placement: 'right',
+          strip: { add: () => <button>Add</button>, tabs: () => <button>Changes</button>, tools: () => null }
+        },
+        render: () => <div>Panel body</div>
+      }),
+      registry.register({ area: 'panes', id: 'page', title: 'Docs', data: { placement: 'main' }, render: () => null })
+    ]
+
+    disposePane = () => disposers.forEach(dispose => dispose())
+
+    render(<TreeGroup node={{ active: 'page', id: 'side', panes: ['files', 'page'], type: 'group' }} />)
+
+    const strips = container!.querySelectorAll('[data-zone-tabstrip]')
+    expect(strips).toHaveLength(1)
+    expect(strips[0]!.textContent).toContain('Changes')
+    expect(strips[0]!.textContent).toContain('Docs')
+    expect(strips[0]!.textContent).not.toContain('Panel')
+  })
+
   it('uses the text title for zone labels when the visible title is a React element', () => {
     stubResizeObserver()
     disposePane = registry.register({

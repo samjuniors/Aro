@@ -154,27 +154,8 @@
 /* The global paragraph colour would paint this tip dark grey on blue in light mode. */
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-slot='feature-tip'] p { color: #fff; }
 
-/* ── Side panel tabs: a 44px row under the title bar, on the chat's own canvas; bordered pill tabs, "+" right after them ── */
+/* ── Side panel: on the chat's own canvas (its tabs: tabs.css) ── */
 :root[data-aro-ui='true'][data-aro-shell='codex'] { --ui-terminal-surface-background: var(--codex-canvas); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar { background: var(--codex-canvas); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar > .workspace-tabstrip {
-  flex: 0 0 44px; height: 44px; min-height: 44px; gap: 4px; padding: 0 8px;
-  border-block-end: 1px solid var(--aro-line); background: var(--codex-canvas);
-}
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tabstrip > .workspace-tabs-scroll { flex: 0 1 auto; width: auto; gap: 4px; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab {
-  height: 32px; min-width: 0; max-width: 240px; padding: 0; border: 1px solid transparent; border-radius: var(--aro-radius-panel);
-  background: transparent; color: var(--aro-ink-2);
-}
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab:not(.is-active):hover { background: var(--aro-fit-hover-canvas, var(--aro-hover)); color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab.is-active { border-color: var(--aro-line-strong); background: var(--aro-raise); color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-main { height: 100%; gap: 8px; padding-inline: 10px 4px; font-size: var(--aro-text-md); font-weight: 400; color: inherit; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab .workspace-tab-main svg { width: 16px; height: 16px; color: inherit; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-close { width: 20px; height: 20px; margin-inline-end: 5px; opacity: 1; color: inherit; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar .workspace-tab-close:hover { background: var(--aro-active); color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar, .workspace-panel-full) { flex: none; width: 28px; height: 28px; border: 0; border-radius: var(--aro-radius-control); background: transparent; color: var(--aro-ink); }
-:root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar :is(.workspace-tab-new, .workspace-tab-toolbar, .workspace-panel-full):is(:hover, [data-state='open'], .is-on) { background: var(--aro-fit-hover-canvas, var(--aro-hover)); }
-.workspace-tab-tools { display: flex; flex: none; align-items: center; gap: 4px; margin-inline-start: auto; }
-.workspace-tab-divider { width: 1px; height: 16px; margin-inline: 4px; background: var(--aro-line); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] aside.aro-workspace-sidebar :is(.codex-changes-container, .codex-changes-subheader, .codex-changes-diff-viewport, .codex-changes-files-sidebar) { background: var(--codex-canvas); }
 :root[data-aro-ui='true'] .aro-where-menu .aro-where-list { max-height: 260px; overflow-y: auto; }

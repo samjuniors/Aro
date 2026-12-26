@@ -6,7 +6,7 @@ import { ResponsiveTabs } from '@/components/ui/tab-dropdown'
 import { cn } from '@/lib/utils'
 
 // Tabs are data, not nodes: the shell owns their presentation so every page
-// gets the same behavior — a centered TextTab row on wide viewports that
+// gets the same behavior — a TextTab row on wide viewports that
 // collapses into a dropdown when the header can't fit both search and tabs.
 export interface PageShellTab {
   id: string
@@ -48,10 +48,10 @@ function ShellTabs({
 }) {
   return (
     <ResponsiveTabs
+      align="start"
       onChange={id => onTabChange?.(id)}
       tabs={tabs}
       value={activeTab ?? tabs[0]?.id ?? ''}
-      wideClassName="justify-center"
     />
   )
 }
@@ -85,8 +85,7 @@ export function PageSearchShell({
       {/*
         Header lives in the page body, below the window chrome (the shell floats
         traffic lights over the top titlebar-height strip, which the `pt` clears
-        and leaves draggable). Search left, tabs centered on the page via the
-        1fr/auto/1fr grid; the trailing 1fr keeps the center honest.
+        and leaves draggable). Tabs start under the title, search sits at the end.
       */}
       {/*
         IMPORTANT: do NOT put `-webkit-app-region: drag` on this header. It spans
@@ -99,32 +98,30 @@ export function PageSearchShell({
       */}
       <header className={cn('page-shell-header shrink-0', (heading || hasTabs || !searchHidden) && 'pt-[calc(var(--titlebar-height)+0.5rem)]')}>
         {heading && (
-          <h1 className="px-3 pb-3 text-aro-xl font-semibold wrap-anywhere text-foreground">{heading}</h1>
+          <h1 className="px-5 pb-3 text-aro-xl font-semibold wrap-anywhere text-foreground">{heading}</h1>
         )}
         {(hasTabs || !searchHidden) && (
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-3 pb-2">
-            <div className="flex min-w-0 items-center justify-start">
-              {!searchHidden && (
-                <SearchField
-                  containerClassName="max-w-[45vw]"
-                  hints={searchHints}
-                  onChange={onSearchChange}
-                  placeholder={searchPlaceholder}
-                  value={searchValue}
-                />
-              )}
-            </div>
-            {hasTabs ? (
-              <div className="flex min-w-0 items-center justify-center" data-tour="page-tabs">
+          <div className="flex items-center gap-3 px-5 pb-2">
+            {hasTabs && (
+              <div className="flex min-w-0 items-center" data-tour="page-tabs">
                 <ShellTabs activeTab={activeTab} onTabChange={onTabChange} tabs={tabs!} />
               </div>
-            ) : (
-              <span />
             )}
-            <div className="flex min-w-0 items-center justify-end">{searchTrailingAction}</div>
+            {!searchHidden && (
+              <SearchField
+                containerClassName={cn('max-w-[45vw]', hasTabs && 'ms-auto')}
+                hints={searchHints}
+                onChange={onSearchChange}
+                placeholder={searchPlaceholder}
+                value={searchValue}
+              />
+            )}
+            <div className={cn('flex min-w-0 items-center justify-end', (searchHidden || !hasTabs) && 'ms-auto')}>
+              {searchTrailingAction}
+            </div>
           </div>
         )}
-        {filters ? <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 pb-2">{filters}</div> : null}
+        {filters ? <div className="flex flex-wrap items-center gap-x-2 gap-y-1 px-5 pb-2">{filters}</div> : null}
       </header>
       <div className="min-h-0 flex-1 overflow-hidden bg-(--ui-chat-surface-background)">{children}</div>
     </section>

@@ -108,6 +108,10 @@ const initial = chats.get(chat) ?? emptyTabs()
 let offered = initial.offered
 
 export const $rightSidebarSection = atom<ContextSectionId>(initial.section)
+/** The panel fills the window. */
+export const $workspaceFullscreen = atom(false)
+/** Bumped to ask the mounted panel to re-read its folder and git state. */
+export const $workspaceRefresh = atom(0)
 export const $workspaceOpenTabs = atom<ContextSectionId[]>(initial.tabs)
 
 function writeChat(id: string, value: ChatTabs) {

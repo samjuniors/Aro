@@ -88,11 +88,11 @@ export function AroCostDashboard() {
       icon={IconCoin as unknown as IconComponent}
       title={t.aroBilling.costTitle}
     >
-      <div className="mb-4 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-card) p-4">
+      <div className="mb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-foreground">
+              <span className="text-aro-md font-medium text-foreground">
                 Local Session & Direct API Key Spend
               </span>
               <span className="rounded-full bg-aro-mint-tint px-2 py-0.5 text-xs font-medium text-aro-mint-fg">
@@ -116,28 +116,28 @@ export function AroCostDashboard() {
 
         {/* 4 Stat Cards */}
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
+          <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.estimatedSpend}</span>
             <div className={cn('mt-1 text-lg font-semibold tabular-nums', statusTone)}>
               {formatCostUsd(costUsd)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
+          <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.totalTokens}</span>
             <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
               {formatTokensCount(usage.total)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
+          <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">Prompt / Completion</span>
             <div className="mt-1 text-sm font-medium tabular-nums text-foreground">
               {formatTokensCount(usage.input)} / {formatTokensCount(usage.output)}
             </div>
           </div>
 
-          <div className="rounded-control border border-(--ui-stroke-tertiary) bg-(--ui-bg-card) p-3">
+          <div className="rounded-control bg-(--ui-bg-quaternary) p-3">
             <span className="text-xs text-(--ui-text-tertiary)">{t.aroBilling.promptCacheHit}</span>
             <div className="mt-1 text-lg font-semibold tabular-nums text-foreground">
               {formatCacheHitRate(usage.cache_hit_pct)}
@@ -177,11 +177,11 @@ export function AroCostDashboard() {
               Soft Warning ($):
             </label>
             <Input
-              className="h-7 w-20 text-xs tabular-nums"
-              id={`${ids}-soft`}
+              className="w-20 tabular-nums" id={`${ids}-soft`}
               min="0.1"
               onBlur={handleSoftBlur}
               onChange={e => setSoftInput(e.target.value)}
+              size="sm"
               step="0.5"
               type="number"
               value={softInput}
@@ -193,11 +193,11 @@ export function AroCostDashboard() {
               Alert Cap ($):
             </label>
             <Input
-              className="h-7 w-20 text-xs tabular-nums"
-              id={`${ids}-hard`}
+              className="w-20 tabular-nums" id={`${ids}-hard`}
               min="0.5"
               onBlur={handleHardBlur}
               onChange={e => setHardInput(e.target.value)}
+              size="sm"
               step="0.5"
               type="number"
               value={hardInput}

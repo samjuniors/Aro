@@ -102,12 +102,15 @@ export function useComposerDrop({
     resetDragState()
 
     const aroProject = event.dataTransfer.getData('application/aro-project')
+
     if (aroProject) {
       const textPath = event.dataTransfer.getData('text/plain')
+
       if (textPath) {
         insertInlineRefs([{ kind: 'file', label: textPath, value: textPath }])
         triggerHaptic('selection')
       }
+
       return
     }
 

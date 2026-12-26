@@ -148,7 +148,7 @@ export function isOverviewPanelVisible(
   return true
 }
 
-/** Chat width from which the summary docks as a column: the 280px rail plus a readable transcript. Narrower keeps the popover. */
+/** Chat width from which the summary docks as a column: the 280px rail plus a readable transcript. Narrower puts the card above the transcript. */
 export const SUMMARY_RAIL_FROM_PX = 960
 
 /** Docked, the rail is chrome like the sidebar: one remembered choice, not one per task. */
@@ -214,7 +214,9 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     return () => observer.disconnect()
   }, [])
 
-  const popoverOpen = (hasWork || busy || wanted) && isOverviewPanelVisible(
+  const relevant = hasWork || busy || wanted
+
+  const cardOpen = relevant && isOverviewPanelVisible(
     sessionKey,
     fileBrowserOpen,
     workspacePct,
@@ -223,7 +225,7 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
     manualClosed[sessionKey] ?? false
   )
 
-  const open = rail ? railOpen : popoverOpen
+  const open = rail ? railOpen && relevant : cardOpen
 
   useEffect(() => {
     if (!fileBrowserOpen) {
@@ -281,13 +283,14 @@ export function PinnedSummary({ busy = false, sessionKey, title, running, comple
   }, [sessionKey, open])
 
   const handleToggle = () => {
+    $summaryWanted.setKey(sessionKey, true)
+
     if (rail) {
-      $summaryRailOpen.set(!railOpen)
+      $summaryRailOpen.set(!open)
 
       return
     }
 
-    $summaryWanted.setKey(sessionKey, true)
     const isWsOpen = fileBrowserOpen && workspacePct > 0
 
     if (open) {

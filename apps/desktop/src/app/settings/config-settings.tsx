@@ -277,6 +277,7 @@ function ConfigSettingsInner({
             )
             setSaveIssue(false)
           }
+
           const savedScope = writeScope ?? scopeProfile
 
           recordSettingsSaved(patch, schema ?? {}, typeof savedScope === 'string' ? savedScope : savedScope?.profile)
@@ -442,6 +443,7 @@ function ConfigSettingsInner({
     if (file.size > MAX_ARO_CONFIG_IMPORT_BYTES) {
       notifyError(new Error('OLYQA configuration exceeds the 4 MiB import limit.'), c.invalidJson)
       e.target.value = ''
+
       return
     }
 

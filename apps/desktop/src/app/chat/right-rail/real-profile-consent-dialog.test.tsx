@@ -5,8 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { HermesConnection } from '@/global'
 import {
   $realProfilePromptClaim,
-  $realProfilePromptDismissed,
-  $realProfilePromptMuted
+  $realProfilePromptDismissed
 } from '@/store/real-profile-consent'
 import { $connection } from '@/store/session'
 
@@ -30,7 +29,6 @@ const promptCopy = {
   bulletSnapshot: 'Cookies and logins are copied into a managed snapshot.',
   bulletLiveProfile: 'Your live browser profile is never opened directly.',
   bulletLocal: 'Nothing leaves this computer.',
-  dontShowAgain: "Don't show again",
   notNow: 'Not now',
   enable: 'Use my profile'
 }
@@ -71,7 +69,6 @@ const openGate = {
   connection: localConnection,
   dismissed: false,
   enabled: false,
-  muted: false,
   tabId: 'tab-1'
 }
 
@@ -97,7 +94,6 @@ describe('shouldOfferRealProfilePrompt', () => {
     expect(shouldOfferRealProfilePrompt({ ...openGate, configLoaded: false })).toBe(false)
     expect(shouldOfferRealProfilePrompt({ ...openGate, enabled: true })).toBe(false)
     expect(shouldOfferRealProfilePrompt({ ...openGate, dismissed: true })).toBe(false)
-    expect(shouldOfferRealProfilePrompt({ ...openGate, muted: true })).toBe(false)
     expect(shouldOfferRealProfilePrompt({ ...openGate, claim: 'tab-2' })).toBe(false)
   })
 })
@@ -107,7 +103,6 @@ describe('RealProfileConsentDialog', () => {
     mocks.loadedConfig = { browser: { allow_private_urls: false }, model: { provider: 'nous' } }
     mocks.save.mockResolvedValue({ ok: true })
     $realProfilePromptDismissed.set(false)
-    $realProfilePromptMuted.set(false)
     $realProfilePromptClaim.set(null)
     $connection.set(localConnection)
   })
@@ -159,31 +154,20 @@ describe('RealProfileConsentDialog', () => {
     expect(screen.queryByText(promptCopy.title)).toBeNull()
   })
 
-  it('"Not now" mutes for the app run without persisting the opt-out', () => {
+  it('remembers "Not now", so the offer does not return on the next launch', () => {
     render(<RealProfileConsentDialog tabId="tab-1" />)
 
     fireEvent.click(screen.getByRole('button', { name: promptCopy.notNow }))
 
     expect(screen.queryByText(promptCopy.title)).toBeNull()
-    expect($realProfilePromptMuted.get()).toBe(true)
-    expect($realProfilePromptDismissed.get()).toBe(false)
+    expect($realProfilePromptDismissed.get()).toBe(true)
     expect(mocks.save).not.toHaveBeenCalled()
   })
 
-  it('opens with focus on "Not now", so a stray Enter is never the permanent opt-out', () => {
+  it('opens with focus on "Not now", so a stray Enter never turns the feature on', () => {
     render(<RealProfileConsentDialog tabId="tab-1" />)
 
     expect(document.activeElement).toBe(screen.getByRole('button', { name: promptCopy.notNow }))
-  })
-
-  it('"Don\'t show again" persists the opt-out', () => {
-    render(<RealProfileConsentDialog tabId="tab-1" />)
-
-    fireEvent.click(screen.getByRole('button', { name: promptCopy.dontShowAgain }))
-
-    expect(screen.queryByText(promptCopy.title)).toBeNull()
-    expect($realProfilePromptDismissed.get()).toBe(true)
-    expect(mocks.save).not.toHaveBeenCalled()
   })
 
   it('only the claiming pane renders the dialog when several Browser panes mount', () => {

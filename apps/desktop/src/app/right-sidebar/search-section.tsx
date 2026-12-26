@@ -2,9 +2,10 @@ import { useStore } from '@nanostores/react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { adapters, type CodeSearchResult, type SearchHit } from '@/adapters'
-import { IconFolder, IconSearch, IconX } from '@/aro/Icons'
+import { IconFolder, IconSearch } from '@/aro/Icons'
 import { Badge, Panel } from '@/aro/ui'
 import { EmptyState } from '@/components/ui/empty-state'
+import { SearchField } from '@/components/ui/search-field'
 import { useI18n } from '@/i18n'
 import { $focusedWorkspaceCwd } from '@/store/session-states'
 
@@ -114,28 +115,15 @@ export function SearchSection({ onPreviewFile }: SearchSectionProps) {
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden font-aro-sans text-aro-sm">
       {/* Search Bar Header */}
       <div
-        className="flex shrink-0 items-center gap-2 border-b border-aro-line-soft bg-aro-raise/50 px-3 py-2 focus-within:border-aro-iris"
-        data-slot="workspace-search"
+        className="flex shrink-0 items-center gap-2 border-b border-aro-line-soft px-2.5 py-1"
       >
-        <IconSearch className="shrink-0 text-aro-ink-4" size={13} />
-        <input
+        <SearchField
           aria-label={t.aroPanels.searchFilesAria}
-          className="h-[24px] min-w-0 flex-1 bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
-          onChange={e => setQuery(e.target.value)}
+          containerClassName="flex-1"
+          onChange={setQuery}
           placeholder={t.aroPanels.searchFilesPh}
-          type="text"
           value={query}
         />
-        {query.length > 0 && (
-          <button
-            aria-label={t.aroPanels.clearSearch}
-            className="flex size-4 items-center justify-center rounded-control text-aro-ink-4 hover:bg-aro-hover hover:text-aro-ink"
-            onClick={() => setQuery('')}
-            type="button"
-          >
-            <IconX size={11} />
-          </button>
-        )}
         {query.trim().length >= 2 && (
           <Badge className="shrink-0 text-aro-xs tabular-nums" tone={hits.length > 0 ? 'iris' : 'neutral'}>
             {hits.length} hit{hits.length === 1 ? '' : 's'}

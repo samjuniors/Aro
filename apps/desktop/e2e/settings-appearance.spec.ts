@@ -107,8 +107,8 @@ test('Appearance navigation reaches OLYQA preferences, preserves edits, and expo
   await signature.click()
 
   await generalTab.click()
-  await preferences.getByRole('button', { name: 'compact', exact: true }).click()
-  const reduced = preferences.getByRole('button', { name: 'reduced', exact: true })
+  await preferences.getByRole('button', { name: 'Compact', exact: true }).click()
+  const reduced = preferences.getByRole('button', { name: 'Reduced', exact: true })
   await reduced.focus()
   await page.keyboard.press('Enter')
   await expect(page.locator('html')).toHaveAttribute('data-density', 'compact')
