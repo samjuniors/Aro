@@ -27,7 +27,7 @@ import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useContributions } from '@/contrib/react/use-contributions'
 import { searchSessions, type SessionInfo, type SessionSearchResult } from '@/hermes'
 import { useI18n } from '@/i18n'
-import { comboTokens } from '@/lib/keybinds/combo'
+import { comboTokens, formatCombo } from '@/lib/keybinds/combo'
 import { sessionMatchesSearch } from '@/lib/session-search'
 import { normalizeSessionSource, sessionSourceLabel } from '@/lib/session-source'
 import { cn } from '@/lib/utils'
@@ -2034,7 +2034,7 @@ export function ChatSidebar({
         >
           <Codicon className="size-3.5 text-(--ui-text-tertiary) shrink-0" name="settings-gear" />
           <span className="flex-1 text-left font-medium">{t.aroUi.settings}</span>
-          <kbd className="font-mono text-aro-2xs text-(--ui-text-quaternary)">⌘,</kbd>
+          <kbd className="font-mono text-aro-2xs text-(--ui-text-quaternary)">{formatCombo('mod+,')}</kbd>
         </button>
         <p className="px-2 pt-0.5 text-aro-xs text-(--ui-text-quaternary) select-none">
           Code workspace · saved on this device

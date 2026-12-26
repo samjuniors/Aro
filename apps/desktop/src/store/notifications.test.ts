@@ -141,3 +141,15 @@ test('code-skew 503 unwraps to a restart-required summary, not raw IPC JSON', ()
   $notifications.get()[0]?.action?.onClick()
   expect($backendRestartRequest.get()).toBe(before + 1)
 })
+
+test('named Electron IPC error subclasses unwrap cleanly without leaking hermes:api', () => {
+  notifyError(
+    new Error(
+      "Error invoking remote method 'hermes:api': AroRuntimeWorkerError: OLYQA agent worker (default) exited unexpectedly with code 1"
+    ),
+    'Failed to load routines'
+  )
+
+  expect(lastMessage()).not.toMatch(/hermes:api|AroRuntimeWorkerError|Error invoking remote method/i)
+  expect(lastMessage()).toContain('OLYQA agent worker (default) exited unexpectedly with code 1')
+})

@@ -24,6 +24,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { PanelToggle } from '@/app/chat/work-chips'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { toggleTerminalPane } from '@/app/right-sidebar/terminal/reveal-focus'
 import { appViewForPath, isOverlayView, SETTINGS_ROUTE } from '@/app/routes'
 import { useWindowControlsOverlayWidth } from '@/app/shell/hooks/use-window-controls-overlay-width'
@@ -527,7 +528,7 @@ export function AroTitlebar() {
             >
               <IconSettings className="shrink-0 text-aro-ink-4" size={13} />
               <span className="flex-1">{t.aroTitlebar.openFullSettings}</span>
-              <Kbd>⌘,</Kbd>
+              <Kbd>{formatCombo('mod+,')}</Kbd>
             </button>
           </PopoverContent>
         </Popover>
