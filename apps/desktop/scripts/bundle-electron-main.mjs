@@ -56,6 +56,10 @@ export async function bundleElectronMain({ source, out, stamp, dev = false }) {
     target: 'node20',
     external: ['electron', 'node-pty', 'get-windows', 'fs'],
     define,
+    // Packaged builds ship minified main/preload code; keepNames keeps
+    // class and function names that error handling and IPC read at runtime.
+    minify: !dev,
+    keepNames: true,
     logLevel: 'info',
   }
   await build({
