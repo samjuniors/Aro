@@ -98,6 +98,9 @@ jobs:
         env:
           HERMES_DESKTOP_VARIANT: store
         run: |
+          # The Store package version comes from the release time; a preview has
+          # no tag, so it uses the commit time.
+          export HERMES_RELEASE_EPOCH="$(git log -1 --format=%ct)"
           npm run build --workspace apps/desktop
           npm run builder --workspace apps/desktop -- --win msix --x64 \
             -c.extraMetadata.version=0.0.0 -c.directories.output=build/store
