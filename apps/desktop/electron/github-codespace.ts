@@ -140,8 +140,9 @@ export function setupScript(repo: string, task: string): string {
   return [
     'set -e',
     'if [ ! -x "$HOME/.local/bin/olyqa" ]; then',
-    `  curl -fsSL ${INSTALL_URL} -o /tmp/olyqa-install.sh`,
-    '  bash /tmp/olyqa-install.sh --non-interactive --skip-browser --skip-computer-use </dev/null',
+    '  installer=$(mktemp)',
+    `  curl -fsSL ${INSTALL_URL} -o "$installer"`,
+    '  bash "$installer" --non-interactive --skip-browser --skip-computer-use </dev/null',
     'fi',
     `printf '%s\\n' '#!/usr/bin/env -S bash -l' 'exec "$HOME/.local/bin/olyqa" "$@"' > ${CODESPACE_LAUNCHER}`,
     `chmod +x ${CODESPACE_LAUNCHER}`,
