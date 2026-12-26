@@ -25,7 +25,7 @@ export function LocalAdvanced({ controller, name, onRemove }: LocalAdvancedProps
       </div>
 
       <div className="h-40 overflow-hidden rounded-control border border-(--ui-stroke-tertiary)">
-        <McpLogPane server={name} />
+        <McpLogPane profile={controller.profile} server={name} />
       </div>
 
       <Button className="justify-self-start text-destructive" onClick={onRemove} size="xs" variant="text">

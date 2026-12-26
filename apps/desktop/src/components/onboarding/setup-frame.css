@@ -16,7 +16,7 @@
   --aro-setup-line: var(--aro-line, var(--border));
   --aro-fill-mark-a: #f4f6f0;
   --aro-fill-mark-b: var(--primary);
-  --aro-fill-mark-ghost: color-mix(in srgb, currentColor 9%, transparent);
+  --aro-fill-mark-ghost: color-mix(in srgb, currentColor 22%, transparent);
 }
 :root[data-hermes-mode='light'] .aro-setup-surface {
   --aro-fill-mark-a: #30352c;

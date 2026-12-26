@@ -96,13 +96,13 @@ describe('onboarding Picker', () => {
     expect(screen.queryByRole('button', { name: /More providers/ })).toBeNull()
   })
 
-  it('shows Nous as an ordinary account option under More providers', () => {
+  it('hides unconnected Nous from onboarding More providers by default', () => {
     setProviders([makeOAuthProvider('nous', 'Nous Portal'), makeOAuthProvider('openai-codex', 'OpenAI')])
     render(<Picker ctx={ctx} />)
     expect(screen.queryByText('Nous Portal')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: /More providers/ }))
     expect(screen.getByRole('button', { name: /ChatGPT or Codex Subscription/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /Nous Portal/ })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: /Nous Portal/ })).toBeNull()
     expect(screen.queryByText('Recommended')).toBeNull()
   })
 

@@ -3401,7 +3401,7 @@ export const en: Translations = {
     deleted: 'Cron deleted',
     created: 'Cron created',
     updated: 'Cron updated',
-    failedLoad: 'Failed to load cron jobs',
+    failedLoad: 'Failed to load routines',
     failedUpdate: 'Failed to update cron job',
     failedTrigger: 'Failed to trigger cron job',
     failedDelete: 'Failed to delete cron job',
@@ -5239,7 +5239,7 @@ export const en: Translations = {
     remoteSetupDesc: 'Enter your gateway URL. OLYQA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
     remoteUrlDesc: 'Use the base URL of the OLYQA gateway, including https:// when remote.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detecting gateway authentication...',
     probeError:
       "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",

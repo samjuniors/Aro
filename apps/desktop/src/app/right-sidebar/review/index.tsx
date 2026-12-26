@@ -11,9 +11,7 @@ import {
   IconPlus,
   IconRefresh,
   IconSearch,
-  IconSplitVertical,
   IconUndo,
-  IconWrapText,
   IconX
 } from '@/aro/Icons'
 import { ToastHost, useToasts } from '@/aro/toasts'
@@ -48,13 +46,13 @@ import {
   $reviewSelectedPath,
   cancelRevert,
   clearReviewSelection,
-  commitChanges,
   confirmRevert,
   refreshReview,
   requestRevert,
   reviewRepoCwd,
   selectReviewFile,
   stageReviewFile,
+  toggleReviewTreeMode,
   unstageReviewFile
 } from '@/store/review'
 import { $reviewComments, openReviewComment } from '@/store/review-comments'
@@ -127,8 +125,6 @@ export function ReviewPane() {
   const isUncommitted = scope === 'uncommitted'
 
   const [filterQuery, setFilterQuery] = useState('')
-  const [diffMode, setDiffMode] = useState<'unified' | 'split'>('unified')
-  const [wrapText, setWrapText] = useState(false)
   const [showRightFiles, setShowRightFiles] = useState(true)
 
   const cwd = reviewRepoCwd()
@@ -139,7 +135,6 @@ export function ReviewPane() {
   const totalRemoved = useMemo(() => files.reduce((acc, f) => acc + (f.removed || 0), 0), [files])
 
   const activePath = selectedPath ?? (files.length > 0 ? files[0].path : null)
-  const selectedFile = files.find(file => file.path === activePath)
   const hasFiles = files.length > 0
   const firstFile = files[0]
 
@@ -175,14 +170,6 @@ export function ReviewPane() {
 
   const handleCommitPrimary = () => {
     window.dispatchEvent(new CustomEvent('aro-focus-commit-message'))
-  }
-
-  const handlePush = () => {
-    void commitChanges('Push branch updates', { push: true }).catch(err => notifyError(err, rp.pushFailed))
-  }
-
-  const handleAmend = () => {
-    window.dispatchEvent(new CustomEvent('aro-focus-commit-message', { detail: { amend: true } }))
   }
 
   return (
@@ -306,21 +293,6 @@ export function ReviewPane() {
               align="end"
               className="w-48 bg-aro-raise border-aro-line p-1 shadow-(--aro-shadow-e3) z-50"
             >
-              <DropdownMenuItem
-                className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
-                onClick={() => setDiffMode(m => (m === 'unified' ? 'split' : 'unified'))}
-              >
-                <span>{diffMode === 'split' ? rp.unifiedDiff : rp.sideBySideDiff}</span>
-                <IconSplitVertical className="text-aro-ink-3" size={13} />
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover flex items-center justify-between"
-                onClick={() => setWrapText(w => !w)}
-              >
-                <span>{wrapText ? rp.disableWrap : rp.enableWrap}</span>
-                <IconWrapText className="text-aro-ink-3" size={13} />
-              </DropdownMenuItem>
-              <DropdownMenuSeparator className="my-1 bg-aro-line" />
               {isUncommitted && (
                 <>
                   <DropdownMenuItem
@@ -346,20 +318,6 @@ export function ReviewPane() {
                     onClick={handleCommitPrimary}
                   >
                     {rp.commit}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
-                    disabled={!hasFiles}
-                    onClick={handleAmend}
-                  >
-                    {rp.amend}
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    className="text-aro-sm cursor-pointer rounded-control py-1.5 px-2 text-aro-ink hover:bg-aro-hover"
-                    disabled={!hasFiles}
-                    onClick={handlePush}
-                  >
-                    Push
                   </DropdownMenuItem>
                   <DropdownMenuSeparator className="my-1 bg-aro-line" />
                 </>
@@ -572,9 +530,14 @@ export function ReviewPane() {
               </button>
             )}
             <Tip label={t.aroReviewPane.treeView}>
-              <span className="text-aro-ink-4 hover:text-aro-ink cursor-pointer">
-                <Codicon name="filter" size="0.75rem" />
-              </span>
+              <button
+                aria-label={t.aroReviewPane.treeView}
+                className="text-aro-ink-4 hover:text-aro-ink cursor-pointer"
+                onClick={toggleReviewTreeMode}
+                type="button"
+              >
+                <Codicon name="list-tree" size="0.75rem" />
+              </button>
             </Tip>
           </div>
 

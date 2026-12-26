@@ -3379,7 +3379,7 @@ export const ru = defineLocale({
     remoteSetupDesc: 'Введите URL вашего шлюза. OLYQA Desktop определит, нужен токен или вход через браузер.',
     remoteUrlTitle: 'URL шлюза',
     remoteUrlDesc: 'Используйте базовый URL шлюза OLYQA, включая https:// для удалённых.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Определяем аутентификацию шлюза...',
     probeError: 'Не удалось подключиться к этому шлюзу OLYQA.',
     identityProvider: 'ваш провайдер аутентификации',

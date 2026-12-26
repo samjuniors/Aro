@@ -17,7 +17,6 @@ import type {
 } from '@/global'
 import { useI18n } from '@/i18n'
 import { reestablishCloudAgentSession } from '@/lib/cloud-agent-session'
-import { ExternalLink } from '@/lib/external-link'
 import {
   AlertCircle,
   Check,
@@ -1248,9 +1247,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     <span>
                       {g.cloudNoAgents.before}
-                      <ExternalLink href="https://portal.nousresearch.com/agents" showExternalIcon={false}>
-                        {g.cloudNoAgents.linkText}
-                      </ExternalLink>
+                      {g.cloudNoAgents.linkText}
                       {g.cloudNoAgents.after}
                     </span>
                   </div>
@@ -1502,18 +1499,23 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
         </div>
       )}
 
-      {/* Preserve the full legacy page outside subpage navigation, without
-          mounting registry editors in connection-only or recovery views. */}
-      {embedded || standalone ? null : (
+      {/* Preserve the registry/cloud sections outside embedded connection-only
+          or recovery views; allow AroCloudGatewaySection on the primary
+          connection subpage when explicitly enabled. */}
+      {embedded ? null : (
         <>
           {/* OLYQA Cloud is not part of the beta.2 release: dev builds keep it for gateway work, and an
               installed build shows it only when launched with --aro-cloud. */}
           {import.meta.env.DEV || $aroCloudEnabled.get() ? <AroCloudGatewaySection /> : null}
-          <ConnectionsRegistrySection />
-          {/* Per-connection driver for the transactional managed SSH update
-              engine (#95942). Renders only when SSH sources are registered and
-              the Electron main exposes connections.updateManaged. */}
-          <ManagedUpdatesSection />
+          {standalone ? null : (
+            <>
+              <ConnectionsRegistrySection />
+              {/* Per-connection driver for the transactional managed SSH update
+                  engine (#95942). Renders only when SSH sources are registered and
+                  the Electron main exposes connections.updateManaged. */}
+              <ManagedUpdatesSection />
+            </>
+          )}
         </>
       )}
 

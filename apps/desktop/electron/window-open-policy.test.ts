@@ -11,12 +11,16 @@ import {
 import { createWindowOpenHandler, describeDeniedUrl } from './window-open-policy'
 
 describe('hub-iframe-policy predicates', () => {
-  it('admits exactly the two hub origins and nothing else', () => {
-    expect(isHermesHubOrigin(HERMES_HUB_ORIGIN)).toBe(true)
-    expect(isHermesHubOrigin(HERMES_HUB_FALLBACK_ORIGIN)).toBe(true)
+  it('keeps the hub origin allowlist empty in OLYQA builds', () => {
+    expect(HERMES_HUB_ORIGIN).toBe('')
+    expect(HERMES_HUB_FALLBACK_ORIGIN).toBe('')
 
-    // Opaque sandboxed frames, data URLs, look-alikes, and absent origins
-    // never qualify.
+    // Upstream Hermes docs origins, opaque sandboxed frames, data URLs,
+    // look-alikes, empty strings, and absent origins never qualify.
+    expect(isHermesHubOrigin(HERMES_HUB_ORIGIN)).toBe(false)
+    expect(isHermesHubOrigin(HERMES_HUB_FALLBACK_ORIGIN)).toBe(false)
+    expect(isHermesHubOrigin('https://hermes-agent.nousresearch.com')).toBe(false)
+    expect(isHermesHubOrigin('https://nousresearch.github.io')).toBe(false)
     expect(isHermesHubOrigin('null')).toBe(false)
     expect(isHermesHubOrigin('')).toBe(false)
     expect(isHermesHubOrigin(null)).toBe(false)
@@ -37,9 +41,11 @@ describe('hub-iframe-policy predicates', () => {
     expect(isHermesHubExternalUrl('not a url')).toBe(false)
   })
 
-  it('grants clipboard-write to hub origins only', () => {
-    expect(isHermesHubClipboardWrite(HERMES_HUB_ORIGIN)).toBe(true)
-    expect(isHermesHubClipboardWrite(HERMES_HUB_FALLBACK_ORIGIN)).toBe(true)
+  it('denies clipboard-write for disabled hub origins and all other frames', () => {
+    expect(isHermesHubClipboardWrite(HERMES_HUB_ORIGIN)).toBe(false)
+    expect(isHermesHubClipboardWrite(HERMES_HUB_FALLBACK_ORIGIN)).toBe(false)
+    expect(isHermesHubClipboardWrite('https://hermes-agent.nousresearch.com')).toBe(false)
+    expect(isHermesHubClipboardWrite('https://nousresearch.github.io')).toBe(false)
     expect(isHermesHubClipboardWrite('null')).toBe(false)
     expect(isHermesHubClipboardWrite('https://artifact-preview.invalid')).toBe(false)
     expect(isHermesHubClipboardWrite(null)).toBe(false)
@@ -61,28 +67,24 @@ describe('createWindowOpenHandler trusted-hub delegation', () => {
     expect(openExternalUrl).not.toHaveBeenCalled()
   })
 
-  it('delegates a hub-origin http(s) open but still denies the window', () => {
+  it('does not delegate window.open from disabled hub origins', () => {
     const openExternalUrl = vi.fn()
 
-    const handler = createWindowOpenHandler(undefined, {
-      getOpenerOrigin: () => HERMES_HUB_ORIGIN,
-      openExternalUrl
-    })
+    for (const origin of [
+      HERMES_HUB_ORIGIN,
+      HERMES_HUB_FALLBACK_ORIGIN,
+      'https://hermes-agent.nousresearch.com',
+      'https://nousresearch.github.io'
+    ]) {
+      const handler = createWindowOpenHandler(undefined, {
+        getOpenerOrigin: () => origin,
+        openExternalUrl
+      })
 
-    expect(handler(baseDetails)).toEqual({ action: 'deny' })
-    expect(openExternalUrl).toHaveBeenCalledExactlyOnceWith('https://github.com/NousResearch/hermes-agent')
-  })
+      expect(handler(baseDetails)).toEqual({ action: 'deny' })
+    }
 
-  it('delegates from the fallback (GitHub Pages) hub origin too', () => {
-    const openExternalUrl = vi.fn()
-
-    const handler = createWindowOpenHandler(undefined, {
-      getOpenerOrigin: () => HERMES_HUB_FALLBACK_ORIGIN,
-      openExternalUrl
-    })
-
-    expect(handler({ url: 'https://docs.example.com/x' })).toEqual({ action: 'deny' })
-    expect(openExternalUrl).toHaveBeenCalledExactlyOnceWith('https://docs.example.com/x')
+    expect(openExternalUrl).not.toHaveBeenCalled()
   })
 
   it('never delegates file:// or unknown schemes from a hub-origin opener', () => {
@@ -134,7 +136,7 @@ describe('createWindowOpenHandler trusted-hub delegation', () => {
     expect(throwingOpen(baseDetails)).toEqual({ action: 'deny' })
   })
 
-  it('a throwing logging observer cannot change the decision or the delegation', () => {
+  it('a throwing logging observer cannot change the deny decision', () => {
     const openExternalUrl = vi.fn()
 
     const handler = createWindowOpenHandler(
@@ -145,7 +147,7 @@ describe('createWindowOpenHandler trusted-hub delegation', () => {
     )
 
     expect(handler(baseDetails)).toEqual({ action: 'deny' })
-    expect(openExternalUrl).toHaveBeenCalledOnce()
+    expect(openExternalUrl).not.toHaveBeenCalled()
   })
 
   it('without trusted options the handler is side-effect-free deny (CVE-2026-70608 posture)', () => {
