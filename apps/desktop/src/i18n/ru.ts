@@ -1258,7 +1258,7 @@ export const ru = defineLocale({
       cloudLoadingAgents: 'Загрузка ваших агентов…',
       cloudNoAgents: {
         before: 'Агенты на этом аккаунте не найдены. Создайте агента в',
-        linkText: 'портале Nous',
+        linkText: 'портале вашего аккаунта',
         after: ', затем обновите страницу.'
       },
       cloudRefresh: 'Обновить',

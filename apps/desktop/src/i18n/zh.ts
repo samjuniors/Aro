@@ -180,7 +180,7 @@ export const zh = defineLocale({
       remoteFailureHint: '在“网关设置”中检查网关 URL 和登录，或切换到本地网关。',
       cloudDownTitle: '云端代理已宕机',
       cloudDownDescription:
-        '此网关连接的 Nous 托管云代理正在返回服务器错误。无法在此处重启——请检查其状态、切换到本地网关或获取支持。',
+        '此网关连接的云端代理正在返回服务器错误。无法在此处重启——请检查其状态，或切换到本地网关。',
       cloudDownHint: '请切换到本地网关，或在网关设置中检查连接配置。',
       cloudDownCheckPortal: '查看 Portal 状态',
       cloudDownDiscord: '在 Discord 获取帮助',
@@ -1483,7 +1483,7 @@ export const zh = defineLocale({
       cloudLoadingAgents: '正在加载你的智能体…',
       cloudNoAgents: {
         before: '此账户下未找到智能体。请在',
-        linkText: 'Nous 门户',
+        linkText: '账户门户',
         after: '中创建一个，然后刷新。'
       },
       cloudRefresh: '刷新',

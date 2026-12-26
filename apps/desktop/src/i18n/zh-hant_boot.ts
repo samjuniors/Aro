@@ -41,7 +41,7 @@ export const zhHantBoot = {
       remoteFailureHint: '在「閘道設定」中檢查閘道 URL 與登入，或切換至本機閘道。',
       cloudDownTitle: '雲端代理已停機',
       cloudDownDescription:
-        '此閘道連線的 Nous 託管雲端代理正在回傳伺服器錯誤。無法在此處重新啟動——請檢查其狀態、切換至本機閘道，或取得支援。',
+        '此閘道連線的雲端代理正在回傳伺服器錯誤。無法在此處重新啟動——請檢查其狀態，或切換至本機閘道。',
       cloudDownHint: '請切換至本機閘道，或在閘道設定中檢查連線設定。',
       cloudDownCheckPortal: '查看 Portal 狀態',
       cloudDownDiscord: '在 Discord 取得協助',
