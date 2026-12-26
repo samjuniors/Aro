@@ -88,3 +88,23 @@ class TestReviewCreatePrSurfacesGhStderr:
         # is bounded to the configured tail, not the whole stderr.
         assert len(message) <= len("gh pr create failed: ") + web_git._GH_ERR_TAIL_CHARS
         assert "x" * web_git._GH_ERR_TAIL_CHARS not in message
+
+
+class TestReviewPrChecks:
+    _PR = '{"number": 7, "state": "OPEN", "title": "T", "url": "u", "headRefName": "b", "isDraft": false}'
+
+    def _ask(self, tmp_path, monkeypatch, *answers):
+        replies = iter(answers)
+        monkeypatch.setattr(web_git, "_gh", lambda _cwd, _args: next(replies))
+        return web_git.review_pr_checks(str(tmp_path))
+
+    def test_failed_and_running_checks_are_read_despite_the_exit_code(self, tmp_path, monkeypatch):
+        listing = '[{"name": "lint", "workflow": "CI", "bucket": "fail", "link": "https://x/1"}]'
+        result = self._ask(tmp_path, monkeypatch, (True, self._PR, ""), (False, listing, ""))
+        assert result["pr"]["number"] == 7
+        assert result["checks"] == [{"bucket": "fail", "name": "lint", "url": "https://x/1", "workflow": "CI"}]
+
+    def test_no_pull_request_is_told_apart_from_no_answer(self, tmp_path, monkeypatch):
+        none = self._ask(tmp_path, monkeypatch, (False, "", 'no pull requests found for branch "b"'))
+        assert none == {"pr": None, "checks": []}
+        assert self._ask(tmp_path, monkeypatch, (False, "", "error connecting to api.github.com")) is None

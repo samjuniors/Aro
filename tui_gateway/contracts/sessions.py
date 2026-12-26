@@ -771,6 +771,7 @@ class LlmOneshotParams(ProfileParams):
     task: str | None = None
     temperature: float | None = None
     max_tokens: int | None = None
+    reasoning: bool | None = None
     session_id: str | None = None
 
 

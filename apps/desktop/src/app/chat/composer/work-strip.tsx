@@ -15,6 +15,8 @@ import { $currentUsage, $gatewayState } from '@/store/session'
 import { $attentionSessionIds } from '@/store/session-states'
 import { $toolViewMode, setToolViewMode } from '@/store/tool-view'
 
+import { PrChecksChip } from './pr-checks-chip'
+
 const MOOD_MS = 8_000
 
 /** Four dots that move differently for each kind of work, and what it is in a word or two. Decoration: the status
@@ -50,6 +52,7 @@ export function WorkStrip() {
   const c = t.aroWorkStrip
   const view = useSessionView()
   const busy = useStore(view.$busy)
+  const cwd = useStore(view.$cwd)
   const empty = useStore(view.$messagesEmpty)
   const storedId = useStore(view.$storedId)
   const since = useStore(view.$turnStartedAt)
@@ -100,6 +103,7 @@ export function WorkStrip() {
           <IconChevronRight size={12} />
         </button>
       )}
+      <PrChecksChip busy={busy} cwd={cwd} />
       <span className="aro-work-strip-actions">
         <button aria-pressed={active === 'changes'} onClick={() => select('changes')} type="button">
           {c.review}

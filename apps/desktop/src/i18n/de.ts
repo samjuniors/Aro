@@ -4072,6 +4072,16 @@ export const deOverrides = {
     addConnector: 'Connector hinzufügen'
   },
   aroWorkStrip: {
+    pr: number => `Pull Request #${number}`,
+    checks: {
+      cancel: count => `${count} abgebrochen`,
+      fail: count => `${count} fehlgeschlagen`,
+      pass: count => `${count} bestanden`,
+      pending: count => `${count} laufend`,
+      skipping: count => `${count} übersprungen`
+    },
+    noChecks: 'Für diesen Pull Request liefen keine Prüfungen.',
+    openPr: 'Auf GitHub öffnen',
     ready: 'Bereit',
     working: 'Arbeitet',
     waiting: 'Wartet auf dich',

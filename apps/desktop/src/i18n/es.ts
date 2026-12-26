@@ -4063,6 +4063,16 @@ export const esOverrides = {
     addConnector: 'Añadir un conector'
   },
   aroWorkStrip: {
+    pr: number => `Pull request #${number}`,
+    checks: {
+      cancel: count => `${count} canceladas`,
+      fail: count => `${count} fallidas`,
+      pass: count => `${count} correctas`,
+      pending: count => `${count} en curso`,
+      skipping: count => `${count} omitidas`
+    },
+    noChecks: 'No se ha ejecutado ninguna comprobación en este pull request.',
+    openPr: 'Abrir en GitHub',
     ready: 'Listo',
     working: 'Trabajando',
     waiting: 'Esperándote',

@@ -489,6 +489,32 @@ def review_pr_list(cwd: str, branches: list[str], numbers: list[int] = None) -> 
     return {"ghReady": True, "prs": prs}
 
 
+def review_pr_checks(cwd: str) -> dict | None:
+    """The current branch's PR and its CI checks. ``None`` = could not ask (offline, gh missing or signed
+    out), so the caller keeps what it had; ``pr: None`` = the branch has no PR."""
+    if not _is_dir(cwd):
+        return None
+    ok, out, err = _gh(cwd, ["pr", "view", "--json", _PR_NODE_FIELDS.replace(" ", ",")])
+    if not ok:
+        return {"pr": None, "checks": []} if "no pull requests found" in err.lower() else None
+    try:
+        pr = _pr_payload(json.loads(out))
+        if pr["state"] != "open":
+            return {"pr": pr, "checks": []}
+        # Exits 8 while checks run and 1 when one failed, with the list on stdout either way.
+        _ok, out, err = _gh(cwd, ["pr", "checks", str(pr["number"]), "--json", "name,workflow,bucket,link"])
+        if not out.strip():
+            # "unknown flag": a gh too old for --json here still has a PR to show.
+            nothing = any(text in err.lower() for text in ("no checks reported", "unknown flag"))
+            return {"pr": pr, "checks": []} if nothing else None
+        return {"pr": pr, "checks": [
+            {"bucket": str(c.get("bucket") or ""), "name": str(c.get("name") or ""),
+             "url": str(c.get("link") or ""), "workflow": str(c.get("workflow") or "")}
+            for c in json.loads(out)]}
+    except json.JSONDecodeError:
+        return None
+
+
 def review_create_pr(cwd: str) -> dict:
     """Create a PR for the current branch (push first), letting gh fill title/body."""
     try:

@@ -56,6 +56,13 @@ class TestRunOneshot:
         ):
             assert run_oneshot(instructions="x", user_input="y") == "fix: bug"
 
+    def test_without_reasoning_thinking_is_never_the_answer(self):
+        response = self._mock_response("")
+        response.choices[0].message.reasoning = "The user probably wants"
+        with patch("agent.oneshot.call_llm", return_value=response) as llm:
+            assert run_oneshot(instructions="x", user_input="y", reasoning=False) == ""
+        assert llm.call_args.kwargs["reasoning_config"] == {"enabled": False}
+
 class TestHelpers:
 
     def test_truncate_over_limit_marks_truncation(self):
