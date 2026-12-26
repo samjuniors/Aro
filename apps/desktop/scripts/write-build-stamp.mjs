@@ -143,7 +143,8 @@ export function stageDesktopLaunchers(root, identity = productIdentity) {
     }
   }
   manifest.runtime.commands = commands
-  manifest.launchers = launchers
+  // The project also declares olyqa/aro scripts, so several keys share one alias.
+  manifest.launchers = [...new Set(launchers)]
   writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
   return manifest
 }

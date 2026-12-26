@@ -84,3 +84,22 @@ test('stable payload publishes olyqa beside the old aro launcher names', () => {
     fs.rmSync(payload, { recursive: true, force: true })
   }
 })
+
+test('the real payload command set yields each MSIX alias once', () => {
+  const payload = fs.mkdtempSync(path.join(os.tmpdir(), 'desktop-launchers-real-'))
+  try {
+    fs.mkdirSync(path.join(payload, 'bin'), { recursive: true })
+    const names = ['olyqa', 'olyqa-agent', 'olyqa-acp', 'aro', 'aro-agent', 'aro-acp', 'hermes', 'hermes-agent', 'hermes-acp']
+    const commands = Object.fromEntries(names.map(name => [name, `bin/${name}.exe`]))
+    for (const [name, file] of Object.entries(commands)) fs.writeFileSync(path.join(payload, file), `PE bytes for ${name}`)
+    fs.writeFileSync(path.join(payload, 'manifest.json'), JSON.stringify({
+      target: 'win32-x64', launchers: names, runtime: { commands }
+    }))
+    const manifest = stamps.stageDesktopLaunchers(payload, { cliName: 'aro' })
+    assert.deepEqual([...manifest.launchers].sort(), ['aro', 'aro-acp', 'aro-agent', 'olyqa', 'olyqa-acp', 'olyqa-agent'])
+    assert.deepEqual(stamps.stageDesktopLaunchers(payload, { cliName: 'aro' }).launchers, manifest.launchers)
+    assert.ok(fs.existsSync(path.join(payload, manifest.runtime.commands.hermes)))
+  } finally {
+    fs.rmSync(payload, { recursive: true, force: true })
+  }
+})
