@@ -11,7 +11,7 @@ from __future__ import annotations
 import hashlib
 import threading
 import time
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
@@ -110,7 +110,11 @@ def dl_server():
     RangeHandler.no_range = False
     RangeHandler.etags = True
     RangeHandler.chunk = 1 << 20
-    server = HTTPServer(("127.0.0.1", 0), RangeHandler)
+    # The downloader issues up to eight concurrent range requests. A plain
+    # HTTPServer serializes them, making observer timing depend on total host
+    # throughput instead of whether range writers can progress independently.
+    server = ThreadingHTTPServer(("127.0.0.1", 0), RangeHandler)
+    server.daemon_threads = True
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
@@ -118,6 +122,7 @@ def dl_server():
     finally:
         server.shutdown()
         server.server_close()
+        thread.join(timeout=5)
 
 
 def url(server, path: str) -> str:

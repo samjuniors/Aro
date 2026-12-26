@@ -11,8 +11,8 @@ name: OS-specific tests
 # reproducing any of the OS behaviour that branch exists for. This workflow
 # is where those markers actually execute:
 #
-#   macos    → ``-m platforms``    on macos-15-intel (repo variable MACOS_RUNNER
-#              overrides it, e.g. macos-15 for Apple silicon)
+#   macos -> "-m platforms" on macos-15 (Apple Silicon arm64) and
+#             macos-15-intel (Intel x86_64); both architectures have two slices.
 #   windows  → ``-m platforms``    on windows-latest
 #
 # (tests/conftest.py's ``pytest_collection_modifyitems`` hook skips
@@ -20,12 +20,9 @@ name: OS-specific tests
 # platforms`` expression selects "this host's own marked tests" on either
 # lane — the helper narrows WHICH FILES get imported first.)
 #
-# Deliberately NOT sliced. The marked set is small (tens of tests, not
-# thousands), so one plain ``pytest`` process per OS is both faster and far
-# less machinery than the per-file parallel runner the Linux lane uses.
-# Each lane FAILS when it selects zero tests (pytest exit code 5) — a
-# renamed marker or bad selector can never report a green job that ran
-# nothing.
+# Each architecture is split into two matrix slices so ARM64 and Intel are
+# independently exercised without one oversized test job. Within each slice,
+# scripts/run_tests.sh retains per-file isolation and the zero-tests guard.
 
 on:
   workflow_call:
@@ -73,14 +70,23 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Two slices on the free standard runner (3 cores, 3 workers): one lane ran
-          # ~7.5 min and became the slowest required job once the Linux suite split.
-          - name: macOS-only tests (1/2)
-            runner: ${{ vars.MACOS_RUNNER || 'macos-15-intel' }}
+          # Keep both supported macOS CPU architectures explicit. Do not route
+          # both shards through a configurable runner variable: that can silently
+          # turn Intel coverage into duplicate ARM64 coverage (or vice versa).
+          - name: macOS Apple Silicon tests (1/2)
+            runner: macos-15
             marker: macos
             slice: 1/2
-          - name: macOS-only tests (2/2)
-            runner: ${{ vars.MACOS_RUNNER || 'macos-15-intel' }}
+          - name: macOS Apple Silicon tests (2/2)
+            runner: macos-15
+            marker: macos
+            slice: 2/2
+          - name: macOS Intel tests (1/2)
+            runner: macos-15-intel
+            marker: macos
+            slice: 1/2
+          - name: macOS Intel tests (2/2)
+            runner: macos-15-intel
             marker: macos
             slice: 2/2
           - name: Windows-only tests
