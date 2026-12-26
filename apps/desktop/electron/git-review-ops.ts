@@ -85,16 +85,21 @@ function gitFor(cwd, gitBin) {
   const host = windowsGitHost()
   const binary = simpleGitBinary(gitBin, host)
   const unsafe = Boolean(gitBin) || Array.isArray(binary)
+  const hostEnv = Array.isArray(binary) ? noConsoleGitEnv(process.env, gitBin || 'git') : null
 
   const git = simpleGit({
     baseDir: cwd,
     binary,
     maxConcurrentProcesses: 4,
     trimmed: false,
+    // simple-git 4 rejects every guarded variable (all of GIT_*) handed to .env()
+    // unless it is named here. This env is the app's own, so a user's GIT_SSH or
+    // our GIT_TERMINAL_PROMPT must reach git instead of failing the whole pane.
+    ...(hostEnv ? { allowEnvironment: Object.keys(hostEnv) } : {}),
     ...(unsafe ? { unsafe: { allowUnsafeCustomBinary: true } } : {})
   })
 
-  return Array.isArray(binary) ? git.env(noConsoleGitEnv(process.env, gitBin || 'git')) : git
+  return hostEnv ? git.env(hostEnv) : git
 }
 
 // simple-git reports renames as `old => new` (and `dir/{old => new}/f`); resolve

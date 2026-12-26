@@ -2019,7 +2019,6 @@ export interface Translations {
           bulletSnapshot: string
           bulletLiveProfile: string
           bulletLocal: string
-          dontShowAgain: string
           notNow: string
           enable: string
         }
@@ -2572,7 +2571,6 @@ export interface Translations {
     search: string
     loading: string
     loadFailed: string
-    subscriptions: (count: number) => string
     hint: string
     empty: string
     disabledTitle: string
@@ -3054,6 +3052,9 @@ export interface Translations {
     unregister: string
   }
   aroShell: {
+    threads: string
+    fullScreen: string
+    exitFullScreen: string
     workspaceTools: string
     newTab: string
     closeNewTab: string
@@ -3137,6 +3138,18 @@ export interface Translations {
     closeTab: (title: string) => string
   }
   aroSummary: {
+    sources: string
+    agents: string
+    modifiedFiles: string
+    pullRequests: string
+    sideQuestions: string
+    artifacts: string
+    documents: string
+    links: string
+    uploads: string
+    customizeSections: string
+    openFailed: string
+    agentCounts: (running: number, done: number) => string
     environment: string
     connectors: string
     browser: string
@@ -3145,14 +3158,12 @@ export interface Translations {
     hide: string
     show: string
     taskSummary: string
-    customize: string
     expand: string
     collapse: string
     openTerminal: string
     viewContext: string
     visibleInSummary: string
     commitsChanges: string
-    pullRequest: string
     sourcesContext: string
     backgroundTasks: string
     goalsPlan: string
@@ -3160,7 +3171,7 @@ export interface Translations {
     changes: string
     fleet: string
     viewSources: string
-    addConnector: string
+    empty: string
     openChanges: string
     openPlan: string
     workPane: string
@@ -3438,6 +3449,7 @@ export interface Translations {
     searchFilesAria: string
     searchFilesPh: string
     clearSearch: string
+    noFilterMatches: string
     noRepo: string
     treeClean: string
     noSubagents: string
@@ -3455,6 +3467,14 @@ export interface Translations {
     local: string
   }
   aroAppearance: {
+    layoutDensityHint: string
+    animationMotionHint: string
+    ambientLayerHint: string
+    comfortable: string
+    compact: string
+    system: string
+    reduced: string
+    moreThemes: string
     layoutDensity: string
     animationMotion: string
     ambientLayer: string
@@ -3517,6 +3537,7 @@ export interface Translations {
     bridgeDemoSuffix: string
     prBranchFilters: string
     gitMergeStrategy: string
+    gitMergeStrategyHint: string
     aroProfile: string
     accountHelp: string
     accountProviders: string
@@ -3561,6 +3582,18 @@ export interface Translations {
     embedTitle: (name: string) => string
   }
   aroSettingsGroups: {
+    accountsHint: string
+    billingHint: string
+    workspaceHint: string
+    appearanceHint: string
+    petOnHint: string
+    petOffHint: string
+    memoryHint: string
+    localModelsHint: string
+    advancedHint: string
+    aboutHint: string
+    intro: string
+    notificationsHint: string
     startHere: string
     makeAroYours: string
     exploreWhenNeeded: string
@@ -5046,6 +5079,9 @@ export interface Translations {
       reload: string
       address: string
       addressPlaceholder: string
+      stopLoading: string
+      devServers: string
+      runServer: (name: string) => string
       blankPageBody: string
       browserOptions: string
       showFullUrl: string

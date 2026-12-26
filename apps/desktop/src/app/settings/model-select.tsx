@@ -10,7 +10,6 @@ import { isSubmitEnter } from '@/lib/ime'
 import { cn } from '@/lib/utils'
 import { addCustomModel, customModelSlug } from '@/store/custom-models'
 
-import { CONTROL_TEXT } from './constants'
 
 // Radix <Select> renders a blank trigger when `value` matches no <SelectItem>.
 // A custom model (e.g. one added via config that isn't in the provider's
@@ -96,7 +95,7 @@ export function ModelSelect({
     return (
       <Input
         aria-label={ariaLabel}
-        className={cn(CONTROL_TEXT, 'font-mono')}
+        className="font-mono"
         containerClassName={className}
         onBlur={remember}
         onChange={event => onValueChange(event.target.value)}
@@ -140,7 +139,7 @@ export function ModelSelect({
       }}
       value={toItemValue(value)}
     >
-      <SelectTrigger aria-label={ariaLabel} className={cn(className, CONTROL_TEXT)}>
+      <SelectTrigger aria-label={ariaLabel} className={cn(className)}>
         <SelectValue placeholder={m.model} />
       </SelectTrigger>
       <SelectContent>

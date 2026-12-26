@@ -9,12 +9,14 @@ export const TRUSTED_FOLDERS_STORAGE_KEY = 'aro.desktop.trusted_folders'
 
 function readInitialTrustedFolders(): string[] {
   const stored = readKey(TRUSTED_FOLDERS_STORAGE_KEY)
+
   if (!stored) {
     return []
   }
 
   try {
     const parsed = JSON.parse(stored)
+
     if (Array.isArray(parsed)) {
       return parsed.filter((item): item is string => typeof item === 'string' && item.trim().length > 0).map(cleanPath)
     }
@@ -37,6 +39,7 @@ $trustedFolders.subscribe(folders => {
  */
 export function isFolderTrusted(folderPath: string): boolean {
   const trimmed = folderPath.trim()
+
   if (!trimmed) {
     return false
   }
@@ -67,6 +70,7 @@ function syncTrustedWorkspaces(folders: string[]): void {
  */
 export function trustFolder(folderPath: string): void {
   const trimmed = folderPath.trim()
+
   if (!trimmed) {
     return
   }
@@ -86,6 +90,7 @@ export function trustFolder(folderPath: string): void {
  */
 export function untrustFolder(folderPath: string): void {
   const trimmed = folderPath.trim()
+
   if (!trimmed) {
     return
   }

@@ -68,21 +68,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-aro-surface='thread'] [data-role='assistant'] { padding-inline: 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] [data-role='assistant'] :is([data-tool-row], [data-conversation-scaffold]) { margin-inline-start: 0; }
 
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
-  inset-inline-end: 8px;
-  top: calc(100% + 6px);
-  width: min(300px, calc(100% - 16px));
-  padding: 16px;
-  border: none;
-  border-radius: var(--aro-radius-overlay);
-  background: var(--codex-panel);
-  box-shadow: none;
-  scale: 1;
-  translate: 0 0;
-  transition: opacity 160ms ease-out, translate 160ms ease-out, visibility 160ms;
-}
-
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary[aria-hidden='true'] { translate: 0 -4px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-summary-row { min-height: 32px; padding-inline: 4px; }
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-workspace-sidebar {

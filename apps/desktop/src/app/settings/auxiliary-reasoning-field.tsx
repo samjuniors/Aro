@@ -4,9 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { useI18n } from '@/i18n'
-import { cn } from '@/lib/utils'
 
-import { CONTROL_TEXT } from './constants'
 
 interface AuxiliaryReasoningFieldProps {
   taskLabel: string
@@ -45,7 +43,7 @@ export function AuxiliaryReasoningField({ taskLabel, reasoningSupported, value, 
         <div className="flex flex-wrap items-center gap-2 text-xs">
           <span className="text-muted-foreground">{m.reasoning}</span>
           <Select onValueChange={onChange} value={value}>
-            <SelectTrigger aria-label={`${taskLabel} reasoning effort`} className={cn('min-w-32', CONTROL_TEXT)} ref={trigger}>
+            <SelectTrigger aria-label={`${taskLabel} reasoning effort`} className="min-w-32" ref={trigger}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

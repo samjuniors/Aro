@@ -5,6 +5,7 @@ import type { CSSProperties, ReactElement, PointerEvent as ReactPointerEvent } f
 import { SessionDraftTitle } from '@/app/chat/session-draft-title'
 import { SessionStatusDot } from '@/app/chat/session-status-dot'
 import { PALETTE_AREA, type PaletteContribution, paletteToggle } from '@/app/command-palette/contrib'
+import { workspaceStrip } from '@/app/right-sidebar/workspace-tab-strip'
 import { type StatusbarItem } from '@/app/shell/statusbar-controls'
 import { AroTitlebar } from '@/aro/AroTitlebar'
 import { CodexNavigation } from '@/aro/CodexNavigation'
@@ -259,7 +260,7 @@ registry.registerMany([
       width: FILE_BROWSER_DEFAULT_WIDTH,
       minWidth: FILE_BROWSER_MIN_WIDTH,
       maxWidth: FILE_BROWSER_MAX_WIDTH,
-      headerVeto: true,
+      strip: workspaceStrip,
       tabTitle: () => <LocalizedTabTitle select={t => t.sidebar.files} />,
       tabTitleText: () => translateNow('sidebar.files')
     },

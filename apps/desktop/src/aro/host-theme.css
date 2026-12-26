@@ -133,7 +133,6 @@
   background: color-mix(in srgb, var(--aro-iris) 32%, transparent);
 }
 
-
 /* -------------------------------------------------------------------------- */
 /* OLYQA Workbench component treatment.                                        */
 /* These selectors deliberately target Hermes' existing render slots.        */
@@ -242,7 +241,6 @@
   border-radius: var(--aro-radius-overlay);
 }
 
-
 :root[data-aro-ui='true'] [data-aro-surface='thread'] {
   --conversation-turn-gap: 1rem;
   --conversation-text-font-size: var(--aro-text-md);
@@ -280,7 +278,6 @@
   margin-top: 0.375rem;
 }
 
-
 /* Real Hermes session header. SessionActionsMenu/TitleMenuTrigger keep all
    session operations; this only supplies the OLYQA Workbench chrome. */
 :root[data-aro-ui='true'] [data-aro-session-header] {
@@ -317,7 +314,6 @@
   border-color: var(--aro-line);
   background: var(--aro-raise);
 }
-
 
 /* -------------------------------------------------------------------------- */
 /* OLYQA three-panel workbench context.                                        */
@@ -360,7 +356,6 @@
   border-radius: var(--aro-radius-pill);
 }
 
-
 /* -------------------------------------------------------------------------- */
 /* OLYQA conversation surface + composer.                                      */
 /* The prototype's Workbench is the visual reference; these selectors restyle */
@@ -382,7 +377,6 @@
 :root[data-aro-ui='true'] [data-aro-surface='thread'] {
   background: transparent;
 }
-
 
 :root[data-aro-ui='true'] [data-aro-surface='thread'] [data-slot='aui_thread-content'] {
   max-width: 790px;
@@ -597,7 +591,6 @@
   cursor: default;
 }
 
-
 /* ── Phase 1: Trigger Popovers (/ slash & @ mentions) ──────────────── */
 :root[data-aro-ui='true'] [data-slot='composer-completion-drawer'] {
   border: 1px solid var(--aro-line-strong);
@@ -686,7 +679,6 @@
     width: calc(100% - 1.5rem);
   }
 }
-
 
 /* -------------------------------------------------------------------------- */
 /* OLYQA chat + composer replacement surface.                                  */
@@ -1393,38 +1385,9 @@
   display: none;
 }
 
-/* Zone header tabs: right workspace dock (Context, Changes, Terminal) styled as prototype WorkspacePanel */
-:root[data-aro-ui='true'] [data-tree-group='grp-context']>[data-zone-tabstrip] {
-  background: var(--aro-sunken);
-  border-bottom: 1px solid var(--aro-line-soft);
-  height: 38px;
-  padding-inline: 8px;
-  gap: 4px;
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'] {
-  border-radius: var(--aro-radius-control);
-  font-size: var(--aro-text-xs);
-  font-weight: 500;
-  color: var(--aro-ink-3);
-  padding: 4px 10px;
-  background: transparent;
-  box-shadow: none;
-  border-left: 0 !important;
-  border-right: 0 !important;
-  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'][aria-selected='true'],
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'][data-active='true'] {
-  color: var(--aro-ink);
-  background: var(--aro-raise);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab']:hover {
-  color: var(--aro-ink-2);
-  background: var(--aro-hover);
+/* A file or web page opened over the chat keeps the strip: it is the only way to see its name, close it, or go back. */
+:root[data-aro-ui='true'] [data-tree-group] :is([data-panel-header], [data-zone-tabstrip]):has([data-tree-tab^='preview-tile:'][data-active='true']) {
+  display: flex;
 }
 
 /* Prototype Sidebar visual grammar */
@@ -1864,12 +1827,6 @@
   padding-top: 0 !important;
 }
 
-:root[data-aro-ui='true'] .aro-workspace-sidebar>.workspace-tabstrip {
-  flex: 0 0 38px;
-  min-width: 0;
-  max-width: 100%;
-}
-
 :root[data-aro-ui='true'] .aro-workspace-sidebar>.workspace-body {
   display: flex;
   flex: 1 1 0%;
@@ -1892,176 +1849,6 @@
   overflow: hidden;
 }
 
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabstrip>.workspace-tabs-scroll {
-  width: 0;
-  min-width: 0;
-  flex: 1 1 0%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabstrip {
-  box-sizing: border-box;
-  overflow: hidden;
-  display: flex;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  height: 38px;
-  min-height: 38px;
-  flex-shrink: 0;
-  align-items: center;
-  gap: 4px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--aro-line);
-  background: var(--aro-sunken);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabs-scroll {
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-  flex: 1 1 0%;
-  align-items: center;
-  gap: 4px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabs-scroll::-webkit-scrollbar {
-  display: none;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  max-width: 156px;
-  min-width: 0;
-  flex: 0 0 auto;
-  border-radius: var(--aro-radius-control);
-  padding: 0 3px 0 2px;
-  color: var(--aro-ink-3);
-  position: relative;
-  border: 1px solid transparent;
-  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
-  cursor: pointer;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab:hover {
-  color: var(--aro-ink-2);
-  background: color-mix(in srgb, var(--aro-hover) 85%, transparent);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab.is-active {
-  flex: 0 0 auto;
-  background: var(--aro-active);
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-main {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  padding: 0 4px 0 8px;
-  background: none;
-  border: 0;
-  cursor: pointer;
-  color: inherit;
-  font-size: var(--aro-text-sm);
-  font-weight: 400;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-main svg {
-  color: var(--aro-ink-4);
-  flex-shrink: 0;
-  transition: color 130ms;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab:hover .workspace-tab-main svg {
-  color: var(--aro-ink-2);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-main svg {
-  color: var(--aro-ink-2);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  max-width: 92px;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin: 0 2px;
-  border-radius: var(--aro-radius-control);
-  color: var(--aro-ink-4);
-  opacity: 0;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  transition: opacity 130ms, background-color 120ms, color 120ms;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab:hover .workspace-tab-close {
-  opacity: 0.8;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab.is-active .workspace-tab-close {
-  opacity: 0.85;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-close:hover {
-  background: color-mix(in srgb, var(--aro-rose) 18%, transparent);
-  color: var(--aro-rose);
-  opacity: 1;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-close:focus-visible {
-  opacity: 1;
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-new,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-toolbar,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-close,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-full {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  border-radius: var(--aro-radius-control);
-  color: var(--aro-ink-3);
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  transition: background-color 130ms, color 130ms;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-new:hover,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tab-toolbar:hover,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-close:hover,
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-full:hover {
-  background: var(--aro-hover);
-  color: var(--aro-ink);
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-panel-full.is-on {
-  color: var(--aro-ink);
-  background: var(--aro-active);
-}
-
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-body {
   display: flex;
   flex: 1 1 0%;
@@ -2073,18 +1860,6 @@
 :root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-body>* {
   min-width: 0;
   min-height: 0;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabpane {
-  display: none;
-  flex: 1;
-  min-width: 0;
-  min-height: 0;
-  flex-direction: column;
-}
-
-:root[data-aro-ui='true'] .aro-workspace-sidebar .workspace-tabpane.is-active {
-  display: flex;
 }
 
 /* Only the workspace tool panel may use this fullscreen geometry.
@@ -2723,7 +2498,6 @@
   background: color-mix(in srgb, var(--aro-iris) 28%, transparent);
 }
 
-
 :root[data-aro-ui='true'] :is(.aro-scroll-thin, [data-aro-transcript], [data-sessions-mode], [data-aro-context-pane])::-webkit-scrollbar {
   width: 9px;
   height: 9px;
@@ -2909,62 +2683,12 @@
   }
 }
 
-@container aro-workspace-rail (max-width: 340px) {
-  .aro-workspace-sidebar .workspace-tabstrip {
-    gap: 1px;
-    padding-inline: 3px;
-  }
-
-  .aro-workspace-sidebar .workspace-tab-new,
-  .aro-workspace-sidebar .workspace-tab-toolbar,
-  .aro-workspace-sidebar .workspace-panel-full {
-    width: 23px;
-    height: 23px;
-  }
-
-  .aro-workspace-sidebar .workspace-tab-close {
-    width: 14px;
-  }
-}
-
 /* ============================================================================
    ARO SETTINGS & CONTROLS POLISH (Prototype parity)
    ----------------------------------------------------------------------------
    Card containers with rounded-[11px] geometry, hairline dividers, Apple-style
    pill switches, prototype segmented control pills, and refined navigation.
    ============================================================================ */
-
-/* Settings Navigation Sidebar */
-:root[data-aro-ui='true'] [data-tour='overlay-nav'] {
-  background: var(--aro-sunken);
-  border-inline-end: 1px solid var(--aro-line-soft);
-  padding-top: 10px;
-  padding-inline: 8px;
-}
-
-:root[data-aro-ui='true'] [data-tour='overlay-nav'] button[data-tour^='nav-'] {
-  min-height: var(--aro-height-row);
-  height: auto;
-  border-radius: var(--aro-radius-control);
-  font-size: var(--aro-text-sm);
-  gap: 8px;
-  padding-inline: 8px;
-  color: var(--aro-ink-3);
-  border-color: transparent;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-
-:root[data-aro-ui='true'] [data-tour='overlay-nav'] button[data-tour^='nav-']:hover {
-  background: color-mix(in srgb, var(--aro-hover) 60%, transparent);
-  color: var(--aro-ink-2);
-}
-
-:root[data-aro-ui='true'] [data-tour='overlay-nav'] button[data-tour^='nav-'][aria-current='page'],
-:root[data-aro-ui='true'] [data-tour='overlay-nav'] button[data-tour^='nav-'].bg-\(--ui-bg-tertiary\) {
-  background: var(--aro-hover) !important;
-  color: var(--aro-ink) !important;
-  font-weight: 500;
-}
 
 /* Settings Main View & Headers */
 :root[data-aro-ui='true'] [data-tour='overlay-nav']~main {
@@ -2984,24 +2708,6 @@
   color: var(--aro-ink-3);
 }
 
-/* Settings Group Cards (Prototype 11px radius, hairline border, raise surface) */
-:root[data-aro-ui='true'] .settings-group,
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main section.overflow-hidden.rounded-\[11px\],
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main div.grid.gap-1>div.rounded-lg {
-  border-radius: var(--aro-radius-panel);
-  border: 1px solid var(--aro-line);
-  background: var(--aro-raise);
-  overflow: hidden;
-}
-
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main div.grid.gap-1>div.rounded-lg {
-  padding-inline: 14px;
-}
-
-
-
-
-
 /* Segmented controls: a tinted track, the active option a raised tile. */
 :root[data-aro-ui='true'] .inline-grid.auto-cols-fr {
   border-radius: var(--aro-radius-control);
@@ -3016,41 +2722,6 @@
 :root[data-aro-ui='true'] .inline-grid.auto-cols-fr button[aria-pressed='true'] {
   background: var(--aro-raise);
   box-shadow: 0 0 0 1px var(--aro-line-soft), 0 1px 2px rgb(0 0 0 / 8%);
-}
-
-/* Settings Inputs & Selects */
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main input:not([type='checkbox']):not([type='radio']),
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main select {
-  border-radius: var(--aro-radius-control);
-  border: 1px solid var(--aro-line);
-  background: var(--aro-sunken);
-  color: var(--aro-ink);
-  font-size: var(--aro-text-xs);
-}
-
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main input:focus,
-:root[data-aro-ui='true'] [data-tour='overlay-nav']~main select:focus {
-  border-color: color-mix(in srgb, var(--aro-iris) 60%, transparent);
-  box-shadow: var(--aro-focus-ring);
-}
-
-/* One tab look: file previews, the browser strip and the work panel all use the same filled pill. */
-:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical]) {
-  align-self: center;
-  height: 28px;
-  margin-inline: 2px;
-  border: 0;
-  border-radius: var(--aro-radius-control);
-  background: transparent;
-  box-shadow: none;
-}
-
-:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab']:not([data-vertical]):hover {
-  background: var(--aro-hover);
-}
-
-:root[data-aro-ui='true'] [data-zone-tabstrip] [data-slot='pane-tab'][data-active='true']:not([data-vertical]) {
-  background: var(--aro-active);
 }
 
 /* The shared search field draws no box, wherever it sits. */
@@ -3358,6 +3029,4 @@
 :root[data-aro-ui='true'] .group\/project-pill {
   border-radius: var(--aro-radius-pill) !important;
 }
-
-
 

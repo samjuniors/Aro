@@ -14,6 +14,7 @@ describe('AroCloudGatewaySection', () => {
 
   it('renders Google sign-in button when signed out and signs in successfully', async () => {
     let currentAccount: any = null
+
     const mockLogin = vi.fn().mockImplementation(async () => {
       currentAccount = {
         uid: 'test_uid_123',
@@ -22,6 +23,7 @@ describe('AroCloudGatewaySection', () => {
         profileKey: 'default',
         expiresAt: Date.now() + 3600000
       }
+
       return { ok: true, account: currentAccount }
     })
 
@@ -106,6 +108,7 @@ describe('AroCloudGatewaySection', () => {
   it('signs in, reads the session and signs out for the profile the settings edit', async () => {
     $activeGatewayProfile.set('work')
     let currentAccount: any = null
+
     const mockLogin = vi.fn().mockImplementation(async (_config: unknown, profileKey: string) => {
       currentAccount = {
         uid: 'uid_work',
@@ -114,9 +117,12 @@ describe('AroCloudGatewaySection', () => {
         profileKey,
         expiresAt: Date.now() + 3600000
       }
+
       return { ok: true, account: currentAccount }
     })
+
     const mockGetSession = vi.fn().mockImplementation(async () => ({ ok: true, account: currentAccount }))
+
     const mockLogout = vi.fn().mockResolvedValue({ ok: true })
 
     ;(window as any).aroDesktop = {

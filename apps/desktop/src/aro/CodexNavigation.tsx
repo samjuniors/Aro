@@ -1,20 +1,4 @@
 import { useStore } from '@nanostores/react'
-import {
-  Books,
-  CaretLeft,
-  CaretRight,
-  ChatCircle,
-  Chats,
-  Clock,
-  DotsThree,
-  Files,
-  GearSix,
-  House,
-  List,
-  PuzzlePiece,
-  Robot,
-  SidebarSimple
-} from '@phosphor-icons/react'
 import { Menubar } from 'radix-ui'
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
@@ -25,6 +9,7 @@ import { menuItemClass, menuItemFocusClass, menuMotionClass, menuSurfaceClass } 
 import { Tip, TipKeybindLabel } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { showFirstSessionTour } from '@/lib/first-session-tour'
+import { Books, Chats, ChevronLeftIcon, ChevronRightIcon, Clock, Files, House, List, MessageCircle, MoreHorizontalIcon, PanelLeftIcon, PuzzlePiece, Robot, Settings } from '@/lib/icons'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { openCommandPalette } from '@/store/command-palette'
 import { requestFreshSession } from '@/store/profile'
@@ -38,7 +23,7 @@ import { WorkspaceModeMenu } from './WorkspaceModeMenu'
 
 const destinations = [
   { icon: House, id: 'home', path: NEW_CHAT_ROUTE },
-  { icon: ChatCircle, charcoalIcon: Chats, id: 'chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
+  { icon: MessageCircle, charcoalIcon: Chats, id: 'chats', path: `${COMMAND_CENTER_ROUTE}?section=sessions` },
   { icon: Clock, id: 'scheduledTasks', path: CRON_ROUTE },
   { icon: Robot, id: 'chatBots', path: MESSAGING_ROUTE },
   { icon: PuzzlePiece, charcoalIcon: Books, id: 'skillsAndConnectors', path: CAPABILITIES_ROUTE },
@@ -88,11 +73,11 @@ export function CodexNavigation() {
         )
       })}
       <button aria-label={t.aroNav.searchCommands} onClick={event => openCommandPalette(event.currentTarget)} type="button">
-        <DotsThree size={18} />
+        <MoreHorizontalIcon size={18} />
       </button>
       <WorkspaceModeMenu variant="rail" />
       <button aria-label={t.aroNav.settings} className="aro-codex-rail-settings" onClick={() => navigate(SETTINGS_ROUTE)} type="button">
-        <GearSix size={18} />
+        <Settings size={18} />
       </button>
       <CodexProfileMenu />
     </nav>
@@ -141,7 +126,7 @@ export function CodexWindowToolbar() {
                 <Menubar.Sub key={menu.label}>
                   <Menubar.SubTrigger className={`${menuItemClass} ${menuItemFocusClass} data-[state=open]:bg-(--ui-control-active-background)`}>
                     {menu.label}
-                    <CaretRight className="ms-auto" size={14} />
+                    <ChevronRightIcon className="ms-auto" size={14} />
                   </Menubar.SubTrigger>
                   <Menubar.Portal>
                     <Menubar.SubContent className={`z-50 ${menuSurfaceClass} ${menuMotionClass} aro-codex-toolbar-menu`} sideOffset={4}>
@@ -161,17 +146,17 @@ export function CodexWindowToolbar() {
       </Menubar.Root>
       <Tip label={<TipKeybindLabel actionId="view.toggleSidebar" text={t.aroNav.toggleSidebar} />} side="bottom">
         <button aria-label={t.aroNav.toggleSidebar} onClick={toggleAroSidebar} type="button">
-          <SidebarSimple size={16} />
+          <PanelLeftIcon size={16} />
         </button>
       </Tip>
       <Tip label={t.aroNav.back} side="bottom">
         <button aria-label={t.aroNav.back} onClick={() => navigate(-1)} type="button">
-          <CaretLeft size={16} />
+          <ChevronLeftIcon size={16} />
         </button>
       </Tip>
       <Tip label={t.aroNav.forward} side="bottom">
         <button aria-label={t.aroNav.forward} onClick={() => navigate(1)} type="button">
-          <CaretRight size={16} />
+          <ChevronRightIcon size={16} />
         </button>
       </Tip>
     </div>

@@ -5,11 +5,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea'
 import { useI18n } from '@/i18n'
 import { prettyName } from '@/lib/text'
-import { cn } from '@/lib/utils'
 import type { ConfigFieldSchema } from '@/types/hermes'
 
 import { ComboboxInput } from './combobox-input'
-import { CONTROL_TEXT, EMPTY_SELECT_VALUE, FIELD_DESCRIPTIONS, FIELD_LABELS, FREE_INPUT_KEYS } from './constants'
+import { EMPTY_SELECT_VALUE, FIELD_DESCRIPTIONS, FIELD_LABELS, FREE_INPUT_KEYS } from './constants'
 import { FallbackModelsField } from './fallback-models-field'
 import { fieldCopyForSchemaKey } from './field-copy'
 import { ListRow, ToggleRow } from './primitives'
@@ -144,7 +143,6 @@ export function ConfigField({
   if (selectOptions && FREE_INPUT_KEYS.has(schemaKey)) {
     return row(
       <ComboboxInput
-        className={CONTROL_TEXT}
         onChange={onChange}
         optionLabels={optionLabels}
         options={selectOptions.filter(o => o !== '')}
@@ -160,7 +158,7 @@ export function ConfigField({
         onValueChange={next => onChange(next === EMPTY_SELECT_VALUE ? '' : next)}
         value={String(value ?? '') || EMPTY_SELECT_VALUE}
       >
-        <SelectTrigger className={CONTROL_TEXT}>
+        <SelectTrigger>
           <SelectValue>
             {schemaKey === 'stt.provider' && value === undefined ? c.automatic : undefined}
           </SelectValue>
@@ -185,7 +183,7 @@ export function ConfigField({
   if (schema.type === 'number') {
     return row(
       <Input
-        className={CONTROL_TEXT}
+       
         onChange={e => {
           const raw = e.target.value
           const n = raw === '' ? 0 : Number(raw)
@@ -204,7 +202,7 @@ export function ConfigField({
   if (schema.type === 'list') {
     return row(
       <Input
-        className={CONTROL_TEXT}
+       
         onChange={e =>
           onChange(
             e.target.value
@@ -222,7 +220,7 @@ export function ConfigField({
   if (typeof value === 'object' && value !== null) {
     return wideRow(
       <Textarea
-        className={cn('min-h-28 resize-y bg-background font-mono', CONTROL_TEXT)}
+        className="min-h-28 resize-y bg-background font-mono"
         onChange={e => {
           try {
             onChange(JSON.parse(e.target.value))
@@ -242,7 +240,7 @@ export function ConfigField({
   return isLong
     ? wideRow(
         <Textarea
-          className={cn('min-h-24 resize-y bg-background', CONTROL_TEXT)}
+          className="min-h-24 resize-y bg-background"
           onChange={e => onChange(e.target.value)}
           placeholder={c.notSet}
           value={String(value ?? '')}
@@ -250,7 +248,7 @@ export function ConfigField({
       )
     : row(
         <Input
-          className={CONTROL_TEXT}
+         
           onChange={e => onChange(e.target.value)}
           placeholder={c.notSet}
           value={String(value ?? '')}

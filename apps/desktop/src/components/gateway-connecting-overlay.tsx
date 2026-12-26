@@ -1,7 +1,6 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useRef, useState } from 'react'
 
-import { AroStartupMark } from '@/components/startup/aro-startup-mark'
 import { prefersReducedMotion } from '@/hooks/use-media-query'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/utils'
@@ -34,12 +33,9 @@ function forcedPreview(): boolean {
 }
 
 /**
- * Premium OLYQA Startup Screen.
- *
- * Renders the approved standalone satin-silver folded ribbon logo against the app's
- * dark graphite background with a restrained specular light sweep.
- * Follows OLYQA's boot and connection state machine, yielding smoothly on completion,
- * errors, or guided onboarding.
+ * OLYQA loading screen: one quiet grey mark on a soft tint. The look lives in index.html
+ * (`.olyqa-loading`), shared with the splash that shows before this bundle has loaded.
+ * Yields on completion, errors, or guided onboarding.
  */
 export function GatewayConnectingOverlay() {
   const { t } = useI18n()
@@ -154,7 +150,7 @@ export function GatewayConnectingOverlay() {
       aria-busy={phase === 'live' && (previewing || connecting)}
       aria-label={t.aroUi.loadingAro}
       className={cn(
-        'fixed inset-0 z-(--z-connecting) grid place-items-center bg-(--ui-chat-surface-background) select-none transition-opacity duration-aro-panel ease-out',
+        'olyqa-loading z-(--z-connecting) bg-(--ui-chat-surface-background) select-none transition-opacity duration-aro-panel ease-out',
         overlayHidden ? 'pointer-events-none opacity-0' : 'opacity-100'
       )}
       // Masks the whole app while booting — must stay filled under window
@@ -170,11 +166,7 @@ export function GatewayConnectingOverlay() {
           leaving ? 'scale-95 opacity-0' : 'scale-100 opacity-100'
         )}
       >
-        <AroStartupMark
-          animated={phase === 'live'}
-          className="w-12 sm:w-14 h-auto max-w-[56px]"
-          size={52}
-        />
+        <div className="olyqa-loading-mark" data-slot="aro-startup-mark" />
       </div>
     </div>
   )

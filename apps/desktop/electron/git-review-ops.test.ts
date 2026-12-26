@@ -96,6 +96,36 @@ test('gitFor accepts a Windows no-console host tuple with restricted characters'
   }
 })
 
+// Regression: simple-git 4 rejects any GIT_* variable passed to .env(), so every
+// command through the Windows host failed and the git panels rendered empty.
+test('repoStatus works through the no-console host with GIT_* variables set', async () => {
+  const dir = makeRepo()
+  const script = path.join(dir, '.git', 'host.cjs')
+
+  fs.writeFileSync(
+    script,
+    `const r = require('node:child_process').spawnSync(JSON.parse(process.env.HERMES_GIT_ARGV0), process.argv.slice(2))
+process.stdout.write(r.stdout); process.stderr.write(r.stderr); process.exitCode = r.status`
+  )
+  fs.writeFileSync(path.join(dir, 'tracked.txt'), 'changed\n')
+  vi.stubEnv('GIT_SSH', 'plink')
+  vi.resetModules()
+  vi.doMock('./no-console-git', async importOriginal => ({
+    ...(await importOriginal<typeof NoConsoleGit>()),
+    windowsGitHost: () => ({ isWindows: true, pythonBin: process.execPath, scriptPath: script })
+  }))
+
+  try {
+    const ops = await import('./git-review-ops')
+
+    assert.equal((await ops.repoStatus(dir, 'git'))?.unstaged, 1)
+  } finally {
+    vi.doUnmock('./no-console-git')
+    vi.resetModules()
+    vi.unstubAllEnvs()
+  }
+})
+
 test('resolveRenamePath: simple rename resolves to the new path', () => {
   assert.equal(resolveRenamePath('old.ts => new.ts'), 'new.ts')
 })

@@ -46,7 +46,6 @@ import { notify, notifyError, readableError } from '@/store/notifications'
 import { AroCloudGatewaySection } from './aro-cloud-gateway-section'
 import { cloudTeamChanged, reconnectMovedCloudAgent } from './cloud-team-change'
 import { ConnectionsRegistrySection } from './connections-registry'
-import { CONTROL_TEXT } from './constants'
 import { ManagedUpdatesSection } from './managed-updates-section'
 import { EmptyState, ListRow, Pill, SettingsContent, SettingsSkeleton, ToggleRow } from './primitives'
 import { SETTING_IDS, settingElementId } from './settings-manifest'
@@ -1334,7 +1333,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
                   // another option.
                   value={sshHostSuggestions.includes(state.sshHost) ? state.sshHost : ''}
                 >
-                  <SelectTrigger className={cn('h-8', CONTROL_TEXT)}>
+                  <SelectTrigger className="h-8">
                     <SelectValue placeholder={g.sshHostPick} />
                   </SelectTrigger>
                   <SelectContent>
@@ -1355,7 +1354,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
               action={
                 <Input
                   autoFocus={sshCustomHost}
-                  className={cn('h-8', CONTROL_TEXT)}
+                  className="h-8"
                   onBlur={() => {
                     // Empty host on blur with suggestions available = the user backed
                     // out of Custom; return to the dropdown.
@@ -1378,7 +1377,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8', CONTROL_TEXT)}
+                className="h-8"
                 onChange={event => setState(current => ({ ...current, sshUser: event.target.value }))}
                 placeholder={g.sshUserPlaceholder}
                 value={state.sshUser}
@@ -1390,7 +1389,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8', CONTROL_TEXT)}
+                className="h-8"
                 inputMode="numeric"
                 onChange={event =>
                   setState(current => ({ ...current, sshPort: event.target.value ? Number(event.target.value) : null }))
@@ -1405,7 +1404,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8 font-mono', CONTROL_TEXT)}
+                className="h-8 font-mono"
                 onChange={event => setState(current => ({ ...current, sshKeyPath: event.target.value }))}
                 value={state.sshKeyPath}
               />
@@ -1416,7 +1415,7 @@ function GatewayConnectionSettings({ embedded, standalone }: { embedded: boolean
           <ListRow
             action={
               <Input
-                className={cn('h-8 font-mono', CONTROL_TEXT)}
+                className="h-8 font-mono"
                 onChange={event => setState(current => ({ ...current, sshRemoteHermesPath: event.target.value }))}
                 placeholder={g.sshHermesPathPlaceholder}
                 value={state.sshRemoteHermesPath}

@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import { $activeSessionId, $selectedStoredSessionId } from '@/store/session'
 import { $subagentsBySession, type SubagentProgress } from '@/store/subagents'
 
-type FilterMode = 'all' | 'running' | 'completed'
+type FilterMode = 'all' | 'completed' | 'failed' | 'running'
 
 export function FleetSection() {
   const { t } = useI18n()
@@ -59,6 +59,10 @@ export function FleetSection() {
       return subagents.filter(s => s.status === 'completed')
     }
 
+    if (filter === 'failed') {
+      return subagents.filter(s => s.status === 'failed' || s.status === 'interrupted')
+    }
+
     return subagents
   }, [subagents, filter])
 
@@ -74,7 +78,7 @@ export function FleetSection() {
   }
 
   return (
-    <div className="space-y-3 p-3 overflow-y-auto">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
       <Panel className="p-3">
         <div className="flex items-center justify-between">
           <span className="text-aro-sm font-semibold text-aro-ink">{t.aroPanels.fleetSubagents}</span>
@@ -133,15 +137,25 @@ export function FleetSection() {
             Done ({completedCount})
           </button>
           {failedCount > 0 && (
-            <span className="ml-auto text-aro-xs tabular-nums text-aro-rose">
-              {failedCount} failed
-            </span>
+            <button
+              className={cn(
+                'rounded-control px-2 py-0.5 text-aro-xs tabular-nums font-medium text-aro-rose transition-colors',
+                filter === 'failed' ? 'bg-aro-hover' : 'hover:bg-aro-hover/50'
+              )}
+              onClick={() => setFilter('failed')}
+              type="button"
+            >
+              Failed ({failedCount})
+            </button>
           )}
         </div>
       </Panel>
 
       {/* Subagent Card List */}
       <div className="space-y-2">
+        {filteredSubagents.length === 0 && (
+          <p className="py-4 text-center text-aro-sm text-aro-ink-4">{t.composer.lookupNoMatches}</p>
+        )}
         {filteredSubagents.map((agent: SubagentProgress) => {
           const isRunning = agent.status === 'running' || agent.status === 'queued'
           const isDone = agent.status === 'completed'

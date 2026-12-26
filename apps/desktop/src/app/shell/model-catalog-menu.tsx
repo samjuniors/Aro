@@ -156,6 +156,7 @@ export function isModelFree(family: ModelFamily, provider: ModelOptionProvider):
 
     const inFree =
       !inStr || inStr === 'free' || inStr === '0' || inStr === '$0' || inStr === '0.00' || inStr === '$0.00'
+
     const outFree =
       !outStr || outStr === 'free' || outStr === '0' || outStr === '$0' || outStr === '0.00' || outStr === '$0.00'
 
@@ -455,6 +456,7 @@ export function ModelCatalogMenu({
     if (q) {
       return []
     }
+
     const all = resolveFavoriteRows(pickerProviders, favoriteKeys)
 
     if (tierFilter === 'free') {

@@ -20,6 +20,7 @@ export function readCompanionAppearance(): CompanionAppearance {
   try {
     if (typeof window !== 'undefined') {
       const stored = window.localStorage.getItem(COMPANION_APPEARANCE_KEY)
+
       if (validAppearance(stored)) {
         return stored
       }
@@ -61,9 +62,12 @@ export function resolveCompanionSkin(
   switch (appearance) {
     case 'orb':
       return 'orb'
+
     case 'wisp':
       return 'wisp'
+
     case 'pet':
+
     case 'auto':
       return installedPetReady ? 'pet' : 'wisp'
   }

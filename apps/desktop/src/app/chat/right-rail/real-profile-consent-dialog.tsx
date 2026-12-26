@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { readUseRealProfile } from '@/app/settings/browser-real-profile-panel'
 import { Button } from '@/components/ui/button'
@@ -19,7 +19,6 @@ import { notify, notifyError } from '@/store/notifications'
 import {
   $realProfilePromptClaim,
   $realProfilePromptDismissed,
-  $realProfilePromptMuted,
   claimRealProfilePrompt,
   releaseRealProfilePrompt
 } from '@/store/real-profile-consent'
@@ -39,7 +38,6 @@ interface RealProfilePromptGate {
   connection: HermesConnection | null
   dismissed: boolean
   enabled: boolean
-  muted: boolean
   tabId: string
 }
 
@@ -61,7 +59,6 @@ export function shouldOfferRealProfilePrompt(gate: RealProfilePromptGate): boole
     gate.configLoaded &&
     !gate.enabled &&
     !gate.dismissed &&
-    !gate.muted &&
     gate.claim === gate.tabId
   )
 }
@@ -74,9 +71,8 @@ export function shouldOfferRealProfilePrompt(gate: RealProfilePromptGate): boole
  *
  * Accepting saves through the same deep-merging PUT /api/config + shared
  * query cache the toggle reads, so the Capabilities toggle flips on the spot
- * with no refetch. "Not now" mutes the prompt for this app run; "Don't show
- * again" persists the opt-out across launches. Turning the toggle off later
- * does NOT resurrect the prompt inside the same run. Never offered for a
+ * with no refetch. "Not now" is remembered across launches; the
+ * Capabilities toggle stays the way to turn it on later. Never offered for a
  * remote backend (see shouldOfferRealProfilePrompt).
  */
 export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProps) {
@@ -84,11 +80,11 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
   const copy = t.settings.toolsets.browserRealProfile
   const prompt = copy.prompt
   const dismissed = useStore($realProfilePromptDismissed)
-  const muted = useStore($realProfilePromptMuted)
   const claim = useStore($realProfilePromptClaim)
   const connection = useStore($connection)
   const { data: config, writeScope, writeCache: setConfig } = useHermesConfigRecord()
   const [busy, setBusy] = useState(false)
+  const notNowRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     claimRealProfilePrompt(tabId)
@@ -136,7 +132,6 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
     connection,
     dismissed,
     enabled,
-    muted,
     tabId
   })
 
@@ -149,14 +144,22 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
   return (
     <Dialog
       onOpenChange={value => {
-        // Esc / backdrop are a soft "Not now": mute for this run.
+        // Esc / backdrop answer the offer the same way "Not now" does.
         if (!value && !busy) {
-          $realProfilePromptMuted.set(true)
+          $realProfilePromptDismissed.set(true)
         }
       }}
       open
     >
-      <DialogContent className="max-w-md" showCloseButton={false}>
+      <DialogContent
+        className="max-w-md"
+        // Focus the answer that changes no browser setting, whatever the button order.
+        onOpenAutoFocus={event => {
+          event.preventDefault()
+          notNowRef.current?.focus()
+        }}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle icon={Globe}>{prompt.title}</DialogTitle>
           <DialogDescription>{prompt.body}</DialogDescription>
@@ -171,23 +174,19 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
           ))}
         </ul>
 
-        <DialogFooter className="items-center sm:justify-between">
-          <button
-            className="text-[length:var(--conversation-caption-font-size)] text-(--ui-text-tertiary) underline-offset-4 transition-colors hover:text-foreground hover:underline"
-            disabled={busy}
-            onClick={() => $realProfilePromptDismissed.set(true)}
-            type="button"
-          >
-            {prompt.dontShowAgain}
-          </button>
-          <div className="flex gap-2">
-            <Button disabled={busy} onClick={() => $realProfilePromptMuted.set(true)} type="button" variant="ghost">
+        <DialogFooter>
+            <Button
+              disabled={busy}
+              onClick={() => $realProfilePromptDismissed.set(true)}
+              ref={notNowRef}
+              type="button"
+              variant="ghost"
+            >
               {prompt.notNow}
             </Button>
             <Button disabled={busy} onClick={() => void enable()} type="button">
               {prompt.enable}
             </Button>
-          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

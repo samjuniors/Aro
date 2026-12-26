@@ -1,7 +1,6 @@
 import './intro.css'
 
 import { useStore } from '@nanostores/react'
-import { Seal, Terminal } from '@phosphor-icons/react'
 import { useState } from 'react'
 
 import { requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
@@ -11,6 +10,7 @@ import { IconCloudDown, IconFolder, IconLayout, IconList, IconPulse, LogoMark } 
 import { startTaskInFolder } from '@/aro/new-task-folder'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
+import { Seal, TerminalIcon } from '@/lib/icons'
 import { capitalize, normalize } from '@/lib/text'
 import { $projectTree, openProjectCreate, pickProjectFolder } from '@/store/projects'
 import { useTheme } from '@/themes'
@@ -254,7 +254,7 @@ export function Intro({ personality, seed }: IntroProps) {
               {charcoal ? (
                 <span className="charcoal-welcome-mark">
                   <Seal size={56} weight="light" />
-                  <Terminal size={24} />
+                  <TerminalIcon size={24} />
                 </span>
               ) : <LogoMark size={44} />}
             </div> : null}

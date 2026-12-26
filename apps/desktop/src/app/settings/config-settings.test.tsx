@@ -177,7 +177,7 @@ describe('ConfigSettings autosave', () => {
   })
 
   it.each([
-    ['workspace', 'Git integration preferences'],
+    ['workspace', 'Preferred Git merge strategy'],
     ['advanced', 'Experimental OLYQA capabilities']
   ])('keeps device-local %s preferences available on a disconnected backend', async (section, label) => {
     getHermesConfigRecord.mockRejectedValue(new Error('offline'))

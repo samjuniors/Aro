@@ -306,6 +306,21 @@ export function TreeGroup({
   const tabsBelowControls = topEdge && (sidebarGroup || measuredBelowControls)
   const tabsInTitlebar = topEdge && !tabsBelowControls
   const pageHeader = paneChrome(active).headerContent
+  // A tabbed panel in this zone puts its own tabs, "+" and tools in the strip.
+  const panelId = shown.find(id => paneChrome(paneFor(id)).strip)
+  const panelStrip = paneChrome(paneFor(panelId ?? '')).strip
+
+  const panelZone = {
+    activate: () => panelId && activateTreePane(node.id, panelId),
+    active: panelId === activeId,
+    leave: () => {
+      const next = shown.find(id => id !== panelId)
+
+      if (next) {
+        activateTreePane(node.id, next)
+      }
+    }
+  }
 
   // What the strip's "+" makes. The pane you are LOOKING AT answers first (a
   // Browser tab makes another Browser, even stacked into the chat strip), then
@@ -583,6 +598,7 @@ export function TreeGroup({
             <ZoneMenu {...zoneMenu}>
               <PaneTabStrip
                 className={cn('flex-1', tabsBelowControls && 'absolute inset-x-0 bottom-0')}
+                data-workspace-strip={panelStrip ? '' : undefined}
                 // data-zone-tabstrip: a drop over here STACKS (drag-session reads it).
                 data-zone-tabstrip={node.id}
                 listRef={tabsRef}
@@ -603,7 +619,13 @@ export function TreeGroup({
                 titlebar={tabsInTitlebar}
                 trailing={
                   <>
-                    {minimizable && (
+                    {panelStrip && (
+                      <div className="flex flex-1 items-center gap-1" onPointerDown={e => e.stopPropagation()}>
+                        {panelStrip.add(panelZone)}
+                        {panelZone.active && panelStrip.tools()}
+                      </div>
+                    )}
+                    {minimizable && !panelStrip && (
                       <button
                         aria-label={node.minimized ? t.zones.restore : minimizeLabel}
                         className="mx-1 grid size-5 shrink-0 place-items-center self-center [-webkit-app-region:no-drag] rounded-control text-(--ui-text-tertiary) opacity-0 transition-opacity hover:bg-(--ui-control-hover-background) hover:text-foreground focus-visible:opacity-100 group-hover/pane-header:opacity-100"
@@ -623,6 +645,20 @@ export function TreeGroup({
                   const chrome = paneChrome(paneFor(paneId))
                   const closeable = closeableTab(paneId)
                   const title = tabText(paneId)
+
+                  if (panelStrip && paneId === panelId) {
+                    return (
+                      <div
+                        className="flex shrink-0 items-center"
+                        data-tree-tab={paneId}
+                        key={paneId}
+                        onPointerDown={e => e.stopPropagation()}
+                      >
+                        {panelStrip.tabs(panelZone)}
+                      </div>
+                    )
+                  }
+
                   const isSelected = tabSelection?.groupId === node.id && tabSelection.ids.has(paneId)
 
                   const tab = (
@@ -738,7 +774,7 @@ export function TreeGroup({
                 app-registered action). The pointerdown focuses this zone
                 first, so the tab lands in THIS strip. Hidden when the active
                 pane is one of a kind and the zone holds no session tabs. */}
-                {newTab && !node.minimized && (
+                {newTab && !panelStrip && !node.minimized && (
                   <span
                     className="flex shrink-0 items-center [-webkit-app-region:no-drag]"
                     // The action docks into the FOCUSED chat zone; clicking a

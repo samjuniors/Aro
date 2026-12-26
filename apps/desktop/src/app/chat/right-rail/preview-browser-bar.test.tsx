@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { $showFullBrowserUrl } from '@/store/browser-full-url'
 
-import { normalizePreviewAddress, PreviewBrowserBar } from './preview-browser-bar'
+import { normalizePreviewAddress, PreviewBrowserBar, resolveAddressInput } from './preview-browser-bar'
 
 const baseProps = {
   canGoBack: false,
@@ -16,6 +16,7 @@ const baseProps = {
   onNavigate: vi.fn(),
   onPopOut: vi.fn(),
   onReload: vi.fn(),
+  onStop: vi.fn(),
   onToggleConsole: vi.fn(),
   onToggleDevTools: vi.fn(),
   url: 'https://example.com'
@@ -74,6 +75,8 @@ describe('normalizePreviewAddress', () => {
   it('rejects strings that are not addresses at all', () => {
     expect(normalizePreviewAddress('://broken')).toBeNull()
     expect(normalizePreviewAddress('http://')).toBeNull()
+    expect(normalizePreviewAddress('how to center a div')).toBeNull()
+    expect(normalizePreviewAddress('example.com/a b')).toBe('https://example.com/a b')
   })
 
   it('trims whitespace before validating', () => {
@@ -114,6 +117,28 @@ describe('PreviewBrowserBar', () => {
     fireEvent.click(rendered.getByRole('button', { name: label }))
 
     expect(spy).toHaveBeenCalledOnce()
+  })
+
+  it('turns reload into stop while a page loads', () => {
+    const onStop = vi.fn()
+    const rendered = render(<PreviewBrowserBar {...baseProps} loading onStop={onStop} />)
+
+    fireEvent.click(rendered.getByRole('button', { name: 'Stop loading' }))
+
+    expect(onStop).toHaveBeenCalledOnce()
+    expect(rendered.queryByRole('button', { name: 'Reload page' })).toBeNull()
+  })
+
+  it.each([
+    ['best react tables', 'https://duckduckgo.com/?q=best%20react%20tables'],
+    ['wikipedia', 'https://duckduckgo.com/?q=wikipedia'],
+    ['what is node.js', 'https://duckduckgo.com/?q=what%20is%20node.js'],
+    ['github.com', 'https://github.com'],
+    ['localhost', 'http://localhost'],
+    ['devbox:3000', 'https://devbox:3000'],
+    ['javascript:alert(1)', null]
+  ])('resolves %s like a browser', (typed, expected) => {
+    expect(resolveAddressInput(typed)).toBe(expected)
   })
 
   it('closes the preview from the visible toolbar control', () => {
@@ -380,5 +405,17 @@ describe('PreviewBrowserBar', () => {
     fireEvent.click(rendered.getByRole('button', { name: 'Pop in' }))
 
     expect(onPopIn).toHaveBeenCalledOnce()
+  })
+
+  it('keeps the typed text and focus when Enter does not hold an address', () => {
+    const input = address(render(<PreviewBrowserBar {...baseProps} />))
+
+    act(() => input.focus())
+    fireEvent.change(input, { target: { value: 'http://' } })
+    fireEvent.keyDown(input, { key: 'Enter' })
+
+    expect(baseProps.onNavigate).not.toHaveBeenCalled()
+    expect(input.value).toBe('http://')
+    expect(document.activeElement).toBe(input)
   })
 })

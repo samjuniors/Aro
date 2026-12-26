@@ -90,6 +90,7 @@ describe('Template fixtures', () => {
 
   it('renders SettingsSubpageTemplate with breadcrumbs and actions when dirty', () => {
     const onSave = vi.fn()
+
     const { rerender } = render(
       <SettingsSubpageTemplate
         breadcrumb={<span>Settings / Appearance</span>}
@@ -100,6 +101,7 @@ describe('Template fixtures', () => {
         <div>Theme settings</div>
       </SettingsSubpageTemplate>
     )
+
     expect(screen.getByText('Settings / Appearance')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Save changes' })).toBeNull()
 
@@ -142,6 +144,7 @@ describe('Template fixtures', () => {
     const { rerender } = render(
       <StateBox state="loading" title="Loading items…" />
     )
+
     expect(screen.getByText('Loading items…')).toBeTruthy()
 
     rerender(

@@ -231,6 +231,7 @@ export function ReviewPane() {
                   $reviewScope.set('uncommitted')
                   void refreshReview()
                 }}
+                tabIndex={-1}
               >
                 {t.aroReviewPane.uncommitted}
               </button>
@@ -241,6 +242,7 @@ export function ReviewPane() {
                   $reviewScope.set('branch')
                   void refreshReview()
                 }}
+                tabIndex={-1}
               >
                 {t.aroReviewPane.branch}
               </button>
@@ -251,6 +253,7 @@ export function ReviewPane() {
                   $reviewScope.set('lastTurn')
                   void refreshReview()
                 }}
+                tabIndex={-1}
               >
                 {t.aroReviewPane.lastTurn}
               </button>
@@ -266,6 +269,7 @@ export function ReviewPane() {
             className="sr-only"
             disabled={!hasFiles || !isUncommitted}
             onClick={() => void stageReviewFile(null).catch(err => notifyError(err, c.stageAll))}
+            tabIndex={-1}
             type="button"
           >
             {c.stageAll}
@@ -275,6 +279,7 @@ export function ReviewPane() {
             className="sr-only"
             disabled={!hasFiles || !isUncommitted}
             onClick={() => requestRevert(null)}
+            tabIndex={-1}
             type="button"
           >
             {c.revertAll}

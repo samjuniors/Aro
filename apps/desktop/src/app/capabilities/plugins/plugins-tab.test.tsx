@@ -602,4 +602,16 @@ describe('PluginsTab catalog UX', () => {
     expect($pluginInstallRequest.get()).toBeNull()
   })
 
+
+  it('keeps the desktop plugins usable when the agent list fails to load', async () => {
+    requestGateway.mockRejectedValueOnce(new Error('backend down'))
+    publishPlugin({ id: 'my-panel', kind: 'disk', name: 'My panel', packageName: 'my-panel', status: 'loaded' })
+
+    render(<PluginsTab profile={null} />)
+
+    expect(await screen.findByText('Could not load agent plugins')).toBeTruthy()
+    expect(screen.getByRole('switch', { name: 'Desktop: My panel' })).toBeTruthy()
+    // The agent half is unknown here, not missing.
+    expect(screen.queryByRole('button', { name: 'Install here' })).toBeNull()
+  })
 })

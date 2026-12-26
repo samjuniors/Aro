@@ -1,5 +1,4 @@
 import { useStore } from '@nanostores/react'
-import { CaretDown, Coins, GearSix, Keyboard, PlugsConnected, Question } from '@phosphor-icons/react'
 import { useNavigate } from 'react-router'
 
 import { ProfileSwitcher } from '@/app/chat/sidebar/profile-dropdown-switcher'
@@ -7,6 +6,7 @@ import { SETTINGS_ROUTE } from '@/app/routes'
 import { DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
+import { ChevronDownIcon, Coins, HelpCircle, Keyboard, PlugsConnected, Settings } from '@/lib/icons'
 import { providerDisplayName } from '@/lib/model-status-label'
 import { $activeGatewayProfile, $profiles, profileLabel } from '@/store/profile'
 import { $currentProvider } from '@/store/session'
@@ -42,7 +42,7 @@ export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfil
             Usage and billing
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(SETTINGS_ROUTE)}>
-            <GearSix className="mr-2 shrink-0" size={15} />
+            <Settings className="mr-2 shrink-0" size={15} />
             Settings
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -51,11 +51,11 @@ export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfil
             Keyboard shortcuts
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => navigate(`${SETTINGS_ROUTE}?tab=about`)}>
-            <Question className="mr-2 shrink-0" size={15} />
+            <HelpCircle className="mr-2 shrink-0" size={15} />
             About OLYQA
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => openExternalLink(ARO_HELP_URL)}>
-            <Question className="mr-2 shrink-0" size={15} />
+            <HelpCircle className="mr-2 shrink-0" size={15} />
             {t.aroUi.accountHelp}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
@@ -92,7 +92,7 @@ export function CodexProfileMenu({ detail, name, variant = 'rail' }: CodexProfil
               <span aria-hidden="true" className="aro-user-avatar">{(name || label).slice(0, 1).toUpperCase()}</span>
               <span className="aro-user-name">{name || label}</span>
               {detail && <span className="aro-user-detail">· {detail}</span>}
-              <CaretDown aria-hidden="true" className="aro-user-chevron" size={14} />
+              <ChevronDownIcon aria-hidden="true" className="aro-user-chevron" size={14} />
             </>
           ) : (
             label.slice(0, 2).toUpperCase()

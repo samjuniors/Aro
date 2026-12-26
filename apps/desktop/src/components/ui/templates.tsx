@@ -363,6 +363,7 @@ export function MasterDetailOverlayTemplate({
         <div className="flex flex-col gap-1 p-2">
           {navItems.map(item => {
             const Icon = item.icon
+
             return (
               <button
                 className={cn(

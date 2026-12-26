@@ -239,6 +239,29 @@ describe('preview tiles mirror the visible session tabs', () => {
 
   const browserTarget = (url: string) => ({ kind: 'url', label: url, source: url, url }) as const
 
+  it('brings the side panel back with its page after a new task closed the panel', async () => {
+    const { model, preview, session, tree } = await setup()
+    const layout = await import('@/store/layout')
+    const { registry } = await import('@/contrib/registry')
+
+    registry.register({ area: 'panes', data: { placement: 'right' }, id: 'files', render: () => null, title: 'files' })
+    tree.declareDefaultTree(model.split('row', [model.group(['workspace']), model.group(['files'])], [2, 1]))
+    layout.setFileBrowserOpen(true)
+
+    session.$selectedStoredSessionId.set('sess-1')
+    preview.openPreview(browserTarget('https://shop.example'))
+    session.$selectedStoredSessionId.set('sess-2')
+    layout.setFileBrowserOpen(false)
+    session.$selectedStoredSessionId.set('sess-1')
+
+    const page = `preview-tile:${preview.$previewTabs.get()[0]!.id}`
+    const zone = model.findGroupOfPane(tree.$layoutTree.get()!, page)
+
+    expect(zone?.panes).toContain('files')
+    expect(zone?.active).toBe(page)
+    expect(layout.$fileBrowserOpen.get()).toBe(true)
+  })
+
   it('unmounts only the longest-hidden live page past the cap, and reopens it on return', async () => {
     const { preview, session, tree } = await setup()
     const { registry } = await import('@/contrib/registry')

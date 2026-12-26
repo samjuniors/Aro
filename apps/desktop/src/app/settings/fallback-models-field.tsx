@@ -7,10 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { getGlobalModelOptions } from '@/hermes'
 import { useI18n } from '@/i18n'
 import { Plus, X } from '@/lib/icons'
-import { cn } from '@/lib/utils'
 import { $customModels, withCustomModels } from '@/store/custom-models'
 
-import { CONTROL_TEXT } from './constants'
 import { ModelSelect } from './model-select'
 
 // An entry is `{provider, model}` plus whatever routing the user hand-wrote
@@ -131,7 +129,7 @@ export function FallbackModelsField({
           <div className="flex flex-wrap items-center gap-2" key={index}>
             <span className="w-4 shrink-0 text-center font-mono text-aro-xs text-muted-foreground">{index + 1}</span>
             <Select onValueChange={provider => updateRow(index, { provider, model: '' })} value={entry.provider}>
-              <SelectTrigger className={cn('min-w-36', CONTROL_TEXT)}>
+              <SelectTrigger className="min-w-36">
                 <SelectValue placeholder={m.provider} />
               </SelectTrigger>
               <SelectContent>

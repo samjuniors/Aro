@@ -19,6 +19,7 @@ interface PolicyLine {
  */
 export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[] {
   const rawMode = getNested(config, 'approvals.mode')
+
   const approval =
     rawMode === 'manual'
       ? 'Manual confirmation configured'
@@ -34,6 +35,7 @@ export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[
 
   const describeBoolean = (path: string, yes: string, no: string) => {
     const raw = getNested(config, path)
+
     return raw === true ? yes : raw === false ? no : 'Not specified in this profile'
   }
 
@@ -62,11 +64,11 @@ export function AroSavedSafetyOverview({ config }: { config: HermesConfigRecord 
   return (
     <section
       aria-label={t.aroUi.savedSecurity}
-      className="mb-5 space-y-3 rounded-panel border border-(--ui-border-soft) bg-card/30 p-4"
+      className="mb-5 space-y-3 border-b border-(--ui-stroke-tertiary) pb-4"
     >
       <div className="space-y-1">
-        <h3 className="text-sm font-semibold text-foreground">{t.aroUi.savedSecurity}</h3>
-        <p className="text-xs leading-relaxed text-muted-foreground">
+        <h3 className="text-aro-md font-medium text-foreground">{t.aroUi.savedSecurity}</h3>
+        <p className="max-w-prose text-aro-sm text-(--ui-text-tertiary)">
           Values recorded in the selected configuration profile. Runtime policy,
           managed restrictions and tool-specific approvals may be different.
           These are not a live security verdict.
@@ -75,8 +77,8 @@ export function AroSavedSafetyOverview({ config }: { config: HermesConfigRecord 
       <dl className="grid gap-3 sm:grid-cols-3">
         {summarizeSavedAroSafety(config).map(item => (
           <div className="space-y-1" key={item.id}>
-            <dt className="text-xs text-muted-foreground">{item.label}</dt>
-            <dd className="text-xs font-medium text-foreground">{item.value}</dd>
+            <dt className="text-aro-sm text-muted-foreground">{item.label}</dt>
+            <dd className="text-aro-sm font-medium text-foreground">{item.value}</dd>
           </div>
         ))}
       </dl>

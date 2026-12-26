@@ -155,8 +155,8 @@ export const SETTINGS_MANIFEST = {
     gitMergeStrategy: {
       subpage: 'projects',
       keywords: ['git', 'merge', 'rebase', 'squash', 'branch', 'integration', 'workspace'],
-      copy: () => ({
-        label: 'Git integration preferences',
+      copy: t => ({
+        label: t.aroUi.gitMergeStrategy,
         description: 'Preferred Git merge strategy on this computer.'
       })
     }

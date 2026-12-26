@@ -1585,7 +1585,6 @@ export const ja = defineLocale({
           bulletSnapshot: 'Cookie とログイン情報は管理されたスナップショットにコピーされます。',
           bulletLiveProfile: '実際のブラウザプロファイルが直接開かれることはありません。',
           bulletLocal: 'データがこのコンピュータの外に出ることはありません。',
-          dontShowAgain: '今後表示しない',
           notNow: '今はしない',
           enable: 'プロファイルを使用'
         }
@@ -3626,7 +3625,10 @@ export const ja = defineLocale({
       goForward: '進む',
       reload: 'ページを再読み込み',
       address: 'アドレス',
-      addressPlaceholder: 'アドレスを入力',
+      addressPlaceholder: '検索または URL を入力',
+      stopLoading: '読み込みを中止',
+      devServers: '開発サーバー',
+      runServer: name => `実行: ${name}`,
       blankPageBody: '上のアドレス欄に入力するか、OLYQA にページを開くよう頼んでください。',
       browserOptions: "ブラウザーのオプション",
       showFullUrl: "完全な URL を表示",

@@ -353,7 +353,7 @@ export function WebhooksView({ onClose }: WebhooksViewProps) {
         <PageLoader label={w.loading} />
       ) : subscriptions.length === 0 ? (
         <>
-          <PanelHeader title={w.subscriptions(0)} />
+          <PanelHeader title={t.shell.statusbar.webhooks} />
           {banners}
           <PanelEmpty
             action={
@@ -375,7 +375,7 @@ export function WebhooksView({ onClose }: WebhooksViewProps) {
         </>
       ) : (
         <>
-          <PanelHeader subtitle={w.hint} title={w.subscriptions(subscriptions.length)} />
+          <PanelHeader subtitle={w.hint} title={t.shell.statusbar.webhooks} />
           {banners}
           <PanelBody>
             <PanelList
