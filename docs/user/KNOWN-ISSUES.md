@@ -5,7 +5,7 @@ Known limitations of OLYQA, with workarounds. Report anything else on [GitHub Is
 ## Install and data
 
 - **`olyqa update` can stall if the OLYQA folder is on a branch you made yourself.** The project history was replaced on 23 December 2026, and comparing the old history with the new one never finishes. Press Ctrl+C, run `git checkout main` in the OLYQA folder, then update again. Your branch is kept.
-- **The withdrawn 1.0.0 Windows installer can't complete a new installation.** Use the next release instead.
+- **The withdrawn 1.0.0 Windows installer can't complete a new installation.** Use 1.0.1 or later instead.
 - **OLYQA uses `~/.olyqa`, not `~/.hermes`.** OLYQA never reads an existing Hermes Agent install. To use data from the first beta, set `ARO_HOME` to the old folder or copy its contents into `~/.olyqa`.
 - **Some internal names still say Hermes,** for example the `hermes-gateway` service name and some environment variables (`HERMES_*`). They work as expected and will be renamed over time.
 
@@ -17,5 +17,5 @@ Known limitations of OLYQA, with workarounds. Report anything else on [GitHub Is
 
 ## Desktop app
 
-- **The Windows installer for the desktop app is not code-signed yet, and is currently withdrawn until the next release.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
+- **The Windows installer for the desktop app is not code-signed yet.** SmartScreen warns when you run it: choose **More info**, then **Run anyway**, and only download it from the GitHub release page.
 - **OLYQA Cloud sign-in is not included.**
