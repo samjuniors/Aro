@@ -3203,6 +3203,17 @@ export interface Translations {
     selectPrompt: string
     bulkUnavailable: string
   }
+  aroGithub: {
+    name: string
+    description: string
+    connected: (login: string) => string
+    connecting: string
+    enterCode: (code: string) => string
+    copyCode: string
+    needsCli: string
+    setupPrompt: string
+    failed: string
+  }
   aroComposer: {
     whereChoose: string
     whereSearch: string
@@ -3218,11 +3229,11 @@ export interface Translations {
     whereGithub: string
     whereConnectGithub: string
     whereGithubAccess: string
-    whereCloning: (name: string) => string
+    whereOnComputer: string
+    whereOpening: (name: string) => string
     whereLoading: string
     whereRepoFailed: string
-    whereCloneFailed: string
-    runsCloud: string
+    whereOpenFailed: (name: string) => string
     runsOn: string
     runsAddSsh: string
     runsOther: string

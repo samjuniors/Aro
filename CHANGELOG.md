@@ -4,6 +4,11 @@ This file records notable, user-facing changes to OLYQA.
 
 ## [Unreleased]
 
+- Desktop: picking a GitHub repository in the composer starts the task at once, on a new branch from the latest default branch. It no longer asks for a folder; OLYQA keeps its own copy in `olyqa-repos` in your home folder.
+- Desktop: **Connectors** has a GitHub card that signs in with a one-time code in the browser. It needs the GitHub CLI (`gh`); without it, the agent offers to install it.
+- Desktop: removed the **Cloud** choice under "Runs on", which opened a sign-in OLYQA does not offer.
+- Fixed "Set up GitHub" adding a command that no longer exists.
+
 ## [1.0.1] — 2026-12-26
 
 See the [1.0.1 release notes](docs/releases/v1.0.1.md).

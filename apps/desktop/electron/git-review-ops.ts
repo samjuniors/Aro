@@ -897,6 +897,7 @@ async function repoStatus(repoPath, gitBin) {
 export {
   branchBase,
   fileDiffVsHead,
+  ghEnv,
   gitFor,
   githubRepos,
   repoStatus,
@@ -914,5 +915,6 @@ export {
   reviewRevParse,
   reviewShipInfo,
   reviewStage,
-  reviewUnstage
+  reviewUnstage,
+  runGh
 }

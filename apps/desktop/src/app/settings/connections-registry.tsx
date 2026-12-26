@@ -310,7 +310,7 @@ export function ConnectionsRegistrySection() {
     setEditor(next)
   }
 
-  // "Cloud" / "Add SSH connection" in the composer land here with the form already open.
+  // "Add SSH connection" in the composer lands here with the form already open.
   const requestedKind = useStore($newConnectionKind)
 
   useEffect(() => {

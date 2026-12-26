@@ -3804,6 +3804,17 @@ export const en: Translations = {
     selectPrompt: 'Select a skill to preview instructions and check security.',
     bulkUnavailable: 'Bulk update is unavailable in direct mode; review individual skills below'
   },
+  aroGithub: {
+    name: 'GitHub',
+    description: 'Pick your repositories in the composer. The agent works on a new branch and can open pull requests.',
+    connected: (login: string) => `Connected as ${login}`,
+    connecting: 'Connect GitHub',
+    enterCode: (code: string) => `Enter ${code} on the GitHub page that just opened.`,
+    copyCode: 'Copy code',
+    needsCli: 'GitHub needs the GitHub CLI, which is not installed. Send the message and the agent sets it up.',
+    setupPrompt: 'Install the GitHub CLI and connect my GitHub account',
+    failed: 'Could not connect GitHub'
+  },
   aroComposer: {
     whereChoose: 'Choose folder',
     whereSearch: 'Search',
@@ -3819,11 +3830,11 @@ export const en: Translations = {
     whereGithub: 'GitHub',
     whereConnectGithub: 'Connect GitHub',
     whereGithubAccess: 'Manage GitHub access',
-    whereCloning: (name: string) => `Cloning ${name}…`,
+    whereOnComputer: 'On this computer',
+    whereOpening: (name: string) => `Opening ${name}…`,
     whereLoading: 'Loading…',
     whereRepoFailed: 'Could not load GitHub repositories',
-    whereCloneFailed: 'Could not clone the repository',
-    runsCloud: 'Cloud',
+    whereOpenFailed: (name: string) => `Could not open ${name}`,
     runsOn: 'Runs on',
     runsAddSsh: 'Add SSH connection',
     runsOther: 'Other machines',
@@ -4827,7 +4838,7 @@ export const en: Translations = {
     githubSuggestions: {
       label: 'Set up GitHub',
       tip: 'GitHub works through the gh CLI skills here — click to connect your account',
-      done: 'Added /github-auth',
+      done: 'Added /github',
       doneTip: 'Send the message and the agent walks you through GitHub sign-in'
     },
     repairSuggestions: {
