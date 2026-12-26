@@ -31,7 +31,7 @@ olyqa gateway setup
 
 Select **BlueBubbles (iMessage)** and enter your server URL and password.
 
-Or set environment variables directly in `~/.aro/.env`:
+Or set environment variables directly in `~/.olyqa/.env`:
 
 ```bash
 BLUEBUBBLES_SERVER_URL=http://192.168.1.10:1234
@@ -74,12 +74,12 @@ olyqa pairing approve bluebubbles <CODE>
 ```
 Use `olyqa pairing list` to see pending codes and approved users.
 
-**Pre-authorize specific users** (in `~/.aro/.env`):
+**Pre-authorize specific users** (in `~/.olyqa/.env`):
 ```bash
 BLUEBUBBLES_ALLOWED_USERS=user@icloud.com,+15551234567
 ```
 
-**Open access** (in `~/.aro/.env`):
+**Open access** (in `~/.olyqa/.env`):
 ```bash
 BLUEBUBBLES_ALLOW_ALL_USERS=true
 ```
@@ -94,7 +94,7 @@ OLYQA will connect to your BlueBubbles server, register a webhook, and start lis
 
 ### 6. Verify the Setup
 
-The setup wizard saves your credentials to `~/.aro/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.aro/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
+The setup wizard saves your credentials to `~/.olyqa/.env` — it does **not** write `platforms.bluebubbles.enabled` into `~/.olyqa/config.yaml`. With no explicit setting, present credentials are enough for the adapter to start; but an explicit `enabled: false` always wins over credentials, so if you previously disabled the adapter (for example, while using another iMessage bridge), the wizard will report success and the adapter will still never start.
 
 Check the stored setting:
 
@@ -161,7 +161,7 @@ Two details worth knowing:
 | `BLUEBUBBLES_REQUIRE_MENTION` | No | `false` | Require a mention pattern before responding in group chats |
 | `BLUEBUBBLES_MENTION_PATTERNS` | No | OLYQA wake words | JSON array, newline-separated, or comma-separated regex patterns for group mention matching |
 
-Auto-marking messages as read is controlled by the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.aro/config.yaml` (default: `true`). There is no corresponding environment variable.
+Auto-marking messages as read is controlled by the `send_read_receipts` key under `platforms.bluebubbles.extra` in `~/.olyqa/config.yaml` (default: `true`). There is no corresponding environment variable.
 
 ## Features
 
@@ -212,12 +212,12 @@ One caveat: "basic messaging works without Private API" assumes BlueBubbles can 
 - If OLYQA and BlueBubbles run on different machines, the default webhook bind address `127.0.0.1` is unreachable from the Mac — set `BLUEBUBBLES_WEBHOOK_HOST` to a reachable address and restart the gateway
 
 ### Setup succeeded, but the adapter never starts
-- `olyqa gateway setup` saves credentials to `~/.aro/.env`; it does not set `platforms.bluebubbles.enabled: true`
-- An explicit `enabled: false` in `~/.aro/config.yaml` wins over credentials being present — check with `olyqa config get platforms.bluebubbles.enabled`
+- `olyqa gateway setup` saves credentials to `~/.olyqa/.env`; it does not set `platforms.bluebubbles.enabled: true`
+- An explicit `enabled: false` in `~/.olyqa/config.yaml` wins over credentials being present — check with `olyqa config get platforms.bluebubbles.enabled`
 - This commonly bites after switching iMessage bridges: if you used another iMessage bridge and disabled BlueBubbles at the time, re-running setup will not re-enable it. Set `enabled: true` (and disable the bridge you no longer use — two iMessage bridges will double-handle messages)
 
 ### Two BlueBubbles servers on one Mac (wrong Apple ID)
-- OLYQA uses `BLUEBUBBLES_SERVER_URL` from `~/.aro/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
+- OLYQA uses `BLUEBUBBLES_SERVER_URL` from `~/.olyqa/.env`, not the Server URL shown in the BlueBubbles UI (which can be stale after a DHCP change)
 - Two macOS users on one Mac each run their own BlueBubbles server with its own API port and Apple ID — verify which one OLYQA reaches: `curl "http://<server-url>/api/v1/server/info?password=<password>"` and compare the `computer_id`
 - For the multi-user setup itself, follow [BlueBubbles: multiple users on the same Mac](https://docs.bluebubbles.app/server/basic-guides/multiple-users-on-the-same-mac) — one port per user, and don't log out the user running the server
 

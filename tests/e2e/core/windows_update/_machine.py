@@ -4,7 +4,7 @@ Every file here drives the REAL user entry points on a real Windows runner:
 
 * ``scripts/install.ps1 -NonInteractive`` (this checkout's script, run as a file from a
   directory that is not a project, like a user who downloaded it);
-* the ``aro.exe`` it publishes in ``%LOCALAPPDATA%\\aro\\bin`` for every later
+* the ``aro.exe`` it publishes in ``%LOCALAPPDATA%\\olyqa\\bin`` for every later
   command (``--version``, one-shot turns, ``gateway run/status/stop``, ``update``);
 * ``hermes update --yes`` from HEAD to NEXT, a synthetic child of HEAD.
 
@@ -22,7 +22,7 @@ exactly like the real installer.
 
 Each machine is a fake user profile: ``USERPROFILE``/``HOME``/``LOCALAPPDATA``/``APPDATA``
 point inside it and ``HERMES_HOME`` is NOT set, so the installer and every ``hermes``
-command resolve the default ``%LOCALAPPDATA%\\aro`` the way a real user's do. CI
+command resolve the default ``%LOCALAPPDATA%\\olyqa`` the way a real user's do. CI
 puts the profiles in ``C:\\Users`` itself (``HERMES_E2E_PROFILES_ROOT``): the checkout
 carries 159-character paths, so a profile any deeper than a real one would hit MAX_PATH
 where no user does. The installer also prepends its bin dir to the user PATH in HKCU;
@@ -171,8 +171,8 @@ class Machine:
     @property
     def hermes_home(self) -> Path:
         # aro_constants._get_platform_default_hermes_home() and install.ps1's default
-        # $HermesHome: %LOCALAPPDATA%\aro (not the upstream %LOCALAPPDATA%\hermes).
-        return self.local / "aro"
+        # $HermesHome: %LOCALAPPDATA%\olyqa (not the upstream %LOCALAPPDATA%\hermes).
+        return self.local / "olyqa"
 
     @property
     def install_dir(self) -> Path:

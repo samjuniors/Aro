@@ -152,12 +152,12 @@ pixel_art("in.png", "out.png", preset="snes", palette="PICO_8", block=6)
 ```python
 import sys
 import os
-sys.path.insert(0, os.path.expanduser("~/.aro/skills/creative/pixel-art/scripts"))
+sys.path.insert(0, os.path.expanduser("~/.olyqa/skills/creative/pixel-art/scripts"))
 from pixel_art import pixel_art
 from pixel_art_video import pixel_art_video
 
 # 1. Convert to pixel art
-out = os.path.expanduser("~/.aro/cache/scratch")
+out = os.path.expanduser("~/.olyqa/cache/scratch")
 pixel_art("/path/to/photo.jpg", f"{out}/pixel.png", preset="nes")
 
 # 2. Animate (optional)
@@ -175,7 +175,7 @@ pixel_art_video(
 ### CLI
 
 ```bash
-cd ~/.aro/skills/creative/pixel-art/scripts
+cd ~/.olyqa/skills/creative/pixel-art/scripts
 
 python pixel_art.py in.jpg out.png --preset gameboy
 python pixel_art.py in.jpg out.png --preset snes --palette PICO_8 --block 6

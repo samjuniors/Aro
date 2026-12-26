@@ -4,7 +4,7 @@ OLYQA runs shell commands through a pluggable set of **terminal backends**.
 The built-in backends (local, Docker, Singularity, Modal, Daytona, Vercel
 Sandbox, SSH) live in the core repo under `tools/environments/`. Third-party
 sandbox vendors integrate as **plugins** instead — a standalone plugin repo
-installed under `~/.aro/plugins/`, registering a backend the user selects
+installed under `~/.olyqa/plugins/`, registering a backend the user selects
 exactly like a built-in one via `terminal.backend` in `config.yaml`.
 
 This page mirrors the [Browser Provider Plugins](./browser-provider-plugin.md)
@@ -33,7 +33,7 @@ site instead of a hardcoded list of names.
 
 ## Minimal provider
 
-```python title="~/.aro/plugins/acmebox/__init__.py"
+```python title="~/.olyqa/plugins/acmebox/__init__.py"
 from agent.terminal_env_provider import TerminalEnvironmentProvider
 
 
@@ -63,7 +63,7 @@ class AcmeBoxProvider(TerminalEnvironmentProvider):
 
     @property
     def cache_path_base(self):
-        return "~/.aro"    # where synced cache files land, or None
+        return "~/.olyqa"    # where synced cache files land, or None
 
     @property
     def strip_env_keys(self):
@@ -85,7 +85,7 @@ def register(ctx):
     ctx.register_terminal_environment_provider(AcmeBoxProvider())
 ```
 
-```yaml title="~/.aro/plugins/acmebox/plugin.yaml"
+```yaml title="~/.olyqa/plugins/acmebox/plugin.yaml"
 name: acmebox
 version: 0.1.0
 description: AcmeBox cloud sandbox terminal backend

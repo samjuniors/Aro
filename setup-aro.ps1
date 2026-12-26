@@ -39,7 +39,7 @@ if (-not $artifact) { throw "no uv artifact for $target" }
 $pyPin = $lock.packages.python
 $pyVersion = if ($pyPin) { ($pyPin.version -split '\+')[0] -replace '^(\d+\.\d+).*', '$1' } else { '3.11' }
 
-$store = if ($env:ARO_RUNTIME_DIR) { $env:ARO_RUNTIME_DIR } elseif ($env:HERMES_RUNTIME_DIR) { $env:HERMES_RUNTIME_DIR } else { Join-Path $HOME '.aro/tools' }
+$store = if ($env:ARO_RUNTIME_DIR) { $env:ARO_RUNTIME_DIR } elseif ($env:HERMES_RUNTIME_DIR) { $env:HERMES_RUNTIME_DIR } else { Join-Path $env:LOCALAPPDATA 'olyqa\tools' }
 $entry = Join-Path $store "uv-$($uvPin.version)-$target"
 $uv = Join-Path $entry 'uv.exe'
 
@@ -106,7 +106,7 @@ if (-not (Test-Path $envFile)) {
 # ---------------------------------------------------------------------------
 # Publish user-facing launchers (as setup-aro.sh and scripts/install.ps1 do)
 # ---------------------------------------------------------------------------
-$aroHome = if ($env:ARO_HOME) { $env:ARO_HOME } elseif ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $env:LOCALAPPDATA 'aro' }
+$aroHome = if ($env:ARO_HOME) { $env:ARO_HOME } elseif ($env:HERMES_HOME) { $env:HERMES_HOME } else { Join-Path $env:LOCALAPPDATA 'olyqa' }
 $binDir = Join-Path $aroHome 'bin'
 Push-Location $repo
 try {
@@ -128,17 +128,9 @@ if (@($env:Path -split ';' | ForEach-Object { $_.TrimEnd('\') }) -notcontains $b
 Write-Host "Published OLYQA commands in $binDir" -ForegroundColor Green
 
 # ---------------------------------------------------------------------------
-# Seed bundled skills into ~/.aro/skills/ (with ~/.hermes fallback)
+# Seed bundled skills into the OLYQA home's skills/ (%LOCALAPPDATA%\olyqa by default)
 # ---------------------------------------------------------------------------
-$skillsDir = if ($env:ARO_HOME) {
-    Join-Path $env:ARO_HOME 'skills'
-} elseif ($env:HERMES_HOME) {
-    Join-Path $env:HERMES_HOME 'skills'
-} elseif (Test-Path (Join-Path $HOME '.aro')) {
-    Join-Path $HOME '.aro/skills'
-} else {
-    Join-Path $HOME '.aro/skills'
-}
+$skillsDir = Join-Path $aroHome 'skills'
 New-Item -ItemType Directory -Force -Path $skillsDir | Out-Null
 $sync = Join-Path $repo 'tools/skills_sync.py'
 $venvPy = Join-Path $repo 'venv/Scripts/python.exe'

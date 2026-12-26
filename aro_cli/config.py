@@ -329,7 +329,7 @@ def is_nix_install_method(method: str) -> bool:
 
 
 _UPDATE_COMMAND_BY_METHOD = {
-    "docker": "docker pull nousresearch/hermes-agent:latest",
+    "docker": "git pull && docker compose up -d --build",
     "apt": "pkg upgrade hermes-agent",  # "apt" == Termux APT by contract; uses Termux's `pkg`.
 }
 
@@ -350,36 +350,22 @@ def recommended_update_command() -> str:
 
 
 # Shared by ``cmd_update`` and ``_cmd_update_check`` (hermes_cli/main.py) so the wording never
-# forks. The published image excludes ``.git``, so the git update path can never succeed there
+# forks. The image excludes ``.git``, so the git update path can never succeed there
 # and the generic "reinstall via install.sh" fallback would install a NEW host-side Hermes.
 _DOCKER_UPDATE_MESSAGE = """\
 ✗ ``olyqa update`` doesn't apply inside the Docker container.
 
-OLYQA runs as a published image (nousresearch/hermes-agent), not a
-git checkout — the container has no working tree to pull into.  Update by
-pulling a fresh image and restarting your container instead:
+The container has no git checkout to pull into. OLYQA publishes no prebuilt
+image, so rebuild yours on the host, in your OLYQA checkout:
 
-  docker pull nousresearch/hermes-agent:latest
-  # then restart whatever started the container, e.g.:
-  docker compose up -d --force-recreate hermes-agent
-  # or, for ad-hoc runs, exit the current container and `docker run` again
+  git pull && docker compose up -d --build
 
-Verify the new version after restart:
-  docker run --rm nousresearch/hermes-agent:latest --version
-
+Your config and session history live under ``$HERMES_HOME`` (``/opt/data`` in
+the container, typically bind-mounted from the host) and survive the rebuild.
 Notes:
-  • If you pinned a specific tag (e.g. ``:v0.14.0``) the ``:latest`` tag
-    won't move your container — pull the newer tag you actually want, or
-    switch to ``:latest`` / ``:main`` for rolling updates.  See available
-    tags at https://hub.docker.com/r/nousresearch/hermes-agent/tags
-  • On a ``-desktop`` tag (the one carrying Bot Screen)?  Keep the suffix:
-    the unsuffixed image has no Xvnc/Xfce and no sudo to add them, so
-    pulling it stops the bots' screens from starting.
-  • Your config and session history live under ``$HERMES_HOME`` (``/opt/data``
-    in the container, typically bind-mounted from the host) and persist
-    across image upgrades — re-pulling doesn't lose any state.
-  • Running a fork?  Build your own image with this repo's ``Dockerfile``
-    and replace the ``docker pull`` step with your build/push pipeline."""
+  • On an image with Bot Screen? Build it with
+    ``--build-arg HERMES_BOT_DESKTOP=1``; the plain image has no Xvnc/Xfce, so
+    the bots' screens would not start."""
 
 
 def format_docker_update_message() -> str:
@@ -3301,7 +3287,7 @@ def show_config():
 
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.CYAN))
-    print(color("│              ☤ OLYQA Configuration                    │", Colors.CYAN))
+    print(color("│              ◆ OLYQA Configuration                    │", Colors.CYAN))
     print(color("└─────────────────────────────────────────────────────────┘", Colors.CYAN))
     _show_managed_banner()
 

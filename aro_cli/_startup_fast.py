@@ -128,7 +128,7 @@ def active_profile_may_override_home(hermes_root: str) -> bool:
 
 
 def default_home_str() -> str:
-    """The platform default OLYQA home (``~/.aro``, ``%LOCALAPPDATA%\\aro`` on Windows).
+    """The platform default OLYQA home (``~/.olyqa``, ``%LOCALAPPDATA%\\olyqa`` on Windows).
 
     Stdlib-only twin of ``aro_constants._get_platform_default_hermes_home`` (a parity test keeps
     them equal). Never ``~/.hermes``: that is a separate upstream Hermes Agent install.
@@ -137,8 +137,15 @@ def default_home_str() -> str:
     if sys.platform == "win32":
         base = os.environ.get("LOCALAPPDATA", "").strip() or os.path.join(
             os.path.expanduser("~"), "AppData", "Local")
-        return os.path.join(base, "aro" + suffix)
-    return os.path.join(os.path.expanduser("~"), ".aro" + suffix)
+        home, legacy = os.path.join(base, "olyqa" + suffix), os.path.join(base, "aro" + suffix)
+    else:
+        base = os.path.expanduser("~")
+        home, legacy = os.path.join(base, ".olyqa" + suffix), os.path.join(base, ".aro" + suffix)
+    # A pre-1.0.0 install updated in place keeps ~/.aro until ~/.olyqa exists (as aro_constants).
+    if not os.path.isdir(home) and any(os.path.exists(os.path.join(legacy, m))
+                                       for m in ("config.yaml", ".env", "state.db", "hermes-agent")):
+        return legacy
+    return home
 
 
 _default_home = default_home_str

@@ -41,7 +41,10 @@ export function resolveInstallationLauncher(
 
   // Earlier PM installers published only to user-bin. Trust that historical
   // launcher only after its existing version surface proves exact source identity.
-  if (stagedFileExists(path.join(updateRoot, 'hermes_cli', '_launchers.py'))) {
+  if (
+    stagedFileExists(path.join(updateRoot, 'aro_cli', '_launchers.py')) ||
+    stagedFileExists(path.join(updateRoot, 'hermes_cli', '_launchers.py'))
+  ) {
     const extraDirs: string[] = isWindows ? [path.join(path.dirname(updateRoot), 'bin')] : []
 
     for (const candidate of userBinLaunchers(isWindows, hermesHome, extraDirs)) {
@@ -69,7 +72,12 @@ const CMD_UNSAFE_PATH: RegExp = /["%&|<>^\r\n]/
 
 /** Published user-bin launchers, at fixed locations: a GUI launch's PATH may omit them. */
 function userBinLaunchers(isWindows: boolean, hermesHome: string, extraDirs: string[] = []): string[] {
-  const names: string[] = isWindows ? ['hermes.exe', 'hermes.cmd'] : ['hermes']
+  // OLYQA publishes `olyqa` (and legacy `aro`) so it never claims an upstream
+  // Hermes Agent's `hermes` command; check those first and keep `hermes` last
+  // for pre-rebrand historical installs.
+  const names: string[] = isWindows
+    ? ['olyqa.exe', 'olyqa.cmd', 'aro.exe', 'aro.cmd', 'hermes.exe', 'hermes.cmd']
+    : ['olyqa', 'aro', 'hermes']
   const defaultHome: string = platformDefaultHermesHome(os.homedir(), process.env, isWindows ? 'win32' : 'linux')
 
   const dirs: string[] = isWindows
@@ -94,7 +102,10 @@ export function userLauncherInstallRoot(
   for (const launcher of userBinLaunchers(isWindows, hermesHome)) {
     const root: string | null = launcherInstallDirectory(launcher)
 
-    if (root && existsSync(path.join(root, 'hermes_cli', 'main.py'))) {
+    if (
+      root &&
+      (existsSync(path.join(root, 'aro_cli', 'main.py')) || existsSync(path.join(root, 'hermes_cli', 'main.py')))
+    ) {
       return { launcher, root }
     }
   }
@@ -523,7 +534,7 @@ export interface ObserveUpdaterHandoffDeps {
  */
 export function describeUpdaterHandoffFailure(outcome: Pick<UpdaterHandoffOutcome, 'message'>): string {
   const lead =
-    "The updater couldn't start, so nothing was changed and Hermes keeps running as before. " +
+    "The updater couldn't start, so nothing was changed and OLYQA keeps running as before. " +
     'Try again; if it keeps failing, open the logs and send them to support.'
 
   return outcome.message ? `${lead}\n\nDetails: ${outcome.message}` : lead

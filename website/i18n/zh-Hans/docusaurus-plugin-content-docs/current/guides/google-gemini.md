@@ -22,7 +22,7 @@ OLYQA 通过 **Google AI Studio / Gemini API** 原生支持 Google Gemini——�
 
 ```bash
 # 添加 Gemini API 密钥
-echo "GOOGLE_API_KEY=..." >> ~/.aro/.env
+echo "GOOGLE_API_KEY=..." >> ~/.olyqa/.env
 
 # 选择 Gemini 作为 provider
 olyqa model
@@ -45,7 +45,7 @@ model:
 
 ## 配置
 
-运行 `olyqa model` 后，`~/.aro/config.yaml` 将包含：
+运行 `olyqa model` 后，`~/.olyqa/config.yaml` 将包含：
 
 ```yaml
 model:
@@ -54,7 +54,7 @@ model:
   base_url: https://generativelanguage.googleapis.com/v1beta
 ```
 
-`~/.aro/.env` 中：
+`~/.olyqa/.env` 中：
 
 ```bash
 GOOGLE_API_KEY=...
@@ -196,7 +196,7 @@ gateway 读取 `config.yaml` 并使用相同的 Gemini provider 配置。
 
 ### "Gemini native client requires an API key"
 
-OLYQA 找不到可用的 API 密钥。请将以下任一项添加到 `~/.aro/.env`：
+OLYQA 找不到可用的 API 密钥。请将以下任一项添加到 `~/.olyqa/.env`：
 
 ```bash
 GOOGLE_API_KEY=...
@@ -222,7 +222,7 @@ olyqa model
 
 ### Gemma 模型未显示在 `olyqa model` 中
 
-OLYQA 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果你有意评估某个模型，请直接在 `~/.aro/config.yaml` 中设置模型 ID。
+OLYQA 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果你有意评估某个模型，请直接在 `~/.olyqa/config.yaml` 中设置模型 ID。
 
 ### Gemma 出现 "429 quota exceeded"
 
@@ -230,7 +230,7 @@ OLYQA 默认可能会在选择器中隐藏低吞吐量的 Gemma 模型。如果�
 
 ### 已配置 OpenAI 兼容端点
 
-检查 `~/.aro/.env` 中是否存在：
+检查 `~/.olyqa/.env` 中是否存在：
 
 ```bash
 GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/

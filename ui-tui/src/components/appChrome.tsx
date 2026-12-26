@@ -32,7 +32,7 @@ export const padVerb = (verb: string) => `${verb}…`.padEnd(VERB_PAD_LEN, ' ')
 
 // Compact alternates for the `emoji` and `ascii` indicator styles.
 // Each entry is a fixed-width (display-width) glyph.
-const EMOJI_FRAMES = ['☤ ', '🌀', '🤔', '✨', '🍵', '🔮']
+const EMOJI_FRAMES = ['◆ ', '🌀', '🤔', '✨', '🍵', '🔮']
 const ASCII_FRAMES = ['|', '/', '-', '\\']
 
 // Faster tick for spinner-style indicators — they read as motion only
@@ -58,7 +58,7 @@ const renderIndicator = (style: IndicatorStyle, tick: number): IndicatorRender =
 
   if (style === 'emoji') {
     return {
-      frame: EMOJI_FRAMES[tick % EMOJI_FRAMES.length] ?? '☤ ',
+      frame: EMOJI_FRAMES[tick % EMOJI_FRAMES.length] ?? '◆ ',
       intervalMs: SPINNER_TICK_MS * 6,
       showVerb: true
     }
@@ -588,7 +588,7 @@ export function StatusRule({
   const showBattery = !!battery && battery.available && battery.percent != null && ok('battery')
   const batteryText = showBattery ? batteryLabel(battery!) : ''
   const batteryColorVal = showBattery ? batteryColor(battery!, t) : ''
-  const batteryWidth = showBattery ? stringWidth(`${batteryText} │ `) : 0
+  const batteryWidth = showBattery ? stringWidth(`${batteryText} · `) : 0
 
   // A credits notice replaces the status/verb slot, but only when idle —
   // while busy the FaceTicker always wins (R1 render priority). The notice
@@ -614,12 +614,12 @@ export function StatusRule({
       : stringWidth(status)
 
   const essentialWidth =
-    stringWidth('─ ') +
+    stringWidth('  ') +
     batteryWidth +
     slotWidth +
-    stringWidth(' │ ') +
+    stringWidth(' · ') +
     stringWidth(modelText) +
-    (ctxLabel ? stringWidth(' │ ') + stringWidth(ctxLabel) : 0)
+    (ctxLabel ? stringWidth(' · ') + stringWidth(ctxLabel) : 0)
 
   const rightLabel = sessionTitle && ok('title') ? ` ${sessionTitle} ` : cwdLabel
   const { leftWidth, rightWidth, separatorWidth } = statusRuleWidths(cols, rightLabel, essentialWidth)
@@ -629,7 +629,7 @@ export function StatusRule({
   // descending priority order — bar, duration, compressions, voice, session
   // count, bg, cost. Lower-priority segments drop first and nothing truncates
   // mid-segment, so status/model/context are never crushed.
-  const SEP = stringWidth(' │ ')
+  const SEP = stringWidth(' · ')
   let tailBudget = Math.max(0, leftWidth - essentialWidth)
 
   const fits = (w: number) => {
@@ -713,10 +713,10 @@ export function StatusRule({
 
   const sessionCountNode = onSessionCountClick ? (
     <Box flexShrink={0} onClick={handleSessionCountClick}>
-      <Text color={t.color.accent}> │ {sessionCountText}</Text>
+      <Text color={t.color.muted}> · {sessionCountText}</Text>
     </Box>
   ) : (
-    <Text color={t.color.muted}> │ {sessionCountText}</Text>
+    <Text color={t.color.muted}> · {sessionCountText}</Text>
   )
 
   return (
@@ -727,11 +727,11 @@ export function StatusRule({
             renders as a separate shrinkable box below so a long notice
             ellipsizes instead of crushing model │ ctx (R3-M7). */}
         <Box flexDirection="row" flexShrink={0}>
-          <Text color={t.color.border}>{'─ '}</Text>
+          <Text>{'  '}</Text>
           {showBattery ? (
             <Text color={batteryColorVal}>
               {batteryText}
-              <Text color={t.color.muted}>{' │ '}</Text>
+              <Text color={t.color.muted}>{' · '}</Text>
             </Text>
           ) : null}
           {busy ? (
@@ -765,44 +765,44 @@ export function StatusRule({
             </Text>
           ) : null}
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {modelText}
           </Text>
           {ctxLabel ? (
             <Text color={t.color.muted} wrap="truncate-end">
-              {' │ '}
+              {' · '}
               {ctxLabel}
             </Text>
           ) : null}
         </Box>
         {showFocus ? (
           <Box flexDirection="row" flexShrink={0}>
-            <Text color={t.color.muted}>{' │ '}</Text>
+            <Text color={t.color.muted}>{' · '}</Text>
             <Text color={t.color.warn}>◉ focus</Text>
           </Box>
         ) : null}
         {showBar ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             <Text color={barColor}>[{bar}]</Text>{' '}
             <Text color={barColor}>{pct != null ? `${contextMark}${pct}%` : ''}</Text>
           </Text>
         ) : null}
         {showDuration ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             <SessionDuration startedAt={sessionStartedAt!} />
           </Text>
         ) : null}
         {showIdle ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             <IdleSince endedAt={lastTurnEndedAt!} />
           </Text>
         ) : null}
         {showCompressions ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             <Text color={compressions >= 10 ? t.color.error : compressions >= 5 ? t.color.warn : t.color.muted}>
               {T.status.compressions(compressions)}
             </Text>
@@ -810,7 +810,7 @@ export function StatusRule({
         ) : null}
         {showCacheHit ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             <Text
               color={
                 usage.cache_hit_pct! >= 70
@@ -826,13 +826,13 @@ export function StatusRule({
         ) : null}
         {showLatency ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {latencyText}
           </Text>
         ) : null}
         {showTps ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {tpsText}
           </Text>
         ) : null}
@@ -843,31 +843,31 @@ export function StatusRule({
             }
             wrap="truncate-end"
           >
-            {' │ '}
+            {' · '}
             {voiceLabel}
           </Text>
         ) : null}
         {showSessionCount ? sessionCountNode : null}
         {showBg ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {T.status.bgTasks(bgCount)}
           </Text>
         ) : null}
         {showSubagents ? (
           <Text color={t.color.muted} wrap="truncate-end">
-            {' │ '}⛓ {subagentCount}
+            {' · '}⛓ {subagentCount}
           </Text>
         ) : null}
         {showResumeHint ? (
           <Text color={t.color.muted} dim wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {resumeHintText}
           </Text>
         ) : null}
         {showDevCredits ? (
           <Text color={t.color.accent} wrap="truncate-end">
-            {' │ '}
+            {' · '}
             {devCreditsText}
           </Text>
         ) : null}
@@ -879,9 +879,9 @@ export function StatusRule({
 
       {rightWidth > 0 ? (
         <>
-          <Text color={t.color.border}>{separatorWidth >= 3 ? ' ─ ' : ' '}</Text>
+          <Text>{' '.repeat(separatorWidth)}</Text>
           <Box flexShrink={0} width={rightWidth}>
-            <Text bold={!!sessionTitle} color={sessionTitle ? t.color.accent : t.color.label} wrap="truncate-end">
+            <Text color={t.color.muted} wrap="truncate-end">
               {rightLabel}
             </Text>
           </Box>
@@ -896,7 +896,7 @@ export function FloatBox({ children, color }: { children: ReactNode; color: stri
     <Box
       alignSelf="flex-start"
       borderColor={color}
-      borderStyle="double"
+      borderStyle="round"
       flexDirection="column"
       marginTop={1}
       opaque

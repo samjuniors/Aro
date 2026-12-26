@@ -17,7 +17,7 @@ Two files make up the agent's memory:
 | **MEMORY.md** | Agent's personal notes — environment facts, conventions, things learned | 2,200 chars (~800 tokens) |
 | **USER.md** | User profile — your preferences, communication style, expectations | 1,375 chars (~500 tokens) |
 
-Both are stored in `~/.aro/memories/` and are injected into the system prompt as a frozen snapshot at session start. The agent manages its own memory via the `memory` tool — it can add, replace, or remove entries.
+Both are stored in `~/.olyqa/memories/` and are injected into the system prompt as a frozen snapshot at session start. The agent manages its own memory via the `memory` tool — it can add, replace, or remove entries.
 
 :::caution One agent per OLYQA home
 Don't point two agent processes at the same OLYQA home directory. Memory writes are automatic and load back into the system prompt at session start, so two writers sharing one home will compound each other's entries into state neither of them (nor you) authored. Memory is scoped per [profile](../profiles.md) by design — give a second agent its own profile, and if they need shared memory, use an [external memory provider](./memory-providers.md) instead.
@@ -71,15 +71,15 @@ The most common report looks like this: you tell the agent where something lives
 1. **Check whether the write actually happened.** Memory only persists when the model *calls the `memory` tool*; a sentence like "I've added that to my memory" is just text. Open the file and look for the entry:
 
    ```bash
-   cat ~/.aro/memories/MEMORY.md
-   cat ~/.aro/memories/USER.md
+   cat ~/.olyqa/memories/MEMORY.md
+   cat ~/.olyqa/memories/USER.md
    ```
 
    If the fact is not there, the model claimed a save it never made. Small local models (roughly under 30B parameters) and models with weak tool-calling do this often — they produce the confirmation without the tool call. Ask explicitly ("use the `memory` tool to save the vault path `/srv/vault`") and confirm the entry landed in the file. If it keeps happening, the fix is a stronger model for setup, not more instructions; once the entries exist, a smaller model reads them fine because they arrive in the system prompt.
 
 2. **Check the write wasn't staged.** With `write_approval: true`, writes outside the interactive CLI are held for review and never reach the file until approved — run `/memory pending` and `/memory approve all`. See [Controlling memory writes](#controlling-memory-writes-write_approval).
 
-3. **Check you are reading the same memory you wrote.** Memory is per [profile](../profiles.md): `olyqa -p work` (or `work chat` / `work gateway start`) reads `~/.aro/profiles/work/memories/`, not `~/.aro/memories/`. A CLI session in the default profile and a Telegram bot on another profile do not share notes. `olyqa profile list` shows what exists.
+3. **Check you are reading the same memory you wrote.** Memory is per [profile](../profiles.md): `olyqa -p work` (or `work chat` / `work gateway start`) reads `~/.olyqa/profiles/work/memories/`, not `~/.olyqa/memories/`. A CLI session in the default profile and a Telegram bot on another profile do not share notes. `olyqa profile list` shows what exists.
 
 4. **Check memory is enabled.** `memory.memory_enabled: false` (or `memory` under `agent.disabled_toolsets`) removes the tool entirely — the model cannot save anything, whatever it says. See [Configuration](#configuration).
 
@@ -219,7 +219,7 @@ Memory entries are scanned for injection and exfiltration patterns before being 
 
 Beyond MEMORY.md and USER.md, the agent can search its past conversations using the `session_search` tool:
 
-- All CLI and messaging sessions are stored in SQLite (`~/.aro/state.db`) with FTS5 full-text search
+- All CLI and messaging sessions are stored in SQLite (`~/.olyqa/state.db`) with FTS5 full-text search
 - Search queries return actual messages from the DB — no LLM summarization, no truncation
 - The agent can find things it discussed weeks ago, even if they're not in its active memory
 - The agent can also scroll forward/backward inside any session it finds
@@ -266,7 +266,7 @@ The same `list` / `delete <id>` / `edit <id>` subcommands work from the in-chat 
 ## Configuration
 
 ```yaml
-# In ~/.aro/config.yaml
+# In ~/.olyqa/config.yaml
 memory:
   memory_enabled: true
   user_profile_enabled: true
@@ -501,7 +501,7 @@ inline, but the full diff stays out-of-band:
 
 On a messaging platform, approve a skill from its gist + metadata, or open
 `/skills diff` on the CLI / dashboard / the staged file under
-`~/.aro/pending/skills/<id>.json` when you want to read the whole change.
+`~/.olyqa/pending/skills/<id>.json` when you want to read the whole change.
 Full details in [Gating agent skill writes](./skills.md#gating-agent-skill-writes-skillswrite_approval).
 
 

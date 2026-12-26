@@ -2,6 +2,7 @@ export function platformDefaultHermesHome(
   home: string,
   env?: NodeJS.ProcessEnv,
   platform?: NodeJS.Platform,
+  pathExists?: (candidate: string) => boolean,
 ): string
 
 export function resolveDesktopUserData(defaultPath: string, env?: NodeJS.ProcessEnv): string

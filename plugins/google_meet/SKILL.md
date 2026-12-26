@@ -60,7 +60,7 @@ For manual realtime audio setup:
 #   Linux:  sudo apt install pulseaudio-utils
 #   macOS:  brew install blackhole-2ch ffmpeg
 #           → System Settings → Sound → Input → BlackHole 2ch
-#   Then set OPENAI_API_KEY or HERMES_MEET_REALTIME_KEY in ~/.aro/.env
+#   Then set OPENAI_API_KEY or HERMES_MEET_REALTIME_KEY in ~/.olyqa/.env
 ```
 
 For a remote node:

@@ -45,7 +45,7 @@ olyqa update --backup
 或将其设为每次运行的默认行为：
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 updates:
   pre_update_backup: full
 ```
@@ -113,10 +113,10 @@ Already up to date.  (or: Updating abc1234..def5678)
 `olyqa update` 针对意外终端断开进行了保护：
 
 - 更新会忽略 `SIGHUP`，因此关闭 SSH 会话或终端窗口不再会在安装中途终止它。`pip` 和 `git` 子进程继承此保护，因此 Python 环境不会因连接断开而处于半安装状态。
-- 更新运行期间，所有输出会同步镜像到 `~/.aro/logs/update.log`。如果终端消失，重新连接后检查日志，确认更新是否完成以及 gateway 重启是否成功：
+- 更新运行期间，所有输出会同步镜像到 `~/.olyqa/logs/update.log`。如果终端消失，重新连接后检查日志，确认更新是否完成以及 gateway 重启是否成功：
 
 ```bash
-tail -f ~/.aro/logs/update.log
+tail -f ~/.olyqa/logs/update.log
 ```
 
 - `Ctrl-C`（SIGINT）和系统关机（SIGTERM）仍会被响应 — 这些是主动取消操作，而非意外中断。
@@ -217,14 +217,14 @@ nix profile rollback
 olyqa uninstall
 ```
 
-卸载程序会提供选项，让你保留配置文件（`~/.aro/`）以便将来重新安装。
+卸载程序会提供选项，让你保留配置文件（`~/.olyqa/`）以便将来重新安装。
 
 ### 手动卸载
 
 ```bash
 rm -f ~/.local/bin/hermes
 rm -rf /path/to/hermes-agent
-rm -rf ~/.aro            # 可选 — 如计划重新安装则保留
+rm -rf ~/.olyqa            # 可选 — 如计划重新安装则保留
 ```
 
 :::info

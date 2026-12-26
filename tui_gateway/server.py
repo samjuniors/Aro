@@ -1496,7 +1496,7 @@ _PREVIEW_ACTION_BRIDGE_UNAVAILABLE = json.dumps({
     "error": ("No OLYQA Desktop window answered the preview action request. The drive_preview / "
               "annotate_preview bridge is served by the desktop app's renderer, which updates "
               "separately from this backend, so an app build older than the tool has nothing "
-              "listening. Update the OLYQA Desktop app, open a page with open_preview, and try "
+              "listening. Update the OLYQA Desktop app, open a page with desktop_preview(action='open'), and try "
               "again in this session after a short cooldown.")})
 
 # One in-flight cooldown-expiry reprobe per session: concurrent callers fail fast.
@@ -1921,7 +1921,7 @@ def _load_approval_mode() -> str:
 def _coerce_statusbar(raw) -> str:
     if raw is False:
         return "off"
-    return s if isinstance(raw, str) and (s := raw.strip().lower()) in _STATUSBAR_MODES else "top"
+    return s if isinstance(raw, str) and (s := raw.strip().lower()) in _STATUSBAR_MODES else "bottom"
 
 
 _MOUSE_TRACKING_ALIASES = {
@@ -3581,6 +3581,7 @@ _TUI_EXTRA: list[tuple[str, str, str]] = [
     ("/logs", "Show recent gateway log lines", "TUI"),
     ("/mouse", "Set mouse tracking preset [on|off|toggle|wheel|buttons|all]", "TUI"),
     ("/sessions", "Switch between live TUI sessions", "TUI"),
+    ("/theme", "Pick a color theme with live preview [name|auto|light|dark]", "TUI"),
 ]
 
 # Commands that queue onto _pending_input in the CLI; the slash worker has no reader for that queue, so

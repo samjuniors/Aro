@@ -12,9 +12,9 @@
  * Plugin dialog, which still requires the user's explicit confirmation.
  */
 
-export const CATALOG_ORIGIN = 'https://hermes-agent.nousresearch.com'
-export const CATALOG_PICKER_URL = `${CATALOG_ORIGIN}/docs/plugins?embed=picker`
-export const PLUGIN_CATALOG_URL = `${CATALOG_ORIGIN}/docs/api/plugins.json`
+export const CATALOG_ORIGIN = ''
+export const CATALOG_PICKER_URL = ''
+export const PLUGIN_CATALOG_URL = ''
 
 /** Catalog names are directory names under `plugin-catalog/`; anything else is not a lookup key. */
 export const PLUGIN_CATALOG_NAME_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/
@@ -68,6 +68,10 @@ export async function lookupPluginCatalogEntry(
 
   if (!PLUGIN_CATALOG_NAME_RE.test(trimmed)) {
     return { ok: false, error: 'invalid_name' }
+  }
+
+  if (!PLUGIN_CATALOG_URL) {
+    return { ok: false, error: 'unavailable' }
   }
 
   let rows: unknown

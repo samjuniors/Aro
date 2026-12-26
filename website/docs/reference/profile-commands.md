@@ -85,7 +85,7 @@ Creates a new profile.
 | `--clone-from <profile>` | Clone config/skills/SOUL from a specific profile instead of the current one. Implies `--clone` unless paired with `--clone-all`. |
 | `--no-alias` | Skip wrapper script creation. |
 | `--description "<text>"` | One- or two-sentence description of what this profile is good at. Used by the kanban orchestrator to route tasks based on role instead of profile name alone. Skip and add later via `olyqa profile describe`. Persisted in `<profile_dir>/profile.yaml`. |
-| `--no-skills` | Create an **empty** profile with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the profile so future `olyqa update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator profiles or sandbox profiles that should not inherit the full skill catalog. To toggle this on an already-created profile (including the default `~/.aro`), use `olyqa skills opt-out` / `olyqa skills opt-in`. |
+| `--no-skills` | Create an **empty** profile with zero bundled skills enabled. Writes a `.no-bundled-skills` marker into the profile so future `olyqa update` runs won't re-seed the bundled set, and refuses to combine with `--clone`, `--clone-from`, or `--clone-all` (which would copy skills in anyway). Useful for narrow orchestrator profiles or sandbox profiles that should not inherit the full skill catalog. To toggle this on an already-created profile (including the default `~/.olyqa`), use `olyqa skills opt-out` / `olyqa skills opt-in`. |
 
 Creating a profile does **not** make that profile directory the default project/workspace directory for terminal commands. If you want a profile to start in a specific project, set `terminal.cwd` in that profile's `config.yaml`.
 
@@ -163,7 +163,7 @@ olyqa profile delete mybot --yes
 ```
 
 :::warning
-This permanently deletes the profile's entire directory including all config, memories, sessions, and skills. The `default` profile (`~/.aro`) cannot be deleted — use `olyqa uninstall` to remove everything.
+This permanently deletes the profile's entire directory including all config, memories, sessions, and skills. The `default` profile (`~/.olyqa`) cannot be deleted — use `olyqa uninstall` to remove everything.
 :::
 
 ## `olyqa profile show`
@@ -187,7 +187,7 @@ This shows the profile's OLYQA home directory, not the terminal working director
 ```bash
 $ olyqa profile show work
 Profile: work
-Path:    ~/.aro/profiles/work
+Path:    ~/.olyqa/profiles/work
 Model:   anthropic/claude-sonnet-4 (anthropic)
 Gateway: stopped
 Skills:  12
@@ -244,7 +244,7 @@ new name.
 
 ```bash
 olyqa profile rename mybot assistant
-# ~/.aro/profiles/mybot → ~/.aro/profiles/assistant
+# ~/.olyqa/profiles/mybot → ~/.olyqa/profiles/assistant
 # ~/.local/bin/mybot → ~/.local/bin/assistant
 ```
 

@@ -3,11 +3,17 @@ import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
-import { activitySignature, toolNarratesWait, TURN_QUIET_S } from '@/components/assistant-ui/thread/turn-activity'
+import {
+  activitySignature,
+  thinkingNarratesWait,
+  toolNarratesWait,
+  TURN_QUIET_S
+} from '@/components/assistant-ui/thread/turn-activity'
 import { toolPresentVerb } from '@/components/assistant-ui/tool/run-summary'
 import { useElapsedSeconds } from '@/components/chat/activity-timer'
 import { ActivityTimerText } from '@/components/chat/activity-timer-text'
 import { SCAFFOLD_LABEL_CLASS } from '@/components/chat/scaffold-row'
+import { useOnboardingChatActive } from '@/components/onboarding-chat/assembly'
 import { Codicon } from '@/components/ui/codicon'
 import { Loader } from '@/components/ui/loader'
 import { getLocalModelsStatus } from '@/hermes'
@@ -18,6 +24,7 @@ import { sessionCompacting } from '@/store/compaction'
 import { $localModelsEnabled } from '@/store/local-models-flag'
 import { sessionAwaitingInput } from '@/store/prompts'
 import { parseModelLoadWait, sessionProviderWait } from '@/store/provider-wait'
+import { $showReasoning } from '@/store/reasoning-disclosure'
 import { $currentModel } from '@/store/session'
 import { type DraftingTool, sessionDraftingTool } from '@/store/tool-drafting'
 import type { LocalModelLoadProgress } from '@/types/hermes'
@@ -326,6 +333,11 @@ export const TurnActivityIndicator: FC = () => {
   // second spinner under that adds a line and says nothing new. Silent tools
   // (`todo`, reactions) render nothing, so they narrate nothing.
   const toolNarrating = useAuiState(s => toolNarratesWait(s.message.content))
+  // Same for a live "Thinking" line, but only where the reasoning is shown.
+  const showReasoning = useStore($showReasoning)
+  const guidedChat = useOnboardingChatActive()
+  const thinkingLive = useAuiState(s => thinkingNarratesWait(s.message.content))
+  const thinkingNarrating = thinkingLive && showReasoning && !guidedChat
 
   // Streaming can lead busy by one view flush on the first turn of a fresh
   // chat. Honor that lead only while this session still has an armed turn
@@ -353,7 +365,7 @@ export const TurnActivityIndicator: FC = () => {
   // A live local-model load is a named wait too — it must not wait out the
   // quiet window (the load IS the story from second one).
   const active =
-    working && !awaitingInput && !toolNarrating && (Boolean(hint) || localLoad !== null || quietSince !== undefined)
+    working && !awaitingInput && !toolNarrating && (Boolean(hint) || localLoad !== null || (quietSince !== undefined && !thinkingNarrating))
 
   // Compaction owns the whole turn, so it keeps counting from the turn's start;
   // anything else counts from the moment the turn last produced something — the

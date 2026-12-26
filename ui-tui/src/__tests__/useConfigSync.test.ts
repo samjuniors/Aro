@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { DEFAULT_INDICATOR_STYLE } from '../app/interfaces.js'
 import { $uiState, resetUiState } from '../app/uiStore.js'
 import {
   applyDisplay,
@@ -104,7 +105,7 @@ describe('applyDisplay', () => {
     expect(setBell).toHaveBeenCalledWith(false)
     expect(s.inlineDiffs).toBe(true)
     expect(s.showReasoning).toBe(false)
-    expect(s.statusBar).toBe('top')
+    expect(s.statusBar).toBe('bottom')
     expect(s.streaming).toBe(true)
     expect(s.sections).toEqual({})
   })
@@ -157,10 +158,10 @@ describe('applyDisplay', () => {
 })
 
 describe('normalizeStatusBar', () => {
-  it('maps legacy bool + on alias to top/off', () => {
-    expect(normalizeStatusBar(true)).toBe('top')
+  it('maps legacy bool + on alias to bottom/off', () => {
+    expect(normalizeStatusBar(true)).toBe('bottom')
     expect(normalizeStatusBar(false)).toBe('off')
-    expect(normalizeStatusBar('on')).toBe('top')
+    expect(normalizeStatusBar('on')).toBe('bottom')
   })
 
   it('passes through the canonical enum', () => {
@@ -169,17 +170,17 @@ describe('normalizeStatusBar', () => {
     expect(normalizeStatusBar('bottom')).toBe('bottom')
   })
 
-  it('defaults missing/unknown values to top', () => {
-    expect(normalizeStatusBar(undefined)).toBe('top')
-    expect(normalizeStatusBar(null)).toBe('top')
-    expect(normalizeStatusBar('sideways')).toBe('top')
-    expect(normalizeStatusBar(42)).toBe('top')
+  it('defaults missing/unknown values to bottom', () => {
+    expect(normalizeStatusBar(undefined)).toBe('bottom')
+    expect(normalizeStatusBar(null)).toBe('bottom')
+    expect(normalizeStatusBar('sideways')).toBe('bottom')
+    expect(normalizeStatusBar(42)).toBe('bottom')
   })
 
   it('trims whitespace and folds case', () => {
     expect(normalizeStatusBar(' Bottom ')).toBe('bottom')
     expect(normalizeStatusBar('TOP')).toBe('top')
-    expect(normalizeStatusBar('  on  ')).toBe('top')
+    expect(normalizeStatusBar('  on  ')).toBe('bottom')
     expect(normalizeStatusBar('OFF')).toBe('off')
   })
 })
@@ -251,12 +252,12 @@ describe('normalizeIndicatorStyle', () => {
     expect(normalizeIndicatorStyle('UNICODE')).toBe('unicode')
   })
 
-  it('defaults to kaomoji for missing/unknown values', () => {
-    expect(normalizeIndicatorStyle(undefined)).toBe('kaomoji')
-    expect(normalizeIndicatorStyle(null)).toBe('kaomoji')
-    expect(normalizeIndicatorStyle('')).toBe('kaomoji')
-    expect(normalizeIndicatorStyle('sparkle')).toBe('kaomoji')
-    expect(normalizeIndicatorStyle(42)).toBe('kaomoji')
+  it('falls back to the default for missing/unknown values', () => {
+    expect(normalizeIndicatorStyle(undefined)).toBe(DEFAULT_INDICATOR_STYLE)
+    expect(normalizeIndicatorStyle(null)).toBe(DEFAULT_INDICATOR_STYLE)
+    expect(normalizeIndicatorStyle('')).toBe(DEFAULT_INDICATOR_STYLE)
+    expect(normalizeIndicatorStyle('sparkle')).toBe(DEFAULT_INDICATOR_STYLE)
+    expect(normalizeIndicatorStyle(42)).toBe(DEFAULT_INDICATOR_STYLE)
   })
 })
 

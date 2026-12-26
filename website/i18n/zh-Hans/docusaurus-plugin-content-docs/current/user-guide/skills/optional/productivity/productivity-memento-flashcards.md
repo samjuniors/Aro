@@ -77,7 +77,7 @@ Memento Flashcards 的用户响应风格：
 卡片存储在以下路径的 JSON 文件中：
 
 ```
-~/.aro/skills/productivity/memento-flashcards/data/cards.json
+~/.olyqa/skills/productivity/memento-flashcards/data/cards.json
 ```
 
 **切勿直接编辑此文件。** 始终使用 `memento_cards.py` 子命令。该脚本通过原子写入（先写入临时文件，再重命名）来防止数据损坏。
@@ -116,7 +116,7 @@ Statement: "{statement}"
 **第 2 步：** 调用脚本存储卡片：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py add \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py add \
   --question "What year did World War 2 end?" \
   --answer "1945" \
   --collection "History"
@@ -140,13 +140,13 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py a
 当用户想要复习时，获取所有到期卡片：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py due
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py due
 ```
 
 返回 `next_review_at <= now` 的卡片 JSON 数组。如需集合过滤：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py due --collection "History"
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py due --collection "History"
 ```
 
 **复习流程（自由文本评分）：**
@@ -179,7 +179,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py d
 5. 然后显示下一题。
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py rate \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py rate \
   --id CARD_ID --rating easy --user-answer "what the user said"
 ```
 
@@ -213,7 +213,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py r
 **第 2 步：** 获取字幕：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/youtube_quiz.py fetch VIDEO_ID
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/youtube_quiz.py fetch VIDEO_ID
 ```
 
 返回 `{"title": "...", "transcript": "..."}` 或错误信息。
@@ -263,7 +263,7 @@ Answer rules:
 **第 5 步：** 存储测验卡片：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py add-quiz \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py add-quiz \
   --video-id "VIDEO_ID" \
   --questions '[{"question":"...","answer":"..."},...]' \
   --collection "Quiz - Episode Title"
@@ -278,7 +278,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py a
 4. **重要：你必须先回复用户反馈，再做任何其他操作。** 显示评级、正确答案以及卡片下次到期时间。不要静默跳到下一题。保持简短、纯文本。示例："不太对。答案：&#123;answer&#125;。下次复习是明天。"
 5. **显示反馈后**，调用评级命令，然后在同一消息中显示下一题：
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py rate \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py rate \
   --id CARD_ID --rating easy --user-answer "what the user said"
 ```
 6. 重复。每个回答在进入下一题前必须收到可见反馈。
@@ -287,7 +287,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py r
 
 **导出：**
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py export \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py export \
   --output ~/flashcards.csv
 ```
 
@@ -295,7 +295,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py e
 
 **导入：**
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py import \
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py import \
   --file ~/flashcards.csv \
   --collection "Imported"
 ```
@@ -305,7 +305,7 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py i
 ### 统计
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py stats
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py stats
 ```
 
 返回包含以下字段的 JSON：
@@ -328,9 +328,9 @@ python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py s
 直接验证辅助脚本：
 
 ```bash
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py stats
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py add --question "Capital of France?" --answer "Paris" --collection "General"
-python3 ~/.aro/skills/productivity/memento-flashcards/scripts/memento_cards.py due
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py stats
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py add --question "Capital of France?" --answer "Paris" --collection "General"
+python3 ~/.olyqa/skills/productivity/memento-flashcards/scripts/memento_cards.py due
 ```
 
 如果从仓库检出进行测试，运行：

@@ -55,7 +55,7 @@ olyqa setup
 olyqa chat
 ```
 
-执行 `nix profile install` 后，`olyqa`、`hermes-agent` 和 `hermes-acp` 将出现在你的 PATH 中。之后的工作流与[标准安装](./installation.md)完全相同——`olyqa setup` 引导你完成提供商选择，`olyqa gateway install` 设置 launchd（macOS）或 systemd 用户服务，配置存放在 `~/.aro/`。
+执行 `nix profile install` 后，`olyqa`、`hermes-agent` 和 `hermes-acp` 将出现在你的 PATH 中。之后的工作流与[标准安装](./installation.md)完全相同——`olyqa setup` 引导你完成提供商选择，`olyqa gateway install` 设置 launchd（macOS）或 systemd 用户服务，配置存放在 `~/.olyqa/`。
 
 <details>
 <summary><strong>从本地克隆构建</strong></summary>
@@ -130,7 +130,7 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 :::
 
 :::tip addToSystemPackages
-设置 `addToSystemPackages = true` 有两个作用：将 `olyqa` CLI 添加到系统 PATH，**并**在系统范围内设置 `HERMES_HOME`，使交互式 CLI 与 gateway 服务共享状态（会话、技能、cron）。不设置此项时，在 shell 中运行 `olyqa` 会创建独立的 `~/.aro/` 目录。
+设置 `addToSystemPackages = true` 有两个作用：将 `olyqa` CLI 添加到系统 PATH，**并**在系统范围内设置 `HERMES_HOME`，使交互式 CLI 与 gateway 服务共享状态（会话、技能、cron）。不设置此项时，在 shell 中运行 `olyqa` 会创建独立的 `~/.olyqa/` 目录。
 :::
 
 ### 容器感知 CLI
@@ -143,7 +143,7 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 - 如果容器未运行，CLI 会短暂重试（交互式使用时显示 5 秒 spinner，脚本中静默等待 10 秒），然后以明确的错误退出——不会静默回退
 - 对于在 hermes 代码库上工作的开发者，设置 `HERMES_DEV=1` 可绕过容器路由，直接运行本地检出版本
 
-设置 `container.hostUsers` 可创建 `~/.aro` 到服务状态目录的符号链接，使主机 CLI 和容器共享会话、配置和记忆：
+设置 `container.hostUsers` 可创建 `~/.olyqa` 到服务状态目录的符号链接，使主机 CLI 和容器共享会话、配置和记忆：
 
 ```nix
 services.hermes-agent = {
@@ -502,7 +502,7 @@ sudo -u hermes HERMES_HOME=/var/lib/hermes/.hermes \
 
 ```bash
 olyqa mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-scp ~/.aro/mcp-tokens/my-oauth-server{,.client}.json \
+scp ~/.olyqa/mcp-tokens/my-oauth-server{,.client}.json \
     server:/var/lib/hermes/.hermes/mcp-tokens/
 # 确保：chown hermes:hermes，chmod 0600
 ```
@@ -564,7 +564,7 @@ scp ~/.aro/mcp-tokens/my-oauth-server{,.client}.json \
 主机                                    容器
 ────                                    ─────────
 /nix/store/...-hermes-agent-0.1.0  ──►  /nix/store/... (ro)
-~/.aro -> /var/lib/hermes/.hermes       （符号链接桥接，按 hostUsers）
+~/.olyqa -> /var/lib/hermes/.hermes       （符号链接桥接，按 hostUsers）
 /var/lib/hermes/                    ──►  /data/          (rw)
   ├── current-package -> /nix/store/...    （符号链接，每次重建更新）
   ├── .gc-root -> /nix/store/...           （防止 nix-collect-garbage）
@@ -857,7 +857,7 @@ nix build .#checks.x86_64-linux.config-roundtrip    # 合并脚本保留用户�
 | `container.image` | `str` | `"ubuntu:24.04"` | 基础镜像（运行时拉取） |
 | `container.extraVolumes` | `listOf str` | `[]` | 额外卷挂载（`host:container:mode`） |
 | `container.extraOptions` | `listOf str` | `[]` | 传递给 `docker create` 的额外参数 |
-| `container.hostUsers` | `listOf str` | `[]` | 获得 `~/.aro` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `olyqa` 组 |
+| `container.hostUsers` | `listOf str` | `[]` | 获得 `~/.olyqa` 符号链接（指向服务 stateDir）的交互式用户，自动加入 `olyqa` 组 |
 
 ---
 

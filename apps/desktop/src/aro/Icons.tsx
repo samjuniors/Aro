@@ -31,6 +31,7 @@ import {
   ClockCounterClockwise as PhClockCounterClockwise,
   Cloud as PhCloud,
   CloudArrowDown as PhCloudArrowDown,
+  Code as PhCode,
   Coins as PhCoins,
   Columns as PhColumns,
   Command as PhCommand,
@@ -45,6 +46,7 @@ import {
   FolderOpen as PhFolderOpen,
   GearSix as PhGearSix,
   GitBranch as PhGitBranch,
+  GitPullRequest as PhGitPullRequest,
   Globe as PhGlobe,
   type Icon as PhIcon,
   Keyboard as PhKeyboard,
@@ -302,6 +304,7 @@ export const IconShield = ph(PhShield)
 export const IconClock = ph(PhClock)
 export const IconCoin = ph(PhCoins)
 export const IconBranch = ph(PhGitBranch)
+export const IconPullRequest = ph(PhGitPullRequest)
 export const IconPlay = ph(PhPlay)
 export const IconPause = ph(PhPause)
 export const IconStop = ph(PhStop)
@@ -325,6 +328,7 @@ export const IconMic = ph(PhMicrophone)
 export const IconWave = ph(PhWaveform)
 export const IconHelp = ph(PhQuestion)
 export const IconGlobe = ph(PhGlobe)
+export const IconCode = ph(PhCode)
 export const IconCalendar = ph(PhCalendarBlank)
 export const IconMail = ph(PhEnvelope)
 export const IconBook = ph(PhBookOpen)

@@ -55,9 +55,15 @@ def _skin_set(key: str, value: str, skin: str | None) -> int:
         data = {"name": target, "description": f"{name} + custom {key}",
                 "colors": dict(resolved.colors), "branding": dict(resolved.branding),
                 "tool_prefix": resolved.tool_prefix}
+        for block in ("light_colors", "dark_colors"):
+            if getattr(resolved, block):
+                data[block] = dict(getattr(resolved, block))
     if not isinstance(data.get("colors"), dict):
         data["colors"] = {}
     data["colors"][key] = value
+    for block in ("light_colors", "dark_colors"):  # paired palettes overlay `colors`: keep them in step
+        if isinstance(data.get(block), dict) and key in data[block]:
+            data[block][key] = value
     data.setdefault("name", target)
     # Atomic write: write_text truncates with no fsync; safe_load("") → None → {} would
     # permanently lose the palette on the next set.

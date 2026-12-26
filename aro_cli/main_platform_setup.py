@@ -137,7 +137,7 @@ def cmd_whatsapp(args):
     _require_tty("whatsapp")
     from aro_cli.config import get_env_value, save_env_value
     from hermes_constants import find_node_executable, with_hermes_node_path
-    _say("", "☤ WhatsApp Setup", "=" * 50)
+    _say("", "◆ WhatsApp Setup", "=" * 50)
 
     wa_mode = _whatsapp_choose_mode(get_env_value, save_env_value)
     if wa_mode is None:
@@ -214,12 +214,12 @@ def cmd_whatsapp(args):
         _say("  Next steps:", "    1. Start the gateway:  olyqa gateway",
              "    2. Send a message to the bot's WhatsApp number",
              "    3. The agent will reply automatically", "",
-             "  Tip: Agent responses are prefixed with '☤ OLYQA Agent'")
+             "  Tip: Agent responses are prefixed with '◆ OLYQA Agent'")
     else:
         _say("  Next steps:", "    1. Start the gateway:  olyqa gateway",
              "    2. Open WhatsApp → Message Yourself",
              "    3. Type a message — the agent will reply", "",
-             "  Tip: Agent responses are prefixed with '☤ OLYQA Agent'",
+             "  Tip: Agent responses are prefixed with '◆ OLYQA Agent'",
              "  so you can tell them apart from your own messages.")
     _say("", "  Or install as a service: olyqa gateway install")
 

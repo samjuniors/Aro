@@ -1,12 +1,12 @@
 # Bitwarden Secrets Manager
 
-Pull API keys from [Bitwarden Secrets Manager](https://bitwarden.com/products/secrets-manager/) at process startup instead of storing them in plaintext inside `~/.aro/.env`. One bootstrap secret (a machine-account access token) replaces N per-provider keys, and rotating a credential becomes a single change in the Bitwarden web app.
+Pull API keys from [Bitwarden Secrets Manager](https://bitwarden.com/products/secrets-manager/) at process startup instead of storing them in plaintext inside `~/.olyqa/.env`. One bootstrap secret (a machine-account access token) replaces N per-provider keys, and rotating a credential becomes a single change in the Bitwarden web app.
 
 ## How it works
 
 1. You create a **machine account** in Bitwarden Secrets Manager, give it read access to a project, and generate an **access token**.
-2. OLYQA stores that single token in `~/.aro/.env` as `BWS_ACCESS_TOKEN`.
-3. Every time `olyqa` (or the gateway, or a cron job) starts, after `~/.aro/.env` has loaded, OLYQA calls `bws secret list <project_id>` and sets the returned keys into `os.environ`.
+2. OLYQA stores that single token in `~/.olyqa/.env` as `BWS_ACCESS_TOKEN`.
+3. Every time `olyqa` (or the gateway, or a cron job) starts, after `~/.olyqa/.env` has loaded, OLYQA calls `bws secret list <project_id>` and sets the returned keys into `os.environ`.
 4. By default OLYQA **overrides** values already in your environment, so Bitwarden is the source of truth — rotate a key once in the web app and every OLYQA process picks it up on next start. Flip `override_existing: false` in config if you want `.env` to win instead.
 
 OLYQA honors a `bws` executable on `PATH` before checking PM selection.
@@ -42,7 +42,7 @@ olyqa secrets bitwarden setup
 It will:
 
 1. If `bws` is absent, request its pinned package from PM.
-2. Prompt you for the access token (input is hidden). Stored in `~/.aro/.env` as `BWS_ACCESS_TOKEN`.
+2. Prompt you for the access token (input is hidden). Stored in `~/.olyqa/.env` as `BWS_ACCESS_TOKEN`.
 3. Ask which Bitwarden region your machine account belongs to — **US Cloud**, **EU Cloud**, or **self-hosted / custom URL**. Stored in `config.yaml` as `secrets.bitwarden.server_url` and passed to `bws` as `BWS_SERVER_URL`.
 4. List the projects the machine account can see; pick one. Stored in `config.yaml` as `secrets.bitwarden.project_id`.
 5. Test-fetch the project's secrets and show you which env vars will resolve.
@@ -98,7 +98,7 @@ The command probes Bitwarden with the new token **before** writing anything — 
 
 ## Configuration
 
-Defaults in `~/.aro/config.yaml`:
+Defaults in `~/.olyqa/config.yaml`:
 
 ```yaml
 secrets:
@@ -122,7 +122,7 @@ secrets:
 | `project_id` | `""` | UUID of the project to sync from. |
 | `server_url` | `""` | Bitwarden region or self-hosted endpoint. Empty = `bws` default (US Cloud, `https://vault.bitwarden.com`). Set to `https://vault.bitwarden.eu` for EU Cloud, or your own URL for self-hosted. Plumbed into the `bws` subprocess as `BWS_SERVER_URL`. |
 | `cache_ttl_seconds` | `300` | How long an in-process or disk fetch result is reused. Set to `0` to disable fresh-cache reuse. |
-| `encrypted_cache.enabled` | `false` | Store the last successful fetch in an AES-GCM encrypted cache at `~/.aro/cache/bws_cache.enc.json`. |
+| `encrypted_cache.enabled` | `false` | Store the last successful fetch in an AES-GCM encrypted cache at `~/.olyqa/cache/bws_cache.enc.json`. |
 | `encrypted_cache.max_stale_seconds` | `0` | When encrypted caching is enabled, allow that cache to be used only after network/timeout failures, up to this age. Authentication failures never use stale secrets. A successful encrypted write removes the legacy plaintext `cache/bws_cache.json`. |
 | `override_existing` | `true` | When true, Bitwarden values overwrite anything already in env (so rotation in the web app actually takes effect). Flip to `false` if you want `.env` / shell exports to win locally. |
 | `auto_install` | `true` | Requests the PM-pinned `bws` package when no binary exists. PM's lazy-install policy also applies. |
@@ -151,7 +151,7 @@ Startup warnings now include a `→` remediation line telling you exactly which 
 
 ## When NOT to use this
 
-- **Single-machine personal setups** where `~/.aro/.env` is fine. You're trading one credential for another and adding a network dependency at startup.
+- **Single-machine personal setups** where `~/.olyqa/.env` is fine. You're trading one credential for another and adding a network dependency at startup.
 - **Air-gapped environments** that can't reach `api.bitwarden.com`.
 - **CI/CD** where the existing secrets-injection mechanism (GitHub Actions secrets, Vault, etc.) is already set up — pick one path, not two.
 

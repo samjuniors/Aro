@@ -45,7 +45,7 @@ What makes OLYQA different:
 
 **This skill is a hub.** The body covers identity, quick start, spawning/orchestration, and hard invariants. Everything else lives in reference files — **load the matching reference (below) before answering**; do not answer detail questions from the body alone.
 
-**Docs:** https://hermes-agent.nousresearch.com/docs/
+**Docs:** https://github.com/samjuniors/OLYQA/tree/OLYQA/website/docs/
 
 ## Scope & Verification
 
@@ -85,21 +85,21 @@ olyqa proxy                   # OpenAI-compatible local proxy backed by your OAu
 ## Key Paths
 
 ```
-~/.aro/config.yaml       Main configuration (settings — never secrets)
-~/.aro/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
+~/.olyqa/config.yaml       Main configuration (settings — never secrets)
+~/.olyqa/.env              API keys and secrets ONLY (under $HERMES_HOME if set)
 $HERMES_HOME/skills/        Installed skills
-~/.aro/skins/            Custom themes (see references/themes.md)
-~/.aro/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
-~/.aro/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
-~/.aro/pets/             Installed pet mascots (see references/petdex.md)
-~/.aro/state.db          Canonical session store (SQLite + FTS5)
-~/.aro/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
-~/.aro/logs/             Gateway and error logs
-~/.aro/auth.json         OAuth tokens and credential pools
-~/.aro/hermes-agent/     Source code (if git-installed)
+~/.olyqa/skins/            Custom themes (see references/themes.md)
+~/.olyqa/desktop-plugins/  Desktop app UI plugins (see references/desktop-plugins.md)
+~/.olyqa/tui-widgets/      TUI widget apps (see references/tui-widgets.md)
+~/.olyqa/pets/             Installed pet mascots (see references/petdex.md)
+~/.olyqa/state.db          Canonical session store (SQLite + FTS5)
+~/.olyqa/sessions/         Gateway routing index, request dumps, *.jsonl transcripts
+~/.olyqa/logs/             Gateway and error logs
+~/.olyqa/auth.json         OAuth tokens and credential pools
+~/.olyqa/hermes-agent/     Source code (if git-installed)
 ```
 
-Profiles use `~/.aro/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.aro`.
+Profiles use `~/.olyqa/profiles/<name>/` with the same layout. When a profile is active, resolve the real home from `$HERMES_HOME` — never hardcode `~/.olyqa`.
 
 ## Routing Table — load the reference for the task
 

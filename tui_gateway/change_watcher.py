@@ -11,20 +11,23 @@ from .method_ctx import HandlerRegistry, bind_module
 _registry = HandlerRegistry()
 
 
+def _skin_payload(skin) -> dict:
+    # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
+    return {
+        "name": skin.name, "colors": skin.colors,
+        "light_colors": skin.light_colors, "dark_colors": skin.dark_colors,
+        "branding": skin.branding, "banner_logo": skin.banner_logo,
+        "banner_hero": skin.banner_hero, "tool_prefix": skin.tool_prefix,
+        "help_header": (skin.branding or {}).get("help_header", ""),
+        # Raw user CSS for the desktop GUI's <style> tag (32 KiB cap in the skin engine).
+        "customCSS": skin.custom_css}
+
+
 def resolve_skin() -> dict:
     try:
         from hermes_cli.skin_engine import init_skin_from_config, get_active_skin
         init_skin_from_config(_load_cfg())
-        skin = get_active_skin()
-        # light/dark are paired palettes: the TUI prefers the block matching terminal polarity.
-        return {
-            "name": skin.name, "colors": skin.colors,
-            "light_colors": skin.light_colors, "dark_colors": skin.dark_colors,
-            "branding": skin.branding, "banner_logo": skin.banner_logo,
-            "banner_hero": skin.banner_hero, "tool_prefix": skin.tool_prefix,
-            "help_header": (skin.branding or {}).get("help_header", ""),
-            # Raw user CSS for the desktop GUI's <style> tag (32 KiB cap in the skin engine).
-            "customCSS": skin.custom_css}
+        return _skin_payload(get_active_skin())
     except Exception:
         return {}
 

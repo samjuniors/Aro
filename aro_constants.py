@@ -50,7 +50,7 @@ _HERMES_HOME_OVERRIDE: ContextVar[str | object] = ContextVar("_HERMES_HOME_OVERR
 # TUI busy-indicator styles (CLI /indicator, TUI gateway config, /help registry).
 # Keep in sync with INDICATOR_STYLES / DEFAULT_INDICATOR_STYLE in ui-tui/src/app/interfaces.ts.
 INDICATOR_STYLES: tuple[str, ...] = ("ascii", "emoji", "kaomoji", "unicode")
-DEFAULT_INDICATOR_STYLE: str = "kaomoji"
+DEFAULT_INDICATOR_STYLE: str = "unicode"
 
 
 def set_hermes_home_override(path: str | Path | None) -> Token:
@@ -78,21 +78,52 @@ def _expand_hermes_home(path: str) -> Path:
     return Path(os.path.expanduser(os.path.expandvars(path)))
 
 
+#: OLYQA's home folder name: ``~/.olyqa`` on POSIX, ``%LOCALAPPDATA%\olyqa`` on Windows.
+HOME_DIR_NAME = "olyqa"
+#: The pre-1.0.0 name (``~/.aro``); installers copy its user data over once (aro_migration.py).
+LEGACY_HOME_DIR_NAME = "aro"
+
+
+def platform_home_dir_name(name: str = HOME_DIR_NAME) -> str:
+    """``.olyqa`` on POSIX, ``olyqa`` on Windows (the leaf folder name of the default home)."""
+    return name if sys.platform == "win32" else "." + name
+
+
+#: What makes a pre-1.0.0 ``~/.aro`` a real home (not a stray empty folder).
+_LEGACY_HOME_MARKERS = ("config.yaml", ".env", "state.db", "hermes-agent")
+
+
 def _get_platform_default_hermes_home() -> Path:
     """Return the OLYQA platform default with the literal data-directory suffix.
 
+    ``~/.olyqa`` (``%LOCALAPPDATA%\\olyqa``). An install made before 1.0.0 that was updated in place
+    still lives in ``~/.aro``; it keeps using it until ``~/.olyqa`` exists (a reinstall copies the
+    data over and creates it), so an update never strands the user's data.
     Never falls back to ~/.hermes: that belongs to a separate upstream Hermes Agent install.
     """
     suffix = os.environ.get("ARO_DATA_DIR_SUFFIX") or os.environ.get("HERMES_DATA_DIR_SUFFIX", "")
     if sys.platform == "win32":
         local_appdata = os.environ.get("LOCALAPPDATA", "").strip()
         base = Path(local_appdata) if local_appdata else Path.home() / "AppData" / "Local"
-        return base / ("aro" + suffix)
-    return Path.home() / (".aro" + suffix)
+    else:
+        base = Path.home()
+    return _home_under(base, suffix)
+
+
+def _home_under(base: Path, suffix: str = "") -> Path:
+    """``<base>/.olyqa``, or ``<base>/.aro`` while only a pre-1.0.0 home exists there."""
+    home = base / (platform_home_dir_name() + suffix)
+    legacy = base / (platform_home_dir_name(LEGACY_HOME_DIR_NAME) + suffix)
+    try:
+        if not home.is_dir() and any((legacy / m).exists() for m in _LEGACY_HOME_MARKERS):
+            return legacy
+    except OSError:
+        pass
+    return home
 
 
 def sudo_invoker_default_home() -> Path | None:
-    """The invoking user's native ``~/.aro`` when this process is root under ``sudo``, else None.
+    """The invoking user's native ``~/.olyqa`` when this process is root under ``sudo``, else None.
 
     sudo strips HERMES_HOME and sets HOME=/root, so the process's own default is root's; the profile
     store and the system service being operated on belong to SUDO_USER.
@@ -105,7 +136,7 @@ def sudo_invoker_default_home() -> Path | None:
     import pwd
 
     try:
-        return Path(pwd.getpwnam(sudo_user).pw_dir) / ".aro"
+        return _home_under(Path(pwd.getpwnam(sudo_user).pw_dir))
     except KeyError:  # SUDO_USER not in passwd (chroot/container)
         return None
 
@@ -1406,7 +1437,7 @@ def partial_update_hint(exc: BaseException) -> list[str]:
         "and a related one was not.",
         "Re-run the update to bring the whole tree to the same version:",
         "    olyqa update",
-        "If that also fails, reinstall: https://hermes-agent.nousresearch.com",
+        "If that also fails, reinstall: https://github.com/samjuniors/OLYQA",
     ]
 
 

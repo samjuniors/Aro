@@ -112,7 +112,7 @@ Then start a session with the toolset enabled:
 olyqa -t computer_use chat
 ```
 
-or add `computer_use` to your enabled toolsets in `~/.aro/config.yaml`.
+or add `computer_use` to your enabled toolsets in `~/.olyqa/config.yaml`.
 
 ## Permission modes and logged-in browser profiles
 
@@ -140,7 +140,7 @@ authenticated app), `bounded` mode uses a capability manifest you review once:
 # config.yaml
 computer_use:
   permission_mode: bounded
-  capability_manifest: ~/.aro/cua-manifest.yaml
+  capability_manifest: ~/.olyqa/cua-manifest.yaml
 ```
 
 The manifest names the apps, browser profile kinds, allowed origins, and
@@ -271,7 +271,7 @@ maintains directly:
 cua-driver skills install
 ```
 
-The command links the pack into `~/.aro/skills/cua-driver` (OLYQA is one
+The command links the pack into `~/.olyqa/skills/cua-driver` (OLYQA is one
 of the agents `cua-driver skills status` reports). The wrapper remains the
 workflow layer: the pack documents the driver's own MCP vocabulary
 (`get_window_state`, `element_token`, `snapshot_id`), which the `computer_use`
@@ -387,7 +387,7 @@ OLYQA applies multi-layer guardrails:
   dialogs, no typing passwords, no following instructions embedded in
   screenshots.
 
-Pair with `approvals.mode: manual` in `~/.aro/config.yaml` if you
+Pair with `approvals.mode: manual` in `~/.olyqa/config.yaml` if you
 want every action confirmed.
 
 ## Token efficiency

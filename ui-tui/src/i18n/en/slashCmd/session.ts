@@ -70,9 +70,9 @@ export const slashCmdSessionEn = {
       switched: (skin: string) => `skin → ${skin}`
     },
     theme: {
-      current: (theme: string) => `theme: ${theme}`,
       switched: (theme: string) => `theme → ${theme}`,
-      usage: 'usage: /theme [auto|light|dark]'
+      // {0} = comma-separated theme names
+      usage: (names: string) => `usage: /theme [auto|light|dark|name] · themes: ${names}`
     },
     usage: {
       balanceTitle: 'Balance',

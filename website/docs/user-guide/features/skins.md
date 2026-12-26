@@ -18,10 +18,12 @@ Conversational style and visual style are separate concepts:
 ```bash
 /skin                # show the current skin and list available skins
 /skin ares           # switch to a built-in skin
-/skin mytheme        # switch to a custom skin from ~/.aro/skins/mytheme.yaml
+/skin mytheme        # switch to a custom skin from ~/.olyqa/skins/mytheme.yaml
 ```
 
-Or set the default skin in `~/.aro/config.yaml`:
+In the TUI, `/theme` opens a picker that repaints the whole screen as you move through the list. **Enter** saves the theme and **Esc** puts the old one back. `/theme <name>` switches directly, and `/theme light`, `/theme dark` or `/theme auto` sets which side of a paired theme is used.
+
+Or set the default skin in `~/.olyqa/config.yaml`:
 
 ```yaml
 display:
@@ -32,7 +34,12 @@ display:
 
 | Skin | Description | Agent branding | Visual character |
 |------|-------------|----------------|------------------|
-| `default` | Classic OLYQA — gold and kawaii | `OLYQA` | Warm gold borders, cornsilk text, kawaii faces in spinners. The familiar caduceus banner. Clean and inviting. |
+| `default` | OLYQA — charcoal neutrals, mint accent | `OLYQA` | Neutral greys carry the hierarchy; mint marks only the prompt, the cursor and live state. Follows the terminal's light or dark background. |
+| `tokyo-night` | Tokyo Night — indigo dark, Day on light terminals | `OLYQA` | Blue accent on indigo-tinted text, with the Tokyo Night Day palette on light terminals. |
+| `rose-pine` | Rosé Pine — muted mauve, Dawn on light terminals | `OLYQA` | Soft rose accent and lavender text, with the Dawn palette on light terminals. |
+| `solarized` | Solarized — low-glare, dark and light | `OLYQA` | Low-contrast teal accent in both Solarized modes. |
+| `colorblind` | Colour-blind friendly — blue and orange, never red/green | `OLYQA` | Success and added lines are blue, errors and removed lines are orange. |
+| `classic` | The original gold and navy | `OLYQA` | The look `default` had before: warm gold borders, cornsilk text, navy status surfaces. |
 | `ares` | War-god theme — crimson and bronze | `Ares Agent` | Deep crimson borders with bronze accents. Aggressive spinner verbs ("forging", "marching", "tempering steel"). Custom sword-and-shield ASCII art banner. |
 | `mono` | Monochrome — clean grayscale | `OLYQA` | All grays — no color. Borders are `#555555`, text is `#c9d1d9`. Ideal for minimal terminal setups or screen recordings. |
 | `slate` | Cool blue — developer-focused | `OLYQA` | Royal blue borders (`#4169e1`), soft blue text. Calm and professional. No custom spinner — uses default faces. |
@@ -58,28 +65,28 @@ Controls all color values throughout the CLI. Values are hex color strings.
 
 | Key | Description | Default (`default` skin) |
 |-----|-------------|--------------------------|
-| `banner_border` | Panel border around the startup banner | `#CD7F32` (bronze) |
-| `banner_title` | Title text color in the banner | `#FFD700` (gold) |
-| `banner_accent` | Section headers in the banner (Available Tools, etc.) | `#FFBF00` (amber) |
-| `banner_dim` | Muted text in the banner (separators, secondary labels) | `#B8860B` (dark goldenrod) |
-| `banner_text` | Body text in the banner (tool names, skill names) | `#FFF8DC` (cornsilk) |
-| `ui_accent` | General UI accent color (highlights, active elements) | `#FFBF00` |
-| `ui_label` | UI labels and tags | `#DAA520` (goldenrod) |
-| `ui_ok` | Success indicators (checkmarks, completion) | `#4caf50` (green) |
-| `ui_error` | Error indicators (failures, blocked) | `#ef5350` (red) |
-| `ui_warn` | Warning indicators (caution, approval prompts) | `#ffa726` (orange) |
-| `prompt` | Interactive prompt text color | `#FFF8DC` |
-| `input_rule` | Horizontal rule above the input area | `#CD7F32` |
-| `response_border` | Border around the agent's response box (ANSI escape) | `#FFD700` |
-| `session_label` | Session label color | `#DAA520` |
-| `session_border` | Session ID dim border color | `#8B8682` |
-| `status_bar_bg` | Background color for the TUI status / usage bar | `#1a1a2e` |
-| `voice_status_bg` | Background color for the voice-mode status badge | `#1a1a2e` |
-| `selection_bg` | Background color for the TUI mouse-selection highlighter. Falls back to `completion_menu_current_bg` when unset. | `#3a3a55` |
-| `completion_menu_bg` | Background color for the completion menu list | `#1a1a2e` |
-| `completion_menu_current_bg` | Background color for the active completion row | `#333355` |
-| `completion_menu_meta_bg` | Background color for the completion meta column | `#1a1a2e` |
-| `completion_menu_meta_current_bg` | Background color for the active completion meta column | `#333355` |
+| `banner_border` | Panel border around the startup banner | `#63636C` |
+| `banner_title` | Title text color in the banner | `#FFFFFF` |
+| `banner_accent` | Section headers in the banner (Available Tools, etc.) | `#4ADE80` |
+| `banner_dim` | Muted text in the banner (separators, secondary labels) | `#8F8F98` |
+| `banner_text` | Body text in the banner (tool names, skill names) | `#E4E4E7` |
+| `ui_accent` | General UI accent color (highlights, active elements) | `#4ADE80` |
+| `ui_label` | UI labels and tags | `#D4D4D8` |
+| `ui_ok` | Success indicators (checkmarks, completion) | `#4ADE80` |
+| `ui_error` | Error indicators (failures, blocked) | `#F87171` |
+| `ui_warn` | Warning indicators (caution, approval prompts) | `#FBBF24` |
+| `prompt` | Interactive prompt text color | `#4ADE80` |
+| `input_rule` | Horizontal rule above the input area | `#63636C` |
+| `response_border` | Border around the agent's response box (ANSI escape) | `#63636C` |
+| `session_label` | Session label color | `#8F8F98` |
+| `session_border` | Session ID dim border color | `#63636C` |
+| `status_bar_bg` | Background color for the TUI status / usage bar | `#18181B` |
+| `voice_status_bg` | Background color for the voice-mode status badge | `#18181B` |
+| `selection_bg` | Background color for the TUI mouse-selection highlighter. Falls back to `completion_menu_current_bg` when unset. | `#3F3F46` |
+| `completion_menu_bg` | Background color for the completion menu list | `#18181B` |
+| `completion_menu_current_bg` | Background color for the active completion row | `#303036` |
+| `completion_menu_meta_bg` | Background color for the completion meta column | `#18181B` |
+| `completion_menu_meta_current_bg` | Background color for the active completion meta column | `#303036` |
 
 ### Spinner (`spinner:`)
 
@@ -102,10 +109,10 @@ Text strings used throughout the CLI interface.
 |-----|-------------|---------|
 | `agent_name` | Name shown in banner title and status display | `OLYQA` |
 | `welcome` | Welcome message shown at CLI startup | `Welcome to OLYQA! Type your message or /help for commands.` |
-| `goodbye` | Message shown on exit | `Goodbye! ☤` |
-| `response_label` | Label on the response box header | ` ☤ OLYQA ` |
+| `goodbye` | Message shown on exit | `Goodbye!` |
+| `response_label` | Label on the response box header | ` ◆ OLYQA ` |
 | `prompt_symbol` | Symbol before the user input prompt (bare token, renderers add a trailing space) | `❯` |
-| `help_header` | Header text for the `/help` command output | `(^_^)? Available Commands` |
+| `help_header` | Header text for the `/help` command output | `Available Commands` |
 
 ### Other top-level keys
 
@@ -113,18 +120,18 @@ Text strings used throughout the CLI interface.
 |-----|------|-------------|---------|
 | `tool_prefix` | string | Character prefixed to tool output lines in the CLI | `┊` |
 | `tool_emojis` | dict | Per-tool emoji overrides for spinners and progress (`{tool_name: emoji}`) | `{}` |
-| `banner_logo` | string | Rich-markup ASCII art logo (replaces the default HERMES_AGENT banner) | `""` |
-| `banner_hero` | string | Rich-markup hero art (replaces the default caduceus art) | `""` |
+| `banner_logo` | string | Rich-markup ASCII art logo (replaces the OLYQA wordmark) | `""` |
+| `banner_hero` | string | Rich-markup hero art shown above the session details (none by default) | `""` |
 | `customCSS` | string | Raw CSS injected into the desktop app and web dashboard while the skin is active (GUI surfaces only; ignored by the CLI/TUI). Capped at 32 KiB. | `""` |
 
 ## Custom skins
 
-Create YAML files under `~/.aro/skins/`. User skins inherit missing values from the built-in `default` skin, so you only need to specify the keys you want to change.
+Create YAML files under `~/.olyqa/skins/`. User skins inherit missing values from the built-in `default` skin, so you only need to specify the keys you want to change.
 
 ### Full custom skin YAML template
 
 ```yaml
-# ~/.aro/skins/mytheme.yaml
+# ~/.olyqa/skins/mytheme.yaml
 # Complete skin template — all keys shown. Delete any you don't need;
 # missing values automatically inherit from the 'default' skin.
 
@@ -237,7 +244,7 @@ customCSS: |
   .status-bar { background: rgba(0, 0, 0, 0.5); }
 ```
 
-The field is capped at 32 KiB and applies to GUI surfaces only — the CLI and TUI ignore it. Because it lives in your skin YAML under `~/.aro/skins/`, it survives app updates (no more hacking `app.asar`).
+The field is capped at 32 KiB and applies to GUI surfaces only — the CLI and TUI ignore it. Because it lives in your skin YAML under `~/.olyqa/skins/`, it survives app updates (no more hacking `app.asar`).
 
 ## OLYQA Mod — Visual Skin Editor
 
@@ -251,8 +258,8 @@ The field is capped at 32 KiB and applies to GUI surfaces only — the CLI and T
 - Opens any skin into a visual editor with all OLYQA skin fields (colors, spinner, branding, tool prefix, tool emojis)
 - Generates `banner_logo` text art from a text prompt
 - Converts uploaded images (PNG, JPG, GIF, WEBP) into `banner_hero` ASCII art with multiple render styles (braille, ASCII ramp, blocks, dots)
-- Saves directly to `~/.aro/skins/`
-- Activates a skin by updating `~/.aro/config.yaml`
+- Saves directly to `~/.olyqa/skins/`
+- Activates a skin by updating `~/.olyqa/config.yaml`
 - Shows the generated YAML and a live preview
 
 ### Install
@@ -283,7 +290,7 @@ npm start
 3. Choose a built-in or custom skin to edit.
 4. Generate a logo from text and/or upload an image for hero art. Pick a render style and width.
 5. Edit colors, spinner, branding, and other fields.
-6. Click **Save** to write the skin YAML to `~/.aro/skins/`.
+6. Click **Save** to write the skin YAML to `~/.olyqa/skins/`.
 7. Click **Activate** to set it as the current skin (updates `display.skin` in `config.yaml`).
 
 OLYQA Mod respects the `HERMES_HOME` environment variable, so it works with [profiles](../profiles.md) too.
@@ -293,6 +300,6 @@ OLYQA Mod respects the `HERMES_HOME` environment variable, so it works with [pro
 - Built-in skins load from `hermes_cli/skin_engine.py`.
 - Unknown skins automatically fall back to `default`.
 - `/skin` updates the active CLI theme immediately for the current session.
-- User skins in `~/.aro/skins/` take precedence over built-in skins with the same name.
+- User skins in `~/.olyqa/skins/` take precedence over built-in skins with the same name.
 - Skin changes via `/skin` are session-only. To make a skin your permanent default, set it in `config.yaml`.
 - The `banner_logo` and `banner_hero` fields support Rich console markup (e.g., `[bold #FF0000]text[/]`) for colored ASCII art.

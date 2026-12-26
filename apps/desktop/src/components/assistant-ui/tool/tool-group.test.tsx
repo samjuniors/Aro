@@ -369,6 +369,22 @@ afterEach(() => {
   clearDismissedToolRows()
 })
 
+describe('a lone tool row', () => {
+  it('speaks in the present tense until its result lands', async () => {
+    const pending = pendingOnlyMessage()
+    const { container, rerender } = render(<GroupHarness message={pending} />)
+    const label = () => container.querySelector('[data-aro-tool-card] button')?.textContent
+
+    await waitFor(() => expect(label()).toMatch(/^Running /))
+
+    assert(pending.role === 'assistant')
+    const done = { ...pending, content: pending.content.map(part => ({ ...part, result: { exit_code: 0 } })) }
+    rerender(<GroupHarness message={done as ThreadMessage} />)
+
+    await waitFor(() => expect(label()).toMatch(/^Ran /))
+  })
+})
+
 describe('settled tool run', () => {
   it('collapses to a summary line naming the work', async () => {
     const { container } = render(<GroupHarness message={settledRunMessage()} />)
@@ -523,6 +539,32 @@ describe('tool run left unresolved', () => {
 })
 
 describe('flat tool list approval surfacing', () => {
+  it('says only what finished while a command waits for approval', async () => {
+    setApprovalRequest({ command: 'rm -rf /tmp/x', description: 'dangerous command', sessionId: 'sess-1' })
+    const { container } = render(<GroupHarness message={groupedPendingMessage()} />)
+
+    await screen.findByRole('button', { name: /Allow once/ })
+    const summary = container.querySelector('[data-tool-summary]')?.textContent
+    expect(summary).toMatch(/hosts/)
+    expect(summary).not.toMatch(/run|ran/i)
+    expect(container.querySelector('[data-tool-ticker]')).toBeNull()
+  })
+
+  it('leaves a waiting command to its approval card and keeps finished ones on screen', async () => {
+    setApprovalRequest({ command: 'sleep 10', description: 'slow command', sessionId: 'sess-1' })
+    const pending = pendingOnlyMessage()
+    const { container, rerender } = render(<GroupHarness message={pending} />)
+
+    await screen.findByRole('button', { name: /Allow once/ })
+    expect(container.querySelector('[data-tool-group]')?.getAttribute('aria-hidden')).toBe('true')
+
+    assert(pending.role === 'assistant')
+    const done = { ...pending, content: pending.content.map(part => ({ ...part, result: { exit_code: 0 } })) }
+    rerender(<GroupHarness message={done as ThreadMessage} />)
+
+    await waitFor(() => expect(container.querySelector('[data-tool-group]')?.getAttribute('aria-hidden')).toBeNull())
+  })
+
   it('keeps the approval visible in the same host when tool rows arrive', async () => {
     setApprovalRequest({ command: 'rm -rf /tmp/x', description: 'dangerous command', sessionId: 'sess-1' })
     const message = groupedPendingMessage()

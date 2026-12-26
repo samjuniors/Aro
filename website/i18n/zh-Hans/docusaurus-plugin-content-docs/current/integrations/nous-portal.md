@@ -62,7 +62,7 @@ Portal 代理了来自整个生态系统的精选 agentic 模型目录——统�
 
 ### 凭证不落入 dotfiles
 
-由于所有请求都通过一个经 OAuth 认证的 Portal 会话路由，你不会积累一个包含十几个长期 API 密钥的 `.env` 文件。磁盘上唯一的凭证是 `~/.aro/auth.json` 中的 refresh token（刷新令牌），OLYQA 会在每次请求时从中生成短期 JWT——详见下方[令牌处理](#token-handling)。
+由于所有请求都通过一个经 OAuth 认证的 Portal 会话路由，你不会积累一个包含十几个长期 API 密钥的 `.env` 文件。磁盘上唯一的凭证是 `~/.olyqa/auth.json` 中的 refresh token（刷新令牌），OLYQA 会在每次请求时从中生成短期 JWT——详见下方[令牌处理](#token-handling)。
 
 ### 跨平台一致性
 
@@ -94,9 +94,9 @@ olyqa setup --portal
 一次性完成全部配置：
 
 1. 打开浏览器跳转至 portal.nousresearch.com 进行 OAuth 登录
-2. 将 refresh token 存储至 `~/.aro/auth.json`
+2. 将 refresh token 存储至 `~/.olyqa/auth.json`
 3. 让你从精选列表中选择一个 Nous 模型（也可跳过以保留当前模型）
-4. 在 `~/.aro/config.yaml` 中将 Nous 设为推理提供商（当你选择模型时）
+4. 在 `~/.olyqa/config.yaml` 中将 Nous 设为推理提供商（当你选择模型时）
 5. 开启 Tool Gateway（网页、图像、TTS、浏览器路由）
 6. 返回终端，即可运行 `olyqa chat`
 
@@ -199,7 +199,7 @@ Tool Gateway 是按工具单独选择启用的，而非全部或全不。完整�
 
 ## 配置参考
 
-运行 `olyqa setup --portal` 后，`~/.aro/config.yaml` 将如下所示：
+运行 `olyqa setup --portal` 后，`~/.olyqa/config.yaml` 将如下所示：
 
 ```yaml
 model:
@@ -224,7 +224,7 @@ browser:
   backend: nous
 ```
 
-OAuth refresh token 单独存储在 `~/.aro/auth.json`（不在 `config.yaml` 中——凭证与配置有意分开存放）。
+OAuth refresh token 单独存储在 `~/.olyqa/auth.json`（不在 `config.yaml` 中——凭证与配置有意分开存放）。
 
 ## 令牌处理
 

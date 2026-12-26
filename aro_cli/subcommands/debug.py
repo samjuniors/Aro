@@ -22,7 +22,6 @@ Examples:
     olyqa debug share --expire 30  Keep dpaste.com fallback pastes for 30 days
     olyqa debug share --local      Print report locally (no upload)
     olyqa debug share --no-redact  Disable upload-time secret redaction
-    olyqa debug share --nous       Upload to Nous-internal storage (private)
     olyqa debug delete <url>       Delete a previously uploaded paste
 """)
     debug_sub = debug_parser.add_subparsers(dest="debug_command")

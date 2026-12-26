@@ -13,41 +13,6 @@ export const en: Translations = {
       message: 'This file does not exist — it may have been deleted or moved, or it lives on another machine.'
     }
   },
-  sharedMetrics: {
-    consentTitle: 'Help improve OLYQA?',
-    consentBody:
-      'Shared metrics contain only bounded counters. Never prompts, files, paths or error text. Collection is local. Sending them to Nous is a separate opt-in.',
-    whatIsCollected: 'What is collected',
-    collectedIntro: 'Only bounded counters:',
-    collectedActivity: 'Activity, session length, outcomes and error classes',
-    collectedModels: 'Model routes and token totals',
-    collectedNames: 'Built-in tool, command and catalog names',
-    collectedMilestones: 'Bucketed setup counts',
-    collectedReliability: 'Update results and timing, crashes, startup and reply speed, messaging-platform health',
-    collectedUsage:
-      'How OLYQA gets used: agent accuracy and efficiency (edit matches, loops, recoveries, tokens and tool calls per task, cache breaks), active time per surface and Desktop mode, which app areas, actions and settings are used, closed quickly or switched off, and provider setup outcomes',
-    collectedMachine:
-      'Coarse machine facts: RAM range, GPU type, OLYQA version age and release channel, updates behind, whether a local model server is used',
-    installId:
-      'Sending uploads each daily package to the Nous telemetry service. Packages carry this profile’s install ID: a stable random UUID with no personal information, reset by deleting the shared-metrics directory.',
-    consentWindow:
-      'Only packages whose entire collection period falls inside a recorded consent window are ever sent — data from before you opt in, or from any gap while sending was off, stays on this machine. Sending can be turned off again at any time.',
-    readDocs: 'Read the full details',
-    share: 'Collect and send to Nous',
-    local: 'Collect locally only',
-    off: 'No thanks',
-    changeLater: 'You can change this any time in Settings → Safety.',
-    saveFailed: 'Couldn’t save your choice',
-    collectLabel: 'Collect usage stats',
-    collectDesc: 'Bounded counters kept on this device. Never prompts, files, paths or error text.',
-    sendLabel: 'Send usage stats to Nous',
-    sendDesc:
-      'Upload each daily package to the Nous telemetry service. Only data from inside a consent window is sent. Needs collection on.',
-    unavailable: 'Update the OLYQA backend to change this setting.',
-    stripBody: 'Bounded counters only, never prompts or files.',
-    stripChoices: { share: 'Send to Nous', local: 'Local only', off: 'No thanks' },
-    stripDetails: 'Details'
-  },
   // English editorial copy stays in the shipped JSONL; other locales override it.
   intro: { stock: {}, custom: () => [] },
   connectors: {
@@ -3436,7 +3401,7 @@ export const en: Translations = {
     deleted: 'Cron deleted',
     created: 'Cron created',
     updated: 'Cron updated',
-    failedLoad: 'Failed to load cron jobs',
+    failedLoad: 'Failed to load routines',
     failedUpdate: 'Failed to update cron job',
     failedTrigger: 'Failed to trigger cron job',
     failedDelete: 'Failed to delete cron job',
@@ -3598,6 +3563,7 @@ export const en: Translations = {
   aroCompose: {
     chooseModel: 'Choose model',
     tabKey: 'Tab',
+    useNextStep: 'Use this suggestion',
     thinking: 'Thinking',
     thinkingLabel: (level: string) => `Thinking: ${level}`,
     levels: {
@@ -3791,6 +3757,16 @@ export const en: Translations = {
       `Context: ${used}k of ${max}k tokens used (${percent}%)`
   },
   aroWorkStrip: {
+    pr: (number: number) => `Pull request #${number}`,
+    checks: {
+      cancel: (count: number) => `${count} canceled`,
+      fail: (count: number) => `${count} failed`,
+      pass: (count: number) => `${count} passed`,
+      pending: (count: number) => `${count} running`,
+      skipping: (count: number) => `${count} skipped`
+    },
+    noChecks: 'No checks have run on this pull request.',
+    openPr: 'Open on GitHub',
     ready: 'Ready',
     working: 'Working',
     waiting: 'Waiting for you',
@@ -3798,7 +3774,19 @@ export const en: Translations = {
     cost: 'Session cost',
     review: 'Review',
     audit: 'Audit',
-    details: 'Details'
+    details: 'Details',
+    activity: {
+      code: 'Editing code',
+      delegate: 'Handing off work',
+      files: 'Searching',
+      image: 'Looking at an image',
+      run: 'Running a command',
+      tool: 'Using a tool',
+      web: 'Browsing the web',
+      writing: 'Writing'
+    },
+    moods: ['Thinking', 'Tinkering', 'Sketching', 'Untangling', 'Digging', 'Weaving', 'Polishing'],
+    runningTasks: (count: number) => `${count} running ${count === 1 ? 'task' : 'tasks'}`
   },
   aroHub: {
     hubAria: 'OLYQA Skills Hub',
@@ -5235,7 +5223,7 @@ export const en: Translations = {
     remoteSetupDesc: 'Enter your gateway URL. OLYQA Desktop will detect whether it needs a token or browser sign-in.',
     remoteUrlTitle: 'Gateway URL',
     remoteUrlDesc: 'Use the base URL of the OLYQA gateway, including https:// when remote.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detecting gateway authentication...',
     probeError:
       "OLYQA can't reach that address. Check the URL and that the other computer is running OLYQA — sign-in options appear once it answers.",
@@ -6254,7 +6242,7 @@ export const en: Translations = {
       reject: 'Deny',
       alwaysTitle: 'Always allow this command?',
       alwaysDescription: pattern =>
-        `This adds the “${pattern}” pattern to your permanent allowlist (~/.aro/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
+        `This adds the “${pattern}” pattern to your permanent allowlist (~/.olyqa/config.yaml). OLYQA won’t ask again for commands like this — in this session or any future one.`,
       alwaysAllow: 'Always allow'
     },
     clarify: {

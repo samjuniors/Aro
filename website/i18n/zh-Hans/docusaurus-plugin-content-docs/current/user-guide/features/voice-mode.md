@@ -15,11 +15,11 @@ OLYQA 支持在 CLI 和消息平台上进行完整的语音交互。通过麦克
 使用语音功能前，请确保已完成以下准备：
 
 1. **已安装 OLYQA** — 通过安装脚本（参见 [安装](../../getting-started/installation.md)）
-2. **已配置 LLM 提供商** — 运行 `olyqa model` 或在 `~/.aro/.env` 中设置首选提供商的凭据
+2. **已配置 LLM 提供商** — 运行 `olyqa model` 或在 `~/.olyqa/.env` 中设置首选提供商的凭据
 3. **基础设置正常** — 运行 `olyqa` 验证 Agent 能够响应文字消息，再启用语音功能
 
 :::tip
-`~/.aro/` 目录和默认的 `config.yaml` 会在首次运行 `olyqa` 时自动创建。只需手动创建 `~/.aro/.env` 来存放 API 密钥。
+`~/.olyqa/` 目录和默认的 `config.yaml` 会在首次运行 `olyqa` 时自动创建。只需手动创建 `~/.olyqa/.env` 来存放 API 密钥。
 :::
 
 :::tip Nous Portal 同时覆盖两项
@@ -78,7 +78,7 @@ sudo apt install espeak-ng   # for NeuTTS
 
 ### API 密钥
 
-添加到 `~/.aro/.env`：
+添加到 `~/.olyqa/.env`：
 
 ```bash
 # 语音转文字（STT）— 本地提供商完全不需要密钥
@@ -99,7 +99,7 @@ ELEVENLABS_API_KEY=***           # ElevenLabs — 高级音质
 
 ## CLI 语音模式
 
-语音模式在**经典 CLI**（`olyqa chat`）和 **TUI**（`olyqa --tui`）中均可使用。两者行为完全一致 — 相同的斜杠命令、相同的 VAD（语音活动检测）静音检测、相同的流式 TTS、相同的幻觉过滤器。TUI 额外将崩溃诊断日志转发至 `~/.aro/logs/`，以便在异常音频后端出现按键录音失败时提供完整堆栈跟踪，而非静默消失。
+语音模式在**经典 CLI**（`olyqa chat`）和 **TUI**（`olyqa --tui`）中均可使用。两者行为完全一致 — 相同的斜杠命令、相同的 VAD（语音活动检测）静音检测、相同的流式 TTS、相同的幻觉过滤器。TUI 额外将崩溃诊断日志转发至 `~/.olyqa/logs/`，以便在异常音频后端出现按键录音失败时提供完整堆栈跟踪，而非静默消失。
 
 ### 快速开始
 
@@ -133,7 +133,7 @@ olyqa                # 启动交互式 CLI
 此循环持续进行，直到在录音过程中按下 **Ctrl+B**（退出连续模式），或连续 3 次录音均未检测到语音为止。
 
 :::tip
-录音键可通过 `~/.aro/config.yaml` 中的 `voice.record_key` 配置（默认：`ctrl+b`）。
+录音键可通过 `~/.olyqa/config.yaml` 中的 `voice.record_key` 配置（默认：`ctrl+b`）。
 :::
 
 ### 静音检测
@@ -188,7 +188,7 @@ Bot 在 Discord 上支持两种交互模式：
 **服务器频道：** Bot 仅在被 @提及时响应（例如 `@hermesbyt4 你好`）。请确保从提及弹窗中选择 **Bot 用户**，而非同名角色。
 
 :::tip
-如需在服务器频道中禁用提及要求，在 `~/.aro/.env` 中添加：
+如需在服务器频道中禁用提及要求，在 `~/.olyqa/.env` 中添加：
 ```bash
 DISCORD_REQUIRE_MENTION=false
 ```
@@ -299,7 +299,7 @@ Bot 会从以下路径自动加载编解码器：
 #### 4. 环境变量
 
 ```bash
-# ~/.aro/.env
+# ~/.olyqa/.env
 
 # Discord bot（已为文字功能配置）
 DISCORD_BOT_TOKEN=your-bot-token
@@ -363,7 +363,7 @@ Bot 在播放 TTS 回复时会自动暂停音频监听，防止听到并重复�
 只有 `DISCORD_ALLOWED_USERS` 中列出的用户才能通过语音进行交互。其他用户的音频会被静默忽略。
 
 ```bash
-# ~/.aro/.env
+# ~/.olyqa/.env
 DISCORD_ALLOWED_USERS=284102345871466496
 ```
 
@@ -482,7 +482,7 @@ Bot 在服务器频道中默认需要 @提及。请确认：
 
 1. 输入 `@` 后选择 **Bot 用户**（带有 #discriminator），而非同名**角色**
 2. 或改用私信 — 无需提及
-3. 或在 `~/.aro/.env` 中设置 `DISCORD_REQUIRE_MENTION=false`
+3. 或在 `~/.olyqa/.env` 中设置 `DISCORD_REQUIRE_MENTION=false`
 
 ### Bot 加入语音频道但听不到我说话
 
@@ -494,7 +494,7 @@ Bot 在服务器频道中默认需要 @提及。请确认：
 
 - 验证 STT 是否可用：安装 `faster-whisper`（无需密钥）或设置 `GROQ_API_KEY` / `VOICE_TOOLS_OPENAI_KEY`
 - 检查 LLM 模型是否已配置且可访问
-- 查看 gateway 日志：`tail -f ~/.aro/logs/gateway.log`
+- 查看 gateway 日志：`tail -f ~/.olyqa/logs/gateway.log`
 
 ### Bot 有文字回复但语音频道中没有声音
 

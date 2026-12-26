@@ -25,7 +25,8 @@ const buildOverlayState = (): OverlayState => ({
   sessions: false,
   skillsHub: false,
   subscription: null,
-  sudo: null
+  sudo: null,
+  themePicker: false
 })
 
 export const $overlayState = atom<OverlayState>(buildOverlayState())
@@ -49,6 +50,7 @@ export const $isBlocked = computed(
     skillsHub,
     subscription,
     sudo,
+    themePicker,
     vaultCode,
     vaultSaveLogin,
     vaultUnlock,
@@ -71,6 +73,7 @@ export const $isBlocked = computed(
       skillsHub ||
       subscription ||
       sudo ||
+      themePicker ||
       vaultCode ||
       vaultSaveLogin ||
       vaultUnlock ||
@@ -94,7 +97,7 @@ export const $isBlocked = computed(
  *   subtree) so it can anchor the full-screen absolute `Overlay`
  *   (`components/overlay.tsx`) against the whole terminal.
  * - The FloatingOverlays set — `modelPicker`, `pager`, `petPicker`,
- *   `sessions`, `skillsHub`, `pluginsHub` — but ONLY when the rule sits at
+ *   `sessions`, `skillsHub`, `pluginsHub`, `themePicker` — but ONLY when the rule sits at
  *   the top.  That panel is `position="absolute" bottom="100%"` inside
  *   ComposerPane's relative Box (`appOverlays.tsx:387`), so it grows UPWARD
  *   over the `at="top"` rule and never reaches the `at="bottom"` one.
@@ -136,7 +139,8 @@ export const hasFloatingPanel = (overlay: OverlayState): boolean =>
     overlay.petPicker ||
     overlay.pluginsHub ||
     overlay.sessions ||
-    overlay.skillsHub
+    overlay.skillsHub ||
+    overlay.themePicker
   )
 
 export const $isStatusRuleOccluded = computed([$overlayState, $uiState], (overlay, ui) =>
@@ -185,5 +189,6 @@ export const resetFlowOverlays = () =>
     petPicker: $overlayState.get().petPicker,
     pluginsHub: $overlayState.get().pluginsHub,
     sessions: $overlayState.get().sessions,
-    skillsHub: $overlayState.get().skillsHub
+    skillsHub: $overlayState.get().skillsHub,
+    themePicker: $overlayState.get().themePicker
   })

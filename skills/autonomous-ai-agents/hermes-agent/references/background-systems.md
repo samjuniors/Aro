@@ -42,7 +42,7 @@ the `cronjob` tool, the `olyqa cron` CLI (`list`, `add`, `edit`,
   header/footer instead of being mirrored into the target gateway
   session (keeps role alternation intact).
 
-User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/cron
+User docs: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/cron.md
 
 ### Curator (skill lifecycle)
 
@@ -63,13 +63,13 @@ so nothing is lost.
   **off by default** — opt in with `curator.consolidate: true` or
   `olyqa curator run --consolidate`. Routine background curation costs
   zero tokens.
-- **Telemetry:** sidecar at `~/.aro/skills/.usage.json` holds
+- **Telemetry:** sidecar at `~/.olyqa/skills/.usage.json` holds
   per-skill `use_count`, `view_count`, `patch_count`,
   `last_activity_at`, `state`, `pinned`.
 
 Config: `curator.*` (`enabled`, `interval_hours`, `min_idle_hours`,
 `stale_after_days`, `archive_after_days`, `backup.*`).
-User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/curator
+User docs: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/curator.md
 
 ### Kanban (multi-agent work queue)
 
@@ -98,4 +98,4 @@ sessions still have zero `kanban_*` schema footprint unless configured.
   `HERMES_KANBAN_BOARD` pinned in env); tenant is a soft namespace
   within a board for workspace-path + memory-key isolation.
 
-User docs: https://hermes-agent.nousresearch.com/docs/user-guide/features/kanban
+User docs: https://github.com/samjuniors/OLYQA/blob/OLYQA/website/docs/user-guide/features/kanban.md

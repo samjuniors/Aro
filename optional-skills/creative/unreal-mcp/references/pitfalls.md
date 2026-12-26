@@ -39,7 +39,7 @@ compiling shaders.
 Common collisions: local dev servers, Jupyter, other MCP hosts. Symptom: the
 server fails to bind (Output Log) or OLYQA's probe times out. Fix: change
 Server Port Number in Editor Preferences > Model Context Protocol AND the
-`url` in `~/.aro/config.yaml` (`mcp_servers.unreal-engine`), then restart
+`url` in `~/.olyqa/config.yaml` (`mcp_servers.unreal-engine`), then restart
 both sides. Verify: `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/mcp`
 (non-000 means something is listening; whether it's Unreal is a different
 question — check the Output Log).
@@ -55,7 +55,7 @@ if tools were lost).
 
 `ModelContextProtocol.GenerateClientConfig` writes config files for Claude
 Code/Cursor/VSCode/Gemini/Codex into the project root. OLYQA's connection
-lives in `~/.aro/config.yaml` via `olyqa mcp install unreal-engine`.
+lives in `~/.olyqa/config.yaml` via `olyqa mcp install unreal-engine`.
 Running GenerateClientConfig neither helps nor harms OLYQA — just don't
 mistake it for the OLYQA setup step.
 

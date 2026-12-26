@@ -60,7 +60,7 @@ olyqa profile create researcher --description "Reads source code and external do
 olyqa profile create work --clone
 ```
 
-将当前 profile 的 `config.yaml`、`.env`、`SOUL.md`、skills 以及精选记忆文件 `memories/MEMORY.md` 和 `memories/USER.md` 复制到新 profile——记忆与 `SOUL.md` 一样被视为 agent 身份的一部分。会话、`state.db`、cron 任务及其他内容均从空白开始。若也想要空白记忆，请不加 `--clone` 创建 profile，或在创建后删除这两个文件；文件不存在时 agent 不会回退读取其他 profile 的记忆。编辑 `~/.aro/profiles/work/.env` 可使用不同的 API 密钥，编辑 `~/.aro/profiles/work/SOUL.md` 可设置不同的人格。
+将当前 profile 的 `config.yaml`、`.env`、`SOUL.md`、skills 以及精选记忆文件 `memories/MEMORY.md` 和 `memories/USER.md` 复制到新 profile——记忆与 `SOUL.md` 一样被视为 agent 身份的一部分。会话、`state.db`、cron 任务及其他内容均从空白开始。若也想要空白记忆，请不加 `--clone` 创建 profile，或在创建后删除这两个文件；文件不存在时 agent 不会回退读取其他 profile 的记忆。编辑 `~/.olyqa/profiles/work/.env` 可使用不同的 API 密钥，编辑 `~/.olyqa/profiles/work/SOUL.md` 可设置不同的人格。
 
 ### 克隆全部内容（`--clone-all`）
 
@@ -173,10 +173,10 @@ assistant gateway start       # 启动 assistant 的 gateway（独立进程）
 
 ```bash
 # 编辑 coder 的 token
-nano ~/.aro/profiles/coder/.env
+nano ~/.olyqa/profiles/coder/.env
 
 # 编辑 assistant 的 token
-nano ~/.aro/profiles/assistant/.env
+nano ~/.olyqa/profiles/assistant/.env
 ```
 
 ### 安全性：token 锁
@@ -206,7 +206,7 @@ assistant gateway install     # 创建 hermes-gateway-assistant 服务
 
 ```bash
 coder config set model.default anthropic/claude-sonnet-4
-echo "You are a focused coding assistant." > ~/.aro/profiles/coder/SOUL.md
+echo "You are a focused coding assistant." > ~/.olyqa/profiles/coder/SOUL.md
 ```
 
 如果你希望此 profile 默认在特定项目中工作，还需设置其 `terminal.cwd`：
@@ -248,7 +248,7 @@ olyqa profile delete coder
 使用 `--yes` 跳过确认：`olyqa profile delete coder --yes`
 
 :::note
-你无法删除默认 profile（`~/.aro`）。如需删除所有内容，请使用 `olyqa uninstall`。
+你无法删除默认 profile（`~/.olyqa`）。如需删除所有内容，请使用 `olyqa uninstall`。
 :::
 
 ## Tab 补全
@@ -265,11 +265,11 @@ eval "$(olyqa completion zsh)"
 
 ## 工作原理
 
-profile 使用 `HERMES_HOME` 环境变量。运行 `coder chat` 时，包装脚本在启动 hermes 前将 `HERMES_HOME` 设置为 `~/.aro/profiles/coder`。由于代码库中 119+ 个文件通过 `get_hermes_home()` 解析路径，OLYQA 状态会自动限定在 profile 目录范围内——包括配置、会话、记忆、技能、状态数据库、gateway PID、日志和 cron 任务。
+profile 使用 `HERMES_HOME` 环境变量。运行 `coder chat` 时，包装脚本在启动 hermes 前将 `HERMES_HOME` 设置为 `~/.olyqa/profiles/coder`。由于代码库中 119+ 个文件通过 `get_hermes_home()` 解析路径，OLYQA 状态会自动限定在 profile 目录范围内——包括配置、会话、记忆、技能、状态数据库、gateway PID、日志和 cron 任务。
 
 这与终端工作目录是分开的。工具执行从 `terminal.cwd` 开始（或在 local 后端使用 `cwd: "."` 时从启动目录开始），而非自动从 `HERMES_HOME` 开始。
 
-默认 profile 就是 `~/.aro` 本身。无需迁移——现有安装的工作方式完全不变。
+默认 profile 就是 `~/.olyqa` 本身。无需迁移——现有安装的工作方式完全不变。
 
 ## 将 profile 作为发行版共享
 

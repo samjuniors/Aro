@@ -25,4 +25,4 @@ def test_fallback_home_without_hermes_constants(script, tmp_path):
             "import _hermes_home as h; print(h.get_hermes_home())")
     out = subprocess.run([sys.executable, "-I", "-c", code], env=env, capture_output=True,
                          text=True, check=True).stdout.strip()
-    assert out == str(tmp_path / ".aro")
+    assert out == str(tmp_path / ".olyqa")

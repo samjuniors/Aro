@@ -1676,7 +1676,7 @@
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-block'][data-tool-open]>div:first-child,
-:root[data-aro-ui='true'] [data-slot='tool-block']:has(> div:nth-child(2))>div:first-child {
+:root[data-aro-ui='true'] [data-slot='tool-block']:not([data-tool-group]):has(> div:nth-child(2))>div:first-child {
   border-bottom: 1px solid var(--aro-line-soft) !important;
 }
 
@@ -1781,40 +1781,6 @@
   line-height: 1.65;
   color: var(--aro-ink-2);
   background: transparent !important;
-}
-
-/* Reasoning / Thinking card */
-:root[data-aro-ui='true'] [data-slot='aui_thinking-disclosure'] {
-  border: 1px dashed var(--aro-line) !important;
-  border-radius: var(--aro-radius-panel) !important;
-  background: color-mix(in srgb, var(--aro-well) 60%, transparent) !important;
-  overflow: hidden;
-  margin-top: 8px;
-  margin-bottom: 8px;
-}
-
-:root[data-aro-ui='true'] [data-slot='aui_thinking-disclosure'] button {
-  padding: 7px 10px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  background: transparent;
-  transition: background-color 140ms ease;
-}
-
-:root[data-aro-ui='true'] [data-slot='aui_thinking-disclosure'] button:hover {
-  background: color-mix(in srgb, var(--aro-hover) 50%, transparent);
-}
-
-:root[data-aro-ui='true'] [data-slot='aui_thinking-body'] {
-  border-top: 1px dashed var(--aro-line);
-  padding: 10px 12px;
-  font-size: var(--aro-text-sm);
-  line-height: 1.65;
-  color: var(--aro-ink-3);
-  font-style: italic;
-  background: transparent;
 }
 
 :root[data-aro-ui='true'] [data-slot='tool-approval-card'] pre {

@@ -23,12 +23,12 @@ import { patchUiState } from './uiStore.js'
 const STATUSBAR_ALIAS: Record<string, StatusBarMode> = {
   bottom: 'bottom',
   off: 'off',
-  on: 'top',
+  on: 'bottom',
   top: 'top'
 }
 
 export const normalizeStatusBar = (raw: unknown): StatusBarMode =>
-  raw === false ? 'off' : typeof raw === 'string' ? (STATUSBAR_ALIAS[raw.trim().toLowerCase()] ?? 'top') : 'top'
+  raw === false ? 'off' : typeof raw === 'string' ? (STATUSBAR_ALIAS[raw.trim().toLowerCase()] ?? 'bottom') : 'bottom'
 
 // `display.status_bar.fields` — the SAME key the classic CLI bar honors
 // (PR #98250). A non-empty list filters status-rule segments; missing/empty/

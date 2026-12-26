@@ -1,6 +1,6 @@
 # Session Storage
 
-OLYQA uses a SQLite database (`~/.aro/state.db`) to persist session
+OLYQA uses a SQLite database (`~/.olyqa/state.db`) to persist session
 metadata, full message history, and model configuration across CLI and gateway
 sessions. This replaces the earlier per-session JSONL file approach.
 
@@ -10,10 +10,10 @@ Source files: `hermes_state.py` (facade) plus the `hermes_state_*.py` siblings (
 
 `get_hermes_home()` is the authoritative filesystem resolver for state and
 configuration. It uses a context-local override first, then the `HERMES_HOME`
-environment variable, and finally the platform default (`~/.aro` on macOS
+environment variable, and finally the platform default (`~/.olyqa` on macOS
 and Linux; `%LOCALAPPDATA%/aro` on Windows). Consequently, the default
 database is always `get_hermes_home() / "state.db"`, not a path that callers
-should hard-code as `~/.aro/state.db`.
+should hard-code as `~/.olyqa/state.db`.
 
 Named profiles are isolated directories: a profile named `coder`, for example,
 uses `<default OLYQA root>/profiles/coder/` and therefore has its own
@@ -35,7 +35,7 @@ when another profile is active, so subprocess spawners should pass
 
 Use `display_hermes_home()` only for user-facing text. It formats the resolved
 home relative to the user's home directory when possible (for example,
-`~/.aro/profiles/coder`); it does not provide a separate resolution rule.
+`~/.olyqa/profiles/coder`); it does not provide a separate resolution rule.
 
 ### Test isolation guard
 
@@ -115,7 +115,7 @@ ownership for a redelivered event.
 ## Architecture Overview
 
 ```
-~/.aro/state.db (SQLite, WAL mode)
+~/.olyqa/state.db (SQLite, WAL mode)
 ├── sessions              — Session metadata, token counts, billing
 ├── messages              — Full message history per session
 ├── session_model_usage   — Per-model/per-task usage attribution rows
@@ -332,7 +332,7 @@ in their offset (`state.db-shm` byte 120 = WAL write, 121 = checkpoint,
 123-127 = read slots; the 1 GiB pending-byte page on `state.db` = rollback-journal
 PENDING/RESERVED/SHARED). The open-descriptor scan cannot make this distinction
 because every OLYQA process has the DB open. Look for that line in
-`~/.aro/logs/errors.log` next to the `database is locked` failure.
+`~/.olyqa/logs/errors.log` next to the `database is locked` failure.
 
 Lock contention is recognised by SQLite result code (`SQLITE_BUSY` /
 `SQLITE_LOCKED`, `hermes_state_errors.is_sqlite_lock_error`), not by message
@@ -351,8 +351,8 @@ answers 503 (busy), not 500.
 ```python
 from hermes_state import SessionDB
 
-db = SessionDB()                           # Default: ~/.aro/state.db
-db = SessionDB(db_path=Path("~/.aro/cache/scratch/test.db").expanduser())  # Custom path
+db = SessionDB()                           # Default: ~/.olyqa/state.db
+db = SessionDB(db_path=Path("~/.olyqa/cache/scratch/test.db").expanduser())  # Custom path
 ```
 
 ### Create and Manage Sessions
@@ -555,8 +555,8 @@ db.delete_session("sess_abc123")
 
 ## Database Location
 
-Default path: `get_hermes_home() / "state.db"` — `~/.aro/state.db` for the
-default profile, `~/.aro/profiles/<name>/state.db` for a named profile, or
+Default path: `get_hermes_home() / "state.db"` — `~/.olyqa/state.db` for the
+default profile, `~/.olyqa/profiles/<name>/state.db` for a named profile, or
 wherever `HERMES_HOME` points (see [OLYQA home and profile isolation](#hermes-home-and-profile-isolation)).
 
 The database file, WAL file (`state.db-wal`), and shared-memory file

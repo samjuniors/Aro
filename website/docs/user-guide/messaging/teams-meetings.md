@@ -49,7 +49,7 @@ Before enabling the meetings pipeline, make sure you have:
 
 ## Step 1: Add Microsoft Graph Credentials
 
-Add Graph app-only credentials to `~/.aro/.env`:
+Add Graph app-only credentials to `~/.olyqa/.env`:
 
 ```bash
 MSGRAPH_TENANT_ID=<tenant-id>
@@ -90,7 +90,7 @@ https://ops.example.com/msgraph/webhook
 
 The meeting pipeline reads its runtime config from the existing `teams` platform entry. Pipeline-specific knobs live under `teams.extra.meeting_pipeline`. Teams outbound delivery stays on the normal Teams platform config surface.
 
-Example `~/.aro/config.yaml`:
+Example `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:

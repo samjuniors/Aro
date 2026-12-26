@@ -96,7 +96,7 @@ olyqa gateway setup
 
 ### 手动配置
 
-在 `~/.aro/.env` 中添加：
+在 `~/.olyqa/.env` 中添加：
 
 ```bash
 # 必填
