@@ -1393,6 +1393,11 @@
   display: none;
 }
 
+/* A file or web page opened over the chat keeps the strip: it is the only way to see its name, close it, or go back. */
+:root[data-aro-ui='true'] [data-tree-group] :is([data-panel-header], [data-zone-tabstrip]):has([data-tree-tab^='preview-tile:'][data-active='true']) {
+  display: flex;
+}
+
 /* Zone header tabs: right workspace dock (Context, Changes, Terminal) styled as prototype WorkspacePanel */
 :root[data-aro-ui='true'] [data-tree-group='grp-context']>[data-zone-tabstrip] {
   background: var(--aro-sunken);
@@ -2704,8 +2709,8 @@
 }
 
 /* A borderless field inside a surface that already shows focus (composer, menu
-   search) must not draw its own square ring inside the rounded chrome. */
-:root[data-aro-ui='true'] :is([data-slot='composer-surface'], [data-slot='dropdown-menu-search']) :is(input, textarea):focus-visible {
+   search, side-panel search) must not draw its own square ring inside the rounded chrome. */
+:root[data-aro-ui='true'] :is([data-slot='composer-surface'], [data-slot='dropdown-menu-search'], [data-slot='workspace-search']) :is(input, textarea):focus-visible {
   box-shadow: none;
 }
 

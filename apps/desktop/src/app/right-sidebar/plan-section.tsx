@@ -47,7 +47,7 @@ export function PlanSection() {
   }
 
   return (
-    <div className="space-y-3 p-3">
+    <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3">
       <Panel className="p-3">
         <div className="flex items-center justify-between">
           <span className="text-aro-sm font-semibold text-aro-ink">{t.aroPanels.implPlan}</span>

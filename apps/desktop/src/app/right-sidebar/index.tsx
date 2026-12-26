@@ -62,7 +62,7 @@ import { BrowserSection } from './browser-section'
 import { ChangesSection } from './changes-section'
 import { ContextSection } from './context-section'
 import { ProjectTree } from './files/tree'
-import { useProjectTree } from './files/use-project-tree'
+import { type TreeNode, useProjectTree } from './files/use-project-tree'
 import { FleetSection } from './fleet-section'
 import { GitSection } from './git-section'
 import { openWorkspaceBrowser, WorkspaceLaunchpad } from './launchpad'
@@ -297,7 +297,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
   const activeRepoCwd = effectiveCwd || (hasWorkspace ? targetCwd : '')
   const repoStatus = useStore(repoStatusForCwd(activeRepoCwd))
-  const dirtyCount = repoStatus ? (repoStatus.staged ?? 0) + (repoStatus.unstaged ?? 0) : 0
+  const dirtyCount = repoStatus?.changed ?? 0
 
   useEffect(() => {
     if (!activeRepoCwd) {
@@ -323,7 +323,7 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
 
   const canCollapse = Object.values(openState).some(Boolean)
 
-  const previewFile = async (path: string) => {
+  const previewFile = async (path: string, line?: number) => {
     try {
       const preview = await normalizeOrLocalPreviewTarget(path, effectiveCwd || undefined)
 
@@ -331,7 +331,8 @@ export function RightSidebarPane({ onActivateFile, onActivateFolder }: RightSide
         throw new Error(r.couldNotPreview(path))
       }
 
-      openPreview(preview)
+      // A line only exists in the source view, so an HTML hit opens as source.
+      openPreview(line ? { ...preview, line, renderMode: 'source' } : preview)
     } catch (error) {
       notifyError(error, r.previewUnavailable)
     }
@@ -587,6 +588,24 @@ const HEADER_ACTION_CLASS =
 
 const HEADER_ACTION_LABEL_REVEAL = `${HEADER_ACTION_CLASS} pointer-events-none opacity-0 transition-opacity focus-visible:pointer-events-auto focus-visible:opacity-100 group-focus-within/project-header:pointer-events-auto group-focus-within/project-header:opacity-100 group-hover/project-header:pointer-events-auto group-hover/project-header:opacity-100`
 
+/** Name matches at any loaded depth, with the folders that lead to them. Never
+ *  matches on the absolute path: a parent folder's name would keep every row. */
+function filterTree(nodes: TreeNode[], q: string): TreeNode[] {
+  return nodes.flatMap(node => {
+    if (node.placeholder) {
+      return []
+    }
+
+    if (node.name.toLowerCase().includes(q)) {
+      return [node]
+    }
+
+    const children = filterTree(node.children ?? [], q)
+
+    return children.length > 0 ? [{ ...node, children }] : []
+  })
+}
+
 function FilesystemTab({
   canCollapse,
   collapseNonce,
@@ -614,9 +633,8 @@ function FilesystemTab({
 
   const filteredTreeData = useMemo(() => {
     if (!fileFilter.trim()) { return data }
-    const q = fileFilter.toLowerCase()
 
-    return data.filter(node => node.name.toLowerCase().includes(q) || node.id.toLowerCase().includes(q))
+    return filterTree(data, fileFilter.trim().toLowerCase())
   }, [data, fileFilter])
 
   // No working directory (a bare/detached chat) → no tree, but keep a way back
@@ -674,9 +692,13 @@ function FilesystemTab({
         </Tip>
       </RightSidebarSectionHeader>
       <div className="px-2.5 py-1.5 border-b border-aro-line-soft bg-aro-well/30">
-        <div className="flex items-center gap-1.5 rounded-control border border-aro-line/50 bg-aro-well px-2 py-1 text-aro-ink-4 focus-within:border-aro-iris focus-within:text-aro-ink">
+        <div
+          className="flex items-center gap-1.5 rounded-control border border-aro-line/50 bg-aro-well px-2 py-1 text-aro-ink-4 focus-within:border-aro-iris focus-within:text-aro-ink"
+          data-slot="workspace-search"
+        >
           <IconSearch className="shrink-0" size={11} />
           <input
+            aria-label={t.aroShell.filterFiles}
             className="w-full bg-transparent text-aro-sm text-aro-ink outline-none placeholder:text-aro-ink-4"
             onChange={e => setFileFilter(e.target.value)}
             placeholder={t.aroShell.filterFiles}
@@ -684,12 +706,20 @@ function FilesystemTab({
             value={fileFilter}
           />
           {fileFilter && (
-            <button className="hover:text-aro-ink" onClick={() => setFileFilter('')} type="button">
+            <button
+              aria-label={t.aroPanels.clearSearch}
+              className="hover:text-aro-ink"
+              onClick={() => setFileFilter('')}
+              type="button"
+            >
               <IconX size={10} />
             </button>
           )}
         </div>
       </div>
+      {data.length > 0 && filteredTreeData.length === 0 ? (
+        <EmptyState body={t.aroPanels.noFilterMatches} />
+      ) : (
       <FileTreeBody
         collapseNonce={collapseNonce}
         cwd={cwd}
@@ -704,6 +734,7 @@ function FilesystemTab({
         onRetry={onRefresh}
         openState={openState}
       />
+      )}
     </div>
   )
 }

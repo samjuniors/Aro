@@ -31,7 +31,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { deleteSession, renameSession } from '@/api/sessions'
-import { formatCombo } from '@/lib/keybinds/combo'
 import { PrTag } from '@/app/chat/pr-tag'
 import { WorktreeDialog } from '@/app/chat/sidebar/projects/worktree-dialog'
 import { useSessionPullRequests } from '@/app/chat/sidebar/use-session-pull-requests'
@@ -50,6 +49,7 @@ import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { displayModelName } from '@/lib/model-status-label'
 import { cn } from '@/lib/utils'
@@ -698,6 +698,14 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         searchInputRef.current?.blur()
         setCursorId(visibleSessions[0]?.id ?? null)
 
+        return
+      }
+
+      // A focused button, menu or dialog keeps its own arrows and Enter; only unfocused keys and the list's are ours.
+      const focused = target instanceof HTMLElement && target !== document.body
+      const inRow = focused && Boolean(target.closest('[data-session]'))
+
+      if (e.defaultPrevented || (focused && !inRow && !isSearchInput)) {
         return
       }
 

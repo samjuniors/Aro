@@ -13,6 +13,7 @@ import {
   resetPinnedSummaryState,
   setWorkspacePanelPercentage
 } from './pinned-summary'
+import { PINNED_SUMMARY_PREFS_KEY, readSummaryPrefs } from './pinned-summary-prefs'
 
 describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
   const sessionKey = 'test-session-1'
@@ -503,5 +504,29 @@ describe('PinnedSummary Dynamic Overview Panel Visibility', () => {
     expect(screen.getByText('npm run dev')).toBeDefined()
     expect(screen.getByText('Implement fleet monitoring UI')).toBeDefined()
   })
-})
 
+  it('keeps new sections visible for someone who saved their choices before those existed', () => {
+    localStorage.setItem(PINNED_SUMMARY_PREFS_KEY, JSON.stringify({ sources: false }))
+
+    expect(readSummaryPrefs()).toMatchObject({ artifacts: true, sources: false })
+    localStorage.removeItem(PINNED_SUMMARY_PREFS_KEY)
+  })
+
+  it('shows three rows of a longer section, its full count, and the rest on request', () => {
+    $selectedStoredSessionId.set(sessionKey)
+    $messages.set([
+      {
+        id: 'links',
+        parts: [{ text: [1, 2, 3, 4, 5].map(n => `https://example.com/${n}`).join(' '), type: 'text' }],
+        role: 'assistant'
+      }
+    ])
+    render(<PinnedSummary added={0} completed={0} removed={0} running={0} sessionKey={sessionKey} title="A" />)
+
+    const section = screen.getByRole('button', { name: 'Links' }).closest<HTMLElement>('.aro-summary-section')!
+    expect(within(section).getByText('5')).toBeDefined()
+    expect(within(section).getAllByText(/example\.com/)).toHaveLength(3)
+    fireEvent.click(within(section).getByRole('button', { name: /2/, expanded: false }))
+    expect(within(section).getAllByText(/example\.com/)).toHaveLength(5)
+  })
+})

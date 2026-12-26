@@ -17,8 +17,10 @@ import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
 import { sessionTitle as titleOf } from '@/lib/chat-runtime'
 import { displayPath } from '@/lib/display-path'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { cn } from '@/lib/utils'
 import { repoStatusForCwd } from '@/store/coding-status'
+import { confirm } from '@/store/confirm'
 import { activeGateway } from '@/store/gateway'
 import { notifyError } from '@/store/notifications'
 import { $reviewFiles, $reviewScopeCwd, refreshReview, reviewRepoCwd, selectReviewFile } from '@/store/review'
@@ -123,9 +125,31 @@ export function OverviewSection() {
       return
     }
 
+    const ok = await confirm({
+      confirmLabel: 'Restore',
+      description:
+        'Project files go back to this checkpoint, and the last message and its reply are removed from the chat.',
+      destructive: true,
+      title: `Restore checkpoint ${hash.slice(0, 7)}?`
+    })
+
+    if (!ok) {
+      return
+    }
+
     try {
       setRestoringHash(hash)
-      await gateway.request('rollback.restore', { session_id: sessionId, hash })
+
+      const result = await gateway.request<{ error?: string; success?: boolean }>('rollback.restore', {
+        session_id: sessionId,
+        hash
+      })
+
+      // A refused restore still answers OK, with success: false.
+      if (!result?.success) {
+        throw new Error(result?.error || 'The checkpoint was not restored')
+      }
+
       toast(`Restored checkpoint ${hash.slice(0, 7)} — working tree rolled back`, 'mint')
       void refreshReview()
     } catch (err) {
@@ -179,7 +203,7 @@ export function OverviewSection() {
               type="button"
             >
               <span>{t.aroOverview.reviewDiffs}</span>
-              <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1 text-aro-2xs text-aro-ink-3">Ctrl+Shift+G</span>
+              <span className="rounded-control border border-aro-line-soft bg-aro-raise px-1 text-aro-2xs text-aro-ink-3">{formatCombo('mod+shift+g')}</span>
               <IconChevronRight size={11} />
             </button>
           )}
@@ -262,7 +286,9 @@ export function OverviewSection() {
                         ? 'bg-aro-mint animate-pulse'
                         : agent.status === 'completed'
                           ? 'bg-aro-mint'
-                          : 'bg-aro-rose'
+                          : agent.status === 'queued'
+                            ? 'bg-aro-ink-4'
+                            : 'bg-aro-rose'
                     )}
                   />
                   <span className="truncate font-medium text-aro-ink-2">

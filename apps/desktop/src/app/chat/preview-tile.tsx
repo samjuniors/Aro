@@ -45,7 +45,6 @@ import {
 } from '@/store/preview'
 import { explicitOpenBlocksZone, PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { canOpenBrowserWindow } from '@/store/windows'
-import { useTheme } from '@/themes'
 
 import { paneMirror } from './pane-mirror'
 import { PreviewTilePane } from './right-rail/preview'
@@ -185,7 +184,6 @@ export function browserTabLabel(target: PreviewTarget, page?: BrowserPage): stri
  *  without the contribution re-registering (see PaneChrome.tabTitle). */
 function BrowserTabLabel({ tabId }: { tabId: string }) {
   const { t } = useI18n()
-  const { themeName } = useTheme()
   const pages = useStore($browserPages)
   const target = targetFor(tabId)
 
@@ -196,7 +194,7 @@ function BrowserTabLabel({ tabId }: { tabId: string }) {
   const page = pages[tabId]
   const blank = (page?.url || target.url) === 'about:blank'
 
-  return <span data-preview-browser-tab>{themeName === 'charcoal' && blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
+  return <span data-preview-browser-tab>{blank ? t.zones.newTab : browserTabLabel(target, page)}</span>
 }
 
 /** The tab's lead glyph — the same file/tool icon family the file tree and code

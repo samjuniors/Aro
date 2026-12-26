@@ -276,7 +276,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
             }
 
             triggerHaptic('success')
-            notify({ kind: 'success', title: t.settings.config.imported })
+            notify({ kind: 'success', message: t.settings.config.imported })
             onConfigSaved?.()
           })
           .catch(err => notifyError(err, t.settings.config.autosaveFailed))
@@ -285,6 +285,7 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       }
     }
 
+    reader.onerror = () => notifyError(reader.error, t.settings.config.invalidJson)
     reader.readAsText(file)
     e.target.value = ''
   }
@@ -485,7 +486,8 @@ export function SettingsView({ onClose, onConfigSaved, onMainModelChanged }: Set
       openProviderView,
       openKeysView,
       openSettingsPage,
-      openSubView
+      openSubView,
+      localModelsEnabled
     ]
   )
 

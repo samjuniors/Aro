@@ -1,9 +1,10 @@
 import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 
 import { onComposerAttachImagesRequest } from '@/app/chat/composer/focus'
 import { PaneVisibleContext } from '@/components/pane-shell/pane-visibility'
 import { setTreePaneParked } from '@/components/pane-shell/tree/parked-panes'
+import { $alwaysExternalLinks } from '@/store/external-links'
 import { $previewTabs, closeRightRail, openPreview, previewTabId } from '@/store/preview'
 import { $connection, $selectedStoredSessionId } from '@/store/session'
 
@@ -284,6 +285,60 @@ describe('PreviewPane console state', () => {
     fireEvent.focus(address)
     fireEvent.keyDown(address, { key: 'Escape' })
     expect(goBack).not.toHaveBeenCalled()
+  })
+
+  it('shows no error for an address that became a download, and retries the address that failed', async () => {
+    let rendered!: ReturnType<typeof render>
+    await act(async () => {
+      rendered = render(
+        <PreviewPane
+          target={{ kind: 'url', label: 'Preview', source: 'http://localhost:5174', url: 'http://localhost:5174' }}
+        />
+      )
+    })
+
+    const webview = rendered.container.querySelector('webview') as HTMLElement & Record<string, unknown>
+
+    const loadURL = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("ERR_FAILED (-2) loading 'http://localhost:4000/file.zip'"))
+      .mockRejectedValueOnce(new Error('ERR_INVALID_URL'))
+      .mockResolvedValue(undefined)
+
+    Object.assign(webview, { loadURL })
+    const address = rendered.getByRole('textbox', { name: 'Address' })
+
+    const go = (value: string) =>
+      act(async () => {
+        fireEvent.focus(address)
+        fireEvent.change(address, { target: { value } })
+        fireEvent.keyDown(address, { key: 'Enter' })
+      })
+
+    await go('localhost:4000/file.zip')
+    await waitFor(() => expect(loadURL).toHaveBeenCalledTimes(1))
+    expect(rendered.queryByRole('button', { name: 'Try again' })).toBeNull()
+
+    await go('localhost:4000/broken')
+    fireEvent.click(await rendered.findByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(loadURL).toHaveBeenCalledTimes(3))
+    expect(loadURL).toHaveBeenLastCalledWith('http://localhost:4000/broken')
+  })
+
+  // Electron throws synchronously from loadURL until the guest's dom-ready, which took the whole tab down.
+  it('loads the new address through src while the guest is not ready yet', async () => {
+    const target = (url: string) => ({ kind: 'url', label: 'Browser', source: url, url }) as const
+    const rendered = render(<PreviewPane tabId="early" target={target('https://example.com/one')} />)
+    const webview = rendered.container.querySelector('webview') as HTMLElement
+
+    Object.assign(webview, {
+      loadURL: () => {
+        throw new Error('The WebView must be attached to the DOM')
+      }
+    })
+    rendered.rerender(<PreviewPane tabId="early" target={target('https://example.com/two')} />)
+
+    expect(webview.getAttribute('src')).toBe('https://example.com/two')
   })
 
   // #120265: an external target.url change must steer the LIVE guest with
@@ -835,6 +890,8 @@ describe('PreviewPane guest external handoff', () => {
   const initialHermesDesktop = desktopWindow.hermesDesktop
 
   afterEach(() => {
+    $previewTabs.set([])
+
     if (initialHermesDesktop) {
       desktopWindow.hermesDesktop = initialHermesDesktop
     } else {
@@ -870,7 +927,18 @@ describe('PreviewPane guest external handoff', () => {
     })
   }
 
-  it('opens an admitted guest anchor URL through the audited OS-browser channel', async () => {
+  it('opens an admitted guest anchor URL as another Browser tab', async () => {
+    const { openExternal, webview } = await renderWebview()
+
+    guestMessage(webview, 'https://example.com/docs')
+
+    expect($previewTabs.get().at(-1)?.target.url).toBe('https://example.com/docs')
+    expect(openExternal).not.toHaveBeenCalled()
+  })
+
+  it('uses the audited OS-browser channel when links are set to leave the app', async () => {
+    $alwaysExternalLinks.set(true)
+    onTestFinished(() => $alwaysExternalLinks.set(false))
     const { openExternal, webview } = await renderWebview()
 
     guestMessage(webview, 'https://www.google.com/search?q=traceback')
@@ -881,12 +949,15 @@ describe('PreviewPane guest external handoff', () => {
   it('never opens non-web schemes or messages from a channel the preload does not own', async () => {
     const { openExternal, webview } = await renderWebview()
 
+    const tabs = $previewTabs.get().length
+
     guestMessage(webview, 'file:///etc/passwd')
     guestMessage(webview, 'javascript:alert(1)')
     guestMessage(webview, 'mailto:someone@example.com')
     guestMessage(webview, 'https://example.com', 'something-else')
 
     expect(openExternal).not.toHaveBeenCalled()
+    expect($previewTabs.get()).toHaveLength(tabs)
   })
 })
 

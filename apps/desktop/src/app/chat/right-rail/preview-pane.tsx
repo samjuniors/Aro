@@ -9,7 +9,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { requestComposerAttachImages, requestComposerFocus, requestComposerInsert } from '@/app/chat/composer/focus'
 import { openGuestContextMenu } from '@/app/context-menu/store'
 import { PanelEmpty } from '@/app/overlays/panel'
-import { WorkspaceLaunchpad } from '@/app/right-sidebar/launchpad'
 import { isElementInHiddenPane } from '@/components/pane-shell/pane-visibility'
 import { writeClipboardText } from '@/components/ui/copy-button'
 import { Tip } from '@/components/ui/tooltip'
@@ -33,6 +32,7 @@ import { admitPreviewExternalUrl, PREVIEW_EXTERNAL_CHANNEL } from '@/lib/preview
 import { reachablePreviewUrl } from '@/lib/preview-reach'
 import { rafCoalesce } from '@/lib/raf-coalesce'
 import { cn } from '@/lib/utils'
+import { $alwaysExternalLinks } from '@/store/external-links'
 import { notify, notifyError } from '@/store/notifications'
 import {
   $browserPages,
@@ -41,6 +41,7 @@ import {
   failPreviewServerRestart,
   newBrowserTab,
   noteBrowserPage,
+  openUrlInNewBrowserTab,
   popOutBrowserTab,
   type PreviewRenderMode,
   type PreviewTarget,
@@ -48,7 +49,6 @@ import {
 } from '@/store/preview'
 import { $selectedStoredSessionId } from '@/store/session'
 import { canOpenBrowserWindow, isBrowserWindow } from '@/store/windows'
-import { useTheme } from '@/themes'
 
 import { placeAnnotateCard, PreviewAnnotateCard } from './preview-annotate-card'
 import {
@@ -80,6 +80,7 @@ import { type PreviewInputEvent, registerPreviewInput, toWebviewInputSpace } fro
 import { PREVIEW_BROWSER_ATTR, registerPreviewNav } from './preview-nav'
 import { registerPreviewPageReader } from './preview-reader'
 import { registerPreviewScriptRunner } from './preview-script-runner'
+import { PreviewStartPage } from './preview-start-page'
 import { RealProfileConsentDialog } from './real-profile-consent-dialog'
 import { usePreviewBrowserTools } from './use-preview-browser-tools'
 
@@ -107,6 +108,17 @@ type PreviewWebview = HTMLElement & {
   sendInputEvent?: (event: PreviewInputEvent) => void
   getZoomFactor?: () => number
   setZoomFactor?: (factor: number) => void
+  stop?: () => void
+}
+
+/** A guest that has not reached dom-ready throws from loadURL (synchronously, so it would take the pane down);
+ *  its `src` is still live then. */
+function loadGuest(webview: PreviewWebview | null, url: string): Promise<void> | undefined {
+  try {
+    return webview?.loadURL?.(url)
+  } catch {
+    webview?.setAttribute('src', url)
+  }
 }
 
 /** Electron throws if getURL/getTitle run before attach + dom-ready, or after
@@ -272,7 +284,6 @@ export function PreviewPane({
   target
 }: PreviewPaneProps) {
   const { t } = useI18n()
-  const { themeName } = useTheme()
   const copy = t.preview.web
   const copyAddressFailed = t.common.copyFailed
   // The console store belongs to the TAB, not this render: the toggles live on
@@ -761,6 +772,25 @@ export function PreviewPane({
     webview.openDevTools()
   }, [])
 
+  const noteLoadRejected = useCallback(
+    (error: unknown, url: string) => {
+      const description =
+        error instanceof Error
+          ? error.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, '')
+          : copy.unreachableDescription
+
+      // Not failures: -3 is a newer navigation taking over, -2 is Electron's "stopped without a page", which is
+      // how a download ends. A real network failure also fires did-fail-load, which reports it.
+      if (/ERR_ABORTED|ERR_FAILED \(-2\)/.test(description)) {
+        return
+      }
+
+      setLoadError({ description, url })
+      setLoading(false)
+    },
+    [copy.unreachableDescription]
+  )
+
   const navigateTo = useCallback(
     (url: string) => {
       setLoadError(null)
@@ -778,17 +808,11 @@ export function PreviewPane({
           // rejected load is a real navigation failure the user has to see —
           // `did-fail-load` doesn't fire for every rejection (a bad scheme
           // rejects outright).
-          webviewRef.current?.loadURL?.(reached)
+          loadGuest(webviewRef.current, reached)
         )
-        .catch((error: unknown) => {
-          setLoadError({
-            description: error instanceof Error ? error.message : copy.unreachableDescription,
-            url
-          })
-          setLoading(false)
-        })
+        .catch((error: unknown) => noteLoadRejected(error, url))
     },
-    [copy.unreachableDescription]
+    [noteLoadRejected]
   )
 
   const goBack = useCallback(() => {
@@ -1190,8 +1214,8 @@ export function PreviewPane({
     // The guest preload (main.ts installs it on this partition) forwards a
     // clicked `_blank` anchor here. Admission is our side of the contract —
     // http/https only, so a guest page can never reach the local-file
-    // opener — and the open itself goes through the audited
-    // `hermes:openExternal` channel, never a popup side effect.
+    // opener. It opens as another Browser tab, or through the audited
+    // `hermes:openExternal` channel when links are set to leave the app.
     const onGuestExternal = (event: Event) => {
       const detail = event as Event & { args?: unknown[]; channel?: string }
 
@@ -1201,8 +1225,15 @@ export function PreviewPane({
 
       const url = String(detail.args?.[0] ?? '')
 
-      if (admitPreviewExternalUrl(url)) {
+      if (!admitPreviewExternalUrl(url)) {
+        return
+      }
+
+      // The pop-out window has no tab strip to add to.
+      if ($alwaysExternalLinks.get() || isBrowserWindow()) {
         void window.hermesDesktop?.openExternal?.(url)
+      } else {
+        openUrlInNewBrowserTab(url)
       }
     }
 
@@ -1482,14 +1513,8 @@ export function PreviewPane({
     setHistory({ back: false, forward: false })
     setLoading(true)
     setCurrentUrl(nextUrl)
-    void webview.loadURL?.(nextUrl)?.catch((error: unknown) => {
-      setLoadError({
-        description: error instanceof Error ? error.message : copy.unreachableDescription,
-        url: nextUrl
-      })
-      setLoading(false)
-    })
-  }, [annotateGuest, consoleState, copy.unreachableDescription, isRemoteHtml, isWebPreview, target.url])
+    void loadGuest(webview, nextUrl)?.catch((error: unknown) => noteLoadRejected(error, nextUrl))
+  }, [annotateGuest, consoleState, noteLoadRejected, isRemoteHtml, isWebPreview, target.url])
 
   return (
     <aside
@@ -1576,6 +1601,10 @@ export function PreviewPane({
                 : () => popOutBrowserTab(tabId)
             }
             onReload={target.kind === 'url' ? reloadBrowserPage : reloadPreview}
+            onStop={() => {
+              webviewRef.current?.stop?.()
+              setLoading(false)
+            }}
             onToggleAnnotate={toggleAnnotate}
             onToggleConsole={() => consoleState.setOpen(open => !open)}
             onToggleDevTools={toggleDevTools}
@@ -1653,8 +1682,8 @@ export function PreviewPane({
             ))}
           {isBlankPage && (
             <div className="absolute inset-0 flex bg-background">
-              {themeName === 'charcoal' && target.kind === 'url' && !isBrowserWindow() ? (
-                <WorkspaceLaunchpad browserHome />
+              {target.kind === 'url' && !isBrowserWindow() ? (
+                <PreviewStartPage onNavigate={navigateTo} />
               ) : (
                 <div className="grid flex-1">
                   <PanelEmpty description={copy.blankPageBody} icon="globe" />
@@ -1667,7 +1696,8 @@ export function PreviewPane({
               consoleHeight={consoleOpen ? consoleHeight : 0}
               error={loadError}
               onRestartServer={target.kind === 'url' && onRestartServer ? () => void restartServer() : undefined}
-              onRetry={reloadPreview}
+              // A rejected load (no error code) never became the guest's page, so a reload would retry the old one.
+              onRetry={() => (loadError.code == null && isWebPreview ? navigateTo(loadError.url) : reloadPreview())}
               restarting={restartingServer}
             />
           )}

@@ -136,7 +136,15 @@ export function PluginInstallModal() {
         return
       }
 
-      const result = await probeFn({ identifier: payload.repo })
+      const result = await probeFn({ identifier: payload.repo }).catch(
+        (error: unknown): ProbeResult => ({
+          ok: false,
+          agent: false,
+          desktop: false,
+          warnings: [],
+          error: error instanceof Error ? error.message : String(error)
+        })
+      )
 
       if (token !== probeToken.current) {
         return

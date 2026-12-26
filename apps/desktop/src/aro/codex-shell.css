@@ -362,7 +362,6 @@
 :root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) {
   inset-inline-start: calc(var(--aro-chat-sidebar-width) + 1px);
 }
-:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], .aro-settings-page) { border: none; border-radius: 0; }
 
 /* ── rev3 Routines: intro + New routine, a card per routine, then the latest reports ── */
 .aro-routines { display: flex; min-height: 0; flex: 1; flex-direction: column; gap: 20px; overflow-y: auto; padding: 4px 8px 24px; }

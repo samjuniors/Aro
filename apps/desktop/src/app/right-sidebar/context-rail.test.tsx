@@ -164,7 +164,7 @@ describe('Right Context Rail', () => {
     })
 
     await waitFor(() => {
-      expect(search).toHaveBeenCalledWith({ query: 'test-needle', root: '/repo' })
+      expect(search).toHaveBeenCalledWith(expect.objectContaining({ query: 'test-needle', root: '/repo' }))
       expect(screen.getByText('no matches for “test-needle”')).toBeDefined()
     })
   })

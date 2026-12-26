@@ -22,7 +22,7 @@ import { useI18n } from '@/i18n'
 import { formatCombo } from '@/lib/keybinds/combo'
 import { useKeybindHint } from '@/lib/keybinds/use-keybind-hint'
 import { cn } from '@/lib/utils'
-import { $rightRailActiveTabId, selectRightRailTab, setFileBrowserOpen } from '@/store/layout'
+import { $rightRailActiveTabId, selectRightRailTab } from '@/store/layout'
 import { $browserPages, $dockedVisiblePreviewTabs, openBrowserTab } from '@/store/preview'
 import { PREVIEW_TILE_PREFIX } from '@/store/preview-explicit'
 import { $reviewFiles } from '@/store/review'
@@ -30,7 +30,6 @@ import { $reviewFiles } from '@/store/review'
 import { type ContextSectionId, openWorkspaceTab } from './store'
 
 interface WorkspaceLaunchpadProps {
-  browserHome?: boolean
   className?: string
   onSelectAction?: (sectionId: ContextSectionId) => void
 }
@@ -70,7 +69,7 @@ export function openWorkspaceBrowser() {
 }
 
 /** The empty side panel, like Claude's: one centred list of what can open here. */
-export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAction }: WorkspaceLaunchpadProps) {
+export function WorkspaceLaunchpad({ className, onSelectAction }: WorkspaceLaunchpadProps) {
   const { t } = useI18n()
   const [recentsExpanded, setRecentsExpanded] = useState(true)
   const visibleTabs = useStore($dockedVisiblePreviewTabs)
@@ -83,17 +82,9 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
 
   const openSection = (section: ContextSectionId) => {
     if (section === 'browser') {
-      if (browserHome) {
-        openBrowserTab()
-      } else {
-        openWorkspaceBrowser()
-      }
+      openWorkspaceBrowser()
     } else {
       openWorkspaceTab(section)
-
-      if (browserHome) {
-        setFileBrowserOpen(true)
-      }
     }
 
     onSelectAction?.(section)
@@ -108,7 +99,7 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
   })
 
   const actions: ActionItem[] = [
-    { ...section('changes', t.aroLaunchpad.changesLabel, IconGit), combo: browserHome ? undefined : 'mod+shift+g' },
+    { ...section('changes', t.aroLaunchpad.changesLabel, IconGit), combo: 'mod+shift+g' },
     section('browser', t.aroLaunchpad.browserLabel, IconGlobe, 'view.showBrowser'),
     section('files', t.aroLaunchpad.filesLabel, IconFolder, 'view.showFiles'),
     section('terminal', t.aroLaunchpad.terminalLabel, IconTerminal, 'view.showTerminal'),
@@ -132,7 +123,6 @@ export function WorkspaceLaunchpad({ browserHome = false, className, onSelectAct
   return (
     <div
       className={cn('aro-workspace-launchpad flex min-h-0 flex-1 flex-col overflow-y-auto text-aro-ink', className)}
-      data-browser-home={browserHome || undefined}
     >
       <div className="aro-launch-list">
         {actions.map(action => (

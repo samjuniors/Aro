@@ -1,5 +1,5 @@
 import { useStore } from '@nanostores/react'
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { readUseRealProfile } from '@/app/settings/browser-real-profile-panel'
 import { Button } from '@/components/ui/button'
@@ -89,6 +89,7 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
   const connection = useStore($connection)
   const { data: config, writeScope, writeCache: setConfig } = useHermesConfigRecord()
   const [busy, setBusy] = useState(false)
+  const notNowRef = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     claimRealProfilePrompt(tabId)
@@ -156,7 +157,15 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
       }}
       open
     >
-      <DialogContent className="max-w-md" showCloseButton={false}>
+      <DialogContent
+        className="max-w-md"
+        // Radix would focus "Don't show again", where a stray Enter is permanent.
+        onOpenAutoFocus={event => {
+          event.preventDefault()
+          notNowRef.current?.focus()
+        }}
+        showCloseButton={false}
+      >
         <DialogHeader>
           <DialogTitle icon={Globe}>{prompt.title}</DialogTitle>
           <DialogDescription>{prompt.body}</DialogDescription>
@@ -181,7 +190,13 @@ export function RealProfileConsentDialog({ tabId }: RealProfileConsentDialogProp
             {prompt.dontShowAgain}
           </button>
           <div className="flex gap-2">
-            <Button disabled={busy} onClick={() => $realProfilePromptMuted.set(true)} type="button" variant="ghost">
+            <Button
+              disabled={busy}
+              onClick={() => $realProfilePromptMuted.set(true)}
+              ref={notNowRef}
+              type="button"
+              variant="ghost"
+            >
               {prompt.notNow}
             </Button>
             <Button disabled={busy} onClick={() => void enable()} type="button">

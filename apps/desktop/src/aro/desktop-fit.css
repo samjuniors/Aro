@@ -52,7 +52,8 @@
   position: absolute; inset: 0 0 auto; height: 0; min-height: 0; padding: 0; border: 0; background: none;
 }
 /* Pages beside the sidebar follow its real edge, so a resized sidebar never hides or uncovers a strip of them. */
-:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) { inset-block-start: 44px; inset-inline: var(--aro-sidebar-w) var(--aro-sidebar-live-right, 0px); }
+:root[data-aro-ui='true'][data-aro-shell='codex']:has(.codex-sidebar) :is([data-overlay-surface], [data-slot='workspace-page']) { inset-block: 44px 0; inset-inline: var(--aro-sidebar-w) var(--aro-sidebar-live-right, 0px); }
+:root[data-aro-ui='true'][data-aro-shell='codex'] :is([data-slot='overlay-page'], [data-slot='workspace-page'], .aro-settings-page) { border: none; border-radius: 0; }
 
 /* ── Sidebar: 34px rows, 8px radius, a clear hover and a stronger selected fill ── */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .codex-sidebar { border-inline-end-color: var(--aro-line); }

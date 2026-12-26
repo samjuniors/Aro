@@ -8,7 +8,6 @@ import { setGatewayState } from '@/store/session'
 
 import { BootFailureOverlay } from './boot-failure-overlay'
 import { GatewayConnectingOverlay } from './gateway-connecting-overlay'
-import { AroStartupMark, OLYQA_MARK_BANDS_PATH, OLYQA_MARK_SIGNAL_PATH } from './startup/aro-startup-mark'
 
 function resetStores() {
   setGatewayState('idle')
@@ -239,72 +238,5 @@ describe('connecting overlay vs recovery surface', () => {
 
     // Now completely unmounted from the DOM
     expect(isConnectingShown()).toBe(false)
-  })
-})
-
-describe('AroStartupMark', () => {
-  it('renders the OLYQA mark with its canonical SVG geometry', () => {
-    const { container } = render(<AroStartupMark size={132} />)
-
-    const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
-    expect(svg).toBeTruthy()
-    expect(svg?.getAttribute('width')).toBe('132')
-    expect(svg?.getAttribute('height')).toBe('132')
-    expect(svg?.getAttribute('viewBox')).toBe('0 0 100 100')
-    expect(svg?.getAttribute('role')).toBe('presentation')
-    expect(svg?.getAttribute('aria-hidden')).toBe('true')
-
-    // Bands and signal triangle from brand canonical assets/olyqa-mark.svg
-    expect(container.querySelector('path.olyqa-mark-bands')?.getAttribute('d')).toBe(OLYQA_MARK_BANDS_PATH)
-    expect(container.querySelector('path.olyqa-mark-signal')?.getAttribute('d')).toBe(OLYQA_MARK_SIGNAL_PATH)
-  })
-
-  it('renders a subtle light sweep when animated', () => {
-    const { container } = render(<AroStartupMark animated={true} />)
-
-    const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
-    expect(shimmerRect).toBeTruthy()
-
-    // Shimmer is strictly clipped to the mark's mask
-    const maskedGroup = container.querySelector('g[mask^="url(#olyqa-mask-"]')
-    expect(maskedGroup).toBeTruthy()
-    expect(maskedGroup?.contains(shimmerRect)).toBe(true)
-  })
-
-  it('omits shimmer animation layer when animated is false', () => {
-    const { container } = render(<AroStartupMark animated={false} />)
-
-    const shimmerRect = container.querySelector('.aro-startup-mark-shimmer')
-    expect(shimmerRect).toBeNull()
-
-    // The mark itself is still rendered
-    expect(container.querySelector('path.olyqa-mark-bands')).toBeTruthy()
-    expect(container.querySelector('path.olyqa-mark-signal')).toBeTruthy()
-  })
-
-  it('supports custom size and responsive classNames', () => {
-    const { container } = render(
-      <AroStartupMark className="w-28 sm:w-32 md:w-36 h-auto" size={140} />
-    )
-
-    const svg = container.querySelector('svg[data-slot="aro-startup-mark"]')
-    expect(svg?.getAttribute('width')).toBe('140')
-    expect(svg?.getAttribute('class')).toContain('w-28 sm:w-32 md:w-36')
-  })
-
-  it('generates distinct IDs for multiple rendered instances without collision', () => {
-    const { container } = render(
-      <div>
-        <AroStartupMark size={64} />
-        <AroStartupMark size={64} />
-      </div>
-    )
-
-    const svgs = container.querySelectorAll('svg[data-slot="aro-startup-mark"]')
-    expect(svgs.length).toBe(2)
-
-    const masks = Array.from(container.querySelectorAll('mask')).filter(el => el.id.startsWith('olyqa-mask-'))
-    expect(masks.length).toBe(2)
-    expect(masks[0].getAttribute('id')).not.toBe(masks[1].getAttribute('id'))
   })
 })

@@ -623,7 +623,18 @@ function startLineDrag(event: ReactDragEvent<HTMLElement>, filePath: string, { e
 /** Windowed, Shiki-highlighted source. The gutter's line selection produces a
  *  `path:line` composer ref, so it is inert without a `filePath` (artifact
  *  content has no path to reference lines against). */
-export function SourceView({ filePath, language, text }: { filePath?: string; language: string; text: string }) {
+export function SourceView({
+  filePath,
+  language,
+  reveal,
+  text
+}: {
+  filePath?: string
+  language: string
+  /** Opening the same line again passes a new object, so it scrolls back there. */
+  reveal?: Pick<PreviewTarget, 'line'>
+  text: string
+}) {
   const { t } = useI18n()
   const chunks = useMemo(() => chunkTextLines(text, SOURCE_CHUNK_LINES), [text])
   const lastChunk = chunks.at(-1)
@@ -639,6 +650,16 @@ export function SourceView({ filePath, language, text }: { filePath?: string; la
   const visibleChunks = chunks.slice(startChunk, endChunk + 1)
   const [selection, setSelection] = useState<LineSelection | null>(null)
   const inSelection = (line: number) => selection != null && line >= selection.start && line <= selection.end
+
+  useEffect(() => {
+    const line = reveal?.line
+    const scroller = scrollerRef.current
+
+    if (line && scroller) {
+      setSelection({ end: line, start: line })
+      scroller.scrollTop = (line - 1) * SOURCE_LINE_PX - scroller.clientHeight / 3
+    }
+  }, [reveal, scrollerRef])
 
   const handleLineClick = (event: ReactMouseEvent, line: number) => {
     if (!filePath) {
@@ -1230,7 +1251,7 @@ export function LocalFilePreview({
     const autoMode: PreviewViewMode = hasDiff ? 'diff' : isMarkdown ? 'rendered' : 'source'
     // The pane hands an HTML file over only once Source was picked; that pick
     // outranks the diff-first default.
-    const mode = userMode && modes.includes(userMode) ? userMode : onSelectRendered ? 'source' : autoMode
+    const mode = userMode && modes.includes(userMode) ? userMode : onSelectRendered || target.line ? 'source' : autoMode
 
     const selectMode = (next: PreviewViewMode) => {
       if (next === 'rendered' && onSelectRendered) {
@@ -1290,6 +1311,7 @@ export function LocalFilePreview({
             <SourceView
               filePath={filePath}
               language={shikiLanguageForFilename(filePath) || state.language || 'text'}
+              reveal={target}
               text={state.text}
             />
           )}

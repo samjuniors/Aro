@@ -319,11 +319,6 @@ html[data-motion='reduced'] .aro-pinned-summary { animation: none; }
   border-bottom: 1px solid var(--aro-line);
 }
 
-/* Hide extra workspace button grid in pinned summary when in Codex theme */
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary .aro-summary-workspace {
-  display: none;
-}
-
 /* Pinned summary card dimensions and typography matching OpenAI Codex Desktop */
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-pinned-summary {
   width: 280px;

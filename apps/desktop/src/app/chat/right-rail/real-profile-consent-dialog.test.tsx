@@ -170,6 +170,12 @@ describe('RealProfileConsentDialog', () => {
     expect(mocks.save).not.toHaveBeenCalled()
   })
 
+  it('opens with focus on "Not now", so a stray Enter is never the permanent opt-out', () => {
+    render(<RealProfileConsentDialog tabId="tab-1" />)
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: promptCopy.notNow }))
+  })
+
   it('"Don\'t show again" persists the opt-out', () => {
     render(<RealProfileConsentDialog tabId="tab-1" />)
 

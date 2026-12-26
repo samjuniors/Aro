@@ -76,7 +76,6 @@ export function ContextSection() {
 
   const usagePercent = Math.min(100, Math.max(0, Math.round(breakdown?.context_percent ?? 0)))
   const totalTokens = breakdown?.context_used ?? 0
-  const maxTokens = breakdown?.context_max ?? 200_000
   const categories = breakdown?.categories ?? []
 
   return (
@@ -93,7 +92,7 @@ export function ContextSection() {
             <div className="flex items-baseline justify-between">
               <span className="text-aro-sm font-medium text-aro-ink-2">{t.aroUi.contextWindow}</span>
               <span className="text-aro-xs tabular-nums text-aro-ink-4">
-                {compactNumber(totalTokens)} / {compactNumber(maxTokens)}
+                {breakdown ? `${compactNumber(totalTokens)} / ${compactNumber(breakdown.context_max)}` : '—'}
               </span>
             </div>
 
