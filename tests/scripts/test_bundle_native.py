@@ -638,6 +638,7 @@ def test_bundle_skip_leaves_named_tools_out(monkeypatch):
     monkeypatch.setenv("OLYQA_BUNDLE_SKIP", "chromium, llamacpp-cuda")
     names = native._bundle_package_names()
     assert "chromium" not in names and "llamacpp-cuda" not in names
+    assert "agent-browser" not in names  # it needs chromium
     assert {"python", "uv", "node"} <= set(names)
 
 

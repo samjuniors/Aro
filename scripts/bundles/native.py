@@ -24,7 +24,8 @@ def _bundle_package_names() -> list[str]:
     names = [
         n
         for n in _lockfile().names()
-        if (not get_package(n).internal or n == "uv") and n not in skip
+        # A tool that needs a skipped one (agent-browser needs chromium) waits with it.
+        if (not get_package(n).internal or n == "uv") and not {p.name for p in walk([n])} & skip
     ]
     if "python" not in names:
         names.append("python")
