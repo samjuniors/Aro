@@ -3209,6 +3209,8 @@ export interface Translations {
     connected: (login: string) => string
     connecting: string
     enterCode: (code: string) => string
+    enterCodeCloud: (code: string) => string
+    cloudStarting: string
     copyCode: string
     needsCli: string
     setupPrompt: string
@@ -3235,6 +3237,8 @@ export interface Translations {
     whereRepoFailed: string
     whereOpenFailed: (name: string) => string
     runsOn: string
+    runsCloud: string
+    runsCloudManage: string
     runsAddSsh: string
     runsOther: string
     slashCommands: string

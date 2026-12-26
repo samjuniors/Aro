@@ -37,6 +37,7 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { platformDefaultHermesHome } from './data-paths'
+import { CODESPACE_CONNECT_TIMEOUT_MS, codespaceSshArgs, isCodespaceHost } from './github-codespace'
 import { type ControlMasterHolders, sharedControlMasterHolders } from './ssh-control-master-holders'
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000
@@ -276,9 +277,9 @@ function baseSshOptions(controlPath, connectTimeoutMs?) {
   ]
 }
 
-// Non-default port and explicit identity file, shared by exec/master/forward.
-function hostArgs({ port, keyPath }: { port?: number | string; keyPath?: string } = {}) {
-  const args: string[] = []
+// Codespace config, non-default port and explicit identity file, shared by exec/master/forward.
+function hostArgs({ host, port, keyPath }: { host?: string; port?: number | string; keyPath?: string } = {}) {
+  const args: string[] = codespaceSshArgs(host)
 
   if (port && Number(port) !== 22) {
     args.push('-p', String(port))
@@ -731,9 +732,10 @@ class SshConnection {
     this.sshBinary = opts.sshBinary || 'ssh'
 
     this._log = typeof opts.rememberLog === 'function' ? opts.rememberLog : () => {}
-    this._connectTimeoutMs = opts.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS
-    this._execTimeoutMs = opts.execTimeoutMs ?? DEFAULT_EXEC_TIMEOUT_MS
-    this._forwardTimeoutMs = opts.forwardTimeoutMs ?? DEFAULT_FORWARD_TIMEOUT_MS
+    const slow = isCodespaceHost(this.host) ? CODESPACE_CONNECT_TIMEOUT_MS : undefined
+    this._connectTimeoutMs = opts.connectTimeoutMs ?? slow ?? DEFAULT_CONNECT_TIMEOUT_MS
+    this._execTimeoutMs = opts.execTimeoutMs ?? slow ?? DEFAULT_EXEC_TIMEOUT_MS
+    this._forwardTimeoutMs = opts.forwardTimeoutMs ?? slow ?? DEFAULT_FORWARD_TIMEOUT_MS
     this._tunnelRestartLimit = opts.tunnelRestartLimit ?? DEFAULT_TUNNEL_RESTART_LIMIT
     this._tunnelRestartDelayMs = opts.tunnelRestartDelayMs ?? DEFAULT_TUNNEL_RESTART_DELAY_MS
     this._controlKeepaliveTimer = null

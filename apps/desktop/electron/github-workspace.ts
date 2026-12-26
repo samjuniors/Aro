@@ -172,14 +172,19 @@ export function parseLoginPrompt(output: string): GithubLogin | null {
   return code && url ? { code, url } : null
 }
 
-/** Start `gh`'s browser sign-in. `gh` keeps the token; OLYQA only ever sees the one-time code. */
-export function startGithubLogin(ghBin: string): Promise<GithubLogin> {
+/**
+ * Start `gh`'s browser sign-in. `gh` keeps the token; OLYQA only ever sees the one-time code.
+ * `cloud`: add the codespace permission to the account already signed in.
+ */
+export function startGithubLogin(ghBin: string, cloud = false): Promise<GithubLogin> {
   if (login) {
     return login.started
   }
 
   // `workflow`: without it GitHub refuses a push that touches .github/workflows.
-  const args = ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--scopes', 'workflow']
+  const args = cloud
+    ? ['auth', 'refresh', '--hostname', 'github.com', '--scopes', 'codespace']
+    : ['auth', 'login', '--hostname', 'github.com', '--git-protocol', 'https', '--web', '--scopes', 'workflow']
 
   const child = spawn(ghBin, args, {
     cwd: os.homedir(),

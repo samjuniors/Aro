@@ -106,7 +106,7 @@ export function registerGitIpc({ resolveGitBinary, resolveGhBinary }: GitIpcDeps
     openGithubRepo(target, resolveGitBinary(), resolveGhBinary())
   )
   ipcMain.handle('hermes:git:githubAccount', async () => githubAccount(resolveGhBinary()))
-  ipcMain.handle('hermes:git:githubLogin', async () => startGithubLogin(resolveGhBinary()))
+  ipcMain.handle('hermes:git:githubLogin', async (_event, cloud) => startGithubLogin(resolveGhBinary(), cloud === true))
   ipcMain.handle('hermes:git:githubLoginDone', async () => finishGithubLogin())
   ipcMain.handle('hermes:git:review:prList', async (_event, repoPath, branches, numbers) =>
     reviewPrList(repoPath, resolveGhBinary(), branches, numbers)

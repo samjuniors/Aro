@@ -4,7 +4,7 @@ import { useInRouterContext, useNavigate } from 'react-router'
 
 import { useLocalDeviceSwitch } from '@/app/chat/sidebar/local-device-switch'
 import { SETTINGS_ROUTE } from '@/app/routes'
-import { $githubRepos, connectGithub, type GithubRepos } from '@/aro/github-connect'
+import { $githubRepos, $openingCloud, connectGithub, type GithubRepos, startCloudTask } from '@/aro/github-connect'
 import {
   IconBook,
   IconBranch,
@@ -84,15 +84,17 @@ function usePlaces(): Place[] {
 
 type GithubRepo = GithubRepos['repos'][number]
 
-/** The Repositories submenu: everything the GitHub account can reach, then repos already on this computer. */
+/** The Repositories submenu: everything the GitHub account can reach, then repos already on this computer. `cloud`: GitHub only. */
 function RepositoriesMenu({
-  local,
+  cloud = false,
+  local = [],
   onGithub,
   row
 }: {
-  local: Place[]
+  cloud?: boolean
+  local?: Place[]
   onGithub: (repo: GithubRepo) => void
-  row: (place: Place) => React.ReactNode
+  row?: (place: Place) => React.ReactNode
 }) {
   const { t } = useI18n()
   const c = t.aroComposer
@@ -100,7 +102,7 @@ function RepositoriesMenu({
   const [query, setQuery] = useState('')
   const [failed, setFailed] = useState(false)
   // Tasks on another machine need the repo there; a copy made here would be out of their reach.
-  const listGithub = isDesktopFsRemoteMode() ? undefined : window.hermesDesktop?.githubRepos
+  const listGithub = isDesktopFsRemoteMode() && !cloud ? undefined : window.hermesDesktop?.githubRepos
 
   const load = () => {
     if (listGithub) {
@@ -151,7 +153,7 @@ function RepositoriesMenu({
           </DropdownMenuItem>
         )}
         {mine.length > 0 && <DropdownMenuLabel className="aro-where-head">{c.whereOnComputer}</DropdownMenuLabel>}
-        {mine.map(row)}
+        {row && mine.map(row)}
       </div>
       <DropdownMenuSeparator />
       {listGithub && (
@@ -166,10 +168,20 @@ function RepositoriesMenu({
           <span>{c.whereRefresh}</span>
         </DropdownMenuItem>
       )}
-      <DropdownMenuItem className="aro-where-row" onSelect={() => openProjectCreate()}>
-        <IconPlus size={15} />
-        <span>{c.whereClone}</span>
-      </DropdownMenuItem>
+      {cloud ? (
+        <DropdownMenuItem
+          className="aro-where-row"
+          onSelect={() => void window.hermesDesktop?.openExternal?.('https://github.com/codespaces')}
+        >
+          <IconExternal size={15} />
+          <span>{c.runsCloudManage}</span>
+        </DropdownMenuItem>
+      ) : (
+        <DropdownMenuItem className="aro-where-row" onSelect={() => openProjectCreate()}>
+          <IconPlus size={15} />
+          <span>{c.whereClone}</span>
+        </DropdownMenuItem>
+      )}
       {github?.ready && (
         <DropdownMenuItem
           className="aro-where-row"
@@ -312,6 +324,9 @@ export function AroProjectPicker({ cwd, disabled, sessionId }: { cwd?: null | st
   )
 }
 
+/** A codespace is saved as an SSH connection; `electron/github-codespace.ts` names its host. */
+const isCodespace = (c?: { host?: string; label?: string }) => Boolean(c?.host?.startsWith('olyqa-cs-'))
+
 const KIND_ICON = { cloud: IconCloud, local: IconLaptop, remote: IconCloud, ssh: IconTerminal } as const
 
 /** "Runs on": this computer, or a saved remote / SSH / cloud OLYQA. */
@@ -328,8 +343,9 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
   const connections = useMemo(() => sortConnectionsForDisplay(registry?.connections ?? []), [registry?.connections])
   const active = connections.find(c => c.id === activeId)
   const kind = active?.kind ?? 'local'
-  const Glyph = KIND_ICON[kind] ?? IconLaptop
-  const kindLabel = kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
+  const opening = useStore($openingCloud)
+  const Glyph = opening || isCodespace(active) ? IconCloud : (KIND_ICON[kind] ?? IconLaptop)
+  const kindLabel = opening ? t.aroComposer.whereOpening(opening) : kind === 'local' ? t.settings.connections.kindLocal : active?.label || t.settings.connections.kindRemote
   const manage = () => navigate(`${SETTINGS_ROUTE}?tab=gateway&page=devices`)
 
   const addSsh = () => {
@@ -344,6 +360,11 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
       return
     }
 
+    // A codespace may be asleep: wake it, and give the next task its own branch there. Its label is the repository, unless renamed.
+    if (connection && isCodespace(connection) && /^[\w.-]+\/[\w.-]+$/.test(connection.label)) {
+      return startCloudTask(connection.label)
+    }
+
     if (connection?.kind === 'local' && !(await request({ connectionId: id, label: connection.label, replaceCenter: true }))) {
       return
     }
@@ -355,7 +376,7 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button aria-label={`${t.aroComposer.runsOn}: ${kindLabel}`} className="aro-where-chip" data-aro-runs-on="" disabled={disabled} type="button">
+          <button aria-label={`${t.aroComposer.runsOn}: ${kindLabel}`} className="aro-where-chip" data-aro-runs-on="" disabled={disabled || Boolean(opening)} type="button">
             <span className="aro-where-label">
               <Glyph size={15} />
               <span className="max-w-[10rem] truncate">{kindLabel}</span>
@@ -368,7 +389,7 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
         <DropdownMenuContent align="start" className="aro-where-menu" side="bottom" sideOffset={6}>
           <DropdownMenuLabel className="aro-where-head">{t.aroComposer.runsOn}</DropdownMenuLabel>
           {(connections.length ? connections : [{ id: '', kind: 'local' as const, label: t.settings.connections.kindLocal }]).map(c => {
-            const Icon = KIND_ICON[c.kind] ?? IconLaptop
+            const Icon = isCodespace(c) ? IconCloud : (KIND_ICON[c.kind] ?? IconLaptop)
 
             return (
               <DropdownMenuItem className="aro-where-row" key={c.id || 'local'} onSelect={() => c.id && void choose(c.id)}>
@@ -378,6 +399,15 @@ function RunsOnMenu({ disabled }: { disabled: boolean }) {
               </DropdownMenuItem>
             )
           })}
+          {window.hermesDesktop?.openCodespace && (
+            <DropdownMenuSub>
+              <DropdownMenuSubTrigger className="aro-where-row">
+                <IconCloud size={15} />
+                <span className="flex-1">{t.aroComposer.runsCloud}</span>
+              </DropdownMenuSubTrigger>
+              <RepositoriesMenu cloud onGithub={repo => void startCloudTask(repo.name)} />
+            </DropdownMenuSub>
+          )}
           <DropdownMenuItem className="aro-where-row" onSelect={addSsh}>
             <IconPlus size={15} />
             <span>{t.aroComposer.runsAddSsh}</span>

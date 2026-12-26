@@ -217,6 +217,7 @@ import {
   type SharedRegistryProfileScope,
   shouldDeferLocalEnumeration,
   shouldRetrySshInventory,
+  uniqueLabel,
   updateEligibility,
   upsertConnection
 } from './connection-registry'
@@ -296,6 +297,7 @@ import { resolveGatewayVersion } from './gateway-version'
 import { probeGatewayWebSocket, spawnedBackendProbeOptions } from './gateway-ws-probe'
 import { windowsGitCandidates } from './git-binary-candidates'
 import { registerGitIpc } from './git-ipc'
+import { CODESPACE_LAUNCHER, codespaceSshArgs, isCodespaceHost, openCodespace } from './github-codespace'
 import { desktopBackendSpawnEnv, guestOnboardingEnabled } from './guest-onboarding'
 import { readAndConsumeHandoffResult } from './handoff-result'
 import {
@@ -10366,7 +10368,7 @@ function desktopSshBinary(): string {
 async function effectiveSshConfigFingerprint(sshConfig) {
   const ssh = desktopSshBinary()
 
-  const args = ['-G']
+  const args = ['-G', ...codespaceSshArgs(sshConfig.host)]
 
   if (sshConfig.port) {
     args.push('-p', String(sshConfig.port))
@@ -16642,6 +16644,26 @@ ipcMain.handle('hermes:connections:save', async (_event, payload) => {
   const saved = await saveRegistryConnection(payload)
 
   return { ok: true, connection: saved, registry: sanitizeConnectionsRegistry() }
+})
+// "Cloud": ready the repository's codespace, and save it like any other SSH connection.
+ipcMain.handle('hermes:codespace:open', async (_event, repo) => {
+  const task = await openCodespace(repo, resolveGhBinary(), desktopSshBinary())
+  const { connections } = readDesktopConnectionsRegistry()
+  const saved = connections.find(c => c.host === task.host)
+  // GitHub deletes unused codespaces; the repository's next one takes over its saved connection.
+  const replaced = connections.find(c => isCodespaceHost(c.host) && c.label === repo)
+
+  const connection =
+    saved ??
+    (await saveRegistryConnection({
+      host: task.host,
+      id: replaced?.id,
+      kind: 'ssh',
+      remoteHermesPath: CODESPACE_LAUNCHER,
+      label: replaced?.label ?? uniqueLabel(String(repo), connections.map(c => c.label))
+    }))
+
+  return { connectionId: connection.id, path: task.path, repoPath: task.repoPath }
 })
 ipcMain.handle('hermes:connections:remove', async (_event, id) => {
   const key = String(id || '')

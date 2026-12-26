@@ -3810,6 +3810,9 @@ export const en: Translations = {
     connected: (login: string) => `Connected as ${login}`,
     connecting: 'Connect GitHub',
     enterCode: (code: string) => `Enter ${code} on the GitHub page that just opened.`,
+    enterCodeCloud: (code: string) =>
+      `Enter ${code} on the GitHub page that just opened. It lets OLYQA start codespaces on your account.`,
+    cloudStarting: 'Starting its codespace on GitHub. The first time takes several minutes.',
     copyCode: 'Copy code',
     needsCli: 'GitHub needs the GitHub CLI, which is not installed. Send the message and the agent sets it up.',
     setupPrompt: 'Install the GitHub CLI and connect my GitHub account',
@@ -3836,6 +3839,8 @@ export const en: Translations = {
     whereRepoFailed: 'Could not load GitHub repositories',
     whereOpenFailed: (name: string) => `Could not open ${name}`,
     runsOn: 'Runs on',
+    runsCloud: 'Cloud (GitHub Codespaces)',
+    runsCloudManage: 'Stop or delete codespaces',
     runsAddSsh: 'Add SSH connection',
     runsOther: 'Other machines',
     slashCommands: 'Slash commands',
