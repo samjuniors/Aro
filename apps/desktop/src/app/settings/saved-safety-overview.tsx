@@ -24,9 +24,13 @@ export function summarizeSavedAroSafety(config: HermesConfigRecord): PolicyLine[
       ? 'Manual confirmation configured'
       : rawMode === 'smart'
         ? 'Smart approvals configured'
-        : rawMode === 'off'
-          ? 'Approval prompts configured off'
-          : 'Not specified in this profile'
+        : rawMode === 'accept_edits'
+          ? 'Accept edits configured'
+          : rawMode === 'plan'
+            ? 'Plan mode configured'
+            : rawMode === 'off'
+              ? 'Approval prompts configured off'
+              : 'Not specified in this profile'
 
   const describeBoolean = (path: string, yes: string, no: string) => {
     const raw = getNested(config, path)
