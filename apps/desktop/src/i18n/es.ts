@@ -465,11 +465,11 @@ export const esOverrides = {
         `Cierra la sesión guardada del navegador remoto y abre ${signInLabel}. Usa el gateway local para cambiar al backend incluido.`,
       signOutAndSignIn: 'Cerrar sesión e iniciar sesión',
       remoteFailureHint: 'Revisa la URL e inicia sesión en Configuración del gateway, o cambia al gateway local.',
-      cloudDownTitle: 'El agente de Nous Cloud no está disponible',
+      cloudDownTitle: 'El agente en la nube no está disponible',
       cloudDownDescription:
         'El agente en la nube administrado por Nous al que se conecta este gateway devuelve un error de servidor. No se puede reiniciar desde aquí: revisa su estado, cambia al gateway local o pide ayuda.',
       cloudDownHint:
-        'Los botones de abajo abren el Nous Portal (estado y controles de la instancia) y nuestro Discord para obtener ayuda.',
+        'Cambia a la puerta de enlace local o revisa la configuración en Puerta de enlace.',
       cloudDownCheckPortal: 'Ver el estado en el Portal',
       cloudDownDiscord: 'Pedir ayuda en Discord',
       hideRecentLogs: 'Ocultar registros recientes',
@@ -617,7 +617,7 @@ export const esOverrides = {
     handoffLead: 'Continúa la conversación en:',
     links: {
       github: 'Issues de GitHub',
-      portal: 'Soporte de Nous Portal',
+      portal: 'Soporte del proveedor',
       discord: 'Discord'
     }
   },
@@ -4323,7 +4323,7 @@ export const esOverrides = {
     noSources: 'No hay fuentes adjuntas a este chat.',
     savedSecurity: 'Preferencias de seguridad guardadas',
     billedByPrefix: 'Las suscripciones, saldos y cargos de abajo los factura',
-    billedBySuffix: 'por la inferencia de Nous Portal, no OLYQA. Los créditos de Nous son créditos de un proveedor externo y nunca son créditos de OLYQA.',
+    billedBySuffix: 'por la inferencia del proveedor externo, no OLYQA. Los créditos externos nunca son créditos de OLYQA.',
     loadingMemoryProvider: 'Cargando ajustes del proveedor de memoria…',
     toggleThinking: 'Activar o desactivar el razonamiento',
     directResponseModel: 'Modelo de respuesta directa',

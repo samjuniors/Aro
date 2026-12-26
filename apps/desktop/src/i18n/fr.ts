@@ -465,7 +465,7 @@ export const frOverrides = {
       signOutAndSignIn: 'Se déconnecter et se reconnecter',
       remoteFailureHint:
         "Vérifiez l'URL du gateway et la connexion dans les paramètres du gateway, ou passez au gateway local.",
-      cloudDownTitle: "L'agent Nous Cloud est indisponible",
+      cloudDownTitle: "L'agent cloud est indisponible",
       cloudDownDescription:
         "L'agent cloud géré par Nous auquel ce gateway se connecte renvoie une erreur serveur. Il ne peut pas être redémarré depuis ici — vérifiez son état, passez au gateway local ou contactez l'assistance.",
       cloudDownHint:
@@ -4343,7 +4343,7 @@ export const frOverrides = {
     noSources: 'Aucune source jointe à cette conversation.',
     savedSecurity: 'Préférences de sécurité enregistrées',
     billedByPrefix: 'Les abonnements, soldes et frais ci-dessous sont facturés par',
-    billedBySuffix: 'pour l\'inférence Nous Portal, pas par OLYQA. Les crédits Nous sont des crédits de fournisseur externe, jamais des crédits OLYQA.',
+    billedBySuffix: 'pour l\'inférence du fournisseur externe, pas par OLYQA. Les crédits externes ne sont jamais des crédits OLYQA.',
     loadingMemoryProvider: 'Chargement des réglages du fournisseur de mémoire…',
     toggleThinking: 'Activer ou désactiver la réflexion',
     directResponseModel: 'Modèle à réponse directe',

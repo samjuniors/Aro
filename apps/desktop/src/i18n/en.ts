@@ -459,11 +459,11 @@ export const en: Translations = {
         `Signs out of the saved remote browser session, then opens ${signInLabel}. Use local gateway to switch to the bundled backend instead.`,
       signOutAndSignIn: 'Sign out & sign in',
       remoteFailureHint: 'Check the gateway URL and sign-in under Gateway settings, or switch to the local gateway.',
-      cloudDownTitle: 'Nous Cloud agent is down',
+      cloudDownTitle: 'Cloud agent is down',
       cloudDownDescription:
-        'The Nous-managed cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status, switch to the local gateway, or get support.',
+        'The cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status or switch to the local gateway.',
       cloudDownHint:
-        'The buttons below open the Nous Portal (instance status and controls) and our Discord for support.',
+        'Switch to the local gateway or check your connection settings under Gateway.',
       cloudDownCheckPortal: 'Check Portal status',
       cloudDownDiscord: 'Get help on Discord',
       hideRecentLogs: 'Hide recent logs',
@@ -615,7 +615,7 @@ export const en: Translations = {
     handoffLead: 'Pick up the discussion in:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous Portal Support',
+      portal: 'Provider Support',
       discord: 'Discord'
     }
   },
@@ -1564,7 +1564,7 @@ export const en: Translations = {
       cloudLoadingAgents: 'Loading your agents…',
       cloudNoAgents: {
         before: 'No agents found on this account. Create one in the ',
-        linkText: 'Nous portal',
+        linkText: 'your account portal',
         after: ', then refresh.'
       },
       cloudRefresh: 'Refresh',
@@ -4102,7 +4102,7 @@ export const en: Translations = {
     noSources: 'No sources attached to this chat.',
     savedSecurity: 'Saved security preferences',
     billedByPrefix: 'Subscriptions, balances, and charges below are billed by',
-    billedBySuffix: 'for Nous Portal inference, not by OLYQA. Nous credits are external provider credits and are never OLYQA credits.',
+    billedBySuffix: 'for external provider inference, not by OLYQA. External provider credits are never OLYQA credits.',
     loadingMemoryProvider: 'Loading memory provider settings…',
     toggleThinking: 'Toggle thinking',
     directResponseModel: 'Direct response model',
@@ -5345,7 +5345,7 @@ export const en: Translations = {
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
     },
     moreProviders: 'More providers',
-    moreProvidersDesc: 'Nous Portal, OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
+    moreProvidersDesc: 'OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
     projectTitle: 'Pick a project',
     projectDesc: 'OLYQA works inside one folder at a time and asks before it changes files.',
     projectOpenFolder: 'Open folder…',
