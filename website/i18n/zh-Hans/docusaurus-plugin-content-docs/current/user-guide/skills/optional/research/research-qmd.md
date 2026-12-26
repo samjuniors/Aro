@@ -236,7 +236,7 @@ qmd 提供 MCP 服务器，可通过原生 MCP 客户端直接向 OLYQA 提供�
 
 ### 方案 A：Stdio 模式（简单）
 
-在 `~/.aro/config.yaml` 中添加：
+在 `~/.olyqa/config.yaml` 中添加：
 
 ```yaml
 mcp_servers:

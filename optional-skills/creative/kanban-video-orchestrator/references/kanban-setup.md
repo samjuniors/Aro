@@ -62,7 +62,7 @@ The setup script does six things in order:
 1. **Create workspace tree** — all directories above
 2. **Create profiles** — `olyqa profile create <name> --clone`
 3. **Configure profiles** — patch each profile's
-   `~/.aro/profiles/<name>/config.yaml` to set toolsets, always_load skills,
+   `~/.olyqa/profiles/<name>/config.yaml` to set toolsets, always_load skills,
    and `cwd`
 4. **Write SOUL.md per profile** — the personality + role definition
 5. **Copy any provided assets + write `brief.md`, `TEAM.md`, and `taste/`**
@@ -82,7 +82,7 @@ the profile already exists.
 
 ### Profile config patching
 
-Each profile has a YAML config at `~/.aro/profiles/<name>/config.yaml`. The
+Each profile has a YAML config at `~/.olyqa/profiles/<name>/config.yaml`. The
 setup script edits exactly two keys:
 
 1. `toolsets:` — replace the default with the role's required toolsets
@@ -110,7 +110,7 @@ yaml.version = (1, 1)
 yaml.default_flow_style = False
 yaml.sort_base_mapping_type_on_output = False
 profile, ts_json, sk_json = sys.argv[1:4]
-p = os.path.expanduser(f"~/.aro/profiles/{profile}/config.yaml")
+p = os.path.expanduser(f"~/.olyqa/profiles/{profile}/config.yaml")
 with open(p) as f:
     cfg = yaml.load(f) or {}
 cfg["toolsets"] = json.loads(ts_json)
@@ -129,7 +129,7 @@ and comparing — see `assets/setup.sh.tmpl` for the validation pattern.
 
 ### SOUL.md per profile
 
-Each profile gets a `SOUL.md` at `~/.aro/profiles/<name>/SOUL.md` that
+Each profile gets a `SOUL.md` at `~/.olyqa/profiles/<name>/SOUL.md` that
 defines its role, voice, and rules. See `assets/soul.md.tmpl` for the
 template. Customize per role and per project.
 

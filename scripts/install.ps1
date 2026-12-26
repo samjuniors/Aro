@@ -20,8 +20,8 @@
 param(
     [string]$Branch = "main",
     [string]$Commit = "",
-    [string]$HermesHome = $(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\aro" }),
-    [string]$InstallDir = $(if ($env:HERMES_HOME) { "$env:HERMES_HOME\hermes-agent" } else { "$env:LOCALAPPDATA\aro\hermes-agent" }),
+    [string]$HermesHome = $(if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\olyqa" }),
+    [string]$InstallDir = $(if ($env:HERMES_HOME) { "$env:HERMES_HOME\hermes-agent" } else { "$env:LOCALAPPDATA\olyqa\hermes-agent" }),
     [switch]$Manifest,
     [string]$Stage,
     [switch]$ProtocolVersion,
@@ -318,7 +318,7 @@ function Initialize-ResolvedPaths {
         ConvertTo-LongPath $HermesHome
     } else {
         ConvertTo-LongPath $(
-            if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\aro" }
+            if ($env:HERMES_HOME) { $env:HERMES_HOME } else { "$env:LOCALAPPDATA\olyqa" }
         )
     }
     $resolvedDir = if ($script:BoundParams.ContainsKey('InstallDir')) {
@@ -1002,7 +1002,24 @@ function Invoke-BootstrapPm {
     Write-Ok "dependencies installed"
 }
 
+# OLYQA 1.0.0 moved its home from %LOCALAPPDATA%\aro to %LOCALAPPDATA%\olyqa. Copy the
+# user's data over once, before pm and the config stage write anything there; the old
+# folder itself is left untouched.
+function Copy-LegacyHome {
+    if (-not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'aro') -PathType Container)) { return }
+    try {
+        $bootPy = Get-BootstrapPython
+        Invoke-Logged -MayFail "Copying your data from $env:LOCALAPPDATA\aro" {
+            & $bootPy -I -B (Join-Path $InstallDir 'aro_migration.py') $HermesHome
+        }
+        if ($LASTEXITCODE) { Write-Warn "could not copy data from $env:LOCALAPPDATA\aro; it is still there" }
+    } catch {
+        Write-Warn "could not copy data from $env:LOCALAPPDATA\aro: $($_.Exception.Message)"
+    }
+}
+
 function Stage-PythonDeps {
+    Copy-LegacyHome
     Invoke-BootstrapPm
 }
 

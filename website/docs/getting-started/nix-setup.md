@@ -78,7 +78,7 @@ olyqa setup
 olyqa --tui
 ```
 
-After `nix profile install`, `olyqa`, `hermes-agent`, and `hermes-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `olyqa setup` walks you through provider selection, `olyqa gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.aro/`.
+After `nix profile install`, `olyqa`, `hermes-agent`, and `hermes-acp` are on your PATH. From here, the workflow is identical to the [standard installation](./installation.md) — `olyqa setup` walks you through provider selection, `olyqa gateway install` sets up a launchd (macOS) or systemd user service, and config lives in `~/.olyqa/`.
 
 :::warning Messaging platforms (Discord, Telegram, Slack)
 The default package includes ALL libraries hermes-agent might need. if you want a smaller variant, check the other flake outputs. 
@@ -160,7 +160,7 @@ services.hermes-agent.environmentFiles = [ "/var/lib/hermes/env" ];
 :::
 
 :::tip addToSystemPackages
-Setting `addToSystemPackages = true` does two things: puts the `olyqa` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `olyqa` in your shell creates a separate `~/.aro/` directory.
+Setting `addToSystemPackages = true` does two things: puts the `olyqa` CLI on your system PATH **and** sets `HERMES_HOME` system-wide so the interactive CLI shares state (sessions, skills, cron) with the gateway service. Without it, running `olyqa` in your shell creates a separate `~/.olyqa/` directory.
 :::
 
 ### Container-aware CLI
@@ -173,7 +173,7 @@ When `container.enable = true` and `addToSystemPackages = true`, **every** `olyq
 - If the container isn't running, the CLI retries briefly (5s with a spinner for interactive use, 10s silently for scripts) then fails with a clear error — no silent fallback
 - For developers working on the hermes codebase, set `HERMES_DEV=1` to bypass container routing and run the local checkout directly
 
-Set `container.hostUsers` to create a `~/.aro` symlink to the service state directory, so the host CLI and the container share sessions, config, and memories:
+Set `container.hostUsers` to create a `~/.olyqa` symlink to the service state directory, so the host CLI and the container share sessions, config, and memories:
 
 ```nix
 services.hermes-agent = {
@@ -564,7 +564,7 @@ The container uses `--network=host`, so the OAuth callback listener on `127.0.0.
 
 ```bash
 olyqa mcp add my-oauth-server --url https://mcp.example.com/mcp --auth oauth
-scp ~/.aro/mcp-tokens/my-oauth-server{,.client}.json \
+scp ~/.olyqa/mcp-tokens/my-oauth-server{,.client}.json \
     server:/var/lib/hermes/.hermes/mcp-tokens/
 # Ensure: chown hermes:hermes, chmod 0600
 ```
@@ -623,7 +623,7 @@ The option set is the same set that the NixOS module uses. It is `services.herme
 | | NixOS module | Home Manager module |
 |---|---|---|
 | Runs as | a system user that you declare, with `user`, `group` and `createUser` | you |
-| State directory | `stateDir` and `/.hermes` | `hermesHome`, set directly. The default is `~/.aro`. |
+| State directory | `stateDir` and `/.hermes` | `hermesHome`, set directly. The default is `~/.olyqa`. |
 | Service | `systemd.services` | `systemd.user.services` on Linux, `launchd.agents` on macOS |
 | CLI on the PATH | `addToSystemPackages`, which exports `HERMES_HOME` for the full system | `programs.hermes-agent.enable`, which exports it for your session only |
 | Desktop application | not supported, because a system service cannot own a user session | `programs.hermes-agent.desktop.enable` |
@@ -657,7 +657,7 @@ Then import the module into your Home Manager configuration. The configuration c
 }
 ```
 
-`home-manager switch` makes `~/.aro`, writes `config.yaml`, builds `.env` and starts the gateway as a user service.
+`home-manager switch` makes `~/.olyqa`, writes `config.yaml`, builds `.env` and starts the gateway as a user service.
 
 :::warning Enable linger, or the service stops at logout
 CAUTION: Enable linger for your account. Without linger, systemd stops the user manager when your last session ends, and the gateway stops with it. Home Manager cannot set linger, because linger is a property of the account:
@@ -725,7 +725,7 @@ When container mode is enabled, hermes runs inside a persistent Ubuntu container
 Host                                    Container
 ────                                    ─────────
 /nix/store/...-hermes-agent-0.1.0  ──►  /nix/store/... (ro)
-~/.aro -> /var/lib/hermes/.hermes       (symlink bridge, per hostUsers)
+~/.olyqa -> /var/lib/hermes/.hermes       (symlink bridge, per hostUsers)
 /var/lib/hermes/                    ──►  /data/          (rw)
   ├── current-package -> /nix/store/...    (symlink, updated each rebuild)
   ├── .gc-root -> /nix/store/...           (prevents nix-collect-garbage)
@@ -1090,7 +1090,7 @@ services.hermes-agent = {
 The launcher carries `HERMES_HOME` itself. A desktop menu reads no shell
 profile, so the value that `programs.hermes-agent.enable` exports with
 `home.sessionVariables` reaches an interactive shell only. Without the
-value in the launcher, the application opens `~/.aro` while the
+value in the launcher, the application opens `~/.olyqa` while the
 services use `hermesHome`, and you see no sessions and no keys.
 
 With `backend.sessionTokenFile`, the application connects to the backend
@@ -1111,7 +1111,7 @@ replacement.
 | `container.image` | `str` | `"ubuntu:24.04"` | Base image (pulled at runtime) |
 | `container.extraVolumes` | `listOf str` | `[]` | Extra volume mounts (`host:container:mode`) |
 | `container.extraOptions` | `listOf str` | `[]` | Extra args passed to `docker create` |
-| `container.hostUsers` | `listOf str` | `[]` | Interactive users who get a `~/.aro` symlink to the service stateDir and are auto-added to the `olyqa` group |
+| `container.hostUsers` | `listOf str` | `[]` | Interactive users who get a `~/.olyqa` symlink to the service stateDir and are auto-added to the `olyqa` group |
 
 ---
 
@@ -1144,7 +1144,7 @@ replacement.
 ### Home Manager
 
 ```
-~/.aro/                           # hermesHome (HERMES_HOME), 0700
+~/.olyqa/                           # hermesHome (HERMES_HOME), 0700
 ├── SOUL.md                          # from hermesHomeFiles
 ├── config.yaml                      # written by Nix, merged at each activation
 ├── .managed                         # marker: names the system that manages this

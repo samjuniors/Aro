@@ -86,11 +86,11 @@ directory; a failed step prints its last lines and the log path. CI (`CI` or
 
 | Method | Code | CLI entry point | Default user data |
 |---|---|---|---|
-| POSIX source script | `~/.aro/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.aro/` |
-| Windows source script | `%LOCALAPPDATA%\aro\hermes-agent\` | `%LOCALAPPDATA%\aro\bin\` | `%LOCALAPPDATA%\aro\` |
+| POSIX source script | `~/.olyqa/hermes-agent/` | `~/.local/bin/hermes` wrapper | `~/.olyqa/` |
+| Windows source script | `%LOCALAPPDATA%\olyqa\hermes-agent\` | `%LOCALAPPDATA%\olyqa\bin\` | `%LOCALAPPDATA%\olyqa\` |
 | Desktop bundle | Inside the installed app package | Packaged launchers; Windows execution aliases | Platform default OLYQA data directory |
 | Docker | `/opt/hermes/` | Image entrypoint and `olyqa` shim | Mounted `/opt/data/` |
-| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.aro/` |
+| Termux APT | `$PREFIX/lib/hermes-agent/` | Symlinks in `$PREFIX/bin/` | `~/.olyqa/` |
 
 `HERMES_HOME` selects user data. The POSIX script's `--dir` selects its source
 checkout independently. Windows provides `-HermesHome` and `-InstallDir`.

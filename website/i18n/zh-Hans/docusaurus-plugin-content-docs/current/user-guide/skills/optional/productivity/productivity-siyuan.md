@@ -37,7 +37,7 @@ description: "通过 curl 调用 SiYuan Note API，在自托管知识库中搜�
 
 1. 安装并运行 SiYuan（桌面版或 Docker）
 2. 获取 API token：**设置 > 关于 > API token**
-3. 将其存储在 `~/.aro/.env` 中：
+3. 将其存储在 `~/.olyqa/.env` 中：
    ```
    SIYUAN_TOKEN=your_token_here
    SIYUAN_URL=http://127.0.0.1:6806
@@ -294,7 +294,7 @@ SQL 查询中常见的 `type` 值：
 如果您更倾向于使用原生集成而非 curl，可安装 SiYuan MCP server：
 
 ```yaml
-# In ~/.aro/config.yaml under mcp_servers:
+# In ~/.olyqa/config.yaml under mcp_servers:
 mcp_servers:
   siyuan:
     command: npx

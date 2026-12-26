@@ -61,14 +61,14 @@ Version `0.2.x` expands the catalog to 60+ achievements, including model/provide
 Clone into your OLYQA plugins directory:
 
 ```bash
-git clone https://github.com/PCinkusz/hermes-achievements ~/.aro/plugins/hermes-achievements
+git clone https://github.com/PCinkusz/hermes-achievements ~/.olyqa/plugins/hermes-achievements
 ```
 
 For local development, keep the repo elsewhere and symlink it:
 
 ```bash
 git clone https://github.com/PCinkusz/hermes-achievements ~/hermes-achievements
-ln -s ~/hermes-achievements ~/.aro/plugins/hermes-achievements
+ln -s ~/hermes-achievements ~/.olyqa/plugins/hermes-achievements
 ```
 
 Then rescan dashboard plugins:
@@ -84,7 +84,7 @@ If backend API routes 404, restart `olyqa dashboard`; plugin APIs are mounted at
 If you installed with git:
 
 ```bash
-cd ~/.aro/plugins/hermes-achievements
+cd ~/.olyqa/plugins/hermes-achievements
 git pull --ff-only
 curl http://127.0.0.1:9119/api/dashboard/plugins/rescan
 ```

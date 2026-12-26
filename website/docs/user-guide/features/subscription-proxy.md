@@ -33,7 +33,7 @@ olyqa portal
 ```
 
 This opens your browser for the Nous Portal OAuth flow. OLYQA stores
-the refresh token in `~/.aro/auth.json` — the same place all OLYQA
+the refresh token in `~/.olyqa/auth.json` — the same place all OLYQA
 provider logins live.
 
 ### 2. Start the proxy

@@ -102,7 +102,7 @@ This is a Next.js 14 web application with a Python FastAPI backend.
 
 **Location:**
 
-- `~/.aro/SOUL.md`
+- `~/.olyqa/SOUL.md`
 - or `$HERMES_HOME/SOUL.md` if you run OLYQA with a custom home directory
 
 Important details:

@@ -111,7 +111,7 @@ npm i -g chrome-remote-interface        # or project-local
 node --inspect-brk=9229 target.js &
 ```
 
-Driver script (save as `~/.aro/cache/scratch/cdp-debug.js`):
+Driver script (save as `~/.olyqa/cache/scratch/cdp-debug.js`):
 
 ```javascript
 const CDP = require('chrome-remote-interface');
@@ -164,14 +164,14 @@ const CDP = require('chrome-remote-interface');
 Run it:
 
 ```bash
-node ~/.aro/cache/scratch/cdp-debug.js
+node ~/.olyqa/cache/scratch/cdp-debug.js
 ```
 
 Hermes-specific note: `chrome-remote-interface` is NOT in `ui-tui/package.json`. Install it to a throwaway location if you don't want to dirty the project:
 
 ```bash
-mkdir -p ~/.aro/cache/scratch/cdp-tools && cd ~/.aro/cache/scratch/cdp-tools && npm i chrome-remote-interface
-NODE_PATH=~/.aro/cache/scratch/cdp-tools/node_modules node ~/.aro/cache/scratch/cdp-debug.js
+mkdir -p ~/.olyqa/cache/scratch/cdp-tools && cd ~/.olyqa/cache/scratch/cdp-tools && npm i chrome-remote-interface
+NODE_PATH=~/.olyqa/cache/scratch/cdp-tools/node_modules node ~/.olyqa/cache/scratch/cdp-debug.js
 ```
 
 ## Debugging OLYQA ui-tui
@@ -246,8 +246,8 @@ await client.Profiler.enable();
 await client.Profiler.start();
 await new Promise(r => setTimeout(r, 5000));
 const { profile } = await client.Profiler.stop();
-require('fs').writeFileSync('~/.aro/cache/scratch/cpu.cpuprofile', JSON.stringify(profile));
-// Open ~/.aro/cache/scratch/cpu.cpuprofile in Chrome DevTools → Performance tab
+require('fs').writeFileSync('~/.olyqa/cache/scratch/cpu.cpuprofile', JSON.stringify(profile));
+// Open ~/.olyqa/cache/scratch/cpu.cpuprofile in Chrome DevTools → Performance tab
 ```
 
 ```javascript
@@ -256,7 +256,7 @@ await client.HeapProfiler.enable();
 const chunks = [];
 client.HeapProfiler.addHeapSnapshotChunk(({ chunk }) => chunks.push(chunk));
 await client.HeapProfiler.takeHeapSnapshot({ reportProgress: false });
-require('fs').writeFileSync('~/.aro/cache/scratch/heap.heapsnapshot', chunks.join(''));
+require('fs').writeFileSync('~/.olyqa/cache/scratch/heap.heapsnapshot', chunks.join(''));
 ```
 
 ## Common Pitfalls

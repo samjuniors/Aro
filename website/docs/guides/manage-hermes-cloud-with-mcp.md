@@ -36,7 +36,7 @@ Every call runs against **your** org with your Portal identity, and membership i
 - MCP support installed. If you used the standard install script it's already there; otherwise:
 
   ```bash
-  cd ~/.aro/hermes-agent
+  cd ~/.olyqa/hermes-agent
   python -c "import pm; pm.sync_venv(['mcp'], explicit=True)"
   ```
 
@@ -53,7 +53,7 @@ olyqa mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-clou
 1. Discovers the server's OAuth endpoints automatically (RFC 9728 / 8414 metadata).
 2. Registers itself as a client (RFC 7591 Dynamic Client Registration) — no secret to copy.
 3. Opens your browser to the Portal to sign in and authorize.
-4. Stores the resulting token under `~/.aro/mcp-tokens/` and reuses it (refresh is automatic).
+4. Stores the resulting token under `~/.olyqa/mcp-tokens/` and reuses it (refresh is automatic).
 
 ### Choosing an organization
 
@@ -107,7 +107,7 @@ OLYQA reports what each tool returned — the instance list, the new status, the
 
 ## Configuration
 
-After `olyqa mcp add`, the server lives in `~/.aro/config.yaml`:
+After `olyqa mcp add`, the server lives in `~/.olyqa/config.yaml`:
 
 ```yaml
 mcp_servers:
@@ -116,7 +116,7 @@ mcp_servers:
     auth: oauth
 ```
 
-No credentials go in `config.yaml` — the OAuth token is kept separately under `~/.aro/mcp-tokens/`, the same way the Portal refresh token stays out of your config.
+No credentials go in `config.yaml` — the OAuth token is kept separately under `~/.olyqa/mcp-tokens/`, the same way the Portal refresh token stays out of your config.
 
 ### Limiting the tool surface
 
@@ -145,7 +145,7 @@ The stored client registration no longer matches the server (for example, you co
 
 ```bash
 olyqa mcp remove hermes-cloud
-rm -f ~/.aro/mcp-tokens/hermes-cloud.*
+rm -f ~/.olyqa/mcp-tokens/hermes-cloud.*
 olyqa mcp add --url https://portal.nousresearch.com/mcp --auth oauth hermes-cloud
 ```
 

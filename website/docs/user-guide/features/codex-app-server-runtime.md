@@ -164,7 +164,7 @@ uses:
    ```bash
    codex login                  # writes tokens to ~/.codex/auth.json
    ```
-   OLYQA's own `olyqa auth add openai-codex` writes to `~/.aro/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
+   OLYQA's own `olyqa auth add openai-codex` writes to `~/.olyqa/auth.json` — that's a separate session. **Run `codex login` separately** if you haven't.
 
    <a id="named-custom-providers"></a>**Or: a named custom provider.** A `providers.<name>` entry in OLYQA config can use this runtime when the **same name** is defined as a Codex provider. OLYQA config:
 
@@ -191,7 +191,7 @@ uses:
    wire_api = "responses"
    ```
 
-   OLYQA sends only `model` and `modelProvider = "my-gateway"` on `thread/start`; codex resolves `base_url` and reads the key from `env_key` in its own environment. **OLYQA never forwards the API key**, so `MY_GATEWAY_API_KEY` must be present in the process environment OLYQA runs in — `~/.aro/.env` is loaded at startup and provider credentials are inherited by the codex subprocess. Auxiliary calls (titles, compression, memory review) still use OLYQA's own `providers.my-gateway` entry.
+   OLYQA sends only `model` and `modelProvider = "my-gateway"` on `thread/start`; codex resolves `base_url` and reads the key from `env_key` in its own environment. **OLYQA never forwards the API key**, so `MY_GATEWAY_API_KEY` must be present in the process environment OLYQA runs in — `~/.olyqa/.env` is loaded at startup and provider credentials are inherited by the codex subprocess. Auxiliary calls (titles, compression, memory review) still use OLYQA's own `providers.my-gateway` entry.
 
    Caveats: the name after `custom:` is the `providers:` config key and must match the `[model_providers.<name>]` table name exactly — if it does not exist on the codex side, codex reports an unknown provider rather than silently using the OLYQA endpoint. Anonymous `provider: custom` (a bare `base_url`) is not eligible: it has no stable name to hand to codex, so it stays on OLYQA's standard runtime.
 
@@ -213,7 +213,7 @@ In an OLYQA session:
 That command:
 - Verifies the `codex` CLI is installed (blocks with an install hint if not).
 - Persists `model.openai_runtime: codex_app_server` to your config.yaml.
-- Migrates user MCP servers from `~/.aro/config.yaml` to `~/.codex/config.toml`.
+- Migrates user MCP servers from `~/.olyqa/config.yaml` to `~/.codex/config.toml`.
 - **Discovers and migrates installed native Codex plugins** (Linear, GitHub, Gmail, Calendar, Canva, etc.) by querying Codex's `plugin/list` RPC.
 - **Registers OLYQA's own tools as an MCP server** so the codex subprocess can call back for tools codex doesn't ship with.
 - **Writes `default_permissions = ":workspace"`** so the sandbox allows writes within the workspace without prompting for every operation.
@@ -226,7 +226,7 @@ To check current state without changing anything:
 /codex-runtime
 ```
 
-You can also set it manually in `~/.aro/config.yaml`:
+You can also set it manually in `~/.olyqa/config.yaml`:
 ```yaml
 model:
   openai_runtime: codex_app_server   # default is "auto" (= OLYQA runtime)
@@ -314,7 +314,7 @@ When this runtime is on with the `openai-codex` provider, **auxiliary tasks (tit
 
 This isn't specific to `codex_app_server` — it's true for the existing `codex_responses` path too — but it's more visible here because you're explicitly opting in for the subscription billing.
 
-To route specific aux tasks to a cheaper / different model, set explicit overrides in `~/.aro/config.yaml`:
+To route specific aux tasks to a cheaper / different model, set explicit overrides in `~/.olyqa/config.yaml`:
 
 ```yaml
 auxiliary:
@@ -378,7 +378,7 @@ If you want per-profile Codex isolation (separate auth, separate installed plugi
 
 ```bash
 # Inside the work profile, you might wrap hermes:
-CODEX_HOME=~/.aro/profiles/work/codex olyqa chat
+CODEX_HOME=~/.olyqa/profiles/work/codex olyqa chat
 ```
 
 You'll need to re-run `codex login` once with that `CODEX_HOME` set so the OAuth tokens land in the profile-scoped location. After that, `olyqa -p work` will operate on isolated Codex state.

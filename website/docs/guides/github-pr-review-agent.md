@@ -53,7 +53,7 @@ If you have a public endpoint available, check out [Automated GitHub PR Comments
 - **Messaging configured** (optional) — [Telegram](../user-guide/messaging/telegram.md) or [Discord](../user-guide/messaging/discord.md)
 
 :::tip No messaging? No problem
-Use `deliver: "local"` to save reviews to `~/.aro/cron/output/`. Great for testing before wiring up notifications.
+Use `deliver: "local"` to save reviews to `~/.olyqa/cron/output/`. Great for testing before wiring up notifications.
 :::
 
 ---
@@ -101,10 +101,10 @@ If you're happy with the quality, time to automate it.
 A skill gives OLYQA consistent review guidelines that persist across sessions and cron runs. Without one, review quality varies.
 
 ```bash
-mkdir -p ~/.aro/skills/code-review
+mkdir -p ~/.olyqa/skills/code-review
 ```
 
-Create `~/.aro/skills/code-review/SKILL.md`:
+Create `~/.olyqa/skills/code-review/SKILL.md`:
 
 ```markdown
 ---

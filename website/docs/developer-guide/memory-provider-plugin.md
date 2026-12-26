@@ -408,7 +408,7 @@ workspace data.
 
 ## Profile Isolation
 
-All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.aro`:
+All storage paths **must** use the `hermes_home` kwarg from `initialize()`, not hardcoded `~/.olyqa`:
 
 ```python
 # CORRECT — profile-scoped
@@ -416,7 +416,7 @@ from hermes_constants import get_hermes_home
 data_dir = get_hermes_home() / "my-provider"
 
 # WRONG — shared across all profiles
-data_dir = Path("~/.aro/my-provider").expanduser()
+data_dir = Path("~/.olyqa/my-provider").expanduser()
 ```
 
 ## Testing

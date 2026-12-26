@@ -182,7 +182,7 @@ olyqa gateway status --system         # Linux only: inspect the system service e
 ### Stack dump on demand (`SIGUSR2`)
 
 On Linux and macOS, `kill -USR2 <gateway pid>` appends a dump of every thread's
-stack to `~/.aro/logs/gateway_faulthandler.log` and the gateway keeps
+stack to `~/.olyqa/logs/gateway_faulthandler.log` and the gateway keeps
 running — use it to see what a stalled or misbehaving gateway is doing without
 restarting it.
 
@@ -214,7 +214,7 @@ A systemd-managed gateway can opt into process recovery when Python's asyncio
 event loop stops receiving scheduling time. This covers whole-process stalls
 that also prevent platform-specific liveness tasks from running:
 
-```yaml title="~/.aro/config.yaml"
+```yaml title="~/.olyqa/config.yaml"
 gateway:
   systemd_watchdog_seconds: 120
 ```
@@ -325,7 +325,7 @@ continuation, not the history loaded when you send a message.
 
 ## Per-Channel Model & System Prompt Overrides
 
-Different channels can run different models and personas from a **single gateway** — e.g. a cheap fast model in `#daily` and a frontier model with a specialist prompt in `#dev`. Configure `channel_overrides` under the platform in `~/.aro/config.yaml`:
+Different channels can run different models and personas from a **single gateway** — e.g. a cheap fast model in `#daily` and a frontier model with a specialist prompt in `#dev`. Configure `channel_overrides` under the platform in `~/.olyqa/config.yaml`:
 
 ```yaml
 platforms:
@@ -468,7 +468,7 @@ Single-select prompts behave as before: pick one option by number, button, or te
 
 ## Tool Progress Notifications
 
-Control how much tool activity is displayed in `~/.aro/config.yaml`:
+Control how much tool activity is displayed in `~/.olyqa/config.yaml`:
 
 ```yaml
 display:
@@ -483,13 +483,13 @@ display:
 
 ### `log` mode — audit file instead of chat messages
 
-Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Instead, each tool call is appended as a line to `~/.aro/logs/tool_calls.log` — a rotating audit file (5 MB × 3 backups) run through the same secret-redacting formatter as regular logs, so credentials never land on disk. Use it when you want a full tool-call trail without any chat noise.
+Setting `display.tool_progress: log` sends **no** progress bubbles to chat. Instead, each tool call is appended as a line to `~/.olyqa/logs/tool_calls.log` — a rotating audit file (5 MB × 3 backups) run through the same secret-redacting formatter as regular logs, so credentials never land on disk. Use it when you want a full tool-call trail without any chat noise.
 
 ### Configurable status phrases
 
 Long-running gateway status lines ("still working…"-style heartbeats) draw from a phrase catalog. Built-in defaults ship in `gateway/assets/status_phrases.yaml`; you can add your own with profile-portable files under `HERMES_HOME`:
 
-- `~/.aro/status_phrases.yaml` or any `*.yaml` in `~/.aro/status_phrases/` (conventional paths, auto-loaded), or
+- `~/.olyqa/status_phrases.yaml` or any `*.yaml` in `~/.olyqa/status_phrases/` (conventional paths, auto-loaded), or
 - point config at a relative path:
 
 ```yaml
@@ -554,7 +554,7 @@ Each `/bg` prompt spawns a **separate agent instance** that runs asynchronously:
 
 ### Background Process Notifications
 
-When the agent running a background session uses `terminal(background=true)` to start long-running processes (servers, builds, etc.), the gateway can push status updates to your chat. Control this with `display.background_process_notifications` in `~/.aro/config.yaml`:
+When the agent running a background session uses `terminal(background=true)` to start long-running processes (servers, builds, etc.), the gateway can push status updates to your chat. Control this with `display.background_process_notifications` in `~/.olyqa/config.yaml`:
 
 ```yaml
 display:
@@ -651,7 +651,7 @@ Avoid keeping both the user and system gateway units installed at once unless yo
 :::
 
 :::info Multiple installations
-If you run multiple OLYQA installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.aro` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `olyqa gateway` commands automatically target the correct service for your current `HERMES_HOME`.
+If you run multiple OLYQA installations on the same machine (with different `HERMES_HOME` directories), each gets its own systemd service name. The default `~/.olyqa` uses `hermes-gateway`; other installations use `hermes-gateway-<hash>`. The `olyqa gateway` commands automatically target the correct service for your current `HERMES_HOME`.
 :::
 
 ### macOS (launchd)
@@ -661,7 +661,7 @@ olyqa gateway install               # Install as launchd agent
 olyqa gateway start                 # Start the service
 olyqa gateway stop                  # Stop the service
 olyqa gateway status                # Check status
-tail -f ~/.aro/logs/gateway.log   # View logs
+tail -f ~/.olyqa/logs/gateway.log   # View logs
 ```
 
 The generated plist lives at `~/Library/LaunchAgents/ai.hermes.gateway.plist`. It includes three environment variables:
@@ -690,7 +690,7 @@ Agents run as threads inside the one gateway process; the only child processes a
 :::
 
 :::info Multiple installations
-Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.aro` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
+Like the Linux systemd service, each `HERMES_HOME` directory gets its own launchd label. The default `~/.olyqa` uses `ai.hermes.gateway`; other installations use `ai.hermes.gateway-<suffix>`.
 :::
 
 ### Windows (Task Scheduler)
@@ -769,13 +769,13 @@ See also the broader status summary command [`/platforms`](../../reference/slash
 
 ### Disabling a platform whose credentials are still in `.env`
 
-`platforms.<name>.enabled: false` in `~/.aro/config.yaml` is authoritative.
+`platforms.<name>.enabled: false` in `~/.olyqa/config.yaml` is authoritative.
 Credentials for that platform left in the environment (`TELEGRAM_BOT_TOKEN`,
 `WEIXIN_TOKEN`, `HASS_TOKEN`, `EMAIL_*`, `TWILIO_ACCOUNT_SID`, ...) are still
 wired into the platform's config so send-only tooling keeps working, but they
 no longer start the adapter:
 
-```yaml title="~/.aro/config.yaml"
+```yaml title="~/.olyqa/config.yaml"
 platforms:
   weixin:
     enabled: false   # wins over WEIXIN_TOKEN in .env
@@ -807,7 +807,7 @@ sees — a local Clash/V2Ray listener that isn't running yet — and log
 `Cannot connect to host 127.0.0.1:7890` on every poll. Turn the inherited
 proxy off for all adapters at once:
 
-```yaml title="~/.aro/config.yaml"
+```yaml title="~/.olyqa/config.yaml"
 gateway:
   trust_env: false
 ```
@@ -825,7 +825,7 @@ The breaker does **not** auto-resume — it stays open until you run `/platform 
 
 When an adapter is paused, check:
 
-1. **Gateway log** (`~/.aro/logs/gateway.log` or the systemd / launchd unit log). Search for the platform name and `circuit breaker`, `paused`, or `disabled`. The trip event includes the failure count and the last error.
+1. **Gateway log** (`~/.olyqa/logs/gateway.log` or the systemd / launchd unit log). Search for the platform name and `circuit breaker`, `paused`, or `disabled`. The trip event includes the failure count and the last error.
 2. **`/platform list`** output — shows the current state and last reason.
 3. **The provider's status page** (Telegram bot API status, Discord status, etc.). The breaker tripped because the platform was unhealthy; don't try to resume until it's back.
 

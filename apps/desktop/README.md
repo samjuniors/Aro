@@ -230,12 +230,12 @@ tccutil reset Microphone com.samjuniors.aro
 
 ```powershell
 # Force a clean first-launch setup
-Remove-Item "$env:LOCALAPPDATA\aro\hermes-agent\.hermes-bootstrap-complete"
+Remove-Item "$env:LOCALAPPDATA\olyqa\hermes-agent\.hermes-bootstrap-complete"
 # Rebuild a broken Python venv
-Remove-Item -Recurse -Force "$env:LOCALAPPDATA\aro\hermes-agent\venv"
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\olyqa\hermes-agent\venv"
 ```
 
-> The default OLYQA home on Windows is `%LOCALAPPDATA%\aro`. Set the `ARO_HOME` env var if you've relocated it.
+> The default OLYQA home on Windows is `%LOCALAPPDATA%\olyqa`. Set the `ARO_HOME` env var if you've relocated it.
 
 ---
 

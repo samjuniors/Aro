@@ -29,7 +29,7 @@ olyqa fallback
 
 `olyqa fallback` 复用 `olyqa model` 的提供商选择器——相同的提供商列表、相同的凭据提示、相同的验证流程。使用子命令 `add`、`list`（别名 `ls`）、`remove`（别名 `rm`）和 `clear` 来管理备用链。更改会持久化到 `config.yaml` 顶层的 `fallback_providers:` 列表中。
 
-如果你更倾向于直接编辑 YAML，可在 `~/.aro/config.yaml` 中添加 `fallback_model` 部分：
+如果你更倾向于直接编辑 YAML，可在 `~/.olyqa/config.yaml` 中添加 `fallback_model` 部分：
 
 ```yaml
 fallback_model:

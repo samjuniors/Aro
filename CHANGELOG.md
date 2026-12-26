@@ -17,6 +17,7 @@ Planned as 1.0.1. See the [draft release notes](docs/releases/v1.0.1.md).
 - Fixed new Nous free accounts starting on a model that is no longer available.
 - Fixed a crash when several agents sent their first request at the same time.
 - Fixed quitting the desktop app sometimes leaving a background agent process running.
+- OLYQA's data folder is now `~/.olyqa` (`%LOCALAPPDATA%\olyqa` on Windows). The installer copies your settings, keys, sessions, memories, skills and profiles from an earlier `~/.aro` once and leaves `~/.aro` untouched.
 
 ## [1.0.0] — 2026-12-22
 

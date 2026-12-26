@@ -18,7 +18,7 @@ olyqa memory off        # disable external provider
 
 You can also select the active memory provider via `olyqa plugins` → Provider Plugins → Memory Provider.
 
-Or set manually in `~/.aro/config.yaml`:
+Or set manually in `~/.olyqa/config.yaml`:
 
 ```yaml
 memory:
@@ -79,7 +79,7 @@ The legacy `hermes honcho setup` command still works (it now redirects to `olyqa
 
 **Headless / remote machines:** for cloud auth on a box without a browser (SSH, remote VM), pick **device** at the wizard's auth-method prompt. The CLI prints a short code and a verification link; open the link in a browser on any other machine, approve, and setup completes — no API key copy-paste. The wizard defaults to this option automatically when it detects no usable local browser.
 
-**Config:** `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.aro/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
+**Config:** `$HERMES_HOME/honcho.json` (profile-local) or `~/.honcho/config.json` (global). Resolution order: `$HERMES_HOME/honcho.json` > `~/.olyqa/honcho.json` > `~/.honcho/config.json`. See the [plugin README](https://github.com/plastic-labs/honcho/tree/main/hermes-plugin-honcho) and the [Honcho integration guide](https://docs.honcho.dev/v3/guides/integrations/hermes).
 
 <details>
 <summary>Full config reference</summary>
@@ -318,8 +318,8 @@ olyqa config set memory.provider openviking
 
 `olyqa memory setup` can reuse or copy connection values from
 `~/.openviking/ovcli.conf`. Manual setup uses the active profile's `.env` file;
-for the default profile that is `~/.aro/.env`, and for named profiles use
-`~/.aro/profiles/<profile>/.env`.
+for the default profile that is `~/.olyqa/.env`, and for named profiles use
+`~/.olyqa/profiles/<profile>/.env`.
 
 ```text
 OPENVIKING_ENDPOINT=http://127.0.0.1:1933
@@ -388,7 +388,7 @@ in-process SDK runs on that target.
 olyqa memory setup    # select "mem0" → "Platform"
 # Or manually:
 olyqa config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.aro/.env
+echo "MEM0_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
 **Setup (OSS):**
@@ -414,8 +414,8 @@ olyqa memory setup mem0 --mode selfhosted --host http://localhost:8888 --api-key
 Or configure manually — either as env vars:
 
 ```bash
-echo "MEM0_HOST=http://localhost:8888" >> ~/.aro/.env
-echo "MEM0_API_KEY=your-admin-api-key" >> ~/.aro/.env
+echo "MEM0_HOST=http://localhost:8888" >> ~/.olyqa/.env
+echo "MEM0_API_KEY=your-admin-api-key" >> ~/.olyqa/.env
 ```
 
 or in `mem0.json`:
@@ -426,7 +426,7 @@ or in `mem0.json`:
 
 The plugin authenticates with `X-API-Key` and uses the server's `/search` / `/memories` routes. `api_key` is optional (omit only for `AUTH_DISABLED` servers). Don't set `mode: oss` — it takes precedence over `host`.
 
-**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.aro/.env`.
+**Config:** `$HERMES_HOME/mem0.json` (behavioral settings). Only the secret `MEM0_API_KEY` belongs in `~/.olyqa/.env`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -472,10 +472,10 @@ olyqa plugins install hindsight   # from the plugin catalog
 olyqa memory setup                # select "hindsight"
 # Or manually:
 olyqa config set memory.provider hindsight
-echo "HINDSIGHT_API_KEY=your-key" >> ~/.aro/.env
+echo "HINDSIGHT_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
-The plugin lands in `~/.aro/plugins/hindsight/` (per profile home) and is enabled under `plugins.enabled` in `config.yaml`. `olyqa memory setup`, `olyqa memory status`, `olyqa plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through OLYQA's lazy-install path, which honours `security.allow_lazy_installs`.
+The plugin lands in `~/.olyqa/plugins/hindsight/` (per profile home) and is enabled under `plugins.enabled` in `config.yaml`. `olyqa memory setup`, `olyqa memory status`, `olyqa plugins list` and the dashboard Memory settings all work with the catalog-installed plugin. In local embedded mode the plugin installs `hindsight-all` on first use through OLYQA's lazy-install path, which honours `security.allow_lazy_installs`.
 
 **Local mode UI:** `hindsight-embed -p hermes ui start`
 
@@ -507,7 +507,7 @@ Hindsight used to ship inside the OLYQA tree (and as the `hermes-agent[hindsight
 - If the plugin is still missing on the first agent start (`olyqa chat`, Desktop, the gateway, …), OLYQA installs it, dependencies included, and shows ``✓ Memory provider 'hindsight' moved out of core — installed its plugin from the catalog (memory.provider and your stored memories are unchanged; check its settings with `olyqa memory status`).`` Messaging platforms get the line with the first reply.
 - When the agent-start install cannot happen, you see why instead of silently running without external memory: with `security.allow_lazy_installs: false` the warning names the install command for that profile; offline or declined installs show the error and the same command.
 
-What changes on disk: the plugin appears in `~/.aro/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `olyqa memory status` (provider active) and `olyqa plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.olyqa/plugins/hindsight/` and `config.yaml` gains `plugins.enabled: [hindsight]`. `memory.provider`, `$HERMES_HOME/hindsight/config.json`, `HINDSIGHT_API_KEY` in `.env` and your memory bank data are untouched. Verify with `olyqa memory status` (provider active) and `olyqa plugins list` (plugin installed and enabled).
 
 :::warning Where the plugin reads its config
 Hindsight reads `$HERMES_HOME/hindsight/config.json` (per profile home), `~/.hindsight/config.json` (legacy shared), and the `HINDSIGHT_*` variables in `.env`. It does not read a `memory.hindsight` section of `config.yaml`: a `memory.hindsight.*` key there is ignored. Edit the plugin's own `config.json` (key table above) or use `olyqa memory setup`.
@@ -569,7 +569,7 @@ Cloud memory API with hybrid search (Vector + BM25 + Reranking), 7 memory types,
 olyqa memory setup    # select "retaindb"
 # Or manually:
 olyqa config set memory.provider retaindb
-echo "RETAINDB_API_KEY=your-key" >> ~/.aro/.env
+echo "RETAINDB_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
 ---
@@ -628,7 +628,7 @@ olyqa plugins install supermemory   # from the plugin catalog
 olyqa memory setup                  # select "supermemory"
 # Or manually:
 olyqa config set memory.provider supermemory
-echo 'SUPERMEMORY_API_KEY=***' >> ~/.aro/.env
+echo 'SUPERMEMORY_API_KEY=***' >> ~/.olyqa/.env
 ```
 
 Self-hosted setup:
@@ -701,7 +701,7 @@ Supermemory used to ship inside the OLYQA tree (and as the `hermes-agent[superme
 - If the plugin is still missing on the first agent start (`olyqa chat`, the gateway, …), OLYQA installs it and prints `✓ Memory provider 'supermemory' moved out of core — installed its plugin from the catalog (your memory.supermemory settings and data are unchanged).`
 - With `security.allow_lazy_installs: false`, the agent-start path instead logs one line — ``Memory provider 'supermemory' is not installed; security.allow_lazy_installs is off — run `olyqa plugins install supermemory`.`` — and you run `olyqa plugins install supermemory` yourself.
 
-What changes on disk: the plugin appears in `~/.aro/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `olyqa memory status` (provider active) and `olyqa plugins list` (plugin installed and enabled).
+What changes on disk: the plugin appears in `~/.olyqa/plugins/supermemory/` and `config.yaml` gains `plugins.enabled: [supermemory]`. The Supermemory SDK is installed from the plugin's own package metadata, so the `hermes-agent[supermemory]` extra is no longer needed. `memory.provider`, `$HERMES_HOME/supermemory.json`, the `SUPERMEMORY_*` keys in `.env` and the memories stored in your Supermemory account are untouched. Verify with `olyqa memory status` (provider active) and `olyqa plugins list` (plugin installed and enabled).
 
 ### Memori
 

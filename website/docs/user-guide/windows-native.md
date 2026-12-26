@@ -12,7 +12,7 @@ OLYQA runs natively on Windows 10 and Windows 11 — no WSL, no Cygwin, no Docke
 If you just want to install, the one-liner on the [landing page](../index.mdx) or [Installation page](../getting-started/installation#windows-native) is all you need. Come back here when something surprises you.
 
 :::tip Want WSL instead?
-If you prefer a POSIX environment for `fork` semantics or Linux-style file watchers, see the **[Windows (WSL2) Guide](./windows-wsl-quickstart.md)**. Both coexist cleanly: native data lives under `%LOCALAPPDATA%\aro`, WSL data lives under `~/.aro`.
+If you prefer a POSIX environment for `fork` semantics or Linux-style file watchers, see the **[Windows (WSL2) Guide](./windows-wsl-quickstart.md)**. Both coexist cleanly: native data lives under `%LOCALAPPDATA%\olyqa`, WSL data lives under `~/.olyqa`.
 :::
 
 ## Quick install
@@ -23,7 +23,7 @@ Open **PowerShell** (or Windows Terminal) and run:
 iex (irm https://raw.githubusercontent.com/NousResearch/hermes-agent/main/scripts/install.ps1)
 ```
 
-No admin rights required. The installer goes to `%LOCALAPPDATA%\aro\` and adds `olyqa` to your **User PATH** — open a new terminal after it finishes.
+No admin rights required. The installer goes to `%LOCALAPPDATA%\olyqa\` and adds `olyqa` to your **User PATH** — open a new terminal after it finishes.
 
 **Installer options** use a scriptblock:
 
@@ -249,14 +249,14 @@ Services require admin rights to install and tie the gateway's lifecycle to mach
 
 | Path | Contents |
 |---|---|
-| `%LOCALAPPDATA%\aro\hermes-agent\` | Source checkout for the script installation; absent from an MSIX-only install. |
-| `%LOCALAPPDATA%\aro\tools\` | Writable managed-tool store. MSIX base tools remain inside the package. |
-| `%LOCALAPPDATA%\aro\installs\` | Per-install runtime selection, journals, and Python generations. |
-| `%LOCALAPPDATA%\aro\bin\` | Source-install CLI launchers. MSIX instead provides execution aliases. |
-| `%LOCALAPPDATA%\aro\` | User configuration, credentials, sessions, plugins, skills, and logs. |
+| `%LOCALAPPDATA%\olyqa\hermes-agent\` | Source checkout for the script installation; absent from an MSIX-only install. |
+| `%LOCALAPPDATA%\olyqa\tools\` | Writable managed-tool store. MSIX base tools remain inside the package. |
+| `%LOCALAPPDATA%\olyqa\installs\` | Per-install runtime selection, journals, and Python generations. |
+| `%LOCALAPPDATA%\olyqa\bin\` | Source-install CLI launchers. MSIX instead provides execution aliases. |
+| `%LOCALAPPDATA%\olyqa\` | User configuration, credentials, sessions, plugins, skills, and logs. |
 
 These are default paths. `HERMES_HOME` and installer path arguments can change
-them. A full deletion of `%LOCALAPPDATA%\aro` also deletes user data and
+them. A full deletion of `%LOCALAPPDATA%\olyqa` also deletes user data and
 can affect other installations that share it. Use the uninstall command or
 Windows package removal instead of deleting that root to repair an app.
 
@@ -275,7 +275,7 @@ See [Browser automation](./features/browser.md) for backend selection.
 
 ### PATH after install
 
-The installer adds `%LOCALAPPDATA%\aro\bin` to your **User PATH** via `[Environment]::SetEnvironmentVariable`. Existing terminals don't pick this up — open a new PowerShell window (or Windows Terminal tab) after installation. Close-and-reopen, don't `$env:PATH += …` by hand unless you know what you're doing.
+The installer adds `%LOCALAPPDATA%\olyqa\bin` to your **User PATH** via `[Environment]::SetEnvironmentVariable`. Existing terminals don't pick this up — open a new PowerShell window (or Windows Terminal tab) after installation. Close-and-reopen, don't `$env:PATH += …` by hand unless you know what you're doing.
 
 Verify:
 
@@ -286,7 +286,7 @@ olyqa --version
 
 ### Environment variables
 
-OLYQA honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\aro\.env` (your `HERMES_HOME`) is the normal path — same as Linux:
+OLYQA honors both `$env:X` (process-scope) and User environment variables (permanent, set in System Properties → Environment Variables). Setting API keys in `%LOCALAPPDATA%\olyqa\.env` (your `HERMES_HOME`) is the normal path — same as Linux:
 
 ```
 OPENROUTER_API_KEY=sk-or-...
@@ -340,7 +340,7 @@ Consequence: any codepath that said "check if this PID is alive" via `os.kill(pi
 ## Common pitfalls
 
 **`hermes: command not found` right after install.**
-Open a new PowerShell window. The installer added `%LOCALAPPDATA%\aro\bin` to User PATH, but existing shells need to be restarted to pick it up. In the meantime you can run `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`.
+Open a new PowerShell window. The installer added `%LOCALAPPDATA%\olyqa\bin` to User PATH, but existing shells need to be restarted to pick it up. In the meantime you can run `& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"`.
 
 **`WinError 193: %1 is not a valid Win32 application` when running a tool.**
 You hit a shebang-script invocation that bypassed the `.cmd` shim. OLYQA resolves commands through `shutil.which(cmd, path=local_bin)` so PATHEXT picks up `.CMD` — if you're invoking the tool via a hardcoded path instead, switch to the `.cmd` variant (e.g., `npx.cmd`, not `npx`).

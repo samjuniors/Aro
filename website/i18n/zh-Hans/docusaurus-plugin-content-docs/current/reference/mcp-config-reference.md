@@ -245,6 +245,6 @@ mcp_servers:
 行为：
 - OLYQA 使用 MCP SDK 的 OAuth 2.1 PKCE 流程（元数据发现、动态客户端注册、token 交换及刷新）
 - 首次连接时，浏览器窗口将打开以完成授权
-- Token 持久化至 `~/.aro/mcp-tokens/<server>.json`，跨会话复用
+- Token 持久化至 `~/.olyqa/mcp-tokens/<server>.json`，跨会话复用
 - Token 刷新自动进行；仅在刷新失败时才需重新授权
 - 仅适用于 HTTP/StreamableHTTP 传输（基于 `url` 的服务器）

@@ -102,8 +102,8 @@ provides its runtime through derivations. See the
 
 ## Writable state
 
-The platform default data root is `~/.aro` on POSIX and
-`%LOCALAPPDATA%\aro` on Windows. `HERMES_HOME` and profiles can change
+The platform default data root is `~/.olyqa` on POSIX and
+`%LOCALAPPDATA%\olyqa` on Windows. `HERMES_HOME` and profiles can change
 which data root a process uses.
 
 | State | Default location |

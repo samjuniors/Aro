@@ -10,7 +10,7 @@ description: "Turn your OLYQA profiles into a roster of named Bots — each with
 Bot Mode ships **built into the [desktop app](./desktop.md)** and is **on by default** — no install needed. It appears as a **Bots** tab next to Sessions in the left sidebar, with a **Routines** tile docked beside the conversation while the Bots tab is active.
 
 :::tip A Bot is a profile
-There is no new primitive to learn: a Bot **is** an OLYQA profile — isolated config, memory, skills, credentials, and chat history under `~/.aro/profiles/<name>/`. Bot Mode is a UI over that primitive, so everything you do in it is visible from the CLI too: `olyqa -p <bot> chat` opens the same agent, and Bot routines appear in `olyqa cron list`. No core patches, no background daemons, no extra storage.
+There is no new primitive to learn: a Bot **is** an OLYQA profile — isolated config, memory, skills, credentials, and chat history under `~/.olyqa/profiles/<name>/`. Bot Mode is a UI over that primitive, so everything you do in it is visible from the CLI too: `olyqa -p <bot> chat` opens the same agent, and Bot routines appear in `olyqa cron list`. No core patches, no background daemons, no extra storage.
 
 See [Profiles, agents, and bots](./profiles.md#profiles-agents-and-bots) for how
 Bot Mode relates to messaging bots and delegated subagents.
@@ -27,7 +27,7 @@ Your profiles keep working exactly as they did; Bot Mode adds the parts a profil
 | Profiles never talk to each other | Bots [message each other](#bot-to-bot-messaging) and share [group chats](#groups-and-group-chats) |
 | Scheduled jobs live in `olyqa cron`, apart from any chat | Each Bot's [routines](#routines) are scheduled and edited beside its chat |
 
-Nothing moves: config, memory, skills, and credentials stay in `~/.aro/profiles/<name>/`, and `olyqa -p <bot> chat` still opens the same agent.
+Nothing moves: config, memory, skills, and credentials stay in `~/.olyqa/profiles/<name>/`, and `olyqa -p <bot> chat` still opens the same agent.
 
 ## The Bots pane
 
@@ -211,7 +211,7 @@ olyqa -p <bot> chat -c "Bot Chat" --create-if-missing
 ```
 
 ```yaml
-# ~/.aro/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
+# ~/.olyqa/profiles/<any-bot>/profile.yaml — an empty block is enough to mark the install
 ui_meta:
   hermes-bots: {}
 ```
@@ -259,9 +259,9 @@ Bots on one machine can message Bots on **another machine's gateway** without an
 ```bash
 olyqa peer add spark --url http://spark.lan:8377 --key <API_SERVER_KEY>
 olyqa peer list
-olyqa peer dm spark < ~/.aro/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
-olyqa peer dm spark/researcher < ~/.aro/cache/scratch/dm.txt   # named profile on a multiplexed peer
-olyqa peer run spark --idempotency-key ticket-123 < ~/.aro/cache/scratch/long-task.txt
+olyqa peer dm spark < ~/.olyqa/cache/scratch/dm.txt        # message body from a file (nothing shell-interpreted)
+olyqa peer dm spark/researcher < ~/.olyqa/cache/scratch/dm.txt   # named profile on a multiplexed peer
+olyqa peer run spark --idempotency-key ticket-123 < ~/.olyqa/cache/scratch/long-task.txt
 olyqa peer status spark run_abc123
 olyqa peer stop spark run_abc123
 ```
@@ -285,7 +285,7 @@ with that exact run ID to interrupt it without targeting another turn.
 
 Once a peer is registered, the messaging protocol taught to every Bot Chat (`agent.bot_mode_protocol`) automatically includes the peer roster, and `message_agent` accepts peer targets directly — `message_agent(target="spark/researcher", …)`, or `target="spark"` for the peer's main agent — so **your bots learn on their own** that teammates exist on other machines and how to reach them. Registering or removing a peer refreshes each Bot Chat's protocol on its next message (capability epoch).
 
-Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.aro/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
+Requirements: the peer machine runs the `api_server` gateway platform with a strong `API_SERVER_KEY`; reachability is your network's business (LAN, Tailscale, VPN). The key is a credential and lives in `~/.olyqa/.env` as `HERMES_PEER_<NAME>_KEY`; peer names/URLs live in `config.yaml` under `bot_peers`.
 
 :::note One-way reachability (NAT)
 Cross-gateway links are direct gateway-to-gateway connections — Desktop is a
@@ -387,7 +387,7 @@ Because Bots are profiles, everything has a terminal equivalent:
 | In Bot Mode | From a shell |
 | --- | --- |
 | Chat with a Bot | `olyqa -p <bot> chat` |
-| A Bot's files, skills, memory | `~/.aro/profiles/<bot>/` |
+| A Bot's files, skills, memory | `~/.olyqa/profiles/<bot>/` |
 | Routines | `olyqa cron list` (jobs named `[bot:<name>] …`) |
 | Create / inspect profiles | `olyqa profile create`, `olyqa profile list` |
 

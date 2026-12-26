@@ -147,7 +147,7 @@ olyqa -w -z "Fix issue #123"     # 在 worktree 中以单次查询模式运行
 你可以定义自定义命令，无需调用 LLM 即可立即执行 shell 命令。这些命令在 CLI 和消息平台（Telegram、Discord 等）中均可使用。
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 quick_commands:
   status:
     type: exec
@@ -175,7 +175,7 @@ OLYQA 会在第一轮对话前将每个指定的 skill 加载到会话 prompt �
 
 ## Skill 斜杠命令
 
-`~/.aro/skills/` 中每个已安装的 skill 都会自动注册为斜杠命令。skill 名称即为命令名：
+`~/.olyqa/skills/` 中每个已安装的 skill 都会自动注册为斜杠命令。skill 名称即为命令名：
 
 ```
 /gif-search funny cats
@@ -198,7 +198,7 @@ OLYQA 会在第一轮对话前将每个指定的 skill 加载到会话 prompt �
 
 内置人格包括：`helpful`、`concise`、`technical`、`creative`、`teacher`、`kawaii`、`catgirl`、`pirate`、`shakespeare`、`surfer`、`noir`、`uwu`、`philosopher`、`hype`。
 
-你也可以在 `~/.aro/config.yaml` 中定义自定义人格：
+你也可以在 `~/.olyqa/config.yaml` 中定义自定义人格：
 
 ```yaml
 personalities:
@@ -260,7 +260,7 @@ personalities:
 | `"steer"` | 你的消息通过 `/steer` 注入当前运行，在下一次工具调用后到达 agent——不中断，不开启新轮次 |
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   busy_input_mode: "steer"   # 或 "queue" 或 "interrupt"（默认）
 ```
@@ -317,7 +317,7 @@ CLI 在 agent 工作时显示动态反馈：
 `display.tool_preview_length` 配置项控制工具调用预览行（如文件路径、终端命令）中显示的最大字符数。默认值为 `0`，表示无限制——显示完整路径和命令。
 
 ```yaml
-# ~/.aro/config.yaml
+# ~/.olyqa/config.yaml
 display:
   tool_preview_length: 80   # 将工具预览截断为 80 个字符（0 = 无限制）
 ```
@@ -356,7 +356,7 @@ olyqa -r 20260225_143052_a1b2c3           # 简写形式
 
 ### 会话存储
 
-CLI 会话存储在 OLYQA 的 SQLite 状态数据库 `~/.aro/state.db` 中。数据库保存：
+CLI 会话存储在 OLYQA 的 SQLite 状态数据库 `~/.olyqa/state.db` 中。数据库保存：
 
 - 会话元数据（ID、标题、时间戳、token 计数器）
 - 消息历史
@@ -370,7 +370,7 @@ CLI 会话存储在 OLYQA 的 SQLite 状态数据库 `~/.aro/state.db` 中。数
 长对话在接近上下文限制时会自动摘要：
 
 ```yaml
-# 在 ~/.aro/config.yaml 中
+# 在 ~/.olyqa/config.yaml 中
 compression:
   enabled: true
   threshold: 0.50    # 默认在上下文限制的 50% 时压缩

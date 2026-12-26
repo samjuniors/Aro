@@ -173,7 +173,7 @@ content = web_extract(urls)
 
 # Save for the analysis step
 import json, os
-with open(os.path.expanduser("~/.aro/cache/scratch/ai-funding-data.json"), "w") as f:
+with open(os.path.expanduser("~/.olyqa/cache/scratch/ai-funding-data.json"), "w") as f:
     json.dump({"search_results": results, "extracted": content["results"]}, f)
 print(f"Collected {len(results)} results, extracted {len(content['results'])} pages")
 """)
@@ -181,7 +181,7 @@ print(f"Collected {len(results)} results, extracted {len(content['results'])} pa
 # Step 2: Reasoning-heavy analysis (delegation is better here)
 delegate_task(
     goal="Analyze AI funding data and write a market report",
-    context="""Raw data at ~/.aro/cache/scratch/ai-funding-data.json contains search results and
+    context="""Raw data at ~/.olyqa/cache/scratch/ai-funding-data.json contains search results and
     extracted web pages about AI funding, acquisitions, and IPOs in Q1 2026.
     Write a structured market report: key deals, trends, notable players,
     and outlook. Focus on deals over $100M."""

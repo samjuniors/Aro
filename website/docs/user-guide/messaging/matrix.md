@@ -260,7 +260,7 @@ Select **Matrix** when prompted, then provide your homeserver URL, access token 
 
 ### Option B: Manual Configuration
 
-Add the following to your `~/.aro/.env` file:
+Add the following to your `~/.olyqa/.env` file:
 
 **Using an access token:**
 
@@ -333,7 +333,7 @@ Treat federated rooms and untrusted homeservers as untrusted input: keep room
 allowlists tight, prefer DMs or private rooms for tool-heavy work, and avoid
 authorizing bridge ghosts or appservice puppets as allowed users.
 
-Optional behavior settings in `~/.aro/config.yaml`:
+Optional behavior settings in `~/.olyqa/config.yaml`:
 
 ```yaml
 group_sessions_per_user: true
@@ -383,7 +383,7 @@ sudo dnf install libolm-devel
 
 ### Enable E2EE
 
-Add to your `~/.aro/.env`:
+Add to your `~/.olyqa/.env`:
 
 ```bash
 MATRIX_E2EE_MODE=required
@@ -403,7 +403,7 @@ For backwards compatibility, `MATRIX_ENCRYPTION=true` still enables required E2E
 
 When E2EE is enabled, OLYQA:
 
-- Stores encryption keys in `~/.aro/platforms/matrix/store/` (legacy installs: `~/.aro/matrix/store/`)
+- Stores encryption keys in `~/.olyqa/platforms/matrix/store/` (legacy installs: `~/.olyqa/matrix/store/`)
 - Uploads device keys on first connection
 - Decrypts incoming messages and encrypts outgoing messages automatically
 - Auto-joins encrypted rooms when invited
@@ -455,7 +455,7 @@ startup to write a generated key once with file mode `0600`; the file is not
 overwritten if it already exists.
 
 :::warning[Deleting the crypto store]
-If you delete `~/.aro/platforms/matrix/store/crypto.db`, the bot loses its encryption identity. Simply restarting with the same device ID will **not** fully recover — the homeserver still holds one-time keys signed with the old identity key, and peers cannot establish new Olm sessions.
+If you delete `~/.olyqa/platforms/matrix/store/crypto.db`, the bot loses its encryption identity. Simply restarting with the same device ID will **not** fully recover — the homeserver still holds one-time keys signed with the old identity key, and peers cannot establish new Olm sessions.
 
 OLYQA detects this condition on startup and refuses to enable E2EE, logging: `device XXXX has stale one-time keys on the server signed with a previous identity key`.
 
@@ -483,7 +483,7 @@ OLYQA detects this condition on startup and refuses to enable E2EE, logging: `de
 
 2. Delete the local crypto store and restart OLYQA:
    ```bash
-   rm -f ~/.aro/platforms/matrix/store/crypto.db*
+   rm -f ~/.olyqa/platforms/matrix/store/crypto.db*
    # restart hermes
    ```
 
@@ -505,7 +505,7 @@ If your Matrix client intercepts slash commands, type `!sethome` instead.
 
 ### Manual Configuration
 
-Add this to your `~/.aro/.env`:
+Add this to your `~/.olyqa/.env`:
 
 ```bash
 MATRIX_HOME_ROOM=!abc123def456:matrix.example.org
@@ -617,7 +617,7 @@ python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 Or with OLYQA extras:
 
 ```bash
-cd ~/.aro/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
+cd ~/.olyqa/hermes-agent && python -c "import pm; pm.sync_venv(['matrix'], explicit=True)"
 ```
 
 ### Encryption errors / "could not decrypt event"
@@ -666,16 +666,16 @@ changed identity keys for the same device as suspicious.
      }'
    ```
 
-   Copy the new `access_token` and update `MATRIX_ACCESS_TOKEN` in `~/.aro/.env`.
+   Copy the new `access_token` and update `MATRIX_ACCESS_TOKEN` in `~/.olyqa/.env`.
 
 2. **Delete old encryption state**:
 
    ```bash
-   rm -f ~/.aro/platforms/matrix/store/crypto.db
-   rm -f ~/.aro/platforms/matrix/store/crypto_store.*
+   rm -f ~/.olyqa/platforms/matrix/store/crypto.db
+   rm -f ~/.olyqa/platforms/matrix/store/crypto_store.*
    ```
 
-3. **Set your recovery key** (if you use cross-signing — most Element users do). Add to `~/.aro/.env`:
+3. **Set your recovery key** (if you use cross-signing — most Element users do). Add to `~/.olyqa/.env`:
 
    ```bash
    MATRIX_RECOVERY_KEY=EsT... your recovery key here
@@ -744,7 +744,7 @@ The Docker container only handles Matrix protocol + E2EE. When a message arrives
 
 Enable the API server so the host accepts incoming requests from the Docker container.
 
-Add to `~/.aro/.env`:
+Add to `~/.olyqa/.env`:
 
 ```bash
 API_SERVER_ENABLED=true
@@ -875,7 +875,7 @@ the first sync and check logs for `sync event dispatch error`.
 
 **Cause**: Your User ID isn't in `MATRIX_ALLOWED_USERS`.
 
-**Fix**: Add your User ID to `MATRIX_ALLOWED_USERS` in `~/.aro/.env` and restart the gateway. Use the full `@user:server` format.
+**Fix**: Add your User ID to `MATRIX_ALLOWED_USERS` in `~/.olyqa/.env` and restart the gateway. Use the full `@user:server` format.
 
 ### Bot ignores an entire room
 

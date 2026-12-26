@@ -21,7 +21,7 @@ This page shows how to combine worktrees with OLYQA so each session has a clean,
 OLYQA treats the **current working directory** as the project root:
 
 - CLI: the directory where you run `olyqa` or `olyqa chat`
-- Messaging gateways: the directory set by `terminal.cwd` in `~/.aro/config.yaml`
+- Messaging gateways: the directory set by `terminal.cwd` in `~/.olyqa/config.yaml`
 
 If you run multiple agents in the **same checkout**, their changes can interfere with each other:
 
@@ -141,7 +141,7 @@ Notes:
 
 - `git worktree remove` will refuse to remove a worktree with uncommitted changes unless you force it.
 - Removing a worktree does **not** automatically delete the branch; you can delete or keep the branch using normal `git branch` commands.
-- OLYQA checkpoint data under `~/.aro/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
+- OLYQA checkpoint data under `~/.olyqa/checkpoints/` is not automatically pruned when you remove a worktree, but it is usually very small.
 
 ## Best Practices
 

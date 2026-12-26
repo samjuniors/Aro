@@ -25,7 +25,7 @@ hermes-agent/
 └── website/              # Docusaurus docs site
 ```
 
-Config: `~/.aro/config.yaml` (settings), `~/.aro/.env` (API keys) — both under `$HERMES_HOME` when it is set.
+Config: `~/.olyqa/config.yaml` (settings), `~/.olyqa/.env` (API keys) — both under `$HERMES_HOME` when it is set.
 
 ### Adding a Tool
 
@@ -59,8 +59,8 @@ registry.register(
 `_HERMES_CORE_TOOLS` (every platform) or to a specific toolset.
 
 All handlers must return JSON strings. Use `get_hermes_home()` for paths,
-never hardcode `~/.aro`. For custom/local-only tools, write a plugin in
-`~/.aro/plugins/` instead of editing core — see the developer docs.
+never hardcode `~/.olyqa`. For custom/local-only tools, write a plugin in
+`~/.olyqa/plugins/` instead of editing core — see the developer docs.
 
 ### Adding a Slash Command
 
@@ -95,7 +95,7 @@ scripts/run_tests.sh tests/tools/test_x.py    # one file
 scripts/run_tests.sh -v --tb=long             # pass-through pytest flags
 ```
 
-- Tests auto-redirect `HERMES_HOME` to temp dirs — never touch real `~/.aro/`.
+- Tests auto-redirect `HERMES_HOME` to temp dirs — never touch real `~/.olyqa/`.
 - Prepare Python through the PM developer workflow before building a test environment.
 - Run `python -m pm.build_env --source . --out .venv --group dev --group test`.
   The output must not exist. Stop its processes and intentionally remove only

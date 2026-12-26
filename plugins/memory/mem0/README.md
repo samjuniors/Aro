@@ -16,12 +16,12 @@ olyqa memory setup    # select "mem0"
 Or manually:
 ```bash
 olyqa config set memory.provider mem0
-echo "MEM0_API_KEY=your-key" >> ~/.aro/.env
+echo "MEM0_API_KEY=your-key" >> ~/.olyqa/.env
 ```
 
 ## Config
 
-Behavioral settings live in `$HERMES_HOME/mem0.json` (set them via `olyqa memory setup`). Only the secret `MEM0_API_KEY` belongs in `~/.aro/.env`.
+Behavioral settings live in `$HERMES_HOME/mem0.json` (set them via `olyqa memory setup`). Only the secret `MEM0_API_KEY` belongs in `~/.olyqa/.env`.
 
 | Key | Default | Description |
 |-----|---------|-------------|
@@ -51,8 +51,8 @@ Connect the plugin to a standalone Mem0 server you run yourself — the Docker-s
    ```
    or via env vars:
    ```bash
-   echo "MEM0_HOST=http://localhost:8888" >> ~/.aro/.env
-   echo "MEM0_API_KEY=your-admin-api-key" >> ~/.aro/.env
+   echo "MEM0_HOST=http://localhost:8888" >> ~/.olyqa/.env
+   echo "MEM0_API_KEY=your-admin-api-key" >> ~/.olyqa/.env
    ```
    or in `$HERMES_HOME/mem0.json`:
    ```json
@@ -122,7 +122,7 @@ Or edit `$HERMES_HOME/mem0.json` directly:
   "oss": {
     "llm": {"provider": "openai", "config": {"model": "gpt-5-mini", "is_reasoning_model": true}},
     "embedder": {"provider": "openai", "config": {"model": "text-embedding-3-small"}},
-    "vector_store": {"provider": "qdrant", "config": {"path": "~/.aro/mem0_qdrant"}}
+    "vector_store": {"provider": "qdrant", "config": {"path": "~/.olyqa/mem0_qdrant"}}
   }
 }
 ```
@@ -161,7 +161,7 @@ Circuit breaker tripped after 5 consecutive failures. Resets after 2 minutes.
 
 ```bash
 # If using local Qdrant, check the storage path is writable:
-ls -la ~/.aro/mem0_qdrant
+ls -la ~/.olyqa/mem0_qdrant
 
 # If using Qdrant server, check it's reachable:
 curl http://localhost:6333/healthz

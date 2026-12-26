@@ -35,7 +35,7 @@ The following is the complete skill definition that OLYQA loads when this skill 
 
 There are two places a SKILL.md can live:
 
-1. **User-local:** `~/.aro/skills/<maybe-category>/<name>/SKILL.md` — personal, not shared. Created via `skill_manage(action='create')`.
+1. **User-local:** `~/.olyqa/skills/<maybe-category>/<name>/SKILL.md` — personal, not shared. Created via `skill_manage(action='create')`.
 2. **In-repo (this skill is about this case):** `skills/<category>/<name>/SKILL.md` or `optional-skills/<category>/<name>/SKILL.md` inside the hermes-agent repo — committed, shipped with the package. Use `write_file` + `git add`. `skill_manage(action='create')` does NOT target this tree.
 
 In-repo skills must meet the repo's **hardline authoring standards** (see AGENTS.md, "Skill authoring standards (HARDLINE)" — that section is the source of truth; this skill is the operational walkthrough). Reviewers reject PRs that violate them, so meeting them up front is cheaper than a salvage pass later.
@@ -45,7 +45,7 @@ In-repo skills must meet the repo's **hardline authoring standards** (see AGENTS
 - User asks you to add a skill "in this branch / repo / commit"
 - You're committing a reusable workflow that should ship with hermes-agent
 - You're editing an existing skill under `skills/` or `optional-skills/` (use `patch` for small edits, `write_file` for rewrites; `skill_manage` still works for patch on in-repo skills, but not for `create`)
-- Don't use for: personal skills in `~/.aro/skills/` (just use `skill_manage`)
+- Don't use for: personal skills in `~/.olyqa/skills/` (just use `skill_manage`)
 
 ## Decide the Tier First: Bundled vs Optional
 
@@ -105,7 +105,7 @@ Bad: `Use when a user asks to monitor named organizations for product launches, 
 
 ### `related_skills` rules
 
-- Every entry must resolve to an existing **in-repo** skill in the same tree state as your PR. Do not reference skills that were only planned, live in another PR, or exist only in `~/.aro/skills/`.
+- Every entry must resolve to an existing **in-repo** skill in the same tree state as your PR. Do not reference skills that were only planned, live in another PR, or exist only in `~/.olyqa/skills/`.
 - Verify each entry: `search_files(pattern='<name>', target='files', path='skills')` (and `optional-skills/`).
 
 ## Platform Gating: audit, don't trust
@@ -203,7 +203,7 @@ A skill exists to make the agent's process more predictable — the agent reliab
 
 ## Common Pitfalls
 
-1. **Using `skill_manage(action='create')` for an in-repo skill.** It writes to `~/.aro/skills/`, not the repo tree. Use `write_file`.
+1. **Using `skill_manage(action='create')` for an in-repo skill.** It writes to `~/.olyqa/skills/`, not the repo tree. Use `write_file`.
 2. **Trusting the validator's limits as the standard.** The validator allows 1024-char descriptions; review rejects anything over 60. The validator doesn't check `platforms:`, author format, tests, or docs — review does.
 3. **`author: OLYQA` on a contributed skill.** Credit the human first.
 4. **Leading whitespace before `---`.** Validation fails on any leading blank line or BOM.
