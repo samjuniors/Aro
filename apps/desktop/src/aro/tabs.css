@@ -48,4 +48,4 @@
 [data-workspace-strip] [data-slot='pane-tab'] > .pane-tab-content { mask-image: none; }
 
 /* The zone's strip already holds the panel's tabs; full screen lifts the panel out of its zone, so it draws its own again. */
-[data-zone-header] .aro-workspace-sidebar:not(.is-fullscreen) > .workspace-tabstrip { display: none !important; }
+:root[data-aro-ui='true'] [data-zone-header] .aro-workspace-sidebar:not(.is-fullscreen) > .workspace-tabstrip { display: none; }
