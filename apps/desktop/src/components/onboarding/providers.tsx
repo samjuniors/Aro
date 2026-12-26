@@ -20,7 +20,9 @@ export const providerTitle = (p: OAuthProvider) => PROVIDER_DISPLAY_NAMES[p.id] 
 const orderOf = (p: OAuthProvider) => PROVIDER_ORDER[p.id] ?? 99
 
 export const sortProviders = (providers: OAuthProvider[]) =>
-  [...providers].sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
+  [...providers]
+    .filter(p => p.id !== 'nous' || Boolean(p.status?.logged_in) || p.status?.free_tier === true)
+    .sort((a, b) => orderOf(a) - orderOf(b) || a.name.localeCompare(b.name))
 
 export function FeaturedProviderRow({
   onSelect,

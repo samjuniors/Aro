@@ -52,7 +52,7 @@ export async function resolveSourceInstallationBackend(
   args: string[],
   options: SourceOptions & { hermesHome?: string } = {}
 ): Promise<SourceBackend | null> {
-  if (!existsSync(path.join(root, 'hermes_cli', 'main.py'))) {
+  if (!existsSync(path.join(root, 'aro_cli', 'main.py')) && !existsSync(path.join(root, 'hermes_cli', 'main.py'))) {
     return null
   }
 
