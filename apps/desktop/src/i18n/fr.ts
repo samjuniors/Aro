@@ -5341,7 +5341,7 @@ export const frOverrides = {
       "Entrez l'URL du gateway. OLYQA Desktop détectera s'il a besoin d'un jeton ou d'une connexion par navigateur.",
     remoteUrlTitle: 'URL du gateway',
     remoteUrlDesc: "Utilisez l'URL de base du gateway OLYQA, y compris https:// pour les connexions distantes.",
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: "Détection de l'authentification du gateway...",
     probeError: "Impossible d'atteindre ce gateway OLYQA.",
     probeErrorDetails: 'Détails',

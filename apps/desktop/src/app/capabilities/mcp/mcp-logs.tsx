@@ -1,7 +1,7 @@
 import { useStore } from '@nanostores/react'
 import { useEffect, useState } from 'react'
 
-import { getLogs } from '@/hermes'
+import { getLogs, type ProfileScope, profileScopeKey } from '@/hermes'
 import { startCompletionPoll } from '@/lib/completion-poll'
 import { $activeGatewayProfile } from '@/store/profile'
 
@@ -31,9 +31,10 @@ export function filterStdioSections(lines: string[], server: string): string[] {
 
 export type McpLogSource = 'agent' | 'stdio'
 
-export function useMcpLogLines(server: null | string, source: McpLogSource): null | string[] {
+export function useMcpLogLines(server: null | string, source: McpLogSource, profile?: ProfileScope): null | string[] {
   const [lines, setLines] = useState<null | string[]>(null)
   const activeProfile = useStore($activeGatewayProfile)
+  const scopeKey = profile != null ? profileScopeKey(profile) : activeProfile
 
   useEffect(() => {
     setLines(null)
@@ -43,14 +44,14 @@ export function useMcpLogLines(server: null | string, source: McpLogSource): nul
       poll: async () => {
         const response =
           source === 'stdio'
-            ? await getLogs({ file: 'mcp', lines: 500 })
-            : await getLogs({ file: 'agent', lines: 300, search: server ?? 'mcp' })
+            ? await getLogs({ file: 'mcp', lines: 500 }, profile)
+            : await getLogs({ file: 'agent', lines: 300, search: server ?? 'mcp' }, profile)
 
         return source === 'stdio' && server ? filterStdioSections(response.lines, server) : response.lines
       },
       publish: setLines
     })
-  }, [server, source, activeProfile])
+  }, [server, source, scopeKey, profile])
 
   return lines
 }

@@ -35,6 +35,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Tip } from '@/components/ui/tooltip'
 import { useI18n } from '@/i18n'
 import { sessionTitle } from '@/lib/chat-runtime'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { openCommandPalette } from '@/store/command-palette'
 import { $fileBrowserOpen, $leftSideOpen, toggleLeftSide, toggleRightSide } from '@/store/layout'
 import { $activeGatewayProfile, $profiles, profileLabel, selectProfile } from '@/store/profile'
@@ -527,7 +528,7 @@ export function AroTitlebar() {
             >
               <IconSettings className="shrink-0 text-aro-ink-4" size={13} />
               <span className="flex-1">{t.aroTitlebar.openFullSettings}</span>
-              <Kbd>⌘,</Kbd>
+              <Kbd>{formatCombo('mod+,')}</Kbd>
             </button>
           </PopoverContent>
         </Popover>

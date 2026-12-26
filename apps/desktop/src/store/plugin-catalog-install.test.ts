@@ -58,22 +58,15 @@ describe('requestPluginCatalogInstallFromDeepLink', () => {
     expect(toasts[0]?.message).toContain(fragment)
   })
 
-  it('resolves against the live catalog feed by default and rejects unknown names', async () => {
-    const feed = JSON.stringify([
-      { name: 'weather', repo: 'https://github.com/x/weather', sha: 'a'.repeat(40), subdir: '' }
-    ])
-
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(feed, { status: 200 }))
-
-    await requestPluginCatalogInstallFromDeepLink('weather-evil')
-
-    expect(fetchSpy).toHaveBeenCalledWith(PLUGIN_CATALOG_URL, expect.anything())
-    expect($pluginInstallRequest.get()).toBeNull()
-    expect($notifications.get()[0]?.message).toContain('\u201Cweather-evil\u201D is not in the OLYQA plugin catalog')
+  it('fails closed without dialing an external Hermes catalog URL by default', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch')
 
     await requestPluginCatalogInstallFromDeepLink('weather')
 
-    expect($pluginInstallRequest.get()).toMatchObject({ catalogName: 'weather', repo: 'https://github.com/x/weather' })
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(PLUGIN_CATALOG_URL).toBe('')
+    expect($pluginInstallRequest.get()).toBeNull()
+    expect($notifications.get()[0]?.message).toContain('Could not load the OLYQA plugin catalog')
   })
 })
 

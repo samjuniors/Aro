@@ -149,10 +149,11 @@ export function conflictsFor(actionId: string, combo: string): string[] {
   const bindings = $bindings.get()
   const actions = allKeybindActions()
   const self = actions.findIndex(action => action.id === actionId)
+  const target = canonicalizeCombo(combo)
 
   return actions
     .filter((action, index) => {
-      if (index === self || !bindingsFor(action.id, bindings).includes(combo)) {
+      if (index === self || !bindingsFor(action.id, bindings).some(bound => canonicalizeCombo(bound) === target)) {
         return false
       }
 

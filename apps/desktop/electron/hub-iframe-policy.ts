@@ -1,22 +1,17 @@
 /**
- * Capability carve-outs for the embedded Skills Hub iframe ONLY.
+ * Legacy iframe capability policy.
  *
- * The Skills Hub picker (Bot Mode) embeds the public docs site
- * (`https://hermes-agent.nousresearch.com/docs/skills?embed=picker`, or the
- * GitHub Pages mirror when Vercel refuses the network). Three default denials
- * make that embed nearly unusable — window.open is killed by the CVE-2026-70608
- * handler, clipboard writes by the session permission handlers, and the frame
- * can drift off the picker URL into the un-embeddable docs site. Every carve-out
- * below is gated on the EXACT hub origin: a sandboxed artifact iframe (opaque
- * origin `null`) or any other guest frame never qualifies.
+ * The external Skills Hub docs iframe has been removed/hidden in OLYQA builds,
+ * so the origin allowlist is intentionally empty and every guest frame stays
+ * denied for window.open and clipboard-write carve-outs.
  */
 
-/** The docs site served from Vercel. */
-export const HERMES_HUB_ORIGIN = 'https://hermes-agent.nousresearch.com'
-/** The equivalent GitHub Pages deployment of the same site. */
-export const HERMES_HUB_FALLBACK_ORIGIN = 'https://nousresearch.github.io'
+/** External Hermes docs iframe carve-outs are disabled in OLYQA builds. */
+export const HERMES_HUB_ORIGIN = ''
+/** External GitHub Pages docs mirror carve-out is disabled in OLYQA builds. */
+export const HERMES_HUB_FALLBACK_ORIGIN = ''
 
-const HUB_ORIGINS = new Set([HERMES_HUB_ORIGIN, HERMES_HUB_FALLBACK_ORIGIN])
+const HUB_ORIGINS = new Set<string>()
 
 /**
  * Exact-origin membership — `origin` comes from the frame's own `origin`

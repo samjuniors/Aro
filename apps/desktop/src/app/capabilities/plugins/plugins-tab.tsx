@@ -40,7 +40,7 @@ import {
   updateAgentPlugin
 } from '@/store/agent-plugins'
 import { confirm } from '@/store/confirm'
-import { notify, notifyError } from '@/store/notifications'
+import { notify, notifyError, readableError } from '@/store/notifications'
 import { openPluginInstallRequest } from '@/store/plugin-install-request'
 import { $connection } from '@/store/session'
 
@@ -610,10 +610,10 @@ export const PluginsTab = memo(function PluginsTab({
           <PanelEmpty
             action={
               <Button onClick={() => void loadAgentPlugins(requestGateway, scope)} size="sm">
-                {t.skills.refresh}
+                {t.common.retry}
               </Button>
             }
-            description={error ?? undefined}
+            description={error ? readableError(error, p.loadFailed).message : undefined}
             icon="error"
             title={p.loadFailed}
           />

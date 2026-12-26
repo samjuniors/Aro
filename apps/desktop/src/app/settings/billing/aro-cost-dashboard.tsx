@@ -190,7 +190,7 @@ export function AroCostDashboard() {
 
           <div className="flex items-center gap-2">
             <label className="text-xs text-(--ui-text-tertiary)" htmlFor={`${ids}-hard`}>
-              Hard Cap ($):
+              Alert Cap ($):
             </label>
             <Input
               className="h-7 w-20 text-xs tabular-nums"

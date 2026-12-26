@@ -57,10 +57,9 @@ def resolve_identity() -> Dict[str, Any]:
             "nous_admin": claims.get(NOUS_ADMIN_CLAIM) is True, "claims": claims}
 
 
-# Configuration -- env-first so Hermes Cloud can enable sync via environment alone. Every knob:
-# HERMES_SYNC_<KEY> env -> config.yaml ``sync.<key>`` -> default (base_url = the sync plane, NOT
-# the inference URL; enabled; default_opt_in; org_auto_propose).
-DEFAULT_SYNC_BASE_URL = "https://gateway-gateway.nousresearch.com"
+# Default sync plane is disabled so OLYQA never contacts third-party Nous/Hermes servers
+# by default. Operators can opt in explicitly via HERMES_SYNC_BASE_URL or config ``sync.base_url``.
+DEFAULT_SYNC_BASE_URL = ""
 
 _TRUE, _FALSE = {"1", "true", "yes", "on"}, {"0", "false", "no", "off", ""}
 

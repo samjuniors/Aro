@@ -47,6 +47,20 @@ export function isFolderTrusted(folderPath: string): boolean {
   return trusted.some(trustedPath => isUnderPath(trustedPath, cleaned))
 }
 
+function syncTrustedWorkspaces(folders: string[]): void {
+  // Best-effort sync to gateway lsp.trusted_workspaces so LSP stays aligned with local trust state.
+  try {
+    void requestGatewayForProfile(normalizeProfileKey($activeGatewayProfile.get()), 'config.set', {
+      key: 'lsp.trusted_workspaces',
+      value: folders
+    }).catch(() => {
+      // Gateway may not be open or may not support config.set in this environment
+    })
+  } catch {
+    // Ignore background sync errors
+  }
+}
+
 /**
  * Adds a directory to the trusted folders set and persists it.
  * Also best-effort syncs with the live gateway's `lsp.trusted_workspaces` config.
@@ -63,23 +77,12 @@ export function trustFolder(folderPath: string): void {
   if (!current.includes(cleaned)) {
     const next = [...current, cleaned]
     $trustedFolders.set(next)
-
-    // Best-effort sync to gateway lsp.trusted_workspaces so LSP doesn't skip this directory
-    try {
-      void requestGatewayForProfile(normalizeProfileKey($activeGatewayProfile.get()), 'config.set', {
-        key: 'lsp.trusted_workspaces',
-        value: next
-      }).catch(() => {
-        // Gateway may not be open or may not support config.set in this environment
-      })
-    } catch {
-      // Ignore background sync errors
-    }
+    syncTrustedWorkspaces(next)
   }
 }
 
 /**
- * Removes a directory from the trusted folders set.
+ * Removes a directory from the trusted folders set and syncs the removal to the gateway.
  */
 export function untrustFolder(folderPath: string): void {
   const trimmed = folderPath.trim()
@@ -91,6 +94,10 @@ export function untrustFolder(folderPath: string): void {
   const current = $trustedFolders.get()
   const next = current.filter(item => item !== cleaned)
   $trustedFolders.set(next)
+
+  if (next.length !== current.length) {
+    syncTrustedWorkspaces(next)
+  }
 }
 
 /**

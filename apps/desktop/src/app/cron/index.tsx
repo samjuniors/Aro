@@ -50,7 +50,7 @@ import { requestModelOptions } from '@/lib/model-options'
 import { asText } from '@/lib/text'
 import { $cronFocusJobId, $cronJobs, invalidateCronJobsRequests, setCronFocusJobId } from '@/store/cron'
 import { $changeEventsAvailable, $cronChangeTick } from '@/store/live-sync'
-import { notify, notifyError } from '@/store/notifications'
+import { notify, notifyError, readableError } from '@/store/notifications'
 import { $profileScope, ALL_PROFILES } from '@/store/profile'
 
 import { useRefreshHotkey } from '../hooks/use-refresh-hotkey'
@@ -309,6 +309,7 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
   const jobs = useStore($cronJobs)
   const isAroUi = typeof document !== 'undefined' && document.documentElement.dataset.aroUi === 'true'
   const [loading, setLoading] = useState(jobs.length === 0)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [busyJobTokens, setBusyJobTokens] = useState<ReadonlyMap<string, symbol>>(() => new Map())
   const [triggeringJobKeys, setTriggeringJobKeys] = useState<ReadonlySet<string>>(() => new Set())
@@ -365,7 +366,10 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
     }
 
     if (refreshError) {
+      setLoadError(readableError(refreshError, c.failedLoad).message)
       notifyError(refreshError, c.failedLoad)
+    } else {
+      setLoadError(null)
     }
 
     setLoading(false)
@@ -643,9 +647,11 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
           busy={job => busyJobTokens.has(job.id) || triggeringJobKeys.has(`${profile}:${job.id}`)}
           c={c}
           jobs={visibleJobs}
+          loadError={loadError}
           onCreate={() => setEditor({ mode: 'create' })}
           onEdit={job => setEditor({ mode: 'edit', job })}
           onPauseResume={job => void handlePauseResume(job)}
+          onRetry={() => void refresh()}
           onTrigger={job => void handleTrigger(job)}
         />
       ) : (
@@ -654,6 +660,17 @@ export function CronView({ onClose, onOpenSession, setStatusbarItemGroup: _setSt
 
       {isAroUi ? null : loading && jobs.length === 0 ? (
         <PageLoader label={c.loading} />
+      ) : loadError && jobs.length === 0 ? (
+        <PanelEmpty
+          action={
+            <Button onClick={() => void refresh()} size="sm">
+              {t.common.retry}
+            </Button>
+          }
+          description={loadError}
+          icon="error"
+          title={c.failedLoad}
+        />
       ) : totalCount === 0 && visibleBlueprints.length === 0 ? (
         <PanelEmpty
           action={
@@ -911,19 +928,24 @@ function AroRoutines({
   busy,
   c,
   jobs,
+  loadError,
   onCreate,
   onEdit,
   onPauseResume,
+  onRetry,
   onTrigger
 }: {
   busy: (job: CronJob) => boolean
   c: Translations['cron']
   jobs: CronJob[]
+  loadError: string | null
   onCreate: () => void
   onEdit: (job: CronJob) => void
   onPauseResume: (job: CronJob) => void
+  onRetry: () => void
   onTrigger: (job: CronJob) => void
 }) {
+  const { t } = useI18n()
   const reports = jobs
     .filter(job => job.last_run_at)
     .sort((a, b) => Date.parse(b.last_run_at ?? '') - Date.parse(a.last_run_at ?? ''))
@@ -942,7 +964,18 @@ function AroRoutines({
         </button>
       </header>
 
-      {jobs.length === 0 ? (
+      {loadError && jobs.length === 0 ? (
+        <PanelEmpty
+          action={
+            <Button onClick={onRetry} size="sm">
+              {t.common.retry}
+            </Button>
+          }
+          description={loadError}
+          icon="error"
+          title={c.failedLoad}
+        />
+      ) : jobs.length === 0 ? (
         <PanelEmpty description={c.emptyDescNew} icon="watch" title={c.emptyTitleNew} />
       ) : (
         <div className="aro-routine-grid">

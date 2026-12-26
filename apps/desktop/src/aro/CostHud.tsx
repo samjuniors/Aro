@@ -269,7 +269,7 @@ export function AroCostHud({
               <div className="space-y-0.5">
                 <span className="text-aro-xs text-aro-ink-3">{t.aroCost.quotaGuard}</span>
                 <p className="text-aro-xs text-aro-ink-4">
-                  Soft alert: ${budget.softLimitUsd.toFixed(2)} · Hard stop: ${budget.hardLimitUsd.toFixed(2)}
+                  Soft alert: ${budget.softLimitUsd.toFixed(2)} · Alert cap: ${budget.hardLimitUsd.toFixed(2)}
                 </p>
               </div>
               <button

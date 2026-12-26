@@ -4,12 +4,21 @@ name: Linux Desktop Preview
 # that it starts and opens a window. On a published release it attaches the
 # AppImage to that release. Nothing here needs a paid signing certificate.
 #
+# Started by hand with the tag of a published release, it builds that tag and
+# attaches the AppImage, for a release whose own run failed.
+#
 # Like the Windows installer, the AppImage is the app shell: first run installs
 # the OLYQA runtime with install.sh from the commit stamped into the package,
 # and later updates use the same checkout hand-off as `olyqa update`.
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Published release tag to build and attach to (for example v1.0.1). Empty builds a 0.0.0 preview.'
+        required: false
+        type: string
+        default: ''
   pull_request:
     paths:
       - 'apps/desktop/**'
@@ -23,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: linux-desktop-preview-${{ github.ref }}
+  group: linux-desktop-preview-${{ inputs.tag || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -33,6 +42,8 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
       - name: Install system dependencies for Electron
         run: |
@@ -54,7 +65,7 @@ jobs:
       - name: Choose the version
         id: version
         env:
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           # A release builds its tag's version; every other run is a 0.0.0 preview.
           if [[ "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+.*)$ ]]; then
@@ -69,7 +80,7 @@ jobs:
           ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
         run: |
           npm run build --workspace apps/desktop
-          npm run builder --workspace apps/desktop -- --linux AppImage --x64 --publish never \
+          npm run builder --workspace apps/desktop -- --linux AppImage --x64 \
             "-c.extraMetadata.version=$VERSION" -c.directories.output=build/linux-preview
           ls -l apps/desktop/build/linux-preview
 
@@ -102,7 +113,7 @@ jobs:
 
   attach:
     name: Attach the AppImage to the release
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.tag
     needs: appimage
     runs-on: ubuntu-24.04
     permissions:
@@ -116,7 +127,7 @@ jobs:
       - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: |
           # Never --clobber: a published asset is not replaced (docs/RELEASING.md).
           f=$(ls dist/*.AppImage | head -n1)
