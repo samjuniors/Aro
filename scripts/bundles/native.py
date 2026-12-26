@@ -16,10 +16,16 @@ from pm.registry import get_package, walk
 from pm.store import current_target
 
 def _bundle_package_names() -> list[str]:
+    # OLYQA_BUNDLE_SKIP leaves named tools out of the payload; PM fetches them
+    # into the writable user store on first use (pm.paths.writable_store_root).
+    skip = {n.strip() for n in os.environ.get("OLYQA_BUNDLE_SKIP", "").split(",") if n.strip()}
+    for required in skip & {"python", "uv", "node", "npm"}:
+        raise ValueError(f"OLYQA_BUNDLE_SKIP cannot drop {required}: the payload needs it to start")
     names = [
         n
         for n in _lockfile().names()
-        if not get_package(n).internal or n == "uv"
+        # A tool that needs a skipped one (agent-browser needs chromium) waits with it.
+        if (not get_package(n).internal or n == "uv") and not {p.name for p in walk([n])} & skip
     ]
     if "python" not in names:
         names.append("python")

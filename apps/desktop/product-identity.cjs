@@ -98,9 +98,10 @@ const identity = {
           //   identityName: 'NousResearchInc.HermesAgent'
           //   publisher: 'CN=EE6D86E4-606F-4E38-B940-AD7248C9D519'
           //   publisherDisplayName: 'Nous Research Inc.'
-          identityName: 'Samjuniors.AroAgent',
-          publisher: 'CN=SAMJUNIORS-PARTNER-CENTER-PLACEHOLDER',
-          publisherDisplayName: 'samjuniors'
+          // Partner Center > Product identity gives these three values.
+          identityName: process.env.OLYQA_STORE_IDENTITY_NAME || 'Samjuniors.AroAgent',
+          publisher: process.env.OLYQA_STORE_PUBLISHER || 'CN=SAMJUNIORS-PARTNER-CENTER-PLACEHOLDER',
+          publisherDisplayName: process.env.OLYQA_STORE_PUBLISHER_DISPLAY_NAME || 'samjuniors'
         }
       }
     : {})

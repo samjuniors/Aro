@@ -106,6 +106,13 @@ test('bundled stamp carries the builder contract and refuses an unstaged payload
   assert.equal(buildStampPayload(baseStamp, { HERMES_DESKTOP_VARIANT: 'light' }, 'darwin', { runtime }).runtime, undefined)
 })
 
+test('OLYQA standalone Windows builds update by the next installer, not App Installer', () => {
+  const env = { HERMES_DESKTOP_VARIANT: 'bundled' }
+  assert.equal(buildStampPayload(baseStamp, env, 'win32', { runtime }).updateMechanism, 'app-installer')
+  assert.equal(buildStampPayload(baseStamp, { ...env, OLYQA_BUNDLED_UPDATES: 'external' }, 'win32', { runtime }).updateMechanism, 'external')
+  assert.equal(buildStampPayload(baseStamp, { ...env, OLYQA_BUNDLED_UPDATES: 'self' }, 'win32', { runtime }).updateMechanism, 'app-installer')
+})
+
 test('source builds declare the same artifact schema, without a payload', () => {
   const stamp = buildStampPayload(baseStamp, {})
   assert.equal(stamp.payload, 'bootstrap')

@@ -267,10 +267,11 @@ module.exports = {
     uninstallerIcon: 'assets/icon.ico',
     // The Windows installer carries the product name. The updater follows the feed's url, so the
     // file name is free to change; artifactNamePascal stays Aro because channel identity uses it.
-    artifactName: `${artifactNamePascal === 'Aro' ? 'OLYQA' : artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
+    artifactName: `${{ Aro: 'OLYQA', AroBundled: 'OLYQA-Standalone' }[artifactNamePascal] ?? artifactNamePascal}-\${version}-\${arch}-setup.\${ext}`,
     runAfterFinish: false
   },
   msix: {
+    ...(store ? { artifactName: 'OLYQA-Store-${version}-${arch}.${ext}' } : {}),
     // A store build uses the Partner Center packaging identity (the Store
     // re-signs + rewrites the publisher on submission); everything else uses
     // the out-of-store ATS-cert identity.

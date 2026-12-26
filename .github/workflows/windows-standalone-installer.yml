@@ -1,0 +1,210 @@
+name: Windows Standalone Installer
+
+# Builds the standalone (offline) OLYQA Windows app: one installer that already
+# holds Python, the backend, Node, Git, ffmpeg, ripgrep and the other tools, so
+# nothing downloads at install or first launch. It produces two files from one
+# staged payload and never publishes anything:
+#
+#   OLYQA-<version>-x64-setup.exe   unsigned NSIS installer for direct download
+#   OLYQA-<version>-x64.msix        Microsoft Store package (the Store signs it)
+#
+# The NSIS build is installed with its outbound network blocked by the
+# firewall, launched and uninstalled, to prove it works offline.
+#
+# GPU llama.cpp engines (CUDA, ROCm, Vulkan: about 800 MB compressed) stay out
+# and download on first use of a local GPU model. Pull requests build the app
+# with and without Chromium so both sizes are measured; a manual run builds one.
+
+on:
+  workflow_dispatch:
+    inputs:
+      chromium:
+        description: 'Bundle Chromium for the browser tool (false: it downloads on first use)'
+        required: false
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - 'scripts/bundles/**'
+      - 'apps/desktop/product-identity.cjs'
+      - 'apps/desktop/scripts/write-build-stamp.mjs'
+      - 'apps/desktop/scripts/bundle-electron-main.mjs'
+      - '.github/workflows/windows-standalone-installer.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-standalone-installer-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HERMES_PAYLOAD_TAG: v0.0.0
+  HERMES_PAYLOAD_VERSION: 0.0.0
+  ARO_RELEASE_REPOSITORY: samjuniors/OLYQA
+  # Partner Center > Product identity. Unset, the MSIX carries placeholders and
+  # is a test build only: the Store refuses an identity it did not issue.
+  OLYQA_STORE_IDENTITY_NAME: ${{ vars.OLYQA_STORE_IDENTITY_NAME }}
+  OLYQA_STORE_PUBLISHER: ${{ vars.OLYQA_STORE_PUBLISHER }}
+  OLYQA_STORE_PUBLISHER_DISPLAY_NAME: ${{ vars.OLYQA_STORE_PUBLISHER_DISPLAY_NAME }}
+
+jobs:
+  standalone:
+    name: Standalone app (Chromium ${{ matrix.chromium && 'bundled' || 'on first use' }})
+    runs-on: windows-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        chromium: ${{ github.event_name == 'workflow_dispatch' && fromJSON(format('[{0}]', inputs.chromium)) || fromJSON('[true, false]') }}
+    env:
+      OLYQA_BUNDLE_SKIP: ${{ matrix.chromium && 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan' || 'llamacpp-cuda,llamacpp-hip,llamacpp-vulkan,chromium' }}
+    steps:
+      - name: Keep Defender off the build folders
+        shell: powershell
+        run: |
+          foreach ($p in @($env:GITHUB_WORKSPACE, $env:RUNNER_TEMP)) {
+            try { Add-MpPreference -ExclusionPath $p } catch { Write-Host "no exclusion for $p" }
+          }
+
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up the locked toolchain
+        uses: ./.github/actions/setup-pm
+        with:
+          toolchain: all
+
+      - uses: ./.github/actions/retry
+        with:
+          command: npm ci
+
+      - name: Stage the offline payload (Python, backend, tools, wheels)
+        shell: bash
+        env:
+          PYTHONUTF8: '1'
+        run: npm run payload --workspace apps/desktop
+
+      - name: Build the standalone NSIS installer
+        shell: bash
+        env:
+          HERMES_DESKTOP_VARIANT: bundled
+          OLYQA_BUNDLED_UPDATES: external
+          ARO_STABLE_NSIS_ONLY: '1'
+        run: |
+          npm run build --workspace apps/desktop
+          npm run builder --workspace apps/desktop -- --win nsis --x64 \
+            -c.extraMetadata.version=0.0.0 -c.directories.output=build/standalone
+
+      - name: Build the Microsoft Store MSIX
+        shell: bash
+        env:
+          HERMES_DESKTOP_VARIANT: store
+        run: |
+          # The Store package version comes from the release time; a preview has
+          # no tag, so it uses the commit time.
+          export HERMES_RELEASE_EPOCH="$(git log -1 --format=%ct)"
+          npm run build --workspace apps/desktop
+          npm run builder --workspace apps/desktop -- --win msix --x64 \
+            -c.extraMetadata.version=0.0.0 -c.directories.output=build/store
+
+      - name: Report sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp apps/desktop/build/standalone/*-setup.exe apps/desktop/build/store/*.msix dist/
+          mb() { echo $(( $(du -sb "$1" | cut -f1) / 1000000 )); }
+          payload=apps/desktop/build/standalone/win-unpacked/resources/agent-payload
+          {
+            echo "## OLYQA standalone sizes (MB)"
+            echo
+            echo "| What | MB |"
+            echo "| --- | ---: |"
+            for f in dist/*; do echo "| download: $(basename "$f") | $(mb "$f") |"; done
+            echo "| installed app (win-unpacked) | $(mb apps/desktop/build/standalone/win-unpacked) |"
+            echo "| payload total | $(mb "$payload") |"
+            for d in "$payload"/*/; do echo "| payload/$(basename "$d") | $(mb "$d") |"; done
+            for d in "$payload"/tools/*/; do echo "| tool: $(basename "$d") | $(mb "$d") |"; done
+            echo
+            echo "Skipped from the payload (download on first use): \`$OLYQA_BUNDLE_SKIP\`"
+          } > dist/sizes.md
+          cat dist/sizes.md | tee -a "$GITHUB_STEP_SUMMARY"
+          cd dist && sha256sum *.exe *.msix | tee SHA256SUMS.txt
+
+      - name: Install with the network blocked, launch and uninstall
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:HERMES_HOME, Env:HERMES_RUNTIME_DIR -ErrorAction SilentlyContinue
+          function Find-Entry {
+            Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' |
+              Where-Object { $_.DisplayName -like 'OLYQA*' } | Select-Object -First 1
+          }
+          $setup = Get-Item dist\*-setup.exe
+          $install = Start-Process $setup.FullName -ArgumentList '/S' -PassThru -Wait
+          if ($install.ExitCode -ne 0) { throw "installer exited $($install.ExitCode)" }
+          $entry = Find-Entry
+          if (-not $entry) { throw 'no OLYQA entry in Add/Remove Programs' }
+          $uninstaller = [regex]::Match($entry.UninstallString, '^"?(.+?\.exe)').Groups[1].Value
+          $dir = Split-Path $uninstaller
+          # Block every program the app ships from reaching the network.
+          $exes = Get-ChildItem $dir -Recurse -Filter *.exe | Select-Object -ExpandProperty FullName
+          foreach ($e in $exes) {
+            New-NetFirewallRule -DisplayName "olyqa-offline-test" -Direction Outbound -Action Block -Program $e | Out-Null
+          }
+          Write-Host "Blocked outbound for $($exes.Count) programs"
+          $exe = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notlike 'Uninstall*' } | Select-Object -First 1
+          $cli = Get-ChildItem "$dir\resources\agent-payload" -Recurse -Filter 'olyqa.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $cli) { throw 'the payload has no olyqa command' }
+          & $cli.FullName --version
+          if ($LASTEXITCODE) { throw "olyqa --version exited $LASTEXITCODE offline" }
+          $app = Start-Process $exe.FullName -PassThru
+          $title = $null
+          foreach ($attempt in 1..60) {
+            Start-Sleep -Seconds 2
+            $title = (Get-Process $exe.BaseName -ErrorAction SilentlyContinue |
+              Where-Object MainWindowTitle | Select-Object -First 1).MainWindowTitle
+            if ($title) { break }
+            if ($app.HasExited) { throw "app exited early with $($app.ExitCode)" }
+          }
+          Start-Sleep -Seconds 20
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $area = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $shot = [Drawing.Bitmap]::new($area.Width, $area.Height)
+          [Drawing.Graphics]::FromImage($shot).CopyFromScreen($area.Location, [Drawing.Point]::Empty, $area.Size)
+          $shot.Save("$PWD\launch-offline.png")
+          $logs = Get-ChildItem $env:LOCALAPPDATA, $env:APPDATA, $env:USERPROFILE -Filter desktop.log -Recurse -Force -ErrorAction SilentlyContinue |
+            Select-Object -Unique -ExpandProperty FullName
+          foreach ($l in $logs) { Write-Host "== $l"; Get-Content $l -Tail 60 }
+          if (-not $title) { throw 'no window after 120 seconds offline' }
+          Write-Host "Window: $title"
+          # A standalone install never runs the online bootstrap installer.
+          if ($logs | ForEach-Object { Select-String -Path $_ -Pattern 'install\.ps1' -Quiet }) {
+            throw 'the app tried to run the online bootstrap installer'
+          }
+          Stop-Process -Name $exe.BaseName -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          Start-Process $uninstaller -ArgumentList '/S' -Wait
+          Remove-NetFirewallRule -DisplayName "olyqa-offline-test"
+          foreach ($attempt in 1..30) {
+            if (-not (Find-Entry) -and -not (Test-Path $exe.FullName)) { Write-Host 'Uninstalled'; exit 0 }
+            Start-Sleep -Seconds 2
+          }
+          throw 'uninstall left the app behind'
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-windows-standalone-${{ matrix.chromium && 'with-chromium' || 'without-chromium' }}
+          path: dist/*
+          retention-days: 14
+
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: olyqa-windows-standalone-screenshot-${{ matrix.chromium && 'with-chromium' || 'without-chromium' }}
+          path: launch-offline.png
+          if-no-files-found: ignore
+          retention-days: 14

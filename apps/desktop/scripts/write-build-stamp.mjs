@@ -143,7 +143,8 @@ export function stageDesktopLaunchers(root, identity = productIdentity) {
     }
   }
   manifest.runtime.commands = commands
-  manifest.launchers = launchers
+  // The project also declares olyqa/aro scripts, so several keys share one alias.
+  manifest.launchers = [...new Set(launchers)]
   writeFileSync(file, JSON.stringify(manifest, null, 2) + '\n')
   return manifest
 }
@@ -258,7 +259,9 @@ export function buildStampPayload(stamp, env = process.env, platform = process.p
     '': 'self',
     bootstrap: 'self',
     store: 'microsoft-store',
-    bundled: { win32: 'app-installer', darwin: 'electron-updater' }[platform] || 'external',
+    // OLYQA has no App Installer feed: its standalone NSIS build sets
+    // OLYQA_BUNDLED_UPDATES=external and is updated by installing the next release.
+    bundled: env.OLYQA_BUNDLED_UPDATES === 'external' ? 'external' : { win32: 'app-installer', darwin: 'electron-updater' }[platform] || 'external',
     light: platform === 'darwin' ? 'electron-updater' : 'external'
   }[variant]
   if (!updateMechanism) throw new Error(`Unknown desktop variant: ${variant}`)

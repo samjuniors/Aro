@@ -632,3 +632,17 @@ def test_native_dispatch_child_environment(tmp_path, monkeypatch, cache_source, 
     assert (cache / "reused").read_text(encoding="utf-8-sig") == "xx"
     assert all(not home.exists() for home in homes)
     assert dict(os.environ) == before
+
+
+def test_bundle_skip_leaves_named_tools_out(monkeypatch):
+    monkeypatch.setenv("OLYQA_BUNDLE_SKIP", "chromium, llamacpp-cuda")
+    names = native._bundle_package_names()
+    assert "chromium" not in names and "llamacpp-cuda" not in names
+    assert "agent-browser" not in names  # it needs chromium
+    assert {"python", "uv", "node"} <= set(names)
+
+
+def test_bundle_skip_refuses_the_runtime(monkeypatch):
+    monkeypatch.setenv("OLYQA_BUNDLE_SKIP", "python")
+    with pytest.raises(ValueError, match="cannot drop python"):
+        native._bundle_package_names()
