@@ -162,6 +162,7 @@ export interface GithubLogin {
 }
 
 let login: null | { done: Promise<void>; started: Promise<GithubLogin> } = null
+let lastDone: Promise<void> = Promise.resolve()
 
 /** The one-time code and page `gh` prints when it has no terminal to prompt in; null until both are out. */
 export function parseLoginPrompt(output: string): GithubLogin | null {
@@ -219,10 +220,11 @@ export function startGithubLogin(ghBin: string): Promise<GithubLogin> {
   }
 
   login = current
+  lastDone = done
   done.then(clear, clear)
 
   return started
 }
 
-/** Settles when the sign-in under way finishes; at once when there is none. */
-export const finishGithubLogin = (): Promise<void> => login?.done ?? Promise.resolve()
+/** The outcome of the latest sign-in, also when it ended before anyone asked: a quick failure must not read as success. */
+export const finishGithubLogin = (): Promise<void> => lastDone

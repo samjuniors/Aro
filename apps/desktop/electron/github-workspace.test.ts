@@ -6,7 +6,7 @@ import path from 'node:path'
 
 import { afterEach, beforeEach, test, vi } from 'vitest'
 
-import { cloneConfig, managedRepo, openGithubRepo, parseLoginPrompt } from './github-workspace'
+import { cloneConfig, finishGithubLogin, managedRepo, openGithubRepo, parseLoginPrompt, startGithubLogin } from './github-workspace'
 
 const ROOT = path.resolve(path.sep, 'home', 'me', 'olyqa-repos')
 let tmp = ''
@@ -103,4 +103,17 @@ test('reads the one-time code gh prints without a terminal', () => {
     ),
     { code: 'AB12-CD34', url: 'https://github.com/login/device' }
   )
+})
+
+test.skipIf(process.platform === 'win32')('a sign-in that fails before anyone waits for it is still a failure', async () => {
+  const gh = path.join(tmp, 'gh')
+  fs.writeFileSync(
+    gh,
+    '#!/bin/sh\necho "one-time code: AB12-CD34"\necho "browser: https://github.com/login/device"\necho "token refused" >&2\nexit 1\n',
+    { mode: 0o755 }
+  )
+
+  await startGithubLogin(gh)
+  await new Promise(resolve => setTimeout(resolve, 300))
+  await assert.rejects(finishGithubLogin(), /token refused|GitHub sign-in/)
 })
