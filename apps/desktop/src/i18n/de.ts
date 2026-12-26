@@ -464,11 +464,11 @@ export const deOverrides = {
       signOutAndSignIn: 'Abmelden & anmelden',
       remoteFailureHint:
         'Überprüfen Sie die Gateway-URL und die Anmeldung in den Gateway-Einstellungen, oder wechseln Sie zum lokalen Gateway.',
-      cloudDownTitle: 'Nous Cloud Agent ist down',
+      cloudDownTitle: 'Cloud-Agent ist nicht erreichbar',
       cloudDownDescription:
-        'Der von Nous verwaltete Cloud-Agent, mit dem sich dieses Gateway verbindet, meldet einen Serverfehler. Er kann von hier aus nicht neu gestartet werden – prüfen Sie seinen Status, wechseln Sie zum lokalen Gateway oder wenden Sie sich an den Support.',
+        'Der Cloud-Agent, mit dem sich dieses Gateway verbindet, meldet einen Serverfehler. Er kann von hier aus nicht neu gestartet werden – prüfen Sie seinen Status oder wechseln Sie zum lokalen Gateway.',
       cloudDownHint:
-        'Die Schaltflächen unten öffnen das Nous Portal (Instanzstatus und Steuerung) und unseren Discord für Support.',
+        'Wechseln Sie zum lokalen Gateway oder prüfen Sie die Einstellungen unter Gateway.',
       cloudDownCheckPortal: 'Portal-Status prüfen',
       cloudDownDiscord: 'Hilfe auf Discord holen',
       hideRecentLogs: 'Neueste Logs ausblenden',
@@ -616,7 +616,7 @@ export const deOverrides = {
     handoffLead: 'Diskussion hier fortsetzen:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous-Portal-Support',
+      portal: 'Anbieter-Support',
       discord: 'Discord'
     }
   },
@@ -1868,7 +1868,7 @@ export const deOverrides = {
       cloudLoadingAgents: 'Ihre Agents werden geladen…',
       cloudNoAgents: {
         before: 'Keine Agents in diesem Konto gefunden. Legen Sie einen im ',
-        linkText: 'Nous-Portal',
+        linkText: 'Kontoportal',
         after: ' an und aktualisieren Sie dann.'
       },
       cloudRefresh: 'Aktualisieren',
@@ -2644,14 +2644,14 @@ export const deOverrides = {
       activeBackend: 'Aktiv',
       activeBackendHint: 'Das ist Ihr aktives Backend',
       useBackend: 'Dieses Backend verwenden',
-      nousIncluded: 'In einem Nous-Abo enthalten – melden Sie sich im Nous Portal an, um es zu aktivieren.',
-      nousAuthNeededTitle: 'Im Nous Portal anmelden',
+      nousIncluded: 'In einem externen Anbieter-Abo enthalten – melden Sie sich an, um es zu aktivieren.',
+      nousAuthNeededTitle: 'Beim Anbieter anmelden',
       nousAuthNeededMessage: provider =>
-        `${provider} ist gespeichert, wird aber erst aktiviert, wenn Sie sich im Nous Portal anmelden.`,
+        `${provider} ist gespeichert, wird aber erst aktiviert, wenn Sie sich anmelden.`,
       nousAuthSignIn: 'Anmelden',
-      nousAuthDoneTitle: 'Nous Portal verbunden',
+      nousAuthDoneTitle: 'Externer Anbieter verbunden',
       nousAuthDoneMessage: 'Ihre Abo-Backends sind jetzt aktiv.',
-      nousAuthFailed: 'Die Nous-Portal-Anmeldung wurde nicht abgeschlossen',
+      nousAuthFailed: 'Die Anmeldung wurde nicht abgeschlossen',
       nousAuthFailedMessage: 'Versuchen Sie es erneut.',
       nousAuthTryAgain: 'Erneut versuchen',
       noApiKeyRequired: 'Kein API-Key erforderlich.',
@@ -4416,7 +4416,7 @@ export const deOverrides = {
     noSources: 'Diesem Chat sind keine Quellen angehängt.',
     savedSecurity: 'Gespeicherte Sicherheitseinstellungen',
     billedByPrefix: 'Abonnements, Guthaben und Gebühren unten werden abgerechnet von',
-    billedBySuffix: 'für Nous-Portal-Inferenz, nicht von OLYQA. Nous-Guthaben sind Guthaben eines externen Anbieters und niemals OLYQA-Guthaben.',
+    billedBySuffix: 'für Inferenz eines externen Anbieters, nicht von OLYQA. Externe Guthaben sind niemals OLYQA-Guthaben.',
     loadingMemoryProvider: 'Einstellungen des Speicheranbieters werden geladen…',
     toggleThinking: 'Denken umschalten',
     directResponseModel: 'Modell mit direkter Antwort',
@@ -5024,7 +5024,7 @@ export const deOverrides = {
     githubSuggestions: {
       label: 'GitHub einrichten',
       tip: 'GitHub funktioniert hier über die gh-CLI-Skills – klicken, um Ihr Konto zu verbinden',
-      done: '/github-auth hinzugefügt',
+      done: '/github hinzugefügt',
       doneTip: 'Senden Sie die Nachricht, und der Agent führt Sie durch die GitHub-Anmeldung'
     },
     repairSuggestions: {

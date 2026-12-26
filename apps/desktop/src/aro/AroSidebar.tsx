@@ -36,6 +36,7 @@ import { useSessionPullRequests } from '@/app/chat/sidebar/use-session-pull-requ
 import { openSession } from '@/app/open-session'
 import { CAPABILITIES_ROUTE, CRON_ROUTE, navigateToWorkspacePage, NEW_CHAT_ROUTE, SETTINGS_ROUTE } from '@/app/routes'
 import { prepareDefaultNewSession } from '@/app/session/new-session-route'
+import { type TaskTone, taskTone } from '@/aro/agent-status'
 import {
   $autopilotCreating,
   $autopilotDraft,
@@ -44,6 +45,7 @@ import {
   openAutopilot
 } from '@/aro/autopilot/autopilot'
 import { FeatureTip } from '@/aro/FeatureTip'
+import { TaskStatusDot } from '@/aro/status-indicators'
 import { setWorkspaceScope } from '@/components/pane-shell/workspace-scope'
 import { Codicon } from '@/components/ui/codicon'
 import { useI18n } from '@/i18n'
@@ -84,7 +86,7 @@ import {
   setActiveProject,
   updateProject
 } from '@/store/projects'
-import { $pullRequestsByBranch, sessionPrKey } from '@/store/pull-requests'
+import { $pullRequestsByBranch, pullRequestBucket, sessionPrKey } from '@/store/pull-requests'
 import {
   $activeSessionId,
   $connection,
@@ -853,20 +855,25 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
     const prKey = sessionPrKey(session)
     const pr = prKey ? pullRequests[prKey] : undefined
 
-    const tone = attentionIds.includes(session.id)
-      ? 'needs'
-      : isRunning
-        ? 'running'
-        : dot === 'unread'
-          ? 'review'
-          : 'idle'
+    // A blocking prompt is claimed by attention before the dot map catches up.
+    const tone = taskTone({
+      dot: attentionIds.includes(session.id) ? 'needs-input' : dot,
+      failed: Boolean(session.ended_at && session.ended_at < 0),
+      pr: pullRequestBucket(pr)
+    })
 
-    const meta = {
+    // A word for live, waiting and failed tasks; a short age for the rest.
+    const metaTone: TaskTone = tone === 'quiet' ? 'running' : tone.startsWith('pr-') ? 'idle' : tone
+
+    const metaWords: Partial<Record<TaskTone, string>> = {
+      background: t.aroSidebar.taskBackground,
+      failed: t.aroSidebar.taskFailed,
       needs: t.aroSidebar.taskWaiting,
       running: t.aroSidebar.taskRunning,
-      review: t.aroSidebar.taskReview,
-      idle: shortAge(Math.max(session.last_active || 0, session.started_at || 0))
-    }[tone]
+      review: t.aroSidebar.taskReview
+    }
+
+    const meta = metaWords[metaTone] ?? shortAge(Math.max(session.last_active || 0, session.started_at || 0))
 
     return (
       <div
@@ -893,7 +900,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           e.dataTransfer.effectAllowed = 'move'
         }}
       >
-        <i aria-hidden="true" className="aro-task-dot" data-tone={tone} />
+        <TaskStatusDot className="aro-task-dot" label={t.aroSidebar.taskTone[tone]} tone={tone} />
         <button
           aria-label={title}
           className="min-w-0 flex-1 truncate text-left text-aro-sm text-aro-ink-2"
@@ -910,14 +917,11 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
           </span>
         )}
         {meta ? (
-          <span className="aro-task-meta" data-tone={tone}>
+          <span className="aro-task-meta" data-tone={metaTone}>
             {meta}
           </span>
         ) : null}
         {pr && <PrTag className="aro-task-pr" pr={pr} />}
-        {session.ended_at && session.ended_at < 0 && (
-          <i className="size-[5.5px] shrink-0 rounded-full bg-aro-rose" title={t.aroSidebar.sessionError} />
-        )}
         {!archiveMode && (
           <div className="aro-session-quick-actions" data-pinned={isPinned}>
             <Tip label={isPinned ? 'Unpin chat' : 'Pin chat'}>

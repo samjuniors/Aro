@@ -23,6 +23,7 @@ import { notifyError } from '@/store/notifications'
 import type { SkillInfo } from '@/types/hermes'
 
 import { cardKey } from '../connectors/derive'
+import { GithubCard } from '../connectors/github-card'
 import type { ConnectorCardModel } from '../connectors/types'
 import { useConnectors } from '../connectors/use-connectors'
 import { usePluginPackages } from '../plugins/use-plugin-packages'
@@ -404,6 +405,10 @@ export function BrowsePage({
     </>
   )
 
+  // GitHub is a sign-in on this computer, not a catalogue item, so it is placed by hand.
+  const showGithub =
+    (kind === 'all' || kind === 'connector') && (text ? /\bgit/i.test(text) : kind === 'connector' || view === 'code')
+
   const loading = !skills && !skillsError && catalog.length === 0
 
   return (
@@ -429,6 +434,7 @@ export function BrowsePage({
             </span>
           </ErrorBanner>
         ) : null}
+        {showGithub ? <div className="mx-2"><GithubCard /></div> : null}
         {loading ? <PageLoader label={t.skills.loading} /> : content}
       </div>
       {settled ? (

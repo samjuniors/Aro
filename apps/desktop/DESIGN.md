@@ -516,6 +516,14 @@ Live reference fidelity remains unverified.
   primitive, not per call site. **Page or panel loader** (a surface whose content is
   loading, 16 to 64px): `Loader`, the animated math/ascii curve. Never the text
   "Loading…", and never `Loader` at button size.
+- Status motion, by role ([ADR0039](../../docs/adr/0039-agent-status-indicators.md)).
+  **Task status** (a row, tab or job card): `TaskStatusDot` with a tone from
+  `taskTone()` in `src/aro/agent-status.ts`. Colour names the state, filled vs
+  hollow says producing vs quiet, and only `running`, `needs` and `background`
+  animate. Always pass `label`: it is the hover title and accessible name.
+  **Agent activity** (the chat tail): `AgentPhaseGlyph` with a phase from
+  `contentPhase()` / `agentPhase()`. Decorative; the row beside it carries the
+  words. Each phase has its own static pattern, so it reads with motion off.
 - `Skeleton` (exists, polish): flat `--ui-bg-quaternary` block, control or panel
   radius per role, opacity pulse (not shimmer gradient) at 1.2s, disabled under
   reduced motion. Use only where layout is known; otherwise `Loader`.

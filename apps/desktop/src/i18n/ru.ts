@@ -1258,7 +1258,7 @@ export const ru = defineLocale({
       cloudLoadingAgents: 'Загрузка ваших агентов…',
       cloudNoAgents: {
         before: 'Агенты на этом аккаунте не найдены. Создайте агента в',
-        linkText: 'портале Nous',
+        linkText: 'портале вашего аккаунта',
         after: ', затем обновите страницу.'
       },
       cloudRefresh: 'Обновить',
@@ -1575,13 +1575,13 @@ export const ru = defineLocale({
       activeBackend: 'Активен',
       activeBackendHint: 'Это ваш активный бэкенд',
       useBackend: 'Использовать этот бэкенд',
-      nousIncluded: 'Входит в подписку Nous — войдите в Nous Portal, чтобы активировать.',
-      nousAuthNeededTitle: 'Войдите в Nous Portal',
-      nousAuthNeededMessage: provider => `${provider} сохранён, но не активируется, пока вы не войдёте в Nous Portal.`,
+      nousIncluded: 'Входит в подписку внешнего провайдера — войдите, чтобы активировать.',
+      nousAuthNeededTitle: 'Войдите у провайдера',
+      nousAuthNeededMessage: provider => `${provider} сохранён, но не активируется, пока вы не войдёте.`,
       nousAuthSignIn: 'Войти',
-      nousAuthDoneTitle: 'Nous Portal подключён',
+      nousAuthDoneTitle: 'Провайдер подключён',
       nousAuthDoneMessage: 'Ваши бэкенды по подписке теперь активны.',
-      nousAuthFailed: 'Вход в Nous Portal не завершён',
+      nousAuthFailed: 'Вход не завершён',
       noApiKeyRequired: 'API-ключ не требуется.',
       postSetupHint: step =>
         `Этому бэкенду нужна однократная установка (${step}). Выполняется на этой машине — может занять несколько минут.`,
@@ -3022,7 +3022,7 @@ export const ru = defineLocale({
     githubSuggestions: {
       label: 'Настроить GitHub',
       tip: 'GitHub работает через навыки gh CLI здесь — нажмите, чтобы подключить аккаунт',
-      done: 'Добавлено /github-auth',
+      done: 'Добавлено /github',
       doneTip: 'Отправьте сообщение, и агент проведёт вас через вход в GitHub'
     },
     repairSuggestions: {

@@ -3278,6 +3278,19 @@ export interface Translations {
     reviewRemoval: string
     cancelTitle: string
   }
+  aroGithub: {
+    name: string
+    description: string
+    connected: (login: string) => string
+    connecting: string
+    enterCode: (code: string) => string
+    enterCodeCloud: (code: string) => string
+    cloudStarting: string
+    copyCode: string
+    needsCli: string
+    setupPrompt: string
+    failed: string
+  }
   aroComposer: {
     whereChoose: string
     whereSearch: string
@@ -3293,12 +3306,14 @@ export interface Translations {
     whereGithub: string
     whereConnectGithub: string
     whereGithubAccess: string
-    whereCloning: (name: string) => string
+    whereOnComputer: string
+    whereOpening: (name: string) => string
     whereLoading: string
     whereRepoFailed: string
-    whereCloneFailed: string
-    runsCloud: string
+    whereOpenFailed: (name: string) => string
     runsOn: string
+    runsCloud: string
+    runsCloudManage: string
     runsAddSsh: string
     runsOther: string
     slashCommands: string
@@ -3790,6 +3805,23 @@ export interface Translations {
     taskWaiting: string
     taskRunning: string
     taskReview: string
+    taskBackground: string
+    taskFailed: string
+    /** Hover and screen-reader text for each task status dot tone. */
+    taskTone: Record<
+      | 'background'
+      | 'failed'
+      | 'idle'
+      | 'needs'
+      | 'pr-closed'
+      | 'pr-draft'
+      | 'pr-merged'
+      | 'pr-open'
+      | 'quiet'
+      | 'review'
+      | 'running',
+      string
+    >
     addProject: string
     projectFolder: string
     noModelYet: string

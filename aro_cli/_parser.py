@@ -100,7 +100,7 @@ Examples:
     olyqa --tui --resume latest --in ./dir
                                    Resume ./dir's latest session in the TUI
     olyqa -w                         Start in an isolated git worktree
-    olyqa -s github-auth             Preload a skill for the session
+    olyqa -s github                  Preload a skill for the session
     olyqa setup                      Run the setup wizard
     olyqa model                      Select default model and provider
     olyqa auth add <provider>        Add a pooled credential

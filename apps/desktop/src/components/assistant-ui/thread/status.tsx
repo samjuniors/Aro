@@ -3,6 +3,8 @@ import { useStore } from '@nanostores/react'
 import { type FC, type ReactNode, useEffect, useMemo, useState } from 'react'
 
 import { useSessionView } from '@/app/chat/session-view'
+import { type AgentPhase, agentPhase, contentPhase } from '@/aro/agent-status'
+import { AgentPhaseGlyph } from '@/aro/status-indicators'
 import {
   activitySignature,
   thinkingNarratesWait,
@@ -61,12 +63,11 @@ const HintText: FC<{ children: ReactNode }> = ({ children }) => (
   <span className={cn(SCAFFOLD_LABEL_CLASS, 'shimmer min-w-0 flex-1 truncate')}>{children}</span>
 )
 
-/** Three quiet dots beside the real wait label and timer. */
-const AroStreamPulse: FC = () => (
-  <span aria-hidden="true" className="flex h-5 shrink-0 items-center gap-1">
-    {[0, 1, 2].map(index => (
-      <span className="size-1.5 animate-aro-breathe rounded-full bg-aro-ink-3" key={index} style={{ animationDelay: `${index * 0.16}s` }} />
-    ))}
+/** The triangle of dots beside the wait label and timer; its motion names the
+ *  phase (thinking, writing, running a tool, waiting on the provider). */
+const AroStreamPulse: FC<{ phase: AgentPhase }> = ({ phase }) => (
+  <span className="flex h-5 shrink-0 items-center" data-phase={phase} data-slot="aui_agent-phase">
+    <AgentPhaseGlyph phase={phase} />
   </span>
 )
 
@@ -264,10 +265,12 @@ export const ResponseLoadingIndicator: FC = () => {
   // can't narrate (gateway still initializing, or an auxiliary call — not
   // the main request — triggered the autoload). A real wait frame wins.
   const localLoad = useLocalModelLoad(!hint)
+  // Nothing has arrived yet, so only a named wait can move this off thinking.
+  const phase = agentPhase('thinking', { compacting, drafting: Boolean(drafting), providerWait })
 
   return (
     <StatusRow data-slot="aui_response-loading" label={hint || t.assistant.thread.loadingResponse}>
-      <AroStreamPulse />
+      <AroStreamPulse phase={phase} />
       {hint ? (
         <WaitHint hint={hint} />
       ) : localLoad ? (
@@ -346,6 +349,11 @@ export const TurnActivityIndicator: FC = () => {
   const messageRunning = useAuiState(s => s.message.status?.type === 'running')
   const working = busy || (messageRunning && turnStartedAt !== undefined)
 
+  // What the turn is doing right now. A string selector, so a token that
+  // doesn't change the phase doesn't re-render this leaf.
+  const partsPhase = useAuiState(s => contentPhase(s.message.content, s.message.status?.type === 'running'))
+  const phase = agentPhase(partsPhase, { compacting, drafting: Boolean(drafting), providerWait })
+
   // Renderer-synthesized load bar (see ResponseLoadingIndicator).
   const localLoad = useLocalModelLoad(working && !hint && !toolNarrating)
 
@@ -388,28 +396,48 @@ export const TurnActivityIndicator: FC = () => {
     setEverActive(true)
   }
 
+  // Between labelled waits the turn still shows what it is doing: the glyph
+  // alone, with no words or timer, so a streaming reply or a tool row that
+  // already narrates itself isn't counted twice. Kept out of the live region so
+  // phase flips are never announced.
+  const phaseOnly =
+    working && !active && !awaitingInput ? (
+      <span
+        aria-hidden="true"
+        className="flex h-5 shrink-0 items-center self-start"
+        data-phase={phase}
+        data-slot="aui_turn-phase"
+      >
+        <AgentPhaseGlyph phase={phase} />
+      </span>
+    ) : null
+
   if (!active && !everActive) {
-    return null
+    return phaseOnly
   }
 
   return (
-    <StatusRow
-      className={cn(!active && 'sr-only')}
-      data-slot="aui_turn-activity"
-      data-state={active ? 'active' : 'idle'}
-      label={active ? hint || 'OLYQA is working' : ''}
-    >
-      {active && (
-        <>
-          <AroStreamPulse />
-          {hint ? (
-            <WaitHint hint={hint} />
-          ) : localLoad ? (
-            <ProgressHint label={t.assistant.thread.loadingLocalModel(localLoad.model)} percent={localLoad.percent} />
-          ) : null}
-          <ActivityTimerText aria-hidden={true} seconds={elapsed} />
-        </>
-      )}
-    </StatusRow>
+    <>
+      <StatusRow
+        className={cn(!active && 'sr-only')}
+        data-slot="aui_turn-activity"
+        data-state={active ? 'active' : 'idle'}
+        label={active ? hint || 'OLYQA is working' : ''}
+      >
+        {active && (
+          <>
+            {/* The labelled row only shows in a quiet spell: prose that stopped arriving is not being written. */}
+            <AroStreamPulse phase={phase === 'writing' ? 'thinking' : phase} />
+            {hint ? (
+              <WaitHint hint={hint} />
+            ) : localLoad ? (
+              <ProgressHint label={t.assistant.thread.loadingLocalModel(localLoad.model)} percent={localLoad.percent} />
+            ) : null}
+            <ActivityTimerText aria-hidden={true} seconds={elapsed} />
+          </>
+        )}
+      </StatusRow>
+      {phaseOnly}
+    </>
   )
 }

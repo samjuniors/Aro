@@ -10,6 +10,7 @@ import { openFreeTierSignIn } from '@/store/free-tier-sign-in'
 import { ConnectorsDirectory } from './connectors-directory'
 import { prefetchConnectorTools } from './data/prefetch'
 import { EMPTY_CONNECTORS_FILTER } from './derive'
+import { GithubCard } from './github-card'
 import type { ConnectorsFilter, HostedPhase } from './types'
 import { useConnectors } from './use-connectors'
 
@@ -43,7 +44,12 @@ export function ConnectorsTab({ gateway, installedOnly = false, profile }: Conne
         filter={filter}
         hostedFailed={hosted.phase === 'failed'}
         loading={connectors.loading}
-        notices={<HostedNotice hasGuest={freeTier?.has_guest === true} phase={hosted.phase} />}
+        notices={
+          <>
+            <GithubCard />
+            <HostedNotice hasGuest={freeTier?.has_guest === true} phase={hosted.phase} />
+          </>
+        }
         onFilterChange={setFilter}
         onOpen={connectors.open}
         onPrefetch={card => {

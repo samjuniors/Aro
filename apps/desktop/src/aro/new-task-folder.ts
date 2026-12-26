@@ -66,8 +66,8 @@ export async function ensureNewTaskFolder(): Promise<boolean> {
   return true
 }
 
-/** Point the next new task at `dir`: find (or make) its project and enter it. */
-export async function startTaskInFolder(dir: string): Promise<void> {
+/** Point the next new task at `dir`: find (or make) its project and enter it. `cwd`: a worktree of `dir` to run in instead. */
+export async function startTaskInFolder(dir: string, cwd = dir): Promise<void> {
   await refreshProjectTree().catch(() => undefined)
   let projectId = projectIdForCwd(dir)
 
@@ -82,7 +82,7 @@ export async function startTaskInFolder(dir: string): Promise<void> {
     setAroDraftProject(projectId)
   }
 
-  setCurrentCwd(dir)
-  setNewChatWorkspaceTarget(dir)
-  followEnteredProjectCwd(dir)
+  setCurrentCwd(cwd)
+  setNewChatWorkspaceTarget(cwd)
+  followEnteredProjectCwd(cwd)
 }

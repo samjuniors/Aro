@@ -464,11 +464,11 @@ export const frOverrides = {
       signOutAndSignIn: 'Se déconnecter et se reconnecter',
       remoteFailureHint:
         "Vérifiez l'URL du gateway et la connexion dans les paramètres du gateway, ou passez au gateway local.",
-      cloudDownTitle: "L'agent Nous Cloud est indisponible",
+      cloudDownTitle: "L'agent cloud est indisponible",
       cloudDownDescription:
-        "L'agent cloud géré par Nous auquel ce gateway se connecte renvoie une erreur serveur. Il ne peut pas être redémarré depuis ici — vérifiez son état, passez au gateway local ou contactez l'assistance.",
+        "L'agent cloud auquel ce gateway se connecte renvoie une erreur serveur. Il ne peut pas être redémarré depuis ici — vérifiez son état ou passez au gateway local.",
       cloudDownHint:
-        "Les boutons ci-dessous ouvrent le portail Nous, pour consulter et contrôler l'instance, ainsi que notre Discord pour obtenir de l'aide.",
+        "Passez au gateway local ou vérifiez la connexion dans les paramètres du gateway.",
       cloudDownCheckPortal: "Vérifier l'état sur le portail",
       cloudDownDiscord: "Obtenir de l'aide sur Discord",
       hideRecentLogs: 'Masquer les journaux récents',
@@ -615,7 +615,7 @@ export const frOverrides = {
     handoffLead: 'Poursuivez la discussion sur :',
     links: {
       github: 'Issues GitHub',
-      portal: 'Assistance du portail Nous',
+      portal: 'Assistance du fournisseur',
       discord: 'Discord'
     }
   },
@@ -1871,7 +1871,7 @@ export const frOverrides = {
       cloudLoadingAgents: 'Chargement de vos agents…',
       cloudNoAgents: {
         before: 'Aucun agent trouvé sur ce compte… Créez-en un dans le ',
-        linkText: 'portail Nous',
+        linkText: 'portail de votre compte',
         after: ', puis actualisez.'
       },
       cloudRefresh: 'Actualiser',
@@ -2651,14 +2651,14 @@ export const frOverrides = {
       activeBackend: 'Actif',
       activeBackendHint: "Il s'agit de votre backend actif",
       useBackend: 'Utiliser ce backend',
-      nousIncluded: 'Inclus avec un abonnement Nous — connectez-vous au portail Nous pour activer.',
-      nousAuthNeededTitle: 'Se connecter au portail Nous',
+      nousIncluded: 'Inclus avec un abonnement au fournisseur externe — connectez-vous pour activer.',
+      nousAuthNeededTitle: 'Se connecter au fournisseur',
       nousAuthNeededMessage: provider =>
-        `${provider} est enregistré mais ne s'activera pas tant que vous ne vous serez pas connecté au portail Nous.`,
+        `${provider} est enregistré mais ne s'activera pas tant que vous ne vous serez pas connecté.`,
       nousAuthSignIn: 'Se connecter',
-      nousAuthDoneTitle: 'Portail Nous connecté',
+      nousAuthDoneTitle: 'Fournisseur externe connecté',
       nousAuthDoneMessage: "Vos backends d'abonnement sont maintenant actifs.",
-      nousAuthFailed: "La connexion au portail Nous n'a pas été terminée",
+      nousAuthFailed: "La connexion n'a pas été terminée",
       nousAuthFailedMessage: 'Réessayez.',
       nousAuthTryAgain: 'Réessayer',
       noApiKeyRequired: 'Aucune clé API requise.',
@@ -4427,7 +4427,7 @@ export const frOverrides = {
     noSources: 'Aucune source jointe à cette conversation.',
     savedSecurity: 'Préférences de sécurité enregistrées',
     billedByPrefix: 'Les abonnements, soldes et frais ci-dessous sont facturés par',
-    billedBySuffix: 'pour l\'inférence Nous Portal, pas par OLYQA. Les crédits Nous sont des crédits de fournisseur externe, jamais des crédits OLYQA.',
+    billedBySuffix: 'pour l\'inférence du fournisseur externe, pas par OLYQA. Les crédits externes ne sont jamais des crédits OLYQA.',
     loadingMemoryProvider: 'Chargement des réglages du fournisseur de mémoire…',
     toggleThinking: 'Activer ou désactiver la réflexion',
     directResponseModel: 'Modèle à réponse directe',
@@ -5036,7 +5036,7 @@ export const frOverrides = {
     githubSuggestions: {
       label: 'Configurer GitHub',
       tip: 'GitHub fonctionne ici grâce aux skills de la CLI gh ; cliquez pour connecter votre compte',
-      done: 'Ajout de /github-auth',
+      done: 'Ajout de /github',
       doneTip: "Envoyez le message et l'agent vous guidera dans la connexion à GitHub"
     },
     repairSuggestions: {

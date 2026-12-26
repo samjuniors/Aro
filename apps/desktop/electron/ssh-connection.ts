@@ -29,7 +29,7 @@
  * rather than retrying in place.
  */
 
-import { spawn } from 'node:child_process'
+import { execFileSync, spawn } from 'node:child_process'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import net from 'node:net'
@@ -37,7 +37,9 @@ import os from 'node:os'
 import path from 'node:path'
 
 import { platformDefaultHermesHome } from './data-paths'
+import { CODESPACE_CONNECT_TIMEOUT_MS, codespaceSshArgs, isCodespaceHost } from './github-codespace'
 import { type ControlMasterHolders, sharedControlMasterHolders } from './ssh-control-master-holders'
+import { hiddenWindowsChildOptions } from './windows-child-options'
 
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000
 const DEFAULT_EXEC_TIMEOUT_MS = 20_000
@@ -276,9 +278,9 @@ function baseSshOptions(controlPath, connectTimeoutMs?) {
   ]
 }
 
-// Non-default port and explicit identity file, shared by exec/master/forward.
-function hostArgs({ port, keyPath }: { port?: number | string; keyPath?: string } = {}) {
-  const args: string[] = []
+// Codespace config, non-default port and explicit identity file, shared by exec/master/forward.
+function hostArgs({ host, port, keyPath }: { host?: string; port?: number | string; keyPath?: string } = {}) {
+  const args: string[] = codespaceSshArgs(host)
 
   if (port && Number(port) !== 22) {
     args.push('-p', String(port))
@@ -502,6 +504,21 @@ function sshErrorMessage(kind, conn, stderr?) {
 // (null on a normal exit). On timeout the child is SIGKILLed and the promise
 // rejects with err.kind = TIMEOUT. `spawnFn` is injectable for tests; `command`
 // is the ssh client binary (resolveSshBinary; bare `ssh` by default).
+/** Windows ends only the named process, so the ProxyCommand (`gh` for a codespace) would stay connected without this. */
+function killSsh(child, signal?: NodeJS.Signals, platform = process.platform, exec: typeof execFileSync = execFileSync) {
+  if (platform === 'win32' && child.pid) {
+    try {
+      exec('taskkill', ['/PID', String(child.pid), '/T', '/F'], hiddenWindowsChildOptions({ stdio: 'ignore', timeout: 5_000 }))
+
+      return true
+    } catch {
+      // Already gone, or taskkill was refused: end at least ssh itself.
+    }
+  }
+
+  return child.kill(signal)
+}
+
 function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ignore', stdinData, signal }: any = {}) {
   return new Promise((resolve, reject) => {
     if (signal?.aborted) {
@@ -539,7 +556,7 @@ function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ig
       settled = true
 
       try {
-        child.kill('SIGKILL')
+        killSsh(child, 'SIGKILL')
       } catch {
         // already gone
       }
@@ -563,7 +580,7 @@ function runSsh(args, { timeoutMs, spawnFn = spawn, command = 'ssh', stdin = 'ig
       clearTimeout(timer)
 
       try {
-        child.kill('SIGKILL')
+        killSsh(child, 'SIGKILL')
       } catch {
         // already gone
       }
@@ -661,7 +678,7 @@ function stopTunnelChild(child, timeoutMs = 5_000) {
     child.once('error', onError)
 
     try {
-      if (!child.kill()) {
+      if (!killSsh(child)) {
         finish(new Error('SSH tunnel termination was refused.'))
       }
     } catch (error) {
@@ -731,9 +748,10 @@ class SshConnection {
     this.sshBinary = opts.sshBinary || 'ssh'
 
     this._log = typeof opts.rememberLog === 'function' ? opts.rememberLog : () => {}
-    this._connectTimeoutMs = opts.connectTimeoutMs ?? DEFAULT_CONNECT_TIMEOUT_MS
-    this._execTimeoutMs = opts.execTimeoutMs ?? DEFAULT_EXEC_TIMEOUT_MS
-    this._forwardTimeoutMs = opts.forwardTimeoutMs ?? DEFAULT_FORWARD_TIMEOUT_MS
+    const slow = isCodespaceHost(this.host) ? CODESPACE_CONNECT_TIMEOUT_MS : undefined
+    this._connectTimeoutMs = opts.connectTimeoutMs ?? slow ?? DEFAULT_CONNECT_TIMEOUT_MS
+    this._execTimeoutMs = opts.execTimeoutMs ?? slow ?? DEFAULT_EXEC_TIMEOUT_MS
+    this._forwardTimeoutMs = opts.forwardTimeoutMs ?? slow ?? DEFAULT_FORWARD_TIMEOUT_MS
     this._tunnelRestartLimit = opts.tunnelRestartLimit ?? DEFAULT_TUNNEL_RESTART_LIMIT
     this._tunnelRestartDelayMs = opts.tunnelRestartDelayMs ?? DEFAULT_TUNNEL_RESTART_DELAY_MS
     this._controlKeepaliveTimer = null
@@ -1397,6 +1415,7 @@ export {
   DEFAULT_FORWARD_TIMEOUT_MS,
   forwardSpec,
   hostArgs,
+  killSsh,
   pickLocalPort,
   redactSecrets,
   REMOTE_PROBE_TIMEOUT_SECS,

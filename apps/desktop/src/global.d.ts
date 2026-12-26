@@ -331,6 +331,19 @@ declare global {
       cloneRepository?: (repositoryUrl: string) => Promise<null | { path: string; repositoryName: string }>
       /** GitHub repositories the signed-in `gh` CLI can reach. `ready` is false when gh is missing or signed out. */
       githubRepos?: () => Promise<{ ready: boolean; repos: { name: string; url: string }[] }>
+      /** A new branch and worktree in OLYQA's own copy of a GitHub repository, downloaded on first use. `target` is a
+       *  clone URL or that copy's folder; null when the folder is not one of OLYQA's copies. */
+      openGithubRepo?: (target: string) => Promise<null | { path: string; repoPath: string }>
+      /** The account the `gh` CLI is signed in to. `installed` is false when there is no `gh`. */
+      githubAccount?: () => Promise<{ installed: boolean; login: null | string }>
+      /** Create or wake the codespace of a GitHub repository (`owner/name`), set OLYQA up in it and branch for a new task.
+       *  Rejects with `needs-codespace-scope` when the GitHub sign-in lacks that permission. Takes minutes the first time. */
+      openCodespace?: (repo: string) => Promise<{ connectionId: string; path: string; repoPath: string }>
+      /** Start `gh`'s browser sign-in; resolves with the one-time code to type on the GitHub page.
+       *  `cloud`: only add the codespace permission to the signed-in account. */
+      githubLogin?: (cloud?: boolean) => Promise<{ code: string; url: string }>
+      /** Settles when that sign-in finishes; rejects when it fails or expires. */
+      githubLoginDone?: () => Promise<void>
       /** Native save dialog; returns the chosen path or null on cancel. */
       selectSavePath?: (options?: {
         defaultPath?: string

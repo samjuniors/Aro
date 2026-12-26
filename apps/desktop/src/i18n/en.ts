@@ -458,11 +458,11 @@ export const en: Translations = {
         `Signs out of the saved remote browser session, then opens ${signInLabel}. Use local gateway to switch to the bundled backend instead.`,
       signOutAndSignIn: 'Sign out & sign in',
       remoteFailureHint: 'Check the gateway URL and sign-in under Gateway settings, or switch to the local gateway.',
-      cloudDownTitle: 'Nous Cloud agent is down',
+      cloudDownTitle: 'Cloud agent is down',
       cloudDownDescription:
-        'The Nous-managed cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status, switch to the local gateway, or get support.',
+        'The cloud agent this gateway connects to is returning a server error. It cannot be restarted from here — check its status or switch to the local gateway.',
       cloudDownHint:
-        'The buttons below open the Nous Portal (instance status and controls) and our Discord for support.',
+        'Switch to the local gateway or check your connection settings under Gateway.',
       cloudDownCheckPortal: 'Check Portal status',
       cloudDownDiscord: 'Get help on Discord',
       hideRecentLogs: 'Hide recent logs',
@@ -614,7 +614,7 @@ export const en: Translations = {
     handoffLead: 'Pick up the discussion in:',
     links: {
       github: 'GitHub Issues',
-      portal: 'Nous Portal Support',
+      portal: 'Provider Support',
       discord: 'Discord'
     }
   },
@@ -1563,7 +1563,7 @@ export const en: Translations = {
       cloudLoadingAgents: 'Loading your agents…',
       cloudNoAgents: {
         before: 'No agents found on this account. Create one in the ',
-        linkText: 'Nous portal',
+        linkText: 'your account portal',
         after: ', then refresh.'
       },
       cloudRefresh: 'Refresh',
@@ -3879,6 +3879,20 @@ export const en: Translations = {
     reviewRemoval: 'Review removal',
     cancelTitle: 'Only jobs still queued can be canceled; running installs cannot be interrupted'
   },
+  aroGithub: {
+    name: 'GitHub',
+    description: 'Pick your repositories in the composer. The agent works on a new branch and can open pull requests.',
+    connected: (login: string) => `Connected as ${login}`,
+    connecting: 'Connect GitHub',
+    enterCode: (code: string) => `Enter ${code} on the GitHub page that just opened.`,
+    enterCodeCloud: (code: string) =>
+      `Enter ${code} on the GitHub page that just opened. It lets OLYQA start codespaces on your account.`,
+    cloudStarting: 'Starting its codespace on GitHub. The first time takes several minutes.',
+    copyCode: 'Copy code',
+    needsCli: 'GitHub needs the GitHub CLI, which is not installed. Send the message and the agent sets it up.',
+    setupPrompt: 'Install the GitHub CLI and connect my GitHub account',
+    failed: 'Could not connect GitHub'
+  },
   aroComposer: {
     whereChoose: 'Choose folder',
     whereSearch: 'Search',
@@ -3894,12 +3908,14 @@ export const en: Translations = {
     whereGithub: 'GitHub',
     whereConnectGithub: 'Connect GitHub',
     whereGithubAccess: 'Manage GitHub access',
-    whereCloning: (name: string) => `Cloning ${name}…`,
+    whereOnComputer: 'On this computer',
+    whereOpening: (name: string) => `Opening ${name}…`,
     whereLoading: 'Loading…',
     whereRepoFailed: 'Could not load GitHub repositories',
-    whereCloneFailed: 'Could not clone the repository',
-    runsCloud: 'Cloud',
+    whereOpenFailed: (name: string) => `Could not open ${name}`,
     runsOn: 'Runs on',
+    runsCloud: 'Cloud (GitHub Codespaces)',
+    runsCloudManage: 'Stop or delete codespaces',
     runsAddSsh: 'Add SSH connection',
     runsOther: 'Other machines',
     slashCommands: 'Slash commands',
@@ -4186,7 +4202,7 @@ export const en: Translations = {
     noSources: 'No sources attached to this chat.',
     savedSecurity: 'Saved security preferences',
     billedByPrefix: 'Subscriptions, balances, and charges below are billed by',
-    billedBySuffix: 'for Nous Portal inference, not by OLYQA. Nous credits are external provider credits and are never OLYQA credits.',
+    billedBySuffix: 'for external provider inference, not by OLYQA. External provider credits are never OLYQA credits.',
     loadingMemoryProvider: 'Loading memory provider settings…',
     toggleThinking: 'Toggle thinking',
     directResponseModel: 'Direct response model',
@@ -4411,6 +4427,21 @@ export const en: Translations = {
     taskWaiting: 'Waiting',
     taskRunning: 'Running',
     taskReview: 'Review',
+    taskBackground: 'Background',
+    taskFailed: 'Failed',
+    taskTone: {
+      background: 'Background work still running',
+      failed: 'Ended with an error',
+      idle: 'Finished',
+      needs: 'Needs your input',
+      'pr-closed': 'Pull request closed',
+      'pr-draft': 'Draft pull request',
+      'pr-merged': 'Pull request merged',
+      'pr-open': 'Pull request open',
+      quiet: 'Running, quiet for a while',
+      review: 'Finished, ready for review',
+      running: 'Running'
+    },
     addProject: 'Add a project',
     projectFolder: 'Folder',
     noModelYet: 'No model chosen yet',
@@ -4924,7 +4955,7 @@ export const en: Translations = {
     githubSuggestions: {
       label: 'Set up GitHub',
       tip: 'GitHub works through the gh CLI skills here — click to connect your account',
-      done: 'Added /github-auth',
+      done: 'Added /github',
       doneTip: 'Send the message and the agent walks you through GitHub sign-in'
     },
     repairSuggestions: {
@@ -5442,7 +5473,7 @@ export const en: Translations = {
       'openai-codex': { title: 'Continue with ChatGPT', description: 'Plus or Pro plan · opens your browser' }
     },
     moreProviders: 'More providers',
-    moreProvidersDesc: 'Nous Portal, OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
+    moreProvidersDesc: 'OpenRouter free models, Copilot, Grok, Kimi, Qwen and more. Add others later in Settings.',
     projectTitle: 'Pick a project',
     projectDesc: 'OLYQA works inside one folder at a time and asks before it changes files.',
     projectOpenFolder: 'Open folder…',

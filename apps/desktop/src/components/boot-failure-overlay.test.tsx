@@ -310,7 +310,7 @@ describe('BootFailureOverlay', () => {
       render(<BootFailureOverlay />)
       // Cloud-specific title + actionable recovery instead of the generic
       // remote-failure copy.
-      expect(await screen.findByText(/Nous Cloud agent is down/i)).toBeTruthy()
+      expect(await screen.findByText(/Cloud agent is down/i)).toBeTruthy()
       // External Hermes/Nous Portal and Discord buttons are intentionally hidden
       // in OLYQA builds; local/settings recovery remains available.
       expect(screen.queryByRole('button', { name: /check portal status/i })).toBeNull()

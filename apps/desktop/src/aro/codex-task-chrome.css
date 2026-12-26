@@ -47,10 +47,10 @@
 
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row { gap: 4px; border-radius: var(--aro-radius-control); padding-inline: 8px 4px; box-shadow: none; min-height: 31px; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected { background: var(--ui-row-active-background, var(--aro-active)); box-shadow: none; }
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions { display: flex; position: absolute; inset-inline-end: 28px; align-items: center; opacity: 0; pointer-events: none; --aro-row-fill: var(--aro-hover); padding-inline-start: 20px; background: linear-gradient(to right, transparent, var(--aro-row-fill) 18px); border-radius: var(--aro-radius-control); transition: opacity 120ms ease-out; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions { display: flex; position: absolute; inset-inline-end: 28px; align-items: center; opacity: 0; pointer-events: none; --aro-row-fill: var(--aro-hover); padding-inline-start: 20px; background: linear-gradient(to right, transparent, var(--aro-row-fill) 18px); border-radius: var(--aro-radius-control); translate: var(--aro-dist-sm) 0; transition: opacity var(--aro-dur-fast) var(--aro-ease-out), translate var(--aro-dur-base) var(--aro-ease-out-quint); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row.selected .aro-session-quick-actions { --aro-row-fill: var(--ui-row-active-background, var(--aro-active)); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:is(:hover, :focus-within) .aro-session-quick-actions,
-:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions[data-pinned='true'] { opacity: 1; pointer-events: auto; }
+:root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions[data-pinned='true'] { opacity: 1; pointer-events: auto; translate: 0 0; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .session-list-row:not(:hover, :focus-within) .aro-session-quick-actions[data-pinned='true'] button[aria-label^='Archive'] { display: none; }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions button { display: grid; place-items: center; flex-shrink: 0; width: 24px; height: 24px; padding: 3px; color: var(--codex-muted); border-radius: var(--aro-radius-control); }
 :root[data-aro-ui='true'][data-aro-shell='codex'] .aro-session-quick-actions button:hover { background: var(--aro-hover); color: var(--aro-ink); }
