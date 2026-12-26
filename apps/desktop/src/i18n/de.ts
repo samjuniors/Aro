@@ -123,7 +123,6 @@ export const deOverrides = {
       freeTierNote: 'Verbindungen bleiben auf diesem Computer, bis Sie sich anmelden.',
       signInLine: 'Melden Sie sich bei Nous an, um verwaltete Apps zu nutzen.',
       signIn: 'Anmelden',
-      managedUnavailable: 'Verwaltete Apps sind für dieses Konto noch nicht verfügbar.',
       writeFailed: 'Diese Änderung wurde nicht gespeichert.',
       refreshFailed: 'Die Tool-Liste wurde nicht aktualisiert.',
       disconnectNoAccount:
@@ -516,7 +515,7 @@ export const deOverrides = {
       view: 'Anzeigen',
       disable: 'Deaktivieren',
       disabledMessage: name =>
-        `${name} MCP deaktiviert. Sie können es jederzeit unter Fähigkeiten → MCP wieder aktivieren.`,
+        `${name} MCP deaktiviert. Sie können es jederzeit unter Plugins → Konnektoren wieder aktivieren.`,
       disableFailed: name => `${name} MCP konnte nicht deaktiviert werden.`
     },
     errors: {
@@ -879,7 +878,7 @@ export const deOverrides = {
       },
       agentHalfMissing: 'Agent-Hälfte fehlt hier',
       agentHalfMissingTip:
-        'Das ist die Desktop-Hälfte eines gebündelten Plugins, aber seine Agent-Hälfte ist auf dem aktuell verbundenen Backend/Profil nicht installiert. Installieren Sie sie unter Fähigkeiten → Plugins.',
+        'Das ist die Desktop-Hälfte eines gebündelten Plugins, aber seine Agent-Hälfte ist auf dem aktuell verbundenen Backend/Profil nicht installiert. Installieren Sie sie unter Plugins.',
       installModal: {
         installFromGit: 'Von Git installieren',
         reviewRepository: 'Repository prüfen',
@@ -2887,8 +2886,6 @@ export const deOverrides = {
           `Wird in der .env des Profils als ${env} gespeichert, nie in config.yaml; leer lassen, um den aktuellen Wert zu behalten.`
       }
     },
-    officialCatalog: 'Verfügbar zum Installieren',
-    officialPill: 'Offiziell',
     hub: {
       searchPlaceholder: 'Skill-Hub durchsuchen',
       search: 'Suchen',
@@ -2938,9 +2935,6 @@ export const deOverrides = {
       openLog: 'Log öffnen',
       actionLog: 'Aktionsprotokoll',
       alreadyInstalled: (name: string) => `"${name}" ist bereits installiert`,
-      pickerTitle: 'Skills Hub',
-      pickerBrowse: 'Den ganzen Hub durchstöbern',
-      pickerHide: 'Hub-Durchsucher ausblenden',
       pickerHint:
         'Klicken Sie bei einem beliebigen Skill auf „+ Zu diesem Agenten hinzufügen“ – er wird installiert und erscheint in der Liste oben.',
       loadFailed: 'Skill-Hub konnte nicht geladen werden',
@@ -3113,7 +3107,7 @@ export const deOverrides = {
         detail: 'OLYQA Desktop konfigurieren'
       },
       capabilities: {
-        title: 'Fähigkeiten',
+        title: 'Plugins',
         detail: 'Skills, Tools, MCP-Server und Plugins'
       },
       messaging: {
@@ -4114,21 +4108,91 @@ export const deOverrides = {
     moods: ['Denkt nach', 'Tüftelt', 'Skizziert', 'Entwirrt', 'Gräbt', 'Webt', 'Poliert'],
     runningTasks: count => `${count} laufende ${count === 1 ? 'Aufgabe' : 'Aufgaben'}`
   },
+  pluginsPage: {
+    title: 'Plugins',
+    searchPlaceholder: 'Was soll OLYQA für dich tun?',
+    browseAria: 'Plugins durchsuchen',
+    everything: 'Alles',
+    yours: 'Deine',
+    tools: 'Integrierte Werkzeuge',
+    jobs: {
+      code: 'Code',
+      design: 'Design',
+      documents: 'Dokumente',
+      research: 'Recherche',
+      work: 'Projekte und E-Mail',
+      deploy: 'Bereitstellung',
+      data: 'Daten und Geld',
+      ai: 'KI und Modelle',
+      life: 'Zuhause und Alltag'
+    },
+    kind: { connector: 'Konnektor', plugin: 'Plugin', skill: 'Skill' },
+    kinds: { connector: 'Konnektoren', plugin: 'Plugins', skill: 'Skills' },
+    addOwn: 'Eigenes hinzufügen',
+    addOwnConnector: 'Konnektor…',
+    addOwnPlugin: 'Plugin aus Git…',
+    ready: 'Sofort einsatzbereit',
+    other: 'Weitere',
+    community: 'Aus der Community',
+    communityFailed: 'Die Community-Suche hat nicht geantwortet. Die Ergebnisse oben stammen aus deinem eigenen Katalog.',
+    showAll: count => `Alle ${count} anzeigen`,
+    bestFor: 'Am besten dafür',
+    alsoUseful: 'Auch nützlich',
+    closest: 'Ähnlichste Treffer',
+    addSkills: count => `${count} Skills hinzufügen`,
+    startTask: 'Aufgabe starten',
+    noMatch: query => `Nichts gefunden für „${query}“`,
+    noMatchBody: 'Beschreibe die Aufgabe anders oder gib einen App-Namen ein.',
+    clearSearch: 'Suche löschen',
+    searchEverything: 'Alles durchsuchen',
+    emptyJob: job => `Nichts von diesem Typ für ${job}`,
+    nothingYet: 'Noch nichts hinzugefügt',
+    partlyFailed: 'Ein Teil des Katalogs konnte nicht geladen werden.',
+    add: name => `${name} hinzufügen`,
+    addPlain: 'Hinzufügen',
+    addAndSignIn: 'Hinzufügen und anmelden',
+    adding: 'Wird geprüft und hinzugefügt…',
+    added: name => `${name} hinzugefügt`,
+    tryIt: 'Testen',
+    tryItem: name => `${name} testen`,
+    toggle: name => `${name} verwenden`,
+    manage: 'Verwalten',
+    details: 'Einstellungen und Werkzeuge',
+    tryAsking: 'Frag zum Beispiel',
+    addFirst: 'Füge es zuerst hinzu und wähle dann eine Frage, um eine Aufgabe zu starten.',
+    beforeAdding: 'Bevor du es hinzufügst',
+    about: 'Info',
+    factType: 'Typ',
+    factNeeds: 'Benötigt',
+    factSource: 'Quelle',
+    factSecurity: 'Sicherheit',
+    needsNothing: 'Nichts weiter',
+    needsSignIn: 'Deine Anmeldung',
+    needsKey: 'Einen API-Schlüssel',
+    securityPending: 'Wird beim Hinzufügen geprüft',
+    securityPassed: 'Sicherheitsprüfung bestanden',
+    securityBlocked: 'Nicht hinzugefügt: Die Sicherheitsprüfung hat es gestoppt',
+    securityFailed: 'Nicht hinzugefügt: Die Sicherheitsprüfung konnte nicht ausgeführt werden',
+    cancelFailed: 'Installation konnte nicht abgebrochen werden',
+    planMismatch: 'Der Skill hat sich seit der Prüfung geändert. Prüfe ihn erneut.',
+    planExpired: 'Diese Bestätigung ist abgelaufen. Prüfe den Skill erneut.',
+    confirmRemoveTitle: name => `${name} archivieren?`,
+    confirmUpdateTitle: name => `${name} aktualisieren?`,
+    confirmBody: 'Nur dieses Profil wird geändert. Die Dateien werden vorher erneut geprüft und eine Sicherungskopie bleibt erhalten.',
+    confirmRemove: 'Archivieren',
+    confirmUpdate: 'Aktualisieren',
+    keep: 'Unverändert lassen',
+    removed: name => `${name} archiviert`,
+    updated: name => `${name} ist aktuell`,
+    updatedAll: 'Installierte Skills aktualisiert',
+    recoveryKept: 'Bei Dateiänderungen bleibt eine Sicherungskopie erhalten.'
+  },
   aroHub: {
-    hubAria: 'OLYQA-Skills-Hub',
-    searchAria: 'Skills in OLYQA suchen',
-    searchPlaceholder: 'Skills, Tools, Workflows suchen…',
     sourceAria: 'Skill-Quelle',
     allSources: 'Alle Quellen',
-    refreshAria: 'Skills-Hub aktualisieren',
-    refresh: 'Aktualisieren',
-    resultsAria: 'Skill-Ergebnisse',
     reviewUpdate: 'Update prüfen',
     reviewRemoval: 'Entfernung prüfen',
-    cancelTitle: 'Nur Aufgaben in der Warteschlange können abgebrochen werden; laufende Installationen lassen sich nicht unterbrechen',
-    blocked: 'Die Installation ist bis zur Sicherheitsprüfung gesperrt.',
-    selectPrompt: 'Wähle eine Skill, um Anweisungen anzusehen und die Sicherheit zu prüfen.',
-    bulkUnavailable: 'Sammelupdate ist im direkten Modus nicht verfügbar; prüfe die einzelnen Skills unten'
+    cancelTitle: 'Nur Aufgaben in der Warteschlange können abgebrochen werden; laufende Installationen lassen sich nicht unterbrechen'
   },
   aroComposer: {
     slashCommands: 'Slash-Befehle',
@@ -4415,7 +4479,7 @@ export const deOverrides = {
   },
   aroSettingsGroups: {
     accountsHint: 'Modellanbieter (OpenAI, Anthropic, Gemini, OpenRouter, lokal) und API-Schlüssel verbinden.',
-    billingHint: 'Status der kostenlosen OLYQA-Beta, geschätzter lokaler Token-Verbrauch und Links zur Anbieterabrechnung.',
+    billingHint: 'Token-Verbrauch, geschätzte Kosten und Links zur Anbieterabrechnung.',
     workspaceHint: 'Festlegen, wo OLYQA arbeitet und welche Projekte es findet.',
     appearanceHint: 'Design, Schrift, Kontrast und Bewegung.',
     petOnHint: 'Gewähltes Haustier, Sprachsteuerung und gemeinsame OLYQA-Präsenz anpassen.',
@@ -4548,7 +4612,7 @@ export const deOverrides = {
     profileRail: 'Profil-Leiste',
     nav: {
       'new-session': 'Neue Session',
-      capabilities: 'Fähigkeiten',
+      capabilities: 'Plugins',
       messaging: 'Messaging',
       artifacts: 'Artefakte',
       cron: 'Geplante Jobs'

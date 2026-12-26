@@ -85,9 +85,9 @@ afterEach(() => {
 })
 
 describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
-  it('renders OLYQA Free Beta, Usage & Costs, and Provider Billing links by default without calling Nous billing APIs', () => {
+  it('renders OLYQA Free Beta, Usage & Costs, and Provider Billing links on the plan page without calling Nous billing APIs', () => {
     const onOpenProviders = vi.fn()
-    renderBilling(['/settings?tab=billing'], onOpenProviders)
+    renderBilling(['/settings?tab=billing&bview=overview'], onOpenProviders)
 
     expect(screen.getByTestId('aro-plan-card')).toBeTruthy()
     expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()
@@ -124,7 +124,7 @@ describe('OLYQA Free Beta Plan & BYOK Billing Isolation', () => {
     })
     apiMocks.fetchSubscriptionState.mockResolvedValue({ ok: true, data: { logged_in: false } })
 
-    renderBilling(['/settings?tab=billing'])
+    renderBilling(['/settings?tab=billing&bview=overview'])
 
     // Still lands on OLYQA Free Beta first, with an opt-in button for the selected external provider.
     expect(screen.getByText('OLYQA Free Beta')).toBeTruthy()

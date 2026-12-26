@@ -2339,8 +2339,6 @@ export const zh = defineLocale({
       deepLinkCatalogUnknown: (name: string) => `“${name}”不在 OLYQA 插件目录中。未安装任何内容。`,
       deepLinkCatalogUnavailable: '无法加载 OLYQA 插件目录。请检查网络连接后重新打开链接。'
     },
-    officialCatalog: '可安装',
-    officialPill: '官方',
     hub: {
       searchPlaceholder: '搜索技能中心',
       search: '搜索',
@@ -2384,9 +2382,6 @@ export const zh = defineLocale({
       actionFailed: '技能操作失败',
       actionLog: '操作日志',
       alreadyInstalled: name => `“${name}”已安装`,
-      pickerTitle: '技能中心',
-      pickerBrowse: '浏览完整技能中心',
-      pickerHide: '隐藏技能中心浏览器',
       pickerHint: '点击任意技能上的“+ Add to this Agent”即可安装，安装后会出现在上方列表中。',
       loadFailed: '技能中心加载失败',
       previewFailed: '技能预览失败',

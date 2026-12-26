@@ -87,6 +87,13 @@ function getInitialFlags(): AroFeatureFlags {
 
 export const $aroFeatures = atom<AroFeatureFlags>(getInitialFlags())
 
+/** The developer switches stay out of Settings unless one was changed, so it can be changed back. */
+export function aroExperimentsChanged(): boolean {
+  const flags = $aroFeatures.get()
+
+  return (Object.keys(DEFAULT_ARO_FLAGS) as (keyof AroFeatureFlags)[]).some(key => flags[key] !== DEFAULT_ARO_FLAGS[key])
+}
+
 export function setAroFeature<K extends keyof AroFeatureFlags>(flag: K, value: boolean): void {
   const current = $aroFeatures.get()
   const next = { ...current, [flag]: value }

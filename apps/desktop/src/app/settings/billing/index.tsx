@@ -617,7 +617,7 @@ function BillingSettingsContent({
   onFixtureChange?: (value: BillingFixtureSelection) => void
   onOpenProviders?: () => void
 }) {
-  const [subView, setSubView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'overview')
+  const [subView, setSubView] = useRouteEnumParam<BillingSubView>('bview', BILLING_VIEWS, 'usage')
   const currentProvider = useStore($currentProvider)
   const nousExplicitlySelected = isNousProviderSelected(currentProvider)
   const showIsolatedNousView = subView === 'nous-provider' || subView === 'plans'
@@ -628,7 +628,7 @@ function BillingSettingsContent({
         <BillingHeader fixtureName={fixtureName} onFixtureChange={onFixtureChange} />
         <NousProviderBillingPanel
           fixtureName={fixtureName}
-          onBackToAro={() => setSubView('overview')}
+          onBackToAro={() => setSubView('usage')}
           onFixtureChange={onFixtureChange}
           setSubView={setSubView}
           subView={subView}
@@ -641,11 +641,11 @@ function BillingSettingsContent({
     <SettingsContent>
       <BillingHeader />
 
-      {subView !== 'usage' && <AroPlanSection onOpenProviders={onOpenProviders} />}
+      {subView === 'overview' && <AroPlanSection onOpenProviders={onOpenProviders} />}
 
       <AroCostDashboard />
 
-      {subView !== 'usage' && <ProviderBillingLinksSection />}
+      <ProviderBillingLinksSection />
 
       {nousExplicitlySelected && (
         <div className="mt-2 rounded-overlay border border-(--ui-stroke-secondary) bg-(--ui-bg-quaternary)/60 p-4">

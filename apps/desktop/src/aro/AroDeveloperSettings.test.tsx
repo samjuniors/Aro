@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AroDeveloperSettings } from './AroDeveloperSettings'
-import { $aroFeatures, DEFAULT_ARO_FLAGS, resetAroFeatures } from './flags'
+import { $aroFeatures, DEFAULT_ARO_FLAGS, resetAroFeatures, setAroFeature } from './flags'
 import { ARO_DOCTOR_ROUTE } from './register'
 
 const navigate = vi.fn()
@@ -21,7 +21,12 @@ afterEach(() => {
 })
 
 describe('OLYQA Developer Settings', () => {
-  it('hides specialist controls in expandable Advanced disclosures', () => {
+  it('offers the experiments only to someone who changed one, so it can be changed back', () => {
+    render(<AroDeveloperSettings />)
+    expect(screen.queryByText('Experimental OLYQA capabilities')).toBeNull()
+    cleanup()
+
+    setAroFeature('reviewHunks', false)
     render(<AroDeveloperSettings />)
 
     const experiment = screen.getByText('Experimental OLYQA capabilities')
@@ -32,8 +37,8 @@ describe('OLYQA Developer Settings', () => {
 
     const button = screen.getByRole('button', { name: 'Toggle Diff-First Visual Review' })
     fireEvent.click(button)
-    expect($aroFeatures.get().reviewHunks).toBe(!DEFAULT_ARO_FLAGS.reviewHunks)
-    expect(localStorage.getItem('aro.features')).toContain('"reviewHunks":false')
+    expect($aroFeatures.get().reviewHunks).toBe(DEFAULT_ARO_FLAGS.reviewHunks)
+    expect(localStorage.getItem('aro.features')).toContain('"reviewHunks":true')
   })
 
   it('keeps the OLYQA Doctor shortcut functional', () => {

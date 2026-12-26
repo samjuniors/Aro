@@ -1,3 +1,4 @@
+import { aroExperimentsChanged } from '@/aro/flags'
 import type { Translations } from '@/i18n'
 import { NATIVE_NOTIFICATION_KINDS } from '@/store/native-notifications'
 import { canUseQuickEntry } from '@/store/quick-entry'
@@ -172,6 +173,7 @@ export const SETTINGS_MANIFEST = {
     experimentalFeatures: {
       subpage: 'desktop',
       keywords: ['OLYQA', 'labs', 'experiments', 'feature flags', 'developer'],
+      available: aroExperimentsChanged,
       copy: () => ({
         label: 'Experimental OLYQA capabilities',
         description: 'Developer controls for optional unfinished capabilities.'

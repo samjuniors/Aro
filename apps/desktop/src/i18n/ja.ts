@@ -1616,8 +1616,6 @@ export const ja = defineLocale({
       noResults: '一致するスキルがハブにありません。',
       installed: 'インストール済み',
       installStarted: name => `「${name}」をインストール中…`,
-      pickerBrowse: 'ハブ全体を見る',
-      pickerHide: 'ハブのブラウザーを隠す',
       pickerHint: 'スキルの「+ Add to this Agent」を押すと、インストールされて上の一覧に表示されます。'
     },
     tabSkills: 'スキル',
@@ -1673,8 +1671,6 @@ export const ja = defineLocale({
     archive: 'アーカイブ',
     skillArchivedTitle: 'スキルをアーカイブしました',
     skillArchivedMessage: 'hermes curator restore で復元できます。',
-    officialCatalog: 'インストール可能',
-    officialPill: '公式'
   },
 
   starmap: {

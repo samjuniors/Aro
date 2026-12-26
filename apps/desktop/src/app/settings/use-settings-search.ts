@@ -163,7 +163,9 @@ export function useSettingsSearchCatalog(enabled: boolean) {
 
   const subpageEntries: SettingsSearchEntry[] = parents
     .flatMap(parent =>
-      settingsSubpages(parent.view).map(page => ({
+      settingsSubpages(parent.view)
+        .filter(page => page.id !== 'screen-capture' || window.hermesDesktop?.screenshot)
+        .map(page => ({
         context: parent.label,
         icon: parent.icon,
         id: `settings-page:${parent.view}:${page.id}`,

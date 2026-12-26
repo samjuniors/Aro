@@ -31,20 +31,6 @@ export function SkillDetail({
   // see ./skill-provenance (commit 8c8fc6c1ec).
   const editable = isEditableProvenance(skill.provenance)
 
-  // The FULL skill — frontmatter metadata + complete SKILL.md body — for any
-  // provenance, scoped to the Capabilities profile selector. The row list only
-  // carries name/description; the pane shows the whole thing.
-  const contentQuery = useQuery({
-    queryKey: ['skill-content', skill.name, profileScopeKey(profile)],
-    queryFn: () => getSkillContent(skill.name, profile),
-    staleTime: 60_000
-  })
-
-  const parsed = useMemo(
-    () => (contentQuery.data ? parseFrontmatter(contentQuery.data.content) : null),
-    [contentQuery.data]
-  )
-
   return (
     <>
       <DetailHeader
@@ -71,8 +57,20 @@ export function SkillDetail({
           </Button>
         </div>
       )}
+      <InstalledSkillText name={skill.name} profile={profile} />
+    </>
+  )
+}
+
+/** A SKILL.md as people read it: its frontmatter as a small table, then the instructions. */
+export function SkillText({ loading, markdown }: { loading: boolean; markdown?: null | string }) {
+  const { t } = useI18n()
+  const parsed = useMemo(() => (markdown ? parseFrontmatter(markdown) : null), [markdown])
+
+  return (
+    <>
       {parsed && parsed.meta.length > 0 && (
-        <div className="grid gap-1 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-1 rounded-panel border border-(--ui-stroke-tertiary) bg-(--ui-bg-quinary) p-3">
           {parsed.meta.map(([key, value]) => (
             <div className="flex gap-2 text-aro-xs leading-4" key={key}>
               <span className="w-24 shrink-0 font-medium text-(--ui-text-tertiary)">{key}</span>
@@ -81,7 +79,7 @@ export function SkillDetail({
           ))}
         </div>
       )}
-      {contentQuery.isLoading ? (
+      {loading ? (
         <CountSkeleton />
       ) : parsed ? (
         <pre
@@ -93,4 +91,17 @@ export function SkillDetail({
       ) : null}
     </>
   )
+}
+
+export function InstalledSkillText({ name, profile }: { name: string; profile?: ProfileScope }) {
+  // The FULL skill — frontmatter metadata + complete SKILL.md body — for any
+  // provenance, scoped to the Capabilities profile selector. The row list only
+  // carries name/description; the pane shows the whole thing.
+  const contentQuery = useQuery({
+    queryKey: ['skill-content', name, profileScopeKey(profile)],
+    queryFn: () => getSkillContent(name, profile),
+    staleTime: 60_000
+  })
+
+  return <SkillText loading={contentQuery.isLoading} markdown={contentQuery.data?.content} />
 }
