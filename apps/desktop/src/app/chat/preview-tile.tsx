@@ -25,7 +25,7 @@ import { Codicon } from '@/components/ui/codicon'
 import { FileTypeIcon } from '@/components/ui/file-type-icon'
 import { translateNow, useI18n } from '@/i18n'
 import { openExternalLink } from '@/lib/external-link'
-import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab } from '@/store/layout'
+import { $fileBrowserOpen, $rightRailActiveTabId, type RightRailTabId, selectRightRailTab, setFileBrowserOpen } from '@/store/layout'
 import {
   $browserPages,
   $dockedVisiblePreviewTabs,
@@ -207,14 +207,14 @@ function PreviewTabLead({ tabId }: { tabId: string }) {
   }
 
   if (target.kind === 'artifact') {
-    return <Codicon className="opacity-70" name="browser" size="0.6875rem" />
+    return <Codicon name="browser" size="1rem" />
   }
 
   if (target.kind === 'url') {
-    return <Codicon className="opacity-70" name="globe" size="0.6875rem" />
+    return <Codicon name="globe" size="1rem" />
   }
 
-  return <FileTypeIcon className="opacity-70" path={target.path || target.url} size="0.6875rem" />
+  return <FileTypeIcon path={target.path || target.url} size="1rem" />
 }
 
 const previewPaneId = (tabId: string) => `${PREVIEW_TILE_PREFIX}:${tabId}`
@@ -222,7 +222,7 @@ const previewPaneId = (tabId: string) => `${PREVIEW_TILE_PREFIX}:${tabId}`
 /** The pane a NEW preview tile should stack into: another preview tile already
  *  in the tree, else another open tab adopted earlier in the same pass (a
  *  reload restores every tab at once, before any of them is in the tree).
- *  The first browser can share the visible workspace panel. */
+ *  The first browser shares the side panel, which `reveal` opens. */
 function existingPreviewAnchor(tabId: string): string | undefined {
   const own = previewPaneId(tabId)
   const inTree = treePanesWithPrefix(`${PREVIEW_TILE_PREFIX}:`).find(id => id !== own)
@@ -239,7 +239,7 @@ function existingPreviewAnchor(tabId: string): string | undefined {
 
   const tree = $layoutTree.get()
 
-  if (targetFor(tabId)?.kind === 'url' && $fileBrowserOpen.get() && tree && findGroupOfPane(tree, 'files')) {
+  if (targetFor(tabId)?.kind === 'url' && tree && findGroupOfPane(tree, 'files')) {
     return 'files'
   }
 }
@@ -264,7 +264,15 @@ export function watchPreviewTiles(): void {
     const tabId = $rightRailActiveTabId.get()
 
     if (tabId && targetFor(tabId)) {
-      revealTreePane(`${PREVIEW_TILE_PREFIX}:${tabId}`)
+      const tree = $layoutTree.get()
+
+      // A page shown in the side panel's zone opens the panel too: a new task closes it, and coming back to a chat
+      // with a page would otherwise show the page without the panel's own tabs.
+      if (!$fileBrowserOpen.get() && tree && findGroupOfPane(tree, previewPaneId(tabId))?.panes.includes('files')) {
+        setFileBrowserOpen(true)
+      }
+
+      revealTreePane(previewPaneId(tabId))
     }
   }
 

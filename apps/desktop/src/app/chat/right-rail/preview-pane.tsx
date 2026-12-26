@@ -1220,7 +1220,8 @@ export function PreviewPane({
     }
 
     const webview = document.createElement('webview') as PreviewWebview
-    webview.className = 'flex h-full w-full flex-1 bg-transparent'
+    // A page that sets no background expects the browser's white one; without it, black text sits on the dark theme.
+    webview.className = 'flex h-full w-full flex-1 bg-white'
     webview.setAttribute('partition', 'persist:hermes-preview')
     webview.setAttribute('src', initialUrl)
     webview.setAttribute('webpreferences', 'contextIsolation=yes,nodeIntegration=no,sandbox=yes')

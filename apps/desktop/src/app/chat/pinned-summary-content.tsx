@@ -130,18 +130,6 @@ export function PinnedSummaryContent({
           <span className="aro-summary-removed">−{removed.toLocaleString()}</span>
         </button>
       )}
-      {prefs.modifiedFiles && (
-        <SummarySection
-          count={status?.changed}
-          rows={(status?.files ?? []).map(file => ({
-            icon: file.conflicted ? 'warning' : file.untracked ? 'diff-added' : 'diff-modified',
-            id: file.path,
-            label: file.path,
-            onOpen: () => void openReviewForPath(file.path, data.cwd)
-          }))}
-          title={s.modifiedFiles}
-        />
-      )}
       {prefs.pullRequest && (
         <SummarySection
           rows={data.pullRequests.map(pr => ({
@@ -208,6 +196,18 @@ export function PinnedSummaryContent({
                 : []
           }
           title={s.agents}
+        />
+      )}
+      {prefs.modifiedFiles && (
+        <SummarySection
+          count={status?.changed}
+          rows={(status?.files ?? []).map(file => ({
+            icon: file.conflicted ? 'warning' : file.untracked ? 'diff-added' : 'diff-modified',
+            id: file.path,
+            label: file.path,
+            onOpen: () => void openReviewForPath(file.path, data.cwd)
+          }))}
+          title={s.modifiedFiles}
         />
       )}
       {prefs.sideQuestions && (

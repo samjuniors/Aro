@@ -1390,40 +1390,6 @@
   display: flex;
 }
 
-/* Zone header tabs: right workspace dock (Context, Changes, Terminal) styled as prototype WorkspacePanel */
-:root[data-aro-ui='true'] [data-tree-group='grp-context']>[data-zone-tabstrip] {
-  background: var(--aro-sunken);
-  border-bottom: 1px solid var(--aro-line-soft);
-  height: 38px;
-  padding-inline: 8px;
-  gap: 4px;
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'] {
-  border-radius: var(--aro-radius-control);
-  font-size: var(--aro-text-xs);
-  font-weight: 500;
-  color: var(--aro-ink-3);
-  padding: 4px 10px;
-  background: transparent;
-  box-shadow: none;
-  border-left: 0 !important;
-  border-right: 0 !important;
-  transition: background-color var(--aro-dur-fast) var(--aro-ease-standard), border-color var(--aro-dur-fast) var(--aro-ease-standard), color var(--aro-dur-fast) var(--aro-ease-standard), opacity var(--aro-dur-fast) var(--aro-ease-standard), transform var(--aro-dur-base) var(--aro-ease-out);
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'][aria-selected='true'],
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab'][data-active='true'] {
-  color: var(--aro-ink);
-  background: var(--aro-raise);
-  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
-}
-
-:root[data-aro-ui='true'] [data-tree-group='grp-context'] [role='tab']:hover {
-  color: var(--aro-ink-2);
-  background: var(--aro-hover);
-}
-
 /* Prototype Sidebar visual grammar */
 :root[data-aro-ui='true'] [data-tour='sessions-sidebar'] {
   background: var(--aro-sunken);

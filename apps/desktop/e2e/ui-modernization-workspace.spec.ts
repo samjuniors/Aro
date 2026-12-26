@@ -44,9 +44,8 @@ test('uses native workspace tabs, project labels, command focus and browser navi
     await expect(composer).toBeFocused()
 
     await page.getByRole('button', { name: /Toggle side panel/ }).click()
-    const tools = page.getByRole('group', { name: 'Workspace tools', exact: true })
     // A new task's panel opens on its Terminal tab; adding Terminal again starts a second shell.
-    await tools.locator('[data-aro-add-tab]').click()
+    await page.locator('[data-aro-add-tab]:visible').click()
     await page.locator('[data-aro-add-tab-item="terminal"]').click()
     const terminals = page.getByRole('tablist', { name: 'Terminals', exact: true })
     const tabs = terminals.getByRole('tab')
@@ -58,7 +57,7 @@ test('uses native workspace tabs, project labels, command focus and browser navi
     await expect(tabs.first()).toHaveAttribute('aria-selected', 'true')
     await page.screenshot({ path: test.info().outputPath('terminal-tabs.png') })
 
-    const add = tools.getByRole('button', { name: 'New tab · Open Launchpad', exact: true })
+    const add = page.getByRole('button', { name: 'New tab · Open Launchpad', exact: true })
     await add.click()
     await page.getByRole('menuitem', { name: 'Browser', exact: true }).click()
     await page.getByRole('button', { name: 'Not now', exact: true }).click()

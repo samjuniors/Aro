@@ -43,7 +43,6 @@
 .workspace-tab-tools { display: flex; flex: none; align-items: center; margin-inline-start: auto; }
 
 /* A page in the panel shows its tab like the panel's own: icon, name, and a close button that is always there. */
-[data-workspace-strip] [data-slot='pane-tab'] .codicon { font-size: var(--aro-text-lg); opacity: 1; }
 [data-workspace-strip] [data-slot='pane-tab'] > span:has(> button) { position: static; opacity: 1; pointer-events: auto; }
 [data-workspace-strip] [data-slot='pane-tab'] > .pane-tab-content { mask-image: none; }
 

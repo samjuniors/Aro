@@ -192,7 +192,7 @@ export const PaneTab = React.forwardRef<HTMLDivElement, PaneTabProps>(function P
             tabIndex={-1}
             type="button"
           >
-            <Codicon name="close" size="0.6875rem" />
+            <Codicon name="close" size="0.875rem" />
           </button>
         </span>
       )}
@@ -223,7 +223,7 @@ export const PaneTabLabel = React.forwardRef<HTMLElement, PaneTabLabelProps>(fun
     >
       <span
         className={cn(
-          'block min-w-0 truncate font-medium group-data-[closeable]/tab:text-clip',
+          'block min-w-0 truncate group-data-[closeable]/tab:text-clip',
           className
         )}
       >
