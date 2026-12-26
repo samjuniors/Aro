@@ -8416,13 +8416,16 @@ async function freshGatewayWsUrl(profile) {
 //     with that agent's session cookie — no prompt. Each agent still completes
 //     its own PKCE exchange; SSO removes the human click, not a security check.
 
-// Canonical Nous portal base URL, overridable for staging/dev. Mirrors the CLI
-// convention (hermes_cli/auth.py DEFAULT_NOUS_PORTAL_URL + the same env names)
-// so a single override flips every Hermes surface to the same portal.
-const DEFAULT_NOUS_PORTAL_URL = 'https://portal.nousresearch.com'
+// No default upstream Nous portal endpoint in OLYQA builds; operators who
+// explicitly want a portal host must set ARO_PORTAL_BASE_URL / HERMES_PORTAL_BASE_URL.
+const DEFAULT_NOUS_PORTAL_URL = ''
 
 function resolvePortalBaseUrl() {
-  const raw = process.env.HERMES_PORTAL_BASE_URL || process.env.NOUS_PORTAL_BASE_URL || DEFAULT_NOUS_PORTAL_URL
+  const raw =
+    process.env.ARO_PORTAL_BASE_URL ||
+    process.env.HERMES_PORTAL_BASE_URL ||
+    process.env.NOUS_PORTAL_BASE_URL ||
+    DEFAULT_NOUS_PORTAL_URL
 
   return String(raw).trim().replace(/\/+$/, '')
 }
