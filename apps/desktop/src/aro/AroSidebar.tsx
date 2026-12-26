@@ -31,6 +31,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { deleteSession, renameSession } from '@/api/sessions'
+import { formatCombo } from '@/lib/keybinds/combo'
 import { PrTag } from '@/app/chat/pr-tag'
 import { WorktreeDialog } from '@/app/chat/sidebar/projects/worktree-dialog'
 import { useSessionPullRequests } from '@/app/chat/sidebar/use-session-pull-requests'
@@ -1255,7 +1256,10 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
       <button className="sidebar-audit-header" onClick={() => setAuditDrawerOpen(!auditDrawerOpen)} type="button">
         <span>{auditDrawerOpen ? 'Fewer workspace tools' : 'More workspace tools'}</span>
         <span className="text-aro-xs text-aro-ink-4">
-          {cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)} items
+          {(() => {
+            const count = cronJobs.length + messagingOpenIds.length + (connectionsRegistry?.connections?.length || 0)
+            return `${count} ${count === 1 ? 'item' : 'items'}`
+          })()}
         </span>
       </button>
 
@@ -2003,7 +2007,7 @@ export function AroSidebar({ onNewSessionInWorkspace, onDeleteSession, onArchive
         >
           <IconSettings size={15} />
           <span className="rail-label">{t.aroUi.settings}</span>
-          <Kbd className="rail-kbd ml-auto">⌘,</Kbd>
+          <Kbd className="rail-kbd ml-auto">{formatCombo('mod+,')}</Kbd>
         </button>
 
         <p className="mt-2 px-1 text-aro-xs text-aro-ink-4">Code workspace · saved on this device</p>

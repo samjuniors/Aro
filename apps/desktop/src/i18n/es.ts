@@ -5319,7 +5319,7 @@ export const esOverrides = {
       'Introduce la URL de tu gateway. OLYQA Desktop detectará si necesita un token o iniciar sesión en el navegador.',
     remoteUrlTitle: 'URL del gateway',
     remoteUrlDesc: 'Usa la URL base del gateway de OLYQA e incluye https:// si es remoto.',
-    remoteUrlPlaceholder: 'https://gateway.example.com/aro',
+    remoteUrlPlaceholder: 'https://gateway.example.com/olyqa',
     probing: 'Detectando la autenticación del gateway…',
     probeError:
       'OLYQA no puede llegar a esa dirección. Comprueba la URL y que el otro equipo esté ejecutando OLYQA; las opciones de inicio de sesión aparecen cuando responde.',
