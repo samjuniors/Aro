@@ -130,7 +130,8 @@ jobs:
             for d in "$payload"/tools/*/; do echo "| tool: $(basename "$d") | $(mb "$d") |"; done
             echo
             echo "Skipped from the payload (download on first use): \`$OLYQA_BUNDLE_SKIP\`"
-          } | tee dist/sizes.md >> "$GITHUB_STEP_SUMMARY"
+          } > dist/sizes.md
+          cat dist/sizes.md | tee -a "$GITHUB_STEP_SUMMARY"
           cd dist && sha256sum *.exe *.msix | tee SHA256SUMS.txt
 
       - name: Install with the network blocked, launch and uninstall
